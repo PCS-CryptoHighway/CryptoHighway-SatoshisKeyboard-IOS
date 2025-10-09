@@ -63,3 +63,17 @@ struct CenterZeroBar: View {
         .allowsHitTesting(false)
     }
 }
+
+#Preview {
+    ZStack{
+        Color.colorSurfaceDark
+            .ignoresSafeArea()
+        CenterZeroBar(
+            width: normalizeWidth(180),
+            height: normalizeHeight(20),
+            amount: 0.75,
+            direction: .right
+        )
+    }
+
+}

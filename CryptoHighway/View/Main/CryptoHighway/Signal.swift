@@ -71,7 +71,7 @@ struct Signal: View {
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(20))
                             
-                            ZStack{
+                            ZStack(alignment: .center){
                                 Image("signalArrow")
                                 CenterZeroBar(
                                     width: normalizeWidth(180),
@@ -79,7 +79,7 @@ struct Signal: View {
                                     amount: 0.75,
                                     direction: .right
                                 )
-                                .padding(.bottom, normalizeHeight(15))
+                                .padding(.bottom, normalizeHeight(20))
                                 Image("arrowValues")
                             }
                             .padding(.top, normalizeHeight(24))
