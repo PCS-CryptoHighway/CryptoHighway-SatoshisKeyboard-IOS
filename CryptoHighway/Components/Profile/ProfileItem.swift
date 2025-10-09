@@ -15,6 +15,7 @@ struct ProfileItem: View {
     var itemImageName: String = "Link"
     var itemTitle: String = "Connect Wallet"
     var buttonVisible: Bool = true
+    var color: Color = .colorPrimary1
     var onAttach: () -> Void = {}
     @Binding var isExpanded: Bool
     @Binding var section: Section
@@ -49,7 +50,7 @@ struct ProfileItem: View {
                                 .padding(.horizontal, normalizeWidth(10))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(8))
-                                        .foregroundStyle(.colorPrimary1)
+                                        .foregroundStyle(color)
                                 )
                         }
                     }
@@ -72,7 +73,7 @@ struct ProfileItem: View {
             if isExpanded {
                 switch section {
                 case .wallet:
-                    ConnectButton {
+                    ConnectButton(color: color) {
                         //MARK: Connect Action
                     }
                     .padding(.horizontal, normalizeWidth(10))

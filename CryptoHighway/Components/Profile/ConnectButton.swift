@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ConnectButton: View {
+    var color: Color = .colorPrimary1
     var action: () -> Void = {}
     var body: some View {
         Button {
@@ -21,7 +22,7 @@ struct ConnectButton: View {
                 .frame(maxWidth: .infinity)
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .foregroundStyle(.colorPrimary1)
+                        .foregroundStyle(color)
                 )
         }
         .padding(.horizontal, normalizeWidth(16))

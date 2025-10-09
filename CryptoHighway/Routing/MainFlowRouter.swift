@@ -4,20 +4,23 @@ import UIKit
 
 final class MainFlowRouter: ObservableObject {
     @Published var path = NavigationPath()
+    typealias SuiteMode = MainTabView.SuiteMode
     enum Screen: Hashable {
-        case profile
+        case profile(source: SuiteMode)
         case accountInfo
         case wallet
         case trade
         case inventory
         case settings
+        case leaderBoard(source: SuiteMode)
     }
-    func pushProfile() { path.append(Screen.profile) }
+    func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
     func pushAccountInfo() { path.append(Screen.accountInfo) }
     func pushTrade() { path.append(Screen.trade) }
     func pushWallet() { path.append(Screen.wallet) }
     func pushInventory() { path.append(Screen.inventory) }
     func pushSettings() { path.append(Screen.settings) }
+    func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
     
@@ -25,8 +28,8 @@ final class MainFlowRouter: ObservableObject {
     @ViewBuilder
     func destinationView(for screen: Screen) -> some View {
         switch screen {
-        case .profile:
-            Profile()
+        case .profile(let source):
+            Profile(source: source)
                 .navigationBarBackButtonHidden()
         case .accountInfo:
             AccountInfo()
@@ -42,6 +45,9 @@ final class MainFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .settings:
             Settings()
+                .navigationBarBackButtonHidden()
+        case .leaderBoard(let source):
+            LeaderBoard(source: source)
                 .navigationBarBackButtonHidden()
         }
     }

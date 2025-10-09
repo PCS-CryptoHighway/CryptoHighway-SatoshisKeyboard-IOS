@@ -31,7 +31,7 @@ struct CryptoHighwayHome: View {
                 
                 VStack(spacing: 0){
                     Header(pageName: pageName){
-                        router.pushProfile()
+                        router.pushProfile(from: .crypto)
                     }
                     
                     ScoreHeading()

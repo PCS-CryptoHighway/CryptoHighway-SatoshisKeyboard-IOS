@@ -9,6 +9,7 @@ import SwiftUI
 
 struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
+    let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
     @State private var solanaWalletExpanded = false
     @State private var walletSection: ProfileItem.Section = .wallet
@@ -37,6 +38,7 @@ struct Profile: View {
                             itemImageName: "Link",
                             itemTitle: "Connect Wallet",
                             buttonVisible: true,
+                            color: source == .crypto ? .colorPrimary2 : .colorPrimary1,
                             onAttach: {
                                 //MARK:
                             },
@@ -113,5 +115,5 @@ struct Profile: View {
 }
 
 #Preview {
-    Profile()
+    Profile(source: .crypto)
 }

@@ -90,6 +90,7 @@ struct MainTabView: View {
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .environment(\.suiteMode, mode)
                     .navigationDestination(for: MainFlowRouter.Screen.self, destination: router.destinationView)
                 }
                 .ignoresSafeArea(.container, edges: .bottom)
@@ -165,3 +166,16 @@ struct MainTabView: View {
     }
 }
 
+// SuiteMode'u Environment'a eklemek için bir anahtar oluşturuyoruz.
+private struct SuiteModeKey: EnvironmentKey {
+    // Varsayılan bir değer belirtmemiz gerekiyor.
+    static let defaultValue: MainTabView.SuiteMode = .gaming
+}
+
+// EnvironmentValues'a kolay erişim için bir uzantı yazıyoruz.
+extension EnvironmentValues {
+    var suiteMode: MainTabView.SuiteMode {
+        get { self[SuiteModeKey.self] }
+        set { self[SuiteModeKey.self] = newValue }
+    }
+}

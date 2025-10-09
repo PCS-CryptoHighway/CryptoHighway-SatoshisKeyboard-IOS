@@ -26,7 +26,7 @@ struct MineRift: View {
                 
                 VStack(spacing: 0) {
                     Header(pageName: pageName){
-                        router.pushProfile()
+                        router.pushProfile(from: .gaming)
                     }
                     
                     ScoreHeading()

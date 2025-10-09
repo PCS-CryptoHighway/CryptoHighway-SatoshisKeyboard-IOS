@@ -9,6 +9,8 @@ import SwiftUI
 import Combine
 
 struct ScoreHeading: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    @Environment(\.suiteMode) private var currentMode: MainTabView.SuiteMode
     @StateObject private var vm = UserViewModel()
     @State private var onlineCount: Int = 0
     var cancellable: AnyCancellable?
@@ -22,6 +24,9 @@ struct ScoreHeading: View {
             Score(iconName: "ellipse", iconSize: 8, number: "\(onlineCount)")
                 .padding(.top, normalizeHeight(3))
                 .padding(.leading, normalizeWidth(8))
+                .onTapGesture {
+                    router.pushLeaderBoard(from: currentMode)
+                }
             
             Spacer()
             

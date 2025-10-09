@@ -17,6 +17,7 @@ extension Font {
             return .custom("DMSans-SemiBold", size: size)
         case .thin:
             return .custom("DMSans-Thin", size: size)
+
         default:
             return .custom("DMSans-Regular", size: size)
         }

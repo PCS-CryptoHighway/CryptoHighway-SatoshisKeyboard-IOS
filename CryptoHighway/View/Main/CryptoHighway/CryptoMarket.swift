@@ -25,7 +25,7 @@ struct CryptoMarket: View {
                 
                 VStack(spacing: 0){
                     Header(pageName: "CryptoMarket"){
-                        router.pushProfile()
+                        router.pushProfile(from: .crypto)
                     }
                     
                     ScoreHeading()

@@ -30,12 +30,12 @@ final class MainCoordinator: Coordinator {
         navigationController.setViewControllers([hosting], animated: false)
         navigationController.setNavigationBarHidden(true, animated: false)
     }
-
-    private func showProfile() {
-        let profile = Profile().environmentObject(router)
-        let hosting = UIHostingController(rootView: profile)
-        navigationController.pushViewController(hosting, animated: true)
-    }
+//
+//    private func showProfile() {
+//        let profile = Profile().environmentObject(router)
+//        let hosting = UIHostingController(rootView: profile)
+//        navigationController.pushViewController(hosting, animated: true)
+//    }
 //
 //    private func showSettings() {
 //        let settings = SettingsView().environmentObject(router) // örnek
