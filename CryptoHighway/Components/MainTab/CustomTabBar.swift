@@ -10,14 +10,22 @@ import SwiftUI
 struct CustomTabBar: View {
     let tabs: [MainTabView.TabID]
     @Binding var selected: MainTabView.TabID
+    @Binding var showSwitchMenu: Bool
+    @Binding var showGameMenu: Bool
     var onTapSilkroadCenter: () -> Void
     var onTapGame: () -> Void
     var onLongPressSilkroadCenter: () -> Void
     var onLongPressGame: () -> Void
     var onTapStandard: (MainTabView.TabID) -> Void
     var mode: MainTabView.SuiteMode
-    var isMenuPresented: Bool
-    var isGameMenuPresented: Bool
+    
+    var onSelectGame: (MainTabView.GameSelection) -> Void
+    var onSelectSuite: (MainTabView.SuiteMode) -> Void
+    
+    let selectedGame: MainTabView.GameSelection
+    
+    private var isMenuPresented: Bool { showSwitchMenu }
+    private var isGameMenuPresented: Bool { showGameMenu }
     
     var body: some View {
         HStack(spacing: 0) {
@@ -33,7 +41,7 @@ struct CustomTabBar: View {
                         } else if tab == .game {
                             onTapGame()
                         } else {
-                            onTapStandard(tab)  
+                            onTapStandard(tab)
                         }
                     },
                     onLongPress: {
@@ -47,18 +55,39 @@ struct CustomTabBar: View {
                 .frame(maxWidth: .infinity)
             }
         }
-        .frame(height: normalizeHeight(72))
+        .frame(height: MainTabView.tabBarStaticHeight)
         .padding(.horizontal)
-        .background(
-            Color.colorSurfaceDark
-                .ignoresSafeArea(edges: .bottom)
+        .background(Color.colorSurfaceDark.ignoresSafeArea(edges: .bottom)
         )
-        .background(
-            GeometryReader{ geo in
-                Color.clear
-                    .preference(key: TabBarHeightKey.self, value: geo.size.height)
+        .overlay(alignment: .bottom) {
+            if showSwitchMenu {
+                // HESAPLAMA ÇOK BASİTLEŞTİ
+                let bottomOffset = MainTabView.tabBarStaticHeight
+                
+                SuiteSwitchMenu(
+                    isPresented: $showSwitchMenu,
+                    currentMode: mode,
+                    onSelectSilkroad: { onSelectSuite(.gaming) },
+                    onSelectCrypto: { onSelectSuite(.crypto) }
+                )
+                .offset(y: -bottomOffset)
             }
-        )
+        }
+        .overlay(alignment: .bottomLeading) {
+            if showGameMenu {
+                // HESAPLAMA ÇOK BASİTLEŞTİ
+                let bottomOffset = MainTabView.tabBarStaticHeight
+                
+                GameSelectionMenu(
+                    isPresented: $showGameMenu,
+                    selectedGame: selectedGame,
+                    onSelectMineRift: { onSelectGame(.mineRift) },
+                    onSelectPVPArena: { onSelectGame(.pvpArena) },
+                    onSelectMergeFall: { onSelectGame(.mergeFall) }
+                )
+                .offset(y: -bottomOffset)
+            }
+        }
     }
 }
 
@@ -69,7 +98,7 @@ struct TabButton: View {
     let isMenuPresented: Bool
     let onTap: () -> Void
     let onLongPress: () -> Void
-
+    
     var body: some View {
         content
             .onTapGesture {
@@ -79,7 +108,7 @@ struct TabButton: View {
                 onLongPress()
             }
     }
-
+    
     @ViewBuilder
     private var content: some View {
         if tab == .silkroad || tab == .cryptohighway {
@@ -101,13 +130,5 @@ struct TabButton: View {
             )
             .frame(maxHeight: .infinity)
         }
-    }
-}
-
-// MARK: - PreferenceKey for Tab Bar Height
-struct TabBarHeightKey: PreferenceKey {
-    static var defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
-        value = nextValue()
     }
 }
