@@ -1,0 +1,79 @@
+//
+//  CreateAccount.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 27.08.2025.
+//
+
+import SwiftUI
+
+struct CreateAccount: View {
+    @EnvironmentObject private var router: AuthFlowRouter
+    
+    @State private var name: String = ""
+    @State private var email: String = ""
+    @State private var password: String = ""
+    @State private var confirmPassword: String = ""
+    
+    var createNewAccount: String = "Create new account"
+    var namePlaceHolder: String = "Name"
+    var emailPlaceHolder: String = "Email or phone"
+    var passwordPlaceHolder: String = "Password"
+    var confirmPasswordPlaceHolder: String = "Confirm password"
+    var createYourAccount: String = "Create Your Account"
+    
+    var body: some View {
+        GeometryReader{ geo in
+            ZStack{
+                Color.colorBackgroundDark
+                    .ignoresSafeArea()
+                
+                VStack{
+                    CryptoHighwayHeader()
+                    
+                    Text(createNewAccount)
+                        .font(.dmSans(30, weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(.top, normalizeHeight(51))
+                    
+                    CustomTextInput(input: $name, placeholder: namePlaceHolder, iconName: "UserCircle")
+                        .padding(.top, normalizeHeight(53))
+                    
+                    CustomTextInput(input: $email, placeholder: emailPlaceHolder, iconName: "email")
+                        .padding(.top, normalizeHeight(16))
+                    
+                    
+                    CustomButton(title: createYourAccount){
+                        router.verifyEmail = email
+                        router.onVerifyEmail()
+                    }
+                        .padding(.top, normalizeHeight(66))
+                    
+                    orText()
+                        .padding(.top, normalizeHeight(20))
+                    
+                    AppleAndGoogleSquare(
+                        appleAction: {
+                            router.onSignInWithApple()
+                    }, googleAction: {
+                        router.onSignInWithGoogle()
+                    })
+                    .padding(.top, normalizeHeight(26))
+                    
+                    FooterButton(firstText: "Don't you have an account?", secondText: "Sign In", action: {
+                        router.onSignIn?(false)
+                    })
+                    .padding(.top, min(normalizeHeight(87), 40))
+                    .padding(.bottom, normalizeHeight(8))
+                    
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(20))
+            }
+        }
+    }
+}
+
+#Preview {
+    CreateAccount()
+}
