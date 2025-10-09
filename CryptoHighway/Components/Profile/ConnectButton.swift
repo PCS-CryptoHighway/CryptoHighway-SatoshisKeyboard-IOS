@@ -8,8 +8,23 @@
 import SwiftUI
 
 struct ConnectButton: View {
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+           //coin action
+            action()
+        } label: {
+            Text("Connect")
+                .font(.dmSans(normalize(12), weight: .bold))
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.vertical, normalizeHeight(2.5))
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .foregroundStyle(.colorPrimary1)
+                )
+        }
+        .padding(.horizontal, normalizeWidth(16))
     }
 }
 

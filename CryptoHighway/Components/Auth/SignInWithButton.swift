@@ -24,7 +24,7 @@ struct SignInWithButton: View {
                 HStack{
                     Image(iconName)
                         .resizable()
-                        .frame(width: normalizeWidth(18), height: normalizeHeight(18))
+                        .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                     Text(title)
                         .fontWeight(.semibold)
                         .font(.system(size: 18))

@@ -22,7 +22,7 @@ struct SquareButton: View {
                 
                 Image(iconName)
                     .resizable()
-                    .frame(width: normalizeWidth(25), height: normalizeHeight(25))
+                    .frame(width: normalizeWidth(25), height: normalizeWidth(25))
             }
         }
 

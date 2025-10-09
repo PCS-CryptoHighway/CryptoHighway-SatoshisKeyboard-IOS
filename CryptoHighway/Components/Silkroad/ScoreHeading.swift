@@ -6,24 +6,52 @@
 //
 
 import SwiftUI
+import Combine
 
 struct ScoreHeading: View {
+    @StateObject private var vm = UserViewModel()
+    @State private var onlineCount: Int = 0
+    var cancellable: AnyCancellable?
+    
     var body: some View {
         HStack(alignment: .top,spacing: 0){
             Score(iconName: "signals", iconSize: 13, number: "-097")
                 .padding(.top, normalizeHeight(3))
-                .padding(.leading, normalizeWidth(18))
+                .padding(.leading, normalizeWidth(16))
             
-            Score(iconName: "ellipse", iconSize: 8, number: "597")
+            Score(iconName: "ellipse", iconSize: 8, number: "\(onlineCount)")
                 .padding(.top, normalizeHeight(3))
                 .padding(.leading, normalizeWidth(8))
             
             Spacer()
             
-            WalletCoin(coinName: "USD", coinValue: "999K")
-            WalletCoin(coinName: "USD", coinValue: "999K")
-            WalletCoin(coinName: "USD", coinValue: "999K")
-            WalletCoin(coinName: "USD", coinValue: "999K")
+            WalletCoin(coinName: "USD", coinValue: vm.wallet.map {formatToShortNumber($0.usdBalanceValue)} ?? "-")
+            WalletCoin(coinName: "PCS", coinValue: vm.wallet.map {formatToShortNumber($0.pcsBalanceValue)} ?? "-")
+            WalletCoin(coinName: "USDT", coinValue: "999K")
+            WalletCoin(coinName: "P1X", coinValue: "999K")
+        }
+        .onAppear {
+            vm.getUserWallet()
+            RealTimeCenter.shared.connect()
+        }
+        .onReceive(
+            RealTimeCenter.shared.service.onlineCount
+                .receive(on: DispatchQueue.main)
+        ) { count in
+            onlineCount = count
+        }
+    }
+    
+    func formatToShortNumber(_ num: Double) -> String {
+        switch num {
+        case 1_000_000_000...:
+            return "\(Int(floor(num / 1_000_000_000)))B"
+        case 1_000_000...:
+            return "\(Int(floor(num / 1_000_000)))M"
+        case 1_000...:
+            return "\(Int(floor(num / 1_000)))K"
+        default:
+            return "\(Int(num))"
         }
     }
 }

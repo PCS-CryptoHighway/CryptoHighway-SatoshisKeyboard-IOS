@@ -7,13 +7,14 @@
 
 import SwiftUI
 
-struct AvatarSelection: View {
+struct StoryPages: View {
+    @EnvironmentObject private var router: AuthFlowRouter
+    
+    @StateObject private var vm = AuthViewModel()
+    
     @State private var selectedIndex = 0
-    @State private var selectedImage = "animal_1"
-    @State private var selectedName = "animal"
-    @State private var animalSelected = true
-    @State private var humanSelected = false
-    @State private var aiSelected = false
+    @State private var storyStep = 0
+    @State private var username: String = ""
     
     var body: some View {
         GeometryReader{ geo in
@@ -23,32 +24,61 @@ struct AvatarSelection: View {
                 
                 VStack{
                     
-                    HStack{
-                        RoundedRectangle(cornerRadius: normalize(2))
-                            .fill(selectedIndex == 0 ? Color.colorPrimary1 : Color.colorTextDark)
-                            .frame(width: normalizeWidth(182), height: normalizeHeight(4))
-                        
-                        RoundedRectangle(cornerRadius: normalize(2))
-                            .fill(selectedIndex == 1 ? Color.colorPrimary1 : Color.colorTextDark)
-                            .frame(width: normalizeWidth(182), height: normalizeHeight(4))
-                        
+                    ProgressView(value: selectedIndex == 0 ? 1 : selectedIndex == 1 ? 3 : 6, total: 6)
+                        .progressViewStyle(SpacedLinearProgressStyle())
+                    
+                    if(selectedIndex == 0){
+                        CreateUsername(username: $username)
+                    }else if selectedIndex == 1{
+                        AvatarSelection(username: $username, firstUserName: $username)
+                    }else{
+                        AnimatedStoryPages()
                     }
                     
-                    
-                    
-                    CustomButton(title: "Continue", bgColor: .colorPrimary1, textColor: .colorSurfaceDark) {
-                        //
-                    }
-                    .padding(.top, normalizeHeight(22))
                     
                     Spacer()
+                    
+                    CustomButton(title: "Continue", bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
+                        //
+                        if(selectedIndex == 0){
+                            selectedIndex = 1
+                        }else if selectedIndex == 1{
+                            selectedIndex = 2
+                        }else if selectedIndex == 2{
+                            vm.createAuthUser(platform: "IOS", avatarUrl: "https://deneme.png", username: username){
+                                let email = router.createEmail.lowercased()
+                                SessionManager.shared.markEmailAsVerified(email: email)
+                                // Signup flow tamamlandı
+                                SessionManager.shared.completeSignupFlow()
+                                router.onSignedIn()
+                            } onError: { msg in
+                                print("createAuthUser failed: ", msg)
+                                // Hata durumunda da signup flow'u tamamla
+                            }
+                        }
+                    }
+                    .disabled(!validateUsername())
+                    .opacity(!validateUsername() ? 0.5 : 1)
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
+            .onTapGesture {
+                hideKeyboard()
+            }
         }
+    }
+    
+    private func validateUsername() -> Bool {
+        if username.isEmpty {
+            return false
+        }
+        if username.count < 6 {
+            return false
+        }
+        return true
     }
 }
 
 #Preview {
-    AvatarSelection()
+    StoryPages()
 }

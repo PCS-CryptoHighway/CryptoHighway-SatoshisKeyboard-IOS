@@ -6,14 +6,18 @@
 //
 
 import UIKit
+import FirebaseCore
+import FirebaseAuth
 
 @main
 class AppDelegate: UIResponder, UIApplicationDelegate {
-
+    
 
 
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
+        FirebaseApp.configure()
+        handleFirstLaunchSignOut()
         return true
     }
 
@@ -32,5 +36,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
     }
 
 
+}
+
+private extension AppDelegate {
+    func handleFirstLaunchSignOut() {
+        let hasLaunchedKey = "hasLaunchedOnce"
+        let defaults = UserDefaults.standard
+        if defaults.bool(forKey: hasLaunchedKey) == false {
+            defaults.set(true, forKey: hasLaunchedKey)
+            defaults.synchronize()
+            do {
+                try Auth.auth().signOut()
+            } catch {
+                print("First-launch signOut failed: \(error)")
+            }
+        }
+    }
 }
 

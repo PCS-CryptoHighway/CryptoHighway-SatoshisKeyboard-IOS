@@ -8,20 +8,37 @@
 import SwiftUI
 
 struct MineRiftFirstPage: View {
+    var selectedBodyImageName: String? = nil
+    var selectedAvatarImageName: String? = nil
+    var robotAction: () -> Void = { }
     var gearAction: () -> Void = { }
+    var imageAction: () ->  Void = { }
     var body: some View {
         VStack{
             HStack(alignment: .top) {
-                Image("minerift")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: normalizeWidth(221), height: normalizeHeight(280))
-                    .foregroundStyle(.colorSurfaceDark)
+                
+                ZStack(alignment: .top) {
+                    Image(selectedBodyImageName ?? "minerift")
+                        .resizable()
+                        .frame(width: normalizeWidth(221), height: normalizeHeight(280))
+                        .onTapGesture {
+                            withAnimation {
+                                robotAction()
+                            }
+                        }
+                    
+                    Image(selectedAvatarImageName ?? "circle")
+                        .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                        .foregroundStyle(.colorSurfaceDark3)
+                        .padding(.top, normalizeHeight(26))
+                }
                 
                 
                 CircularButton(imageName: "GearSix"){
                     //MARK: Settings
-                    gearAction()
+                    withAnimation {
+                        gearAction()
+                    }
                 }
                 .padding(.leading, normalizeWidth(30))
             }
@@ -31,6 +48,9 @@ struct MineRiftFirstPage: View {
             
             ImageButton(imageName: "cekic_icon", action: {
                 //MARK: Cekic Button
+                withAnimation{
+                    imageAction()
+                }
             })
             .padding(.top, normalizeHeight(50))
             

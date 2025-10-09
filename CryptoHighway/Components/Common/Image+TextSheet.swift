@@ -8,11 +8,24 @@
 import SwiftUI
 
 struct Image_TextSheet: View {
+    var imageName: String
+    var text: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack{
+            Color.colorSurfaceDark
+                .ignoresSafeArea()
+            VStack{
+                Image(imageName)
+                    .resizable()
+                    .frame(width: normalizeWidth(48), height: normalizeWidth(48))
+                    .padding(.top, normalizeHeight(40))
+                
+                Text(text)
+                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(12))
+            }
+        }
     }
 }
 
-#Preview {
-    Image_TextSheet()
-}

@@ -8,11 +8,14 @@
 import SwiftUI
 
 struct Avatar: View {
+    var imageName: String
+    var width: CGFloat
+    var height: CGFloat
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Image(imageName)
+            .resizable()
+            .frame(width: normalizeWidth(width), height: normalizeWidth(height))
+            .clipShape(Circle())
     }
-}
-
-#Preview {
-    Avatar()
 }

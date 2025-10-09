@@ -11,6 +11,8 @@ struct ForgotPassword: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @Environment(\.dismiss) private var dismiss
     
+    @StateObject private var vm = AuthViewModel()
+    
     @State private var email: String = ""
     @State private var showSendCodeMessage: Bool = false
     
@@ -23,21 +25,12 @@ struct ForgotPassword: View {
                     .ignoresSafeArea()
                 
                 VStack{
-                    HStack{
-                        Button {
-                           dismiss()
-                        } label: {
-                            Image("ArrowLeft")
-                                .resizable()
-                                .renderingMode(.template)
-                                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                                .foregroundStyle(.colorTextDark)
-                        }
-                        Spacer()
+                    ArrowLeft {
+                        dismiss()
                     }
                     
                     HStack{
-                        Text("Forgot Password")
+                        Text("Forgot Password?")
                             .font(.dmSans( normalize(24), weight: .bold))
                             .foregroundColor(.colorTextDark)
                         Spacer()
@@ -57,7 +50,9 @@ struct ForgotPassword: View {
                     
                     CustomButton(title: "Send Code", action: {
                         //MARK: Send Code Action
-                        showSendCodeMessage = true
+                        vm.sendVerificationCode(email: email){
+                            showSendCodeMessage = true
+                        }
                     })
                     .padding(.top, normalizeHeight(42))
                     
@@ -65,9 +60,15 @@ struct ForgotPassword: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
-            .sheet(isPresented: $showSendCodeMessage) {
-                CustomSheetView(firstText: "Check your email", email: $email) {
+            .sheet(isPresented: $showSendCodeMessage, onDismiss: {
+                showSendCodeMessage = false
+                router.forgotEmail = email
+                router.onForgotPasswordVerify()
+            }) {
+                CustomEmailSheetView(firstText: "Check your email", email: $email) {
                     showSendCodeMessage = false
+                    router.forgotEmail = email
+                    router.onForgotPasswordVerify()
                 }
             }
 

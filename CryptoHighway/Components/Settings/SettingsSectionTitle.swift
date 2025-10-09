@@ -8,11 +8,13 @@
 import SwiftUI
 
 struct SettingsSectionTitle: View {
+    var title: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack{
+            Text(title)
+                .font(.dmSans(normalize(14), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+            Spacer()
+        }
     }
-}
-
-#Preview {
-    SettingsSectionTitle()
 }

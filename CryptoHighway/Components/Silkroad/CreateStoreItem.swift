@@ -8,11 +8,55 @@
 import SwiftUI
 
 struct CreateStoreItem: View {
+    @ObservedObject var vm: UserViewModel
+    var onSelect: (UserItem) -> Void = { _ in }
+    @Environment(\.dismiss) private var dismiss
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack{
+            Color.colorSurfaceDark
+                .ignoresSafeArea()
+            
+            VStack{
+                
+                Text("Inventory")
+                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(30))
+                    .padding(.bottom, normalizeHeight(10))
+                    .overlay(alignment: .bottom){
+                        RoundedRectangle(cornerRadius: 100)
+                            .frame(width: normalizeWidth(120), height: normalizeHeight(1))
+                            .foregroundStyle(.colorPrimary1)
+                    }
+                
+                if vm.isLoading{
+                    ProgressView().tint(.colorPrimary1)
+                        .padding(.top, normalizeHeight(10))
+                }else if vm.userItems.isEmpty{
+                    Text("No Items Yet!")
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(.top, normalizeHeight(10))
+                }else{
+                    ScrollView{
+                        LazyVStack(spacing: normalizeHeight(8)){
+                            ForEach(vm.userItems.filter{$0.availableQuantity > 0}){item in
+                                InventoryPageItem(imageName: item.imageUrl, title: item.name, description: item.description)
+                                    .onTapGesture {
+                                        onSelect(item)
+                                        dismiss()
+                                    }
+                            }
+                        }
+                    }
+                    .padding(.top, normalizeHeight(32))
+                }
+                
+            }
+        }
+        .presentationDetents([.height(normalizeHeight(624))])
+        .task {
+            vm.getUserItems()
+        }
     }
-}
-
-#Preview {
-    CreateStoreItem()
 }

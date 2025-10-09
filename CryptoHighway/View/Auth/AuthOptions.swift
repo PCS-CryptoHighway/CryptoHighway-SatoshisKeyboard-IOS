@@ -8,8 +8,58 @@
 import SwiftUI
 
 struct AuthOptions: View {
+    @EnvironmentObject private var router: AuthFlowRouter
+    var title: String = "CryptoHighway"
+    var orWith: String = "or with"
+    var firstText: String = "By using CryptoHighway, you agree to the"
+    var secondText: String = "Terms and Privacy Policy."
+    var terms: String = "Terms"
+    var and: String = " and "
+    var privacyPolicy: String = "Privacy Policy"
+    var signIn: String = "Sign in"
+    var createAccount: String = "Create a new account"
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack{
+            Color.colorBackgroundDark
+                .ignoresSafeArea()
+            VStack{
+                Image("cryptohighway")
+                    .resizable()
+                    .frame(width: normalizeWidth(100), height: normalizeWidth(100))
+                    .padding(.top, normalizeHeight(127))
+                
+                Text(title)
+                    .font(.dmSans(20, weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(54))
+                
+                CustomButton(title:signIn){
+                    router.onSignIn?(false)
+                }
+                .padding(.top, normalizeHeight(22))
+                
+                
+                
+                CustomButton(title: createAccount){ router.onCreateAccount() }
+                    .padding(.top, normalizeHeight(22))
+                
+                orText()
+                    .padding(.top, normalizeHeight(46))
+                
+                AppleAndGoogleSquare(
+                    appleAction: {
+                        router.onSignInWithApple()
+                }, googleAction: {
+                    router.onSignInWithGoogle()
+                })
+                .padding(.top, normalizeHeight(42))
+                
+                TermsAndPrivacyPolicy(){
+                    //MARK: Open Privacy Policy
+                }
+            }
+            .padding(.horizontal, normalizeWidth(20))
+        }
     }
 }
 

@@ -1,18 +1,108 @@
-//
-//  BodiesItem.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 15.09.2025.
-//
-
 import SwiftUI
 
 struct BodiesItem: View {
+    // Props
+    let imageName: String
+    let title: String
+    let subtitle: String
+    var cornerRadius: CGFloat = normalize(10)
+    var onTap: (String) -> Void
+
+    // Opsiyonel: Info ikonuna özel aksiyon vermek istersen
+    var onInfoTap: (() -> Void)? = nil
+    var infoIconName: String = "Info"
+
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+            onTap(imageName)
+        } label: {
+            ZStack(alignment: .topTrailing) {
+                // İçerik
+                HStack(alignment: .top, spacing: normalizeWidth(12)) {
+                    Image(imageName)
+                        .resizable()
+                        .frame(width: normalizeWidth(86), height: normalizeHeight(95))
+
+                    VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                        Text(title)
+                            .font(.dmSans(normalize(14), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+
+                        Text(subtitle)
+                            .font(.dmSans(normalize(12), weight: .regular))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    }
+
+                    Spacer(minLength: 0)
+                }
+                .padding(normalizeWidth(16))
+
+                // Sağ üst Info ikonu (isteğe bağlı ayrı aksiyon)
+                Group {
+                    if let onInfoTap {
+                        Button(action: onInfoTap) {
+                            Image(infoIconName)
+                                .resizable()
+                                .renderingMode(.template)
+                                .frame(width: normalizeWidth(10), height: normalizeWidth(10))
+                                .foregroundStyle(.colorTextMutedDark2)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        Image(infoIconName)
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(width: normalizeWidth(10), height: normalizeWidth(10))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    }
+                }
+                .padding(.top, normalizeHeight(8))
+                .padding(.trailing, normalizeWidth(8))
+            }
+            .background(
+                RoundedRectangle(cornerRadius: cornerRadius)
+                    .foregroundStyle(.colorSurfaceDark3)
+            )
+            .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
+        }
+        .buttonStyle(.plain)
+        .padding(.horizontal, normalizeWidth(16))
     }
 }
 
-#Preview {
-    BodiesItem()
+// Dummy data for testing and previews
+extension BodiesItem {
+    static func bodiesItems(onTap: @escaping (String) -> Void) -> [BodiesItem] {
+        [
+            BodiesItem(imageName: "bodies-circle", title: "Item 1", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "fire", title: "Item 2", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "minus", title: "Item 3", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "nature", title: "Item 4", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "one", title: "Item 5", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "plus", title: "Item 6", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "bodies-star", title: "Item 7", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "water", title: "Item 8", subtitle: "Ürün Açıklaması", onTap: onTap)
+        ]
+    }
+
+    /// Convenience for previews/tests
+    static var previewBodiesItems: [BodiesItem] { bodiesItems { _ in } }
+}
+
+extension BodiesItem {
+    static func avatarItems(onTap: @escaping (String) -> Void) -> [BodiesItem] {
+        [
+            BodiesItem(imageName: "chips-circle", title: "Item 1", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-fire", title: "Item 2", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-minus", title: "Item 3", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-nature", title: "Item 4", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-one", title: "Item 5", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-plus", title: "Item 6", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-star", title: "Item 7", subtitle: "Ürün Açıklaması", onTap: onTap),
+            BodiesItem(imageName: "chips-water", title: "Item 8", subtitle: "Ürün Açıklaması", onTap: onTap)
+        ]
+    }
+
+    /// Convenience for previews/tests
+    static var previewAvatarItems: [BodiesItem] { avatarItems { _ in } }
 }

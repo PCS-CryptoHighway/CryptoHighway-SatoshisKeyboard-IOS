@@ -38,9 +38,7 @@ struct CryptoMarket: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
                     
-                    CoinAction{
-                        //MARK: Coin Action
-                    }
+                    CoinAction()
                     .padding(.top, normalizeHeight(16))
                     
                     HStack {
@@ -83,6 +81,11 @@ struct CryptoMarket: View {
                     .padding(.top, normalizeHeight(17))
                     .padding(.horizontal, normalizeWidth(16))
                     
+                    ActionButton {
+                        //MARK: Action Button
+                    }
+                    .padding(.top, normalizeWidth(12))
+                    
                     HStack{
                         UnderlineSegmentedPicker(selection: $orderSelection, items: ["Positions", "Orders", "Trades"])
                         
@@ -100,6 +103,7 @@ struct CryptoMarket: View {
 
                     }
                     .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeWidth(16))
                     
                     ScrollView(showsIndicators: false) {
                         PositionsCard()

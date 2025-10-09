@@ -8,11 +8,22 @@
 import SwiftUI
 
 struct AvatarCategory: View {
+    var name: String
+    @Binding var selected: Bool
+    var action: () -> Void
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+            action()
+        } label: {
+            ZStack{
+                RoundedRectangle(cornerRadius: normalize(2))
+                    .frame(width: normalizeWidth(112), height: normalizeHeight(28))
+                    .foregroundStyle(selected ? .colorSurfaceDark4 : .colorSurfaceDark)
+                
+                Text(name)
+                    .font(.dmSans(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark)
+            }
+        }
     }
-}
-
-#Preview {
-    AvatarCategory()
 }

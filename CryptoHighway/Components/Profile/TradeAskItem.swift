@@ -8,11 +8,29 @@
 import SwiftUI
 
 struct TradeAskItem: View {
+    var value: String
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+        HStack{
+            Text(value)
+                .font(.dmSans(normalize(16), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+            
+            Spacer()
+            
+            Button {
+                //MARK: CaretDownFill Action
+                action()
+            } label: {
+                Image("CaretDownFill")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
 
-#Preview {
-    TradeAskItem()
+        }
+        .padding(.horizontal, normalizeWidth(26))
+        .padding(.top, normalizeHeight(12))
+    }
 }

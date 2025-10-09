@@ -13,7 +13,7 @@ struct CryptoHighwayHeader: View {
         HStack{
             Image("cryptohighway")
                 .resizable()
-                .frame(width: normalizeWidth(24), height: normalizeHeight(24))
+                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
             
             Text(navigationTitle)
                 .font(.dmSans(20, weight: .medium))

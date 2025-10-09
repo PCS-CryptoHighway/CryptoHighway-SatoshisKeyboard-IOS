@@ -8,11 +8,21 @@
 import SwiftUI
 
 struct WalletItem: View {
+    var coinName: String
+    var balance: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack(spacing: normalizeWidth(8)){
+            Text(coinName)
+                .font(.dmSans(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+                .frame(width: normalizeWidth(40), alignment: .leading)
+              
+            Text(balance)
+                .font(.dmSans(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+            
+            Spacer()
+        }
+        .padding(.horizontal, normalizeWidth(26))
     }
-}
-
-#Preview {
-    WalletItem()
 }

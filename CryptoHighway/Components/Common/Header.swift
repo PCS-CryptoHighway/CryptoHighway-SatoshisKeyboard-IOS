@@ -8,11 +8,26 @@
 import SwiftUI
 
 struct Header: View {
+    var pageName: String
+    var avatarTapGesture: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack{
+            HStack{
+                Text(pageName)
+                    .font(.dmSans(normalize(22), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Spacer()
+                
+               Avatar(imageName: "human_1", width: 24, height: 24)
+                    .onTapGesture {
+                        avatarTapGesture()
+                    }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            Rectangle()
+                .frame(height: normalizeHeight(1))
+                .foregroundStyle(.colorBorder)
+        }
+        .padding(.top, normalizeHeight(12))
     }
-}
-
-#Preview {
-    Header()
 }

@@ -13,7 +13,9 @@ struct AvatarSelection: View {
     @State private var animalSelected = true
     @State private var humanSelected = false
     @State private var aiSelected = false
-    var action: () -> Void = {}
+    @Binding var username: String
+    @FocusState private var isFocused: Bool
+    @Binding var firstUserName: String
     
     var body: some View {
         HStack{
@@ -28,21 +30,37 @@ struct AvatarSelection: View {
         Image(selectedImage)
             .resizable()
             .frame(width: normalizeWidth(120), height: normalizeWidth(120))
+            .clipShape(Circle())
             .padding(.top, normalizeHeight(8))
         
         HStack {
-            Text("Cryptohighway")
-                .font(.dmSans(normalize(16), weight: .medium))
+            TextField("", text: $username, prompt: Text(firstUserName).font(.dmSans(normalize(16), weight: .bold)).foregroundStyle(.colorTextDark))
+                .font(.dmSans(normalize(16), weight: .bold))
+                .frame(width: normalizeWidth(172))
                 .foregroundStyle(.colorTextDark)
+                .autocapitalization(.none)
+                .textFieldStyle(.plain)
+                .multilineTextAlignment(.center)
+                .accentColor(.colorPrimary1)
+                .focused($isFocused)
             
             Button {
                 //MARK: Edit Username
+                isFocused.toggle()
             } label: {
                 Image("PencilSimpleLine")
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                     .foregroundStyle(.colorTextDark)
+            }
+        }
+        .onChange(of: username) { _, newValue in
+            // Limit to 20 characters, then remove all whitespace characters
+            let trimmed = String(newValue.prefix(20))
+            let filtered = trimmed.filter { !$0.isWhitespace }
+            if username != filtered {
+                username = filtered
             }
         }
         .padding(.top, normalizeHeight(8))
@@ -75,14 +93,5 @@ struct AvatarSelection: View {
         
         ImageGridView(imageName: $selectedName, selectedImage: $selectedImage)
             .padding(.top, normalizeHeight(22))
-        
-        CustomButton(title: "Continue", bgColor: .colorPrimary1, textColor: .colorSurfaceDark) {
-            action()
-        }
-        .padding(.top, normalizeHeight(22))
     }
-}
-
-#Preview {
-    AvatarSelection()
 }

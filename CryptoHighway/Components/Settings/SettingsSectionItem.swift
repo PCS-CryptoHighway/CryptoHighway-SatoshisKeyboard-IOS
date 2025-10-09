@@ -8,11 +8,36 @@
 import SwiftUI
 
 struct SettingsSectionItem: View {
+    var title: String
+    var subtitle: String?
+    var imageName: String?
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+        Button {
+            //MARK: Action
+            action()
+        } label: {
+            HStack{
+                Text(title)
+                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                
+                Spacer()
+                
+                Text(subtitle ?? "")
+                    .font(.dmSans(normalize(16), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+                if imageName != nil {
+                    Image(imageName!)
+                        .resizable()
+                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                }
+                Image("CaretRight")
+                    .resizable()
+                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+        }
 
-#Preview {
-    SettingsSectionItem()
+    }
 }

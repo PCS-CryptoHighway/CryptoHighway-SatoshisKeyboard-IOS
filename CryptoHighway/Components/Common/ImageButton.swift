@@ -8,8 +8,17 @@
 import SwiftUI
 
 struct ImageButton: View {
+    var imageName: String = "cekic_icon"
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+            action()
+        } label: {
+            Image(imageName)
+                .resizable()
+                .frame(width: normalizeWidth(72), height: normalizeWidth(72))
+        }
+
     }
 }
 

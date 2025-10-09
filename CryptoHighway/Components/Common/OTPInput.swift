@@ -23,7 +23,7 @@ struct OTPInput: View {
                 .focused($focused)
                 .frame(width: 1, height: 1)
                 .opacity(0.01)
-                .onChange(of: code) { newValue in
+                .onChange(of: code) { _, newValue in
                     let filtered = newValue.filter { $0.isNumber }
                     let trimmed = String(filtered.prefix(length))
                     if trimmed != code { code = trimmed }

@@ -8,11 +8,31 @@
 import SwiftUI
 
 struct LimitMarketPicker: View {
+    let items: [String]
+    @Binding var selection: Int
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack(spacing: 0) {
+            ForEach(items.indices, id: \.self) { i in
+                let isSelected = (i == selection)
+                Button {
+                    if selection != i {
+                        selection = i
+                    }
+                } label: {
+                    Text(items[i])
+                        .font(.dmSans(normalize(8), weight: .regular))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(.vertical, normalizeHeight(2))
+                        .padding(.horizontal, normalizeWidth(25))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(4))
+                                .fill(isSelected ? Color.colorSurfaceDark4  : Color.clear)
+                        )
+                }
+                .buttonStyle(.plain)
+                .animation(.spring(response: 0.22, dampingFraction: 0.9), value: selection)
+            }
+        }
     }
-}
-
-#Preview {
-    LimitMarketPicker()
 }

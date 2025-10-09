@@ -1,18 +1,25 @@
-//
-//  CryptoMarketViewModel.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 17.09.2025.
-//
+import Foundation
+import Combine
 
-import SwiftUI
-
-struct CryptoMarketViewModel: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+class CryptoMarketViewModel: ObservableObject {
+    @Published var candles: [Candle] = []
+    private let svc = BinanceService()
+    
+    init() {
+        loadData()
     }
-}
-
-#Preview {
-    CryptoMarketViewModel()
+    
+    func loadData() {
+        svc.fetchKlines(symbol: "ETHUSDT", interval: "5m", limit: 200) { [weak self] result in
+            DispatchQueue.main.async {
+                switch result {
+                case .success(let candles):
+                    self?.candles = candles
+                    print("candles", candles.count)
+                case .failure(let e):
+                    print("err", e)
+                }
+            }
+        }
+    }
 }

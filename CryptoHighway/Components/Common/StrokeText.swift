@@ -8,11 +8,16 @@
 import SwiftUI
 
 struct StrokeText: View {
+    var text: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text(text)
+            .font(.dmSans(normalize(14), weight: .regular))
+            .foregroundStyle(.colorTextDark)
+            .padding(.vertical, normalizeHeight(8))
+            .padding(.horizontal, normalizeWidth(48))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .stroke(Color.white, lineWidth: 1)
+            )
     }
-}
-
-#Preview {
-    StrokeText()
 }

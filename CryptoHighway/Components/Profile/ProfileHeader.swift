@@ -8,11 +8,47 @@
 import SwiftUI
 
 struct ProfileHeader: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    var username: String
+    var gearButton: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        VStack {
+            HStack {
+                Avatar(
+                    imageName: "human_1",
+                    width: 24,
+                    height: 24
+                )
+                .onTapGesture {
+                    router.pushAccountInfo()
+                }
+                
+                Text(username)
+                    .font(.dmSans(normalize(22), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .onTapGesture {
+                        router.pushAccountInfo()
+                    }
+                
+                Spacer()
+                
+                Button {
+                    gearButton()
+                } label: {
+                    Image("GearSix")
+                        .resizable()
+                        .renderingMode(.template)
+                        .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                        .foregroundStyle(.colorTextDark)
+                }
+
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            Rectangle()
+                .frame(height: normalizeHeight(1))
+                .foregroundStyle(.colorBorder)
+        }
+        .padding(.top, normalizeHeight(12))
     }
 }
 
-#Preview {
-    ProfileHeader()
-}

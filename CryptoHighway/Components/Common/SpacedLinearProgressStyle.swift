@@ -7,12 +7,28 @@
 
 import SwiftUI
 
-struct SpacedLinearProgressStyle: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+struct SpacedLinearProgressStyle: ProgressViewStyle {
+    var height: CGFloat = normalizeHeight(4)
+    var spacing: CGFloat = 4
+    var filledColor: Color = .colorPrimary1
+    var backgroundColor: Color = .colorSurfaceDark
+    
+    func makeBody(configuration: Configuration) -> some View {
+        GeometryReader { geo in
+            let progress = configuration.fractionCompleted ?? 0
+            let totalWidth = geo.size.width
+            let filledWidth = totalWidth * progress
+            let remainingWidth = totalWidth - filledWidth
+            
+            HStack(spacing: spacing) {
+                RoundedRectangle(cornerRadius: normalize(2))
+                    .fill(filledColor)
+                    .frame(width: filledWidth, height: height)
+                RoundedRectangle(cornerRadius: normalize(2))
+                    .fill(backgroundColor)
+                    .frame(width: remainingWidth, height: height)
+            }
+        }
+        .frame(height: height)
     }
-}
-
-#Preview {
-    SpacedLinearProgressStyle()
 }

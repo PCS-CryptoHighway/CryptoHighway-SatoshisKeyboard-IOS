@@ -18,8 +18,6 @@ struct CreateAccount: View {
     var createNewAccount: String = "Create new account"
     var namePlaceHolder: String = "Name"
     var emailPlaceHolder: String = "Email or phone"
-    var passwordPlaceHolder: String = "Password"
-    var confirmPasswordPlaceHolder: String = "Confirm password"
     var createYourAccount: String = "Create Your Account"
     
     var body: some View {
@@ -45,9 +43,13 @@ struct CreateAccount: View {
                     
                     CustomButton(title: createYourAccount){
                         router.verifyEmail = email
-                        router.onVerifyEmail()
+                        router.createName = name
+                        router.createEmail = email
+                        router.onCreatePassword()
                     }
-                        .padding(.top, normalizeHeight(66))
+                    .padding(.top, normalizeHeight(66))
+                    .disabled(email.isEmpty || name.isEmpty)
+                    .opacity(email.isEmpty || name.isEmpty ? 0.5 : 1)
                     
                     orText()
                         .padding(.top, normalizeHeight(20))
@@ -55,9 +57,9 @@ struct CreateAccount: View {
                     AppleAndGoogleSquare(
                         appleAction: {
                             router.onSignInWithApple()
-                    }, googleAction: {
-                        router.onSignInWithGoogle()
-                    })
+                        }, googleAction: {
+                            router.onSignInWithGoogle()
+                        })
                     .padding(.top, normalizeHeight(26))
                     
                     FooterButton(firstText: "Don't you have an account?", secondText: "Sign In", action: {

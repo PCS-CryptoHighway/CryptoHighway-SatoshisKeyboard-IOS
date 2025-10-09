@@ -8,11 +8,21 @@
 import SwiftUI
 
 struct ArrowLeft: View {
+    var action: (() -> Void)
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack{
+            Button {
+               action()
+            } label: {
+                Image("ArrowLeft")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                    .foregroundStyle(.colorTextDark)
+            }
+            Spacer()
+        }
+
     }
 }
 
-#Preview {
-    ArrowLeft()
-}

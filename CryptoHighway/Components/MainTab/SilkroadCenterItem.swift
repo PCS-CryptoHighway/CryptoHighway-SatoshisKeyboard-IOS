@@ -6,13 +6,24 @@
 //
 
 import SwiftUI
-
 struct SilkroadCenterItem: View {
+    let icon: String
+    let mode: MainTabView.SuiteMode
+    let isMenuPresented: Bool
+    
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack {
+            Circle()
+                .fill(isMenuPresented ?  Color.colorTextDark : mode == .gaming ? Color.colorPrimary1 : Color.colorPrimary2)
+                .frame(width: normalizeWidth(56), height: normalizeWidth(56))
+            
+            Image(isMenuPresented ? "X" : icon)
+                .resizable()
+                .renderingMode(.template)
+                .scaledToFit()
+                .frame(width: isMenuPresented ? normalizeHeight(16) : normalizeWidth(32), height: isMenuPresented ? normalizeHeight(16) : normalizeHeight(32))
+                .foregroundStyle(.colorBackgroundDark)
+        }
+        .offset(y: -normalizeHeight(26))
     }
-}
-
-#Preview {
-    SilkroadCenterItem()
 }

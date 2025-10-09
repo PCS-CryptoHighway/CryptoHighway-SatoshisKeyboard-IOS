@@ -13,16 +13,26 @@ struct Silkroad: View {
     @State private var selectedSearchIndex: Int = 0
     @State private var searchText : String = ""
     @State private var showBuyItem: Bool = false
+    @State private var showSearch: Bool = false
     @State private var bidAskText: String = ""
     @State private var sort: String = ""
+    @State private var note: String = ""
     
     var pageName: String = "Silkroad"
     var items: [String] = ["PCS", "USD", "Items"]
     
     @StateObject private var vm = StoreItemsViewModel()
     @StateObject private var caravanViewModel = CaravanViewModel()
+    @StateObject private var userViewModel = UserViewModel()
     @State private var selectedItem: StoreItem? = nil
     @State private var caravanIndex: Int? = 1
+    @State private var showInventory: Bool = false
+    @State private var openMerchantItem: UserItem?
+    @State private var price: String = ""
+    @State private var quantity: String = "1"
+    @State private var total: String = ""
+    @State private var openMerchantNote: String = ""
+    @State private var showSuccessSheet: Bool = false
     
     var body: some View {
         GeometryReader{ geo in
@@ -66,89 +76,116 @@ struct Silkroad: View {
                                         spacing: normalizeWidth(25)
                                     ) { item in
                                         ItemsBuyCard(item: item)
-                                    }                                }
+                                    }
+                                }
                             }
                             .padding(.top, normalizeHeight(12))
                             
                             PageTitle(title: "Merchant", colors: [.colorTextDark])
                                 .padding(.top, normalizeHeight(35))
                             
-                            MerchantSearch(searchText: $searchText, sort: $sort)
+                            MerchantSearchFilter(
+                                selectedSearchIndex: $selectedSearchIndex,
+                                sort: $sort,
+                                showSearch: $showSearch,
+                                searchText: $searchText
+                            )
                                 .padding(.horizontal, normalizeWidth(16))
                             
-                            MerchantSearchFilter(selectedSearchIndex: $selectedSearchIndex)
-                                .padding(.horizontal, normalizeWidth(16))
-                            
-                            MerchantItems(searchText: $searchText, sort: $sort , selectedItem: $selectedItem) {
-                                withAnimation { showBuyItem = true }
-                            }
+                            MerchantItems(
+                                vm: vm,
+                                searchText: $searchText,
+                                sort: $sort,
+                                selectedItem: $selectedItem
+                            )
                         }
-                        .padding(.top, normalizeHeight(26))
-                        
-                        
-                        Spacer()
                     }
                     
-                    Button {
-                        //
-                    } label: {
-                        Image("PlusIcon")
-                            .resizable()
-                            .renderingMode(.template)
-                            .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                            .foregroundStyle(.colorBackgroundDark)
-                            .background(
-                                Circle()
-                                    .frame(width: normalizeWidth(40), height: normalizeWidth(40))
-                                    .foregroundStyle(.colorPrimary1)
-                            )
-                    }
-                    .padding()
+                    
+                    Spacer()
                 }
-                .allowsHitTesting(!showBuyItem)
-                .blur(radius: showBuyItem ? 2 : 0)
-                .animation(.spring(response: 0.35, dampingFraction: 0.9, blendDuration: 0), value: showBuyItem)
                 
-                if showBuyItem, let item = selectedItem {
-                    BuyItemModal(
-                        bidAskText: $bidAskText,
-                        itemText: item.name,
-                        itemPrice: item.price,
-                        itemCurrency: item.currency,
-                        description: item.description
-                    ) {
-                        // MARK: Buy Item action with `item`
-                        if !bidAskText.isEmpty {
-                            vm.bidStoreItem(id: item.id, bid: bidAskText){
-                                showBuyItem = false
-                            }
-                        }else{
-                            vm.buyStoreItem(id: item.id){
-                                showBuyItem = false
-                            }
+                FloatingPlusButton(color: .colorPrimary1, action: {
+                    showInventory = true
+                })
+                .padding()
+            }
+        }
+        .onTapGesture {
+            withAnimation {
+                showSearch = false
+            }
+        }
+        .onAppear {
+            caravanViewModel.getCurrentCaravanRotation()
+            caravanIndex = 0
+        }
+        .sheet(isPresented: $showInventory) {
+            CreateStoreItem(vm: userViewModel) {selected in
+                openMerchantItem = selected
+                showInventory = false
+            }
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $openMerchantItem) { item in
+            OpenMerchant(
+                item: item,
+                price: $price,
+                quantity: $quantity,
+                total: $total,
+                note: $openMerchantNote,
+                cancelAction: {
+                    //Close OpenMerchantSheet
+                    openMerchantItem = nil
+                },
+                listForSaleAction: {
+                    vm.createStoreItem(userItemId: item.id, price: price, quantity: Int(quantity), note: openMerchantNote) {
+                        openMerchantItem = nil
+                        vm.refreshItems(searchText: searchText, sort: sort)
+                        showSuccessSheet = true
+                    }
+                }
+            )
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(item: $selectedItem) { item in
+            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+                DeleteItemSheet {
+                    vm.deleteStoreItem(id: item.id) {
+                        selectedItem = nil
+                        vm.getStoreItems()
+                    }
+                }
+                .presentationDragIndicator(.visible)
+            }else{
+                BuyItemModal(bidAskText: $bidAskText, itemText: item.name, itemPrice: item.price, itemCurrency: item.currency, description: item.description, note: $note) {
+                    if !bidAskText.isEmpty {
+                        vm.bidStoreItem(id: item.id, bid: bidAskText){
+//                            showBuyItem = false
+                            selectedItem = nil
                         }
-                        
+                    }else{
+                        vm.buyStoreItem(id: item.id){
+                            selectedItem = nil
+                            vm.getStoreItems()
+                        }
                     }
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-                    .zIndex(1)
+                    
                 }
-                
+                .presentationDragIndicator(.visible)
             }
-            .onTapGesture {
-                if showBuyItem {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.9, blendDuration: 0)) {
-                        showBuyItem = false
-                    }
-                }
-            }
-            .onAppear {
-                caravanViewModel.getCurrentCaravanRotation()
-                caravanIndex = 0
-            }
-            
+        }
+        .sheet(isPresented: $showSuccessSheet) {
+            Image_TextSheet(
+                imageName: "success-2",
+                text: "Item listed successfully!"
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
         }
     }
 }
+
 
 #Preview {
     Silkroad()

@@ -8,8 +8,63 @@
 import SwiftUI
 
 struct DeleteItemSheet: View {
+    @Environment(\.dismiss) private var dismiss
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack{
+            Color.colorSurfaceDark
+                .ignoresSafeArea()
+            
+            VStack{
+                Text("Delete Listing?")
+                    .font(.dmSans(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(24))
+                
+                Text("This will remove your listing from the market.\n You can’t undo this action.")
+                    .font(.dmSans(normalize(12), weight: .semibold))
+                    .foregroundStyle(.colorTextMutedDark)
+                    .padding(.top, normalizeHeight(24))
+                    .multilineTextAlignment(.center)
+                
+                HStack{
+                    Button {
+                        //MARK: Cancel
+                        dismiss()
+                    } label: {
+                        Text("Cancel")
+                            .font(.dmSans(normalize(16), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .padding(.vertical, normalizeHeight(10))
+                            .frame(width: normalizeWidth(140))
+                            .padding(.horizontal, normalizeHeight(10))
+                            .background(Color.colorSurfaceDark4)
+                            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
+                    }
+                    
+                    Spacer()
+                    
+                    Button {
+                        //MARK: Delete
+                        action()
+                    } label: {
+                        Text("Delete")
+                            .font(.dmSans(normalize(16), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .padding(.vertical, normalizeHeight(10))
+                            .frame(width: normalizeWidth(140))
+                            .padding(.horizontal, normalizeHeight(10))
+                            .background(Color.colorPrimary1)
+                            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
+                    }
+
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(24))
+                
+            }
+        }
+        .presentationDetents([.height(normalizeHeight(212))])
     }
 }
 

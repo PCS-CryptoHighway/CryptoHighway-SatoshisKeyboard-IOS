@@ -8,11 +8,12 @@
 import SwiftUI
 
 struct PageTitle: View {
+    var title: String
+    var colors: [Color] = []
+    var horizontal: Bool = false
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text(title)
+            .font(.dmSans(normalize(16), weight: .semibold))
+            .foregroundStyle(LinearGradient(colors: colors, startPoint: horizontal ? .leading : .top, endPoint: horizontal ? .trailing : .bottom))
     }
-}
-
-#Preview {
-    PageTitle()
 }

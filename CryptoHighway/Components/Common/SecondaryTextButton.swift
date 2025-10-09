@@ -8,11 +8,25 @@
 import SwiftUI
 
 struct SecondaryTextButton: View {
+    var text: String
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+            //MARK: Buy Action
+            action()
+        } label: {
+            Text(text)
+                .foregroundStyle(.colorBackgroundDark)
+                .font(.dmSans(normalize(16), weight: .bold))
+                .lineLimit(1)
+                .frame(width: normalizeWidth(90))
+                .padding(.horizontal, normalizeWidth(10))
+                .padding(.vertical, normalizeWidth(7))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .foregroundStyle(.colorPrimary2)
+                )
+        }
     }
 }
 
-#Preview {
-    SecondaryTextButton()
-}

@@ -12,13 +12,14 @@ struct CustomPasswordInput: View {
     @FocusState private var isFocused: Bool
     var placeholder: String = "Password"
     var leftIconName: String = "LockKey"
+    var error: Bool = false
 
     @State private var isSecure: Bool = true
 
     var body: some View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(8))
-                .stroke(!isFocused ? Color.colorTextMutedDark : Color.colorPrimary1, lineWidth: 1)
+                .stroke(error ? Color.colorError : (!isFocused ? Color.colorTextMutedDark : Color.colorPrimary1), lineWidth: 1)
                 .frame(height: normalizeHeight(60))
 
             HStack(spacing: normalizeWidth(8)) {

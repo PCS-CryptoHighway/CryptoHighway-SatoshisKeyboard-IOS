@@ -8,11 +8,28 @@
 import SwiftUI
 
 struct EditItem: View {
+    var title: String
+    var info: String
+    var imageName: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack{
+            Text(title)
+                .font(.dmSans(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextMutedDark2)
+            Spacer()
+            
+            Text(info)
+                .font(.dmSans(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+            Button {
+                //MARK: Action
+            } label: {
+                Image(imageName)
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+        }
     }
-}
-
-#Preview {
-    EditItem()
 }

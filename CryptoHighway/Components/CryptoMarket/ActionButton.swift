@@ -8,8 +8,23 @@
 import SwiftUI
 
 struct ActionButton: View {
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+           //coin action
+            action()
+        } label: {
+            Text("Action")
+                .font(.dmSans(normalize(14), weight: .semibold))
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.vertical, normalizeHeight(7))
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(7))
+                        .foregroundStyle(.colorPrimary2)
+                )
+        }
+        .padding(.horizontal, normalizeWidth(16))
     }
 }
 

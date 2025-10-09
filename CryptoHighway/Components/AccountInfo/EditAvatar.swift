@@ -8,11 +8,28 @@
 import SwiftUI
 
 struct EditAvatar: View {
+    var editAction: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        ZStack(alignment: .bottomTrailing) {
+            Avatar(imageName: "human_1", width: 60, height: 60)
+            
+            Button {
+                //MARK: Edit Button
+                editAction()
+            } label: {
+                Image("edit")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(6), height: normalizeWidth(6))
+                    .foregroundStyle(.colorSurfaceDark4)
+                    .background(
+                        Circle()
+                            .frame(width: normalizeWidth(12), height: normalizeWidth(12))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    )
+                    .padding(.bottom, normalizeHeight(5))
+                    .padding(.trailing, normalizeWidth(5))
+            }
+        }
     }
-}
-
-#Preview {
-    EditAvatar()
 }

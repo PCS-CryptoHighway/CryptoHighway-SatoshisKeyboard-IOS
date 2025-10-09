@@ -9,6 +9,8 @@ import SwiftUI
 
 struct CustomButton: View {
     var title: String = "Button"
+    var bgColor: Color = .colorSurfaceDark
+    var textColor: Color = .colorTextDark
     var action: () -> Void = {}
     var body: some View {
         Button {
@@ -17,11 +19,11 @@ struct CustomButton: View {
             ZStack{
                 RoundedRectangle(cornerRadius: normalize(8))
                     .frame(width: normalizeWidth(350), height: normalizeHeight(60))
-                    .foregroundStyle(.colorSurfaceDark)
+                    .foregroundStyle(bgColor)
                 
                 Text(title)
                     .font(.dmSans(16, weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(textColor)
             }
         }
     }

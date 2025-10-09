@@ -8,11 +8,19 @@
 import SwiftUI
 
 struct UnderlineButton: View {
-    var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+    var text: String
+    var action: () -> Void = { }
 
-#Preview {
-    UnderlineButton()
+    var body: some View {
+        Button {
+            //MARK: See All Button
+            action()
+        } label: {
+            Text(text)
+                .font(.dmSans(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark)
+                .underline()
+        }
+        .padding(.bottom, normalizeHeight(6))
+    }
 }

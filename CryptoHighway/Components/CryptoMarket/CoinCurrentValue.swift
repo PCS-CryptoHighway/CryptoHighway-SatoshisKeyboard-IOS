@@ -8,8 +8,17 @@
 import SwiftUI
 
 struct CoinCurrentValue: View {
+    var currentValue: String = "$118.000"
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Text(currentValue)
+            .font(.dmSans(normalize(12), weight: .regular))
+            .foregroundStyle(.colorTextDark)
+            .padding(.vertical, normalizeHeight(2))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(4))
+                    .foregroundStyle(.colorSurfaceDark4)
+                    .frame(width: normalizeWidth(140))
+            )
     }
 }
 

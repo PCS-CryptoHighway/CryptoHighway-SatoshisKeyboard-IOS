@@ -8,11 +8,47 @@
 import SwiftUI
 
 struct AccountInfoItem: View {
+    var imageName: String
+    var title: String
+    var subtitle: String?
+    var buttonImageName: String 
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        HStack{
+            Image(imageName)
+                .resizable()
+                .renderingMode(.template)
+                .frame(width: normalizeWidth(18), height: normalizeWidth(18))
+                .foregroundStyle(.colorTextDark)
+            
+            Text(title)
+                .font(.dmSans(normalize(16), weight: .regular))
+                .foregroundStyle(.colorTextDark)
+            
+            Spacer()
+            
+            Text(subtitle ?? "")
+                .font(.dmSans(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+            
+            Button {
+                //MARK: Caret Right
+            } label: {
+                Image(buttonImageName)
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+            
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.bottom, normalizeHeight(8))
+        .overlay(alignment: .bottom){
+            Rectangle()
+                .frame(height: 1)
+                .foregroundColor(.colorTextMutedDark2)
+                .padding(.horizontal, normalizeWidth(16))
+        }
     }
 }
 
-#Preview {
-    AccountInfoItem()
-}

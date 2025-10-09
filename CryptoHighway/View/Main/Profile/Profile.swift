@@ -1,0 +1,117 @@
+//
+//  Profile.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 1.10.2025.
+//
+
+import SwiftUI
+
+struct Profile: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    @State private var solanaWalletSection: ProfileItem.Section = .wallet
+    @State private var solanaWalletExpanded = false
+    @State private var walletSection: ProfileItem.Section = .wallet
+    @State private var walletExpanded = false
+    @State private var tradeAskSection: ProfileItem.Section = .tradeAsk
+    @State private var tradeAskExpanded = false
+    @State private var inventorySection: ProfileItem.Section = .inventory
+    @State private var inventoryExpanded = false
+    @State private var friendsExpanded = false
+    @State private var imageSelectionNumber = 0
+    var body: some View {
+        GeometryReader{ geo in
+            ZStack{
+                Color.colorBackgroundDark
+                    .ignoresSafeArea()
+                
+                VStack(spacing: 0){
+                    ProfileHeader(username: "The_Reader") {
+                        router.pushSettings()
+                    }
+                    
+                    ScoreHeading()
+                    
+                    ScrollView(showsIndicators: false){
+                        ProfileItem(
+                            itemImageName: "Link",
+                            itemTitle: "Connect Wallet",
+                            buttonVisible: true,
+                            onAttach: {
+                                //MARK:
+                            },
+                            isExpanded: $solanaWalletExpanded,
+                            section: $solanaWalletSection,
+                            imageSelectionNumber: $imageSelectionNumber,
+                            onTapAction: {
+                                //MARK:
+                            }
+                        )
+                        .padding(.top, normalizeHeight(16))
+                        
+                        //MARK: Wallet
+                        ProfileItem(
+                            itemImageName: "Wallet",
+                            itemTitle: "0.00004 BTC",
+                            buttonVisible: false,
+                            isExpanded: $walletExpanded,
+                            section: $walletSection,
+                            imageSelectionNumber: $imageSelectionNumber,
+                            onTapAction: {
+                                router.pushWallet()
+                            }
+                        )
+                        .padding(.top, normalizeHeight(12))
+                        
+                        //MARK: Trade / Ask
+                        ProfileItem(
+                            itemImageName: "CalendarBlank",
+                            itemTitle: "Trade / Ask",
+                            buttonVisible: false,
+                            isExpanded: $tradeAskExpanded,
+                            section: $tradeAskSection,
+                            imageSelectionNumber: $imageSelectionNumber,
+                            onTapAction: {
+                                //MARK: Navigate to Trade
+                                router.pushTrade()
+                            }
+                        )
+                        .padding(.top, normalizeHeight(12))
+                        
+                        //MARK: Inventory
+                        ProfileItem(
+                            itemImageName: "Storefront",
+                            itemTitle: "Inventory",
+                            buttonVisible: false,
+                            isExpanded: $inventoryExpanded,
+                            section: $inventorySection,
+                            imageSelectionNumber: $imageSelectionNumber,
+                            onTapAction: {
+                                router.pushInventory()
+                            }
+                        )
+                        .padding(.top, normalizeHeight(12))
+                        
+                        ProfileItem(
+                            itemImageName: "Users",
+                            itemTitle: "Friends",
+                            buttonVisible: false,
+                            isExpanded: $friendsExpanded,
+                            section: $inventorySection,
+                            imageSelectionNumber: $imageSelectionNumber,
+                            onTapAction: {
+                                router.pushInventory()
+                            }
+                        )
+                        .padding(.top, normalizeHeight(12))
+                    }
+                    Spacer()
+                }
+            }
+        }
+    }
+}
+
+#Preview {
+    Profile()
+}

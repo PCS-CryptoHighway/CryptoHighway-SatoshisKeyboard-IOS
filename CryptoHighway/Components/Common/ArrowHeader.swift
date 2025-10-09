@@ -8,11 +8,47 @@
 import SwiftUI
 
 struct ArrowHeader: View {
+    @EnvironmentObject private var router: MainFlowRouter
+    var title: String
+    var action: () -> Void = {}
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
-    }
-}
+        HStack{
+            Button {
+                //MARK: Router pop
+                router.pop()
+            } label: {
+                Image("ArrowLeft")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                    .foregroundStyle(.colorTextDark)
+            }
+            
+            Text(title)
+                .font(.dmSans(normalize(22), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            
+            Spacer()
+            
+            Button {
+                //MARK: User Circle Gear
+                action()
+            } label: {
+                Image("UserCircleGear")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                    .foregroundStyle(.colorTextDark)
+            }
 
-#Preview {
-    ArrowHeader()
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.bottom, normalizeHeight(12))
+        .overlay(alignment: .bottom){
+            Rectangle()
+                .frame(height: normalizeHeight(1))
+                .foregroundStyle(.colorSurfaceDark)
+        }
+        .padding(.top, normalizeHeight(12))
+    }
 }

@@ -8,11 +8,17 @@
 import SwiftUI
 
 struct CloseBearBullButton: View {
+    var action: () -> Void = { }
+    var text: String
     var body: some View {
-        Text(/*@START_MENU_TOKEN@*/"Hello, World!"/*@END_MENU_TOKEN@*/)
+        Button {
+            //
+            action()
+        } label: {
+            Text(text)
+                .font(.dmSans(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+        }
     }
 }
 
-#Preview {
-    CloseBearBullButton()
-}

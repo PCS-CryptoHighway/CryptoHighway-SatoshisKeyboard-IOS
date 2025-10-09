@@ -6,3 +6,117 @@
 //
 
 import Foundation
+import Combine
+
+//MARK: Get Store Items Response
+struct GetStoreItemsResponse: Decodable {
+    let data: [StoreItem]?
+    let limit: Int?
+    let cursor: String?
+}
+
+private struct EmptyRequestBody: Encodable {}
+
+//MARK: Buy Store Items Response
+struct EmptyResponseBody: Decodable {}
+
+//MARK: Bid Store Item Request
+struct BidStoreItemRequest: Encodable {
+    let bid: String
+}
+
+//MARK: Bid Store Item Response
+struct BidStoreItemResponse: Decodable {
+    let data: BidStoreItem
+}
+
+//MARK: Get User Store Bids
+struct GetUserStoreBidsResponse: Decodable {
+    let data: [BidStoreItem]?
+    let limit: Int?
+    let cursor: String?
+}
+
+//MARK: Create Store Item Request
+struct CreateStoreItemRequest: Encodable {
+    let userItemId: String
+    let price: String
+    let quantity: Int?
+    let note: String?
+}
+
+//MARK: Create Store Item Response
+struct CreateStoreItemResponse: Decodable {
+    let data: StoreItem?
+}
+
+final class StoreItemsService {
+    static let shared = StoreItemsService()
+    private let client = APIClient()
+    private init () {}
+    
+    ///GET STORE ITEMS
+    func getStoreItems(limit: Int, bearerToken: String, cursor: String? = nil, searchText: String? = nil, sort: String? = nil) -> AnyPublisher<GetStoreItemsResponse, APIError> {
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit))
+        ]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        if let searchText, !searchText.isEmpty {
+            queryItems.append(URLQueryItem(name: "search", value: searchText))
+        }
+        if let sort, !sort.isEmpty {
+            queryItems.append(URLQueryItem(name: "sort", value: "price:\(sort)"))
+        }
+        
+        let endpoint = Endpoint(path: "/store/items", method: .GET, queryItems: queryItems)
+        
+        // Pass a typed `nil` so the compiler can infer RequestBody without sending a body
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: [
+            "Authorization": "Bearer \(bearerToken)"
+        ])
+    }
+    
+    ///BUY STORE ITEMS
+    func buyStoreItem(id: String, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError> {
+        let endpoint = Endpoint(path: "/store/items/\(id)/purchase", method: .POST)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    ///BID STORE ITEM
+    func bidStoreItem(id: String,bid: String, bearerToken: String) -> AnyPublisher<BidStoreItemResponse, APIError> {
+        let endpoint = Endpoint(path: "/store/items/\(id)/bid", method: .POST)
+        let body = BidStoreItemRequest(bid: bid)
+        
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    ///GET USER STORE BIDS
+    func getUserStoreBids(limit: Int, bearerToken: String, cursor: String? = nil, userId: String) -> AnyPublisher<GetUserStoreBidsResponse, APIError>{
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit))
+        ]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        
+        let endpoint = Endpoint(path: "/users/\(userId)/store/bids", method: .GET, queryItems: queryItems)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    ///DELETE STORE ITEM
+    func deleteStoreItem(id: String, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError>{
+        let endpoint = Endpoint(path: "/store/items/\(id)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    ///CREATE STORE ITEM
+    func createStoreItem(bearerToken: String, userItemId: String, price: String, quantity: Int?, note: String?) -> AnyPublisher<CreateStoreItemResponse, APIError>{
+        let endpoint = Endpoint(path: "/store/items", method: .POST)
+        let body = CreateStoreItemRequest(userItemId: userItemId, price: price, quantity: quantity, note: note)
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+}
