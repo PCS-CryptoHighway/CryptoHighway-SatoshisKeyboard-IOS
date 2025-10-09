@@ -11,6 +11,15 @@ struct StandardTabItem: View {
     let title: String
     let icon: String
     let isSelected: Bool
+    let mode: MainTabView.SuiteMode
+    
+    private var activeColor: Color {
+        if isSelected{
+            return mode == .crypto ? .colorPrimary2 : .colorPrimary1
+        }else{
+            return .colorTextDark
+        }
+    }
 
     var body: some View {
         VStack(spacing: 4) {
@@ -19,11 +28,11 @@ struct StandardTabItem: View {
                 .renderingMode(.template)
                 .scaledToFit()
                 .frame(width: normalizeWidth(24), height: normalizeHeight(24))
-                .foregroundStyle(isSelected ? Color.colorPrimary1 : Color.colorTextDark)
+                .foregroundStyle(activeColor)
 
             Text(title)
                 .font(.dmSans(normalize(12), weight: .regular))
-                .foregroundStyle(isSelected ? Color.colorPrimary1 : Color.colorTextDark)
+                .foregroundStyle(activeColor)
         }
         .frame(maxHeight: .infinity, alignment: .center)
     }

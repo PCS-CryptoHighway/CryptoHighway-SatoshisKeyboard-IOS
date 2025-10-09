@@ -88,14 +88,16 @@ struct TabButton: View {
             StandardTabItem(
                 title: tab.title,
                 icon: tab.icon,
-                isSelected: isSelected
+                isSelected: isSelected,
+                mode: mode
             )
             .frame(maxHeight: .infinity)
         } else {
             StandardTabItem(
                 title: tab.title,
                 icon: tab.icon,
-                isSelected: isSelected
+                isSelected: isSelected,
+                mode: mode
             )
             .frame(maxHeight: .infinity)
         }
