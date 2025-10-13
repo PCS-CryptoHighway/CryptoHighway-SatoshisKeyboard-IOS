@@ -216,7 +216,7 @@ fileprivate enum NaclUtil {
     private static let alphabet = Array("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
 
     static func encode(_ data: Data) -> String {
-        var bytes = [UInt8](data)
+        let bytes = [UInt8](data)
         var zeros = 0
         var i = 0
         while i < bytes.count && bytes[i] == 0 { zeros += 1; i += 1 }

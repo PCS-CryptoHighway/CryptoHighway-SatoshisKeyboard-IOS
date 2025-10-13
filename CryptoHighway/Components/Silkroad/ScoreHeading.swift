@@ -13,6 +13,7 @@ struct ScoreHeading: View {
     @Environment(\.suiteMode) private var currentMode: MainTabView.SuiteMode
     @StateObject private var vm = UserViewModel()
     @State private var onlineCount: Int = 0
+    var leaderBoardButton = false
     var cancellable: AnyCancellable?
     
     var body: some View {
@@ -27,6 +28,7 @@ struct ScoreHeading: View {
                 .onTapGesture {
                     router.pushLeaderBoard(from: currentMode)
                 }
+                .disabled(leaderBoardButton)
             
             Spacer()
             

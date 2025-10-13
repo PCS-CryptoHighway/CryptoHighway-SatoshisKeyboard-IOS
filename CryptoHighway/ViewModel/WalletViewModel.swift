@@ -64,7 +64,7 @@ final class WalletViewModel: ObservableObject {
                     break
                 case .failure(let error):
                     self.errorMessage = error.localizedDescription
-                    print(errorMessage)
+                    print(errorMessage ?? "Unknown error")
                 }
             } receiveValue: { [weak self] response in
                 guard let self = self else {return}

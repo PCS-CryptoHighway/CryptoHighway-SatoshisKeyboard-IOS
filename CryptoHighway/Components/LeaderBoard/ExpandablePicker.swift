@@ -17,6 +17,7 @@ struct ExpandablePicker: View {
     // --- DIŞARIDAN ALINACAK DEĞERLER ---
     let title: String
     let iconName: String
+    @Binding var iconVisibility: Bool
     let options: [PickerOption]
     
     // --- İÇ STATE ---
@@ -27,13 +28,13 @@ struct ExpandablePicker: View {
         VStack {
             
             HStack(spacing: normalizeWidth(8)) {
-                Image(iconName)
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                    .foregroundColor(.colorTextMutedDark2)
-                
-                
+                if iconVisibility {
+                    Image(iconName)
+                        .resizable()
+                        .renderingMode(.template)
+                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                        .foregroundColor(.colorTextMutedDark2)
+                }
                 
                 Text(title)
                     .font(.dmSans(normalize(14), weight: .bold))
@@ -59,7 +60,7 @@ struct ExpandablePicker: View {
                 
                 ForEach(options) { option in
                     Button {
-                       
+                        
                         option.action()
                         withAnimation { isExpanded = false }
                     } label: {
@@ -74,7 +75,7 @@ struct ExpandablePicker: View {
                         .overlay(alignment: .bottom){
                             Rectangle()
                                 .frame(height: 1)
-                                .foregroundStyle(.colorSurfaceDark) 
+                                .foregroundStyle(.colorSurfaceDark)
                         }
                     }
                     .padding(.horizontal, normalizeHeight(8))
@@ -95,21 +96,22 @@ struct ExpandablePicker: View {
 }
 
 #Preview {
-     var pickerOptions: [PickerOption] {
-            [
-                .init(title: "Daily", action: {
-                    print("Daily seçildi!")
-                    // Buraya Daily için yapılacak işlemi yazın
-                }),
-                .init(title: "Weekly", action: {
-                    print("Weekly seçildi!")
-                    // Buraya Weekly için yapılacak işlemi yazın
-                }),
-                .init(title: "Monthly", action: {
-                    print("Monthly seçildi!")
-                    // Buraya Monthly için yapılacak işlemi yazın
-                })
-            ]
-        }
-    ExpandablePicker(title: "Select Range", iconName: "Calendar", options: pickerOptions)
+    @Previewable @State var iconVisibility = false
+    var pickerOptions: [PickerOption] {
+        [
+            .init(title: "Daily", action: {
+                print("Daily seçildi!")
+                // Buraya Daily için yapılacak işlemi yazın
+            }),
+            .init(title: "Weekly", action: {
+                print("Weekly seçildi!")
+                // Buraya Weekly için yapılacak işlemi yazın
+            }),
+            .init(title: "Monthly", action: {
+                print("Monthly seçildi!")
+                // Buraya Monthly için yapılacak işlemi yazın
+            })
+        ]
+    }
+    ExpandablePicker(title: "Select Range", iconName: "Calendar", iconVisibility: $iconVisibility, options: pickerOptions)
 }

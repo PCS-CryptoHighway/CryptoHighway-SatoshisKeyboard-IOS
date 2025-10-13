@@ -17,37 +17,59 @@ struct LeaderBoard: View {
             .init(title: "Daily", action: {
                 print("Daily Tapped")
                 selectRange = "Daily"
+                silkroadIconVisibility = false
+                cryptoIconVisibility = false
             }),
             .init(title: "Weekly", action: {
                 print("Weekly Tapped")
                 selectRange = "Weekly"
+                silkroadIconVisibility = false
+                cryptoIconVisibility = false
             }),
             .init(title: "Mounthly", action: {
                 print("Mounthly Tapped")
                 selectRange = "Mounthly"
+                silkroadIconVisibility = false
+                cryptoIconVisibility = false
             })
             
         ]
     }
     
     @State private var module: String = "Module"
-    private var moduleOptions: [PickerOption] {
+    @State private var silkroadIconVisibility: Bool = true
+    @State private var cryptoIconVisibility: Bool = true
+    private var silkroadModuleOptions: [PickerOption] {
         [
             .init(title: "MineRift", action: {
                 print("MineRift tapped")
                 module = "MineRift"
+                silkroadIconVisibility = false
             }),
             .init(title: "FightArena", action: {
                 print("FightArena tapped")
                 module = "FightArena"
+                silkroadIconVisibility = false
             }),
             .init(title: "Merge Fall", action: {
                 print("Merge Fall tapped")
                 module = "Merge Fall"
+                silkroadIconVisibility = false
             }),
             .init(title: "Market PNL", action: {
                 print("Market PNL tapped")
                 module = "Market PNL"
+                silkroadIconVisibility = false
+            })
+        ]
+    }
+    
+    private var cryptoModuleOptions: [PickerOption]{
+        [
+            .init(title: "CryptoMarket", action: {
+                print("CryptoMarket tapped")
+                module = "CryptoMarket"
+                cryptoIconVisibility = false
             })
         ]
     }
@@ -59,15 +81,14 @@ struct LeaderBoard: View {
                     .ignoresSafeArea()
                 
                 // ... Header ve ScoreHeading'den sonraki kod ...
-
+                
                 VStack(spacing: 0){
                     Header(pageName: "Leaderboard") {
                         router.pushProfile(from: source)
                     }
                     
-                    ScoreHeading()
+                    ScoreHeading(leaderBoardButton: true)
                     
-                    // ANA DEĞİŞİKLİK: Filtreler ve liste artık bir ZStack içinde
                     ZStack(alignment: .top) {
                         
                         // --- KATMAN 1: ALTTAKİ İÇERİK (LİSTE) ---
@@ -96,7 +117,7 @@ struct LeaderBoard: View {
                                     RankUserScore(rank: "2")
                                     RankUserScore(rank: "3")
                                 }
-
+                                
                             }
                             .background(Color.colorSurfaceDark2)
                             .padding(.bottom, normalizeHeight(35))
@@ -104,19 +125,21 @@ struct LeaderBoard: View {
                         }
                         .padding(.top, normalizeHeight(60))
                         
-
+                        
                         // --- KATMAN 2: ÜSTTEKİ FİLTRELER ---
                         HStack(alignment: .top){
                             ExpandablePicker(
                                 title: selectRange,
                                 iconName: "Calendar",
+                                iconVisibility: $silkroadIconVisibility,
                                 options: selectRangeOptions
                             )
                             
                             ExpandablePicker(
                                 title: module,
                                 iconName: "DiamondsFour",
-                                options: moduleOptions
+                                iconVisibility: $cryptoIconVisibility,
+                                options: source == .crypto ? cryptoModuleOptions : silkroadModuleOptions
                             )
                             Spacer()
                             Image(source == .crypto ? "cryptohighway" : "CaretDownFill")
@@ -136,8 +159,7 @@ struct LeaderBoard: View {
                         .padding(.horizontal, normalizeWidth(16))
                     }
                     
-                    // Spacer() en sonda, ana VStack'in içinde kalabilir
-                     Spacer()
+                    Spacer()
                 }
             }
         }
@@ -145,5 +167,5 @@ struct LeaderBoard: View {
 }
 
 #Preview {
-    LeaderBoard(source: .gaming)
+    LeaderBoard(source: .crypto)
 }
