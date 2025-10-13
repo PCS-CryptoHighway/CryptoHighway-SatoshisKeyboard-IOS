@@ -17,5 +17,18 @@ class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         let appCoordinator = AppCoordinator(window: window)
         self.appCoordinator = appCoordinator
         appCoordinator.start()
+        
+        // SceneDelegate.swift, willConnectTo içinde
+        _ = WalletLinkFlow.shared
+    }
+    
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url else {
+            print("Gelen URL alınamadı.")
+            return
+        }
+        
+        // Gelen URL'i, işlemesi için PhantomLinkManager'a gönder.
+        PhantomLinkManager.shared.handleCallback(url: url)
     }
 }

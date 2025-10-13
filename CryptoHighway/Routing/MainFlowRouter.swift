@@ -13,6 +13,7 @@ final class MainFlowRouter: ObservableObject {
         case inventory
         case settings
         case leaderBoard(source: SuiteMode)
+        case connectSolanaWallet
     }
     func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
     func pushAccountInfo() { path.append(Screen.accountInfo) }
@@ -21,6 +22,7 @@ final class MainFlowRouter: ObservableObject {
     func pushInventory() { path.append(Screen.inventory) }
     func pushSettings() { path.append(Screen.settings) }
     func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
+    func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
     
@@ -48,6 +50,9 @@ final class MainFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .leaderBoard(let source):
             LeaderBoard(source: source)
+                .navigationBarBackButtonHidden()
+        case .connectSolanaWallet:
+            ConnectSolanaWallet()
                 .navigationBarBackButtonHidden()
         }
     }

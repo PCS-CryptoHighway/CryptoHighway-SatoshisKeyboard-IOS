@@ -1,5 +1,5 @@
 {
-  "originHash" : "1c6e08f15c9dcabfd87aa93b618af4382540ca707541d933611efa998c6a2484",
+  "originHash" : "e13382ee69aac57d298c37e0d0f70b4f0fe73313e9c03d054fba5ed65cb90737",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -161,6 +161,15 @@
       "state" : {
         "revision" : "e3f69fd321d0c9fcdc16fb576a0cdd956675face",
         "version" : "1.31.0"
+      }
+    },
+    {
+      "identity" : "tweetnacl-swiftwrap",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/bitmark-inc/tweetnacl-swiftwrap.git",
+      "state" : {
+        "revision" : "f8fd111642bf2336b11ef9ea828510693106e954",
+        "version" : "1.1.0"
       }
     }
   ],

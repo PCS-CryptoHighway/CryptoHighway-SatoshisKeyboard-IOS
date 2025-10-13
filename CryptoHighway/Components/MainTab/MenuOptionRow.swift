@@ -9,6 +9,7 @@ import SwiftUI
 struct MenuOptionRow: View {
     let title: String
     let icon: String?
+    var lockIcon: String?
     let selected: Bool
     let action: () -> Void
    
@@ -29,6 +30,15 @@ struct MenuOptionRow: View {
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
                 Spacer()
+                
+                if lockIcon != nil {
+                    Image(lockIcon ?? "LockKey")
+                        .resizable()
+                        .renderingMode(.template)
+                        .scaledToFit()
+                        .frame(width: normalizeWidth(16), height: normalizeHeight(16))
+                        .foregroundStyle(.colorTextMutedDark)
+                }
             }
             .padding(.vertical, normalizeHeight(10))
             .padding(.horizontal, normalizeWidth(10))
@@ -39,4 +49,14 @@ struct MenuOptionRow: View {
         }
         .buttonStyle(.plain)
     }
+}
+
+#Preview {
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+        
+        MenuOptionRow(title: "CryptoHighway", icon: "cryptohighway",lockIcon: "LockKey", selected: false, action: {})
+    }
+
 }

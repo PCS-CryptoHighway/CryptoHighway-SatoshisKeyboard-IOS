@@ -12,7 +12,14 @@ struct UserWallet: Decodable, Identifiable{
     let userId: String
     let usdBalance: String
     let pcsBalance: String
-    let solanaWalletAddress: String?
+    let usdReserved: String
+    let pcsReserved: String
+    let solanaPublicKey: String?
+    let solanaProvider: String?
+    let solanaLinkStatus: String
+    let solanaLinkedAt: String?
+    let solanaRevokedAt: String?
+    let solanaRevokeReason: String?
     let createdAt: String
     let updatedAt: String
 }

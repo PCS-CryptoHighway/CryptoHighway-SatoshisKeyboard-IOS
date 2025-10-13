@@ -7,12 +7,10 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		0403DF8C2E7993D7004F645B /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0403DF8B2E7993D7004F645B /* LightweightCharts */; };
 		044341512E60931B00E8549E /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 044341502E60931B00E8549E /* FirebaseAuth */; };
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
-		04DE8EC82E8CFA7A0050872B /* SVGKit in Frameworks */ = {isa = PBXBuildFile; productRef = 04DE8EC72E8CFA7A0050872B /* SVGKit */; };
-		04DE8ECA2E8CFA7A0050872B /* SVGKitSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 04DE8EC92E8CFA7A0050872B /* SVGKitSwift */; };
+		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -45,11 +43,9 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				04DE8ECA2E8CFA7A0050872B /* SVGKitSwift in Frameworks */,
-				04DE8EC82E8CFA7A0050872B /* SVGKit in Frameworks */,
+				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
-				0403DF8C2E7993D7004F645B /* LightweightCharts in Frameworks */,
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -61,6 +57,7 @@
 			isa = PBXGroup;
 			children = (
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
+				04D9DF6C2E9906F600D7210A /* Frameworks */,
 				04D2A61B2E5F1B1D005DC4EF /* Products */,
 			);
 			sourceTree = "<group>";
@@ -71,6 +68,13 @@
 				04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		04D9DF6C2E9906F600D7210A /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -96,9 +100,7 @@
 				044341502E60931B00E8549E /* FirebaseAuth */,
 				044341522E60931B00E8549E /* FirebaseCore */,
 				044341542E60931B00E8549E /* FirebaseStorage */,
-				0403DF8B2E7993D7004F645B /* LightweightCharts */,
-				04DE8EC72E8CFA7A0050872B /* SVGKit */,
-				04DE8EC92E8CFA7A0050872B /* SVGKitSwift */,
+				04E81BF62E9CD3C20054BB6A /* TweetNacl */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -130,8 +132,9 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-				0403DF8A2E7993D7004F645B /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
-				04DE8EC62E8CFA7A0050872B /* XCRemoteSwiftPackageReference "SVGKit" */,
+				04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */,
+				04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */,
+				04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04D2A61B2E5F1B1D005DC4EF /* Products */;
@@ -365,14 +368,6 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		0403DF8A2E7993D7004F645B /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/tradingview/LightweightChartsIOS";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 4.0.0;
-			};
-		};
 		0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -381,7 +376,15 @@
 				minimumVersion = 12.2.0;
 			};
 		};
-		04DE8EC62E8CFA7A0050872B /* XCRemoteSwiftPackageReference "SVGKit" */ = {
+		04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/bitmark-inc/tweetnacl-swiftwrap";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
+		};
+		04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SVGKit/SVGKit.git";
 			requirement = {
@@ -389,14 +392,17 @@
 				minimumVersion = 3.0.0;
 			};
 		};
+		04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/tradingview/LightweightChartsIOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.0.0;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		0403DF8B2E7993D7004F645B /* LightweightCharts */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 0403DF8A2E7993D7004F645B /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */;
-			productName = LightweightCharts;
-		};
 		044341502E60931B00E8549E /* FirebaseAuth */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
@@ -412,15 +418,10 @@
 			package = 0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
 		};
-		04DE8EC72E8CFA7A0050872B /* SVGKit */ = {
+		04E81BF62E9CD3C20054BB6A /* TweetNacl */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = 04DE8EC62E8CFA7A0050872B /* XCRemoteSwiftPackageReference "SVGKit" */;
-			productName = SVGKit;
-		};
-		04DE8EC92E8CFA7A0050872B /* SVGKitSwift */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 04DE8EC62E8CFA7A0050872B /* XCRemoteSwiftPackageReference "SVGKit" */;
-			productName = SVGKitSwift;
+			package = 04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */;
+			productName = TweetNacl;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
