@@ -8,7 +8,6 @@
 import SwiftUI
 
 struct CryptoMarket: View {
-    //    @StateObject private var vm = CryptoMarketViewModel()
     @EnvironmentObject private var router: MainFlowRouter
     @State private var selectedSymbol: String = "PEPE"
     @State private var value: Double = 0
@@ -39,8 +38,8 @@ struct CryptoMarket: View {
                     FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol){
                         searchFavorite = true
                     }
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(7))
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(7))
                     
                     CoinAction()
                         .padding(.top, normalizeHeight(16))
@@ -83,11 +82,19 @@ struct CryptoMarket: View {
                         }
                     }
                     .padding(.top, normalizeHeight(17))
-                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.horizontal, normalizeWidth(26))
                     
-                    ActionButton {
-                        //MARK: Action Button
-                    }
+                    ActionButton(
+                        shortAction: {
+                            //Short Action
+                        },
+                        action: {
+                            //Action
+                        },
+                        longAction: {
+                            //Long Action
+                        }
+                    )
                     .padding(.top, normalizeWidth(12))
                     
                     HStack{
@@ -120,34 +127,8 @@ struct CryptoMarket: View {
                 }
             }
             .sheet(isPresented: $searchFavorite) {
-                ZStack{
-                    Color.colorSurfaceDark
-                        .ignoresSafeArea()
-                    
-                    VStack(spacing: 0){
-                        //MARK: Search Component
-                        SearchField(searchText: $searchText)
-                            .padding(.top, normalizeHeight(30))
-                            .padding(.horizontal, normalizeWidth(16))
-                        
-                        
-                        ScrollableUnderlinePicker(selection: $searchSelection, items: ["Favorites", "New", "USD", "USDT", "BNB", "PEPE", "XRP"])
-                            .padding(.top, normalizeHeight(16))
-                        
-                        ScrollView(showsIndicators: false) {
-                         FavoritesCoin(isFavorite: true, coinName: "100BTC", toCoin: "/USDC", vol: "Vol 104,08M", multiplier: "5x", isTakerFreePromo: true, current: "0,00793", pnl: "-%2,10")
-                            
-                            FavoritesCoin(isFavorite: true, coinName: "100BTC", toCoin: "/USDC", vol: "Vol 104,08M", multiplier: "5x", isTakerFreePromo: false, current: "0,00793", pnl: "-%2,10")
-                            
-                        }
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(16))
-                        Spacer()
-                    }
-                    
-                }
-                .presentationDetents([.height(normalizeHeight(635))])
-                .presentationDragIndicator(.visible)
+                SearchAndFavoritesSheet(searchSelection: $searchSelection, searchText: $searchText)
+                    .presentationDragIndicator(.visible)
             }
         }
     }
