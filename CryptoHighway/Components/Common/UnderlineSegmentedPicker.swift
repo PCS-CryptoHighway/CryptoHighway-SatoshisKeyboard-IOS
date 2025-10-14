@@ -24,7 +24,7 @@ struct UnderlineSegmentedPicker: View {
                             .foregroundStyle(.colorTextDark)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(6))
-
+                        
                         if selection == i {
                             Rectangle()
                                 .fill(color)
@@ -44,7 +44,7 @@ struct UnderlineSegmentedImagePicker: View {
     var width: CGFloat?
     private var iconSize: CGFloat { normalizeWidth(16) }
     private var underlineW: CGFloat { normalizeWidth(width ?? 16) }
-
+    
     var body: some View {
         HStack(spacing: normalizeWidth(120)) {
             ForEach(items.indices, id: \.self) { i in
@@ -68,7 +68,7 @@ struct UnderlineSegmentedImagePicker: View {
                 }
             }
         }
-        .animation(nil, value: selection) 
+        .animation(nil, value: selection)
     }
 }
 
@@ -77,7 +77,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
     @Binding var selection: Int
     let items: [String]
     var color: Color = .colorPrimary2
-
+    
     var body: some View {
         HStack(spacing: normalizeWidth(16)) { // ihtiyaca göre spacing
             ForEach(items.indices, id: \.self) { i in
@@ -101,5 +101,60 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
         }
         // İstersen tüm alanı kaplasın ama içerik solda kalsın:
         // .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+
+struct ScrollableUnderlinePicker: View {
+    // MARK: - Properties
+    
+    @Binding var selection: Int
+    let items: [String]
+    
+    // Dışarıdan ayarlanabilir özellikler
+    var spacing: CGFloat = normalizeWidth(16)
+    var color: Color = .colorPrimary2 // Örnek renk
+    
+    // Animasyon için gerekli namespace
+    @Namespace private var underlineNamespace
+    
+    // MARK: - Body
+    
+    var body: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: spacing) {
+                ForEach(items.indices, id: \.self) { index in
+                    Button {
+                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                            selection = index
+                        }
+                    } label: {
+                        VStack(spacing: normalizeWidth(6)) {
+                            Text(items[index])
+                                .font(.dmSans(normalize(16), weight: selection == index ? .bold : .medium))
+                                .foregroundStyle(.colorTextDark)
+                            
+                            // Alt Çizgi
+                            if selection == index {
+                                Rectangle()
+                                    .fill(color)
+                                    .frame(height: normalizeHeight(1))
+                                    .matchedGeometryEffect(id: "underline", in: underlineNamespace)
+                            } else {
+                                // Seçili olmayan elemanların altında görünmez bir boşluk bırakarak
+                                // zıplama yapmasını engelliyoruz.
+                                Rectangle()
+                                    .fill(Color.clear)
+                                    .frame(height: normalizeHeight(1))
+                            }
+                        }
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.leading, normalizeWidth(16))
+        }
+        .frame(height: normalizeHeight(25))
+        .frame(maxWidth: .infinity)
     }
 }

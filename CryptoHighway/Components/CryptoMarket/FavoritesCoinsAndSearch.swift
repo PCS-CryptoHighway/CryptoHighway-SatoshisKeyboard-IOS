@@ -9,6 +9,7 @@ import SwiftUI
 
 struct FavoritesCoinsAndSearch: View {
     @Binding var selectedSymbol: String
+    var action: () -> Void = {}
     
     let items:[TickerItem]=[
         TickerItem(symbol: "PEPE", price: "$0.0004"),
@@ -22,6 +23,7 @@ struct FavoritesCoinsAndSearch: View {
         HStack{
             Button {
                 //MARK: Favorite Action
+                action()
             } label: {
                 Image("star")
                     .resizable()
@@ -35,6 +37,7 @@ struct FavoritesCoinsAndSearch: View {
             
             Button {
                 //MARK: Search Action
+                action()
             } label: {
                 Image("MagnifyingGlass")
                     .resizable()

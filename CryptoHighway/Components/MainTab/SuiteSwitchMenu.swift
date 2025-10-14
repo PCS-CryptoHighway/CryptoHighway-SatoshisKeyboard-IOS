@@ -47,8 +47,8 @@ struct SuiteSwitchMenu: View {
                             if (vm.wallet?.solanaPublicKey?.isEmpty ?? true){
                                 router.pushConnectSolanaWallet()
                             }else{
-                                router.pushConnectSolanaWallet()
-//                                onSelectCrypto()
+//                                router.pushConnectSolanaWallet()
+                                onSelectCrypto()
                             }
                         }
                     }

@@ -15,7 +15,9 @@ struct CryptoMarket: View {
     @State private var coinValue: Double = 0
     @State private var selection: Int = 0
     @State private var orderSelection: Int = 0
-    
+    @State private var searchFavorite: Bool = false
+    @State private var searchText: String = ""
+    @State private var searchSelection: Int = 0
     
     var body: some View {
         GeometryReader{ geo in
@@ -34,12 +36,14 @@ struct CryptoMarket: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(30))
                     
-                    FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol)
+                    FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol){
+                        searchFavorite = true
+                    }
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
                     
                     CoinAction()
-                    .padding(.top, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(16))
                     
                     HStack {
                         Text("1x")
@@ -74,7 +78,7 @@ struct CryptoMarket: View {
                                 mode: .coin(min: 0, max: 500),
                                 tickCount: 5, trackHeight: 1,
                                 thumbSize: 6, dotSize: 4
-                                )
+                            )
                             .frame(width: normalizeWidth(140))
                         }
                     }
@@ -100,7 +104,7 @@ struct CryptoMarket: View {
                         CloseBearBullButton(action: {
                             //MARK: Close All
                         }, text: "Close\n All")
-
+                        
                     }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeWidth(16))
@@ -114,6 +118,36 @@ struct CryptoMarket: View {
                     
                     Spacer()
                 }
+            }
+            .sheet(isPresented: $searchFavorite) {
+                ZStack{
+                    Color.colorSurfaceDark
+                        .ignoresSafeArea()
+                    
+                    VStack(spacing: 0){
+                        //MARK: Search Component
+                        SearchField(searchText: $searchText)
+                            .padding(.top, normalizeHeight(30))
+                            .padding(.horizontal, normalizeWidth(16))
+                        
+                        
+                        ScrollableUnderlinePicker(selection: $searchSelection, items: ["Favorites", "New", "USD", "USDT", "BNB", "PEPE", "XRP"])
+                            .padding(.top, normalizeHeight(16))
+                        
+                        ScrollView(showsIndicators: false) {
+                         FavoritesCoin(isFavorite: true, coinName: "100BTC", toCoin: "/USDC", vol: "Vol 104,08M", multiplier: "5x", isTakerFreePromo: true, current: "0,00793", pnl: "-%2,10")
+                            
+                            FavoritesCoin(isFavorite: true, coinName: "100BTC", toCoin: "/USDC", vol: "Vol 104,08M", multiplier: "5x", isTakerFreePromo: false, current: "0,00793", pnl: "-%2,10")
+                            
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(16))
+                        Spacer()
+                    }
+                    
+                }
+                .presentationDetents([.height(normalizeHeight(635))])
+                .presentationDragIndicator(.visible)
             }
         }
     }
