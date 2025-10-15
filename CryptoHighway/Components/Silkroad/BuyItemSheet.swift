@@ -43,7 +43,7 @@ struct BuyItemModal: View {
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .multilineTextAlignment(.center)
-                        .padding(.horizontal)
+                        .padding(.horizontal, normalizeWidth(50))
                         .padding(.top, normalizeHeight(16))
                     
                     TextField(
@@ -76,24 +76,7 @@ struct BuyItemModal: View {
         .scrollDismissesKeyboard(.interactively)
         .safeAreaInset(edge: .bottom) {
                     HStack {
-                        ZStack {
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .frame(width: normalizeWidth(148), height: normalizeHeight(42))
-                                .foregroundStyle(.colorSurfaceDark3)
-                            TextField(
-                                "",
-                                text: $bidAskText,
-                                prompt: Text("BID/ASK")
-                                    .font(.dmSans(normalize(14), weight: .bold))
-                                    .foregroundStyle(.colorTextDark)
-                            )
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .keyboardType(.numberPad)
-                            .foregroundStyle(.colorTextDark)
-                            .textFieldStyle(.plain)
-                            .multilineTextAlignment(.center)
-                            .frame(width: normalizeWidth(110), height: normalizeHeight(36))
-                        }
+                        BidAskButton(bidAskText: $bidAskText)
                         
                         Spacer()
 
@@ -118,7 +101,7 @@ struct BuyItemModal: View {
                     }
                     .padding(.horizontal, normalizeWidth(30))
                     .padding(.vertical, normalizeHeight(10))
-                    .background(Color.colorSurfaceDark.opacity(0.95))
+//                    .background(Color.colorSurfaceDark.opacity(0.95))
                 }
     }
 }
@@ -161,7 +144,7 @@ private struct BuyItemSheetPreviewWrapper: View {
                 }
             )
         })
-        .preferredColorScheme(.dark)
+//        .preferredColorScheme(.dark)
     }
 }
 

@@ -52,6 +52,7 @@ struct CreateStoreItem: View {
                     .padding(.top, normalizeHeight(32))
                 }
                 
+                Spacer()
             }
         }
         .presentationDetents([.height(normalizeHeight(624))])

@@ -52,12 +52,11 @@ struct OpenMerchant: View {
                     .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(24))
-
-                Spacer(minLength: 0)
+                
             }
         }
         // Sheet davranışı
-        .presentationDetents([.height(normalizeHeight(624))])
+        .presentationDetents([.height(normalizeHeight(480))])
         .presentationDragIndicator(.visible)
         .endEditingOnDrag()
         .scrollDismissesKeyboard(.interactively)
@@ -209,27 +208,39 @@ struct OpenMerchant: View {
     }
 }
 
-//#if DEBUG
-//import SwiftUI
-//
-//extension UserItem {
-//    static var preview: UserItem {
-//        .init(
-//            id: "preview-1",
-//            userId: "aaaaa",
-//            itemId: "previewItem-1",
-//            quantity: 1,
-//            availableQuantity: 5,
-//            name: "Ancient Relic",
-//            description: "A rare artifact from the old empire.",
-//            imageUrl: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
-//            createdAt: "aaaa"
-//        )
-//    }
-//}
-//
-//#Preview("OpenMerchant – SafeAreaInset Bar") {
-//    OpenMerchant(item: .preview)
-//        .preferredColorScheme(.dark)
-//}
-//#endif
+#if DEBUG
+import SwiftUI
+
+extension UserItem {
+    static var preview: UserItem {
+        .init(
+            id: "preview-1",
+            userId: "aaaaa",
+            itemId: "previewItem-1",
+            quantity: 1,
+            availableQuantity: 5,
+            name: "Ancient Relic",
+            description: "A rare artifact from the old empire.",
+            imageUrl: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
+            createdAt: "aaaa"
+        )
+    }
+}
+
+#Preview("OpenMerchant – SafeAreaInset Bar") {
+    @Previewable @State var price = "1000"
+    @Previewable @State var quantity = "1000"
+    @Previewable @State var total = "0"
+    @Previewable @State var note: String = ""
+    @Previewable @State var show = true
+    ZStack{
+        Color.colorSurfaceDark
+            .ignoresSafeArea()
+    }
+    .sheet(isPresented: $show) {
+        OpenMerchant(item: .preview, price: $price,quantity: $quantity, total: $total, note: $note)
+            .preferredColorScheme(.dark)
+    }
+  
+}
+#endif

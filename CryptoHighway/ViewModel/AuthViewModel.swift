@@ -243,7 +243,7 @@ final class AuthViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] response in
             guard let self = self else { return }
-            print("createAuthUser success ->", response.id)
+            print("createAuthUser success ->", response.data.id)
             self.errorMessage = nil
             onSuccess()
         }

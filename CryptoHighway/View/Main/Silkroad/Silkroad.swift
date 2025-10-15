@@ -9,13 +9,29 @@ import SwiftUI
 
 struct Silkroad: View {
     @EnvironmentObject private var router: MainFlowRouter
+    
+    // State'leri gruplayarak okunabilirliği artırdık
     @State private var selectedIndex: Int = 0
+    @State private var caravanIndex: Int? = 0 // Başlangıç değeri 0 daha mantıklı
+    
+    // Merchant Filtre State'leri
     @State private var selectedSearchIndex: Int = 0
     @State private var searchText : String = ""
-    @State private var showBuyItem: Bool = false
     @State private var showSearch: Bool = false
-    @State private var bidAskText: String = ""
     @State private var sort: String = ""
+    
+    // Sheet State'leri
+    @State private var activeSheet: ActiveSheet? = nil
+    @State private var selectedItem: StoreItem? = nil // onChange için hala gerekli
+    
+    // OpenMerchant Sheet için state'ler
+    @State private var price: String = ""
+    @State private var quantity: String = "1"
+    @State private var total: String = ""
+    @State private var openMerchantNote: String = ""
+    
+    // BuyItemModal için state'ler
+    @State private var bidAskText: String = ""
     @State private var note: String = ""
     
     var pageName: String = "Silkroad"
@@ -24,15 +40,6 @@ struct Silkroad: View {
     @StateObject private var vm = StoreItemsViewModel()
     @StateObject private var caravanViewModel = CaravanViewModel()
     @StateObject private var userViewModel = UserViewModel()
-    @State private var selectedItem: StoreItem? = nil
-    @State private var caravanIndex: Int? = 1
-    @State private var showInventory: Bool = false
-    @State private var openMerchantItem: UserItem?
-    @State private var price: String = ""
-    @State private var quantity: String = "1"
-    @State private var total: String = ""
-    @State private var openMerchantNote: String = ""
-    @State private var showSuccessSheet: Bool = false
     
     var body: some View {
         GeometryReader{ geo in
@@ -44,9 +51,7 @@ struct Silkroad: View {
                         Header(pageName: pageName){
                             router.pushProfile(from: .gaming)
                         }
-                        
                         ScoreHeading()
-                        
                         VStack{
                             PageTitle(title: "Caravan", colors: [.colorTextDark, Color(hex: "#9DECC2"), .colorPrimary1])
                             
@@ -90,7 +95,7 @@ struct Silkroad: View {
                                 showSearch: $showSearch,
                                 searchText: $searchText
                             )
-                                .padding(.horizontal, normalizeWidth(16))
+                            .padding(.horizontal, normalizeWidth(16))
                             
                             MerchantItems(
                                 vm: vm,
@@ -100,13 +105,10 @@ struct Silkroad: View {
                             )
                         }
                     }
-                    
-                    
                     Spacer()
                 }
-                
                 FloatingPlusButton(color: .colorPrimary1, action: {
-                    showInventory = true
+                    activeSheet = .inventory
                 })
                 .padding()
             }
@@ -120,69 +122,100 @@ struct Silkroad: View {
             caravanViewModel.getCurrentCaravanRotation()
             caravanIndex = 0
         }
-        .sheet(isPresented: $showInventory) {
-            CreateStoreItem(vm: userViewModel) {selected in
-                openMerchantItem = selected
-                showInventory = false
+        .onChange(of: selectedItem) { _, newValue in
+            if let item = newValue {
+                activeSheet = .itemDetail(item: item)
             }
-            .presentationDragIndicator(.visible)
         }
-        .sheet(item: $openMerchantItem) { item in
-            OpenMerchant(
-                item: item,
-                price: $price,
-                quantity: $quantity,
-                total: $total,
-                note: $openMerchantNote,
-                cancelAction: {
-                    //Close OpenMerchantSheet
-                    openMerchantItem = nil
-                },
-                listForSaleAction: {
-                    vm.createStoreItem(userItemId: item.id, price: price, quantity: Int(quantity), note: openMerchantNote) {
-                        openMerchantItem = nil
-                        vm.refreshItems(searchText: searchText, sort: sort)
-                        showSuccessSheet = true
-                    }
-                }
-            )
-                .presentationDragIndicator(.visible)
+        .onReceive(vm.$buyStoreError) { error in
+            if error != nil, let lastSelectedItem = selectedItem {
+                activeSheet = .insufficientBalance(item: lastSelectedItem)
+            }
         }
-        .sheet(item: $selectedItem) { item in
-            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-                DeleteItemSheet {
-                    vm.deleteStoreItem(id: item.id) {
-                        selectedItem = nil
-                        vm.getStoreItems()
+        .sheet(item: $activeSheet, onDismiss: {
+            selectedItem = nil
+        }) { sheetType in
+            switch sheetType {
+            case .inventory:
+                CreateStoreItem(vm: userViewModel){selected in
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
+                        activeSheet = .openMerchant(item: selected)
                     }
                 }
                 .presentationDragIndicator(.visible)
-            }else{
-                BuyItemModal(bidAskText: $bidAskText, itemText: item.name, itemPrice: item.price, itemCurrency: item.currency, description: item.description, note: $note) {
-                    if !bidAskText.isEmpty {
-                        vm.bidStoreItem(id: item.id, bid: bidAskText){
-//                            showBuyItem = false
-                            selectedItem = nil
+                
+            case .openMerchant(let item):
+                OpenMerchant(
+                    item: item,
+                    price: $price,
+                    quantity: $quantity,
+                    total: $total,
+                    note: $note,
+                    cancelAction: {
+                        activeSheet = nil
+                    },
+                    listForSaleAction: {
+                        vm.createStoreItem(userItemId: item.id, price: price, quantity: Int(quantity), note: openMerchantNote) {
+                            activeSheet = nil
+                            vm.refreshItems(searchText: searchText, sort: sort)
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                                activeSheet = .success
+                            }
                         }
-                    }else{
-                        vm.buyStoreItem(id: item.id){
-                            selectedItem = nil
+                    })
+                .presentationDragIndicator(.visible)
+                
+            case .itemDetail(let item):
+                if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+                    DeleteItemSheet {
+                        vm.deleteStoreItem(id: item.id) {
+                            activeSheet = nil
                             vm.getStoreItems()
                         }
                     }
-                    
+                    .presentationDragIndicator(.visible)
+                }else{
+                    BuyItemModal(bidAskText: $bidAskText, itemText: item.name, itemPrice: item.price, itemCurrency: item.currency, description: item.description, note: $note) {
+                        if !bidAskText.isEmpty {
+                            vm.bidStoreItem(id: item.id, bid: bidAskText) {
+                                activeSheet = nil
+                                selectedItem = nil
+                            }
+                        }else{
+                            vm.buyStoreItem(id: item.id) {
+                                activeSheet = nil
+                            }
+                        }
+                    }
+                    .presentationDragIndicator(.visible)
+                }
+                
+            case .success:
+                Image_TextSheet(
+                    imageName: "success-2",
+                    text: "Item listed successfully!"
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+                
+            case .insufficientBalance(let item):
+                InsufficientBalanceSheet(itemPrice: item.price, yourBalance: userViewModel.wallet?.usdBalance ?? "Unknown", bidAskText: $bidAskText) {
+                    if !bidAskText.isEmpty{
+                        vm.bidStoreItem(id: item.id, bid: bidAskText) {
+                            activeSheet = nil
+                        }
+                    }else{
+                        //MARK: Add Funds
+                    }
                 }
                 .presentationDragIndicator(.visible)
+                .onAppear {
+                    userViewModel.getUserWallet()
+                }
             }
         }
-        .sheet(isPresented: $showSuccessSheet) {
-            Image_TextSheet(
-                imageName: "success-2",
-                text: "Item listed successfully!"
-            )
-            .presentationDetents([.height(normalizeHeight(212))])
-            .presentationDragIndicator(.visible)
-        }
+        
+        
     }
 }
 

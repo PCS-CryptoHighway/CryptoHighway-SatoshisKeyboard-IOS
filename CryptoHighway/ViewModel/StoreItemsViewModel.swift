@@ -19,6 +19,8 @@ final class StoreItemsViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var isLoadingMore: Bool = false
     @Published var errorMessage: String? = nil
+    @Published var bidStoreError: String? = nil
+    @Published var buyStoreError: String? = nil
     
     
     /// İlk yüklemede cursor kullanılmaz
@@ -96,7 +98,7 @@ final class StoreItemsViewModel: ObservableObject {
     //MARK: Buy Store Item
     func buyStoreItem(id: String, onSuccess: (()-> Void)? = nil){
         isLoading = false
-        errorMessage = nil
+        buyStoreError = nil
         
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -112,7 +114,7 @@ final class StoreItemsViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                     break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                case .failure(let error): self.buyStoreError = error.localizedDescription
                 }
             } receiveValue: { _ in
                 
@@ -124,7 +126,7 @@ final class StoreItemsViewModel: ObservableObject {
     //MARK: Bid Store Item
     func bidStoreItem(id: String, bid: String, onSuccess: (()-> Void)? = nil){
         isLoading = true
-        errorMessage = nil
+        bidStoreError = nil
         
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -140,7 +142,8 @@ final class StoreItemsViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                     break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                case .failure(let error): self.bidStoreError = error.localizedDescription
+                    print(bidStoreError)
                 }
             } receiveValue: { _ in
                 print("Success Bid Store Item")

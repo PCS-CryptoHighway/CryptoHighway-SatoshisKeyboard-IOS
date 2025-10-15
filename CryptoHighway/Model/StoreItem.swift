@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct StoreItem: Decodable, Identifiable{
+struct StoreItem: Decodable, Identifiable, Equatable{
     let id: String
     let userItemId: String?
     let sellerId: String?
