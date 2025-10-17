@@ -37,9 +37,7 @@ struct ConnectSolanaWallet: View {
                     
                     Button {
                         //Deep Linking
-                        if let url = PhantomLinkManager.shared.buildConnectURL() {
-                            openURL(url)
-                        }
+                        PhantomLinkManager.shared.openConnectOrStore()
                     } label: {
                         Text("Connect Solana Wallet")
                             .font(.dmSans(normalize(16), weight: .bold))
@@ -54,9 +52,12 @@ struct ConnectSolanaWallet: View {
             }
             .preference(key: TabBarHiddenKey.self, value: true)
         }
-        .onReceive(PhantomLinkManager.shared.publicKeySubject) { publicKey in
-                print(publicKey)
-            }
+        .onReceive(PhantomLinkManager.shared.publicKeySubject.receive(on:RunLoop.main)){pubkey in
+                
+        }
+        .onReceive(PhantomLinkManager.shared.signResultSubject.receive(on: RunLoop.main)) { result in
+                  // imza sonucu geldiğinde yapılacak işler
+              }
     }
     
 }

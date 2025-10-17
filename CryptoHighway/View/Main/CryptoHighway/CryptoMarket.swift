@@ -17,6 +17,8 @@ struct CryptoMarket: View {
     @State private var searchFavorite: Bool = false
     @State private var searchText: String = ""
     @State private var searchSelection: Int = 0
+    @State private var showIntervals: Bool = false
+    @State private var selectedIntervals: Set<String> = ["1s","1m","3m","5m","30m", "2h"]
     
     var body: some View {
         GeometryReader{ geo in
@@ -31,8 +33,11 @@ struct CryptoMarket: View {
                     
                     ScoreHeading()
                     
-                    TimeButtons()
-                        .padding(.horizontal, normalizeWidth(16))
+                    TimeButtons(intervals: $selectedIntervals){
+                        showIntervals = true
+                    }
+                        .padding(.leading, normalizeWidth(16))
+                        .padding(.trailing, normalizeWidth(100))
                         .padding(.top, normalizeHeight(30))
                     
                     FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol){
@@ -43,6 +48,7 @@ struct CryptoMarket: View {
                     
                     CoinAction()
                         .padding(.top, normalizeHeight(16))
+                        .padding(.horizontal, normalizeWidth(16))
                     
                     HStack {
                         Text("1x")
@@ -129,6 +135,10 @@ struct CryptoMarket: View {
             .sheet(isPresented: $searchFavorite) {
                 SearchAndFavoritesSheet(searchSelection: $searchSelection, searchText: $searchText)
                     .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $showIntervals) {
+                IntervalsSheet(selected: $selectedIntervals)
+                .presentationDragIndicator(.visible)
             }
         }
     }

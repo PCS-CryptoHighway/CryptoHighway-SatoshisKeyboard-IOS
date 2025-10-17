@@ -11,21 +11,37 @@ import TweetNacl
 
 final class PhantomLinkManager {
     static let shared = PhantomLinkManager()
-
+    
     // Ephemeral dApp keypair (aynı akış boyunca sabit kalmalı)
     private(set) var dappPrivateKey: Data?
     private(set) var dappPublicKeyBase58: String?
-
+    
     // Connect çıktıları
     private(set) var session: String?
     private(set) var walletEncryptionPublicKey: Data?
-
+    
     // Akış eventleri
     let publicKeySubject = PassthroughSubject<String, Never>()
     let signResultSubject = PassthroughSubject<(signatureBase58: String, publicKeyBase58: String), Never>()
-
+    
+    private let phantomSchemeURL = URL(string: "phantom://")!
+    private let phantomAppStoreURL = URL(string: "itms-apps://itunes.apple.com/app/id1598432977")!
+    
     private init() {}
-
+    
+    func openConnectOrStore() {
+        guard let connectURL = buildConnectURL() else {
+            print("Connect URL üretilemedi")
+            return
+        }
+        let app = UIApplication.shared
+        if app.canOpenURL(phantomSchemeURL) {
+            app.open(connectURL, options: [:], completionHandler: nil)
+        } else {
+            app.open(phantomAppStoreURL, options: [:], completionHandler: nil)
+        }
+    }
+    
     // MARK: - Keypair
     func prepareEphemeralKeys() {
         if dappPrivateKey != nil { return }
@@ -39,28 +55,28 @@ final class PhantomLinkManager {
             self.dappPublicKeyBase58 = nil
         }
     }
-
+    
     // MARK: - Connect
     func buildConnectURL() -> URL? {
         if dappPublicKeyBase58 == nil { prepareEphemeralKeys() }
         guard let dappPubB58 = dappPublicKeyBase58 else { return nil }
-
+        
         let appUrl = "https://cryptohighway.app"
         let redirect = "cryptohighway://phantom/connect"
         let cluster = "mainnet-beta"
         let scope = "signMessage"
-
+        
         guard let appUrlEnc = appUrl.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let redirectEnc = redirect.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let dappEnc = dappPubB58.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed)
         else { return nil }
-
+        
         // phantom:// veya universal link kullanılabilir. Burada phantom:// kullanıyoruz.
         let urlStr = "phantom://v1/connect?app_url=\(appUrlEnc)&dapp_encryption_public_key=\(dappEnc)&redirect_link=\(redirectEnc)&cluster=\(cluster)&scope=\(scope)"
         print("connect using dappPubB58:", dappPubB58)
         return URL(string: urlStr)
     }
-
+    
     // MARK: - Sign Message
     func requestSignMessage(message: String) {
         guard let session = session,
@@ -70,10 +86,10 @@ final class PhantomLinkManager {
             print("Missing session/keys to sign")
             return
         }
-
+        
         let messageBytes = Data(message.utf8)
         let messageB58 = Base58.encode(messageBytes)
-
+        
         // Dokümana göre payload JSON'u
         let payload: [String: Any] = [
             "session": session,
@@ -81,22 +97,22 @@ final class PhantomLinkManager {
             "display": "utf8" // optional ama stabilite için iyi
         ]
         guard let payloadData = try? JSONSerialization.data(withJSONObject: payload, options: []) else { return }
-
+        
         guard let nonce = try? NaclUtil.randomBytes(count: 24) else { return }
         guard let cipher = try? NaclBox.box(message: payloadData, nonce: nonce, publicKey: walletPub, secretKey: dappSk) else {
             print("Encrypt failed")
             return
         }
-
+        
         let payloadB58 = Base58.encode(cipher)
         let nonceB58 = Base58.encode(nonce)
-
+        
         let redirect = "cryptohighway://phantom/sign"
         guard let redirectEnc = redirect.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let dappEnc = dappPubB58.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let payloadEnc = payloadB58.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed),
               let nonceEnc = nonceB58.addingPercentEncoding(withAllowedCharacters: .urlQueryAllowed) else { return }
-
+        
         // Universal link kullan
         let urlStr = "https://phantom.app/ul/v1/signMessage?payload=\(payloadEnc)&nonce=\(nonceEnc)&dapp_encryption_public_key=\(dappEnc)&redirect_link=\(redirectEnc)"
         print("sign URL length:", urlStr.count)
@@ -105,16 +121,16 @@ final class PhantomLinkManager {
             UIApplication.shared.open(url, options: [:], completionHandler: nil)
         }
     }
-
+    
     // MARK: - Callback handler
     func handleCallback(url: URL) {
         print("------- PHANTOM CALLBACK -------")
         print("Gelen URL: \(url.absoluteString)")
         print("--------------------------------")
-
+        
         guard url.host == "phantom",
               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return }
-
+        
         // Hata kontrolü
         if let items = comps.queryItems, items.contains(where: { $0.name == "errorCode" || $0.name == "errorMessage" || $0.name == "error" }) {
             let code = comps.queryItems?.first(where: { $0.name == "errorCode" })?.value
@@ -122,7 +138,7 @@ final class PhantomLinkManager {
             print("Phantom error: code=\(code ?? "n/a"), message=\(msg ?? "n/a")")
             return
         }
-
+        
         switch url.path {
         case "/connect":
             handleConnectCallback(comps: comps)
@@ -132,7 +148,7 @@ final class PhantomLinkManager {
             break
         }
     }
-
+    
     private func handleConnectCallback(comps: URLComponents) {
         var dataB58: String?
         var nonceB58: String?
@@ -163,10 +179,10 @@ final class PhantomLinkManager {
             print("Decrypt failed (connect): \(error)")
         }
     }
-
+    
     private func handleSignCallback(comps: URLComponents) {
         if let url = comps.url { print("Sign callback URL: \(url.absoluteString)") }
-
+        
         var dataB58: String?
         var nonceB58: String?
         for q in comps.queryItems ?? [] {
@@ -212,9 +228,9 @@ fileprivate enum NaclUtil {
 }
 
 // Minimal Base58 (Bitcoin alphabet)
- enum Base58 {
+enum Base58 {
     private static let alphabet = Array("123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz")
-
+    
     static func encode(_ data: Data) -> String {
         let bytes = [UInt8](data)
         var zeros = 0
@@ -241,7 +257,7 @@ fileprivate enum NaclUtil {
         encoded.reverse()
         return String(bytes: encoded, encoding: .utf8) ?? ""
     }
-
+    
     static func decode(_ string: String) -> Data? {
         var map = [UInt8?](repeating: nil, count: 128)
         for (i, ch) in alphabet.enumerated() { if let v = ch.utf8.first, v < 128 { map[Int(v)] = UInt8(i) } }

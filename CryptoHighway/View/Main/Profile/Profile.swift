@@ -92,7 +92,7 @@ struct Profile: View {
                                 router.pushInventory()
                             }
                         )
-                        .padding(.top, normalizeHeight(48))
+                        .padding(.top, normalizeHeight(12))
                         
                         ProfileItem(
                             itemImageName: "Users",

@@ -8,36 +8,33 @@
 import SwiftUI
 
 struct TimeButtons: View {
+    @Binding var intervals: Set<String>      // <-- seçili buton kümesi
+    var moreAction: () -> Void = {}
+    
+    private let order = ["1s","1m","3m","5m","30m","2h","6h","8h","12h","3d","1w","1M"]
+    
+    private var visible: [String] {
+        let chosen = intervals.isEmpty ? Set(["1s","1m","3m","5m","30m"]) : intervals
+        return order.filter { chosen.contains($0) }
+    }
+    
     var body: some View {
-        HStack{
-            Text("1s")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+        HStack(spacing: 0) {
+            ScrollView(.horizontal, showsIndicators: false){
+                HStack(spacing: 0){
+                    ForEach(visible, id: \.self) { time in
+                        Text(time)
+                            .font(.dmSans(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextMutedDark2)
+                            .padding(.vertical, normalizeHeight(6))
+                            .padding(.horizontal, normalizeWidth(10))
+                    }
+                }
+            }
+            .frame(width: normalizeWidth(220))
             
-            Text("1m")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-            
-            Text("1h")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-            
-            Text("4h")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-            
-            Text("1d")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-            
-            Text("1w")
-                .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-            
-            Button {
-                //
-            } label: {
-                HStack(spacing:0){
+            Button(action: moreAction) {
+                HStack {
                     Text("More")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
@@ -47,13 +44,19 @@ struct TimeButtons: View {
                         .foregroundStyle(.colorTextMutedDark2)
                         .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 }
+                .fixedSize(horizontal: true, vertical: false)
             }
-            
+            .padding(.vertical, normalizeHeight(6))
+//            .padding(.horizontal, normalizeWidth(10))
             Spacer()
         }
     }
 }
 
 #Preview {
-    TimeButtons()
+    @Previewable @State var intervals: Set<String> = ["1s","1m","3m","5m", "30m"]
+    TimeButtons(intervals: $intervals)
+        .padding(.leading, normalizeWidth(16))
+        .padding(.trailing, normalizeWidth(100))
+        .padding(.top, normalizeHeight(30))
 }
