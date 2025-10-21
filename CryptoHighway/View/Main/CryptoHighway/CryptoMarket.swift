@@ -9,7 +9,9 @@ import SwiftUI
 
 struct CryptoMarket: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @State private var selectedSymbol: String = "PEPE"
+    @StateObject private var binanceVM = BinanceViewModel()
+    @State private var selectedSymbol: String = "BTC"
+    @State private var selectedTime: String = "1s"
     @State private var value: Double = 0
     @State private var coinValue: Double = 0
     @State private var selection: Int = 0
@@ -18,7 +20,7 @@ struct CryptoMarket: View {
     @State private var searchText: String = ""
     @State private var searchSelection: Int = 0
     @State private var showIntervals: Bool = false
-    @State private var selectedIntervals: Set<String> = ["1s","1m","3m","5m","30m", "2h"]
+    @State private var selectedIntervals: Set<String> = ["1s","1m","3m","5m","30m", "1h"]
     
     var body: some View {
         GeometryReader{ geo in
@@ -33,12 +35,12 @@ struct CryptoMarket: View {
                     
                     ScoreHeading()
                     
-                    TimeButtons(intervals: $selectedIntervals){
+                    TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime){
                         showIntervals = true
                     }
-                        .padding(.leading, normalizeWidth(16))
-                        .padding(.trailing, normalizeWidth(100))
-                        .padding(.top, normalizeHeight(30))
+                    .padding(.leading, normalizeWidth(16))
+                    .padding(.trailing, normalizeWidth(100))
+                    .padding(.top, normalizeHeight(30))
                     
                     FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol){
                         searchFavorite = true
@@ -46,9 +48,19 @@ struct CryptoMarket: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(7))
                     
-                    CoinAction()
-                        .padding(.top, normalizeHeight(16))
+                    PriceLineChart(symbol: "\(selectedSymbol)USDT", interval: selectedTime, backfillLimit: 100)
                         .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(7))
+                        .environmentObject(binanceVM)
+                    
+                    
+                    CoinAction(
+                        text: selectedSymbol,
+                        pnl: formattedPnl(pct: binanceVM.dayChangePct),
+                        current: formattedPrice(binanceVM.lastPrice)
+                    )
+                    .padding(.top, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(16))
                     
                     HStack {
                         Text("1x")
@@ -138,9 +150,24 @@ struct CryptoMarket: View {
             }
             .sheet(isPresented: $showIntervals) {
                 IntervalsSheet(selected: $selectedIntervals)
-                .presentationDragIndicator(.visible)
+                    .presentationDragIndicator(.visible)
             }
         }
+    }
+    
+    private func formattedPrice(_ p: Double) -> String {
+        guard p > 0 else { return "--" }
+        let frac: Int
+        if p < 0.0001 { frac = 8 }
+        else if p < 0.01 { frac = 6 }
+        else if p < 1 { frac = 4 }
+        else { frac = 2 }
+        return p.formatted(.number.precision(.fractionLength(frac)).grouping(.never))
+    }
+    
+    private func formattedPnl(pct: Double) -> String {
+        let sign = pct >= 0 ? "+" : "-"
+        return "\(sign)\(abs(pct).formatted(.number.precision(.fractionLength(2))))%"
     }
 }
 

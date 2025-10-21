@@ -1,0 +1,167 @@
+import Foundation
+import Combine
+
+@MainActor
+public final class BinanceViewModel: ObservableObject {
+    // Yayına açık veri: SwiftUI grafiğine bunu bağla
+    @Published public private(set) var candles: [Candle] = []
+    @Published public private(set) var isLoading = false
+    @Published public private(set) var lastError: String?
+    
+    @Published public private(set) var lastPrice: Double = 0
+    @Published public private(set) var dayChange: Double = 0
+    @Published public private(set) var dayChangePct: Double = 0
+
+    private let service: BinanceService
+    private var symbol: String = "BTCUSDT"
+    private var interval: String = "1m"
+    public var currentInterval: String { interval }
+    private var backfillLimit: Int = 200
+    private var isStarted = false
+
+    private var backfillTask: Task<Void, Never>?
+    private var sessionID = UUID()
+    
+    public init(service: BinanceService = BinanceService()) {
+        self.service = service
+    }
+
+    /// ViewModel’i başlat: önce REST backfill, sonra WebSocket’e bağlan
+    public func start(symbol: String = "BTCUSDT",
+                         interval: String = "1m",
+                         backfillLimit: Int = 200) {
+           // aynı parametreyle tekrar çağrılınca bloklamak istiyorsan burada kıyas yapabilirsin
+           isStarted = true
+           self.symbol = symbol
+           self.interval = interval
+           self.backfillLimit = backfillLimit
+
+           // 1) Temiz başla → eski veri anlık görünmesin
+           candles.removeAll()
+           isLoading = true
+           lastError = nil
+
+           // 2) Yeni oturum kimliği → geç gelen WS/REST mesajlarını yok say
+           sessionID = UUID()
+
+           // varsa eski backfill’i iptal et
+           backfillTask?.cancel()
+           backfillTask = Task { [weak self] in
+               guard let self else { return }
+               await self.loadBackfill(for: self.sessionID)
+               await self.connectWS(for: self.sessionID)
+               await MainActor.run { self.updateFrom24hTicker() }
+           }
+       }
+
+    /// Durdur (ör. ekran kapanırken)
+    public func stop() {
+          isStarted = false
+          backfillTask?.cancel()
+          service.disconnect()
+      }
+
+
+    // MARK: - Private
+
+    private func loadBackfill(for sid: UUID) async {
+           do {
+               let result = try await fetchKlinesAsync(symbol: symbol,
+                                                       interval: interval,
+                                                       limit: backfillLimit)
+               // Oturum değiştiyse veya durdurulduysa dokunma
+               guard isStarted, sid == sessionID else { return }
+               self.candles = result
+           } catch {
+               guard isStarted, sid == sessionID else { return }
+               self.lastError = "Backfill failed: \(error.localizedDescription)"
+           }
+           guard isStarted, sid == sessionID else { return }
+           isLoading = false
+       }
+
+
+    private func connectWS(for sid: UUID) async {
+          // Bağlan, ama callback’te oturumu kontrol et
+          service.connectKline(symbol: symbol, interval: interval) { [weak self] json in
+              Task { @MainActor in
+                  guard let self, self.isStarted, sid == self.sessionID else { return }
+                  self.handleKlineEvent(json)
+              }
+          }
+      }
+
+    /// REST completion -> async/await köprüsü
+    private func fetchKlinesAsync(symbol: String, interval: String, limit: Int) async throws -> [Candle] {
+        try await withCheckedThrowingContinuation { continuation in
+            service.fetchKlines(symbol: symbol, interval: interval, limit: limit) { result in
+                switch result {
+                case .success(let data):
+                    continuation.resume(returning: data)
+                case .failure(let error):
+                    continuation.resume(throwing: error)
+                }
+            }
+        }
+    }
+
+    /// Binance WS mesajını işler; `k` içinde OHLC var
+    private func handleKlineEvent(_ payload: [String: Any]) {
+        guard
+            let k = payload["k"] as? [String: Any],
+            let openTimeMs = (k["t"] as? NSNumber)?.doubleValue ?? k["t"] as? Double,
+            let closeTimeMs = (k["T"] as? NSNumber)?.doubleValue ?? k["T"] as? Double,
+            let oStr = k["o"] as? String,
+            let hStr = k["h"] as? String,
+            let lStr = k["l"] as? String,
+            let cStr = k["c"] as? String,
+            let vStr = k["v"] as? String
+        else { return }
+
+        let isClosed = (k["x"] as? Bool) ?? false
+
+        let newCandle = Candle(
+            openTime: openTimeMs / 1000.0,
+            open: Double(oStr) ?? 0,
+            high: Double(hStr) ?? 0,
+            low: Double(lStr) ?? 0,
+            close: Double(cStr) ?? 0,
+            volume: Double(vStr) ?? 0,
+            closeTime: closeTimeMs / 1000.0
+        )
+
+        // Kural:
+        // - Aynı openTime’a sahip bir mum varsa: yerinde güncelle
+        // - Yoksa: append
+        // - isClosed == true ise mum finalize edilir (sadece normal replace/append yeterli;
+        //   bir sonraki mesaj yeni openTime ile gelecektir)
+        if let lastIdx = candles.lastIndex(where: { $0.openTime == newCandle.openTime }) {
+            candles[lastIdx] = newCandle
+        } else {
+            candles.append(newCandle)
+            // Performans için maksimum dizi uzunluğunu sınırlamak istersen:
+            // if candles.count > backfillLimit { candles.removeFirst(candles.count - backfillLimit) }
+        }
+
+        // İsteğe bağlı: kapandıysa (k.x == true) burada yan etki (log, event) tetikleyebilirsin.
+        // isClosed flag’ini UI’da göstermek istersen Candle’a ek alan ekleyebilirsin.
+        self.lastPrice = newCandle.close
+    }
+    
+    private func updateFrom24hTicker() {
+        service.fetch24hTicker(symbol: symbol) { [weak self] res in
+            Task { @MainActor in
+                guard let self else { return }
+                switch res {
+                case .success(let t):
+                    self.lastPrice   = Double(t.lastPrice) ?? self.lastPrice
+                    self.dayChange   = Double(t.priceChange) ?? 0
+                    self.dayChangePct = Double(t.priceChangePercent) ?? 0
+                case .failure:
+                    break
+                }
+            }
+        }
+    }
+}
+

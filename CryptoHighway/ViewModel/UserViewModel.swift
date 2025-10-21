@@ -18,66 +18,51 @@ final class UserViewModel: ObservableObject{
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
     
-    func getUserWallet(){
+    func getUserWallet(forceRefresh: Bool = false){
         isLoading = true
         errorMessage = nil
         
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else{
             self.errorMessage = "User not logged in"
+            self.isLoading = false
             return
         }
         
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError{$0 as Error}
-            .flatMap{ token in
-                UserService.shared.getUserWallet(userId: userId, bearerToken: token)
-                    .mapError{$0 as Error}
-            }
+        UserRepository.shared.fetchUserWallet(userId: userId, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else {return}
                 self.isLoading = false
-                switch completion {
-                case .finished:
-                    break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                if case .failure(let error) = completion {
+                    self.errorMessage = error.localizedDescription
                 }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                self.wallet = response.data
+            } receiveValue: { [weak self] wallet in
+                self?.wallet = wallet
             }
             .store(in: &cancellables)
-
+        
     }
     
-    func getUserItems(){
+    func getUserItems(forceRefresh: Bool = false){
         isLoading = true
         errorMessage = nil
         
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
             self.errorMessage = "User not logged in"
+            self.isLoading = false
             return
         }
         
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError{$0 as Error}
-            .flatMap { token in
-                UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 20)
-                    .mapError{$0 as Error}
-            }
+        UserRepository.shared.fetchUserItemsFirstPage(userId: userId, limit: 20, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
-            .sink{ [weak self] completion in
-                guard let self = self else {return}
+            .sink { [weak self] completion in
+                guard let self = self else { return }
                 self.isLoading = false
-                switch completion {
-                case .finished:
-                    break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                if case .failure(let error) = completion {
+                    self.errorMessage = error.localizedDescription
                 }
-                
-            }receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                self.userItems = response.data
+            } receiveValue: { [weak self] items in
+                self?.userItems = items
             }
             .store(in: &cancellables)
     }

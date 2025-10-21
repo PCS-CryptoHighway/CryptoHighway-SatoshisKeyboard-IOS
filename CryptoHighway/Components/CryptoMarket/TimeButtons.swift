@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct TimeButtons: View {
-    @Binding var intervals: Set<String>      // <-- seçili buton kümesi
+    @Binding var intervals: Set<String> // <-- seçili buton kümesi
+    @Binding var selectedTime: String
     var moreAction: () -> Void = {}
     
-    private let order = ["1s","1m","3m","5m","30m","2h","6h","8h","12h","3d","1w","1M"]
+    private let order = ["1s","1m","3m","5m","30m","1h","2h","6h","8h","12h","3d","1w","1M"]
     
     private var visible: [String] {
         let chosen = intervals.isEmpty ? Set(["1s","1m","3m","5m","30m"]) : intervals
@@ -23,11 +24,15 @@ struct TimeButtons: View {
             ScrollView(.horizontal, showsIndicators: false){
                 HStack(spacing: 0){
                     ForEach(visible, id: \.self) { time in
-                        Text(time)
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
-                            .padding(.vertical, normalizeHeight(6))
-                            .padding(.horizontal, normalizeWidth(10))
+                        Button {
+                            selectedTime = time
+                        } label: {
+                            Text(time)
+                                .font(.dmSans(normalize(12), weight: .medium))
+                                .foregroundStyle(selectedTime == time ? .colorTextDark : .colorTextMutedDark2)
+                                .padding(.vertical, normalizeHeight(6))
+                                .padding(.horizontal, normalizeWidth(10))
+                        }
                     }
                 }
             }
@@ -55,7 +60,8 @@ struct TimeButtons: View {
 
 #Preview {
     @Previewable @State var intervals: Set<String> = ["1s","1m","3m","5m", "30m"]
-    TimeButtons(intervals: $intervals)
+    @Previewable @State var selectedTime: String = "1s"
+    TimeButtons(intervals: $intervals, selectedTime: $selectedTime)
         .padding(.leading, normalizeWidth(16))
         .padding(.trailing, normalizeWidth(100))
         .padding(.top, normalizeHeight(30))

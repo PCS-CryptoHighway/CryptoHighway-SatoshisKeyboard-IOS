@@ -12,9 +12,9 @@ struct FavoritesCoinsAndSearch: View {
     var action: () -> Void = {}
     
     let items:[TickerItem]=[
-        TickerItem(symbol: "PEPE", price: "$0.0004"),
+        TickerItem(symbol: "BTC", price: "$0.0004"),
         TickerItem(symbol: "XRP", price: "$3.52"),
-        TickerItem(symbol: "BTC", price: "$118.000"),
+        TickerItem(symbol: "BNB", price: "$118.000"),
         TickerItem(symbol: "DOGE", price: "$0.2703"),
         TickerItem(symbol: "SOL", price: "$190")
     ]

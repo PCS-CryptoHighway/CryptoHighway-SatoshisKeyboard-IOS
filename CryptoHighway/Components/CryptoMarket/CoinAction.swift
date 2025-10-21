@@ -8,31 +8,32 @@
 import SwiftUI
 
 struct CoinAction: View {
+    let text: String
+    let pnl: String
+    let current: String
     var body: some View {
         VStack {
             HStack{
-                Text("PEPE")
+                Text(text)
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.trailing, normalizeWidth(8))
                 
-                Text("+ %100")
+                Text(pnl)
                     .font(.dmSans(normalize(10), weight: .regular))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(pnl.hasPrefix("-") ? .colorError : .colorPrimary1)
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(3))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorPrimary1.opacity(0.15))
+                            .foregroundStyle(pnl.hasPrefix("-") ? .colorError.opacity(0.15) : .colorPrimary1.opacity(0.15))
                     )
                 
                 Spacer()
                 
-                Text("$0,0004")
+                Text("$\(current)")
                     .font(.dmSans(normalize(16), weight: .regular))
                     .foregroundStyle(.colorTextDark)
-                
-               
                 
             }
         }
