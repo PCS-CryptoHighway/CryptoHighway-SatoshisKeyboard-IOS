@@ -9,7 +9,8 @@ import SwiftUI
 
 struct Market: View {
     var body: some View {
-        PriceLineChart(symbol: "BTCUSDT", interval: "30m", backfillLimit: 1200)
+//        PriceLineChart(symbol: "BTCUSDT", interval: "30m", backfillLimit: 100)
+        EmptyView()
     }
 }
 

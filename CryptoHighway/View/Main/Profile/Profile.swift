@@ -19,6 +19,7 @@ struct Profile: View {
     @State private var inventorySection: ProfileItem.Section = .inventory
     @State private var inventoryExpanded = false
     @State private var friendsExpanded = false
+    @State private var friendsSection: ProfileItem.Section = .friends
     @State private var imageSelectionNumber = 0
     var body: some View {
         GeometryReader{ geo in
@@ -99,10 +100,10 @@ struct Profile: View {
                             itemTitle: "Friends",
                             buttonVisible: false,
                             isExpanded: $friendsExpanded,
-                            section: $inventorySection,
+                            section: $friendsSection,
                             imageSelectionNumber: $imageSelectionNumber,
                             onTapAction: {
-                                router.pushInventory()
+                                router.pushFriends()
                             }
                         )
                         .padding(.top, normalizeHeight(12))

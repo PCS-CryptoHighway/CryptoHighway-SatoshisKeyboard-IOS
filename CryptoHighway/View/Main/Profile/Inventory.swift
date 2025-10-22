@@ -23,22 +23,11 @@ struct Inventory: View {
                     
                     ScoreHeading()
                     
-                    Button {
-                        //MARK: Navigate to Profile
+                    ArrowLeft(action: {
                         router.pop()
-                    } label: {
-                        HStack {
-                            Image("ArrowLeft")
-                                .resizable()
-                                .renderingMode(.template)
-                                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                                .foregroundStyle(.colorTextDark)
-                            Spacer()
-                        }
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(16))
-                        
-                    }
+                    })
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(16))
                     
                     if vm.isLoading{
                         ProgressView().tint(.colorPrimary2)

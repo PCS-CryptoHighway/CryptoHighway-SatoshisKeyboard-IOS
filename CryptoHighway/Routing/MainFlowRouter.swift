@@ -11,6 +11,7 @@ final class MainFlowRouter: ObservableObject {
         case wallet
         case trade
         case inventory
+        case friends
         case settings
         case leaderBoard(source: SuiteMode)
         case connectSolanaWallet
@@ -20,6 +21,7 @@ final class MainFlowRouter: ObservableObject {
     func pushTrade() { path.append(Screen.trade) }
     func pushWallet() { path.append(Screen.wallet) }
     func pushInventory() { path.append(Screen.inventory) }
+    func pushFriends() { path.append(Screen.friends) }
     func pushSettings() { path.append(Screen.settings) }
     func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
     func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
@@ -44,6 +46,9 @@ final class MainFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .inventory:
             Inventory()
+                .navigationBarBackButtonHidden()
+        case .friends:
+            Friends()
                 .navigationBarBackButtonHidden()
         case .settings:
             Settings()
