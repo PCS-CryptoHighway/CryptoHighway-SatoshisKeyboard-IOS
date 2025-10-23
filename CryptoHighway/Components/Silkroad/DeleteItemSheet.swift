@@ -9,6 +9,8 @@ import SwiftUI
 
 struct DeleteItemSheet: View {
     @Environment(\.dismiss) private var dismiss
+    var title: String
+    var description: String
     var action: () -> Void = {}
     var body: some View {
         ZStack{
@@ -16,12 +18,12 @@ struct DeleteItemSheet: View {
                 .ignoresSafeArea()
             
             VStack{
-                Text("Delete Listing?")
+                Text(title)
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(24))
                 
-                Text("This will remove your listing from the market.\n You can’t undo this action.")
+                Text(description)
                     .font(.dmSans(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark)
                     .padding(.top, normalizeHeight(24))
@@ -67,7 +69,7 @@ struct DeleteItemSheet: View {
         .presentationDetents([.height(normalizeHeight(212))])
     }
 }
-
-#Preview {
-    DeleteItemSheet()
-}
+//
+//#Preview {
+//    DeleteItemSheet()
+//}

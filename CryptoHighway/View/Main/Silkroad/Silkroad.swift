@@ -167,7 +167,10 @@ struct Silkroad: View {
                 
             case .itemDetail(let item):
                 if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-                    DeleteItemSheet {
+                    DeleteItemSheet(
+                        title: "Delete Listing?",
+                        description: "This will remove your listing from the market.\n You can’t undo this action."
+                    ) {
                         vm.deleteStoreItem(id: item.id) {
                             activeSheet = nil
                             vm.getStoreItems()

@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct FriendsItem: View {
+    var username: String
     var body: some View {
         
         HStack(spacing: normalizeWidth(4)){
@@ -15,7 +16,7 @@ struct FriendsItem: View {
                 .resizable()
                 .frame(width: normalizeWidth(32), height: normalizeWidth(32))
             
-            Text("@Thexxxx")
+            Text("@\(username)")
                 .font(.dmSans(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -25,7 +26,7 @@ struct FriendsItem: View {
     }
 }
 
-#Preview {
-    FriendsItem()
-        .preferredColorScheme(.dark)
-}
+//#Preview {
+//    FriendsItem()
+//        .preferredColorScheme(.dark)
+//}

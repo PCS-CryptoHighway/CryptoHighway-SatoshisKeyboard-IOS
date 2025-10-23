@@ -3,6 +3,7 @@ import SwiftUI
 struct ProfileItem: View {
     @StateObject var vm = StoreItemsViewModel()
     @StateObject var userViewModel = UserViewModel()
+    @StateObject var friendsViewModel = FriendsViewModel()
     
     enum Section { case wallet, tradeAsk, inventory, friends, none }
     
@@ -33,6 +34,7 @@ struct ProfileItem: View {
         .task {
             vm.getUserStoreBids()
             userViewModel.getUserItems()
+            friendsViewModel.loadFirstPage()
         }
     }
     
@@ -176,8 +178,29 @@ struct ProfileItem: View {
     // MARK: - Friends
     private var friendsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            ForEach(0..<3, id: \.self) { _ in
-                FriendsItem()
+            if friendsViewModel.isLoadingFirstPage {
+                ProgressView().tint(.colorPrimary2)
+                    .padding(.top, normalizeHeight(12))
+            }else if friendsViewModel.friends.isEmpty {
+                VStack{
+                    Text("No friends yet")
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark)
+                    
+                    Text("Add players you meet to get matchmaking bonuses.")
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, normalizeHeight(4))
+                }
+            }else{
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(8)){
+                        ForEach(Array(friendsViewModel.friends.prefix(3))){ item in
+                            FriendsItem(username: item.username)
+                        }
+                    }
+                }
             }
             UnderlineButton(text: "See all")
         }

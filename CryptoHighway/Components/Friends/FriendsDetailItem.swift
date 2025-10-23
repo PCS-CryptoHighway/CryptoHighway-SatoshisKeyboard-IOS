@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct FriendsDetailItem: View {
+    var username: String
     var deleteAction: () -> Void = { }
     var body: some View {
         HStack(spacing: normalizeWidth(8)){
@@ -15,7 +16,7 @@ struct FriendsDetailItem: View {
                 .resizable()
                 .frame(width: normalizeWidth(48), height: normalizeWidth(48))
             
-            Text("@Thexxxx")
+            Text("@\(username)")
                 .font(.dmSans(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -39,7 +40,7 @@ struct FriendsDetailItem: View {
         .padding(.horizontal, normalizeWidth(16))
     }
 }
-
-#Preview {
-    FriendsDetailItem()
-}
+//
+//#Preview {
+//    FriendsDetailItem()
+//}
