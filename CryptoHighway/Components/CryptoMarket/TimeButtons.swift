@@ -11,6 +11,7 @@ struct TimeButtons: View {
     @Binding var intervals: Set<String> // <-- seçili buton kümesi
     @Binding var selectedTime: String
     var moreAction: () -> Void = {}
+    var onAnyTap: () -> Void = {}
     
     private let order = ["1s","1m","3m","5m","30m","1h","2h","6h","8h","12h","3d","1w","1M"]
     
@@ -26,6 +27,7 @@ struct TimeButtons: View {
                     ForEach(visible, id: \.self) { time in
                         Button {
                             selectedTime = time
+                            onAnyTap()
                         } label: {
                             Text(time)
                                 .font(.dmSans(normalize(12), weight: .medium))

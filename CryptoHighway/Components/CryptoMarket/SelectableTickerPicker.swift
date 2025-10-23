@@ -49,6 +49,7 @@ struct SelectableTicker: View {
 struct SelectableTickerPicker: View {
     let items: [TickerItem]
     @Binding var selectedSymbol: String
+    var onAnyTap: () -> Void = { }
     var spacing: CGFloat = normalizeWidth(8)
 
     var body: some View {
@@ -59,7 +60,10 @@ struct SelectableTickerPicker: View {
                     price: item.price,
                     isSelected: selectedSymbol == item.symbol
                 )
-                .onTapGesture { selectedSymbol = item.symbol }
+                .onTapGesture {
+                    selectedSymbol = item.symbol
+                    onAnyTap()
+                }
             }
         }
     }

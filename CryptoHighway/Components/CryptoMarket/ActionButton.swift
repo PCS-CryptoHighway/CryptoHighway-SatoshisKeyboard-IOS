@@ -57,7 +57,7 @@ struct ActionButton: View {
             .padding(.horizontal, normalizeWidth(10))
             
         }
-        .frame(height: normalizeHeight(32)) // Bütün ZStack'e bir yükseklik verelim
+        .frame(height: normalizeHeight(36)) // Bütün ZStack'e bir yükseklik verelim
         .clipShape(RoundedRectangle(cornerRadius: 8))
         .padding(.horizontal, normalizeWidth(24))
     }

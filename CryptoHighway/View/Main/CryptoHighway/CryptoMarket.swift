@@ -28,120 +28,145 @@ struct CryptoMarket: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
                 
-                VStack(spacing: 0){
-                    Header(pageName: "CryptoMarket"){
-                        router.pushProfile(from: .crypto)
-                    }
-                    
-                    ScoreHeading()
-                    
-                    TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime){
-                        showIntervals = true
-                    }
-                    .padding(.leading, normalizeWidth(16))
-                    .padding(.trailing, normalizeWidth(100))
-                    .padding(.top, normalizeHeight(30))
-                    
-                    FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol){
-                        searchFavorite = true
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(7))
-                    
-                    PriceLineChart(symbol: "\(selectedSymbol)USDT", interval: selectedTime, backfillLimit: 100)
+                ScrollViewReader { proxy in
+                    VStack(spacing: 0){
+                        Header(pageName: "CryptoMarket"){
+                            router.pushProfile(from: .crypto)
+                        }
+                        
+                        ScoreHeading()
+                            .onTapGesture {
+                                withAnimation {
+                                    proxy.scrollTo("top", anchor: .top)
+                                }
+                            }
+                        
+                        TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime, moreAction: {
+                            showIntervals = true
+                        }, onAnyTap: {
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
+                        })
+                        .padding(.leading, normalizeWidth(16))
+                        .padding(.trailing, normalizeWidth(100))
+                        .padding(.top, normalizeHeight(30))
+                        
+                        FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol, action: {
+                            searchFavorite = true
+                        }, onAnyTap: {
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
+                        })
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
-                        .environmentObject(binanceVM)
-                    
-                    
-                    CoinAction(
-                        text: selectedSymbol,
-                        pnl: formattedPnl(pct: binanceVM.dayChangePct),
-                        current: formattedPrice(binanceVM.lastPrice)
-                    )
-                    .padding(.top, normalizeHeight(16))
-                    .padding(.horizontal, normalizeWidth(16))
-                    
-                    HStack {
-                        Text("1x")
-                            .font(.dmSans(normalize(14), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
                         
-                        LinearDotsSlider(value: $value, tickCount: 5, trackHeight: 2, thumbSize: 8,dotSize: 6, valueLabel: { v in "\(Int(v))x" })
-                            .padding(.horizontal)
-                        
-                        
-                        Text("1000x")
-                            .font(.dmSans(normalize(14), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
-                    }
-                    .padding(.horizontal)
-                    .padding(.top, normalizeHeight(13))
-                    
-                    HStack (alignment: .top){
-                        VStack {
-                            CoinCurrentValue()
-                            
-                            LimitMarketPicker(items: ["Limit", "Market"], selection: $selection)
+                        ScrollView(showsIndicators: false){
+                            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]){
+                                Color.clear
+                                    .frame(height: 1)
+                                    .id("top")
+                                
+                                PriceLineChart(symbol: "\(selectedSymbol)USDT", interval: selectedTime, backfillLimit: 100)
+                                    .padding(.horizontal, normalizeWidth(16))
+                                    .padding(.top, normalizeHeight(7))
+                                    .environmentObject(binanceVM)
+                                
+                                
+                                CoinAction(
+                                    text: selectedSymbol,
+                                    pnl: formattedPnl(pct: binanceVM.dayChangePct),
+                                    current: formattedPrice(binanceVM.lastPrice)
+                                )
+                                .padding(.top, normalizeHeight(16))
+                                .padding(.horizontal, normalizeWidth(16))
+                                
+                                HStack {
+                                    Text("1x")
+                                        .font(.dmSans(normalize(14), weight: .medium))
+                                        .foregroundStyle(.colorTextMutedDark2)
+                                    
+                                    LinearDotsSlider(value: $value, tickCount: 5, trackHeight: 2, thumbSize: 8,dotSize: 6, valueLabel: { v in "\(Int(v))x" })
+                                        .padding(.horizontal)
+                                    
+                                    
+                                    Text("1000x")
+                                        .font(.dmSans(normalize(14), weight: .medium))
+                                        .foregroundStyle(.colorTextMutedDark2)
+                                }
+                                .padding(.horizontal)
+                                .padding(.top, normalizeHeight(13))
+                                
+                                HStack (alignment: .top){
+                                    VStack {
+                                        CoinCurrentValue()
+                                        
+                                        LimitMarketPicker(items: ["Limit", "Market"], selection: $selection)
+                                    }
+                                    
+                                    Spacer()
+                                    
+                                    VStack{
+                                        CoinCurrentValue(currentValue: "\(Int(coinValue)) USD")
+                                        
+                                        LinearDotsSlider(
+                                            value: $coinValue,
+                                            mode: .coin(min: 0, max: 500),
+                                            tickCount: 5, trackHeight: 1,
+                                            thumbSize: 6, dotSize: 4
+                                        )
+                                        .frame(width: normalizeWidth(140))
+                                    }
+                                }
+                                .padding(.top, normalizeHeight(17))
+                                .padding(.horizontal, normalizeWidth(26))
+                                
+                                ActionButton(
+                                    shortAction: {
+                                        //Short Action
+                                    },
+                                    action: {
+                                        //Action
+                                    },
+                                    longAction: {
+                                        //Long Action
+                                    }
+                                )
+                                .padding(.top, normalizeWidth(12))
+                                
+                                
+                                Section {
+                                    PositionsCard()
+                                    PositionsCard()
+                                    PositionsCard()
+                                    Spacer()
+                                } header: {
+                                    HStack{
+                                        UnderlineSegmentedPicker(selection: $orderSelection, items: ["Positions", "Orders", "Trades"])
+                                        
+                                        CloseBearBullButton(action: {
+                                            //MARK: Close Bear
+                                        }, text: "Close\n Bear")
+                                        
+                                        CloseBearBullButton(action: {
+                                            //MARK: Close Bull
+                                        }, text: "Close\n Bull")
+                                        
+                                        CloseBearBullButton(action: {
+                                            //MARK: Close All
+                                        }, text: "Close\n All")
+                                        
+                                    }
+                                    .padding(.horizontal, normalizeWidth(16))
+                                    .padding(.top, normalizeWidth(16))
+                                    .background(Color.colorBackgroundDark)
+                                }
+                            }
                         }
                         
                         Spacer()
-                        
-                        VStack{
-                            CoinCurrentValue(currentValue: "\(Int(coinValue)) USD")
-                            
-                            LinearDotsSlider(
-                                value: $coinValue,
-                                mode: .coin(min: 0, max: 500),
-                                tickCount: 5, trackHeight: 1,
-                                thumbSize: 6, dotSize: 4
-                            )
-                            .frame(width: normalizeWidth(140))
-                        }
                     }
-                    .padding(.top, normalizeHeight(17))
-                    .padding(.horizontal, normalizeWidth(26))
-                    
-                    ActionButton(
-                        shortAction: {
-                            //Short Action
-                        },
-                        action: {
-                            //Action
-                        },
-                        longAction: {
-                            //Long Action
-                        }
-                    )
-                    .padding(.top, normalizeWidth(12))
-                    
-                    HStack{
-                        UnderlineSegmentedPicker(selection: $orderSelection, items: ["Positions", "Orders", "Trades"])
-                        
-                        CloseBearBullButton(action: {
-                            //MARK: Close Bear
-                        }, text: "Close\n Bear")
-                        
-                        CloseBearBullButton(action: {
-                            //MARK: Close Bull
-                        }, text: "Close\n Bull")
-                        
-                        CloseBearBullButton(action: {
-                            //MARK: Close All
-                        }, text: "Close\n All")
-                        
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeWidth(16))
-                    
-                    ScrollView(showsIndicators: false) {
-                        PositionsCard()
-                        PositionsCard()
-                        PositionsCard()
-                    }
-                    
-                    
-                    Spacer()
                 }
             }
             .sheet(isPresented: $searchFavorite) {

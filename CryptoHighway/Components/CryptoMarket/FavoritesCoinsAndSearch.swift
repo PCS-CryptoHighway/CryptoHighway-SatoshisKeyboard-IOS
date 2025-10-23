@@ -10,6 +10,7 @@ import SwiftUI
 struct FavoritesCoinsAndSearch: View {
     @Binding var selectedSymbol: String
     var action: () -> Void = {}
+    var onAnyTap: () -> Void = {}
     
     let items:[TickerItem]=[
         TickerItem(symbol: "BTC", price: "$0.0004"),
@@ -33,7 +34,9 @@ struct FavoritesCoinsAndSearch: View {
             }
             
             
-            SelectableTickerPicker(items: items, selectedSymbol: $selectedSymbol)
+            SelectableTickerPicker(items: items, selectedSymbol: $selectedSymbol,onAnyTap: {
+                onAnyTap()
+            })
             
             Button {
                 //MARK: Search Action
