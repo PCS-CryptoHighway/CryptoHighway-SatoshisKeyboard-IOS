@@ -157,7 +157,7 @@ struct Silkroad: View {
                     listForSaleAction: {
                         vm.createStoreItem(userItemId: item.id, price: price, quantity: Int(quantity), note: openMerchantNote) {
                             activeSheet = nil
-                            vm.refreshItems(searchText: searchText, sort: sort)
+                            vm.refresh()
                             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                                 activeSheet = .success
                             }
@@ -173,7 +173,7 @@ struct Silkroad: View {
                     ) {
                         vm.deleteStoreItem(id: item.id) {
                             activeSheet = nil
-                            vm.getStoreItems()
+                            vm.loadFirstPage(forceRefresh: true)
                         }
                     }
                     .presentationDragIndicator(.visible)

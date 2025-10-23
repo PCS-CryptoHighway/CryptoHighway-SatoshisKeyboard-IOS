@@ -8,75 +8,87 @@
 import Foundation
 import Combine
 
-final class CaravanViewModel: ObservableObject{
+final class CaravanViewModel: ObservableObject {
     @Published var items: [CaravanItem] = []
     @Published var nextCursor: String? = nil
-    
-    private var cancellables = Set<AnyCancellable>()
-    
-    ///State
+
     @Published var isLoading: Bool = false
     @Published var isLoadingMore: Bool = false
     @Published var errorMessage: String? = nil
-    
-    func getCurrentCaravanRotation(){
-        isLoading = true
-        errorMessage = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                CaravanService.shared.getCurrentCaravanRotation(limit: 10, cursor: nil, bearerToken: token)
-                    .mapError { $0 as Error }
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
-                switch completion{
-                case .finished:
-                    break
-                case .failure(let error): self.errorMessage = error.localizedDescription
-                }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                self.items = response.data ?? []
-                self.nextCursor = response.cursor
-            }
-            .store(in: &cancellables)
-    }
-    
-    ///Sonraki caravan rotation için cursor ile
-    func loadMoreCaravanRotation(){
-        guard let cursor = nextCursor, !cursor.isEmpty, !isLoadingMore else {return}
-        
-        isLoading = true
-        errorMessage = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                CaravanService.shared.getCurrentCaravanRotation(limit: 10, cursor: cursor, bearerToken: token)
-                    .mapError { $0 as Error }
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoadingMore = false
-                switch completion {
-                case .finished:
-                    break
-                case .failure(let error): self.errorMessage = error.localizedDescription
-                }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                if let newItems = response.data{
-                    self.items.append(contentsOf: newItems)
-                }
-                self.nextCursor = response.cursor
-            }
-            .store(in: &cancellables)
+    @Published var canLoadMore: Bool = true
 
+    private var cancellables = Set<AnyCancellable>()
+
+    // İlk sayfa
+    func getCurrentCaravanRotation(forceRefresh: Bool = false, limit: Int = 10) {
+        guard !isLoading else { return }
+        errorMessage = nil
+        isLoading = true
+
+        CaravanRepository.shared.fetchFirstPage(limit: limit, forceRefresh: forceRefresh)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoading = false
+                if case .failure(let err) = completion {
+                    self.errorMessage = err.localizedDescription
+                }
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                self.items = output.items
+                self.nextCursor = output.nextCursor
+                self.canLoadMore = (output.nextCursor?.isEmpty == false)
+            }
+            .store(in: &cancellables)
     }
-    
+
+    // Sonraki sayfa
+    func loadMoreCaravanRotation(limit: Int = 10) {
+        guard canLoadMore, !isLoadingMore else { return }
+        errorMessage = nil
+        isLoadingMore = true
+
+        CaravanRepository.shared.fetchNextPage(limit: limit)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingMore = false
+                if case .failure(let err) = completion {
+                    if let repoErr = err as? CaravanRepository.CaravanRepositoryError,
+                       case .noMorePages = repoErr {
+                        self.canLoadMore = false
+                    } else {
+                        self.errorMessage = err.localizedDescription
+                    }
+                }
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                // Repo zaten merge+dedup yaptı; yine de güvenli kalsın:
+                self.items = Self.dedup(self.items + output.items, by: \.id)
+                self.nextCursor = output.nextCursor
+                self.canLoadMore = (output.nextCursor?.isEmpty == false)
+            }
+            .store(in: &cancellables)
+    }
+
+    // Pull-to-refresh veya zorunlu yenileme
+    func refresh() {
+        CaravanRepository.shared.invalidate()
+        getCurrentCaravanRotation(forceRefresh: true)
+    }
+
+    // MARK: - Helpers
+
+    private static func dedup<T, K: Hashable>(_ items: [T], by keyPath: KeyPath<T, K>) -> [T] {
+        var seen = Set<K>()
+        var result: [T] = []
+        result.reserveCapacity(items.count)
+        for item in items {
+            let key = item[keyPath: keyPath]
+            if seen.insert(key).inserted {
+                result.append(item)
+            }
+        }
+        return result
+    }
 }

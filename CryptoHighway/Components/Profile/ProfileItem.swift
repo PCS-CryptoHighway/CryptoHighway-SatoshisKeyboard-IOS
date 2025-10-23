@@ -32,7 +32,7 @@ struct ProfileItem: View {
                 .padding(.horizontal, normalizeWidth(16))
         )
         .task {
-            vm.getUserStoreBids()
+            vm.loadUserBidsFirstPage()
             userViewModel.getUserItems()
             friendsViewModel.loadFirstPage()
         }
@@ -116,10 +116,10 @@ struct ProfileItem: View {
             UnderlineSegmentedImagePicker(selection: $imageSelectionNumber, items: imageSelection)
             
             if imageSelectionNumber == 0 {
-                if vm.isLoading {
+                if vm.isLoadingFirstPage {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
-                } else if vm.bidStoreItems.isEmpty {
+                } else if vm.userBids.isEmpty {
                     Text("No Trade Yet!")
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
@@ -127,7 +127,7 @@ struct ProfileItem: View {
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(Array(vm.bidStoreItems.prefix(3))) { bid in
+                            ForEach(Array(vm.userBids.prefix(3))) { bid in
                                 TradeAskItem(
                                     value: "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
                                 )

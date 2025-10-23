@@ -3,193 +3,229 @@
 //  CryptoHighway
 //
 //  Created by Mahmut Özkan on 23.09.2025.
+//  Revised to use StoreItemsRepository on 23.10.2025
 //
 
 import Foundation
 import Combine
 
 final class StoreItemsViewModel: ObservableObject {
+    // MARK: - Lists
     @Published var items: [StoreItem] = []
-    @Published var nextCursor: String? = nil
-    @Published var bidStoreItems: [BidStoreItem] = []
-    
-    private var cancellables = Set<AnyCancellable>()
-    
-    ///State
-    @Published var isLoading: Bool = false
+    @Published var userBids: [BidStoreItem] = []
+
+    // MARK: - Query (UI tarafından set edilebilir)
+    @Published var searchText: String? = nil          // ör: "sword"
+    @Published var sort: String? = nil                // "asc" | "desc" | nil
+
+    // MARK: - State (Store Items)
+    @Published var isLoadingFirstPage: Bool = false
     @Published var isLoadingMore: Bool = false
-    @Published var errorMessage: String? = nil
-    @Published var bidStoreError: String? = nil
+    @Published var canLoadMore: Bool = true
+    @Published var itemsError: String? = nil
+
+    // MARK: - State (User Bids)
+    @Published var isLoadingBidsFirstPage: Bool = false
+    @Published var isLoadingBidsMore: Bool = false
+    @Published var canLoadMoreBids: Bool = true
+    @Published var bidsError: String? = nil
+
+    // MARK: - Mutations error states
     @Published var buyStoreError: String? = nil
-    
-    
-    /// İlk yüklemede cursor kullanılmaz
-    func getStoreItems(searchText: String? = nil, sort: String? = nil){
-        isLoading = true
-        errorMessage = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                // İlk çağırımda cursor = nil
-                StoreItemsService.shared.getStoreItems(limit: 10, bearerToken: token, cursor: nil, searchText: searchText, sort: sort)
-                    .mapError { $0 as Error }
-            }
+    @Published var bidStoreError: String? = nil
+    @Published var createStoreItemError: String? = nil
+    @Published var deleteStoreItemError: String? = nil
+
+    private var cancellables = Set<AnyCancellable>()
+
+    // MARK: - Helpers
+    private func currentKey() -> StoreItemsRepository.QueryKey {
+        StoreItemsRepository.QueryKey(searchText: searchText, sort: sort)
+    }
+
+    // MARK: - Store Items: First Page
+    func loadFirstPage(forceRefresh: Bool = false, limit: Int = 10) {
+        guard !isLoadingFirstPage else { return }
+        itemsError = nil
+        isLoadingFirstPage = true
+
+        let key = currentKey()
+        StoreItemsRepository.shared
+            .fetchStoreItemsFirstPage(limit: limit, key: key, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
-            .sink{ [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
-                switch completion {
-                case .finished:
-                    break
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingFirstPage = false
+                if case .failure(let err) = completion {
+                    self.itemsError = err.localizedDescription
                 }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                self.items = response.data ?? []
-                self.nextCursor = response.cursor
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                self.items = output.items
+                self.canLoadMore = (output.nextCursor?.isEmpty == false)
             }
             .store(in: &cancellables)
     }
-    
-    /// Sonraki sayfaları yüklemek için cursor kullanılır
-    func loadMoreItems(searchText: String? = nil) {
-        guard let cursor = nextCursor, !cursor.isEmpty, !isLoadingMore else { return }
-        
+
+    // MARK: - Store Items: Load More
+    func loadMore(limit: Int = 10) {
+        guard canLoadMore, !isLoadingMore else { return }
+        itemsError = nil
         isLoadingMore = true
-        errorMessage = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                // Sonraki çağırımlarda cursor kullanılır
-                StoreItemsService.shared.getStoreItems(limit: 10, bearerToken: token, cursor: cursor, searchText: searchText)
-                    .mapError { $0 as Error }
-            }
+
+        let key = currentKey()
+        StoreItemsRepository.shared
+            .fetchStoreItemsNextPage(limit: limit, key: key)
             .receive(on: DispatchQueue.main)
-            .sink{ [weak self] completion in
-                guard let self = self else {return}
+            .sink { [weak self] completion in
+                guard let self else { return }
                 self.isLoadingMore = false
-                switch completion {
-                case .finished:
-                    break
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                if case .failure(let err) = completion {
+                    // noMorePages dahil
+                    self.canLoadMore = false
+                    self.itemsError = err.localizedDescription
                 }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                // Yeni itemları mevcut listeye ekle
-                if let newItems = response.data {
-                    self.items.append(contentsOf: newItems)
-                }
-                self.nextCursor = response.cursor
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                // Repo zaten merge + dedup yaptı; yine de güvenli kalalım:
+                self.items = Self.dedup(self.items + output.items, by: \.id)
+                self.canLoadMore = (output.nextCursor?.isEmpty == false)
             }
             .store(in: &cancellables)
     }
-    
-    /// Listeyi yeniden yükler (refresh)
-    func refreshItems(searchText: String? = nil, sort: String? = nil) {
-        // Cursor'u sıfırla ve baştan yükle
-        nextCursor = nil
-        getStoreItems(searchText: searchText, sort: sort)
+
+    // MARK: - Store Items: Refresh (pull-to-refresh)
+    func refresh() {
+        let key = currentKey()
+        StoreItemsRepository.shared.invalidateItems(for: key)
+        loadFirstPage(forceRefresh: true)
     }
-    
-    //MARK: Buy Store Item
-    func buyStoreItem(id: String, onSuccess: (()-> Void)? = nil){
-        isLoading = false
+
+    // MARK: - User Bids: First Page
+    func loadUserBidsFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
+        guard !isLoadingBidsFirstPage else { return }
+        bidsError = nil
+        isLoadingBidsFirstPage = true
+
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            self.bidsError = "User not logged in"
+            self.isLoadingBidsFirstPage = false
+            return
+        }
+
+        StoreItemsRepository.shared
+            .fetchUserBidsFirstPage(userId: userId, limit: limit, forceRefresh: forceRefresh)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingBidsFirstPage = false
+                if case .failure(let err) = completion {
+                    self.bidsError = err.localizedDescription
+                }
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                self.userBids = output.items
+                self.canLoadMoreBids = (output.nextCursor?.isEmpty == false)
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - User Bids: Load More
+    func loadMoreUserBids(limit: Int = 20) {
+        guard canLoadMoreBids, !isLoadingBidsMore else { return }
+        bidsError = nil
+        isLoadingBidsMore = true
+
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            self.bidsError = "User not logged in"
+            self.isLoadingBidsMore = false
+            return
+        }
+
+        StoreItemsRepository.shared
+            .fetchUserBidsNextPage(userId: userId, limit: limit)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingBidsMore = false
+                if case .failure(let err) = completion {
+                    self.canLoadMoreBids = false
+                    self.bidsError = err.localizedDescription
+                }
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                self.userBids = Self.dedup(self.userBids + output.items, by: \.id)
+                self.canLoadMoreBids = (output.nextCursor?.isEmpty == false)
+            }
+            .store(in: &cancellables)
+    }
+
+    func refreshUserBids() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        StoreItemsRepository.shared.invalidateBids(for: userId)
+        loadUserBidsFirstPage(forceRefresh: true)
+    }
+
+    // MARK: - Mutations
+
+    /// BUY
+    func buyStoreItem(id: String, onSuccess: (() -> Void)? = nil) {
         buyStoreError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
                 StoreItemsService.shared.buyStoreItem(id: id, bearerToken: token)
-                    .mapError {$0 as Error}
+                    .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self = self else { return }
-                self.isLoading = false
+                guard let self else { return }
                 switch completion {
                 case .finished:
+                    // Cache invalidate + local optimizasyon
+                    StoreItemsRepository.shared.didBuyStoreItem()
+                    self.items.removeAll { $0.id == id }
                     onSuccess?()
-                    break
-                case .failure(let error): self.buyStoreError = error.localizedDescription
+                case .failure(let err):
+                    self.buyStoreError = err.localizedDescription
                 }
-            } receiveValue: { _ in
-                
-            }
+            } receiveValue: { _ in }
             .store(in: &cancellables)
-
     }
-    
-    //MARK: Bid Store Item
-    func bidStoreItem(id: String, bid: String, onSuccess: (()-> Void)? = nil){
-        isLoading = true
+
+    /// BID
+    func bidStoreItem(id: String, bid: String, onSuccess: (() -> Void)? = nil) {
         bidStoreError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
                 StoreItemsService.shared.bidStoreItem(id: id, bid: bid, bearerToken: token)
-                    .mapError {$0 as Error}
+                    .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
+                guard let self else { return }
                 switch completion {
                 case .finished:
                     onSuccess?()
-                    break
-                case .failure(let error): self.bidStoreError = error.localizedDescription
-                    print(bidStoreError)
+                case .failure(let err):
+                    self.bidStoreError = err.localizedDescription
                 }
-            } receiveValue: { _ in
-                print("Success Bid Store Item")
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                if let userId = FirebaseAuthService.shared.currentUser?.uid {
+                    StoreItemsRepository.shared.didPlaceBid(resp.data, for: userId)
+                }
             }
             .store(in: &cancellables)
+    }
 
-    }
-    
-    //MARK: Get User Store Bids
-    func getUserStoreBids(onSuccess: (()-> Void)? = nil){
-        isLoading = true
-        errorMessage = nil
-        
-        guard let userId = FirebaseAuthService.shared.currentUser?.uid else{
-            self.errorMessage = "User not logged in"
-            return
-        }
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                StoreItemsService.shared.getUserStoreBids(limit: 20, bearerToken: token, userId: userId)
-                    .mapError {$0 as Error}
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                    break
-                case .failure(let error):
-                    self.errorMessage = error.localizedDescription
-                }
-            } receiveValue: { [weak self] response in
-                guard let self = self else {return}
-                self.bidStoreItems = response.data ?? []
-                self.nextCursor = response.cursor
-            }
-            .store(in: &cancellables)
-    }
-    
-    func deleteStoreItem(id: String, onSuccess:(()->Void)? = nil){
-        isLoading = true
-        errorMessage = nil
+    /// DELETE
+    func deleteStoreItem(id: String, onSuccess: (() -> Void)? = nil) {
+        deleteStoreItemError = nil
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -198,42 +234,75 @@ final class StoreItemsViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
-                switch completion{
+                guard let self else { return }
+                switch completion {
                 case .finished:
+                    StoreItemsRepository.shared.didDeleteStoreItem(id: id)
+                    self.items.removeAll { $0.id == id }
                     onSuccess?()
-                    break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                case .failure(let err):
+                    self.deleteStoreItemError = err.localizedDescription
                 }
-            } receiveValue: { _ in
-                    print("Deleted")
-            }
+            } receiveValue: { _ in }
             .store(in: &cancellables)
     }
-    
-    func createStoreItem(userItemId: String, price: String, quantity: Int?, note: String?, onSuccess:(()->Void)? = nil){
-        isLoading = true
-        errorMessage = nil
+
+    /// CREATE
+    func createStoreItem(userItemId: String,
+                         price: String,
+                         quantity: Int?,
+                         note: String?,
+                         onSuccess: (() -> Void)? = nil) {
+        createStoreItemError = nil
+
         FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error}
+            .mapError { $0 as Error }
             .flatMap { token in
-                StoreItemsService.shared.createStoreItem(bearerToken: token, userItemId: userItemId, price: price, quantity: quantity, note: note)
-                    .mapError { $0 as Error}
+                StoreItemsService.shared.createStoreItem(
+                    bearerToken: token,
+                    userItemId: userItemId,
+                    price: price,
+                    quantity: quantity,
+                    note: note
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self = self else {return}
-                self.isLoading = false
-                switch completion{
+                guard let self else { return }
+                switch completion {
                 case .finished:
                     onSuccess?()
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                case .failure(let err):
+                    self.createStoreItemError = err.localizedDescription
                 }
-            } receiveValue: { _ in
-               
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                if let newItem = resp.data {
+                    // Repo’ya haber ver
+                    StoreItemsRepository.shared.didCreateStoreItem(newItem)
+                    // UI’da da anında göstermek istersen:
+                    self.items.removeAll { $0.id == newItem.id }
+                    self.items.insert(newItem, at: 0)
+                } else {
+                    // garanti olsun: tüm cache’i tazele
+                    StoreItemsRepository.shared.invalidateAllItems()
+                }
             }
             .store(in: &cancellables)
+    }
 
+    // MARK: - Utilities
+    private static func dedup<T, K: Hashable>(_ items: [T], by keyPath: KeyPath<T, K>) -> [T] {
+        var seen = Set<K>()
+        var result: [T] = []
+        result.reserveCapacity(items.count)
+        for item in items {
+            let key = item[keyPath: keyPath]
+            if seen.insert(key).inserted {
+                result.append(item)
+            }
+        }
+        return result
     }
 }

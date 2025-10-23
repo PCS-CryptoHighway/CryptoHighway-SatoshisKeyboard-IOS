@@ -1,10 +1,3 @@
-//
-//  Trade.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 2.10.2025.
-//
-
 import SwiftUI
 
 struct Trade: View {
@@ -12,19 +5,16 @@ struct Trade: View {
     @StateObject var vm = StoreItemsViewModel()
     @State private var selection: Int = 0
     let items = ["CaretDownFill", "cryptohighway"]
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
-                Color.colorBackgroundDark
-                    .ignoresSafeArea()
-                
-                VStack(spacing: 0){
-                    Header(pageName: "Trade") {
-                        router.pop()
-                    }
-                    
+        GeometryReader { geo in
+            ZStack {
+                Color.colorBackgroundDark.ignoresSafeArea()
+
+                VStack(spacing: 0) {
+                    Header(pageName: "Trade") { router.pop() }
                     ScoreHeading()
-                    
+
                     Button {
                         router.pop()
                     } label: {
@@ -39,8 +29,7 @@ struct Trade: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))
                     }
-                    
-                    
+
                     UnderlineSegmentedImagePicker(
                         selection: $selection,
                         items: items,
@@ -48,42 +37,86 @@ struct Trade: View {
                         width: 64
                     )
                     .padding(.top, normalizeHeight(10))
-                    
-                    if selection == 0{
-                        if vm.isLoading{
-                            ProgressView().tint(.colorPrimary2)
-                        }else if vm.bidStoreItems.isEmpty{
-                            Text("No Trade Yet!")
-                                .font(.dmSans(normalize(14), weight: .regular))
-                                .foregroundStyle(.colorTextMutedDark2)
-                                .padding(.top, normalizeHeight(24))
-                        }else{
-                            ScrollView{
-                                LazyVStack(spacing: normalizeHeight(8)){
-                                    ForEach(vm.bidStoreItems){ bid in
-                                        TradeItem(tradeText: bid.bid + bid.currency + "/" + bid.storeItemPrice + bid.storeItemCurrency)
-                                    }
-                                }
-                            }
-                            .padding(.top, normalizeHeight(16))
-                        }
 
-                    }
-                    else{
+                    if selection == 0 {
+                        contentUserBids
+                    } else {
                         Text("CryptoHighway Trades")
                             .font(.dmSans(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.top, normalizeHeight(24))
                     }
-                    
-                    Spacer()
+
+                    Spacer(minLength: 0)
                 }
             }
             .task {
-                vm.getUserStoreBids()
+                vm.loadUserBidsFirstPage()
             }
             .refreshable {
-                vm.getUserStoreBids()
+                vm.refreshUserBids()
+            }
+        }
+    }
+
+    // MARK: - User Bids Content
+    @ViewBuilder
+    private var contentUserBids: some View {
+        if vm.isLoadingBidsFirstPage && vm.userBids.isEmpty {
+            ProgressView().tint(.colorPrimary2)
+                .padding(.top, normalizeHeight(24))
+
+        } else if let err = vm.bidsError, vm.userBids.isEmpty {
+            VStack(spacing: normalizeHeight(12)) {
+                Text(err)
+                    .font(.dmSans(normalize(14), weight: .regular))
+                    .foregroundStyle(.colorError)
+                    .multilineTextAlignment(.center)
+                Button("Retry") { vm.loadUserBidsFirstPage(forceRefresh: true) }
+                    .font(.dmSans(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorPrimary1)
+            }
+            .padding(.top, normalizeHeight(24))
+
+        } else if vm.userBids.isEmpty {
+            Text("No Trade Yet!")
+                .font(.dmSans(normalize(14), weight: .regular))
+                .foregroundStyle(.colorTextMutedDark2)
+                .padding(.top, normalizeHeight(24))
+
+        } else {
+            ScrollView {
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(vm.userBids) { bid in
+                        TradeItem(
+                            tradeText: "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
+                        )
+                        .onAppear {
+                            // infinite scroll trigger: son 3 elemana yaklaşınca
+                            if bid.id == vm.userBids.suffix(3).first?.id {
+                                vm.loadMoreUserBids()
+                            }
+                        }
+                    }
+
+                    if vm.isLoadingBidsMore {
+                        HStack {
+                            ProgressView().scaleEffect(0.8)
+                            Text("Loading more...")
+                                .font(.dmSans(normalize(12), weight: .regular))
+                                .foregroundStyle(.colorTextMutedDark)
+                        }
+                        .padding(.vertical, normalizeHeight(16))
+                    } else if vm.bidsError != nil && vm.canLoadMoreBids {
+                        Button("Retry loading more") { vm.loadMoreUserBids() }
+                            .font(.dmSans(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorPrimary1)
+                            .padding(.vertical, normalizeHeight(12))
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(16))
+                .padding(.bottom, normalizeHeight(12))
             }
         }
     }

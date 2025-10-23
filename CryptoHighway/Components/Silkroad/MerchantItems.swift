@@ -13,24 +13,14 @@ struct MerchantItems: View {
     @Binding var sort: String
     @Binding var selectedItem: StoreItem?
     var ownerItem: Bool = false
-    private func refreshItems() async {
-        await MainActor.run {
-            vm.refreshItems(searchText: searchText.isEmpty ? nil : searchText)
-        }
-        
-        // Refresh işlemi tamamlanana kadar bekle
-        while vm.isLoading {
-            try? await Task.sleep(nanoseconds: 100_000_000) // 0.1 saniye
-        }
-    }
     
     var body: some View {
         ScrollView {
-            if vm.isLoading{
+            if vm.isLoadingFirstPage && vm.items.isEmpty{
                 ProgressView()
                     .frame(maxWidth: .infinity, alignment: .center)
                     .padding(.top, normalizeHeight(50))
-            } else if let error = vm.errorMessage{
+            } else if let error = vm.itemsError, vm.items.isEmpty{
                 VStack(spacing: normalizeHeight(16)) {
                     Text(error)
                         .font(.dmSans(normalize(14), weight: .medium))
@@ -38,13 +28,13 @@ struct MerchantItems: View {
                         .multilineTextAlignment(.center)
                     
                     Button("Retry") {
-                        vm.getStoreItems(searchText: searchText.isEmpty ? nil : searchText)
+                        vm.loadFirstPage(forceRefresh: true)
                     }
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
                 }
                 .padding(.top, normalizeHeight(24))
-            }else if vm.items.isEmpty && !vm.isLoading{
+            }else if vm.items.isEmpty {
                 Text("No Items Found")
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark)
@@ -59,7 +49,7 @@ struct MerchantItems: View {
                         }
                         .onAppear {
                             if item.id == vm.items.suffix(3).first?.id {
-                                vm.loadMoreItems(searchText: searchText.isEmpty ? nil : searchText)
+                                vm.loadMore()
                             }
                         }
                     }
@@ -83,17 +73,21 @@ struct MerchantItems: View {
         }
         .refreshable {
             // Pull-to-refresh
-            await refreshItems()
+            vm.refresh()
         }
         .onAppear {
-            vm.getStoreItems(searchText: searchText.isEmpty ? nil : searchText)
+            vm.searchText = searchText.isEmpty ? nil : searchText
+            vm.sort = sort.isEmpty ? nil : sort
+            vm.loadFirstPage()
         }
         .onChange(of: searchText) { oldValue, newValue in
             // Search text değiştiğinde yeni arama yap
-            vm.refreshItems(searchText: newValue.isEmpty ? nil : newValue)
+            vm.searchText = newValue.isEmpty ? nil : newValue
+            vm.refresh()
         }
         .onChange(of: sort) { oldValue, newValue in
-            vm.refreshItems(sort: newValue.isEmpty ? nil : newValue)
+            vm.sort = newValue.isEmpty ? nil : newValue
+            vm.refresh()
         }
     }
 }
