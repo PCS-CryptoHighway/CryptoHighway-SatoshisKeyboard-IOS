@@ -18,6 +18,7 @@ final class StoreItemsRepository {
     struct QueryKey: Hashable {
         let searchText: String?
         let sort: String?            // "asc" | "desc" | nil
+        let gameId: String?
 
         func normalizedSortForService() -> String? {
             guard let sort, !sort.isEmpty else { return nil }
@@ -82,7 +83,8 @@ final class StoreItemsRepository {
                     bearerToken: token,
                     cursor: nil,
                     searchText: key.searchText,
-                    sort: key.normalizedSortForService()
+                    sort: key.normalizedSortForService(),
+                    gameId: key.gameId
                 )
                 .mapError { $0 as Error }
             }
@@ -132,7 +134,8 @@ final class StoreItemsRepository {
                     bearerToken: token,
                     cursor: cursor,
                     searchText: key.searchText,
-                    sort: key.normalizedSortForService()
+                    sort: key.normalizedSortForService(),
+                    gameId: key.gameId
                 )
                 .mapError { $0 as Error }
             }
@@ -196,7 +199,7 @@ final class StoreItemsRepository {
         // En basit: invalidateAllItems()
         // Burada küçük bir iyileştirme: paramsız (nil,nil) key’de en başa ekle
         queue.async {
-            let defaultKey = QueryKey(searchText: nil, sort: nil)
+            let defaultKey = QueryKey(searchText: nil, sort: nil, gameId: nil)
             if let page = self.itemsCache[defaultKey] {
                 var list = page.value
                 // mevcutsa çıkar, başa ekle

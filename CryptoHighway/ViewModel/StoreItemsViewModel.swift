@@ -17,6 +17,7 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - Query (UI tarafından set edilebilir)
     @Published var searchText: String? = nil          // ör: "sword"
     @Published var sort: String? = nil                // "asc" | "desc" | nil
+    @Published var gameId: String? = nil
 
     // MARK: - State (Store Items)
     @Published var isLoadingFirstPage: Bool = false
@@ -40,7 +41,7 @@ final class StoreItemsViewModel: ObservableObject {
 
     // MARK: - Helpers
     private func currentKey() -> StoreItemsRepository.QueryKey {
-        StoreItemsRepository.QueryKey(searchText: searchText, sort: sort)
+        StoreItemsRepository.QueryKey(searchText: searchText, sort: sort, gameId: gameId)
     }
 
     // MARK: - Store Items: First Page

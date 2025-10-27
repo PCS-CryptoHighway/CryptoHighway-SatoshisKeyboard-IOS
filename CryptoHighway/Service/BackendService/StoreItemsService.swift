@@ -56,7 +56,7 @@ final class StoreItemsService {
     private init () {}
     
     ///GET STORE ITEMS
-    func getStoreItems(limit: Int, bearerToken: String, cursor: String? = nil, searchText: String? = nil, sort: String? = nil) -> AnyPublisher<GetStoreItemsResponse, APIError> {
+    func getStoreItems(limit: Int, bearerToken: String, cursor: String? = nil, searchText: String? = nil, sort: String? = nil, gameId: String? = nil) -> AnyPublisher<GetStoreItemsResponse, APIError> {
         var queryItems: [URLQueryItem] = [
             URLQueryItem(name: "limit", value: String(limit))
         ]
@@ -68,6 +68,9 @@ final class StoreItemsService {
         }
         if let sort, !sort.isEmpty {
             queryItems.append(URLQueryItem(name: "sort", value: "price:\(sort)"))
+        }
+        if let gameId, !gameId.isEmpty {
+            queryItems.append(URLQueryItem(name: "query", value: "item.gameId==\(gameId)"))
         }
         
         let endpoint = Endpoint(path: "/store/items", method: .GET, queryItems: queryItems)

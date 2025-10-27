@@ -16,6 +16,7 @@ struct Silkroad: View {
     
     // Merchant Filtre State'leri
     @State private var selectedSearchIndex: Int = 0
+    @FocusState private var searchFocused: Bool
     @State private var searchText : String = ""
     @State private var showSearch: Bool = false
     @State private var sort: String = ""
@@ -40,6 +41,15 @@ struct Silkroad: View {
     @StateObject private var vm = StoreItemsViewModel()
     @StateObject private var caravanViewModel = CaravanViewModel()
     @StateObject private var userViewModel = UserViewModel()
+    
+    private func gameIdFor(index: Int) -> String? {
+        switch index {
+        case 1: return "game-1"
+        case 2: return "game-2"
+        case 3: return "game-3"
+        default: return nil
+        }
+    }
     
     var body: some View {
         GeometryReader{ geo in
@@ -93,7 +103,8 @@ struct Silkroad: View {
                                 selectedSearchIndex: $selectedSearchIndex,
                                 sort: $sort,
                                 showSearch: $showSearch,
-                                searchText: $searchText
+                                searchText: $searchText,
+                                isFocused: $searchFocused
                             )
                             .padding(.horizontal, normalizeWidth(16))
                             
@@ -114,14 +125,23 @@ struct Silkroad: View {
             }
         }
         .onTapGesture {
-            withAnimation {
-                showSearch = false
+            if showSearch{
+                withAnimation {
+                    searchFocused = false
+                    showSearch = false
+                }
             }
         }
         .onAppear {
             caravanViewModel.getCurrentCaravanRotation()
             caravanIndex = 0
+            vm.gameId = gameIdFor(index: selectedSearchIndex)
+            vm.loadFirstPage(forceRefresh: true)
         }
+        .onChange(of: selectedSearchIndex, { _, newValue in
+            vm.gameId = gameIdFor(index: newValue)
+            vm.refresh()
+        })
         .onChange(of: selectedItem) { _, newValue in
             if let item = newValue {
                 activeSheet = .itemDetail(item: item)
@@ -132,6 +152,7 @@ struct Silkroad: View {
                 activeSheet = .insufficientBalance(item: lastSelectedItem)
             }
         }
+        .scrollDismissesKeyboard(.immediately)
         .sheet(item: $activeSheet, onDismiss: {
             selectedItem = nil
         }) { sheetType in

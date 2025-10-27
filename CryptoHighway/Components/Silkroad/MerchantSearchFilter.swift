@@ -12,7 +12,7 @@ struct MerchantSearchFilter: View {
     @Binding var sort: String
     @Binding var showSearch: Bool
     @Binding var searchText: String
-    @FocusState private var isFocused: Bool
+    @FocusState.Binding var isFocused: Bool
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false){
             HStack(spacing: normalizeWidth(4)) {
@@ -51,7 +51,7 @@ struct MerchantSearchFilter: View {
                     )
                 }else{
                     ForEach(0..<4) { i in
-                        let titles = ["All", "MineRift", "PVPArena", "MergeFall"]
+                        let titles = ["All", "MineRift", "FightArena", "MergeFall"]
                         Button(action: {
                             selectedSearchIndex = i
                         }) {
