@@ -9,10 +9,11 @@ public struct Candle: Identifiable, Equatable {
     public let low: Double
     public let close: Double
     public let volume: Double
+    public let quoteVolume: Double
     public let closeTime: TimeInterval
     public var day: Date {
-          Date(timeIntervalSince1970: openTime)
-      }
+        Date(timeIntervalSince1970: openTime)
+    }
 }
 
 public struct Ticker24h: Decodable {
@@ -23,6 +24,7 @@ public struct Ticker24h: Decodable {
     public let highPrice: String
     public let lowPrice: String
     public let volume: String
+    public let quoteVolume: String
 }
 
 public class BinanceService {
@@ -31,7 +33,7 @@ public class BinanceService {
     private var session = URLSession(configuration: .default)
     
     public init() {}
-
+    
     // REST fetch klines
     public func fetchKlines(symbol: String = "BTCUSDT", interval: String = "1m", limit: Int = 500, startTime: Int64? = nil, endTime: Int64? = nil, completion: @escaping (Result<[Candle], Error>) -> Void) {
         var comps = URLComponents(string: "\(restBase)/api/v3/klines")!
@@ -39,7 +41,7 @@ public class BinanceService {
         if let s = startTime { queryItems.append(URLQueryItem(name: "startTime", value: "\(s)")) }
         if let e = endTime { queryItems.append(URLQueryItem(name: "endTime", value: "\(e)")) }
         comps.queryItems = queryItems
-
+        
         let req = URLRequest(url: comps.url!)
         let task = session.dataTask(with: req) { data, resp, err in
             if let err = err { completion(.failure(err)); return }
@@ -56,9 +58,10 @@ public class BinanceService {
                               let lowStr     = item[3] as? String,
                               let closeStr   = item[4] as? String,
                               let volStr     = item[5] as? String,
-                              let closeTimeMs = (item[6] as? NSNumber)?.doubleValue ?? item[6] as? Double
+                              let closeTimeMs = (item[6] as? NSNumber)?.doubleValue ?? item[6] as? Double,
+                              let qVolStr     = item[7] as? String
                         else { return nil }
-
+                        
                         return Candle(
                             openTime:  openTimeMs / 1000.0,
                             open:      Double(openStr)  ?? 0,
@@ -66,6 +69,7 @@ public class BinanceService {
                             low:       Double(lowStr)   ?? 0,
                             close:     Double(closeStr) ?? 0,
                             volume:    Double(volStr)   ?? 0,
+                            quoteVolume: Double(qVolStr) ?? 0,
                             closeTime: closeTimeMs / 1000.0
                         )
                     }
@@ -79,7 +83,7 @@ public class BinanceService {
         }
         task.resume()
     }
-
+    
     // WebSocket for single symbol kline
     public func connectKline(symbol: String = "BTCUSDT", interval: String = "1m", onUpdate: @escaping ([String:Any]) -> Void) {
         disconnect()
@@ -90,7 +94,7 @@ public class BinanceService {
         webSocketTask?.resume()
         listen(onUpdate: onUpdate)
     }
-
+    
     private func listen(onUpdate: @escaping ([String:Any]) -> Void) {
         webSocketTask?.receive { [weak self] result in
             switch result {
@@ -117,7 +121,7 @@ public class BinanceService {
             }
         }
     }
-
+    
     public func disconnect() {
         webSocketTask?.cancel(with: .goingAway, reason: nil)
         webSocketTask = nil

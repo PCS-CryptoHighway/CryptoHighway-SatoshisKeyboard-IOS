@@ -19,6 +19,7 @@ struct PriceLineChart: View {
     @State private var isInspecting: Bool = false
     @State private var hoveredIndex: Int? = nil
     @State private var annotationAlignment: Alignment = .leading
+    @State private var annPos: AnnotationPosition = .automatic
 
     // Pan / zoom state
     @State private var lastDragX: CGFloat = 0
@@ -55,7 +56,9 @@ struct PriceLineChart: View {
                                      hoveredIndex: hoveredIndex,
                                      annotationAlignment: annotationAlignment,
                                      xLabelFormat: xLabelFormat,
-                                     yFormat: yFormat)
+                                     yFormat: yFormat,
+                                     annPos: annPos
+                      )
                 }
                 .chartXScale(domain: domain)
                 .chartYScale(domain: yDomain)
@@ -92,7 +95,9 @@ struct PriceLineChart: View {
                                        lastDragX: $lastDragX,
                                        items: items,
                                        dataBounds: vm.candlesBounds,
-                                       interval: interval)
+                                       interval: interval,
+                                       onAnnotationPositionChange: { pos in self.annPos = pos } 
+                    )
                 }
                 .overlay(alignment: .topTrailing) {
                     if !isLiveFollowing {
@@ -172,7 +177,8 @@ private func inspectContent(items: [Candle],
                             hoveredIndex: Int?,
                             annotationAlignment: Alignment,
                             xLabelFormat: Date.FormatStyle,
-                            yFormat: FloatingPointFormatStyle<Double>) -> some ChartContent {
+                            yFormat: FloatingPointFormatStyle<Double>,
+                            annPos: AnnotationPosition) -> some ChartContent {
     if isInspecting, let i = hoveredIndex, i < items.count {
         let h = items[i]
 
@@ -186,13 +192,13 @@ private func inspectContent(items: [Candle],
         )
         .symbolSize(22)
         .foregroundStyle(Color.colorPrimary1)
-        .annotation(position: .automatic, alignment: annotationAlignment) {
+        .annotation(position: annPos, alignment: annotationAlignment) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.day, format: .dateTime.day().month(.twoDigits).year()) // 12-02-2025
                     .font(.caption).bold()
                 Text(h.close, format: yFormat) // close
                     .font(.caption)
-                Text(h.volume, format: .number.precision(.fractionLength(0...2))) // volume
+                Text("Volume: \(h.volume, format: .number.precision(.fractionLength(0...2)))") // volume
                     .font(.caption2).opacity(0.85)
             }
             .padding(6)
@@ -218,6 +224,8 @@ private struct OverlayGestureView: View {
     let items: [Candle]
     let dataBounds: ClosedRange<Date>?
     let interval: String
+    
+    var onAnnotationPositionChange: ((AnnotationPosition) -> Void)?
 
     var body: some View {
         GeometryReader { geo in
@@ -246,6 +254,15 @@ private struct OverlayGestureView: View {
                                       hoveredIndex = idx
                                       let xPos = proxy.position(forX: items[idx].day) ?? drag.location.x
                                       annotationAlignment = (xPos > plot.midX) ? .trailing : .leading
+                                      if let yPos = proxy.position(forY: items[idx].close) {
+                                             // Plot alanının üst yarısındaysa balonu alta, alt yarısındaysa üste koy
+                                             let isTopHalf = yPos < plot.midY
+                                             // annPos üst parent’ta: bir binding/closure ile yaz:
+                                             DispatchQueue.main.async {
+                                                 // küçük bir closure ekleyip dışarı aktaracağız (aşağıda)
+                                                 onAnnotationPositionChange?(isTopHalf ? .bottom : .top)
+                                             }
+                                         }
                                   }
                               } else {
                                   // === PAN ===
@@ -431,7 +448,7 @@ private extension BinanceViewModel {
 // MARK: - Preview
 
 #Preview {
-    PriceLineChart(symbol: "XRPUSDT", interval: "1h", backfillLimit: 100)
+    PriceLineChart(symbol: "BTCUSDT", interval: "1h", backfillLimit: 100)
         .environmentObject(BinanceViewModel())
         .preferredColorScheme(.dark)
 }

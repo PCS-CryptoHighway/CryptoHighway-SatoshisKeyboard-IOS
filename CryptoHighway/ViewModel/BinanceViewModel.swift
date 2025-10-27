@@ -115,7 +115,8 @@ public final class BinanceViewModel: ObservableObject {
             let hStr = k["h"] as? String,
             let lStr = k["l"] as? String,
             let cStr = k["c"] as? String,
-            let vStr = k["v"] as? String
+            let vStr = k["v"] as? String,
+            let qStr = k["q"] as? String
         else { return }
 
         let isClosed = (k["x"] as? Bool) ?? false
@@ -127,6 +128,7 @@ public final class BinanceViewModel: ObservableObject {
             low: Double(lStr) ?? 0,
             close: Double(cStr) ?? 0,
             volume: Double(vStr) ?? 0,
+            quoteVolume: Double(qStr) ?? 0, 
             closeTime: closeTimeMs / 1000.0
         )
 

@@ -10,6 +10,7 @@
 		044341512E60931B00E8549E /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 044341502E60931B00E8549E /* FirebaseAuth */; };
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
+		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
 		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 /* End PBXBuildFile section */
 
@@ -43,6 +44,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				044507402EAB512C0066F675 /* LightweightCharts in Frameworks */,
 				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
@@ -101,6 +103,7 @@
 				044341522E60931B00E8549E /* FirebaseCore */,
 				044341542E60931B00E8549E /* FirebaseStorage */,
 				04E81BF62E9CD3C20054BB6A /* TweetNacl */,
+				0445073F2EAB512C0066F675 /* LightweightCharts */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -417,6 +420,10 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;
 			productName = FirebaseStorage;
+		};
+		0445073F2EAB512C0066F675 /* LightweightCharts */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LightweightCharts;
 		};
 		04E81BF62E9CD3C20054BB6A /* TweetNacl */ = {
 			isa = XCSwiftPackageProductDependency;
