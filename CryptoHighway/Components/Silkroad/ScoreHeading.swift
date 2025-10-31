@@ -11,7 +11,7 @@ import Combine
 struct ScoreHeading: View {
     @EnvironmentObject private var router: MainFlowRouter
     @Environment(\.suiteMode) private var currentMode: MainTabView.SuiteMode
-    @StateObject private var vm = UserViewModel()
+    @EnvironmentObject private var userVM : UserViewModel
     @State private var onlineCount: Int = 0
     var leaderBoardButton = false
     var cancellable: AnyCancellable?
@@ -32,13 +32,13 @@ struct ScoreHeading: View {
             
             Spacer()
             
-            WalletCoin(coinName: "USD", coinValue: vm.wallet.map {formatToShortNumber($0.usdBalanceValue)} ?? "-")
-            WalletCoin(coinName: "PCS", coinValue: vm.wallet.map {formatToShortNumber($0.pcsBalanceValue)} ?? "-")
+            WalletCoin(coinName: "USD", coinValue: userVM.wallet.map {formatToShortNumber($0.usdBalanceValue)} ?? "-")
+            WalletCoin(coinName: "PCS", coinValue: userVM.wallet.map {formatToShortNumber($0.pcsBalanceValue)} ?? "-")
             WalletCoin(coinName: "USDT", coinValue: "999K")
             WalletCoin(coinName: "P1X", coinValue: "999K")
         }
         .onAppear {
-            vm.getUserWallet()
+            userVM.getUserWallet()
             RealTimeCenter.shared.connect()
         }
         .onReceive(

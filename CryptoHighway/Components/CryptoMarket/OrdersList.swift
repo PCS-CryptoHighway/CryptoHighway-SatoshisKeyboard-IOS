@@ -1,0 +1,148 @@
+//
+//  OrdersList.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 30.10.2025.
+//
+
+import SwiftUI
+
+struct OrdersList: View {
+    @EnvironmentObject var orderVM: OrderViewModel
+    @StateObject private var pricesVM = PricesViewModel()
+    @State private var selectedOrder: Order?
+    @State private var takeProfit: String = ""
+    @FocusState private var takeProfitFocused: Bool
+    @State private var stopLoss: String = ""
+    @FocusState private var stopLossFocused: Bool
+    var body: some View {
+        let items = orderVM.orders
+        LazyVStack {
+            if orderVM.isRefreshing {
+                ProgressView()
+                    .tint(.colorPrimary2)
+                    .padding(
+                        .top,
+                        normalizeHeight(10)
+                    )
+            } else if items.isEmpty {
+                Image("noData")
+                    .resizable()
+                    .frame(
+                        width: normalizeWidth(
+                            26
+                        ),
+                        height: normalizeHeight(
+                            31
+                        )
+                    )
+                    .padding(
+                        .top,
+                        normalizeHeight(10)
+                    )
+                Text("No Available Data")
+                    .font(
+                        .dmSans(
+                            normalize(12),
+                            weight: .light
+                        )
+                    )
+                    .foregroundStyle(
+                        .colorTextMutedDark2
+                    )
+            } else {
+                ForEach(items) { order in
+                    let p = pricesVM.price(of: order.symbol) ?? 0
+                    OrdersCard(
+                        coinName: prettySymbol(order.symbol),
+                        leverage: order
+                            .leverage,
+                        side: order.side == "LONG" ? "Bull" : "Bear",
+                        sizeUsd: formattedPrice(order.sizeUsd),
+                        marginUsd: formattedPrice(order.marginUsd),
+                        limitPrice: formattedPrice(order.price),
+                        currentPrice:
+                            formattedPrice(p),
+                        editColleteral: {
+                            //MARK: Edit Colleteral
+                        },
+                        tpSl: {
+                            //MARK: tpSl Action
+                            selectedOrder = order
+                        },
+                        cancelOrder: {
+                            //MARK: Cancel Order
+                            orderVM.cancelOrder(id: order.id) {
+                                orderVM.refreshOrders(targetStatus: "PENDING")
+                            }
+                        }
+                    )
+                    .onAppear {
+                        if let idx = items.firstIndex(where: {
+                            $0.id == order.id
+                        }), idx >= items.count - 3 {
+                            orderVM.loadMoreOrders(targetStatus: "PENDING")
+                        }
+                    }
+                }
+                if orderVM.isLoadingMore {
+                    ProgressView()
+                        .tint(.colorPrimary2)
+                        .padding(
+                            .top,
+                            normalizeHeight(10)
+                        )
+                }
+            }
+        }
+        .onChange(of: items.map(\.symbol)) { _, syms in
+            pricesVM.startTracking(symbols: Set(syms))
+        }
+        .onChange(of: orderVM.editOrderError, { _, err in
+            if err != nil {
+                selectedOrder = nil 
+            }
+        })
+        .sheet(item: $selectedOrder) {
+            takeProfit = ""
+            stopLoss = ""
+        } content: { order in
+            TpSlSheet(
+                selectedOrder: $selectedOrder,
+                takeProfit: $takeProfit,
+                stopLoss: $stopLoss,
+                cancelAction: {
+                    selectedOrder = nil
+                    takeProfit = ""
+                    stopLoss = ""
+                }
+            )
+            .environmentObject(orderVM)
+        }
+        .sheet(
+            isPresented: Binding<Bool>(
+                get: { orderVM.editOrderError != nil },
+                set: { presented in
+                    if !presented { orderVM.editOrderError = nil }
+                }
+            ),
+            onDismiss: {
+                takeProfit = ""
+                stopLoss = ""
+                selectedOrder = nil
+            }
+        ) {
+            Image_TextSheet(
+                imageName: "error",
+                text: (orderVM.editOrderError ?? "Unknown Error")
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+#Preview {
+    OrdersList()
+        .environmentObject(OrderViewModel())
+}

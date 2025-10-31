@@ -9,6 +9,7 @@ import SwiftUI
 
 struct LeaderBoard: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @StateObject private var userVM = UserViewModel()
     let source: MainTabView.SuiteMode
     
     @State private var selectRange: String = "Select Range"
@@ -88,6 +89,7 @@ struct LeaderBoard: View {
                     }
                     
                     ScoreHeading(leaderBoardButton: true)
+                        .environmentObject(userVM)
                     
                     ZStack(alignment: .top) {
                         

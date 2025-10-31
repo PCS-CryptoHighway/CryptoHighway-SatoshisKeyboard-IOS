@@ -9,6 +9,7 @@ import SwiftUI
 
 struct Wallet: View {
     @EnvironmentObject private var router : MainFlowRouter
+    @StateObject private var userVM = UserViewModel()
     @State private var selection: Int = 0
     var body: some View {
         GeometryReader{ geo in
@@ -22,6 +23,7 @@ struct Wallet: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(userVM)
                     
                     HStack{
                         Text("Est. Total Value")

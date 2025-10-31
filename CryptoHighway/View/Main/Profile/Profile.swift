@@ -9,6 +9,7 @@ import SwiftUI
 
 struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @StateObject private var userVM = UserViewModel()
     let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
     @State private var solanaWalletExpanded = false
@@ -33,6 +34,7 @@ struct Profile: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(userVM)
                     
                     ScrollView(showsIndicators: false){
                         ProfileItem(

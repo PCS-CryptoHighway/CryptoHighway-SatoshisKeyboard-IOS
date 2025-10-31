@@ -10,6 +10,7 @@ import SwiftUI
 struct Friends: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject private var friendsViewModel = FriendsViewModel()
+    @StateObject private var userVM = UserViewModel()
     @State private var showDelete: Bool = false
     @State private var showDeleteSuccess: Bool = false
     var body: some View {
@@ -24,6 +25,7 @@ struct Friends: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(userVM)
                     
                     ArrowLeft {
                         router.pop()

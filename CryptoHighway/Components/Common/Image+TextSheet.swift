@@ -24,6 +24,7 @@ struct Image_TextSheet: View {
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(12))
+                    .multilineTextAlignment(.center)
             }
         }
     }

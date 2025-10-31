@@ -10,153 +10,300 @@ import SwiftUI
 struct CryptoMarket: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject private var binanceVM = BinanceViewModel()
+    @StateObject private var userVM = UserViewModel()
+    @StateObject private var orderVM = OrderViewModel()
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
-    @State private var value: Double = 0
-    @State private var coinValue: Double = 0
-    @State private var selection: Int = 0
+    @State private var value: Double = 1
+    @State private var coinValue: Double = 1
+    @State private var selection: Int = 1
     @State private var orderSelection: Int = 0
     @State private var searchFavorite: Bool = false
     @State private var searchText: String = ""
     @State private var searchSelection: Int = 0
     @State private var showIntervals: Bool = false
-    @State private var selectedIntervals: Set<String> = ["1s","1m","3m","5m","30m", "1h"]
-    
+    @State private var selectedIntervals: Set<String> = [
+        "1s", "1m", "3m", "5m", "30m", "1h",
+    ]
+    @State private var orderPlacedSheet: Bool = false
+    @State private var limitInput: String = ""
+    @State private var marginUsdInput: String = ""
+
+    @FocusState private var isLimitFocused: Bool
+    @FocusState private var isCoinFocused: Bool
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
+        GeometryReader { geo in
+            ZStack {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
-                
+
                 ScrollViewReader { proxy in
-                    VStack(spacing: 0){
-                        Header(pageName: "CryptoMarket"){
+                    VStack(spacing: 0) {
+                        Header(pageName: "CryptoMarket") {
                             router.pushProfile(from: .crypto)
                         }
-                        
+
                         ScoreHeading()
+                            .environmentObject(userVM)
                             .onTapGesture {
                                 withAnimation {
                                     proxy.scrollTo("top", anchor: .top)
                                 }
                             }
-                        
-                        TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime, moreAction: {
-                            showIntervals = true
-                        }, onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
+
+                        TimeButtons(
+                            intervals: $selectedIntervals,
+                            selectedTime: $selectedTime,
+                            moreAction: {
+                                showIntervals = true
+                            },
+                            onAnyTap: {
+                                withAnimation {
+                                    proxy.scrollTo("top", anchor: .top)
+                                }
                             }
-                        })
+                        )
                         .padding(.leading, normalizeWidth(16))
                         .padding(.trailing, normalizeWidth(100))
                         .padding(.top, normalizeHeight(30))
-                        
-                        FavoritesCoinsAndSearch(selectedSymbol: $selectedSymbol, action: {
-                            searchFavorite = true
-                        }, onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
+
+                        FavoritesCoinsAndSearch(
+                            selectedSymbol: $selectedSymbol,
+                            action: {
+                                searchFavorite = true
+                            },
+                            onAnyTap: {
+                                withAnimation {
+                                    proxy.scrollTo("top", anchor: .top)
+                                }
                             }
-                        })
+                        )
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
-                        
-                        ScrollView(showsIndicators: false){
-                            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]){
+
+                        ScrollView(showsIndicators: false) {
+                            LazyVStack(
+                                spacing: 0,
+                                pinnedViews: [.sectionHeaders]
+                            ) {
                                 Color.clear
                                     .frame(height: 1)
                                     .id("top")
-                                
-                                PriceLineChart(symbol: "\(selectedSymbol)USDT", interval: selectedTime, backfillLimit: 100)
-                                    .padding(.horizontal, normalizeWidth(16))
-                                    .padding(.top, normalizeHeight(7))
-                                    .environmentObject(binanceVM)
-                                
-                                
+
+                                PriceLineChart(
+                                    symbol: "\(selectedSymbol)USDT",
+                                    interval: selectedTime,
+                                    backfillLimit: 100
+                                )
+                                .padding(.horizontal, normalizeWidth(16))
+                                .padding(.top, normalizeHeight(7))
+                                .environmentObject(binanceVM)
+
                                 CoinAction(
                                     text: selectedSymbol,
-                                    pnl: formattedPnl(pct: binanceVM.dayChangePct),
+                                    pnl: formattedPnl(
+                                        binanceVM.dayChangePct
+                                    ),
                                     current: formattedPrice(binanceVM.lastPrice)
                                 )
                                 .padding(.top, normalizeHeight(16))
                                 .padding(.horizontal, normalizeWidth(16))
-                                
+
                                 HStack {
                                     Text("1x")
-                                        .font(.dmSans(normalize(14), weight: .medium))
+                                        .font(
+                                            .dmSans(
+                                                normalize(14),
+                                                weight: .medium
+                                            )
+                                        )
                                         .foregroundStyle(.colorTextMutedDark2)
-                                    
-                                    LinearDotsSlider(value: $value, tickCount: 5, trackHeight: 2, thumbSize: 8,dotSize: 6, valueLabel: { v in "\(Int(v))x" })
-                                        .padding(.horizontal)
-                                    
-                                    
+
+                                    LinearDotsSlider(
+                                        value: $value,
+                                        tickCount: 5,
+                                        trackHeight: 2,
+                                        thumbSize: 8,
+                                        dotSize: 6,
+                                        valueLabel: { v in "\(Int(v))x" }
+                                    )
+                                    .padding(.horizontal)
+
                                     Text("1000x")
-                                        .font(.dmSans(normalize(14), weight: .medium))
+                                        .font(
+                                            .dmSans(
+                                                normalize(14),
+                                                weight: .medium
+                                            )
+                                        )
                                         .foregroundStyle(.colorTextMutedDark2)
                                 }
                                 .padding(.horizontal)
                                 .padding(.top, normalizeHeight(13))
-                                
-                                HStack (alignment: .top){
+
+                                HStack(alignment: .top) {
                                     VStack {
-                                        CoinCurrentValue()
-                                        
-                                        LimitMarketPicker(items: ["Limit", "Market"], selection: $selection)
+                                        CustomRoundedTextField(
+                                            value: $limitInput,
+                                            placeholder:
+                                                "\(formattedPrice(binanceVM.lastPrice))",
+                                            isFocused: $isLimitFocused
+                                        )
+                                        .disabled(selection == 0 ? false : true)
+
+                                        LimitMarketPicker(
+                                            items: ["Limit", "Market"],
+                                            selection: $selection
+                                        )
+                                        .onChange(of: selection) {
+                                            _,
+                                            newValue in
+                                            if newValue == 0 {
+                                                DispatchQueue.main.async {
+                                                    isLimitFocused = true
+                                                }
+                                            } else {
+                                                isLimitFocused = false
+                                            }
+                                        }
                                     }
-                                    
+
                                     Spacer()
-                                    
-                                    VStack{
-                                        CoinCurrentValue(currentValue: "\(Int(coinValue)) USD")
-                                        
+
+                                    VStack {
+                                        CustomRoundedTextField(
+                                            value: $marginUsdInput,
+                                            placeholder: "\(Int(coinValue))",
+                                            isFocused: $isCoinFocused
+                                        )
+                                        .onChange(of: marginUsdInput) {
+                                            _,
+                                            newValue in
+                                            if let num = Double(newValue),
+                                                num != coinValue
+                                            {
+                                                coinValue = num
+                                            }
+                                        }
+
                                         LinearDotsSlider(
                                             value: $coinValue,
-                                            mode: .coin(min: 0, max: 500),
-                                            tickCount: 5, trackHeight: 1,
-                                            thumbSize: 6, dotSize: 4
+                                            mode: .coin(
+                                                min: 1,
+                                                max: userVM.wallet?
+                                                    .usdBalanceValue ?? 0
+                                            ),
+                                            tickCount: 5,
+                                            trackHeight: 1,
+                                            thumbSize: 6,
+                                            dotSize: 4
                                         )
                                         .frame(width: normalizeWidth(140))
+                                        .onChange(of: coinValue) {
+                                            _,
+                                            newValue in
+                                            let textValue = String(
+                                                Int(newValue)
+                                            )
+                                            if textValue != marginUsdInput {
+                                                marginUsdInput = textValue
+                                            }
+                                        }
                                     }
                                 }
                                 .padding(.top, normalizeHeight(17))
                                 .padding(.horizontal, normalizeWidth(26))
-                                
+
                                 ActionButton(
                                     shortAction: {
                                         //Short Action
-                                    },
-                                    action: {
-                                        //Action
+                                        orderVM.createOrder(
+                                            symbol: "\(selectedSymbol)USDT",
+                                            side: "SHORT",
+                                            type: selection == 0
+                                                ? "LIMIT" : "MARKET",
+                                            mode: "CRYPTO_MARKET",
+                                            marginUsd: "\(Int(coinValue))",
+                                            price: selection == 0
+                                                ? payloadString(
+                                                    from: limitInput
+                                                ) : nil,
+                                            leverage: Int(value)
+                                        ) {
+                                            handleOrderSuccess()
+                                            orderVM.refreshOrders(
+                                                targetStatus: "PENDING"
+                                            )
+                                        }
                                     },
                                     longAction: {
                                         //Long Action
+                                        orderVM.createOrder(
+                                            symbol: "\(selectedSymbol)USDT",
+                                            side: "LONG",
+                                            type: selection == 0
+                                                ? "LIMIT" : "MARKET",
+                                            mode: "CRYPTO_MARKET",
+                                            marginUsd: "\(Int(coinValue))",
+                                            price: selection == 0
+                                                ? payloadString(
+                                                    from: limitInput
+                                                ) : nil,
+                                            leverage: Int(value)
+                                        ) {
+                                            handleOrderSuccess()
+                                            orderVM.refreshOrders(
+                                                targetStatus: "PENDING"
+                                            )
+                                        }
                                     }
                                 )
+                                .disabled(orderVM.isLoadingCreate)
                                 .padding(.top, normalizeWidth(12))
-                                
-                                
+
                                 Section {
-                                    PositionsCard()
-                                    PositionsCard()
-                                    PositionsCard()
+
+                                    if orderSelection == 0 {
+                                        PositionsCard()
+                                        PositionsCard()
+                                        PositionsCard()
+                                    } else if orderSelection == 1 {
+                                        OrdersList()
+                                            .environmentObject(orderVM)
+                                    }
+
                                     Spacer()
                                 } header: {
-                                    HStack{
-                                        UnderlineSegmentedPicker(selection: $orderSelection, items: ["Positions", "Orders", "Trades"])
-                                        
-                                        CloseBearBullButton(action: {
-                                            //MARK: Close Bear
-                                        }, text: "Close\n Bear")
-                                        
-                                        CloseBearBullButton(action: {
-                                            //MARK: Close Bull
-                                        }, text: "Close\n Bull")
-                                        
-                                        CloseBearBullButton(action: {
-                                            //MARK: Close All
-                                        }, text: "Close\n All")
-                                        
+                                    HStack {
+                                        UnderlineSegmentedPicker(
+                                            selection: $orderSelection,
+                                            items: [
+                                                "Positions", "Orders", "Trades",
+                                            ]
+                                        )
+
+                                        CloseBearBullButton(
+                                            action: {
+                                                //MARK: Close Bear
+                                            },
+                                            text: "Close\n Bear"
+                                        )
+
+                                        CloseBearBullButton(
+                                            action: {
+                                                //MARK: Close Bull
+                                            },
+                                            text: "Close\n Bull"
+                                        )
+
+                                        CloseBearBullButton(
+                                            action: {
+                                                //MARK: Close All
+                                            },
+                                            text: "Close\n All"
+                                        )
+
                                     }
                                     .padding(.horizontal, normalizeWidth(16))
                                     .padding(.top, normalizeWidth(16))
@@ -164,38 +311,82 @@ struct CryptoMarket: View {
                                 }
                             }
                         }
-                        
+
                         Spacer()
                     }
                 }
             }
+            .onAppear {
+                orderVM.refreshOrders(targetStatus: "PENDING")
+            }
             .sheet(isPresented: $searchFavorite) {
-                SearchAndFavoritesSheet(searchSelection: $searchSelection, searchText: $searchText)
-                    .presentationDragIndicator(.visible)
+                SearchAndFavoritesSheet(
+                    searchSelection: $searchSelection,
+                    searchText: $searchText
+                )
+                .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showIntervals) {
                 IntervalsSheet(selected: $selectedIntervals)
                     .presentationDragIndicator(.visible)
             }
+            .sheet(
+                isPresented: $orderPlacedSheet,
+                onDismiss: {
+                    orderPlacedSheet = false
+                }
+            ) {
+                Image_TextSheet(
+                    imageName: "success-2",
+                    text: "Order Placed!\n You can view it in Open Orders."
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+            }
+            .sheet(
+                isPresented: Binding<Bool>(
+                    get: { orderVM.createError != nil },
+                    set: { presented in
+                        if !presented { orderVM.createError = nil }
+                    }
+                ),
+                onDismiss: {
+                    clearAll()
+                }
+            ) {
+                Image_TextSheet(
+                    imageName: "error",
+                    text: (orderVM.createError ?? "Unknown Error")
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+            }
         }
     }
-    
-    private func formattedPrice(_ p: Double) -> String {
-        guard p > 0 else { return "--" }
-        let frac: Int
-        if p < 0.0001 { frac = 8 }
-        else if p < 0.01 { frac = 6 }
-        else if p < 1 { frac = 4 }
-        else { frac = 2 }
-        return p.formatted(.number.precision(.fractionLength(frac)).grouping(.never))
-    }
-    
-    private func formattedPnl(pct: Double) -> String {
-        let sign = pct >= 0 ? "+" : "-"
-        return "\(sign)\(abs(pct).formatted(.number.precision(.fractionLength(2))))%"
-    }
+
 }
 
 #Preview {
     CryptoMarket()
+}
+
+extension CryptoMarket {
+
+    //MARK: Clear All
+    private func clearAll() {
+        limitInput = ""
+        marginUsdInput = ""
+        coinValue = 1
+        value = 1
+        selection = 1
+        isCoinFocused = false
+        isLimitFocused = false
+    }
+
+    //MARK: Handle Order Success
+    private func handleOrderSuccess() {
+        userVM.getUserWallet(forceRefresh: true)
+        clearAll()
+        orderPlacedSheet = true
+    }
 }

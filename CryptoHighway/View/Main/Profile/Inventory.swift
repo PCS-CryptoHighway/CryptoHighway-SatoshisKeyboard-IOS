@@ -22,6 +22,7 @@ struct Inventory: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(vm)
                     
                     ArrowLeft(action: {
                         router.pop()

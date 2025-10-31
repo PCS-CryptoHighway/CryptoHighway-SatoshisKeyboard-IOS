@@ -9,6 +9,7 @@ import SwiftUI
 
 struct Signal: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @StateObject private var userVM = UserViewModel()
     var pageName: String = "Signal"
     var body: some View {
         GeometryReader{ geo in
@@ -22,6 +23,7 @@ struct Signal: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(userVM)
                     
                     PositionCard(
                         positionName: "Bull",

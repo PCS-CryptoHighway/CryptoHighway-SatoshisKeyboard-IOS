@@ -25,12 +25,19 @@ public final class BinanceViewModel: ObservableObject {
     public init(service: BinanceService = BinanceService()) {
         self.service = service
     }
+    
+    deinit {
+        service.disconnectKline()
+    }
 
     /// ViewModel’i başlat: önce REST backfill, sonra WebSocket’e bağlan
     public func start(symbol: String = "BTCUSDT",
                          interval: String = "1m",
                          backfillLimit: Int = 200) {
            // aynı parametreyle tekrar çağrılınca bloklamak istiyorsan burada kıyas yapabilirsin
+        if isStarted, symbol == self.symbol, interval == self.interval, backfillLimit == self.backfillLimit{
+            return
+        }
            isStarted = true
            self.symbol = symbol
            self.interval = interval
@@ -58,7 +65,7 @@ public final class BinanceViewModel: ObservableObject {
     public func stop() {
           isStarted = false
           backfillTask?.cancel()
-          service.disconnect()
+          service.disconnectKline()
       }
 
 

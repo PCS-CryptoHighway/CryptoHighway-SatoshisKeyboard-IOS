@@ -15,7 +15,7 @@ struct GetStoreItemsResponse: Decodable {
     let cursor: String?
 }
 
-private struct EmptyRequestBody: Encodable {}
+struct EmptyRequestBody: Encodable {}
 
 //MARK: Buy Store Items Response
 struct EmptyResponseBody: Decodable {}

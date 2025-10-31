@@ -33,13 +33,8 @@ struct ActionButton: View {
                         .frame(maxWidth: .infinity, alignment: .leading) // Alanı doldur
                 }
                 
-                // "Action" Butonu
-                Button {
-                    action()
-                } label: {
-                    Text("Action")
-                        .frame(maxWidth: .infinity) // Alanı doldur
-                }
+                Text("Action")
+                    .frame(maxWidth: .infinity) // Alanı doldur
                 
                 // "L" Butonu
                 Button {

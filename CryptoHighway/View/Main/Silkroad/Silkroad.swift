@@ -62,6 +62,8 @@ struct Silkroad: View {
                             router.pushProfile(from: .gaming)
                         }
                         ScoreHeading()
+                            .environmentObject(userViewModel)
+                        
                         VStack{
                             PageTitle(title: "Caravan", colors: [.colorTextDark, Color(hex: "#9DECC2"), .colorPrimary1])
                             

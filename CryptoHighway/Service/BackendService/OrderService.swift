@@ -1,0 +1,146 @@
+//
+//  OrderService.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 28.10.2025.
+//
+
+import Combine
+import Foundation
+
+//MARK: Create Order Request
+struct CreateOrderRequest: Encodable {
+    let symbol: String
+    let side: String
+    let type: String
+    let mode: String
+    let marginUsd: String
+    let price: String?
+    let leverage: Int
+}
+
+//MARK: Create Order Response
+struct CreateOrderResponse: Decodable {
+    let data: Order
+}
+
+//MARK: Get Order Response
+struct GetOrderResponse: Decodable {
+    let data: [Order]
+    let limit: Int?
+    let cursor: String?
+}
+
+//MARK: Cancel Order Response
+struct CancelOrderResponse: Decodable {
+    let data: CancelOrder
+
+    struct CancelOrder: Decodable {
+        let id: String
+        let status: String
+    }
+}
+
+//MARK: Edit Order Request
+struct EditOrderRequest: Encodable {
+    let takeProfitPrice: String?
+    let stopLossPrice: String?
+}
+
+//MARK: Edit Order Response
+struct EditOrderResponse: Decodable{
+    let data: EditOrder
+    
+    struct EditOrder: Decodable {
+        let orderId: String
+        let takeProfitPrice: String?
+        let stopLossPrice: String?
+    }
+}
+
+final class OrderService {
+    static let shared = OrderService()
+    private let client = APIClient()
+    private init() {}
+
+    //MARK: Create Order
+    func createOrder(
+        symbol: String,
+        side: String,
+        type: String,
+        mode: String,
+        marginUsd: String,
+        price: String? = nil,
+        leverage: Int,
+        bearerToken: String
+    ) -> AnyPublisher<CreateOrderResponse, APIError> {
+        let endpoint = Endpoint(path: "/orders", method: .POST)
+        let body = CreateOrderRequest(
+            symbol: symbol,
+            side: side,
+            type: type,
+            mode: mode,
+            marginUsd: marginUsd,
+            price: price,
+            leverage: leverage
+        )
+
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    //MARK: Get Orders
+    func getOrders(bearerToken: String, limit: Int, cursor: String? = nil, status: String? = nil)
+        -> AnyPublisher<
+            GetOrderResponse, APIError
+        >
+    {
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit))
+        ]
+
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        
+        if let status, !status.isEmpty {
+            queryItems.append(URLQueryItem(name: "query", value: "status==\(status)"))
+        }
+
+        let endpoint = Endpoint(
+            path: "/orders",
+            method: .GET,
+            queryItems: queryItems
+        )
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    //MARK: Cancel Orders
+    func cancelOrders(id: String, bearerToken: String) -> AnyPublisher<
+        CancelOrderResponse, APIError
+    > {
+        let endpoint = Endpoint(path: "/orders/\(id)/close", method: .POST)
+
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+
+    }
+    
+    //MARK: Edit Order
+    func editOrder(id: String, takeProfitPrice: String?, stopLossPrice: String?, bearerToken: String)->AnyPublisher<EditOrderResponse, APIError>{
+        let endpoint = Endpoint(path: "/orders/\(id)", method: .PUT)
+        let body = EditOrderRequest(takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice)
+        
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+}

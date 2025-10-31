@@ -17,7 +17,7 @@ struct LinearDotsSlider: View {
 
     var fillColor: Color = .colorPrimary2
     var trackColor: Color = .colorTextMutedDark2
-    var trackFillColor: Color = .colorTextDark
+    var trackFillColor: Color = .colorPrimary2
     var dotStrokeColor: Color = .colorTextMutedDark2
     var dotFillColor: Color = .colorBackgroundDark
 

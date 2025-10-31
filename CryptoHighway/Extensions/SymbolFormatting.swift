@@ -1,0 +1,81 @@
+// SymbolFormatting.swift
+import Foundation
+
+/// "BTCUSDT" -> "BTC / USDT"
+/// "ETHTRY"  -> "ETH / TRY"
+/// Eşleşmezse son 4 harften böler: "XXXXYYYY" -> "XXXX / YYYY"
+func prettySymbol(_ raw: String) -> String {
+    let s = raw.uppercased()
+    // Binance'te sık görülen quote'lar (gerektikçe ekleyebilirsin)
+    let quotes = [
+        "USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI",
+        "TRY", "EUR", "BRL", "UAH",
+        "BTC", "ETH", "BNB", "TRX", "DOGE", "SOL", "ARB", "OP", "SEI",
+        "USD"
+    ]
+    if let q = quotes.first(where: { s.hasSuffix($0) }) {
+        let base = String(s.dropLast(q.count))
+        return base.isEmpty ? s : "\(base) / \(q)"
+    }
+    // Fallback: son 4 karakterden böl
+    if s.count > 4 {
+        let idx = s.index(s.endIndex, offsetBy: -4)
+        return "\(s[..<idx]) / \(s[idx...])"
+    }
+    return s
+}
+
+
+//MARK: Formatted Pnl
+func formattedPnl(_ pct: Double) -> String {
+    let nf = NumberFormatter()
+    nf.locale = Locale(identifier: "tr_TR")
+    nf.numberStyle = .decimal
+    nf.minimumFractionDigits = 2
+    nf.maximumFractionDigits = 2
+    let sign = pct >= 0 ? "+" : "-"
+    return "\(sign)\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
+}
+
+//MARK: Formatted Price
+func formattedPrice(_ p: Double) -> String {
+    guard p > 0 else { return "--" }
+      let frac: Int
+      if p < 0.0001 { frac = 8 }
+      else if p < 0.01 { frac = 6 }
+      else if p < 1 { frac = 4 }
+      else { frac = 2 }
+
+      let nf = NumberFormatter()
+      nf.locale = Locale(identifier: "tr_TR")       // 1.000.000,00 biçimi
+      nf.usesGroupingSeparator = true
+      nf.numberStyle = .decimal
+      nf.minimumFractionDigits = frac
+      nf.maximumFractionDigits = frac
+      return nf.string(from: NSNumber(value: p)) ?? "--"
+}
+
+// MARK: Safe String -> Double formatter
+func formattedPrice(_ s: String?) -> String {
+    guard let s, let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX")) else {
+           return "--"
+       }
+       return formattedPrice((dec as NSDecimalNumber).doubleValue)
+}
+
+func formattedPriceOrEmpty(_ s: String?) -> String {
+    guard
+        let s,
+        let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
+    else { return "" }
+    return formattedPrice((dec as NSDecimalNumber).doubleValue)
+}
+
+func payloadString(from userText: String, locale: Locale = .current) -> String? {
+    let s = userText.trimmingCharacters(in: .whitespacesAndNewlines)
+    let nf = NumberFormatter()
+    nf.locale = locale
+    nf.numberStyle = .decimal
+    guard let number = nf.number(from: s) else { return nil }
+    return NSDecimalNumber(decimal: number.decimalValue).stringValue // "135000.53"
+}

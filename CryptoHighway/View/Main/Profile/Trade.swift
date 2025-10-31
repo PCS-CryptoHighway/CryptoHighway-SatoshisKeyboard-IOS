@@ -3,6 +3,7 @@ import SwiftUI
 struct Trade: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject var vm = StoreItemsViewModel()
+    @StateObject private var userVM = UserViewModel()
     @State private var selection: Int = 0
     let items = ["CaretDownFill", "cryptohighway"]
 
@@ -13,7 +14,9 @@ struct Trade: View {
 
                 VStack(spacing: 0) {
                     Header(pageName: "Trade") { router.pop() }
+                    
                     ScoreHeading()
+                        .environmentObject(userVM)
 
                     Button {
                         router.pop()

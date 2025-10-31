@@ -9,6 +9,7 @@ import SwiftUI
 
 struct CryptoHighwayHome: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @StateObject private var userVM = UserViewModel()
     var pageName: String = "CryptoHighway"
     var pageTitle: String = "Time Machine"
     
@@ -35,6 +36,7 @@ struct CryptoHighwayHome: View {
                     }
                     
                     ScoreHeading()
+                        .environmentObject(userVM)
                     
                     VStack {
                         PageTitle(title: pageTitle, colors: [.colorPrimary2, .colorTextDark], horizontal: true)
