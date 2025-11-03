@@ -29,7 +29,7 @@ func prettySymbol(_ raw: String) -> String {
 //MARK: Formatted Pnl
 func formattedPnl(_ pct: Double) -> String {
     let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "tr_TR")
+    nf.locale = Locale(identifier: "en_US_POSIX")
     nf.numberStyle = .decimal
     nf.minimumFractionDigits = 2
     nf.maximumFractionDigits = 2
@@ -47,7 +47,7 @@ func formattedPrice(_ p: Double) -> String {
       else { frac = 2 }
 
       let nf = NumberFormatter()
-      nf.locale = Locale(identifier: "tr_TR")       // 1.000.000,00 biçimi
+      nf.locale = Locale(identifier: "en_US_POSIX")       // 1.000.000,00 biçimi
       nf.usesGroupingSeparator = true
       nf.numberStyle = .decimal
       nf.minimumFractionDigits = frac
@@ -79,3 +79,17 @@ func payloadString(from userText: String, locale: Locale = .current) -> String? 
     guard let number = nf.number(from: s) else { return nil }
     return NSDecimalNumber(decimal: number.decimalValue).stringValue // "135000.53"
 }
+
+// MARK: - PnL Yüzdesi Hesaplama
+func pnlPercent(pnlUsd: String?, marginUsd: String?) -> Double {
+    guard
+        let pnlStr = pnlUsd,
+        let marginStr = marginUsd,
+        let pnl = Double(pnlStr),
+        let margin = Double(marginStr),
+        margin != 0
+    else { return 0 }
+
+    return (pnl * 100) / margin
+}
+

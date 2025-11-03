@@ -23,7 +23,7 @@ final class OrderViewModel: ObservableObject {
 
     // Sayfalama kontrolü
     private(set) var nextCursor: String? = nil
-    var pageSize: Int = 2
+    var pageSize: Int = 6
 
     // Duplicate koruması
     private var seenIds = Set<String>()

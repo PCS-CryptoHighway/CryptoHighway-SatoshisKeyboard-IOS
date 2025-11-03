@@ -1,0 +1,101 @@
+//
+//  PositionsService.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 31.10.2025.
+//
+
+import Combine
+import Foundation
+
+//MARK: Positions Response
+struct PositionsResponse: Decodable {
+    let data: [Position]
+    let limit: Int?
+    let cursor: String?
+}
+
+//MARK: Add Order Request
+struct AddOrderRequest: Encodable {
+    let takeProfitPrice: String?
+    let stopLossPrice: String?
+}
+
+//MARK: Add Order Response
+struct AddOrderResponse: Decodable {
+    let data: AddOrderData
+    
+    struct AddOrderData: Decodable {
+        let positionId: String
+        let takeProfitPrice: String?
+        let stopLossPrice: String?
+    }
+}
+
+//MARK: Close Position Response
+struct ClosePositionsResponse: Decodable {
+    let data: Position
+}
+
+final class PositionsService {
+    static let shared = PositionsService()
+    private let client = APIClient()
+    private init() {}
+
+    //MARK: Get Positions
+    func getPositions(
+        bearerToken: String,
+        limit: Int,
+        cursor: String? = nil,
+        status: String? = nil,
+        mode: String? = nil
+    ) -> AnyPublisher<PositionsResponse, APIError> {
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit))
+        ]
+
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+
+        if let status, !status.isEmpty {
+            queryItems.append(
+                URLQueryItem(name: "query", value: "status==\(status)")
+            )
+        }
+
+        if let mode, !mode.isEmpty {
+            queryItems.append(
+                URLQueryItem(name: "query", value: "mode==\(mode)")
+            )
+        }
+
+        let endpoint = Endpoint(
+            path: "/positions",
+            method: .GET,
+            queryItems: queryItems
+        )
+
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+
+    }
+    
+    //MARK: Add Order
+    func addOrder(id: String, takeProfitPrice: String?, stopLossPrice: String?, bearerToken: String)->AnyPublisher<AddOrderResponse, APIError>{
+        let endpoint = Endpoint(path: "/positions/\(id)", method: .PUT)
+        let body = AddOrderRequest(takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice)
+        
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Close Position
+    func closePosition(id: String, bearerToken: String)->AnyPublisher<ClosePositionsResponse, APIError>{
+        let endpoint = Endpoint(path: "/positions/\(id)/close", method: .POST)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+}

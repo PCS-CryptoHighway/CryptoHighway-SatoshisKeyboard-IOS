@@ -98,11 +98,14 @@ struct OrdersList: View {
         .onChange(of: items.map(\.symbol)) { _, syms in
             pricesVM.startTracking(symbols: Set(syms))
         }
-        .onChange(of: orderVM.editOrderError, { _, err in
-            if err != nil {
-                selectedOrder = nil 
+        .onChange(
+            of: orderVM.editOrderError,
+            { _, err in
+                if err != nil {
+                    selectedOrder = nil
+                }
             }
-        })
+        )
         .sheet(item: $selectedOrder) {
             takeProfit = ""
             stopLoss = ""

@@ -12,6 +12,7 @@ struct CryptoMarket: View {
     @StateObject private var binanceVM = BinanceViewModel()
     @StateObject private var userVM = UserViewModel()
     @StateObject private var orderVM = OrderViewModel()
+    @StateObject private var positionsVM = PositionsViewModel()
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
     @State private var value: Double = 1
@@ -265,9 +266,8 @@ struct CryptoMarket: View {
                                 Section {
 
                                     if orderSelection == 0 {
-                                        PositionsCard()
-                                        PositionsCard()
-                                        PositionsCard()
+                                        PositionsList()
+                                            .environmentObject(positionsVM)
                                     } else if orderSelection == 1 {
                                         OrdersList()
                                             .environmentObject(orderVM)
@@ -317,6 +317,7 @@ struct CryptoMarket: View {
                 }
             }
             .onAppear {
+                positionsVM.refreshPositions()
                 orderVM.refreshOrders(targetStatus: "PENDING")
             }
             .sheet(isPresented: $searchFavorite) {
