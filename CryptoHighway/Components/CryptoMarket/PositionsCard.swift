@@ -77,7 +77,7 @@ struct PositionsCard: View {
                         Spacer()
 
                         if pnlUsd.hasPrefix("-") {
-                            Text("$\(formattedPrice(pnlUsd))")
+                            Text("$-\(formattedPrice(pnlUsd))")
                                 .font(.dmSans(normalize(12), weight: .medium))
                                 .foregroundStyle(.colorTextDark)
                         } else {

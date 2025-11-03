@@ -124,7 +124,6 @@ struct PriceLineChart: View {
                     isInspecting = false
                     isLiveFollowing = true
 
-                    vm.stop()
                     vm.start(symbol: symbol, interval: interval, backfillLimit: backfillLimit)
 
                     domainEnd = latest

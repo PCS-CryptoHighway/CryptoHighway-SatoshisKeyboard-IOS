@@ -95,7 +95,14 @@ struct OrdersList: View {
                 }
             }
         }
+        .onAppear{
+            pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
+        }
+        .onDisappear{
+            pricesVM.stop()
+        }
         .onChange(of: items.map(\.symbol)) { _, syms in
+            pricesVM.stop()
             pricesVM.startTracking(symbols: Set(syms))
         }
         .onChange(

@@ -266,9 +266,12 @@ struct CryptoMarket: View {
                                 Section {
 
                                     if orderSelection == 0 {
+                                        //MARK: Positions List
                                         PositionsList()
                                             .environmentObject(positionsVM)
+                                            .environmentObject(userVM)
                                     } else if orderSelection == 1 {
+                                        //MARK: Orders List
                                         OrdersList()
                                             .environmentObject(orderVM)
                                     }
@@ -319,6 +322,20 @@ struct CryptoMarket: View {
             .onAppear {
                 positionsVM.refreshPositions()
                 orderVM.refreshOrders(targetStatus: "PENDING")
+            }
+            .onDisappear {
+                positionsVM.cancelAllRequests()
+                orderVM.cancelAllRequests()
+                userVM.cancelAllRequests()
+                isLimitFocused = false
+                isCoinFocused = false
+                orderPlacedSheet = false
+                showIntervals = false
+                searchFavorite = false
+
+                Task.detached {
+                    RealTimeCenter.shared.service.updatePnlPositions([])
+                }
             }
             .sheet(isPresented: $searchFavorite) {
                 SearchAndFavoritesSheet(

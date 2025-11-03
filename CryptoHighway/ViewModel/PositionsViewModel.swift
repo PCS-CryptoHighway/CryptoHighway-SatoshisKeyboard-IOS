@@ -183,4 +183,30 @@ final class PositionsViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
+    
+    nonisolated func cancelAllRequests() {
+        // cancellables'a doğrudan erişemeyiz, Task kullanmalıyız
+        Task { @MainActor [weak self] in
+            self?.cancellables.forEach { $0.cancel() }
+            self?.cancellables.removeAll()
+        }
+    }
+
+    // deinit'te artık güvenle çağırabilirsiniz
+    deinit {
+        cancelAllRequests()
+    }
+}
+
+extension PositionsViewModel {
+    /// Gelen pnlUpdate'i ilgili pozisyona uygular.
+    func applyPnL(update: PnlUpdate) {
+        // Decimal -> String (ham metin; formatting'i kartta yapıyorsun zaten)
+        let pnlString = NSDecimalNumber(decimal: update.pnl).stringValue
+        if let i = positions.firstIndex(where: { $0.id == update.positionId }) {
+            var p = positions[i]
+            p.pnlUsd = pnlString          // Position.pnlUsd şu an String -> ✔️
+            positions[i] = p              // trigger UI update
+        }
+    }
 }

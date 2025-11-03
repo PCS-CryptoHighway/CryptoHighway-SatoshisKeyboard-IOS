@@ -1,136 +1,159 @@
-//
-//  PositionsList.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 31.10.2025.
-//
+    //
+    //  PositionsList.swift
+    //  CryptoHighway
+    //
+    //  Created by Mahmut Özkan on 31.10.2025.
+    //
 
-import SwiftUI
+    import SwiftUI
 
-struct PositionsList: View {
-    @EnvironmentObject var positionsVM: PositionsViewModel
-    @StateObject private var pricesVM = PricesViewModel()
-    @State private var selectedPosition: Position?
-    @State private var takeProfit: String = ""
-    @State private var stopLoss: String = ""
-    var body: some View {
-        let items = positionsVM.positions
-        LazyVStack {
-            if positionsVM.isRefreshing {
-                ProgressView()
-                    .tint(.colorPrimary2)
-                    .padding(.top, normalizeHeight(10))
-            } else if items.isEmpty {
-                Image("noData")
-                    .resizable()
-                    .frame(
-                        width: normalizeWidth(
-                            26
-                        ),
-                        height: normalizeHeight(
-                            31
+    struct PositionsList: View {
+        @EnvironmentObject var positionsVM: PositionsViewModel
+        @EnvironmentObject var userVM: UserViewModel
+        @StateObject private var pricesVM = PricesViewModel()
+        @State private var selectedPosition: Position?
+        @State private var takeProfit: String = ""
+        @State private var stopLoss: String = ""
+        var body: some View {
+            let items = positionsVM.positions
+            LazyVStack {
+                if positionsVM.isRefreshing {
+                    ProgressView()
+                        .tint(.colorPrimary2)
+                        .padding(.top, normalizeHeight(10))
+                } else if items.isEmpty {
+                    Image("noData")
+                        .resizable()
+                        .frame(
+                            width: normalizeWidth(
+                                26
+                            ),
+                            height: normalizeHeight(
+                                31
+                            )
                         )
-                    )
-                    .padding(
-                        .top,
-                        normalizeHeight(10)
-                    )
-                Text("No Available Data")
-                    .font(
-                        .dmSans(
-                            normalize(12),
-                            weight: .light
+                        .padding(
+                            .top,
+                            normalizeHeight(10)
                         )
-                    )
-                    .foregroundStyle(
-                        .colorTextMutedDark2
-                    )
-            } else {
-                ForEach(items) { position in
-                    let p = pricesVM.price(of: position.symbol) ?? 0
-                    PositionsCard(
-                        coinName: position.symbol,
-                        leverage: position.leverage,
-                        side: position.side,
-                        sizeUsd: position.sizeUsd,
-                        marginUsd: position.marginUsd,
-                        pnlUsd: position.pnlUsd,
-                        entryPrice: position.entryPrice,
-                        currentPrice: formattedPrice(p),
-                        tpSl: {
-                            selectedPosition = position
-                        },
-                        closePosition: {
-                            positionsVM.closePosition(id: position.id) {
-                                positionsVM.refreshPositions()
+                    Text("No Available Data")
+                        .font(
+                            .dmSans(
+                                normalize(12),
+                                weight: .light
+                            )
+                        )
+                        .foregroundStyle(
+                            .colorTextMutedDark2
+                        )
+                } else {
+                    ForEach(items) { position in
+                        let p = pricesVM.price(of: position.symbol) ?? 0
+                        PositionsCard(
+                            coinName: position.symbol,
+                            leverage: position.leverage,
+                            side: position.side,
+                            sizeUsd: position.sizeUsd,
+                            marginUsd: position.marginUsd,
+                            pnlUsd: position.pnlUsd,
+                            entryPrice: position.entryPrice,
+                            currentPrice: formattedPrice(p),
+                            tpSl: {
+                                selectedPosition = position
+                            },
+                            closePosition: {
+                                positionsVM.closePosition(id: position.id) {
+                                    positionsVM.refreshPositions()
+                                    userVM.getUserWallet(forceRefresh: true)
+                                }
                             }
-                        }
-                    )
-                    .onAppear {
-                        if let idx = items.firstIndex(where: {
-                            $0.id == position.id
-                        }), idx >= items.count - 3 {
-                            positionsVM.loadMorePositions(targetStatus: "OPEN")
+                        )
+                        .onAppear {
+                            if let idx = items.firstIndex(where: {
+                                $0.id == position.id
+                            }), idx >= items.count - 3 {
+                                positionsVM.loadMorePositions(targetStatus: "OPEN")
+                            }
                         }
                     }
                 }
-            }
-            if positionsVM.isLoadingMore {
-                ProgressView()
-                    .tint(.colorPrimary2)
-                    .padding(.top, normalizeHeight(10))
-            }
-        }
-        .onChange(of: items.map(\.symbol)) { _, syms in
-            pricesVM.startTracking(symbols: Set(syms))
-        }
-        .onChange(
-            of: positionsVM.addPositionError,
-            { _, err in
-                if err != nil {
-                    selectedPosition = nil
+                if positionsVM.isLoadingMore {
+                    ProgressView()
+                        .tint(.colorPrimary2)
+                        .padding(.top, normalizeHeight(10))
                 }
             }
-        )
-        .sheet(item: $selectedPosition) {
-            takeProfit = ""
-            stopLoss = ""
-        } content: { order in
-            TpSlPosition(
-                selectedPosition: $selectedPosition,
-                takeProfit: $takeProfit,
-                stopLoss: $stopLoss,
-                cancelAction: {
-                    selectedPosition = nil
-                    takeProfit = ""
-                    stopLoss = ""
+            .onDisappear{
+                pricesVM.stop()
+                RealTimeCenter.shared.service.updatePnlPositions([])
+            }
+            .onChange(of: items.map(\.symbol)) { _, syms in
+                pricesVM.stop()
+                pricesVM.startTracking(symbols: Set(syms))
+            }
+            .onChange(of: items.map(\.id), { _, ids in
+                RealTimeCenter.shared.service.updatePnlPositions(ids)
+            })
+            .onAppear{
+                RealTimeCenter.shared.connect()
+            }
+            .onReceive(RealTimeCenter.shared.service.statePublisher.receive(on: DispatchQueue.main), perform: { state in
+                if case .connected = state {
+                    let ids = positionsVM.positions.map(\.id)
+                    RealTimeCenter.shared.subscribePnl(positionIds: ids)
+                }
+            })
+            .onReceive(RealTimeCenter.shared.service.pnlUpdates
+                .receive(on: DispatchQueue.main), perform: { upd in
+                    positionsVM.applyPnL(update: upd)
+                })
+            .onChange(
+                of: positionsVM.addPositionError,
+                { _, err in
+                    if err != nil {
+                        selectedPosition = nil
+                    }
                 }
             )
-            .environmentObject(positionsVM)
-        }
-        .sheet(
-            isPresented: Binding<Bool>(
-                get: { positionsVM.addPositionError != nil },
-                set: { presented in
-                    if !presented { positionsVM.addPositionError = nil }
-                }
-            ),
-            onDismiss: {
+            .sheet(item: $selectedPosition) {
                 takeProfit = ""
                 stopLoss = ""
-                selectedPosition = nil
+            } content: { order in
+                TpSlPosition(
+                    selectedPosition: $selectedPosition,
+                    takeProfit: $takeProfit,
+                    stopLoss: $stopLoss,
+                    cancelAction: {
+                        selectedPosition = nil
+                        takeProfit = ""
+                        stopLoss = ""
+                    }
+                )
+                .environmentObject(positionsVM)
             }
-        ) {
-            Image_TextSheet(
-                imageName: "error",
-                text: (positionsVM.addPositionError ?? "Unknown Error")
-            )
-            .presentationDetents([.height(normalizeHeight(212))])
-            .presentationDragIndicator(.visible)
+            .sheet(
+                isPresented: Binding<Bool>(
+                    get: { positionsVM.addPositionError != nil },
+                    set: { presented in
+                        if !presented { positionsVM.addPositionError = nil }
+                    }
+                ),
+                onDismiss: {
+                    takeProfit = ""
+                    stopLoss = ""
+                    selectedPosition = nil
+                }
+            ) {
+                Image_TextSheet(
+                    imageName: "error",
+                    text: (positionsVM.addPositionError ?? "Unknown Error")
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+            }
         }
     }
-}
 
-#Preview {
-    PositionsList()
-}
+    #Preview {
+        PositionsList()
+    }

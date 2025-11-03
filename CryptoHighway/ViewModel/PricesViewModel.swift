@@ -17,7 +17,7 @@ final class PricesViewModel: ObservableObject {
 
     func startTracking(symbols: Set<String>) {
         guard !symbols.isEmpty else { return }
-        if isStarted {return}
+        service.disconnectMiniTicker()
         isStarted = true
         // !miniTicker@arr ile tüm semboller akabilir; service tarafında filtrele
         service.connectMiniTicker { [weak self] event in

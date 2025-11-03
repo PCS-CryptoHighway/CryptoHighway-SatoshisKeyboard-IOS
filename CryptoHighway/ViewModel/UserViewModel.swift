@@ -66,5 +66,18 @@ final class UserViewModel: ObservableObject{
             }
             .store(in: &cancellables)
     }
+    
+    nonisolated func cancelAllRequests() {
+        // cancellables'a doğrudan erişemeyiz, Task kullanmalıyız
+        Task { @MainActor [weak self] in
+            self?.cancellables.forEach { $0.cancel() }
+            self?.cancellables.removeAll()
+        }
+    }
+
+    // deinit'te artık güvenle çağırabilirsiniz
+    deinit {
+        cancelAllRequests()
+    }
 }
 
