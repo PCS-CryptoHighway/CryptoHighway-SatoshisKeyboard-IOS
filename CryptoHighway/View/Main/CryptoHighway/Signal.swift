@@ -10,6 +10,7 @@ import SwiftUI
 struct Signal: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject private var userVM = UserViewModel()
+    @StateObject private var signalVM = SignalViewModel()
     var pageName: String = "Signal"
     var body: some View {
         GeometryReader{ geo in
@@ -25,14 +26,14 @@ struct Signal: View {
                     ScoreHeading()
                         .environmentObject(userVM)
                     
-                    PositionCard(
-                        positionName: "Bull",
+                    SignalPositionCard(
+                        positionName: signalVM.signalData?.truePosition ?? "",
                         imageName: "Check",
-                        firstSpotPercentage: "%22",
+                        firstSpotPercentage: "%\(signalVM.signalData?.btcPercentage ?? 00)",
                         firstSpotText: "Spot $BTC",
-                        secondSpotPercentage: "%18",
+                        secondSpotPercentage: "%\(signalVM.signalData?.ethPercentage ?? 00)",
                         secondSpotText: "Spot $ETH",
-                        cashPercentage: "%60",
+                        cashPercentage: "%\(signalVM.signalData?.cashPercentage ?? 00)",
                         cashText: "Cash $"
                     )
                     .padding(.top, normalizeHeight(16))
@@ -46,7 +47,7 @@ struct Signal: View {
                                     .foregroundStyle(.colorTextDark)
                                 
                                 HStack(spacing: normalizeWidth(4)) {
-                                    Text("Mean Reverting")
+                                    Text(signalVM.signalData?.currentMarket ?? "")
                                         .font(.dmSans(normalize(14), weight: .regular))
                                         .foregroundStyle(.colorError)
                                     
@@ -68,18 +69,19 @@ struct Signal: View {
                             .padding(.leading, normalizeWidth(40))
                             .padding(.vertical, normalizeHeight(10))
                             
-                            Text("NO TREND")
+                            Text(signalVM.signalData?.marketTrend ?? "")
                                 .font(.dmSans(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(20))
                             
                             ZStack(alignment: .center){
                                 Image("signalArrow")
+                                let amount = signalVM.signalData?.trendValue ?? 0
                                 CenterZeroBar(
                                     width: normalizeWidth(180),
                                     height: normalizeHeight(20),
-                                    amount: 0.75,
-                                    direction: .right
+                                    amount: abs(amount),
+                                    direction: amount >= 0 ? .right : .left
                                 )
                                 .padding(.bottom, normalizeHeight(20))
                                 Image("arrowValues")
@@ -91,7 +93,7 @@ struct Signal: View {
                                     .font(.dmSans(normalize(14), weight: .bold))
                                     .foregroundStyle(.colorTextDark)
                                 
-                                Text("Positive & +ROC")
+                                Text(signalVM.signalData?.mediumTermProbability ?? "")
                                     .font(.dmSans(normalize(14), weight: .regular))
                                     .foregroundStyle(.colorTextMutedDark)
                             }
@@ -99,7 +101,8 @@ struct Signal: View {
                             
                             ZStack{
                                 // Visual ring
-                                RingChart(rightProgress: 0.2, leftProgress: 0.0)
+                                let mtpi = signalVM.signalData?.mtpiValue ?? 0
+                                RingChart(rightProgress: map01ToRing(mtpi), leftProgress: 0.0)
                                 Text("MTPI")
                                     .font(.dmSans(normalize(12), weight: .regular))
                                     .foregroundStyle(.colorTextDark)
@@ -111,7 +114,7 @@ struct Signal: View {
                                     .font(.dmSans(normalize(14), weight: .bold))
                                     .foregroundStyle(.colorTextDark)
                                 
-                                Text("Positive & Normal")
+                                Text(signalVM.signalData?.longTermProbability ?? "")
                                     .font(.dmSans(normalize(14), weight: .regular))
                                     .foregroundStyle(.colorTextMutedDark)
                             }
@@ -119,7 +122,8 @@ struct Signal: View {
                             
                             ZStack(alignment: .center){
                                 // Visual ring
-                                RingChart(rightProgress: 0.0, leftProgress: 0.2)
+                                let ltpi = signalVM.signalData?.ltpiValue ?? 0
+                                RingChart(rightProgress: 0.0, leftProgress: map01ToRing(ltpi))
                                 Text("LTPI")
                                     .font(.dmSans(normalize(12), weight: .regular))
                                     .foregroundStyle(.colorTextDark)
@@ -139,7 +143,17 @@ struct Signal: View {
                     Spacer()
                 }
             }
+            .onAppear{
+                signalVM.getCurrentSignal()
+            }
         }
+    }
+    
+    // 0...1  -->  0...0.4
+    @inline(__always)
+    func map01ToRing(_ v: Double, cap: Double = 0.4) -> CGFloat {
+        let clamped = Swift.max(0.0, Swift.min(1.0, v))
+        return CGFloat(clamped * cap)
     }
 }
 

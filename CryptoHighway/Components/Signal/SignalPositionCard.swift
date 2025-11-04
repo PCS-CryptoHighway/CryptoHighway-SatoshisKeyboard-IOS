@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PositionCard: View {
+struct SignalPositionCard: View {
     var positionName: String
     var imageName: String
     var firstSpotPercentage: String
