@@ -10,6 +10,7 @@ import SwiftUI
 struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject private var userVM = UserViewModel()
+    @StateObject private var authVM = AuthViewModel()
     let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
     @State private var solanaWalletExpanded = false
@@ -29,7 +30,7 @@ struct Profile: View {
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0){
-                    ProfileHeader(username: "The_Reader") {
+                    ProfileHeader(username: authVM.user?.username ?? "") {
                         router.pushSettings()
                     }
                     
@@ -112,6 +113,9 @@ struct Profile: View {
                     }
                     Spacer()
                 }
+            }
+            .onAppear{
+                authVM.getAuthUser()
             }
         }
     }

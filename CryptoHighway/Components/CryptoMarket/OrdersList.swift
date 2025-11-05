@@ -18,14 +18,7 @@ struct OrdersList: View {
     var body: some View {
         let items = orderVM.orders
         LazyVStack {
-            if orderVM.isRefreshing {
-                ProgressView()
-                    .tint(.colorPrimary2)
-                    .padding(
-                        .top,
-                        normalizeHeight(10)
-                    )
-            } else if items.isEmpty {
+            if items.isEmpty {
                 Image("noData")
                     .resizable()
                     .frame(
@@ -95,10 +88,20 @@ struct OrdersList: View {
                 }
             }
         }
-        .onAppear{
+        .overlay {
+            if orderVM.isRefreshing {
+                ProgressView()
+                    .tint(.colorPrimary2)
+                    .padding(
+                        .top,
+                        normalizeHeight(10)
+                    )
+            }
+        }
+        .onAppear {
             pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
         }
-        .onDisappear{
+        .onDisappear {
             pricesVM.stop()
         }
         .onChange(of: items.map(\.symbol)) { _, syms in

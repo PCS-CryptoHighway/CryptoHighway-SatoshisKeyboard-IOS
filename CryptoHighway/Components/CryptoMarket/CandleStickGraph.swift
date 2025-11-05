@@ -8,7 +8,7 @@ struct PriceLineChart: View {
     let interval: String
     let backfillLimit: Int
 
-    @EnvironmentObject private var vm: BinanceViewModel
+    @EnvironmentObject private var binanceVM: BinanceViewModel
 
     // Domain kontrolü
     @State private var domainStart: Date = Date().addingTimeInterval(-15)
@@ -26,7 +26,7 @@ struct PriceLineChart: View {
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
-        let items: [Candle] = vm.candles
+        let items: [Candle] = binanceVM.candles
         let closes: [Double] = items.map(\.close)
         let yMin: Double = (closes.min() ?? 0)
         let yMax: Double = (closes.max() ?? 1)
@@ -94,7 +94,7 @@ struct PriceLineChart: View {
                                        isLiveFollowing: $isLiveFollowing,
                                        lastDragX: $lastDragX,
                                        items: items,
-                                       dataBounds: vm.candlesBounds,
+                                       dataBounds: binanceVM.candlesBounds,
                                        interval: interval,
                                        onAnnotationPositionChange: { pos in self.annPos = pos } 
                     )
@@ -113,7 +113,7 @@ struct PriceLineChart: View {
                     }
                 }
                 .frame(width: normalizeWidth(360), height: normalizeHeight(260))
-                .onChange(of: vm.candles.count) { _, _ in
+                .onChange(of: binanceVM.candles.count) { _, _ in
                     guard isLiveFollowing, let last = items.last?.day else { return }
                     domainEnd = last
                     domainStart = last.addingTimeInterval(-defaultWindowSeconds(for: interval))
@@ -124,12 +124,12 @@ struct PriceLineChart: View {
                     isInspecting = false
                     isLiveFollowing = true
 
-                    vm.start(symbol: symbol, interval: interval, backfillLimit: backfillLimit)
+                    binanceVM.start(symbol: symbol, interval: interval, backfillLimit: backfillLimit)
 
                     domainEnd = latest
                     domainStart = initialStart
                 }
-                .onDisappear { vm.stop() }
+//                .onDisappear { binanceVM.stop() }
             }
         }
     }

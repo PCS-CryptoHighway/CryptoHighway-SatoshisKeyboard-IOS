@@ -327,6 +327,7 @@ struct CryptoMarket: View {
                 positionsVM.cancelAllRequests()
                 orderVM.cancelAllRequests()
                 userVM.cancelAllRequests()
+                binanceVM.stop() 
                 isLimitFocused = false
                 isCoinFocused = false
                 orderPlacedSheet = false

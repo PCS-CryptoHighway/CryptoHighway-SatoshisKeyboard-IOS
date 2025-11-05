@@ -40,26 +40,40 @@ struct CreateAuthUserResponse: Decodable{
     let data: AppUser
 }
 
+//MARK: Get Auth User
+struct GetAuthUserResponse: Decodable {
+    let data: AppUser
+}
+
 final class AuthService {
     static let shared = AuthService()
     private let client = APIClient()
     private init () {}
     
+    //MARK: Send Verification Code
     func sendVerificationCode(email: String) -> AnyPublisher<SendVerificationCodeResponse, APIError>{
         let endpoint = Endpoint(path: "/auth/verifications", method: .POST)
         let body = SendVerificationCodeRequest(email: email)
         return client.send(endpoint, body: body)
     }
     
+    //MARK: ConfirmVerificationCode
     func confirmVerificationCode(code: String, type: String, email: String) -> AnyPublisher<ConfirmVerificationCodeResponse, APIError>{
         let endpoint = Endpoint(path: "/auth/verifications/confirm", method: .POST)
         let body = ConfirmVerificationCodeRequest(code: code, type: type, email: email)
         return client.send(endpoint, body: body)
     }
     
+    //MARK: Create Auth User
     func createAuthUser(platform: String, avatarUrl: String, username: String, bearerToken: String) -> AnyPublisher<CreateAuthUserResponse, APIError>{
         let endpoint = Endpoint(path: "/users", method: .POST)
         let body = CreateAuthUserRequest(platform: platform, avatarUrl: avatarUrl, username: username)
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Get Auth User
+    func getAuthUser(userId: String, bearerToken: String)->AnyPublisher<GetAuthUserResponse, APIError>{
+        let endpoint = Endpoint(path: "/users/\(userId)", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }

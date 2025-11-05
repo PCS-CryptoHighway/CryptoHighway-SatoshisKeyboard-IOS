@@ -10,6 +10,7 @@ import SwiftUI
 struct AccountInfo: View {
     @EnvironmentObject private var router: MainFlowRouter
     @StateObject private var userVM = UserViewModel()
+    @StateObject private var authVM = AuthViewModel()
     @State private var showAccountSwitch = false
     var body: some View {
         GeometryReader{ geo in
@@ -28,7 +29,7 @@ struct AccountInfo: View {
                     VStack{
                         HStack {
                             EditAvatar()
-                            Text("The_Reader")
+                            Text(authVM.user?.username ?? "")
                                 .font(.dmSans(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             Spacer()
@@ -76,6 +77,9 @@ struct AccountInfo: View {
                     
                     Spacer()
                 }
+            }
+            .onAppear{
+                authVM.getAuthUser()
             }
             .sheet(isPresented: $showAccountSwitch) {
                 SwitchAccountSheet()
