@@ -33,7 +33,7 @@ final class PositionsViewModel: ObservableObject {
     private var cancellables = Set<AnyCancellable>()
 
     func refreshPositions(
-        targetStatus: String? = "OPEN",
+        targetStatus: String? = nil,
         mode: String? = "CRYPTO_MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
@@ -80,7 +80,7 @@ final class PositionsViewModel: ObservableObject {
 
     //MARK: -Pagination
     func loadMorePositions(
-        targetStatus: String? = "OPEN",
+        targetStatus: String? = nil,
         mode: String? = "CRYPTO_MARKET",
         onSuccess: (() -> Void)? = nil
     ) {

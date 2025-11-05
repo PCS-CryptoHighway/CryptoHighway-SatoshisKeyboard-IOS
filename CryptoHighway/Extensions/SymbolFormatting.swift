@@ -100,3 +100,20 @@ func pnlPercent(pnlUsd: String?, marginUsd: String?) -> Double {
 
     return (pnl * 100) / margin
 }
+
+//MARK: Date Formatted
+func formattedLocalDate(_ isoDate: String) -> String {
+    let isoFormatter = ISO8601DateFormatter()
+    isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+
+    guard let date = isoFormatter.date(from: isoDate) else {
+        return isoDate
+    }
+
+    let localFormatter = DateFormatter()
+    localFormatter.dateFormat = "dd/MM/yyyy, HH:mm"
+    localFormatter.locale = .current
+    localFormatter.timeZone = .current
+
+    return localFormatter.string(from: date)
+}

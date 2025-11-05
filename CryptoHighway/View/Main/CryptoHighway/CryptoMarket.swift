@@ -270,10 +270,19 @@ struct CryptoMarket: View {
                                         PositionsList()
                                             .environmentObject(positionsVM)
                                             .environmentObject(userVM)
+                                            .onAppear {
+                                                  positionsVM.refreshPositions(targetStatus: "OPEN")
+                                              }
                                     } else if orderSelection == 1 {
                                         //MARK: Orders List
                                         OrdersList()
                                             .environmentObject(orderVM)
+                                    } else {
+                                        TradesList()
+                                            .environmentObject(positionsVM)
+                                            .onAppear {
+                                                  positionsVM.refreshPositions(targetStatus: "CLOSED")
+                                              }
                                     }
 
                                     Spacer()
@@ -320,14 +329,14 @@ struct CryptoMarket: View {
                 }
             }
             .onAppear {
-                positionsVM.refreshPositions()
                 orderVM.refreshOrders(targetStatus: "PENDING")
+//                positionsVM.refreshPositions()
             }
             .onDisappear {
                 positionsVM.cancelAllRequests()
                 orderVM.cancelAllRequests()
                 userVM.cancelAllRequests()
-                binanceVM.stop() 
+                binanceVM.stop()
                 isLimitFocused = false
                 isCoinFocused = false
                 orderPlacedSheet = false

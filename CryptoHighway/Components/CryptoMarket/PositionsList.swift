@@ -16,8 +16,11 @@ struct PositionsList: View {
     @State private var stopLoss: String = ""
     var body: some View {
         let items = positionsVM.positions
+            .filter { $0.status == "OPEN" }
         LazyVStack {
-            if items.isEmpty {
+            if items.isEmpty && !positionsVM.isRefreshing
+                && !positionsVM.isLoadingGetPositions
+            {
                 Image("noData")
                     .resizable()
                     .frame(
@@ -85,7 +88,7 @@ struct PositionsList: View {
                     .tint(.colorPrimary2)
                     .padding(
                         .top,
-                        normalizeHeight(10)
+                        normalizeHeight(20)
                     )
             }
         }
