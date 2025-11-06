@@ -53,18 +53,32 @@ struct SelectableTickerPicker: View {
     var spacing: CGFloat = normalizeWidth(8)
 
     var body: some View {
-        HStack(spacing: spacing) {
-            ForEach(items) { item in
-                SelectableTicker(
-                    text: item.symbol,
-                    price: item.price,
-                    isSelected: selectedSymbol == item.symbol
-                )
-                .onTapGesture {
-                    selectedSymbol = item.symbol
-                    onAnyTap()
+        ScrollViewReader { proxy in
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: spacing) {
+                    ForEach(items) { item in
+                        SelectableTicker(
+                            text: item.symbol,
+                            price: item.price,
+                            isSelected: selectedSymbol == item.symbol
+                        )
+                        .id(item.id)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            selectedSymbol = item.symbol
+                            onAnyTap()
+                        }
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(4))
+            }
+            .frame(height: normalizeHeight(32))
+            .onChange(of: selectedSymbol) { _, new in
+                withAnimation {
+                    proxy.scrollTo(new, anchor: .center)
                 }
             }
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
     }
 }

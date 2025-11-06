@@ -13,6 +13,8 @@ struct CryptoMarket: View {
     @StateObject private var userVM = UserViewModel()
     @StateObject private var orderVM = OrderViewModel()
     @StateObject private var positionsVM = PositionsViewModel()
+    @StateObject private var favoritesVM = FavoritesViewModel()
+    @StateObject private var symbolSearchVM = SymbolSearchViewModel()
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
     @State private var value: Double = 1
@@ -80,6 +82,8 @@ struct CryptoMarket: View {
                                 }
                             }
                         )
+                        .environmentObject(favoritesVM)
+                        .environmentObject(symbolSearchVM)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
 
@@ -330,7 +334,7 @@ struct CryptoMarket: View {
             }
             .onAppear {
                 orderVM.refreshOrders(targetStatus: "PENDING")
-//                positionsVM.refreshPositions()
+                favoritesVM.refreshFavorites()
             }
             .onDisappear {
                 positionsVM.cancelAllRequests()
@@ -352,6 +356,8 @@ struct CryptoMarket: View {
                     searchSelection: $searchSelection,
                     searchText: $searchText
                 )
+                .environmentObject(favoritesVM)
+                .environmentObject(symbolSearchVM)
                 .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showIntervals) {

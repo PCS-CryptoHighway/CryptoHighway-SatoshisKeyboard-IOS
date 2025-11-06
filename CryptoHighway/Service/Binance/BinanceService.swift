@@ -27,6 +27,17 @@ public struct Ticker24h: Decodable {
     public let quoteVolume: String
 }
 
+//MARK: Exchange Info
+public struct ExchangeInfo: Decodable {
+    public struct SymbolInfo: Decodable {
+        public let symbol: String
+        public let status: String
+        public let baseAsset: String
+        public let quoteAsset: String
+    }
+    public let symbols: [SymbolInfo]
+}
+
 // MARK: - Service
 
 public final class BinanceService {
@@ -310,6 +321,25 @@ public final class BinanceService {
         if nsErr.domain == NSURLErrorDomain && nsErr.code == -999 { return true } // cancelled
         if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 57 { return true } // socket not connected
         return false
+    }
+
+    public func fetchExchangeInfo(
+        completion: @escaping (Result<ExchangeInfo, Error>) -> Void
+    ) {
+        let url = URL(string: "https://api.binance.com/api/v3/exchangeInfo")!
+        let task = session.dataTask(with: url) { data, _, err in
+            if let err = err { completion(.failure(err)); return }
+            guard let data = data else {
+                completion(.failure(NSError(domain: "no-data", code: 0))); return
+            }
+            do {
+                let info = try JSONDecoder().decode(ExchangeInfo.self, from: data)
+                completion(.success(info))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+        task.resume()
     }
 }
 

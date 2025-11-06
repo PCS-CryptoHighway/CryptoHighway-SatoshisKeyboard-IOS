@@ -10,35 +10,54 @@ import Foundation
 @MainActor
 final class PricesViewModel: ObservableObject {
     @Published private(set) var last: [String: Double] = [:]
+    @Published private(set) var changePct: [String: Double] = [:]
+
     private let service: BinanceService
     private var isStarted = false
+    private var tracked: Set<String> = []
 
     init(service: BinanceService = BinanceService()) { self.service = service }
 
     func startTracking(symbols: Set<String>) {
-        guard !symbols.isEmpty else { return }
-        service.disconnectMiniTicker()
+        let syms = symbols.map { $0.uppercased() }
+        let set = Set(syms)
+        guard !set.isEmpty else { return }
+
+        tracked = set
         isStarted = true
+
+        service.disconnectMiniTicker()
+
         // !miniTicker@arr ile tüm semboller akabilir; service tarafında filtrele
         service.connectMiniTicker { [weak self] event in
             Task { @MainActor in
                 guard let self, self.isStarted else { return }
-                // event: { s: "BTCUSDT", c: "118200.40", ... }
+                // Binance miniTicker örnek payload:
+                // { "s": "BTCUSDT", "c": "118200.40", "P": "2.15", ... }
                 guard
-                    let sym = event["s"] as? String,
-                    let cStr = event["c"] as? String,
-                    let price = Double(cStr),
-                    symbols.contains(sym)
+                    let sym = (event["s"] as? String)?.uppercased(),
+                    self.tracked.contains(sym)
                 else { return }
-                self.last[sym] = price
+
+                if let cStr = event["c"] as? String, let price = Double(cStr) {
+                    self.last[sym] = price
+                }
+                if let pStr = event["P"] as? String, let pct = Double(pStr) {
+                    self.changePct[sym] = pct
+                }
             }
         }
-        // İsteğe bağlı: ilk değerler için 24h ticker REST ile seed
-        symbols.forEach { sym in
+        set.forEach { sym in
             service.fetch24hTicker(symbol: sym) { [weak self] res in
                 Task { @MainActor in
-                    if case .success(let t) = res, let p = Double(t.lastPrice) {
-                        self?.last[sym] = p
+                    guard let self else { return }
+                    if case .success(let t) = res {
+                        if let p = Double(t.lastPrice) {
+                            self.last[sym] = p
+                        }
+                        if let pct = Double(t.priceChangePercent) {
+                            self.changePct[sym] = pct
+                        }
                     }
                 }
             }
@@ -47,9 +66,16 @@ final class PricesViewModel: ObservableObject {
 
     func stop() {
         isStarted = false
+        tracked.removeAll()
         service.disconnectMiniTicker()
         last.removeAll()
+        changePct.removeAll()
     }
 
-    func price(of symbol: String) -> Double? { last[symbol] }
+    func price(of symbol: String) -> Double? {
+        last[symbol.uppercased()]
+    }
+    func changePercent(of symbol: String) -> Double? {
+        changePct[symbol.uppercased()]
+    }
 }
