@@ -12,6 +12,8 @@ struct Silkroad: View {
 
     //Caravan Section
     @State private var caravanIndex: Int? = 0
+    @State private var pcsIndex: Int? = 1
+    @State private var usdIndex: Int? = 1
 
     // Merchant Filtre State'leri
     @State private var selectedSearchIndex: Int = 0
@@ -39,6 +41,7 @@ struct Silkroad: View {
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var caravanVM: CaravanViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
 
     private func gameIdFor(index: Int) -> String? {
         switch index {
@@ -70,7 +73,7 @@ struct Silkroad: View {
                                 ]
                             )
 
-                            CaravanSection(caravanIndex: $caravanIndex)
+                            CaravanSection(caravanIndex: $caravanIndex, pcsIndex: $pcsIndex, usdIndex: $usdIndex)
                                 .padding(.top, normalizeHeight(12))
 
                             PageTitle(
@@ -116,6 +119,7 @@ struct Silkroad: View {
         }
         .onAppear {
             caravanVM.getCurrentCaravanRotation()
+            caravanTopupsVM.load()
             caravanIndex = 0
             storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
             storeItemsVM.loadFirstPage(forceRefresh: true)
@@ -260,4 +264,5 @@ struct Silkroad: View {
         .environmentObject(UserViewModel())
         .environmentObject(StoreItemsViewModel())
         .environmentObject(CaravanViewModel())
+        .environmentObject(CaravanTopupsViewModel())
 }

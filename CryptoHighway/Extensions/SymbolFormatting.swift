@@ -117,3 +117,39 @@ func formattedLocalDate(_ isoDate: String) -> String {
 
     return localFormatter.string(from: date)
 }
+
+
+func formatToShortNumber(_ num: Double) -> String {
+    switch num {
+    case 1_000_000_000...:
+        return "\(Int(floor(num / 1_000_000_000)))B"
+    case 1_000_000...:
+        return "\(Int(floor(num / 1_000_000)))M"
+    case 1_000...:
+        return "\(Int(floor(num / 1_000)))K"
+    default:
+        return "\(Int(num))"
+    }
+}
+
+func formatToShortNumber(_ num: Int) -> String {
+    switch num {
+    case 1_000_000_000...:
+        return "\(num / 1_000_000_000)B"
+    case 1_000_000...:
+        return "\(num / 1_000_000)M"
+    case 1_000...:
+        return "\(num / 1_000)K"
+    default:
+        return "\(num)"
+    }
+}
+
+func formatToShortNumber(_ s: String?) -> String {
+    guard
+        let s,
+        let n = Int(s)
+    else { return "0" }
+    return formatToShortNumber(n)
+}
+

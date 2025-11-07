@@ -32,7 +32,7 @@ final class CaravanService {
             queryItems.append(URLQueryItem(name: "cursor", value: cursor))
         }
         
-        let endpoint = Endpoint(path: "/caravan/rotations/current", method: .GET, queryItems: queryItems)
+        let endpoint = Endpoint(path: "/caravan/items/current", method: .GET, queryItems: queryItems)
         
         return client.send(
             endpoint,

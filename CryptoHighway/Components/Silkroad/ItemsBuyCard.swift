@@ -27,6 +27,7 @@ struct ItemsBuyCard: View {
                 ZStack {
                     Image("arrow2")
                         .resizable()
+                        .opacity(0.5)
                         .frame(width: normalizeWidth(20), height: normalizeWidth(20))
                         .padding(.top, normalizeHeight(3))
                         .padding(.horizontal, normalizeWidth(11))
@@ -43,7 +44,7 @@ struct ItemsBuyCard: View {
                 .padding(.top, normalizeHeight(4))
               
                 
-                Text("\(item.fiatAmount) " + "\(item.fiatCurrency)")
+                Text("\(item.defaultPrice) " + "\(item.defaultPriceCurrency)")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(11))
@@ -73,7 +74,7 @@ struct ItemsBuyCard: View {
     
 }
 #Preview {
-    let item = CaravanItem(id: "1", itemId: "1", name: "Test1", imageUrl: "https://via.placeholder.com/150", itemCode: "123456", description: "Test", categoryId: "1", category: "Test", stock: "100", fiatAmount: "100", fiatCurrency: "USD", googleProductId: "123456", appleProductId: "123456)")
+    let item = CaravanItem(id: "1", startsAt: "13/01/2021", endsAt: "17/01/2021", itemId: "1234", name: "Mock Item", imageUrl: "https://placehold.co/200x200?text=Item+3", defaultPrice: 10, defaultPriceCurrency: "USD", googleProductId: "1234", appleProductId: "1234")
     ItemsBuyCard(item: item )
         .background(
             Color.black.frame(width: 500, height: 500)

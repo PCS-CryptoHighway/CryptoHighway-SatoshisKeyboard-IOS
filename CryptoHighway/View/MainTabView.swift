@@ -25,6 +25,7 @@ struct MainTabView: View {
     @StateObject private var symbolSearchVM = SymbolSearchViewModel()
     @StateObject private var authVM = AuthViewModel()
     @StateObject private var caravanVM = CaravanViewModel()
+    @StateObject private var caravanTopupsVM = CaravanTopupsViewModel()
     
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
@@ -199,6 +200,7 @@ struct MainTabView: View {
             .environmentObject(symbolSearchVM)
             .environmentObject(authVM)
             .environmentObject(caravanVM)
+            .environmentObject(caravanTopupsVM)
         }
     }
 }

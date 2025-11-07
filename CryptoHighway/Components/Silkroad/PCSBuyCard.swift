@@ -10,6 +10,7 @@ import SwiftUI
 struct PCSBuyCard: View {
     var pcsCount: String
     var pcsPrice: String
+    var pcsCurrency: String
     var body: some View {
         ZStack{
             RoundedRectangle(cornerRadius: normalize(4))
@@ -34,7 +35,7 @@ struct PCSBuyCard: View {
                 }
                 .offset(y: normalizeHeight(1))
                 
-                Text(pcsPrice)
+                Text("\(pcsPrice) \(pcsCurrency)")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .offset(y: normalizeHeight(2))

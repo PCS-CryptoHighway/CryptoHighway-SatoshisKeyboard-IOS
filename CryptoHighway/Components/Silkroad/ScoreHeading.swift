@@ -66,19 +66,6 @@ struct ScoreHeading: View {
             }
         }
     }
-
-    func formatToShortNumber(_ num: Double) -> String {
-        switch num {
-        case 1_000_000_000...:
-            return "\(Int(floor(num / 1_000_000_000)))B"
-        case 1_000_000...:
-            return "\(Int(floor(num / 1_000_000)))M"
-        case 1_000...:
-            return "\(Int(floor(num / 1_000)))K"
-        default:
-            return "\(Int(num))"
-        }
-    }
 }
 
 #Preview {

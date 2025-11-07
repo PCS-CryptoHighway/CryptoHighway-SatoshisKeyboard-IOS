@@ -9,9 +9,12 @@ import SwiftUI
 
 struct CaravanSection: View {
     @EnvironmentObject var caravanVM: CaravanViewModel
+    @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
 
     @State private var selectedIndex: Int = 0
     @Binding var caravanIndex: Int?
+    @Binding var pcsIndex: Int?
+    @Binding var usdIndex: Int?
 
     var items: [String] = ["PCS", "USD", "Items"]
 
@@ -25,33 +28,31 @@ struct CaravanSection: View {
 
         Group {
             if selectedIndex == 0 {
-                HStack(spacing: normalizeWidth(25)) {
+                CenteredHScroll(
+                    items: caravanTopupsVM.pcs,
+                    index: $pcsIndex,
+                    itemWidth: normalizeWidth(86),
+                    height: normalizeHeight(118),
+                    spacing: normalizeWidth(25)
+                ) { item in
                     PCSBuyCard(
-                        pcsCount: "1 PCS",
-                        pcsPrice: "0.05$"
-                    )
-                    PCSBuyCard(
-                        pcsCount: "10 PCS",
-                        pcsPrice: "0.5$"
-                    )
-                    PCSBuyCard(
-                        pcsCount: "100 PCS",
-                        pcsPrice: "4.6$"
+                        pcsCount: formatToShortNumber(item.amount),
+                        pcsPrice: item.defaultPrice,
+                        pcsCurrency: item.defaultPriceCurrency
                     )
                 }
             } else if selectedIndex == 1 {
-                HStack(spacing: normalizeWidth(25)) {
+                CenteredHScroll(
+                    items: caravanTopupsVM.usd,
+                    index: $usdIndex,
+                    itemWidth: normalizeWidth(86),
+                    height: normalizeHeight(118),
+                    spacing: normalizeWidth(25)
+                ) { item in
                     USDBuyCard(
-                        usdCount: "1 USD",
-                        ucsPrice: "1$"
-                    )
-                    USDBuyCard(
-                        usdCount: "10 USD",
-                        ucsPrice: "10$"
-                    )
-                    USDBuyCard(
-                        usdCount: "100 USD",
-                        ucsPrice: "100$"
+                        usdCount: formatToShortNumber(item.amount),
+                        ucsPrice: item.defaultPrice,
+                        ucsCurrency: item.defaultPriceCurrency
                     )
                 }
             } else {
