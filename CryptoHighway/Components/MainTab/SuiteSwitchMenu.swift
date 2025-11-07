@@ -8,7 +8,7 @@
 import SwiftUI
 struct SuiteSwitchMenu: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var vm = UserViewModel()
+    @EnvironmentObject private var userVM : UserViewModel
     @Binding var isPresented: Bool
     let currentMode: MainTabView.SuiteMode
     let onSelectSilkroad: () -> Void
@@ -38,13 +38,13 @@ struct SuiteSwitchMenu: View {
                         MenuOptionRow(
                             title: "CryptoHighway",
                             icon: "cryptohighway2",
-                            lockIcon: (vm.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
+                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
                             selected: currentMode == .crypto
                         ) {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
                                 isPresented = false
                             }
-                            if (vm.wallet?.solanaPublicKey?.isEmpty ?? true){
+                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
                                 router.pushConnectSolanaWallet()
                             }else{
 //                                router.pushConnectSolanaWallet()
@@ -69,7 +69,7 @@ struct SuiteSwitchMenu: View {
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
         .task {
-            vm.getUserWallet()
+            userVM.getUserWallet()
         }
     }
 }

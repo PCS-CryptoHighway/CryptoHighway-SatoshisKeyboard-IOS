@@ -104,7 +104,7 @@ struct TpSlSheet: View {
                             selectedOrder = nil
                             takeProfit = ""
                             stopLoss = ""
-                            orderVM.refreshOrders(targetStatus: "PENDING")
+                            orderVM.refreshOrders(targetStatus: "PENDING", forceRefresh: true)
                         }
                     } label: {
                         ZStack {

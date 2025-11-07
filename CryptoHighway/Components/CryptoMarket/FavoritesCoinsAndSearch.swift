@@ -9,7 +9,7 @@ import SwiftUI
 
 struct FavoritesCoinsAndSearch: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
-    @StateObject private var pricesVM = PricesViewModel()
+    @EnvironmentObject var pricesVM: PricesViewModel
     @Binding var selectedSymbol: String
     var action: () -> Void = {}
     var onAnyTap: () -> Void = {}
@@ -32,6 +32,7 @@ struct FavoritesCoinsAndSearch: View {
     }
 
     var body: some View {
+        
         let backendSymbols = favoritesVM.favorites.map(\.coin).map {
             toBackend($0)
         }
@@ -82,15 +83,5 @@ struct FavoritesCoinsAndSearch: View {
                     )
             }
         }
-        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
-            let set = Set(coins.map { toBackend($0) })
-            pricesVM.stop()
-            if !set.isEmpty { pricesVM.startTracking(symbols: set) }
-        }
-        .onAppear {
-            let set = Set(backendSymbols)
-            if !set.isEmpty { pricesVM.startTracking(symbols: set) }
-        }
-        .onDisappear { pricesVM.stop() }
     }
 }

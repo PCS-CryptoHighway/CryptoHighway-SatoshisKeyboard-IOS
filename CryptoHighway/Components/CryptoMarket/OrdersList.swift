@@ -9,7 +9,7 @@ import SwiftUI
 
 struct OrdersList: View {
     @EnvironmentObject var orderVM: OrderViewModel
-    @StateObject private var pricesVM = PricesViewModel()
+    @EnvironmentObject var pricesVM: PricesViewModel
     @State private var selectedOrder: Order?
     @State private var takeProfit: String = ""
     @FocusState private var takeProfitFocused: Bool
@@ -18,7 +18,7 @@ struct OrdersList: View {
     var body: some View {
         let items = orderVM.orders
         LazyVStack {
-            if items.isEmpty {
+            if items.isEmpty && !orderVM.isRefreshing {
                 Image("noData")
                     .resizable()
                     .frame(
@@ -66,7 +66,7 @@ struct OrdersList: View {
                         cancelOrder: {
                             //MARK: Cancel Order
                             orderVM.cancelOrder(id: order.id) {
-                                orderVM.refreshOrders(targetStatus: "PENDING")
+                                orderVM.refreshOrders(targetStatus: "PENDING", forceRefresh: true)
                             }
                         }
                     )
@@ -101,11 +101,10 @@ struct OrdersList: View {
         .onAppear {
             pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
         }
-        .onDisappear {
-            pricesVM.stop()
+        .onDisappear{
+//            pricesVM.stopTracking(symbols: Set(items.map(\.symbol)))
         }
         .onChange(of: items.map(\.symbol)) { _, syms in
-            pricesVM.stop()
             pricesVM.startTracking(symbols: Set(syms))
         }
         .onChange(
@@ -130,7 +129,6 @@ struct OrdersList: View {
                     stopLoss = ""
                 }
             )
-            .environmentObject(orderVM)
         }
         .sheet(
             isPresented: Binding<Bool>(
@@ -158,4 +156,5 @@ struct OrdersList: View {
 #Preview {
     OrdersList()
         .environmentObject(OrderViewModel())
+        .environmentObject(PricesViewModel())
 }

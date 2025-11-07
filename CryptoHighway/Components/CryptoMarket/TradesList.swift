@@ -10,11 +10,9 @@ import SwiftUI
 struct TradesList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     var body: some View {
-        let items = positionsVM.positions
-            .filter { $0.status == "CLOSED" }
+        let items = positionsVM.closedPositions
         LazyVStack {
-            if items.isEmpty && !positionsVM.isRefreshing
-                && !positionsVM.isLoadingGetPositions
+            if items.isEmpty && !positionsVM.isLoadingClosed
             {
                 Image("noData")
                     .resizable()
@@ -72,7 +70,7 @@ struct TradesList: View {
             }
         }
         .overlay {
-            if positionsVM.isRefreshing {
+            if positionsVM.isLoadingClosed {
                 ProgressView()
                     .tint(.colorPrimary2)
                     .padding(

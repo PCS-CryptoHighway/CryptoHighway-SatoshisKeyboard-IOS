@@ -4,7 +4,7 @@ import SwiftUI
 struct SearchAndFavoritesSheet: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
-    @StateObject private var pricesVM = PricesViewModel()
+    @EnvironmentObject var pricesVM: PricesViewModel
 
     @Binding var searchSelection: Int
     @Binding var searchText: String
@@ -148,7 +148,7 @@ struct SearchAndFavoritesSheet: View {
                 symbolSearchVM.results.map { $0.symbol.uppercased() }
             )  // "BTCUSDT"
             let union = favSet.union(resSet)
-            pricesVM.stop()
+//            pricesVM.stop()
             if !union.isEmpty { pricesVM.startTracking(symbols: union) }
         }
         .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
@@ -157,11 +157,8 @@ struct SearchAndFavoritesSheet: View {
                 symbolSearchVM.results.map { $0.symbol.uppercased() }
             )
             let union = favSet.union(resSet)
-            pricesVM.stop()
+//            pricesVM.stop()
             if !union.isEmpty { pricesVM.startTracking(symbols: union) }
-        }
-        .onDisappear {
-            pricesVM.stop()
         }
         .presentationDetents([.height(normalizeHeight(635))])
     }

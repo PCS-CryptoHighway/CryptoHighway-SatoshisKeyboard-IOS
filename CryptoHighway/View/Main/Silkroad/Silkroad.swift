@@ -36,9 +36,9 @@ struct Silkroad: View {
 
     var pageName: String = "Silkroad"
 
-    @StateObject private var vm = StoreItemsViewModel()
-    @StateObject private var caravanViewModel = CaravanViewModel()
-    @StateObject private var userViewModel = UserViewModel()
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject var caravanVM: CaravanViewModel
+    @EnvironmentObject var userVM: UserViewModel
 
     private func gameIdFor(index: Int) -> String? {
         switch index {
@@ -60,7 +60,6 @@ struct Silkroad: View {
                             router.pushProfile(from: .gaming)
                         }
                         ScoreHeading()
-                            .environmentObject(userViewModel)
 
                         VStack {
                             PageTitle(
@@ -72,7 +71,6 @@ struct Silkroad: View {
                             )
 
                             CaravanSection(caravanIndex: $caravanIndex)
-                                .environmentObject(caravanViewModel)
                                 .padding(.top, normalizeHeight(12))
 
                             PageTitle(
@@ -91,7 +89,6 @@ struct Silkroad: View {
                             .padding(.horizontal, normalizeWidth(16))
 
                             MerchantItems(
-                                vm: vm,
                                 searchText: $searchText,
                                 sort: $sort,
                                 selectedItem: $selectedItem
@@ -118,16 +115,16 @@ struct Silkroad: View {
             }
         }
         .onAppear {
-            caravanViewModel.getCurrentCaravanRotation()
+            caravanVM.getCurrentCaravanRotation()
             caravanIndex = 0
-            vm.gameId = gameIdFor(index: selectedSearchIndex)
-            vm.loadFirstPage(forceRefresh: true)
+            storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
+            storeItemsVM.loadFirstPage(forceRefresh: true)
         }
         .onChange(
             of: selectedSearchIndex,
             { _, newValue in
-                vm.gameId = gameIdFor(index: newValue)
-                vm.refresh()
+                storeItemsVM.gameId = gameIdFor(index: newValue)
+                storeItemsVM.refresh()
             }
         )
         .onChange(of: selectedItem) { _, newValue in
@@ -135,7 +132,7 @@ struct Silkroad: View {
                 activeSheet = .itemDetail(item: item)
             }
         }
-        .onReceive(vm.$buyStoreError) { error in
+        .onReceive(storeItemsVM.$buyStoreError) { error in
             if error != nil, let lastSelectedItem = selectedItem {
                 activeSheet = .insufficientBalance(item: lastSelectedItem)
             }
@@ -149,7 +146,7 @@ struct Silkroad: View {
         ) { sheetType in
             switch sheetType {
             case .inventory:
-                CreateStoreItem(vm: userViewModel) { selected in
+                CreateStoreItem { selected in
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                         activeSheet = .openMerchant(item: selected)
                     }
@@ -167,14 +164,14 @@ struct Silkroad: View {
                         activeSheet = nil
                     },
                     listForSaleAction: {
-                        vm.createStoreItem(
+                        storeItemsVM.createStoreItem(
                             userItemId: item.id,
                             price: price,
                             quantity: Int(quantity),
                             note: openMerchantNote
                         ) {
                             activeSheet = nil
-                            vm.refresh()
+                            storeItemsVM.refresh()
                             DispatchQueue.main.asyncAfter(
                                 deadline: .now() + 0.5
                             ) {
@@ -193,9 +190,9 @@ struct Silkroad: View {
                         description:
                             "This will remove your listing from the market.\n You can’t undo this action."
                     ) {
-                        vm.deleteStoreItem(id: item.id) {
+                        storeItemsVM.deleteStoreItem(id: item.id) {
                             activeSheet = nil
-                            vm.loadFirstPage(forceRefresh: true)
+                            storeItemsVM.loadFirstPage(forceRefresh: true)
                         }
                     }
                     .presentationDragIndicator(.visible)
@@ -209,12 +206,15 @@ struct Silkroad: View {
                         note: $note
                     ) {
                         if !bidAskText.isEmpty {
-                            vm.bidStoreItem(id: item.id, bid: bidAskText) {
+                            storeItemsVM.bidStoreItem(
+                                id: item.id,
+                                bid: bidAskText
+                            ) {
                                 activeSheet = nil
                                 selectedItem = nil
                             }
                         } else {
-                            vm.buyStoreItem(id: item.id) {
+                            storeItemsVM.buyStoreItem(id: item.id) {
                                 activeSheet = nil
                             }
                         }
@@ -233,11 +233,12 @@ struct Silkroad: View {
             case .insufficientBalance(let item):
                 InsufficientBalanceSheet(
                     itemPrice: item.price,
-                    yourBalance: userViewModel.wallet?.usdBalance ?? "Unknown",
+                    yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
                     bidAskText: $bidAskText
                 ) {
                     if !bidAskText.isEmpty {
-                        vm.bidStoreItem(id: item.id, bid: bidAskText) {
+                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText)
+                        {
                             activeSheet = nil
                         }
                     } else {
@@ -246,7 +247,7 @@ struct Silkroad: View {
                 }
                 .presentationDragIndicator(.visible)
                 .onAppear {
-                    userViewModel.getUserWallet()
+                    userVM.getUserWallet()
                 }
             }
         }
@@ -256,4 +257,7 @@ struct Silkroad: View {
 
 #Preview {
     Silkroad()
+        .environmentObject(UserViewModel())
+        .environmentObject(StoreItemsViewModel())
+        .environmentObject(CaravanViewModel())
 }

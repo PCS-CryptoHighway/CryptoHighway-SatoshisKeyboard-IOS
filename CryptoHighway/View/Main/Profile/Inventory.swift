@@ -9,7 +9,7 @@ import SwiftUI
 
 struct Inventory: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject var vm = UserViewModel()
+    @EnvironmentObject var userVM: UserViewModel
     var body: some View {
         GeometryReader{ geo in
             ZStack{
@@ -22,7 +22,6 @@ struct Inventory: View {
                     }
                     
                     ScoreHeading()
-                        .environmentObject(vm)
                     
                     ArrowLeft(action: {
                         router.pop()
@@ -30,16 +29,16 @@ struct Inventory: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
                     
-                    if vm.isLoading{
+                    if userVM.isLoading{
                         ProgressView().tint(.colorPrimary2)
-                    }else if vm.userItems.isEmpty{
+                    }else if userVM.userItems.isEmpty{
                         Text("No Items Yet")
                             .font(.dmSans(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }else{
                         ScrollView{
                             LazyVStack(spacing: normalizeHeight(8)) {
-                                ForEach(vm.userItems){ item in
+                                ForEach(userVM.userItems){ item in
                                     InventoryPageItem(imageName: item.imageUrl, title: item.name, description: item.description)
                                 }
                             }
@@ -52,7 +51,7 @@ struct Inventory: View {
                 }
             }
             .task {
-                vm.getUserItems()
+                userVM.getUserItems()
             }
         }
     }
@@ -60,4 +59,5 @@ struct Inventory: View {
 
 #Preview {
     Inventory()
+        .environmentObject(UserViewModel())
 }

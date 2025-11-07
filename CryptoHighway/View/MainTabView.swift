@@ -12,6 +12,20 @@ struct MainTabView: View {
     
     @State private var isTabBarHidden = false
     
+    @StateObject private var userVM = UserViewModel()
+    @StateObject private var pricesVM = PricesViewModel()
+    @StateObject private var storeItemsVM = StoreItemsViewModel()
+    @StateObject private var friendsVM = FriendsViewModel()
+    @StateObject private var walletVM = WalletViewModel()
+    @StateObject private var binanceVM = BinanceViewModel()
+    @StateObject private var orderVM = OrderViewModel()
+    @StateObject private var signalVM = SignalViewModel()
+    @StateObject private var positionsVM = PositionsViewModel()
+    @StateObject private var favoritesVM = FavoritesViewModel()
+    @StateObject private var symbolSearchVM = SymbolSearchViewModel()
+    @StateObject private var authVM = AuthViewModel()
+    @StateObject private var caravanVM = CaravanViewModel()
+    
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
     
@@ -172,6 +186,19 @@ struct MainTabView: View {
             }
             .ignoresSafeArea(edges: .bottom)
             .background(Color.colorBackgroundDark.ignoresSafeArea())
+            .environmentObject(userVM)
+            .environmentObject(pricesVM)
+            .environmentObject(storeItemsVM)
+            .environmentObject(friendsVM)
+            .environmentObject(walletVM)
+            .environmentObject(binanceVM)
+            .environmentObject(orderVM)
+            .environmentObject(signalVM)
+            .environmentObject(positionsVM)
+            .environmentObject(favoritesVM)
+            .environmentObject(symbolSearchVM)
+            .environmentObject(authVM)
+            .environmentObject(caravanVM)
         }
     }
 }

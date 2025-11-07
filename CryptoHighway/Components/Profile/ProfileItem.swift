@@ -1,12 +1,12 @@
 import SwiftUI
 
 struct ProfileItem: View {
-    @StateObject var vm = StoreItemsViewModel()
-    @StateObject var userViewModel = UserViewModel()
-    @StateObject var friendsViewModel = FriendsViewModel()
-    
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var friendsVM: FriendsViewModel
+
     enum Section { case wallet, tradeAsk, inventory, friends, none }
-    
+
     var itemImageName: String = "Link"
     var itemTitle: String = "Connect Wallet"
     var buttonVisible: Bool = true
@@ -17,11 +17,11 @@ struct ProfileItem: View {
     @Binding var imageSelectionNumber: Int
     let imageSelection: [String] = ["CaretDownFill", "cryptohighway"]
     var onTapAction: () -> Void = {}
-    
+
     var body: some View {
         VStack(spacing: 0) {
             headerRow
-            
+
             if isExpanded {
                 sectionView
             }
@@ -32,12 +32,12 @@ struct ProfileItem: View {
                 .padding(.horizontal, normalizeWidth(16))
         )
         .task {
-            vm.loadUserBidsFirstPage()
-            userViewModel.getUserItems()
-            friendsViewModel.loadFirstPage()
+            storeItemsVM.loadUserBidsFirstPage()
+            userVM.getUserItems()
+            friendsVM.loadFirstPage()
         }
     }
-    
+
     // MARK: - Header (Nested Button yok!)
     private var headerRow: some View {
         HStack {
@@ -46,13 +46,13 @@ struct ProfileItem: View {
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 .foregroundStyle(.colorTextMutedDark2)
-            
+
             Text(itemTitle)
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            
+
             Spacer()
-            
+
             if buttonVisible {
                 Button(action: onAttach) {
                     Text("Attach")
@@ -67,7 +67,7 @@ struct ProfileItem: View {
                 }
                 .buttonStyle(.plain)
             }
-            
+
             Button {
                 withAnimation {
                     isExpanded.toggle()
@@ -76,7 +76,10 @@ struct ProfileItem: View {
                 Image(isExpanded ? "CaretUp" : "CaretDown")
                     .resizable()
                     .renderingMode(.template)
-                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    .frame(
+                        width: normalizeWidth(16),
+                        height: normalizeWidth(16)
+                    )
                     .foregroundStyle(.colorTextMutedDark2)
             }
             .buttonStyle(.plain)
@@ -88,7 +91,7 @@ struct ProfileItem: View {
             onTapAction()
         }
     }
-    
+
     // MARK: - Section Switch (küçük parçalara bölündü)
     @ViewBuilder
     private var sectionView: some View {
@@ -100,7 +103,7 @@ struct ProfileItem: View {
         case .none: EmptyView()
         }
     }
-    
+
     // MARK: - Wallet
     private var walletSection: some View {
         ConnectButton(color: color) {
@@ -109,17 +112,20 @@ struct ProfileItem: View {
         .padding(.horizontal, normalizeWidth(10))
         .padding(.bottom, normalizeWidth(10))
     }
-    
+
     // MARK: - Trade & Ask
     private var tradeAskSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            UnderlineSegmentedImagePicker(selection: $imageSelectionNumber, items: imageSelection)
-            
+            UnderlineSegmentedImagePicker(
+                selection: $imageSelectionNumber,
+                items: imageSelection
+            )
+
             if imageSelectionNumber == 0 {
-                if vm.isLoadingFirstPage {
+                if storeItemsVM.isLoadingFirstPage {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
-                } else if vm.userBids.isEmpty {
+                } else if storeItemsVM.userBids.isEmpty {
                     Text("No Trade Yet!")
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
@@ -127,9 +133,10 @@ struct ProfileItem: View {
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(Array(vm.userBids.prefix(3))) { bid in
+                            ForEach(Array(storeItemsVM.userBids.prefix(3))) { bid in
                                 TradeAskItem(
-                                    value: "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
+                                    value:
+                                        "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
                                 )
                             }
                         }
@@ -141,18 +148,18 @@ struct ProfileItem: View {
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(12))
             }
-            
+
             UnderlineButton(text: "See all")
         }
     }
-    
+
     // MARK: - Inventory
     private var inventorySection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            if userViewModel.isLoading {
+            if userVM.isLoading {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
-            } else if userViewModel.userItems.isEmpty {
+            } else if userVM.userItems.isEmpty {
                 Text("No Trade Yet!")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
@@ -160,7 +167,8 @@ struct ProfileItem: View {
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(Array(userViewModel.userItems.prefix(3))) { item in
+                        ForEach(Array(userVM.userItems.prefix(3))) {
+                            item in
                             InventoryItem(
                                 imageName: item.imageUrl,
                                 title: item.name,
@@ -170,33 +178,34 @@ struct ProfileItem: View {
                     }
                 }
             }
-            
+
             UnderlineButton(text: "See all")
         }
     }
-    
+
     // MARK: - Friends
     private var friendsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            if friendsViewModel.isLoadingFirstPage {
+            if friendsVM.isLoadingFirstPage {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
-            }else if friendsViewModel.friends.isEmpty {
-                VStack{
+            } else if friendsVM.friends.isEmpty {
+                VStack {
                     Text("No friends yet")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
-                    
+
                     Text("Add players you meet to get matchmaking bonuses.")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))
                 }
-            }else{
+            } else {
                 ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)){
-                        ForEach(Array(friendsViewModel.friends.prefix(3))){ item in
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(Array(friendsVM.friends.prefix(3))) {
+                            item in
                             FriendsItem(username: item.username)
                         }
                     }

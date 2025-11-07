@@ -111,7 +111,8 @@ struct TpSlPosition: View {
                             takeProfit = ""
                             stopLoss = ""
                             positionsVM.refreshPositions(
-                                targetStatus: "OPEN"
+                                targetStatus: "OPEN",
+                                forceRefresh: true
                             )
                         }
                     } label: {

@@ -320,6 +320,7 @@ public final class BinanceService {
         let nsErr = error as NSError
         if nsErr.domain == NSURLErrorDomain && nsErr.code == -999 { return true } // cancelled
         if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 57 { return true } // socket not connected
+        if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 53 { return true } //software caused connection abort
         return false
     }
 

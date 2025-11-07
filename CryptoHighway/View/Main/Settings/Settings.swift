@@ -9,7 +9,7 @@ import SwiftUI
 
 struct Settings: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var userVM = UserViewModel()
+    @EnvironmentObject var userVM: UserViewModel
     var body: some View {
         GeometryReader{ geo in
             ZStack{
@@ -45,7 +45,6 @@ struct Settings: View {
                     .padding(.top, normalizeHeight(12))
                     
                     ScoreHeading()
-                        .environmentObject(userVM)
                     
                     ScrollView(showsIndicators: false) {
                         SettingsSectionTitle(title: "General")
@@ -122,4 +121,5 @@ struct Settings: View {
 
 #Preview {
     Settings()
+        .environmentObject(UserViewModel())
 }

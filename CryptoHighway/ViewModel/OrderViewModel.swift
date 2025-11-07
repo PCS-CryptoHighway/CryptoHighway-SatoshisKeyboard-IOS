@@ -1,8 +1,19 @@
+//
+//  OrderViewModel.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 28.10.2025.
+//
+
 import Combine
 import Foundation
 
 @MainActor
 final class OrderViewModel: ObservableObject {
+    
+    // MARK: - Dependencies
+    private let repository = OrdersRepository.shared
+    
     // MARK: - State
     @Published var orders: [Order] = []
     @Published var createError: String?
@@ -66,6 +77,8 @@ final class OrderViewModel: ObservableObject {
                 if case .failure(let apiErr) = completion {
                     self.createError = apiErr.localizedDescription
                 } else {
+                    // ✅ Cache'i invalidate et
+                    self.repository.invalidateOnMutation()
                     onSuccess?()
                 }
             } receiveValue: { _ in
@@ -73,10 +86,10 @@ final class OrderViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // MARK: - First Load / Refresh
-    /// Listeyi baştan çeker ve sayfalama durumunu sıfırlar.
+    // MARK: - First Load / Refresh (with cache)
     func refreshOrders(
         targetStatus: String? = "PENDING",
+        forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
         getOrderError = nil
@@ -87,12 +100,13 @@ final class OrderViewModel: ObservableObject {
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                OrderService.shared.getOrders(
+            .flatMap { [repository, pageSize] token in
+                repository.fetchOrders(
                     bearerToken: token,
-                    limit: self.pageSize,
+                    status: targetStatus,
+                    limit: pageSize,
                     cursor: nil,
-                    status: targetStatus
+                    forceRefresh: forceRefresh
                 )
                 .mapError { $0 as Error }
             }
@@ -105,22 +119,21 @@ final class OrderViewModel: ObservableObject {
                 } else {
                     onSuccess?()
                 }
-            } receiveValue: { [weak self] resp in
+            } receiveValue: { [weak self] result in
                 guard let self else { return }
                 // duplicate korumalı set
-                self.orders = resp.data.filter { order in
+                self.orders = result.orders.filter { order in
                     if self.seenIds.contains(order.id) { return false }
                     self.seenIds.insert(order.id)
                     return true
                 }
-                self.nextCursor = resp.cursor
-                self.canLoadMore = (resp.cursor != nil)
+                self.nextCursor = result.cursor
+                self.canLoadMore = (result.cursor != nil)
             }
             .store(in: &cancellables)
     }
 
     // MARK: - Pagination
-    /// Mevcut `nextCursor` ile devamını çeker.
     func loadMoreOrders(
         targetStatus: String? = "PENDING",
         onSuccess: (() -> Void)? = nil
@@ -133,12 +146,13 @@ final class OrderViewModel: ObservableObject {
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                OrderService.shared.getOrders(
+            .flatMap { [repository, pageSize] token in
+                repository.fetchOrders(
                     bearerToken: token,
-                    limit: self.pageSize,
+                    status: targetStatus,
+                    limit: pageSize,
                     cursor: cursor,
-                    status: targetStatus
+                    forceRefresh: false
                 )
                 .mapError { $0 as Error }
             }
@@ -151,16 +165,16 @@ final class OrderViewModel: ObservableObject {
                 } else {
                     onSuccess?()
                 }
-            } receiveValue: { [weak self] resp in
+            } receiveValue: { [weak self] result in
                 guard let self else { return }
-                let newOnes = resp.data.filter { order in
+                let newOnes = result.orders.filter { order in
                     if self.seenIds.contains(order.id) { return false }
                     self.seenIds.insert(order.id)
                     return true
                 }
                 self.orders.append(contentsOf: newOnes)
-                self.nextCursor = resp.cursor
-                self.canLoadMore = (resp.cursor != nil)
+                self.nextCursor = result.cursor
+                self.canLoadMore = (result.cursor != nil)
             }
             .store(in: &cancellables)
     }
@@ -182,6 +196,8 @@ final class OrderViewModel: ObservableObject {
                 self.isCancellingOrder = false
                 switch completion {
                 case .finished:
+                    // ✅ Cache'i invalidate et
+                    self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
                     self.cancelOrderError = error.localizedDescription
@@ -218,6 +234,8 @@ final class OrderViewModel: ObservableObject {
                 self.isEditingOrder = false
                 switch completion {
                 case .finished:
+                    // ✅ Cache'i invalidate et
+                    self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
                     self.editOrderError = error.localizedDescription

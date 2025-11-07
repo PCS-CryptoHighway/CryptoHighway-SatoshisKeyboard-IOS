@@ -2,8 +2,8 @@ import SwiftUI
 
 struct Trade: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject var vm = StoreItemsViewModel()
-    @StateObject private var userVM = UserViewModel()
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject var userVM : UserViewModel
     @State private var selection: Int = 0
     let items = ["CaretDownFill", "cryptohighway"]
 
@@ -16,7 +16,6 @@ struct Trade: View {
                     Header(pageName: "Trade") { router.pop() }
                     
                     ScoreHeading()
-                        .environmentObject(userVM)
 
                     Button {
                         router.pop()
@@ -54,10 +53,10 @@ struct Trade: View {
                 }
             }
             .task {
-                vm.loadUserBidsFirstPage()
+                storeItemsVM.loadUserBidsFirstPage()
             }
             .refreshable {
-                vm.refreshUserBids()
+                storeItemsVM.refreshUserBids()
             }
         }
     }
@@ -65,23 +64,23 @@ struct Trade: View {
     // MARK: - User Bids Content
     @ViewBuilder
     private var contentUserBids: some View {
-        if vm.isLoadingBidsFirstPage && vm.userBids.isEmpty {
+        if storeItemsVM.isLoadingBidsFirstPage && storeItemsVM.userBids.isEmpty {
             ProgressView().tint(.colorPrimary2)
                 .padding(.top, normalizeHeight(24))
 
-        } else if let err = vm.bidsError, vm.userBids.isEmpty {
+        } else if let err = storeItemsVM.bidsError, storeItemsVM.userBids.isEmpty {
             VStack(spacing: normalizeHeight(12)) {
                 Text(err)
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorError)
                     .multilineTextAlignment(.center)
-                Button("Retry") { vm.loadUserBidsFirstPage(forceRefresh: true) }
+                Button("Retry") { storeItemsVM.loadUserBidsFirstPage(forceRefresh: true) }
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
             }
             .padding(.top, normalizeHeight(24))
 
-        } else if vm.userBids.isEmpty {
+        } else if storeItemsVM.userBids.isEmpty {
             Text("No Trade Yet!")
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
@@ -90,19 +89,19 @@ struct Trade: View {
         } else {
             ScrollView {
                 LazyVStack(spacing: normalizeHeight(8)) {
-                    ForEach(vm.userBids) { bid in
+                    ForEach(storeItemsVM.userBids) { bid in
                         TradeItem(
                             tradeText: "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
                         )
                         .onAppear {
                             // infinite scroll trigger: son 3 elemana yaklaşınca
-                            if bid.id == vm.userBids.suffix(3).first?.id {
-                                vm.loadMoreUserBids()
+                            if bid.id == storeItemsVM.userBids.suffix(3).first?.id {
+                                storeItemsVM.loadMoreUserBids()
                             }
                         }
                     }
 
-                    if vm.isLoadingBidsMore {
+                    if storeItemsVM.isLoadingBidsMore {
                         HStack {
                             ProgressView().scaleEffect(0.8)
                             Text("Loading more...")
@@ -110,8 +109,8 @@ struct Trade: View {
                                 .foregroundStyle(.colorTextMutedDark)
                         }
                         .padding(.vertical, normalizeHeight(16))
-                    } else if vm.bidsError != nil && vm.canLoadMoreBids {
-                        Button("Retry loading more") { vm.loadMoreUserBids() }
+                    } else if storeItemsVM.bidsError != nil && storeItemsVM.canLoadMoreBids {
+                        Button("Retry loading more") { storeItemsVM.loadMoreUserBids() }
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorPrimary1)
                             .padding(.vertical, normalizeHeight(12))
@@ -127,4 +126,6 @@ struct Trade: View {
 
 #Preview {
     Trade()
+        .environmentObject(UserViewModel())
+        .environmentObject(StoreItemsViewModel())
 }

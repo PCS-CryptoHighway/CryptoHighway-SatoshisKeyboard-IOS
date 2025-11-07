@@ -9,8 +9,8 @@ import SwiftUI
 
 struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var userVM = UserViewModel()
-    @StateObject private var authVM = AuthViewModel()
+    @EnvironmentObject var userVM : UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
     @State private var solanaWalletExpanded = false
@@ -35,7 +35,6 @@ struct Profile: View {
                     }
                     
                     ScoreHeading()
-                        .environmentObject(userVM)
                     
                     ScrollView(showsIndicators: false){
                         ProfileItem(
@@ -123,4 +122,6 @@ struct Profile: View {
 
 #Preview {
     Profile(source: .crypto)
+        .environmentObject(UserViewModel())
+        .environmentObject(AuthViewModel())
 }

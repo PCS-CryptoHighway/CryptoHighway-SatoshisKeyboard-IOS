@@ -20,34 +20,39 @@ final class PricesViewModel: ObservableObject {
 
     func startTracking(symbols: Set<String>) {
         let syms = symbols.map { $0.uppercased() }
-        let set = Set(syms)
-        guard !set.isEmpty else { return }
+        let newSet = Set(syms)
+        guard !newSet.isEmpty else { return }
 
-        tracked = set
-        isStarted = true
+        let previouslyTracked = tracked
+        tracked.formUnion(newSet)
 
-        service.disconnectMiniTicker()
+        if !isStarted {
+            isStarted = true
+            service.disconnectMiniTicker()
 
-        // !miniTicker@arr ile tüm semboller akabilir; service tarafında filtrele
-        service.connectMiniTicker { [weak self] event in
-            Task { @MainActor in
-                guard let self, self.isStarted else { return }
-                // Binance miniTicker örnek payload:
-                // { "s": "BTCUSDT", "c": "118200.40", "P": "2.15", ... }
-                guard
-                    let sym = (event["s"] as? String)?.uppercased(),
-                    self.tracked.contains(sym)
-                else { return }
+            service.connectMiniTicker { [weak self] event in
+                Task { @MainActor in
+                    guard let self, self.isStarted else { return }
+                    guard
+                        let sym = (event["s"] as? String)?.uppercased(),
+                        self.tracked.contains(sym)
+                    else { return }
 
-                if let cStr = event["c"] as? String, let price = Double(cStr) {
-                    self.last[sym] = price
-                }
-                if let pStr = event["P"] as? String, let pct = Double(pStr) {
-                    self.changePct[sym] = pct
+                    if let cStr = event["c"] as? String,
+                        let price = Double(cStr)
+                    {
+                        self.last[sym] = price
+                    }
+                    if let pStr = event["P"] as? String, let pct = Double(pStr)
+                    {
+                        self.changePct[sym] = pct
+                    }
                 }
             }
         }
-        set.forEach { sym in
+
+        let actuallyNew = newSet.subtracting(previouslyTracked)
+        actuallyNew.forEach { sym in
             service.fetch24hTicker(symbol: sym) { [weak self] res in
                 Task { @MainActor in
                     guard let self else { return }
@@ -61,6 +66,17 @@ final class PricesViewModel: ObservableObject {
                     }
                 }
             }
+        }
+    }
+    
+    func stopTracking(symbols: Set<String>){
+        let syms = symbols.map { $0.uppercased() }
+        let set = Set(syms)
+        tracked.subtract(set)
+        
+        set.forEach { sym in
+            last.removeValue(forKey: sym)
+            changePct.removeValue(forKey: sym)
         }
     }
 

@@ -10,95 +10,153 @@ import Foundation
 
 @MainActor
 final class PositionsViewModel: ObservableObject {
-
-    //MARK: Get Positions
-    @Published var positions: [Position] = []
-    @Published var getPositionsError: String?
-    @Published var isLoadingGetPositions = false
-    @Published var isRefreshing = false
-    @Published var isLoadingMore = false
-    @Published var canLoadMore = true
-    private(set) var nextCursor: String? = nil
-    var pageSize: Int = 6
-    private var seenIds = Set<String>()
-
-    //MARK: Add Order
-    @Published var addPositionError: String?
-    @Published var isAddingPosition: Bool = false
     
-    //MARK: Close Position
+    // MARK: - Dependencies
+    private let repository = PositionsRepository.shared
+    
+    // MARK: - State (Status-based caching)
+    @Published private(set) var openPositions: [Position] = []
+    @Published private(set) var closedPositions: [Position] = []
+    
+    // Loading states per status
+    @Published var isLoadingOpen = false
+    @Published var isLoadingClosed = false
+    @Published var isLoadingMore = false
+    
+    // Errors
+    @Published var getPositionsError: String?
+    @Published var addPositionError: String?
     @Published var closePositionError: String?
-    @Published var isClosingPosition: Bool = false
-
+    @Published var isAddingPosition = false
+    @Published var isClosingPosition = false
+    
+    // Pagination per status
+    private var openCursor: String?
+    private var closedCursor: String?
+    private var canLoadMoreOpen = true
+    private var canLoadMoreClosed = true
+    private var pageSize = 6
+    
+    // Seen IDs per status
+    private var seenOpenIds = Set<String>()
+    private var seenClosedIds = Set<String>()
+    
     private var cancellables = Set<AnyCancellable>()
-
+    
+    // MARK: - Public Accessors
+    func positions(forStatus status: String) -> [Position] {
+        switch status {
+        case "OPEN": return openPositions
+        case "CLOSED": return closedPositions
+        default: return []
+        }
+    }
+    
+    func isLoading(forStatus status: String) -> Bool {
+        switch status {
+        case "OPEN": return isLoadingOpen
+        case "CLOSED": return isLoadingClosed
+        default: return false
+        }
+    }
+    
+    var isRefreshing: Bool {
+        isLoadingOpen || isLoadingClosed
+    }
+    
+    var isLoadingGetPositions: Bool {
+        isLoadingOpen || isLoadingClosed
+    }
+    
+    // Legacy compatibility - filter from appropriate array
+    var positions: [Position] {
+        openPositions + closedPositions
+    }
+    
+    // MARK: - Refresh (with cache)
     func refreshPositions(
         targetStatus: String? = nil,
         mode: String? = "CRYPTO_MARKET",
+        forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
+        guard let status = targetStatus else { return }
+        
+        // Set loading state
+        setLoading(true, for: status)
         getPositionsError = nil
-        isRefreshing = true
-        nextCursor = nil
-        canLoadMore = true
-        seenIds.removeAll()
-
+        
+        // Reset pagination
+        setCursor(nil, for: status)
+        setCanLoadMore(true, for: status)
+        clearSeenIds(for: status)
+        
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                PositionsService.shared.getPositions(
+            .flatMap { [repository, pageSize] token in
+                repository.fetchPositions(
                     bearerToken: token,
-                    limit: self.pageSize,
+                    status: status,
+                    mode: mode,
+                    limit: pageSize,
                     cursor: nil,
-                    status: targetStatus,
-                    mode: mode
+                    forceRefresh: forceRefresh
                 )
                 .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
-                self.isRefreshing = false
+                self.setLoading(false, for: status)
+                
                 if case .failure(let error) = completion {
                     self.getPositionsError = error.localizedDescription
                 } else {
                     onSuccess?()
                 }
-            } receiveValue: { [weak self] resp in
+            } receiveValue: { [weak self] result in
                 guard let self else { return }
-                self.positions = resp.data.filter { position in
-                    if self.seenIds.contains(position.id) { return false }
-                    self.seenIds.insert(position.id)
+                
+                // Filter duplicates
+                let filtered = result.positions.filter { position in
+                    let seenSet = self.getSeenIds(for: status)
+                    if seenSet.contains(position.id) { return false }
+                    self.addSeenId(position.id, for: status)
                     return true
                 }
-                self.nextCursor = resp.cursor
-                self.canLoadMore = (resp.cursor != nil)
+                
+                // Update appropriate array
+                self.setPositions(filtered, for: status)
+                self.setCursor(result.cursor, for: status)
+                self.setCanLoadMore(result.cursor != nil, for: status)
             }
             .store(in: &cancellables)
-
     }
-
-    //MARK: -Pagination
+    
+    // MARK: - Load More (pagination)
     func loadMorePositions(
         targetStatus: String? = nil,
         mode: String? = "CRYPTO_MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
-        guard canLoadMore, !isLoadingMore else { return }
-        getPositionsError = nil
+        guard let status = targetStatus else { return }
+        guard getCanLoadMore(for: status), !isLoadingMore else { return }
+        
         isLoadingMore = true
-
-        let cursor = nextCursor
-
+        getPositionsError = nil
+        
+        let cursor = getCursor(for: status)
+        
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                PositionsService.shared.getPositions(
+            .flatMap { [repository, pageSize] token in
+                repository.fetchPositions(
                     bearerToken: token,
-                    limit: self.pageSize,
+                    status: status,
+                    mode: mode,
+                    limit: pageSize,
                     cursor: cursor,
-                    status: targetStatus,
-                    mode: mode
+                    forceRefresh: false
                 )
                 .mapError { $0 as Error }
             }
@@ -106,60 +164,31 @@ final class PositionsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
+                
                 if case .failure(let error) = completion {
                     self.getPositionsError = error.localizedDescription
                 } else {
                     onSuccess?()
                 }
-            } receiveValue: { [weak self] resp in
+            } receiveValue: { [weak self] result in
                 guard let self else { return }
-                let newOnes = resp.data.filter { position in
-                    if self.seenIds.contains(position.id) { return false }
-                    self.seenIds.insert(position.id)
+                
+                let filtered = result.positions.filter { position in
+                    let seenSet = self.getSeenIds(for: status)
+                    if seenSet.contains(position.id) { return false }
+                    self.addSeenId(position.id, for: status)
                     return true
                 }
-                self.positions.append(contentsOf: newOnes)
-                self.nextCursor = resp.cursor
-                self.canLoadMore = (resp.cursor != nil)
-            }
-            .store(in: &cancellables)
-
-    }
-
-    //MARK: Add Order
-    func addPosition(
-        id: String,
-        takeProfitPrice: String?,
-        stopLossPrice: String?,
-        onSuccess: (() -> Void)? = nil
-    ){
-        addPositionError = nil
-        isAddingPosition = true
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                PositionsService.shared.addOrder(id: id, takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice, bearerToken: token)
-                    .mapError { $0 as Error}
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isAddingPosition = false
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                case .failure(let error):
-                    self.addPositionError = error.localizedDescription
-                }
-            } receiveValue: { _ in
+                
+                self.appendPositions(filtered, for: status)
+                self.setCursor(result.cursor, for: status)
+                self.setCanLoadMore(result.cursor != nil, for: status)
             }
             .store(in: &cancellables)
     }
     
-    //MARK: Close Position
-    func closePosition(id: String, onSuccess: (()->Void)? = nil)
-    {
+    // MARK: - Close Position (invalidate cache)
+    func closePosition(id: String, onSuccess: (() -> Void)? = nil) {
         closePositionError = nil
         isClosingPosition = true
         
@@ -173,40 +202,159 @@ final class PositionsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isClosingPosition = false
+                
                 switch completion {
                 case .finished:
+                    // ✅ Cache'i invalidate et
+                    self.repository.invalidateOnMutation()
                     onSuccess?()
-                case .failure(let error): self.closePositionError = error.localizedDescription
+                case .failure(let error):
+                    self.closePositionError = error.localizedDescription
                 }
-            } receiveValue: { _ in
-                
-            }
+            } receiveValue: { _ in }
             .store(in: &cancellables)
     }
     
+    // MARK: - Add Position (TP/SL) - invalidate cache
+    func addPosition(
+        id: String,
+        takeProfitPrice: String?,
+        stopLossPrice: String?,
+        onSuccess: (() -> Void)? = nil
+    ) {
+        addPositionError = nil
+        isAddingPosition = true
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PositionsService.shared.addOrder(
+                    id: id,
+                    takeProfitPrice: takeProfitPrice,
+                    stopLossPrice: stopLossPrice,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isAddingPosition = false
+                
+                switch completion {
+                case .finished:
+                    // ✅ Cache'i invalidate et
+                    self.repository.invalidateOnMutation()
+                    onSuccess?()
+                case .failure(let error):
+                    self.addPositionError = error.localizedDescription
+                }
+            } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+    
+    // MARK: - PnL Updates (real-time)
+    func applyPnL(update: PnlUpdate) {
+        let pnlString = NSDecimalNumber(decimal: update.pnl).stringValue
+        
+        // Check OPEN positions
+        if let i = openPositions.firstIndex(where: { $0.id == update.positionId }) {
+            var p = openPositions[i]
+            p.pnlUsd = pnlString
+            openPositions[i] = p
+        }
+    }
+    
+    // MARK: - Private Helpers
+    private func setLoading(_ loading: Bool, for status: String) {
+        switch status {
+        case "OPEN": isLoadingOpen = loading
+        case "CLOSED": isLoadingClosed = loading
+        default: break
+        }
+    }
+    
+    private func setPositions(_ positions: [Position], for status: String) {
+        switch status {
+        case "OPEN": openPositions = positions
+        case "CLOSED": closedPositions = positions
+        default: break
+        }
+    }
+    
+    private func appendPositions(_ positions: [Position], for status: String) {
+        switch status {
+        case "OPEN": openPositions.append(contentsOf: positions)
+        case "CLOSED": closedPositions.append(contentsOf: positions)
+        default: break
+        }
+    }
+    
+    private func getCursor(for status: String) -> String? {
+        switch status {
+        case "OPEN": return openCursor
+        case "CLOSED": return closedCursor
+        default: return nil
+        }
+    }
+    
+    private func setCursor(_ cursor: String?, for status: String) {
+        switch status {
+        case "OPEN": openCursor = cursor
+        case "CLOSED": closedCursor = cursor
+        default: break
+        }
+    }
+    
+    private func getCanLoadMore(for status: String) -> Bool {
+        switch status {
+        case "OPEN": return canLoadMoreOpen
+        case "CLOSED": return canLoadMoreClosed
+        default: return false
+        }
+    }
+    
+    private func setCanLoadMore(_ canLoad: Bool, for status: String) {
+        switch status {
+        case "OPEN": canLoadMoreOpen = canLoad
+        case "CLOSED": canLoadMoreClosed = canLoad
+        default: break
+        }
+    }
+    
+    private func getSeenIds(for status: String) -> Set<String> {
+        switch status {
+        case "OPEN": return seenOpenIds
+        case "CLOSED": return seenClosedIds
+        default: return Set()
+        }
+    }
+    
+    private func addSeenId(_ id: String, for status: String) {
+        switch status {
+        case "OPEN": seenOpenIds.insert(id)
+        case "CLOSED": seenClosedIds.insert(id)
+        default: break
+        }
+    }
+    
+    private func clearSeenIds(for status: String) {
+        switch status {
+        case "OPEN": seenOpenIds.removeAll()
+        case "CLOSED": seenClosedIds.removeAll()
+        default: break
+        }
+    }
+    
+    // MARK: - Lifecycle
     nonisolated func cancelAllRequests() {
-        // cancellables'a doğrudan erişemeyiz, Task kullanmalıyız
         Task { @MainActor [weak self] in
             self?.cancellables.forEach { $0.cancel() }
             self?.cancellables.removeAll()
         }
     }
-
-    // deinit'te artık güvenle çağırabilirsiniz
+    
     deinit {
         cancelAllRequests()
-    }
-}
-
-extension PositionsViewModel {
-    /// Gelen pnlUpdate'i ilgili pozisyona uygular.
-    func applyPnL(update: PnlUpdate) {
-        // Decimal -> String (ham metin; formatting'i kartta yapıyorsun zaten)
-        let pnlString = NSDecimalNumber(decimal: update.pnl).stringValue
-        if let i = positions.firstIndex(where: { $0.id == update.positionId }) {
-            var p = positions[i]
-            p.pnlUsd = pnlString          // Position.pnlUsd şu an String -> ✔️
-            positions[i] = p              // trigger UI update
-        }
     }
 }

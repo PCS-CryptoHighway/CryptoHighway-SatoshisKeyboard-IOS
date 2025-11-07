@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CreateStoreItem: View {
-    @ObservedObject var vm: UserViewModel
+    @EnvironmentObject var userVM: UserViewModel
     var onSelect: (UserItem) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -29,10 +29,10 @@ struct CreateStoreItem: View {
                             .foregroundStyle(.colorPrimary1)
                     }
                 
-                if vm.isLoading{
+                if userVM.isLoading{
                     ProgressView().tint(.colorPrimary1)
                         .padding(.top, normalizeHeight(10))
-                }else if vm.userItems.isEmpty{
+                }else if userVM.userItems.isEmpty{
                     Text("No Items Yet!")
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
@@ -40,7 +40,7 @@ struct CreateStoreItem: View {
                 }else{
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){
-                            ForEach(vm.userItems.filter{$0.availableQuantity > 0}){item in
+                            ForEach(userVM.userItems.filter{$0.availableQuantity > 0}){item in
                                 InventoryPageItem(imageName: item.imageUrl, title: item.name, description: item.description)
                                     .onTapGesture {
                                         onSelect(item)
@@ -57,7 +57,7 @@ struct CreateStoreItem: View {
         }
         .presentationDetents([.height(normalizeHeight(624))])
         .task {
-            vm.getUserItems()
+            userVM.getUserItems()
         }
     }
 }

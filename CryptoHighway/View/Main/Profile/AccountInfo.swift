@@ -9,8 +9,8 @@ import SwiftUI
 
 struct AccountInfo: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var userVM = UserViewModel()
-    @StateObject private var authVM = AuthViewModel()
+    @EnvironmentObject var userVM : UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @State private var showAccountSwitch = false
     var body: some View {
         GeometryReader{ geo in
@@ -24,7 +24,6 @@ struct AccountInfo: View {
                     }
                     
                     ScoreHeading()
-                        .environmentObject(userVM)
                     
                     VStack{
                         HStack {
@@ -90,4 +89,6 @@ struct AccountInfo: View {
 
 #Preview {
     AccountInfo()
+        .environmentObject(UserViewModel())
+        .environmentObject(AuthViewModel())
 }

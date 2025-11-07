@@ -10,16 +10,14 @@ import SwiftUI
 struct PositionsList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @StateObject private var pricesVM = PricesViewModel()
+    @EnvironmentObject var pricesVM: PricesViewModel
     @State private var selectedPosition: Position?
     @State private var takeProfit: String = ""
     @State private var stopLoss: String = ""
     var body: some View {
-        let items = positionsVM.positions
-            .filter { $0.status == "OPEN" }
+        let items = positionsVM.openPositions
         LazyVStack {
-            if items.isEmpty && !positionsVM.isRefreshing
-                && !positionsVM.isLoadingGetPositions
+            if items.isEmpty && !positionsVM.isLoadingOpen
             {
                 Image("noData")
                     .resizable()
@@ -62,7 +60,8 @@ struct PositionsList: View {
                         },
                         closePosition: {
                             positionsVM.closePosition(id: position.id) {
-                                positionsVM.refreshPositions()
+                                // Cache invalidation ViewModel'de yapılıyor, forceRefresh ile fresh data çek
+                                positionsVM.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
                                 userVM.getUserWallet(forceRefresh: true)
                             }
                         }
@@ -83,7 +82,7 @@ struct PositionsList: View {
             }
         }
         .overlay {
-            if positionsVM.isRefreshing {
+            if positionsVM.isLoadingOpen {
                 ProgressView()
                     .tint(.colorPrimary2)
                     .padding(
@@ -93,11 +92,10 @@ struct PositionsList: View {
             }
         }
         .onDisappear {
-            pricesVM.stop()
+//            pricesVM.stopTracking(symbols: Set(items.map(\.symbol)))
             RealTimeCenter.shared.service.updatePnlPositions([])
         }
         .onChange(of: items.map(\.symbol)) { _, syms in
-            pricesVM.stop()
             pricesVM.startTracking(symbols: Set(syms))
         }
         .onChange(
@@ -149,7 +147,6 @@ struct PositionsList: View {
                     stopLoss = ""
                 }
             )
-            .environmentObject(positionsVM)
         }
         .sheet(
             isPresented: Binding<Bool>(
@@ -176,4 +173,7 @@ struct PositionsList: View {
 
 #Preview {
     PositionsList()
+        .environmentObject(PricesViewModel())
+        .environmentObject(PositionsViewModel())
+        .environmentObject(UserViewModel())
 }

@@ -27,25 +27,29 @@ final class UserRepository {
 
     // MARK: Fetch User Wallet
     func fetchUserWallet(userId: String, forceRefresh: Bool = false)-> AnyPublisher<UserWallet, Error>{
-        // Cache hit
-        if !forceRefresh, let cached = queue.sync(execute: { walletCache[userId] }), !cached.isExpired {
-            return Just(cached.value).setFailureType(to: Error.self).eraseToAnyPublisher()
-        }
-
-        // Remote -> cache yaz
-        return SessionManager.shared.accessTokenPublisher
-            .flatMap{ token in
+        let cached: Cached<UserWallet>? = queue.sync { walletCache[userId] }
+        
+        let network = SessionManager.shared.accessTokenPublisher
+            .flatMap { token in
                 UserService.shared.getUserWallet(userId: userId, bearerToken: token)
                     .map(\.data)
                     .mapError { $0 as Error }
             }
             .handleEvents(receiveOutput: { [weak self] wallet in
-                guard let self = self else { return }
+                guard let self else {return }
                 self.queue.async {
                     self.walletCache[userId] = Cached(value: wallet, expiry: Date().addingTimeInterval(self.walletTTL))
                 }
             })
-            .eraseToAnyPublisher()
+        
+        if let cached {
+            return Just(cached.value)
+                .setFailureType(to: Error.self)
+                .append(network)
+                .eraseToAnyPublisher()
+        }
+        
+        return network.eraseToAnyPublisher()
     }
 
     // MARK: Fetch User Items (first page: limit=20, cursor=nil)

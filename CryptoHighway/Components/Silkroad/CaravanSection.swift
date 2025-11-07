@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct CaravanSection: View {
-    @EnvironmentObject var caravanViewModel: CaravanViewModel
+    @EnvironmentObject var caravanVM: CaravanViewModel
 
     @State private var selectedIndex: Int = 0
     @Binding var caravanIndex: Int?
@@ -56,7 +56,7 @@ struct CaravanSection: View {
                 }
             } else {
                 CenteredHScroll(
-                    items: caravanViewModel.items,
+                    items: caravanVM.items,
                     index: $caravanIndex,
                     itemWidth: normalizeWidth(86),
                     height: normalizeHeight(118),

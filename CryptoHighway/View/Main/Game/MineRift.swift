@@ -9,7 +9,7 @@ import SwiftUI
 
 struct MineRift: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var userVM = UserViewModel()
+    @EnvironmentObject var userVM : UserViewModel
     @State private var selectedIndex: Int = 0
     @State private var selection: Int = 0
     @State private var selectedBodyImageName: String? = nil
@@ -31,7 +31,6 @@ struct MineRift: View {
                     }
                     
                     ScoreHeading()
-                        .environmentObject(userVM)
                     
                     TabView(selection: $selectedIndex){
                         MineRiftFirstPage(
@@ -109,4 +108,5 @@ struct MineRift: View {
 
 #Preview {
     MineRift()
+        .environmentObject(UserViewModel())
 }

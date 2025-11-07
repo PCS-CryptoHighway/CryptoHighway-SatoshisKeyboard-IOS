@@ -9,12 +9,13 @@ import SwiftUI
 
 struct CryptoMarket: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @StateObject private var binanceVM = BinanceViewModel()
-    @StateObject private var userVM = UserViewModel()
-    @StateObject private var orderVM = OrderViewModel()
-    @StateObject private var positionsVM = PositionsViewModel()
-    @StateObject private var favoritesVM = FavoritesViewModel()
-    @StateObject private var symbolSearchVM = SymbolSearchViewModel()
+    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var orderVM: OrderViewModel
+    @EnvironmentObject var positionsVM: PositionsViewModel
+    @EnvironmentObject var favoritesVM: FavoritesViewModel
+    @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
+    @EnvironmentObject var pricesVM: PricesViewModel
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
     @State private var value: Double = 1
@@ -31,9 +32,15 @@ struct CryptoMarket: View {
     @State private var orderPlacedSheet: Bool = false
     @State private var limitInput: String = ""
     @State private var marginUsdInput: String = ""
+    @State private var selectionDebounceTask: Task<Void, Never>?
 
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
+
+    private func toBackend(_ s: String) -> String {
+        let up = s.uppercased()
+        return up.hasSuffix("USDT") ? up : up + "USDT"
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -48,7 +55,6 @@ struct CryptoMarket: View {
                         }
 
                         ScoreHeading()
-                            .environmentObject(userVM)
                             .onTapGesture {
                                 withAnimation {
                                     proxy.scrollTo("top", anchor: .top)
@@ -82,8 +88,6 @@ struct CryptoMarket: View {
                                 }
                             }
                         )
-                        .environmentObject(favoritesVM)
-                        .environmentObject(symbolSearchVM)
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(7))
 
@@ -103,7 +107,6 @@ struct CryptoMarket: View {
                                 )
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.top, normalizeHeight(7))
-                                .environmentObject(binanceVM)
 
                                 CoinAction(
                                     text: selectedSymbol,
@@ -237,9 +240,6 @@ struct CryptoMarket: View {
                                             leverage: Int(value)
                                         ) {
                                             handleOrderSuccess()
-                                            orderVM.refreshOrders(
-                                                targetStatus: "PENDING"
-                                            )
                                         }
                                     },
                                     longAction: {
@@ -258,9 +258,6 @@ struct CryptoMarket: View {
                                             leverage: Int(value)
                                         ) {
                                             handleOrderSuccess()
-                                            orderVM.refreshOrders(
-                                                targetStatus: "PENDING"
-                                            )
                                         }
                                     }
                                 )
@@ -272,21 +269,11 @@ struct CryptoMarket: View {
                                     if orderSelection == 0 {
                                         //MARK: Positions List
                                         PositionsList()
-                                            .environmentObject(positionsVM)
-                                            .environmentObject(userVM)
-                                            .onAppear {
-                                                  positionsVM.refreshPositions(targetStatus: "OPEN")
-                                              }
                                     } else if orderSelection == 1 {
                                         //MARK: Orders List
                                         OrdersList()
-                                            .environmentObject(orderVM)
                                     } else {
                                         TradesList()
-                                            .environmentObject(positionsVM)
-                                            .onAppear {
-                                                  positionsVM.refreshPositions(targetStatus: "CLOSED")
-                                              }
                                     }
 
                                     Spacer()
@@ -333,14 +320,28 @@ struct CryptoMarket: View {
                 }
             }
             .onAppear {
-                orderVM.refreshOrders(targetStatus: "PENDING")
+                // İlk yüklemede cache'ten gelir (varsa), yoksa network'ten çeker
+                positionsVM.refreshPositions(targetStatus: "OPEN")
                 favoritesVM.refreshFavorites()
+                
+                // Background'da CLOSED ve Orders'ı da çek (kullanıcı hızlı geçiş yaptığında hazır olsun)
+                Task {
+                    try? await Task.sleep(nanoseconds: 500_000_000) // 500ms bekle
+                    positionsVM.refreshPositions(targetStatus: "CLOSED")
+                    
+                    if orderVM.orders.isEmpty {
+                        orderVM.refreshOrders(targetStatus: "PENDING")
+                    }
+                }
+
+                let favoritesSymbols = favoritesVM.favorites.map {
+                    toBackend($0.coin)
+                }
+                var allSymbols = Set(favoritesSymbols)
+                allSymbols.insert("\(selectedSymbol)USDT")
+                pricesVM.startTracking(symbols: allSymbols)
             }
             .onDisappear {
-                positionsVM.cancelAllRequests()
-                orderVM.cancelAllRequests()
-                userVM.cancelAllRequests()
-                binanceVM.stop()
                 isLimitFocused = false
                 isCoinFocused = false
                 orderPlacedSheet = false
@@ -351,13 +352,35 @@ struct CryptoMarket: View {
                     RealTimeCenter.shared.service.updatePnlPositions([])
                 }
             }
+            .onChange(of: orderSelection) { _, sel in
+                // Önceki task'ı iptal et (hızlı geçişlerde)
+                selectionDebounceTask?.cancel()
+                
+                // 200ms debounce ekle
+                selectionDebounceTask = Task {
+                    try? await Task.sleep(nanoseconds: 200_000_000) // 200ms
+                    
+                    guard !Task.isCancelled else { return }
+                    
+                    await MainActor.run {
+                        handleTabSelection(sel)
+                    }
+                }
+            }
+            .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
+                let set = Set(coins.map(toBackend))
+                if !set.isEmpty {
+                    pricesVM.startTracking(symbols: set)
+                }
+            }
+            .onChange(of: selectedSymbol) { _, sym in
+                pricesVM.startTracking(symbols: ["\(sym)USDT"])
+            }
             .sheet(isPresented: $searchFavorite) {
                 SearchAndFavoritesSheet(
                     searchSelection: $searchSelection,
                     searchText: $searchText
                 )
-                .environmentObject(favoritesVM)
-                .environmentObject(symbolSearchVM)
                 .presentationDragIndicator(.visible)
             }
             .sheet(isPresented: $showIntervals) {
@@ -402,6 +425,13 @@ struct CryptoMarket: View {
 
 #Preview {
     CryptoMarket()
+        .environmentObject(UserViewModel())
+        .environmentObject(OrderViewModel())
+        .environmentObject(BinanceViewModel())
+        .environmentObject(PositionsViewModel())
+        .environmentObject(FavoritesViewModel())
+        .environmentObject(SymbolSearchViewModel())
+        .environmentObject(PricesViewModel())
 }
 
 extension CryptoMarket {
@@ -420,7 +450,29 @@ extension CryptoMarket {
     //MARK: Handle Order Success
     private func handleOrderSuccess() {
         userVM.getUserWallet(forceRefresh: true)
+        orderVM.refreshOrders(targetStatus: "PENDING", forceRefresh: true)
+        positionsVM.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
         clearAll()
         orderPlacedSheet = true
+    }
+    
+    //MARK: Handle Tab Selection
+    private func handleTabSelection(_ selection: Int) {
+        switch selection {
+        case 0: // Positions (OPEN)
+            // Cache varsa oradan gelir, yoksa network'ten çeker
+            positionsVM.refreshPositions(targetStatus: "OPEN")
+            
+        case 1: // Orders (PENDING)
+            // Cache varsa oradan gelir, yoksa network'ten çeker
+            orderVM.refreshOrders(targetStatus: "PENDING")
+            
+        case 2: // Trades (CLOSED)
+            // Cache varsa oradan gelir, yoksa network'ten çeker
+            positionsVM.refreshPositions(targetStatus: "CLOSED")
+            
+        default:
+            break
+        }
     }
 }

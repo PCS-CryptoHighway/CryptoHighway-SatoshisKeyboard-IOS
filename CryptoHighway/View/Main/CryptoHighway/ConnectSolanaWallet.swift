@@ -9,7 +9,7 @@ import SwiftUI
 
 struct ConnectSolanaWallet: View {
     @Environment(\.openURL) var openURL
-    @StateObject private var walletVM = WalletViewModel()
+    @EnvironmentObject var walletVM: WalletViewModel
     var body: some View {
         GeometryReader{geo in
             ZStack{
@@ -64,4 +64,5 @@ struct ConnectSolanaWallet: View {
 
 #Preview {
     ConnectSolanaWallet()
+        .environmentObject(WalletViewModel())
 }
