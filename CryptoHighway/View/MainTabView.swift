@@ -26,6 +26,7 @@ struct MainTabView: View {
     @StateObject private var authVM = AuthViewModel()
     @StateObject private var caravanVM = CaravanViewModel()
     @StateObject private var caravanTopupsVM = CaravanTopupsViewModel()
+    @StateObject private var leaderBoardVM = LeaderBoardViewModel()
     
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
@@ -201,6 +202,7 @@ struct MainTabView: View {
             .environmentObject(authVM)
             .environmentObject(caravanVM)
             .environmentObject(caravanTopupsVM)
+            .environmentObject(leaderBoardVM)
         }
     }
 }

@@ -8,27 +8,41 @@
 import SwiftUI
 
 struct RankUserScore: View {
-    var rank: String = "1"
+    var rank: Int = 1
     var username: String = "The Reader"
     var score: String = "120,2500"
+
+    private var rankImageName: String {
+        switch rank {
+        case 1: return "gold_rank"
+        case 2: return "silver_rank"
+        case 3: return "bronz_rank"
+        default: return "default_rank"
+        }
+    }
+    
     var body: some View {
-        HStack{
-            ZStack{
-                Image("LeaderRank")
-                Text(rank)
-                    .font(.dmSans(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+        HStack {
+            ZStack {
+                Image(rankImageName)
+                Text("\(rank)")
+                    .font(.dmSans(normalize(14), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.7))
             }
-            
+
             Spacer()
-            
-            Avatar(imageName: "human_1", width: normalizeWidth(14), height: normalizeWidth(14))
+
+            Avatar(
+                imageName: "human_1",
+                width: normalizeWidth(14),
+                height: normalizeWidth(14)
+            )
             Text(username)
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)
-            
+
             Spacer()
-            
+
             Text(score)
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)
@@ -41,5 +55,10 @@ struct RankUserScore: View {
 }
 
 #Preview {
-    RankUserScore()
+    ZStack {
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+        RankUserScore()
+    }
+
 }
