@@ -118,110 +118,13 @@ struct CryptoMarket: View {
                                 .padding(.top, normalizeHeight(16))
                                 .padding(.horizontal, normalizeWidth(16))
 
-                                HStack {
-                                    Text("1x")
-                                        .font(
-                                            .dmSans(
-                                                normalize(14),
-                                                weight: .medium
-                                            )
-                                        )
-                                        .foregroundStyle(.colorTextMutedDark2)
-
-                                    LinearDotsSlider(
-                                        value: $value,
-                                        tickCount: 5,
-                                        trackHeight: 2,
-                                        thumbSize: 8,
-                                        dotSize: 6,
-                                        valueLabel: { v in "\(Int(v))x" }
-                                    )
-                                    .padding(.horizontal)
-
-                                    Text("1000x")
-                                        .font(
-                                            .dmSans(
-                                                normalize(14),
-                                                weight: .medium
-                                            )
-                                        )
-                                        .foregroundStyle(.colorTextMutedDark2)
-                                }
-                                .padding(.horizontal)
-                                .padding(.top, normalizeHeight(13))
-
-                                HStack(alignment: .top) {
-                                    VStack {
-                                        CustomRoundedTextField(
-                                            value: $limitInput,
-                                            placeholder:
-                                                "\(formattedPrice(binanceVM.lastPrice))",
-                                            isFocused: $isLimitFocused
-                                        )
-                                        .disabled(selection == 0 ? false : true)
-
-                                        LimitMarketPicker(
-                                            items: ["Limit", "Market"],
-                                            selection: $selection
-                                        )
-                                        .onChange(of: selection) {
-                                            _,
-                                            newValue in
-                                            if newValue == 0 {
-                                                DispatchQueue.main.async {
-                                                    isLimitFocused = true
-                                                }
-                                            } else {
-                                                isLimitFocused = false
-                                            }
-                                        }
-                                    }
-
-                                    Spacer()
-
-                                    VStack {
-                                        CustomRoundedTextField(
-                                            value: $marginUsdInput,
-                                            placeholder: "\(Int(coinValue))",
-                                            isFocused: $isCoinFocused
-                                        )
-                                        .onChange(of: marginUsdInput) {
-                                            _,
-                                            newValue in
-                                            if let num = Double(newValue),
-                                                num != coinValue
-                                            {
-                                                coinValue = num
-                                            }
-                                        }
-
-                                        LinearDotsSlider(
-                                            value: $coinValue,
-                                            mode: .coin(
-                                                min: 1,
-                                                max: userVM.wallet?
-                                                    .usdBalanceValue ?? 0
-                                            ),
-                                            tickCount: 5,
-                                            trackHeight: 1,
-                                            thumbSize: 6,
-                                            dotSize: 4
-                                        )
-                                        .frame(width: normalizeWidth(140))
-                                        .onChange(of: coinValue) {
-                                            _,
-                                            newValue in
-                                            let textValue = String(
-                                                Int(newValue)
-                                            )
-                                            if textValue != marginUsdInput {
-                                                marginUsdInput = textValue
-                                            }
-                                        }
-                                    }
-                                }
-                                .padding(.top, normalizeHeight(17))
-                                .padding(.horizontal, normalizeWidth(26))
+                                LeverageLimitMarket(
+                                    value: $value,
+                                    limitInput: $limitInput,
+                                    selection: $selection,
+                                    marginUsdInput: $marginUsdInput,
+                                    coinValue: $coinValue
+                                )
 
                                 ActionButton(
                                     shortAction: {
@@ -314,21 +217,23 @@ struct CryptoMarket: View {
                                 }
                             }
                         }
+                        .id(orderSelection)
 
                         Spacer()
                     }
                 }
             }
+            .onTapGesture {
+                hideKeyboard()
+            }
             .onAppear {
-                // İlk yüklemede cache'ten gelir (varsa), yoksa network'ten çeker
                 positionsVM.refreshPositions(targetStatus: "OPEN")
                 favoritesVM.refreshFavorites()
-                
-                // Background'da CLOSED ve Orders'ı da çek (kullanıcı hızlı geçiş yaptığında hazır olsun)
+
                 Task {
-                    try? await Task.sleep(nanoseconds: 500_000_000) // 500ms bekle
+                    try? await Task.sleep(nanoseconds: 500_000_000)
                     positionsVM.refreshPositions(targetStatus: "CLOSED")
-                    
+
                     if orderVM.orders.isEmpty {
                         orderVM.refreshOrders(targetStatus: "PENDING")
                     }
@@ -355,13 +260,13 @@ struct CryptoMarket: View {
             .onChange(of: orderSelection) { _, sel in
                 // Önceki task'ı iptal et (hızlı geçişlerde)
                 selectionDebounceTask?.cancel()
-                
+
                 // 200ms debounce ekle
                 selectionDebounceTask = Task {
-                    try? await Task.sleep(nanoseconds: 200_000_000) // 200ms
-                    
+                    try? await Task.sleep(nanoseconds: 200_000_000)  // 200ms
+
                     guard !Task.isCancelled else { return }
-                    
+
                     await MainActor.run {
                         handleTabSelection(sel)
                     }
@@ -455,22 +360,22 @@ extension CryptoMarket {
         clearAll()
         orderPlacedSheet = true
     }
-    
+
     //MARK: Handle Tab Selection
     private func handleTabSelection(_ selection: Int) {
         switch selection {
-        case 0: // Positions (OPEN)
+        case 0:  // Positions (OPEN)
             // Cache varsa oradan gelir, yoksa network'ten çeker
             positionsVM.refreshPositions(targetStatus: "OPEN")
-            
-        case 1: // Orders (PENDING)
+
+        case 1:  // Orders (PENDING)
             // Cache varsa oradan gelir, yoksa network'ten çeker
             orderVM.refreshOrders(targetStatus: "PENDING")
-            
-        case 2: // Trades (CLOSED)
+
+        case 2:  // Trades (CLOSED)
             // Cache varsa oradan gelir, yoksa network'ten çeker
             positionsVM.refreshPositions(targetStatus: "CLOSED")
-            
+
         default:
             break
         }

@@ -13,6 +13,7 @@ struct CustomRoundedTextField: View {
     var textAlignment: TextAlignment = .center
     var width: CGFloat = 140
     var height: CGFloat = 28
+    var suffix: String? = nil
 
     var body: some View {
         ZStack(alignment: alignment) {
@@ -24,12 +25,22 @@ struct CustomRoundedTextField: View {
                     .frame(maxWidth: .infinity, alignment: alignment)
             }
 
-            TextField("", text: $value)
-                .font(.dmSans(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark)
-                .multilineTextAlignment(textAlignment)
-                .keyboardType(.decimalPad)
-                .focused($isFocused)
+            HStack(spacing: normalizeWidth(4)) {
+                TextField("", text: $value)
+                    .font(.dmSans(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark)
+                    .multilineTextAlignment(textAlignment)
+                    .keyboardType(.decimalPad)
+                    .focused($isFocused)
+
+                if let suffix {
+                    Text(suffix)
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .padding(.trailing, normalizeWidth(2))
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .padding(.vertical, normalizeHeight(2))
         .padding(.horizontal, normalizeWidth(8))

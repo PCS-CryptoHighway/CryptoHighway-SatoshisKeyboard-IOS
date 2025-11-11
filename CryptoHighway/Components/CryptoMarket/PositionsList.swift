@@ -14,6 +14,7 @@ struct PositionsList: View {
     @State private var selectedPosition: Position?
     @State private var takeProfit: String = ""
     @State private var stopLoss: String = ""
+    var mode: String? = "CRYPTO_MARKET"
     var body: some View {
         let items = positionsVM.openPositions
         LazyVStack {
@@ -61,7 +62,7 @@ struct PositionsList: View {
                         closePosition: {
                             positionsVM.closePosition(id: position.id) {
                                 // Cache invalidation ViewModel'de yapılıyor, forceRefresh ile fresh data çek
-                                positionsVM.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
+                                positionsVM.refreshPositions(targetStatus: "OPEN", mode: mode, forceRefresh: true)
                                 userVM.getUserWallet(forceRefresh: true)
                             }
                         }
@@ -70,7 +71,7 @@ struct PositionsList: View {
                         if let idx = items.firstIndex(where: {
                             $0.id == position.id
                         }), idx >= items.count - 3 {
-                            positionsVM.loadMorePositions(targetStatus: "OPEN")
+                            positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
                         }
                     }
                 }

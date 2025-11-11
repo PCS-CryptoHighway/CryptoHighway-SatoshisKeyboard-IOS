@@ -93,7 +93,7 @@ final class OrderService {
     }
 
     //MARK: Get Orders
-    func getOrders(bearerToken: String, limit: Int, cursor: String? = nil, status: String? = nil)
+    func getOrders(bearerToken: String, limit: Int, cursor: String? = nil, status: String? = nil, mode: String? = nil)
         -> AnyPublisher<
             GetOrderResponse, APIError
         >
@@ -108,6 +108,12 @@ final class OrderService {
         
         if let status, !status.isEmpty {
             queryItems.append(URLQueryItem(name: "query", value: "status==\(status)"))
+        }
+        
+        if let mode, !mode.isEmpty {
+            queryItems.append(
+                URLQueryItem(name: "query", value: "mode==\(mode)")
+            )
         }
 
         let endpoint = Endpoint(

@@ -15,6 +15,7 @@ struct OrdersList: View {
     @FocusState private var takeProfitFocused: Bool
     @State private var stopLoss: String = ""
     @FocusState private var stopLossFocused: Bool
+    var mode: String? = "CRYPTO_MARKET"
     var body: some View {
         let items = orderVM.orders
         LazyVStack {
@@ -66,7 +67,7 @@ struct OrdersList: View {
                         cancelOrder: {
                             //MARK: Cancel Order
                             orderVM.cancelOrder(id: order.id) {
-                                orderVM.refreshOrders(targetStatus: "PENDING", forceRefresh: true)
+                                orderVM.refreshOrders(targetStatus: "PENDING",mode: mode, forceRefresh: true)
                             }
                         }
                     )
@@ -74,7 +75,7 @@ struct OrdersList: View {
                         if let idx = items.firstIndex(where: {
                             $0.id == order.id
                         }), idx >= items.count - 3 {
-                            orderVM.loadMoreOrders(targetStatus: "PENDING")
+                            orderVM.loadMoreOrders(targetStatus: "PENDING", mode: mode)
                         }
                     }
                 }
@@ -100,9 +101,6 @@ struct OrdersList: View {
         }
         .onAppear {
             pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
-        }
-        .onDisappear{
-//            pricesVM.stopTracking(symbols: Set(items.map(\.symbol)))
         }
         .onChange(of: items.map(\.symbol)) { _, syms in
             pricesVM.startTracking(symbols: Set(syms))

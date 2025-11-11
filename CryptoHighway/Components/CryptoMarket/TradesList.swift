@@ -9,6 +9,7 @@ import SwiftUI
 
 struct TradesList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
+    var mode: String? = "CRYPTO_MARKET"
     var body: some View {
         let items = positionsVM.closedPositions
         LazyVStack {
@@ -57,7 +58,7 @@ struct TradesList: View {
                             $0.id == position.id
                         }), idx >= items.count - 3 {
                             positionsVM.loadMorePositions(
-                                targetStatus: "CLOSED"
+                                targetStatus: "CLOSED", mode: mode
                             )
                         }
                     }

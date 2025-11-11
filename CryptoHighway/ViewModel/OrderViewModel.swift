@@ -89,6 +89,7 @@ final class OrderViewModel: ObservableObject {
     // MARK: - First Load / Refresh (with cache)
     func refreshOrders(
         targetStatus: String? = "PENDING",
+        mode: String? = "CRYPTO_MARKET",
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
@@ -104,6 +105,7 @@ final class OrderViewModel: ObservableObject {
                 repository.fetchOrders(
                     bearerToken: token,
                     status: targetStatus,
+                    mode: mode,
                     limit: pageSize,
                     cursor: nil,
                     forceRefresh: forceRefresh
@@ -136,6 +138,7 @@ final class OrderViewModel: ObservableObject {
     // MARK: - Pagination
     func loadMoreOrders(
         targetStatus: String? = "PENDING",
+        mode: String? = "CRYPTO_MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
         guard canLoadMore, !isLoadingMore else { return }
@@ -150,6 +153,7 @@ final class OrderViewModel: ObservableObject {
                 repository.fetchOrders(
                     bearerToken: token,
                     status: targetStatus,
+                    mode: mode,
                     limit: pageSize,
                     cursor: cursor,
                     forceRefresh: false

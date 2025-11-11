@@ -74,7 +74,7 @@ struct ItemsBuyCard: View {
     
 }
 #Preview {
-    let item = CaravanItem(id: "1", startsAt: "13/01/2021", endsAt: "17/01/2021", itemId: "1234", name: "Mock Item", imageUrl: "https://placehold.co/200x200?text=Item+3", defaultPrice: 10, defaultPriceCurrency: "USD", googleProductId: "1234", appleProductId: "1234")
+    let item = CaravanItem(id: "1", startsAt: "13/01/2021", endsAt: "17/01/2021", itemId: "1234", name: "Mock Item", imageUrl: "https://placehold.co/200x200?text=Item+3", defaultPrice: "10", defaultPriceCurrency: "USD", googleProductId: "1234", appleProductId: "1234")
     ItemsBuyCard(item: item )
         .background(
             Color.black.frame(width: 500, height: 500)

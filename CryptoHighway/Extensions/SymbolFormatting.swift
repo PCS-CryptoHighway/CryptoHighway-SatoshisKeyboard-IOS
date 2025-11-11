@@ -120,40 +120,58 @@ func formattedLocalDate(_ isoDate: String) -> String {
     return localFormatter.string(from: date)
 }
 
-func formatToShortNumber(_ num: Double) -> String {
-    func fmt(_ value: Double, suffix: String) -> String {
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        // 10'dan küçükse 1 ondalık (1.5B), değilse 0 ondalık (12B)
-        f.minimumFractionDigits = value < 10 ? 1 : 0
-        f.maximumFractionDigits = value < 10 ? 1 : 0
-        return (f.string(from: NSNumber(value: value)) ?? "\(value)") + suffix
-    }
-
-    let n = abs(num)
-    switch n {
-    case 1_000_000_000...:
-        return fmt(n / 1_000_000_000, suffix: "B")
-    case 1_000_000...:
-        return fmt(n / 1_000_000, suffix: "M")
-    case 1_000...:
-        return fmt(n / 1_000, suffix: "K")
-    default:
-        let f = NumberFormatter()
-        f.numberStyle = .decimal
-        f.maximumFractionDigits = 0
-        return f.string(from: NSNumber(value: n)) ?? "\(Int(n))"
-    }
-}
-
 func formatToShortNumber(_ num: Int) -> String {
-    formatToShortNumber(Double(num))
+    formatToShortNumber(String(num))
 }
 
+func formatToShortNumber(_ num: Double) -> String {
+    formatToShortNumber(String(Int(num)))
+}
 func formatToShortNumber(_ s: String?) -> String {
-    guard
-        let s,
-        let n = Int(s)
-    else { return "0" }
-    return formatToShortNumber(n)
+    guard var raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
+          !raw.isEmpty else { return "0" }
+
+    if raw.count > 1 && raw.hasPrefix("0") {
+        return "0"
+    }
+
+    guard let n = Double(raw) else { return "0" }
+
+    // Buradan itibaren eski Double mantığını buraya göm
+    let nAbs = abs(n)
+    let B = 1_000_000_000.0
+    let M = 1_000_000.0
+    let K = 1_000.0
+
+    func floorTo(_ v: Double, decimals: Int) -> Double {
+        let f = pow(10.0, Double(decimals))
+        return floor(v * f) / f
+    }
+    func fmt(_ value: Double, decimals: Int, suffix: String) -> String {
+        let floored = floorTo(value, decimals: decimals)
+        let nf = NumberFormatter()
+        nf.numberStyle = .decimal
+        nf.minimumFractionDigits = decimals
+        nf.maximumFractionDigits = decimals
+        return (nf.string(from: NSNumber(value: floored)) ?? "\(floored)") + suffix
+    }
+
+    if nAbs >= B {
+        let v = nAbs / B
+        let d = v < 10 ? 1 : 0
+        return fmt(v, decimals: d, suffix: "B")
+    } else if nAbs >= M {
+        let v = nAbs / M
+        let d = v < 10 ? 1 : 0
+        return fmt(v, decimals: d, suffix: "M")
+    } else if nAbs >= K {
+        let v = nAbs / K
+        let d = v < 10 ? 1 : 0
+        return fmt(v, decimals: d, suffix: "K")
+    } else {
+        let nf = NumberFormatter()
+        nf.numberStyle = .decimal
+        nf.maximumFractionDigits = 0
+        return nf.string(from: NSNumber(value: nAbs)) ?? "\(Int(nAbs))"
+    }
 }

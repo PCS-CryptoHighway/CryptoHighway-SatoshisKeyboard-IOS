@@ -43,8 +43,8 @@ struct ScoreHeading: View {
                     formatToShortNumber($0.pcsBalanceValue)
                 } ?? "-"
             )
-            WalletCoin(coinName: "USDT", coinValue: formatToShortNumber(999000))
-            WalletCoin(coinName: "P1X", coinValue: formatToShortNumber(999000))
+            WalletCoin(coinName: "USDT", coinValue: formatToShortNumber("999999"))
+            WalletCoin(coinName: "P1X", coinValue: formatToShortNumber("999000"))
         }
         .onAppear {
             userVM.getUserWallet()

@@ -14,7 +14,7 @@ struct CaravanItem: Decodable, Identifiable{
     let itemId: String
     let name: String
     let imageUrl: String
-    let defaultPrice: Int
+    let defaultPrice: String
     let defaultPriceCurrency: String
     let googleProductId: String
     let appleProductId: String
