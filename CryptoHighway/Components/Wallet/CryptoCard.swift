@@ -116,7 +116,7 @@ struct CryptoCard: View {
             .padding(.trailing, normalizeWidth(26))
         
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(20))
         .background(
             RoundedRectangle(cornerRadius: normalize(2))
                 .foregroundStyle(.colorBackgroundDark)
@@ -127,5 +127,13 @@ struct CryptoCard: View {
                         .padding(.horizontal, normalizeWidth(16))
                 }
         )
+    }
+}
+
+#Preview {
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+        CryptoCard(coinSymbol: "PCS", coinName: "PCS", coinPrice: "1234", tetherPrice: "1234", PNL: "%45", averagePrice: "1234")
     }
 }

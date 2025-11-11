@@ -104,7 +104,9 @@ func pnlPercent(pnlUsd: String?, marginUsd: String?) -> Double {
 //MARK: Date Formatted
 func formattedLocalDate(_ isoDate: String) -> String {
     let isoFormatter = ISO8601DateFormatter()
-    isoFormatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+    isoFormatter.formatOptions = [
+        .withInternetDateTime, .withFractionalSeconds,
+    ]
 
     guard let date = isoFormatter.date(from: isoDate) else {
         return isoDate
@@ -118,31 +120,34 @@ func formattedLocalDate(_ isoDate: String) -> String {
     return localFormatter.string(from: date)
 }
 
-
 func formatToShortNumber(_ num: Double) -> String {
-    switch num {
+    func fmt(_ value: Double, suffix: String) -> String {
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        // 10'dan küçükse 1 ondalık (1.5B), değilse 0 ondalık (12B)
+        f.minimumFractionDigits = value < 10 ? 1 : 0
+        f.maximumFractionDigits = value < 10 ? 1 : 0
+        return (f.string(from: NSNumber(value: value)) ?? "\(value)") + suffix
+    }
+
+    let n = abs(num)
+    switch n {
     case 1_000_000_000...:
-        return "\(Int(floor(num / 1_000_000_000)))B"
+        return fmt(n / 1_000_000_000, suffix: "B")
     case 1_000_000...:
-        return "\(Int(floor(num / 1_000_000)))M"
+        return fmt(n / 1_000_000, suffix: "M")
     case 1_000...:
-        return "\(Int(floor(num / 1_000)))K"
+        return fmt(n / 1_000, suffix: "K")
     default:
-        return "\(Int(num))"
+        let f = NumberFormatter()
+        f.numberStyle = .decimal
+        f.maximumFractionDigits = 0
+        return f.string(from: NSNumber(value: n)) ?? "\(Int(n))"
     }
 }
 
 func formatToShortNumber(_ num: Int) -> String {
-    switch num {
-    case 1_000_000_000...:
-        return "\(num / 1_000_000_000)B"
-    case 1_000_000...:
-        return "\(num / 1_000_000)M"
-    case 1_000...:
-        return "\(num / 1_000)K"
-    default:
-        return "\(num)"
-    }
+    formatToShortNumber(Double(num))
 }
 
 func formatToShortNumber(_ s: String?) -> String {
@@ -152,4 +157,3 @@ func formatToShortNumber(_ s: String?) -> String {
     else { return "0" }
     return formatToShortNumber(n)
 }
-

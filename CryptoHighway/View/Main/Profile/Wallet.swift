@@ -62,7 +62,7 @@ struct Wallet: View {
                     .padding(.top, normalizeWidth(10))
                     
                     HStack {
-                        Text("Toddy PNL")
+                        Text("Today PNL")
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextDark)
                             .padding(.top, normalizeWidth(8))
@@ -70,16 +70,6 @@ struct Wallet: View {
                         Spacer()
                     }
                     .padding(.horizontal, normalizeWidth(16))
-                    
-                    HStack(spacing: normalizeWidth(14)){
-                        SecondaryTextButton(text: "Buy")
-                        
-                        SecondaryTextButton(text: "Ask")
-                        
-                        SecondaryTextButton(text: "Action")
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(36))
                     
                     HStack {
                         UnderlineSegmentedPickerWithoutFrame(selection: $selection, items: ["Crypto", "Play Money"], color: .colorPrimary2)
