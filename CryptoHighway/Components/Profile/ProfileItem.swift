@@ -5,7 +5,7 @@ struct ProfileItem: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
 
-    enum Section { case wallet, tradeAsk, inventory, friends, none }
+    enum Section { case wallet, tradeAsk, inventory, friends, notifications, none }
 
     var itemImageName: String = "Link"
     var itemTitle: String = "Connect Wallet"
@@ -100,6 +100,7 @@ struct ProfileItem: View {
         case .tradeAsk: tradeAskSection
         case .inventory: inventorySection
         case .friends: friendsSection
+        case .notifications: notificationsSection
         case .none: EmptyView()
         }
     }
@@ -214,4 +215,46 @@ struct ProfileItem: View {
             UnderlineButton(text: "See all")
         }
     }
+    
+    //MARK: - Notifications
+    private var notificationsSection: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            ScrollView(showsIndicators: false){
+                LazyVStack(spacing: normalizeHeight(8)){
+                    NotificationsItem(imageName: "Users", notificationName: "Social", title: "Friends", isInteractive: true, description: "@yusufsonmez wants to be your friend")
+                    
+                    NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", isInteractive: false, description: "There is a sale on this item")
+                    
+                    NotificationsItem(imageName: "Users", notificationName: "Social", title: "Friends", isInteractive: true, description: "@yusufsonmez wants to be your friend")
+                    
+                    NotificationsItem(imageName: "CalendarBlank", notificationName: "Trade", title: "Trade", isInteractive: true, description: "Someone wants to trade with you")
+                    
+                }
+            }
+            UnderlineButton(text: "See all")
+        }
+    }
+}
+
+
+#Preview {
+    @Previewable @State var isExpanded = false
+    @Previewable @State var section = ProfileItem.Section.notifications
+    @Previewable @State var imageSelectionNumber = 0
+
+    return ProfileItem(
+        itemImageName: "email",
+        itemTitle: "Notifications",
+        buttonVisible: false,
+        color: .colorPrimary1,
+        onAttach: {},
+        isExpanded: $isExpanded,
+        section: $section,
+        imageSelectionNumber: $imageSelectionNumber
+    )
+    .environmentObject(StoreItemsViewModel())
+    .environmentObject(UserViewModel())
+    .environmentObject(FriendsViewModel())
+    .padding()
+    .background(Color.black)
 }

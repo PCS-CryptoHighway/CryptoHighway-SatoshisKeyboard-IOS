@@ -42,6 +42,7 @@ struct Silkroad: View {
     @EnvironmentObject var caravanVM: CaravanViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
+    @EnvironmentObject var authVM: AuthViewModel
 
     private func gameIdFor(index: Int) -> String? {
         switch index {
@@ -123,6 +124,7 @@ struct Silkroad: View {
             caravanIndex = 0
             storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
             storeItemsVM.loadFirstPage(forceRefresh: true)
+            authVM.getAuthUser()
         }
         .onChange(
             of: selectedSearchIndex,
@@ -265,4 +267,5 @@ struct Silkroad: View {
         .environmentObject(StoreItemsViewModel())
         .environmentObject(CaravanViewModel())
         .environmentObject(CaravanTopupsViewModel())
+        .environmentObject(AuthViewModel())
 }

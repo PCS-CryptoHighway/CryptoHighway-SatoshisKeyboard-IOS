@@ -9,7 +9,7 @@ import SwiftUI
 
 struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @EnvironmentObject var userVM : UserViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
@@ -22,26 +22,30 @@ struct Profile: View {
     @State private var inventoryExpanded = false
     @State private var friendsExpanded = false
     @State private var friendsSection: ProfileItem.Section = .friends
+    @State private var notificationsExpanded = false
+    @State private var notificationsSection: ProfileItem.Section = .notifications
     @State private var imageSelectionNumber = 0
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
+        GeometryReader { geo in
+            ZStack {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
-                
-                VStack(spacing: 0){
-                    ProfileHeader(username: authVM.user?.username ?? "") {
+
+                VStack(spacing: 0) {
+                    ProfileHeader(username: authVM.user?.username ?? "Unknown")
+                    {
                         router.pushSettings()
                     }
-                    
+
                     ScoreHeading()
-                    
-                    ScrollView(showsIndicators: false){
+
+                    ScrollView(showsIndicators: false) {
                         ProfileItem(
                             itemImageName: "Link",
                             itemTitle: "Connect Wallet",
                             buttonVisible: true,
-                            color: source == .crypto ? .colorPrimary2 : .colorPrimary1,
+                            color: source == .crypto
+                                ? .colorPrimary2 : .colorPrimary1,
                             onAttach: {
                                 //MARK:
                             },
@@ -53,7 +57,7 @@ struct Profile: View {
                             }
                         )
                         .padding(.top, normalizeHeight(16))
-                        
+
                         //MARK: Wallet
                         ProfileItem(
                             itemImageName: "Wallet",
@@ -67,7 +71,7 @@ struct Profile: View {
                             }
                         )
                         .padding(.top, normalizeHeight(12))
-                        
+
                         //MARK: Trade / Ask
                         ProfileItem(
                             itemImageName: "CalendarBlank",
@@ -82,7 +86,7 @@ struct Profile: View {
                             }
                         )
                         .padding(.top, normalizeHeight(12))
-                        
+
                         //MARK: Inventory
                         ProfileItem(
                             itemImageName: "Storefront",
@@ -96,7 +100,7 @@ struct Profile: View {
                             }
                         )
                         .padding(.top, normalizeHeight(12))
-                        
+
                         ProfileItem(
                             itemImageName: "Users",
                             itemTitle: "Friends",
@@ -109,11 +113,24 @@ struct Profile: View {
                             }
                         )
                         .padding(.top, normalizeHeight(12))
+
+                        ProfileItem(
+                            itemImageName: "email",
+                            itemTitle: "Notifications",
+                            buttonVisible: false,
+                            isExpanded: $notificationsExpanded,
+                            section: $notificationsSection,
+                            imageSelectionNumber: $imageSelectionNumber
+                        ) {
+                            router.pushFriends()
+                        }
+                        .padding(.top, normalizeHeight(12))
+                        
                     }
                     Spacer()
                 }
             }
-            .onAppear{
+            .onAppear {
                 authVM.getAuthUser()
             }
         }
@@ -124,4 +141,6 @@ struct Profile: View {
     Profile(source: .crypto)
         .environmentObject(UserViewModel())
         .environmentObject(AuthViewModel())
+        .environmentObject(StoreItemsViewModel())
+        .environmentObject(FriendsViewModel())
 }

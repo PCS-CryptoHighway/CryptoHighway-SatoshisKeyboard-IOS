@@ -1,3 +1,5 @@
+import SwiftUI
+
 struct BuyItemModal: View {
     @Binding var bidAskText: String
     var itemText: String
@@ -106,50 +108,3 @@ struct BuyItemModal: View {
     }
 }
 
-#if DEBUG
-import SwiftUI
-
-private struct BuyItemSheetPreviewWrapper: View {
-    @State private var bidAskText: String = ""
-    @State private var note: String = ""
-    @State private var show: Bool = true
-
-    var body: some View {
-        ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
-
-//            BuyItemModal(
-//                bidAskText: $bidAskText,
-//                itemText: "Ancient Relic",
-//                itemPrice: "24.99",
-//                itemCurrency: "USD",
-//                description: "A rare artifact from the old empire. Perfectly balanced, as all things should be.",
-//                note: $note,
-//                action: {
-//                    // preview action
-//                }
-//            )
-        }
-        .sheet(isPresented: $show, content: {
-            
-            BuyItemModal(
-                bidAskText: $bidAskText,
-                itemText: "Ancient Relic",
-                itemPrice: "24.99",
-                itemCurrency: "USD",
-                description: "A rare artifact from the old empire. Perfectly balanced, as all things should be.",
-                note: $note,
-                action: {
-                    // preview action
-                }
-            )
-        })
-//        .preferredColorScheme(.dark)
-    }
-}
-
-#Preview("BuyItemSheet – Dark") {
-    BuyItemSheetPreviewWrapper()
-}
-
-#endif
