@@ -70,7 +70,7 @@ struct ForgotPasswordVerify: View {
                     if otpStatus == .success {
                         CustomButton(title: "Continue") {
                             // TODO: hesap oluşturma adımına geç
-                            router.onResetPassword()
+                            router.pushResetPassword()
                         }
                         .padding(.top, normalizeHeight(70))
                     } else {

@@ -9,9 +9,9 @@ import SwiftUI
 
 struct MainTabView: View {
     @EnvironmentObject private var router: MainFlowRouter
-    
+
     @State private var isTabBarHidden = false
-    
+
     @StateObject private var userVM = UserViewModel()
     @StateObject private var pricesVM = PricesViewModel()
     @StateObject private var storeItemsVM = StoreItemsViewModel()
@@ -27,98 +27,98 @@ struct MainTabView: View {
     @StateObject private var caravanVM = CaravanViewModel()
     @StateObject private var caravanTopupsVM = CaravanTopupsViewModel()
     @StateObject private var leaderBoardVM = LeaderBoardViewModel()
-    
+
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
-    
+
     // Game alt seçimleri
-    enum GameSelection: Equatable { case mineRift, pvpArena, mergeFall }
-    
+    enum GameSelection: Equatable {
+        case mineRift, fightArena, mergeFall, market
+    }
+
     // Tüm olası tab kimlikleri (6 adet)
     enum TabID: Hashable, CaseIterable {
-        case game, silkroad, market
-        case signal, cryptohighway, cryptomarket
-        
+        case signal, silkroad, game
+        case cryptohighway, cryptomarket
+
         var title: String {
             switch self {
-            case .game:            return "Game"
-            case .silkroad:        return "Silkroad"
-            case .market:          return "Market"
-            case .signal:          return "Signal"
-            case .cryptohighway:   return "CryptoHighway"
-            case .cryptomarket:    return "CryptoMarket"
+            case .game: return "Game"
+            case .silkroad: return "Silkroad"
+            case .signal: return "Signal"
+            case .cryptohighway: return "CryptoHighway"
+            case .cryptomarket: return "CryptoMarket"
             }
         }
-        
+
         var icon: String {
             switch self {
-            case .game:            return "JoystickIcon"
-            case .silkroad:        return "CaretDownFill"
-            case .market:          return "ChartBar"
-            case .signal:          return "signals"
-            case .cryptohighway:   return "cryptohighway2"
-            case .cryptomarket:    return "ChartBar"
+            case .game: return "JoystickIcon"
+            case .silkroad: return "CaretDownFill"
+            case .signal: return "signals"
+            case .cryptohighway: return "cryptohighway2"
+            case .cryptomarket: return "ChartBar"
             }
         }
     }
-    
+
     // Mevcut suite’e göre gösterilecek 3’lü set
-    private var gamingTabs: [TabID] { [.game, .silkroad, .market] }
-    private var cryptoTabs: [TabID] { [.signal, .cryptohighway, .cryptomarket] }
-    
+    private var gamingTabs: [TabID] { [.signal, .silkroad, .game] }
+    private var cryptoTabs: [TabID] {
+        [.signal, .cryptohighway, .cryptomarket]
+    }
+
     @State private var mode: SuiteMode = .gaming
     @State private var selected: TabID = .silkroad
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
-    @State private var selectedGame: GameSelection = .mineRift
-    
+    @State private var selectedGame: GameSelection = .market
+
     static let tabBarStaticHeight: CGFloat = normalizeHeight(72)
-    
+
     private var currentTabs: [TabID] {
         mode == .gaming ? gamingTabs : cryptoTabs
     }
-    
-    private func resetNavigationToRoot() {
-        router.path = NavigationPath()
-    }
-    
-    
-    
+
+//    private func resetNavigationToRoot() {
+//        guard !router.path.isEmpty else { return }
+//        router.path.removeLast(router.path.count)
+//    }
+
     var body: some View {
-        GeometryReader{ geo in
-            VStack(spacing: 0) {
-                // İçerik
-                NavigationStack(path: $router.path){
+        NavigationStack(path: $router.path) {  // ← EN DIŞTA OLMALI!
+            GeometryReader { geo in
+                VStack(spacing: 0) {
+                    // İçerik
                     Group {
                         switch selected {
                         case .game:
                             switch selectedGame {
                             case .mineRift:
                                 MineRift()
-                            case .pvpArena:
-                                PVPArena()
+                            case .fightArena:
+                                FightArena()
                             case .mergeFall:
                                 MergeFall()
+                            case .market:
+                                Market()
                             }
-                        case .silkroad:        Silkroad()
-                        case .market:          Market()
-                        case .signal:          Signal()
-                        case .cryptohighway:   CryptoHighwayHome()
-                        case .cryptomarket:    CryptoMarket()
+                        case .silkroad: Silkroad()
+                        case .signal: Signal()
+                        case .cryptohighway: CryptoHighwayHome()
+                        case .cryptomarket: CryptoMarket()
                         }
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .environment(\.suiteMode, mode)
-                    .navigationDestination(for: MainFlowRouter.Screen.self, destination: router.destinationView)
-                }
-                .ignoresSafeArea(.container, edges: .bottom)
-                .onPreferenceChange(TabBarHiddenKey.self) { isHidden in
-                    withAnimation{
-                        self.isTabBarHidden = isHidden
+                    .ignoresSafeArea(.container, edges: .bottom)
+                    .onPreferenceChange(TabBarHiddenKey.self) { isHidden in
+                        withAnimation {
+                            self.isTabBarHidden = isHidden
+                        }
                     }
-                }
-                
-                // Tab bar
+
+                    // Tab bar
                     CustomTabBar(
                         tabs: currentTabs,
                         selected: $selected,
@@ -133,12 +133,9 @@ struct MainTabView: View {
                                 }
                                 return
                             }
-                            resetNavigationToRoot()
-                            if mode == .gaming {
-                                selected = .silkroad
-                            } else {
-                                selected = .cryptohighway
-                            }
+                            
+                            let newTab: TabID = mode == .gaming ? .silkroad : .cryptohighway
+                            selected = newTab
                         },
                         onTapGame: {
                             // Tap ile game sayfasına geçiş
@@ -149,7 +146,6 @@ struct MainTabView: View {
                                 }
                                 return
                             }
-                            resetNavigationToRoot()
                             selected = .game
                         },
                         onLongPressSilkroadCenter: {
@@ -165,45 +161,72 @@ struct MainTabView: View {
                         onTapStandard: { tab in
                             showSwitchMenu = false
                             showGameMenu = false
-                            resetNavigationToRoot()
                             selected = tab
                         },
                         mode: mode,
                         onSelectGame: { game in
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                                resetNavigationToRoot(); selected = .game; selectedGame = game; showGameMenu = false
+                            withAnimation(
+                                .spring(response: 0.25, dampingFraction: 0.9)
+                            ) {
+                                selected = .game
+                                selectedGame = game
+                                showGameMenu = false
                             }
                         },
                         onSelectSuite: { newMode in
                             withAnimation(.easeInOut) {
-                                resetNavigationToRoot()
                                 mode = newMode
-                                selected = (newMode == .gaming) ? .silkroad : .cryptohighway
+                                selected =
+                                    (newMode == .gaming)
+                                    ? .silkroad : .cryptohighway
                             }
                         },
                         selectedGame: selectedGame
                     )
-                    .offset(y: isTabBarHidden ? (MainTabView.tabBarStaticHeight + geo.safeAreaInsets.bottom + 20) : 0)
-                
+                    .offset(
+                        y: isTabBarHidden
+                            ? (MainTabView.tabBarStaticHeight
+                                + geo.safeAreaInsets.bottom + 20) : 0
+                    )
+                }
+                .ignoresSafeArea(edges: .bottom)
+                .background(Color.colorBackgroundDark.ignoresSafeArea())
+                .environmentObject(userVM)
+                .environmentObject(pricesVM)
+                .environmentObject(storeItemsVM)
+                .environmentObject(friendsVM)
+                .environmentObject(walletVM)
+                .environmentObject(binanceVM)
+                .environmentObject(orderVM)
+                .environmentObject(signalVM)
+                .environmentObject(positionsVM)
+                .environmentObject(favoritesVM)
+                .environmentObject(symbolSearchVM)
+                .environmentObject(authVM)
+                .environmentObject(caravanVM)
+                .environmentObject(caravanTopupsVM)
+                .environmentObject(leaderBoardVM)
             }
-            .ignoresSafeArea(edges: .bottom)
-            .background(Color.colorBackgroundDark.ignoresSafeArea())
-            .environmentObject(userVM)
-            .environmentObject(pricesVM)
-            .environmentObject(storeItemsVM)
-            .environmentObject(friendsVM)
-            .environmentObject(walletVM)
-            .environmentObject(binanceVM)
-            .environmentObject(orderVM)
-            .environmentObject(signalVM)
-            .environmentObject(positionsVM)
-            .environmentObject(favoritesVM)
-            .environmentObject(symbolSearchVM)
-            .environmentObject(authVM)
-            .environmentObject(caravanVM)
-            .environmentObject(caravanTopupsVM)
-            .environmentObject(leaderBoardVM)
-        }
+            .navigationDestination(for: MainFlowRouter.Screen.self) { screen in
+                router.destinationView(for: screen)
+                    .environmentObject(userVM)
+                    .environmentObject(pricesVM)
+                    .environmentObject(storeItemsVM)
+                    .environmentObject(friendsVM)
+                    .environmentObject(walletVM)
+                    .environmentObject(binanceVM)
+                    .environmentObject(orderVM)
+                    .environmentObject(signalVM)
+                    .environmentObject(positionsVM)
+                    .environmentObject(favoritesVM)
+                    .environmentObject(symbolSearchVM)
+                    .environmentObject(authVM)
+                    .environmentObject(caravanVM)
+                    .environmentObject(caravanTopupsVM)
+                    .environmentObject(leaderBoardVM)
+                    .environmentObject(router)
+            }
+        } 
     }
 }
 
@@ -224,7 +247,7 @@ extension EnvironmentValues {
 // Tab bar'ın görünürlüğünü yukarıya bildirmek için bir anahtar
 struct TabBarHiddenKey: PreferenceKey {
     static var defaultValue: Bool = false
-    
+
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         // Hiyerarşideki herhangi bir view 'true' derse, sonuç 'true' olsun.
         value = value || nextValue()

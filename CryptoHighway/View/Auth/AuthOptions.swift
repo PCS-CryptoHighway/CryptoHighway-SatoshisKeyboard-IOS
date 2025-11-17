@@ -34,13 +34,13 @@ struct AuthOptions: View {
                     .padding(.top, normalizeHeight(54))
                 
                 CustomButton(title:signIn){
-                    router.onSignIn?(false)
+                    router.pushSignIn()
                 }
                 .padding(.top, normalizeHeight(22))
                 
                 
                 
-                CustomButton(title: createAccount){ router.onCreateAccount() }
+                CustomButton(title: createAccount){ router.pushCreateAccount() }
                     .padding(.top, normalizeHeight(22))
                 
                 orText()
@@ -48,9 +48,9 @@ struct AuthOptions: View {
                 
                 AppleAndGoogleSquare(
                     appleAction: {
-                        router.onSignInWithApple()
+//                        router.onSignInWithApple()
                 }, googleAction: {
-                    router.onSignInWithGoogle()
+//                    router.onSignInWithGoogle()
                 })
                 .padding(.top, normalizeHeight(42))
                 

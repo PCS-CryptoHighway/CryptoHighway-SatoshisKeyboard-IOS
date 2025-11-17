@@ -81,7 +81,7 @@ struct VerifyEmail: View {
                     // Success → button, else → resend/timer
                     if otpStatus == .success {
                         CustomButton(title: "Create your account") {
-                            router.onStoryPages()
+                            router.pushStoryPages()
                         }
                         .padding(.top, normalizeHeight(110))
                     } else {

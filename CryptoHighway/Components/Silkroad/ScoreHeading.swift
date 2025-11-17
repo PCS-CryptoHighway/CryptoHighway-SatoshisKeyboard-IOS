@@ -37,13 +37,23 @@ struct ScoreHeading: View {
                     formatToShortNumber($0.usdBalanceValue)
                 } ?? "-"
             )
+            Rectangle()
+                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+                .foregroundStyle(.colorTextMutedDark2)
+            
             WalletCoin(
                 coinName: "PCS",
                 coinValue: userVM.wallet.map {
                     formatToShortNumber($0.pcsBalanceValue)
                 } ?? "-"
             )
+            Rectangle()
+                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+                .foregroundStyle(.colorTextMutedDark2)
             WalletCoin(coinName: "USDT", coinValue: formatToShortNumber("999999"))
+            Rectangle()
+                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+                .foregroundStyle(.colorTextMutedDark2)
             WalletCoin(coinName: "P1X", coinValue: formatToShortNumber("999000"))
         }
         .onAppear {

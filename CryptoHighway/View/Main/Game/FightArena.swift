@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct PVPArena: View {
+struct FightArena: View {
     var body: some View {
         Text("PVPArena")
             .font(.dmSans(20, weight: .bold))
@@ -18,7 +18,7 @@ struct PVPArena: View {
 }
 
 #Preview {
-    PVPArena()
+    FightArena()
 }
 
 

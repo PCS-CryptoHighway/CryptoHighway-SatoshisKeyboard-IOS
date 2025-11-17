@@ -16,9 +16,9 @@ struct WalletCoin: View {
                 .frame(width: normalizeWidth(40), height: normalizeHeight(30))
                 .foregroundStyle(.colorSurfaceDark)
                 .overlay(alignment: .trailing) {
-                    Rectangle()
-                        .frame(width: normalizeWidth(1))
-                        .foregroundStyle(.colorTextMutedDark2)
+//                    Rectangle()
+//                        .frame(width: normalizeWidth(1))
+//                        .foregroundStyle(.colorTextMutedDark2)
                 }
             VStack{
                 Text(coinName)

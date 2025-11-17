@@ -38,18 +38,20 @@ struct SuiteSwitchMenu: View {
                         MenuOptionRow(
                             title: "CryptoHighway",
                             icon: "cryptohighway2",
-                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
+                            lockIcon: nil,
+//                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
                             selected: currentMode == .crypto
                         ) {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
                                 isPresented = false
                             }
-                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
-                                router.pushConnectSolanaWallet()
-                            }else{
+                            //MARK: CryptoHighway akışı eklendiğinde açılacak
+//                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
 //                                router.pushConnectSolanaWallet()
-                                onSelectCrypto()
-                            }
+//                            }else{
+//                                onSelectCrypto()
+//                            }
+                            router.pushMaintenance(title: "Coming Soon", description: "We’re preparing the CryptoHighway experience for you. This feature will be available very soon.\n Thank you for your patience!")
                         }
                     }
                     .padding(.horizontal, normalizeWidth(14))

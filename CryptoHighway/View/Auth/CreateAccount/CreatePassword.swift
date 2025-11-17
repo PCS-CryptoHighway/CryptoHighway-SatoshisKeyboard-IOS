@@ -64,7 +64,7 @@ struct CreatePassword: View {
                 CustomButton(title: createPassword) {
                     vm.signUp {
                         router.confirmType = "signup"
-                        router.onVerifyEmail()
+                        router.pushVerifyEmail()
                     }
                 }
                 .disabled(error || vm.password.isEmpty || confirmPassword.isEmpty)

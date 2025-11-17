@@ -64,7 +64,7 @@ struct ResetPassword: View {
                     Spacer()
                     
                     FooterButton(firstText: "Already have an account?", secondText: "Sign In") {
-                        router.onSignIn?(false)
+                        router.pushSignIn()
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -74,11 +74,11 @@ struct ResetPassword: View {
             }
             .sheet(isPresented: $showSuccessSheet, onDismiss: {
                 showSuccessSheet = false
-                router.onSignIn?(false)
+                router.pushSignIn()
             }) {
                 CustomSheetView(imageName: "passwordChanged", firstText: "Password Changed", secondText: "Your password has been changed successfully", imageHeight: 190, imageWidth: 145) {
                     showSuccessSheet = false
-                    router.onSignIn?(false)
+                    router.pushSignIn()
                     
                 }
             }

@@ -45,7 +45,7 @@ struct CreateAccount: View {
                         router.verifyEmail = email
                         router.createName = name
                         router.createEmail = email
-                        router.onCreatePassword()
+                        router.pushCreatePassword()
                     }
                     .padding(.top, normalizeHeight(66))
                     .disabled(email.isEmpty || name.isEmpty)
@@ -56,14 +56,14 @@ struct CreateAccount: View {
                     
                     AppleAndGoogleSquare(
                         appleAction: {
-                            router.onSignInWithApple()
+//                            router.onSignInWithApple()
                         }, googleAction: {
-                            router.onSignInWithGoogle()
+//                            router.onSignInWithGoogle()
                         })
                     .padding(.top, normalizeHeight(26))
                     
                     FooterButton(firstText: "Don't you have an account?", secondText: "Sign In", action: {
-                        router.onSignIn?(false)
+                        router.pushSignIn()
                     })
                     .padding(.top, min(normalizeHeight(87), 40))
                     .padding(.bottom, normalizeHeight(8))

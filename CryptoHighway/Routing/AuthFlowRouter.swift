@@ -1,23 +1,60 @@
 import Combine
+import SwiftUI
 
 final class AuthFlowRouter: ObservableObject {
+    @Published var path = NavigationPath()
     @Published var forgotEmail: String = ""
     @Published var verifyEmail: String = ""
     @Published var createName: String = ""
     @Published var createEmail: String = ""
     @Published var confirmType: String = ""
     
-    var onSignIn: ((Bool) -> Void)?
-    var onCreateAccount: () -> Void = {}
-    var onSignInWithApple: () -> Void = {}
-    var onSignInWithGoogle: () -> Void = {}
-    var onVerifyEmail: () -> Void = {}
+    enum Screen: Hashable {
+        case signIn
+        case createAccount
+        case verifyEmail
+        case forgotPassword
+        case forgotPasswordVerify
+        case resetPassword
+        case createPassword
+        case storyPages
+    }
+    
     var onSignedIn: () -> Void = {}
-    var onForgotPassowrd: () -> Void = {}
-    var onForgotPasswordVerify: () -> Void = {}
-    var onResetPassword: () -> Void = {}
-    var onCreatePassword: () -> Void = {}
-    var onStoryPages: () -> Void = {}
+    
+    func pushSignIn() { path.append(Screen.signIn) }
+    func pushCreateAccount() { path.append(Screen.createAccount) }
+    func pushVerifyEmail() { path.append(Screen.verifyEmail) }
+    func pushForgotPassword() { path.append(Screen.forgotPassword) }
+    func pushForgotPasswordVerify() { path.append(Screen.forgotPasswordVerify) }
+    func pushResetPassword() { path.append(Screen.resetPassword) }
+    func pushCreatePassword() { path.append(Screen.createPassword) }
+    func pushStoryPages() { path.append(Screen.storyPages) }
+    
+    func pop() { if !path.isEmpty { path.removeLast() } }
+    func popToRoot() { path = .init() }
+    
+    @ViewBuilder
+    func destinationView(for screen: Screen) -> some View {
+        switch screen {
+        case .signIn:
+            SignIn()
+        case .createAccount:
+            CreateAccount()
+        case .verifyEmail:
+            VerifyEmail()
+        case .forgotPassword:
+            ForgotPassword()
+        case .forgotPasswordVerify:
+            ForgotPasswordVerify()
+        case .resetPassword:
+            ResetPassword()
+        case .createPassword:
+            CreatePassword()
+        case .storyPages:
+            StoryPages()
+        }
+    }
 }
 
 

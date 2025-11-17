@@ -75,7 +75,6 @@ struct Market: View {
                             }
                         )
                         .padding(.leading, normalizeWidth(16))
-                        .padding(.trailing, normalizeWidth(100))
                         .padding(.top, normalizeHeight(30))
 
                         FavoritesCoinsAndSearch(
@@ -166,7 +165,7 @@ struct Market: View {
                                     }
                                 )
                                 .disabled(orderVM.isLoadingCreate)
-                                .padding(.top, normalizeWidth(12))
+                                .padding(.top, normalizeHeight(12))
 
                                 Section {
 
@@ -213,7 +212,7 @@ struct Market: View {
 
                                     }
                                     .padding(.horizontal, normalizeWidth(16))
-                                    .padding(.top, normalizeWidth(16))
+                                    .padding(.top, normalizeHeight(16))
                                     .background(Color.colorBackgroundDark)
                                 }
                             }

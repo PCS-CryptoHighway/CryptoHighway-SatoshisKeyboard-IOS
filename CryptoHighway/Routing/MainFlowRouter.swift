@@ -1,6 +1,5 @@
 import Foundation
 import SwiftUI
-import UIKit
 
 final class MainFlowRouter: ObservableObject {
     @Published var path = NavigationPath()
@@ -15,6 +14,7 @@ final class MainFlowRouter: ObservableObject {
         case settings
         case leaderBoard(source: SuiteMode)
         case connectSolanaWallet
+        case maintenance(title: String?, description: String?)
     }
     func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
     func pushAccountInfo() { path.append(Screen.accountInfo) }
@@ -25,6 +25,7 @@ final class MainFlowRouter: ObservableObject {
     func pushSettings() { path.append(Screen.settings) }
     func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
     func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
+    func pushMaintenance(title: String? = nil, description: String? = nil) { path.append(Screen.maintenance(title: title, description: description)) }
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
     
@@ -59,24 +60,14 @@ final class MainFlowRouter: ObservableObject {
         case .connectSolanaWallet:
             ConnectSolanaWallet()
                 .navigationBarBackButtonHidden()
+        case let .maintenance(title, description):
+            if let title, let description {
+                MaintenanceView(title: title, description: description)
+                    .navigationBarBackButtonHidden()
+            } else {
+                MaintenanceView()
+                    .navigationBarBackButtonHidden()
+            }
         }
-    }
-}
-
-
-
-
-extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
-    override open func viewDidLoad() {
-        super.viewDidLoad()
-        interactivePopGestureRecognizer?.delegate = self
-    }
-    
-    public func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
-        return viewControllers.count > 1
-    }
-    
-    public func gestureRecognizer(_ gestureRecognizer: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith otherGestureRecognizer: UIGestureRecognizer) -> Bool {
-        true
     }
 }

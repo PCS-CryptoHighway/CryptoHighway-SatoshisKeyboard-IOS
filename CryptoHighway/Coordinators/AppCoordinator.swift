@@ -3,17 +3,12 @@ import SwiftUI
 import Combine
 
 final class AppCoordinator: Coordinator {
-    let navigationController: UINavigationController
     private var window: UIWindow?
-    private var authCoordinator: AuthCoordinator?
-    private var mainCoordinator: MainCoordinator?
     private var cancellables: Set<AnyCancellable> = []
     private let session = SessionManager.shared
     
     init(window: UIWindow?) {
         self.window = window
-        self.navigationController = UINavigationController()
-        self.navigationController.navigationBar.isHidden = true
     }
     
     func start() {
@@ -54,60 +49,37 @@ final class AppCoordinator: Coordinator {
     }
     
     private func startAuthFlow() {
-        // AuthCoordinator'ı başlat ve root'u animasyonla değiştir
-        let authCoordinator = AuthCoordinator(navigationController: navigationController)
-        self.authCoordinator = authCoordinator
-        authCoordinator.onAuthSucceeded = { [weak self] in
+        let router = AuthFlowRouter()
+        router.onSignedIn = { [weak self] in
             self?.startMainFlow()
         }
-        authCoordinator.start()
+        
+        let rootView = RootView()
+            .environmentObject(router)
+        let hosting = UIHostingController(rootView: rootView)
         
         guard let window = window else { return }
         UIView.transition(with: window,
                           duration: 0.35,
                           options: .transitionCrossDissolve,
                           animations: {
-            window.rootViewController = self.navigationController
+            window.rootViewController = hosting
         }, completion: nil)
     }
     
     private func startMainFlow() {
-        let mainCoordinator = MainCoordinator(navigationController: navigationController)
-        self.mainCoordinator = mainCoordinator
-        mainCoordinator.onLogoutRequested = { [weak self] in
-            self?.startAuthFlow()
-        }
-        mainCoordinator.start()
-
+        let router = MainFlowRouter()
+        let mainTabView = MainTabView().environmentObject(router)
+        let hosting = UIHostingController(rootView: mainTabView)
+        
+        // MainCoordinator'ı tamamen bypass ediyoruz
+        // Çünkü SwiftUI NavigationStack kendi navigation'ını hallediyor
         guard let window = window else { return }
         UIView.transition(with: window,
                           duration: 0.35,
                           options: .transitionCrossDissolve,
                           animations: {
-            window.rootViewController = self.navigationController
+            window.rootViewController = hosting  // Direkt hosting controller
         }, completion: nil)
     }
-    
-//    private func routeBySession() {
-//        if session.isAuthenticated {
-//            startMainFlow()
-//        } else {
-//            startAuthFlow()
-//        }
-//    }
-//    
-//    private func observeSessionChanges() {
-//        session.$isAuthenticated
-//            .removeDuplicates()
-//            .receive(on: DispatchQueue.main)
-//            .sink { [weak self] isAuth in
-//                guard let self = self else { return }
-//                if isAuth {
-//                    self.startMainFlow()
-//                } else {
-//                    self.startAuthFlow()
-//                }
-//            }
-//            .store(in: &cancellables)
-//    }
 }

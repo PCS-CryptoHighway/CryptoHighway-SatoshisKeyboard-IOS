@@ -60,7 +60,7 @@ struct SignIn: View {
                         Button {
                             //MARK: Forgot Password
                             router.confirmType = "reset-password"
-                            router.onForgotPassowrd()
+                            router.pushForgotPassword()
                         } label: {
                             Text(forgotPassword)
                                 .font(.dmSans(12, weight: .regular))
@@ -92,7 +92,7 @@ struct SignIn: View {
                     
                     
                     FooterButton(firstText: "Don't you have an account?", secondText: "Sign Up", action: {
-                        router.onCreateAccount()
+                        router.pushCreateAccount()
                     })
                     .padding(.top, min(normalizeHeight(20), 40))
                     .padding(.bottom, normalizeHeight(8))
@@ -135,7 +135,7 @@ struct SignIn: View {
                 // Email doğrulanmamış, verify ekranına yönlendir
                 router.verifyEmail = email
                 router.createEmail = email
-                router.onVerifyEmail()
+                router.pushVerifyEmail()
             }
         }
     }

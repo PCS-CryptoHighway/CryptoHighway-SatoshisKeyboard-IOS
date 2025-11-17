@@ -13,13 +13,14 @@ struct GameSelectionMenu: View {
     let onSelectMineRift: () -> Void
     let onSelectPVPArena: () -> Void
     let onSelectMergeFall: () -> Void
+    let onSelectMarket: () -> Void
 
     private let cardWidth: CGFloat = normalizeWidth(150)
     private let verticalOffset: CGFloat = normalizeHeight(47)
     private let dipDepthFactor: CGFloat = 0.9
 
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
+        ZStack(alignment: .bottomTrailing) {
             VStack(spacing: 0) {
                 VStack(spacing: normalizeHeight(8)) {
                     VStack(spacing: normalizeHeight(6)) {
@@ -46,9 +47,9 @@ struct GameSelectionMenu: View {
                         }
 
                         MenuOptionRow(
-                            title: "PVPArena",
+                            title: "FightArena",
                             icon: nil,
-                            selected: selectedGame == .pvpArena,
+                            selected: selectedGame == .fightArena,
                         ) {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
                                 isPresented = false
@@ -56,7 +57,7 @@ struct GameSelectionMenu: View {
                             onSelectPVPArena()
                         }
                         .overlay(alignment: .trailing) {
-                            if selectedGame == .pvpArena {
+                            if selectedGame == .fightArena {
                                 Image("cryptogames")
                                     .resizable()
                                     .renderingMode(.template)
@@ -88,6 +89,28 @@ struct GameSelectionMenu: View {
                                     .padding(.trailing, normalizeWidth(10))
                             }
                         }
+                        
+                        MenuOptionRow(
+                            title: "Market",
+                            icon: nil,
+                            selected: selectedGame == .mergeFall,
+                        ) {
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                                isPresented = false
+                            }
+                            onSelectMarket()
+                        }
+                        .overlay(alignment: .trailing) {
+                            if selectedGame == .market {
+                                Image("cryptogames")
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .scaledToFit()
+                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+                                    .foregroundStyle(Color.colorPrimary1)
+                                    .padding(.trailing, normalizeWidth(10))
+                            }
+                        }
                     }
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.bottom, normalizeHeight(12))
@@ -103,8 +126,8 @@ struct GameSelectionMenu: View {
                         .stroke(Color.white.opacity(0.06), lineWidth: 1)
                 )
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.leading, normalizeWidth(16))
+            .frame(maxWidth: .infinity, alignment: .trailing)
+            .padding(.trailing, normalizeWidth(16))
             .transition(.move(edge: .bottom).combined(with: .opacity))
         }
     }

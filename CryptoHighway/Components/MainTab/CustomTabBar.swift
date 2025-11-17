@@ -82,8 +82,9 @@ struct CustomTabBar: View {
                     isPresented: $showGameMenu,
                     selectedGame: selectedGame,
                     onSelectMineRift: { onSelectGame(.mineRift) },
-                    onSelectPVPArena: { onSelectGame(.pvpArena) },
-                    onSelectMergeFall: { onSelectGame(.mergeFall) }
+                    onSelectPVPArena: { onSelectGame(.fightArena) },
+                    onSelectMergeFall: { onSelectGame(.mergeFall) },
+                    onSelectMarket: { onSelectGame(.market) }
                 )
                 .offset(y: -bottomOffset)
             }

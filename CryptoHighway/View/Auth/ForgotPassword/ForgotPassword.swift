@@ -63,12 +63,12 @@ struct ForgotPassword: View {
             .sheet(isPresented: $showSendCodeMessage, onDismiss: {
                 showSendCodeMessage = false
                 router.forgotEmail = email
-                router.onForgotPasswordVerify()
+                router.pushForgotPasswordVerify()
             }) {
                 CustomEmailSheetView(firstText: "Check your email", email: $email) {
                     showSendCodeMessage = false
                     router.forgotEmail = email
-                    router.onForgotPasswordVerify()
+                    router.pushForgotPasswordVerify()
                 }
             }
 
