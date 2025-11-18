@@ -5,8 +5,8 @@
 //  Created by Mahmut Özkan on 22.10.2025.
 //
 
-import Foundation
 import Combine
+import Foundation
 
 final class FriendsViewModel: ObservableObject {
     @Published var friends: [Friend] = []
@@ -14,6 +14,19 @@ final class FriendsViewModel: ObservableObject {
     @Published var isLoadingMore = false
     @Published var canLoadMore = true
     @Published var errorMessage: String?
+
+    //Request List
+    @Published var requests: [Friend] = []
+    @Published var isLoadingRequestFirstPage = false
+    @Published var isLoadingRequestMore = false
+    @Published var canLoadRequestMore = true
+    @Published var requestErrorMessage: String?
+
+    //Accept And Delete States
+    @Published var isAccepting = false
+    @Published var acceptErrorMessage: String?
+    @Published var isRejecting = false
+    @Published var rejectErrorMessage: String?
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -23,20 +36,48 @@ final class FriendsViewModel: ObservableObject {
         errorMessage = nil
         isLoadingFirstPage = true
 
-        FriendsRepository.shared.fetchFirstPage(limit: limit, forceRefresh: forceRefresh)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isLoadingFirstPage = false
-                if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
-                }
-            } receiveValue: { [weak self] output in
-                guard let self else { return }
-                self.friends = output.items
-                self.canLoadMore = (output.nextCursor?.isEmpty == false)
+        FriendsRepository.shared.fetchFirstPage(
+            limit: limit,
+            forceRefresh: forceRefresh
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isLoadingFirstPage = false
+            if case .failure(let err) = completion {
+                self.errorMessage = err.localizedDescription
             }
-            .store(in: &cancellables)
+        } receiveValue: { [weak self] output in
+            guard let self else { return }
+            self.friends = output.items
+            self.canLoadMore = (output.nextCursor?.isEmpty == false)
+        }
+        .store(in: &cancellables)
+    }
+
+    func loadRequestFirstPage(forceRefresh: Bool = false, limit: Int = 20) {
+        guard !isLoadingRequestFirstPage else { return }
+        requestErrorMessage = nil
+        isLoadingRequestFirstPage = true
+
+        FriendsRepository.shared.fetchFirstRequestsPage(
+            limit: limit,
+            forceRefresh: forceRefresh
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isLoadingRequestFirstPage = false
+            if case .failure(let err) = completion {
+                self.requestErrorMessage = err.localizedDescription
+            }
+        } receiveValue: { [weak self] output in
+            guard let self else { return }
+            self.requests = output.items
+            self.canLoadRequestMore = (output.nextCursor?.isEmpty == false)
+        }
+        .store(in: &cancellables)
+
     }
 
     // Load more
@@ -51,8 +92,10 @@ final class FriendsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingMore = false
                 if case .failure(let err) = completion {
-                    if let repoErr = err as? FriendsRepository.FriendsRepositoryError,
-                       case .noMorePages = repoErr {
+                    if let repoErr = err
+                        as? FriendsRepository.FriendsRepositoryError,
+                        case .noMorePages = repoErr
+                    {
                         self.canLoadMore = false
                     } else {
                         self.errorMessage = err.localizedDescription
@@ -67,10 +110,105 @@ final class FriendsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    func loadRequestsMore(limit: Int = 20) {
+        guard canLoadRequestMore, !isLoadingRequestMore else { return }
+        requestErrorMessage = nil
+        isLoadingRequestMore = true
+
+        FriendsRepository.shared.fetchNextRequestsPage(limit: limit)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingRequestMore = false
+                if case .failure(let err) = completion {
+                    if let repoErr = err
+                        as? FriendsRepository.FriendsRepositoryError,
+                        case .noMorePages = repoErr
+                    {
+                        self.canLoadRequestMore = false
+                    } else {
+                        self.requestErrorMessage = err.localizedDescription
+                    }
+                }
+            } receiveValue: { [weak self] output in
+                guard let self else { return }
+                self.requests = Self.dedup(
+                    self.requests + output.items,
+                    by: \.id
+                )
+                self.canLoadRequestMore = (output.nextCursor?.isEmpty == false)
+            }
+            .store(in: &cancellables)
+
+    }
+
+    func acceptRequest(id: String, onSuccess: (() -> Void)? = nil) {
+        isAccepting = true
+        acceptErrorMessage = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                FriendsService.shared.acceptFriendRequest(
+                    id: id,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isAccepting = false
+                if case .failure(let err) = completion {
+                    self.acceptErrorMessage = err.localizedDescription
+                    print("Accept error: ", err)
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                let requestId = resp.data.id
+                self.requests.removeAll { $0.id == requestId }
+                self.refresh()
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    func rejectRequest(id: String, onSuccess: (() -> Void)? = nil) {
+        isRejecting = true
+        rejectErrorMessage = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                FriendsService.shared.rejectFriendRequest(
+                    id: id,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isRejecting = false
+                if case .failure(let err) = completion {
+                    self.rejectErrorMessage = err.localizedDescription
+                    print("Reject error: ", err )
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                let requestId = resp.data.id
+                self.requests.removeAll { $0.id == requestId }
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+
+    }
+
     // Pull-to-refresh vs.
     func refresh() {
         FriendsRepository.shared.invalidate()
         loadFirstPage(forceRefresh: true)
+        loadRequestFirstPage(forceRefresh: true)
     }
 
     // Optimistic local opsiyonlar (UI güncellemesi için)
@@ -85,7 +223,10 @@ final class FriendsViewModel: ObservableObject {
 
     // MARK: - Helpers
 
-    private static func dedup<T, K: Hashable>(_ items: [T], by keyPath: KeyPath<T, K>) -> [T] {
+    private static func dedup<T, K: Hashable>(
+        _ items: [T],
+        by keyPath: KeyPath<T, K>
+    ) -> [T] {
         var seen = Set<K>()
         var result: [T] = []
         result.reserveCapacity(items.count)

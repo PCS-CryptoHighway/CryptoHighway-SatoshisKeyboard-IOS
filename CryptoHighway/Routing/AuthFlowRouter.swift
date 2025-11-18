@@ -39,20 +39,28 @@ final class AuthFlowRouter: ObservableObject {
         switch screen {
         case .signIn:
             SignIn()
+                .navigationBarBackButtonHidden()
         case .createAccount:
             CreateAccount()
+                .navigationBarBackButtonHidden()
         case .verifyEmail:
             VerifyEmail()
+                .navigationBarBackButtonHidden()
         case .forgotPassword:
             ForgotPassword()
+                .navigationBarBackButtonHidden()
         case .forgotPasswordVerify:
             ForgotPasswordVerify()
+                .navigationBarBackButtonHidden()
         case .resetPassword:
             ResetPassword()
+                .navigationBarBackButtonHidden()
         case .createPassword:
             CreatePassword()
+                .navigationBarBackButtonHidden()
         case .storyPages:
             StoryPages()
+                .navigationBarBackButtonHidden()
         }
     }
 }

@@ -1,17 +1,17 @@
-import Foundation
-import FirebaseAuth
 import Combine
+import FirebaseAuth
+import Foundation
 
 /// Uygulama genelinde auth durumunu yöneten tek yer
 final class SessionManager: ObservableObject {
     static let shared = SessionManager()
 
     enum Phase: Equatable {
-        case loading                    // app açılışı / dinleyici kuruluyor
-        case signedOut                  // kullanıcı yok
-        case signingUp                  // signup flow'u devam ediyor
-        case needsEmailVerify(email: String) // kullanıcı var ama email doğrulanmamış
-        case signedIn(user: User)       // kullanıcı var ve doğrulanmış
+        case loading  // app açılışı / dinleyici kuruluyor
+        case signedOut  // kullanıcı yok
+        case signingUp  // signup flow'u devam ediyor
+        case needsEmailVerify(email: String)  // kullanıcı var ama email doğrulanmamış
+        case signedIn(user: User)  // kullanıcı var ve doğrulanmış
     }
 
     @Published private(set) var phase: Phase = .loading
@@ -34,7 +34,8 @@ final class SessionManager: ObservableObject {
         phase = .loading
 
         // Firebase auth değişimlerini dinle
-        authHandle = Auth.auth().addStateDidChangeListener { [weak self] _, user in
+        authHandle = Auth.auth().addStateDidChangeListener {
+            [weak self] _, user in
             self?.evaluate(user: user)
         }
 
@@ -55,7 +56,9 @@ final class SessionManager: ObservableObject {
 
     /// Oturum kapat
     func signOut() {
-        do { try Auth.auth().signOut() } catch { print("Sign out failed:", error) }
+        do { try Auth.auth().signOut() } catch {
+            print("Sign out failed:", error)
+        }
         // addStateDidChangeListener zaten phase'i güncelleyecek
         RealTimeCenter.shared.disconnect()
     }
@@ -64,58 +67,67 @@ final class SessionManager: ObservableObject {
     func sendEmailVerification(completion: ((Error?) -> Void)? = nil) {
         Auth.auth().currentUser?.sendEmailVerification(completion: completion)
     }
-    
+
     /// SessionManager durumunu yenile (VerifyEmail'den çağrılır)
     func refreshAuth() {
         refresh()
     }
-    
+
     /// Signup flow başladığında çağrılır
     func startSignupFlow() {
         phase = .signingUp
     }
-    
+
     /// Signup flow tamamlandığında çağrılır
     func completeSignupFlow() {
         // Normal evaluation'a geri dön
         evaluate(user: Auth.auth().currentUser)
     }
-    
+
     /// Custom backend verification tamamlandığında çağrılır
     func markEmailAsVerified(email: String) {
         // Local verification store'a kaydet
-        let status = VerificationStatus(email: email.lowercased(), verified: true, timestamp: Date())
+        let status = VerificationStatus(
+            email: email.lowercased(),
+            verified: true,
+            timestamp: Date()
+        )
         VerificationStore.shared.save(status)
-        
+
         // Firebase kullanıcısı varsa durumu yenile
-        if let user = Auth.auth().currentUser, user.email?.lowercased() == email.lowercased() {
+        if let user = Auth.auth().currentUser,
+            user.email?.lowercased() == email.lowercased()
+        {
             refresh()
         }
     }
-    
+
     /// Kullanıcının email doğrulama durumunu kontrol et (hem Firebase hem custom backend)
     func isEmailVerified(for email: String) -> Bool {
         // Önce local store'dan kontrol et
-        if let status = VerificationStore.shared.load(email: email.lowercased()), status.verified {
+        if let status = VerificationStore.shared.load(
+            email: email.lowercased()
+        ), status.verified {
             return true
         }
-        
+
         // Firebase kullanıcısından kontrol et
-        if let user = Auth.auth().currentUser, 
-           user.email?.lowercased() == email.lowercased() {
+        if let user = Auth.auth().currentUser,
+            user.email?.lowercased() == email.lowercased()
+        {
             return user.isEmailVerified
         }
-        
+
         return false
     }
-    
+
     // MARK: - Token Management
-    
+
     /// Firebase ID Token'ını almak için kolaylık fonksiyonu
     func getAccessToken() -> Future<String, Error> {
         return FirebaseAuthService.shared.getTokenAsync()
     }
-    
+
     /// Bearer token ile API çağrısı yapmak için kullanılabilir (Combine ile)
     var accessTokenPublisher: AnyPublisher<String, Error> {
         FirebaseAuthService.shared.getTokenAsync().eraseToAnyPublisher()
@@ -127,7 +139,7 @@ final class SessionManager: ObservableObject {
         if case .signingUp = phase {
             return
         }
-        
+
         guard let user = user else {
             phase = .signedOut
             return
@@ -155,7 +167,16 @@ final class SessionManager: ObservableObject {
                 if let error = error {
                     print("User reload failed:", error)
                     // reload başarısızsa en azından mevcut bilgiyle karar ver
-                    finish(user)
+                    do {
+                        try Auth.auth().signOut()
+                        if let email = user.email {
+                            VerificationStore.shared.remove(email: email)
+                        }
+                    } catch {
+                        print("Sign out failed:", error)
+                    }
+                    self.phase = .signedOut
+                    RealTimeCenter.shared.disconnect()
                 } else {
                     finish(user)
                 }
@@ -167,7 +188,16 @@ final class SessionManager: ObservableObject {
                 if let error = error {
                     print("User reload failed:", error)
                     // reload başarısızsa en azından mevcut bilgiyle karar ver
-                    finish(user)
+                    do {
+                        try Auth.auth().signOut()
+                        if let email = user.email {
+                            VerificationStore.shared.remove(email: email)
+                        }
+                    } catch {
+                        print("Force sign out failed:", error)
+                    }
+                    self.phase = .signedOut
+                    RealTimeCenter.shared.disconnect()
                 } else {
                     finish(user)
                 }

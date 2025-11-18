@@ -15,6 +15,7 @@ final class MainFlowRouter: ObservableObject {
         case leaderBoard(source: SuiteMode)
         case connectSolanaWallet
         case maintenance(title: String?, description: String?)
+        case notifications
     }
     func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
     func pushAccountInfo() { path.append(Screen.accountInfo) }
@@ -26,6 +27,7 @@ final class MainFlowRouter: ObservableObject {
     func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
     func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
     func pushMaintenance(title: String? = nil, description: String? = nil) { path.append(Screen.maintenance(title: title, description: description)) }
+    func pushNotificationsScreen(){path.append(Screen.notifications)}
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
     
@@ -36,38 +38,53 @@ final class MainFlowRouter: ObservableObject {
         case .profile(let source):
             Profile(source: source)
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .accountInfo:
             AccountInfo()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .wallet:
             Wallet()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .trade:
             Trade()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .inventory:
             Inventory()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .friends:
             Friends()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .settings:
             Settings()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .leaderBoard(let source):
             LeaderBoard(source: source)
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case .connectSolanaWallet:
             ConnectSolanaWallet()
                 .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         case let .maintenance(title, description):
             if let title, let description {
                 MaintenanceView(title: title, description: description)
                     .navigationBarBackButtonHidden()
+                    .interactiveDismissDisabled(false)
             } else {
                 MaintenanceView()
                     .navigationBarBackButtonHidden()
+                    .interactiveDismissDisabled(false)
             }
+        case .notifications:
+            Notifications()
+                .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
         }
     }
 }

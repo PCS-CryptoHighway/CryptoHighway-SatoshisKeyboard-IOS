@@ -11,14 +11,13 @@ struct NotificationsItem: View {
     var imageName: String = "cryptogamesfill"
     var notificationName: String = "System"
     var title: String = "Title"
-    var isInteractive: Bool = false
     var description: String =
         "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
-
+    var isDetail: Bool = false
     private var truncatedDescription: String {
         let words = description.split(separator: " ")
-        guard words.count > 7 else { return description }
-        return words.prefix(7).joined(separator: " ") + "..."
+        guard words.count > 5 else { return description }
+        return words.prefix(5).joined(separator: " ") + "..."
     }
 
     var body: some View {
@@ -39,7 +38,7 @@ struct NotificationsItem: View {
                     .font(.dmSans(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text(truncatedDescription)
+                Text(isDetail ? description : truncatedDescription)
                     .font(.dmSans(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextDark)
             }
@@ -55,10 +54,10 @@ struct NotificationsItem: View {
         Color.colorBackgroundDark
             .ignoresSafeArea()
         VStack(spacing: normalize(8)){
-            NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", isInteractive: false, description: "There is a sale on this item")
+            NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", description: "There is a sale on this item")
             
-            NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", isInteractive: true, description: "@yusufsonmez have added you as a friend")
-            NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", isInteractive: true, description: "@yusufsonmez have added you as a friend")
+            NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", description: "@yusufsonmez have added you as a friend")
+            NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", description: "@yusufsonmez have added you as a friend")
         }
       
     }

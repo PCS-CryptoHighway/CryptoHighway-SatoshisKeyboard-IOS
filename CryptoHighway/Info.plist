@@ -8,9 +8,9 @@
 			<key>CFBundleURLName</key>
 			<string>app.cryptohighway</string>
 			<key>CFBundleURLSchemes</key>
-    <array>
-      <string>cryptohighway</string>
-    </array>
+			<array>
+				<string>cryptohighway</string>
+			</array>
 		</dict>
 	</array>
 	<key>LSApplicationQueriesSchemes</key>
@@ -23,6 +23,8 @@
 		<key>NSAllowsArbitraryLoads</key>
 		<true/>
 	</dict>
+	<key>NSUserNotificationsUsageDescription</key>
+	<string>We use notifications to inform you about price alerts, signals and important account events.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Bold.ttf</string>

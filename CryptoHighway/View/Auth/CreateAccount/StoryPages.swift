@@ -6,55 +6,59 @@
 //
 
 import SwiftUI
+import UserNotifications
 
 struct StoryPages: View {
     @EnvironmentObject private var router: AuthFlowRouter
-    
+
     @StateObject private var vm = AuthViewModel()
-    
+    @StateObject private var notificationsDevicesVM =
+        NotificationsDevicesViewModel()
+
     @State private var selectedIndex = 0
     @State private var storyStep = 0
     @State private var username: String = ""
-    
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
+        GeometryReader { geo in
+            ZStack {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
-                
-                VStack{
-                    
-                    ProgressView(value: selectedIndex == 0 ? 1 : selectedIndex == 1 ? 3 : 6, total: 6)
-                        .progressViewStyle(SpacedLinearProgressStyle())
-                    
-                    if(selectedIndex == 0){
+
+                VStack {
+
+                    ProgressView(
+                        value: selectedIndex == 0
+                            ? 1 : selectedIndex == 1 ? 3 : 6,
+                        total: 6
+                    )
+                    .progressViewStyle(SpacedLinearProgressStyle())
+
+                    if selectedIndex == 0 {
                         CreateUsername(username: $username)
-                    }else if selectedIndex == 1{
-                        AvatarSelection(username: $username, firstUserName: $username)
-                    }else{
+                    } else if selectedIndex == 1 {
+                        AvatarSelection(
+                            username: $username,
+                            firstUserName: $username
+                        )
+                    } else {
                         AnimatedStoryPages()
                     }
-                    
-                    
+
                     Spacer()
-                    
-                    CustomButton(title: "Continue", bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
+
+                    CustomButton(
+                        title: "Continue",
+                        bgColor: .colorPrimary1,
+                        textColor: .colorBackgroundDark
+                    ) {
                         //
-                        if(selectedIndex == 0){
+                        if selectedIndex == 0 {
                             selectedIndex = 1
-                        }else if selectedIndex == 1{
+                        } else if selectedIndex == 1 {
                             selectedIndex = 2
-                        }else if selectedIndex == 2{
-                            vm.createAuthUser(platform: "IOS", avatarUrl: "https://deneme.png", username: username){
-                                let email = router.createEmail.lowercased()
-                                SessionManager.shared.markEmailAsVerified(email: email)
-                                // Signup flow tamamlandı
-                                SessionManager.shared.completeSignupFlow()
-                                router.onSignedIn()
-                            } onError: { msg in
-                                print("createAuthUser failed: ", msg)
-                                // Hata durumunda da signup flow'u tamamla
-                            }
+                        } else if selectedIndex == 2 {
+                            handleSignupCompleted()
                         }
                     }
                     .disabled(!validateUsername())
@@ -67,7 +71,7 @@ struct StoryPages: View {
             }
         }
     }
-    
+
     private func validateUsername() -> Bool {
         if username.isEmpty {
             return false
@@ -76,6 +80,48 @@ struct StoryPages: View {
             return false
         }
         return true
+    }
+
+    private func handleSignupCompleted() {
+        vm.createAuthUser(
+            platform: "IOS",
+            avatarUrl: "https://deneme.png",
+            username: username
+        ) {
+            let email = router.createEmail.lowercased()
+            SessionManager.shared.markEmailAsVerified(email: email)
+            SessionManager.shared.completeSignupFlow()
+
+            requestNotificationPermissionThenRegisterDevice()
+        } onError: { msg in
+            print("createAuthUserFailed: ", msg)
+        }
+
+    }
+
+    private func requestNotificationPermissionThenRegisterDevice() {
+        UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .badge, .sound]) {
+                granted,
+                error in
+                if let error = error {
+                    print("Notification permission error: \(error)")
+                }
+                if granted {
+                    DispatchQueue.main.async {
+                        UIApplication.shared.registerForRemoteNotifications()
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        notificationsDevicesVM.registerCurrentDevice()
+                        router.onSignedIn()
+                    }
+                } else {
+                    // Kullanıcı izin vermedi → sadece flow'u tamamla
+                    DispatchQueue.main.async {
+                        router.onSignedIn()
+                    }
+                }
+            }
     }
 }
 

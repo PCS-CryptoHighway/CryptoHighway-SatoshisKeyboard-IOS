@@ -5,43 +5,50 @@
 //  Created by Mahmut Özkan on 03.09.2025.
 //
 
-import Foundation
-import FirebaseAuth
 import Combine
+import FirebaseAuth
+import FirebaseMessaging
+import Foundation
 
 /// Firebase Authentication servis sınıfı.
 /// Uygulamanın geri kalanında sadece bu sınıf kullanılmalı, doğrudan Firebase çağrısı yapılmamalı.
 final class FirebaseAuthService {
-    
-    static let shared = FirebaseAuthService()   // Singleton kullanım için
+
+    static let shared = FirebaseAuthService()  // Singleton kullanım için
     private init() {}
-    
+
     // Kullanıcı oturumunu Combine ile yayınlayalım
-    private let authStateSubject = CurrentValueSubject<User?, Never>(Auth.auth().currentUser)
+    private let authStateSubject = CurrentValueSubject<User?, Never>(
+        Auth.auth().currentUser
+    )
     var authStatePublisher: AnyPublisher<User?, Never> {
         authStateSubject.eraseToAnyPublisher()
     }
-    
+
     // MARK: - Sign Up
-    
+
     func signUp(email: String, password: String) -> Future<User, Error> {
         return Future { promise in
-            Auth.auth().createUser(withEmail: email, password: password) { result, error in
+            Auth.auth().createUser(withEmail: email, password: password) {
+                result,
+                error in
                 if let error = error {
                     promise(.failure(error))
                 } else if let user = result?.user {
                     promise(.success(user))
-//                    self.authStateSubject.send(user)
+                    //                    self.authStateSubject.send(user)
                 }
             }
         }
     }
-    
+
     // MARK: - Sign In
-    
+
     func signIn(email: String, password: String) -> Future<User, Error> {
         return Future { promise in
-            Auth.auth().signIn(withEmail: email, password: password) { result, error in
+            Auth.auth().signIn(withEmail: email, password: password) {
+                result,
+                error in
                 if let error = error {
                     promise(.failure(error))
                 } else if let user = result?.user {
@@ -51,16 +58,16 @@ final class FirebaseAuthService {
             }
         }
     }
-    
+
     // MARK: - Sign Out
-    
+
     func signOut() throws {
         try Auth.auth().signOut()
         authStateSubject.send(nil)
     }
-    
+
     // MARK: - Password Reset
-    
+
     func resetPassword(email: String) -> Future<Void, Error> {
         return Future { promise in
             Auth.auth().sendPasswordReset(withEmail: email) { error in
@@ -72,9 +79,9 @@ final class FirebaseAuthService {
             }
         }
     }
-    
+
     // MARK: - Delete Account
-    
+
     func deleteAccount() -> Future<Void, Error> {
         return Future { promise in
             Auth.auth().currentUser?.delete { error in
@@ -87,17 +94,27 @@ final class FirebaseAuthService {
             }
         }
     }
-    
+
     // MARK: - Current User
-    
+
     var currentUser: User? {
         return Auth.auth().currentUser
     }
-    
+
     func reloadUser() -> Future<User, Error> {
         return Future { promise in
             guard let user = Auth.auth().currentUser else {
-                return promise(.failure(NSError(domain: "FirebaseAuthService", code: -1, userInfo: [NSLocalizedDescriptionKey: "No user logged in."])))
+                return promise(
+                    .failure(
+                        NSError(
+                            domain: "FirebaseAuthService",
+                            code: -1,
+                            userInfo: [
+                                NSLocalizedDescriptionKey: "No user logged in."
+                            ]
+                        )
+                    )
+                )
             }
             user.reload { error in
                 if let error = error {
@@ -109,37 +126,59 @@ final class FirebaseAuthService {
             }
         }
     }
-    
+
     // MARK: - Token Management
-    
+
     /// Firebase ID Token'ını asenkron olarak alır (Combine ile)
     func getTokenAsync() -> Future<String, Error> {
         return Future { promise in
             guard let user = Auth.auth().currentUser else {
-                promise(.failure(NSError(domain: "FirebaseAuthService", code: 401, userInfo: [NSLocalizedDescriptionKey: "You need to be signed in."])))
+                promise(
+                    .failure(
+                        NSError(
+                            domain: "FirebaseAuthService",
+                            code: 401,
+                            userInfo: [
+                                NSLocalizedDescriptionKey:
+                                    "You need to be signed in."
+                            ]
+                        )
+                    )
+                )
                 return
             }
-            
+
             user.getIDTokenForcingRefresh(true) { token, error in
                 if let error = error {
                     promise(.failure(error))
                     return
                 }
-                
+
                 guard let token = token else {
-                    promise(.failure(NSError(domain: "FirebaseAuthService", code: 500, userInfo: [NSLocalizedDescriptionKey: "Failed to get ID token."])))
+                    promise(
+                        .failure(
+                            NSError(
+                                domain: "FirebaseAuthService",
+                                code: 500,
+                                userInfo: [
+                                    NSLocalizedDescriptionKey:
+                                        "Failed to get ID token."
+                                ]
+                            )
+                        )
+                    )
                     return
                 }
-                
+
                 promise(.success(token))
             }
         }
     }
-    
+
     /// Firebase ID Token'ını completion handler ile alır (mevcut kullanım için backward compatibility)
     func getIDToken(completion: @escaping (Result<String, Error>) -> Void) {
         var cancellables = Set<AnyCancellable>()
-        
+
         getTokenAsync()
             .sink(
                 receiveCompletion: { completionResult in
@@ -152,5 +191,32 @@ final class FirebaseAuthService {
                 }
             )
             .store(in: &cancellables)
+    }
+
+    func getDeviceToken() -> Future<String, Error> {
+        return Future { promise in
+            Messaging.messaging().token { token, error in
+                if let error = error {
+                    promise(.failure(error))
+                    return
+                }
+                if let token = token {
+                    promise(.success(token))
+                } else {
+                    promise(
+                        .failure(
+                            NSError(
+                                domain: "FCM",
+                                code: -1,
+                                userInfo: [
+                                    NSLocalizedDescriptionKey:
+                                        "FCM token not found"
+                                ]
+                            )
+                        )
+                    )
+                }
+            }
+        }
     }
 }

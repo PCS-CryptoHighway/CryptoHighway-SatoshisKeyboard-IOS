@@ -40,23 +40,24 @@ struct Profile: View {
                     ScoreHeading()
 
                     ScrollView(showsIndicators: false) {
-                        ProfileItem(
-                            itemImageName: "Link",
-                            itemTitle: "Connect Wallet",
-                            buttonVisible: true,
-                            color: source == .crypto
-                                ? .colorPrimary2 : .colorPrimary1,
-                            onAttach: {
-                                //MARK:
-                            },
-                            isExpanded: $solanaWalletExpanded,
-                            section: $solanaWalletSection,
-                            imageSelectionNumber: $imageSelectionNumber,
-                            onTapAction: {
-                                //MARK:
-                            }
-                        )
-                        .padding(.top, normalizeHeight(16))
+                        //MARK: CryptoHighway Akışı açıldığında gelecek.
+//                        ProfileItem(
+//                            itemImageName: "Link",
+//                            itemTitle: "Connect Wallet",
+//                            buttonVisible: true,
+//                            color: source == .crypto
+//                                ? .colorPrimary2 : .colorPrimary1,
+//                            onAttach: {
+//                                //MARK:
+//                            },
+//                            isExpanded: $solanaWalletExpanded,
+//                            section: $solanaWalletSection,
+//                            imageSelectionNumber: $imageSelectionNumber,
+//                            onTapAction: {
+//                                //MARK:
+//                            }
+//                        )
+//                        .padding(.top, normalizeHeight(16))
 
                         //MARK: Wallet
                         ProfileItem(
@@ -122,7 +123,7 @@ struct Profile: View {
                             section: $notificationsSection,
                             imageSelectionNumber: $imageSelectionNumber
                         ) {
-                            router.pushFriends()
+                            router.pushNotificationsScreen()
                         }
                         .padding(.top, normalizeHeight(12))
                         

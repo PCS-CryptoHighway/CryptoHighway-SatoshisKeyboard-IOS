@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ProfileItem: View {
+    @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
@@ -34,6 +35,7 @@ struct ProfileItem: View {
         .task {
             storeItemsVM.loadUserBidsFirstPage()
             userVM.getUserItems()
+            userVM.getUserNotifications(forceRefresh: true)
             friendsVM.loadFirstPage()
         }
     }
@@ -127,7 +129,7 @@ struct ProfileItem: View {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
                 } else if storeItemsVM.userBids.isEmpty {
-                    Text("No Trade Yet!")
+                    Text("No Trades Yet!")
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.top, normalizeHeight(12))
@@ -150,7 +152,9 @@ struct ProfileItem: View {
                     .padding(.top, normalizeHeight(12))
             }
 
-            UnderlineButton(text: "See all")
+            UnderlineButton(text: "See all"){
+                router.pushTrade()
+            }
         }
     }
 
@@ -161,7 +165,7 @@ struct ProfileItem: View {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
             } else if userVM.userItems.isEmpty {
-                Text("No Trade Yet!")
+                Text("No Items Yet!")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(12))
@@ -180,7 +184,9 @@ struct ProfileItem: View {
                 }
             }
 
-            UnderlineButton(text: "See all")
+            UnderlineButton(text: "See all"){
+                router.pushInventory()
+            }
         }
     }
 
@@ -212,26 +218,43 @@ struct ProfileItem: View {
                     }
                 }
             }
-            UnderlineButton(text: "See all")
+            UnderlineButton(text: "See all"){
+                router.pushFriends()
+            }
         }
     }
     
     //MARK: - Notifications
     private var notificationsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            ScrollView(showsIndicators: false){
-                LazyVStack(spacing: normalizeHeight(8)){
-                    NotificationsItem(imageName: "Users", notificationName: "Social", title: "Friends", isInteractive: true, description: "@yusufsonmez wants to be your friend")
+            if userVM.isNotificationsLoading{
+                ProgressView().tint(.colorPrimary2)
+                    .padding(.top, normalizeHeight(12))
+            }else if userVM.notificationsItems.isEmpty{
+                VStack{
+                    Text("No notifications yet")
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark)
                     
-                    NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", isInteractive: false, description: "There is a sale on this item")
-                    
-                    NotificationsItem(imageName: "Users", notificationName: "Social", title: "Friends", isInteractive: true, description: "@yusufsonmez wants to be your friend")
-                    
-                    NotificationsItem(imageName: "CalendarBlank", notificationName: "Trade", title: "Trade", isInteractive: true, description: "Someone wants to trade with you")
-                    
+                    Text("You will see notifications here when they are any")
+                        .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark)
+                        .multilineTextAlignment(.center)
+                        .padding(.top, normalizeHeight(4))
+                }
+            }else{
+                ScrollView(showsIndicators: false){
+                    LazyVStack(spacing: normalizeHeight(8)){
+                        ForEach(Array(userVM.notificationsItems.prefix(3))){ item in
+                            NotificationsItem(imageName: "Users", notificationName: "Social", title: item.title, description: item.body)
+                        }
+                    }
                 }
             }
-            UnderlineButton(text: "See all")
+            UnderlineButton(text: "See all"){
+                //MARK: Router
+                router.pushNotificationsScreen()
+            }
         }
     }
 }

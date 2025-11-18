@@ -26,6 +26,13 @@ struct GetUserItemResponse: Decodable {
     let cursor: String
 }
 
+//MARK: Get User Notifications Response
+struct GetUserNotifications: Decodable {
+    let data: [NotificationsData]
+    let limit: Int
+    let cursor: String?
+}
+
 
 
 final class UserService {
@@ -50,6 +57,17 @@ final class UserService {
         let endpoint = Endpoint(path: "/users/\(userId)/items", method: .GET, queryItems: queryItems)
         
         return client.send(endpoint, body: Optional<GetUserItemRequest>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    func getUserNotifications(userId: String, bearerToken: String, limit: Int, cursor: String? = nil) -> AnyPublisher<GetUserNotifications, APIError>{
+        var queryItems: [URLQueryItem] = [
+            URLQueryItem(name: "limit", value: String(limit))
+        ]
+        if let cursor, !cursor.isEmpty {
+            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+        }
+        let endpoint = Endpoint(path: "/users/\(userId)/notifications", method: .GET, queryItems: queryItems)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
     }
 }
 

@@ -8,16 +8,20 @@
 import UIKit
 import FirebaseCore
 import FirebaseAuth
+import FirebaseMessaging
+import UserNotifications
 
 @main
-class AppDelegate: UIResponder, UIApplicationDelegate {
+class AppDelegate: UIResponder, UIApplicationDelegate, UNUserNotificationCenterDelegate, MessagingDelegate {
     
-
-
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
         // Override point for customization after application launch.
         FirebaseApp.configure()
         handleFirstLaunchSignOut()
+        
+        UNUserNotificationCenter.current().delegate = self
+        Messaging.messaging().delegate = self
+        
         return true
     }
 
@@ -35,6 +39,18 @@ class AppDelegate: UIResponder, UIApplicationDelegate {
         // Use this method to release any resources that were specific to the discarded scenes, as they will not return.
     }
 
+    func application( _ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data){
+        Messaging.messaging().apnsToken = deviceToken
+        print("APNs token set on FirebaseMessaging")
+    }
+    
+    func application( _ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error){
+        print("Failed to register for remote notifications: \(error)")
+    }
+    
+    func messaging(_ messaging: Messaging, didReceiveRegistrationToken fcmToken: String?){
+        print("FCM Registration Token: \(fcmToken ?? "nil")")
+    }
 
 }
 

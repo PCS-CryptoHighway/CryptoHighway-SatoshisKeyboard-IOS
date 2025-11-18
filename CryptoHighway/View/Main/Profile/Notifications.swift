@@ -9,6 +9,7 @@ import SwiftUI
 
 struct Notifications: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @EnvironmentObject private var userVM: UserViewModel
     @State private var selectedTab: Int = 0
 
     private let tabs = [
@@ -52,7 +53,7 @@ struct Notifications: View {
                     ScrollView(.horizontal, showsIndicators: false) {
                         HStack(spacing: normalizeWidth(8)) {
                             ForEach(tabs.indices, id: \.self) { i in
-                              
+
                                 Button(action: {
                                     selectedTab = i
                                 }) {
@@ -66,13 +67,27 @@ struct Notifications: View {
                                                         == i ? .bold : .regular
                                                 )
                                             )
-                                            .foregroundStyle(selectedTab == i ? .colorSurfaceDark3 : .colorTextDark)
-                                            .padding(.vertical, normalizeHeight(2))
-                                            .padding(.horizontal, normalizeHeight(10))
-                                            .background{
+                                            .foregroundStyle(
+                                                selectedTab == i
+                                                    ? .colorSurfaceDark3
+                                                    : .colorTextDark
+                                            )
+                                            .padding(
+                                                .vertical,
+                                                normalizeHeight(2)
+                                            )
+                                            .padding(
+                                                .horizontal,
+                                                normalizeHeight(10)
+                                            )
+                                            .background {
                                                 RoundedRectangle(
                                                     cornerRadius: normalize(4)
-                                                )     .foregroundStyle(selectedTab == i ? .colorTextDark : .colorSurfaceDark3)
+                                                ).foregroundStyle(
+                                                    selectedTab == i
+                                                        ? .colorTextDark
+                                                        : .colorSurfaceDark3
+                                                )
                                             }
                                     }
                                 }
@@ -97,81 +112,47 @@ struct Notifications: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
 
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(spacing: normalizeHeight(8)) {
-                            NotificationsItem(
-                                imageName: "Users",
-                                notificationName: "Social",
-                                title: "Friends",
-                                isInteractive: true,
-                                description:
-                                    "@yusufsonmez wants to be your friend"
-                            )
+                    if userVM.isNotificationsLoading {
+                        ProgressView().tint(.colorPrimary2)
+                            .padding(.top, normalizeHeight(12))
+                    } else if userVM.notificationsItems.isEmpty {
+                        VStack {
+                            Text("No notifications yet")
+                                .font(.dmSans(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark)
 
-                            NotificationsItem(
-                                imageName: "Storefront",
-                                notificationName: "MarketPlace",
-                                title: "Item",
-                                isInteractive: false,
-                                description: "There is a sale on this item"
+                            Text(
+                                "You will see notifications here when they are any"
                             )
-
-                            NotificationsItem(
-                                imageName: "Users",
-                                notificationName: "Social",
-                                title: "Friends",
-                                isInteractive: true,
-                                description:
-                                    "@yusufsonmez wants to be your friend"
-                            )
-
-                            NotificationsItem(
-                                imageName: "CalendarBlank",
-                                notificationName: "Trade",
-                                title: "Trade",
-                                isInteractive: true,
-                                description: "Someone wants to trade with you"
-                            )
-
-                            NotificationsItem(
-                                imageName: "Users",
-                                notificationName: "Social",
-                                title: "Friends",
-                                isInteractive: true,
-                                description:
-                                    "@yusufsonmez wants to be your friend"
-                            )
-
-                            NotificationsItem(
-                                imageName: "Storefront",
-                                notificationName: "MarketPlace",
-                                title: "Item",
-                                isInteractive: false,
-                                description: "There is a sale on this item"
-                            )
-
-                            NotificationsItem(
-                                imageName: "Users",
-                                notificationName: "Social",
-                                title: "Friends",
-                                isInteractive: true,
-                                description:
-                                    "@yusufsonmez wants to be your friend"
-                            )
-
-                            NotificationsItem(
-                                imageName: "openPackage",
-                                notificationName: "Trade",
-                                title: "Trade",
-                                isInteractive: true,
-                                description: "Someone wants to trade with you"
-                            )
+                            .font(.dmSans(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextMutedDark)
+                            .multilineTextAlignment(.center)
+                            .padding(.top, normalizeHeight(4))
                         }
+                    } else {
+                        ScrollView(showsIndicators: false) {
+                            LazyVStack(spacing: normalizeHeight(8)) {
+                                ForEach(
+                                    Array(userVM.notificationsItems)
+                                ) { item in
+                                    NotificationsItem(
+                                        imageName: "Users",
+                                        notificationName: "Social",
+                                        title: item.title,
+                                        description: item.body,
+                                        isDetail: true
+                                    )
+                                }
+                            }
+                        }
+                        .padding(.top, normalizeHeight(16))
                     }
-                    .padding(.top, normalizeHeight(16))
 
                     Spacer()
                 }
+            }
+            .onAppear{
+                userVM.getUserNotifications()
             }
         }
     }
