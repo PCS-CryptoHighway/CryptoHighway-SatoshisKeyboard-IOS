@@ -9,6 +9,7 @@ import SwiftUI
 
 struct InventoryPageItem: View {
     var imageName: String
+    var quantity: Int
     var title: String
     var description: String
     var body: some View {
@@ -45,6 +46,16 @@ struct InventoryPageItem: View {
                 }
             }
             
+            Text("\(quantity)")
+                .font(.dmSans(normalize(16), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+                .background{
+                    Circle()
+                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
+                .padding(.leading, normalizeWidth(16))
+            
             VStack(alignment: .leading){
                 Text(title)
                     .font(.dmSans(normalize(14), weight: .medium))
@@ -54,6 +65,7 @@ struct InventoryPageItem: View {
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
             }
+            .padding(.leading, normalizeWidth(16))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(14))

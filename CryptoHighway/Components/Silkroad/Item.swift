@@ -31,6 +31,16 @@ struct Item: View {
                         .foregroundStyle(.colorTextMutedDark)
                 }
                 
+                Text("\(item.quantity)")
+                    .font(.dmSans(normalize(16), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
+                    .background{
+                        Circle()
+                            .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    }
+                    .padding(.leading, normalizeWidth(16))
+                
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(item.name)
                         .font(.dmSans(normalize(14), weight: .medium))

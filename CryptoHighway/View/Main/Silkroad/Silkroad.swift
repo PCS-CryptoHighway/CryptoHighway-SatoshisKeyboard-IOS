@@ -143,6 +143,11 @@ struct Silkroad: View {
                 activeSheet = .insufficientBalance(item: lastSelectedItem)
             }
         }
+        .onReceive(storeItemsVM.$bidStoreError) { error in
+            if error != nil, let lastSelectedItem = selectedItem {
+                activeSheet = .insufficientBalance(item: lastSelectedItem)
+            }
+        }
         .scrollDismissesKeyboard(.immediately)
         .sheet(
             item: $activeSheet,
@@ -199,6 +204,7 @@ struct Silkroad: View {
                         storeItemsVM.deleteStoreItem(id: item.id) {
                             activeSheet = nil
                             storeItemsVM.loadFirstPage(forceRefresh: true)
+                            userVM.getUserItems(forceRefresh: true)
                         }
                     }
                     .presentationDragIndicator(.visible)
