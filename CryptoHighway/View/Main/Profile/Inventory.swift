@@ -39,7 +39,7 @@ struct Inventory: View {
                         ScrollView{
                             LazyVStack(spacing: normalizeHeight(8)) {
                                 ForEach(userVM.userItems){ item in
-                                    InventoryPageItem(imageName: item.imageUrl, title: item.name, description: item.description)
+                                    InventoryPageItem(imageName: item.imageUrl, quantity: item.quantity, title: item.name, description: item.description)
                                 }
                             }
                         }
