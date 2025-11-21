@@ -15,7 +15,7 @@ struct CloseBearBullButton: View {
             //
             action()
         } label: {
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .font(.dmSans(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
         }

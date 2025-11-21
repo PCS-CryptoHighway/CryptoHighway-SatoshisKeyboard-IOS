@@ -20,7 +20,7 @@ struct AvatarCategory: View {
                     .frame(width: normalizeWidth(112), height: normalizeHeight(28))
                     .foregroundStyle(selected ? .colorSurfaceDark4 : .colorSurfaceDark)
                 
-                Text(name)
+                Text(LocalizedStringKey(name))
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
             }

@@ -20,13 +20,13 @@ struct AccountInfoItem: View {
                 .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                 .foregroundStyle(.colorTextDark)
             
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.dmSans(normalize(16), weight: .regular))
                 .foregroundStyle(.colorTextDark)
             
             Spacer()
             
-            Text(subtitle ?? "")
+            Text(LocalizedStringKey(subtitle ?? ""))
                 .font(.dmSans(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             

@@ -13,7 +13,7 @@ struct FooterButton: View {
     var action: () -> Void = {}
     var body: some View {
         HStack{
-            Text(firstText)
+            Text(LocalizedStringKey(firstText))
                 .font(.dmSans(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark)
             
@@ -21,7 +21,7 @@ struct FooterButton: View {
                 //MARK: Sign Up
               action()
             }, label: {
-                Text(secondText)
+                Text(LocalizedStringKey(secondText))
                     .font(.dmSans(normalize(12), weight: .bold))
                     .foregroundStyle(.colorPrimary1)
             })

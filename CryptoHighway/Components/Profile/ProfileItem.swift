@@ -49,7 +49,7 @@ struct ProfileItem: View {
                 .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 .foregroundStyle(.colorTextMutedDark2)
 
-            Text(itemTitle)
+            Text(LocalizedStringKey(itemTitle))
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 

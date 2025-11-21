@@ -16,7 +16,7 @@ struct UnderlineButton: View {
             //MARK: See All Button
             action()
         } label: {
-            Text(text)
+            Text(LocalizedStringKey(text))
                 .font(.dmSans(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark)
                 .underline()

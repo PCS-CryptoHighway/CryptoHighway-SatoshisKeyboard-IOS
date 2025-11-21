@@ -20,7 +20,7 @@ struct Image_TextSheet: View {
                     .frame(width: normalizeWidth(48), height: normalizeWidth(48))
                     .padding(.top, normalizeHeight(40))
                 
-                Text(text)
+                Text(LocalizedStringKey(text))
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(12))

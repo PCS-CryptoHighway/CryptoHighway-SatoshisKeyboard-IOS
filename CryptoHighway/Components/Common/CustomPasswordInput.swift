@@ -39,7 +39,7 @@ struct CustomPasswordInput: View {
                         SecureField(
                             "",
                             text: $password,
-                            prompt: Text(placeholder)
+                            prompt: Text(LocalizedStringKey(placeholder))
                                 .foregroundStyle(.colorTextMutedDark)
                         )
                         .focused($isFocused)
@@ -47,7 +47,7 @@ struct CustomPasswordInput: View {
                         TextField(
                             "",
                             text: $password,
-                            prompt: Text(placeholder)
+                            prompt: Text(LocalizedStringKey(placeholder))
                                 .foregroundStyle(.colorTextMutedDark)
                         )
                         .focused($isFocused)

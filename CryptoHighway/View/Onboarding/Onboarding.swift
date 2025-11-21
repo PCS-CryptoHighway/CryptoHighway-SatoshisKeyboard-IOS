@@ -24,20 +24,20 @@ struct Onboarding: View {
                 
                 VStack{
                     HStack {
-                        Text(firstTitle)
+                        Text(LocalizedStringKey(firstTitle))
                             .font(.dmSans(32, weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                     }
                     HStack {
-                        Text(secondTitle)
+                        Text(LocalizedStringKey(secondTitle))
                             .font(.dmSans(32, weight: .bold))
                             .foregroundStyle(.colorPrimary1)
                         Spacer()
                     }
                     
                     HStack {
-                        Text(description)
+                        Text(LocalizedStringKey(description))
                             .font(.dmSans(20, weight: .medium))
                             .foregroundStyle(.colorTextDark)
                         Spacer()

@@ -12,7 +12,7 @@ struct PageTitle: View {
     var colors: [Color] = []
     var horizontal: Bool = false
     var body: some View {
-        Text(title)
+        Text(LocalizedStringKey(title))
             .font(.dmSans(normalize(16), weight: .semibold))
             .foregroundStyle(LinearGradient(colors: colors, startPoint: horizontal ? .leading : .top, endPoint: horizontal ? .trailing : .bottom))
     }

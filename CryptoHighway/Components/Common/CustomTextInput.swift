@@ -62,7 +62,7 @@ struct CustomTextInput: View {
                     .frame(width: 1, height: normalizeHeight(60))
                     .opacity(isThreeDigitsOnly ? 1 : 0)
                 
-                TextField("", text: $input, prompt: isThreeDigitsOnly ? nil : Text(placeholder).foregroundStyle(.colorTextMutedDark))
+                TextField("", text: $input, prompt: isThreeDigitsOnly ? nil : Text(LocalizedStringKey(placeholder)).foregroundStyle(.colorTextMutedDark))
                     .textContentType(isThreeDigitsOnly ? .telephoneNumber : .emailAddress)
                     .font(.dmSans(16, weight: isThreeDigitsOnly ? .bold : .regular))
                     .foregroundStyle(isThreeDigitsOnly ? .colorTextDark : .colorTextMutedDark)

@@ -59,7 +59,7 @@ struct Notifications: View {
                                 }) {
                                     ZStack {
 
-                                        Text(tabs[i])
+                                        Text(LocalizedStringKey(tabs[i]))
                                             .font(
                                                 .dmSans(
                                                     normalize(12),
@@ -99,7 +99,7 @@ struct Notifications: View {
                     }
 
                     HStack {
-                        Text(headerTitle)
+                        Text(LocalizedStringKey(headerTitle))
                             .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 

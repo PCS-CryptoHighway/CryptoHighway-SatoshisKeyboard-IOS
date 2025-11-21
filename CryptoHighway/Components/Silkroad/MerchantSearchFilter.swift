@@ -60,7 +60,7 @@ struct MerchantSearchFilter: View {
                                     .frame(width: normalizeWidth(72), height: normalizeHeight(24))
                                     .foregroundStyle(.colorSurfaceDark)
                                 
-                                Text(titles[i])
+                                Text(LocalizedStringKey(titles[i]))
                                     .font(.dmSans(normalize(12), weight: selectedSearchIndex == i ? .bold : .regular))
                                     .foregroundStyle(.colorTextDark)
                             }

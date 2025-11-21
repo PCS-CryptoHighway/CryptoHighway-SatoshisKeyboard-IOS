@@ -21,7 +21,7 @@ struct CustomButton: View {
                     .frame(width: normalizeWidth(350), height: normalizeHeight(60))
                     .foregroundStyle(bgColor)
                 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.dmSans(16, weight: .bold))
                     .foregroundStyle(textColor)
             }

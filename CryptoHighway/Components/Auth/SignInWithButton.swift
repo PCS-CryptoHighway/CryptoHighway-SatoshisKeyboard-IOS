@@ -25,7 +25,7 @@ struct SignInWithButton: View {
                     Image(iconName)
                         .resizable()
                         .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                         .fontWeight(.semibold)
                         .font(.system(size: 18))
                         .lineLimit(1)

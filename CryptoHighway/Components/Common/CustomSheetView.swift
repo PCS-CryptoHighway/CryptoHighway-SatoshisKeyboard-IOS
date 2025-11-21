@@ -38,12 +38,12 @@ struct CustomSheetView: View {
                     .resizable()
                     .frame(width: normalizeWidth(imageWidth), height: normalizeWidth(imageHeight))
                 
-                Text(firstText)
+                Text(LocalizedStringKey(firstText))
                     .font(.dmSans(normalize(20), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(40))
                 
-                Text(secondText)
+                Text(LocalizedStringKey(secondText))
                     .font(.dmSans(normalize(20), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(40))

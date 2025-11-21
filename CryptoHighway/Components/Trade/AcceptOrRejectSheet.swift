@@ -17,7 +17,7 @@ struct AcceptOrRejectSheet: View {
                 .ignoresSafeArea()
             
             VStack(spacing: 0){
-                Text(text)
+                Text(LocalizedStringKey(text))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(32))

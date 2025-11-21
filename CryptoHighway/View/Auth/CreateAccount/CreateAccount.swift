@@ -29,7 +29,7 @@ struct CreateAccount: View {
                 VStack{
                     CryptoHighwayHeader()
                     
-                    Text(createNewAccount)
+                    Text(LocalizedStringKey(createNewAccount))
                         .font(.dmSans(30, weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .padding(.top, normalizeHeight(51))

@@ -95,7 +95,7 @@ struct BuyItemModal: View {
                                     .trimmingCharacters(in: .whitespacesAndNewlines)
                                     .isEmpty ? "BUY" : "BID/ASK"
 
-                                Text(actionTitle)
+                                Text(LocalizedStringKey(actionTitle))
                                     .font(.dmSans(normalize(14), weight: .bold))
                                     .foregroundStyle(.colorTextDark)
                             }

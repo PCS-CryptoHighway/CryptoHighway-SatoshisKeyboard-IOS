@@ -19,7 +19,7 @@ struct UnderlineSegmentedPicker: View {
                     selection = i
                 } label: {
                     ZStack(alignment: .bottom) {
-                        Text(items[i])
+                        Text(LocalizedStringKey(items[i]))
                             .font(.dmSans(normalize(12), weight: .regular))
                             .foregroundStyle(.colorTextDark)
                             .frame(maxWidth: .infinity)
@@ -84,7 +84,7 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
                 Button {
                     withAnimation(.none) { selection = i }
                 } label: {
-                    Text(items[i])
+                    Text(LocalizedStringKey(items[i]))
                         .font(.dmSans(normalize(16), weight: selection == i ? .bold : .regular))
                         .foregroundStyle(selection == i ? .colorTextDark : .colorTextMutedDark)
                         .padding(.horizontal, normalizeWidth(10))
@@ -130,7 +130,7 @@ struct ScrollableUnderlinePicker: View {
                         }
                     } label: {
                         VStack(spacing: normalizeWidth(6)) {
-                            Text(items[index])
+                            Text(LocalizedStringKey(items[index]))
                                 .font(.dmSans(normalize(16), weight: selection == index ? .bold : .medium))
                                 .foregroundStyle(.colorTextDark)
                             
