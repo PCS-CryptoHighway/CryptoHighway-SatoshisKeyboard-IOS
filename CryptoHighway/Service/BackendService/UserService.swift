@@ -22,14 +22,14 @@ struct GetUserItemRequest: Encodable {}
 //MARK: Get User Item Response
 struct GetUserItemResponse: Decodable {
     let data: [UserItem]
-    let limit: Int
-    let cursor: String
+    let limit: Int?
+    let cursor: String?
 }
 
 //MARK: Get User Notifications Response
 struct GetUserNotifications: Decodable {
     let data: [NotificationsData]
-    let limit: Int
+    let limit: Int?
     let cursor: String?
 }
 

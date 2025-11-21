@@ -34,6 +34,7 @@ struct CreateAuthUserRequest: Encodable{
     let platform: String
     let avatarUrl: String
     let username: String
+    let name: String
 }
 
 struct CreateAuthUserResponse: Decodable{
@@ -65,9 +66,9 @@ final class AuthService {
     }
     
     //MARK: Create Auth User
-    func createAuthUser(platform: String, avatarUrl: String, username: String, bearerToken: String) -> AnyPublisher<CreateAuthUserResponse, APIError>{
+    func createAuthUser(platform: String, avatarUrl: String, username: String, name: String, bearerToken: String) -> AnyPublisher<CreateAuthUserResponse, APIError>{
         let endpoint = Endpoint(path: "/users", method: .POST)
-        let body = CreateAuthUserRequest(platform: platform, avatarUrl: avatarUrl, username: username)
+        let body = CreateAuthUserRequest(platform: platform, avatarUrl: avatarUrl, username: username, name: name)
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
     

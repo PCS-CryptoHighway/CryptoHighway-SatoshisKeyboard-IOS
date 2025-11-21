@@ -86,7 +86,8 @@ struct StoryPages: View {
         vm.createAuthUser(
             platform: "IOS",
             avatarUrl: "https://deneme.png",
-            username: username
+            username: username,
+            name: router.createName
         ) {
             let email = router.createEmail.lowercased()
             SessionManager.shared.markEmailAsVerified(email: email)

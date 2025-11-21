@@ -23,7 +23,8 @@ struct Profile: View {
     @State private var friendsExpanded = false
     @State private var friendsSection: ProfileItem.Section = .friends
     @State private var notificationsExpanded = false
-    @State private var notificationsSection: ProfileItem.Section = .notifications
+    @State private var notificationsSection: ProfileItem.Section =
+        .notifications
     @State private var imageSelectionNumber = 0
     var body: some View {
         GeometryReader { geo in
@@ -41,23 +42,23 @@ struct Profile: View {
 
                     ScrollView(showsIndicators: false) {
                         //MARK: CryptoHighway Akışı açıldığında gelecek.
-//                        ProfileItem(
-//                            itemImageName: "Link",
-//                            itemTitle: "Connect Wallet",
-//                            buttonVisible: true,
-//                            color: source == .crypto
-//                                ? .colorPrimary2 : .colorPrimary1,
-//                            onAttach: {
-//                                //MARK:
-//                            },
-//                            isExpanded: $solanaWalletExpanded,
-//                            section: $solanaWalletSection,
-//                            imageSelectionNumber: $imageSelectionNumber,
-//                            onTapAction: {
-//                                //MARK:
-//                            }
-//                        )
-//                        .padding(.top, normalizeHeight(16))
+                        //                        ProfileItem(
+                        //                            itemImageName: "Link",
+                        //                            itemTitle: "Connect Wallet",
+                        //                            buttonVisible: true,
+                        //                            color: source == .crypto
+                        //                                ? .colorPrimary2 : .colorPrimary1,
+                        //                            onAttach: {
+                        //                                //MARK:
+                        //                            },
+                        //                            isExpanded: $solanaWalletExpanded,
+                        //                            section: $solanaWalletSection,
+                        //                            imageSelectionNumber: $imageSelectionNumber,
+                        //                            onTapAction: {
+                        //                                //MARK:
+                        //                            }
+                        //                        )
+                        //                        .padding(.top, normalizeHeight(16))
 
                         //MARK: Wallet
                         ProfileItem(
@@ -126,7 +127,7 @@ struct Profile: View {
                             router.pushNotificationsScreen()
                         }
                         .padding(.top, normalizeHeight(12))
-                        
+
                     }
                     Spacer()
                 }

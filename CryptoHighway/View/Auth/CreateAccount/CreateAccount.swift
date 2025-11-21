@@ -62,7 +62,7 @@ struct CreateAccount: View {
                         })
                     .padding(.top, normalizeHeight(26))
                     
-                    FooterButton(firstText: "Don't you have an account?", secondText: "Sign In", action: {
+                    FooterButton(firstText: "Already have an account?", secondText: "Sign In", action: {
                         router.pushSignIn()
                     })
                     .padding(.top, min(normalizeHeight(87), 40))

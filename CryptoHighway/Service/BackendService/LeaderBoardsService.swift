@@ -11,7 +11,7 @@ import Foundation
 struct GetLeaderBoardResponse: Decodable {
     let data: [LeaderBoardData]
     let cursor: String?
-    let limit: Int
+    let limit: Int?
 }
 
 final class LeaderBoardsService {

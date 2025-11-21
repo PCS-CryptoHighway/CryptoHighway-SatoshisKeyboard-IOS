@@ -13,13 +13,13 @@ struct GetListFriendsRequest: Encodable {}
 struct GetListFriendsResponse: Decodable {
     let data: [Friend]
     let cursor: String?
-    let limit: Int
+    let limit: Int?
 }
 
 struct GetRequestListFriendsResponse: Decodable {
     let data: [Friend]
     let cursor: String?
-    let limit: Int
+    let limit: Int?
 }
 
 struct AcceptFriendResponse: Decodable {

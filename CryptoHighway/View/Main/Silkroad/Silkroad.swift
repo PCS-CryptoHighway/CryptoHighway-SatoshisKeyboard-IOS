@@ -10,29 +10,29 @@ import SwiftUI
 struct Silkroad: View {
     @EnvironmentObject private var router: MainFlowRouter
 
-    //Caravan Section
+    //MARK: Caravan Section
     @State private var caravanIndex: Int? = 0
     @State private var pcsIndex: Int? = 1
     @State private var usdIndex: Int? = 1
 
-    // Merchant Filtre State'leri
+    //MARK: Merchant Filtre State'leri
     @State private var selectedSearchIndex: Int = 0
     @FocusState private var searchFocused: Bool
     @State private var searchText: String = ""
     @State private var showSearch: Bool = false
     @State private var sort: String = ""
 
-    // Sheet State'leri
+    //MARK: Sheet State'leri
     @State private var activeSheet: ActiveSheet? = nil
-    @State private var selectedItem: StoreItem? = nil  // onChange için hala gerekli
+    @State private var selectedItem: StoreItem? = nil 
 
-    // OpenMerchant Sheet için state'ler
+    //MARK: OpenMerchant Sheet için state'ler
     @State private var price: String = ""
     @State private var quantity: String = "1"
     @State private var total: String = ""
     @State private var openMerchantNote: String = ""
 
-    // BuyItemModal için state'ler
+    //MARK: BuyItemModal için state'ler
     @State private var bidAskText: String = ""
     @State private var note: String = ""
 

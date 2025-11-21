@@ -205,6 +205,7 @@ final class AuthViewModel: ObservableObject {
         platform: String,
         avatarUrl: String,
         username: String,
+        name: String,
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
     ) {
@@ -227,6 +228,7 @@ final class AuthViewModel: ObservableObject {
                     platform: platform,
                     avatarUrl: avatarUrl,
                     username: username,
+                    name: name,
                     token: token,
                     onSuccess: onSuccess,
                     onError: onError
@@ -240,6 +242,7 @@ final class AuthViewModel: ObservableObject {
         platform: String,
         avatarUrl: String,
         username: String,
+        name: String,
         token: String,
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
@@ -248,6 +251,7 @@ final class AuthViewModel: ObservableObject {
             platform: platform,
             avatarUrl: avatarUrl,
             username: username,
+            name: name,
             bearerToken: token
         )
         .receive(on: DispatchQueue.main)
