@@ -18,12 +18,12 @@ struct DeleteItemSheet: View {
                 .ignoresSafeArea()
             
             VStack{
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(24))
                 
-                Text(description)
+                Text(LocalizedStringKey(description))
                     .font(.dmSans(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark)
                     .padding(.top, normalizeHeight(24))

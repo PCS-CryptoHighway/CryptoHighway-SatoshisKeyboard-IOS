@@ -12,7 +12,7 @@ struct CustomSegmentedPicker: View {
                 Button {
                     selection = i
                 } label: {
-                    Text(items[i])
+                    Text(LocalizedStringKey(items[i]))
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextDark)
                         .frame(maxWidth: maxWidth)

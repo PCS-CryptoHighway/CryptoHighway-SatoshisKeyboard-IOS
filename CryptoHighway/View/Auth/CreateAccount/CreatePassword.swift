@@ -40,7 +40,7 @@ struct CreatePassword: View {
                 
                 CryptoHighwayHeader()
                 
-                Text(createPassword)
+                Text(LocalizedStringKey(createPassword))
                     .font(.dmSans(30, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(51))

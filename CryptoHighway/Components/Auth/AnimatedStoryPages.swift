@@ -11,15 +11,6 @@ struct AnimatedStoryPages: View {
     @State private var storyStep = 0
     var body: some View {
         
-        HStack {
-            Spacer()
-            Text("Skip")
-                .font(.dmSans(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextDark)
-                .underline()
-                .padding(.top, normalizeHeight(8))
-        }
-        
         VStack {
             HStack {
                 if storyStep >= 1 {

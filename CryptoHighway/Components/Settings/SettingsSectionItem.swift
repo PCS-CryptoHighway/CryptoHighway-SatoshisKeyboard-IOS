@@ -18,13 +18,13 @@ struct SettingsSectionItem: View {
             action()
         } label: {
             HStack{
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 
                 Spacer()
                 
-                Text(subtitle ?? "")
+                Text(LocalizedStringKey(subtitle ?? ""))
                     .font(.dmSans(normalize(16), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                 if imageName != nil {

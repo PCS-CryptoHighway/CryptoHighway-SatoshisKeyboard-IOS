@@ -35,7 +35,7 @@ struct CustomEmailSheetView: View {
                     .resizable()
                     .frame(width: normalizeWidth(150), height: normalizeWidth(150))
                 
-                Text(firstText)
+                Text(LocalizedStringKey(firstText))
                     .font(.dmSans(normalize(20), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(40))

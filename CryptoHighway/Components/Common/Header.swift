@@ -13,7 +13,7 @@ struct Header: View {
     var body: some View {
         VStack{
             HStack{
-                Text(pageName)
+                Text(LocalizedStringKey(pageName))
                     .font(.dmSans(normalize(22), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()

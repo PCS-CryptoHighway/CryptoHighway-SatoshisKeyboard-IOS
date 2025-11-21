@@ -16,7 +16,7 @@ struct FriendsDetailItem: View {
                 .resizable()
                 .frame(width: normalizeWidth(48), height: normalizeWidth(48))
 
-            Text("@\(username)")
+            Text(LocalizedStringKey("@\(username)"))
                 .font(.dmSans(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -54,7 +54,7 @@ struct FriendsRequestDetailItem: View {
                 .resizable()
                 .frame(width: normalizeWidth(48), height: normalizeWidth(48))
 
-            Text("@\(username)")
+            Text(LocalizedStringKey("@\(username)"))
                 .font(.dmSans(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()

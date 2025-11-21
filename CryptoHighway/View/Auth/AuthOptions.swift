@@ -28,7 +28,7 @@ struct AuthOptions: View {
                     .frame(width: normalizeWidth(100), height: normalizeWidth(100))
                     .padding(.top, normalizeHeight(127))
                 
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.dmSans(20, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(54))

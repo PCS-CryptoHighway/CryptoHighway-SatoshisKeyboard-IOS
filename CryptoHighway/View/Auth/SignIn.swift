@@ -29,7 +29,7 @@ struct SignIn: View {
                     
                     CryptoHighwayHeader()
                     
-                    Text(signIn)
+                    Text(LocalizedStringKey(signIn))
                         .font(.dmSans(30, weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .padding(.top, normalizeHeight(51))
@@ -49,7 +49,7 @@ struct SignIn: View {
                                 .resizable()
                                 .frame(width: normalizeWidth(20), height: normalizeHeight(20))
                                 .foregroundStyle(!authRememberMe ? .colorTextDark : .colorPrimary1)
-                            Text(rememberMe)
+                            Text(LocalizedStringKey(rememberMe))
                                 .font(.dmSans(12, weight: .regular))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.leading, normalizeWidth(2))
@@ -62,7 +62,7 @@ struct SignIn: View {
                             router.confirmType = "reset-password"
                             router.pushForgotPassword()
                         } label: {
-                            Text(forgotPassword)
+                            Text(LocalizedStringKey(forgotPassword))
                                 .font(.dmSans(12, weight: .regular))
                                 .foregroundStyle(.colorTextDark)
                                 .underline()

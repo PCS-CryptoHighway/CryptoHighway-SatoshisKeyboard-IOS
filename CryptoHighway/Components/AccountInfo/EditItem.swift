@@ -13,12 +13,12 @@ struct EditItem: View {
     var imageName: String
     var body: some View {
         HStack{
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.dmSans(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
             Spacer()
             
-            Text(info)
+            Text(LocalizedStringKey(info))
                 .font(.dmSans(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Button {

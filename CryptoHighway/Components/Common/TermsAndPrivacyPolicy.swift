@@ -16,19 +16,19 @@ struct TermsAndPrivacyPolicy: View {
     var action: () -> Void = { }
     var body: some View {
         VStack {
-            Text(firstText)
+            Text(LocalizedStringKey(firstText))
                 .font(.dmSans(12, weight: .regular))
                 .foregroundStyle(.colorTextDark)
             (
-                Text(terms)
+                Text(LocalizedStringKey(terms))
                     .font(.dmSans(12, weight: .regular))
                     .foregroundStyle(.colorPrimary1)
                 +
-                Text(and)
+                Text(LocalizedStringKey(and))
                     .font(.dmSans(12, weight: .regular))
                     .foregroundStyle(.colorTextDark)
                 +
-                Text(privacyPolicy)
+                Text(LocalizedStringKey(privacyPolicy))
                     .font(.dmSans(12, weight: .regular))
                     .foregroundStyle(.colorPrimary1)
             )

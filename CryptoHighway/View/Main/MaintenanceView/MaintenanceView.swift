@@ -21,12 +21,12 @@ struct MaintenanceView: View {
                 VStack(spacing: 0){
                     Image("equipment")
                         
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                         .font(.dmSans(normalize(26), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .padding(.top, normalizeHeight(58))
                     
-                    Text(description)
+                    Text(LocalizedStringKey(description))
                         .font(.dmSans(normalize(16), weight: .regular))
                         .frame(maxWidth: normalizeWidth(290))
                         .foregroundStyle(.colorTextDark)

@@ -11,7 +11,7 @@ struct orText: View {
     var body: some View {
         HStack{
             Rectangle()
-                .frame(width: normalizeWidth(140), height: normalizeHeight(1))
+                .frame(height: normalizeHeight(1))
                 .foregroundStyle(.colorSurfaceDark)
             
             Text("or")
@@ -20,12 +20,18 @@ struct orText: View {
                 .padding(.horizontal, normalizeWidth(16))
             
             Rectangle()
-                .frame(width: normalizeWidth(140), height: normalizeHeight(1))
+                .frame(height: normalizeHeight(1))
                 .foregroundStyle(.colorSurfaceDark)
         }
+        .padding(.horizontal, normalizeWidth(16))
     }
 }
 
 #Preview {
-    orText()
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+        orText()
+    }
+    
 }

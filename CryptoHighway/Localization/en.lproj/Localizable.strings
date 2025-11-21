@@ -1,0 +1,237 @@
+/* 
+  Localizable.strings
+  CryptoHighway
+
+  Created by Mahmut Özkan on 21.11.2025.
+  
+*/
+
+//Common
+"More" = "More";
+"Logout" = "Logout";
+"Switch Account" = "Switch Account";
+"Cancel" = "Cancel";
+"Accept" = "Accept";
+"or" = "or";
+"username*" = "username*";
+"choose an avatar*" = "choose an avatar*";
+"Animal" = "Animal";
+"Human" = "Human";
+"Buy" = "Buy";
+"BUY" = "BUY";
+"BID/ASK" = "BID/ASK";
+"Search..." = "Search...";
+"Delete" = "Delete";
+
+//Create Account View
+"Create new account" = "Create new account";
+"Name" = "Name";
+"Email or phone" = "Email or phone";
+"Create Your Account" = "Create Your Account";
+"Already have an account?" = "Already have an account?";
+
+//Create Password View
+"Create password" = "Create password";
+"Password" = "Password";
+"Confirm Password" = "Confirm Password";
+"Passwords do not match" = "Passwords do not match";
+"Use at least 8 characters. A mix of letters and numbers works best" = "Use at least 8 characters. A mix of letters and numbers works best";
+
+//Story Pages
+"Continue" = "Continue";
+
+//AuthOptions View
+"CryptoHighway" = "CryptoHighway";
+"or With" = "or With";
+"By using CryptoHighway, you agree to the" = "By using CryptoHighway, you agree to the";
+"Terms and Privacy Policy" = "Terms and Privacy Policy";
+"Terms" = "Terms";
+" and " = " and ";
+"Privacy Policy" = "Privacy Policy";
+"Sign in" = "Sign in";
+"Create a new account" = "Create a new account";
+
+//Sign In View
+"Email" = "Email";
+"Remember Me" = "Remember Me";
+"Forgot Password?" = "Forgot Password?";
+"Sign In" = "Sign In";
+"Sign In With Google" = "Sign In With Google";
+"Sign In With Apple" = "Sign In With Apple";
+"Don't you have an account?" = "Don't you have an account?";
+"Sign Up" = "Sign Up";
+"Login Failed" = "Login Failed";
+
+//Verify Email View
+"Verify Email" = "Verify Email";
+"Enter your verification code" = "Enter your verification code";
+"We've sent a 4-digit code to" = "We've sent a 4-digit code to";
+"Please check your inbox and enter it below." = "Please check your inbox and enter it below.";
+"Create your account" = "Create your account";
+"Didn't get a code" = "Did'n get a code";
+"Resend" = "Resend";
+"Send code again" = "Send code again";
+
+//Forgot Password View
+"Email address" = "Email address";
+"Forgot Password?" = "Forgot Password?";
+"Don’t worry! It happens. Please enter the email associated with your account." = "Don’t worry! It happens. Please enter the email associated with your account.";
+"Send Code" = "Send Code";
+"Check your email" = "Check your email";
+
+//Forgot Password Verify View
+"Please check your email" = "Please check your email";
+"We've sent a code to" = "We've sent a code to";
+
+//Reset Password View
+"Reset Password" = "Reset Password";
+"Your new password must be different from previous used password." = "Your new password must be different from previous used password.";
+"New Password" = "New Password";
+"Confirm New Password" = "Confirm New Password";
+"Use 8 or more characters with a mix of letters, numbers, and symbols." = "Use 8 or more characters with a mix of letters, numbers, and symbols.";
+"Password Changed" = "Password Changed";
+"Your password has been changed successfully" = "Your password has been changed successfully";
+
+//Connect Solana Wallet View
+"Connect your Solana wallet" = "Connect your Solana wallet";
+"Securely link a wallet to trade and\n manage your assets." = "Securely link a wallet to trade and\n manage your assets.";
+"Coonect Solana Wallet" = "Connect Solana Wallet";
+
+//CryptoHighway View
+"HighwayStores" = "HighwayStores";
+
+//CryptoMarket View
+"CryptoMarket" = "CryptoMarket";
+"Positions" = "Positions";
+"Orders" = "Orders";
+"Trades" = "Trades";
+"Close\n Bear" = "Close\n Bear";
+"Close\n Bull" = "Close\n Bull";
+"Close\n All" = "Close\n All";
+"Order Placed!\n You can view it in Open Orders" = "Order Placed!\n You can view it in Open Orders";
+"Action" = "Action";
+
+//Signal View
+"Current Market" = "Current Market";
+"Medium Term Probability: " = "Medium Term Probability: ";
+"MTPI" = "MTPI";
+"Long Term Probability: " = "Long Term Probability: ";
+"LTPI" = "LTPI";
+"True Position" = "True Position";
+"See all" = "See all";
+
+//LeaderBoard view
+"Leaderboard" = "Leaderboard";
+"Rank" = "Rank";
+"Score" = "Score";
+"Daily" = "Daily";
+"Weekly" = "Weekly";
+"Mounthly" = "Mounthly";
+
+//Maintenance View
+"System Maintenance" = "System Maintenance";
+"We are currently performing scheduled maintenance to improve our platform. We are apologize for the inconvenience and will be back shortly." = "We are currently performing scheduled maintenance to improve our platform. We are apologize for the inconvenience and will be back shortly.";
+
+//Account Info View
+"Account Info" = "Account Info";
+"Registration Info" = "Registration Info";
+"Verifications" = "Verifications";
+"Verified" = "Verified";
+"Security" = "Security";
+
+//Friends View
+"Friends" = "Friends";
+"Requests" = "Requests";
+"Retry" = "Retry";
+"No friends yet" = "No friends yet";
+"Add players you meet to unlock matchmaking\n bonuses and team up faster." = "Add players you meet to unlock matchmaking\n bonuses and team up faster.";
+"No requests yet" = "No requests yet";
+"You will see your requests here once someone invites you." = "You will see your requests here once someone invites you.";
+"Remove friend?" = "Remove friend?";
+"You'll no longer see this player in your friends list." = "Yo'll no longer see this player in your friends list.";
+"Removed from your friends list." = "Removed from your friends list.";
+
+//Inventory View
+"Inventory" = "Inventory";
+"No Items Yet" = "No Items Yet";
+
+//Notifications View
+"All" = "All";
+"MarketPlace" = "MarketPlace";
+"Trade" = "Trade";
+"Social" = "Social";
+"System" = "System";
+"Marketing" = "Marketing";
+"Notifications" = "Notifications";
+"Mark all as read" = "Mark all as read";
+"No notifications yet" = "No notifications yet";
+"You will see notifications here when they are any" = "You will see notifications here when they are any";
+
+//Profile View
+"Trade / Ask" = "Trade / Ask";
+
+//Trade View
+"Your Requests" = "Your Requests";
+"Do you want to reject this request?" = "Do you want to reject this request?";
+"Delete Listing?" = "Delete Listing?";
+"This will remove your listing from the market.\n You can’t undo this action." = "This will remove your listing from the market.\n You can’t undo this action.";
+"No Trade Yet!" = "No Trade Yet!";
+"Loading more..." = "Loading more...";
+"Retry loading more" = "Retry loading more";
+"No Requests Yet!" = "No Requests Yet!";
+
+//Wallet View
+"Est. Total Value" = "Est. Total Value";
+"Today PNL" = "Today PNL";
+
+//Settings View
+"Settings" = "Settings";
+"General" = "General";
+"Language" = "English";
+"Currency Display" = "Currency Display";
+"Payment Currency" = "Payment Currency";
+"Timezone & Chart Settings" = "Timezone & Chart Settings";
+"Appearance & Sound" = "Appearance & Sound";
+"Theme" = "Theme";
+"Dark" = "Dark";
+"Price Color Preference" = "Price Color Preference";
+"Sound" = "Sound";
+"Account & Security" = "Account & Security";
+"Username" = "Username";
+"Linked Accounts" = "Linked Accounts";
+"App Management" = "App Management";
+"Clear Cache" = "Clear Cache";
+"Permissions" = "Permissions";
+"Help & Supports" = "Help & Supports";
+"Help Center" = "Help Center";
+"Support / Live Chat" = "Support / Live Chat";
+"Network Test" = "Network Test";
+"Terms of Use" = "Terms of Use";
+"Risk Disclaimer" = "Risk Disclaimer";
+"Code of Conduct" = "Code of Conduct";
+"About" = "About";
+"App Version" = "App Version";
+"Check for Updates" = "Check for Updates";
+"Follow Us" = "Follow Us";
+
+//Silkroad View
+"Caravan" = "Caravan";
+"Merchant" = "Merchant";
+"Delete Listing?" = "Delete Listing?";
+"This will remove your listing from the market.\n You can’t undo this action." = "This will remove your listing from the market.\n You can’t undo this action.";
+"Item listed successfully!" = "Item listed successfully!";
+"No Items Yet!" = "No Items Yet!";
+"Add a note for buyer (optional)" = "Add a note for buyer (optional)";
+"Add a short note for the seller (optional)." = "Add a short note for the seller (optional).";
+"Price" = "Price";
+"Quantity" = "Quantity";
+"Total" = "Total";
+"List for Sale" = "List for Sale";
+"Open Merchant" = "Open Merchant";
+"Items" = "Items";
+
+//Onboarding View
+"Welcome to" = "Welcome to";
+"Ready to explore the world of investing through simulation?" = "Ready to explore the world of investing through simulation?";
+"Get Started" = "Get Started";
+
