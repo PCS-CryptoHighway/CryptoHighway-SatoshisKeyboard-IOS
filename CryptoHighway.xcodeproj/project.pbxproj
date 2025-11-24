@@ -8,7 +8,6 @@
 
 /* Begin PBXBuildFile section */
 		0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0424189E2ECAFF53007AF850 /* FirebaseMessaging */; };
-		043872832ED468DB002F1A6B /* .gitignore in Sources */ = {isa = PBXBuildFile; fileRef = 043872822ED468D6002F1A6B /* .gitignore */; };
 		044341512E60931B00E8549E /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 044341502E60931B00E8549E /* FirebaseAuth */; };
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
@@ -17,7 +16,6 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		043872822ED468D6002F1A6B /* .gitignore */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = .gitignore; sourceTree = "<group>"; };
 		04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptoHighway.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -62,7 +60,6 @@
 		04D2A6112E5F1B1D005DC4EF = {
 			isa = PBXGroup;
 			children = (
-				043872822ED468D6002F1A6B /* .gitignore */,
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
 				04D9DF6C2E9906F600D7210A /* Frameworks */,
 				04D2A61B2E5F1B1D005DC4EF /* Products */,
@@ -171,7 +168,6 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				043872832ED468DB002F1A6B /* .gitignore in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
