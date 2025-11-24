@@ -31,7 +31,8 @@ final class LeaderBoardViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingFirstPage = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -57,7 +58,8 @@ final class LeaderBoardViewModel: ObservableObject {
                        case .noMorePages = repoErr {
                         self.canLoadMore = false
                     } else {
-                        self.errorMessage = err.localizedDescription
+                        let appError = ErrorMapper.toAppError(err)
+                        self.errorMessage = appError.localizedMessage
                     }
                 }
             } receiveValue: { [weak self] output in

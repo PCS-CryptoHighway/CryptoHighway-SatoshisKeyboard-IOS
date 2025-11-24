@@ -37,16 +37,17 @@ struct ScoreHeading: View {
                     formatToShortNumber($0.usdBalanceValue)
                 } ?? "-"
             )
-            Rectangle()
-                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
-                .foregroundStyle(.colorTextMutedDark2)
             
-            WalletCoin(
-                coinName: "PCS",
-                coinValue: userVM.wallet.map {
-                    formatToShortNumber($0.pcsBalanceValue)
-                } ?? "-"
-            )
+//            Rectangle()
+//                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+//                .foregroundStyle(.colorTextMutedDark2)
+//            
+//            WalletCoin(
+//                coinName: "PCS",
+//                coinValue: userVM.wallet.map {
+//                    formatToShortNumber($0.pcsBalanceValue)
+//                } ?? "-"
+//            )
             //MARK: CryptoHighway Akışı Eklendiğinde açılacak.
 //            Rectangle()
 //                .frame(width: normalizeWidth(1), height: normalizeHeight(30))

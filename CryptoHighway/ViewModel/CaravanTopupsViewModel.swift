@@ -51,7 +51,8 @@ final class CaravanTopupsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] items in
                 guard let self else { return }
@@ -90,7 +91,8 @@ final class CaravanTopupsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] list in
                 guard let self else { return }

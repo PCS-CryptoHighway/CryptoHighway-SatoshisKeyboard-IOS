@@ -79,7 +79,6 @@ struct ResetPassword: View {
                 CustomSheetView(imageName: "passwordChanged", firstText: "Password Changed", secondText: "Your password has been changed successfully", imageHeight: 190, imageWidth: 145) {
                     showSuccessSheet = false
                     router.pushSignIn()
-                    
                 }
             }
        

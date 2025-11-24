@@ -235,3 +235,45 @@
 "Ready to explore the world of investing through simulation?" = "Simülasyon yoluyla yatırım dünyasını keşfetmeye hazır mısınız?";
 "Get Started" = "Başlayın";
 
+//Error Messages - Firebase Auth
+"errors.auth.emailAlreadyInUse" = "Bu e-posta adresi zaten kullanımda";
+"errors.auth.invalidEmail" = "Lütfen geçerli bir e-posta adresi girin";
+"errors.auth.weakPassword" = "Şifre çok zayıf. Lütfen en az 6 karakter kullanın";
+"errors.auth.userDisabled" = "Bu hesap devre dışı bırakılmış";
+"errors.auth.userNotFound" = "Bu e-posta adresiyle kayıtlı bir hesap bulunamadı";
+"errors.auth.wrongPassword" = "Yanlış şifre. Lütfen tekrar deneyin";
+"errors.auth.tooManyRequests" = "Çok fazla deneme yapıldı. Lütfen daha sonra tekrar deneyin";
+"errors.auth.network" = "Ağ hatası. Bağlantınızı kontrol edip tekrar deneyin";
+"errors.auth.operationNotAllowed" = "E-posta/şifre ile giriş aktif değil";
+"errors.auth.expiredActionCode" = "Bu doğrulama kodu süresi dolmuş";
+"errors.auth.invalidCredential" = "E-posta veya şifreniz doğru değil! Lütfen tekrar deneyin";
+"errors.auth.requiresRecentLogin" = "Bu işlem için yeni bir kimlik doğrulama gerekiyor. Lütfen tekrar giriş yapın";
+"errors.auth.unknown" = "Beklenmeyen bir hata oluştu";
+
+//Error Messages - Backend API
+"errors.backend.unknown" = "Bilinmeyen bir hata oluştu";
+"errors.backend.entityNotFound" = "İstenen kaynak bulunamadı";
+"errors.backend.entityAlreadyExists" = "Bu kaynak zaten mevcut";
+"errors.backend.foreignKeyConstraintFailed" = "İlişkili veriler nedeniyle bu işlem tamamlanamıyor";
+"errors.backend.validation" = "Lütfen girdiğiniz bilgileri kontrol edip tekrar deneyin";
+"errors.backend.internal" = "Sunucu hatası oluştu";
+"errors.backend.expiredToken" = "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın";
+"errors.backend.limitReached" = "Bu işlem için limite ulaştınız";
+
+//Error Messages - HTTP Status
+"errors.http.badRequest" = "Geçersiz istek";
+"errors.http.unauthorized" = "Yetkisiz. Lütfen tekrar giriş yapın";
+"errors.http.forbidden" = "Bu işlemi gerçekleştirmek için yetkiniz yok";
+"errors.http.notFound" = "Kaynak bulunamadı";
+"errors.http.conflict" = "Bu kaynak zaten mevcut";
+"errors.http.tooManyRequests" = "Çok fazla istek. Lütfen daha sonra tekrar deneyin";
+"errors.http.serverError" = "Sunucu hatası. Lütfen daha sonra tekrar deneyin";
+"errors.http.unknown" = "Bir hata oluştu";
+
+//Error Messages - API
+"errors.api.invalidURL" = "Geçersiz URL";
+"errors.api.decoding" = "Sunucu yanıtı işlenemiyor";
+"errors.api.emptyResponse" = "Sunucudan boş yanıt";
+
+//Error Messages - General
+"errors.unknown" = "Beklenmeyen bir hata oluştu";

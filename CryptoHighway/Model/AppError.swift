@@ -1,0 +1,64 @@
+//
+//  AppError.swift
+//  CryptoHighway
+//
+//  Centralized error handling
+//
+
+import Foundation
+
+/// App-specific error codes
+enum AppErrorCode: String {
+    // Firebase Authentication Errors
+    case emailInUse = "EMAIL_IN_USE"
+    case invalidEmail = "INVALID_EMAIL"
+    case weakPassword = "WEAK_PASSWORD"
+    case userDisabled = "USER_DISABLED"
+    case userNotFound = "USER_NOT_FOUND"
+    case wrongPassword = "WRONG_PASSWORD"
+    case tooManyRequests = "TOO_MANY_REQUESTS"
+    case network = "NETWORK"
+    case operationNotAllowed = "OPERATION_NOT_ALLOWED"
+    case expiredActionCode = "EXPIRED_ACTION_CODE"
+    case invalidCredential = "INVALID_CREDENTIAL"
+    case expiredToken = "EXPIRED_TOKEN"
+    case requiresRecentLogin = "REQUIRES_RECENT_LOGIN"
+    
+    // Backend Specific Errors
+    case unknownError = "UNKNOWN_ERROR"
+    case entityNotFound = "ENTITY_NOT_FOUND"
+    case entityAlreadyExists = "ENTITY_ALREADY_EXISTS"
+    case foreignKeyConstraintFailed = "FOREIGN_KEY_CONSTRAINT_FAILED"
+    case validationError = "VALIDATION_ERROR"
+    case internalError = "INTERNAL_ERROR"
+    case limitReached = "LIMIT_REACHED"
+    
+    // General
+    case unknown = "UNKNOWN"
+}
+
+/// Standardized application error
+struct AppError: Error {
+    let code: AppErrorCode
+    /// i18n key (e.g., "errors.auth.emailAlreadyInUse")
+    let key: String
+    /// Original error for debugging
+    let original: Error?
+    
+    init(code: AppErrorCode, key: String, original: Error? = nil) {
+        self.code = code
+        self.key = key
+        self.original = original
+    }
+    
+    /// Localized message from key
+    var localizedMessage: String {
+        return NSLocalizedString(key, comment: "")
+    }
+}
+
+extension AppError: LocalizedError {
+    var errorDescription: String? {
+        return localizedMessage
+    }
+}

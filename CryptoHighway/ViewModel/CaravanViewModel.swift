@@ -31,7 +31,8 @@ final class CaravanViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -58,7 +59,8 @@ final class CaravanViewModel: ObservableObject {
                        case .noMorePages = repoErr {
                         self.canLoadMore = false
                     } else {
-                        self.errorMessage = err.localizedDescription
+                        let appError = ErrorMapper.toAppError(err)
+                        self.errorMessage = appError.localizedMessage
                     }
                 }
             } receiveValue: { [weak self] output in

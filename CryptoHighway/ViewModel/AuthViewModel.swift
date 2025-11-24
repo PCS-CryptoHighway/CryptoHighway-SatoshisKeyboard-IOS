@@ -32,37 +32,8 @@ final class AuthViewModel: ObservableObject {
     }
 
     private func mapFirebaseError(_ error: Error) -> String {
-        let ns = error as NSError
-        if ns.domain == AuthErrorDomain,
-            let code = AuthErrorCode(rawValue: ns.code)
-        {
-            switch code {
-            case .invalidEmail:
-                return "Please enter a valid email address."
-            case .wrongPassword:
-                return "Incorrect password. Please try again."
-            case .userNotFound:
-                return "No account found with this email."
-            case .userDisabled:
-                return "This account has been disabled."
-            case .networkError:
-                return "Network error. Check your connection and try again."
-            case .tooManyRequests:
-                return "Too many attempts. Please try again later."
-            case .operationNotAllowed:
-                return "Email/password sign-in is not enabled."
-            case .invalidCredential:
-                return
-                    "Your email or password is not correct! Please try again."
-            case .emailAlreadyInUse:
-                return "This email is already in use"
-            case .weakPassword:
-                return "Password is too weak. Please use at least 6 characters."
-            default:
-                return ns.localizedDescription
-            }
-        }
-        return ns.localizedDescription
+        let appError = ErrorMapper.toAppError(error)
+        return appError.localizedMessage
     }
 
     var isFormValid: Bool {

@@ -1,0 +1,134 @@
+//
+//  ErrorMapper.swift
+//  CryptoHighway
+//
+//  Error mapping utility
+//
+
+import Foundation
+import FirebaseAuth
+
+/// Maps various error types to AppError
+struct ErrorMapper {
+    
+    // MARK: - Firebase Error Mapping
+    
+    private static let firebaseErrorMap: [AuthErrorCode: (code: AppErrorCode, key: String)] = [
+        .emailAlreadyInUse: (code: .emailInUse, key: "errors.auth.emailAlreadyInUse"),
+        .invalidEmail: (code: .invalidEmail, key: "errors.auth.invalidEmail"),
+        .weakPassword: (code: .weakPassword, key: "errors.auth.weakPassword"),
+        .userDisabled: (code: .userDisabled, key: "errors.auth.userDisabled"),
+        .userNotFound: (code: .userNotFound, key: "errors.auth.userNotFound"),
+        .wrongPassword: (code: .wrongPassword, key: "errors.auth.wrongPassword"),
+        .tooManyRequests: (code: .tooManyRequests, key: "errors.auth.tooManyRequests"),
+        .networkError: (code: .network, key: "errors.auth.network"),
+        .operationNotAllowed: (code: .operationNotAllowed, key: "errors.auth.operationNotAllowed"),
+        .expiredActionCode: (code: .expiredActionCode, key: "errors.auth.expiredActionCode"),
+        .invalidCredential: (code: .invalidCredential, key: "errors.auth.invalidCredential"),
+        .requiresRecentLogin: (code: .requiresRecentLogin, key: "errors.auth.requiresRecentLogin")
+    ]
+    
+    // MARK: - Backend Error Mapping
+    
+    private static let backendErrorMap: [String: (code: AppErrorCode, key: String)] = [
+        "UNKNOWN_ERROR": (code: .unknownError, key: "errors.backend.unknown"),
+        "ENTITY_NOT_FOUND": (code: .entityNotFound, key: "errors.backend.entityNotFound"),
+        "ENTITY_ALREADY_EXISTS": (code: .entityAlreadyExists, key: "errors.backend.entityAlreadyExists"),
+        "FOREIGN_KEY_CONSTRAINT_FAILED": (code: .foreignKeyConstraintFailed, key: "errors.backend.foreignKeyConstraintFailed"),
+        "VALIDATION_ERROR": (code: .validationError, key: "errors.backend.validation"),
+        "INTERNAL_ERROR": (code: .internalError, key: "errors.backend.internal"),
+        "EXPIRED_TOKEN": (code: .expiredToken, key: "errors.backend.expiredToken"),
+        "LIMIT_REACHED": (code: .limitReached, key: "errors.backend.limitReached")
+    ]
+    
+    // MARK: - Fallback
+    
+    private static let fallback = (code: AppErrorCode.unknown, key: "errors.auth.unknown")
+    
+    // MARK: - Main Mapping Function
+    
+    /// Converts any error to AppError
+    static func toAppError(_ error: Error) -> AppError {
+        
+        // Try Firebase Auth Error
+        if let authError = error as? NSError,
+           authError.domain == AuthErrorDomain,
+           let authErrorCode = AuthErrorCode(rawValue: authError.code),
+           let mapped = firebaseErrorMap[authErrorCode] {
+            return AppError(code: mapped.code, key: mapped.key, original: error)
+        }
+        
+        // Try API Error
+        if let apiError = error as? APIError {
+            return fromAPIError(apiError)
+        }
+        
+        // Try Backend Error Code (from server response)
+        if let nsError = error as? NSError,
+           let errorCode = nsError.userInfo["errorCode"] as? String,
+           let mapped = backendErrorMap[errorCode] {
+            return AppError(code: mapped.code, key: mapped.key, original: error)
+        }
+        
+        // Fallback
+        return AppError(code: fallback.code, key: fallback.key, original: error)
+    }
+    
+    // MARK: - API Error Conversion
+    
+    private static func fromAPIError(_ apiError: APIError) -> AppError {
+        switch apiError {
+        case .invalidURL:
+            return AppError(code: .internalError, key: "errors.api.invalidURL", original: apiError)
+            
+        case .network(let urlError):
+            return AppError(code: .network, key: "errors.auth.network", original: urlError)
+            
+        case .server(let status, let message):
+            // Try to extract backend error code from server message
+            if let message = message,
+               let data = message.data(using: .utf8),
+               let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+               let errorCode = json["code"] as? String,
+               let mapped = backendErrorMap[errorCode] {
+                return AppError(code: mapped.code, key: mapped.key, original: apiError)
+            }
+            
+            // Handle by status code
+            let statusError = handleHTTPStatus(status, message: message)
+            return AppError(code: statusError.code, key: statusError.key, original: apiError)
+            
+        case .decoding:
+            return AppError(code: .internalError, key: "errors.api.decoding", original: apiError)
+            
+        case .unknown(let underlyingError):
+            return toAppError(underlyingError)
+            
+        case .emptyResponse:
+            return AppError(code: .internalError, key: "errors.api.emptyResponse", original: apiError)
+        }
+    }
+    
+    // MARK: - HTTP Status Handler
+    
+    private static func handleHTTPStatus(_ status: Int, message: String?) -> (code: AppErrorCode, key: String) {
+        switch status {
+        case 400:
+            return (code: .validationError, key: "errors.http.badRequest")
+        case 401:
+            return (code: .invalidCredential, key: "errors.http.unauthorized")
+        case 403:
+            return (code: .operationNotAllowed, key: "errors.http.forbidden")
+        case 404:
+            return (code: .entityNotFound, key: "errors.http.notFound")
+        case 409:
+            return (code: .entityAlreadyExists, key: "errors.http.conflict")
+        case 429:
+            return (code: .tooManyRequests, key: "errors.http.tooManyRequests")
+        case 500...599:
+            return (code: .internalError, key: "errors.http.serverError")
+        default:
+            return (code: .unknown, key: "errors.http.unknown")
+        }
+    }
+}

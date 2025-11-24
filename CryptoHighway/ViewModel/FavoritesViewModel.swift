@@ -54,7 +54,8 @@ final class FavoritesViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -83,7 +84,8 @@ final class FavoritesViewModel: ObservableObject {
                 self.isMutating = false
                 self.mutatingCoins.remove(coin)
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -114,7 +116,8 @@ final class FavoritesViewModel: ObservableObject {
                 self.isMutating = false
                 self.mutatingCoins.remove(coin)
                 if case .failure(let err) = completion {
-                    self.errorMessage = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.errorMessage = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
