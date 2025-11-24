@@ -128,7 +128,7 @@ func formatToShortNumber(_ num: Double) -> String {
     formatToShortNumber(String(Int(num)))
 }
 func formatToShortNumber(_ s: String?) -> String {
-    guard var raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
+    guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
           !raw.isEmpty else { return "0" }
 
     if raw.count > 1 && raw.hasPrefix("0") {

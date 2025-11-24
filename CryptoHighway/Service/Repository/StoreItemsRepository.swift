@@ -455,11 +455,11 @@ final class StoreItemsRepository {
                 }
                 return (items: merged, nextCursor: resp.cursor)
             }
-            .handleEvents { [weak self] _ in
+            .handleEvents(receiveRequest:  { [weak self] _ in
                 self?.queue.async {
                     _ = self?.isFetchingUserItemsNextPage.remove(key)
                 }
-            }
+            })
             .eraseToAnyPublisher()
     }
 

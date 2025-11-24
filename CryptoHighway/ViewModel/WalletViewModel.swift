@@ -70,7 +70,7 @@ final class WalletViewModel: ObservableObject {
                     print(errorMessage ?? "Unknown error")
                 }
             } receiveValue: { [weak self] response in
-                guard let self = self else {return}
+                guard self != nil else {return}
                 print(response.data)
             }
             .store(in: &cancellables)

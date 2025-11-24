@@ -482,7 +482,7 @@ final class StoreItemsViewModel: ObservableObject {
 //                    print(self.bidStoreError)
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else { return }
+                guard self != nil else { return }
                 if let userId = FirebaseAuthService.shared.currentUser?.uid {
                     StoreItemsRepository.shared.didPlaceBid(resp.data, for: userId)
                 }
