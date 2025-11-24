@@ -156,8 +156,6 @@ public final class BinanceViewModel: ObservableObject {
             let qStr = k["q"] as? String
         else { return }
 
-        let isClosed = (k["x"] as? Bool) ?? false
-
         let newCandle = Candle(
             openTime: openTimeMs / 1000.0,
             open: Double(oStr) ?? 0,

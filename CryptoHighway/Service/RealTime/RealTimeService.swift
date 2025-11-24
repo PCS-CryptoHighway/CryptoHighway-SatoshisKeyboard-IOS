@@ -24,7 +24,7 @@ private struct SubscribePayload: Codable {
 }
 
 private struct SubscribeMessage: Codable {
-    let type: String = "subscribe"
+    var type: String = "subscribe"
     let payload: SubscribePayload
 }
 

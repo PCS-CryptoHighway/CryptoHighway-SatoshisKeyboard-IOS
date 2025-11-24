@@ -48,7 +48,7 @@ final class LeaderBoardRepository {
             }
         }
         
-        queue.sync { isFetchingFirstPageKeys.insert(key) }
+        queue.sync { _ = isFetchingFirstPageKeys.insert(key) }
         
         return SessionManager.shared.accessTokenPublisher
             .flatMap { token in
@@ -98,7 +98,7 @@ final class LeaderBoardRepository {
             }
         }
         
-        queue.sync { isFetchingNextPageKeys.insert(key) }
+        queue.sync { _ = isFetchingNextPageKeys.insert(key) }
         
         return SessionManager.shared.accessTokenPublisher
             .flatMap { token in

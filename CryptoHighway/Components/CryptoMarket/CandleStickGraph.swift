@@ -272,7 +272,7 @@ private struct OverlayGestureView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let plot: CGRect = geo[proxy.plotAreaFrame]
+            let plot: CGRect = geo[proxy.plotFrame!]
 
             Rectangle()
                 .fill(.clear)
@@ -414,7 +414,6 @@ private struct OverlayGestureView: View {
         let window = domainEnd.timeIntervalSince(domainStart)
         let maxWindow: TimeInterval = defaultWindowSeconds(for: interval)
         let minWindow = maxWindow / 4.0
-        let clampedScale = max(0.2, min(scale, 5))
         var newWindow = window / scale
         newWindow = max(minWindow, min(newWindow, maxWindow))
 

@@ -110,7 +110,7 @@ final class CaravanTopupsRepository {
             }
         }
 
-        queue.sync { isFetchingPerCurrency.insert(normalized) }
+        queue.sync { _ = isFetchingPerCurrency.insert(normalized) }
 
         return FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
