@@ -235,3 +235,45 @@
 "Ready to explore the world of investing through simulation?" = "Ready to explore the world of investing through simulation?";
 "Get Started" = "Get Started";
 
+//Error Messages - Firebase Auth
+"errors.auth.emailAlreadyInUse" = "This email is already in use";
+"errros.auth.invalidEmail" = "Please enter a valid email address.";
+"errors.auth.weakPassword" = "Password is too weak. Please use at least 6 characters.";
+"errors.auth.userDisabled" = "This account has been disabled.";
+"errors.auth.userNotFound" = "No account found with this email.";
+"errors.auth.wrongPassword" = "Incorrect password. Please try again";
+"errors.auth.tooManyRequests" = "Too many attempts. Please try again later";
+"errors.auth.network" = "Network error. Check your connection and try again";
+"errors.auth.operationNotAllowed" = "Email/password sign-in is not enabled";
+"errors.auth.expiredActionCode" = "This verification code has expired";
+"errors.auth.invalidCredential" = "Your email or password is not correct! Please try again";
+"errors.auth.requiresRecentLogin" = "This operation requires recent authentication. Please login again";
+"errors.auth.unknown" = "An unexpected error occurred";
+
+//Error Messages - Backend API
+"errors.backend.unknown" = "An unknown error occurred";
+"errors.backend.entityNotFound" = "The requested resource was not found";
+"errors.backend.entityAlreadyExists" = "This resource already exists";
+"errors.backend.foreignKeyConstraintFailed" = "Cannot complete this operation due to related data";
+"errors.backend.validation" = "Please check your input and try again";
+"errors.backend.internal" = "An internal server error occurred";
+"errors.backend.expiredToken" = "Your session has expired. Please login again";
+"errors.backend.limitReached" = "You have reached the limit for this operation";
+
+//Error Messages - HTTP Status
+"errors.http.badRequest" = "Invalid request";
+"errors.http.unauthorized" = "Unauthorized. Please login again";
+"errors.http.forbidden" = "You don't have permission to perform this action";
+"errors.http.notFound" = "Resource not found";
+"errors.http.conflict" = "This resource already exists";
+"errors.http.tooManyRequests" = "Too many requests. Please try again later";
+"errors.http.serverError" = "Server error. Please try again later";
+"errors.http.unknown" = "An error occurred";
+
+//Error Messages - API
+"errors.api.invalidURL" = "Invalid URL";
+"errors.api.decoding" = "Unable to process server response";
+"errors.api.emptyResponse" = "Empty response from server";
+
+//Error Messages - General
+"errors.unknown" = "An unexpected error occurred";

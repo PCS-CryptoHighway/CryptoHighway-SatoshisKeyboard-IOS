@@ -39,7 +39,8 @@ final class UserViewModel: ObservableObject{
                 guard let self = self else {return}
                 self.isLoading = false
                 if case .failure(let error) = completion {
-                    self.errorMessage = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] wallet in
                 self?.wallet = wallet
@@ -64,7 +65,8 @@ final class UserViewModel: ObservableObject{
                 guard let self = self else { return }
                 self.isLoading = false
                 if case .failure(let error) = completion {
-                    self.errorMessage = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] items in
                 self?.userItems = items
@@ -88,7 +90,8 @@ final class UserViewModel: ObservableObject{
                 guard let self = self else {return}
                 self.isNotificationsLoading = false
                 if case .failure(let error) = completion {
-                    self.notificationsErrorMessage = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.notificationsErrorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] items in
                 self?.notificationsItems = items

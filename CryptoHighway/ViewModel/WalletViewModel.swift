@@ -35,7 +35,9 @@ final class WalletViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                     break
-                case .failure(let error): self.errorMessage = error.localizedDescription
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedMessage
                 }
             } receiveValue: { [weak self] response in
                 guard let self = self else {return}
@@ -63,7 +65,8 @@ final class WalletViewModel: ObservableObject {
                     onSuccess?()
                     break
                 case .failure(let error):
-                    self.errorMessage = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedMessage
                     print(errorMessage ?? "Unknown error")
                 }
             } receiveValue: { [weak self] response in

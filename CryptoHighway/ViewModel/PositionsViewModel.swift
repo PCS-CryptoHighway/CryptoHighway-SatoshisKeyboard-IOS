@@ -110,7 +110,8 @@ final class PositionsViewModel: ObservableObject {
                 self.setLoading(false, for: status)
                 
                 if case .failure(let error) = completion {
-                    self.getPositionsError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.getPositionsError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -166,7 +167,8 @@ final class PositionsViewModel: ObservableObject {
                 self.isLoadingMore = false
                 
                 if case .failure(let error) = completion {
-                    self.getPositionsError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.getPositionsError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -209,7 +211,8 @@ final class PositionsViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
-                    self.closePositionError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.closePositionError = appError.localizedMessage
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
@@ -247,7 +250,8 @@ final class PositionsViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
-                    self.addPositionError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.addPositionError = appError.localizedMessage
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)

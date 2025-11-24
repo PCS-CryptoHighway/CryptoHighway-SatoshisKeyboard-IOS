@@ -75,7 +75,8 @@ final class OrderViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingCreate = false
                 if case .failure(let apiErr) = completion {
-                    self.createError = apiErr.localizedDescription
+                    let appError = ErrorMapper.toAppError(apiErr)
+                    self.createError = appError.localizedMessage
                 } else {
                     // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()
@@ -117,7 +118,8 @@ final class OrderViewModel: ObservableObject {
                 guard let self else { return }
                 self.isRefreshing = false
                 if case .failure(let apiErr) = completion {
-                    self.getOrderError = apiErr.localizedDescription
+                    let appError = ErrorMapper.toAppError(apiErr)
+                    self.getOrderError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -165,7 +167,8 @@ final class OrderViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingMore = false
                 if case .failure(let apiErr) = completion {
-                    self.getOrderError = apiErr.localizedDescription
+                    let appError = ErrorMapper.toAppError(apiErr)
+                    self.getOrderError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -204,7 +207,8 @@ final class OrderViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
-                    self.cancelOrderError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.cancelOrderError = appError.localizedMessage
                 }
             } receiveValue: { _ in
             }
@@ -242,7 +246,8 @@ final class OrderViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
-                    self.editOrderError = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.editOrderError = appError.localizedMessage
                 }
             } receiveValue: { _ in
             }

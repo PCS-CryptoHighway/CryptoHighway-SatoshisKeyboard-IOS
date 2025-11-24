@@ -1,5 +1,5 @@
-import SwiftUI
 import Charts
+import SwiftUI
 
 // MARK: - Public Chart
 
@@ -38,27 +38,38 @@ struct PriceLineChart: View {
 
         // Önceden hesapla
         let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)
-        let yFormat: FloatingPointFormatStyle<Double> = priceNumberFormat(min: yMin, max: yMax)
-        let ticks: [Date] = fixedTicks(start: domainStart, end: domainEnd, count: 6)
+        let yFormat: FloatingPointFormatStyle<Double> = priceNumberFormat(
+            min: yMin,
+            max: yMax
+        )
+        let ticks: [Date] = fixedTicks(
+            start: domainStart,
+            end: domainEnd,
+            count: 6
+        )
         let domain: ClosedRange<Date> = domainStart...domainEnd
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
 
         return Group {
-            if items.count < 0{
+            if items.count < 0 {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(Color.colorBackgroundDark.opacity(0.6))
-                    .frame(width: normalizeWidth(360), height: normalizeHeight(260))
+                    .frame(
+                        width: normalizeWidth(360),
+                        height: normalizeHeight(260)
+                    )
             } else {
                 Chart {
                     seriesContent(items: items, yMin: yMin, pad: pad)
-                      inspectContent(items: items,
-                                     isInspecting: isInspecting,
-                                     hoveredIndex: hoveredIndex,
-                                     annotationAlignment: annotationAlignment,
-                                     xLabelFormat: xLabelFormat,
-                                     yFormat: yFormat,
-                                     annPos: annPos
-                      )
+                    inspectContent(
+                        items: items,
+                        isInspecting: isInspecting,
+                        hoveredIndex: hoveredIndex,
+                        annotationAlignment: annotationAlignment,
+                        xLabelFormat: xLabelFormat,
+                        yFormat: yFormat,
+                        annPos: annPos
+                    )
                 }
                 .chartXScale(domain: domain)
                 .chartYScale(domain: yDomain)
@@ -74,7 +85,10 @@ struct PriceLineChart: View {
                     }
                 }
                 .chartYAxis {
-                    AxisMarks(position: .trailing, values: .automatic(desiredCount: 6)) { v in
+                    AxisMarks(
+                        position: .trailing,
+                        values: .automatic(desiredCount: 6)
+                    ) { v in
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.colorTextDark)
                         if let val: Double = v.as(Double.self) {
@@ -85,24 +99,28 @@ struct PriceLineChart: View {
                     }
                 }
                 .chartOverlay { proxy in
-                    OverlayGestureView(proxy: proxy,
-                                       isInspecting: $isInspecting,
-                                       hoveredIndex: $hoveredIndex,
-                                       annotationAlignment: $annotationAlignment,
-                                       domainStart: $domainStart,
-                                       domainEnd: $domainEnd,
-                                       isLiveFollowing: $isLiveFollowing,
-                                       lastDragX: $lastDragX,
-                                       items: items,
-                                       dataBounds: binanceVM.candlesBounds,
-                                       interval: interval,
-                                       onAnnotationPositionChange: { pos in self.annPos = pos } 
+                    OverlayGestureView(
+                        proxy: proxy,
+                        isInspecting: $isInspecting,
+                        hoveredIndex: $hoveredIndex,
+                        annotationAlignment: $annotationAlignment,
+                        domainStart: $domainStart,
+                        domainEnd: $domainEnd,
+                        isLiveFollowing: $isLiveFollowing,
+                        lastDragX: $lastDragX,
+                        items: items,
+                        dataBounds: binanceVM.candlesBounds,
+                        interval: interval,
+                        onAnnotationPositionChange: { pos in self.annPos = pos }
                     )
                 }
                 .overlay(alignment: .topTrailing) {
                     if !isLiveFollowing {
                         Button {
-                            snapToLive(latest: items.last?.day, window: defaultWindow)
+                            snapToLive(
+                                latest: items.last?.day,
+                                window: defaultWindow
+                            )
                         } label: {
                             Text("LIVE")
                                 .font(.caption).bold()
@@ -114,9 +132,13 @@ struct PriceLineChart: View {
                 }
                 .frame(width: normalizeWidth(360), height: normalizeHeight(260))
                 .onChange(of: binanceVM.candles.count) { _, _ in
-                    guard isLiveFollowing, let last = items.last?.day else { return }
+                    guard isLiveFollowing, let last = items.last?.day else {
+                        return
+                    }
                     domainEnd = last
-                    domainStart = last.addingTimeInterval(-defaultWindowSeconds(for: interval))
+                    domainStart = last.addingTimeInterval(
+                        -defaultWindowSeconds(for: interval)
+                    )
                 }
                 .task(id: "\(symbol)|\(interval)|\(backfillLimit)") {
                     // reset
@@ -124,12 +146,16 @@ struct PriceLineChart: View {
                     isInspecting = false
                     isLiveFollowing = true
 
-                    binanceVM.start(symbol: symbol, interval: interval, backfillLimit: backfillLimit)
+                    binanceVM.start(
+                        symbol: symbol,
+                        interval: interval,
+                        backfillLimit: backfillLimit
+                    )
 
                     domainEnd = latest
                     domainStart = initialStart
                 }
-//                .onDisappear { binanceVM.stop() }
+                //                .onDisappear { binanceVM.stop() }
             }
         }
     }
@@ -143,13 +169,14 @@ struct PriceLineChart: View {
     }
 }
 
-
 // --- ChartContent helper'ları: (View değil!) ---
 
 @ChartContentBuilder
-private func seriesContent(items: [Candle],
-                           yMin: Double,
-                           pad: Double) -> some ChartContent {
+private func seriesContent(
+    items: [Candle],
+    yMin: Double,
+    pad: Double
+) -> some ChartContent {
     ForEach(items, id: \.openTime) { item in
         LineMark(
             x: .value("Time", item.day),
@@ -165,24 +192,34 @@ private func seriesContent(items: [Candle],
             yEnd: .value("Close", item.close)
         )
         .interpolationMethod(.catmullRom)
-        // İstersen gradient'e dönebilirsin; düz stil derleyiciyi rahatlatır
-        .foregroundStyle(Color.colorPrimary2.opacity(0.22))
+        .foregroundStyle(
+            LinearGradient(
+                colors: [
+                    Color.colorPrimary2.opacity(0.22),
+                    Color.colorPrimary2.opacity(0.01),
+                ],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+        )
     }
 }
 
 @ChartContentBuilder
-private func inspectContent(items: [Candle],
-                            isInspecting: Bool,
-                            hoveredIndex: Int?,
-                            annotationAlignment: Alignment,
-                            xLabelFormat: Date.FormatStyle,
-                            yFormat: FloatingPointFormatStyle<Double>,
-                            annPos: AnnotationPosition) -> some ChartContent {
+private func inspectContent(
+    items: [Candle],
+    isInspecting: Bool,
+    hoveredIndex: Int?,
+    annotationAlignment: Alignment,
+    xLabelFormat: Date.FormatStyle,
+    yFormat: FloatingPointFormatStyle<Double>,
+    annPos: AnnotationPosition
+) -> some ChartContent {
     if isInspecting, let i = hoveredIndex, i < items.count {
         let h = items[i]
 
         RuleMark(x: .value("Time", h.day))
-            .lineStyle(.init(lineWidth: 1, dash: [2,2]))
+            .lineStyle(.init(lineWidth: 1, dash: [2, 2]))
             .foregroundStyle(Color.colorTextDark.opacity(0.5))
 
         PointMark(
@@ -193,15 +230,21 @@ private func inspectContent(items: [Candle],
         .foregroundStyle(Color.colorPrimary1)
         .annotation(position: annPos, alignment: annotationAlignment) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(h.day, format: .dateTime.day().month(.twoDigits).year()) // 12-02-2025
+                Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025
                     .font(.caption).bold()
-                Text(h.close, format: yFormat) // close
+                Text(h.close, format: yFormat)  // close
                     .font(.caption)
-                Text("Volume: \(h.volume, format: .number.precision(.fractionLength(0...2)))") // volume
-                    .font(.caption2).opacity(0.85)
+                Text(
+                    "Volume: \(h.volume, format: .number.precision(.fractionLength(0...2)))"
+                )  // volume
+                .font(.caption2).opacity(0.85)
             }
             .padding(6)
-            .background(RoundedRectangle(cornerRadius: 6).foregroundStyle(.colorTextMutedDark2))
+            .background(
+                RoundedRectangle(cornerRadius: 6).foregroundStyle(
+                    .colorTextMutedDark2
+                )
+            )
         }
     }
 }
@@ -218,12 +261,13 @@ private struct OverlayGestureView: View {
     @Binding var domainEnd: Date
     @Binding var isLiveFollowing: Bool
     @Binding var lastDragX: CGFloat
-    @GestureState private var isPressing: Bool = false
+    @GestureState private var dragStartTime: Date? = nil
+    @State private var dragStartLocation: CGPoint = .zero
 
     let items: [Candle]
     let dataBounds: ClosedRange<Date>?
     let interval: String
-    
+
     var onAnnotationPositionChange: ((AnnotationPosition) -> Void)?
 
     var body: some View {
@@ -233,128 +277,170 @@ private struct OverlayGestureView: View {
             Rectangle()
                 .fill(.clear)
                 .contentShape(Rectangle())
-                .simultaneousGesture(
-                       LongPressGesture(minimumDuration: 0.25, maximumDistance: 10)
-                           .onEnded { _ in
-                               isInspecting = true
-                           }
-                   )
                 .gesture(
-                      DragGesture(minimumDistance: 0)
-                          .onChanged { drag in
-                              if isInspecting {
-                                  // === INSPECT ===
-                                  guard plot.contains(drag.location) else {
-                                      hoveredIndex = nil
-                                      return
-                                  }
-                                  if let date: Date = proxy.value(atX: drag.location.x),
-                                     let idx = nearestIndex(to: date, in: items) {
-                                      hoveredIndex = idx
-                                      let xPos = proxy.position(forX: items[idx].day) ?? drag.location.x
-                                      annotationAlignment = (xPos > plot.midX) ? .trailing : .leading
-                                      if let yPos = proxy.position(forY: items[idx].close) {
-                                             // Plot alanının üst yarısındaysa balonu alta, alt yarısındaysa üste koy
-                                             let isTopHalf = yPos < plot.midY
-                                             // annPos üst parent’ta: bir binding/closure ile yaz:
-                                             DispatchQueue.main.async {
-                                                 // küçük bir closure ekleyip dışarı aktaracağız (aşağıda)
-                                                 onAnnotationPositionChange?(isTopHalf ? .bottom : .top)
-                                             }
-                                         }
-                                  }
-                              } else {
-                                  // === PAN ===
-                                  // Küçük hareketleri yok say → long-press niyeti varken pan'ı tetikleme
-                                  let tiny = abs(drag.translation.width) < 6 && abs(drag.translation.height) < 6
-                                  guard !tiny else { return }
+                    DragGesture(minimumDistance: 0)
+                        .onChanged { drag in
+                            // İlk dokunuş - zamanı ve konumu kaydet
+                            if dragStartTime == nil {
+                                dragStartLocation = drag.startLocation
+                            }
+                            
+                            // Kullanıcı ne kadar süre basılı tutuyor?
+                            let pressDuration = Date().timeIntervalSince(dragStartTime ?? Date())
+                            
+                            // Başlangıçtan ne kadar hareket etti?
+                            let totalMovement = sqrt(
+                                pow(drag.location.x - dragStartLocation.x, 2) +
+                                pow(drag.location.y - dragStartLocation.y, 2)
+                            )
+                            
+                            // Long press koşulu: 0.4+ saniye basılı VE az hareket (<15px)
+                            let isLongPress = pressDuration >= 0.4 && totalMovement < 15
+                            
+                            if isLongPress || isInspecting {
+                                // === INSPECT MODE ===
+                                if !isInspecting {
+                                    isInspecting = true
+                                }
+                                
+                                guard plot.contains(drag.location) else {
+                                    hoveredIndex = nil
+                                    return
+                                }
+                                
+                                if let date: Date = proxy.value(atX: drag.location.x),
+                                   let idx = nearestIndex(to: date, in: items)
+                                {
+                                    hoveredIndex = idx
+                                    let xPos = proxy.position(forX: items[idx].day) ?? drag.location.x
+                                    annotationAlignment = (xPos > plot.midX) ? .trailing : .leading
+                                    
+                                    if let yPos = proxy.position(forY: items[idx].close) {
+                                        let isTopHalf = yPos < plot.midY
+                                        onAnnotationPositionChange?(isTopHalf ? .bottom : .top)
+                                    }
+                                }
+                            } else {
+                                // === PAN MODE (normal kaydırma) ===
+                                let tiny =
+                                    abs(drag.translation.width) < 6
+                                    && abs(drag.translation.height) < 6
+                                guard !tiny else { return }
 
-                                  let width: CGFloat = max(plot.width, 1)
-                                  let windowSec: TimeInterval = domainEnd.timeIntervalSince(domainStart)
-                                  let secPerPoint: TimeInterval = windowSec / Double(width)
-                                  let dx: CGFloat = (drag.translation.width - lastDragX)
-                                  lastDragX = drag.translation.width
-                                  shiftDomain(bySeconds: -Double(dx) * secPerPoint, dataBounds: dataBounds)
-                              }
-                          }
-                          .onEnded { _ in
-                              hoveredIndex = nil
-                              lastDragX = 0
-                              // Parmağı kaldırınca inspect kapansın
-                              isInspecting = false
-                              isLiveFollowing = nearRightEdge(latest: items.last?.day, end: domainEnd)
-                          }
-                  )
+                                let width: CGFloat = max(plot.width, 1)
+                                let windowSec: TimeInterval =
+                                    domainEnd.timeIntervalSince(domainStart)
+                                let secPerPoint: TimeInterval =
+                                    windowSec / Double(width)
+                                let dx: CGFloat =
+                                    (drag.translation.width - lastDragX)
+                                lastDragX = drag.translation.width
+                                shiftDomain(
+                                    bySeconds: -Double(dx) * secPerPoint,
+                                    dataBounds: dataBounds
+                                )
+                            }
+                        }
+                        .updating($dragStartTime) { _, state, _ in
+                            if state == nil {
+                                state = Date()
+                            }
+                        }
+                        .onEnded { _ in
+                            hoveredIndex = nil
+                            lastDragX = 0
+                            isInspecting = false
+                            isLiveFollowing = nearRightEdge(
+                                latest: items.last?.day,
+                                end: domainEnd
+                            )
+                        }
+                )
                 .simultaneousGesture(
-                        MagnificationGesture()
-                            .onChanged { scale in
-                                zoomDomain(scale: scale,
-                                           anchor: plot.midX,
-                                           proxy: proxy,
-                                           plot: plot,
-                                           dataBounds: dataBounds)
-                            }
-                            .onEnded { _ in
-                                isLiveFollowing = nearRightEdge(latest: items.last?.day, end: domainEnd)
-                            }
-                    )
+                    MagnificationGesture()
+                        .onChanged { scale in
+                            guard !isInspecting else { return }
+                            zoomDomain(
+                                scale: scale,
+                                anchor: plot.midX,
+                                proxy: proxy,
+                                plot: plot,
+                                dataBounds: dataBounds
+                            )
+                        }
+                        .onEnded { _ in
+                            isLiveFollowing = nearRightEdge(
+                                latest: items.last?.day,
+                                end: domainEnd
+                            )
+                        }
+                )
         }
     }
 
     // MARK: - Domain helpers (burada local kopyaları var)
 
-    private func shiftDomain(bySeconds delta: TimeInterval, dataBounds: ClosedRange<Date>?) {
+    private func shiftDomain(
+        bySeconds delta: TimeInterval,
+        dataBounds: ClosedRange<Date>?
+    ) {
         var start = domainStart.addingTimeInterval(delta)
-        var end   = domainEnd.addingTimeInterval(delta)
+        var end = domainEnd.addingTimeInterval(delta)
 
         if let b = dataBounds {
             if start < b.lowerBound {
                 let diff = b.lowerBound.timeIntervalSince(start)
-                start.addTimeInterval(diff); end.addTimeInterval(diff)
+                start.addTimeInterval(diff)
+                end.addTimeInterval(diff)
             }
             if end > b.upperBound {
                 let diff = end.timeIntervalSince(b.upperBound)
-                start.addTimeInterval(-diff); end.addTimeInterval(-diff)
+                start.addTimeInterval(-diff)
+                end.addTimeInterval(-diff)
             }
         }
         domainStart = start
-        domainEnd   = end
+        domainEnd = end
         isLiveFollowing = false
     }
 
-    private func zoomDomain(scale: CGFloat,
-                            anchor: CGFloat,
-                            proxy: ChartProxy,
-                            plot: CGRect,
-                            dataBounds: ClosedRange<Date>?) {
+    private func zoomDomain(
+        scale: CGFloat,
+        anchor: CGFloat,
+        proxy: ChartProxy,
+        plot: CGRect,
+        dataBounds: ClosedRange<Date>?
+    ) {
         let window = domainEnd.timeIntervalSince(domainStart)
         let maxWindow: TimeInterval = defaultWindowSeconds(for: interval)
         let minWindow = maxWindow / 4.0
         let clampedScale = max(0.2, min(scale, 5))
         var newWindow = window / scale
         newWindow = max(minWindow, min(newWindow, maxWindow))
-        
+
         if newWindow == window {
-                 return // Değişiklik yoksa veya sınıra takıldıysa çık
-            }
+            return  // Değişiklik yoksa veya sınıra takıldıysa çık
+        }
 
         let anchorDate: Date = (proxy.value(atX: anchor) as Date?) ?? domainEnd
         let half = newWindow / 2
         var start = anchorDate.addingTimeInterval(-half)
-        var end   = anchorDate.addingTimeInterval(+half)
+        var end = anchorDate.addingTimeInterval(+half)
 
         if let b = dataBounds {
             if start < b.lowerBound {
                 let diff = b.lowerBound.timeIntervalSince(start)
-                start.addTimeInterval(diff); end.addTimeInterval(diff)
+                start.addTimeInterval(diff)
+                end.addTimeInterval(diff)
             }
             if end > b.upperBound {
                 let diff = end.timeIntervalSince(b.upperBound)
-                start.addTimeInterval(-diff); end.addTimeInterval(-diff)
+                start.addTimeInterval(-diff)
+                end.addTimeInterval(-diff)
             }
         }
         domainStart = start
-        domainEnd   = end
+        domainEnd = end
     }
 
     private func nearRightEdge(latest: Date?, end: Date) -> Bool {
@@ -367,15 +453,18 @@ private struct OverlayGestureView: View {
 
 private func nearestIndex(to date: Date, in series: [Candle]) -> Int? {
     guard !series.isEmpty else { return nil }
-    var lo = 0, hi = series.count
+    var lo = 0
+    var hi = series.count
     while lo < hi {
         let mid = (lo + hi) >> 1
         if series[mid].day < date { lo = mid + 1 } else { hi = mid }
     }
     if lo == 0 { return 0 }
     if lo == series.count { return series.count - 1 }
-    let a = series[lo-1], b = series[lo]
-    return abs(a.day.timeIntervalSince(date)) <= abs(b.day.timeIntervalSince(date)) ? (lo-1) : lo
+    let a = series[lo - 1]
+    let b = series[lo]
+    return abs(a.day.timeIntervalSince(date))
+        <= abs(b.day.timeIntervalSince(date)) ? (lo - 1) : lo
 }
 
 private func fixedTicks(start: Date, end: Date, count: Int = 6) -> [Date] {
@@ -387,59 +476,63 @@ private func fixedTicks(start: Date, end: Date, count: Int = 6) -> [Date] {
 
 private func defaultWindowSeconds(for interval: String) -> TimeInterval {
     switch interval {
-    case "1s":  return 15
-    case "1m":  return 30*60
-    case "3m":  return 90*60
-    case "5m":  return 150*60
-    case "30m": return 15*60*60
-    case "1h":  return 2*24*60*60
-    case "2h":  return 4*24*60*60
-    case "6h":  return 12*24*60*60
-    case "8h":  return 16*24*60*60
-    case "12h": return 24*24*60*60
-    case "3d":  return 3*24*24*60*60
-    case "1w":  return 4*24*24*60*60
-    case "1M":  return 16*24*24*60*60
-    default:    return 5*60
+    case "1s": return 15
+    case "1m": return 30 * 60
+    case "3m": return 90 * 60
+    case "5m": return 150 * 60
+    case "30m": return 15 * 60 * 60
+    case "1h": return 2 * 24 * 60 * 60
+    case "2h": return 4 * 24 * 60 * 60
+    case "6h": return 12 * 24 * 60 * 60
+    case "8h": return 16 * 24 * 60 * 60
+    case "12h": return 24 * 24 * 60 * 60
+    case "3d": return 3 * 24 * 24 * 60 * 60
+    case "1w": return 4 * 24 * 24 * 60 * 60
+    case "1M": return 16 * 24 * 24 * 60 * 60
+    default: return 5 * 60
     }
 }
 
-private func priceNumberFormat(min: Double, max: Double) -> FloatingPointFormatStyle<Double> {
-    .number.precision(.fractionLength(priceFractionDigits(min: min, max: max))).grouping(.never)
+private func priceNumberFormat(min: Double, max: Double)
+    -> FloatingPointFormatStyle<Double>
+{
+    .number.precision(.fractionLength(priceFractionDigits(min: min, max: max)))
+        .grouping(.never)
 }
 
 private func priceFractionDigits(min: Double, max: Double) -> Int {
     if max < 0.0001 { return 8 }
-    if max < 0.01   { return 6 }
-    if max < 1      { return 4 }
+    if max < 0.01 { return 6 }
+    if max < 1 { return 4 }
     return 4
 }
 
-private extension Date.FormatStyle {
-    static var HHmm24: Date.FormatStyle {
+extension Date.FormatStyle {
+    fileprivate static var HHmm24: Date.FormatStyle {
         .dateTime.hour(.twoDigits(amPM: .omitted)).minute(.twoDigits)
     }
-    static var ddMMM: Date.FormatStyle {
+    fileprivate static var ddMMM: Date.FormatStyle {
         .dateTime.day().month(.abbreviated)
     }
-    static var MMMYYYY: Date.FormatStyle {
+    fileprivate static var MMMYYYY: Date.FormatStyle {
         .dateTime.month(.abbreviated).year()
     }
 }
 
 private func labelFormat(for interval: String) -> Date.FormatStyle {
     switch interval {
-    case "1s","1m","3m","5m","30m": return .HHmm24
-    case "1h","2h","6h","8h","12h": return .ddMMM
-    case "3d","1w":                 return .ddMMM
-    case "1M":                      return .MMMYYYY
-    default:                        return .HHmm24
+    case "1s", "1m", "3m", "5m", "30m": return .HHmm24
+    case "1h", "2h", "6h", "8h", "12h": return .ddMMM
+    case "3d", "1w": return .ddMMM
+    case "1M": return .MMMYYYY
+    default: return .HHmm24
     }
 }
 
-private extension BinanceViewModel {
-    var candlesBounds: ClosedRange<Date>? {
-        guard let f = candles.first?.day, let l = candles.last?.day, f <= l else { return nil }
+extension BinanceViewModel {
+    fileprivate var candlesBounds: ClosedRange<Date>? {
+        guard let f = candles.first?.day, let l = candles.last?.day, f <= l
+        else { return nil }
         return f...l
     }
 }

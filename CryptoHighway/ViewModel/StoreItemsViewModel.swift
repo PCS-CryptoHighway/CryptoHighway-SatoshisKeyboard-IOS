@@ -101,7 +101,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingUserStoreBidsFirstPage = false
                 if case .failure(let err) = completion {
-                    self.userStoreBidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userStoreBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -131,7 +132,8 @@ final class StoreItemsViewModel: ObservableObject {
                 self.isLoadingUserStoreBidsMore = false
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserStoreBids = false
-                    self.userStoreBidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userStoreBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -175,7 +177,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingUserItemsBidsFirstPage = false
                 if case .failure(let err) = completion {
-                    self.userItemsBidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userItemsBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -205,7 +208,8 @@ final class StoreItemsViewModel: ObservableObject {
                 self.isLoadingUserItemsBidsMore = false
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserItemsBids = false
-                    self.userItemsBidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userItemsBidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -249,7 +253,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingUserItemsFirstPage = false
                 if case .failure(let err) = completion {
-                    self.userItemsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userItemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -279,7 +284,8 @@ final class StoreItemsViewModel: ObservableObject {
                 self.isLoadingUserItemsMore = false
                 if case .failure(let err) = completion {
                     self.canLoadMoreUserItems = false
-                    self.userItemsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.userItemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -312,7 +318,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingFirstPage = false
                 if case .failure(let err) = completion {
-                    self.itemsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.itemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -338,7 +345,8 @@ final class StoreItemsViewModel: ObservableObject {
                 if case .failure(let err) = completion {
                     // noMorePages dahil
                     self.canLoadMore = false
-                    self.itemsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.itemsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -375,7 +383,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingBidsFirstPage = false
                 if case .failure(let err) = completion {
-                    self.bidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.bidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -405,7 +414,8 @@ final class StoreItemsViewModel: ObservableObject {
                 self.isLoadingBidsMore = false
                 if case .failure(let err) = completion {
                     self.canLoadMoreBids = false
-                    self.bidsError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.bidsError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] output in
                 guard let self else { return }
@@ -443,7 +453,8 @@ final class StoreItemsViewModel: ObservableObject {
                     self.items.removeAll { $0.id == id }
                     onSuccess?()
                 case .failure(let err):
-                    self.buyStoreError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.buyStoreError = appError.localizedMessage
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
@@ -466,7 +477,8 @@ final class StoreItemsViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                 case .failure(let err):
-                    self.bidStoreError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.bidStoreError = appError.localizedMessage
 //                    print(self.bidStoreError)
                 }
             } receiveValue: { [weak self] resp in
@@ -498,7 +510,8 @@ final class StoreItemsViewModel: ObservableObject {
                     self.userStoreItems.removeAll { $0.id == id }
                     onSuccess?()
                 case .failure(let err):
-                    self.deleteStoreItemError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.deleteStoreItemError = appError.localizedMessage
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
@@ -531,7 +544,9 @@ final class StoreItemsViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                 case .failure(let err):
-                    self.createStoreItemError = err.localizedDescription
+                    let appError = ErrorMapper.toAppError(err)
+                    self.createStoreItemError = appError.localizedMessage
+                    print(createStoreItemError)
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
@@ -574,7 +589,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else {return}
                 self.isAcceptingBid = false
                 if case .failure(let error) = completion {
-                    self.acceptBidError = "Failed to accept bid: \(error.localizedDescription)"
+                    let appError = ErrorMapper.toAppError(error)
+                    self.acceptBidError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }
@@ -607,7 +623,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else {return}
                 self.isRejectingBid = false
                 if case .failure(let error) = completion {
-                    self.rejectBidError = "Failed to reject bid: \(error.localizedDescription)"
+                    let appError = ErrorMapper.toAppError(error)
+                    self.rejectBidError = appError.localizedMessage
                 } else {
                     onSuccess?()
                 }

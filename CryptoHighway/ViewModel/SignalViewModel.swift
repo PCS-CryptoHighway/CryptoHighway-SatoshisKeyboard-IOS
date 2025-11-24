@@ -27,7 +27,9 @@ final class SignalViewModel: ObservableObject {
                 switch completion {
                 case .finished:
                     onSuccess?()
-                case .failure(let error): self.signalError = error.localizedDescription
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.signalError = appError.localizedMessage
                 }
             } receiveValue: { [weak self] resp in
                 self?.signalData = resp
