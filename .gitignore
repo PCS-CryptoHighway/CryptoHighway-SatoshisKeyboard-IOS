@@ -1,0 +1,70 @@
+//
+//  .gitignore
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 24.11.2025.
+//
+
+# Xcode
+DerivedData/
+build/
+*.xcworkspace/xcuserdata/
+xcuserdata/
+*.xcuserstate
+*.xccheckout
+*.xcscmblueprint
+
+# Swift Package Manager
+.build/
+Package.resolved
+
+# CocoaPods
+Pods/
+Podfile.lock
+
+# Carthage
+Carthage/Build/
+
+# SwiftPM binary artifacts
+Artifacts/
+
+# iOS build artifacts
+*.ipa
+*.dSYM.zip
+*.dSYM
+
+# Logs
+*.log
+
+# Fastlane
+fastlane/report.xml
+fastlane/preview.html
+fastlane/screenshots
+fastlane/test_output
+
+# Mac OS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Thumbnails
+._*
+
+# Unity stuff (in case your RN-Unity integration writes)
+Library/
+Temp/
+Obj/
+Logs/
+UserSettings/
+
+# Bundler / Ruby
+.bundle/
+vendor/
+
+# Ignore SwiftPM / Xcode index
+index/
+.swiftpm/xcode/package.xcworkspace/xcuserdata/
+
+# CryptoHighway custom ignores
+.env
+.env.*
