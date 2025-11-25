@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct AnimatedStoryPages: View {
-    @State private var storyStep = 0
+    @Binding var storyStep: Int
     var body: some View {
         
         VStack {
@@ -53,16 +53,10 @@ struct AnimatedStoryPages: View {
                 }
             }
         }
-        
-//        if (storyStep == 4){
-//            CustomButton(title: "Continue", bgColor: .colorPrimary1, textColor: .colorSurfaceDark) {
-//                //MARK: Next Page
-//            }
-//            .padding(.top, normalizeHeight(22))
-//        }
     }
 }
 
 #Preview {
-    AnimatedStoryPages()
+    @Previewable @State var storyStep = 0
+    AnimatedStoryPages(storyStep: $storyStep)
 }

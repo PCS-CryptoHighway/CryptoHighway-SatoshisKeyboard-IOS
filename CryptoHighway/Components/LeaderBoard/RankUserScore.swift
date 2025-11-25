@@ -10,6 +10,7 @@ import SwiftUI
 struct RankUserScore: View {
     var rank: Int = 1
     var username: String = "The Reader"
+    var avatarUrl: String = "human_1"
     var score: String = "120,2500"
 
     private var rankImageName: String {
@@ -32,11 +33,8 @@ struct RankUserScore: View {
 
             Spacer()
 
-            Avatar(
-                imageName: "human_1",
-                width: normalizeWidth(14),
-                height: normalizeWidth(14)
-            )
+            CustomAsyncImage(imageName: avatarUrl)
+            
             Text(username)
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)

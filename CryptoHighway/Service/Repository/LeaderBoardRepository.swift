@@ -26,11 +26,12 @@ final class LeaderBoardRepository {
     // MARK: - Public API
     /// İlk sayfa (forceRefresh mevcut cachi yok sayar)
     func fetchFirstPage(
+        title: String,
         limit: Int = 20,
         queries: [String]?,
         forceRefresh: Bool = false
     ) -> AnyPublisher<(items: [LeaderBoardData], nextCursor: String?), Error> {
-        let key = Self.buildQueryKey(from: queries)
+        let key = Self.buildQueryKey(title: title, queries: queries)
         
         // Cache varsa ve tazeyse
         if !forceRefresh, let c = queue.sync(execute: { cache[key] }), !c.isExpired {
@@ -53,6 +54,7 @@ final class LeaderBoardRepository {
         return SessionManager.shared.accessTokenPublisher
             .flatMap { token in
                 LeaderBoardsService.shared.getLeaderBoard(
+                    title: title,
                     limit: limit,
                     cursor: nil,
                     queries: queries,
@@ -79,10 +81,11 @@ final class LeaderBoardRepository {
     
     /// Sonraki sayfa
     func fetchNextPage(
+        title: String,
         limit: Int = 20,
         queries: [String]?
     ) -> AnyPublisher<(items: [LeaderBoardData], nextCursor: String?), Error> {
-        let key = Self.buildQueryKey(from: queries)
+        let key = Self.buildQueryKey(title: title, queries: queries)
         
         let cursor = queue.sync { cache[key]?.nextCursor }
         guard let cursor, !cursor.isEmpty else {
@@ -103,6 +106,7 @@ final class LeaderBoardRepository {
         return SessionManager.shared.accessTokenPublisher
             .flatMap { token in
                 LeaderBoardsService.shared.getLeaderBoard(
+                    title: title,
                     limit: limit,
                     cursor: cursor,
                     queries: queries,
@@ -133,8 +137,8 @@ final class LeaderBoardRepository {
     }
     
     /// Belirli query set’i için cache temizle
-    func invalidate(queries: [String]?) {
-        let key = Self.buildQueryKey(from: queries)
+    func invalidate(title: String, queries: [String]?) {
+        let key = Self.buildQueryKey(title: title, queries: queries)
         queue.async { self.cache[key] = nil }
     }
     
@@ -157,13 +161,14 @@ final class LeaderBoardRepository {
         }
     }
     
-    private static func buildQueryKey(from queries: [String]?) -> String {
-        // Stabil anahtar: boşları at, kırp, sırala, birleştir
+    private static func buildQueryKey(title: String, queries: [String]?) -> String {
+        // Title'ı da key'e dahil et
         let cleaned = (queries ?? [])
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }
             .sorted()
-        return cleaned.isEmpty ? "__none__" : cleaned.joined(separator: "&")
+        let queryPart = cleaned.isEmpty ? "__none__" : cleaned.joined(separator: "&")
+        return "\(title)|\(queryPart)"
     }
     
     private static func dedup<T, K: Hashable>(_ items: [T], by keyPath: KeyPath<T, K>) -> [T] {

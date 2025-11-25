@@ -8,14 +8,16 @@ final class LeaderBoardViewModel: ObservableObject {
     @Published var canLoadMore = true
     @Published var errorMessage: String?
     
+    private var title: String = "market"  // Default
     private var queries: [String]? = nil
     private var cancellables = Set<AnyCancellable>()
     
     // MARK: - Public API
     
     /// Filtreleri dışarıdan ver; otomatik yeniler
-    func setQueries(_ newQueries: [String]?) {
-        self.queries = newQueries
+    func setFilters(title: String, queries: [String]?) {
+        self.title = title
+        self.queries = queries
         refresh()
     }
     
@@ -25,7 +27,7 @@ final class LeaderBoardViewModel: ObservableObject {
         errorMessage = nil
         isLoadingFirstPage = true
         
-        LeaderBoardRepository.shared.fetchFirstPage(limit: limit, queries: queries, forceRefresh: forceRefresh)
+        LeaderBoardRepository.shared.fetchFirstPage(title: title, limit: limit, queries: queries, forceRefresh: forceRefresh)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
@@ -48,7 +50,7 @@ final class LeaderBoardViewModel: ObservableObject {
         errorMessage = nil
         isLoadingMore = true
         
-        LeaderBoardRepository.shared.fetchNextPage(limit: limit, queries: queries)
+        LeaderBoardRepository.shared.fetchNextPage(title: title, limit: limit, queries: queries)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
@@ -73,7 +75,7 @@ final class LeaderBoardViewModel: ObservableObject {
     
     /// Pull-to-refresh vb.
     func refresh(limit: Int = 20) {
-        LeaderBoardRepository.shared.invalidate(queries: queries)
+        LeaderBoardRepository.shared.invalidate(title: title, queries: queries)
         loadFirstPage(forceRefresh: true, limit: limit)
     }
     

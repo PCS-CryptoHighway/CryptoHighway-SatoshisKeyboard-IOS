@@ -44,7 +44,8 @@ struct TradesList: View {
                     TradesCard(
                         coinName: position.symbol,
                         leverage: position.leverage,
-                        side: position.side,
+                        side: position.side == "LONG" ? "Bull" : "Bear",
+                        sideColor: position.side == "LONG" ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,

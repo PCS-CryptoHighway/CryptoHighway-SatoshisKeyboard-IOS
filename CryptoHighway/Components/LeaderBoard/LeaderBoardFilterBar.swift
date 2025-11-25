@@ -11,24 +11,91 @@ struct LeaderBoardFilterBar: View {
     // ExpandablePicker hâlâ senin component’in
     private var periodOptions: [PickerOption] {
         [
-            .init(title: LBPeriod.daily.rawValue,   action: { period = .daily;   silkroadIconVisibility = false; cryptoIconVisibility = false; onChanged() }),
-            .init(title: LBPeriod.weekly.rawValue,  action: { period = .weekly;  silkroadIconVisibility = false; cryptoIconVisibility = false; onChanged() }),
-            .init(title: LBPeriod.monthly.rawValue, action: { period = .monthly; silkroadIconVisibility = false; cryptoIconVisibility = false; onChanged() }),
+            .init(
+                title: LBPeriod.daily.rawValue,
+                action: {
+                    period = .daily
+                    silkroadIconVisibility = false
+                    cryptoIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBPeriod.weekly.rawValue,
+                action: {
+                    period = .weekly
+                    silkroadIconVisibility = false
+                    cryptoIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBPeriod.monthly.rawValue,
+                action: {
+                    period = .monthly
+                    silkroadIconVisibility = false
+                    cryptoIconVisibility = false
+                    onChanged()
+                }
+            ),
         ]
     }
 
     private var cryptoModuleOptions: [PickerOption] {
         [
-            .init(title: LBModule.cryptoMarket.rawValue, action: { module = .cryptoMarket; cryptoIconVisibility = false; onChanged() })
+            .init(
+                title: LBModule.cryptoMarket.rawValue,
+                action: {
+                    module = .cryptoMarket
+                    cryptoIconVisibility = false
+                    onChanged()
+                }
+            )
         ]
     }
 
     private var silkroadModuleOptions: [PickerOption] {
         [
-            .init(title: LBModule.mineRift.rawValue,   action: { module = .mineRift;   silkroadIconVisibility = false; onChanged() }),
-            .init(title: LBModule.fightArena.rawValue, action: { module = .fightArena; silkroadIconVisibility = false; onChanged() }),
-            .init(title: LBModule.mergeFall.rawValue,  action: { module = .mergeFall;  silkroadIconVisibility = false; onChanged() }),
-            .init(title: LBModule.market.rawValue,     action: { module = .market;     silkroadIconVisibility = false; onChanged() }),
+            .init(
+                title: LBModule.mineRift.rawValue,
+                action: {
+                    module = .mineRift
+                    silkroadIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBModule.fightArena.rawValue,
+                action: {
+                    module = .fightArena
+                    silkroadIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBModule.mergeFall.rawValue,
+                action: {
+                    module = .mergeFall
+                    silkroadIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBModule.market.rawValue,
+                action: {
+                    module = .market
+                    silkroadIconVisibility = false
+                    onChanged()
+                }
+            ),
+            .init(
+                title: LBModule.wallet.rawValue,
+                action: {
+                    module = .wallet
+                    silkroadIconVisibility = false
+                    onChanged()
+                }
+            ),
         ]
     }
 
@@ -45,7 +112,8 @@ struct LeaderBoardFilterBar: View {
                 title: module.rawValue,
                 iconName: "DiamondsFour",
                 iconVisibility: $cryptoIconVisibility,
-                options: sourceIsCrypto ? cryptoModuleOptions : silkroadModuleOptions
+                options: sourceIsCrypto
+                    ? cryptoModuleOptions : silkroadModuleOptions
             )
 
             Spacer()
@@ -60,7 +128,9 @@ struct LeaderBoardFilterBar: View {
                 .overlay(alignment: .bottom) {
                     Rectangle()
                         .frame(height: 1)
-                        .foregroundStyle(sourceIsCrypto ? .colorPrimary2 : .colorPrimary1)
+                        .foregroundStyle(
+                            sourceIsCrypto ? .colorPrimary2 : .colorPrimary1
+                        )
                 }
         }
         .padding(.top, normalizeHeight(16))

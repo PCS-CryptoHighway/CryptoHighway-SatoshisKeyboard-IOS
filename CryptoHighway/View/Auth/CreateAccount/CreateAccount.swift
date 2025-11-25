@@ -9,6 +9,7 @@ import SwiftUI
 
 struct CreateAccount: View {
     @EnvironmentObject private var router: AuthFlowRouter
+    @StateObject private var authVM =  AuthViewModel()
     
     @State private var name: String = ""
     @State private var email: String = ""
@@ -58,7 +59,9 @@ struct CreateAccount: View {
                         appleAction: {
 //                            router.onSignInWithApple()
                         }, googleAction: {
-//                            router.onSignInWithGoogle()
+                            authVM.handleGoogleSignIn(router: router) {
+                                router.onSignedIn()
+                            }
                         })
                     .padding(.top, normalizeHeight(26))
                     

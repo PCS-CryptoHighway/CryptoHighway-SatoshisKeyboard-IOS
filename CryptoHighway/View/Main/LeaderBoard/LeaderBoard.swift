@@ -10,7 +10,7 @@ struct LeaderBoard: View {
     init(source: MainTabView.SuiteMode) {
         self.source = source
         _period = State(initialValue: .daily)
-        _module = State(initialValue: source == .crypto ? .cryptoMarket : .mineRift)
+        _module = State(initialValue: source == .crypto ? .cryptoMarket : .market)
     }
 
     // UI state
@@ -21,12 +21,12 @@ struct LeaderBoard: View {
     @State private var didBootstrap = false
 
     private func applyFilters() {
-        let qs = LeaderBoardQueryBuilder.buildQueries(
+        let result = LeaderBoardQueryBuilder.buildQueries(
             sourceIsCrypto: (source == .crypto),
             period: period,
             module: module
         )
-        leaderBoardVM.setQueries(qs)
+        leaderBoardVM.setFilters(title: result.title, queries: result.queries)
     }
 
     var body: some View {

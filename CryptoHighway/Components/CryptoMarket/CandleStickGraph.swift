@@ -87,7 +87,7 @@ struct PriceLineChart: View {
                 .chartYAxis {
                     AxisMarks(
                         position: .trailing,
-                        values: .automatic(desiredCount: 6)
+                        values: .automatic
                     ) { v in
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.colorTextDark)
@@ -503,7 +503,7 @@ private func priceFractionDigits(min: Double, max: Double) -> Int {
     if max < 0.0001 { return 8 }
     if max < 0.01 { return 6 }
     if max < 1 { return 4 }
-    return 4
+    return 2
 }
 
 extension Date.FormatStyle {

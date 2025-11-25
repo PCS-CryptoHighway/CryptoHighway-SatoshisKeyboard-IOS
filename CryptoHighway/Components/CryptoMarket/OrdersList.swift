@@ -52,6 +52,7 @@ struct OrdersList: View {
                         leverage: order
                             .leverage,
                         side: order.side == "LONG" ? "Bull" : "Bear",
+                        sideColor: order.side == "LONG" ? .colorPrimary1 : .colorError,
                         sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),
                         limitPrice: formattedPrice(order.price),

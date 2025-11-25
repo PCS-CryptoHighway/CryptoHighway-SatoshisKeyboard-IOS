@@ -82,6 +82,21 @@ struct SignIn: View {
                     VStack(spacing: normalizeHeight(16)) {
                         SignInWithButton(iconName: "google", title: "Sign In With Google") {
                             //MARK: Sign In With Google
+                            Task {
+                                let success = await vm.signInWithGoogle()
+                                if success {
+                                    vm.getAuthUser { 
+                                        router.onSignedIn()
+                                    }onError: { _ in
+                                        if let email = FirebaseAuthService.shared.currentUser?.email {
+                                            SessionManager.shared.markEmailAsVerified(email: email)
+                                            router.createEmail = email
+                                            router.createName = FirebaseAuthService.shared.currentUser?.displayName ?? ""
+                                        }
+                                        router.pushStoryPages()
+                                    }
+                                }
+                            }
                         }
                         .padding(.top, normalizeHeight(38))
                         
