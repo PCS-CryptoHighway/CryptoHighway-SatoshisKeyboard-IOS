@@ -60,6 +60,7 @@ final class SessionManager: ObservableObject {
             print("Sign out failed:", error)
         }
         // addStateDidChangeListener zaten phase'i güncelleyecek
+        phase = .signedOut
         RealTimeCenter.shared.disconnect()
     }
 
@@ -153,7 +154,13 @@ final class SessionManager: ObservableObject {
                 let email = u.email ?? ""
                 // Hem Firebase hem custom backend verification kontrol et
                 if u.isEmailVerified || self.isEmailVerified(for: email) {
-                    self.phase = .signedIn(user: u)
+                    self.checkBackendUser(uid: u.uid) { exist in
+                        if exist {
+                            self.phase = .signedIn(user: u)
+                        }else{
+                            self.phase = .signingUp
+                        }
+                    }
                 } else {
                     self.phase = .needsEmailVerify(email: email)
                 }
@@ -204,4 +211,23 @@ final class SessionManager: ObservableObject {
             }
         }
     }
+    
+    private func checkBackendUser(uid: String, completion: @escaping (Bool) -> Void) {
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                AuthService.shared.getAuthUser(userId: uid, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .sink { result in
+                if case .failure = result {
+                    completion(false) // Backend'de user yok
+                }
+            } receiveValue: { _ in
+                completion(true) // Backend'de user var
+            }
+            .store(in: &cancellables)
+    }
 }
+
+private var cancellables = Set<AnyCancellable>()

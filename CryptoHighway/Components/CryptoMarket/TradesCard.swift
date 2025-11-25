@@ -11,6 +11,7 @@ struct TradesCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
     var side: String = "Bull"
+    var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "4761.16"
@@ -32,8 +33,8 @@ struct TradesCard: View {
                     .foregroundStyle(.colorTextDark)
 
                 Text(side)
-                    .font(.dmSans(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .font(.dmSans(normalize(14), weight: .semibold))
+                    .foregroundStyle(sideColor)
 
                 Spacer()
 

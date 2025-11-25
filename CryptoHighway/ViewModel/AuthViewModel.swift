@@ -1,6 +1,9 @@
 import Combine
 import FirebaseAuth
+import FirebaseCore
 import Foundation
+import GoogleSignIn
+import GoogleSignInSwift
 
 final class AuthViewModel: ObservableObject {
     // input
@@ -249,10 +252,11 @@ final class AuthViewModel: ObservableObject {
     //MARK: Get Auth User
     func getAuthUser(
         forceRefresh: Bool = false,
-        onSuccess: (() -> Void)? = nil
+        onSuccess: (() -> Void)? = nil,
+        onError: ((String) -> Void)? = nil
     ) {
         getAuthUserError = nil
-        
+
         guard let uid = FirebaseAuthService.shared.currentUser?.uid else {
             isGetAuthUserLoading = false
             return
@@ -273,12 +277,76 @@ final class AuthViewModel: ObservableObject {
                 onSuccess?()
             case .failure(let error):
                 self.getAuthUserError = error.localizedDescription
+                onError?(error.localizedDescription)
             }
         } receiveValue: { [weak self] user in
             guard let self else { return }
             self.user = user
         }
         .store(in: &cancellables)
+    }
+
+    //MARK: Google Sign-In
+    @MainActor
+    func signInWithGoogle() async -> Bool {
+        guard let clientID = FirebaseApp.app()?.options.clientID else {
+            fatalError("No client ID found in Firebase configuration")
+        }
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+
+        guard
+            let windowScene = UIApplication.shared.connectedScenes.first
+                as? UIWindowScene,
+            let window = windowScene.windows.first,
+            let rootViewController = window.rootViewController
+        else {
+            print("There is no root view controller")
+            return false
+        }
+        
+        do {
+            let userAuthentication = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController)
+            let user = userAuthentication.user
+            guard let idToken = user.idToken else {
+                throw NSError(domain: "No ID token", code: 0, userInfo: nil)
+            }
+            let accessToken = user.accessToken
+            let credential = GoogleAuthProvider.credential(withIDToken: idToken.tokenString, accessToken: accessToken.tokenString)
+            let result = try await Auth.auth().signIn(with: credential)
+            let firebaseUser = result.user
+            print("User \(firebaseUser.uid) signed in with email \(firebaseUser.email ?? "unknown")")
+            return true
+        }
+        catch{
+            print(error.localizedDescription)
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+    
+    //MARK: Handle Google Sing In
+    func handleGoogleSignIn(
+        router: AuthFlowRouter,
+        onSuccess: @escaping () -> Void
+    ){
+        Task {
+            let success = await signInWithGoogle()
+            
+            if success {
+                await MainActor.run {
+                    self.getAuthUser{
+                        SessionManager.shared.completeSignupFlow()
+                        onSuccess()
+                    } onError: { error in
+                        if let email = FirebaseAuthService.shared.currentUser?.email{
+                            SessionManager.shared.markEmailAsVerified(email: email)
+                        }
+                        router.pushStoryPages()
+                    }
+                }
+            }
+        }
     }
 
 }

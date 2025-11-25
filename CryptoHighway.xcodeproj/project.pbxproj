@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE73E2ED4894200B379DB /* GoogleSignIn */; };
+		041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE7402ED4894200B379DB /* GoogleSignInSwift */; };
 		0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0424189E2ECAFF53007AF850 /* FirebaseMessaging */; };
 		044341512E60931B00E8549E /* FirebaseAuth in Frameworks */ = {isa = PBXBuildFile; productRef = 044341502E60931B00E8549E /* FirebaseAuth */; };
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
@@ -48,9 +50,11 @@
 				0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */,
 				044507402EAB512C0066F675 /* LightweightCharts in Frameworks */,
 				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
+				041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
+				041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -107,6 +111,8 @@
 				04E81BF62E9CD3C20054BB6A /* TweetNacl */,
 				0445073F2EAB512C0066F675 /* LightweightCharts */,
 				0424189E2ECAFF53007AF850 /* FirebaseMessaging */,
+				041FE73E2ED4894200B379DB /* GoogleSignIn */,
+				041FE7402ED4894200B379DB /* GoogleSignInSwift */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -142,6 +148,7 @@
 				04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */,
 				04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */,
 				04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
+				041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04D2A61B2E5F1B1D005DC4EF /* Products */;
@@ -377,6 +384,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.0.0;
+			};
+		};
 		0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/firebase/firebase-ios-sdk";
@@ -412,6 +427,16 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		041FE73E2ED4894200B379DB /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+		041FE7402ED4894200B379DB /* GoogleSignInSwift */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignInSwift;
+		};
 		0424189E2ECAFF53007AF850 /* FirebaseMessaging */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */;

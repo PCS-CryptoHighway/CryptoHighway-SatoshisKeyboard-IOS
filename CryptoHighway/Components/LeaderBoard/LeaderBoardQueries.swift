@@ -5,16 +5,13 @@ struct LeaderBoardQueryBuilder {
         sourceIsCrypto: Bool,
         period: LBPeriod,
         module: LBModule
-    ) -> [String] {
-        var qs: [String] = [period.query]
-        if sourceIsCrypto {
-            if module == .cryptoMarket {
-                qs.append("config.name==\(module.slug)")
-            }
-        } else {
-            // gaming/silkroad akışı
-            qs.append("config.name==\(module.slug)")
-        }
-        return qs
+    ) -> (title: String, queries: [String]) {
+        // Title artık path parameter olarak kullanılıyor
+        let title = module.slug
+        
+        // Query sadece period içeriyor
+        let queries: [String] = [period.query]
+        
+        return (title: title, queries: queries)
     }
 }

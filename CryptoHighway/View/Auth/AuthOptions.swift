@@ -9,6 +9,7 @@ import SwiftUI
 
 struct AuthOptions: View {
     @EnvironmentObject private var router: AuthFlowRouter
+    @StateObject private var authVM = AuthViewModel()
     var title: String = "CryptoHighway"
     var orWith: String = "or with"
     var firstText: String = "By using CryptoHighway, you agree to the"
@@ -50,7 +51,9 @@ struct AuthOptions: View {
                     appleAction: {
 //                        router.onSignInWithApple()
                 }, googleAction: {
-//                    router.onSignInWithGoogle()
+                    authVM.handleGoogleSignIn(router: router) {
+                        router.pushSignIn()
+                    }
                 })
                 .padding(.top, normalizeHeight(42))
                 

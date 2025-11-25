@@ -17,11 +17,14 @@ struct LeaderBoardListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Rank").font(.dmSans(normalize(14), weight: .medium)).foregroundStyle(.colorTextMutedDark)
+                Text("Rank").font(.dmSans(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark)
                 Spacer()
-                Text("Username").font(.dmSans(normalize(14), weight: .medium)).foregroundStyle(.colorTextMutedDark)
+                Text("Username").font(.dmSans(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark)
                 Spacer()
-                Text("Score").font(.dmSans(normalize(14), weight: .medium)).foregroundStyle(.colorTextMutedDark)
+                Text("Score").font(.dmSans(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark)
             }
             .padding(.top, normalizeHeight(20))
             .padding(.bottom, normalizeHeight(10))
@@ -30,10 +33,15 @@ struct LeaderBoardListView: View {
 
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: 0) {
-                    ForEach(Array(leaderBoardVM.items.enumerated()), id: \.element.id) { index, row in
+                    ForEach(
+                        Array(leaderBoardVM.items.enumerated()),
+                        id: \.element.id
+                    ) { index, row in
                         let rank = index + 1
                         RankUserScore(
                             rank: rank,
+                            username: row.username,
+                            avatarUrl: row.avatarUrl,
                             score: formatScore(row.score)
                         )
                         .onAppear {

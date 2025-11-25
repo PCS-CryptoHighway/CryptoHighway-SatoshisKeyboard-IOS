@@ -42,7 +42,7 @@ struct StoryPages: View {
                             firstUserName: $username
                         )
                     } else {
-                        AnimatedStoryPages()
+                        AnimatedStoryPages(storyStep: $storyStep)
                     }
 
                     Spacer()
@@ -61,8 +61,8 @@ struct StoryPages: View {
                             handleSignupCompleted()
                         }
                     }
-                    .disabled(!validateUsername())
-                    .opacity(!validateUsername() ? 0.5 : 1)
+                    .disabled(isContinueDisabled)
+                    .opacity(isContinueDisabled ? 0.5 : 1)
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
@@ -71,6 +71,20 @@ struct StoryPages: View {
             }
         }
     }
+    
+    private var isContinueDisabled: Bool {
+        switch selectedIndex {
+        case 0, 1:
+            return !validateUsername()
+
+        case 2:
+            return storyStep < 4
+
+        default:
+            return true
+        }
+    }
+
 
     private func validateUsername() -> Bool {
         if username.isEmpty {

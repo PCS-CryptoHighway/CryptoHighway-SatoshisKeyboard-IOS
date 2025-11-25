@@ -9,12 +9,7 @@ import Foundation
 
 struct LeaderBoardData: Codable, Identifiable {
     let id: String
-    let leaderboardId: String
-    let userId: String
-    let period: String
-    let periodTimestamp: String
+    let username: String
+    let avatarUrl: String
     let score: String
-    let avg_numerator: String?
-    let avg_denominator: String?
-    let updatedAt: String
 }

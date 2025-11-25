@@ -21,6 +21,7 @@ final class LeaderBoardsService {
 
     //MARK: Get List LeaderBoard
     func getLeaderBoard(
+        title: String,
         limit: Int,
         cursor: String?,
         queries: [String]?,
@@ -43,7 +44,7 @@ final class LeaderBoardsService {
         }
         
         let endpoint = Endpoint(
-            path: "/leaderboards",
+            path: "/leaderboards/\(title)",
             method: .GET,
             queryItems: queryItems
         )
