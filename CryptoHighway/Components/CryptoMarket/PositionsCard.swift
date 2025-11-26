@@ -174,6 +174,7 @@ struct PositionsCard: View {
                                     .foregroundStyle(.colorSurfaceDark)
                             )
                     }
+                    .opacity(0) //MARK: This button is feature
 
                     Spacer()
 

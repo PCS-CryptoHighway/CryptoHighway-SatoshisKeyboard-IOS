@@ -138,6 +138,7 @@ final class SessionManager: ObservableObject {
     private func evaluate(user: User?, forceReload: Bool = false) {
         // Signup flow devam ediyorsa auth state değişikliklerini ignore et
         if case .signingUp = phase {
+//            print("⚠️ Phase is .signingUp, ignoring auth state change")
             return
         }
 
@@ -152,16 +153,28 @@ final class SessionManager: ObservableObject {
             guard let self else { return }
             if self.requiresEmailVerification {
                 let email = u.email ?? ""
+
+//                print("📧 Email: \(email)")
+//                print("📧 Firebase emailVerified: \(u.isEmailVerified)")
+//                print(
+//                    "📧 Local verification: \(self.isEmailVerified(for: email))"
+//                )
                 // Hem Firebase hem custom backend verification kontrol et
-                if u.isEmailVerified || self.isEmailVerified(for: email) {
-                    self.checkBackendUser(uid: u.uid) { exist in
-                        if exist {
+                if u.isEmailVerified && self.isEmailVerified(for: email) {
+//                    print("✅ Email is verified, checking backend user...")
+                    self.checkBackendUser(uid: u.uid) { status in
+//                        print("👤 Backend user status: \(status)")
+                        switch status {
+                        case .complete:
                             self.phase = .signedIn(user: u)
-                        }else{
+                        case .incomplete, .notFound:
                             self.phase = .signingUp
                         }
                     }
                 } else {
+//                    print(
+//                        "❌ Email NOT verified, setting phase to needsEmailVerify"
+//                    )
                     self.phase = .needsEmailVerify(email: email)
                 }
             } else {
@@ -211,8 +224,11 @@ final class SessionManager: ObservableObject {
             }
         }
     }
-    
-    private func checkBackendUser(uid: String, completion: @escaping (Bool) -> Void) {
+
+    private func checkBackendUser(
+        uid: String,
+        completion: @escaping (BackendUserStatus) -> Void
+    ) {
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -221,12 +237,24 @@ final class SessionManager: ObservableObject {
             }
             .sink { result in
                 if case .failure = result {
-                    completion(false) // Backend'de user yok
+                    completion(.notFound)  // Backend'de user yok
                 }
-            } receiveValue: { _ in
-                completion(true) // Backend'de user var
+            } receiveValue: { response in
+                let user = response.data
+                if user.username.isEmpty || user.username.count < 6 {
+                    completion(.incomplete)
+                } else {
+                    completion(.complete)  // Backend'de user var
+                }
+
             }
             .store(in: &cancellables)
+    }
+
+    enum BackendUserStatus {
+        case notFound
+        case incomplete
+        case complete
     }
 }
 

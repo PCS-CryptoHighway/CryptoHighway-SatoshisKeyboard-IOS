@@ -140,6 +140,8 @@ struct VerifyEmail: View {
         .onChange(of: vm.verificationSucceeded) { _, ok in
             if ok {
                 otpStatus = .success
+                SessionManager.shared.markEmailAsVerified(email: router.createEmail)
+                print("✅ Email verified and saved to VerificationStore")
             }
         }
         .onReceive(vm.$errorMessage.compactMap{$0}){ _ in

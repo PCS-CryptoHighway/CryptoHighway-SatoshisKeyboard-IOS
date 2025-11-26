@@ -2,16 +2,17 @@ import SwiftUI
 
 struct LeaderBoardListView: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
+    let module: LBModule
 
     private func formatScore(_ scoreText: String) -> String {
-        let normalized = scoreText.replacingOccurrences(of: ",", with: ".")
-        if let d = Double(normalized) {
-            let f = NumberFormatter()
-            f.numberStyle = .decimal
-            f.maximumFractionDigits = 0
-            return f.string(from: NSNumber(value: d)) ?? scoreText
+        switch module {
+        case .market, .cryptoMarket:
+            return formatMarketScore(scoreText)
+        case .mineRift:
+            return formatMineriftScore(scoreText)
+        default:
+            return scoreText
         }
-        return scoreText
     }
 
     var body: some View {
@@ -60,5 +61,43 @@ struct LeaderBoardListView: View {
             .padding(.bottom, normalizeHeight(35))
             .padding(.horizontal, normalizeWidth(16))
         }
+    }
+    
+    //MARK: Format Market Score
+    func formatMarketScore(_ scoreText: String) -> String {
+        let normalized = scoreText.replacingOccurrences(of: ",", with: ".")
+        
+        guard let value = Double(normalized) else {
+            return scoreText
+        }
+        
+        let formatter = NumberFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.numberStyle = .decimal
+        formatter.minimumFractionDigits = 2
+        formatter.maximumFractionDigits = 2
+        
+        let text = formatter.string(from: NSNumber(value: value)) ?? normalized
+        return text + "%"
+    }
+    
+    //MARK: Format Minerift Score
+    func formatMineriftScore(_ scoreText: String) -> String {
+        guard let ms = Int(scoreText) else {
+            return scoreText
+        }
+        
+        return formatMillisAsStopwatch(ms)
+    }
+    
+    //MARK: Format Millis As Stop Watch
+    func formatMillisAsStopwatch(_ millis: Int) -> String {
+        let totalSeconds = millis / 1000
+        let minutes = totalSeconds / 60
+        let seconds = totalSeconds % 60
+        
+        let centiseconds = (millis % 1000) / 10
+        
+        return String(format: "%02d:%02d:%02d", minutes, seconds, centiseconds)
     }
 }

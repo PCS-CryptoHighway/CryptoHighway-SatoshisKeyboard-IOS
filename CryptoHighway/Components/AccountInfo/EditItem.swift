@@ -10,7 +10,6 @@ import SwiftUI
 struct EditItem: View {
     var title: String
     var info: String
-    var imageName: String
     var body: some View {
         HStack{
             Text(LocalizedStringKey(title))
@@ -20,16 +19,16 @@ struct EditItem: View {
             
             Text(LocalizedStringKey(info))
                 .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark)
-            Button {
-                //MARK: Action
-            } label: {
-                Image(imageName)
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                    .foregroundStyle(.colorTextMutedDark2)
-            }
+                .tint(.colorTextDark)
         }
+    }
+}
+
+#Preview {
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+        EditItem(title: "Registration Info", info: "sefades@icloud.com")
+            .padding(.horizontal)
     }
 }
