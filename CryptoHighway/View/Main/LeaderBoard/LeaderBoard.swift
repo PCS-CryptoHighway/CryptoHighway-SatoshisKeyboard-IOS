@@ -43,7 +43,7 @@ struct LeaderBoard: View {
 
                     ZStack(alignment: .top) {
                         // Liste
-                        LeaderBoardListView()
+                        LeaderBoardListView(module: module)
                             .padding(.top, normalizeHeight(60))
 
                         // Filtre bar

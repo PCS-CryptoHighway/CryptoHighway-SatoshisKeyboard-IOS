@@ -57,7 +57,7 @@ struct Item: View {
                 Spacer()
                 
                 HStack(spacing: normalizeHeight(2)) {
-                    Text("\(item.price) " + "\(item.currency)")
+                    Text("\(formatToShortNumber(item.price)) " + "\(item.currency)")
                         .font(.dmSans(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                 }
@@ -93,7 +93,7 @@ extension StoreItem {
             userItemId: "user-item-001",
             sellerId: "seller-001",
             currency: "USD",
-            price: "24.99",
+            price: "1200",
             quantity: 1,
             createdAt: "2025-10-07T00:00:00Z",
             soldAt: nil,

@@ -21,6 +21,7 @@ final class AuthFlowRouter: ObservableObject {
     }
     
     var onSignedIn: () -> Void = {}
+    var onSignupStarted: () -> Void = {}
     
     func pushSignIn() { path.append(Screen.signIn) }
     func pushCreateAccount() { path.append(Screen.createAccount) }
@@ -28,7 +29,10 @@ final class AuthFlowRouter: ObservableObject {
     func pushForgotPassword() { path.append(Screen.forgotPassword) }
     func pushForgotPasswordVerify() { path.append(Screen.forgotPasswordVerify) }
     func pushResetPassword() { path.append(Screen.resetPassword) }
-    func pushCreatePassword() { path.append(Screen.createPassword) }
+    func pushCreatePassword() {
+        onSignupStarted()
+        path.append(Screen.createPassword)
+    }
     func pushStoryPages() { path.append(Screen.storyPages) }
     
     func pop() { if !path.isEmpty { path.removeLast() } }

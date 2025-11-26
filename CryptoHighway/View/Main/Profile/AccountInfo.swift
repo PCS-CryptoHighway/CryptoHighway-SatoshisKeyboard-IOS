@@ -28,38 +28,18 @@ struct AccountInfo: View {
                     VStack {
                         HStack {
                             EditAvatar()
-                            Text(authVM.user?.username ?? "")
+                            Text(authVM.user?.username ?? "Unknown")
                                 .font(.dmSans(normalize(16), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                             Spacer()
                         }
                         .frame(maxWidth: .infinity)
-                        .overlay(alignment: .topTrailing) {
-                            Button {
-                                //MARK: Share Button
-                            } label: {
-                                Image("UploadSimple")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .frame(
-                                        width: normalizeWidth(16),
-                                        height: normalizeHeight(16)
-                                    )
-                                    .foregroundStyle(.colorTextMutedDark2)
-                            }
-                        }
-
-                        EditItem(
-                            title: "CryptoHighwayId",
-                            info: "1200000",
-                            imageName: "CopySimple"
-                        )
 
                         EditItem(
                             title: "Registration Info",
-                            info: "+90 5555555555",
-                            imageName: "Eye"
+                            info: authVM.user?.email ?? ""
                         )
+                        .padding(.top, normalizeHeight(8))
                     }
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.vertical, normalizeHeight(10))
@@ -93,6 +73,8 @@ struct AccountInfo: View {
             }
             .sheet(isPresented: $showAccountSwitch) {
                 SwitchAccountSheet()
+                    .presentationDetents([.height(normalizeHeight(140))])
+                    .presentationDragIndicator(.visible)
             }
         }
     }
