@@ -93,13 +93,13 @@ struct PositionsCard: View {
 
                     if pnlUsd.hasPrefix("-") {
                         Text(
-                            "($\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)))))"
+                            "(\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
                         )
                         .font(.dmSans(normalize(8), weight: .medium))
                         .foregroundStyle(.colorError)
                     } else {
                         Text(
-                            "($+\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)))))"
+                            "(+\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
                         )
                         .font(.dmSans(normalize(8), weight: .medium))
                         .foregroundStyle(.colorPrimary1)

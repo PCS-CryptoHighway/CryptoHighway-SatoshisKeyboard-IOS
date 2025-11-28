@@ -22,6 +22,7 @@
 "BID/ASK" = "TEKLİF/SOR";
 "Search..." = "Ara...";
 "Delete" = "Sil";
+"Apply" = "Uygula";
 
 //Create Account View
 "Create new account" = "Yeni hesap oluştur";
@@ -169,6 +170,7 @@
 
 //Profile View
 "Trade / Ask" = "Trade / Ask";
+"Sales / Bid" = "Satışlar / İstekler";
 
 //Trade View
 "Your Requests" = "Sizin İstekleriniz";

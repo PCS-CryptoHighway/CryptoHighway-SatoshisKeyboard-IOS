@@ -22,6 +22,7 @@
 "BID/ASK" = "BID/ASK";
 "Search..." = "Search...";
 "Delete" = "Delete";
+"Apply" = "Apply";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -169,6 +170,7 @@
 
 //Profile View
 "Trade / Ask" = "Trade / Ask";
+"Sales / Bid" = "Sales / Bid";
 
 //Trade View
 "Your Requests" = "Your Requests";

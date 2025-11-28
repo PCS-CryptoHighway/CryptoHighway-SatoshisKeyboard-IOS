@@ -11,6 +11,7 @@ struct DeleteItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     var title: String
     var description: String
+    var actionButtonName: String = "Delete"
     var action: () -> Void = {}
     var body: some View {
         ZStack{
@@ -50,7 +51,7 @@ struct DeleteItemSheet: View {
                         //MARK: Delete
                         action()
                     } label: {
-                        Text("Delete")
+                        Text(LocalizedStringKey(actionButtonName))
                             .font(.dmSans(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))

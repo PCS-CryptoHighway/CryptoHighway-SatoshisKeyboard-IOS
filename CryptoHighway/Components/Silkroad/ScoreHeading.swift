@@ -12,12 +12,13 @@ struct ScoreHeading: View {
     @EnvironmentObject private var router: MainFlowRouter
     @Environment(\.suiteMode) private var currentMode: MainTabView.SuiteMode
     @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject private var signalVM: SignalViewModel
     @State private var onlineCount: Int = 0
     var leaderBoardButton = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            Score(iconName: "signals", iconSize: 13, number: "-097")
+            Score(iconName: "signals", iconSize: 13, number: "\(signalVM.signalData?.mtpiValue ?? 0)")
                 .padding(.top, normalizeHeight(3))
                 .padding(.leading, normalizeWidth(16))
 
@@ -83,4 +84,5 @@ struct ScoreHeading: View {
 #Preview {
     ScoreHeading()
         .environmentObject(UserViewModel())
+        .environmentObject(SignalViewModel())
 }

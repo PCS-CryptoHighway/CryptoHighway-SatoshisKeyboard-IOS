@@ -12,6 +12,7 @@ struct Signal: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
     var pageName: String = "Signal"
+    @State private var applySignalSheet: Bool = false
     var body: some View {
         GeometryReader{ geo in
             ZStack{
@@ -33,7 +34,10 @@ struct Signal: View {
                         secondSpotPercentage: "%\(signalVM.signalData?.ethPercentage ?? 00)",
                         secondSpotText: "Spot $ETH",
                         cashPercentage: "%\(signalVM.signalData?.cashPercentage ?? 00)",
-                        cashText: "Cash $"
+                        cashText: "Cash $",
+                        applySignal: {
+                            applySignalSheet = true
+                        }
                     )
                     .padding(.top, normalizeHeight(16))
                     
@@ -135,7 +139,7 @@ struct Signal: View {
                             RoundedRectangle(cornerRadius: normalize(4))
                                 .foregroundStyle(.colorSurfaceDark)
                         )
-                        .padding(.top, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(56))
                         .padding(.horizontal, normalizeWidth(16))
                     }
                   
@@ -145,6 +149,15 @@ struct Signal: View {
             .onAppear{
                 signalVM.getCurrentSignal()
             }
+            .sheet(isPresented: $applySignalSheet) {
+                applySignalSheet = false
+            } content: {
+                DeleteItemSheet(title: "Apply Signal", description: "This action will affect open positions. Do you want to continue?", actionButtonName: "Apply") {
+                    //Apply Signal
+                }
+                .presentationDragIndicator(.visible)
+            }
+
         }
     }
     
