@@ -152,7 +152,7 @@ struct Trade: View {
             .padding(.top, normalizeHeight(24))
 
         } else if storeItemsVM.userStoreItems.isEmpty {
-            Text("No Trade Yet!")
+            Text("No Sales Yet!")
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .padding(.top, normalizeHeight(24))

@@ -37,6 +37,8 @@ struct Market: View {
 
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
+    
+    @StateObject private var keyboard = KeyboardObserver()
 
     private func toBackend(_ s: String) -> String {
         let up = s.uppercased()
@@ -218,6 +220,9 @@ struct Market: View {
                             }
                         }
                         .id(orderSelection)
+                        .safeAreaInset(edge: .bottom) {
+                            Color.clear.frame(height: max(0, keyboard.height))
+                        }
 
                         Spacer()
                     }

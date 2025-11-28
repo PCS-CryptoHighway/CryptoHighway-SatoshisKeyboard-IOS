@@ -30,7 +30,7 @@ struct CustomRoundedTextField: View {
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(textAlignment)
-                    .keyboardType(.decimalPad)
+                    .keyboardType(.numberPad)
                     .focused($isFocused)
 
                 if let suffix {

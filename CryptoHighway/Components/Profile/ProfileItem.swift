@@ -33,6 +33,7 @@ struct ProfileItem: View {
                 .padding(.horizontal, normalizeWidth(16))
         )
         .task {
+            storeItemsVM.loadUserStoreItemsFirstPage()
             storeItemsVM.loadUserBidsFirstPage()
             userVM.getUserItems()
             userVM.getUserNotifications(forceRefresh: true)
@@ -119,27 +120,33 @@ struct ProfileItem: View {
     // MARK: - Trade & Ask
     private var tradeAskSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            UnderlineSegmentedImagePicker(
-                selection: $imageSelectionNumber,
-                items: imageSelection
-            )
+            //MARK: CryptoHighway akışı eklendiğinde gelecek.
+//            UnderlineSegmentedImagePicker(
+//                selection: $imageSelectionNumber,
+//                items: imageSelection
+//            )
 
             if imageSelectionNumber == 0 {
-                if storeItemsVM.isLoadingFirstPage {
+                if storeItemsVM.isLoadingUserItemsFirstPage
+                        && storeItemsVM.userStoreItems.isEmpty {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
-                } else if storeItemsVM.userBids.isEmpty {
-                    Text("No Trades Yet!")
+                } else if storeItemsVM.userStoreItems.isEmpty {
+                    Text("No Sales Yet!")
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark2)
                         .padding(.top, normalizeHeight(12))
                 } else {
                     ScrollView(.vertical, showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(Array(storeItemsVM.userBids.prefix(3))) { bid in
-                                TradeAskItem(
-                                    value:
-                                        "\(bid.bid)\(bid.currency)/\(bid.storeItemPrice)\(bid.storeItemCurrency)"
+                            ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in
+                                TradeItem(
+                                    tradeText:
+                                        "\(item.name)",
+                                    quantity: item.quantity,
+                                    closeTrade: {
+                                        router.pushTrade()
+                                    }
                                 )
                             }
                         }

@@ -77,7 +77,7 @@ struct Profile: View {
                         //MARK: Trade / Ask
                         ProfileItem(
                             itemImageName: "CalendarBlank",
-                            itemTitle: "Trade / Ask",
+                            itemTitle: "Sales / Bid",
                             buttonVisible: false,
                             isExpanded: $tradeAskExpanded,
                             section: $tradeAskSection,
