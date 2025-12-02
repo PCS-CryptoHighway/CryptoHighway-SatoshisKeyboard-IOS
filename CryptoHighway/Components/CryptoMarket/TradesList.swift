@@ -55,12 +55,14 @@ struct TradesList: View {
                         closedAt: position.closedAt ?? ""
                     )
                     .onAppear {
-                        if let idx = items.firstIndex(where: {
-                            $0.id == position.id
-                        }), idx >= items.count - 3 {
-                            positionsVM.loadMorePositions(
-                                targetStatus: "CLOSED", mode: mode
-                            )
+                        DispatchQueue.main.async {
+                            if let idx = items.firstIndex(where: {
+                                $0.id == position.id
+                            }), idx >= items.count - 3 {
+                                positionsVM.loadMorePositions(
+                                    targetStatus: "CLOSED", mode: mode
+                                )
+                            }
                         }
                     }
                 }

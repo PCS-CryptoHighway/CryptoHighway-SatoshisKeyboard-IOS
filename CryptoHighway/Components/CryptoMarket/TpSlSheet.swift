@@ -129,10 +129,12 @@ struct TpSlSheet: View {
             .padding(.horizontal, normalizeWidth(24))
         }
         .onAppear(perform: {
-            takeProfit = formattedPriceOrEmpty(
-                selectedOrder?.takeProfitPrice ?? ""
-            )
-            stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
+            DispatchQueue.main.async {
+                takeProfit = formattedPriceOrEmpty(
+                    selectedOrder?.takeProfitPrice ?? ""
+                )
+                stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
+            }
         })
         .presentationDetents([.height(normalizeHeight(212))])
         .presentationDragIndicator(.visible)

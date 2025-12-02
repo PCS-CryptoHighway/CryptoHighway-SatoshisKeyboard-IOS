@@ -12,117 +12,117 @@ struct Trade: View {
     @State private var rejectSelectedBid: BidStoreItem?
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.colorBackgroundDark.ignoresSafeArea()
+        ZStack {
+            Color.colorBackgroundDark.ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    Header(pageName: "Trade") { router.pop() }
+            VStack(spacing: 0) {
+                Header(pageName: "Trade") { router.pop() }
 
-                    ScoreHeading()
+                ScoreHeading()
 
-                    Button {
-                        router.pop()
-                    } label: {
-                        HStack {
-                            Image("ArrowLeft")
-                                .resizable()
-                                .renderingMode(.template)
-                                .frame(
-                                    width: normalizeWidth(24),
-                                    height: normalizeWidth(24)
-                                )
-                                .foregroundStyle(.colorTextDark)
-                            Spacer()
-                        }
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(16))
+                Button {
+                    router.pop()
+                } label: {
+                    HStack {
+                        Image("ArrowLeft")
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(
+                                width: normalizeWidth(24),
+                                height: normalizeWidth(24)
+                            )
+                            .foregroundStyle(.colorTextDark)
+                        Spacer()
                     }
-
-                    UnderlineSegmentedPicker(
-                        selection: $selection,
-                        items: items,
-                    )
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(10))
-
-                    if selection == 0 {
-                        contentUserStoreItems
-                    } else if selection == 1 {
-                        contentUserStoreItemsBids
-                    } else {
-                        contentUserStoreBids
-                    }
-
-                    Spacer(minLength: 0)
+                    .padding(.top, normalizeHeight(16))
                 }
+
+                UnderlineSegmentedPicker(
+                    selection: $selection,
+                    items: items,
+                )
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(10))
+
+                if selection == 0 {
+                    contentUserStoreItems
+                } else if selection == 1 {
+                    contentUserStoreItemsBids
+                } else {
+                    contentUserStoreBids
+                }
+
+                Spacer(minLength: 0)
             }
-            .sheet(
-                item: $acceptSelectedBid,
-                onDismiss: {
+        }
+        .sheet(
+            item: $acceptSelectedBid,
+            onDismiss: {
+                acceptSelectedBid = nil
+            },
+            content: { item in
+                AcceptOrRejectSheet {
                     acceptSelectedBid = nil
-                },
-                content: { item in
-                    AcceptOrRejectSheet {
+                } mainAction: {
+                    storeItemsVM.acceptBid(id: item.id) {
                         acceptSelectedBid = nil
-                    } mainAction: {
-                        storeItemsVM.acceptBid(id: item.id) {
-                            acceptSelectedBid = nil
-                            storeItemsVM.refreshUserStoreItemsBids()
-                        }
+                        storeItemsVM.refreshUserStoreItemsBids()
                     }
-
                 }
-            )
-            .sheet(
-                item: $rejectSelectedBid,
-                onDismiss: {
+
+            }
+        )
+        .sheet(
+            item: $rejectSelectedBid,
+            onDismiss: {
+                rejectSelectedBid = nil
+            },
+            content: { item in
+                AcceptOrRejectSheet(
+                    text: "Do you want to reject this request?"
+                ) {
                     rejectSelectedBid = nil
-                },
-                content: { item in
-                    AcceptOrRejectSheet(
-                        text: "Do you want to reject this request?"
-                    ) {
+                } mainAction: {
+                    storeItemsVM.rejectBid(id: item.id) {
                         rejectSelectedBid = nil
-                    } mainAction: {
-                        storeItemsVM.rejectBid(id: item.id) {
-                            rejectSelectedBid = nil
-                            storeItemsVM.refreshUserStoreBids()
-                        }
+                        storeItemsVM.refreshUserStoreBids()
                     }
+                }
 
-                }
-            )
-            .sheet(
-                item: $selectedTrade,
-                onDismiss: {
-                    selectedTrade = nil
-                },
-                content: { item in
-                    DeleteItemSheet(
-                        title: "Delete Listing?",
-                        description:
-                            "This will remove your listing from the market.\n You can’t undo this action."
-                    ) {
-                        storeItemsVM.deleteStoreItem(id: item.id) {
-                            selectedTrade = nil
-                            storeItemsVM.loadFirstPage(forceRefresh: true)
-                            userVM.getUserItems(forceRefresh: true)
-                        }
+            }
+        )
+        .sheet(
+            item: $selectedTrade,
+            onDismiss: {
+                selectedTrade = nil
+            },
+            content: { item in
+                DeleteItemSheet(
+                    title: "Delete Listing?",
+                    description:
+                        "This will remove your listing from the market.\n You can’t undo this action."
+                ) {
+                    storeItemsVM.deleteStoreItem(id: item.id) {
+                        selectedTrade = nil
+                        storeItemsVM.loadFirstPage(forceRefresh: true)
+                        userVM.getUserItems(forceRefresh: true)
                     }
-                    .presentationDragIndicator(.visible)
                 }
-            )
-            .task {
+                .presentationDragIndicator(.visible)
+            }
+        )
+        .onAppear {
+            DispatchQueue.main.async {
                 storeItemsVM.loadUserStoreItemsFirstPage(forceRefresh: true)
                 storeItemsVM.loadUserStoreItemsBidsFirstPage(forceRefresh: true)
                 storeItemsVM.loadUserStoreBidsFirstPage(forceRefresh: true)
             }
-            .refreshable {
-                storeItemsVM.refreshUserStoreItems()
-                storeItemsVM.refreshUserBids()
-                storeItemsVM.refreshUserStoreItemsBids()
-            }
+        }
+        .refreshable {
+            storeItemsVM.refreshUserStoreItems()
+            storeItemsVM.refreshUserBids()
+            storeItemsVM.refreshUserStoreItemsBids()
         }
     }
 
@@ -170,12 +170,15 @@ struct Trade: View {
                             }
                         )
                         .onAppear {
-                            // infinite scroll trigger: son 3 elemana yaklaşınca
-                            if item.id
-                                == storeItemsVM.userStoreItems.suffix(3).first?
-                                .id
-                            {
-                                storeItemsVM.loadMoreUserStoreItems()
+                            DispatchQueue.main.async {
+                                // infinite scroll trigger: son 3 elemana yaklaşınca
+                                if item.id
+                                    == storeItemsVM.userStoreItems.suffix(3)
+                                    .first?
+                                    .id
+                                {
+                                    storeItemsVM.loadMoreUserStoreItems()
+                                }
                             }
                         }
                     }
@@ -255,12 +258,14 @@ struct Trade: View {
                             }
                         )
                         .onAppear {
-                            // infinite scroll trigger: son 3 elemana yaklaşınca
-                            if item.id
-                                == storeItemsVM.userStoreItemsBids.suffix(3)
-                                .first?.id
-                            {
-                                storeItemsVM.loadMoreUserStoreItemsBids()
+                            DispatchQueue.main.async {
+                                // infinite scroll trigger: son 3 elemana yaklaşınca
+                                if item.id
+                                    == storeItemsVM.userStoreItemsBids.suffix(3)
+                                    .first?.id
+                                {
+                                    storeItemsVM.loadMoreUserStoreItemsBids()
+                                }
                             }
                         }
                     }
@@ -331,12 +336,15 @@ struct Trade: View {
                             requestPrice: "\(item.bid) \(item.currency)"
                         )
                         .onAppear {
-                            // infinite scroll trigger: son 3 elemana yaklaşınca
-                            if item.id
-                                == storeItemsVM.userStoreBids.suffix(3).first?
-                                .id
-                            {
-                                storeItemsVM.loadMoreUserStoreBids()
+                            DispatchQueue.main.async {
+                                // infinite scroll trigger: son 3 elemana yaklaşınca
+                                if item.id
+                                    == storeItemsVM.userStoreBids.suffix(3)
+                                    .first?
+                                    .id
+                                {
+                                    storeItemsVM.loadMoreUserStoreBids()
+                                }
                             }
                         }
                     }

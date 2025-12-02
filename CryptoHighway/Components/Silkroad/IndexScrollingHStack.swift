@@ -36,10 +36,12 @@ struct CenteredHScroll<Item, Content: View>: View {
             .scrollPosition(id: $index, anchor: .center)                 // ⬅️ Artık uyumlu
             .contentMargins(.horizontal, edgeMargin, for: .scrollContent)
             .onAppear {
-                // İlk konumu animasyonsuz ve geçerli aralığa sabitle
-                var t = Transaction(); t.disablesAnimations = true
-                withTransaction(t) {
-                    index = clamp(index ?? initialIndex, minIndex, maxIndex)
+                DispatchQueue.main.async {
+                    // İlk konumu animasyonsuz ve geçerli aralığa sabitle
+                    var t = Transaction(); t.disablesAnimations = true
+                    withTransaction(t) {
+                        index = clamp(index ?? initialIndex, minIndex, maxIndex)
+                    }
                 }
             }
 

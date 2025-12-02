@@ -46,8 +46,10 @@ struct LeaderBoardListView: View {
                             score: formatScore(row.score)
                         )
                         .onAppear {
-                            if index == leaderBoardVM.items.count - 1 {
-                                leaderBoardVM.loadMore()
+                            DispatchQueue.main.async {
+                                if index == leaderBoardVM.items.count - 1 {
+                                    leaderBoardVM.loadMore()
+                                }
                             }
                         }
                     }

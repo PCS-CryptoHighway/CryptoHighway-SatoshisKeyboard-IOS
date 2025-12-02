@@ -85,7 +85,9 @@ struct BodiesAndChips: View {
                 }
                 .padding(.top, normalizeHeight(32))
                 .onAppear {
-                    UIScrollView.appearance().isScrollEnabled = true
+                    DispatchQueue.main.async{
+                        UIScrollView.appearance().isScrollEnabled = true
+                    }
                 }
                 .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
                 

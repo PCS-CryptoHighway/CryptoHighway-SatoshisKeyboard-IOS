@@ -227,24 +227,27 @@ struct CryptoMarket: View {
                 hideKeyboard()
             }
             .onAppear {
-                positionsVM.refreshPositions(targetStatus: "OPEN")
-                favoritesVM.refreshFavorites()
+                DispatchQueue.main.async{
+                    positionsVM.refreshPositions(targetStatus: "OPEN")
+                    favoritesVM.refreshFavorites()
 
-                Task {
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    positionsVM.refreshPositions(targetStatus: "CLOSED")
+                    Task {
+                        try? await Task.sleep(nanoseconds: 500_000_000)
+                        positionsVM.refreshPositions(targetStatus: "CLOSED")
 
-                    if orderVM.orders.isEmpty {
-                        orderVM.refreshOrders(targetStatus: "PENDING")
+                        if orderVM.orders.isEmpty {
+                            orderVM.refreshOrders(targetStatus: "PENDING")
+                        }
                     }
-                }
 
-                let favoritesSymbols = favoritesVM.favorites.map {
-                    toBackend($0.coin)
+                    let favoritesSymbols = favoritesVM.favorites.map {
+                        toBackend($0.coin)
+                    }
+                    var allSymbols = Set(favoritesSymbols)
+                    allSymbols.insert("\(selectedSymbol)USDT")
+                    pricesVM.startTracking(symbols: allSymbols)
+
                 }
-                var allSymbols = Set(favoritesSymbols)
-                allSymbols.insert("\(selectedSymbol)USDT")
-                pricesVM.startTracking(symbols: allSymbols)
             }
             .onDisappear {
                 isLimitFocused = false

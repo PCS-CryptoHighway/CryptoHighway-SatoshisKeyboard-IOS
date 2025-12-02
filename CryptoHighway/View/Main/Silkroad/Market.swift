@@ -37,7 +37,7 @@ struct Market: View {
 
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
-    
+
     @StateObject private var keyboard = KeyboardObserver()
 
     private func toBackend(_ s: String) -> String {
@@ -46,192 +46,192 @@ struct Market: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.colorBackgroundDark
-                    .ignoresSafeArea()
+        ZStack {
+            Color.colorBackgroundDark
+                .ignoresSafeArea()
 
-                ScrollViewReader { proxy in
-                    VStack(spacing: 0) {
-                        Header(pageName: "Market") {
-                            router.pushProfile(from: .crypto)
-                        }
-
-                        ScoreHeading()
-                            .onTapGesture {
-                                withAnimation {
-                                    proxy.scrollTo("top", anchor: .top)
-                                }
-                            }
-
-                        TimeButtons(
-                            intervals: $selectedIntervals,
-                            selectedTime: $selectedTime,
-                            moreAction: {
-                                showIntervals = true
-                            },
-                            onAnyTap: {
-                                withAnimation {
-                                    proxy.scrollTo("top", anchor: .top)
-                                }
-                            }
-                        )
-                        .padding(.leading, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(30))
-
-                        FavoritesCoinsAndSearch(
-                            selectedSymbol: $selectedSymbol,
-                            action: {
-                                searchFavorite = true
-                            },
-                            onAnyTap: {
-                                withAnimation {
-                                    proxy.scrollTo("top", anchor: .top)
-                                }
-                            }
-                        )
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(7))
-
-                        ScrollView(showsIndicators: false) {
-                            LazyVStack(
-                                spacing: 0,
-                                pinnedViews: [.sectionHeaders]
-                            ) {
-                                Color.clear
-                                    .frame(height: 1)
-                                    .id("top")
-
-                                PriceLineChart(
-                                    symbol: "\(selectedSymbol)USDT",
-                                    interval: selectedTime,
-                                    backfillLimit: 100
-                                )
-                                .padding(.horizontal, normalizeWidth(16))
-                                .padding(.top, normalizeHeight(7))
-
-                                CoinAction(
-                                    text: selectedSymbol,
-                                    pnl: formattedPnl(
-                                        binanceVM.dayChangePct
-                                    ),
-                                    current: formattedPrice(binanceVM.lastPrice)
-                                )
-                                .padding(.top, normalizeHeight(16))
-                                .padding(.horizontal, normalizeWidth(16))
-
-                                LeverageLimitMarket(
-                                    value: $value,
-                                    limitInput: $limitInput,
-                                    selection: $selection,
-                                    marginUsdInput: $marginUsdInput,
-                                    coinValue: $coinValue
-                                )
-
-                                ActionButton(
-                                    shortAction: {
-                                        //Short Action
-                                        orderVM.createOrder(
-                                            symbol: "\(selectedSymbol)USDT",
-                                            side: "SHORT",
-                                            type: selection == 0
-                                                ? "LIMIT" : "MARKET",
-                                            mode: "MARKET",
-                                            marginUsd: "\(Int(coinValue))",
-                                            price: selection == 0
-                                                ? payloadString(
-                                                    from: limitInput
-                                                ) : nil,
-                                            leverage: Int(value)
-                                        ) {
-                                            handleOrderSuccess()
-                                        }
-                                    },
-                                    longAction: {
-                                        //Long Action
-                                        orderVM.createOrder(
-                                            symbol: "\(selectedSymbol)USDT",
-                                            side: "LONG",
-                                            type: selection == 0
-                                                ? "LIMIT" : "MARKET",
-                                            mode: "MARKET",
-                                            marginUsd: "\(Int(coinValue))",
-                                            price: selection == 0
-                                                ? payloadString(
-                                                    from: limitInput
-                                                ) : nil,
-                                            leverage: Int(value)
-                                        ) {
-                                            handleOrderSuccess()
-                                        }
-                                    }
-                                )
-                                .disabled(orderVM.isLoadingCreate)
-                                .padding(.top, normalizeHeight(12))
-
-                                Section {
-
-                                    if orderSelection == 0 {
-                                        //MARK: Positions List
-                                        PositionsList(mode: "MARKET")
-                                    } else if orderSelection == 1 {
-                                        //MARK: Orders List
-                                        OrdersList(mode: "MARKET")
-                                    } else {
-                                        TradesList(mode: "MARKET")
-                                    }
-
-                                    Spacer()
-                                } header: {
-                                    HStack {
-                                        UnderlineSegmentedPicker(
-                                            selection: $orderSelection,
-                                            items: [
-                                                "Positions", "Orders", "Trades",
-                                            ]
-                                        )
-
-                                        CloseBearBullButton(
-                                            action: {
-                                                //MARK: Close Bear
-                                            },
-                                            text: "Close\n Bear"
-                                        )
-
-                                        CloseBearBullButton(
-                                            action: {
-                                                //MARK: Close Bull
-                                            },
-                                            text: "Close\n Bull"
-                                        )
-
-                                        CloseBearBullButton(
-                                            action: {
-                                                //MARK: Close All
-                                            },
-                                            text: "Close\n All"
-                                        )
-
-                                    }
-                                    .padding(.horizontal, normalizeWidth(16))
-                                    .padding(.top, normalizeHeight(16))
-                                    .background(Color.colorBackgroundDark)
-                                }
-                            }
-                        }
-                        .id(orderSelection)
-                        .safeAreaInset(edge: .bottom) {
-                            Color.clear.frame(height: max(0, keyboard.height))
-                        }
-
-                        Spacer()
+            ScrollViewReader { proxy in
+                VStack(spacing: 0) {
+                    Header(pageName: "Market") {
+                        router.pushProfile(from: .crypto)
                     }
+
+                    ScoreHeading()
+                        .onTapGesture {
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
+                        }
+
+                    TimeButtons(
+                        intervals: $selectedIntervals,
+                        selectedTime: $selectedTime,
+                        moreAction: {
+                            showIntervals = true
+                        },
+                        onAnyTap: {
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
+                        }
+                    )
+                    .padding(.leading, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(30))
+
+                    FavoritesCoinsAndSearch(
+                        selectedSymbol: $selectedSymbol,
+                        action: {
+                            searchFavorite = true
+                        },
+                        onAnyTap: {
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
+                        }
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(7))
+
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(
+                            spacing: 0,
+                            pinnedViews: [.sectionHeaders]
+                        ) {
+                            Color.clear
+                                .frame(height: 1)
+                                .id("top")
+
+                            PriceLineChart(
+                                symbol: "\(selectedSymbol)USDT",
+                                interval: selectedTime,
+                                backfillLimit: 100
+                            )
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.top, normalizeHeight(7))
+
+                            CoinAction(
+                                text: selectedSymbol,
+                                pnl: formattedPnl(
+                                    binanceVM.dayChangePct
+                                ),
+                                current: formattedPrice(binanceVM.lastPrice)
+                            )
+                            .padding(.top, normalizeHeight(16))
+                            .padding(.horizontal, normalizeWidth(16))
+
+                            LeverageLimitMarket(
+                                value: $value,
+                                limitInput: $limitInput,
+                                selection: $selection,
+                                marginUsdInput: $marginUsdInput,
+                                coinValue: $coinValue
+                            )
+
+                            ActionButton(
+                                shortAction: {
+                                    //Short Action
+                                    orderVM.createOrder(
+                                        symbol: "\(selectedSymbol)USDT",
+                                        side: "SHORT",
+                                        type: selection == 0
+                                            ? "LIMIT" : "MARKET",
+                                        mode: "MARKET",
+                                        marginUsd: "\(Int(coinValue))",
+                                        price: selection == 0
+                                            ? payloadString(
+                                                from: limitInput
+                                            ) : nil,
+                                        leverage: Int(value)
+                                    ) {
+                                        handleOrderSuccess()
+                                    }
+                                },
+                                longAction: {
+                                    //Long Action
+                                    orderVM.createOrder(
+                                        symbol: "\(selectedSymbol)USDT",
+                                        side: "LONG",
+                                        type: selection == 0
+                                            ? "LIMIT" : "MARKET",
+                                        mode: "MARKET",
+                                        marginUsd: "\(Int(coinValue))",
+                                        price: selection == 0
+                                            ? payloadString(
+                                                from: limitInput
+                                            ) : nil,
+                                        leverage: Int(value)
+                                    ) {
+                                        handleOrderSuccess()
+                                    }
+                                }
+                            )
+                            .disabled(orderVM.isLoadingCreate)
+                            .padding(.top, normalizeHeight(12))
+
+                            Section {
+
+                                if orderSelection == 0 {
+                                    //MARK: Positions List
+                                    PositionsList(mode: "MARKET")
+                                } else if orderSelection == 1 {
+                                    //MARK: Orders List
+                                    OrdersList(mode: "MARKET")
+                                } else {
+                                    TradesList(mode: "MARKET")
+                                }
+
+                                Spacer()
+                            } header: {
+                                HStack {
+                                    UnderlineSegmentedPicker(
+                                        selection: $orderSelection,
+                                        items: [
+                                            "Positions", "Orders", "Trades",
+                                        ]
+                                    )
+
+                                    CloseBearBullButton(
+                                        action: {
+                                            //MARK: Close Bear
+                                        },
+                                        text: "Close\n Bear"
+                                    )
+
+                                    CloseBearBullButton(
+                                        action: {
+                                            //MARK: Close Bull
+                                        },
+                                        text: "Close\n Bull"
+                                    )
+
+                                    CloseBearBullButton(
+                                        action: {
+                                            //MARK: Close All
+                                        },
+                                        text: "Close\n All"
+                                    )
+
+                                }
+                                .padding(.horizontal, normalizeWidth(16))
+                                .padding(.top, normalizeHeight(16))
+                                .background(Color.colorBackgroundDark)
+                            }
+                        }
+                    }
+                    .id(orderSelection)
+                    .safeAreaInset(edge: .bottom) {
+                        Color.clear.frame(height: max(0, keyboard.height))
+                    }
+
+                    Spacer()
                 }
             }
-            .onTapGesture {
-                hideKeyboard()
-            }
-            .onAppear {
+        }
+        .onTapGesture {
+            hideKeyboard()
+        }
+        .onAppear {
+            DispatchQueue.main.async {
                 positionsVM.refreshPositions(
                     targetStatus: "OPEN",
                     mode: "MARKET"
@@ -260,82 +260,82 @@ struct Market: View {
                 allSymbols.insert("\(selectedSymbol)USDT")
                 pricesVM.startTracking(symbols: allSymbols)
             }
-            .onDisappear {
-                isLimitFocused = false
-                isCoinFocused = false
+        }
+        .onDisappear {
+            isLimitFocused = false
+            isCoinFocused = false
+            orderPlacedSheet = false
+            showIntervals = false
+            searchFavorite = false
+
+            Task.detached {
+                RealTimeCenter.shared.service.updatePnlPositions([])
+            }
+        }
+        .onChange(of: orderSelection) { _, sel in
+            // Önceki task'ı iptal et (hızlı geçişlerde)
+            selectionDebounceTask?.cancel()
+
+            // 200ms debounce ekle
+            selectionDebounceTask = Task {
+                try? await Task.sleep(nanoseconds: 200_000_000)  // 200ms
+
+                guard !Task.isCancelled else { return }
+
+                await MainActor.run {
+                    handleTabSelection(sel)
+                }
+            }
+        }
+        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
+            let set = Set(coins.map(toBackend))
+            if !set.isEmpty {
+                pricesVM.startTracking(symbols: set)
+            }
+        }
+        .onChange(of: selectedSymbol) { _, sym in
+            pricesVM.startTracking(symbols: ["\(sym)USDT"])
+        }
+        .sheet(isPresented: $searchFavorite) {
+            SearchAndFavoritesSheet(
+                searchSelection: $searchSelection,
+                searchText: $searchText
+            )
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showIntervals) {
+            IntervalsSheet(selected: $selectedIntervals)
+                .presentationDragIndicator(.visible)
+        }
+        .sheet(
+            isPresented: $orderPlacedSheet,
+            onDismiss: {
                 orderPlacedSheet = false
-                showIntervals = false
-                searchFavorite = false
-
-                Task.detached {
-                    RealTimeCenter.shared.service.updatePnlPositions([])
-                }
             }
-            .onChange(of: orderSelection) { _, sel in
-                // Önceki task'ı iptal et (hızlı geçişlerde)
-                selectionDebounceTask?.cancel()
-
-                // 200ms debounce ekle
-                selectionDebounceTask = Task {
-                    try? await Task.sleep(nanoseconds: 200_000_000)  // 200ms
-
-                    guard !Task.isCancelled else { return }
-
-                    await MainActor.run {
-                        handleTabSelection(sel)
-                    }
-                }
+        ) {
+            Image_TextSheet(
+                imageName: "success-2",
+                text: "Order Placed!\n You can view it in Open Orders."
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+        }
+        .sheet(
+            isPresented: $showCreateErrorSheet,
+            onDismiss: {
+                clearAll()
+                orderVM.createError = nil
             }
-            .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
-                let set = Set(coins.map(toBackend))
-                if !set.isEmpty {
-                    pricesVM.startTracking(symbols: set)
-                }
-            }
-            .onChange(of: selectedSymbol) { _, sym in
-                pricesVM.startTracking(symbols: ["\(sym)USDT"])
-            }
-            .sheet(isPresented: $searchFavorite) {
-                SearchAndFavoritesSheet(
-                    searchSelection: $searchSelection,
-                    searchText: $searchText
-                )
-                .presentationDragIndicator(.visible)
-            }
-            .sheet(isPresented: $showIntervals) {
-                IntervalsSheet(selected: $selectedIntervals)
-                    .presentationDragIndicator(.visible)
-            }
-            .sheet(
-                isPresented: $orderPlacedSheet,
-                onDismiss: {
-                    orderPlacedSheet = false
-                }
-            ) {
-                Image_TextSheet(
-                    imageName: "success-2",
-                    text: "Order Placed!\n You can view it in Open Orders."
-                )
-                .presentationDetents([.height(normalizeHeight(212))])
-                .presentationDragIndicator(.visible)
-            }
-            .sheet(
-                isPresented: $showCreateErrorSheet,
-                onDismiss: {
-                    clearAll()
-                    orderVM.createError = nil
-                }
-            ) {
-                Image_TextSheet(
-                    imageName: "error",
-                    text: (orderVM.createError ?? "Unknown Error")
-                )
-                .presentationDetents([.height(normalizeHeight(212))])
-                .presentationDragIndicator(.visible)
-            }
-            .onChange(of: orderVM.createError) { _, err in
-                showCreateErrorSheet = (err != nil)
-            }
+        ) {
+            Image_TextSheet(
+                imageName: "error",
+                text: (orderVM.createError ?? "Unknown Error")
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+        }
+        .onChange(of: orderVM.createError) { _, err in
+            showCreateErrorSheet = (err != nil)
         }
     }
 }

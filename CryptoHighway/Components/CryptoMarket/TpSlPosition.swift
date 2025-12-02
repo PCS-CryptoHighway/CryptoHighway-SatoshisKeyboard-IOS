@@ -138,12 +138,14 @@ struct TpSlPosition: View {
             .padding(.horizontal, normalizeWidth(24))
         }
         .onAppear(perform: {
-            takeProfit = formattedPriceOrEmpty(
-                selectedPosition?.takeProfitPrice ?? ""
-            )
-            stopLoss = formattedPriceOrEmpty(
-                selectedPosition?.stopLossPrice ?? ""
-            )
+            DispatchQueue.main.async {
+                takeProfit = formattedPriceOrEmpty(
+                    selectedPosition?.takeProfitPrice ?? ""
+                )
+                stopLoss = formattedPriceOrEmpty(
+                    selectedPosition?.stopLossPrice ?? ""
+                )
+            }
         })
         .presentationDetents([.height(normalizeHeight(212))])
         .presentationDragIndicator(.visible)

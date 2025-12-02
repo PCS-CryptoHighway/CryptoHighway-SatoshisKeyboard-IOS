@@ -73,10 +73,12 @@ struct OrdersList: View {
                         }
                     )
                     .onAppear {
-                        if let idx = items.firstIndex(where: {
-                            $0.id == order.id
-                        }), idx >= items.count - 3 {
-                            orderVM.loadMoreOrders(targetStatus: "PENDING", mode: mode)
+                        DispatchQueue.main.async{
+                            if let idx = items.firstIndex(where: {
+                                $0.id == order.id
+                            }), idx >= items.count - 3 {
+                                orderVM.loadMoreOrders(targetStatus: "PENDING", mode: mode)
+                            }
                         }
                     }
                 }
@@ -101,7 +103,9 @@ struct OrdersList: View {
             }
         }
         .onAppear {
-            pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
+            DispatchQueue.main.async {
+                pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
+            }
         }
         .onChange(of: items.map(\.symbol)) { _, syms in
             pricesVM.startTracking(symbols: Set(syms))

@@ -70,7 +70,14 @@ struct DeleteItemSheet: View {
         .presentationDetents([.height(normalizeHeight(212))])
     }
 }
-//
-//#Preview {
-//    DeleteItemSheet()
-//}
+
+#Preview {
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+    }
+    .sheet(isPresented: .constant(true), content: {
+        DeleteItemSheet(title: "Delete Item",description: "Delete Item")
+    })
+   
+}
