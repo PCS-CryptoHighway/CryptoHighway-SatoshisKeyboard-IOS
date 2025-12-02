@@ -13,9 +13,9 @@ struct ProfileItem: View {
     var buttonVisible: Bool = true
     var color: Color = .colorPrimary1
     var onAttach: () -> Void = {}
+    var isExpandable: Bool = true
     @Binding var isExpanded: Bool
     @Binding var section: Section
-    @Binding var imageSelectionNumber: Int
     let imageSelection: [String] = ["CaretDownFill", "cryptohighway"]
     var onTapAction: () -> Void = {}
 
@@ -32,13 +32,6 @@ struct ProfileItem: View {
                 .foregroundStyle(.colorSurfaceDark2)
                 .padding(.horizontal, normalizeWidth(16))
         )
-        .task {
-            storeItemsVM.loadUserStoreItemsFirstPage()
-            storeItemsVM.loadUserBidsFirstPage()
-            userVM.getUserItems()
-            userVM.getUserNotifications(forceRefresh: true)
-            friendsVM.loadFirstPage()
-        }
     }
 
     // MARK: - Header (Nested Button yok!)
@@ -70,22 +63,25 @@ struct ProfileItem: View {
                 }
                 .buttonStyle(.plain)
             }
-
-            Button {
-                withAnimation {
-                    isExpanded.toggle()
+            
+            if isExpandable{
+                Button {
+                    withAnimation {
+                        isExpanded.toggle()
+                    }
+                } label: {
+                    Image(isExpanded ? "CaretUp" : "CaretDown")
+                        .resizable()
+                        .renderingMode(.template)
+                        .frame(
+                            width: normalizeWidth(16),
+                            height: normalizeWidth(16)
+                        )
+                        .foregroundStyle(.colorTextMutedDark2)
                 }
-            } label: {
-                Image(isExpanded ? "CaretUp" : "CaretDown")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(
-                        width: normalizeWidth(16),
-                        height: normalizeWidth(16)
-                    )
-                    .foregroundStyle(.colorTextMutedDark2)
+                .buttonStyle(.plain)
             }
-            .buttonStyle(.plain)
+            
         }
         .padding(.horizontal, normalizeWidth(26))
         .padding(.vertical, normalizeHeight(6))
@@ -110,8 +106,19 @@ struct ProfileItem: View {
 
     // MARK: - Wallet
     private var walletSection: some View {
-        ConnectButton(color: color) {
-            // MARK: Connect Action
+        VStack{
+            HStack{
+                Text("USD")
+                    .font(.dmSans(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
+                
+                Text("\(formattedPrice(userVM.wallet?.usdBalance ?? "0"))")
+                    .font(.dmSans(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
+                
+                Spacer()
+            }
+            .padding(.horizontal, normalizeWidth(16))
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.bottom, normalizeWidth(10))
@@ -125,8 +132,6 @@ struct ProfileItem: View {
 //                selection: $imageSelectionNumber,
 //                items: imageSelection
 //            )
-
-            if imageSelectionNumber == 0 {
                 if storeItemsVM.isLoadingUserItemsFirstPage
                         && storeItemsVM.userStoreItems.isEmpty {
                     ProgressView().tint(.colorPrimary2)
@@ -152,12 +157,7 @@ struct ProfileItem: View {
                         }
                     }
                 }
-            } else {
-                Text("CryptoHighway Trades")
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(12))
-            }
+            
 
             UnderlineButton(text: "See all"){
                 router.pushTrade()
@@ -268,23 +268,10 @@ struct ProfileItem: View {
 
 
 #Preview {
-    @Previewable @State var isExpanded = false
-    @Previewable @State var section = ProfileItem.Section.notifications
-    @Previewable @State var imageSelectionNumber = 0
-
-    return ProfileItem(
-        itemImageName: "email",
-        itemTitle: "Notifications",
-        buttonVisible: false,
-        color: .colorPrimary1,
-        onAttach: {},
-        isExpanded: $isExpanded,
-        section: $section,
-        imageSelectionNumber: $imageSelectionNumber
-    )
-    .environmentObject(StoreItemsViewModel())
-    .environmentObject(UserViewModel())
-    .environmentObject(FriendsViewModel())
-    .padding()
-    .background(Color.black)
+    Profile(source: .gaming)
+        .environmentObject(UserViewModel())
+        .environmentObject(AuthViewModel())
+        .environmentObject(StoreItemsViewModel())
+        .environmentObject(FriendsViewModel())
+        .environmentObject(SignalViewModel())
 }

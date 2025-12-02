@@ -11,6 +11,8 @@ struct Profile: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var friendsVM: FriendsViewModel
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     let source: MainTabView.SuiteMode
     @State private var solanaWalletSection: ProfileItem.Section = .wallet
     @State private var solanaWalletExpanded = false
@@ -27,7 +29,7 @@ struct Profile: View {
         .notifications
     @State private var imageSelectionNumber = 0
     var body: some View {
-        GeometryReader { geo in
+        
             ZStack {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
@@ -63,11 +65,11 @@ struct Profile: View {
                         //MARK: Wallet
                         ProfileItem(
                             itemImageName: "Wallet",
-                            itemTitle: "0.00004 BTC",
+                            itemTitle: "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD",
                             buttonVisible: false,
+                            isExpandable: false,
                             isExpanded: $walletExpanded,
                             section: $walletSection,
-                            imageSelectionNumber: $imageSelectionNumber,
                             onTapAction: {
                                 router.pushWallet()
                             }
@@ -81,7 +83,6 @@ struct Profile: View {
                             buttonVisible: false,
                             isExpanded: $tradeAskExpanded,
                             section: $tradeAskSection,
-                            imageSelectionNumber: $imageSelectionNumber,
                             onTapAction: {
                                 //MARK: Navigate to Trade
                                 router.pushTrade()
@@ -96,7 +97,6 @@ struct Profile: View {
                             buttonVisible: false,
                             isExpanded: $inventoryExpanded,
                             section: $inventorySection,
-                            imageSelectionNumber: $imageSelectionNumber,
                             onTapAction: {
                                 router.pushInventory()
                             }
@@ -109,7 +109,6 @@ struct Profile: View {
                             buttonVisible: false,
                             isExpanded: $friendsExpanded,
                             section: $friendsSection,
-                            imageSelectionNumber: $imageSelectionNumber,
                             onTapAction: {
                                 router.pushFriends()
                             }
@@ -122,7 +121,6 @@ struct Profile: View {
                             buttonVisible: false,
                             isExpanded: $notificationsExpanded,
                             section: $notificationsSection,
-                            imageSelectionNumber: $imageSelectionNumber
                         ) {
                             router.pushNotificationsScreen()
                         }
@@ -133,9 +131,15 @@ struct Profile: View {
                 }
             }
             .onAppear {
-                authVM.getAuthUser()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5){
+                    authVM.getAuthUser()
+                    storeItemsVM.loadUserStoreItemsFirstPage()
+                    storeItemsVM.loadUserBidsFirstPage()
+                    userVM.getUserItems()
+                    userVM.getUserNotifications(forceRefresh: true)
+                    friendsVM.loadFirstPage()
+                }
             }
-        }
     }
 }
 
@@ -145,4 +149,5 @@ struct Profile: View {
         .environmentObject(AuthViewModel())
         .environmentObject(StoreItemsViewModel())
         .environmentObject(FriendsViewModel())
+        .environmentObject(SignalViewModel())
 }

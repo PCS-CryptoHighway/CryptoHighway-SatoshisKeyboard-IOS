@@ -9,10 +9,7 @@ import Foundation
 
 struct SignalData: Decodable, Identifiable {
     let id: String
-    let truePosition: String
-    let btcPercentage: Int
-    let ethPercentage: Int
-    let cashPercentage: Int
+    let truePositionLabel: String
     let currentMarket: String
     let marketTrend: String
     let trendValue: Double
@@ -23,4 +20,12 @@ struct SignalData: Decodable, Identifiable {
     let description: String
     let createdAt: String
     let updatedAt: String
+    let assets: [SignalAsset]
+    
+    struct SignalAsset: Decodable, Identifiable {
+        let id: String
+        let symbol: String
+        let percentage: Int
+        let signalId: String
+    }
 }

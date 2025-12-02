@@ -69,10 +69,12 @@ struct PositionsList: View {
                         }
                     )
                     .onAppear {
-                        if let idx = items.firstIndex(where: {
-                            $0.id == position.id
-                        }), idx >= items.count - 3 {
-                            positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
+                        DispatchQueue.main.async{
+                            if let idx = items.firstIndex(where: {
+                                $0.id == position.id
+                            }), idx >= items.count - 3 {
+                                positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
+                            }
                         }
                     }
                 }
@@ -107,7 +109,9 @@ struct PositionsList: View {
             }
         )
         .onAppear {
-            RealTimeCenter.shared.connect()
+            DispatchQueue.main.async {
+                RealTimeCenter.shared.connect()
+            }
         }
         .onReceive(
             RealTimeCenter.shared.service.statePublisher.receive(

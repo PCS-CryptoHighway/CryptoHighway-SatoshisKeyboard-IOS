@@ -184,7 +184,7 @@ private func seriesContent(
         )
         .interpolationMethod(.catmullRom)
         .lineStyle(.init(lineWidth: 2))
-        .foregroundStyle(Color.colorPrimary2)
+        .foregroundStyle(Color.colorPrimary1)
 
         AreaMark(
             x: .value("Time", item.day),
@@ -195,8 +195,8 @@ private func seriesContent(
         .foregroundStyle(
             LinearGradient(
                 colors: [
-                    Color.colorPrimary2.opacity(0.22),
-                    Color.colorPrimary2.opacity(0.01),
+                    Color.colorPrimary1.opacity(0.22),
+                    Color.colorPrimary1.opacity(0.01),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -227,7 +227,7 @@ private func inspectContent(
             y: .value("Close", h.close)
         )
         .symbolSize(22)
-        .foregroundStyle(Color.colorPrimary1)
+        .foregroundStyle(Color.colorPrimary2)
         .annotation(position: annPos, alignment: annotationAlignment) {
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025

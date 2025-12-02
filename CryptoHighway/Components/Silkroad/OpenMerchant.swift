@@ -53,6 +53,11 @@ struct OpenMerchant: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(24))
                 
+                actionBar
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.bottom, normalizeHeight(16))
+                
             }
         }
         // Sheet davranışı
@@ -62,17 +67,17 @@ struct OpenMerchant: View {
         .scrollDismissesKeyboard(.interactively)
 
         // Alt buton barı — klavye açılınca otomatik üstte kalır
-        .safeAreaInset(edge: .bottom) {
-            actionBar
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(10))
-                .overlay(
-                    Rectangle()
-                        .fill(Color.colorSurfaceDark)
-                        .frame(height: 1),
-                    alignment: .top
-                )
-        }
+//        .safeAreaInset(edge: .bottom) {
+//            actionBar
+//                .padding(.horizontal, normalizeWidth(16))
+//                .padding(.vertical, normalizeHeight(10))
+//                .overlay(
+//                    Rectangle()
+//                        .fill(Color.colorSurfaceDark)
+//                        .frame(height: 1),
+//                    alignment: .top
+//                )
+//        }
 
         // Dinamik hesaplamalar
         .onChange(of: price) { _,_ in recalcFromPriceAndAmount() }

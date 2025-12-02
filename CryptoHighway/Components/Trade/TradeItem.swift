@@ -148,7 +148,7 @@ struct InteractiveTradeItem: View {
         Color.colorBackgroundDark
             .ignoresSafeArea()
         VStack {
-            InteractiveTradeItem(isInteractive: true, tradeText: "Items")
+            InteractiveTradeItem(isInteractive: true, tradeText: "Golden")
             TradeItem(tradeText: "Items", quantity: 1)
         }
 

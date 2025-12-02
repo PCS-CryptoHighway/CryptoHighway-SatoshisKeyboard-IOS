@@ -24,7 +24,7 @@ struct Silkroad: View {
 
     //MARK: Sheet State'leri
     @State private var activeSheet: ActiveSheet? = nil
-    @State private var selectedItem: StoreItem? = nil 
+    @State private var selectedItem: StoreItem? = nil
 
     //MARK: OpenMerchant Sheet için state'ler
     @State private var price: String = ""
@@ -55,61 +55,63 @@ struct Silkroad: View {
     }
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack(alignment: .bottomTrailing) {
-                Color.colorBackgroundDark
-                    .ignoresSafeArea()
-                Group {
-                    VStack(spacing: 0) {
-                        Header(pageName: pageName) {
-                            router.pushProfile(from: .gaming)
-                        }
-                        ScoreHeading()
-
-                        VStack {
-                            PageTitle(
-                                title: "Caravan",
-                                colors: [
-                                    .colorTextDark, Color(hex: "#9DECC2"),
-                                    .colorPrimary1,
-                                ]
-                            )
-
-                            CaravanSection(caravanIndex: $caravanIndex, pcsIndex: $pcsIndex, usdIndex: $usdIndex)
-                                .padding(.top, normalizeHeight(12))
-
-                            PageTitle(
-                                title: "Merchant",
-                                colors: [.colorTextDark]
-                            )
-                            .padding(.top, normalizeHeight(35))
-
-                            MerchantSearchFilter(
-                                selectedSearchIndex: $selectedSearchIndex,
-                                sort: $sort,
-                                showSearch: $showSearch,
-                                searchText: $searchText,
-                                isFocused: $searchFocused
-                            )
-                            .padding(.horizontal, normalizeWidth(16))
-
-                            MerchantItems(
-                                searchText: $searchText,
-                                sort: $sort,
-                                selectedItem: $selectedItem
-                            )
-                        }
+        ZStack(alignment: .bottomTrailing) {
+            Color.colorBackgroundDark
+                .ignoresSafeArea()
+            Group {
+                VStack(spacing: 0) {
+                    Header(pageName: pageName) {
+                        router.pushProfile(from: .gaming)
                     }
-                    Spacer()
+                    ScoreHeading()
+
+                    VStack {
+                        PageTitle(
+                            title: "Caravan",
+                            colors: [
+                                .colorTextDark, Color(hex: "#9DECC2"),
+                                .colorPrimary1,
+                            ]
+                        )
+
+                        CaravanSection(
+                            caravanIndex: $caravanIndex,
+                            pcsIndex: $pcsIndex,
+                            usdIndex: $usdIndex
+                        )
+                        .padding(.top, normalizeHeight(12))
+
+                        PageTitle(
+                            title: "Merchant",
+                            colors: [.colorTextDark]
+                        )
+                        .padding(.top, normalizeHeight(35))
+
+                        MerchantSearchFilter(
+                            selectedSearchIndex: $selectedSearchIndex,
+                            sort: $sort,
+                            showSearch: $showSearch,
+                            searchText: $searchText,
+                            isFocused: $searchFocused
+                        )
+                        .padding(.horizontal, normalizeWidth(16))
+
+                        MerchantItems(
+                            searchText: $searchText,
+                            sort: $sort,
+                            selectedItem: $selectedItem
+                        )
+                    }
                 }
-                FloatingPlusButton(
-                    color: .colorPrimary1,
-                    action: {
-                        activeSheet = .inventory
-                    }
-                )
-                .padding()
+                Spacer()
             }
+            FloatingPlusButton(
+                color: .colorPrimary1,
+                action: {
+                    activeSheet = .inventory
+                }
+            )
+            .padding()
         }
         .onTapGesture {
             if showSearch {
@@ -120,13 +122,15 @@ struct Silkroad: View {
             }
         }
         .onAppear {
-            caravanVM.getCurrentCaravanRotation()
-            caravanTopupsVM.load()
-            caravanIndex = 0
-            storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
-            storeItemsVM.loadFirstPage(forceRefresh: true)
-            authVM.getAuthUser()
-            signalVM.getCurrentSignal()
+            DispatchQueue.main.async {
+                caravanVM.getCurrentCaravanRotation()
+                caravanTopupsVM.load()
+                caravanIndex = 0
+                storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
+                storeItemsVM.loadFirstPage(forceRefresh: true)
+                authVM.getAuthUser()
+                signalVM.getCurrentSignal()
+            }
         }
         .onChange(
             of: selectedSearchIndex,
@@ -261,7 +265,9 @@ struct Silkroad: View {
                 }
                 .presentationDragIndicator(.visible)
                 .onAppear {
-                    userVM.getUserWallet()
+                    DispatchQueue.main.async {
+                        userVM.getUserWallet()
+                    }
                 }
             }
         }

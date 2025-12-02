@@ -9,99 +9,104 @@ import SwiftUI
 
 struct MineRift: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @EnvironmentObject var userVM : UserViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @State private var selectedIndex: Int = 0
     @State private var selection: Int = 0
     @State private var selectedBodyImageName: String? = nil
     @State private var selectedAvatarImageName: String? = nil
     @State private var selectedControllerName: String? = nil
     @State private var showBodiesAndChips = false
-    
+
     var pageName: String = "MineRift"
-    
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack {
-                Color.colorBackgroundDark
-                    .ignoresSafeArea()
-                
-                VStack(spacing: 0) {
-                    Header(pageName: pageName){
-                        router.pushProfile(from: .gaming)
-                    }
-                    
-                    ScoreHeading()
-                    
-                    TabView(selection: $selectedIndex){
-                        MineRiftFirstPage(
-                            selectedBodyImageName: selectedBodyImageName,
-                            selectedAvatarImageName: selectedAvatarImageName,
-                            robotAction:{
-                                selectedIndex = 1
-                            },
-                            gearAction: {
-                                selectedIndex = 1
-                            },
-                            imageAction: {
-                                selectedIndex = 2
-                            }
-                        )
-                        .tag(0)
-                        MineRiftSecondPage(
-                            selectedBodyImageName: selectedBodyImageName,
-                            selectedAvatarImageName: selectedAvatarImageName,
-                            selectedControllerImageName: selectedControllerName,
-                            arrowAction: {
-                                selectedIndex = 0
-                            },
-                            onImageTap: {
-                                showBodiesAndChips = true
-                                selection = 0
-                            },
-                            onAvatarTap: {
-                                showBodiesAndChips = true
-                                selection = 1
-                            }
-                        )
-                        .tag(1)
-                        MineRiftGameOptions(
-                            selectedBoydImageName: selectedBodyImageName,
-                            selectedAvatarImageName: selectedAvatarImageName,
-                            arrowAction: {
+        ZStack {
+            Color.colorBackgroundDark
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                Header(pageName: pageName) {
+                    router.pushProfile(from: .gaming)
+                }
+
+                ScoreHeading()
+
+                TabView(selection: $selectedIndex) {
+                    MineRiftFirstPage(
+                        selectedBodyImageName: selectedBodyImageName,
+                        selectedAvatarImageName: selectedAvatarImageName,
+                        robotAction: {
+                            selectedIndex = 1
+                        },
+                        gearAction: {
+                            selectedIndex = 1
+                        },
+                        imageAction: {
+                            selectedIndex = 2
+                        }
+                    )
+                    .tag(0)
+                    MineRiftSecondPage(
+                        selectedBodyImageName: selectedBodyImageName,
+                        selectedAvatarImageName: selectedAvatarImageName,
+                        selectedControllerImageName: selectedControllerName,
+                        arrowAction: {
                             selectedIndex = 0
-                        })
-                        .tag(2)
-                    }
-                    .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
-                    .onAppear {
+                        },
+                        onImageTap: {
+                            showBodiesAndChips = true
+                            selection = 0
+                        },
+                        onAvatarTap: {
+                            showBodiesAndChips = true
+                            selection = 1
+                        }
+                    )
+                    .tag(1)
+                    MineRiftGameOptions(
+                        selectedBoydImageName: selectedBodyImageName,
+                        selectedAvatarImageName: selectedAvatarImageName,
+                        arrowAction: {
+                            selectedIndex = 0
+                        }
+                    )
+                    .tag(2)
+                }
+                .tabViewStyle(PageTabViewStyle(indexDisplayMode: .never))
+                .onAppear {
+                    DispatchQueue.main.async {
                         UIScrollView.appearance().isScrollEnabled = false
                     }
-                    Spacer()
                 }
-                .sheet(isPresented: $showBodiesAndChips) {
-                    BodiesAndChips(selection: $selection, onImageSelect: { name in
+                Spacer()
+            }
+            .sheet(isPresented: $showBodiesAndChips) {
+                BodiesAndChips(
+                    selection: $selection,
+                    onImageSelect: { name in
                         selectedBodyImageName = name
-                        withAnimation{
+                        withAnimation {
                             showBodiesAndChips = false
                             selectedIndex = 1
                         }
-                    }, onAvatarSelect: { name in
+                    },
+                    onAvatarSelect: { name in
                         selectedAvatarImageName = name
-                        withAnimation{
+                        withAnimation {
                             showBodiesAndChips = false
                             selectedIndex = 1
                         }
-                    }, onControllerSelect: { name in
+                    },
+                    onControllerSelect: { name in
                         selectedControllerName = name
                         withAnimation {
                             showBodiesAndChips = false
                             selectedIndex = 1
                         }
                     }
-                    )
-                }
-                
+                )
             }
+
         }
     }
 }

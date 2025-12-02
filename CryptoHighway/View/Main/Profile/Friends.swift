@@ -16,8 +16,7 @@ struct Friends: View {
     @State private var selection: Int = 0
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
+        ZStack {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
 
@@ -97,11 +96,15 @@ struct Friends: View {
                                             showDelete = true
                                         }
                                         .onAppear {
-                                            if friends.id
-                                                == friendsVM.friends.suffix(3)
-                                                .first?.id
-                                            {
-                                                friendsVM.loadMore()
+                                            DispatchQueue.main.async {
+                                                if friends.id
+                                                    == friendsVM.friends.suffix(
+                                                        3
+                                                    )
+                                                    .first?.id
+                                                {
+                                                    friendsVM.loadMore()
+                                                }
                                             }
                                         }
                                     }
@@ -134,7 +137,7 @@ struct Friends: View {
                                 .font(.dmSans(normalize(14), weight: .semibold))
                                 .foregroundStyle(.colorPrimary2)
                             }
-                        }else if friendsVM.requests.isEmpty {
+                        } else if friendsVM.requests.isEmpty {
                             Image("Users")
                                 .resizable()
                                 .renderingMode(.template)
@@ -157,25 +160,32 @@ struct Friends: View {
                             .foregroundStyle(.colorTextMutedDark2)
                             .multilineTextAlignment(.center)
                             .padding(.top, normalizeHeight(8))
-                        }else {
+                        } else {
                             ScrollView(showsIndicators: false) {
                                 LazyVStack(spacing: normalizeHeight(8)) {
                                     ForEach(friendsVM.requests) { request in
                                         FriendsRequestDetailItem(
                                             username: request.username,
                                             acceptAction: {
-                                                friendsVM.acceptRequest(id: request.id)
+                                                friendsVM.acceptRequest(
+                                                    id: request.id
+                                                )
                                             },
                                             rejectAction: {
-                                                friendsVM.rejectRequest(id: request.id)
+                                                friendsVM.rejectRequest(
+                                                    id: request.id
+                                                )
                                             }
                                         )
                                         .onAppear {
-                                            if request.id
-                                                == friendsVM.requests.suffix(3)
-                                                .first?.id
-                                            {
-                                                friendsVM.loadRequestsMore()
+                                            DispatchQueue.main.async {
+                                                if request.id
+                                                    == friendsVM.requests
+                                                    .suffix(3)
+                                                    .first?.id
+                                                {
+                                                    friendsVM.loadRequestsMore()
+                                                }
                                             }
                                         }
                                     }
@@ -189,9 +199,11 @@ struct Friends: View {
 
                 }
             }
-            .task {
-                friendsVM.loadFirstPage()
-                friendsVM.loadRequestFirstPage()
+            .onAppear {
+                DispatchQueue.main.async {
+                    friendsVM.loadFirstPage()
+                    friendsVM.loadRequestFirstPage()
+                }
             }
             .sheet(
                 isPresented: $showDelete,
@@ -215,7 +227,6 @@ struct Friends: View {
                 .presentationDragIndicator(.visible)
                 .presentationDetents([.height(normalizeHeight(212))])
             }
-        }
     }
 }
 
@@ -223,4 +234,5 @@ struct Friends: View {
     Friends()
         .environmentObject(UserViewModel())
         .environmentObject(FriendsViewModel())
+        .environmentObject(SignalViewModel())
 }

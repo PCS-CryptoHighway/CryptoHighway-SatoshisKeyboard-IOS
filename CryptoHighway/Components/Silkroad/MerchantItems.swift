@@ -54,9 +54,11 @@ struct MerchantItems: View {
                             )
                         }
                         .onAppear {
-                            if item.id == storeItemsVM.items.suffix(3).first?.id
-                            {
-                                storeItemsVM.loadMore()
+                            DispatchQueue.main.async {
+                                if item.id == storeItemsVM.items.suffix(3).first?.id
+                                {
+                                    storeItemsVM.loadMore()
+                                }
                             }
                         }
                     }
@@ -83,9 +85,11 @@ struct MerchantItems: View {
             storeItemsVM.refresh()
         }
         .onAppear {
-            storeItemsVM.searchText = searchText.isEmpty ? nil : searchText
-            storeItemsVM.sort = sort.isEmpty ? nil : sort
-            storeItemsVM.loadFirstPage()
+            DispatchQueue.main.async {
+                storeItemsVM.searchText = searchText.isEmpty ? nil : searchText
+                storeItemsVM.sort = sort.isEmpty ? nil : sort
+                storeItemsVM.loadFirstPage()
+            }
         }
         .onChange(of: searchText) { oldValue, newValue in
             // Search text değiştiğinde yeni arama yap

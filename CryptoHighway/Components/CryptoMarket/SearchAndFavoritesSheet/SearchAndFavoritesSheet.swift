@@ -131,6 +131,7 @@ struct SearchAndFavoritesSheet: View {
             }
         }
         .onAppear {
+            DispatchQueue.main.async{
             symbolSearchVM.loadIfNeeded()
             favoritesVM.refreshFavorites(forceRefresh: true)
 
@@ -138,6 +139,7 @@ struct SearchAndFavoritesSheet: View {
                 favoritesVM.favorites.map(\.coin).map { toBackend($0) }
             )
             if !favSet.isEmpty { pricesVM.startTracking(symbols: favSet) }
+            }
         }
         .onChange(of: searchText) { _, q in
             symbolSearchVM.search(q)

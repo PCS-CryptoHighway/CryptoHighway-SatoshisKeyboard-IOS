@@ -56,8 +56,10 @@ struct CreateStoreItem: View {
             }
         }
         .presentationDetents([.height(normalizeHeight(624))])
-        .task {
-            userVM.getUserItems()
+        .onAppear {
+            DispatchQueue.main.async{
+                userVM.getUserItems()
+            }
         }
     }
 }
