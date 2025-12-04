@@ -39,7 +39,7 @@ struct OrdersCard: View {
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(2))
+                Rectangle()
                     .foregroundStyle(.colorSurfaceDark)
             )
 
@@ -74,13 +74,12 @@ struct OrdersCard: View {
             .padding(.trailing, normalizeWidth(30))
             .background(
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: normalize(2))
+                    Rectangle()
                         .foregroundStyle(.colorSurfaceDark3)
 
                     Rectangle()
                         .fill(Color.colorTextDark)
                         .frame(height: 0.5)
-                        .padding(.horizontal, 2)
                 }
             )
 
@@ -124,7 +123,7 @@ struct OrdersCard: View {
                                     .foregroundStyle(.colorSurfaceDark)
                             )
                     }
-                    .opacity(0) //MARK: This button is feature.
+                    .opacity(0)  //MARK: This button is feature.
 
                     Spacer()
 
@@ -153,8 +152,6 @@ struct OrdersCard: View {
                             .padding(.trailing, -normalizeWidth(20))
                     }
 
-                  
-
                 }
                 .padding(.top, normalizeHeight(10))
             }
@@ -162,7 +159,7 @@ struct OrdersCard: View {
             .padding(.leading, normalizeWidth(10))
             .padding(.trailing, normalizeWidth(30))
             .background(
-                RoundedRectangle(cornerRadius: normalize(2))
+                Rectangle()
                     .foregroundStyle(.colorSurfaceDark3)
             )
 

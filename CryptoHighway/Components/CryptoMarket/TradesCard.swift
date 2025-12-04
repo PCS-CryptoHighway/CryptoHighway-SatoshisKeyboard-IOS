@@ -10,17 +10,36 @@ import SwiftUI
 struct TradesCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
-    var side: String = "Bull"
+    var side: String = "BULL"
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "4761.16"
     var entryPrice: String = "114300.01"
     var closePrice: String = "118000"
-    var liqPrice: String = "118312.34"
     var closeReason: String = "MANUAL"
     var closedAt: String = "2025-11-04T10:18:09.509Z"
-    
+
+    private var isLoss: Bool {
+        pnlUsd.hasPrefix("-")
+    }
+
+    private var pnlValueText: String {
+        let sign = isLoss ? "-" : ""
+        return "\(sign)$\(formatToShortNumber(pnlUsd))"
+    }
+
+    private var pnlPercentText: String {
+        let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
+        let formattedPercent = formatToShortNumber(percent)
+        let sign = isLoss ? "-" : "+"
+        return "\(sign)\(formattedPercent)%"
+    }
+
+    private var pnlPercentColor: Color {
+        isLoss ? .colorError : .colorPrimary1
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: normalizeWidth(28)) {
@@ -28,27 +47,32 @@ struct TradesCard: View {
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("\(leverage)x")
-                    .font(.dmSans(normalize(14), weight: .regular))
+                Text("\(leverage)X")
+                    .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text(side)
-                    .font(.dmSans(normalize(14), weight: .semibold))
+                    .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(sideColor)
 
                 Spacer()
 
                 HStack {
-                    Text("\(formattedLocalDate(closedAt))")
-                        .font(.dmSans(normalize(12), weight: .medium))
+                    Text(pnlValueText)
+                        .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
+
+                    Text(pnlPercentText)
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(pnlPercentColor)
+
                 }
 
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(10))
             .background(
-                RoundedRectangle(cornerRadius: normalize(2))
+                Rectangle()
                     .foregroundStyle(.colorSurfaceDark)
             )
 
@@ -84,13 +108,12 @@ struct TradesCard: View {
             .padding(.trailing, normalizeWidth(30))
             .background(
                 ZStack(alignment: .bottom) {
-                    RoundedRectangle(cornerRadius: normalize(2))
+                    Rectangle()
                         .foregroundStyle(.colorSurfaceDark3)
 
                     Rectangle()
                         .fill(Color.colorTextDark)
                         .frame(height: 0.5)
-                        .padding(.horizontal, 2)
                 }
             )
 
@@ -134,53 +157,15 @@ struct TradesCard: View {
                 }
 
                 HStack {
-                    Text("Liq. Price")
+                    Text("Closed At")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark)
 
                     Spacer()
 
-                    Text("\(formattedPrice(liqPrice))")
+                    Text("\(formattedLocalDate(closedAt))")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark)
-                }
-
-                HStack {
-                    HStack {
-                        Text("Realize PNL")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-
-                        Spacer()
-
-                        if pnlUsd.hasPrefix("-") {
-                            Text("$-\(formattedPrice(pnlUsd))")
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                        } else {
-                            Text("$+\(formattedPrice(pnlUsd))")
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                        }
-
-                    }
-
-                    Spacer()
-
-                    if pnlUsd.hasPrefix("-") {
-                        Text(
-                            "(\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
-                        )
-                        .font(.dmSans(normalize(8), weight: .medium))
-                        .foregroundStyle(.colorError)
-                    } else {
-                        Text(
-                            "(+\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
-                        )
-                        .font(.dmSans(normalize(8), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
-                    }
-
                 }
             }
             .padding(.vertical, normalizeHeight(6))
