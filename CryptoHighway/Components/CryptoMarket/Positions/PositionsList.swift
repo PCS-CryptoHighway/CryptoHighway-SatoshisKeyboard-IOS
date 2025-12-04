@@ -30,7 +30,7 @@ struct PositionsList: View {
                     PositionsCard(
                         coinName: position.symbol,
                         leverage: position.leverage,
-                        side: position.side == "LONG" ? "Bull" : "Bear",
+                        side: position.side == "LONG" ? "BULL" : "BEAR",
                         sideColor: position.side == "LONG"
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
@@ -38,6 +38,7 @@ struct PositionsList: View {
                         pnlUsd: position.pnlUsd,
                         entryPrice: position.entryPrice,
                         currentPrice: formattedPrice(p),
+                        liquidationPrice: position.liquidationPrice,
                         isButtonVisible: isButtonVisible,
                         tpSl: {
                             selectedPosition = position

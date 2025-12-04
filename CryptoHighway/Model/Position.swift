@@ -20,6 +20,7 @@ struct Position: Decodable, Identifiable {
     let marginUsd: String
     var pnlUsd: String
     let status: String
+    let liquidationPrice: String
     let stopLossPrice: String?
     let takeProfitPrice: String?
     let closePrice: String?

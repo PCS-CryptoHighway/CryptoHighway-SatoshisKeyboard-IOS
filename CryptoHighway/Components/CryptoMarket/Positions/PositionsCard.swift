@@ -10,16 +10,38 @@ import SwiftUI
 struct PositionsCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
-    var side: String = "Bull"
+    var side: String = "BULL"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
-    var pnlUsd: String = "4761.16"
+    var pnlUsd: String = "4761213432.16"
     var entryPrice: String = "114300.01"
     var currentPrice: String = "118000"
+    var liquidationPrice: String = "118000"
     var isButtonVisible: Bool = true
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
+
+    private var isLoss: Bool {
+        pnlUsd.hasPrefix("-")
+    }
+
+    private var pnlValueText: String {
+        let sign = isLoss ? "-" : ""
+        return "\(sign)$\(formatToShortNumber(pnlUsd))"
+    }
+
+    private var pnlPercentText: String {
+        let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
+        let formattedPercent = formatToShortNumber(percent)
+        let sign = isLoss ? "-" : "+"
+        return "\(sign)\(formattedPercent)%"
+    }
+
+    private var pnlPercentColor: Color {
+        isLoss ? .colorError : .colorPrimary1
+    }
+
     var body: some View {
         VStack(spacing: 0) {
             headerView
@@ -34,44 +56,6 @@ struct PositionsCard: View {
                     title: "Net Value",
                     value: "$\(formattedPrice(marginUsd))"
                 )
-
-                HStack {
-                    HStack {
-                        Text("PNL")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-
-                        Spacer()
-
-                        if pnlUsd.hasPrefix("-") {
-                            Text("$-\(formattedPrice(pnlUsd))")
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                        } else {
-                            Text("$+\(formattedPrice(pnlUsd))")
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                        }
-
-                    }
-
-                    Spacer()
-
-                    if pnlUsd.hasPrefix("-") {
-                        Text(
-                            "(\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
-                        )
-                        .font(.dmSans(normalize(8), weight: .medium))
-                        .foregroundStyle(.colorError)
-                    } else {
-                        Text(
-                            "(+\(String(format: "%.2f",(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))%)"
-                        )
-                        .font(.dmSans(normalize(8), weight: .medium))
-                        .foregroundStyle(.colorPrimary1)
-                    }
-
-                }
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.leading, normalizeWidth(10))
@@ -90,7 +74,10 @@ struct PositionsCard: View {
                     value: "$\(currentPrice)"
                 )
 
-                PositionsDataRow(title: "Liq. Price", value: "$118.049,04")
+                PositionsDataRow(
+                    title: "Liq. Price",
+                    value: "$\(formattedPrice(liquidationPrice))"
+                )
 
                 if isButtonVisible {
                     actionButtonsRow
@@ -110,25 +97,35 @@ struct PositionsCard: View {
     }
 
     private var headerView: some View {
-        HStack(spacing: normalizeWidth(28)) {
+        HStack {
             Text(prettySymbol(coinName))
                 .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("\(leverage)x")
-                .font(.dmSans(normalize(14), weight: .regular))
+            Text("\(leverage)X")
+                .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .padding(.leading, normalizeWidth(28))
 
             Text(side)
-                .font(.dmSans(normalize(14), weight: .semibold))
+                .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(sideColor)
+                .padding(.leading, normalizeWidth(28))
 
             Spacer()
+
+            Text(pnlValueText)
+                .font(.dmSans(normalize(14), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Text(pnlPercentText)
+                .font(.dmSans(normalize(14), weight: .bold))
+                .foregroundStyle(pnlPercentColor)
         }
         .padding(.vertical, normalizeHeight(6))
         .padding(.horizontal, normalizeWidth(10))
         .background(
-            RoundedRectangle(cornerRadius: normalize(2))
+            Rectangle()
                 .foregroundStyle(.colorSurfaceDark)
         )
     }
@@ -183,12 +180,11 @@ struct PositionsCard: View {
 
     private var cardBackground: some View {
         ZStack(alignment: .bottom) {
-            RoundedRectangle(cornerRadius: normalize(2))
+            Rectangle()
                 .foregroundStyle(.colorSurfaceDark3)
             Rectangle()
                 .fill(Color.colorTextDark)
                 .frame(height: 0.5)
-                .padding(.horizontal, 2)
         }
     }
 }

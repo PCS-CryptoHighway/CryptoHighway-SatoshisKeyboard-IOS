@@ -43,7 +43,7 @@ struct TradesList: View {
                     TradesCard(
                         coinName: position.symbol,
                         leverage: position.leverage,
-                        side: position.side == "LONG" ? "Bull" : "Bear",
+                        side: position.side == "LONG" ? "BULL" : "BEAR",
                         sideColor: position.side == "LONG"
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
@@ -87,4 +87,5 @@ struct TradesList: View {
 
 #Preview {
     TradesList()
+        .environmentObject(PositionsViewModel())
 }
