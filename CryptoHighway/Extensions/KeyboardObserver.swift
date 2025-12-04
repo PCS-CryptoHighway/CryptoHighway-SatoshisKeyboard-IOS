@@ -9,16 +9,30 @@ final class KeyboardObserver: ObservableObject {
         cancellable = NotificationCenter.default.publisher(
             for: UIResponder.keyboardWillChangeFrameNotification
         )
-        .merge(with: NotificationCenter.default.publisher(
-            for: UIResponder.keyboardWillHideNotification
-        ))
-        .sink { notif in
-            withAnimation(.easeOut(duration: 0.25)) {
-                if let frame = notif.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect {
-                    self.height = UIScreen.main.bounds.height - frame.minY
-                    if self.height < 0 { self.height = 0 }
-                } else {
-                    self.height = 0
+        .merge(
+            with: NotificationCenter.default.publisher(
+                for: UIResponder.keyboardWillHideNotification
+            )
+        )
+        .sink { [weak self] notif in
+            guard let self = self else { return }
+
+            // HATA ÇÖZÜMÜ BURADA:
+            // Güncellemeyi asenkron yaparak mevcut view update döngüsünden çıkarıyoruz.
+            DispatchQueue.main.async {
+                withAnimation(.easeOut(duration: 0.25)) {
+                    if let frame = notif.userInfo?[
+                        UIResponder.keyboardFrameEndUserInfoKey
+                    ] as? CGRect {
+                        let
+                        newHeight = UIScreen.main.bounds.height - frame.minY
+                        // Sadece yükseklik gerçekten değiştiyse update et (Gereksiz render'ı önler)
+                        if self.height != (newHeight < 0 ? 0 : newHeight) {
+                            self.height = newHeight < 0 ? 0 : newHeight
+                        }
+                    } else {
+                        self.height = 0
+                    }
                 }
             }
         }

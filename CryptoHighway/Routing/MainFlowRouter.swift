@@ -16,6 +16,7 @@ final class MainFlowRouter: ObservableObject {
         case connectSolanaWallet
         case maintenance(title: String?, description: String?)
         case notifications
+        case signal
     }
     func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
     func pushAccountInfo() { path.append(Screen.accountInfo) }
@@ -28,6 +29,7 @@ final class MainFlowRouter: ObservableObject {
     func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
     func pushMaintenance(title: String? = nil, description: String? = nil) { path.append(Screen.maintenance(title: title, description: description)) }
     func pushNotificationsScreen(){path.append(Screen.notifications)}
+    func pushSignal(){path.append(Screen.signal)}
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
     
@@ -83,6 +85,10 @@ final class MainFlowRouter: ObservableObject {
             }
         case .notifications:
             Notifications()
+                .navigationBarBackButtonHidden()
+                .interactiveDismissDisabled(false)
+        case .signal:
+            Signal()
                 .navigationBarBackButtonHidden()
                 .interactiveDismissDisabled(false)
         }

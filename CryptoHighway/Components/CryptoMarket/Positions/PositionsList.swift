@@ -15,122 +15,74 @@ struct PositionsList: View {
     @State private var takeProfit: String = ""
     @State private var stopLoss: String = ""
     var mode: String? = "CRYPTO_MARKET"
+    var isButtonVisible: Bool = true
+    var onTapPosition: (() -> Void)? = nil
     var body: some View {
         let items = positionsVM.openPositions
         LazyVStack {
-            if items.isEmpty && !positionsVM.isLoadingOpen
-            {
-                Image("noData")
-                    .resizable()
-                    .frame(
-                        width: normalizeWidth(
-                            26
-                        ),
-                        height: normalizeHeight(
-                            31
-                        )
-                    )
-                    .padding(
-                        .top,
-                        normalizeHeight(10)
-                    )
-                Text("No Available Data")
-                    .font(
-                        .dmSans(
-                            normalize(12),
-                            weight: .light
-                        )
-                    )
-                    .foregroundStyle(
-                        .colorTextMutedDark2
-                    )
+            if items.isEmpty && !positionsVM.isLoadingOpen {
+                EmptyPositionsView()
             } else {
-                ForEach(items) { position in
+                ForEach(Array(items.enumerated()), id: \.offset) {
+                    index,
+                    position in
                     let p = pricesVM.price(of: position.symbol) ?? 0
                     PositionsCard(
                         coinName: position.symbol,
                         leverage: position.leverage,
                         side: position.side == "LONG" ? "Bull" : "Bear",
-                        sideColor: position.side == "LONG" ? .colorPrimary1 : .colorError,
+                        sideColor: position.side == "LONG"
+                            ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,
                         entryPrice: position.entryPrice,
                         currentPrice: formattedPrice(p),
+                        isButtonVisible: isButtonVisible,
                         tpSl: {
                             selectedPosition = position
                         },
                         closePosition: {
                             positionsVM.closePosition(id: position.id) {
-                                // Cache invalidation ViewModel'de yapılıyor, forceRefresh ile fresh data çek
-                                positionsVM.refreshPositions(targetStatus: "OPEN", mode: mode, forceRefresh: true)
+                                positionsVM.refreshPositions(
+                                    targetStatus: "OPEN",
+                                    mode: mode,
+                                    forceRefresh: true
+                                )
                                 userVM.getUserWallet(forceRefresh: true)
                             }
                         }
                     )
+                    .contentShape(Rectangle())
+                    .onTapGesture {
+                        onTapPosition?()
+                    }
                     .onAppear {
-                        DispatchQueue.main.async{
-                            if let idx = items.firstIndex(where: {
-                                $0.id == position.id
-                            }), idx >= items.count - 3 {
-                                positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
-                            }
+                        if index >= items.count - 3 {
+                            positionsVM.loadMorePositions(
+                                targetStatus: "OPEN",
+                                mode: mode
+                            )
                         }
                     }
                 }
             }
             if positionsVM.isLoadingMore {
                 ProgressView()
-                    .tint(.colorPrimary2)
+                    .tint(.colorPrimary1)
                     .padding(.top, normalizeHeight(10))
             }
         }
         .overlay {
             if positionsVM.isLoadingOpen {
                 ProgressView()
-                    .tint(.colorPrimary2)
+                    .tint(.colorPrimary1)
                     .padding(
                         .top,
                         normalizeHeight(20)
                     )
             }
         }
-        .onDisappear {
-//            pricesVM.stopTracking(symbols: Set(items.map(\.symbol)))
-            RealTimeCenter.shared.service.updatePnlPositions([])
-        }
-        .onChange(of: items.map(\.symbol)) { _, syms in
-            pricesVM.startTracking(symbols: Set(syms))
-        }
-        .onChange(
-            of: items.map(\.id),
-            { _, ids in
-                RealTimeCenter.shared.service.updatePnlPositions(ids)
-            }
-        )
-        .onAppear {
-            DispatchQueue.main.async {
-                RealTimeCenter.shared.connect()
-            }
-        }
-        .onReceive(
-            RealTimeCenter.shared.service.statePublisher.receive(
-                on: DispatchQueue.main
-            ),
-            perform: { state in
-                if case .connected = state {
-                    let ids = positionsVM.positions.map(\.id)
-                    RealTimeCenter.shared.subscribePnl(positionIds: ids)
-                }
-            }
-        )
-        .onReceive(
-            RealTimeCenter.shared.service.pnlUpdates
-                .receive(on: DispatchQueue.main),
-            perform: { upd in
-                positionsVM.applyPnL(update: upd)
-            }
-        )
         .onChange(
             of: positionsVM.addPositionError,
             { _, err in
@@ -139,6 +91,7 @@ struct PositionsList: View {
                 }
             }
         )
+        .trackRealTimePositions(positionsVM: positionsVM, pricesVM: pricesVM)
         .sheet(item: $selectedPosition) {
             takeProfit = ""
             stopLoss = ""
@@ -182,4 +135,65 @@ struct PositionsList: View {
         .environmentObject(PricesViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(UserViewModel())
+}
+
+struct RealTimeTrackingModifier: ViewModifier {
+    @ObservedObject var positionsVM: PositionsViewModel
+    @ObservedObject var pricesVM: PricesViewModel
+
+    func body(content: Content) -> some View {
+        content
+            .onDisappear {
+                RealTimeCenter.shared.service.updatePnlPositions([])
+            }
+            .onChange(of: positionsVM.openPositions.map(\.symbol)) { _, syms in
+                Task { @MainActor in
+                    pricesVM.startTracking(symbols: Set(syms))
+                }
+            }
+            .onChange(
+                of: positionsVM.openPositions.map(\.id),
+                { _, ids in
+                    RealTimeCenter.shared.service.updatePnlPositions(ids)
+                }
+            )
+            .onAppear {
+                Task { @MainActor in
+                    RealTimeCenter.shared.connect()
+                }
+            }
+            .onReceive(
+                RealTimeCenter.shared.service.statePublisher.receive(
+                    on: DispatchQueue.main
+                ),
+                perform: { state in
+                    if case .connected = state {
+                        let ids = positionsVM.positions.map(\.id)
+                        RealTimeCenter.shared.subscribePnl(positionIds: ids)
+                    }
+                }
+            )
+            .onReceive(
+                RealTimeCenter.shared.service.pnlUpdates
+                    .receive(on: DispatchQueue.main),
+                perform: { upd in
+                    positionsVM.applyPnL(update: upd)
+                }
+            )
+    }
+}
+
+// Kullanımı kolaylaştırmak için extension
+extension View {
+    func trackRealTimePositions(
+        positionsVM: PositionsViewModel,
+        pricesVM: PricesViewModel
+    ) -> some View {
+        self.modifier(
+            RealTimeTrackingModifier(
+                positionsVM: positionsVM,
+                pricesVM: pricesVM
+            )
+        )
+    }
 }

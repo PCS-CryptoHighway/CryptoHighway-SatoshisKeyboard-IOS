@@ -22,4 +22,8 @@ final class SignalService {
         let endpoint = Endpoint(path: "/signals/current", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
+    
+    func applySignal(bearerToken: String){
+        //
+    }
 }

@@ -99,12 +99,19 @@ struct TpSlSheet: View {
                             ).isEmpty
                             ? nil
                             : payloadString(from: stopLoss)
-                        
-                        orderVM.editOrder(id: order.id, takeProfitPrice: tpPayload, stopLossPrice: slPayload) {
+
+                        orderVM.editOrder(
+                            id: order.id,
+                            takeProfitPrice: tpPayload,
+                            stopLossPrice: slPayload
+                        ) {
                             selectedOrder = nil
                             takeProfit = ""
                             stopLoss = ""
-                            orderVM.refreshOrders(targetStatus: "PENDING", forceRefresh: true)
+                            orderVM.refreshOrders(
+                                targetStatus: "PENDING",
+                                forceRefresh: true
+                            )
                         }
                     } label: {
                         ZStack {
@@ -129,12 +136,10 @@ struct TpSlSheet: View {
             .padding(.horizontal, normalizeWidth(24))
         }
         .onAppear(perform: {
-            DispatchQueue.main.async {
-                takeProfit = formattedPriceOrEmpty(
-                    selectedOrder?.takeProfitPrice ?? ""
-                )
-                stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
-            }
+            takeProfit = formattedPriceOrEmpty(
+                selectedOrder?.takeProfitPrice ?? ""
+            )
+            stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
         })
         .presentationDetents([.height(normalizeHeight(212))])
         .presentationDragIndicator(.visible)

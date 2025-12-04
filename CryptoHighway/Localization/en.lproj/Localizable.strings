@@ -23,6 +23,7 @@
 "Search..." = "Search...";
 "Delete" = "Delete";
 "Apply" = "Apply";
+"See all" = "See All";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -111,15 +112,6 @@
 "Close\n All" = "Close\n All";
 "Order Placed!\n You can view it in Open Orders" = "Order Placed!\n You can view it in Open Orders";
 "Action" = "Action";
-
-//Signal View
-"Current Market" = "Current Market";
-"Medium Term Probability: " = "Medium Term Probability: ";
-"MTPI" = "MTPI";
-"Long Term Probability: " = "Long Term Probability: ";
-"LTPI" = "LTPI";
-"True Position" = "True Position";
-"See all" = "See all";
 
 //LeaderBoard view
 "Leaderboard" = "Leaderboard";

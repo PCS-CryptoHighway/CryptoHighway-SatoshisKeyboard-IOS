@@ -21,7 +21,7 @@ struct Wallet: View {
                     router.pop()
                 }
 
-                ScoreHeading()
+                ScoreHeading(walletButton: true)
 
                 HStack {
                     Text("Est. Total Value")

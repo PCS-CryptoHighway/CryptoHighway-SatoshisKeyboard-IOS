@@ -139,6 +139,7 @@ func formatToShortNumber(_ s: String?) -> String {
 
     // Buradan itibaren eski Double mantığını buraya göm
     let nAbs = abs(n)
+    let q = 1_000_000_000_000_000.0
     let T = 1_000_000_000_000.0
     let B = 1_000_000_000.0
     let M = 1_000_000.0
@@ -157,7 +158,11 @@ func formatToShortNumber(_ s: String?) -> String {
         return (nf.string(from: NSNumber(value: floored)) ?? "\(floored)") + suffix
     }
     
-    if nAbs >= T {
+    if nAbs >= q {
+        let v = nAbs / q
+        let d = v < 10 ? 1 : 0
+        return fmt(v, decimals: d, suffix: "q")
+    }else if nAbs >= T {
         let v = nAbs / T
         let d = v < 10 ? 1 : 0
         return fmt(v, decimals: d, suffix: "T")
