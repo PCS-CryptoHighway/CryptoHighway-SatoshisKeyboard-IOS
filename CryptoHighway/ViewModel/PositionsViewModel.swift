@@ -10,39 +10,41 @@ import Foundation
 
 @MainActor
 final class PositionsViewModel: ObservableObject {
-    
+
     // MARK: - Dependencies
     private let repository = PositionsRepository.shared
-    
+
     // MARK: - State (Status-based caching)
     @Published private(set) var openPositions: [Position] = []
     @Published private(set) var closedPositions: [Position] = []
-    
+
     // Loading states per status
     @Published var isLoadingOpen = false
     @Published var isLoadingClosed = false
     @Published var isLoadingMore = false
-    
+    @Published var isClosingAllPositions = false
+
     // Errors
     @Published var getPositionsError: String?
     @Published var addPositionError: String?
     @Published var closePositionError: String?
     @Published var isAddingPosition = false
     @Published var isClosingPosition = false
-    
+    @Published var closeAllPositionsError: String?
+
     // Pagination per status
     private var openCursor: String?
     private var closedCursor: String?
     private var canLoadMoreOpen = true
     private var canLoadMoreClosed = true
     private var pageSize = 6
-    
+
     // Seen IDs per status
     private var seenOpenIds = Set<String>()
     private var seenClosedIds = Set<String>()
-    
+
     private var cancellables = Set<AnyCancellable>()
-    
+
     // MARK: - Public Accessors
     func positions(forStatus status: String) -> [Position] {
         switch status {
@@ -51,7 +53,7 @@ final class PositionsViewModel: ObservableObject {
         default: return []
         }
     }
-    
+
     func isLoading(forStatus status: String) -> Bool {
         switch status {
         case "OPEN": return isLoadingOpen
@@ -59,38 +61,38 @@ final class PositionsViewModel: ObservableObject {
         default: return false
         }
     }
-    
+
     var isRefreshing: Bool {
         isLoadingOpen || isLoadingClosed
     }
-    
+
     var isLoadingGetPositions: Bool {
         isLoadingOpen || isLoadingClosed
     }
-    
+
     // Legacy compatibility - filter from appropriate array
     var positions: [Position] {
         openPositions + closedPositions
     }
-    
+
     // MARK: - Refresh (with cache)
     func refreshPositions(
         targetStatus: String? = nil,
-        mode: String? = "CRYPTO_MARKET",
+        mode: String? = "MARKET",
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
         guard let status = targetStatus else { return }
-        
+
         // Set loading state
         setLoading(true, for: status)
         getPositionsError = nil
-        
+
         // Reset pagination
         setCursor(nil, for: status)
         setCanLoadMore(true, for: status)
         clearSeenIds(for: status)
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { [repository, pageSize] token in
@@ -108,7 +110,7 @@ final class PositionsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.setLoading(false, for: status)
-                
+
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.getPositionsError = appError.localizedMessage
@@ -117,37 +119,41 @@ final class PositionsViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
-                
-                // Filter duplicates
+
+                // Filter duplicates using a mutable set so that
+                // duplicates within the same response are also removed.
+                var seen = self.getSeenIds(for: status)
                 let filtered = result.positions.filter { position in
-                    let seenSet = self.getSeenIds(for: status)
-                    if seenSet.contains(position.id) { return false }
-                    self.addSeenId(position.id, for: status)
+                    if seen.contains(position.id) {
+                        return false
+                    }
+                    seen.insert(position.id)
                     return true
                 }
-                
-                // Update appropriate array
+
+                // Persist updated seen IDs and update state
+                self.setSeenIds(seen, for: status)
                 self.setPositions(filtered, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
             }
             .store(in: &cancellables)
     }
-    
+
     // MARK: - Load More (pagination)
     func loadMorePositions(
         targetStatus: String? = nil,
-        mode: String? = "CRYPTO_MARKET",
+        mode: String? = "MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
         guard let status = targetStatus else { return }
         guard getCanLoadMore(for: status), !isLoadingMore else { return }
-        
+
         isLoadingMore = true
         getPositionsError = nil
-        
+
         let cursor = getCursor(for: status)
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { [repository, pageSize] token in
@@ -165,7 +171,7 @@ final class PositionsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoadingMore = false
-                
+
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.getPositionsError = appError.localizedMessage
@@ -174,37 +180,45 @@ final class PositionsViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
-                
+
+                // Continue from existing seen IDs and extend them with
+                // the newly received positions, filtering out duplicates.
+                var seen = self.getSeenIds(for: status)
                 let filtered = result.positions.filter { position in
-                    let seenSet = self.getSeenIds(for: status)
-                    if seenSet.contains(position.id) { return false }
-                    self.addSeenId(position.id, for: status)
+                    if seen.contains(position.id) {
+                        return false
+                    }
+                    seen.insert(position.id)
                     return true
                 }
-                
+
+                self.setSeenIds(seen, for: status)
                 self.appendPositions(filtered, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
             }
             .store(in: &cancellables)
     }
-    
+
     // MARK: - Close Position (invalidate cache)
     func closePosition(id: String, onSuccess: (() -> Void)? = nil) {
         closePositionError = nil
         isClosingPosition = true
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                PositionsService.shared.closePosition(id: id, bearerToken: token)
-                    .mapError { $0 as Error }
+                PositionsService.shared.closePosition(
+                    id: id,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isClosingPosition = false
-                
+
                 switch completion {
                 case .finished:
                     // ✅ Cache'i invalidate et
@@ -214,10 +228,11 @@ final class PositionsViewModel: ObservableObject {
                     let appError = ErrorMapper.toAppError(error)
                     self.closePositionError = appError.localizedMessage
                 }
-            } receiveValue: { _ in }
+            } receiveValue: { _ in
+            }
             .store(in: &cancellables)
     }
-    
+
     // MARK: - Add Position (TP/SL) - invalidate cache
     func addPosition(
         id: String,
@@ -227,7 +242,7 @@ final class PositionsViewModel: ObservableObject {
     ) {
         addPositionError = nil
         isAddingPosition = true
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -243,7 +258,7 @@ final class PositionsViewModel: ObservableObject {
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isAddingPosition = false
-                
+
                 switch completion {
                 case .finished:
                     // ✅ Cache'i invalidate et
@@ -253,22 +268,62 @@ final class PositionsViewModel: ObservableObject {
                     let appError = ErrorMapper.toAppError(error)
                     self.addPositionError = appError.localizedMessage
                 }
-            } receiveValue: { _ in }
+            } receiveValue: { _ in
+            }
             .store(in: &cancellables)
     }
-    
+
+    func closeAllPositions(side: String? = nil, onSuccess: (() -> Void)? = nil)
+    {
+        closeAllPositionsError = nil
+        isClosingAllPositions = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PositionsService.shared.closeAllPosition(
+                    bearerToken: token,
+                    side: side
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isClosingAllPositions = false
+
+                switch completion {
+                case .finished:
+                    self.repository.invalidateOnMutation()
+
+                    self.openPositions.removeAll()
+
+                    onSuccess?()
+
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.closeAllPositionsError = appError.localizedMessage
+                }
+            } receiveValue: { _ in
+                // CloseAllPositionResponse şu an boş, o yüzden burada bir iş yok.
+            }
+            .store(in: &cancellables)
+    }
+
     // MARK: - PnL Updates (real-time)
     func applyPnL(update: PnlUpdate) {
         let pnlString = NSDecimalNumber(decimal: update.pnl).stringValue
-        
+
         // Check OPEN positions
-        if let i = openPositions.firstIndex(where: { $0.id == update.positionId }) {
+        if let i = openPositions.firstIndex(where: {
+            $0.id == update.positionId
+        }) {
             var p = openPositions[i]
             p.pnlUsd = pnlString
             openPositions[i] = p
         }
     }
-    
+
     // MARK: - Private Helpers
     private func setLoading(_ loading: Bool, for status: String) {
         switch status {
@@ -277,7 +332,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     private func setPositions(_ positions: [Position], for status: String) {
         switch status {
         case "OPEN": openPositions = positions
@@ -285,7 +340,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     private func appendPositions(_ positions: [Position], for status: String) {
         switch status {
         case "OPEN": openPositions.append(contentsOf: positions)
@@ -293,7 +348,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     private func getCursor(for status: String) -> String? {
         switch status {
         case "OPEN": return openCursor
@@ -301,7 +356,7 @@ final class PositionsViewModel: ObservableObject {
         default: return nil
         }
     }
-    
+
     private func setCursor(_ cursor: String?, for status: String) {
         switch status {
         case "OPEN": openCursor = cursor
@@ -309,7 +364,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     private func getCanLoadMore(for status: String) -> Bool {
         switch status {
         case "OPEN": return canLoadMoreOpen
@@ -317,7 +372,7 @@ final class PositionsViewModel: ObservableObject {
         default: return false
         }
     }
-    
+
     private func setCanLoadMore(_ canLoad: Bool, for status: String) {
         switch status {
         case "OPEN": canLoadMoreOpen = canLoad
@@ -325,7 +380,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     private func getSeenIds(for status: String) -> Set<String> {
         switch status {
         case "OPEN": return seenOpenIds
@@ -333,7 +388,7 @@ final class PositionsViewModel: ObservableObject {
         default: return Set()
         }
     }
-    
+
     private func addSeenId(_ id: String, for status: String) {
         switch status {
         case "OPEN": seenOpenIds.insert(id)
@@ -341,7 +396,15 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
+    private func setSeenIds(_ ids: Set<String>, for status: String) {
+        switch status {
+        case "OPEN": seenOpenIds = ids
+        case "CLOSED": seenClosedIds = ids
+        default: break
+        }
+    }
+
     private func clearSeenIds(for status: String) {
         switch status {
         case "OPEN": seenOpenIds.removeAll()
@@ -349,7 +412,7 @@ final class PositionsViewModel: ObservableObject {
         default: break
         }
     }
-    
+
     // MARK: - Lifecycle
     nonisolated func cancelAllRequests() {
         Task { @MainActor [weak self] in
@@ -357,7 +420,7 @@ final class PositionsViewModel: ObservableObject {
             self?.cancellables.removeAll()
         }
     }
-    
+
     deinit {
         cancelAllRequests()
     }

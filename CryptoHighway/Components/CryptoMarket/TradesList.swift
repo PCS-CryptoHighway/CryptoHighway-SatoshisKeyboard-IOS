@@ -13,8 +13,7 @@ struct TradesList: View {
     var body: some View {
         let items = positionsVM.closedPositions
         LazyVStack {
-            if items.isEmpty && !positionsVM.isLoadingClosed
-            {
+            if items.isEmpty && !positionsVM.isLoadingClosed {
                 Image("noData")
                     .resizable()
                     .frame(
@@ -45,7 +44,8 @@ struct TradesList: View {
                         coinName: position.symbol,
                         leverage: position.leverage,
                         side: position.side == "LONG" ? "Bull" : "Bear",
-                        sideColor: position.side == "LONG" ? .colorPrimary1 : .colorError,
+                        sideColor: position.side == "LONG"
+                            ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,
@@ -55,28 +55,27 @@ struct TradesList: View {
                         closedAt: position.closedAt ?? ""
                     )
                     .onAppear {
-                        DispatchQueue.main.async {
-                            if let idx = items.firstIndex(where: {
-                                $0.id == position.id
-                            }), idx >= items.count - 3 {
-                                positionsVM.loadMorePositions(
-                                    targetStatus: "CLOSED", mode: mode
-                                )
-                            }
+                        if let idx = items.firstIndex(where: {
+                            $0.id == position.id
+                        }), idx >= items.count - 3 {
+                            positionsVM.loadMorePositions(
+                                targetStatus: "CLOSED",
+                                mode: mode
+                            )
                         }
                     }
                 }
             }
             if positionsVM.isLoadingMore {
                 ProgressView()
-                    .tint(.colorPrimary2)
+                    .tint(.colorPrimary1)
                     .padding(.top, normalizeHeight(10))
             }
         }
         .overlay {
             if positionsVM.isLoadingClosed {
                 ProgressView()
-                    .tint(.colorPrimary2)
+                    .tint(.colorPrimary1)
                     .padding(
                         .top,
                         normalizeHeight(20)

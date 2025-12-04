@@ -15,12 +15,18 @@ struct ScoreHeading: View {
     @EnvironmentObject private var signalVM: SignalViewModel
     @State private var onlineCount: Int = 0
     var leaderBoardButton = false
+    var signalButton = false
+    var walletButton = false
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
             Score(iconName: "signals", iconSize: 13, number: "\(signalVM.signalData?.mtpiValue ?? 0)")
                 .padding(.top, normalizeHeight(3))
                 .padding(.leading, normalizeWidth(16))
+                .onTapGesture {
+                    router.pushSignal()
+                }
+                .disabled(signalButton)
 
             Score(iconName: "ellipse", iconSize: 8, number: "\(formatToShortNumber(onlineCount))")
                 .padding(.top, normalizeHeight(3))
@@ -38,6 +44,10 @@ struct ScoreHeading: View {
                     formatToShortNumber($0.usdBalanceValue)
                 } ?? "-"
             )
+            .onTapGesture {
+                router.pushWallet()
+            }
+            .disabled(walletButton)
             
 //            Rectangle()
 //                .frame(width: normalizeWidth(1), height: normalizeHeight(30))

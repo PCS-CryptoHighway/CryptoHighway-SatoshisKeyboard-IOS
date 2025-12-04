@@ -58,11 +58,11 @@ struct SearchAndFavoritesSheet: View {
 
                         if allFavCoins.isEmpty {
                             // boş durum
-                           EmptySearch(text: "No favorites yet!")
-                            .padding(.top, normalizeHeight(24))
+                            EmptySearch(text: "No favorites yet!")
+                                .padding(.top, normalizeHeight(24))
                         } else if backendCoins.isEmpty {
                             EmptySearch(text: "No favorites yet!")
-                             .padding(.top, normalizeHeight(24))
+                                .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {
                                 ForEach(backendCoins, id: \.self) { bsym in
@@ -92,10 +92,10 @@ struct SearchAndFavoritesSheet: View {
                             .isEmpty
                         {
                             EmptySearch(text: "Search a coin.")
-                             .padding(.top, normalizeHeight(24))
+                                .padding(.top, normalizeHeight(24))
                         } else if results.isEmpty {
                             EmptySearch(text: "No results!")
-                             .padding(.top, normalizeHeight(24))
+                                .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {
                                 ForEach(results, id: \.symbol) { info in
@@ -131,7 +131,6 @@ struct SearchAndFavoritesSheet: View {
             }
         }
         .onAppear {
-            DispatchQueue.main.async{
             symbolSearchVM.loadIfNeeded()
             favoritesVM.refreshFavorites(forceRefresh: true)
 
@@ -139,7 +138,6 @@ struct SearchAndFavoritesSheet: View {
                 favoritesVM.favorites.map(\.coin).map { toBackend($0) }
             )
             if !favSet.isEmpty { pricesVM.startTracking(symbols: favSet) }
-            }
         }
         .onChange(of: searchText) { _, q in
             symbolSearchVM.search(q)
@@ -150,7 +148,7 @@ struct SearchAndFavoritesSheet: View {
                 symbolSearchVM.results.map { $0.symbol.uppercased() }
             )  // "BTCUSDT"
             let union = favSet.union(resSet)
-//            pricesVM.stop()
+            //            pricesVM.stop()
             if !union.isEmpty { pricesVM.startTracking(symbols: union) }
         }
         .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
@@ -159,7 +157,7 @@ struct SearchAndFavoritesSheet: View {
                 symbolSearchVM.results.map { $0.symbol.uppercased() }
             )
             let union = favSet.union(resSet)
-//            pricesVM.stop()
+            //            pricesVM.stop()
             if !union.isEmpty { pricesVM.startTracking(symbols: union) }
         }
         .presentationDetents([.height(normalizeHeight(635))])
@@ -168,7 +166,7 @@ struct SearchAndFavoritesSheet: View {
     private func matches(_ query: String, coin: String) -> Bool {
         let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
             .uppercased()
-        if q.isEmpty { return true }  
+        if q.isEmpty { return true }
         let base = coin.uppercased()
         let full = toBackend(coin).uppercased()
         return base.contains(q) || full.contains(q)

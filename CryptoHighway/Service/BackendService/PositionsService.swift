@@ -98,4 +98,17 @@ final class PositionsService {
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
+    
+    //MARK: Close All-Long-Short
+    func closeAllPosition(bearerToken: String, side: String? = nil)->AnyPublisher<EmptyResponseBody, APIError>{
+        var queryItems: [URLQueryItem] = []
+        
+        if let side, !side.isEmpty {
+                queryItems.append(URLQueryItem(name: "side", value: side))
+            }
+        
+        let endpoint = Endpoint(path: "/positions/close-all", method: .DELETE, queryItems: queryItems)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
 }

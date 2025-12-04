@@ -16,6 +16,7 @@ struct Market: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
     @EnvironmentObject var pricesVM: PricesViewModel
+    
     @State private var showCreateErrorSheet: Bool = false
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
@@ -57,22 +58,13 @@ struct Market: View {
                     }
 
                     ScoreHeading()
-                        .onTapGesture {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
-                            }
-                        }
 
                     TimeButtons(
                         intervals: $selectedIntervals,
                         selectedTime: $selectedTime,
-                        moreAction: {
-                            showIntervals = true
-                        },
+                        moreAction: { showIntervals = true },
                         onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
-                            }
+                            withAnimation { proxy.scrollTo("top", anchor: .top) }
                         }
                     )
                     .padding(.leading, normalizeWidth(16))
@@ -80,239 +72,35 @@ struct Market: View {
 
                     FavoritesCoinsAndSearch(
                         selectedSymbol: $selectedSymbol,
-                        action: {
-                            searchFavorite = true
-                        },
+                        action: { searchFavorite = true },
                         onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
-                            }
+                            withAnimation { proxy.scrollTo("top", anchor: .top) }
                         }
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(7))
 
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(
-                            spacing: 0,
-                            pinnedViews: [.sectionHeaders]
-                        ) {
-                            Color.clear
-                                .frame(height: 1)
-                                .id("top")
-
-                            PriceLineChart(
-                                symbol: "\(selectedSymbol)USDT",
-                                interval: selectedTime,
-                                backfillLimit: 100
-                            )
-                            .padding(.horizontal, normalizeWidth(16))
-                            .padding(.top, normalizeHeight(7))
-
-                            CoinAction(
-                                text: selectedSymbol,
-                                pnl: formattedPnl(
-                                    binanceVM.dayChangePct
-                                ),
-                                current: formattedPrice(binanceVM.lastPrice)
-                            )
-                            .padding(.top, normalizeHeight(16))
-                            .padding(.horizontal, normalizeWidth(16))
-
-                            LeverageLimitMarket(
-                                value: $value,
-                                limitInput: $limitInput,
-                                selection: $selection,
-                                marginUsdInput: $marginUsdInput,
-                                coinValue: $coinValue
-                            )
-
-                            ActionButton(
-                                shortAction: {
-                                    //Short Action
-                                    orderVM.createOrder(
-                                        symbol: "\(selectedSymbol)USDT",
-                                        side: "SHORT",
-                                        type: selection == 0
-                                            ? "LIMIT" : "MARKET",
-                                        mode: "MARKET",
-                                        marginUsd: "\(Int(coinValue))",
-                                        price: selection == 0
-                                            ? payloadString(
-                                                from: limitInput
-                                            ) : nil,
-                                        leverage: Int(value)
-                                    ) {
-                                        handleOrderSuccess()
-                                    }
-                                },
-                                longAction: {
-                                    //Long Action
-                                    orderVM.createOrder(
-                                        symbol: "\(selectedSymbol)USDT",
-                                        side: "LONG",
-                                        type: selection == 0
-                                            ? "LIMIT" : "MARKET",
-                                        mode: "MARKET",
-                                        marginUsd: "\(Int(coinValue))",
-                                        price: selection == 0
-                                            ? payloadString(
-                                                from: limitInput
-                                            ) : nil,
-                                        leverage: Int(value)
-                                    ) {
-                                        handleOrderSuccess()
-                                    }
-                                }
-                            )
-                            .disabled(orderVM.isLoadingCreate)
-                            .padding(.top, normalizeHeight(12))
-
-                            Section {
-
-                                if orderSelection == 0 {
-                                    //MARK: Positions List
-                                    PositionsList(mode: "MARKET")
-                                } else if orderSelection == 1 {
-                                    //MARK: Orders List
-                                    OrdersList(mode: "MARKET")
-                                } else {
-                                    TradesList(mode: "MARKET")
-                                }
-
-                                Spacer()
-                            } header: {
-                                HStack {
-                                    UnderlineSegmentedPicker(
-                                        selection: $orderSelection,
-                                        items: [
-                                            "Positions", "Orders", "Trades",
-                                        ]
-                                    )
-
-                                    CloseBearBullButton(
-                                        action: {
-                                            //MARK: Close Bear
-                                        },
-                                        text: "Close\n Bear"
-                                    )
-
-                                    CloseBearBullButton(
-                                        action: {
-                                            //MARK: Close Bull
-                                        },
-                                        text: "Close\n Bull"
-                                    )
-
-                                    CloseBearBullButton(
-                                        action: {
-                                            //MARK: Close All
-                                        },
-                                        text: "Close\n All"
-                                    )
-
-                                }
-                                .padding(.horizontal, normalizeWidth(16))
-                                .padding(.top, normalizeHeight(16))
-                                .background(Color.colorBackgroundDark)
-                            }
-                        }
-                    }
-                    .id(orderSelection)
-                    .safeAreaInset(edge: .bottom) {
-                        Color.clear.frame(height: max(0, keyboard.height))
-                    }
-
-                    Spacer()
+                    mainScrollView
                 }
             }
         }
-        .onTapGesture {
-            hideKeyboard()
-        }
-        .onAppear {
-            DispatchQueue.main.async {
-                positionsVM.refreshPositions(
-                    targetStatus: "OPEN",
-                    mode: "MARKET"
-                )
-                favoritesVM.refreshFavorites()
-
-                Task {
-                    try? await Task.sleep(nanoseconds: 500_000_000)
-                    positionsVM.refreshPositions(
-                        targetStatus: "CLOSED",
-                        mode: "MARKET"
-                    )
-
-                    if orderVM.orders.isEmpty {
-                        orderVM.refreshOrders(
-                            targetStatus: "PENDING",
-                            mode: "MARKET"
-                        )
-                    }
-                }
-
-                let favoritesSymbols = favoritesVM.favorites.map {
-                    toBackend($0.coin)
-                }
-                var allSymbols = Set(favoritesSymbols)
-                allSymbols.insert("\(selectedSymbol)USDT")
-                pricesVM.startTracking(symbols: allSymbols)
-            }
-        }
-        .onDisappear {
-            isLimitFocused = false
-            isCoinFocused = false
-            orderPlacedSheet = false
-            showIntervals = false
-            searchFavorite = false
-
-            Task.detached {
-                RealTimeCenter.shared.service.updatePnlPositions([])
-            }
-        }
-        .onChange(of: orderSelection) { _, sel in
-            // Önceki task'ı iptal et (hızlı geçişlerde)
-            selectionDebounceTask?.cancel()
-
-            // 200ms debounce ekle
-            selectionDebounceTask = Task {
-                try? await Task.sleep(nanoseconds: 200_000_000)  // 200ms
-
-                guard !Task.isCancelled else { return }
-
-                await MainActor.run {
-                    handleTabSelection(sel)
-                }
-            }
-        }
-        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
-            let set = Set(coins.map(toBackend))
-            if !set.isEmpty {
-                pricesVM.startTracking(symbols: set)
-            }
-        }
+        .onTapGesture { hideKeyboard() }
+        .onAppear(perform: handleOnAppear)
+        .onDisappear(perform: handleOnDisappear)
+        .onChange(of: orderSelection, perform: handleOrderSelectionChange)
+        .onChange(of: favoritesVM.favorites.map(\.coin), perform: handleFavoritesChange)
         .onChange(of: selectedSymbol) { _, sym in
             pricesVM.startTracking(symbols: ["\(sym)USDT"])
         }
         .sheet(isPresented: $searchFavorite) {
-            SearchAndFavoritesSheet(
-                searchSelection: $searchSelection,
-                searchText: $searchText
-            )
-            .presentationDragIndicator(.visible)
+            SearchAndFavoritesSheet(searchSelection: $searchSelection, searchText: $searchText)
+                .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showIntervals) {
             IntervalsSheet(selected: $selectedIntervals)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(
-            isPresented: $orderPlacedSheet,
-            onDismiss: {
-                orderPlacedSheet = false
-            }
-        ) {
+        .sheet(isPresented: $orderPlacedSheet, onDismiss: { orderPlacedSheet = false }) {
             Image_TextSheet(
                 imageName: "success-2",
                 text: "Order Placed!\n You can view it in Open Orders."
@@ -320,13 +108,10 @@ struct Market: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
-        .sheet(
-            isPresented: $showCreateErrorSheet,
-            onDismiss: {
-                clearAll()
-                orderVM.createError = nil
-            }
-        ) {
+        .sheet(isPresented: $showCreateErrorSheet, onDismiss: {
+            clearAll()
+            orderVM.createError = nil
+        }) {
             Image_TextSheet(
                 imageName: "error",
                 text: (orderVM.createError ?? "Unknown Error")
@@ -338,20 +123,192 @@ struct Market: View {
             showCreateErrorSheet = (err != nil)
         }
     }
+    
+    // MARK: - Subviews to fix compiler timeout
+    
+    private var mainScrollView: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
+                Color.clear.frame(height: 1).id("top")
+
+                PriceLineChart(
+                    symbol: "\(selectedSymbol)USDT",
+                    interval: selectedTime,
+                    backfillLimit: 100
+                )
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(7))
+
+                CoinAction(
+                    text: selectedSymbol,
+                    pnl: formattedPnl(binanceVM.dayChangePct),
+                    current: formattedPrice(binanceVM.lastPrice)
+                )
+                .padding(.top, normalizeHeight(16))
+                .padding(.horizontal, normalizeWidth(16))
+
+                LeverageLimitMarket(
+                    value: $value,
+                    limitInput: $limitInput,
+                    selection: $selection,
+                    marginUsdInput: $marginUsdInput,
+                    coinValue: $coinValue
+                )
+
+                ActionButton(
+                    shortAction: createShortOrder,
+                    longAction: createLongOrder
+                )
+                .disabled(orderVM.isLoadingCreate)
+                .padding(.top, normalizeHeight(12))
+
+                Section(header: stickyHeader) {
+                    listContent
+                    Spacer()
+                }
+            }
+        }
+        .safeAreaInset(edge: .bottom) {
+            Color.clear.frame(height: max(0, keyboard.height))
+        }
+    }
+    
+    // Liste İçeriği
+    @ViewBuilder
+    private var listContent: some View {
+        if positionsVM.isClosingAllPositions {
+            ProgressView()
+                .tint(.colorPrimary1)
+                .padding()
+        } else {
+            switch orderSelection {
+            case 0: PositionsList(mode: "MARKET")
+            case 1: OrdersList(mode: "MARKET")
+            default: TradesList(mode: "MARKET")
+            }
+        }
+    }
+    
+    // Yapışkan Başlık (Header)
+    private var stickyHeader: some View {
+        HStack {
+            UnderlineSegmentedPicker(
+                selection: $orderSelection,
+                items: ["Positions", "Orders", "Trades"]
+            )
+            
+            closeButton(side: "SHORT", text: "Close\n Bear")
+            closeButton(side: "LONG", text: "Close\n Bull")
+            closeButton(side: nil, text: "Close\n All")
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(16))
+        .background(Color.colorBackgroundDark)
+    }
+    
+    // Close Button Helper
+    private func closeButton(side: String?, text: String) -> some View {
+        CloseBearBullButton(
+            action: {
+                if let side = side {
+                    positionsVM.closeAllPositions(side: side) { handleCloseAllButton() }
+                } else {
+                    positionsVM.closeAllPositions { handleCloseAllButton() }
+                }
+            },
+            text: text
+        )
+        .disabled(positionsVM.openPositions.isEmpty)
+        .opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)
+    }
 }
 
-#Preview {
-    Market()
-        .environmentObject(UserViewModel())
-        .environmentObject(OrderViewModel())
-        .environmentObject(BinanceViewModel())
-        .environmentObject(PositionsViewModel())
-        .environmentObject(FavoritesViewModel())
-        .environmentObject(SymbolSearchViewModel())
-        .environmentObject(PricesViewModel())
-}
-
+// MARK: - Logic & Extensions
 extension Market {
+    
+    // Action Button Logic - Short
+    private func createShortOrder() {
+        orderVM.createOrder(
+            symbol: "\(selectedSymbol)USDT",
+            side: "SHORT",
+            type: selection == 0 ? "LIMIT" : "MARKET",
+            mode: "MARKET",
+            marginUsd: "\(coinValue)",
+            price: selection == 0 ? payloadString(from: limitInput) : nil,
+            leverage: Int(value)
+        ) {
+            handleOrderSuccess()
+        }
+    }
+    
+    // Action Button Logic - Long
+    private func createLongOrder() {
+        orderVM.createOrder(
+            symbol: "\(selectedSymbol)USDT",
+            side: "LONG",
+            type: selection == 0 ? "LIMIT" : "MARKET",
+            mode: "MARKET",
+            marginUsd: "\(Int(coinValue))",
+            price: selection == 0 ? payloadString(from: limitInput) : nil,
+            leverage: Int(value)
+        ) {
+            handleOrderSuccess()
+        }
+    }
+    
+    // Lifecycle Handlers
+    private func handleOnAppear() {
+        if positionsVM.openPositions.isEmpty {
+            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
+        }
+        favoritesVM.refreshFavorites()
+
+        Task {
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
+
+            if orderVM.orders.isEmpty {
+                orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET")
+            }
+        }
+
+        Task { @MainActor in
+            let favoritesSymbols = favoritesVM.favorites.map { toBackend($0.coin) }
+            var allSymbols = Set(favoritesSymbols)
+            allSymbols.insert("\(selectedSymbol)USDT")
+            pricesVM.startTracking(symbols: allSymbols)
+        }
+    }
+    
+    private func handleOnDisappear() {
+        isLimitFocused = false
+        isCoinFocused = false
+        orderPlacedSheet = false
+        showIntervals = false
+        searchFavorite = false
+
+        Task.detached {
+            RealTimeCenter.shared.service.updatePnlPositions([])
+        }
+    }
+    
+    private func handleOrderSelectionChange(sel: Int) {
+        Task { @MainActor in
+            selectionDebounceTask?.cancel()
+            selectionDebounceTask = Task { @MainActor in
+                try? await Task.sleep(nanoseconds: 200_000_000)
+                guard !Task.isCancelled else { return }
+                handleTabSelection(sel)
+            }
+        }
+    }
+    
+    private func handleFavoritesChange(coins: [String]) {
+        let set = Set(coins.map(toBackend))
+        if !set.isEmpty {
+            pricesVM.startTracking(symbols: set)
+        }
+    }
 
     //MARK: Clear All
     private func clearAll() {
@@ -367,16 +324,8 @@ extension Market {
     //MARK: Handle Order Success
     private func handleOrderSuccess() {
         userVM.getUserWallet(forceRefresh: true)
-        orderVM.refreshOrders(
-            targetStatus: "PENDING",
-            mode: "MARKET",
-            forceRefresh: true
-        )
-        positionsVM.refreshPositions(
-            targetStatus: "OPEN",
-            mode: "MARKET",
-            forceRefresh: true
-        )
+        orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET", forceRefresh: true)
+        positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
         clearAll()
         orderPlacedSheet = true
     }
@@ -384,20 +333,27 @@ extension Market {
     //MARK: Handle Tab Selection
     private func handleTabSelection(_ selection: Int) {
         switch selection {
-        case 0:  // Positions (OPEN)
-            // Cache varsa oradan gelir, yoksa network'ten çeker
-            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
-
-        case 1:  // Orders (PENDING)
-            // Cache varsa oradan gelir, yoksa network'ten çeker
-            orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET")
-
-        case 2:  // Trades (CLOSED)
-            // Cache varsa oradan gelir, yoksa network'ten çeker
-            positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
-
-        default:
-            break
+        case 0: positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
+        case 1: orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET")
+        case 2: positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
+        default: break
         }
     }
+
+    private func handleCloseAllButton() {
+        positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+        positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET", forceRefresh: true)
+        orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET", forceRefresh: true)
+    }
+}
+
+#Preview {
+    Market()
+        .environmentObject(UserViewModel())
+        .environmentObject(OrderViewModel())
+        .environmentObject(BinanceViewModel())
+        .environmentObject(PositionsViewModel())
+        .environmentObject(FavoritesViewModel())
+        .environmentObject(SymbolSearchViewModel())
+        .environmentObject(PricesViewModel())
 }

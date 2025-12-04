@@ -104,7 +104,11 @@ struct MainTabView: View {
                                 Market()
                             }
                         case .silkroad: Silkroad()
-                        case .signal: Signal()
+                        case .signal: Signal(onOpenMarket: {
+                            mode = .gaming
+                            selected = .game
+                            selectedGame = .market
+                        })
                         case .cryptohighway: CryptoHighwayHome()
                         case .cryptomarket: CryptoMarket()
                         }

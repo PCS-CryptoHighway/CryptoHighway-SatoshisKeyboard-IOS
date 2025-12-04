@@ -52,7 +52,8 @@ struct OrdersList: View {
                         leverage: order
                             .leverage,
                         side: order.side == "LONG" ? "Bull" : "Bear",
-                        sideColor: order.side == "LONG" ? .colorPrimary1 : .colorError,
+                        sideColor: order.side == "LONG"
+                            ? .colorPrimary1 : .colorError,
                         sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),
                         limitPrice: formattedPrice(order.price),
@@ -68,23 +69,28 @@ struct OrdersList: View {
                         cancelOrder: {
                             //MARK: Cancel Order
                             orderVM.cancelOrder(id: order.id) {
-                                orderVM.refreshOrders(targetStatus: "PENDING",mode: mode, forceRefresh: true)
+                                orderVM.refreshOrders(
+                                    targetStatus: "PENDING",
+                                    mode: mode,
+                                    forceRefresh: true
+                                )
                             }
                         }
                     )
                     .onAppear {
-                        DispatchQueue.main.async{
-                            if let idx = items.firstIndex(where: {
-                                $0.id == order.id
-                            }), idx >= items.count - 3 {
-                                orderVM.loadMoreOrders(targetStatus: "PENDING", mode: mode)
-                            }
+                        if let idx = items.firstIndex(where: {
+                            $0.id == order.id
+                        }), idx >= items.count - 3 {
+                            orderVM.loadMoreOrders(
+                                targetStatus: "PENDING",
+                                mode: mode
+                            )
                         }
                     }
                 }
                 if orderVM.isLoadingMore {
                     ProgressView()
-                        .tint(.colorPrimary2)
+                        .tint(.colorPrimary1)
                         .padding(
                             .top,
                             normalizeHeight(10)
@@ -95,7 +101,7 @@ struct OrdersList: View {
         .overlay {
             if orderVM.isRefreshing {
                 ProgressView()
-                    .tint(.colorPrimary2)
+                    .tint(.colorPrimary1)
                     .padding(
                         .top,
                         normalizeHeight(10)
@@ -103,12 +109,14 @@ struct OrdersList: View {
             }
         }
         .onAppear {
-            DispatchQueue.main.async {
+            Task { @MainActor in
                 pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
             }
         }
         .onChange(of: items.map(\.symbol)) { _, syms in
-            pricesVM.startTracking(symbols: Set(syms))
+            Task { @MainActor in
+                pricesVM.startTracking(symbols: Set(syms))
+            }
         }
         .onChange(
             of: orderVM.editOrderError,

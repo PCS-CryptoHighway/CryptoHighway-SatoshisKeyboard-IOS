@@ -6,22 +6,23 @@
 //
 
 import SwiftUI
+
 struct SuiteSwitchMenu: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @EnvironmentObject private var userVM : UserViewModel
+    @EnvironmentObject private var userVM: UserViewModel
     @Binding var isPresented: Bool
     let currentMode: MainTabView.SuiteMode
     let onSelectSilkroad: () -> Void
     let onSelectCrypto: () -> Void
-    
+
     private let cardWidth: CGFloat = normalizeWidth(250)
     private let cardCorner: CGFloat = normalize(12)
     private let verticalOffset: CGFloat = normalizeHeight(25)
     private let dipDepthFactor: CGFloat = 0.9
-    
+
     var body: some View {
         ZStack(alignment: .bottom) {
-            
+
             VStack(spacing: 0) {
                 VStack(spacing: normalizeHeight(8)) {
                     VStack(spacing: normalizeHeight(6)) {
@@ -30,7 +31,9 @@ struct SuiteSwitchMenu: View {
                             icon: "CaretDownFill",
                             selected: currentMode == .gaming
                         ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                            withAnimation(
+                                .spring(response: 0.25, dampingFraction: 0.9)
+                            ) {
                                 isPresented = false
                             }
                             onSelectSilkroad()
@@ -38,20 +41,29 @@ struct SuiteSwitchMenu: View {
                         MenuOptionRow(
                             title: "CryptoHighway",
                             icon: "cryptohighway2",
-                            lockIcon: nil,
-//                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
+                            lockIcon: "LockKey",
+                            //                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
                             selected: currentMode == .crypto
                         ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                            withAnimation(
+                                .spring(response: 0.25, dampingFraction: 0.9)
+                            ) {
                                 isPresented = false
                             }
                             //MARK: CryptoHighway akışı eklendiğinde açılacak
-//                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
-//                                router.pushConnectSolanaWallet()
-//                            }else{
-//                                onSelectCrypto()
-//                            }
-                            router.pushMaintenance(title: "Coming Soon", description: "We’re preparing the CryptoHighway experience for you. This feature will be available very soon.\n Thank you for your patience!")
+                            //                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
+                            //                                router.pushConnectSolanaWallet()
+                            //                            }else{
+                            //                                onSelectCrypto()
+                            //                            }
+                            DispatchQueue.main.async {
+                                router.pushMaintenance(
+                                    title: "Coming Soon",
+                                    description:
+                                        "We’re preparing the CryptoHighway experience for you. This feature will be available very soon.\n Thank you for your patience!"
+                                )
+                            }
+
                         }
                     }
                     .padding(.horizontal, normalizeWidth(14))
@@ -75,6 +87,3 @@ struct SuiteSwitchMenu: View {
         }
     }
 }
-
-
-

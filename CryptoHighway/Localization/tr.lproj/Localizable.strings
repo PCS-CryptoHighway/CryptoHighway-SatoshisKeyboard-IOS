@@ -23,6 +23,7 @@
 "Search..." = "Ara...";
 "Delete" = "Sil";
 "Apply" = "Uygula";
+"See all" = "Tümünü Gör";
 
 //Create Account View
 "Create new account" = "Yeni hesap oluştur";
@@ -111,15 +112,6 @@
 "Close\n All" = "Kapat\n Tümü";
 "Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
 "Action" = "Aksiyon";
-
-//Signal View
-"Current Market" = "Mevcut Market";
-"Medium Term Probability: " = "Orta Vadeli Olasılık: ";
-"MTPI" = "OVO";
-"Long Term Probability: " = "Uzun Vadeli Olasılık: ";
-"LTPI" = "UVO";
-"True Position" = "Gerçek Pozisyon";
-"See all" = "Tümünü gör";
 
 //LeaderBoard view
 "Leaderboard" = "Leaderboard";
