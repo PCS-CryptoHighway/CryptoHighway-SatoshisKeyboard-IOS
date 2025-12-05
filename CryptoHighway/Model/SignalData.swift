@@ -25,7 +25,7 @@ struct SignalData: Decodable, Identifiable {
     struct SignalAsset: Decodable, Identifiable {
         let id: String
         let symbol: String
-        let percentage: Int
+        let percentage: Double
         let signalId: String
     }
 }

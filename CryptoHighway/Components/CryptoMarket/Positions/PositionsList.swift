@@ -14,7 +14,7 @@ struct PositionsList: View {
     @State private var selectedPosition: Position?
     @State private var takeProfit: String = ""
     @State private var stopLoss: String = ""
-    var mode: String? = "CRYPTO_MARKET"
+    var mode: String? = "MARKET"
     var isButtonVisible: Bool = true
     var onTapPosition: (() -> Void)? = nil
     var body: some View {

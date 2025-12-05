@@ -28,5 +28,5 @@ struct Position: Decodable, Identifiable {
     let openedAt: String
     let closedAt: String?
     let mode: String
-    
+    let source: String
 }
