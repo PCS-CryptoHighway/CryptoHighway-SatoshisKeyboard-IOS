@@ -11,7 +11,6 @@ struct Signal: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
-    @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var clickVM: ClickViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
@@ -35,27 +34,33 @@ struct Signal: View {
                 ScoreHeading(signalButton: true)
 
                 ScrollView(showsIndicators: false) {
-                    SignalPositionCard(
-                        positionName: signalVM.signalData?.truePositionLabel
-                            ?? "",
-                        imageName: "Check",
-                        firstSpotPercentage:
-                            "%\(signalVM.signalData?.assets[0].percentage ?? 00)",
-                        firstSpotText:
-                            "\(signalVM.signalData?.assets[0].symbol ?? "BTC")",
-                        secondSpotPercentage:
-                            "%\(signalVM.signalData?.assets[1].percentage ?? 00)",
-                        secondSpotText:
-                            "\(signalVM.signalData?.assets[1].symbol ?? "ETH")",
-                        cashPercentage:
-                            "%\(signalVM.signalData?.assets[2].percentage ?? 00)",
-                        cashText:
-                            "$ CASH",
-                        applySignal: {
-                            applySignalSheet = true
+                    if let signal = signalVM.signalData {
+                        let rows: [TruePositionRow] = signal.assets.map { asset in
+                            // yüzde formatını istediğine göre ayarla
+                            let percentageText = "%\(asset.percentage)"
+
+                            // label mantığını sen belirle (örnek)
+                            let label: String
+                            if asset.symbol.uppercased() == "USDT" {
+                                label = "$ CASH"
+                            } else {
+                                label = "Spot \(asset.symbol)"
+                            }
+
+                            return TruePositionRow(percentage: percentageText, label: label)
                         }
-                    )
-                    .padding(.top, normalizeHeight(16))
+
+                        TruePositionCard(
+                            positionName: signal.truePositionLabel,
+                            imageName: "Check",
+                            rows: rows,
+                            applySignal: {
+                                applySignalSheet = true
+                            }
+                        )
+                        .padding(.top, normalizeHeight(16))
+                    }
+
 
                     //MARK: Current Market and Charts
 
@@ -113,8 +118,8 @@ struct Signal: View {
                     .padding(.top, normalizeHeight(56))
                     .padding(.horizontal, normalizeWidth(16))
 
-                    if !positionsVM.openPositions.isEmpty {
-                        PositionsList(
+                    if !signalVM.positions.isEmpty {
+                        SignalPositionsList(
                             mode: "MARKET",
                             isButtonVisible: false,
                             onTapPosition: { onOpenMarket() }
@@ -131,13 +136,16 @@ struct Signal: View {
             })
                 .padding()
         }
+        .refreshable {
+            DispatchQueue.main.async {
+                signalVM.getCurrentSignal(forceRefresh: true)
+                signalVM.fetchPositions(isRefresh: true)
+            }
+        }
         .onAppear {
             DispatchQueue.main.async {
                 signalVM.getCurrentSignal()
-                positionsVM.refreshPositions(
-                    targetStatus: "OPEN",
-                    mode: "MARKET"
-                )
+                signalVM.fetchPositions(status: "OPEN")
             }
         }
         .sheet(isPresented: $applySignalSheet) {
@@ -150,6 +158,10 @@ struct Signal: View {
                 actionButtonName: "Apply"
             ) {
                 //Apply Signal
+                signalVM.applySignal {
+                    //refresh positions
+                    applySignalSheet = false
+                }
             }
             .presentationDragIndicator(.visible)
         }

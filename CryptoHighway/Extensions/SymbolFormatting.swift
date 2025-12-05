@@ -125,20 +125,23 @@ func formatToShortNumber(_ num: Int) -> String {
 }
 
 func formatToShortNumber(_ num: Double) -> String {
-    formatToShortNumber(String(Int(num)))
+    formatToShortNumber("\(num)")
 }
 func formatToShortNumber(_ s: String?) -> String {
     guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
           !raw.isEmpty else { return "0" }
 
-    if raw.count > 1 && raw.hasPrefix("0") {
+    // "0.02" gibi sayıları engellememesi için bu kontrolü güncelliyoruz veya kaldırıyoruz.
+    // Sadece "0" ile başlayıp, ikinci karakteri "." OLMAYAN durumları engelleyelim (örn: 05, 012)
+    if raw.count > 1 && raw.hasPrefix("0") && !raw.hasPrefix("0.") {
         return "0"
     }
 
     guard let n = Double(raw) else { return "0" }
-
-    // Buradan itibaren eski Double mantığını buraya göm
+    
     let nAbs = abs(n)
+    
+    // K/M/B/T mantığı aynı kalıyor
     let q = 1_000_000_000_000_000.0
     let T = 1_000_000_000_000.0
     let B = 1_000_000_000.0
@@ -149,9 +152,11 @@ func formatToShortNumber(_ s: String?) -> String {
         let f = pow(10.0, Double(decimals))
         return floor(v * f) / f
     }
+    
     func fmt(_ value: Double, decimals: Int, suffix: String) -> String {
         let floored = floorTo(value, decimals: decimals)
         let nf = NumberFormatter()
+        nf.locale = Locale(identifier: "en_US") // Nokta/Virgül standardı için
         nf.numberStyle = .decimal
         nf.minimumFractionDigits = decimals
         nf.maximumFractionDigits = decimals
@@ -160,28 +165,32 @@ func formatToShortNumber(_ s: String?) -> String {
     
     if nAbs >= q {
         let v = nAbs / q
-        let d = v < 10 ? 1 : 0
-        return fmt(v, decimals: d, suffix: "q")
-    }else if nAbs >= T {
+        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "q")
+    } else if nAbs >= T {
         let v = nAbs / T
-        let d = v < 10 ? 1 : 0
-        return fmt(v, decimals: d, suffix: "T")
-    }else if nAbs >= B {
+        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "T")
+    } else if nAbs >= B {
         let v = nAbs / B
-        let d = v < 10 ? 1 : 0
-        return fmt(v, decimals: d, suffix: "B")
+        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "B")
     } else if nAbs >= M {
         let v = nAbs / M
-        let d = v < 10 ? 1 : 0
-        return fmt(v, decimals: d, suffix: "M")
+        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "M")
     } else if nAbs >= K {
         let v = nAbs / K
-        let d = v < 10 ? 1 : 0
-        return fmt(v, decimals: d, suffix: "K")
+        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "K")
     } else {
+        // SAYI 1000'DEN KÜÇÜKSE BURASI ÇALIŞIR
         let nf = NumberFormatter()
+        nf.locale = Locale(identifier: "en_US")
         nf.numberStyle = .decimal
-        nf.maximumFractionDigits = 0
-        return nf.string(from: NSNumber(value: nAbs)) ?? "\(Int(nAbs))"
+        
+        // Eğer sayı 0 ise "0" dön
+        if nAbs == 0 { return "0" }
+        
+        // Küçük sayılar için ondalık gösterimi açıyoruz (Örn: 0.02)
+        nf.minimumFractionDigits = 0
+        nf.maximumFractionDigits = 2 // Burayı 2 yaptık. 0.02 -> 0.02, 100 -> 100
+        
+        return nf.string(from: NSNumber(value: nAbs)) ?? "\(nAbs)"
     }
 }

@@ -16,7 +16,7 @@ struct Market: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
     @EnvironmentObject var pricesVM: PricesViewModel
-    
+
     @State private var showCreateErrorSheet: Bool = false
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
@@ -64,7 +64,9 @@ struct Market: View {
                         selectedTime: $selectedTime,
                         moreAction: { showIntervals = true },
                         onAnyTap: {
-                            withAnimation { proxy.scrollTo("top", anchor: .top) }
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
                         }
                     )
                     .padding(.leading, normalizeWidth(16))
@@ -74,7 +76,9 @@ struct Market: View {
                         selectedSymbol: $selectedSymbol,
                         action: { searchFavorite = true },
                         onAnyTap: {
-                            withAnimation { proxy.scrollTo("top", anchor: .top) }
+                            withAnimation {
+                                proxy.scrollTo("top", anchor: .top)
+                            }
                         }
                     )
                     .padding(.horizontal, normalizeWidth(16))
@@ -88,19 +92,28 @@ struct Market: View {
         .onAppear(perform: handleOnAppear)
         .onDisappear(perform: handleOnDisappear)
         .onChange(of: orderSelection, perform: handleOrderSelectionChange)
-        .onChange(of: favoritesVM.favorites.map(\.coin), perform: handleFavoritesChange)
+        .onChange(
+            of: favoritesVM.favorites.map(\.coin),
+            perform: handleFavoritesChange
+        )
         .onChange(of: selectedSymbol) { _, sym in
             pricesVM.startTracking(symbols: ["\(sym)USDT"])
         }
         .sheet(isPresented: $searchFavorite) {
-            SearchAndFavoritesSheet(searchSelection: $searchSelection, searchText: $searchText)
-                .presentationDragIndicator(.visible)
+            SearchAndFavoritesSheet(
+                searchSelection: $searchSelection,
+                searchText: $searchText
+            )
+            .presentationDragIndicator(.visible)
         }
         .sheet(isPresented: $showIntervals) {
             IntervalsSheet(selected: $selectedIntervals)
                 .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $orderPlacedSheet, onDismiss: { orderPlacedSheet = false }) {
+        .sheet(
+            isPresented: $orderPlacedSheet,
+            onDismiss: { orderPlacedSheet = false }
+        ) {
             Image_TextSheet(
                 imageName: "success-2",
                 text: "Order Placed!\n You can view it in Open Orders."
@@ -108,10 +121,13 @@ struct Market: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
-        .sheet(isPresented: $showCreateErrorSheet, onDismiss: {
-            clearAll()
-            orderVM.createError = nil
-        }) {
+        .sheet(
+            isPresented: $showCreateErrorSheet,
+            onDismiss: {
+                clearAll()
+                orderVM.createError = nil
+            }
+        ) {
             Image_TextSheet(
                 imageName: "error",
                 text: (orderVM.createError ?? "Unknown Error")
@@ -123,9 +139,9 @@ struct Market: View {
             showCreateErrorSheet = (err != nil)
         }
     }
-    
+
     // MARK: - Subviews to fix compiler timeout
-    
+
     private var mainScrollView: some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
@@ -172,7 +188,7 @@ struct Market: View {
             Color.clear.frame(height: max(0, keyboard.height))
         }
     }
-    
+
     // Liste İçeriği
     @ViewBuilder
     private var listContent: some View {
@@ -188,7 +204,7 @@ struct Market: View {
             }
         }
     }
-    
+
     // Yapışkan Başlık (Header)
     private var stickyHeader: some View {
         HStack {
@@ -196,7 +212,7 @@ struct Market: View {
                 selection: $orderSelection,
                 items: ["Positions", "Orders", "Trades"]
             )
-            
+
             closeButton(side: "SHORT", text: "Close\n Bear")
             closeButton(side: "LONG", text: "Close\n Bull")
             closeButton(side: nil, text: "Close\n All")
@@ -205,13 +221,15 @@ struct Market: View {
         .padding(.top, normalizeHeight(16))
         .background(Color.colorBackgroundDark)
     }
-    
+
     // Close Button Helper
     private func closeButton(side: String?, text: String) -> some View {
         CloseBearBullButton(
             action: {
                 if let side = side {
-                    positionsVM.closeAllPositions(side: side) { handleCloseAllButton() }
+                    positionsVM.closeAllPositions(side: side) {
+                        handleCloseAllButton()
+                    }
                 } else {
                     positionsVM.closeAllPositions { handleCloseAllButton() }
                 }
@@ -225,7 +243,7 @@ struct Market: View {
 
 // MARK: - Logic & Extensions
 extension Market {
-    
+
     // Action Button Logic - Short
     private func createShortOrder() {
         orderVM.createOrder(
@@ -240,7 +258,7 @@ extension Market {
             handleOrderSuccess()
         }
     }
-    
+
     // Action Button Logic - Long
     private func createLongOrder() {
         orderVM.createOrder(
@@ -255,7 +273,7 @@ extension Market {
             handleOrderSuccess()
         }
     }
-    
+
     // Lifecycle Handlers
     private func handleOnAppear() {
         if positionsVM.openPositions.isEmpty {
@@ -273,13 +291,15 @@ extension Market {
         }
 
         Task { @MainActor in
-            let favoritesSymbols = favoritesVM.favorites.map { toBackend($0.coin) }
+            let favoritesSymbols = favoritesVM.favorites.map {
+                toBackend($0.coin)
+            }
             var allSymbols = Set(favoritesSymbols)
             allSymbols.insert("\(selectedSymbol)USDT")
             pricesVM.startTracking(symbols: allSymbols)
         }
     }
-    
+
     private func handleOnDisappear() {
         isLimitFocused = false
         isCoinFocused = false
@@ -291,7 +311,7 @@ extension Market {
             RealTimeCenter.shared.service.updatePnlPositions([])
         }
     }
-    
+
     private func handleOrderSelectionChange(sel: Int) {
         Task { @MainActor in
             selectionDebounceTask?.cancel()
@@ -302,7 +322,7 @@ extension Market {
             }
         }
     }
-    
+
     private func handleFavoritesChange(coins: [String]) {
         let set = Set(coins.map(toBackend))
         if !set.isEmpty {
@@ -324,8 +344,16 @@ extension Market {
     //MARK: Handle Order Success
     private func handleOrderSuccess() {
         userVM.getUserWallet(forceRefresh: true)
-        orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET", forceRefresh: true)
-        positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+        orderVM.refreshOrders(
+            targetStatus: "PENDING",
+            mode: "MARKET",
+            forceRefresh: true
+        )
+        positionsVM.refreshPositions(
+            targetStatus: "OPEN",
+            mode: "MARKET",
+            forceRefresh: true
+        )
         clearAll()
         orderPlacedSheet = true
     }
@@ -333,17 +361,31 @@ extension Market {
     //MARK: Handle Tab Selection
     private func handleTabSelection(_ selection: Int) {
         switch selection {
-        case 0: positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
+        case 0:
+            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
         case 1: orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET")
-        case 2: positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
+        case 2:
+            positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
         default: break
         }
     }
 
     private func handleCloseAllButton() {
-        positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
-        positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET", forceRefresh: true)
-        orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET", forceRefresh: true)
+        positionsVM.refreshPositions(
+            targetStatus: "OPEN",
+            mode: "MARKET",
+            forceRefresh: true
+        )
+        positionsVM.refreshPositions(
+            targetStatus: "CLOSED",
+            mode: "MARKET",
+            forceRefresh: true
+        )
+        orderVM.refreshOrders(
+            targetStatus: "PENDING",
+            mode: "MARKET",
+            forceRefresh: true
+        )
     }
 }
 
