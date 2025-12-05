@@ -12,17 +12,18 @@ struct Signal: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
+    @EnvironmentObject var clickVM: ClickViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
 
-    init(pageName: String = "Signal", onOpenMarket: @escaping () -> Void = {}){
+    init(pageName: String = "Signal", onOpenMarket: @escaping () -> Void = {}) {
         self.pageName = pageName
         self.onOpenMarket = onOpenMarket
     }
-    
+
     @State private var applySignalSheet: Bool = false
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottomTrailing) {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
 
@@ -34,29 +35,30 @@ struct Signal: View {
                 ScoreHeading(signalButton: true)
 
                 ScrollView(showsIndicators: false) {
-                SignalPositionCard(
-                    positionName: signalVM.signalData?.truePositionLabel ?? "",
-                    imageName: "Check",
-                    firstSpotPercentage:
-                        "%\(signalVM.signalData?.assets[0].percentage ?? 00)",
-                    firstSpotText:
-                        "\(signalVM.signalData?.assets[0].symbol ?? "BTC")",
-                    secondSpotPercentage:
-                        "%\(signalVM.signalData?.assets[1].percentage ?? 00)",
-                    secondSpotText:
-                        "\(signalVM.signalData?.assets[1].symbol ?? "ETH")",
-                    cashPercentage:
-                        "%\(signalVM.signalData?.assets[2].percentage ?? 00)",
-                    cashText:
-                        "$ CASH",
-                    applySignal: {
-                        applySignalSheet = true
-                    }
-                )
-                .padding(.top, normalizeHeight(16))
+                    SignalPositionCard(
+                        positionName: signalVM.signalData?.truePositionLabel
+                            ?? "",
+                        imageName: "Check",
+                        firstSpotPercentage:
+                            "%\(signalVM.signalData?.assets[0].percentage ?? 00)",
+                        firstSpotText:
+                            "\(signalVM.signalData?.assets[0].symbol ?? "BTC")",
+                        secondSpotPercentage:
+                            "%\(signalVM.signalData?.assets[1].percentage ?? 00)",
+                        secondSpotText:
+                            "\(signalVM.signalData?.assets[1].symbol ?? "ETH")",
+                        cashPercentage:
+                            "%\(signalVM.signalData?.assets[2].percentage ?? 00)",
+                        cashText:
+                            "$ CASH",
+                        applySignal: {
+                            applySignalSheet = true
+                        }
+                    )
+                    .padding(.top, normalizeHeight(16))
 
-                //MARK: Current Market and Charts
-                
+                    //MARK: Current Market and Charts
+
                     VStack(spacing: 0) {
                         HStack(spacing: normalizeWidth(16)) {
                             Text("Current Market")
@@ -110,15 +112,24 @@ struct Signal: View {
                     )
                     .padding(.top, normalizeHeight(56))
                     .padding(.horizontal, normalizeWidth(16))
-                    
-                    
-                    if !positionsVM.openPositions.isEmpty{
-                        PositionsList(mode: "MARKET", isButtonVisible: false, onTapPosition: {onOpenMarket()})
+
+                    if !positionsVM.openPositions.isEmpty {
+                        PositionsList(
+                            mode: "MARKET",
+                            isButtonVisible: false,
+                            onTapPosition: { onOpenMarket() }
+                        )
                     }
                 }
 
                 Spacer()
             }
+            FireButton(action: {
+                clickVM.click {
+                    userVM.getUserWallet(forceRefresh: true)
+                }
+            })
+                .padding()
         }
         .onAppear {
             DispatchQueue.main.async {
@@ -149,4 +160,6 @@ struct Signal: View {
     Signal()
         .environmentObject(UserViewModel())
         .environmentObject(SignalViewModel())
+        .environmentObject(PositionsViewModel())
+        .environmentObject(ClickViewModel())
 }
