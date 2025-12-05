@@ -27,6 +27,7 @@ struct MainTabView: View {
     @StateObject private var caravanVM = CaravanViewModel()
     @StateObject private var caravanTopupsVM = CaravanTopupsViewModel()
     @StateObject private var leaderBoardVM = LeaderBoardViewModel()
+    @StateObject private var clickVM = ClickViewModel()
 
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
@@ -210,6 +211,7 @@ struct MainTabView: View {
                 .environmentObject(caravanVM)
                 .environmentObject(caravanTopupsVM)
                 .environmentObject(leaderBoardVM)
+                .environmentObject(clickVM)
             }
             .navigationDestination(for: MainFlowRouter.Screen.self) { screen in
                 router.destinationView(for: screen)
@@ -228,6 +230,7 @@ struct MainTabView: View {
                     .environmentObject(caravanVM)
                     .environmentObject(caravanTopupsVM)
                     .environmentObject(leaderBoardVM)
+                    .environmentObject(clickVM)
                     .environmentObject(router)
             }
         } 
