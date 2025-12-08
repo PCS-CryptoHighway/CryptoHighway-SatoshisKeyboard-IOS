@@ -12,6 +12,7 @@ struct Signal: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var clickVM: ClickViewModel
+    @EnvironmentObject var positionsVM: PositionsViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
 
@@ -118,10 +119,9 @@ struct Signal: View {
                     .padding(.top, normalizeHeight(56))
                     .padding(.horizontal, normalizeWidth(16))
 
-                    if !signalVM.positions.isEmpty {
+                    if !positionsVM.openSignalPositions.isEmpty {
                         SignalPositionsList(
                             mode: "MARKET",
-                            isButtonVisible: false,
                             onTapPosition: { onOpenMarket() }
                         )
                     }
@@ -139,13 +139,13 @@ struct Signal: View {
         .refreshable {
             DispatchQueue.main.async {
                 signalVM.getCurrentSignal(forceRefresh: true)
-                signalVM.fetchPositions(isRefresh: true)
+                positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
             }
         }
         .onAppear {
             DispatchQueue.main.async {
                 signalVM.getCurrentSignal()
-                signalVM.fetchPositions(status: "OPEN")
+                positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
             }
         }
         .sheet(isPresented: $applySignalSheet) {
@@ -174,4 +174,5 @@ struct Signal: View {
         .environmentObject(SignalViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(ClickViewModel())
+        .environmentObject(PositionsViewModel())
 }

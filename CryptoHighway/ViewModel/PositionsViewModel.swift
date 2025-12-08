@@ -425,3 +425,9 @@ final class PositionsViewModel: ObservableObject {
         cancelAllRequests()
     }
 }
+
+extension PositionsViewModel {
+    var openSignalPositions: [Position] {
+        openPositions.filter { $0.source == "SIGNAL" }
+    }
+}

@@ -49,11 +49,12 @@ struct ErrorMapper {
     
     /// Converts any error to AppError
     static func toAppError(_ error: Error) -> AppError {
+        let nsError = error as NSError
+        
         
         // Try Firebase Auth Error
-        if let authError = error as? NSError,
-           authError.domain == AuthErrorDomain,
-           let authErrorCode = AuthErrorCode(rawValue: authError.code),
+        if nsError.domain == AuthErrorDomain,
+           let authErrorCode = AuthErrorCode(rawValue: nsError.code),
            let mapped = firebaseErrorMap[authErrorCode] {
             return AppError(code: mapped.code, key: mapped.key, original: error)
         }
@@ -64,9 +65,8 @@ struct ErrorMapper {
         }
         
         // Try Backend Error Code (from server response)
-        if let nsError = error as? NSError,
-           let errorCode = nsError.userInfo["errorCode"] as? String,
-           let mapped = backendErrorMap[errorCode] {
+        if let errorCode = nsError.userInfo["errorCode"] as? String,
+           let mapped = backendErrorMap[errorCode]{
             return AppError(code: mapped.code, key: mapped.key, original: error)
         }
         

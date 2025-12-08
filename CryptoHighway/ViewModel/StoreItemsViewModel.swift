@@ -546,7 +546,7 @@ final class StoreItemsViewModel: ObservableObject {
                 case .failure(let err):
                     let appError = ErrorMapper.toAppError(err)
                     self.createStoreItemError = appError.localizedMessage
-                    print(createStoreItemError)
+//                    print(createStoreItemError)
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
