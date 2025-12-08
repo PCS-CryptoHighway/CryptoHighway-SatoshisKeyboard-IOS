@@ -91,11 +91,12 @@ struct Market: View {
         .onTapGesture { hideKeyboard() }
         .onAppear(perform: handleOnAppear)
         .onDisappear(perform: handleOnDisappear)
-        .onChange(of: orderSelection, perform: handleOrderSelectionChange)
-        .onChange(
-            of: favoritesVM.favorites.map(\.coin),
-            perform: handleFavoritesChange
-        )
+        .onChange(of: orderSelection){
+            handleOrderSelectionChange(sel: orderSelection)
+        }
+        .onChange(of: favoritesVM.favorites.map(\.coin)){ _, newCoins in
+            handleFavoritesChange(coins: newCoins)
+        }
         .onChange(of: selectedSymbol) { _, sym in
             pricesVM.startTracking(symbols: ["\(sym)USDT"])
         }

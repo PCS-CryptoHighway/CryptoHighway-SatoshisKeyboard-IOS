@@ -11,79 +11,40 @@ struct PositionsList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var pricesVM: PricesViewModel
-    @State private var selectedPosition: Position?
-    @State private var takeProfit: String = ""
-    @State private var stopLoss: String = ""
+
     var mode: String? = "MARKET"
     var isButtonVisible: Bool = true
     var onTapPosition: (() -> Void)? = nil
+
+    @State private var selectedPosition: Position?
+    @State private var takeProfit: String = ""
+    @State private var stopLoss: String = ""
+
     var body: some View {
-        let items = positionsVM.openPositions
-        LazyVStack {
-            if items.isEmpty && !positionsVM.isLoadingOpen {
-                EmptyPositionsView()
-            } else {
-                ForEach(Array(items.enumerated()), id: \.offset) {
-                    index,
-                    position in
-                    let p = pricesVM.price(of: position.symbol) ?? 0
-                    PositionsCard(
-                        coinName: position.symbol,
-                        leverage: position.leverage,
-                        side: position.side == "LONG" ? "BULL" : "BEAR",
-                        sideColor: position.side == "LONG"
-                            ? .colorPrimary1 : .colorError,
-                        sizeUsd: position.sizeUsd,
-                        marginUsd: position.marginUsd,
-                        pnlUsd: position.pnlUsd,
-                        entryPrice: position.entryPrice,
-                        currentPrice: formattedPrice(p),
-                        liquidationPrice: position.liquidationPrice,
-                        isButtonVisible: isButtonVisible,
-                        tpSl: {
-                            selectedPosition = position
-                        },
-                        closePosition: {
-                            positionsVM.closePosition(id: position.id) {
-                                positionsVM.refreshPositions(
-                                    targetStatus: "OPEN",
-                                    mode: mode,
-                                    forceRefresh: true
-                                )
-                                userVM.getUserWallet(forceRefresh: true)
-                            }
-                        }
+        PositionsListCore(
+            items: positionsVM.openPositions,
+            isLoading: positionsVM.isLoadingOpen,
+            isLoadingMore: positionsVM.isLoadingMore,
+            isButtonVisible: isButtonVisible,
+            mode: mode,
+            onTapPosition: onTapPosition,
+            onLoadMore: {
+                positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
+            },
+            onClosePosition: { position in
+                positionsVM.closePosition(id: position.id) {
+                    positionsVM.refreshPositions(
+                        targetStatus: "OPEN",
+                        mode: mode,
+                        forceRefresh: true
                     )
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        onTapPosition?()
-                    }
-                    .onAppear {
-                        if index >= items.count - 3 {
-                            positionsVM.loadMorePositions(
-                                targetStatus: "OPEN",
-                                mode: mode
-                            )
-                        }
-                    }
+                    userVM.getUserWallet(forceRefresh: true)
                 }
+            },
+            onTpSl: { position in
+                selectedPosition = position
             }
-            if positionsVM.isLoadingMore {
-                ProgressView()
-                    .tint(.colorPrimary1)
-                    .padding(.top, normalizeHeight(10))
-            }
-        }
-        .overlay {
-            if positionsVM.isLoadingOpen {
-                ProgressView()
-                    .tint(.colorPrimary1)
-                    .padding(
-                        .top,
-                        normalizeHeight(20)
-                    )
-            }
-        }
+        )
         .onChange(
             of: positionsVM.addPositionError,
             { _, err in
