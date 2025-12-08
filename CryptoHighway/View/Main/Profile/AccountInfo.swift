@@ -12,6 +12,7 @@ struct AccountInfo: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @State private var showAccountSwitch = false
+    @State private var showDeleteAccountSheet = false
     var body: some View {
         ZStack {
             Color.colorBackgroundDark
@@ -73,9 +74,17 @@ struct AccountInfo: View {
             }
         }
         .sheet(isPresented: $showAccountSwitch) {
-            SwitchAccountSheet()
-                .presentationDetents([.height(normalizeHeight(140))])
-                .presentationDragIndicator(.visible)
+            SwitchAccountSheet(deleteAccount: {
+                showAccountSwitch = false
+                showDeleteAccountSheet = true
+            })
+        }
+        .sheet(isPresented: $showDeleteAccountSheet) {
+            DeleteItemSheet(title: "Delete Account", description: "Are you sure you want to delete your account? This action cannot be undone.", actionButtonName: "Apply") {
+                userVM.deleteAuthUser {
+                    SessionManager.shared.signOut()
+                }
+            }
         }
     }
 }
@@ -84,4 +93,5 @@ struct AccountInfo: View {
     AccountInfo()
         .environmentObject(UserViewModel())
         .environmentObject(AuthViewModel())
+        .environmentObject(SignalViewModel())
 }

@@ -24,6 +24,7 @@
 "Delete" = "Delete";
 "Apply" = "Apply";
 "See all" = "See All";
+"Delete Account" = "Delete Account";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -131,6 +132,7 @@
 "Verifications" = "Verifications";
 "Verified" = "Verified";
 "Security" = "Security";
+"Are you sure you want to delete your account? This action cannot be undone." = "Are you sure you want to delete your account? This action cannot be undone."
 
 //Friends View
 "Friends" = "Friends";
