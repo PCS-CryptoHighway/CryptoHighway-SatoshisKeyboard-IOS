@@ -14,7 +14,7 @@ struct PositionsCard: View {
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
-    var pnlUsd: String = "4761213432.16"
+    var pnlUsd: String = "999.16"
     var entryPrice: String = "114300.01"
     var currentPrice: String = "118000"
     var liquidationPrice: String = "118000"
@@ -87,7 +87,7 @@ struct PositionsCard: View {
             .padding(.leading, normalizeWidth(10))
             .padding(.trailing, normalizeWidth(30))
             .background(
-                RoundedRectangle(cornerRadius: normalize(2))
+                Rectangle()
                     .foregroundStyle(.colorSurfaceDark3)
             )
 
@@ -145,8 +145,6 @@ struct PositionsCard: View {
                 .font(.dmSans(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark)
 
-            // Yüzde kısmı
-            // Hesaplamalar view içinde değil ViewModel'de yapılmalı ama burada bırakıyorum
             Text(
                 "(\(sign)\(String(format: "%.2f", pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)))%)"
             )
