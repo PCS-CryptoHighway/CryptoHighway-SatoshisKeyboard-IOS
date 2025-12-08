@@ -99,6 +99,7 @@ public final class RealTimeService: NSObject {
         public var pingInterval: TimeInterval = 20
         public var autoReconnect: Bool = true
         public var maxReconnectDelay: TimeInterval = 30
+        public var maxReconnectAttempts: Int? = nil
         public var additionalHeaders: [String: String] = [:]
         public init() {}
     }
@@ -382,6 +383,13 @@ public final class RealTimeService: NSObject {
 
     private func scheduleReconnect() {
         guard config.autoReconnect, !isUserInitiatedClose else { return }
+        
+        if let max = config.maxReconnectAttempts, reconnectAttempt >= max {
+            statePublisher.send(.failed("Max reconnect attemps reached"))
+            return
+        }
+        
+        
         reconnectTask?.cancel()
         let delay = nextBackoff()
         reconnectTask = Task { [weak self] in
@@ -441,8 +449,13 @@ public final class RealTimeCenter {
     public let service: RealTimeService
 
     private init() {
+        var cfg = RealTimeService.Configuration()
+        cfg.pingInterval = 30
+        cfg.autoReconnect = true
+        cfg.maxReconnectDelay = 60
+        cfg.maxReconnectAttempts = 5
         self.service = RealTimeService(
-            config: .init(),
+            config: cfg,
             tokenProvider: {
                 try await FirebaseAuthService.shared.getIdTokenAsync(forceRefresh: false)
             }

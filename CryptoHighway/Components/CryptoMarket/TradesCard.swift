@@ -14,7 +14,7 @@ struct TradesCard: View {
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
-    var pnlUsd: String = "4761.16"
+    var pnlUsd: String = "999.16"
     var entryPrice: String = "114300.01"
     var closePrice: String = "118000"
     var closeReason: String = "MANUAL"
@@ -42,7 +42,7 @@ struct TradesCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: normalizeWidth(28)) {
+            HStack {
                 Text(prettySymbol(coinName))
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -50,10 +50,12 @@ struct TradesCard: View {
                 Text("\(leverage)X")
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
+                    .padding(.leading, normalizeWidth(28))
 
                 Text(side)
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(sideColor)
+                    .padding(.leading, normalizeWidth(28))
 
                 Spacer()
 
@@ -65,7 +67,6 @@ struct TradesCard: View {
                     Text(pnlPercentText)
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(pnlPercentColor)
-
                 }
 
             }

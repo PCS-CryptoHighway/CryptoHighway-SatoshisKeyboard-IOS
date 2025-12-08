@@ -25,7 +25,6 @@
 "Apply" = "Uygula";
 "See all" = "Tümünü Gör";
 "Delete Account" = "Hesabı Sil";
-"Are you sure you want to delete your account? This action cannot be undone." = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz."
 
 //Create Account View
 "Create new account" = "Yeni hesap oluştur";
@@ -133,6 +132,7 @@
 "Verifications" = "Doğrulamalar";
 "Verified" = "Doğrulandı";
 "Security" = "Güvenlik";
+"Are you sure you want to delete your account? This action cannot be undone." = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
 
 //Friends View
 "Friends" = "Arkadaşlar";
