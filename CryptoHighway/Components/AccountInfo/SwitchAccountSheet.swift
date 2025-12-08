@@ -8,8 +8,9 @@
 import SwiftUI
 
 struct SwitchAccountSheet: View {
+    var deleteAccount: () -> Void = {}
     var body: some View {
-        VStack{
+        VStack(spacing: 0){
             
             Button {
                 //MARK: Logout
@@ -27,6 +28,23 @@ struct SwitchAccountSheet: View {
                     .padding(.horizontal, normalizeHeight(16))
                     .padding(.top, normalizeHeight(45))
             }
+            
+            Button {
+                //MARK: Logout
+                deleteAccount()
+            } label: {
+                Text("Delete Account")
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorError)
+                    .padding(.vertical, normalizeHeight(16))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .frame(width: normalizeWidth(350))
+                            .foregroundStyle(.colorError.opacity(0.3))
+                    )
+                    .padding(.horizontal, normalizeHeight(16))
+                    .padding(.top, normalizeHeight(16))
+            }
 
             Spacer()
         }
@@ -34,9 +52,18 @@ struct SwitchAccountSheet: View {
         .background(
             Color.colorSurfaceDark
         )
+        .presentationDetents([.height(normalizeHeight(180))])
+        .presentationDragIndicator(.visible)
     }
 }
 
 #Preview {
-    SwitchAccountSheet()
+    @Previewable @State var showSheet = true
+    ZStack{
+        Color.colorBackgroundDark
+            .ignoresSafeArea()
+    }
+    .sheet(isPresented: $showSheet) {
+        SwitchAccountSheet()
+    }
 }

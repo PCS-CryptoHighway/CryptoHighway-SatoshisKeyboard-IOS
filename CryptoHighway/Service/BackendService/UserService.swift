@@ -69,5 +69,11 @@ final class UserService {
         let endpoint = Endpoint(path: "/users/\(userId)/notifications", method: .GET, queryItems: queryItems)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
     }
+    
+    //MARK: Delete Auth User
+    func deleteAuthUser(id: String, bearerToken: String)-> AnyPublisher<EmptyResponseBody, APIError>{
+        let endpoint = Endpoint(path: "/users/\(id)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
 }
 
