@@ -120,7 +120,7 @@ struct TpSlSheet: View {
                                     width: normalizeWidth(160),
                                     height: normalizeHeight(40)
                                 )
-                                .foregroundStyle(.colorPrimary2)
+                                .foregroundStyle(.colorPrimary1)
 
                             Text("Save")
                                 .font(.dmSans(normalize(16), weight: .bold))

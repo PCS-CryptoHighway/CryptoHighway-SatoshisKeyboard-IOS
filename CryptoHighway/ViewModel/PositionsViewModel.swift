@@ -17,12 +17,15 @@ final class PositionsViewModel: ObservableObject {
     // MARK: - State (Status-based caching)
     @Published private(set) var openPositions: [Position] = []
     @Published private(set) var closedPositions: [Position] = []
+    @Published var harvestPreviewData: HarvestProfitsPreviewData?
 
     // Loading states per status
     @Published var isLoadingOpen = false
     @Published var isLoadingClosed = false
     @Published var isLoadingMore = false
     @Published var isClosingAllPositions = false
+    @Published var isHarvestProfitsPreview = false
+    @Published var isPostHarvestProfit = false
 
     // Errors
     @Published var getPositionsError: String?
@@ -31,6 +34,8 @@ final class PositionsViewModel: ObservableObject {
     @Published var isAddingPosition = false
     @Published var isClosingPosition = false
     @Published var closeAllPositionsError: String?
+    @Published var harvestProfitsPreviewError: String?
+    @Published var postHarvestProfitError: String?
 
     // Pagination per status
     private var openCursor: String?
@@ -306,6 +311,65 @@ final class PositionsViewModel: ObservableObject {
                 }
             } receiveValue: { _ in
                 // CloseAllPositionResponse şu an boş, o yüzden burada bir iş yok.
+            }
+            .store(in: &cancellables)
+    }
+    
+    //MARK: Harvest Profits Preview
+    func getHarvestProfitsPreview(onSuccess: (() -> Void)? = nil){
+        isHarvestProfitsPreview = true
+        harvestProfitsPreviewError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PositionsService.shared.harvestProfitsPreview(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isHarvestProfitsPreview = false
+                self.harvestProfitsPreviewError = nil
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.harvestProfitsPreviewError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.harvestPreviewData = resp.data
+            }
+            .store(in: &cancellables)
+    }
+    
+    //MARK: Post Harvest Profit
+    func postHarvestProfits(onSuccess: (() -> Void)? = nil){
+        isPostHarvestProfit = true
+        postHarvestProfitError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PositionsService.shared.harvestProfits(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isPostHarvestProfit = false
+                self.postHarvestProfitError = nil
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.postHarvestProfitError = appError.localizedMessage
+                }
+            } receiveValue: { _ in
+                //
             }
             .store(in: &cancellables)
     }

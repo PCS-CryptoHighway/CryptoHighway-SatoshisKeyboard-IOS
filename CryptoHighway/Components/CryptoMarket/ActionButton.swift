@@ -7,8 +7,6 @@ struct ActionButton: View {
     
     var body: some View {
         ZStack {
-            // --- KATMAN 1: ARKA PLAN ---
-            // Bu HStack, butonların arkasındaki görseli oluşturur.
             HStack(spacing: 0) {
                 Color.colorError
                 
@@ -21,40 +19,38 @@ struct ActionButton: View {
                 Color.colorPrimary1
             }
             
-            // --- KATMAN 2: BUTONLAR (ETKİLEŞİM) ---
-            // Bu HStack, görünür olmayan tıklanabilir alanları oluşturur.
             HStack(spacing: 0) {
-                // "S" Butonu
                 Button {
-                    // Sol buton eylemi
                     shortAction()
                 } label: {
                     Text("S")
-                        .frame(maxWidth: .infinity, alignment: .leading) // Alanı doldur
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 
-                Text("Action")
-                    .frame(maxWidth: .infinity) // Alanı doldur
-                
-                // "L" Butonu
                 Button {
-                    // Sağ buton eylemi
+                    //Action Button
+                    action()
+                } label: {
+                    Text("Action")
+                        .frame(maxWidth: .infinity)
+                }
+                
+                Button {
                     longAction()
                 } label: {
                     Text("L")
-                        .frame(maxWidth: .infinity, alignment: .trailing) // Alanı doldur
+                        .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }
-            // Tüm butonlar için ortak stil
             .font(.dmSans(normalize(14), weight: .semibold))
             .foregroundStyle(.colorBackgroundDark)
             .padding(.vertical, normalizeHeight(7))
             .padding(.horizontal, normalizeWidth(10))
             
         }
-        .frame(height: normalizeHeight(36)) // Bütün ZStack'e bir yükseklik verelim
+        .frame(height: normalizeHeight(36))
         .clipShape(RoundedRectangle(cornerRadius: 8))
-        .padding(.horizontal, normalizeWidth(24))
+        .padding(.horizontal, normalizeWidth(16))
     }
 }
 

@@ -213,7 +213,6 @@ struct Silkroad: View {
                             userVM.getUserItems(forceRefresh: true)
                         }
                     }
-                    .presentationDragIndicator(.visible)
                 } else {
                     BuyItemModal(
                         bidAskText: $bidAskText,

@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OrdersCard: View {
-    var coinName: String = "PEPE / USDT"
+    var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
     var side: String = "Bull"
     var sideColor: Color = .colorPrimary1
@@ -16,25 +16,24 @@ struct OrdersCard: View {
     var marginUsd: String = "100"
     var limitPrice: String = "90000"
     var currentPrice: String = "118000"
-    var editColleteral: () -> Void = {}
     var tpSl: () -> Void = {}
     var cancelOrder: () -> Void = {}
+
     var body: some View {
         VStack(spacing: 0) {
-            HStack(spacing: normalizeWidth(28)) {
-                Text("\(coinName)")
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-
-                Text("\(leverage)x")
-                    .font(.dmSans(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
-
+            ZStack {
                 Text(side)
+                    .textCase(.uppercase)
                     .font(.dmSans(normalize(14), weight: .semibold))
                     .foregroundStyle(sideColor)
+             
+                HStack {
+                    Text("\(prettySymbol(coinName))")
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
 
-                Spacer()
+                    Spacer()
+                }
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(10))
@@ -109,24 +108,7 @@ struct OrdersCard: View {
 
                 }
 
-                HStack {
-                    Button {
-                        editColleteral()
-                    } label: {
-                        Text("Edit Collateral")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-                            .padding(.vertical, normalizeHeight(2))
-                            .padding(.horizontal, normalizeWidth(4))
-                            .background(
-                                RoundedRectangle(cornerRadius: normalize(4))
-                                    .foregroundStyle(.colorSurfaceDark)
-                            )
-                    }
-                    .opacity(0)  //MARK: This button is feature.
-
-                    Spacer()
-
+                ZStack {
                     Button {
                         tpSl()
                     } label: {
@@ -134,22 +116,34 @@ struct OrdersCard: View {
                             .font(.dmSans(normalize(12), weight: .regular))
                             .foregroundStyle(.colorTextDark)
                     }
+                    .offset(x: normalizeWidth(10))
 
-                    Spacer()
-
-                    Button {
-                        cancelOrder()
-                    } label: {
-                        Text("Cancel Order")
-                            .font(.dmSans(normalize(12), weight: .medium))
+                    HStack {
+                        Text("\(leverage)x")
+                            .font(.dmSans(normalize(25), weight: .bold))
                             .foregroundStyle(.colorTextDark)
-                            .padding(.vertical, normalizeHeight(2))
-                            .padding(.horizontal, normalizeWidth(4))
-                            .background(
-                                RoundedRectangle(cornerRadius: normalize(4))
-                                    .foregroundStyle(.colorSurfaceDark)
-                            )
-                            .padding(.trailing, -normalizeWidth(20))
+
+                        Spacer()
+
+                        Button {
+                            cancelOrder()
+                        } label: {
+                            Text(" Cancel Order ")
+                                .font(.dmSans(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextDark)
+                                .padding(.vertical, normalizeHeight(2))
+                                .padding(.horizontal, normalizeWidth(4))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(4))
+                                        .foregroundStyle(.colorSurfaceDark)
+                                )
+                        }
+                        .padding(.horizontal, 20)
+                        .contentShape(Rectangle())
+                        .onTapGesture {
+                            cancelOrder()
+                        }
+                        .padding(.trailing, -normalizeWidth(40))
                     }
 
                 }

@@ -15,12 +15,12 @@ func prettySymbol(_ raw: String) -> String {
     ]
     if let q = quotes.first(where: { s.hasSuffix($0) }) {
         let base = String(s.dropLast(q.count))
-        return base.isEmpty ? s : "\(base) / \(q)"
+        return base.isEmpty ? s : base
     }
     // Fallback: son 4 karakterden böl
     if s.count > 4 {
         let idx = s.index(s.endIndex, offsetBy: -4)
-        return "\(s[..<idx]) / \(s[idx...])"
+        return "\(s[..<idx])"
     }
     return s
 }

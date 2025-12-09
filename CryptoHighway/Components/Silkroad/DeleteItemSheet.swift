@@ -68,6 +68,7 @@ struct DeleteItemSheet: View {
             }
         }
         .presentationDetents([.height(normalizeHeight(212))])
+        .presentationDragIndicator(.visible)
     }
 }
 

@@ -59,9 +59,6 @@ struct OrdersList: View {
                         limitPrice: formattedPrice(order.price),
                         currentPrice:
                             formattedPrice(p),
-                        editColleteral: {
-                            //MARK: Edit Colleteral
-                        },
                         tpSl: {
                             //MARK: tpSl Action
                             selectedOrder = order
