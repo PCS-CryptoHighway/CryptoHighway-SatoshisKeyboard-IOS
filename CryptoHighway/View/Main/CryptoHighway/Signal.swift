@@ -37,10 +37,7 @@ struct Signal: View {
                 ScrollView(showsIndicators: false) {
                     if let signal = signalVM.signalData {
                         let rows: [TruePositionRow] = signal.assets.map { asset in
-                            // yüzde formatını istediğine göre ayarla
                             let percentageText = "%\(asset.percentage)"
-
-                            // label mantığını sen belirle (örnek)
                             let label: String
                             if asset.symbol.uppercased() == "USDT" {
                                 label = "$ CASH"
@@ -160,10 +157,12 @@ struct Signal: View {
                 //Apply Signal
                 signalVM.applySignal {
                     //refresh positions
-                    applySignalSheet = false
+                    userVM.getUserWallet(forceRefresh: true)
+                    positionsVM.refreshPositions(forceRefresh: true) {
+                        applySignalSheet = false
+                    }
                 }
             }
-            .presentationDragIndicator(.visible)
         }
     }
 }

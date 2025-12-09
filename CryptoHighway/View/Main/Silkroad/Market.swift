@@ -35,6 +35,7 @@ struct Market: View {
     @State private var limitInput: String = ""
     @State private var marginUsdInput: String = ""
     @State private var selectionDebounceTask: Task<Void, Never>?
+    @State private var showHarvestInfo: Bool = false
 
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
@@ -44,6 +45,10 @@ struct Market: View {
     private func toBackend(_ s: String) -> String {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
+    }
+
+    init() {
+        UIRefreshControl.appearance().tintColor = .white
     }
 
     var body: some View {
@@ -59,42 +64,25 @@ struct Market: View {
 
                     ScoreHeading()
 
-                    TimeButtons(
-                        intervals: $selectedIntervals,
-                        selectedTime: $selectedTime,
-                        moreAction: { showIntervals = true },
-                        onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
-                            }
-                        }
-                    )
-                    .padding(.leading, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(30))
-
-                    FavoritesCoinsAndSearch(
-                        selectedSymbol: $selectedSymbol,
-                        action: { searchFavorite = true },
-                        onAnyTap: {
-                            withAnimation {
-                                proxy.scrollTo("top", anchor: .top)
-                            }
-                        }
-                    )
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(7))
-
                     mainScrollView
+
+                    fixedBottomControls
+                }
+                .onChange(of: orderSelection) {
+                    handleOrderSelectionChange(sel: orderSelection)
+                    DispatchQueue.main.async {
+                        withAnimation {
+                            proxy.scrollTo("top", anchor: .top)
+                        }
+                    }
                 }
             }
         }
+        .ignoresSafeArea(.keyboard, edges: .bottom)
         .onTapGesture { hideKeyboard() }
         .onAppear(perform: handleOnAppear)
         .onDisappear(perform: handleOnDisappear)
-        .onChange(of: orderSelection){
-            handleOrderSelectionChange(sel: orderSelection)
-        }
-        .onChange(of: favoritesVM.favorites.map(\.coin)){ _, newCoins in
+        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, newCoins in
             handleFavoritesChange(coins: newCoins)
         }
         .onChange(of: selectedSymbol) { _, sym in
@@ -136,6 +124,15 @@ struct Market: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
+        .sheet(
+            isPresented: $showHarvestInfo,
+            onDismiss: {
+                showHarvestInfo = false
+            },
+            content: {
+                harvestInfoContent
+            }
+        )
         .onChange(of: orderVM.createError) { _, err in
             showCreateErrorSheet = (err != nil)
         }
@@ -148,6 +145,21 @@ struct Market: View {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Color.clear.frame(height: 1).id("top")
 
+                TimeButtons(
+                    intervals: $selectedIntervals,
+                    selectedTime: $selectedTime,
+                    moreAction: { showIntervals = true }
+                )
+                .padding(.leading, normalizeWidth(16))
+                .padding(.top, normalizeHeight(30))
+
+                FavoritesCoinsAndSearch(
+                    selectedSymbol: $selectedSymbol,
+                    action: { searchFavorite = true },
+                )
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(7))
+
                 PriceLineChart(
                     symbol: "\(selectedSymbol)USDT",
                     interval: selectedTime,
@@ -156,35 +168,47 @@ struct Market: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(7))
 
-                CoinAction(
-                    text: selectedSymbol,
-                    pnl: formattedPnl(binanceVM.dayChangePct),
-                    current: formattedPrice(binanceVM.lastPrice)
-                )
-                .padding(.top, normalizeHeight(16))
-                .padding(.horizontal, normalizeWidth(16))
-
-                LeverageLimitMarket(
-                    value: $value,
-                    limitInput: $limitInput,
-                    selection: $selection,
-                    marginUsdInput: $marginUsdInput,
-                    coinValue: $coinValue
-                )
-
-                ActionButton(
-                    shortAction: createShortOrder,
-                    longAction: createLongOrder
-                )
-                .disabled(orderVM.isLoadingCreate)
-                .padding(.top, normalizeHeight(12))
-
                 Section(header: stickyHeader) {
                     listContent
                     Spacer()
                 }
             }
+            .id(orderSelection)
         }
+    }
+
+    // MARK: - Fixed Bottom Area
+    @ViewBuilder
+    private var fixedBottomControls: some View {
+        VStack(spacing: 0) {
+            CoinAction(
+                text: selectedSymbol,
+                pnl: formattedPnl(binanceVM.dayChangePct),
+                current: formattedPrice(binanceVM.lastPrice)
+            )
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(12))
+
+            ActionButton(
+                shortAction: createShortOrder,
+                action: handleAction,
+                longAction: createLongOrder
+            )
+            .disabled(orderVM.isLoadingCreate)
+            .padding(.top, normalizeHeight(12))
+
+            LeverageLimitMarket(
+                value: $value,
+                limitInput: $limitInput,
+                selection: $selection,
+                marginUsdInput: $marginUsdInput,
+                coinValue: $coinValue
+            )
+            .padding(.top, normalizeHeight(12))
+            .padding(.bottom, normalizeHeight(20))
+
+        }
+        .background(Color.colorBackgroundDark)
         .safeAreaInset(edge: .bottom) {
             Color.clear.frame(height: max(0, keyboard.height))
         }
@@ -240,6 +264,28 @@ struct Market: View {
         .disabled(positionsVM.openPositions.isEmpty)
         .opacity(positionsVM.openPositions.isEmpty ? 0.2 : 1.0)
     }
+
+    //Harvest Sheet
+    @ViewBuilder
+    private var harvestInfoContent: some View {
+        if positionsVM.harvestPreviewData?.harvested == 0 {
+            InfoCloseSheet {
+                showHarvestInfo = false
+            }
+        } else {
+            DeleteItemSheet(
+                title: "Harvest Profits",
+                description:
+                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(formatToShortNumber((positionsVM.harvestPreviewData?.totalProfitUsd ?? "0"))) profit. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
+                actionButtonName: "Confirm"
+            ) {
+                positionsVM.postHarvestProfits {
+                    positionsVM.refreshPositions(forceRefresh: true)
+                    userVM.getUserWallet(forceRefresh: true)
+                }
+            }
+        }
+    }
 }
 
 // MARK: - Logic & Extensions
@@ -272,6 +318,12 @@ extension Market {
             leverage: Int(value)
         ) {
             handleOrderSuccess()
+        }
+    }
+
+    private func handleAction() {
+        positionsVM.getHarvestProfitsPreview {
+            showHarvestInfo = true
         }
     }
 
@@ -399,4 +451,5 @@ extension Market {
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())
         .environmentObject(PricesViewModel())
+        .environmentObject(SignalViewModel())
 }

@@ -109,7 +109,6 @@ struct Trade: View {
                         userVM.getUserItems(forceRefresh: true)
                     }
                 }
-                .presentationDragIndicator(.visible)
             }
         )
         .onAppear {

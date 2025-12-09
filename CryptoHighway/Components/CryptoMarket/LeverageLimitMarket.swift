@@ -126,7 +126,7 @@ struct LeverageLimitMarket: View {
                 }
             }
             .padding(.top, normalizeHeight(17))
-            .padding(.horizontal, normalizeWidth(26))
+            .padding(.horizontal, normalizeWidth(16))
         }
     }
 }

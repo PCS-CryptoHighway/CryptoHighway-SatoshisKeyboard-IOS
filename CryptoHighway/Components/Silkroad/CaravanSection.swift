@@ -16,7 +16,7 @@ struct CaravanSection: View {
     @Binding var pcsIndex: Int?
     @Binding var usdIndex: Int?
 
-    var items: [String] = ["PCS", "USD", "Items"]
+    var items: [String] = ["GOLD", "USD", "Items"]
 
     var body: some View {
         CustomSegmentedPicker(

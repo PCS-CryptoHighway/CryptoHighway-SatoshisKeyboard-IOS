@@ -42,33 +42,28 @@ struct TradesCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text(prettySymbol(coinName))
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-
-                Text("\(leverage)X")
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.leading, normalizeWidth(28))
-
+            ZStack {
                 Text(side)
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(sideColor)
-                    .padding(.leading, normalizeWidth(28))
-
-                Spacer()
-
-                HStack {
-                    Text(pnlValueText)
+                
+                HStack{
+                    Text(prettySymbol(coinName))
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
+                    
+                    Spacer()
+                    
+                    HStack {
+                        Text(pnlValueText)
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
 
-                    Text(pnlPercentText)
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(pnlPercentColor)
+                        Text(pnlPercentText)
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(pnlPercentColor)
+                    }
                 }
-
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.horizontal, normalizeWidth(10))
@@ -81,6 +76,9 @@ struct TradesCard: View {
                 HStack {
                     Text("Size")
                         .font(.dmSans(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                    Text("\(leverage)X")
+                        .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     Spacer()

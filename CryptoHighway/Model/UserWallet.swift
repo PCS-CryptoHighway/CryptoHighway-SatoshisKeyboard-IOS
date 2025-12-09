@@ -11,8 +11,10 @@ struct UserWallet: Decodable, Identifiable{
     let id: String
     let userId: String
     let usdBalance: String
+    let goldBalance: String
     let pcsBalance: String
     let usdReserved: String
+    let goldReserved: String
     let pcsReserved: String
     let solanaPublicKey: String?
     let solanaProvider: String?
@@ -30,5 +32,8 @@ extension UserWallet {
     }
     var pcsBalanceValue: Double{
         Double(pcsBalance) ?? 0
+    }
+    var goldBalanceValue: Double{
+        Double(goldBalance) ?? 0
     }
 }

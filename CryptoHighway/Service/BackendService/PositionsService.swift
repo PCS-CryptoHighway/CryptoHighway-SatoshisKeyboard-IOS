@@ -37,6 +37,11 @@ struct ClosePositionsResponse: Decodable {
     let data: Position
 }
 
+//MARK: Harvest Profit Preview Response
+struct HarvestProfitsPreviewResponse: Decodable {
+    let data: HarvestProfitsPreviewData
+}
+
 final class PositionsService {
     static let shared = PositionsService()
     private let client = APIClient()
@@ -108,6 +113,19 @@ final class PositionsService {
             }
         
         let endpoint = Endpoint(path: "/positions/close-all", method: .DELETE, queryItems: queryItems)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    func harvestProfitsPreview(bearerToken: String)->AnyPublisher<HarvestProfitsPreviewResponse, APIError>{
+        let endpoint = Endpoint(path: "/positions/harvest-profits/preview", method: .GET)
+        
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Harvest Profits
+    func harvestProfits(bearerToken: String)->AnyPublisher<EmptyResponseBody, APIError>{
+        let endpoint = Endpoint(path: "/positions/harvest-profits", method: .POST)
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }

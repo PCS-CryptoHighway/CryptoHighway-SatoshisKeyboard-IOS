@@ -216,7 +216,6 @@ struct Friends: View {
                             //MARK: Delete Friend
                         }
                     )
-                    .presentationDragIndicator(.visible)
                 }
             )
             .sheet(isPresented: $showDeleteSuccess) {

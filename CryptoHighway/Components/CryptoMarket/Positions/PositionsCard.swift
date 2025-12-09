@@ -9,12 +9,12 @@ import SwiftUI
 
 struct PositionsCard: View {
     var coinName: String = "PEPEUSDT"
-    var leverage: Int = 100
+    var leverage: Int = 1000
     var side: String = "BULL"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
-    var pnlUsd: String = "999.16"
+    var pnlUsd: String = "999999999.16"
     var entryPrice: String = "114300.01"
     var currentPrice: String = "118000"
     var liquidationPrice: String = "118000"
@@ -27,7 +27,7 @@ struct PositionsCard: View {
     }
 
     private var pnlValueText: String {
-        let sign = isLoss ? "-" : ""
+        let sign = isLoss ? "-" : "+"
         return "\(sign)$\(formatToShortNumber(pnlUsd))"
     }
 
@@ -97,30 +97,27 @@ struct PositionsCard: View {
     }
 
     private var headerView: some View {
-        HStack {
-            Text(prettySymbol(coinName))
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-
-            Text("\(leverage)X")
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-                .padding(.leading, normalizeWidth(28))
-
+        ZStack {
             Text(side)
                 .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(sideColor)
-                .padding(.leading, normalizeWidth(28))
-
-            Spacer()
-
-            Text(pnlValueText)
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-
-            Text(pnlPercentText)
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(pnlPercentColor)
+            
+            HStack{
+                Text(prettySymbol(coinName))
+                    .font(.dmSans(normalize(14), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                
+                Spacer()
+                
+                HStack {
+                    Text(pnlValueText)
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    Text(pnlPercentText)
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(pnlPercentColor)
+                }
+            }
         }
         .padding(.vertical, normalizeHeight(6))
         .padding(.horizontal, normalizeWidth(10))
@@ -154,27 +151,30 @@ struct PositionsCard: View {
     }
 
     private var actionButtonsRow: some View {
-        HStack {
-            PositionActionButton(title: "Edit Collateral") {
-                // Action
+        ZStack{
+                PositionActionButton(title: "TP / SL", isPrimary: false) {
+                    tpSl()
+                }
+                .offset(x: normalizeWidth(10))
+
+                HStack {
+                    Text("\(leverage)X")
+                        .font(.dmSans(normalize(25), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    
+                    Spacer()
+                    
+                    PositionActionButton(title: "Close Position") {
+                        closePosition()
+                    }
+                    .padding(.horizontal, 20)
+                    .contentShape(Rectangle())
+                    .onTapGesture {closePosition()}
+                    .padding(.trailing, -normalizeWidth(40))
+                }
             }
-            .opacity(0)  // Feature flag
-
-            Spacer()
-
-            PositionActionButton(title: "TP / SL", isPrimary: false) {
-                tpSl()
-            }
-
-            Spacer()
-
-            PositionActionButton(title: "Close Position") {
-                closePosition()
-            }
-            .padding(.trailing, -normalizeWidth(20))
+            .padding(.top, normalizeHeight(10))
         }
-        .padding(.top, normalizeHeight(10))
-    }
 
     private var cardBackground: some View {
         ZStack(alignment: .bottom) {
@@ -188,5 +188,5 @@ struct PositionsCard: View {
 }
 
 #Preview {
-    PositionsCard(isButtonVisible: false)
+    PositionsCard(isButtonVisible: true)
 }
