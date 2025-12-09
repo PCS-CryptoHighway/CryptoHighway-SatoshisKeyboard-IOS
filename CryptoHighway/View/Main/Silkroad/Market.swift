@@ -47,10 +47,6 @@ struct Market: View {
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
 
-    init() {
-        UIRefreshControl.appearance().tintColor = .white
-    }
-
     var body: some View {
         ZStack {
             Color.colorBackgroundDark
@@ -174,6 +170,9 @@ struct Market: View {
                 }
             }
             .id(orderSelection)
+        }
+        .refreshable {
+            await handlePullToRefresh()
         }
     }
 
@@ -439,6 +438,43 @@ extension Market {
             mode: "MARKET",
             forceRefresh: true
         )
+    }
+
+    private func handlePullToRefresh() async {
+        await Task.detached(priority: .userInitiated) {
+            await MainActor.run {
+                userVM.getUserWallet(forceRefresh: true)
+                favoritesVM.refreshFavorites(forceRefresh: true)
+
+                switch orderSelection {
+                case 0:
+                    positionsVM.refreshPositions(
+                        targetStatus: "OPEN",
+                        mode: "MARKET",
+                        forceRefresh: true
+                    )
+                case 1:
+                    orderVM.refreshOrders(
+                        targetStatus: "PENDING",
+                        mode: "MARKET",
+                        forceRefresh: true
+                    )
+                case 2:
+                    positionsVM.refreshPositions(
+                        targetStatus: "CLOSED",
+                        mode: "MARKET",
+                        forceRefresh: true
+                    )
+                default:
+                    break
+                }
+
+                let trackingSymbol = toBackend(selectedSymbol)
+                pricesVM.startTracking(symbols: [trackingSymbol])
+            }
+        }.value
+
+        try? await Task.sleep(nanoseconds: 500_000_000)
     }
 }
 
