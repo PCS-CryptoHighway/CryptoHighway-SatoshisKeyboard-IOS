@@ -125,20 +125,19 @@ final class PositionsViewModel: ObservableObject {
             } receiveValue: { [weak self] result in
                 guard let self else { return }
 
-                // Filter duplicates using a mutable set so that
-                // duplicates within the same response are also removed.
-                var seen = self.getSeenIds(for: status)
-                let filtered = result.positions.filter { position in
-                    if seen.contains(position.id) {
-                        return false
+                var uniquePositions: [Position] = []
+                var tempSeenIds = Set<String>()
+
+                for position in result.positions {
+                    if !tempSeenIds.contains(position.id) {
+                        tempSeenIds.insert(position.id)
+                        uniquePositions.append(position)
                     }
-                    seen.insert(position.id)
-                    return true
                 }
 
                 // Persist updated seen IDs and update state
-                self.setSeenIds(seen, for: status)
-                self.setPositions(filtered, for: status)
+                self.setSeenIds(tempSeenIds, for: status)
+                self.setPositions(uniquePositions, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
             }
@@ -152,6 +151,7 @@ final class PositionsViewModel: ObservableObject {
         onSuccess: (() -> Void)? = nil
     ) {
         guard let status = targetStatus else { return }
+        if isRefreshing { return }
         guard getCanLoadMore(for: status), !isLoadingMore else { return }
 
         isLoadingMore = true
@@ -186,19 +186,18 @@ final class PositionsViewModel: ObservableObject {
             } receiveValue: { [weak self] result in
                 guard let self else { return }
 
-                // Continue from existing seen IDs and extend them with
-                // the newly received positions, filtering out duplicates.
-                var seen = self.getSeenIds(for: status)
-                let filtered = result.positions.filter { position in
-                    if seen.contains(position.id) {
-                        return false
+                var currentSeen = self.getSeenIds(for: status)
+                var newUniquePositions: [Position] = []
+
+                for position in result.positions {
+                    if !currentSeen.contains(position.id) {
+                        currentSeen.insert(position.id)
+                        newUniquePositions.append(position)
                     }
-                    seen.insert(position.id)
-                    return true
                 }
 
-                self.setSeenIds(seen, for: status)
-                self.appendPositions(filtered, for: status)
+                self.setSeenIds(currentSeen, for: status)
+                self.appendPositions(newUniquePositions, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
             }
@@ -314,17 +313,19 @@ final class PositionsViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
-    
+
     //MARK: Harvest Profits Preview
-    func getHarvestProfitsPreview(onSuccess: (() -> Void)? = nil){
+    func getHarvestProfitsPreview(onSuccess: (() -> Void)? = nil) {
         isHarvestProfitsPreview = true
         harvestProfitsPreviewError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                PositionsService.shared.harvestProfitsPreview(bearerToken: token)
-                    .mapError { $0 as Error }
+                PositionsService.shared.harvestProfitsPreview(
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -344,12 +345,12 @@ final class PositionsViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
-    
+
     //MARK: Post Harvest Profit
-    func postHarvestProfits(onSuccess: (() -> Void)? = nil){
+    func postHarvestProfits(onSuccess: (() -> Void)? = nil) {
         isPostHarvestProfit = true
         postHarvestProfitError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in

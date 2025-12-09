@@ -10,10 +10,10 @@ import Foundation
 
 @MainActor
 final class OrderViewModel: ObservableObject {
-    
+
     // MARK: - Dependencies
     private let repository = OrdersRepository.shared
-    
+
     // MARK: - State
     @Published var orders: [Order] = []
     @Published var createError: String?
@@ -98,7 +98,6 @@ final class OrderViewModel: ObservableObject {
         isRefreshing = true
         nextCursor = nil
         canLoadMore = true
-        seenIds.removeAll()
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -125,12 +124,19 @@ final class OrderViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
-                // duplicate korumalı set
-                self.orders = result.orders.filter { order in
-                    if self.seenIds.contains(order.id) { return false }
-                    self.seenIds.insert(order.id)
-                    return true
+
+                var uniqueOrders: [Order] = []
+                var tempSeenIds = Set<String>()
+                for order in result.orders {
+                    if !tempSeenIds.contains(order.id) {
+                        tempSeenIds.insert(order.id)
+                        uniqueOrders.append(order)
+                    }
                 }
+
+                self.seenIds = tempSeenIds
+                self.orders = uniqueOrders
+
                 self.nextCursor = result.cursor
                 self.canLoadMore = (result.cursor != nil)
             }
@@ -143,6 +149,7 @@ final class OrderViewModel: ObservableObject {
         mode: String? = "CRYPTO_MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
+        if isRefreshing { return }
         guard canLoadMore, !isLoadingMore else { return }
         getOrderError = nil
         isLoadingMore = true
@@ -174,12 +181,17 @@ final class OrderViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
-                let newOnes = result.orders.filter { order in
-                    if self.seenIds.contains(order.id) { return false }
-                    self.seenIds.insert(order.id)
-                    return true
+            
+                var uniqueNewOrders: [Order] = []
+                
+                for order in result.orders {
+                    if !self.seenIds.contains(order.id) {
+                        self.seenIds.insert(order.id)
+                        uniqueNewOrders.append(order)
+                    }
                 }
-                self.orders.append(contentsOf: newOnes)
+                
+                self.orders.append(contentsOf: uniqueNewOrders)
                 self.nextCursor = result.cursor
                 self.canLoadMore = (result.cursor != nil)
             }
@@ -254,7 +266,7 @@ final class OrderViewModel: ObservableObject {
             .store(in: &cancellables)
 
     }
-    
+
     nonisolated func cancelAllRequests() {
         // cancellables'a doğrudan erişemeyiz, Task kullanmalıyız
         Task { @MainActor [weak self] in
