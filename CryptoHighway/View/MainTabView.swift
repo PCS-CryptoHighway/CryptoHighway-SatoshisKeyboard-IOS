@@ -12,22 +12,22 @@ struct MainTabView: View {
 
     @State private var isTabBarHidden = false
 
-    @StateObject private var userVM = UserViewModel()
-    @StateObject private var pricesVM = PricesViewModel()
-    @StateObject private var storeItemsVM = StoreItemsViewModel()
-    @StateObject private var friendsVM = FriendsViewModel()
-    @StateObject private var walletVM = WalletViewModel()
-    @StateObject private var binanceVM = BinanceViewModel()
-    @StateObject private var orderVM = OrderViewModel()
-    @StateObject private var signalVM = SignalViewModel()
-    @StateObject private var positionsVM = PositionsViewModel()
-    @StateObject private var favoritesVM = FavoritesViewModel()
-    @StateObject private var symbolSearchVM = SymbolSearchViewModel()
-    @StateObject private var authVM = AuthViewModel()
-    @StateObject private var caravanVM = CaravanViewModel()
-    @StateObject private var caravanTopupsVM = CaravanTopupsViewModel()
-    @StateObject private var leaderBoardVM = LeaderBoardViewModel()
-    @StateObject private var clickVM = ClickViewModel()
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var pricesVM: PricesViewModel
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject var friendsVM: FriendsViewModel
+    @EnvironmentObject var walletVM: WalletViewModel
+    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var orderVM: OrderViewModel
+    @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var positionsVM: PositionsViewModel
+    @EnvironmentObject var favoritesVM: FavoritesViewModel
+    @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var caravanVM: CaravanViewModel
+    @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
+    @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
+    @EnvironmentObject var clickVM: ClickViewModel
 
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
@@ -102,7 +102,10 @@ struct MainTabView: View {
                             case .mergeFall:
                                 MergeFall()
                             case .market:
-                                Market()
+                                Market {
+                                    mode = .gaming
+                                    selected = .silkroad
+                                }
                             }
                         case .silkroad: Silkroad()
                         case .signal: Signal(onOpenMarket: {
@@ -196,42 +199,9 @@ struct MainTabView: View {
                 }
                 .ignoresSafeArea(edges: .bottom)
                 .background(Color.colorBackgroundDark.ignoresSafeArea())
-                .environmentObject(userVM)
-                .environmentObject(pricesVM)
-                .environmentObject(storeItemsVM)
-                .environmentObject(friendsVM)
-                .environmentObject(walletVM)
-                .environmentObject(binanceVM)
-                .environmentObject(orderVM)
-                .environmentObject(signalVM)
-                .environmentObject(positionsVM)
-                .environmentObject(favoritesVM)
-                .environmentObject(symbolSearchVM)
-                .environmentObject(authVM)
-                .environmentObject(caravanVM)
-                .environmentObject(caravanTopupsVM)
-                .environmentObject(leaderBoardVM)
-                .environmentObject(clickVM)
             }
             .navigationDestination(for: MainFlowRouter.Screen.self) { screen in
                 router.destinationView(for: screen)
-                    .environmentObject(userVM)
-                    .environmentObject(pricesVM)
-                    .environmentObject(storeItemsVM)
-                    .environmentObject(friendsVM)
-                    .environmentObject(walletVM)
-                    .environmentObject(binanceVM)
-                    .environmentObject(orderVM)
-                    .environmentObject(signalVM)
-                    .environmentObject(positionsVM)
-                    .environmentObject(favoritesVM)
-                    .environmentObject(symbolSearchVM)
-                    .environmentObject(authVM)
-                    .environmentObject(caravanVM)
-                    .environmentObject(caravanTopupsVM)
-                    .environmentObject(leaderBoardVM)
-                    .environmentObject(clickVM)
-                    .environmentObject(router)
             }
         } 
     }

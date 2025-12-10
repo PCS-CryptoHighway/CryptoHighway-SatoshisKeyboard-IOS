@@ -30,10 +30,15 @@ struct ScoreHeading: View {
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
+            let mtpi = signalVM.signalData?.mtpiValue ?? 0
+            let textColor =
+            mtpi > 0 ? Color.colorPrimary1 : Color.colorError
             Score(
                 iconName: "signals",
                 iconSize: 13,
-                number: "\(signalVM.signalData?.mtpiValue ?? 0)"
+                number: "\(mtpi)",
+                color: textColor,
+                textColor: textColor
             )
             .padding(.top, normalizeHeight(3))
             .padding(.leading, normalizeWidth(16))
@@ -45,7 +50,8 @@ struct ScoreHeading: View {
             Score(
                 iconName: "ellipse",
                 iconSize: 8,
-                number: "\(formatToShortNumber(onlineCount))"
+                number: "\(formatToShortNumber(onlineCount))",
+                color: .colorPrimary1
             )
             .padding(.top, normalizeHeight(3))
             .padding(.leading, normalizeWidth(8))

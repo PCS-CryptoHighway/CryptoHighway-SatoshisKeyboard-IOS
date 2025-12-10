@@ -80,4 +80,5 @@ struct Probabilities: View {
 
 #Preview {
     Probabilities()
+        .environmentObject(SignalViewModel())
 }

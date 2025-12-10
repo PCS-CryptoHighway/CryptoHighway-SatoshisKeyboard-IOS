@@ -23,7 +23,7 @@ enum AppErrorCode: String {
     case invalidCredential = "INVALID_CREDENTIAL"
     case expiredToken = "EXPIRED_TOKEN"
     case requiresRecentLogin = "REQUIRES_RECENT_LOGIN"
-    
+
     // Backend Specific Errors
     case unknownError = "UNKNOWN_ERROR"
     case entityNotFound = "ENTITY_NOT_FOUND"
@@ -32,28 +32,35 @@ enum AppErrorCode: String {
     case validationError = "VALIDATION_ERROR"
     case internalError = "INTERNAL_ERROR"
     case limitReached = "LIMIT_REACHED"
-    
+    case insufficientGold = "INSUFFICIENT_GOLD"
+    case insufficientUSD = "INSUFFICIENT_USD"
+
     // General
     case unknown = "UNKNOWN"
 }
 
 /// Standardized application error
-struct AppError: Error {
+struct AppError: Error, Equatable, Identifiable {
+    let id = UUID()
     let code: AppErrorCode
     /// i18n key (e.g., "errors.auth.emailAlreadyInUse")
     let key: String
     /// Original error for debugging
     let original: Error?
-    
+
     init(code: AppErrorCode, key: String, original: Error? = nil) {
         self.code = code
         self.key = key
         self.original = original
     }
-    
+
     /// Localized message from key
     var localizedMessage: String {
         return NSLocalizedString(key, comment: "")
+    }
+
+    static func == (lhs: AppError, rhs: AppError) -> Bool {
+        return lhs.code == rhs.code && lhs.key == rhs.key
     }
 }
 

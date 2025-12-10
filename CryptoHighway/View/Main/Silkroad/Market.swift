@@ -46,6 +46,14 @@ struct Market: View {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
+    
+    var pageName: String = "Market"
+    let onOpenSilkroad: () -> Void
+    
+    init(pageName: String = "Market", onOpenSilkroad: @escaping () -> Void = {}) {
+        self.pageName = pageName
+        self.onOpenSilkroad = onOpenSilkroad
+    }
 
     var body: some View {
         ZStack {
@@ -107,18 +115,18 @@ struct Market: View {
             .presentationDragIndicator(.visible)
         }
         .sheet(
-            isPresented: $showCreateErrorSheet,
-            onDismiss: {
-                clearAll()
-                orderVM.createError = nil
-            }
-        ) {
-            Image_TextSheet(
-                imageName: "error",
-                text: (orderVM.createError ?? "Unknown Error")
+            item: $orderVM.createError
+        ) { error in
+            let content = errorContent(for: error)
+            DeleteItemSheet(
+                title: content.title,
+                description: content.description,
+                actionButtonName: content.buttonTitle,
+                action: {
+                    orderVM.createError = nil
+                    content.action()
+                }
             )
-            .presentationDetents([.height(normalizeHeight(212))])
-            .presentationDragIndicator(.visible)
         }
         .sheet(
             isPresented: $showHarvestInfo,
@@ -129,9 +137,7 @@ struct Market: View {
                 harvestInfoContent
             }
         )
-        .onChange(of: orderVM.createError) { _, err in
-            showCreateErrorSheet = (err != nil)
-        }
+
     }
 
     // MARK: - Subviews to fix compiler timeout
@@ -505,6 +511,51 @@ extension Market {
         }.value
 
         try? await Task.sleep(nanoseconds: 500_000_000)
+    }
+
+    private func errorContent(for error: AppError) -> (
+        title: String, description: String, buttonTitle: String,
+        action: () -> Void
+    ) {
+        switch error.code {
+
+        case .insufficientGold:
+            let currentLeverage = Int(value)
+            let requiredGold = currentLeverage / 100
+            let currentGold = userVM.wallet?.goldBalance ?? "0"
+
+            return (
+                title: "Insufficient Funds",
+                description:
+                    "You need \(requiredGold) GOLD to execute this action, you have \(currentGold) GOLD.",
+                buttonTitle: "Buy GOLD",
+                action: {
+                    onOpenSilkroad()
+                }
+            )
+
+        case .insufficientUSD:
+            let currentUSD = userVM.wallet?.usdBalance ?? "0"
+
+            return (
+                title: "Insufficient Funds",
+                description:
+                    "Insufficient USD balance to open this position. You have \(currentUSD) USD.",
+                buttonTitle: "Deposit USD",
+                action: {
+                    onOpenSilkroad()
+                }
+            )
+
+        default:
+            return (
+                title: "Error",
+                description: error.localizedMessage,
+                buttonTitle: "OK",
+                action: {
+                }
+            )
+        }
     }
 }
 

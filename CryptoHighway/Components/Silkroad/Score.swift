@@ -11,6 +11,8 @@ struct Score: View {
     var iconName: String
     var iconSize: CGFloat
     var number: String
+    var color: Color? = .colorTextMutedDark2
+    var textColor: Color? = .colorTextDark
     var body: some View {
         ZStack{
             RoundedRectangle(cornerRadius: normalize(4))
@@ -22,11 +24,11 @@ struct Score: View {
                     .resizable()
                     .renderingMode(.template)
                     .frame(width: normalizeWidth(iconSize), height: normalizeHeight(iconSize))
-                    .foregroundStyle(.colorTextMutedDark2)
+                    .foregroundStyle(color ?? .colorTextMutedDark2)
                 
                 Text(number)
                     .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(textColor ?? .colorTextDark)
                     .padding(.trailing, normalizeWidth(4))
                 
             }
