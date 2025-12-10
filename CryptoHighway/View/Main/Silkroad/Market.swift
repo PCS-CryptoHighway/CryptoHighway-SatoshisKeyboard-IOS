@@ -156,11 +156,40 @@ struct Market: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(7))
 
-                PriceLineChart(
-                    symbol: "\(selectedSymbol)USDT",
-                    interval: selectedTime,
-                    backfillLimit: 100
-                )
+                Group {
+                    if binanceVM.isLoading && binanceVM.candles.isEmpty {
+                        ZStack {
+                            Color.clear.frame(height: normalizeHeight(250))
+                            ProgressView()
+                                .tint(.colorPrimary1)
+                        }
+                    } else if !binanceVM.candles.isEmpty {
+                        PriceLineChart(
+                            symbol: "\(selectedSymbol)USDT",
+                            interval: selectedTime,
+                            backfillLimit: 100
+                        )
+                    } else {
+                        ChartErrorView(
+                            message: binanceVM.lastError
+                                ?? "Connection Error",
+                            onRetry: {
+                                binanceVM.stop()
+                                Task {
+                                    try? await Task.sleep(
+                                        nanoseconds: 200_000_000
+                                    )
+                                    binanceVM.start(
+                                        symbol: "\(selectedSymbol)USDT",
+                                        interval: selectedTime,
+                                        backfillLimit: 100,
+                                        forceRefresh: true
+                                    )
+                                }
+                            }
+                        )
+                    }
+                }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(7))
 

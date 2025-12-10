@@ -8,6 +8,7 @@ final class AuthFlowRouter: ObservableObject {
     @Published var createName: String = ""
     @Published var createEmail: String = ""
     @Published var confirmType: String = ""
+    @Published var resetToken: String = ""
     
     enum Screen: Hashable {
         case signIn
@@ -37,6 +38,18 @@ final class AuthFlowRouter: ObservableObject {
     
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
+    
+    func returnToSignIn(){
+        var newPath = NavigationPath()
+        newPath.append(Screen.signIn)
+        
+        var transaction = Transaction()
+        transaction.disablesAnimations = true
+        
+        withTransaction(transaction) {
+            self.path = newPath
+        }
+    }
     
     @ViewBuilder
     func destinationView(for screen: Screen) -> some View {

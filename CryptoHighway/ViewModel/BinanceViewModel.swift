@@ -31,13 +31,16 @@ public final class BinanceViewModel: ObservableObject {
     public func start(
         symbol: String = "BTCUSDT",
         interval: String = "1m",
-        backfillLimit: Int = 200
+        backfillLimit: Int = 200,
+        forceRefresh: Bool = false
     ) {
         // Eğer zaten stop çağrıldıysa start'a izin verme
-        guard !stopCalledOnce else { return }
+        if stopCalledOnce {
+            stopCalledOnce = false
+        }
         
         // aynı parametreyle tekrar çağrılınca bloklamak istiyorsan burada kıyas yapabilirsin
-        if isStarted, symbol == self.symbol, interval == self.interval,
+        if !forceRefresh, isStarted, symbol == self.symbol, interval == self.interval,
             backfillLimit == self.backfillLimit
         {
             return

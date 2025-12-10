@@ -68,7 +68,7 @@ struct ForgotPassword: View {
                 CustomEmailSheetView(firstText: "Check your email", email: $email) {
                     showSendCodeMessage = false
                     router.forgotEmail = email
-                    router.pushForgotPasswordVerify()
+                    router.confirmType = "reset-password"
                 }
             }
 

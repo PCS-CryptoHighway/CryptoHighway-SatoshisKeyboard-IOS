@@ -284,7 +284,7 @@ public final class BinanceService {
     private enum PingKind { case kline, mini }
 
     private func startPingTimer(for kind: PingKind) {
-        let timer = Timer.scheduledTimer(withTimeInterval: 25, repeats: true) { [weak self] _ in
+        let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
             guard let self else { return }
             switch kind {
             case .kline:
