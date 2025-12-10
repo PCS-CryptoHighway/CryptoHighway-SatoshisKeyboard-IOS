@@ -128,8 +128,6 @@ struct Silkroad: View {
                 caravanIndex = 0
                 storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
                 storeItemsVM.loadFirstPage(forceRefresh: true)
-                authVM.getAuthUser()
-                signalVM.getCurrentSignal()
             }
         }
         .onChange(

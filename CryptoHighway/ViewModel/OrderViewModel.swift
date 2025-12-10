@@ -16,7 +16,7 @@ final class OrderViewModel: ObservableObject {
 
     // MARK: - State
     @Published var orders: [Order] = []
-    @Published var createError: String?
+    @Published var createError: AppError?
     @Published var isLoadingCreate = false
 
     @Published var getOrderError: String?
@@ -76,7 +76,7 @@ final class OrderViewModel: ObservableObject {
                 self.isLoadingCreate = false
                 if case .failure(let apiErr) = completion {
                     let appError = ErrorMapper.toAppError(apiErr)
-                    self.createError = appError.localizedMessage
+                    self.createError = appError
                 } else {
                     // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()

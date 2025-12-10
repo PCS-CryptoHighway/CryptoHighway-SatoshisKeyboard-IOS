@@ -3,6 +3,7 @@ import FirebaseAuth
 import SwiftUI
 import UIKit
 
+@MainActor
 final class AppCoordinator: Coordinator {
     private var window: UIWindow?
     private var cancellables: Set<AnyCancellable> = []
@@ -10,16 +11,36 @@ final class AppCoordinator: Coordinator {
 
     private var isInInitialSignupFlow = false
 
+    private let userVM = UserViewModel()
+    private let pricesVM = PricesViewModel()
+    private let storeItemsVM = StoreItemsViewModel()
+    private let friendsVM = FriendsViewModel()
+    private let walletVM = WalletViewModel()
+    private let binanceVM = BinanceViewModel()
+    private let orderVM = OrderViewModel()
+    private let signalVM = SignalViewModel()
+    private let positionsVM = PositionsViewModel()
+    private let favoritesVM = FavoritesViewModel()
+    private let symbolSearchVM = SymbolSearchViewModel()
+    private let authVM = AuthViewModel()
+    private let caravanVM = CaravanViewModel()
+    private let caravanTopupsVM = CaravanTopupsViewModel()
+    private let leaderBoardVM = LeaderBoardViewModel()
+    private let clickVM = ClickViewModel()
+
+    private var isVideoFinished: Bool = false
+    private var isDataFetchFinished: Bool = false
+
     init(window: UIWindow?) {
         self.window = window
     }
 
     func start() {
         SessionManager.shared.start()
-
+        self.observePhaseAndRoute()
         // Splash'ı root olarak göster ve ardından mevcut oturum durumuna göre yönlendir
         let splash = SplashVideoView { [weak self] in
-            self?.observePhaseAndRoute()
+            self?.handleVideoFinished()
         }
         let splashHost = UIHostingController(rootView: splash)
         window?.rootViewController = splashHost
@@ -51,17 +72,50 @@ final class AppCoordinator: Coordinator {
                     self.startAuthFlowWithVerifyEmail(email: email)
                 case .signedIn(_):
                     self.isInInitialSignupFlow = false
-                    self.startMainFlow()
+                    self.startPrefetchingData()
                 }
             }
             .store(in: &cancellables)
     }
 
+    private func startPrefetchingData() {
+        Task {
+
+            await withTaskGroup(of: Void.self) { group in
+                group.addTask {
+                    await self.caravanVM.getCurrentCaravanRotation()
+                }
+                group.addTask { await self.caravanTopupsVM.load() }
+                group.addTask {
+                    await self.storeItemsVM.loadFirstPage(forceRefresh: true)
+                }
+                group.addTask { await self.authVM.getAuthUser() }
+                group.addTask { await self.signalVM.getCurrentSignal() }
+            }
+
+            self.handleDataFinished()
+        }
+    }
+
+    private func handleVideoFinished() {
+        isVideoFinished = true
+        checkAndNavigate()
+    }
+
+    private func handleDataFinished() {
+        isDataFetchFinished = true
+        checkAndNavigate()
+    }
+
+    private func checkAndNavigate() {
+        if isVideoFinished && isDataFetchFinished {
+            startMainFlow()
+        }
+    }
+
     private func startAuthFlowWithStoryPages() {
         let router = AuthFlowRouter()
-        router.onSignedIn = { [weak self] in
-            self?.startMainFlow()
-        }
+        router.onSignedIn = {}
 
         // Firebase user'dan bilgileri al
         if let firebaseUser = Auth.auth().currentUser {
@@ -91,9 +145,9 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlowWithVerifyEmail(email: String) {
         let router = AuthFlowRouter()
-        router.onSignedIn = { [weak self] in
-            self?.startMainFlow()
-        }
+//        router.onSignedIn = { [weak self] in
+//            self?.startMainFlow()
+//        }
 
         // Email verification bilgilerini set et
         router.verifyEmail = email
@@ -110,7 +164,7 @@ final class AppCoordinator: Coordinator {
         let hosting = UIHostingController(rootView: rootView)
 
         guard let window = window else { return }
-        
+
         UIView.transition(
             with: window,
             duration: 0.35,
@@ -128,9 +182,7 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlow() {
         let router = AuthFlowRouter()
-        router.onSignedIn = { [weak self] in
-            self?.startMainFlow()
-        }
+        router.onSignedIn = {}
 
         router.onSignupStarted = { [weak self] in
             self?.isInInitialSignupFlow = true
@@ -154,7 +206,24 @@ final class AppCoordinator: Coordinator {
 
     private func startMainFlow() {
         let router = MainFlowRouter()
-        let mainTabView = MainTabView().environmentObject(router)
+        let mainTabView = MainTabView()
+            .environmentObject(router)
+            .environmentObject(userVM)
+            .environmentObject(pricesVM)
+            .environmentObject(storeItemsVM)
+            .environmentObject(friendsVM)
+            .environmentObject(walletVM)
+            .environmentObject(binanceVM)
+            .environmentObject(orderVM)
+            .environmentObject(signalVM)
+            .environmentObject(positionsVM)
+            .environmentObject(favoritesVM)
+            .environmentObject(symbolSearchVM)
+            .environmentObject(authVM)
+            .environmentObject(caravanVM)
+            .environmentObject(caravanTopupsVM)
+            .environmentObject(leaderBoardVM)
+            .environmentObject(clickVM)
         let hosting = UIHostingController(rootView: mainTabView)
 
         // MainCoordinator'ı tamamen bypass ediyoruz
