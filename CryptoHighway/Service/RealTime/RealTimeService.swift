@@ -6,9 +6,9 @@
 //  Revised: Presence subscribe + onlineCount payload envelope + pnlUpdate handling
 //
 
-import Foundation
 import Combine
 import FirebaseAuth
+import Foundation
 
 // MARK: - Outgoing Subscribe Models
 
@@ -16,11 +16,12 @@ private enum Topic: String, Codable {
     case presence
     case pnl
     case positions
+    case equity
 }
 
 private struct SubscribePayload: Codable {
     let topics: [Topic]
-    let positionIds: [String]?   // presence için nil, pnl/positions için [] (backend semantiğine göre)
+    let positionIds: [String]?  // presence için nil, pnl/positions için [] (backend semantiğine göre)
 }
 
 private struct SubscribeMessage: Codable {
@@ -36,7 +37,7 @@ private struct EnvelopePeek: Decodable {
 
 // onlineCount { type, payload: { count } }
 private struct OnlineCountEnvelope: Decodable {
-    let type: String            // "onlineCount"
+    let type: String  // "onlineCount"
     let payload: OnlineCountPayload
 }
 private struct OnlineCountPayload: Decodable {
@@ -45,7 +46,7 @@ private struct OnlineCountPayload: Decodable {
 
 // subscribed { type, payload: { topics: ["presence"] } }
 private struct SubscribedEnvelope: Decodable {
-    let type: String            // "subscribed"
+    let type: String  // "subscribed"
     let payload: SubscribedPayload
 }
 private struct SubscribedPayload: Decodable {
@@ -59,7 +60,7 @@ public struct PnlUpdate: Equatable {
     public let pnl: Decimal
 }
 private struct PnlUpdateEnvelope: Decodable {
-    let type: String            // "pnlUpdate"
+    let type: String  // "pnlUpdate"
     let payload: PnlUpdatePayload
 }
 private struct PnlUpdatePayload: Decodable {
@@ -68,6 +69,44 @@ private struct PnlUpdatePayload: Decodable {
     let pnl: String
     var pnlDecimal: Decimal {
         Decimal(string: pnl, locale: Locale(identifier: "en_US_POSIX")) ?? .zero
+    }
+}
+
+//MARK: Equity Update Models
+public struct EquityUpdate: Equatable {
+    public let userId: String
+    public let balance: Decimal
+    public let reserved: Decimal
+    public let margin: Decimal
+    public let unrealizedPnl: Decimal
+    public let projected: Decimal
+}
+
+private struct EquityUpdateEnvelope: Decodable {
+    let type: String
+    let payload: EquityUpdatePayload
+}
+
+private struct EquityUpdatePayload: Decodable {
+    let userId: String
+    let balanceUsd: String
+    let reservedUsd: String
+    let marginUsd: String
+    let unrealizedPnlUsd: String
+    let projectedUsd: String
+
+    // String -> Decimal Dönüştürücü Helper
+    func toDomain() -> EquityUpdate {
+        let locale = Locale(identifier: "en_US_POSIX")
+        return EquityUpdate(
+            userId: userId,
+            balance: Decimal(string: balanceUsd, locale: locale) ?? .zero,
+            reserved: Decimal(string: reservedUsd, locale: locale) ?? .zero,
+            margin: Decimal(string: marginUsd, locale: locale) ?? .zero,
+            unrealizedPnl: Decimal(string: unrealizedPnlUsd, locale: locale)
+                ?? .zero,
+            projected: Decimal(string: projectedUsd, locale: locale) ?? .zero
+        )
     }
 }
 
@@ -87,11 +126,14 @@ public final class RealTimeService: NSObject {
 
     // MARK: Publishers
 
-    public let statePublisher      = CurrentValueSubject<State, Never>(.disconnected)
-    public let onlineCount         = CurrentValueSubject<Int, Never>(0)
-    public let errors              = PassthroughSubject<Error, Never>()
-    public let pnlUpdates          = PassthroughSubject<PnlUpdate, Never>()
-    public let latestPnlByPosition = CurrentValueSubject<[String: Decimal], Never>([:])
+    public let statePublisher = CurrentValueSubject<State, Never>(.disconnected)
+    public let onlineCount = CurrentValueSubject<Int, Never>(0)
+    public let errors = PassthroughSubject<Error, Never>()
+    public let pnlUpdates = PassthroughSubject<PnlUpdate, Never>()
+    public let latestPnlByPosition = CurrentValueSubject<
+        [String: Decimal], Never
+    >([:])
+    public let equityUpdates = PassthroughSubject<EquityUpdate, Never>()
 
     // MARK: Config
 
@@ -117,10 +159,20 @@ public final class RealTimeService: NSObject {
         self.config = config
         self.tokenProvider = tokenProvider
         super.init()
-        session = URLSession(configuration: .default, delegate: self, delegateQueue: nil)
+        session = URLSession(
+            configuration: .default,
+            delegate: self,
+            delegateQueue: nil
+        )
     }
 
-    deinit { closeInternal(code: .normalClosure, reason: "deinit", userInitiated: true) }
+    deinit {
+        closeInternal(
+            code: .normalClosure,
+            reason: "deinit",
+            userInitiated: true
+        )
+    }
 
     // MARK: Private
 
@@ -150,7 +202,11 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = true
-            self.closeInternal(code: .normalClosure, reason: "user-initiated", userInitiated: true)
+            self.closeInternal(
+                code: .normalClosure,
+                reason: "user-initiated",
+                userInitiated: true
+            )
         }
     }
 
@@ -158,7 +214,11 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = true
-            self.closeInternal(code: .goingAway, reason: "manual-reconnect", userInitiated: true)
+            self.closeInternal(
+                code: .goingAway,
+                reason: "manual-reconnect",
+                userInitiated: true
+            )
             self.isUserInitiatedClose = false
             self.connectInternal()
         }
@@ -178,21 +238,36 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.desiredPnlPositionIds = positionIds
-            self.sendSubscribe(topics: [.pnl, .positions], positionIds: positionIds)
+            self.sendSubscribe(
+                topics: [.pnl, .positions],
+                positionIds: positionIds
+            )
         }
     }
 
     public func updatePnlPositions(_ ids: [String]) {
-    workQueue.async { [weak self] in
-        guard let self = self else { return }
-        // Bağlantı varsa ve aktifse gönder
-        guard self.task != nil, 
-              self.statePublisher.value == .connected else { 
-            return 
+        workQueue.async { [weak self] in
+            guard let self = self else { return }
+            // Bağlantı varsa ve aktifse gönder
+            guard self.task != nil,
+                self.statePublisher.value == .connected
+            else {
+                return
+            }
+            self.subscribePnl(positionIds: ids)
         }
-        self.subscribePnl(positionIds: ids)
     }
-}
+
+    private var desiredEquity: Bool = false
+
+    public func subscribeEquity() {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            self.desiredEquity = true
+            // Position ID gerekmez, sadece topic gönderiyoruz
+            self.sendSubscribe(topics: [.equity], positionIds: nil)
+        }
+    }
 
     // MARK: Connect/Close internals
 
@@ -204,7 +279,9 @@ public final class RealTimeService: NSObject {
             guard let self else { return }
             do {
                 let token = try await tokenProvider()
-                guard let url = Self.makeURL(with: token) else { throw URLError(.badURL) }
+                guard let url = Self.makeURL(with: token) else {
+                    throw URLError(.badURL)
+                }
 
                 var request = URLRequest(url: url)
                 request.timeoutInterval = 30
@@ -228,9 +305,11 @@ public final class RealTimeService: NSObject {
         }
     }
 
-    private func closeInternal(code: URLSessionWebSocketTask.CloseCode,
-                               reason: String?,
-                               userInitiated: Bool) {
+    private func closeInternal(
+        code: URLSessionWebSocketTask.CloseCode,
+        reason: String?,
+        userInitiated: Bool
+    ) {
         statePublisher.send(.closing)
         stopPing()
         receiveTask?.cancel()
@@ -259,13 +338,21 @@ public final class RealTimeService: NSObject {
         if desiredPresence {
             sendSubscribe(topics: [.presence], positionIds: nil)
         }
+        if desiredEquity {
+            sendSubscribe(topics: [.equity], positionIds: nil)
+        }
         // pnl/positions için boş array’i de iletir (backend semantiğine göre)
-        sendSubscribe(topics: [.pnl, .positions], positionIds: desiredPnlPositionIds)
+        sendSubscribe(
+            topics: [.pnl, .positions],
+            positionIds: desiredPnlPositionIds
+        )
     }
 
     private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
         guard task != nil else { return }
-        let msg = SubscribeMessage(payload: .init(topics: topics, positionIds: positionIds))
+        let msg = SubscribeMessage(
+            payload: .init(topics: topics, positionIds: positionIds)
+        )
         sendJSON(msg)
     }
 
@@ -290,7 +377,9 @@ public final class RealTimeService: NSObject {
         receiveTask?.cancel()
         receiveTask = Task { [weak self] in
             guard let self else { return }
-            if case .connecting = self.statePublisher.value { self.statePublisher.send(.connected) }
+            if case .connecting = self.statePublisher.value {
+                self.statePublisher.send(.connected)
+            }
 
             while !Task.isCancelled {
                 do {
@@ -298,7 +387,7 @@ public final class RealTimeService: NSObject {
                     let msg = try await t.receive()
                     switch msg {
                     case .string(let text): self.handleText(text)
-                    case .data(let data):   self.handleData(data)
+                    case .data(let data): self.handleData(data)
                     @unknown default: break
                     }
                 } catch {
@@ -316,12 +405,18 @@ public final class RealTimeService: NSObject {
         if let peek = try? JSONDecoder().decode(EnvelopePeek.self, from: data) {
             switch peek.type {
             case "onlineCount":
-                if let env = try? JSONDecoder().decode(OnlineCountEnvelope.self, from: data) {
+                if let env = try? JSONDecoder().decode(
+                    OnlineCountEnvelope.self,
+                    from: data
+                ) {
                     onlineCount.send(env.payload.count)
                 }
 
             case "pnlUpdate":
-                if let env = try? JSONDecoder().decode(PnlUpdateEnvelope.self, from: data) {
+                if let env = try? JSONDecoder().decode(
+                    PnlUpdateEnvelope.self,
+                    from: data
+                ) {
                     let upd = PnlUpdate(
                         positionId: env.payload.positionId,
                         userId: env.payload.userId,
@@ -337,6 +432,15 @@ public final class RealTimeService: NSObject {
                 // İstersenizde burada ack’i işleyebilirsiniz:
                 // let ack = try? JSONDecoder().decode(SubscribedEnvelope.self, from: data)
                 break
+
+            case "equityUpdate":
+                if let env = try? JSONDecoder().decode(
+                    EquityUpdateEnvelope.self,
+                    from: data
+                ) {
+                    let domainModel = env.payload.toDomain()
+                    equityUpdates.send(domainModel)
+                }
 
             default:
                 break
@@ -356,7 +460,11 @@ public final class RealTimeService: NSObject {
         pingTask = Task { [weak self] in
             guard let self else { return }
             while !Task.isCancelled {
-                try? await Task.sleep(nanoseconds: UInt64(self.config.pingInterval * 1_000_000_000))
+                try? await Task.sleep(
+                    nanoseconds: UInt64(
+                        self.config.pingInterval * 1_000_000_000
+                    )
+                )
                 await self.sendPing()
             }
         }
@@ -370,7 +478,10 @@ public final class RealTimeService: NSObject {
     private func sendPing() async {
         await withCheckedContinuation { cont in
             workQueue.async { [weak self] in
-                guard let self, let t = self.task else { cont.resume(); return }
+                guard let self, let t = self.task else {
+                    cont.resume()
+                    return
+                }
                 t.sendPing { [weak self] error in
                     if let error { self?.handleFailure(error) }
                     cont.resume()
@@ -383,13 +494,12 @@ public final class RealTimeService: NSObject {
 
     private func scheduleReconnect() {
         guard config.autoReconnect, !isUserInitiatedClose else { return }
-        
+
         if let max = config.maxReconnectAttempts, reconnectAttempt >= max {
             statePublisher.send(.failed("Max reconnect attemps reached"))
             return
         }
-        
-        
+
         reconnectTask?.cancel()
         let delay = nextBackoff()
         reconnectTask = Task { [weak self] in
@@ -402,7 +512,10 @@ public final class RealTimeService: NSObject {
     private func nextBackoff() -> TimeInterval {
         reconnectAttempt += 1
         let base: TimeInterval = 1.0
-        return min(config.maxReconnectDelay, base * pow(2, Double(reconnectAttempt - 1)))
+        return min(
+            config.maxReconnectDelay,
+            base * pow(2, Double(reconnectAttempt - 1))
+        )
     }
 
     // MARK: Failure
@@ -420,18 +533,22 @@ public final class RealTimeService: NSObject {
 // MARK: - URLSessionWebSocketDelegate
 
 extension RealTimeService: URLSessionWebSocketDelegate {
-    public func urlSession(_ session: URLSession,
-                           webSocketTask: URLSessionWebSocketTask,
-                           didOpenWithProtocol `protocol`: String?) {
+    public func urlSession(
+        _ session: URLSession,
+        webSocketTask: URLSessionWebSocketTask,
+        didOpenWithProtocol `protocol`: String?
+    ) {
         statePublisher.send(.connected)
         reconnectAttempt = 0
         subscribeDesired()
     }
 
-    public func urlSession(_ session: URLSession,
-                           webSocketTask: URLSessionWebSocketTask,
-                           didCloseWith closeCode: URLSessionWebSocketTask.CloseCode,
-                           reason: Data?) {
+    public func urlSession(
+        _ session: URLSession,
+        webSocketTask: URLSessionWebSocketTask,
+        didCloseWith closeCode: URLSessionWebSocketTask.CloseCode,
+        reason: Data?
+    ) {
         let r = reason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
         if isUserInitiatedClose {
             statePublisher.send(.disconnected)
@@ -457,17 +574,22 @@ public final class RealTimeCenter {
         self.service = RealTimeService(
             config: cfg,
             tokenProvider: {
-                try await FirebaseAuthService.shared.getIdTokenAsync(forceRefresh: false)
+                try await FirebaseAuthService.shared.getIdTokenAsync(
+                    forceRefresh: false
+                )
             }
         )
     }
 
-    public func connect()    { service.connect() }
+    public func connect() { service.connect() }
     public func disconnect() { service.disconnect() }
-    public func reconnect()  { service.reconnect() }
+    public func reconnect() { service.reconnect() }
 
     public func subscribePresence() { service.subscribePresence() }
-    public func subscribePnl(positionIds: [String]) { service.subscribePnl(positionIds: positionIds) }
+    public func subscribePnl(positionIds: [String]) {
+        service.subscribePnl(positionIds: positionIds)
+    }
+    public func subscribeEquity() { service.subscribeEquity() }
 }
 
 // MARK: - FirebaseAuthService helper
@@ -483,7 +605,9 @@ extension FirebaseAuthService {
                 if let token {
                     cont.resume(returning: token)
                 } else {
-                    cont.resume(throwing: error ?? URLError(.cannotLoadFromNetwork))
+                    cont.resume(
+                        throwing: error ?? URLError(.cannotLoadFromNetwork)
+                    )
                 }
             }
         }

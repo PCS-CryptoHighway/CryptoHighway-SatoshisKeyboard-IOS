@@ -29,4 +29,5 @@ struct Position: Decodable, Identifiable {
     let closedAt: String?
     let mode: String
     let source: String
+    let actioned: Bool
 }
