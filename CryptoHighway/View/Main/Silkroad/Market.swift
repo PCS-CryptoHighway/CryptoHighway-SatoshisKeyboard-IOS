@@ -279,6 +279,7 @@ struct Market: View {
                 actionButtonName: "Confirm"
             ) {
                 positionsVM.postHarvestProfits {
+                    showHarvestInfo = false
                     positionsVM.refreshPositions(forceRefresh: true)
                     userVM.getUserWallet(forceRefresh: true)
                 }

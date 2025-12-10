@@ -17,6 +17,16 @@ struct ScoreHeading: View {
     var leaderBoardButton = false
     var signalButton = false
     var walletButton = false
+    
+    private var pnlColor: Color {
+        if userVM.unrealizedPnl < 0 {
+            return .colorError
+        }else if userVM.unrealizedPnl > 0 {
+            return .colorPrimary1
+        }else{
+            return .colorTextMutedDark2
+        }
+    }
 
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
@@ -57,6 +67,19 @@ struct ScoreHeading: View {
                 .frame(width: normalizeWidth(1), height: normalizeHeight(30))
 
             WalletCoin(
+                coinName: "uPNL",
+                coinValue: userVM.projectedUsd == "0" ? "?" :  formatToShortNumber(userVM.projectedUsd),
+                color: pnlColor
+            )
+            .onTapGesture {
+                router.pushWallet()
+            }
+            .disabled(walletButton)
+
+            Rectangle()
+                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+
+            WalletCoin(
                 coinName: "USD",
                 coinValue: userVM.wallet.map {
                     formatToShortNumber($0.usdBalanceValue)
@@ -92,6 +115,7 @@ struct ScoreHeading: View {
                 userVM.getUserWallet()
                 RealTimeCenter.shared.connect()
                 RealTimeCenter.shared.subscribePresence()
+                RealTimeCenter.shared.subscribeEquity()
             }
         }
         .onReceive(
@@ -106,6 +130,7 @@ struct ScoreHeading: View {
         ) { state in
             if case .connected = state {
                 RealTimeCenter.shared.subscribePresence()
+                RealTimeCenter.shared.subscribeEquity()
             }
         }
     }

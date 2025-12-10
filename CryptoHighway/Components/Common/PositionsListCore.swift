@@ -20,6 +20,30 @@ struct PositionsListCore: View {
 
     @EnvironmentObject var pricesVM: PricesViewModel
 
+    private func getSideLabel(for position: Position) -> String {
+        if position.side == "LONG" {
+            if position.leverage == 1 {
+                return "SPOT"
+            }else{
+                return "BULL"
+            }
+        }else {
+            return "BEAR"
+        }
+    }
+    
+    private func getLeverageLabel(for position: Position) -> String {
+        if position.side == "LONG" {
+            if position.leverage == 1 {
+                return "HOLD"
+            }else{
+              return "\(position.leverage)X"
+            }
+        }else{
+            return "\(position.leverage)X"
+        }
+    }
+
     var body: some View {
         LazyVStack {
             if items.isEmpty && !isLoading {
@@ -32,8 +56,8 @@ struct PositionsListCore: View {
 
                     PositionsCard(
                         coinName: position.symbol,
-                        leverage: position.leverage,
-                        side: position.side == "LONG" ? "BULL" : "BEAR",
+                        leverage: getLeverageLabel(for: position),
+                        side: getSideLabel(for: position),
                         sideColor: position.side == "LONG"
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
@@ -43,6 +67,7 @@ struct PositionsListCore: View {
                         currentPrice: formattedPrice(p),
                         liquidationPrice: position.liquidationPrice,
                         isButtonVisible: isButtonVisible,
+                        isActioned: position.actioned,
                         tpSl: {
                             onTpSl?(position)
                         },

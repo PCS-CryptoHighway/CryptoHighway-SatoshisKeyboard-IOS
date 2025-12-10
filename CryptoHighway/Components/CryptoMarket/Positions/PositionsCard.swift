@@ -9,16 +9,17 @@ import SwiftUI
 
 struct PositionsCard: View {
     var coinName: String = "PEPEUSDT"
-    var leverage: Int = 1000
+    var leverage: String = "1"
     var side: String = "BULL"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
-    var pnlUsd: String = "999999999.16"
+    var pnlUsd: String = "999.16"
     var entryPrice: String = "114300.01"
     var currentPrice: String = "118000"
     var liquidationPrice: String = "118000"
     var isButtonVisible: Bool = true
+    var isActioned: Bool = false
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
 
@@ -78,6 +79,10 @@ struct PositionsCard: View {
                     title: "Liq. Price",
                     value: "$\(formattedPrice(liquidationPrice))"
                 )
+                
+                if isActioned{
+                    PositionsDataRow(title: "Actioned", value: "")
+                }
 
                 if isButtonVisible {
                     actionButtonsRow
@@ -158,7 +163,7 @@ struct PositionsCard: View {
                 .offset(x: normalizeWidth(10))
 
                 HStack {
-                    Text("\(leverage)X")
+                    Text("\(leverage)")
                         .font(.dmSans(normalize(25), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     

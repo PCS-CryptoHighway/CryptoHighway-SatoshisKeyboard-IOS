@@ -15,7 +15,32 @@ struct OrdersList: View {
     @FocusState private var takeProfitFocused: Bool
     @State private var stopLoss: String = ""
     @FocusState private var stopLossFocused: Bool
-    var mode: String? = "CRYPTO_MARKET"
+    var mode: String? = "MARKET"
+    
+    private func getSideLabel(for order: Order) -> String {
+        if order.side == "LONG" {
+            if order.leverage == 1 {
+                return "SPOT"
+            }else{
+                return "BULL"
+            }
+        }else {
+            return "BEAR"
+        }
+    }
+    
+    private func getLeverageLabel(for order: Order) -> String {
+        if order.side == "LONG" {
+            if order.leverage == 1 {
+                return "HOLD"
+            }else{
+              return "\(order.leverage)X"
+            }
+        }else{
+            return "\(order.leverage)X"
+        }
+    }
+    
     var body: some View {
         let items = orderVM.orders
         LazyVStack {
@@ -49,9 +74,8 @@ struct OrdersList: View {
                     let p = pricesVM.price(of: order.symbol) ?? 0
                     OrdersCard(
                         coinName: prettySymbol(order.symbol),
-                        leverage: order
-                            .leverage,
-                        side: order.side == "LONG" ? "Bull" : "Bear",
+                        leverage: getLeverageLabel(for: order),
+                        side: getSideLabel(for: order),
                         sideColor: order.side == "LONG"
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: formattedPrice(order.sizeUsd),

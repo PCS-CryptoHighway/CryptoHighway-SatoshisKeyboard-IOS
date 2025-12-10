@@ -9,7 +9,7 @@ import SwiftUI
 
 struct TradesCard: View {
     var coinName: String = "PEPEUSDT"
-    var leverage: Int = 100
+    var leverage: String = "100"
     var side: String = "BULL"
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
@@ -19,6 +19,7 @@ struct TradesCard: View {
     var closePrice: String = "118000"
     var closeReason: String = "MANUAL"
     var closedAt: String = "2025-11-04T10:18:09.509Z"
+    var isActioned: Bool = false
 
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
@@ -46,14 +47,14 @@ struct TradesCard: View {
                 Text(side)
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(sideColor)
-                
-                HStack{
+
+                HStack {
                     Text(prettySymbol(coinName))
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
-                    
+
                     Spacer()
-                    
+
                     HStack {
                         Text(pnlValueText)
                             .font(.dmSans(normalize(14), weight: .bold))
@@ -77,7 +78,7 @@ struct TradesCard: View {
                     Text("Size")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark)
-                    Text("\(leverage)X")
+                    Text("\(leverage)")
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
@@ -165,6 +166,20 @@ struct TradesCard: View {
                     Text("\(formattedLocalDate(closedAt))")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark)
+                }
+
+                if isActioned {
+                    HStack {
+                        Text("Actioned")
+                            .font(.dmSans(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+
+                        Spacer()
+
+                        Text("")
+                            .font(.dmSans(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                    }
                 }
             }
             .padding(.vertical, normalizeHeight(6))

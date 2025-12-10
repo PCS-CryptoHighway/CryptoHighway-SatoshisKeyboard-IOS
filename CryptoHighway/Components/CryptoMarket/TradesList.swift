@@ -9,7 +9,32 @@ import SwiftUI
 
 struct TradesList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
-    var mode: String? = "CRYPTO_MARKET"
+    var mode: String? = "MARKET"
+
+    private func getSideLabel(for position: Position) -> String {
+        if position.side == "LONG" {
+            if position.leverage == 1 {
+                return "SPOT"
+            } else {
+                return "BULL"
+            }
+        } else {
+            return "BEAR"
+        }
+    }
+
+    private func getLeverageLabel(for position: Position) -> String {
+        if position.side == "LONG" {
+            if position.leverage == 1 {
+                return "HOLD"
+            } else {
+                return "\(position.leverage)X"
+            }
+        } else {
+            return "\(position.leverage)X"
+        }
+    }
+
     var body: some View {
         let items = positionsVM.closedPositions
         LazyVStack {
@@ -42,8 +67,8 @@ struct TradesList: View {
                 ForEach(items) { position in
                     TradesCard(
                         coinName: position.symbol,
-                        leverage: position.leverage,
-                        side: position.side == "LONG" ? "BULL" : "BEAR",
+                        leverage: getLeverageLabel(for: position),
+                        side: getSideLabel(for: position),
                         sideColor: position.side == "LONG"
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
@@ -52,7 +77,8 @@ struct TradesList: View {
                         entryPrice: position.entryPrice,
                         closePrice: position.closePrice ?? "",
                         closeReason: position.closeReason ?? "",
-                        closedAt: position.closedAt ?? ""
+                        closedAt: position.closedAt ?? "",
+                        isActioned: position.actioned
                     )
                     .onAppear {
                         if let idx = items.firstIndex(where: {

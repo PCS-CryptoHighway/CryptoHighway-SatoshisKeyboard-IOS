@@ -9,7 +9,7 @@ import SwiftUI
 
 struct OrdersCard: View {
     var coinName: String = "PEPEUSDT"
-    var leverage: Int = 100
+    var leverage: String = "100"
     var side: String = "Bull"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "10000"
@@ -119,7 +119,7 @@ struct OrdersCard: View {
                     .offset(x: normalizeWidth(10))
 
                     HStack {
-                        Text("\(leverage)x")
+                        Text("\(leverage)")
                             .font(.dmSans(normalize(25), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 

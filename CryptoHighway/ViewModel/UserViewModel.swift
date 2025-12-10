@@ -12,8 +12,31 @@ final class UserViewModel: ObservableObject {
     @Published var wallet: UserWallet? = nil
     @Published var userItems: [UserItem] = []
     @Published var notificationsItems: [NotificationsData] = []
+    @Published var projectedUsd: String = "0"
+    @Published var unrealizedPnl: Decimal = 0
 
     private var cancellables = Set<AnyCancellable>()
+
+    init() {
+        startListeningToEquity()
+    }
+
+    func startListeningToEquity() {
+        RealTimeCenter.shared.service.equityUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] update in
+                let projectedValue = update.projected
+                let unrealizedPnlValue = update.unrealizedPnl
+                
+                
+                self?.unrealizedPnl = unrealizedPnlValue
+                self?.projectedUsd =
+                    NSDecimalNumber(decimal: projectedValue).stringValue
+            }
+            .store(in: &cancellables)
+
+        RealTimeCenter.shared.subscribeEquity()
+    }
 
     ///State
     @Published var isLoading: Bool = false
