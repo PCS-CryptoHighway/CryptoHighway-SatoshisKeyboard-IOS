@@ -16,6 +16,8 @@ final class AuthViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var verificationSucceeded: Bool = false
     @Published var resetToken: String? = nil
+    @Published var isResetPasswordLoading : Bool = false
+    @Published var isResetPasswordError: String? = nil
 
     //MARK: Get Auth User States
     @Published var getAuthUserError: String? = nil
@@ -160,9 +162,38 @@ final class AuthViewModel: ObservableObject {
         } receiveValue: { resp in
             print("confirmVerificationCode ok -> ", resp.message)
             self.verificationSucceeded = true
+            self.resetToken = resp.resetToken
         }
         .store(in: &cancellables)
 
+    }
+    
+    //MARK: Reset Password
+    func resetPassword(password: String, email: String? = nil, resetToken: String, onSuccess: (()->Void)? = nil){
+        isResetPasswordError = nil
+        isResetPasswordLoading = true
+        let target = (email ?? self.email).trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ).lowercased()
+        
+        AuthService.shared.resetPassword(password: password, email: target, resetToken: resetToken)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isResetPasswordLoading = false
+                self.isResetPasswordError = nil
+                
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isResetPasswordError = appError.localizedDescription
+                }
+            } receiveValue: { _ in
+                //
+            }
+            .store(in: &cancellables)
     }
 
     // MARK: - ID Token Management

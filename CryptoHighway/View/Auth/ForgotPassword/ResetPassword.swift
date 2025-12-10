@@ -11,6 +11,8 @@ struct ResetPassword: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @Environment(\.dismiss) private var dismiss
     
+    @StateObject private var vm = AuthViewModel()
+    
     @State private var password: String = ""
     @State private var confirmPassword: String = ""
     @State private var error: Bool = false
@@ -57,7 +59,9 @@ struct ResetPassword: View {
                         .padding(.top, normalizeHeight(18))
                     
                     CustomButton(title: "Reset Password") {
-                        showSuccessSheet = true
+                        vm.resetPassword(password: password, email: router.forgotEmail, resetToken: router.resetToken) {
+                            showSuccessSheet = true
+                        }
                     }
                     .padding(.top, normalizeHeight(32))
                     
@@ -74,11 +78,10 @@ struct ResetPassword: View {
             }
             .sheet(isPresented: $showSuccessSheet, onDismiss: {
                 showSuccessSheet = false
-                router.pushSignIn()
+                router.returnToSignIn()
             }) {
                 CustomSheetView(imageName: "passwordChanged", firstText: "Password Changed", secondText: "Your password has been changed successfully", imageHeight: 190, imageWidth: 145) {
                     showSuccessSheet = false
-                    router.pushSignIn()
                 }
             }
        

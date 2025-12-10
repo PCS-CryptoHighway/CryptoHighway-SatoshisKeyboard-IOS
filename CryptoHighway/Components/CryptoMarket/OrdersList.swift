@@ -59,7 +59,7 @@ struct OrdersList: View {
                         .top,
                         normalizeHeight(10)
                     )
-                Text("No Available Data")
+                Text("There is no order yet.")
                     .font(
                         .dmSans(
                             normalize(12),
@@ -125,7 +125,7 @@ struct OrdersList: View {
                     .tint(.colorPrimary1)
                     .padding(
                         .top,
-                        normalizeHeight(10)
+                        normalizeHeight(20)
                     )
             }
         }

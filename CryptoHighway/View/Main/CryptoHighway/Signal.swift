@@ -161,6 +161,7 @@ struct Signal: View {
                     positionsVM.refreshPositions(forceRefresh: true) {
                         applySignalSheet = false
                     }
+                    applySignalSheet = false
                 }
             }
         }

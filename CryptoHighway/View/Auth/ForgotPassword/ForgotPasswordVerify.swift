@@ -70,6 +70,9 @@ struct ForgotPasswordVerify: View {
                     if otpStatus == .success {
                         CustomButton(title: "Continue") {
                             // TODO: hesap oluşturma adımına geç
+                            if let token = vm.resetToken {
+                                router.resetToken = token
+                            }
                             router.pushResetPassword()
                         }
                         .padding(.top, normalizeHeight(70))

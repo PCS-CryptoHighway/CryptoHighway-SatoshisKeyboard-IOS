@@ -5,9 +5,8 @@
 //  Created by Mahmut Özkan on 18.09.2025.
 //
 
-import Foundation
 import Combine
-
+import Foundation
 
 //MARK: Send Verification Code
 struct SendVerificationCodeRequest: Encodable {
@@ -19,25 +18,27 @@ struct SendVerificationCodeResponse: Decodable {
 }
 
 //MARK: Confirm Code
-struct ConfirmVerificationCodeRequest: Encodable{
+struct ConfirmVerificationCodeRequest: Encodable {
     let code: String
     let type: String
     let email: String
 }
 
-struct ConfirmVerificationCodeResponse: Decodable{
+struct ConfirmVerificationCodeResponse: Decodable {
+    let resetToken: String?
+    let expiresIn: Int?
     let message: String
 }
 
 //MARK: Create Auth User
-struct CreateAuthUserRequest: Encodable{
+struct CreateAuthUserRequest: Encodable {
     let platform: String
     let avatarUrl: String
     let username: String
     let name: String
 }
 
-struct CreateAuthUserResponse: Decodable{
+struct CreateAuthUserResponse: Decodable {
     let data: AppUser
 }
 
@@ -46,35 +47,87 @@ struct GetAuthUserResponse: Decodable {
     let data: AppUser
 }
 
+//MARK: Reset Password Request
+struct ResetPasswordRequest: Encodable {
+    let password: String
+    let email: String
+    let resetToken: String
+}
+
 final class AuthService {
     static let shared = AuthService()
     private let client = APIClient()
-    private init () {}
-    
+    private init() {}
+
     //MARK: Send Verification Code
-    func sendVerificationCode(email: String) -> AnyPublisher<SendVerificationCodeResponse, APIError>{
+    func sendVerificationCode(email: String) -> AnyPublisher<
+        SendVerificationCodeResponse, APIError
+    > {
         let endpoint = Endpoint(path: "/auth/verifications", method: .POST)
         let body = SendVerificationCodeRequest(email: email)
         return client.send(endpoint, body: body)
     }
-    
+
     //MARK: ConfirmVerificationCode
-    func confirmVerificationCode(code: String, type: String, email: String) -> AnyPublisher<ConfirmVerificationCodeResponse, APIError>{
-        let endpoint = Endpoint(path: "/auth/verifications/confirm", method: .POST)
-        let body = ConfirmVerificationCodeRequest(code: code, type: type, email: email)
+    func confirmVerificationCode(code: String, type: String, email: String)
+        -> AnyPublisher<ConfirmVerificationCodeResponse, APIError>
+    {
+        let endpoint = Endpoint(
+            path: "/auth/verifications/confirm",
+            method: .POST
+        )
+        let body = ConfirmVerificationCodeRequest(
+            code: code,
+            type: type,
+            email: email
+        )
         return client.send(endpoint, body: body)
     }
-    
+
     //MARK: Create Auth User
-    func createAuthUser(platform: String, avatarUrl: String, username: String, name: String, bearerToken: String) -> AnyPublisher<CreateAuthUserResponse, APIError>{
+    func createAuthUser(
+        platform: String,
+        avatarUrl: String,
+        username: String,
+        name: String,
+        bearerToken: String
+    ) -> AnyPublisher<CreateAuthUserResponse, APIError> {
         let endpoint = Endpoint(path: "/users", method: .POST)
-        let body = CreateAuthUserRequest(platform: platform, avatarUrl: avatarUrl, username: username, name: name)
-        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+        let body = CreateAuthUserRequest(
+            platform: platform,
+            avatarUrl: avatarUrl,
+            username: username,
+            name: name
+        )
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
+
     //MARK: Get Auth User
-    func getAuthUser(userId: String, bearerToken: String)->AnyPublisher<GetAuthUserResponse, APIError>{
+    func getAuthUser(userId: String, bearerToken: String) -> AnyPublisher<
+        GetAuthUserResponse, APIError
+    > {
         let endpoint = Endpoint(path: "/users/\(userId)", method: .GET)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    //Reset Password
+    func resetPassword(password: String, email: String, resetToken: String)
+        -> AnyPublisher<EmptyResponseBody, APIError>
+    {
+        let endpoint = Endpoint(path: "/auth/reset-password", method: .POST)
+        let body = ResetPasswordRequest(
+            password: password,
+            email: email,
+            resetToken: resetToken
+        )
+        return client.send(endpoint, body: body)
     }
 }
