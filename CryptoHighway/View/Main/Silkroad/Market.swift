@@ -42,15 +42,22 @@ struct Market: View {
 
     @StateObject private var keyboard = KeyboardObserver()
 
+    @State private var attackType: AttackType = .bull
+    @State private var currentLeverage = 100
+    @State private var attackTriggerID: UUID? = nil
+    
+    @State private var timeMachineAnimation: Bool = false
+
     private func toBackend(_ s: String) -> String {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
-    
+
     var pageName: String = "Market"
     let onOpenSilkroad: () -> Void
-    
-    init(pageName: String = "Market", onOpenSilkroad: @escaping () -> Void = {}) {
+
+    init(pageName: String = "Market", onOpenSilkroad: @escaping () -> Void = {})
+    {
         self.pageName = pageName
         self.onOpenSilkroad = onOpenSilkroad
     }
@@ -60,27 +67,37 @@ struct Market: View {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
 
-            ScrollViewReader { proxy in
-                VStack(spacing: 0) {
-                    Header(pageName: "Market") {
-                        router.pushProfile(from: .crypto)
-                    }
-
-                    ScoreHeading()
-
-                    mainScrollView
-
-                    fixedBottomControls
+            VStack(spacing: 0) {
+                Header(pageName: "Market") {
+                    router.pushProfile(from: .crypto)
                 }
-                .onChange(of: orderSelection) {
-                    handleOrderSelectionChange(sel: orderSelection)
-                    DispatchQueue.main.async {
-                        withAnimation {
-                            proxy.scrollTo("top", anchor: .top)
-                        }
-                    }
+
+                ScoreHeading()
+
+                ScrollViewReader { proxy in
+                    mainScrollView(proxy: proxy)
+                }
+
+                fixedBottomControls
+            }
+            .onChange(of: orderSelection) {
+                handleOrderSelectionChange(sel: orderSelection)
+            }
+
+            // Attack Overlay Logic
+            MarketAttackOverlay(
+                triggerID: attackTriggerID,
+                type: attackType,
+                leverage: Int(value)
+            )
+            .zIndex(999)
+            
+            if timeMachineAnimation{
+                TimeMachineAnimation {
+                    timeMachineAnimation = false
                 }
             }
+
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .onTapGesture { hideKeyboard() }
@@ -132,6 +149,7 @@ struct Market: View {
             isPresented: $showHarvestInfo,
             onDismiss: {
                 showHarvestInfo = false
+                timeMachineAnimation = false
             },
             content: {
                 harvestInfoContent
@@ -140,9 +158,8 @@ struct Market: View {
 
     }
 
-    // MARK: - Subviews to fix compiler timeout
-
-    private var mainScrollView: some View {
+    // MARK: - Subviews
+    private func mainScrollView(proxy: ScrollViewProxy) -> some View {
         ScrollView(showsIndicators: false) {
             LazyVStack(spacing: 0, pinnedViews: [.sectionHeaders]) {
                 Color.clear.frame(height: 1).id("top")
@@ -175,6 +192,8 @@ struct Market: View {
                             interval: selectedTime,
                             backfillLimit: 100
                         )
+                        .frame(height: normalizeHeight(250))
+
                     } else {
                         ChartErrorView(
                             message: binanceVM.lastError
@@ -194,6 +213,7 @@ struct Market: View {
                                 }
                             }
                         )
+                        .frame(height: normalizeHeight(250))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -204,10 +224,14 @@ struct Market: View {
                     Spacer()
                 }
             }
-            .id(orderSelection)
         }
         .refreshable {
             await handlePullToRefresh()
+        }
+        .onChange(of: orderSelection) {
+            withAnimation {
+                proxy.scrollTo("top", anchor: .top)
+            }
         }
     }
 
@@ -256,11 +280,16 @@ struct Market: View {
                 .tint(.colorPrimary1)
                 .padding()
         } else {
-            switch orderSelection {
-            case 0: PositionsList(mode: "MARKET")
-            case 1: OrdersList(mode: "MARKET")
-            default: TradesList(mode: "MARKET")
+            // View Identity'yi korumak için Group içine alabiliriz
+            Group {
+                switch orderSelection {
+                case 0: PositionsList(mode: "MARKET")
+                case 1: OrdersList(mode: "MARKET")
+                default: TradesList(mode: "MARKET")
+                }
             }
+            // Bu listelerin minimum bir yüksekliği olduğundan emin olun
+            .frame(minHeight: 300, alignment: .top)
         }
     }
 
@@ -305,6 +334,7 @@ struct Market: View {
         if positionsVM.harvestPreviewData?.harvested == 0 {
             InfoCloseSheet {
                 showHarvestInfo = false
+                timeMachineAnimation = false
             }
         } else {
             DeleteItemSheet(
@@ -315,6 +345,7 @@ struct Market: View {
             ) {
                 positionsVM.postHarvestProfits {
                     showHarvestInfo = false
+                    timeMachineAnimation = false
                     positionsVM.refreshPositions(forceRefresh: true)
                     userVM.getUserWallet(forceRefresh: true)
                 }
@@ -328,6 +359,10 @@ extension Market {
 
     // Action Button Logic - Short
     private func createShortOrder() {
+        attackType = .bear
+        currentLeverage = Int(value)
+        attackTriggerID = UUID()
+
         orderVM.createOrder(
             symbol: "\(selectedSymbol)USDT",
             side: "SHORT",
@@ -343,6 +378,10 @@ extension Market {
 
     // Action Button Logic - Long
     private func createLongOrder() {
+        attackType = .bull
+        currentLeverage = Int(value)
+        attackTriggerID = UUID()
+
         orderVM.createOrder(
             symbol: "\(selectedSymbol)USDT",
             side: "LONG",
@@ -358,6 +397,7 @@ extension Market {
 
     private func handleAction() {
         positionsVM.getHarvestProfitsPreview {
+            timeMachineAnimation = true
             showHarvestInfo = true
         }
     }
@@ -369,22 +409,32 @@ extension Market {
         }
         favoritesVM.refreshFavorites()
 
+        // DÜZELTME 5: Task'leri biraz daha kontrollü başlatalım
         Task {
+            // Main thread'i hemen bloklamaması için yield veya sleep
             try? await Task.sleep(nanoseconds: 500_000_000)
-            positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET")
 
-            if orderVM.orders.isEmpty {
-                orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET")
-            }
-        }
+            await MainActor.run {
+                positionsVM.refreshPositions(
+                    targetStatus: "CLOSED",
+                    mode: "MARKET"
+                )
 
-        Task { @MainActor in
-            let favoritesSymbols = favoritesVM.favorites.map {
-                toBackend($0.coin)
+                if orderVM.orders.isEmpty {
+                    orderVM.refreshOrders(
+                        targetStatus: "PENDING",
+                        mode: "MARKET"
+                    )
+                }
+
+                // Favoriler ve takip logic'i
+                let favoritesSymbols = favoritesVM.favorites.map {
+                    toBackend($0.coin)
+                }
+                var allSymbols = Set(favoritesSymbols)
+                allSymbols.insert("\(selectedSymbol)USDT")
+                pricesVM.startTracking(symbols: allSymbols)
             }
-            var allSymbols = Set(favoritesSymbols)
-            allSymbols.insert("\(selectedSymbol)USDT")
-            pricesVM.startTracking(symbols: allSymbols)
         }
     }
 
@@ -431,19 +481,22 @@ extension Market {
 
     //MARK: Handle Order Success
     private func handleOrderSuccess() {
-        userVM.getUserWallet(forceRefresh: true)
-        orderVM.refreshOrders(
-            targetStatus: "PENDING",
-            mode: "MARKET",
-            forceRefresh: true
-        )
-        positionsVM.refreshPositions(
-            targetStatus: "OPEN",
-            mode: "MARKET",
-            forceRefresh: true
-        )
         clearAll()
-        orderPlacedSheet = true
+
+        Task {
+            userVM.getUserWallet(forceRefresh: true)
+
+            orderVM.refreshOrders(
+                targetStatus: "PENDING",
+                mode: "MARKET",
+                forceRefresh: true
+            )
+            positionsVM.refreshPositions(
+                targetStatus: "OPEN",
+                mode: "MARKET",
+                forceRefresh: true
+            )
+        }
     }
 
     //MARK: Handle Tab Selection

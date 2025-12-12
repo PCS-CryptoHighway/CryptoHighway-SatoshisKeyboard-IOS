@@ -37,7 +37,7 @@ struct TradesList: View {
 
     var body: some View {
         let items = positionsVM.closedPositions
-        LazyVStack {
+        VStack {
             if items.isEmpty && !positionsVM.isLoadingClosed {
                 Image("noData")
                     .resizable()

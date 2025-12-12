@@ -43,7 +43,7 @@ struct OrdersList: View {
     
     var body: some View {
         let items = orderVM.orders
-        LazyVStack {
+        VStack {
             if items.isEmpty && !orderVM.isRefreshing {
                 Image("noData")
                     .resizable()

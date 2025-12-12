@@ -15,6 +15,7 @@
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
 		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
+		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +50,7 @@
 			files = (
 				0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */,
 				044507402EAB512C0066F675 /* LightweightCharts in Frameworks */,
+				04FD305A2EEBEE270041F98D /* Lottie in Frameworks */,
 				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
 				041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
@@ -113,6 +115,7 @@
 				0424189E2ECAFF53007AF850 /* FirebaseMessaging */,
 				041FE73E2ED4894200B379DB /* GoogleSignIn */,
 				041FE7402ED4894200B379DB /* GoogleSignInSwift */,
+				04FD30592EEBEE270041F98D /* Lottie */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -149,6 +152,7 @@
 				04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */,
 				04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
 				041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+				04FD30582EEBEE270041F98D /* XCRemoteSwiftPackageReference "lottie-spm" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04D2A61B2E5F1B1D005DC4EF /* Products */;
@@ -424,6 +428,14 @@
 				minimumVersion = 4.0.0;
 			};
 		};
+		04FD30582EEBEE270041F98D /* XCRemoteSwiftPackageReference "lottie-spm" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/airbnb/lottie-spm.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 4.5.2;
+			};
+		};
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
@@ -465,6 +477,11 @@
 			isa = XCSwiftPackageProductDependency;
 			package = 04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */;
 			productName = TweetNacl;
+		};
+		04FD30592EEBEE270041F98D /* Lottie */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 04FD30582EEBEE270041F98D /* XCRemoteSwiftPackageReference "lottie-spm" */;
+			productName = Lottie;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
