@@ -1,0 +1,55 @@
+//
+//  MarketBottomControls.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 12.12.2025.
+//
+
+import SwiftUI
+
+struct MarketBottomControls: View {
+    let selectedSymbol: String
+    let pnl: String
+    let currentPrice: String
+
+    @Binding var value: Double
+    @Binding var limitInput: String
+    @Binding var selection: Int
+    @Binding var marginUsdInput: String
+    @Binding var coinValue: Double
+
+    // Action'lar
+    let onCreateShort: () -> Void
+    let onCreateLong: () -> Void
+    let onHarvestAction: () -> Void
+
+    // Loading State
+    let isLoading: Bool
+
+    var body: some View {
+        VStack(spacing: 0) {
+            CoinAction(text: selectedSymbol, pnl: pnl, current: currentPrice)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+
+            ActionButton(
+                shortAction: onCreateShort,
+                action: onHarvestAction,
+                longAction: onCreateLong
+            )
+            .disabled(isLoading)
+            .padding(.top, normalizeHeight(12))
+
+            LeverageLimitMarket(
+                value: $value,
+                limitInput: $limitInput,
+                selection: $selection,
+                marginUsdInput: $marginUsdInput,
+                coinValue: $coinValue
+            )
+            .padding(.top, normalizeHeight(12))
+            .padding(.bottom, normalizeHeight(20))
+        }
+        .background(Color.colorBackgroundDark)
+    }
+}
