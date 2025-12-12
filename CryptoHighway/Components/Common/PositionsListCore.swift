@@ -45,11 +45,11 @@ struct PositionsListCore: View {
     }
 
     var body: some View {
-        LazyVStack {
+        VStack {
             if items.isEmpty && !isLoading {
                 EmptyPositionsView()
             } else {
-                ForEach(Array(items.enumerated()), id: \.offset) {
+                ForEach(Array(zip(items.indices, items)), id: \.1.id) {
                     index,
                     position in
                     let p = pricesVM.price(of: position.symbol) ?? 0

@@ -1,0 +1,209 @@
+import SwiftUI
+
+enum AttackType {
+    case bull  // Long
+    case bear  // Short
+}
+
+struct MarketAttackOverlay: View {
+    // Bool yerine Trigger ID (Her değiştiğinde animasyon patlar)
+    var triggerID: UUID?
+    let type: AttackType
+    let leverage: Int
+    
+    // Animasyon State'leri
+    @State private var flashOpacity: Double = 0
+    @State private var textScale: CGFloat = 0.1
+    @State private var textOpacity: Double = 0
+    @State private var slashProgress: CGFloat = 0
+    @State private var shakeAmount: CGFloat = 0
+    
+    // Renk Hesaplama
+    private var themeColor: Color {
+        let rgb = calculateRGB(leverage: leverage, isBull: type == .bull)
+        return Color(red: rgb.0/255, green: rgb.1/255, blue: rgb.2/255)
+    }
+    
+    var body: some View {
+        ZStack {
+            // 1. Arka Plan (Karanlık)
+            // Hit Testing false olduğu için buraya dokunulsa bile arkaya geçer
+            Color.black.opacity(flashOpacity * 0.9)
+                .edgesIgnoringSafeArea(.all)
+            
+            // 2. Shake Container
+            ZStack {
+                // A. Impact Flash
+                RadialGradient(
+                    gradient: Gradient(colors: [themeColor.opacity(flashOpacity), .clear]),
+                    center: .center, startRadius: 0, endRadius: 200
+                )
+                .opacity(flashOpacity)
+                .blur(radius: 30)
+                
+                // B. Slashes
+                if type == .bull {
+                    BullSlashes(color: themeColor, progress: slashProgress)
+                } else {
+                    BearClaws(color: themeColor, progress: slashProgress)
+                }
+                
+                // C. Text
+                VStack(spacing: 0) {
+                    Spacer().frame(height: 40)
+                    Text("\(leverage)X")
+                        .font(.dmSans(normalize(46), weight: .bold))
+                        .foregroundColor(.colorTextDark)
+                        .shadow(color: themeColor, radius: 20)
+                        .scaleEffect(textScale)
+                        .opacity(textOpacity)
+                    Spacer().frame(height: 40)
+                }
+            }
+            .modifier(ShakeEffect(amount: shakeAmount, shakesPerUnit: 4))
+        }
+        // ÖNEMLİ: Bu view dokunmaları engellemez, arkadaki butonlara basılabilir!
+        .allowsHitTesting(false)
+        // Trigger ID her değiştiğinde animasyonu sıfırlayıp başlat
+        .onChange(of: triggerID) {
+            runAnimation()
+        }
+    }
+    
+    private func runAnimation() {
+        // Önceki animasyonları sıfırla (Reset State)
+        // withoutAnimation bloğu sayesinde anında sıfırlanır
+        var transaction = Transaction(animation: .none)
+        transaction.disablesAnimations = true
+        withTransaction(transaction) {
+            flashOpacity = 0
+            textScale = 0.1
+            textOpacity = 0
+            slashProgress = 0
+            shakeAmount = 0
+        }
+
+        // Yeni Animasyon Başlat
+        
+        // 1. Flash & Shake
+        withAnimation(.easeOut(duration: 0.1)) { flashOpacity = 1.0 }
+        withAnimation(.linear(duration: 0.3).delay(0.1)) { flashOpacity = 0.0 }
+        
+        // 2. Text Pop
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
+            textScale = 1.8
+            textOpacity = 1
+        }
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.5).delay(0.15)) {
+            textScale = 1.3
+        }
+        
+        // 3. Slash
+        withAnimation(.easeOut(duration: 0.4)) { slashProgress = 1.0 }
+        
+        // 4. Shake Logic
+        withAnimation(.linear(duration: 0.05)) { shakeAmount = 1 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { shakeAmount = -1 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) { shakeAmount = 0.8 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { shakeAmount = -0.6 }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) { shakeAmount = 0 }
+        
+        // 5. Exit
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            withAnimation(.easeIn(duration: 0.15)) {
+                textOpacity = 0
+                textScale = 2.0
+            }
+        }
+    }
+    
+    // Helper function (Aynı kalacak)
+    func calculateRGB(leverage: Int, isBull: Bool) -> (Double, Double, Double) {
+        let lev = Double(leverage)
+        if isBull {
+            if lev <= 100 { let t = (lev - 1) / 99; return (255 - (27) * t, 255 - (139) * t, 255 - (214) * t) }
+            else if lev <= 500 { return (135, 255, 100) }
+            else { return (50, 255, 200) }
+        } else {
+            if lev <= 100 { return (255, 100, 100) }
+            else if lev <= 500 { return (255, 50, 0) }
+            else { return (255, 0, 0) }
+        }
+    }
+}
+
+// MARK: - Visual Components
+
+struct BullSlashes: View {
+    let color: Color
+    var progress: CGFloat // 0.0 -> 1.0
+
+    var body: some View {
+        GeometryReader { geo in
+            ForEach(0..<2) { i in
+                Path { path in
+                    let offset = CGFloat(i == 0 ? -40 : 40)
+                    let startPoint = CGPoint(x: -100 + offset, y: geo.size.height + 100)
+                    
+                    let endPoint = CGPoint(x: geo.size.width + 100 + offset, y: -100)
+
+                    path.move(to: startPoint)
+                    path.addLine(to: endPoint)
+                }
+                .trim(from: 0, to: progress) // Çizilme efekti
+                .stroke(color, style: StrokeStyle(lineWidth: 19, lineCap: .round))
+                .shadow(color: color, radius: 10)
+                .opacity(1.0 - progress) // Sona doğru kaybol
+            }
+        }
+    }
+}
+
+
+struct BearClaws: View {
+    let color: Color
+    var progress: CGFloat
+
+    var body: some View {
+        GeometryReader { geo in
+            // Yukarıdan aşağı 3 pençe izi
+            ForEach(0..<3) { i in
+                Path { path in
+                    let offset = CGFloat(i - 1) * 70
+                    let startPoint = CGPoint(x: -200 + offset, y: -200)
+                    let endPoint = CGPoint(
+                        x: geo.size.width + 200 + offset,
+                        y: geo.size.height + 200
+                    )
+                    path.move(to: startPoint)
+                    path.addLine(to: endPoint)
+                }
+                .trim(from: 0, to: progress)
+                .stroke(
+                    color,
+                    style: StrokeStyle(lineWidth: 15, lineCap: .round)
+                )
+                .shadow(color: color, radius: 8)
+                .opacity(1.0 - progress)
+            }
+        }
+    }
+}
+
+// MARK: - Shake Modifier
+struct ShakeEffect: GeometryEffect {
+    var amount: CGFloat = 0
+    var shakesPerUnit: CGFloat = 3
+
+    // Animasyonun işlemesi için gerekli
+    var animatableData: CGFloat {
+        get { amount }
+        set { amount = newValue }
+    }
+
+    func effectValue(size: CGSize) -> ProjectionTransform {
+        let x = amount * 10  // Şiddet çarpanı
+        let y = amount * 5
+        return ProjectionTransform(CGAffineTransform(translationX: x, y: y))
+    }
+}
