@@ -27,7 +27,8 @@ struct MainTabView: View {
     @EnvironmentObject var caravanVM: CaravanViewModel
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
-    @EnvironmentObject var clickVM: ClickViewModel
+    @EnvironmentObject var lfaVM: LFAViewModel
+    @EnvironmentObject var lfaStore: LFAStore
 
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }

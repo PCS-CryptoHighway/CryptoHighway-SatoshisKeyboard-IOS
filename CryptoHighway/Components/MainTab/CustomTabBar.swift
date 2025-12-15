@@ -28,65 +28,67 @@ struct CustomTabBar: View {
     private var isGameMenuPresented: Bool { showGameMenu }
     
     var body: some View {
-        HStack(spacing: 0) {
-            ForEach(tabs, id: \.self) { tab in
-                TabButton(
-                    tab: tab,
-                    isSelected: selected == tab,
-                    mode: mode,
-                    isMenuPresented: isMenuPresented,
-                    onTap: {
-                        if tab == .silkroad || tab == .cryptohighway {
-                            onTapSilkroadCenter()
-                        } else if tab == .game {
-                            onTapGame()
-                        } else {
-                            onTapStandard(tab)
+        ZStack(alignment: .bottom){
+            HStack(spacing: 0) {
+                ForEach(tabs, id: \.self) { tab in
+                    TabButton(
+                        tab: tab,
+                        isSelected: selected == tab,
+                        mode: mode,
+                        isMenuPresented: isMenuPresented,
+                        onTap: {
+                            if tab == .silkroad || tab == .cryptohighway {
+                                onTapSilkroadCenter()
+                            } else if tab == .game {
+                                onTapGame()
+                            } else {
+                                onTapStandard(tab)
+                            }
+                        },
+                        onLongPress: {
+                            if tab == .silkroad || tab == .cryptohighway {
+                                onLongPressSilkroadCenter()
+                            } else if tab == .game {
+                                onLongPressGame()
+                            }
                         }
-                    },
-                    onLongPress: {
-                        if tab == .silkroad || tab == .cryptohighway {
-                            onLongPressSilkroadCenter()
-                        } else if tab == .game {
-                            onLongPressGame()
-                        }
-                    }
-                )
-                .frame(maxWidth: .infinity)
+                    )
+                    .frame(maxWidth: .infinity)
+                }
             }
-        }
-        .frame(height: MainTabView.tabBarStaticHeight)
-        .padding(.horizontal)
-        .background(Color.colorSurfaceDark.ignoresSafeArea(edges: .bottom)
-        )
-        .overlay(alignment: .bottom) {
-            if showSwitchMenu {
-                // HESAPLAMA ÇOK BASİTLEŞTİ
-                let bottomOffset = MainTabView.tabBarStaticHeight
-                
-                SuiteSwitchMenu(
-                    isPresented: $showSwitchMenu,
-                    currentMode: mode,
-                    onSelectSilkroad: { onSelectSuite(.gaming) },
-                    onSelectCrypto: { onSelectSuite(.crypto) }
-                )
-                .offset(y: -bottomOffset)
+            .frame(height: MainTabView.tabBarStaticHeight)
+            .padding(.horizontal)
+            .background(Color.colorSurfaceDark.ignoresSafeArea(edges: .bottom)
+            )
+            .overlay(alignment: .bottom) {
+                if showSwitchMenu {
+                    // HESAPLAMA ÇOK BASİTLEŞTİ
+                    let bottomOffset = MainTabView.tabBarStaticHeight
+                    
+                    SuiteSwitchMenu(
+                        isPresented: $showSwitchMenu,
+                        currentMode: mode,
+                        onSelectSilkroad: { onSelectSuite(.gaming) },
+                        onSelectCrypto: { onSelectSuite(.crypto) }
+                    )
+                    .offset(y: -bottomOffset)
+                }
             }
-        }
-        .overlay(alignment: .bottomLeading) {
-            if showGameMenu {
-                // HESAPLAMA ÇOK BASİTLEŞTİ
-                let bottomOffset = MainTabView.tabBarStaticHeight
-                
-                GameSelectionMenu(
-                    isPresented: $showGameMenu,
-                    selectedGame: selectedGame,
-                    onSelectMineRift: { onSelectGame(.mineRift) },
-                    onSelectPVPArena: { onSelectGame(.fightArena) },
-                    onSelectMergeFall: { onSelectGame(.mergeFall) },
-                    onSelectMarket: { onSelectGame(.market) }
-                )
-                .offset(y: -bottomOffset)
+            .overlay(alignment: .bottomLeading) {
+                if showGameMenu {
+                    // HESAPLAMA ÇOK BASİTLEŞTİ
+                    let bottomOffset = MainTabView.tabBarStaticHeight
+                    
+                    GameSelectionMenu(
+                        isPresented: $showGameMenu,
+                        selectedGame: selectedGame,
+                        onSelectMineRift: { onSelectGame(.mineRift) },
+                        onSelectPVPArena: { onSelectGame(.fightArena) },
+                        onSelectMergeFall: { onSelectGame(.mergeFall) },
+                        onSelectMarket: { onSelectGame(.market) }
+                    )
+                    .offset(y: -bottomOffset)
+                }
             }
         }
     }
