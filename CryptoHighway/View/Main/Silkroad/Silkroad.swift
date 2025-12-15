@@ -105,6 +105,10 @@ struct Silkroad: View {
                 }
                 Spacer()
             }
+            
+            LFAButton()
+            .frame(maxWidth: .infinity, alignment: .bottom)
+            
             FloatingPlusButton(
                 color: .colorPrimary1,
                 action: {
@@ -279,4 +283,7 @@ struct Silkroad: View {
         .environmentObject(CaravanViewModel())
         .environmentObject(CaravanTopupsViewModel())
         .environmentObject(AuthViewModel())
+        .environmentObject(SignalViewModel())
+        .environmentObject(LFAViewModel())
+        .environmentObject(LFAStore())
 }

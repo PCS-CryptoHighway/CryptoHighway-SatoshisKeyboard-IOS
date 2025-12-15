@@ -26,7 +26,8 @@ final class AppCoordinator: Coordinator {
     private let caravanVM = CaravanViewModel()
     private let caravanTopupsVM = CaravanTopupsViewModel()
     private let leaderBoardVM = LeaderBoardViewModel()
-    private let clickVM = ClickViewModel()
+    private let lfaVM = LFAViewModel()
+    private let lfaStore = LFAStore()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -223,7 +224,8 @@ final class AppCoordinator: Coordinator {
             .environmentObject(caravanVM)
             .environmentObject(caravanTopupsVM)
             .environmentObject(leaderBoardVM)
-            .environmentObject(clickVM)
+            .environmentObject(lfaVM)
+            .environmentObject(lfaStore)
         let hosting = UIHostingController(rootView: mainTabView)
 
         // MainCoordinator'ı tamamen bypass ediyoruz

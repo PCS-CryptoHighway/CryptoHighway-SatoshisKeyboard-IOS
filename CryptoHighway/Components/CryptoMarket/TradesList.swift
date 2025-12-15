@@ -14,7 +14,7 @@ struct TradesList: View {
     private func getSideLabel(for position: Position) -> String {
         if position.side == "LONG" {
             if position.leverage == 1 {
-                return "SPOT"
+                return "HOLD"
             } else {
                 return "BULL"
             }
@@ -26,7 +26,7 @@ struct TradesList: View {
     private func getLeverageLabel(for position: Position) -> String {
         if position.side == "LONG" {
             if position.leverage == 1 {
-                return "HOLD"
+                return "SPOT"
             } else {
                 return "\(position.leverage)X"
             }

@@ -20,7 +20,7 @@ struct OrdersList: View {
     private func getSideLabel(for order: Order) -> String {
         if order.side == "LONG" {
             if order.leverage == 1 {
-                return "SPOT"
+                return "HOLD"
             }else{
                 return "BULL"
             }
@@ -32,7 +32,7 @@ struct OrdersList: View {
     private func getLeverageLabel(for order: Order) -> String {
         if order.side == "LONG" {
             if order.leverage == 1 {
-                return "HOLD"
+                return "SPOT"
             }else{
               return "\(order.leverage)X"
             }

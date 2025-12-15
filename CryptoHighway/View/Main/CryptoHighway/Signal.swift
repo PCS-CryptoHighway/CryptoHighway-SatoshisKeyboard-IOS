@@ -11,7 +11,6 @@ struct Signal: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
-    @EnvironmentObject var clickVM: ClickViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
@@ -23,7 +22,7 @@ struct Signal: View {
 
     @State private var applySignalSheet: Bool = false
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
+        ZStack(alignment: .bottom) {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
 
@@ -36,7 +35,8 @@ struct Signal: View {
 
                 ScrollView(showsIndicators: false) {
                     if let signal = signalVM.signalData {
-                        let rows: [TruePositionRow] = signal.assets.map { asset in
+                        let rows: [TruePositionRow] = signal.assets.map {
+                            asset in
                             let percentageText = "%\(asset.percentage)"
                             let label: String
                             if asset.symbol.uppercased() == "USDT" {
@@ -45,7 +45,10 @@ struct Signal: View {
                                 label = "Spot \(asset.symbol)"
                             }
 
-                            return TruePositionRow(percentage: percentageText, label: label)
+                            return TruePositionRow(
+                                percentage: percentageText,
+                                label: label
+                            )
                         }
 
                         TruePositionCard(
@@ -58,7 +61,6 @@ struct Signal: View {
                         )
                         .padding(.top, normalizeHeight(16))
                     }
-
 
                     //MARK: Current Market and Charts
 
@@ -126,23 +128,26 @@ struct Signal: View {
 
                 Spacer()
             }
-            FireButton(action: {
-                clickVM.click {
-                    userVM.getUserWallet(forceRefresh: true)
-                }
-            })
-                .padding()
+            
+            LFAButton()
         }
         .refreshable {
             DispatchQueue.main.async {
                 signalVM.getCurrentSignal(forceRefresh: true)
-                positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+                positionsVM.refreshPositions(
+                    targetStatus: "OPEN",
+                    mode: "MARKET",
+                    forceRefresh: true
+                )
             }
         }
         .onAppear {
             DispatchQueue.main.async {
                 signalVM.getCurrentSignal()
-                positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
+                positionsVM.refreshPositions(
+                    targetStatus: "OPEN",
+                    mode: "MARKET"
+                )
             }
         }
         .sheet(isPresented: $applySignalSheet) {
@@ -173,6 +178,6 @@ struct Signal: View {
         .environmentObject(UserViewModel())
         .environmentObject(SignalViewModel())
         .environmentObject(PositionsViewModel())
-        .environmentObject(ClickViewModel())
         .environmentObject(PositionsViewModel())
+        .environmentObject(LFAStore())
 }
