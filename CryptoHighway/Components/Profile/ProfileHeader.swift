@@ -9,15 +9,15 @@ import SwiftUI
 
 struct ProfileHeader: View {
     @EnvironmentObject private var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
     var username: String
     var gearButton: () -> Void = {}
     var body: some View {
         VStack {
             HStack {
                 Avatar(
-                    imageName: "human_1",
-                    width: 24,
-                    height: 24
+                    imageName: authVM.user?.avatarUrl ?? "",
+                    frame: 24
                 )
                 .onTapGesture {
                     router.pushAccountInfo()

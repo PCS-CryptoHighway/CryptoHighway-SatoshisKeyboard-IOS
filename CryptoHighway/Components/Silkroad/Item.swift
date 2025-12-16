@@ -6,6 +6,7 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct Item: View {
     let item: StoreItem
@@ -15,21 +16,20 @@ struct Item: View {
             
             HStack(spacing: normalizeWidth(12)) {
                 // Thumbnail (prefers `thumbnail`, falls back to `imageUrl`)
-                if !item.imageUrl.isEmpty, let url = URL(string: item.imageUrl) {
-                    AsyncImage(url: url) { image in
-                        image.resizable().scaledToFill()
-                    } placeholder: {
-                        Color.colorSurfaceDark
+                KFImage(URL(string: item.imageUrl))
+                    .placeholder {
+                        ProgressView()
+                            .frame(width: normalizeWidth(32), height: normalizeHeight(32))
                     }
+                    .onFailure { _ in
+                        // Hata durumunda
+                    }
+                    .cacheMemoryOnly()
+                    .fade(duration: 0.25)
+                    .resizable()
+                    .scaledToFill()
                     .frame(width: normalizeWidth(32), height: normalizeHeight(32))
                     .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
-                } else {
-                    Image(systemName: "photo")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(32), height: normalizeHeight(32))
-                        .foregroundStyle(.colorTextMutedDark)
-                }
                 
                 Text("\(item.quantity)")
                     .font(.dmSans(normalize(16), weight: .medium))

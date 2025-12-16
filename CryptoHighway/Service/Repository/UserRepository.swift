@@ -13,7 +13,7 @@ final class UserRepository {
     }
 
     // TTL'ler
-    private let walletTTL: TimeInterval = 60 * 5
+    private let walletTTL: TimeInterval = 30
     private let itemsTTL: TimeInterval = 60 * 5
     private let notificationsTTL: TimeInterval = 60 * 10
 
@@ -56,6 +56,12 @@ final class UserRepository {
             })
 
         if let cached {
+            if !cached.isExpired && !forceRefresh{
+                return Just(cached.value)
+                    .setFailureType(to: Error.self)
+                    .eraseToAnyPublisher()
+            }
+            
             return Just(cached.value)
                 .setFailureType(to: Error.self)
                 .append(network)

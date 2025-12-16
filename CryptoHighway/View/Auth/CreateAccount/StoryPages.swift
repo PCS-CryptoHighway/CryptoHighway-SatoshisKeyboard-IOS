@@ -14,10 +14,12 @@ struct StoryPages: View {
     @StateObject private var vm = AuthViewModel()
     @StateObject private var notificationsDevicesVM =
         NotificationsDevicesViewModel()
+    @StateObject private var avatarVM = AvatarViewModel()
 
     @State private var selectedIndex = 0
     @State private var storyStep = 0
     @State private var username: String = ""
+    @State private var selectedAvatarUrl: String = ""
 
     var body: some View {
         GeometryReader { geo in
@@ -38,9 +40,11 @@ struct StoryPages: View {
                         CreateUsername(username: $username)
                     } else if selectedIndex == 1 {
                         AvatarSelection(
+                            selectedAvatarUrl: $selectedAvatarUrl,
                             username: $username,
                             firstUserName: $username
                         )
+                        .environmentObject(avatarVM)
                     } else {
                         AnimatedStoryPages(storyStep: $storyStep)
                     }
@@ -71,7 +75,7 @@ struct StoryPages: View {
             }
         }
     }
-    
+
     private var isContinueDisabled: Bool {
         switch selectedIndex {
         case 0, 1:
@@ -84,7 +88,6 @@ struct StoryPages: View {
             return true
         }
     }
-
 
     private func validateUsername() -> Bool {
         if username.isEmpty {
@@ -99,7 +102,7 @@ struct StoryPages: View {
     private func handleSignupCompleted() {
         vm.createAuthUser(
             platform: "IOS",
-            avatarUrl: "https://deneme.png",
+            avatarUrl: selectedAvatarUrl,
             username: username,
             name: router.createName
         ) {

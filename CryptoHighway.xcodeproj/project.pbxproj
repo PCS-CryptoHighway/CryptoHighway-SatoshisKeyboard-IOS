@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		0414D9E72EF12CE100D7891B /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = 0414D9E62EF12CE100D7891B /* Kingfisher */; };
 		041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE73E2ED4894200B379DB /* GoogleSignIn */; };
 		041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */ = {isa = PBXBuildFile; productRef = 041FE7402ED4894200B379DB /* GoogleSignInSwift */; };
 		0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */ = {isa = PBXBuildFile; productRef = 0424189E2ECAFF53007AF850 /* FirebaseMessaging */; };
@@ -52,6 +53,7 @@
 				044507402EAB512C0066F675 /* LightweightCharts in Frameworks */,
 				04FD305A2EEBEE270041F98D /* Lottie in Frameworks */,
 				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
+				0414D9E72EF12CE100D7891B /* Kingfisher in Frameworks */,
 				041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
@@ -116,6 +118,7 @@
 				041FE73E2ED4894200B379DB /* GoogleSignIn */,
 				041FE7402ED4894200B379DB /* GoogleSignInSwift */,
 				04FD30592EEBEE270041F98D /* Lottie */,
+				0414D9E62EF12CE100D7891B /* Kingfisher */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -153,6 +156,7 @@
 				04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
 				041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				04FD30582EEBEE270041F98D /* XCRemoteSwiftPackageReference "lottie-spm" */,
+				0414D9E52EF12CE100D7891B /* XCRemoteSwiftPackageReference "Kingfisher" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04D2A61B2E5F1B1D005DC4EF /* Products */;
@@ -388,6 +392,14 @@
 /* End XCConfigurationList section */
 
 /* Begin XCRemoteSwiftPackageReference section */
+		0414D9E52EF12CE100D7891B /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.6.2;
+			};
+		};
 		041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/google/GoogleSignIn-iOS.git";
@@ -439,6 +451,11 @@
 /* End XCRemoteSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		0414D9E62EF12CE100D7891B /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0414D9E52EF12CE100D7891B /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
 		041FE73E2ED4894200B379DB /* GoogleSignIn */ = {
 			isa = XCSwiftPackageProductDependency;
 			package = 041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;

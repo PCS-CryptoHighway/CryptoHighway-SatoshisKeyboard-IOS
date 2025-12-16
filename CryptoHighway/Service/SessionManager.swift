@@ -81,6 +81,20 @@ final class SessionManager: ObservableObject {
 
     /// Signup flow tamamlandığında çağrılır
     func completeSignupFlow() {
+        guard let user = Auth.auth().currentUser else { return }
+        
+        checkBackendUser(uid: user.uid) { [weak self] status in
+            guard let self = self else { return }
+            DispatchQueue.main.async {
+                switch status {
+                case .complete:
+                    self.phase = .signedIn(user: user)
+                case .incomplete, .notFound:
+                    print("⚠️ Signup completed but backend user check failed: \(status)")
+                    self.phase = .signingUp
+                }
+            }
+        }
         // Normal evaluation'a geri dön
         evaluate(user: Auth.auth().currentUser)
     }
