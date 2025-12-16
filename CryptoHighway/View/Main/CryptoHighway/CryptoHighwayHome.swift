@@ -36,7 +36,7 @@ struct CryptoHighwayHome: View {
                             .padding(.top, normalizeHeight(12))
                           
                         HStack{
-                            Avatar(imageName: "human_1", width: 25, height: 25)
+                            Avatar(imageName: "human_1", frame: 25)
                                 .background(
                                     Circle()
                                         .frame(width: normalizeWidth(35), height: normalizeWidth(35))

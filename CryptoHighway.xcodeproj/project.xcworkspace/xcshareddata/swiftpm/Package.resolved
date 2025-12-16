@@ -1,5 +1,5 @@
 {
-  "originHash" : "747553ee56b64043b23890a4791206a9c15c8713d565e6cf3ed939c6bb1586dc",
+  "originHash" : "3593b5b3562f9773424870a8ed306469c4c1c90a8b81991b8679390194e250c5",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -125,6 +125,15 @@
       "state" : {
         "revision" : "040d087ac2267d2ddd4cca36c757d1c6a05fdbfe",
         "version" : "101.0.0"
+      }
+    },
+    {
+      "identity" : "kingfisher",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/onevcat/Kingfisher.git",
+      "state" : {
+        "revision" : "d30a5fad881137e2267f96a8e3fc35c58999bb94",
+        "version" : "8.6.2"
       }
     },
     {

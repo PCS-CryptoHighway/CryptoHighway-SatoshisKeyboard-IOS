@@ -1,19 +1,12 @@
-//
-//  ImageGridView.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 10.09.2025.
-//
-
+// ImageGridView.swift
 import SwiftUI
 
 struct ImageGridView: View {
-    @Binding var imageName: String
-    @Binding var selectedImage: String
+    // String yerine AvatarData dizisi alıyoruz
+    var avatars: [AvatarData]
     
-    var images: [String] {
-        Array(1...9).map { "\(imageName)_\($0)" }
-    }
+    // Seçilen avatarın URL'sini tutacağız
+    @Binding var selectedAvatarUrl: String
     
     let columns = [
         GridItem(.flexible()),
@@ -22,35 +15,48 @@ struct ImageGridView: View {
     ]
     
     var body: some View {
-        LazyVGrid(columns: columns, spacing: normalizeWidth(18)){
-            ForEach(images, id: \.self){ img in
+        LazyVGrid(columns: columns, spacing: normalizeWidth(18)) {
+            ForEach(avatars) { avatar in
                 Button {
-                    selectedImage = img
+                    selectedAvatarUrl = avatar.url
                 } label: {
-                    ZStack{
+                    ZStack {
+                        // Arkaplan Çemberi
                         Circle()
                             .frame(width: normalizeWidth(105), height: normalizeWidth(105))
                             .foregroundStyle(.colorSurfaceDark)
                         
-                        Image(img)
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: normalizeWidth(105), height: normalizeWidth(105))
-                            .clipShape(Circle())
-                            .overlay {
-                                if selectedImage == img {
-                                    Circle().stroke(
-                                        LinearGradient(
-                                            colors: [.colorPrimary1, .colorTextDark],
-                                            startPoint: .top,
-                                            endPoint: .bottom
-                                        ),
-                                        lineWidth: normalize(3)
-                                    )
-                                }
+                        // URL'den Resim Yükleme
+                        AsyncImage(url: URL(string: avatar.url)) { phase in
+                            switch phase {
+                            case .empty:
+                                ProgressView() // Yükleniyor
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFit()
+                            case .failure:
+                                Image(systemName: "xmark.circle") // Hata durumu
+                            @unknown default:
+                                EmptyView()
                             }
+                        }
+                        .frame(width: normalizeWidth(105), height: normalizeWidth(105))
+                        .clipShape(Circle())
+                        .overlay {
+                            // Seçili ise etrafına border koy
+                            if selectedAvatarUrl == avatar.url {
+                                Circle().stroke(
+                                    LinearGradient(
+                                        colors: [.colorPrimary1, .colorTextDark],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: normalize(3)
+                                )
+                            }
+                        }
                     }
-                  
                 }
                 .buttonStyle(.plain)
             }

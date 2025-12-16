@@ -6,41 +6,32 @@
 //
 
 import SwiftUI
-
+import Kingfisher
 struct CustomAsyncImage: View {
     var imageName: String
+    var frame: CGFloat = 30
     var body: some View {
-        AsyncImage(url: URL(string: imageName)) { phase in
-            switch phase {
-            case .empty:
-                // placeholder (yüklenirken)
+        KFImage(URL(string: imageName))
+            .placeholder {
                 ProgressView()
-                    .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-            case .success(let image):
-                image
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                    .padding(normalize(2))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark)
+                    .frame(
+                        width: normalizeWidth(frame),
+                        height: normalizeWidth(frame)
                     )
-            case .failure:
-                // hata durumunda placeholder görsel
-                Image("bodies-circle")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                    .padding(normalize(2))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(4))
-                            .foregroundStyle(.colorSurfaceDark)
-                    )
-            @unknown default:
-                EmptyView()
             }
-        }
+            .onFailure { _ in
+                // Hata durumunda
+            }
+            .cacheMemoryOnly()
+            .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
+            .resizable()
+            .scaledToFill()  // Resmin daireye tam oturması için
+            .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+            .background{
+                RoundedRectangle(cornerRadius: normalize(4))
+                    .foregroundStyle(.colorSurfaceDark)
+            }
     }
 }
+
 

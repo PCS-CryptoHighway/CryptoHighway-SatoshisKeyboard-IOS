@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct Header: View {
+    @EnvironmentObject var authVM: AuthViewModel
     var pageName: String
     var avatarTapGesture: () -> Void = {}
     var body: some View {
@@ -18,7 +19,7 @@ struct Header: View {
                     .foregroundStyle(.colorTextDark)
                 Spacer()
                 
-               Avatar(imageName: "human_1", width: 24, height: 24)
+                Avatar(imageName: authVM.user?.avatarUrl ?? "human_1", frame: 24)
                     .onTapGesture {
                         avatarTapGesture()
                     }

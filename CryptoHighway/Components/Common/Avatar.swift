@@ -5,17 +5,30 @@
 //  Created by Mahmut Özkan on 4.09.2025.
 //
 
+import Kingfisher
 import SwiftUI
 
 struct Avatar: View {
     var imageName: String
-    var width: CGFloat
-    var height: CGFloat
-    
+    var frame: CGFloat
+
     var body: some View {
-        Image(imageName)
+        KFImage(URL(string: imageName))
+            .placeholder {
+                ProgressView()
+                    .frame(
+                        width: normalizeWidth(frame),
+                        height: normalizeWidth(frame)
+                    )
+            }
+            .onFailure { _ in
+                // Hata durumunda
+            }
+            .cacheMemoryOnly()
+            .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
             .resizable()
-            .frame(width: normalizeWidth(width), height: normalizeWidth(height))
+            .scaledToFill()  // Resmin daireye tam oturması için
+            .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
             .clipShape(Circle())
     }
 }

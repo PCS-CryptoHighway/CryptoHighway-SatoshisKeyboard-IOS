@@ -8,10 +8,11 @@
 import SwiftUI
 
 struct EditAvatar: View {
+    @EnvironmentObject var authVM: AuthViewModel
     var editAction: () -> Void = {}
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            Avatar(imageName: "human_1", width: 60, height: 60)
+            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 60)
             
             Button {
                 //MARK: Edit Button
