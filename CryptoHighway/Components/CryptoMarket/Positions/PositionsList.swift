@@ -10,7 +10,6 @@ import SwiftUI
 struct PositionsList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
 
     var mode: String? = "MARKET"
     var isButtonVisible: Bool = true
@@ -33,11 +32,6 @@ struct PositionsList: View {
             },
             onClosePosition: { position in
                 positionsVM.closePosition(id: position.id) {
-                    positionsVM.refreshPositions(
-                        targetStatus: "OPEN",
-                        mode: mode,
-                        forceRefresh: true
-                    )
                     userVM.getUserWallet(forceRefresh: true)
                 }
             },
@@ -53,7 +47,7 @@ struct PositionsList: View {
                 }
             }
         )
-        .trackRealTimePositions(positionsVM: positionsVM, pricesVM: pricesVM)
+        .trackRealTimePositions(positionsVM: positionsVM)
         .sheet(item: $selectedPosition) {
             takeProfit = ""
             stopLoss = ""
@@ -94,24 +88,17 @@ struct PositionsList: View {
 
 #Preview {
     PositionsList()
-        .environmentObject(PricesViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(UserViewModel())
 }
 
 struct RealTimeTrackingModifier: ViewModifier {
     @ObservedObject var positionsVM: PositionsViewModel
-    @ObservedObject var pricesVM: PricesViewModel
 
     func body(content: Content) -> some View {
         content
             .onDisappear {
                 RealTimeCenter.shared.service.updatePnlPositions([])
-            }
-            .onChange(of: positionsVM.openPositions.map(\.symbol)) { _, syms in
-                Task { @MainActor in
-                    pricesVM.startTracking(symbols: Set(syms))
-                }
             }
             .onChange(
                 of: positionsVM.openPositions.map(\.id),
@@ -148,13 +135,11 @@ struct RealTimeTrackingModifier: ViewModifier {
 // Kullanımı kolaylaştırmak için extension
 extension View {
     func trackRealTimePositions(
-        positionsVM: PositionsViewModel,
-        pricesVM: PricesViewModel
+        positionsVM: PositionsViewModel
     ) -> some View {
         self.modifier(
             RealTimeTrackingModifier(
-                positionsVM: positionsVM,
-                pricesVM: pricesVM
+                positionsVM: positionsVM
             )
         )
     }

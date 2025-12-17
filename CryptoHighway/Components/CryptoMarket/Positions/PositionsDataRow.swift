@@ -16,7 +16,7 @@ struct PositionsDataRow: View {
         HStack {
             Text(title)
                 .font(.dmSans(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(valueColor)
             
             Spacer()
             

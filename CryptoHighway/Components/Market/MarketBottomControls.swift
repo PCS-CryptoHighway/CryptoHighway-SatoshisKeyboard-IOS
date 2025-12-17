@@ -28,7 +28,7 @@ struct MarketBottomControls: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            CoinAction(text: selectedSymbol, pnl: pnl, current: currentPrice)
+            CoinAction(text: selectedSymbol, pnl: pnl)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
 

@@ -200,8 +200,10 @@ final class OrderViewModel: ObservableObject {
 
     //MARK: Cancel Orders
     func cancelOrder(id: String, onSuccess: (() -> Void)? = nil) {
-        cancelOrderError = nil
-        isCancellingOrder = true
+        guard let index = orders.firstIndex(where: {$0.id == id}) else {return}
+        let removedOrder = orders[index]
+        
+        orders.remove(at: index)
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -219,6 +221,7 @@ final class OrderViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
+                    self.orders.insert(removedOrder, at: index)
                     let appError = ErrorMapper.toAppError(error)
                     self.cancelOrderError = appError.localizedMessage
                 }

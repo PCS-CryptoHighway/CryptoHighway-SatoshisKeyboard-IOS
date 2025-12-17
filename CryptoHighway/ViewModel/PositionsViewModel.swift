@@ -206,8 +206,10 @@ final class PositionsViewModel: ObservableObject {
 
     // MARK: - Close Position (invalidate cache)
     func closePosition(id: String, onSuccess: (() -> Void)? = nil) {
-        closePositionError = nil
-        isClosingPosition = true
+        guard let index = openPositions.firstIndex(where: {$0.id == id}) else {return}
+        let removedPosition = openPositions[index]
+        
+        openPositions.remove(at: index)
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -229,6 +231,7 @@ final class PositionsViewModel: ObservableObject {
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 case .failure(let error):
+                    self.openPositions.insert(removedPosition, at: index)
                     let appError = ErrorMapper.toAppError(error)
                     self.closePositionError = appError.localizedMessage
                 }

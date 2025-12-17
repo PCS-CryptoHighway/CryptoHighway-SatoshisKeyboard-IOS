@@ -15,7 +15,6 @@ struct OrdersCard: View {
     var sizeUsd: String = "10000"
     var marginUsd: String = "100"
     var limitPrice: String = "90000"
-    var currentPrice: String = "118000"
     var tpSl: () -> Void = {}
     var cancelOrder: () -> Void = {}
 
@@ -26,9 +25,9 @@ struct OrdersCard: View {
                     .textCase(.uppercase)
                     .font(.dmSans(normalize(14), weight: .semibold))
                     .foregroundStyle(sideColor)
-             
+
                 HStack {
-                    Text("\(prettySymbol(coinName))")
+                    Text("\(prettySymbol(coinName)) \(leverage)")
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
@@ -58,19 +57,19 @@ struct OrdersCard: View {
                 HStack {
                     Text("Net Value")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.yellow)
 
                     Spacer()
 
                     Text("$\(marginUsd)")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.yellow)
 
                 }
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(30))
+            .padding(.trailing, normalizeWidth(13))
             .background(
                 ZStack(alignment: .bottom) {
                     Rectangle()
@@ -102,10 +101,10 @@ struct OrdersCard: View {
 
                     Spacer()
 
-                    Text("$\(currentPrice)")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
+                    LivePriceText(
+                        symbol: coinName,
+                        font: .dmSans(normalize(12), weight: .medium)
+                    )
                 }
 
                 ZStack {
@@ -116,12 +115,8 @@ struct OrdersCard: View {
                             .font(.dmSans(normalize(12), weight: .regular))
                             .foregroundStyle(.colorTextDark)
                     }
-                    .offset(x: normalizeWidth(10))
 
                     HStack {
-                        Text("\(leverage)")
-                            .font(.dmSans(normalize(25), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
 
                         Spacer()
 
@@ -138,12 +133,10 @@ struct OrdersCard: View {
                                         .foregroundStyle(.colorSurfaceDark)
                                 )
                         }
-                        .padding(.horizontal, 20)
                         .contentShape(Rectangle())
                         .onTapGesture {
                             cancelOrder()
                         }
-                        .padding(.trailing, -normalizeWidth(40))
                     }
 
                 }
@@ -151,7 +144,7 @@ struct OrdersCard: View {
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(30))
+            .padding(.trailing, normalizeWidth(13))
             .background(
                 Rectangle()
                     .foregroundStyle(.colorSurfaceDark3)
@@ -166,3 +159,7 @@ struct OrdersCard: View {
 #Preview {
     OrdersCard()
 }
+
+/*
+ 
+*/

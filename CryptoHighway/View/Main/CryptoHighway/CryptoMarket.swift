@@ -15,7 +15,6 @@ struct CryptoMarket: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
     @State private var selectedSymbol: String = "BTC"
     @State private var selectedTime: String = "1s"
     @State private var value: Double = 1
@@ -342,7 +341,6 @@ struct CryptoMarket: View {
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())
-        .environmentObject(PricesViewModel())
 }
 
 extension CryptoMarket {

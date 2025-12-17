@@ -18,8 +18,6 @@ struct PositionsListCore: View {
     var onClosePosition: ((Position) -> Void)?
     var onTpSl: ((Position) -> Void)?
 
-    @EnvironmentObject var pricesVM: PricesViewModel
-
     private func getSideLabel(for position: Position) -> String {
         if position.side == "LONG" {
             if position.leverage == 1 {
@@ -52,7 +50,6 @@ struct PositionsListCore: View {
                 ForEach(Array(zip(items.indices, items)), id: \.1.id) {
                     index,
                     position in
-                    let p = pricesVM.price(of: position.symbol) ?? 0
 
                     PositionsCard(
                         coinName: position.symbol,
@@ -64,7 +61,6 @@ struct PositionsListCore: View {
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,
                         entryPrice: position.entryPrice,
-                        currentPrice: formattedPrice(p),
                         liquidationPrice: position.liquidationPrice,
                         isButtonVisible: isButtonVisible,
                         isActioned: position.actioned,

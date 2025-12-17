@@ -1,13 +1,40 @@
-// FavoritesRow.swift
+//
+//  FavoritesRow.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 3.09.2025.
+//
+
 import SwiftUI
 
-struct FavoritesRow: View {
+// Generic yapı: PriceContent herhangi bir View olabilir (LivePriceText gibi)
+struct FavoritesRow<PriceContent: View>: View {
     let isFavorite: Bool
-    let shortSymbol: String  // "BTC"
-    let pairSuffix: String  // "/USDT" gibi
-    let currentText: String  // "$68,123.45" gibi
-    let pnlText: String?  // opsiyonel (yoksa gösterme)
+    let shortSymbol: String   // "BTC"
+    let pairSuffix: String    // "/USDT"
+    let pnlText: String?      // PNL hala string olarak hesaplanıp gelecek
+    
+    // String yerine ViewBuilder alıyoruz
+    let priceContent: PriceContent
+    
     var onToggleFavorite: () -> Void
+
+    // Init bloğu sayesinde kullanımı kolaylaştırıyoruz
+    init(
+        isFavorite: Bool,
+        shortSymbol: String,
+        pairSuffix: String,
+        pnlText: String?,
+        onToggleFavorite: @escaping () -> Void,
+        @ViewBuilder priceContent: () -> PriceContent
+    ) {
+        self.isFavorite = isFavorite
+        self.shortSymbol = shortSymbol
+        self.pairSuffix = pairSuffix
+        self.pnlText = pnlText
+        self.onToggleFavorite = onToggleFavorite
+        self.priceContent = priceContent()
+    }
 
     var body: some View {
         HStack(alignment: .center) {
@@ -33,10 +60,9 @@ struct FavoritesRow: View {
             Spacer()
 
             VStack(alignment: .trailing, spacing: normalizeHeight(2)) {
-                Text(currentText)
-                    .font(.dmSans(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
-
+                // BURASI DEĞİŞTİ: String yerine View basıyoruz
+                priceContent
+                
                 if let pnl = pnlText, !pnl.isEmpty {
                     Text(pnl)
                         .font(.dmSans(normalize(12), weight: .medium))

@@ -16,7 +16,6 @@ struct Market: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
 
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
@@ -86,12 +85,6 @@ struct Market: View {
         .onTapGesture { hideKeyboard() }
         .onAppear(perform: handleOnAppear)
         .onDisappear(perform: handleOnDisappear)
-        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, newCoins in
-            handleFavoritesChange(coins: newCoins)
-        }
-        .onChange(of: vm.selectedSymbol) { _, sym in
-            pricesVM.startTracking(symbols: ["\(sym)USDT"])
-        }
         .sheet(isPresented: $vm.searchFavorite) {
             SearchAndFavoritesSheet(
                 searchSelection: $vm.searchSelection,
@@ -308,7 +301,6 @@ extension Market {
                 }
                 var allSymbols = Set(favoritesSymbols)
                 allSymbols.insert("\(vm.selectedSymbol)USDT")
-                pricesVM.startTracking(symbols: allSymbols)
             }
         }
     }
@@ -321,13 +313,6 @@ extension Market {
 
         Task.detached {
             RealTimeCenter.shared.service.updatePnlPositions([])
-        }
-    }
-
-    private func handleFavoritesChange(coins: [String]) {
-        let set = Set(coins.map(vm.toBackend))
-        if !set.isEmpty {
-            pricesVM.startTracking(symbols: set)
         }
     }
 
@@ -357,8 +342,6 @@ extension Market {
 
                 vm.performRefreshForTab(vm.orderSelection, positionsVM: positionsVM, orderVM: orderVM, force: true)
 
-                let trackingSymbol = vm.toBackend(vm.selectedSymbol)
-                pricesVM.startTracking(symbols: [trackingSymbol])
             }
         }.value
 
@@ -419,6 +402,5 @@ extension Market {
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())
-        .environmentObject(PricesViewModel())
         .environmentObject(SignalViewModel())
 }

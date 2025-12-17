@@ -9,7 +9,6 @@ import SwiftUI
 
 struct SignalPositionsList: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
 
     var mode: String? = "MARKET"
     var onTapPosition: (() -> Void)? = nil
@@ -29,6 +28,6 @@ struct SignalPositionsList: View {
             onClosePosition: nil,
             onTpSl: nil
         )
-        .trackRealTimePositions(positionsVM: positionsVM, pricesVM: pricesVM)
+        .trackRealTimePositions(positionsVM: positionsVM)
     }
 }

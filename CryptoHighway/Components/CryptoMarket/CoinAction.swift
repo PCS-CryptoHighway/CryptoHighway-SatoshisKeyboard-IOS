@@ -10,7 +10,6 @@ import SwiftUI
 struct CoinAction: View {
     let text: String
     let pnl: String
-    let current: String
     var body: some View {
         VStack {
             HStack{
@@ -31,9 +30,7 @@ struct CoinAction: View {
                 
                 Spacer()
                 
-                Text("$\(current)")
-                    .font(.dmSans(normalize(16), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                LivePriceText(symbol: text, font: .dmSans(normalize(16), weight: .regular))
                 
             }
         }
