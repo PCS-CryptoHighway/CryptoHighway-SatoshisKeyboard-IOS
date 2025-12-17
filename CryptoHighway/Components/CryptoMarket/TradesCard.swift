@@ -49,21 +49,12 @@ struct TradesCard: View {
                     .foregroundStyle(sideColor)
 
                 HStack {
-                    Text(prettySymbol(coinName))
+                    Text("\(prettySymbol(coinName)) \(leverage)")
                         .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(pnlPercentColor)
 
                     Spacer()
 
-                    HStack {
-                        Text(pnlValueText)
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-
-                        Text(pnlPercentText)
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(pnlPercentColor)
-                    }
                 }
             }
             .padding(.vertical, normalizeHeight(6))
@@ -74,12 +65,23 @@ struct TradesCard: View {
             )
 
             VStack(spacing: normalizeHeight(6)) {
+                ZStack {
+
+                    HStack {
+                        Text(pnlPercentText)
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(pnlPercentColor)
+
+                        Spacer()
+
+                        Text(pnlValueText)
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(pnlPercentColor)
+                    }
+                }
                 HStack {
                     Text("Size")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                    Text("\(leverage)")
-                        .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
                     Spacer()
@@ -92,20 +94,20 @@ struct TradesCard: View {
                 HStack {
                     Text("Net Value")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.yellow)
 
                     Spacer()
 
                     Text("$\(formattedPrice(marginUsd))")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.yellow)
 
                 }
 
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(30))
+            .padding(.trailing, normalizeWidth(13))
             .background(
                 ZStack(alignment: .bottom) {
                     Rectangle()
@@ -133,13 +135,13 @@ struct TradesCard: View {
                 HStack {
                     Text("Close Price")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(pnlPercentColor)
 
                     Spacer()
 
                     Text("$\(formattedPrice(closePrice))")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(pnlPercentColor)
 
                 }
 
@@ -159,13 +161,13 @@ struct TradesCard: View {
                 HStack {
                     Text("Closed At")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.colorPrimary2)
 
                     Spacer()
 
                     Text("\(formattedLocalDate(closedAt))")
                         .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(.colorPrimary2)
                 }
 
                 if isActioned {
@@ -184,7 +186,7 @@ struct TradesCard: View {
             }
             .padding(.vertical, normalizeHeight(6))
             .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(30))
+            .padding(.trailing, normalizeWidth(13))
             .background(
                 RoundedRectangle(cornerRadius: normalize(2))
                     .foregroundStyle(.colorSurfaceDark3)
@@ -197,5 +199,13 @@ struct TradesCard: View {
 }
 
 #Preview {
-    TradesCard()
+    VStack{
+        OrdersCard()
+        TradesCard()
+        PositionsCard()
+    }
 }
+
+/*
+ Trades Card -> CoinName ve Close Price, pnlPercent ile aynı renk olacak.
+*/

@@ -5,6 +5,7 @@
 //  Created by Mahmut Özkan on 2.10.2025.
 //
 
+import Kingfisher
 import SwiftUI
 
 struct InventoryPageItem: View {
@@ -13,54 +14,46 @@ struct InventoryPageItem: View {
     var title: String
     var description: String
     var body: some View {
-        HStack{
-            AsyncImage(url: URL(string: imageName)) { phase in
-                switch phase {
-                case .empty:
-                    // placeholder (yüklenirken)
+        HStack {
+            KFImage(URL(string: imageName))
+                .placeholder {
                     ProgressView()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                        .padding(normalize(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark)
+                        .frame(
+                            width: normalizeWidth(30),
+                            height: normalizeWidth(30)
                         )
-                case .failure:
-                    // hata durumunda placeholder görsel
-                    Image("bodies-circle")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                        .padding(normalize(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark)
-                        )
-                @unknown default:
-                    EmptyView()
                 }
-            }
-            
+                .onFailure { _ in
+                    //
+                }
+                .cacheMemoryOnly()
+                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
+                .resizable()
+                .scaledToFit()  // Resmin daireye tam oturması için
+                .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(4))
+                        .foregroundStyle(.colorSurfaceDark)
+                )
+
             Text("\(quantity)")
                 .font(.dmSans(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
-                .background{
+                .background {
                     Circle()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                        .frame(
+                            width: normalizeWidth(30),
+                            height: normalizeWidth(30)
+                        )
                         .foregroundStyle(.colorTextMutedDark2)
                 }
                 .padding(.leading, normalizeWidth(16))
-            
-            VStack(alignment: .leading){
+
+            VStack(alignment: .leading) {
                 Text(title)
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
-                
+
                 Text(description)
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
@@ -77,4 +70,3 @@ struct InventoryPageItem: View {
         .padding(.horizontal, normalizeWidth(16))
     }
 }
-

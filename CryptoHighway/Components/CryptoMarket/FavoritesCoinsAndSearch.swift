@@ -9,7 +9,6 @@ import SwiftUI
 
 struct FavoritesCoinsAndSearch: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
     @Binding var selectedSymbol: String
     var action: () -> Void = {}
     var onAnyTap: () -> Void = {}
@@ -23,13 +22,6 @@ struct FavoritesCoinsAndSearch: View {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? String(up.dropLast(4)) : up
     }
-    
-    private func priceText(backendSymbol: String) -> String {
-        if let p = pricesVM.price(of: backendSymbol) {
-            return "$\(formattedPrice(p))"
-        }
-        return "—"
-    }
 
     var body: some View {
         
@@ -38,7 +30,7 @@ struct FavoritesCoinsAndSearch: View {
         }
         
         let items: [TickerItem] = backendSymbols.map { b in
-            TickerItem(symbol: toShort(b), price: priceText(backendSymbol: b))
+            TickerItem(symbol: toShort(b), price: "")
         }
 
         HStack {

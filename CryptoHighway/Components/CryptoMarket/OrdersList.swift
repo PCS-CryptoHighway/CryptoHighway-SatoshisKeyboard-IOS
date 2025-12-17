@@ -9,7 +9,7 @@ import SwiftUI
 
 struct OrdersList: View {
     @EnvironmentObject var orderVM: OrderViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @State private var selectedOrder: Order?
     @State private var takeProfit: String = ""
     @FocusState private var takeProfitFocused: Bool
@@ -71,7 +71,6 @@ struct OrdersList: View {
                     )
             } else {
                 ForEach(items) { order in
-                    let p = pricesVM.price(of: order.symbol) ?? 0
                     OrdersCard(
                         coinName: prettySymbol(order.symbol),
                         leverage: getLeverageLabel(for: order),
@@ -81,8 +80,6 @@ struct OrdersList: View {
                         sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),
                         limitPrice: formattedPrice(order.price),
-                        currentPrice:
-                            formattedPrice(p),
                         tpSl: {
                             //MARK: tpSl Action
                             selectedOrder = order
@@ -90,11 +87,7 @@ struct OrdersList: View {
                         cancelOrder: {
                             //MARK: Cancel Order
                             orderVM.cancelOrder(id: order.id) {
-                                orderVM.refreshOrders(
-                                    targetStatus: "PENDING",
-                                    mode: mode,
-                                    forceRefresh: true
-                                )
+                                userVM.getUserWallet(forceRefresh: true)
                             }
                         }
                     )
@@ -127,16 +120,6 @@ struct OrdersList: View {
                         .top,
                         normalizeHeight(20)
                     )
-            }
-        }
-        .onAppear {
-            Task { @MainActor in
-                pricesVM.startTracking(symbols: Set(items.map(\.symbol)))
-            }
-        }
-        .onChange(of: items.map(\.symbol)) { _, syms in
-            Task { @MainActor in
-                pricesVM.startTracking(symbols: Set(syms))
             }
         }
         .onChange(
@@ -188,5 +171,5 @@ struct OrdersList: View {
 #Preview {
     OrdersList()
         .environmentObject(OrderViewModel())
-        .environmentObject(PricesViewModel())
+        .environmentObject(UserViewModel())
 }

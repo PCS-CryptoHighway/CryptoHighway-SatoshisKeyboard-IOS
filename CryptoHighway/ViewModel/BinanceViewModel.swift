@@ -38,9 +38,10 @@ public final class BinanceViewModel: ObservableObject {
         if stopCalledOnce {
             stopCalledOnce = false
         }
-        
+
         // aynı parametreyle tekrar çağrılınca bloklamak istiyorsan burada kıyas yapabilirsin
-        if !forceRefresh, isStarted, symbol == self.symbol, interval == self.interval,
+        if !forceRefresh, isStarted, symbol == self.symbol,
+            interval == self.interval,
             backfillLimit == self.backfillLimit
         {
             return
@@ -72,7 +73,7 @@ public final class BinanceViewModel: ObservableObject {
     nonisolated public func stop() {
         // Hemen WebSocket'i kapat - bu thread-safe
         service.disconnectKline()
-        
+
         // MainActor property'leri async olarak güncelle
         Task { @MainActor [weak self] in
             guard let self else { return }
@@ -87,7 +88,7 @@ public final class BinanceViewModel: ObservableObject {
     deinit {
         service.disconnectKline()
     }
-    
+
     // MARK: - Private
 
     private func loadBackfill(for sid: UUID) async {
@@ -114,7 +115,9 @@ public final class BinanceViewModel: ObservableObject {
             [weak self] json in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                guard self.isStarted, sid == self.sessionID, !self.stopCalledOnce else {
+                guard self.isStarted, sid == self.sessionID,
+                    !self.stopCalledOnce
+                else {
                     return
                 }
                 self.handleKlineEvent(json)
@@ -172,7 +175,7 @@ public final class BinanceViewModel: ObservableObject {
 
         // Son kontrol - değiştirmeden önce
         guard isStarted, !stopCalledOnce else { return }
-        
+
         if let lastIdx = candles.lastIndex(where: {
             $0.openTime == newCandle.openTime
         }) {
@@ -182,16 +185,17 @@ public final class BinanceViewModel: ObservableObject {
         }
 
         self.lastPrice = newCandle.close
+        PriceStore.shared.manualUpdate(symbol: self.symbol, price: newCandle.close)
     }
 
     private func updateFrom24hTicker() {
         guard isStarted, !stopCalledOnce else { return }
-        
+
         service.fetch24hTicker(symbol: symbol) { [weak self] res in
             Task { @MainActor [weak self] in
                 guard let self else { return }
                 guard self.isStarted, !self.stopCalledOnce else { return }
-                
+
                 switch res {
                 case .success(let t):
                     self.lastPrice = Double(t.lastPrice) ?? self.lastPrice

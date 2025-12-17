@@ -23,9 +23,7 @@ struct SelectableTicker: View {
             Text(text)
                 .font(.dmSans(normalize(12), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            Text(price)
-                .font(.dmSans(normalize(8), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+            LivePriceText(symbol: text, font: .dmSans(normalize(8), weight: .bold))
         }
         .padding(.vertical, normalizeHeight(2))
         .padding(.horizontal, normalizeWidth(13))

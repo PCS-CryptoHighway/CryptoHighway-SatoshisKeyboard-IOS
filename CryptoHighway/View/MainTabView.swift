@@ -13,7 +13,6 @@ struct MainTabView: View {
     @State private var isTabBarHidden = false
 
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
     @EnvironmentObject var walletVM: WalletViewModel

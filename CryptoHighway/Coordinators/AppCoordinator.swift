@@ -12,7 +12,6 @@ final class AppCoordinator: Coordinator {
     private var isInInitialSignupFlow = false
 
     private let userVM = UserViewModel()
-    private let pricesVM = PricesViewModel()
     private let storeItemsVM = StoreItemsViewModel()
     private let friendsVM = FriendsViewModel()
     private let walletVM = WalletViewModel()
@@ -210,7 +209,6 @@ final class AppCoordinator: Coordinator {
         let mainTabView = MainTabView()
             .environmentObject(router)
             .environmentObject(userVM)
-            .environmentObject(pricesVM)
             .environmentObject(storeItemsVM)
             .environmentObject(friendsVM)
             .environmentObject(walletVM)

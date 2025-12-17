@@ -1,10 +1,16 @@
-// SearchAndFavoritesSheet.swift
+//
+//  SearchAndFavoritesSheet.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 3.09.2025.
+//
+
 import SwiftUI
 
 struct SearchAndFavoritesSheet: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
-    @EnvironmentObject var pricesVM: PricesViewModel
+    // SİLİNDİ: @EnvironmentObject var pricesVM: PricesViewModel
 
     @Binding var searchSelection: Int
     @Binding var searchText: String
@@ -13,19 +19,10 @@ struct SearchAndFavoritesSheet: View {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
+    
     private func toShort(_ s: String) -> String {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? String(up.dropLast(4)) : up
-    }
-    private func priceText(_ backend: String) -> String {
-        if let p = pricesVM.price(of: backend) {
-            return "$" + formattedPrice(p)
-        }
-        return "—"
-    }
-    private func pnlText(_ backend: String) -> String? {
-        guard let pct = pricesVM.changePercent(of: backend) else { return nil }
-        return formattedPnl(pct)  // ör: "+2.10%"
     }
 
     var body: some View {
@@ -47,17 +44,14 @@ struct SearchAndFavoritesSheet: View {
 
                 ScrollView(showsIndicators: false) {
                     if searchSelection == 0 {
-                        // FAVORITES TAB
+                        // MARK: - FAVORITES TAB
                         let allFavCoins = favoritesVM.favorites.map(\.coin)
                         let filteredFavCoins = allFavCoins.filter {
                             matches(searchText, coin: $0)
                         }
-                        let backendCoins = filteredFavCoins.map {
-                            toBackend($0)
-                        }
+                        let backendCoins = filteredFavCoins.map { toBackend($0) }
 
                         if allFavCoins.isEmpty {
-                            // boş durum
                             EmptySearch(text: "No favorites yet!")
                                 .padding(.top, normalizeHeight(24))
                         } else if backendCoins.isEmpty {
@@ -66,20 +60,12 @@ struct SearchAndFavoritesSheet: View {
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {
                                 ForEach(backendCoins, id: \.self) { bsym in
-                                    let short = toShort(bsym)  // "BTC"
-                                    let price = priceText(bsym)  // "$…"
-                                    let pnl = pnlText(bsym)
-                                    FavoritesRow(
+                                    // Yardımcı Container Kullanıyoruz
+                                    FavoritesRowContainer(
+                                        backendSymbol: bsym,
+                                        shortSymbol: toShort(bsym),
                                         isFavorite: true,
-                                        shortSymbol: short,
-                                        pairSuffix: "/USDT",
-                                        currentText: price,
-                                        pnlText: pnl,
-                                        onToggleFavorite: {
-                                            favoritesVM.toggleFavorite(
-                                                coin: short
-                                            )
-                                        }
+                                        favoritesVM: favoritesVM
                                     )
                                 }
                             }
@@ -87,10 +73,10 @@ struct SearchAndFavoritesSheet: View {
                             .padding(.top, normalizeHeight(16))
                         }
                     } else {
+                        // MARK: - NEW (SEARCH) TAB
                         let results = symbolSearchVM.results
-                        if searchText.trimmingCharacters(in: .whitespaces)
-                            .isEmpty
-                        {
+                        
+                        if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
                             EmptySearch(text: "Search a coin.")
                                 .padding(.top, normalizeHeight(24))
                         } else if results.isEmpty {
@@ -99,24 +85,16 @@ struct SearchAndFavoritesSheet: View {
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {
                                 ForEach(results, id: \.symbol) { info in
-
                                     let bsym = info.symbol.uppercased()
-                                    let short = toShort(bsym)  // "BTC"
-                                    let price = priceText(bsym)  // "$…"
-                                    let pnl = pnlText(bsym)  // "+2.10%" veya nil
+                                    let short = toShort(bsym)
                                     let fav = favoritesVM.isFavorite(short)
 
-                                    FavoritesRow(
-                                        isFavorite: fav,
+                                    // Yardımcı Container Kullanıyoruz
+                                    FavoritesRowContainer(
+                                        backendSymbol: bsym,
                                         shortSymbol: short,
-                                        pairSuffix: "/USDT",
-                                        currentText: price,
-                                        pnlText: pnl,
-                                        onToggleFavorite: {
-                                            favoritesVM.toggleFavorite(
-                                                coin: short
-                                            )
-                                        }
+                                        isFavorite: fav,
+                                        favoritesVM: favoritesVM
                                     )
                                 }
                             }
@@ -133,42 +111,56 @@ struct SearchAndFavoritesSheet: View {
         .onAppear {
             symbolSearchVM.loadIfNeeded()
             favoritesVM.refreshFavorites(forceRefresh: true)
-
-            let favSet = Set(
-                favoritesVM.favorites.map(\.coin).map { toBackend($0) }
-            )
-            if !favSet.isEmpty { pricesVM.startTracking(symbols: favSet) }
+            // SİLİNDİ: pricesVM.startTracking
         }
         .onChange(of: searchText) { _, q in
             symbolSearchVM.search(q)
-            let favSet = Set(
-                favoritesVM.favorites.map(\.coin).map { toBackend($0) }
-            )
-            let resSet = Set(
-                symbolSearchVM.results.map { $0.symbol.uppercased() }
-            )  // "BTCUSDT"
-            let union = favSet.union(resSet)
-            //            pricesVM.stop()
-            if !union.isEmpty { pricesVM.startTracking(symbols: union) }
+            // SİLİNDİ: pricesVM.startTracking logicleri
         }
-        .onChange(of: favoritesVM.favorites.map(\.coin)) { _, coins in
-            let favSet = Set(coins.map { toBackend($0) })
-            let resSet = Set(
-                symbolSearchVM.results.map { $0.symbol.uppercased() }
-            )
-            let union = favSet.union(resSet)
-            //            pricesVM.stop()
-            if !union.isEmpty { pricesVM.startTracking(symbols: union) }
-        }
+        // SİLİNDİ: .onChange(of: favoritesVM.favorites) logicleri
         .presentationDetents([.height(normalizeHeight(635))])
     }
 
     private func matches(_ query: String, coin: String) -> Bool {
-        let q = query.trimmingCharacters(in: .whitespacesAndNewlines)
-            .uppercased()
+        let q = query.trimmingCharacters(in: .whitespacesAndNewlines).uppercased()
         if q.isEmpty { return true }
         let base = coin.uppercased()
         let full = toBackend(coin).uppercased()
         return base.contains(q) || full.contains(q)
+    }
+}
+
+// MARK: - Helper Container
+// Bu container PriceStore'u dinler ve PNL bilgisini günceller.
+// Fiyat için ise LivePriceText bileşenini kullanır.
+struct FavoritesRowContainer: View {
+    let backendSymbol: String // Örn: BTCUSDT
+    let shortSymbol: String   // Örn: BTC
+    let isFavorite: Bool
+    @ObservedObject var favoritesVM: FavoritesViewModel
+    
+    // Store'u dinliyoruz (PNL rengi ve değeri için)
+    @ObservedObject private var store = PriceStore.shared
+    
+    var body: some View {
+        let data = store.tickers[backendSymbol]
+        let pnlString = data != nil ? formattedPnl(data!.changePercent) : nil
+        
+        FavoritesRow(
+            isFavorite: isFavorite,
+            shortSymbol: shortSymbol,
+            pairSuffix: "/USDT",
+            pnlText: pnlString,
+            onToggleFavorite: {
+                favoritesVM.toggleFavorite(coin: shortSymbol)
+            },
+            priceContent: {
+                // Fiyat otomatik renklenir ve güncellenir
+                LivePriceText(
+                    symbol: backendSymbol,
+                    font: .dmSans(normalize(14), weight: .semibold)
+                )
+            }
+        )
     }
 }

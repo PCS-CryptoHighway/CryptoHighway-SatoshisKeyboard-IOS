@@ -128,11 +128,12 @@ struct Signal: View {
 
                 Spacer()
             }
-            
+
             LFAButton()
         }
         .refreshable {
             DispatchQueue.main.async {
+                userVM.getUserWallet(forceRefresh: true)
                 signalVM.getCurrentSignal(forceRefresh: true)
                 positionsVM.refreshPositions(
                     targetStatus: "OPEN",
@@ -146,7 +147,8 @@ struct Signal: View {
                 signalVM.getCurrentSignal()
                 positionsVM.refreshPositions(
                     targetStatus: "OPEN",
-                    mode: "MARKET"
+                    mode: "MARKET",
+                    forceRefresh: true
                 )
             }
         }
@@ -161,12 +163,15 @@ struct Signal: View {
             ) {
                 //Apply Signal
                 signalVM.applySignal {
+                    applySignalSheet = false
                     //refresh positions
                     userVM.getUserWallet(forceRefresh: true)
-                    positionsVM.refreshPositions(forceRefresh: true) {
+                    positionsVM.refreshPositions(
+                        targetStatus: "OPEN",
+                        forceRefresh: true
+                    ) {
                         applySignalSheet = false
                     }
-                    applySignalSheet = false
                 }
             }
         }
