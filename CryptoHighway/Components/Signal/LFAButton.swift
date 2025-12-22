@@ -14,19 +14,34 @@ struct LFAButton: View {
     
     let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
     @State private var lastFrameTime: Date = Date()
-    
-    // Titreşim için
     let haptic = UIImpactFeedbackGenerator(style: .medium)
     
     var body: some View {
+        buttonContent
+        .onReceive(timer) { currentTime in
+            let deltaTime = currentTime.timeIntervalSince(lastFrameTime)
+            lastFrameTime = currentTime
+            lfaStore.tick(deltaTime: deltaTime)
+        }
+        .onAppear {
+            lastFrameTime = Date()
+            lfaVM.getLfaItems {
+                lfaStore.setItems(lfaVM.items)
+            }
+            haptic.prepare()
+        }
+        .safeAreaPadding(.bottom, normalizeHeight(82))
+    }
+    
+    var buttonContent: some View {
+        // ... (Bu kısım tamamen aynı kalacak, kodlarını koru) ...
         ZStack {
-            // MARK: - 1. KATMAN: Arka Plan
             RoundedRectangle(cornerRadius: normalize(32))
                 .foregroundStyle(.colorTextDark.opacity(0.1))
             
-            // MARK: - 2. KATMAN: Ortadaki Click Butonu
             Button {
                 lfaStore.click()
+                haptic.impactOccurred()
             } label: {
                 ZStack {
                     Circle()
@@ -40,55 +55,44 @@ struct LFAButton: View {
                 }
             }
             
-            // MARK: - 3. KATMAN: Sol ve Sağ Butonlar
             HStack {
-                // MARK: SOL BUTON
                 Button {
                     if lfaStore.combo <= 0 { return }
                     haptic.impactOccurred()
-                    lfaVM.comboClaims(combo: lfaStore.combo) {
-                        lfaStore.resetGame()
-                        userVM.getUserWallet(forceRefresh: true)
-                    }
+                    lfaStore.activateOneGetsuMode()
                 } label: {
                     ZStack {
                         Image("electric")
-                        Text("\(formatToShortNumber(lfaStore.combo))X")
-                            .font(.dmSans(normalize(12), weight: .bold))
-                            .foregroundStyle(.colorPrimary2)
+                        Text("\(lfaStore.combo)X")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.white)
                     }
                 }
                 .disabled(lfaVM.comboClaimsLoading || lfaStore.combo == 0)
                 
                 Spacer()
                 
-                // MARK: SAĞ BUTON (OneGetsu)
                 Button {
-                    // Buton aksiyonu
+                    haptic.impactOccurred()
+                    // Store tetiklenir, overlay MainTabView üzerinden açılır.
+                    lfaStore.startOneGetsuGame { score, mr in
+                         // API Call
+                        lfaVM.sumbitScore(score: score, mr: mr)
+                    }
                 } label: {
-                    Image("oneGetsu")
+                    ZStack {
+                        Image("oneGetsu")
+                            .opacity(lfaStore.isOnegetsuActive ? 1.0 : 0.4)
+                    }
                 }
-                .background {
-                    RippleEffect(isActive: lfaStore.isOnegetsuActive)
-                }
+                .disabled(!lfaStore.isOnegetsuActive)
+                .background { RippleEffect(isActive: lfaStore.isOnegetsuActive) }
                 .shakeRotation(isActive: lfaStore.isOnegetsuActive, intensity: 10)
             }
             .padding(.horizontal, normalizeWidth(11))
         }
         .frame(width: normalizeWidth(130), height: normalizeHeight(55))
-        .padding(.bottom, normalizeHeight(40))
-        .onReceive(timer) { currentTime in
-            let deltaTime = currentTime.timeIntervalSince(lastFrameTime)
-            lastFrameTime = currentTime
-            lfaStore.tick(deltaTime: deltaTime)
-        }
-        .onAppear {
-            lastFrameTime = Date()
-            lfaVM.getLfaItems {
-                lfaStore.setItems(lfaVM.items)
-            }
-            haptic.prepare()
-        }
+        .contentShape(Rectangle())
     }
 }
 
@@ -158,3 +162,28 @@ extension View {
             .environmentObject(UserViewModel())
     }
 }
+
+/*
+ export const calculateMR = (timestamps: number[]) => {
+   if (timestamps.length < 5) return 0;
+
+   let maxCPS = 0;
+   const K = 4;
+
+   for (let i = K; i < timestamps.length; i++) {
+     const timeStart = timestamps[i - K];
+     const timeEnd = timestamps[i];
+
+     const deltaT = timeEnd - timeStart;
+
+     if (deltaT > 0) {
+       const currentCPS = K / (deltaT / 1000);
+
+       if (currentCPS > maxCPS) {
+         maxCPS = currentCPS;
+       }
+     }
+   }
+   return parseFloat(maxCPS.toFixed(6));
+ };
+*/

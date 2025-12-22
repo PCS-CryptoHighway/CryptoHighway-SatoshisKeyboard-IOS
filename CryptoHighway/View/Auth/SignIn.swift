@@ -25,7 +25,7 @@ struct SignIn: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
                 
-                VStack{
+                VStack(spacing: 0){
                     
                     CryptoHighwayHeader()
                     
@@ -98,21 +98,21 @@ struct SignIn: View {
                                 }
                             }
                         }
-                        .padding(.top, normalizeHeight(38))
                         
                         SignInWithButton(iconName: "apple-dark", title: "Sign In With Apple") {
                             //MARK: Sign In With Google
                         }
                     }
+                    .padding(.top, normalizeHeight(38))
                     
                     
                     FooterButton(firstText: "Don't you have an account?", secondText: "Sign Up", action: {
                         router.pushCreateAccount()
                     })
-                    .padding(.top, min(normalizeHeight(20), 40))
+                    .padding(.top, normalizeHeight(36))
                     .padding(.bottom, normalizeHeight(8))
                     
-                    Spacer()
+//                    Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(20))
                 

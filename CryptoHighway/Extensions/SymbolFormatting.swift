@@ -38,27 +38,48 @@ func formattedPnl(_ pct: Double) -> String {
 
 //MARK: Formatted Price
 func formattedPrice(_ p: Double) -> String {
-    let v = abs(p)  // işareti dışarıdan yöneteceğiz
-    let frac: Int
-    if v == 0 {
-        frac = 2
-    } else if v < 0.0001 {
-        frac = 8
-    } else if v < 0.01 {
-        frac = 6
-    } else if v < 1 {
-        frac = 4
-    } else {
-        frac = 2
-    }
-
+    // TS: if (isNaN(num)) return '0.00';
+    if p.isNaN { return "0.00" }
+    
+    // Logic için mutlak değeri alıyoruz (TS kodunda num < 1 kontrolü negatifleri de kapsar ama fiyat genelde pozitiftir)
+    let v = abs(p)
+    
     let nf = NumberFormatter()
-    nf.locale = Locale(identifier: "en_US_POSIX")
+    nf.locale = Locale(identifier: "en_US") // TS: 'en-US'
+    nf.roundingMode = .halfUp // toFixed ve genel yuvarlama mantığı
+    
+    if v < 1 {
+        // TS: return parseFloat(num.toFixed(8)).toString();
+        // Özellikleri:
+        // 1. Binlik ayırıcı (virgül) YOK (.toString() kullandığı için)
+        // 2. Maksimum 8 basamak.
+        // 3. Sondaki gereksiz sıfırlar silinir (parseFloat sayesinde).
+        
+        nf.usesGroupingSeparator = false
+        nf.minimumFractionDigits = 0 // Sıfırları silmek için
+        nf.maximumFractionDigits = 8
+        
+        // Çok küçük sayılarda bilimsel gösterimi (örn: 1e-7) engellemek için:
+        nf.numberStyle = .decimal
+        
+        return nf.string(from: NSNumber(value: p)) ?? String(format: "%.8f", p)
+    }
+    
+    // Buradan sonrası için binlik ayırıcı (virgül) aktif (toLocaleString varsayılanı)
     nf.usesGroupingSeparator = true
     nf.numberStyle = .decimal
-    nf.minimumFractionDigits = frac
-    nf.maximumFractionDigits = frac
-    return nf.string(from: NSNumber(value: v)) ?? "0.00"
+    
+    if v < 10 {
+        // TS: minimumFractionDigits: 2, maximumFractionDigits: 4
+        nf.minimumFractionDigits = 2
+        nf.maximumFractionDigits = 4
+    } else {
+        // TS: Else (>= 10) -> minimumFractionDigits: 2, maximumFractionDigits: 2
+        nf.minimumFractionDigits = 2
+        nf.maximumFractionDigits = 2
+    }
+    
+    return nf.string(from: NSNumber(value: p)) ?? "0.00"
 }
 
 // MARK: Safe String -> Double formatter
@@ -120,77 +141,79 @@ func formattedLocalDate(_ isoDate: String) -> String {
     return localFormatter.string(from: date)
 }
 
+// MARK: - Short Number Formatting
+
 func formatToShortNumber(_ num: Int) -> String {
-    formatToShortNumber(String(num))
+    formatToShortNumber(Double(num))
+}
+
+func formatToShortNumber(_ s: String?) -> String {
+    guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines), !raw.isEmpty else {
+        return "0"
+    }
+    
+    guard let doubleValue = Double(raw) else {
+        return raw
+    }
+    
+    return formatToShortNumber(doubleValue)
 }
 
 func formatToShortNumber(_ num: Double) -> String {
-    formatToShortNumber("\(num)")
-}
-func formatToShortNumber(_ s: String?) -> String {
-    guard let raw = s?.trimmingCharacters(in: .whitespacesAndNewlines),
-          !raw.isEmpty else { return "0" }
-
-    // "0.02" gibi sayıları engellememesi için bu kontrolü güncelliyoruz veya kaldırıyoruz.
-    // Sadece "0" ile başlayıp, ikinci karakteri "." OLMAYAN durumları engelleyelim (örn: 05, 012)
-    if raw.count > 1 && raw.hasPrefix("0") && !raw.hasPrefix("0.") {
-        return "0"
-    }
-
-    guard let n = Double(raw) else { return "0" }
+    // NaN kontrolü
+    if num.isNaN { return "0" }
     
-    let nAbs = abs(n)
+    let absVal = abs(num)
     
-    // K/M/B/T mantığı aynı kalıyor
-    let q = 1_000_000_000_000_000.0
-    let T = 1_000_000_000_000.0
-    let B = 1_000_000_000.0
-    let M = 1_000_000.0
-    let K = 1_000.0
-
-    func floorTo(_ v: Double, decimals: Int) -> Double {
-        let f = pow(10.0, Double(decimals))
-        return floor(v * f) / f
+    // 1) 1000'den küçükse olduğu gibi dön
+    if absVal < 1000 {
+        // 15.0 gibi durumları 15 yapmak için basit format
+        let isInteger = floor(num) == num
+        return isInteger ? String(Int(num)) : String(num)
     }
     
-    func fmt(_ value: Double, decimals: Int, suffix: String) -> String {
-        let floored = floorTo(value, decimals: decimals)
-        let nf = NumberFormatter()
-        nf.locale = Locale(identifier: "en_US") // Nokta/Virgül standardı için
-        nf.numberStyle = .decimal
-        nf.minimumFractionDigits = decimals
-        nf.maximumFractionDigits = decimals
-        return (nf.string(from: NSNumber(value: floored)) ?? "\(floored)") + suffix
+    let suffixes = [
+        "", // < 1K (Teorik olarak buraya düşmez ama index kaymasın diye boş bırakıyoruz)
+        "K", "M", "B", "T", "q", "Q", "s", "S", "O", "N",
+        "d", "U", "D", "!", "@", "#", "$", "%", "^", "&", "*"
+    ]
+    
+    // 2) TIER HESAPLAMA: log10(abs) / 3
+    var tier = Int(floor(log10(absVal) / 3.0))
+    
+    // Array sınırlarını aşma
+    if tier >= suffixes.count {
+        tier = suffixes.count - 1
+    }
+    // Negatif tier koruması
+    if tier < 0 { tier = 0 }
+    
+    let suffix = suffixes[tier]
+    let scale = pow(1000.0, Double(tier))
+    
+    // 3) BÖL
+    let shortVal = num / scale
+    
+    // 4) YUVARLA (1 ondalık basamak)
+    // JS: Math.round(short * 10) / 10
+    var rounded = round(shortVal * 10) / 10.0
+    
+    // 5) CLAMP: Eğer yuvarlama sonucu 1000'e ulaşıyorsa geriye çek (Tier atlamayı engelle)
+    // JS kodunda sadece pozitif kontrolü vardı, burada her iki yönü de kontrol ediyoruz.
+    if rounded >= 1000 {
+        rounded = 999.9
+    } else if rounded <= -1000 {
+        rounded = -999.9
     }
     
-    if nAbs >= q {
-        let v = nAbs / q
-        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "q")
-    } else if nAbs >= T {
-        let v = nAbs / T
-        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "T")
-    } else if nAbs >= B {
-        let v = nAbs / B
-        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "B")
-    } else if nAbs >= M {
-        let v = nAbs / M
-        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "M")
-    } else if nAbs >= K {
-        let v = nAbs / K
-        return fmt(v, decimals: v < 10 ? 1 : 0, suffix: "K")
-    } else {
-        // SAYI 1000'DEN KÜÇÜKSE BURASI ÇALIŞIR
-        let nf = NumberFormatter()
-        nf.locale = Locale(identifier: "en_US")
-        nf.numberStyle = .decimal
-        
-        // Eğer sayı 0 ise "0" dön
-        if nAbs == 0 { return "0" }
-        
-        // Küçük sayılar için ondalık gösterimi açıyoruz (Örn: 0.02)
-        nf.minimumFractionDigits = 0
-        nf.maximumFractionDigits = 2 // Burayı 2 yaptık. 0.02 -> 0.02, 100 -> 100
-        
-        return nf.string(from: NSNumber(value: nAbs)) ?? "\(nAbs)"
+    // 6) STRING FORMAT VE .0 TEMİZLİĞİ
+    // JS: toFixed(1) -> 1 ondalık basamak
+    let formatted = String(format: "%.1f", rounded)
+    
+    // ".0" ile bitiyorsa sil
+    if formatted.hasSuffix(".0") {
+        return String(formatted.dropLast(2)) + suffix
     }
+    
+    return formatted + suffix
 }

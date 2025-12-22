@@ -31,15 +31,12 @@ struct PositionsCard: View {
     }
 
     private var pnlValueText: String {
-        let sign = isLoss ? "-" : "+"
-        return "\(sign)$\(formatToShortNumber(pnlUsd))"
+        return "$\(formatToShortNumber(pnlUsd))"
     }
 
     private var pnlPercentText: String {
         let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
-        let formattedPercent = formatToShortNumber(percent)
-        let sign = isLoss ? "-" : "+"
-        return "\(sign)\(formattedPercent)%"
+        return String(format: "%.2f%%", percent)
     }
 
     private var pnlPercentColor: Color {
@@ -59,6 +56,14 @@ struct PositionsCard: View {
                             headerTitleColor = newColor
                         }
                     }
+                    .onTapGesture {
+                        withAnimation(
+                            .spring(response: 0.35, dampingFraction: 0.8)
+                        ) {
+                            isExpanded.toggle()
+                        }
+                    }
+                    .opacity(isExpanded ? 0.0 : 1.0)
 
                     HStack {
                         Text(pnlPercentText)
@@ -152,13 +157,12 @@ struct PositionsCard: View {
         }
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
-        .animation(.easeInOut(duration: 0.3), value: isExpanded)
     }
 
     private var headerView: some View {
         ZStack {
             Button {
-                withAnimation {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
                     isExpanded.toggle()
                 }
             } label: {
@@ -175,7 +179,8 @@ struct PositionsCard: View {
                 Spacer()
 
                 Button {
-                    withAnimation {
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8))
+                    {
                         isExpanded.toggle()
                     }
                 } label: {

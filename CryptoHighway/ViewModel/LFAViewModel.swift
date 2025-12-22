@@ -13,27 +13,34 @@ final class LFAViewModel: ObservableObject {
     @Published var items: [LFAGameItem] = []
     @Published var getLfaIsLoading: Bool = false
     @Published var getLfaItemsError: String? = nil
-    
+
     //MARK: Combo Claims States
     @Published var comboClaimsLoading: Bool = false
     @Published var comboClaimsError: String? = nil
-    
+
+    //MARK: Submit Score States
+    @Published var submitScoreLoading: Bool = false
+    @Published var submitScoreError: String? = nil
+
     private var cancellables = Set<AnyCancellable>()
 
     func getLfaItems(onSucces: (() -> Void)? = nil) {
         getLfaIsLoading = true
         getLfaItemsError = nil
-        
+
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
             self.getLfaItemsError = "User not logged in."
             return
         }
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                LFAService.shared.getLFAItems(userId: userId, bearerToken: token)
-                    .mapError { $0 as Error }
+                LFAService.shared.getLFAItems(
+                    userId: userId,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -48,16 +55,16 @@ final class LFAViewModel: ObservableObject {
                     self.getLfaItemsError = appError.localizedDescription
                 }
             } receiveValue: { [weak self] resp in
-                guard let self else {return}
+                guard let self else { return }
                 self.items = resp.data
             }
             .store(in: &cancellables)
     }
-    
+
     func comboClaims(combo: Int, onSuccess: (() -> Void)? = nil) {
         comboClaimsLoading = true
         comboClaimsError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -81,4 +88,33 @@ final class LFAViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
+    
+    func sumbitScore(score: Int, mr: Double, onSuccess: (()->Void)? = nil){
+        submitScoreLoading = true
+        submitScoreError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.submitScore(score: score, mr: mr, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.submitScoreLoading = false
+                self.submitScoreError = nil
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.submitScoreError = appError.localizedDescription
+                }
+            } receiveValue: { _ in
+                //
+            }
+            .store(in: &cancellables)
+    }
+    
 }

@@ -75,22 +75,25 @@ struct MainTabView: View {
     @State private var showGameMenu = false
     @State private var selectedGame: GameSelection = .market
 
-    static let tabBarStaticHeight: CGFloat = normalizeHeight(72)
+    var tabBarStaticHeight: CGFloat {
+        normalizeHeight(72)
+    }
 
     private var currentTabs: [TabID] {
         mode == .gaming ? gamingTabs : cryptoTabs
     }
 
-//    private func resetNavigationToRoot() {
-//        guard !router.path.isEmpty else { return }
-//        router.path.removeLast(router.path.count)
-//    }
+    //    private func resetNavigationToRoot() {
+    //        guard !router.path.isEmpty else { return }
+    //        router.path.removeLast(router.path.count)
+    //    }
 
     var body: some View {
-        NavigationStack(path: $router.path) {  // ← EN DIŞTA OLMALI!
-            GeometryReader { geo in
-                VStack(spacing: 0) {
-                    // İçerik
+        GeometryReader { geo in
+            ZStack(alignment: .bottom) {
+
+                // SADECE İÇERİK NavigationStack içinde
+                NavigationStack(path: $router.path) {
                     Group {
                         switch selected {
                         case .game:
@@ -107,103 +110,195 @@ struct MainTabView: View {
                                     selected = .silkroad
                                 }
                             }
-                        case .silkroad: Silkroad()
-                        case .signal: Signal(onOpenMarket: {
-                            mode = .gaming
-                            selected = .game
-                            selectedGame = .market
-                        })
-                        case .cryptohighway: CryptoHighwayHome()
-                        case .cryptomarket: CryptoMarket()
+                        case .silkroad:
+                            Silkroad()
+                        case .signal:
+                            Signal(onOpenMarket: {
+                                mode = .gaming
+                                selected = .game
+                                selectedGame = .market
+                            })
+                        case .cryptohighway:
+                            CryptoHighwayHome()
+                        case .cryptomarket:
+                            CryptoMarket()
                         }
                     }
+                    .id(selected)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
                     .environment(\.suiteMode, mode)
-                    .ignoresSafeArea(.container, edges: .bottom)
+                    .safeAreaPadding(.bottom, geo.safeAreaInsets.bottom)
                     .onPreferenceChange(TabBarHiddenKey.self) { isHidden in
                         withAnimation {
                             self.isTabBarHidden = isHidden
                         }
                     }
+                    .navigationDestination(for: MainFlowRouter.Screen.self) {
+                        screen in
+                        router.destinationView(for: screen)
+                    }
+                }
+                // TAB BAR NavigationStack'in DIŞINDA
 
-                    // Tab bar
-                    CustomTabBar(
-                        tabs: currentTabs,
-                        selected: $selected,
-                        showSwitchMenu: $showSwitchMenu,
-                        showGameMenu: $showGameMenu,
-                        onTapSilkroadCenter: {
-                            // Menü açıksa tap ile kapat, değilse sayfa geçişi yap
-                            showGameMenu = false
-                            if showSwitchMenu {
-                                withAnimation(.easeInOut) {
-                                    showSwitchMenu = false
-                                }
-                                return
+                CustomTabBar(
+                    tabs: currentTabs,
+                    selected: $selected,
+                    showSwitchMenu: $showSwitchMenu,
+                    showGameMenu: $showGameMenu,
+                    onTapSilkroadCenter: {
+                        showGameMenu = false
+                        if showSwitchMenu {
+                            withAnimation(.easeInOut) {
+                                showSwitchMenu = false
                             }
-                            
-                            let newTab: TabID = mode == .gaming ? .silkroad : .cryptohighway
-                            selected = newTab
-                        },
-                        onTapGame: {
-                            // Tap ile game sayfasına geçiş
-                            showSwitchMenu = false
-                            if showGameMenu {
-                                withAnimation(.easeInOut) {
-                                    showGameMenu = false
-                                }
-                                return
+                            return
+                        }
+                        let targetTab: TabID =
+                            mode == .gaming ? .silkroad : .cryptohighway
+
+                        if selected == targetTab {
+                            if !router.path.isEmpty {
+                                router.path.removeLast(router.path.count)
                             }
-                            selected = .game
-                        },
-                        onLongPressSilkroadCenter: {
-                            // Long press ile menü açılması
-                            showSwitchMenu.toggle()
-                            showGameMenu = false
-                        },
-                        onLongPressGame: {
-                            // Long press ile game menü açılması
-                            showGameMenu.toggle()
-                            showSwitchMenu = false
-                        },
-                        onTapStandard: { tab in
-                            showSwitchMenu = false
-                            showGameMenu = false
-                            selected = tab
-                        },
-                        mode: mode,
-                        onSelectGame: { game in
-                            withAnimation(
-                                .spring(response: 0.25, dampingFraction: 0.9)
-                            ) {
-                                selected = .game
-                                selectedGame = game
+                        } else {
+                            selected = targetTab
+                            router.path.removeLast(router.path.count)
+                        }
+                    },
+                    onTapGame: {
+                        showSwitchMenu = false
+                        if showGameMenu {
+                            withAnimation(.easeInOut) {
                                 showGameMenu = false
                             }
-                        },
-                        onSelectSuite: { newMode in
-                            withAnimation(.easeInOut) {
-                                mode = newMode
-                                selected =
-                                    (newMode == .gaming)
-                                    ? .silkroad : .cryptohighway
+                            return
+                        }
+                        if selected == .game {
+                            // Zaten Game tabındaysak ana sayfaya dön
+                            if !router.path.isEmpty {
+                                router.path.removeLast(router.path.count)
                             }
-                        },
-                        selectedGame: selectedGame
+                        } else {
+                            selected = .game
+                            router.path.removeLast(router.path.count)
+                        }
+                    },
+                    onLongPressSilkroadCenter: {
+                        withAnimation {
+                            showSwitchMenu = true
+                        }
+                        showGameMenu = false
+                    },
+                    onLongPressGame: {
+                        showGameMenu = true
+                        showSwitchMenu = false
+                    },
+                    onTapStandard: { tab in
+                        showSwitchMenu = false
+                        showGameMenu = false
+                        if selected == tab {
+                            // Zaten o tabdaysak -> Ana sayfaya dön
+                            if !router.path.isEmpty {
+                                router.path.removeLast(router.path.count)
+                            }
+                        } else {
+                            // Tab değiştir -> Stack'i temizle
+                            selected = tab
+                            router.path.removeLast(router.path.count)
+                        }
+                    },
+                    mode: mode,
+                    onSelectGame: { game in
+                        withAnimation(
+                            .spring(response: 0.25, dampingFraction: 0.9)
+                        ) {
+                            // Oyun değiştiğinde stack temizlensin mi? Genelde evet.
+                            if selected == .game && selectedGame != game {
+                                router.path.removeLast(router.path.count)
+                            }
+
+                            selected = .game
+                            selectedGame = game
+                            showGameMenu = false
+                        }
+                    },
+                    onSelectSuite: { newMode in
+                        withAnimation(.easeInOut) {
+                            mode = newMode
+                            selected =
+                                (newMode == .gaming)
+                                ? .silkroad : .cryptohighway
+                            // Suite değişince kesinlikle path temizlenmeli
+                            router.path.removeLast(router.path.count)
+                        }
+                    },
+                    selectedGame: selectedGame
+                )
+                .zIndex(100)
+                .allowsHitTesting(true)
+
+                if showSwitchMenu {
+                    SuiteSwitchMenu(
+                        isPresented: $showSwitchMenu,
+                        currentMode: mode,
+                        onSelectSilkroad: { onSelectSuiteFromMenu(.gaming) },
+                        onSelectCrypto: { onSelectSuiteFromMenu(.crypto) }
                     )
+                    .zIndex(200)
                     .offset(
-                        y: isTabBarHidden
-                            ? (MainTabView.tabBarStaticHeight
-                                + geo.safeAreaInsets.bottom + 20) : 0
+                        y: -(tabBarStaticHeight)
                     )
                 }
-                .ignoresSafeArea(edges: .bottom)
-                .background(Color.colorBackgroundDark.ignoresSafeArea())
+
+                if showGameMenu {
+                    GameSelectionMenu(
+                        isPresented: $showGameMenu,
+                        selectedGame: selectedGame,
+                        onSelectMineRift: { selectGame(.mineRift) },
+                        onSelectPVPArena: { selectGame(.fightArena) },
+                        onSelectMergeFall: { selectGame(.mergeFall) },
+                        onSelectMarket: { selectGame(.market) }
+                    )
+                    .zIndex(200)
+                    .offset(
+                        y: -(tabBarStaticHeight)
+                    )
+                }
             }
-            .navigationDestination(for: MainFlowRouter.Screen.self) { screen in
-                router.destinationView(for: screen)
+            .overlay(alignment: .bottom) {
+                if !showSwitchMenu && !showGameMenu {
+                    LFAButton()
+                        .safeAreaPadding(.bottom)
+                        .zIndex(90)
+                }
             }
-        } 
+            .overlay(alignment: .center) {
+                if lfaStore.isOverlayVisible {
+                    OnegetsuOverlay(store: lfaStore)
+                        .ignoresSafeArea()  // tüm ekranın üstüne otursun
+                        .transition(.opacity)
+                        .allowsHitTesting(true)
+                }
+            }
+            .ignoresSafeArea(edges: .bottom)
+            .background(Color.colorSurfaceDark3.ignoresSafeArea())
+        }
+    }
+
+    private func selectGame(_ game: GameSelection) {
+        withAnimation {
+            selected = .game
+            selectedGame = game
+            showGameMenu = false
+        }
+    }
+
+    private func onSelectSuiteFromMenu(_ newMode: SuiteMode) {
+        withAnimation(.easeInOut) {
+            mode = newMode
+            selected = (newMode == .gaming) ? .silkroad : .cryptohighway
+            showSwitchMenu = false
+        }
     }
 }
 

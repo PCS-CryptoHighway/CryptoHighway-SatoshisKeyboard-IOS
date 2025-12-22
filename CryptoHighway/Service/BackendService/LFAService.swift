@@ -41,6 +41,12 @@ struct ComboClaimsRequest: Encodable {
     let combo: Int
 }
 
+//MARK: Sumbit Score Request
+struct SubmitScoreRequest: Encodable {
+    let score: Int
+    let mr: Double
+}
+
 final class LFAService {
     static let shared = LFAService()
     private let client = APIClient()
@@ -54,6 +60,12 @@ final class LFAService {
     func comboClaims(combo: Int, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError>{
         let endpoint = Endpoint(path: "/lfa/claim", method: .POST)
         let body = ComboClaimsRequest(combo: combo)
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    func submitScore(score: Int, mr: Double, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError>{
+        let endpoint = Endpoint(path: "/lfa/score", method: .POST)
+        let body = SubmitScoreRequest(score: score, mr: mr)
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }

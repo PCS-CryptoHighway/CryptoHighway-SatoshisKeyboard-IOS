@@ -55,219 +55,219 @@ struct Silkroad: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottomTrailing) {
-            Color.colorBackgroundDark
-                .ignoresSafeArea()
-            Group {
-                VStack(spacing: 0) {
-                    Header(pageName: pageName) {
-                        router.pushProfile(from: .gaming)
-                    }
-                    ScoreHeading()
-
-                    VStack {
-                        PageTitle(
-                            title: "Caravan",
-                            colors: [
-                                .colorTextDark, Color(hex: "#9DECC2"),
-                                .colorPrimary1,
-                            ]
-                        )
-
-                        CaravanSection(
-                            caravanIndex: $caravanIndex,
-                            pcsIndex: $pcsIndex,
-                            usdIndex: $usdIndex
-                        )
-                        .padding(.top, normalizeHeight(12))
-
-                        PageTitle(
-                            title: "Merchant",
-                            colors: [.colorTextDark]
-                        )
-                        .padding(.top, normalizeHeight(35))
-
-                        MerchantSearchFilter(
-                            selectedSearchIndex: $selectedSearchIndex,
-                            sort: $sort,
-                            showSearch: $showSearch,
-                            searchText: $searchText,
-                            isFocused: $searchFocused
-                        )
-                        .padding(.horizontal, normalizeWidth(16))
-
-                        MerchantItems(
-                            searchText: $searchText,
-                            sort: $sort,
-                            selectedItem: $selectedItem
-                        )
-                    }
-                }
-                Spacer()
-            }
-            
-            LFAButton()
-            .frame(maxWidth: .infinity, alignment: .bottom)
-            
-            FloatingPlusButton(
-                color: .colorPrimary1,
-                action: {
-                    activeSheet = .inventory
-                }
-            )
-            .padding()
-        }
-        .onTapGesture {
-            if showSearch {
-                withAnimation {
-                    searchFocused = false
-                    showSearch = false
-                }
-            }
-        }
-        .onAppear {
-            DispatchQueue.main.async {
-                caravanVM.getCurrentCaravanRotation()
-                caravanTopupsVM.load()
-                caravanIndex = 0
-                storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
-                storeItemsVM.loadFirstPage(forceRefresh: true)
-            }
-        }
-        .onChange(
-            of: selectedSearchIndex,
-            { _, newValue in
-                storeItemsVM.gameId = gameIdFor(index: newValue)
-                storeItemsVM.refresh()
-            }
-        )
-        .onChange(of: selectedItem) { _, newValue in
-            if let item = newValue {
-                activeSheet = .itemDetail(item: item)
-            }
-        }
-        .onReceive(storeItemsVM.$buyStoreError) { error in
-            if error != nil, let lastSelectedItem = selectedItem {
-                activeSheet = .insufficientBalance(item: lastSelectedItem)
-            }
-        }
-        .onReceive(storeItemsVM.$bidStoreError) { error in
-            if error != nil, let lastSelectedItem = selectedItem {
-                activeSheet = .insufficientBalance(item: lastSelectedItem)
-            }
-        }
-        .scrollDismissesKeyboard(.immediately)
-        .sheet(
-            item: $activeSheet,
-            onDismiss: {
-                selectedItem = nil
-            }
-        ) { sheetType in
-            switch sheetType {
-            case .inventory:
-                CreateStoreItem { selected in
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                        activeSheet = .openMerchant(item: selected)
-                    }
-                }
-                .presentationDragIndicator(.visible)
-
-            case .openMerchant(let item):
-                OpenMerchant(
-                    item: item,
-                    price: $price,
-                    quantity: $quantity,
-                    total: $total,
-                    note: $note,
-                    cancelAction: {
-                        activeSheet = nil
-                    },
-                    listForSaleAction: {
-                        storeItemsVM.createStoreItem(
-                            userItemId: item.id,
-                            price: price,
-                            quantity: Int(quantity),
-                            note: openMerchantNote
-                        ) {
-                            activeSheet = nil
-                            storeItemsVM.refresh()
-                            DispatchQueue.main.asyncAfter(
-                                deadline: .now() + 0.5
-                            ) {
-                                activeSheet = .success
-                            }
+        GeometryReader { geo in
+            ZStack(alignment: .bottomTrailing) {
+                Color.colorBackgroundDark
+                    .ignoresSafeArea()
+                Group {
+                    VStack(spacing: 0) {
+                        Header(pageName: pageName) {
+                            router.pushProfile(from: .gaming)
                         }
+                        ScoreHeading()
+                        
+                        VStack {
+                            PageTitle(
+                                title: "Caravan",
+                                colors: [
+                                    .colorTextDark, Color(hex: "#9DECC2"),
+                                    .colorPrimary1,
+                                ]
+                            )
+                            
+                            CaravanSection(
+                                caravanIndex: $caravanIndex,
+                                pcsIndex: $pcsIndex,
+                                usdIndex: $usdIndex
+                            )
+                            .padding(.top, normalizeHeight(12))
+                            
+                            PageTitle(
+                                title: "Merchant",
+                                colors: [.colorTextDark]
+                            )
+                            .padding(.top, normalizeHeight(35))
+                            
+                            MerchantSearchFilter(
+                                selectedSearchIndex: $selectedSearchIndex,
+                                sort: $sort,
+                                showSearch: $showSearch,
+                                searchText: $searchText,
+                                isFocused: $searchFocused
+                            )
+                            .padding(.horizontal, normalizeWidth(16))
+                            
+                            MerchantItems(
+                                searchText: $searchText,
+                                sort: $sort,
+                                selectedItem: $selectedItem
+                            )
+                        }
+                    }
+                    Spacer()
+                }
+                
+                FloatingPlusButton(
+                    color: .colorPrimary1,
+                    action: {
+                        activeSheet = .inventory
                     }
                 )
-                .presentationDragIndicator(.visible)
-
-            case .itemDetail(let item):
-                if FirebaseAuthService.shared.currentUser?.uid == item.sellerId
-                {
-                    DeleteItemSheet(
-                        title: "Delete Listing?",
-                        description:
-                            "This will remove your listing from the market.\n You can’t undo this action."
-                    ) {
-                        storeItemsVM.deleteStoreItem(id: item.id) {
-                            activeSheet = nil
-                            storeItemsVM.loadFirstPage(forceRefresh: true)
-                            userVM.getUserItems(forceRefresh: true)
-                        }
+                .padding()
+                .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+            }
+            .onTapGesture {
+                if showSearch {
+                    withAnimation {
+                        searchFocused = false
+                        showSearch = false
                     }
-                } else {
-                    BuyItemModal(
-                        bidAskText: $bidAskText,
-                        itemText: item.name,
-                        itemPrice: item.price,
-                        itemCurrency: item.currency,
-                        description: item.description,
-                        note: $note
-                    ) {
-                        if !bidAskText.isEmpty {
-                            storeItemsVM.bidStoreItem(
-                                id: item.id,
-                                bid: bidAskText
-                            ) {
-                                activeSheet = nil
-                                selectedItem = nil
-                            }
-                        } else {
-                            storeItemsVM.buyStoreItem(id: item.id) {
-                                activeSheet = nil
-                            }
+                }
+            }
+            .onAppear {
+                DispatchQueue.main.async {
+                    caravanVM.getCurrentCaravanRotation()
+                    caravanTopupsVM.load()
+                    caravanIndex = 0
+                    storeItemsVM.gameId = gameIdFor(index: selectedSearchIndex)
+                    storeItemsVM.loadFirstPage(forceRefresh: true)
+                }
+            }
+            .onChange(
+                of: selectedSearchIndex,
+                { _, newValue in
+                    storeItemsVM.gameId = gameIdFor(index: newValue)
+                    storeItemsVM.refresh()
+                }
+            )
+            .onChange(of: selectedItem) { _, newValue in
+                if let item = newValue {
+                    activeSheet = .itemDetail(item: item)
+                }
+            }
+            .onReceive(storeItemsVM.$buyStoreError) { error in
+                if error != nil, let lastSelectedItem = selectedItem {
+                    activeSheet = .insufficientBalance(item: lastSelectedItem)
+                }
+            }
+            .onReceive(storeItemsVM.$bidStoreError) { error in
+                if error != nil, let lastSelectedItem = selectedItem {
+                    activeSheet = .insufficientBalance(item: lastSelectedItem)
+                }
+            }
+            .scrollDismissesKeyboard(.immediately)
+            .sheet(
+                item: $activeSheet,
+                onDismiss: {
+                    selectedItem = nil
+                }
+            ) { sheetType in
+                switch sheetType {
+                case .inventory:
+                    CreateStoreItem { selected in
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            activeSheet = .openMerchant(item: selected)
                         }
                     }
                     .presentationDragIndicator(.visible)
-                }
-
-            case .success:
-                Image_TextSheet(
-                    imageName: "success-2",
-                    text: "Item listed successfully!"
-                )
-                .presentationDetents([.height(normalizeHeight(212))])
-                .presentationDragIndicator(.visible)
-
-            case .insufficientBalance(let item):
-                InsufficientBalanceSheet(
-                    itemPrice: item.price,
-                    yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
-                    bidAskText: $bidAskText
-                ) {
-                    if !bidAskText.isEmpty {
-                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText)
-                        {
+                    
+                case .openMerchant(let item):
+                    OpenMerchant(
+                        item: item,
+                        price: $price,
+                        quantity: $quantity,
+                        total: $total,
+                        note: $note,
+                        cancelAction: {
                             activeSheet = nil
+                        },
+                        listForSaleAction: {
+                            storeItemsVM.createStoreItem(
+                                userItemId: item.id,
+                                price: price,
+                                quantity: Int(quantity),
+                                note: openMerchantNote
+                            ) {
+                                activeSheet = nil
+                                storeItemsVM.refresh()
+                                DispatchQueue.main.asyncAfter(
+                                    deadline: .now() + 0.5
+                                ) {
+                                    activeSheet = .success
+                                }
+                            }
+                        }
+                    )
+                    .presentationDragIndicator(.visible)
+                    
+                case .itemDetail(let item):
+                    if FirebaseAuthService.shared.currentUser?.uid == item.sellerId
+                    {
+                        DeleteItemSheet(
+                            title: "Delete Listing?",
+                            description:
+                                "This will remove your listing from the market.\n You can’t undo this action."
+                        ) {
+                            storeItemsVM.deleteStoreItem(id: item.id) {
+                                activeSheet = nil
+                                storeItemsVM.loadFirstPage(forceRefresh: true)
+                                userVM.getUserItems(forceRefresh: true)
+                            }
                         }
                     } else {
-                        //MARK: Add Funds
+                        BuyItemModal(
+                            bidAskText: $bidAskText,
+                            itemText: item.name,
+                            itemPrice: item.price,
+                            itemCurrency: item.currency,
+                            description: item.description,
+                            note: $note
+                        ) {
+                            if !bidAskText.isEmpty {
+                                storeItemsVM.bidStoreItem(
+                                    id: item.id,
+                                    bid: bidAskText
+                                ) {
+                                    activeSheet = nil
+                                    selectedItem = nil
+                                }
+                            } else {
+                                storeItemsVM.buyStoreItem(id: item.id) {
+                                    activeSheet = nil
+                                }
+                            }
+                        }
+                        .presentationDragIndicator(.visible)
                     }
-                }
-                .presentationDragIndicator(.visible)
-                .onAppear {
-                    DispatchQueue.main.async {
-                        userVM.getUserWallet()
+                    
+                case .success:
+                    Image_TextSheet(
+                        imageName: "success-2",
+                        text: "Item listed successfully!"
+                    )
+                    .presentationDetents([.height(normalizeHeight(212))])
+                    .presentationDragIndicator(.visible)
+                    
+                case .insufficientBalance(let item):
+                    InsufficientBalanceSheet(
+                        itemPrice: item.price,
+                        yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
+                        bidAskText: $bidAskText
+                    ) {
+                        if !bidAskText.isEmpty {
+                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText)
+                            {
+                                activeSheet = nil
+                            }
+                        } else {
+                            //MARK: Add Funds
+                        }
+                    }
+                    .presentationDragIndicator(.visible)
+                    .onAppear {
+                        DispatchQueue.main.async {
+                            userVM.getUserWallet()
+                        }
                     }
                 }
             }

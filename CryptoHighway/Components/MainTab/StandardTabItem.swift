@@ -12,11 +12,11 @@ struct StandardTabItem: View {
     let icon: String
     let isSelected: Bool
     let mode: MainTabView.SuiteMode
-    
+
     private var activeColor: Color {
-        if isSelected{
-            return mode == .crypto ? .colorPrimary2 : .colorPrimary1
-        }else{
+        if isSelected {
+            return .colorPrimary1
+        } else {
             return .colorTextDark
         }
     }
@@ -35,5 +35,6 @@ struct StandardTabItem: View {
                 .foregroundStyle(activeColor)
         }
         .frame(maxHeight: .infinity, alignment: .center)
+        .contentShape(Rectangle())
     }
 }

@@ -12,23 +12,40 @@ struct Avatar: View {
     var imageName: String
     var frame: CGFloat
 
+    @State private var isFailed: Bool = false
+
     var body: some View {
-        KFImage(URL(string: imageName))
-            .placeholder {
-                ProgressView()
-                    .frame(
-                        width: normalizeWidth(frame),
-                        height: normalizeWidth(frame)
-                    )
-            }
-            .onFailure { _ in
-                // Hata durumunda
-            }
-            .cacheMemoryOnly()
-            .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-            .resizable()
-            .scaledToFill()  // Resmin daireye tam oturması için
-            .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
-            .clipShape(Circle())
+        if isFailed {
+            Image("human_1")
+                .resizable()
+                .scaledToFill()
+                .frame(
+                    width: normalizeWidth(frame),
+                    height: normalizeHeight(frame)
+                )
+                .clipShape(Circle())
+        } else {
+            KFImage(URL(string: imageName))
+                .placeholder {
+                    ProgressView()
+                        .frame(
+                            width: normalizeWidth(frame),
+                            height: normalizeWidth(frame)
+                        )
+                }
+                .onFailure { _ in
+                    // Hata durumunda
+                    isFailed = true
+                }
+                .cacheMemoryOnly()
+                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
+                .resizable()
+                .scaledToFill()  // Resmin daireye tam oturması için
+                .frame(
+                    width: normalizeWidth(frame),
+                    height: normalizeWidth(frame)
+                )
+                .clipShape(Circle())
+        }
     }
 }

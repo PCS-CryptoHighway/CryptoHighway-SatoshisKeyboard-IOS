@@ -27,7 +27,7 @@ struct StoryPages: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
 
-                VStack {
+                VStack(spacing: 0) {
 
                     ProgressView(
                         value: selectedIndex == 0
@@ -48,7 +48,7 @@ struct StoryPages: View {
                     } else {
                         AnimatedStoryPages(storyStep: $storyStep)
                     }
-
+                    
                     Spacer()
 
                     CustomButton(
@@ -67,6 +67,7 @@ struct StoryPages: View {
                     }
                     .disabled(isContinueDisabled)
                     .opacity(isContinueDisabled ? 0.5 : 1)
+                    .padding(.bottom, normalizeHeight(28))
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }

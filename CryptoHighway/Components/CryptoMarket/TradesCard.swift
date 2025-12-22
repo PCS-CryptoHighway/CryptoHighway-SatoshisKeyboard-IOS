@@ -26,15 +26,12 @@ struct TradesCard: View {
     }
 
     private var pnlValueText: String {
-        let sign = isLoss ? "-" : ""
-        return "\(sign)$\(formatToShortNumber(pnlUsd))"
+        return "$\(formatToShortNumber(pnlUsd))"
     }
 
     private var pnlPercentText: String {
         let percent = pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd)
-        let formattedPercent = formatToShortNumber(percent)
-        let sign = isLoss ? "-" : "+"
-        return "\(sign)\(formattedPercent)%"
+        return String(format: "%.2f%%", percent)
     }
 
     private var pnlPercentColor: Color {

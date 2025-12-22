@@ -31,18 +31,8 @@ struct Item: View {
                     .frame(width: normalizeWidth(32), height: normalizeHeight(32))
                     .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
                 
-                Text("\(item.quantity)")
-                    .font(.dmSans(normalize(16), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
-                    .background{
-                        Circle()
-                            .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                            .foregroundStyle(.colorTextMutedDark2)
-                    }
-                    .padding(.leading, normalizeWidth(16))
-                
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                    Text(item.name)
+                    Text("\(item.name) x\(item.quantity)")
                         .font(.dmSans(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)

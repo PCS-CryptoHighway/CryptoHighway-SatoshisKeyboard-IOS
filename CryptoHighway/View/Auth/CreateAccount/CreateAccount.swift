@@ -27,7 +27,7 @@ struct CreateAccount: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
                 
-                VStack{
+                VStack(spacing: 0){
                     CryptoHighwayHeader()
                     
                     Text(LocalizedStringKey(createNewAccount))
@@ -36,7 +36,7 @@ struct CreateAccount: View {
                         .padding(.top, normalizeHeight(51))
                     
                     CustomTextInput(input: $name, placeholder: namePlaceHolder, iconName: "UserCircle")
-                        .padding(.top, normalizeHeight(53))
+                        .padding(.top, normalizeHeight(87))
                     
                     CustomTextInput(input: $email, placeholder: emailPlaceHolder, iconName: "email")
                         .padding(.top, normalizeHeight(16))
@@ -53,7 +53,7 @@ struct CreateAccount: View {
                     .opacity(email.isEmpty || name.isEmpty ? 0.5 : 1)
                     
                     orText()
-                        .padding(.top, normalizeHeight(20))
+                        .padding(.top, normalizeHeight(36))
                     
                     AppleAndGoogleSquare(
                         appleAction: {
@@ -63,15 +63,14 @@ struct CreateAccount: View {
                                 router.onSignedIn()
                             }
                         })
-                    .padding(.top, normalizeHeight(26))
+                    .padding(.top, normalizeHeight(36))
                     
                     FooterButton(firstText: "Already have an account?", secondText: "Sign In", action: {
                         router.pushSignIn()
                     })
-                    .padding(.top, min(normalizeHeight(87), 40))
+                    .padding(.top, normalizeHeight(120))
                     .padding(.bottom, normalizeHeight(8))
                     
-                    Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(20))
             }
