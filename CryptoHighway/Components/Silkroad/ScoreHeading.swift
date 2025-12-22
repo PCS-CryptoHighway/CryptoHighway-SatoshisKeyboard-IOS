@@ -66,7 +66,8 @@ struct ScoreHeading: View {
                 coinName: "GOLD",
                 coinValue: userVM.wallet.map {
                     formatToShortNumber($0.goldBalanceValue)
-                } ?? "-"
+                } ?? "-",
+                color: .colorPrimary2
             )
 
             Rectangle()

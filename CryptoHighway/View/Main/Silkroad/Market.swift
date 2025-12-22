@@ -32,95 +32,104 @@ struct Market: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.colorBackgroundDark
-                .ignoresSafeArea()
+        GeometryReader { geo in
+            ZStack {
+                Color.colorBackgroundDark
+                    .ignoresSafeArea()
 
-            VStack(spacing: 0) {
-                Header(pageName: "Market") {
-                    router.pushProfile(from: .crypto)
+                VStack(spacing: 0) {
+                    Header(pageName: "Market") {
+                        router.pushProfile(from: .crypto)
+                    }
+
+                    ScoreHeading()
+
+                    ScrollViewReader { proxy in
+                        mainScrollView(proxy: proxy)
+                    }
+                    .frame(maxHeight: .infinity)
+
+                    MarketBottomControls(
+                        selectedSymbol: vm.selectedSymbol,
+                        pnl: formattedPnl(binanceVM.dayChangePct),
+                        currentPrice: formattedPrice(binanceVM.lastPrice),
+                        value: $vm.value,
+                        limitInput: $vm.limitInput,
+                        selection: $vm.selection,
+                        marginUsdInput: $vm.marginUsdInput,
+                        coinValue: $vm.coinValue,
+                        onCreateShort: createShortOrder,
+                        onCreateLong: createLongOrder,
+                        onHarvestAction: handleHarvestAction,
+                        isLoading: orderVM.isLoadingCreate
+                    )
+                    .layoutPriority(1)
+                    .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                }
+                .ignoresSafeArea(.keyboard, edges: .bottom)
+                .onChange(of: vm.orderSelection) { _, newSel in
+                    vm.handleTabChange(
+                        to: newSel,
+                        positionsVM: positionsVM,
+                        orderVM: orderVM
+                    )
                 }
 
-                ScoreHeading()
+                // Attack Overlay Logic
+                MarketAttackOverlay(
+                    triggerID: vm.attackTriggerID,
+                    type: vm.attackType,
+                    leverage: Int(vm.value)
+                )
+                .zIndex(999)
 
-                ScrollViewReader { proxy in
-                    mainScrollView(proxy: proxy)
+                if vm.timeMachineAnimation {
+                    TimeMachineAnimation {
+                        vm.timeMachineAnimation = false
+                    }
                 }
 
-                MarketBottomControls(
-                    selectedSymbol: vm.selectedSymbol,
-                    pnl: formattedPnl(binanceVM.dayChangePct),
-                    currentPrice: formattedPrice(binanceVM.lastPrice),
-                    value: $vm.value,
-                    limitInput: $vm.limitInput,
-                    selection: $vm.selection,
-                    marginUsdInput: $vm.marginUsdInput,
-                    coinValue: $vm.coinValue,
-                    onCreateShort: createShortOrder,
-                    onCreateLong: createLongOrder,
-                    onHarvestAction: handleHarvestAction,
-                    isLoading: orderVM.isLoadingCreate
+            }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
+            .onTapGesture { hideKeyboard() }
+            .onAppear(perform: handleOnAppear)
+            .onDisappear(perform: handleOnDisappear)
+            .sheet(isPresented: $vm.searchFavorite) {
+                SearchAndFavoritesSheet(
+                    searchSelection: $vm.searchSelection,
+                    searchText: $vm.searchText
+                )
+                .presentationDragIndicator(.visible)
+            }
+            .sheet(isPresented: $vm.showIntervals) {
+                IntervalsSheet(selected: $vm.selectedIntervals)
+                    .presentationDragIndicator(.visible)
+            }
+            .sheet(
+                item: $orderVM.createError
+            ) { error in
+                let content = errorContent(for: error)
+                DeleteItemSheet(
+                    title: content.title,
+                    description: content.description,
+                    actionButtonName: content.buttonTitle,
+                    action: {
+                        orderVM.createError = nil
+                        content.action()
+                    }
                 )
             }
-            .onChange(of: vm.orderSelection) {_, newSel in
-                vm.handleTabChange(to: newSel, positionsVM: positionsVM, orderVM: orderVM)
-            }
-
-            // Attack Overlay Logic
-            MarketAttackOverlay(
-                triggerID: vm.attackTriggerID,
-                type: vm.attackType,
-                leverage: Int(vm.value)
-            )
-            .zIndex(999)
-
-            if vm.timeMachineAnimation {
-                TimeMachineAnimation {
+            .sheet(
+                isPresented: $vm.showHarvestInfo,
+                onDismiss: {
+                    vm.showHarvestInfo = false
                     vm.timeMachineAnimation = false
-                }
-            }
-
-        }
-        .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onTapGesture { hideKeyboard() }
-        .onAppear(perform: handleOnAppear)
-        .onDisappear(perform: handleOnDisappear)
-        .sheet(isPresented: $vm.searchFavorite) {
-            SearchAndFavoritesSheet(
-                searchSelection: $vm.searchSelection,
-                searchText: $vm.searchText
-            )
-            .presentationDragIndicator(.visible)
-        }
-        .sheet(isPresented: $vm.showIntervals) {
-            IntervalsSheet(selected: $vm.selectedIntervals)
-                .presentationDragIndicator(.visible)
-        }
-        .sheet(
-            item: $orderVM.createError
-        ) { error in
-            let content = errorContent(for: error)
-            DeleteItemSheet(
-                title: content.title,
-                description: content.description,
-                actionButtonName: content.buttonTitle,
-                action: {
-                    orderVM.createError = nil
-                    content.action()
+                },
+                content: {
+                    harvestInfoContent
                 }
             )
         }
-        .sheet(
-            isPresented: $vm.showHarvestInfo,
-            onDismiss: {
-                vm.showHarvestInfo = false
-                vm.timeMachineAnimation = false
-            },
-            content: {
-                harvestInfoContent
-            }
-        )
-
     }
 
     // MARK: - Subviews
@@ -144,8 +153,11 @@ struct Market: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(7))
 
-                MarketChartSection(selectedSymbol: vm.selectedSymbol, selectedTime: vm.selectedTime)
-                
+                MarketChartSection(
+                    selectedSymbol: vm.selectedSymbol,
+                    selectedTime: vm.selectedTime
+                )
+
                 Section(header: stickyHeader) {
                     listContent
                     Spacer()
@@ -251,7 +263,11 @@ extension Market {
     private func createShortOrder() {
         vm.createOrder(side: "SHORT", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
-            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+            positionsVM.refreshPositions(
+                targetStatus: "OPEN",
+                mode: "MARKET",
+                forceRefresh: true
+            )
         }
     }
 
@@ -259,16 +275,20 @@ extension Market {
     private func createLongOrder() {
         vm.createOrder(side: "LONG", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
-            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+            positionsVM.refreshPositions(
+                targetStatus: "OPEN",
+                mode: "MARKET",
+                forceRefresh: true
+            )
         }
     }
 
     private func handleHarvestAction() {
-            positionsVM.getHarvestProfitsPreview {
-                vm.timeMachineAnimation = true
-                vm.showHarvestInfo = true
-            }
+        positionsVM.getHarvestProfitsPreview {
+            vm.timeMachineAnimation = true
+            vm.showHarvestInfo = true
         }
+    }
 
     // Lifecycle Handlers
     private func handleOnAppear() {
@@ -340,7 +360,12 @@ extension Market {
                 userVM.getUserWallet(forceRefresh: true)
                 favoritesVM.refreshFavorites(forceRefresh: true)
 
-                vm.performRefreshForTab(vm.orderSelection, positionsVM: positionsVM, orderVM: orderVM, force: true)
+                vm.performRefreshForTab(
+                    vm.orderSelection,
+                    positionsVM: positionsVM,
+                    orderVM: orderVM,
+                    force: true
+                )
 
             }
         }.value

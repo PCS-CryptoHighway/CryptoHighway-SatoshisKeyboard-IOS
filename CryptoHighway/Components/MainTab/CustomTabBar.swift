@@ -18,24 +18,28 @@ struct CustomTabBar: View {
     var onLongPressGame: () -> Void
     var onTapStandard: (MainTabView.TabID) -> Void
     var mode: MainTabView.SuiteMode
-    
+
     var onSelectGame: (MainTabView.GameSelection) -> Void
     var onSelectSuite: (MainTabView.SuiteMode) -> Void
-    
+
     let selectedGame: MainTabView.GameSelection
-    
+
+    private var height: CGFloat {
+        normalizeHeight(72)
+    }
+
     private var isMenuPresented: Bool { showSwitchMenu }
     private var isGameMenuPresented: Bool { showGameMenu }
-    
+
     var body: some View {
-        ZStack(alignment: .bottom){
+        ZStack(alignment: .bottom) {
             HStack(spacing: 0) {
                 ForEach(tabs, id: \.self) { tab in
                     TabButton(
                         tab: tab,
-                        isSelected: selected == tab,
+                        selected: $selected,
                         mode: mode,
-                        isMenuPresented: isMenuPresented,
+                        isMenuPresented: $showSwitchMenu,
                         onTap: {
                             if tab == .silkroad || tab == .cryptohighway {
                                 onTapSilkroadCenter()
@@ -56,54 +60,33 @@ struct CustomTabBar: View {
                     .frame(maxWidth: .infinity)
                 }
             }
-            .frame(height: MainTabView.tabBarStaticHeight)
+            .frame(height: height)
             .padding(.horizontal)
-            .background(Color.colorSurfaceDark.ignoresSafeArea(edges: .bottom)
+            .background(
+                Color.colorSurfaceDark
+                    .frame(height: height)
+                    .ignoresSafeArea(edges: .bottom)
+                    .allowsHitTesting(false), alignment: .bottom
             )
-            .overlay(alignment: .bottom) {
-                if showSwitchMenu {
-                    // HESAPLAMA ÇOK BASİTLEŞTİ
-                    let bottomOffset = MainTabView.tabBarStaticHeight
-                    
-                    SuiteSwitchMenu(
-                        isPresented: $showSwitchMenu,
-                        currentMode: mode,
-                        onSelectSilkroad: { onSelectSuite(.gaming) },
-                        onSelectCrypto: { onSelectSuite(.crypto) }
-                    )
-                    .offset(y: -bottomOffset)
-                }
-            }
-            .overlay(alignment: .bottomLeading) {
-                if showGameMenu {
-                    // HESAPLAMA ÇOK BASİTLEŞTİ
-                    let bottomOffset = MainTabView.tabBarStaticHeight
-                    
-                    GameSelectionMenu(
-                        isPresented: $showGameMenu,
-                        selectedGame: selectedGame,
-                        onSelectMineRift: { onSelectGame(.mineRift) },
-                        onSelectPVPArena: { onSelectGame(.fightArena) },
-                        onSelectMergeFall: { onSelectGame(.mergeFall) },
-                        onSelectMarket: { onSelectGame(.market) }
-                    )
-                    .offset(y: -bottomOffset)
-                }
-            }
         }
     }
 }
 
 struct TabButton: View {
     let tab: MainTabView.TabID
-    let isSelected: Bool
+    @Binding var selected: MainTabView.TabID
     let mode: MainTabView.SuiteMode
-    let isMenuPresented: Bool
+    @Binding var isMenuPresented: Bool
     let onTap: () -> Void
     let onLongPress: () -> Void
-    
+
+    private var isSelected: Bool {
+        selected == tab
+    }
+
     var body: some View {
         content
+            .contentShape(Rectangle())
             .onTapGesture {
                 onTap()
             }
@@ -111,11 +94,15 @@ struct TabButton: View {
                 onLongPress()
             }
     }
-    
+
     @ViewBuilder
     private var content: some View {
         if tab == .silkroad || tab == .cryptohighway {
-            SilkroadCenterItem(icon: tab.icon, mode: mode, isMenuPresented: isMenuPresented)
+            SilkroadCenterItem(
+                icon: tab.icon,
+                mode: mode,
+                isMenuPresented: $isMenuPresented
+            )
         } else if tab == .game {
             StandardTabItem(
                 title: tab.title,

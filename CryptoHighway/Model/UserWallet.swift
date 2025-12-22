@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct UserWallet: Decodable, Identifiable{
+struct UserWallet: Decodable, Identifiable {
     let id: String
     let userId: String
     let usdBalance: String
@@ -22,18 +22,29 @@ struct UserWallet: Decodable, Identifiable{
     let solanaLinkedAt: String?
     let solanaRevokedAt: String?
     let solanaRevokeReason: String?
-    let createdAt: String
-    let updatedAt: String
+    let btcBalance: String?
+    let pnl: PNLInfo
 }
 
 extension UserWallet {
-    var usdBalanceValue: Double{
+    var usdBalanceValue: Double {
         Double(usdBalance) ?? 0
     }
-    var pcsBalanceValue: Double{
+    var pcsBalanceValue: Double {
         Double(pcsBalance) ?? 0
     }
-    var goldBalanceValue: Double{
+    var goldBalanceValue: Double {
         Double(goldBalance) ?? 0
     }
+}
+
+struct PNLInfo: Decodable {
+    let total: PNLValues
+    let usd: PNLValues
+    let gold: PNLValues
+}
+
+struct PNLValues: Decodable {
+    let amount: String
+    let percentage: Double
 }

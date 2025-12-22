@@ -36,7 +36,7 @@ struct CreatePassword: View {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
             
-            VStack{
+            VStack(spacing: 0){
                 
                 CryptoHighwayHeader()
                 
@@ -46,7 +46,7 @@ struct CreatePassword: View {
                     .padding(.top, normalizeHeight(51))
                 
                 CustomPasswordInput(password: $vm.password, placeholder: passwordPlaceHolder, leftIconName: "LockKey", error: error)
-                    .padding(.top, normalizeHeight(80))
+                    .padding(.top, normalizeHeight(87))
                 
                 CustomPasswordInput(password: $confirmPassword, placeholder: confirmPasswordPlaceHolder, leftIconName: "LockKey", error: error)
                     .padding(.top, normalizeHeight(16))
@@ -82,13 +82,10 @@ struct CreatePassword: View {
                 }
                 .padding(.top, normalizeHeight(22))
                 
-                
-                
-                Spacer()
-                
                 TermsAndPrivacyPolicy(){
                     //MARK: Open Privacy Policy
                 }
+                .padding(.top, normalizeHeight(220))
             }
             .padding(.horizontal, normalizeWidth(16))
         }
@@ -113,4 +110,5 @@ struct CreatePassword: View {
 
 #Preview {
     CreatePassword()
+        .environmentObject(AuthFlowRouter())
 }

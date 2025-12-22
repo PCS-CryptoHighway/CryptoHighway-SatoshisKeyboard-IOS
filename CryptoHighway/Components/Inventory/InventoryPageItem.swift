@@ -36,21 +36,8 @@ struct InventoryPageItem: View {
                         .foregroundStyle(.colorSurfaceDark)
                 )
 
-            Text("\(quantity)")
-                .font(.dmSans(normalize(16), weight: .medium))
-                .foregroundStyle(.colorTextDark)
-                .background {
-                    Circle()
-                        .frame(
-                            width: normalizeWidth(30),
-                            height: normalizeWidth(30)
-                        )
-                        .foregroundStyle(.colorTextMutedDark2)
-                }
-                .padding(.leading, normalizeWidth(16))
-
             VStack(alignment: .leading) {
-                Text(title)
+                Text("\(title) x\(quantity)")
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark)
 

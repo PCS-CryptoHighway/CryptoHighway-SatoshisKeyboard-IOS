@@ -25,7 +25,7 @@ struct ResetPassword: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
                 
-                VStack{
+                VStack(spacing: 0){
                     
                     ArrowLeft {
                         dismiss()
@@ -45,10 +45,10 @@ struct ResetPassword: View {
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                     }
-                    .padding(.top, normalizeHeight(22))
+                    .padding(.top, normalizeHeight(13))
                     
                     CustomPasswordInput(password: $password, placeholder: "New Password", leftIconName: "LockKey", error: error)
-                        .padding(.top, normalizeHeight(46))
+                        .padding(.top, normalizeHeight(47))
                     
                     CustomPasswordInput(password: $confirmPassword, placeholder: "Confirm New Password", leftIconName: "LockKey", error: confirmError)
                         .padding(.top, normalizeHeight(16))
@@ -65,11 +65,10 @@ struct ResetPassword: View {
                     }
                     .padding(.top, normalizeHeight(32))
                     
-                    Spacer()
-                    
                     FooterButton(firstText: "Already have an account?", secondText: "Sign In") {
                         router.pushSignIn()
                     }
+                    .padding(.top, normalizeHeight(260))
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
