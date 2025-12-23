@@ -47,6 +47,10 @@ struct SubmitScoreRequest: Encodable {
     let mr: Double
 }
 
+struct GetUserStatsResponse: Decodable {
+    let data: LFAStats
+}
+
 final class LFAService {
     static let shared = LFAService()
     private let client = APIClient()
@@ -67,5 +71,10 @@ final class LFAService {
         let endpoint = Endpoint(path: "/lfa/score", method: .POST)
         let body = SubmitScoreRequest(score: score, mr: mr)
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    func getLfaUserStats(bearerToken: String) -> AnyPublisher<GetUserStatsResponse, APIError>{
+        let endpoint = Endpoint(path: "/lfa/stats", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }

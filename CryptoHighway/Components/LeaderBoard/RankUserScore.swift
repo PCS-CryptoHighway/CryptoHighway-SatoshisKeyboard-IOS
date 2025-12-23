@@ -33,7 +33,7 @@ struct RankUserScore: View {
 
             Spacer()
 
-            CustomAsyncImage(imageName: avatarUrl)
+            Avatar(imageName: avatarUrl, frame: 30)
             
             Text(username)
                 .font(.dmSans(normalize(14), weight: .regular))

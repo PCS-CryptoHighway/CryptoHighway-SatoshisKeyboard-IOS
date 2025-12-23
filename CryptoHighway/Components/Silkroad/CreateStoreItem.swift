@@ -33,10 +33,30 @@ struct CreateStoreItem: View {
                     ProgressView().tint(.colorPrimary1)
                         .padding(.top, normalizeHeight(10))
                 }else if userVM.userItems.isEmpty{
-                    Text("No Items Yet!")
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.top, normalizeHeight(10))
+                    ZStack{
+                        
+                        Image("openPackage")
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(width: normalizeWidth(172), height: normalizeWidth(172))
+                            .foregroundStyle(.colorSurfaceDark3)
+                        
+                        VStack(spacing: normalizeHeight(30)) {
+                            Text("No items in your\n inventory!")
+                                .multilineTextAlignment(.center)
+                                .font(.dmSans(normalize(24), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                                .padding(.top, normalizeHeight(10))
+                            
+                            Text("No items yet.\n Explore the market to start trading.")
+                                .multilineTextAlignment(.center)
+                                .font(.dmSans(normalize(12), weight: .regular))
+                                .foregroundStyle(.colorTextDark)
+                                .padding(.top, normalizeHeight(10))
+                        }
+                    }
+                    .padding(.top, normalizeHeight(17))
+               
                 }else{
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){
@@ -56,10 +76,23 @@ struct CreateStoreItem: View {
             }
         }
         .presentationDetents([.height(normalizeHeight(624))])
+        .presentationDragIndicator(.visible)
         .onAppear {
             DispatchQueue.main.async{
                 userVM.getUserItems()
             }
         }
     }
+}
+
+#Preview{
+    @Previewable @State var show = true
+    ZStack{
+        Color.colorBackgroundDark.ignoresSafeArea()
+    }
+    .sheet(isPresented: $show) {
+        CreateStoreItem()
+            .environmentObject(UserViewModel())
+    }
+   
 }

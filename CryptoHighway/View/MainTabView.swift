@@ -33,8 +33,8 @@ struct MainTabView: View {
     enum SuiteMode: Equatable { case gaming, crypto }
 
     // Game alt seçimleri
-    enum GameSelection: Equatable {
-        case mineRift, fightArena, mergeFall, market
+    enum GameSelection: String, Equatable {
+        case mineRift, fightArena, mergeFall, market, lfaGame
     }
 
     // Tüm olası tab kimlikleri (6 adet)
@@ -73,7 +73,7 @@ struct MainTabView: View {
     @State private var selected: TabID = .silkroad
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
-    @State private var selectedGame: GameSelection = .market
+    @AppStorage("savedSelectedGame") private var selectedGame: GameSelection = .market
 
     var tabBarStaticHeight: CGFloat {
         normalizeHeight(72)
@@ -83,10 +83,25 @@ struct MainTabView: View {
         mode == .gaming ? gamingTabs : cryptoTabs
     }
 
-    //    private func resetNavigationToRoot() {
-    //        guard !router.path.isEmpty else { return }
-    //        router.path.removeLast(router.path.count)
-    //    }
+    @AppStorage("lfaScreenPosition") private var lfaPosition: ScreenPositionOption = .bottomCenter
+    @AppStorage("lfaAppearanceMode") private var lfaAppearance: AppearanceOption = .everywhere
+    
+    private var shouldShowLFAButton: Bool {
+            // 1. Eğer menüler açıksa buton kesinlikle gizli olsun
+            if showSwitchMenu || showGameMenu { return false }
+            
+            // 2. Kullanıcının seçimine göre karar ver
+            switch lfaAppearance {
+            case .hidden:
+                return false // Asla gösterme
+                
+            case .signalOnly:
+                return selected == .signal // Sadece 'Signal' tabındaysan göster
+                
+            case .everywhere:
+                return true // Her yerde göster
+            }
+        }
 
     var body: some View {
         GeometryReader { geo in
@@ -109,6 +124,8 @@ struct MainTabView: View {
                                     mode = .gaming
                                     selected = .silkroad
                                 }
+                            case .lfaGame:
+                                LFAGame()
                             }
                         case .silkroad:
                             Silkroad()
@@ -257,7 +274,8 @@ struct MainTabView: View {
                         onSelectMineRift: { selectGame(.mineRift) },
                         onSelectPVPArena: { selectGame(.fightArena) },
                         onSelectMergeFall: { selectGame(.mergeFall) },
-                        onSelectMarket: { selectGame(.market) }
+                        onSelectMarket: { selectGame(.market) },
+                        onSelectLFA: { selectGame(.lfaGame) }
                     )
                     .zIndex(200)
                     .offset(
@@ -265,9 +283,11 @@ struct MainTabView: View {
                     )
                 }
             }
-            .overlay(alignment: .bottom) {
-                if !showSwitchMenu && !showGameMenu {
+            .overlay(alignment: lfaPosition.alignment) {
+                if shouldShowLFAButton {
                     LFAButton()
+                        .rotationEffect(lfaPosition.rotation)
+                        .padding(.horizontal)
                         .safeAreaPadding(.bottom)
                         .zIndex(90)
                 }

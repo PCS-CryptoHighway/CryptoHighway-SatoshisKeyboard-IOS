@@ -11,42 +11,56 @@ struct DeleteItemSheet: View {
     @Environment(\.dismiss) private var dismiss
     var title: String
     var description: String
+    var buttonColors: [Color]? = nil
+    var cancelButtonName: String = "Cancel"
+    var cancelAction: (() -> Void)? = nil
     var actionButtonName: String = "Delete"
     var action: () -> Void = {}
     var body: some View {
-        ZStack{
+        ZStack {
             Color.colorSurfaceDark
                 .ignoresSafeArea()
-            
-            VStack{
+
+            VStack {
                 Text(LocalizedStringKey(title))
                     .font(.dmSans(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(24))
-                
+
                 Text(LocalizedStringKey(description))
                     .font(.dmSans(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark)
                     .padding(.top, normalizeHeight(24))
                     .multilineTextAlignment(.center)
-                
-                HStack{
+
+                HStack {
                     Button {
                         //MARK: Cancel
-                        dismiss()
+                        if let cancelAction {
+                            cancelAction()
+                        } else {
+                            dismiss()
+                        }
                     } label: {
-                        Text("Cancel")
+                        Text(cancelButtonName)
                             .font(.dmSans(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))
                             .padding(.horizontal, normalizeHeight(10))
-                            .background(Color.colorSurfaceDark4)
-                            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
+                            .background(
+                                (buttonColors != nil
+                                    && buttonColors!.indices.contains(0))
+                                    ? buttonColors![0]
+                                    : Color.colorSurfaceDark4
+                            )
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: normalize(16))
+                            )
                     }
-                    
+
                     Spacer()
-                    
+
                     Button {
                         //MARK: Delete
                         action()
@@ -57,14 +71,21 @@ struct DeleteItemSheet: View {
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))
                             .padding(.horizontal, normalizeHeight(10))
-                            .background(Color.colorPrimary1)
-                            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
+                            .background(
+                                (buttonColors != nil
+                                    && buttonColors!.indices.contains(1))
+                                    ? buttonColors![1]
+                                    : Color.colorPrimary1
+                            )
+                            .clipShape(
+                                RoundedRectangle(cornerRadius: normalize(16))
+                            )
                     }
 
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
-                
+
             }
         }
         .presentationDetents([.height(normalizeHeight(212))])
@@ -73,12 +94,15 @@ struct DeleteItemSheet: View {
 }
 
 #Preview {
-    ZStack{
+    ZStack {
         Color.colorBackgroundDark
             .ignoresSafeArea()
     }
-    .sheet(isPresented: .constant(true), content: {
-        DeleteItemSheet(title: "Delete Item",description: "Delete Item")
-    })
-   
+    .sheet(
+        isPresented: .constant(true),
+        content: {
+            DeleteItemSheet(title: "Delete Item", description: "Delete Item")
+        }
+    )
+
 }

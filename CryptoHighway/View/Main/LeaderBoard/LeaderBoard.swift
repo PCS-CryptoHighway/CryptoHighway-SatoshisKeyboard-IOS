@@ -32,40 +32,43 @@ struct LeaderBoard: View {
     }
 
     var body: some View {
-        ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
-
-            VStack(spacing: 0) {
-                Header(pageName: "Leaderboard") {
-                    router.pushProfile(from: source)
+        GeometryReader { geo in
+            ZStack {
+                Color.colorBackgroundDark.ignoresSafeArea()
+                
+                VStack(spacing: 0) {
+                    Header(pageName: "Leaderboard") {
+                        router.pushProfile(from: source)
+                    }
+                    
+                    ScoreHeading(leaderBoardButton: true)
+                    
+                    ZStack(alignment: .top) {
+                        // Liste
+                        LeaderBoardListView(module: module)
+                            .padding(.top, normalizeHeight(60))
+                            .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                        
+                        // Filtre bar
+                        LeaderBoardFilterBar(
+                            sourceIsCrypto: (source == .crypto),
+                            period: $period,
+                            module: $module,
+                            silkroadIconVisibility: $silkroadIconVisibility,
+                            cryptoIconVisibility: $cryptoIconVisibility,
+                            onChanged: { applyFilters() }
+                        )
+                    }
+                    
+                    Spacer()
                 }
-
-                ScoreHeading(leaderBoardButton: true)
-
-                ZStack(alignment: .top) {
-                    // Liste
-                    LeaderBoardListView(module: module)
-                        .padding(.top, normalizeHeight(60))
-
-                    // Filtre bar
-                    LeaderBoardFilterBar(
-                        sourceIsCrypto: (source == .crypto),
-                        period: $period,
-                        module: $module,
-                        silkroadIconVisibility: $silkroadIconVisibility,
-                        cryptoIconVisibility: $cryptoIconVisibility,
-                        onChanged: { applyFilters() }
-                    )
-                }
-
-                Spacer()
             }
-        }
-        .onAppear {
-            DispatchQueue.main.async {
-                guard !didBootstrap else { return }
-                didBootstrap = true
-                applyFilters()
+            .onAppear {
+                DispatchQueue.main.async {
+                    guard !didBootstrap else { return }
+                    didBootstrap = true
+                    applyFilters()
+                }
             }
         }
     }

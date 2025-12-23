@@ -14,6 +14,7 @@ struct GameSelectionMenu: View {
     let onSelectPVPArena: () -> Void
     let onSelectMergeFall: () -> Void
     let onSelectMarket: () -> Void
+    let onSelectLFA: () -> Void
 
     private let cardWidth: CGFloat = normalizeWidth(150)
     private let verticalOffset: CGFloat = normalizeHeight(47)
@@ -102,6 +103,28 @@ struct GameSelectionMenu: View {
                         }
                         .overlay(alignment: .trailing) {
                             if selectedGame == .market {
+                                Image("cryptogames")
+                                    .resizable()
+                                    .renderingMode(.template)
+                                    .scaledToFit()
+                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+                                    .foregroundStyle(Color.colorPrimary1)
+                                    .padding(.trailing, normalizeWidth(10))
+                            }
+                        }
+                        
+                        MenuOptionRow(
+                            title: "LFA",
+                            icon: nil,
+                            selected: selectedGame == .lfaGame,
+                        ) {
+                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+                                isPresented = false
+                            }
+                            onSelectLFA()
+                        }
+                        .overlay(alignment: .trailing) {
+                            if selectedGame == .lfaGame {
                                 Image("cryptogames")
                                     .resizable()
                                     .renderingMode(.template)

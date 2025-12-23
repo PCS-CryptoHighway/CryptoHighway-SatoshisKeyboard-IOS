@@ -125,6 +125,8 @@ final class AppCoordinator: Coordinator {
 
         let rootView = RootView()
             .environmentObject(router)
+            .environment(\.locale, LanguageManager.shared.locale)
+            .id(LanguageManager.shared.currentLanguage)
         let hosting = UIHostingController(rootView: rootView)
 
         guard let window = window else { return }
@@ -145,9 +147,9 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlowWithVerifyEmail(email: String) {
         let router = AuthFlowRouter()
-//        router.onSignedIn = { [weak self] in
-//            self?.startMainFlow()
-//        }
+        //        router.onSignedIn = { [weak self] in
+        //            self?.startMainFlow()
+        //        }
 
         // Email verification bilgilerini set et
         router.verifyEmail = email
@@ -161,6 +163,8 @@ final class AppCoordinator: Coordinator {
 
         let rootView = RootView()
             .environmentObject(router)
+            .environment(\.locale, LanguageManager.shared.locale)
+            .id(LanguageManager.shared.currentLanguage)
         let hosting = UIHostingController(rootView: rootView)
 
         guard let window = window else { return }
@@ -190,6 +194,8 @@ final class AppCoordinator: Coordinator {
 
         let rootView = RootView()
             .environmentObject(router)
+            .environment(\.locale, LanguageManager.shared.locale)
+            .id(LanguageManager.shared.currentLanguage)
         let hosting = UIHostingController(rootView: rootView)
 
         guard let window = window else { return }
@@ -205,6 +211,9 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startMainFlow() {
+        let currentLocale = LanguageManager.shared.locale
+        let currentLangCode = LanguageManager.shared.currentLanguage
+
         let router = MainFlowRouter()
         let mainTabView = MainTabView()
             .environmentObject(router)
@@ -224,11 +233,14 @@ final class AppCoordinator: Coordinator {
             .environmentObject(leaderBoardVM)
             .environmentObject(lfaVM)
             .environmentObject(lfaStore)
+            .environment(\.locale, currentLocale)
+            .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)
 
         // MainCoordinator'ı tamamen bypass ediyoruz
         // Çünkü SwiftUI NavigationStack kendi navigation'ını hallediyor
         guard let window = window else { return }
+
         UIView.transition(
             with: window,
             duration: 0.35,
