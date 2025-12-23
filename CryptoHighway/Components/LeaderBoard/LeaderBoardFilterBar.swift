@@ -96,6 +96,11 @@ struct LeaderBoardFilterBar: View {
                     onChanged()
                 }
             ),
+            .init(title: LBModule.lfa.rawValue, action: {
+                module = .lfa
+                silkroadIconVisibility = false
+                onChanged()
+            })
         ]
     }
 

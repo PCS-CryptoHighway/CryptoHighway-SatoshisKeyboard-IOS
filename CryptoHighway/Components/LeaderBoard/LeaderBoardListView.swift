@@ -11,7 +11,7 @@ struct LeaderBoardListView: View {
         case .mineRift:
             return formatMineriftScore(scoreText)
         default:
-            return scoreText
+            return formatToShortNumber(scoreText)
         }
     }
 

@@ -5,6 +5,7 @@
 //  Created by Mahmut Özkan on 6.10.2025.
 //
 
+import Kingfisher
 import SwiftUI
 
 struct OpenMerchant: View {
@@ -18,6 +19,7 @@ struct OpenMerchant: View {
 
     // sonsuz döngüyü önleyen kilit
     @State private var isUpdating = false
+    @State private var isFailed: Bool = false
 
     var body: some View {
         ZStack {
@@ -41,23 +43,26 @@ struct OpenMerchant: View {
                 OpenMerchantTextField(title: "Total", text: $total)
                     .padding(.top, normalizeHeight(20))
 
-                TextField("",
-                          text: $note,
-                          prompt: Text("Add a note for buyer (optional)").foregroundStyle(.colorTextDark))
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.vertical, normalizeHeight(12))
-                    .background(Color.colorSurfaceDark3)
-                    .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(24))
-                
+                TextField(
+                    "",
+                    text: $note,
+                    prompt: Text("Add a note for buyer (optional)")
+                        .foregroundStyle(.colorTextDark)
+                )
+                .font(.dmSans(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.vertical, normalizeHeight(12))
+                .background(Color.colorSurfaceDark3)
+                .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(24))
+
                 actionBar
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.vertical, normalizeHeight(10))
                     .padding(.bottom, normalizeHeight(16))
-                
+
             }
         }
         // Sheet davranışı
@@ -65,24 +70,9 @@ struct OpenMerchant: View {
         .presentationDragIndicator(.visible)
         .endEditingOnDrag()
         .scrollDismissesKeyboard(.interactively)
-
-        // Alt buton barı — klavye açılınca otomatik üstte kalır
-//        .safeAreaInset(edge: .bottom) {
-//            actionBar
-//                .padding(.horizontal, normalizeWidth(16))
-//                .padding(.vertical, normalizeHeight(10))
-//                .overlay(
-//                    Rectangle()
-//                        .fill(Color.colorSurfaceDark)
-//                        .frame(height: 1),
-//                    alignment: .top
-//                )
-//        }
-
-        // Dinamik hesaplamalar
-        .onChange(of: price) { _,_ in recalcFromPriceAndAmount() }
-        .onChange(of: quantity) { _,_ in recalcFromPriceAndAmount() }
-        .onChange(of: total) { _,_ in recalcFromTotalAndAmount() }
+        .onChange(of: price) { _, _ in recalcFromPriceAndAmount() }
+        .onChange(of: quantity) { _, _ in recalcFromPriceAndAmount() }
+        .onChange(of: total) { _, _ in recalcFromTotalAndAmount() }
     }
 
     // MARK: - Parçalar
@@ -95,43 +85,54 @@ struct OpenMerchant: View {
             .padding(.bottom, normalizeHeight(10))
             .overlay(alignment: .bottom) {
                 RoundedRectangle(cornerRadius: 100)
-                    .frame(width: normalizeWidth(170), height: normalizeHeight(1))
+                    .frame(
+                        width: normalizeWidth(170),
+                        height: normalizeHeight(1)
+                    )
                     .foregroundStyle(.colorPrimary1)
             }
     }
 
     private var itemSummary: some View {
         HStack {
-            AsyncImage(url: URL(string: item.imageUrl)) { phase in
-                switch phase {
-                case .empty:
-                    ProgressView()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                case .success(let image):
-                    image
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                        .padding(normalize(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark2)
-                        )
-                        .padding(.leading, normalizeWidth(16))
-                case .failure:
-                    Image("bodies-circle")
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(42), height: normalizeWidth(46))
-                        .padding(normalize(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark)
-                        )
-                        .padding(.leading, normalizeWidth(16))
-                @unknown default:
-                    EmptyView()
-                }
+            if isFailed {
+                Image("bodies-circle")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(
+                        width: normalizeWidth(42),
+                        height: normalizeWidth(46)
+                    )
+                    .padding(normalize(2))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .foregroundStyle(.colorSurfaceDark)
+                    )
+                    .padding(.leading, normalizeWidth(16))
+            } else {
+                KFImage(URL(string: item.imageUrl))
+                    .placeholder {
+                        ProgressView()
+                            .frame(
+                                width: normalizeWidth(30),
+                                height: normalizeWidth(30)
+                            )
+                    }
+                    .onFailure { _ in
+                        isFailed = true
+                    }
+                    .resizable()
+                    .scaledToFit()
+                    .frame(
+                        width: normalizeWidth(30),
+                        height: normalizeWidth(30)
+                    )
+                    .padding(normalize(2))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .foregroundStyle(.colorSurfaceDark2)
+                    )
+                    .padding(.leading, normalizeWidth(16))
             }
 
             VStack(alignment: .leading) {
@@ -183,8 +184,13 @@ struct OpenMerchant: View {
                     .background(Color.colorPrimary1)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
             }
-            .disabled(price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0"))
-            .opacity(price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0") ? 0.5 : 1.0)
+            .disabled(
+                price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0")
+            )
+            .opacity(
+                price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0")
+                    ? 0.5 : 1.0
+            )
         }
     }
 
@@ -214,38 +220,45 @@ struct OpenMerchant: View {
 }
 
 #if DEBUG
-import SwiftUI
+    import SwiftUI
 
-extension UserItem {
-    static var preview: UserItem {
-        .init(
-            id: "preview-1",
-            userId: "aaaaa",
-            itemId: "previewItem-1",
-            quantity: 1,
-            availableQuantity: 5,
-            name: "Ancient Relic",
-            description: "A rare artifact from the old empire.",
-            imageUrl: "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
-            createdAt: "aaaa"
-        )
+    extension UserItem {
+        static var preview: UserItem {
+            .init(
+                id: "preview-1",
+                userId: "aaaaa",
+                itemId: "previewItem-1",
+                quantity: 1,
+                availableQuantity: 5,
+                name: "Ancient Relic",
+                description: "A rare artifact from the old empire.",
+                imageUrl:
+                    "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
+                createdAt: "aaaa"
+            )
+        }
     }
-}
 
-#Preview("OpenMerchant – SafeAreaInset Bar") {
-    @Previewable @State var price = "1000"
-    @Previewable @State var quantity = "1000"
-    @Previewable @State var total = "0"
-    @Previewable @State var note: String = ""
-    @Previewable @State var show = true
-    ZStack{
-        Color.colorSurfaceDark
-            .ignoresSafeArea()
-    }
-    .sheet(isPresented: $show) {
-        OpenMerchant(item: .preview, price: $price,quantity: $quantity, total: $total, note: $note)
+    #Preview("OpenMerchant – SafeAreaInset Bar") {
+        @Previewable @State var price = "1000"
+        @Previewable @State var quantity = "1000"
+        @Previewable @State var total = "0"
+        @Previewable @State var note: String = ""
+        @Previewable @State var show = true
+        ZStack {
+            Color.colorSurfaceDark
+                .ignoresSafeArea()
+        }
+        .sheet(isPresented: $show) {
+            OpenMerchant(
+                item: .preview,
+                price: $price,
+                quantity: $quantity,
+                total: $total,
+                note: $note
+            )
             .preferredColorScheme(.dark)
+        }
+
     }
-  
-}
 #endif

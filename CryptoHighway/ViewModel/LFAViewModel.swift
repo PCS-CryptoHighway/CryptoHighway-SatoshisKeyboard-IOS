@@ -21,6 +21,11 @@ final class LFAViewModel: ObservableObject {
     //MARK: Submit Score States
     @Published var submitScoreLoading: Bool = false
     @Published var submitScoreError: String? = nil
+    
+    //MARK: Get LFA User Stats
+    @Published var lfaUserStatsLoading: Bool = false
+    @Published var lfaUserStatsError: String? = nil
+    @Published var lfaUserStats: LFAStats?
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -113,6 +118,35 @@ final class LFAViewModel: ObservableObject {
                 }
             } receiveValue: { _ in
                 //
+            }
+            .store(in: &cancellables)
+    }
+    
+    func getLFAUserStats(onSuccess: (()->Void)? = nil){
+        lfaUserStatsLoading = true
+        lfaUserStatsError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.getLfaUserStats(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.lfaUserStatsLoading = false
+                self.lfaUserStatsError = nil
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.lfaUserStatsError = appError.localizedDescription
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.lfaUserStats = resp.data
             }
             .store(in: &cancellables)
     }

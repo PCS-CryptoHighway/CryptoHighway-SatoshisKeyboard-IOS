@@ -102,6 +102,7 @@ struct Silkroad: View {
                                 sort: $sort,
                                 selectedItem: $selectedItem
                             )
+                            .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
                         }
                     }
                     Spacer()
@@ -169,7 +170,6 @@ struct Silkroad: View {
                             activeSheet = .openMerchant(item: selected)
                         }
                     }
-                    .presentationDragIndicator(.visible)
                     
                 case .openMerchant(let item):
                     OpenMerchant(
@@ -215,29 +215,32 @@ struct Silkroad: View {
                             }
                         }
                     } else {
-                        BuyItemModal(
-                            bidAskText: $bidAskText,
-                            itemText: item.name,
-                            itemPrice: item.price,
-                            itemCurrency: item.currency,
-                            description: item.description,
-                            note: $note
-                        ) {
-                            if !bidAskText.isEmpty {
-                                storeItemsVM.bidStoreItem(
-                                    id: item.id,
-                                    bid: bidAskText
-                                ) {
-                                    activeSheet = nil
-                                    selectedItem = nil
-                                }
-                            } else {
-                                storeItemsVM.buyStoreItem(id: item.id) {
-                                    activeSheet = nil
+                        NavigationStack{
+                            BuyItemModal(
+                                bidAskText: $bidAskText,
+                                imageUrl: item.imageUrl,
+                                itemText: item.name,
+                                itemPrice: item.price,
+                                itemCurrency: item.currency,
+                                description: item.description,
+                                note: $note
+                            ) {
+                                if !bidAskText.isEmpty {
+                                    storeItemsVM.bidStoreItem(
+                                        id: item.id,
+                                        bid: bidAskText
+                                    ) {
+                                        activeSheet = nil
+                                        selectedItem = nil
+                                    }
+                                } else {
+                                    storeItemsVM.buyStoreItem(id: item.id) {
+                                        activeSheet = nil
+                                    }
                                 }
                             }
+                            .toolbar(.hidden, for: .navigationBar)
                         }
-                        .presentationDragIndicator(.visible)
                     }
                     
                 case .success:

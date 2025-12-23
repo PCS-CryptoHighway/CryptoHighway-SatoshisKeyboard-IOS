@@ -1,0 +1,74 @@
+//
+//  LFASelectionCard.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 22.12.2025.
+//
+
+import SwiftUI
+
+struct LFASelectionCard<T: Hashable>: View {
+    // Component Parametreleri
+    let title: String
+    let options: [T]
+    @Binding var selection: T
+    let titleProvider: (T) -> String
+
+    var body: some View {
+        VStack(spacing: 0) {
+            
+            // BAŞLIK KISMI
+            Text(title)
+                .font(.dmSans(normalize(12), weight: .bold))
+                .foregroundStyle(.colorTextMutedDark2)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.bottom, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(16))
+            
+            // KART VE BUTONLAR KISMI
+            VStack(spacing: 0) {
+                ForEach(options, id: \.self) { option in
+                    Button {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            selection = option
+                        }
+                    } label: {
+                        HStack {
+                            Text(titleProvider(option))
+                                .font(.dmSans(normalize(14), weight: .medium))
+                                .foregroundStyle(
+                                    selection == option ? .colorPrimary1 : .colorTextDark
+                                )
+                            
+                            Spacer()
+                            
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.vertical, normalizeHeight(12))
+                        .background(
+                            selection == option
+                            ? Color.colorPrimary1.opacity(0.15)
+                            : Color.clear
+                        )
+                    }
+                    
+            
+                    if option != options.last {
+                        Rectangle()
+                            .frame(height: 1)
+                            .foregroundStyle(.colorTextMutedDark.opacity(0.2))
+                    }
+                }
+            }
+            .background(Color.colorSurfaceDark)
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .stroke(.colorTextMutedDark.opacity(0.2), lineWidth: normalize(1))
+            )
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .padding(.top, normalizeHeight(16))
+    }
+}
+
