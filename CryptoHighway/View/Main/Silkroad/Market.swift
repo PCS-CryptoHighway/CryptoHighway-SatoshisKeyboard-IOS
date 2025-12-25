@@ -162,6 +162,7 @@ struct Market: View {
                     listContent
                     Spacer()
                 }
+                .padding(.top, normalizeHeight(1))
             }
         }
         .refreshable {

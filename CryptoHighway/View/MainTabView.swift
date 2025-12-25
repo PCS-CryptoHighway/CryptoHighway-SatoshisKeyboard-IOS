@@ -28,6 +28,8 @@ struct MainTabView: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var lfaStore: LFAStore
+    @EnvironmentObject var avatarVM: AvatarViewModel
+    @EnvironmentObject var appInfoVM: AppInfoViewModel
 
     // İki farklı suite
     enum SuiteMode: Equatable { case gaming, crypto }
@@ -55,7 +57,7 @@ struct MainTabView: View {
         var icon: String {
             switch self {
             case .game: return "JoystickIcon"
-            case .silkroad: return "CaretDownFill"
+            case .silkroad: return "cryptohighway2"
             case .signal: return "signals"
             case .cryptohighway: return "cryptohighway2"
             case .cryptomarket: return "ChartBar"
@@ -201,10 +203,10 @@ struct MainTabView: View {
                         }
                     },
                     onLongPressSilkroadCenter: {
-                        withAnimation {
-                            showSwitchMenu = true
-                        }
-                        showGameMenu = false
+//                        withAnimation {
+//                            showSwitchMenu = true
+//                        }
+//                        showGameMenu = false
                     },
                     onLongPressGame: {
                         showGameMenu = true
@@ -253,6 +255,7 @@ struct MainTabView: View {
                 )
                 .zIndex(100)
                 .allowsHitTesting(true)
+                
 
                 if showSwitchMenu {
                     SuiteSwitchMenu(

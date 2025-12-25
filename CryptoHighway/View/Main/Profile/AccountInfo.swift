@@ -11,8 +11,13 @@ struct AccountInfo: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var avatarVM: AvatarViewModel
+    
     @State private var showAccountSwitch = false
     @State private var showDeleteAccountSheet = false
+    @State private var showUpdateAvatar = false
+    @State private var selectedAvatarUrl: String = ""
+    
     var body: some View {
         ZStack {
             Color.colorBackgroundDark
@@ -27,7 +32,9 @@ struct AccountInfo: View {
 
                 VStack {
                     HStack {
-                        EditAvatar()
+                        EditAvatar {
+                            showUpdateAvatar = true
+                        }
                         Text(authVM.user?.username ?? "Unknown")
                             .font(.dmSans(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
@@ -50,21 +57,6 @@ struct AccountInfo: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(16))
 
-                AccountInfoItem(
-                    imageName: "UserCircle",
-                    title: "Verifications",
-                    subtitle: "Verified",
-                    buttonImageName: "CaretRight"
-                )
-                .padding(.top, normalizeHeight(27))
-
-                AccountInfoItem(
-                    imageName: "FingerprintSimple",
-                    title: "Security",
-                    buttonImageName: "CaretRight"
-                )
-                .padding(.top, normalizeHeight(8))
-
                 Spacer()
             }
         }
@@ -85,6 +77,15 @@ struct AccountInfo: View {
                     SessionManager.shared.signOut()
                 }
             }
+        }
+        .sheet(isPresented: $showUpdateAvatar) {
+            AvatarUpdateView(selectedAvatarUrl: $selectedAvatarUrl, action: {
+                authVM.updateAuthUser(avatarUrl: selectedAvatarUrl) {
+                    showUpdateAvatar = false
+                    authVM.getAuthUser(forceRefresh: true)
+                }
+            })
+                .environmentObject(avatarVM)
         }
     }
 }

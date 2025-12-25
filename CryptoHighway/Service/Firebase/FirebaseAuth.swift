@@ -219,4 +219,31 @@ final class FirebaseAuthService {
             }
         }
     }
+    
+    //MARK: Update Password
+    func updatePassword(currentPassword: String, newPassword: String) -> Future<Void, Error> {
+        return Future { promise in
+            guard let user = Auth.auth().currentUser, let email = user.email else {
+                promise(.failure(NSError(domain: "Auth", code: -1, userInfo: [NSLocalizedDescriptionKey: "User not found"])))
+                return
+            }
+            
+            let credantial = EmailAuthProvider.credential(withEmail: email, password: currentPassword)
+            
+            user.reauthenticate(with: credantial) { authResult, error in
+                if let error = error {
+                    promise(.failure(error))
+                    return
+                }
+                
+                user.updatePassword(to: newPassword) { error in
+                    if let error = error {
+                        promise(.failure(error))
+                    }else{
+                        promise(.success(()))
+                    }
+                }
+            }
+        }
+    }
 }

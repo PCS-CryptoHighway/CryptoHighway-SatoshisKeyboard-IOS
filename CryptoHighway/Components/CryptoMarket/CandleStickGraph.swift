@@ -38,10 +38,7 @@ struct PriceLineChart: View {
 
         // Önceden hesapla
         let xLabelFormat: Date.FormatStyle = labelFormat(for: interval)
-        let yFormat: FloatingPointFormatStyle<Double> = priceNumberFormat(
-            min: yMin,
-            max: yMax
-        )
+        
         let ticks: [Date] = fixedTicks(
             start: domainStart,
             end: domainEnd,
@@ -61,13 +58,15 @@ struct PriceLineChart: View {
             } else {
                 Chart {
                     seriesContent(items: items, yMin: yMin, pad: pad)
+                    if let lastItem = items.last {
+                            currentPriceIndicator(symbol: symbol, item: lastItem)
+                        }
                     inspectContent(
                         items: items,
                         isInspecting: isInspecting,
                         hoveredIndex: hoveredIndex,
                         annotationAlignment: annotationAlignment,
                         xLabelFormat: xLabelFormat,
-                        yFormat: yFormat,
                         annPos: annPos
                     )
                 }
@@ -92,8 +91,9 @@ struct PriceLineChart: View {
                         AxisGridLine()
                         AxisTick().foregroundStyle(Color.colorTextDark)
                         if let val: Double = v.as(Double.self) {
-                            AxisValueLabel { Text(val, format: yFormat) }
-                                .foregroundStyle(Color.colorTextDark)
+                            AxisValueLabel { Text(formattedPrice(val))
+                            }
+                                .foregroundStyle(Color.colorTextDark.opacity(0.5))
                                 .font(.caption2)
                         }
                     }
@@ -172,6 +172,38 @@ struct PriceLineChart: View {
 // --- ChartContent helper'ları: (View değil!) ---
 
 @ChartContentBuilder
+private func currentPriceIndicator(
+    symbol: String,
+    item: Candle
+) -> some ChartContent {
+    // 1. Yatay Kesikli Çizgi
+    RuleMark(y: .value("Current Price", item.close))
+        .lineStyle(StrokeStyle(lineWidth: 1, dash: [3, 3]))
+        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+        
+        .annotation(position: .trailing, alignment: .leading) {
+            LivePriceText(
+                symbol: symbol,
+                font: .caption2.bold(),
+                forcedColor: .colorTextDark
+            )
+            .padding(.horizontal, 4)
+            .padding(.vertical, 2)
+            .background(
+                RoundedRectangle(cornerRadius: 4)
+                    .fill(Color.colorSurfaceDark2)
+            )
+        }
+
+    PointMark(
+        x: .value("Time", item.day),
+        y: .value("Close", item.close)
+    )
+    .symbolSize(8)
+    .foregroundStyle(Color.colorTextDark.opacity(0.5 ))
+}
+
+@ChartContentBuilder
 private func seriesContent(
     items: [Candle],
     yMin: Double,
@@ -184,7 +216,7 @@ private func seriesContent(
         )
         .interpolationMethod(.catmullRom)
         .lineStyle(.init(lineWidth: 2))
-        .foregroundStyle(Color.colorPrimary1)
+        .foregroundStyle(Color.colorTextDark)
 
         AreaMark(
             x: .value("Time", item.day),
@@ -195,8 +227,8 @@ private func seriesContent(
         .foregroundStyle(
             LinearGradient(
                 colors: [
-                    Color.colorPrimary1.opacity(0.22),
-                    Color.colorPrimary1.opacity(0.01),
+                    Color.colorTextDark.opacity(0.22),
+                    Color.colorTextDark.opacity(0),
                 ],
                 startPoint: .top,
                 endPoint: .bottom
@@ -212,7 +244,6 @@ private func inspectContent(
     hoveredIndex: Int?,
     annotationAlignment: Alignment,
     xLabelFormat: Date.FormatStyle,
-    yFormat: FloatingPointFormatStyle<Double>,
     annPos: AnnotationPosition
 ) -> some ChartContent {
     if isInspecting, let i = hoveredIndex, i < items.count {
@@ -232,7 +263,7 @@ private func inspectContent(
             VStack(alignment: .leading, spacing: 2) {
                 Text(h.day, format: .dateTime.day().month(.twoDigits).year())  // 12-02-2025
                     .font(.caption).bold()
-                Text(h.close, format: yFormat)  // close
+                Text(formattedPrice(h.close))  // close
                     .font(.caption)
                 Text(
                     "Volume: \(h.volume, format: .number.precision(.fractionLength(0...2)))"
@@ -284,40 +315,56 @@ private struct OverlayGestureView: View {
                             if dragStartTime == nil {
                                 dragStartLocation = drag.startLocation
                             }
-                            
+
                             // Kullanıcı ne kadar süre basılı tutuyor?
-                            let pressDuration = Date().timeIntervalSince(dragStartTime ?? Date())
-                            
+                            let pressDuration = Date().timeIntervalSince(
+                                dragStartTime ?? Date()
+                            )
+
                             // Başlangıçtan ne kadar hareket etti?
                             let totalMovement = sqrt(
-                                pow(drag.location.x - dragStartLocation.x, 2) +
-                                pow(drag.location.y - dragStartLocation.y, 2)
+                                pow(drag.location.x - dragStartLocation.x, 2)
+                                    + pow(
+                                        drag.location.y - dragStartLocation.y,
+                                        2
+                                    )
                             )
-                            
+
                             // Long press koşulu: 0.4+ saniye basılı VE az hareket (<15px)
-                            let isLongPress = pressDuration >= 0.4 && totalMovement < 15
-                            
+                            let isLongPress =
+                                pressDuration >= 0.4 && totalMovement < 15
+
                             if isLongPress || isInspecting {
                                 // === INSPECT MODE ===
                                 if !isInspecting {
                                     isInspecting = true
                                 }
-                                
+
                                 guard plot.contains(drag.location) else {
                                     hoveredIndex = nil
                                     return
                                 }
-                                
-                                if let date: Date = proxy.value(atX: drag.location.x),
-                                   let idx = nearestIndex(to: date, in: items)
+
+                                if let date: Date = proxy.value(
+                                    atX: drag.location.x
+                                ),
+                                    let idx = nearestIndex(to: date, in: items)
                                 {
                                     hoveredIndex = idx
-                                    let xPos = proxy.position(forX: items[idx].day) ?? drag.location.x
-                                    annotationAlignment = (xPos > plot.midX) ? .trailing : .leading
-                                    
-                                    if let yPos = proxy.position(forY: items[idx].close) {
+                                    let xPos =
+                                        proxy.position(forX: items[idx].day)
+                                        ?? drag.location.x
+                                    annotationAlignment =
+                                        (xPos > plot.midX)
+                                        ? .trailing : .leading
+
+                                    if let yPos = proxy.position(
+                                        forY: items[idx].close
+                                    ) {
                                         let isTopHalf = yPos < plot.midY
-                                        onAnnotationPositionChange?(isTopHalf ? .bottom : .top)
+                                        onAnnotationPositionChange?(
+                                            isTopHalf ? .bottom : .top
+                                        )
                                     }
                                 }
                             } else {

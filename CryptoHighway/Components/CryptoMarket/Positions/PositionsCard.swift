@@ -23,7 +23,6 @@ struct PositionsCard: View {
     var closePosition: () -> Void = {}
 
     @State private var isExpanded: Bool = false
-
     @State private var headerTitleColor: Color = .colorTextDark
 
     private var isLoss: Bool {
@@ -45,144 +44,60 @@ struct PositionsCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
+
             headerView
+                .zIndex(2)
 
-            // MARK: - ÜST KISIM (PNL Özeti ve Expand Edilenler)
-            VStack(spacing: normalizeHeight(6)) {
-                ZStack {
+            VStack(spacing: 0) {
 
-                    LivePriceText(symbol: coinName) { newColor in
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            headerTitleColor = newColor
-                        }
-                    }
-                    .onTapGesture {
-                        withAnimation(
-                            .spring(response: 0.35, dampingFraction: 0.8)
-                        ) {
-                            isExpanded.toggle()
-                        }
-                    }
-                    .opacity(isExpanded ? 0.0 : 1.0)
+                pnlSummaryView
+                    .zIndex(1)
 
-                    HStack {
-                        Text(pnlPercentText)
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(pnlPercentColor)
-
-                        Spacer()
-
-                        if isButtonVisible {
-                            Button {
-                                closePosition()
-                            } label: {
-                                Text(pnlValueText)
-                                    .font(.dmSans(normalize(14), weight: .bold))
-                                    .foregroundStyle(pnlPercentColor)
-                            }
-                        } else {
-                            Text(pnlValueText)
-                                .font(.dmSans(normalize(14), weight: .bold))
-                                .foregroundStyle(pnlPercentColor)
-                        }
-
-                    }
-                }
-
-                // GİZLENECEK KISIM 1: Size ve Net Value
                 if isExpanded {
-                    PositionsDataRow(
-                        title: "Size",
-                        value: "$\(formattedPrice(sizeUsd))"
-                    )
-                    PositionsDataRow(
-                        title: "Net Value",
-                        value: "$\(formattedPrice(marginUsd))",
-                        valueColor: .yellow
-                    )
+                    expandedDetailsView
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .zIndex(0)
                 }
             }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(13))
-            .background(cardBackground)
-
-            // MARK: - ALT KISIM (Tamamen Gizlenecek Blok)
-            if isExpanded {
-                VStack(spacing: normalizeHeight(6)) {
-
-                    PositionsDataRow(
-                        title: "Entry Price",
-                        value: "$\(formattedPrice(entryPrice))"
-                    )
-
-                    HStack {
-                        Text("Current Price")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(pnlPercentColor)
-
-                        Spacer()
-
-                        // Dinamik Fiyat Bileşeni
-                        LivePriceText(
-                            symbol: coinName,
-                            font: .dmSans(normalize(12), weight: .medium),
-                            forcedColor: pnlPercentColor
-                        )
-                    }
-
-                    PositionsDataRow(
-                        title: "Liq. Price",
-                        value: "$\(formattedPrice(liquidationPrice))",
-                        valueColor: .colorPrimary2
-                    )
-
-                    if isActioned {
-                        PositionsDataRow(title: "Actioned", value: "")
-                    }
-
-                    if isButtonVisible {
-                        actionButtonsRow
-                    }
-                }
-                .padding(.vertical, normalizeHeight(6))
-                .padding(.leading, normalizeWidth(10))
-                .padding(.trailing, normalizeWidth(13))
-                .background(
-                    Rectangle()
-                        .foregroundStyle(.colorSurfaceDark3)
-                )
-                .transition(.opacity.combined(with: .move(edge: .top)))
-            }
+            .background(
+                Rectangle()
+                    .foregroundStyle(.colorSurfaceDark3)
+            )
+            .clipped()  // Animasyonun taşmasını engeller
+            .contentShape(Rectangle())
         }
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }
 
+    // MARK: - Header View
     private var headerView: some View {
         ZStack {
+            // Sol Taraf: Side (BULL/BEAR) - Tıklanınca açılır/kapanır
             Button {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.8)) {
-                    isExpanded.toggle()
-                }
+                toggleExpand()
             } label: {
                 Text(side)
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(sideColor)
             }
+            .buttonStyle(.plain)
 
+            
             HStack {
+              
                 Text("\(prettySymbol(coinName)) \(leverage)")
                     .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(headerTitleColor)
+                    .animation(
+                        .easeInOut(duration: 0.2),
+                        value: headerTitleColor
+                    )
 
                 Spacer()
 
                 Button {
-                    withAnimation(.spring(response: 0.35, dampingFraction: 0.8))
-                    {
-                        isExpanded.toggle()
-                    }
+                    toggleExpand()
                 } label: {
                     Image("CaretDown")
                         .resizable()
@@ -193,8 +108,11 @@ struct PositionsCard: View {
                         )
                         .foregroundStyle(.colorTextDark)
                         .rotationEffect(.degrees(isExpanded ? 90 : -90))
+                        .frame(width: normalizeWidth(40), alignment: .center)
+                        .contentShape(Rectangle())
                 }
-                .padding(.trailing, normalizeWidth(18))
+                .buttonStyle(.plain)
+                .padding(.trailing, normalizeWidth(4))
             }
         }
         .padding(.vertical, normalizeHeight(6))
@@ -205,6 +123,108 @@ struct PositionsCard: View {
         )
     }
 
+    // MARK: - Summary View (PNL Row)
+    private var pnlSummaryView: some View {
+        ZStack {
+            // KATMAN 1: Tam Ortadaki Yüzde Yazısı
+            Text(pnlPercentText)
+                .font(.dmSans(normalize(14), weight: .bold))
+                .foregroundStyle(pnlPercentColor)
+
+            // KATMAN 2: Sol ve Sağ Taraftaki Elemanlar
+            HStack {
+
+                // SOL: Live Price
+                LivePriceText(symbol: coinName) { newColor in
+                    if headerTitleColor != newColor {
+                        headerTitleColor = newColor
+                    }
+                }
+                .font(.dmSans(normalize(14), weight: .bold))
+                .contentShape(Rectangle())
+                .onTapGesture { toggleExpand() }
+
+                Spacer()
+
+                // SAĞ: PNL Değeri veya Buton
+                if isButtonVisible {
+                    Button {
+                        closePosition()
+                    } label: {
+                        Text(pnlValueText)
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(pnlPercentColor)
+                    }
+                } else {
+                    Text(pnlValueText)
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(pnlPercentColor)
+                }
+            }
+        }
+        .padding(.vertical, normalizeHeight(6))
+        .padding(.leading, normalizeWidth(10))
+        .padding(.trailing, normalizeWidth(13))
+        .background(.colorSurfaceDark3)
+    }
+
+    // MARK: - Expanded Details View
+    private var expandedDetailsView: some View {
+        VStack(spacing: normalizeHeight(6)) {
+
+            // 1. Size & Net Value
+            PositionsDataRow(
+                title: "Size",
+                value: "$\(formattedPrice(sizeUsd))"
+            )
+            PositionsDataRow(
+                title: "Net Value",
+                value: "$\(formattedPrice(marginUsd))",
+                valueColor: .yellow
+            )
+
+            // 2. Entry Price
+            PositionsDataRow(
+                title: "Entry Price",
+                value: "$\(formattedPrice(entryPrice))"
+            )
+
+            // 3. Current Price Row (İstenilen renk eşleşmesi)
+            HStack {
+                Text("Current Price")
+                    .font(.dmSans(normalize(12), weight: .medium))
+                    .foregroundStyle(pnlPercentColor)  // Label rengi PNL rengiyle aynı
+
+                Spacer()
+
+                // Dinamik Fiyat Bileşeni - Rengi PNL rengine zorladık
+                LivePriceText(
+                    symbol: coinName,
+                    font: .dmSans(normalize(12), weight: .medium),
+                    forcedColor: pnlPercentColor
+                )
+            }
+
+            // 4. Liquidation Price
+            PositionsDataRow(
+                title: "Liq. Price",
+                value: "$\(formattedPrice(liquidationPrice))",
+                valueColor: .colorPrimary2
+            )
+
+            if isActioned {
+                PositionsDataRow(title: "Actioned", value: "")
+            }
+
+            if isButtonVisible {
+                actionButtonsRow
+            }
+        }
+        .padding(.bottom, normalizeHeight(12))  // Alt boşluk
+        .padding(.top, normalizeHeight(2))
+        .padding(.horizontal, normalizeWidth(10))
+    }
+
     private var actionButtonsRow: some View {
         ZStack {
             PositionActionButton(title: "TP / SL", isPrimary: false) {
@@ -213,22 +233,19 @@ struct PositionsCard: View {
 
             HStack {
                 Spacer()
-
                 PositionActionButton(title: " Realize PNL ") {
                     closePosition()
                 }
-                .contentShape(Rectangle())
-                .onTapGesture { closePosition() }
             }
         }
-        .padding(.top, normalizeHeight(10))
+        .padding(.top, normalizeHeight(6))
     }
 
-    private var cardBackground: some View {
-        ZStack(alignment: .bottom) {
-            Rectangle()
-                .foregroundStyle(.colorSurfaceDark3)
-
+    private func toggleExpand() {
+        withAnimation(
+            .spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0)
+        ) {
+            isExpanded.toggle()
         }
     }
 }
@@ -236,11 +253,8 @@ struct PositionsCard: View {
 #Preview {
     VStack {
         PositionsCard(isButtonVisible: true)
+            .environmentObject(PriceStore.shared)  // LivePriceText için gerekli olabilir
     }
+    .padding()
     .background(Color.black)
 }
-
-/*
- Current Price label'ı ile pnlPercent aynı renk olacak
- Coin name ile binance current price aynı olacak.
-*/
