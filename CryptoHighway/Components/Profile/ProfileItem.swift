@@ -6,7 +6,9 @@ struct ProfileItem: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
 
-    enum Section { case wallet, tradeAsk, inventory, friends, notifications, none }
+    enum Section {
+        case wallet, tradeAsk, inventory, friends, notifications, none
+    }
 
     var itemImageName: String = "Link"
     var itemTitle: String = "Connect Wallet"
@@ -25,13 +27,17 @@ struct ProfileItem: View {
 
             if isExpanded {
                 sectionView
+                    .transition(.move(edge: .top).combined(with: .opacity))
             }
         }
         .background(
             RoundedRectangle(cornerRadius: normalize(6))
                 .foregroundStyle(.colorSurfaceDark2)
+                .animation(.easeInOut(duration: 0.3), value: isExpanded)
                 .padding(.horizontal, normalizeWidth(16))
         )
+        .clipped()
+        .contentShape(Rectangle())
     }
 
     // MARK: - Header (Nested Button yok!)
@@ -63,14 +69,14 @@ struct ProfileItem: View {
                 }
                 .buttonStyle(.plain)
             }
-            
-            if isExpandable{
+
+            if isExpandable {
                 Button {
-                    withAnimation {
+                    withAnimation(.bouncy) {
                         isExpanded.toggle()
                     }
                 } label: {
-                    Image(isExpanded ? "CaretUp" : "CaretDown")
+                    Image("CaretDown")
                         .resizable()
                         .renderingMode(.template)
                         .frame(
@@ -78,10 +84,11 @@ struct ProfileItem: View {
                             height: normalizeWidth(16)
                         )
                         .foregroundStyle(.colorTextMutedDark2)
+                        .rotationEffect(.degrees(isExpanded ? -180 : 0))
                 }
                 .buttonStyle(.plain)
             }
-            
+
         }
         .padding(.horizontal, normalizeWidth(26))
         .padding(.vertical, normalizeHeight(6))
@@ -106,17 +113,28 @@ struct ProfileItem: View {
 
     // MARK: - Wallet
     private var walletSection: some View {
-        VStack{
-            HStack{
+        VStack {
+            HStack {
                 Text("USD")
-                    .font(.dmSans(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
-                
-                Text("\(formattedPrice(userVM.wallet?.usdBalance ?? "0"))")
-                    .font(.dmSans(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
-                
+                    .font(.dmSans(normalize(16), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
+                Text("\(formatToShortNumber(userVM.wallet?.usdBalance ?? "0"))")
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+            }
+            .padding(.horizontal, normalizeWidth(16))
+
+            HStack {
+                Text("GOLD")
+                    .font(.dmSans(normalize(16), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                Spacer()
+                Text(
+                    "\(formatToShortNumber(userVM.wallet?.goldBalance ?? "0"))"
+                )
+                .font(.dmSans(normalize(16), weight: .bold))
+                .foregroundStyle(.colorTextDark)
             }
             .padding(.horizontal, normalizeWidth(16))
         }
@@ -128,38 +146,38 @@ struct ProfileItem: View {
     private var tradeAskSection: some View {
         VStack(spacing: normalizeHeight(8)) {
             //MARK: CryptoHighway akışı eklendiğinde gelecek.
-//            UnderlineSegmentedImagePicker(
-//                selection: $imageSelectionNumber,
-//                items: imageSelection
-//            )
-                if storeItemsVM.isLoadingUserItemsFirstPage
-                        && storeItemsVM.userStoreItems.isEmpty {
-                    ProgressView().tint(.colorPrimary2)
-                        .padding(.top, normalizeHeight(12))
-                } else if storeItemsVM.userStoreItems.isEmpty {
-                    Text("No Sales Yet!")
-                        .font(.dmSans(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .padding(.top, normalizeHeight(12))
-                } else {
-                    ScrollView(.vertical, showsIndicators: false) {
-                        LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in
-                                TradeItem(
-                                    tradeText:
-                                        "\(item.name)",
-                                    quantity: item.quantity,
-                                    closeTrade: {
-                                        router.pushTrade()
-                                    }
-                                )
-                            }
+            //            UnderlineSegmentedImagePicker(
+            //                selection: $imageSelectionNumber,
+            //                items: imageSelection
+            //            )
+            if storeItemsVM.isLoadingUserItemsFirstPage
+                && storeItemsVM.userStoreItems.isEmpty
+            {
+                ProgressView().tint(.colorPrimary2)
+                    .padding(.top, normalizeHeight(12))
+            } else if storeItemsVM.userStoreItems.isEmpty {
+                Text("No Sales Yet!")
+                    .font(.dmSans(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.top, normalizeHeight(12))
+            } else {
+                ScrollView(.vertical, showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(storeItemsVM.userStoreItems.prefix(3)) { item in
+                            TradeItem(
+                                tradeText:
+                                    "\(item.name)",
+                                quantity: item.quantity,
+                                closeTrade: {
+                                    router.pushTrade()
+                                }
+                            )
                         }
                     }
                 }
-            
+            }
 
-            UnderlineButton(text: "See all"){
+            UnderlineButton(text: "See all") {
                 router.pushTrade()
             }
         }
@@ -191,7 +209,7 @@ struct ProfileItem: View {
                 }
             }
 
-            UnderlineButton(text: "See all"){
+            UnderlineButton(text: "See all") {
                 router.pushInventory()
             }
         }
@@ -225,47 +243,52 @@ struct ProfileItem: View {
                     }
                 }
             }
-            UnderlineButton(text: "See all"){
+            UnderlineButton(text: "See all") {
                 router.pushFriends()
             }
         }
     }
-    
+
     //MARK: - Notifications
     private var notificationsSection: some View {
         VStack(spacing: normalizeHeight(8)) {
-            if userVM.isNotificationsLoading{
+            if userVM.isNotificationsLoading {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
-            }else if userVM.notificationsItems.isEmpty{
-                VStack{
+            } else if userVM.notificationsItems.isEmpty {
+                VStack {
                     Text("No notifications yet")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
-                    
+
                     Text("You will see notifications here when they are any")
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                         .multilineTextAlignment(.center)
                         .padding(.top, normalizeHeight(4))
                 }
-            }else{
-                ScrollView(showsIndicators: false){
-                    LazyVStack(spacing: normalizeHeight(8)){
-                        ForEach(Array(userVM.notificationsItems.prefix(3))){ item in
-                            NotificationsItem(imageName: "Users", notificationName: "Social", title: item.title, description: item.body)
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(Array(userVM.notificationsItems.prefix(3))) {
+                            item in
+                            NotificationsItem(
+                                imageName: "Users",
+                                notificationName: "Social",
+                                title: item.title,
+                                description: item.body
+                            )
                         }
                     }
                 }
             }
-            UnderlineButton(text: "See all"){
+            UnderlineButton(text: "See all") {
                 //MARK: Router
                 router.pushNotificationsScreen()
             }
         }
     }
 }
-
 
 #Preview {
     Profile(source: .gaming)

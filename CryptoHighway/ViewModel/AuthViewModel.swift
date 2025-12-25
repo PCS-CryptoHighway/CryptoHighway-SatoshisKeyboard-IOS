@@ -23,6 +23,10 @@ final class AuthViewModel: ObservableObject {
     @Published var getAuthUserError: String? = nil
     @Published var isGetAuthUserLoading: Bool = false
     @Published var user: AppUser?
+    
+    //MARK: Update Auth User
+    @Published var updateAuthUserLoading: Bool = false
+    @Published var updateAuthUserError: String? = nil
 
     private var cancellables = Set<AnyCancellable>()
     private let auth: FirebaseAuthService
@@ -378,6 +382,54 @@ final class AuthViewModel: ObservableObject {
                 }
             }
         }
+    }
+    
+    //MARK: Update Auth User
+    func updateAuthUser(avatarUrl: String, onSuccess: (()->Void)? = nil){
+        updateAuthUserLoading = true
+        updateAuthUserError = nil
+        
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            self.updateAuthUserError = "User not logged in."
+            return
+        }
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error}
+            .flatMap { token in
+                AuthService.shared.updateAuthUser(avatarUrl: avatarUrl, userId: userId, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.updateAuthUserError = nil
+                self.updateAuthUserLoading = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.updateAuthUserError = appError.localizedDescription
+                }
+            } receiveValue: { _ in
+                //
+            }
+            .store(in: &cancellables)
+    }
+    
+    //MARK: Update Password
+    func updatePassword(current: String, new: String, completion: @escaping (Result<Void, Error>) -> Void){
+        FirebaseAuthService.shared.updatePassword(currentPassword: current, newPassword: new)
+            .receive(on: DispatchQueue.main)
+            .sink { completionResult in
+                if case .failure(let error) = completionResult {
+                    completion(.failure(error))
+                }
+            } receiveValue: { _ in
+                completion(.success(()))
+            }
+            .store(in: &cancellables)
     }
 
 }

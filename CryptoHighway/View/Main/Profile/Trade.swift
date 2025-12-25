@@ -101,14 +101,15 @@ struct Trade: View {
                 DeleteItemSheet(
                     title: "Delete Listing?",
                     description:
-                        "This will remove your listing from the market.\n You can’t undo this action."
-                ) {
-                    storeItemsVM.deleteStoreItem(id: item.id) {
-                        selectedTrade = nil
-                        storeItemsVM.loadFirstPage(forceRefresh: true)
-                        userVM.getUserItems(forceRefresh: true)
+                        "This will remove your listing from the market.\n You can’t undo this action.",
+                    action: {
+                        storeItemsVM.deleteStoreItem(id: item.id) {
+                            selectedTrade = nil
+                            storeItemsVM.loadFirstPage(forceRefresh: true)
+                            userVM.getUserItems(forceRefresh: true)
+                        }
                     }
-                }
+                )
             }
         )
         .onAppear {

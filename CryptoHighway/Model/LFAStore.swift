@@ -136,7 +136,6 @@ class LFAStore: ObservableObject {
     }
     
     func tick(deltaTime: TimeInterval) {
-        let now = Date()
         if items.isEmpty { return }
         
         if cps > 0 {

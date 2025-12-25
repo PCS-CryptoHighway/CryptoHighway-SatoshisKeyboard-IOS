@@ -65,9 +65,9 @@ struct Profile: View {
                         //MARK: Wallet
                         ProfileItem(
                             itemImageName: "Wallet",
-                            itemTitle: "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD",
+                            itemTitle: "\(formattedPrice(userVM.wallet?.btcBalance ?? "0")) BTC",
                             buttonVisible: false,
-                            isExpandable: false,
+                            isExpandable: true,
                             isExpanded: $walletExpanded,
                             section: $walletSection,
                             onTapAction: {

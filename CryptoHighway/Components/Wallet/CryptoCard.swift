@@ -13,9 +13,7 @@ struct CryptoCard: View {
     var coinPrice: String
     var tetherPrice: String
     var PNL: String
-    var averagePrice: String
-    var earnAction: () -> Void = {}
-    var tradeAction: () -> Void = {}
+    
     var body: some View {
         VStack{
             HStack{
@@ -62,58 +60,6 @@ struct CryptoCard: View {
             .padding(.leading, normalizeWidth(50))
             .padding(.trailing, normalizeWidth(26))
             .padding(.top, normalizeHeight(12))
-            
-            HStack{
-                Text("Average Price")
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
-                
-                Spacer()
-                
-                Text(averagePrice)
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
-            }
-            .padding(.leading, normalizeWidth(50))
-            .padding(.trailing, normalizeWidth(26))
-            
-            HStack{
-                Spacer()
-                
-                Button {
-                    //Earn Action
-                    earnAction()
-                } label: {
-                    Text("Earn")
-                        .font(.dmSans(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.vertical, normalizeHeight(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark3)
-                        )
-                }
-                
-                Button {
-                    //Earn Action
-                    tradeAction()
-                } label: {
-                    Text("Trade")
-                        .font(.dmSans(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.vertical, normalizeHeight(2))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark3)
-                        )
-                }
-
-
-            }
-            .padding(.top, normalizeHeight(12))
-            .padding(.trailing, normalizeWidth(26))
         
         }
         .padding(.vertical, normalizeHeight(20))
@@ -134,6 +80,6 @@ struct CryptoCard: View {
     ZStack{
         Color.colorBackgroundDark
             .ignoresSafeArea()
-        CryptoCard(coinSymbol: "PCS", coinName: "PCS", coinPrice: "1234", tetherPrice: "1234", PNL: "%45", averagePrice: "1234")
+        CryptoCard(coinSymbol: "PCS", coinName: "PCS", coinPrice: "1234", tetherPrice: "1234", PNL: "%45")
     }
 }

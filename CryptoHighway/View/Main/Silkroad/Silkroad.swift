@@ -65,7 +65,7 @@ struct Silkroad: View {
                             router.pushProfile(from: .gaming)
                         }
                         ScoreHeading()
-                        
+
                         VStack {
                             PageTitle(
                                 title: "Caravan",
@@ -74,20 +74,20 @@ struct Silkroad: View {
                                     .colorPrimary1,
                                 ]
                             )
-                            
+
                             CaravanSection(
                                 caravanIndex: $caravanIndex,
                                 pcsIndex: $pcsIndex,
                                 usdIndex: $usdIndex
                             )
                             .padding(.top, normalizeHeight(12))
-                            
+
                             PageTitle(
                                 title: "Merchant",
                                 colors: [.colorTextDark]
                             )
                             .padding(.top, normalizeHeight(35))
-                            
+
                             MerchantSearchFilter(
                                 selectedSearchIndex: $selectedSearchIndex,
                                 sort: $sort,
@@ -96,18 +96,22 @@ struct Silkroad: View {
                                 isFocused: $searchFocused
                             )
                             .padding(.horizontal, normalizeWidth(16))
-                            
+
                             MerchantItems(
                                 searchText: $searchText,
                                 sort: $sort,
                                 selectedItem: $selectedItem
                             )
-                            .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                            .padding(
+                                .bottom,
+                                geo.safeAreaInsets.bottom == 0
+                                    ? normalizeHeight(72) : 0
+                            )
                         }
                     }
                     Spacer()
                 }
-                
+
                 FloatingPlusButton(
                     color: .colorPrimary1,
                     action: {
@@ -115,7 +119,10 @@ struct Silkroad: View {
                     }
                 )
                 .padding()
-                .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                .padding(
+                    .bottom,
+                    geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0
+                )
             }
             .onTapGesture {
                 if showSearch {
@@ -170,7 +177,7 @@ struct Silkroad: View {
                             activeSheet = .openMerchant(item: selected)
                         }
                     }
-                    
+
                 case .openMerchant(let item):
                     OpenMerchant(
                         item: item,
@@ -199,23 +206,27 @@ struct Silkroad: View {
                         }
                     )
                     .presentationDragIndicator(.visible)
-                    
+
                 case .itemDetail(let item):
-                    if FirebaseAuthService.shared.currentUser?.uid == item.sellerId
+                    if FirebaseAuthService.shared.currentUser?.uid
+                        == item.sellerId
                     {
                         DeleteItemSheet(
                             title: "Delete Listing?",
                             description:
-                                "This will remove your listing from the market.\n You can’t undo this action."
-                        ) {
-                            storeItemsVM.deleteStoreItem(id: item.id) {
-                                activeSheet = nil
-                                storeItemsVM.loadFirstPage(forceRefresh: true)
-                                userVM.getUserItems(forceRefresh: true)
+                                "This will remove your listing from the market.\n You can’t undo this action.",
+                            action: {
+                                storeItemsVM.deleteStoreItem(id: item.id) {
+                                    activeSheet = nil
+                                    storeItemsVM.loadFirstPage(
+                                        forceRefresh: true
+                                    )
+                                    userVM.getUserItems(forceRefresh: true)
+                                }
                             }
-                        }
+                        )
                     } else {
-                        NavigationStack{
+                        NavigationStack {
                             BuyItemModal(
                                 bidAskText: $bidAskText,
                                 imageUrl: item.imageUrl,
@@ -242,7 +253,7 @@ struct Silkroad: View {
                             .toolbar(.hidden, for: .navigationBar)
                         }
                     }
-                    
+
                 case .success:
                     Image_TextSheet(
                         imageName: "success-2",
@@ -250,7 +261,7 @@ struct Silkroad: View {
                     )
                     .presentationDetents([.height(normalizeHeight(212))])
                     .presentationDragIndicator(.visible)
-                    
+
                 case .insufficientBalance(let item):
                     InsufficientBalanceSheet(
                         itemPrice: item.price,
@@ -258,8 +269,10 @@ struct Silkroad: View {
                         bidAskText: $bidAskText
                     ) {
                         if !bidAskText.isEmpty {
-                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText)
-                            {
+                            storeItemsVM.bidStoreItem(
+                                id: item.id,
+                                bid: bidAskText
+                            ) {
                                 activeSheet = nil
                             }
                         } else {

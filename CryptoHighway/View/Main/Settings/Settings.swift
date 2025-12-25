@@ -11,9 +11,14 @@ struct Settings: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var appInfoVM: AppInfoViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
-    @State private var changeLanguageSheet: Bool = false
-
+    
+    @State private var showChangeLanguageSheet: Bool = false
+    @State private var showNotificationsSheet: Bool = false
+    @State private var showUpdatePasswordSheet: Bool = false
+    @State private var showAppVersion: Bool = false
+    
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -56,14 +61,16 @@ struct Settings: View {
                     ScrollView(showsIndicators: false) {
                         SettingsSectionTitle(title: "General")
 
-                        SettingsSectionItem(title: "Notifications")
+                        SettingsSectionItem(title: "Notifications") {
+                            showNotificationsSheet = true
+                        }
 
                         SettingsSectionItem(
                             title: "Language",
                             subtitle: currentLanguage == "tr"
                                 ? "Türkçe" : "English"
                         ) {
-                            changeLanguageSheet = true
+                            showChangeLanguageSheet = true
                         }
 
                         //                    SettingsSectionItem(
@@ -96,12 +103,9 @@ struct Settings: View {
                         SettingsSectionTitle(title: "Account & Security")
                             .padding(.top, normalizeHeight(16))
 
-                        SettingsSectionItem(
-                            title: "Change email",
-                            subtitle: authVM.email
-                        )
-
-                        SettingsSectionItem(title: "Reset Password")
+                        SettingsSectionItem(title: "Change Password") {
+                            showUpdatePasswordSheet = true
+                        }
 
                         SettingsSectionTitle(title: "Legal & Policies")
                             .padding(.top, normalizeHeight(16))
@@ -112,9 +116,12 @@ struct Settings: View {
                         SettingsSectionTitle(title: "About")
                             .padding(.top, normalizeHeight(16))
 
-                        SettingsSectionItem(title: "App Version")
+                        SettingsSectionItem(title: "App Version") {
+                            appInfoVM.getAppInfo {
+                                showAppVersion = true
+                            }
+                        }
                         SettingsSectionItem(title: "Check for Updates")
-                        SettingsSectionItem(title: "Follow Us")
                             .padding(.bottom, normalizeHeight(12))
 
                     }
@@ -124,7 +131,7 @@ struct Settings: View {
                     Spacer()
                 }
             }
-            .sheet(isPresented: $changeLanguageSheet) {
+            .sheet(isPresented: $showChangeLanguageSheet) {
                 DeleteItemSheet(
                     title: "Change Language",
                     description:
@@ -133,7 +140,7 @@ struct Settings: View {
                     cancelButtonName: "Turkish",
                     cancelAction: {
                         //MARK: Turkish Selection
-                        changeLanguageSheet = false
+                        showChangeLanguageSheet = false
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                             LanguageManager.shared.setLanguage("tr")
                         }
@@ -146,6 +153,17 @@ struct Settings: View {
                     }
                 }
             }
+            .sheet(isPresented: $showNotificationsSheet) {
+                NotificationsSettingsSheet {
+                    showNotificationsSheet = false
+                }
+            }
+            .sheet(isPresented: $showUpdatePasswordSheet) {
+                UpdatePasswordSheet()
+            }
+            .sheet(isPresented: $showAppVersion) {
+                AppVersionSheet()
+            }
         }
     }
 }
@@ -155,4 +173,5 @@ struct Settings: View {
         .environmentObject(UserViewModel())
         .environmentObject(SignalViewModel())
         .environmentObject(AuthViewModel())
+        .environmentObject(AppInfoViewModel())
 }

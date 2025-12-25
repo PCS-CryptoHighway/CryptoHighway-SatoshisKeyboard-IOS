@@ -146,6 +146,7 @@ struct Notifications: View {
                         }
                     }
                     .padding(.top, normalizeHeight(16))
+                    .padding(.bottom, normalizeHeight(60))
                 }
 
                 Spacer()

@@ -54,6 +54,11 @@ struct ResetPasswordRequest: Encodable {
     let resetToken: String
 }
 
+//MARK: Update Auth User
+struct UpdateAuthUserRequest: Encodable {
+    let avatarUrl: String
+}
+
 final class AuthService {
     static let shared = AuthService()
     private let client = APIClient()
@@ -129,5 +134,15 @@ final class AuthService {
             resetToken: resetToken
         )
         return client.send(endpoint, body: body)
+    }
+    
+    func updateAuthUser(avatarUrl: String, userId: String, bearerToken: String) -> AnyPublisher<GetAuthUserResponse, APIError>{
+        let endpoint = Endpoint(path: "users/\(userId)", method: .PUT)
+        let body = UpdateAuthUserRequest(avatarUrl: avatarUrl)
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
 }
