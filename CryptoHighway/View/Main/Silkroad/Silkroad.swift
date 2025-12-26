@@ -247,6 +247,7 @@ struct Silkroad: View {
                                 } else {
                                     storeItemsVM.buyStoreItem(id: item.id) {
                                         activeSheet = nil
+                                        userVM.getUserWallet(forceRefresh: true)
                                     }
                                 }
                             }
