@@ -32,11 +32,12 @@ struct MainTabView: View {
     @EnvironmentObject var appInfoVM: AppInfoViewModel
 
     // İki farklı suite
-    enum SuiteMode: Equatable { case gaming, crypto }
+    enum SuiteMode: Equatable { case gaming, crypto, mineRift, mergeFall, lfaGame, fightArena }
 
     // Game alt seçimleri
     enum GameSelection: String, Equatable {
-        case mineRift, fightArena, mergeFall, market, lfaGame
+//        case mineRift, fightArena, mergeFall, market, lfaGame
+        case market
     }
 
     // Tüm olası tab kimlikleri (6 adet)
@@ -46,7 +47,7 @@ struct MainTabView: View {
 
         var title: String {
             switch self {
-            case .game: return "Game"
+            case .game: return "Market"
             case .silkroad: return "Silkroad"
             case .signal: return "Signal"
             case .cryptohighway: return "CryptoHighway"
@@ -56,7 +57,7 @@ struct MainTabView: View {
 
         var icon: String {
             switch self {
-            case .game: return "JoystickIcon"
+            case .game: return "ChartBar"
             case .silkroad: return "cryptohighway2"
             case .signal: return "signals"
             case .cryptohighway: return "cryptohighway2"
@@ -82,7 +83,11 @@ struct MainTabView: View {
     }
 
     private var currentTabs: [TabID] {
-        mode == .gaming ? gamingTabs : cryptoTabs
+        switch mode{
+        case .gaming: return gamingTabs
+        case .crypto: return cryptoTabs
+        case .lfaGame, .fightArena, .mergeFall, .mineRift: return gamingTabs
+        }
     }
 
     @AppStorage("lfaScreenPosition") private var lfaPosition: ScreenPositionOption = .bottomCenter
@@ -115,19 +120,19 @@ struct MainTabView: View {
                         switch selected {
                         case .game:
                             switch selectedGame {
-                            case .mineRift:
-                                MineRift()
-                            case .fightArena:
-                                FightArena()
-                            case .mergeFall:
-                                MergeFall()
+//                            case .mineRift:
+//                                MineRift()
+//                            case .fightArena:
+//                                FightArena()
+//                            case .mergeFall:
+//                                MergeFall()
                             case .market:
                                 Market {
                                     mode = .gaming
                                     selected = .silkroad
                                 }
-                            case .lfaGame:
-                                LFAGame()
+//                            case .lfaGame:
+//                                LFAGame()
                             }
                         case .silkroad:
                             Silkroad()
@@ -172,8 +177,7 @@ struct MainTabView: View {
                             }
                             return
                         }
-                        let targetTab: TabID =
-                            mode == .gaming ? .silkroad : .cryptohighway
+                        let targetTab: TabID = (mode == .crypto) ? .cryptohighway : .silkroad
 
                         if selected == targetTab {
                             if !router.path.isEmpty {
@@ -203,14 +207,14 @@ struct MainTabView: View {
                         }
                     },
                     onLongPressSilkroadCenter: {
-//                        withAnimation {
-//                            showSwitchMenu = true
-//                        }
-//                        showGameMenu = false
+                        withAnimation {
+                            showSwitchMenu = true
+                        }
+                        showGameMenu = false
                     },
                     onLongPressGame: {
-                        showGameMenu = true
-                        showSwitchMenu = false
+//                        showGameMenu = true
+//                        showSwitchMenu = false
                     },
                     onTapStandard: { tab in
                         showSwitchMenu = false
@@ -261,8 +265,9 @@ struct MainTabView: View {
                     SuiteSwitchMenu(
                         isPresented: $showSwitchMenu,
                         currentMode: mode,
-                        onSelectSilkroad: { onSelectSuiteFromMenu(.gaming) },
-                        onSelectCrypto: { onSelectSuiteFromMenu(.crypto) }
+                        onSelectMode: { newMode in
+                            onSelectSuiteFromMenu(newMode)
+                        }
                     )
                     .zIndex(200)
                     .offset(
@@ -274,11 +279,11 @@ struct MainTabView: View {
                     GameSelectionMenu(
                         isPresented: $showGameMenu,
                         selectedGame: selectedGame,
-                        onSelectMineRift: { selectGame(.mineRift) },
-                        onSelectPVPArena: { selectGame(.fightArena) },
-                        onSelectMergeFall: { selectGame(.mergeFall) },
+//                        onSelectMineRift: { selectGame(.mineRift) },
+//                        onSelectPVPArena: { selectGame(.fightArena) },
+//                        onSelectMergeFall: { selectGame(.mergeFall) },
                         onSelectMarket: { selectGame(.market) },
-                        onSelectLFA: { selectGame(.lfaGame) }
+//                        onSelectLFA: { selectGame(.lfaGame) }
                     )
                     .zIndex(200)
                     .offset(
@@ -319,7 +324,15 @@ struct MainTabView: View {
     private func onSelectSuiteFromMenu(_ newMode: SuiteMode) {
         withAnimation(.easeInOut) {
             mode = newMode
-            selected = (newMode == .gaming) ? .silkroad : .cryptohighway
+            switch newMode {
+            case .crypto:
+                selected = .cryptohighway
+            case .gaming, .fightArena, .lfaGame, .mergeFall, .mineRift:
+                selected = .silkroad
+            }
+            if !router.path.isEmpty{
+                router.path.removeLast(router.path.count)
+            }
             showSwitchMenu = false
         }
     }

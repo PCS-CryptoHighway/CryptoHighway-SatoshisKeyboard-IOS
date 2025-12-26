@@ -1,5 +1,6 @@
 import Foundation
 import Combine
+import SwiftUI
 
 // React Native'deki 'LiveTickerData' karşılığı
 struct TickerData: Equatable {
@@ -11,6 +12,16 @@ struct TickerData: Equatable {
 
 enum PriceDirection {
     case up, down, neutral
+}
+
+extension PriceDirection {
+    var color: Color {
+        switch self {
+        case .up: return .colorPrimary1
+        case .down: return .colorError
+        case .neutral: return .colorTextDark
+        }
+    }
 }
 
 @MainActor

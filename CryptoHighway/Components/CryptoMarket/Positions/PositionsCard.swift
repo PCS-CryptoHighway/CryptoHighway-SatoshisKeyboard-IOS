@@ -23,7 +23,16 @@ struct PositionsCard: View {
     var closePosition: () -> Void = {}
 
     @State private var isExpanded: Bool = false
-    @State private var headerTitleColor: Color = .colorTextDark
+    
+    @ObservedObject private var store = PriceStore.shared
+    
+    private var headerTitleColor: Color {
+        let uppercased = coinName.uppercased()
+        let normalizedSymbol = uppercased.hasSuffix("USDT") ? uppercased : "\(uppercased)USDT"
+        
+        let direction = store.tickers[normalizedSymbol]?.direction ?? .neutral
+        return direction.color
+    }
 
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
@@ -135,11 +144,7 @@ struct PositionsCard: View {
             HStack {
 
                 // SOL: Live Price
-                LivePriceText(symbol: coinName) { newColor in
-                    if headerTitleColor != newColor {
-                        headerTitleColor = newColor
-                    }
-                }
+                LivePriceText(symbol: coinName)
                 .font(.dmSans(normalize(14), weight: .bold))
                 .contentShape(Rectangle())
                 .onTapGesture { toggleExpand() }

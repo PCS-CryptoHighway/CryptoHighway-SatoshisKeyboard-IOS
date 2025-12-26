@@ -43,7 +43,7 @@ enum ScreenPositionOption: String, CaseIterable {
 struct LFAGame: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @AppStorage("lfaScreenPosition") private var selectedScreenPosition: ScreenPositionOption = .bottomCenter
-    @AppStorage("lfaAppearanceMode") private var selectedAppearance: AppearanceOption = .everywhere
+    @AppStorage("lfaAppearanceMode") private var selectedAppearance: AppearanceOption = .signalOnly
     var body: some View {
         let best = lfaVM.lfaUserStats?.best
         let last = lfaVM.lfaUserStats?.last

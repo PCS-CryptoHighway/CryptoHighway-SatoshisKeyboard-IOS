@@ -4,7 +4,6 @@ struct LivePriceText: View {
     let symbol: String
     var font: Font = .dmSans(normalize(14), weight: .bold)
     var forcedColor: Color? = nil
-    var onColorChange: ((Color) -> Void)? = nil
 
     // Global Store'u dinliyoruz
     @ObservedObject private var store = PriceStore.shared
@@ -28,16 +27,6 @@ struct LivePriceText: View {
             .foregroundStyle(forcedColor ?? color(for: direction))
             //            .id(price)
             .transition(.opacity.animation(.easeInOut(duration: 0.2)))
-            .onChange(of: direction) { _, newDirection in
-                DispatchQueue.main.async {
-                    onColorChange?(color(for: newDirection))
-                }
-            }
-            .onAppear {
-                DispatchQueue.main.async {
-                    onColorChange?(color(for: direction))
-                }
-            }
     }
 
     private func color(for direction: PriceDirection) -> Color {

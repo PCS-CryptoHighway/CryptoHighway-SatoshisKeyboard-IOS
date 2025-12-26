@@ -12,8 +12,7 @@ struct SuiteSwitchMenu: View {
     @EnvironmentObject private var userVM: UserViewModel
     @Binding var isPresented: Bool
     let currentMode: MainTabView.SuiteMode
-    let onSelectSilkroad: () -> Void
-    let onSelectCrypto: () -> Void
+    let onSelectMode: (MainTabView.SuiteMode) -> Void
 
     private let cardWidth: CGFloat = normalizeWidth(250)
     private let cardCorner: CGFloat = normalize(12)
@@ -36,7 +35,7 @@ struct SuiteSwitchMenu: View {
                             ) {
                                 isPresented = false
                             }
-                            onSelectSilkroad()
+                            handleSelection(mode: .gaming)
                         }
                         MenuOptionRow(
                             title: "CryptoHighway",
@@ -45,25 +44,49 @@ struct SuiteSwitchMenu: View {
                             //                            lockIcon: (userVM.wallet?.solanaPublicKey?.isEmpty ?? true) ? "LockKey" : nil,
                             selected: currentMode == .crypto
                         ) {
-                            withAnimation(
-                                .spring(response: 0.25, dampingFraction: 0.9)
-                            ) {
-                                isPresented = false
-                            }
-                            //MARK: CryptoHighway akışı eklendiğinde açılacak
-                            //                            if (userVM.wallet?.solanaPublicKey?.isEmpty ?? true){
-                            //                                router.pushConnectSolanaWallet()
-                            //                            }else{
-                            //                                onSelectCrypto()
-                            //                            }
-                            DispatchQueue.main.async {
-                                router.pushMaintenance(
-                                    title: "Coming Soon",
-                                    description:
-                                        "We’re preparing the CryptoHighway experience for you. This feature will be available very soon.\n Thank you for your patience!"
-                                )
-                            }
+                            // handleSelection(mode: .crypto)
 
+                            closeMenu()
+                            pushMaintenance(for: "CryptoHighway")
+                        }
+                        MenuOptionRow(
+                            title: "MergeFall",
+                            icon: nil,
+                            lockIcon: "LockKey",
+                            selected: currentMode == .mergeFall
+                        ) {
+                            handleSelection(mode: .mergeFall)
+                            pushMaintenance(for: "MergeFall")
+                        }
+
+                        MenuOptionRow(
+                            title: "MineRift",
+                            icon: nil,
+                            lockIcon: "LockKey",
+                            selected: currentMode == .mineRift
+                        ) {
+                            handleSelection(mode: .mineRift)
+                            pushMaintenance(for: "MineRift")
+                        }
+
+                        MenuOptionRow(
+                            title: "FightArena",
+                            icon: nil,
+                            lockIcon: "LockKey",
+                            selected: currentMode == .fightArena
+                        ) {
+                            handleSelection(mode: .fightArena)
+                            pushMaintenance(for: "FightArena")
+                        }
+
+                        MenuOptionRow(
+                            title: "LFA",
+                            icon: nil,
+                            lockIcon: "LockKey",
+                            selected: currentMode == .lfaGame
+                        ) {
+                            handleSelection(mode: .lfaGame)
+                            pushMaintenance(for: "LFA")
                         }
                     }
                     .padding(.horizontal, normalizeWidth(14))
@@ -86,4 +109,32 @@ struct SuiteSwitchMenu: View {
             userVM.getUserWallet()
         }
     }
+
+    private func closeMenu() {
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+            isPresented = false
+        }
+    }
+
+    private func handleSelection(mode: MainTabView.SuiteMode) {
+        closeMenu()
+        onSelectMode(mode)  // Ana sayfadaki modu değiştirir
+    }
+
+    private func pushMaintenance(for feature: String) {
+        DispatchQueue.main.async {
+            router.pushMaintenance(
+                title: "Coming Soon",
+                description:
+                    "We’re preparing the \(feature) experience for you. This feature will be available very soon.\n Thank you for your patience!"
+            )
+        }
+    }
 }
+
+//Silkroad
+//CryptoHighway
+//MergeFall
+//MineRift
+//FightArena
+//LFA

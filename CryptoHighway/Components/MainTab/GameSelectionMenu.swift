@@ -10,11 +10,11 @@ import SwiftUI
 struct GameSelectionMenu: View {
     @Binding var isPresented: Bool
     let selectedGame: MainTabView.GameSelection
-    let onSelectMineRift: () -> Void
-    let onSelectPVPArena: () -> Void
-    let onSelectMergeFall: () -> Void
+//    let onSelectMineRift: () -> Void
+//    let onSelectPVPArena: () -> Void
+//    let onSelectMergeFall: () -> Void
     let onSelectMarket: () -> Void
-    let onSelectLFA: () -> Void
+//    let onSelectLFA: () -> Void
 
     private let cardWidth: CGFloat = normalizeWidth(150)
     private let verticalOffset: CGFloat = normalizeHeight(47)
@@ -25,76 +25,76 @@ struct GameSelectionMenu: View {
             VStack(spacing: 0) {
                 VStack(spacing: normalizeHeight(8)) {
                     VStack(spacing: normalizeHeight(6)) {
-                        MenuOptionRow(
-                            title: "MineRift",
-                            icon: nil,
-                            selected: selectedGame == .mineRift,
-                        ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                                isPresented = false
-                            }
-                            onSelectMineRift()
-                        }
-                        .overlay(alignment: .trailing) {
-                            if selectedGame == .mineRift {
-                                Image("cryptogames")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .scaledToFit()
-                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
-                                    .foregroundStyle(Color.colorPrimary1)
-                                    .padding(.trailing, normalizeWidth(10))
-                            }
-                        }
+//                        MenuOptionRow(
+//                            title: "MineRift",
+//                            icon: nil,
+//                            selected: selectedGame == .mineRift,
+//                        ) {
+//                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+//                                isPresented = false
+//                            }
+//                            onSelectMineRift()
+//                        }
+//                        .overlay(alignment: .trailing) {
+//                            if selectedGame == .mineRift {
+//                                Image("cryptogames")
+//                                    .resizable()
+//                                    .renderingMode(.template)
+//                                    .scaledToFit()
+//                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+//                                    .foregroundStyle(Color.colorPrimary1)
+//                                    .padding(.trailing, normalizeWidth(10))
+//                            }
+//                        }
 
-                        MenuOptionRow(
-                            title: "FightArena",
-                            icon: nil,
-                            selected: selectedGame == .fightArena,
-                        ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                                isPresented = false
-                            }
-                            onSelectPVPArena()
-                        }
-                        .overlay(alignment: .trailing) {
-                            if selectedGame == .fightArena {
-                                Image("cryptogames")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .scaledToFit()
-                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
-                                    .foregroundStyle(Color.colorPrimary1)
-                                    .padding(.trailing, normalizeWidth(10))
-                            }
-                        }
-
-                        MenuOptionRow(
-                            title: "MergeFall",
-                            icon: nil,
-                            selected: selectedGame == .mergeFall,
-                        ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                                isPresented = false
-                            }
-                            onSelectMergeFall()
-                        }
-                        .overlay(alignment: .trailing) {
-                            if selectedGame == .mergeFall {
-                                Image("cryptogames")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .scaledToFit()
-                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
-                                    .foregroundStyle(Color.colorPrimary1)
-                                    .padding(.trailing, normalizeWidth(10))
-                            }
-                        }
-                        
+//                        MenuOptionRow(
+//                            title: "FightArena",
+//                            icon: nil,
+//                            selected: selectedGame == .fightArena,
+//                        ) {
+//                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+//                                isPresented = false
+//                            }
+//                            onSelectPVPArena()
+//                        }
+//                        .overlay(alignment: .trailing) {
+//                            if selectedGame == .fightArena {
+//                                Image("cryptogames")
+//                                    .resizable()
+//                                    .renderingMode(.template)
+//                                    .scaledToFit()
+//                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+//                                    .foregroundStyle(Color.colorPrimary1)
+//                                    .padding(.trailing, normalizeWidth(10))
+//                            }
+//                        }
+//
+//                        MenuOptionRow(
+//                            title: "MergeFall",
+//                            icon: nil,
+//                            selected: selectedGame == .mergeFall,
+//                        ) {
+//                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+//                                isPresented = false
+//                            }
+//                            onSelectMergeFall()
+//                        }
+//                        .overlay(alignment: .trailing) {
+//                            if selectedGame == .mergeFall {
+//                                Image("cryptogames")
+//                                    .resizable()
+//                                    .renderingMode(.template)
+//                                    .scaledToFit()
+//                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+//                                    .foregroundStyle(Color.colorPrimary1)
+//                                    .padding(.trailing, normalizeWidth(10))
+//                            }
+//                        }
+//                        
                         MenuOptionRow(
                             title: "Market",
                             icon: nil,
-                            selected: selectedGame == .mergeFall,
+                            selected: selectedGame == .market,
                         ) {
                             withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
                                 isPresented = false
@@ -113,27 +113,27 @@ struct GameSelectionMenu: View {
                             }
                         }
                         
-                        MenuOptionRow(
-                            title: "LFA",
-                            icon: nil,
-                            selected: selectedGame == .lfaGame,
-                        ) {
-                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
-                                isPresented = false
-                            }
-                            onSelectLFA()
-                        }
-                        .overlay(alignment: .trailing) {
-                            if selectedGame == .lfaGame {
-                                Image("cryptogames")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .scaledToFit()
-                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
-                                    .foregroundStyle(Color.colorPrimary1)
-                                    .padding(.trailing, normalizeWidth(10))
-                            }
-                        }
+//                        MenuOptionRow(
+//                            title: "LFA",
+//                            icon: nil,
+//                            selected: selectedGame == .lfaGame,
+//                        ) {
+//                            withAnimation(.spring(response: 0.25, dampingFraction: 0.9)) {
+//                                isPresented = false
+//                            }
+//                            onSelectLFA()
+//                        }
+//                        .overlay(alignment: .trailing) {
+//                            if selectedGame == .lfaGame {
+//                                Image("cryptogames")
+//                                    .resizable()
+//                                    .renderingMode(.template)
+//                                    .scaledToFit()
+//                                    .frame(width: normalizeWidth(20), height: normalizeHeight(22))
+//                                    .foregroundStyle(Color.colorPrimary1)
+//                                    .padding(.trailing, normalizeWidth(10))
+//                            }
+//                        }
                     }
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.bottom, normalizeHeight(12))
