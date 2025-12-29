@@ -214,6 +214,7 @@ extension Silkroad {
             } else {
                 NavigationStack {
                     BuyItemModal(
+                        itemId: item.itemId,
                         bidAskText: $vm.bidAskText,
                         imageUrl: item.imageUrl,
                         itemText: item.name,

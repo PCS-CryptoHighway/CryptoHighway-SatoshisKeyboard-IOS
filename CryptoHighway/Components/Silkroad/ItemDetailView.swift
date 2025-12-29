@@ -12,12 +12,13 @@ struct ItemDetailView: View {
     //MARK: - Properties
     // BuyItemModal'dan gelen veriler
     var imageUrl: String
-    var itemText: String
-    var itemPrice: String
-    var itemCurrency: String
+    var itemName: String
+    var game: String
+    var category: String
     var description: String
     
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var itemsVM: ItemsViewModel
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -74,8 +75,8 @@ struct ItemDetailView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         
                         //MARK: - Title & Price Section
-                        HStack(alignment: .top) {
-                            Text(itemText)
+                        HStack(alignment: .center) {
+                            Text(itemName)
                                 .font(.dmSans(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .multilineTextAlignment(.leading)
@@ -83,11 +84,11 @@ struct ItemDetailView: View {
                             Spacer()
                             
                             VStack(alignment: .trailing) {
-                                Text(formatToShortNumber(itemPrice))
-                                    .font(.dmSans(normalize(24), weight: .bold))
-                                    .foregroundStyle(.colorPrimary1) // Fiyatı vurgulamak için
+                                Text(game)
+                                    .font(.dmSans(normalize(18), weight: .bold))
+                                    .foregroundStyle(.colorPrimary1)
                                 
-                                Text(itemCurrency)
+                                Text(category)
                                     .font(.dmSans(normalize(14), weight: .medium))
                                     .foregroundStyle(.colorTextMutedDark2)
                             }
@@ -128,9 +129,10 @@ struct ItemDetailView: View {
 #Preview {
     ItemDetailView(
         imageUrl: "https://via.placeholder.com/300",
-        itemText: "Ancient Sword of Valor",
-        itemPrice: "5000",
-        itemCurrency: "USDT",
+        itemName: "Ancient Sword of Valor",
+        game: "MineRift",
+        category: "Controller",
         description: "This sword was forged in the fires of the old world. It grants the wielder immense power and agility in combat. Highly durable and sought after by collectors."
     )
+    .environmentObject(ItemsViewModel())
 }

@@ -8,7 +8,7 @@
 import SwiftUI
 import Kingfisher
 
-struct Item: View {
+struct ItemView: View {
     let item: StoreItem
     var ownerItem: Bool = false
     var body: some View {
@@ -101,7 +101,7 @@ extension StoreItem {
    @Previewable @State var ownerItem: Bool = false
     ZStack {
         Color.colorBackgroundDark.ignoresSafeArea()
-        Item(item: .preview, ownerItem: ownerItem)
+        ItemView(item: .preview, ownerItem: ownerItem)
             .padding()
             .onTapGesture {
                 ownerItem.toggle()

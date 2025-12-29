@@ -29,6 +29,7 @@ final class AppCoordinator: Coordinator {
     private let lfaStore = LFAStore()
     private let avatarVM = AvatarViewModel()
     private let appInfoVM = AppInfoViewModel()
+    private let itemsVM = ItemsViewModel()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -237,6 +238,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(lfaStore)
             .environmentObject(avatarVM)
             .environmentObject(appInfoVM)
+            .environmentObject(itemsVM)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)
