@@ -47,7 +47,7 @@ struct MerchantItems: View {
                         Button {
                             selectedItem = item
                         } label: {
-                            Item(
+                            ItemView(
                                 item: item,
                                 ownerItem: FirebaseAuthService.shared
                                     .currentUser?.uid == item.sellerId

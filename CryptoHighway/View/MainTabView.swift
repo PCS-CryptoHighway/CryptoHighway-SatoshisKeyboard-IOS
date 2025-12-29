@@ -30,6 +30,7 @@ struct MainTabView: View {
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var avatarVM: AvatarViewModel
     @EnvironmentObject var appInfoVM: AppInfoViewModel
+    @EnvironmentObject var itemsVM: ItemsViewModel
 
     // İki farklı suite
     enum SuiteMode: Equatable {
@@ -120,7 +121,7 @@ struct MainTabView: View {
             return false  // Asla gösterme
 
         case .signalOnly:
-            return selected == .signal  // Sadece 'Signal' tabındaysan göster
+            return selected == .signal && router.path.isEmpty // Sadece 'Signal' tabındaysan göster
 
         case .everywhere:
             return true  // Her yerde göster

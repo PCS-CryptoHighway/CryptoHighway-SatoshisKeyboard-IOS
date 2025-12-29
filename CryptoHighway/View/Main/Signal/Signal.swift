@@ -101,6 +101,13 @@ extension Signal {
                 )
                 .padding(.top, normalizeHeight(16))
             }
+            
+            if !positionsVM.openSignalPositions.isEmpty {
+                SignalPositionsList(
+                    mode: "MARKET",
+                    onTapPosition: { onOpenMarket() }
+                )
+            }
 
             //MARK: Current Market and Charts
 
@@ -159,13 +166,6 @@ extension Signal {
             )
             .padding(.top, normalizeHeight(56))
             .padding(.horizontal, normalizeWidth(16))
-
-            if !positionsVM.openSignalPositions.isEmpty {
-                SignalPositionsList(
-                    mode: "MARKET",
-                    onTapPosition: { onOpenMarket() }
-                )
-            }
         }
         .padding(.bottom, normalizeHeight(72))
     }
