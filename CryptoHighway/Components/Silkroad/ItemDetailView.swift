@@ -6,19 +6,131 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct ItemDetailView: View {
+    //MARK: - Properties
+    // BuyItemModal'dan gelen veriler
+    var imageUrl: String
+    var itemText: String
+    var itemPrice: String
+    var itemCurrency: String
+    var description: String
+    
+    @Environment(\.dismiss) private var dismiss
+
     var body: some View {
-        ZStack{
+        ZStack(alignment: .top) {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
             
-            Text("Item Detail View")
+            VStack(spacing: 0) {
+                //MARK: - Custom Header
+                HStack {
+                    Button {
+                        dismiss()
+                    } label: {
+                        Image(systemName: "arrow.left")
+                            .resizable()
+                            .aspectRatio(contentMode: .fit)
+                            .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                    
+                    Spacer()
+                    
+                    Text("Item Details")
+                        .font(.dmSans(normalize(16), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    
+                    Spacer()
+                    
+                    // Dengelemek için boş bir view
+                    Color.clear.frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                }
+                .padding(.horizontal, normalizeWidth(20))
+                .padding(.top, normalizeHeight(16))
+                .padding(.bottom, normalizeHeight(20))
+                
+                ScrollView(.vertical, showsIndicators: false) {
+                    VStack(alignment: .center, spacing: 0) {
+                        
+                        //MARK: - Big Image
+                        ZStack {
+                            RoundedRectangle(cornerRadius: normalize(16))
+                                .fill(Color.colorSurfaceDark)
+                                .frame(height: normalizeHeight(300))
+                            
+                            KFImage(URL(string: imageUrl))
+                                .placeholder {
+                                    ProgressView()
+                                        .tint(.colorTextDark)
+                                }
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .frame(maxHeight: normalizeHeight(260))
+                                .padding(normalize(20))
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        
+                        //MARK: - Title & Price Section
+                        HStack(alignment: .top) {
+                            Text(itemText)
+                                .font(.dmSans(normalize(24), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                                .multilineTextAlignment(.leading)
+                            
+                            Spacer()
+                            
+                            VStack(alignment: .trailing) {
+                                Text(formatToShortNumber(itemPrice))
+                                    .font(.dmSans(normalize(24), weight: .bold))
+                                    .foregroundStyle(.colorPrimary1) // Fiyatı vurgulamak için
+                                
+                                Text(itemCurrency)
+                                    .font(.dmSans(normalize(14), weight: .medium))
+                                    .foregroundStyle(.colorTextMutedDark2)
+                            }
+                        }
+                        .padding(.horizontal, normalizeWidth(24))
+                        .padding(.top, normalizeHeight(32))
+                        
+                        //MARK: - Divider
+                        Rectangle()
+                            .fill(Color.colorTextMutedDark2.opacity(0.2))
+                            .frame(height: 1)
+                            .padding(.vertical, normalizeHeight(20))
+                            .padding(.horizontal, normalizeWidth(24))
+                        
+                        //MARK: - Description Section
+                        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                            Text("Description")
+                                .font(.dmSans(normalize(16), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            
+                            Text(description)
+                                .font(.dmSans(normalize(14), weight: .regular))
+                                .foregroundStyle(.colorTextMutedDark2)
+                                .lineSpacing(4)
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, normalizeWidth(24))
+                        .padding(.bottom, normalizeHeight(40))
+                    }
+                }
+            }
         }
+        .navigationBarHidden(true)
     }
-        
 }
 
+// Preview için dummy data
 #Preview {
-    ItemDetailView()
+    ItemDetailView(
+        imageUrl: "https://via.placeholder.com/300",
+        itemText: "Ancient Sword of Valor",
+        itemPrice: "5000",
+        itemCurrency: "USDT",
+        description: "This sword was forged in the fires of the old world. It grants the wielder immense power and agility in combat. Highly durable and sought after by collectors."
+    )
 }

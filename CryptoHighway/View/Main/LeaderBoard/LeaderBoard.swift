@@ -47,7 +47,7 @@ struct LeaderBoard: View {
                         // Liste
                         LeaderBoardListView(module: module)
                             .padding(.top, normalizeHeight(60))
-                            .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                            .padding(.bottom, normalizeHeight(72))
                         
                         // Filtre bar
                         LeaderBoardFilterBar(
@@ -70,6 +70,7 @@ struct LeaderBoard: View {
                     applyFilters()
                 }
             }
+            .ignoresSafeArea(edges: .bottom)
         }
     }
 }

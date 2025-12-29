@@ -25,111 +25,7 @@ struct Settings: View {
                 Color.colorBackgroundDark
                     .ignoresSafeArea()
 
-                VStack(spacing: 0) {
-                    HStack {
-                        Button {
-                            //MARK: Pop Navigate
-                            router.pop()
-                        } label: {
-                            Image("ArrowLeft")
-                                .resizable()
-                                .renderingMode(.template)
-                                .frame(
-                                    width: normalizeWidth(24),
-                                    height: normalizeWidth(24)
-                                )
-                                .foregroundStyle(.colorTextDark)
-                        }
-
-                        Text("Settings")
-                            .font(.dmSans(normalize(22), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-
-                        Spacer()
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.bottom, normalizeHeight(12))
-                    .overlay(alignment: .bottom) {
-                        Rectangle()
-                            .frame(height: normalizeHeight(1))
-                            .foregroundStyle(.colorSurfaceDark)
-                    }
-                    .padding(.top, normalizeHeight(12))
-
-                    ScoreHeading()
-
-                    ScrollView(showsIndicators: false) {
-                        SettingsSectionTitle(title: "General")
-
-                        SettingsSectionItem(title: "Notifications") {
-                            showNotificationsSheet = true
-                        }
-
-                        SettingsSectionItem(
-                            title: "Language",
-                            subtitle: currentLanguage == "tr"
-                                ? "Türkçe" : "English"
-                        ) {
-                            showChangeLanguageSheet = true
-                        }
-
-                        //                    SettingsSectionItem(
-                        //                        title: "Currency Display",
-                        //                        subtitle: "USD"
-                        //                    )
-
-                        //                    SettingsSectionItem(
-                        //                        title: "Payment Currency",
-                        //                        subtitle: "TRY"
-                        //                    )
-
-                        //                    SettingsSectionItem(
-                        //                        title: "Timezone & Chart Settings",
-                        //                        subtitle: "GMT+3"
-                        //                    )
-
-                        //                    SettingsSectionTitle(title: "Appearance & Sound")
-                        //                        .padding(.top, normalizeHeight(16))
-                        //
-                        //                    SettingsSectionItem(title: "Theme", subtitle: "Dark")
-                        //
-                        //                    SettingsSectionItem(
-                        //                        title: "Price Color Preference",
-                        //                        imageName: "ArrowsDownUpColored"
-                        //                    )
-                        //
-                        //                    SettingsSectionItem(title: "Sound", subtitle: "TRY")
-
-                        SettingsSectionTitle(title: "Account & Security")
-                            .padding(.top, normalizeHeight(16))
-
-                        SettingsSectionItem(title: "Change Password") {
-                            showUpdatePasswordSheet = true
-                        }
-
-                        SettingsSectionTitle(title: "Legal & Policies")
-                            .padding(.top, normalizeHeight(16))
-
-                        SettingsSectionItem(title: "Privacy Policy")
-                        SettingsSectionItem(title: "Terms of Use")
-
-                        SettingsSectionTitle(title: "About")
-                            .padding(.top, normalizeHeight(16))
-
-                        SettingsSectionItem(title: "App Version") {
-                            appInfoVM.getAppInfo {
-                                showAppVersion = true
-                            }
-                        }
-                        SettingsSectionItem(title: "Check for Updates")
-                            .padding(.bottom, normalizeHeight(12))
-
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(22))
-
-                    Spacer()
-                }
+                settingsContent(geo: geo)
             }
             .sheet(isPresented: $showChangeLanguageSheet) {
                 DeleteItemSheet(
@@ -174,4 +70,91 @@ struct Settings: View {
         .environmentObject(SignalViewModel())
         .environmentObject(AuthViewModel())
         .environmentObject(AppInfoViewModel())
+}
+
+extension Settings {
+    private func settingsContent(geo: GeometryProxy) -> some View {
+        VStack(spacing: 0) {
+            popNavigate()
+
+            ScoreHeading()
+
+            ScrollView(showsIndicators: false) {
+                SettingsSectionTitle(title: "General")
+
+                SettingsSectionItem(title: "Notifications") {
+                    showNotificationsSheet = true
+                }
+
+                SettingsSectionItem(
+                    title: "Language",
+                    subtitle: currentLanguage == "tr"
+                        ? "Türkçe" : "English"
+                ) {
+                    showChangeLanguageSheet = true
+                }
+
+                SettingsSectionTitle(title: "Account & Security")
+                    .padding(.top, normalizeHeight(16))
+
+                SettingsSectionItem(title: "Change Password") {
+                    showUpdatePasswordSheet = true
+                }
+
+                SettingsSectionTitle(title: "Legal & Policies")
+                    .padding(.top, normalizeHeight(16))
+
+                SettingsSectionItem(title: "Privacy Policy")
+                SettingsSectionItem(title: "Terms of Use")
+
+                SettingsSectionTitle(title: "About")
+                    .padding(.top, normalizeHeight(16))
+
+                SettingsSectionItem(title: "App Version") {
+                    appInfoVM.getAppInfo {
+                        showAppVersion = true
+                    }
+                }
+                SettingsSectionItem(title: "Check for Updates")
+                    .padding(.bottom, normalizeHeight(12))
+
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(22))
+
+            Spacer()
+        }
+    }
+    
+    private func popNavigate()-> some View {
+        HStack {
+            Button {
+                //MARK: Pop Navigate
+                router.pop()
+            } label: {
+                Image("ArrowLeft")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(
+                        width: normalizeWidth(24),
+                        height: normalizeWidth(24)
+                    )
+                    .foregroundStyle(.colorTextDark)
+            }
+
+            Text("Settings")
+                .font(.dmSans(normalize(22), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Spacer()
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.bottom, normalizeHeight(12))
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .frame(height: normalizeHeight(1))
+                .foregroundStyle(.colorSurfaceDark)
+        }
+        .padding(.top, normalizeHeight(12))
+    }
 }

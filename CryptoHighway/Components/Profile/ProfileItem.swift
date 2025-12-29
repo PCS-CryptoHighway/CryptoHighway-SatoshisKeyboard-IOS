@@ -17,7 +17,7 @@ struct ProfileItem: View {
     var onAttach: () -> Void = {}
     var isExpandable: Bool = true
     @Binding var isExpanded: Bool
-    @Binding var section: Section
+    var section: Section
     let imageSelection: [String] = ["CaretDownFill", "cryptohighway"]
     var onTapAction: () -> Void = {}
 
