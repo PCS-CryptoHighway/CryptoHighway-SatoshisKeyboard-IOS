@@ -1,9 +1,14 @@
 import Foundation
 import SwiftUI
 
+@MainActor
 final class MainFlowRouter: ObservableObject {
-    @Published var path = NavigationPath()
+    // MARK: - Properties
+    @Published var path: [Screen] = []
+
     typealias SuiteMode = MainTabView.SuiteMode
+
+    // MARK: - Destinations
     enum Screen: Hashable {
         case profile(source: SuiteMode)
         case accountInfo
@@ -18,79 +23,91 @@ final class MainFlowRouter: ObservableObject {
         case notifications
         case signal
     }
-    func pushProfile(from source: SuiteMode) { path.append(Screen.profile(source: source)) }
-    func pushAccountInfo() { path.append(Screen.accountInfo) }
-    func pushTrade() { path.append(Screen.trade) }
-    func pushWallet() { path.append(Screen.wallet) }
-    func pushInventory() { path.append(Screen.inventory) }
-    func pushFriends() { path.append(Screen.friends) }
-    func pushSettings() { path.append(Screen.settings) }
-    func pushLeaderBoard(from source: SuiteMode) {path.append(Screen.leaderBoard(source: source))}
-    func pushConnectSolanaWallet() {path.append(Screen.connectSolanaWallet)}
-    func pushMaintenance(title: String? = nil, description: String? = nil) { path.append(Screen.maintenance(title: title, description: description)) }
-    func pushNotificationsScreen(){path.append(Screen.notifications)}
-    func pushSignal(){path.append(Screen.signal)}
-    func pop() { if !path.isEmpty { path.removeLast() } }
-    func popToRoot() { path = .init() }
-    
-    
+
+    // MARK: - Navigation Actions
+    func pushProfile(from source: SuiteMode) {
+        path.append(.profile(source: source))
+    }
+
+    func pushAccountInfo() {
+        path.append(.accountInfo)
+    }
+
+    func pushTrade() {
+        path.append(.trade)
+    }
+
+    func pushWallet() {
+        path.append(.wallet)
+    }
+
+    func pushInventory() {
+        path.append(.inventory)
+    }
+
+    func pushFriends() {
+        path.append(.friends)
+    }
+
+    func pushSettings() {
+        path.append(.settings)
+    }
+
+    func pushLeaderBoard(from source: SuiteMode) {
+        path.append(.leaderBoard(source: source))
+    }
+
+    func pushConnectSolanaWallet() {
+        path.append(.connectSolanaWallet)
+    }
+
+    func pushMaintenance(title: String? = nil, description: String? = nil) {
+        path.append(.maintenance(title: title, description: description))
+    }
+
+    func pushNotificationsScreen() {
+        path.append(.notifications)
+    }
+
+    func pushSignal() {
+        path.append(.signal)
+    }
+
+    func pop() {
+        if !path.isEmpty {
+            path.removeLast()
+        }
+    }
+
+    func popToRoot() {
+        path.removeAll()
+    }
+
+    // MARK: - View Builder
     @ViewBuilder
     func destinationView(for screen: Screen) -> some View {
-        switch screen {
-        case .profile(let source):
-            Profile(source: source)
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .accountInfo:
-            AccountInfo()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .wallet:
-            Wallet()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .trade:
-            Trade()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .inventory:
-            Inventory()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .friends:
-            Friends()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .settings:
-            Settings()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .leaderBoard(let source):
-            LeaderBoard(source: source)
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .connectSolanaWallet:
-            ConnectSolanaWallet()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case let .maintenance(title, description):
-            if let title, let description {
-                MaintenanceView(title: title, description: description)
-                    .navigationBarBackButtonHidden()
-                    .interactiveDismissDisabled(false)
-            } else {
-                MaintenanceView()
-                    .navigationBarBackButtonHidden()
-                    .interactiveDismissDisabled(false)
+        Group {
+            switch screen {
+            case .profile(let source): Profile(source: source)
+            case .accountInfo: AccountInfo()
+            case .wallet: Wallet()
+            case .trade: Trade()
+            case .inventory: Inventory()
+            case .friends: Friends()
+            case .settings: Settings()
+            case .leaderBoard(let source): LeaderBoard(source: source)
+            case .connectSolanaWallet: ConnectSolanaWallet()
+            case .maintenance(let title, let description):
+                if let title, let description {
+                    MaintenanceView(title: title, description: description)
+                } else {
+                    MaintenanceView()
+                }
+            case .notifications: Notifications()
+            case .signal: Signal()
             }
-        case .notifications:
-            Notifications()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
-        case .signal:
-            Signal()
-                .navigationBarBackButtonHidden()
-                .interactiveDismissDisabled(false)
         }
+        .navigationBarBackButtonHidden()
+        .interactiveDismissDisabled(false)
     }
 }

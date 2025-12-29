@@ -20,9 +20,15 @@ struct BuyItemModal: View {
                 VStack {
                     HStack {
                         Spacer()
-                        NavigationLink{
-                            ItemDetailView()
-                        }label: {
+                        NavigationLink {
+                            ItemDetailView(
+                                imageUrl: imageUrl,
+                                itemText: itemText,
+                                itemPrice: itemPrice,
+                                itemCurrency: itemCurrency,
+                                description: description
+                            )
+                        } label: {
                             Image("Info")
                                 .resizable()
                                 .renderingMode(.template)
@@ -70,9 +76,12 @@ struct BuyItemModal: View {
                             .font(.dmSans(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 
-                        Text("\(formatToShortNumber(itemPrice))" + " \(itemCurrency)")
-                            .font(.dmSans(normalize(14), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
+                        Text(
+                            "\(formatToShortNumber(itemPrice))"
+                                + " \(itemCurrency)"
+                        )
+                        .font(.dmSans(normalize(14), weight: .regular))
+                        .foregroundStyle(.colorTextDark)
 
                     }
                     .padding(.top, normalizeHeight(8))
@@ -152,4 +161,3 @@ struct BuyItemModal: View {
         }
     }
 }
-

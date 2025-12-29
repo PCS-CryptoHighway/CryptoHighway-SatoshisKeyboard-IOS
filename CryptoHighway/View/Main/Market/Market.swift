@@ -64,7 +64,7 @@ struct Market: View {
                         isLoading: orderVM.isLoadingCreate
                     )
                     .layoutPriority(1)
-                    .padding(.bottom, geo.safeAreaInsets.bottom == 0 ? normalizeHeight(72) : 0)
+                    .padding(.bottom, normalizeHeight(72))
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom)
                 .onChange(of: vm.orderSelection) { _, newSel in
@@ -90,6 +90,7 @@ struct Market: View {
                 }
 
             }
+            .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .onTapGesture { hideKeyboard() }
             .onAppear(perform: handleOnAppear)
