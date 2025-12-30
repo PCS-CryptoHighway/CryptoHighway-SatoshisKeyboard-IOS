@@ -10,7 +10,7 @@ import SwiftUI
 class SilkroadViewModel: ObservableObject {
     //MARK: UI States
     @Published var caravanIndex: Int? = 0
-    @Published var pcsIndex: Int? = 1
+    @Published var goldIndex: Int? = 1
     @Published var usdIndex: Int? = 1
 
     //Merchant Filter States

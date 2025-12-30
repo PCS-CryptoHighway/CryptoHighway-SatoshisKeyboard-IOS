@@ -7,8 +7,9 @@ struct CenteredHScroll<Item, Content: View>: View {
     let itemWidth: CGFloat
     let height: CGFloat
     let spacing: CGFloat
+    var lockTripleView: Bool = true // 3 kart hep tam görünsün
     let content: (Item) -> Content
-    var lockTripleView: Bool = true          // 3 kart hep tam görünsün
+         
 
     // Türetilmişler
     private var containerWidth: CGFloat { 3*itemWidth + 2*spacing }

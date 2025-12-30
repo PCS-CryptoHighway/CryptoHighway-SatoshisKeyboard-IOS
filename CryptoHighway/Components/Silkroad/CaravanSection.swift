@@ -13,7 +13,7 @@ struct CaravanSection: View {
 
     @State private var selectedIndex: Int = 0
     @Binding var caravanIndex: Int?
-    @Binding var pcsIndex: Int?
+    @Binding var goldIndex: Int?
     @Binding var usdIndex: Int?
 
     var items: [String] = ["GOLD", "USD", "Items"]
@@ -29,16 +29,17 @@ struct CaravanSection: View {
         Group {
             if selectedIndex == 0 {
                 CenteredHScroll(
-                    items: caravanTopupsVM.pcs,
-                    index: $pcsIndex,
+                    items: caravanTopupsVM.gold,
+                    index: $goldIndex,
                     itemWidth: normalizeWidth(86),
                     height: normalizeHeight(118),
-                    spacing: normalizeWidth(25)
+                    spacing: normalizeWidth(25),
+                    lockTripleView: true
                 ) { item in
-                    PCSBuyCard(
-                        pcsCount: formatToShortNumber(item.amount),
-                        pcsPrice: item.defaultPrice,
-                        pcsCurrency: item.defaultPriceCurrency
+                    GOLDBuyCard(
+                        goldCount: formatToShortNumber(item.amount),
+                        goldPrice: item.defaultPrice,
+                        goldCurrency: item.defaultPriceCurrency
                     )
                 }
             } else if selectedIndex == 1 {
@@ -47,7 +48,8 @@ struct CaravanSection: View {
                     index: $usdIndex,
                     itemWidth: normalizeWidth(86),
                     height: normalizeHeight(118),
-                    spacing: normalizeWidth(25)
+                    spacing: normalizeWidth(25),
+                    lockTripleView: true
                 ) { item in
                     USDBuyCard(
                         usdCount: formatToShortNumber(item.amount),
