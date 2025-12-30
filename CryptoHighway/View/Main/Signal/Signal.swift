@@ -101,12 +101,23 @@ extension Signal {
                 )
                 .padding(.top, normalizeHeight(16))
             }
-            
+
             if !positionsVM.openSignalPositions.isEmpty {
                 SignalPositionsList(
                     mode: "MARKET",
                     onTapPosition: { onOpenMarket() }
                 )
+            } else {
+                Text("There is no Signal Position")
+                    .font(.dmSans(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(16))
+
+                Text("There are no signal positions yet.")
+                    .font(.dmSans(normalize(14), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.top, normalizeHeight(16))
+                    .padding(.bottom, normalizeHeight(16))
             }
 
             //MARK: Current Market and Charts

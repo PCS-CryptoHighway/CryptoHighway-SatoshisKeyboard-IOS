@@ -107,11 +107,12 @@ struct LeaderBoardFilterBar: View {
     var body: some View {
         HStack(alignment: .top) {
             ExpandablePicker(
-                title: period.rawValue,
+                title: module == .wallet ? "All Times" : period.rawValue,
                 iconName: "Calendar",
                 iconVisibility: $silkroadIconVisibility,
                 options: periodOptions
             )
+            .disabled(module == .wallet)
 
             ExpandablePicker(
                 title: module.rawValue,

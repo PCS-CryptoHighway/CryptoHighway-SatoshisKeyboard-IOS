@@ -21,7 +21,7 @@ struct RankUserScore: View {
         default: return "default_rank"
         }
     }
-    
+
     var body: some View {
         HStack {
             ZStack {
@@ -31,10 +31,9 @@ struct RankUserScore: View {
                     .foregroundStyle(.colorTextDark.opacity(0.7))
             }
 
-            Spacer()
-
             Avatar(imageName: avatarUrl, frame: 30)
-            
+                .padding(.leading, normalizeWidth(70))
+
             Text(username)
                 .font(.dmSans(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)
@@ -56,7 +55,10 @@ struct RankUserScore: View {
     ZStack {
         Color.colorBackgroundDark
             .ignoresSafeArea()
-        RankUserScore()
+        VStack {
+            RankUserScore()
+            RankUserScore(username: "Sefades")
+            RankUserScore(username: "benim")
+        }
     }
-
 }

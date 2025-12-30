@@ -1,84 +1,112 @@
 import SwiftUI
 
-/// Merkeze kilitli, 3 öğe pencere. Oklar 2'şer adım atlar.
-struct CenteredHScroll<Item, Content: View>: View {
+struct CenteredHScroll<Item: Identifiable, Content: View>: View {
     let items: [Item]
-    @Binding var index: Int?                 // ⬅️ Optional olmalı (scrollPosition istiyor)
+    @Binding var index: Int?  // Seçili indeks
+
     let itemWidth: CGFloat
     let height: CGFloat
     let spacing: CGFloat
-    var lockTripleView: Bool = true // 3 kart hep tam görünsün
     let content: (Item) -> Content
-         
 
-    // Türetilmişler
-    private var containerWidth: CGFloat { 3*itemWidth + 2*spacing }
-    private var edgeMargin: CGFloat { (containerWidth - itemWidth) / 2 }
+    private var containerWidth: CGFloat {
+        (3 * itemWidth) + (2 * spacing)
+    }
 
-    private var minIndex: Int { (lockTripleView && items.count >= 3) ? 1 : 0 }
-    private var maxIndex: Int { (lockTripleView && items.count >= 3) ? max(1, items.count - 2) : max(0, items.count - 1) }
-    private var initialIndex: Int { items.count >= 3 ? minIndex : 0 }
-    private var idx: Int { index ?? initialIndex }   // güvenli okuma
+    private var edgeMargin: CGFloat {
+        (containerWidth - itemWidth) / 2
+    }
 
     var body: some View {
-        ZStack {
-            ScrollView(.horizontal, showsIndicators: false) {
-                LazyHStack(spacing: spacing) {
-                    ForEach(items.indices, id: \.self) { i in
-                        content(items[i])
-                            .frame(width: itemWidth, height: height)
-                            .id(i)
+        ScrollViewReader { proxy in
+
+            ZStack {
+
+                ScrollView(.horizontal, showsIndicators: false) {
+                    LazyHStack(spacing: spacing) {
+                        ForEach(Array(items.enumerated()), id: \.element.id) {
+                            i,
+                            item in
+                            content(item)
+                                .frame(width: itemWidth, height: height)
+                                .id(i)
+                        }
                     }
+                    .scrollTargetLayout()
                 }
-                .scrollTargetLayout()
+                .scrollTargetBehavior(.viewAligned)
+                .contentMargins(.horizontal, edgeMargin, for: .scrollContent)
+                .scrollPosition(id: $index, anchor: .center)
+                .frame(width: containerWidth, height: height)
+
+                if items.count > 3 {
+                    Group {
+                        // Sol Ok
+                        if let idx = index, idx > 0 {
+                            Button {
+                                scrollWithArrow(proxy: proxy, to: idx - 2)
+                            } label: {
+                                arrowImage(name: "CaretCircleLeft")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(.leading, -normalizeWidth(40))
+                        }
+
+                        // Sağ Ok
+                        if let idx = index, idx < items.count - 1 {
+                            Button {
+                                scrollWithArrow(proxy: proxy, to: idx + 2)
+                            } label: {
+                                arrowImage(name: "CaretCircleRight")
+                            }
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.trailing, -normalizeWidth(40))
+                        }
+                    }
+                    .zIndex(1)
+                }
             }
             .frame(width: containerWidth, height: height)
-            .scrollTargetBehavior(.viewAligned)
-            .scrollPosition(id: $index, anchor: .center)                 // ⬅️ Artık uyumlu
-            .contentMargins(.horizontal, edgeMargin, for: .scrollContent)
+            .padding(.horizontal, normalizeWidth(40))
             .onAppear {
-                DispatchQueue.main.async {
-                    // İlk konumu animasyonsuz ve geçerli aralığa sabitle
-                    var t = Transaction(); t.disablesAnimations = true
-                    withTransaction(t) {
-                        index = clamp(index ?? initialIndex, minIndex, maxIndex)
-                    }
-                }
+                scrollToInitialPosition(proxy: proxy)
             }
-
-            // Sol ok
-            if idx > minIndex {
-                Button { step(-2) } label: {
-                    Image("CaretCircleLeft")
-                        .resizable().renderingMode(.template)
-                        .frame(width: 32, height: 32)
-                        .foregroundStyle(.colorSurfaceDark4)
-                        .rotationEffect(.degrees(180))
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.leading, 8)
-            }
-
-            // Sağ ok
-            if idx < maxIndex {
-                Button { step(+2) } label: {
-                    Image("CaretCircleRight")
-                        .resizable().renderingMode(.template)
-                        .frame(width: 32, height: 32)
-                        .foregroundStyle(.colorSurfaceDark4)
-                }
-                .frame(maxWidth: .infinity, alignment: .trailing)
-                .padding(.trailing, 8)
+            .onChange(of: items.count) { _, _ in
+                scrollToInitialPosition(proxy: proxy)
             }
         }
     }
 
-    private func step(_ delta: Int) {
-        guard !items.isEmpty else { return }
-        let target = clamp(idx + delta, minIndex, maxIndex)
-        guard target != idx else { return }
-        withAnimation(.easeInOut) { index = target }                     // ⬅️ Optional’a atıyoruz
+    // MARK: - Yardımcılar
+
+    private func scrollWithArrow(proxy: ScrollViewProxy, to targetIndex: Int) {
+        withAnimation {
+            // İndeksi güvenli aralıkta tut (0 ile son eleman arası)
+            let newIndex = max(0, min(items.count - 1, targetIndex))
+            index = newIndex
+            proxy.scrollTo(newIndex, anchor: .center)
+        }
     }
 
-    private func clamp(_ v: Int, _ lo: Int, _ hi: Int) -> Int { max(lo, min(v, hi)) }
+    private func scrollToInitialPosition(proxy: ScrollViewProxy) {
+        if items.count >= 3 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
+                index = 1
+                withAnimation {
+                    proxy.scrollTo(1, anchor: .center)
+                }
+            }
+        } else {
+            index = 0
+        }
+    }
+
+    private func arrowImage(name: String) -> some View {
+        Image(name)
+            .resizable()
+            .renderingMode(.template)
+            .frame(width: 32, height: 32)
+            .foregroundStyle(.colorSurfaceDark4)
+            .rotationEffect(name == "CaretCircleLeft" ? .degrees(180) : .zero)
+    }
 }
