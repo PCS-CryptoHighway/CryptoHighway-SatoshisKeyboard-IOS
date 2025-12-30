@@ -5,19 +5,19 @@
 //  Created by Mahmut Özkan on 07.11.2025.
 //
 
-import Foundation
 import Combine
+import Foundation
 
 enum TopupsCurrencyFilter: Equatable {
     case all
     case usd
-    case pcs
+    case gold
 
     var rawValue: String? {
         switch self {
         case .all: return nil
         case .usd: return "USD"
-        case .pcs: return "PCS"
+        case .gold: return "GOLD"
         }
     }
 }
@@ -27,7 +27,7 @@ final class CaravanTopupsViewModel: ObservableObject {
     // Raw data
     @Published var all: [CaravanTopups] = []
     @Published var usd: [CaravanTopups] = []
-    @Published var pcs: [CaravanTopups] = []
+    @Published var gold: [CaravanTopups] = []
 
     // UI state
     @Published var displayed: [CaravanTopups] = []
@@ -45,21 +45,24 @@ final class CaravanTopupsViewModel: ObservableObject {
         errorMessage = nil
         isLoading = true
 
-        CaravanTopupsRepository.shared.fetchAll(forceRefresh: forceRefresh, prefetchLimit: 100)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isLoading = false
-                if case .failure(let err) = completion {
-                    let appError = ErrorMapper.toAppError(err)
-                    self.errorMessage = appError.localizedMessage
-                }
-            } receiveValue: { [weak self] items in
-                guard let self else { return }
-                self.applyIncoming(items)
-                self.applyFilter(self.selectedFilter)
+        CaravanTopupsRepository.shared.fetchAll(
+            forceRefresh: forceRefresh,
+            prefetchLimit: 100
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isLoading = false
+            if case .failure(let err) = completion {
+                let appError = ErrorMapper.toAppError(err)
+                self.errorMessage = appError.localizedMessage
             }
-            .store(in: &cancellables)
+        } receiveValue: { [weak self] items in
+            guard let self else { return }
+            self.applyIncoming(items)
+            self.applyFilter(self.selectedFilter)
+        }
+        .store(in: &cancellables)
     }
 
     func refresh() {
@@ -74,8 +77,8 @@ final class CaravanTopupsViewModel: ObservableObject {
             displayed = all
         case .usd:
             displayed = usd
-        case .pcs:
-            displayed = pcs
+        case .gold:
+            displayed = gold
         }
     }
 
@@ -85,26 +88,30 @@ final class CaravanTopupsViewModel: ObservableObject {
         errorMessage = nil
         isLoading = true
 
-        CaravanTopupsRepository.shared.fetchByCurrency(currency, forceServerFilter: true, prefetchLimit: 100)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isLoading = false
-                if case .failure(let err) = completion {
-                    let appError = ErrorMapper.toAppError(err)
-                    self.errorMessage = appError.localizedMessage
-                }
-            } receiveValue: { [weak self] list in
-                guard let self else { return }
-                // Server-side USD/PCS döndü; all’ı da güncellemek istersen burada birleştirip dedup edebilirsin.
-                if currency.uppercased() == "USD" {
-                    self.usd = list
-                } else if currency.uppercased() == "PCS" {
-                    self.pcs = list
-                }
-                self.displayed = list
+        CaravanTopupsRepository.shared.fetchByCurrency(
+            currency,
+            forceServerFilter: true,
+            prefetchLimit: 100
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isLoading = false
+            if case .failure(let err) = completion {
+                let appError = ErrorMapper.toAppError(err)
+                self.errorMessage = appError.localizedMessage
             }
-            .store(in: &cancellables)
+        } receiveValue: { [weak self] list in
+            guard let self else { return }
+            // Server-side USD/PCS döndü; all’ı da güncellemek istersen burada birleştirip dedup edebilirsin.
+            if currency.uppercased() == "USD" {
+                self.usd = list
+            } else if currency.uppercased() == "GOLD" {
+                self.gold = list
+            }
+            self.displayed = list
+        }
+        .store(in: &cancellables)
     }
 
     // MARK: - Helpers
@@ -112,6 +119,6 @@ final class CaravanTopupsViewModel: ObservableObject {
     private func applyIncoming(_ items: [CaravanTopups]) {
         all = items
         usd = items.filter { $0.currency.uppercased() == "USD" }
-        pcs = items.filter { $0.currency.uppercased() == "PCS" }
+        gold = items.filter { $0.currency.uppercased() == "GOLD" }
     }
 }

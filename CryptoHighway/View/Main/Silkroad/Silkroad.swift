@@ -102,7 +102,7 @@ extension Silkroad {
                 )
                 CaravanSection(
                     caravanIndex: $vm.caravanIndex,
-                    pcsIndex: $vm.pcsIndex,
+                    goldIndex: $vm.goldIndex,
                     usdIndex: $vm.usdIndex
                 )
                 .padding(.top, normalizeHeight(12))

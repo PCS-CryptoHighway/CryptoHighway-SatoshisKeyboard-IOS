@@ -7,10 +7,10 @@
 
 import SwiftUI
 
-struct PCSBuyCard: View {
-    var pcsCount: String
-    var pcsPrice: String
-    var pcsCurrency: String
+struct GOLDBuyCard: View {
+    var goldCount: String
+    var goldPrice: String
+    var goldCurrency: String
     var body: some View {
         ZStack{
             RoundedRectangle(cornerRadius: normalize(4))
@@ -27,15 +27,16 @@ struct PCSBuyCard: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(4))
                         .frame(width: normalizeWidth(54), height: normalizeHeight(36))
+                        .foregroundStyle(.colorBackgroundDark)
                     
-                    Text(pcsCount)
+                    Text(goldCount)
                         .font(.dmSans(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                     
                 }
                 .offset(y: normalizeHeight(1))
                 
-                Text("\(pcsPrice) \(pcsCurrency)")
+                Text("\(goldPrice) \(goldCurrency)")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .offset(y: normalizeHeight(2))
@@ -56,4 +57,8 @@ struct PCSBuyCard: View {
             }
         }
     }
+}
+
+#Preview{
+    GOLDBuyCard(goldCount: "11", goldPrice: "11", goldCurrency: "USD")
 }
