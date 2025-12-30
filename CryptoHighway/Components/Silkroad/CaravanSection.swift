@@ -33,8 +33,7 @@ struct CaravanSection: View {
                     index: $goldIndex,
                     itemWidth: normalizeWidth(86),
                     height: normalizeHeight(118),
-                    spacing: normalizeWidth(25),
-                    lockTripleView: true
+                    spacing: normalizeWidth(25)
                 ) { item in
                     GOLDBuyCard(
                         goldCount: formatToShortNumber(item.amount),
@@ -48,8 +47,7 @@ struct CaravanSection: View {
                     index: $usdIndex,
                     itemWidth: normalizeWidth(86),
                     height: normalizeHeight(118),
-                    spacing: normalizeWidth(25),
-                    lockTripleView: true
+                    spacing: normalizeWidth(25)
                 ) { item in
                     USDBuyCard(
                         usdCount: formatToShortNumber(item.amount),
