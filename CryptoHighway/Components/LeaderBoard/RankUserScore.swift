@@ -31,7 +31,7 @@ struct RankUserScore: View {
                     .foregroundStyle(.colorTextDark.opacity(0.7))
             }
 
-            Avatar(imageName: avatarUrl, frame: 30)
+            Avatar(imageName: avatarUrl, frame: 30, showBadge: false)
                 .padding(.leading, normalizeWidth(70))
 
             Text(username)

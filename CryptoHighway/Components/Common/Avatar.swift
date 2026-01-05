@@ -11,41 +11,48 @@ import SwiftUI
 struct Avatar: View {
     var imageName: String
     var frame: CGFloat
+    var badgeCount: Int = 0
+    var showBadge: Bool = true
 
     @State private var isFailed: Bool = false
 
     var body: some View {
-        if isFailed {
-            Image("human_1")
-                .resizable()
-                .scaledToFill()
-                .frame(
-                    width: normalizeWidth(frame),
-                    height: normalizeHeight(frame)
-                )
-                .clipShape(Circle())
-        } else {
-            KFImage(URL(string: imageName))
-                .placeholder {
-                    ProgressView()
-                        .frame(
-                            width: normalizeWidth(frame),
-                            height: normalizeWidth(frame)
-                        )
+        
+        ZStack(alignment: .topTrailing) {
+            
+            Group {
+                if isFailed {
+                    Image("human_1")
+                        .resizable()
+                        .scaledToFill()
+                } else {
+                    KFImage(URL(string: imageName))
+                        .placeholder {
+                            ProgressView()
+                                .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+                        }
+                        .onFailure { _ in isFailed = true }
+                        .cacheMemoryOnly()
+                        .fade(duration: 0.25)
+                        .resizable()
+                        .scaledToFill()
                 }
-                .onFailure { _ in
-                    // Hata durumunda
-                    isFailed = true
+            }
+            .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+            .clipShape(Circle())
+
+            if showBadge {
+                if badgeCount > 0 {
+                    Text("\(badgeCount)")
+                        .font(.dmSans(frame * 0.2, weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(5)
+                        .background(.colorError)
+                        .clipShape(Circle())
+                        .offset(x: frame * 0.2, y: -frame * 0.2)
                 }
-                .cacheMemoryOnly()
-                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-                .resizable()
-                .scaledToFill()  // Resmin daireye tam oturması için
-                .frame(
-                    width: normalizeWidth(frame),
-                    height: normalizeWidth(frame)
-                )
-                .clipShape(Circle())
+            }
         }
+        .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
     }
 }

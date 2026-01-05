@@ -224,6 +224,9 @@
 "Current Password" = "Mevcut Şifre";
 "Update Password" = "Şifreyi Güncelle";
 "Enter your current password and choose a new one to update your account security." = "Hesap güvenliğinizi güncellemek için mevcut şifrenizi girin ve yeni bir şifre seçin.";
+"App Information" = "Uygulama Bilgileri";
+"Version" = "Versiyon";
+"Build Number" = "Build Numarası";
 
 //Silkroad View
 "Caravan" = "Karavan";

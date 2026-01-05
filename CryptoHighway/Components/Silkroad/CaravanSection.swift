@@ -35,11 +35,7 @@ struct CaravanSection: View {
                     height: normalizeHeight(118),
                     spacing: normalizeWidth(25)
                 ) { item in
-                    GOLDBuyCard(
-                        goldCount: formatToShortNumber(item.amount),
-                        goldPrice: item.defaultPrice,
-                        goldCurrency: item.defaultPriceCurrency
-                    )
+                    CaravanBuyCard(type: .gold, amount: formatToShortNumber(item.amount), price: item.defaultPrice, currency: item.defaultPriceCurrency)
                 }
             } else if selectedIndex == 1 {
                 CenteredHScroll(
@@ -49,11 +45,7 @@ struct CaravanSection: View {
                     height: normalizeHeight(118),
                     spacing: normalizeWidth(25)
                 ) { item in
-                    USDBuyCard(
-                        usdCount: formatToShortNumber(item.amount),
-                        ucsPrice: item.defaultPrice,
-                        ucsCurrency: item.defaultPriceCurrency
-                    )
+                    CaravanBuyCard(type: .usd, amount: formatToShortNumber(item.amount), price: item.defaultPrice, currency: item.defaultPriceCurrency)
                 }
             } else {
                 CenteredHScroll(
