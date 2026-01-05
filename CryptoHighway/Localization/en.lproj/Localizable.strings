@@ -224,6 +224,9 @@
 "Current Password" = "Current Password";
 "Update Password" = "Update Password";
 "Enter your current password and choose a new one to update your account security." = "Enter your current password and choose a new one to update your account security.";
+"App Information" = "App Information";
+"Version" = "Version";
+"Build Number" = "Build Number";
 
 //Silkroad View
 "Caravan" = "Caravan";

@@ -12,7 +12,7 @@ struct EditAvatar: View {
     var editAction: () -> Void = {}
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 60)
+            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 60, showBadge: false)
             
             Button {
                 //MARK: Edit Button
