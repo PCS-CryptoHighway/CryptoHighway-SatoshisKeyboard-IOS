@@ -25,6 +25,7 @@
 "Apply" = "Uygula";
 "See all" = "Tümünü Gör";
 "Delete Account" = "Hesabı Sil";
+"Save" = "Kaydet";
 
 //Create Account View
 "Create new account" = "Yeni hesap oluştur";
@@ -175,6 +176,7 @@
 "Loading more..." = "Daha fazlası yükleniyor...";
 "Retry loading more" = "Daha fazlasını yüklemeyi yeniden dene";
 "No Requests Yet!" = "Henüz İstek Yok!";
+"No Sales Yet!" = "Henüz Satış Yok!";
 
 //Wallet View
 "Est. Total Value" = "Toplam Değer";
@@ -184,6 +186,7 @@
 "Settings" = "Ayarlar";
 "General" = "Genel";
 "Language" = "Dil";
+"Turkish" = "Türkçe";
 "Currency Display" = "Para Birimi";
 "Payment Currency" = "Ödeme Birimi";
 "Timezone & Chart Settings" = "Saat Dilimi ve Grafik Ayarları";
@@ -210,6 +213,17 @@
 "Check for Updates" = "Güncellemeleri Kontrol Et";
 "Follow Us" = "Bizi Takip Et";
 "Change Password" = "Şifreni Değiştir";
+"Change Language" = "Dil Değiştir";
+"You can change the language to English or Turkish." = "Dili İngilizce veya Türkçe olarak değiştirebilirsiniz.";
+"Legal & Policies" = "Yasal & Politikalar";
+"Notification Settings" = "Bildirim Ayarları";
+"Push Notifications" = "Anlık Bildirimler";
+"Enable or disable push notifications" = "Anlık bildirimleri etkinleştir ya da devre dışı bırak";
+"Notification Topics" = "Bildirim Konuları";
+"Select which types of notifications you want to receive" = "Hangi bildirim türlerini almak istediğinizi seçin";
+"Current Password" = "Mevcut Şifre";
+"Update Password" = "Şifreyi Güncelle";
+"Enter your current password and choose a new one to update your account security." = "Hesap güvenliğinizi güncellemek için mevcut şifrenizi girin ve yeni bir şifre seçin.";
 
 //Silkroad View
 "Caravan" = "Karavan";
