@@ -22,6 +22,7 @@ struct Silkroad: View {
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var gamesVM: GamesViewModel
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -83,6 +84,7 @@ struct Silkroad: View {
         .environmentObject(SignalViewModel())
         .environmentObject(LFAViewModel())
         .environmentObject(LFAStore())
+        .environmentObject(GamesViewModel())
 }
 
 extension Silkroad {
@@ -112,6 +114,7 @@ extension Silkroad {
                     .padding(.top, normalizeHeight(35))
 
                 MerchantSearchFilter(
+                    games: gamesVM.games,
                     selectedSearchIndex: $vm.selectedSearchIndex,
                     sort: $vm.sort,
                     showSearch: $vm.showSearch,
@@ -121,6 +124,8 @@ extension Silkroad {
                 .padding(.horizontal, normalizeWidth(16))
 
                 MerchantItems(
+                    games: gamesVM.games,
+                    selectedSearchIndex: $vm.selectedSearchIndex,
                     searchText: $vm.searchText,
                     sort: $vm.sort,
                     selectedItem: $vm.selectedItem
@@ -147,6 +152,7 @@ extension Silkroad {
             vm.caravanIndex = 0
             storeItemsVM.gameId = vm.gameIdForCurrentIndex()
             storeItemsVM.loadFirstPage(forceRefresh: true)
+            gamesVM.loadFirstPage(forceRefresh: true)
         }
     }
 

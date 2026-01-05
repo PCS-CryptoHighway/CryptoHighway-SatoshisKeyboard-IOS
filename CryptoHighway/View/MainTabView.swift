@@ -31,6 +31,7 @@ struct MainTabView: View {
     @EnvironmentObject var avatarVM: AvatarViewModel
     @EnvironmentObject var appInfoVM: AppInfoViewModel
     @EnvironmentObject var itemsVM: ItemsViewModel
+    @EnvironmentObject var gamesVM: GamesViewModel
 
     // İki farklı suite
     enum SuiteMode: Equatable {
