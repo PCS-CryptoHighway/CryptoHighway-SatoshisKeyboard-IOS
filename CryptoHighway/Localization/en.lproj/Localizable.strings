@@ -25,6 +25,7 @@
 "Apply" = "Apply";
 "See all" = "See All";
 "Delete Account" = "Delete Account";
+"Save" = "Save";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -175,6 +176,7 @@
 "Loading more..." = "Loading more...";
 "Retry loading more" = "Retry loading more";
 "No Requests Yet!" = "No Requests Yet!";
+"No Sales Yet!" = "No Sales Yet!";
 
 //Wallet View
 "Est. Total Value" = "Est. Total Value";
@@ -183,7 +185,8 @@
 //Settings View
 "Settings" = "Settings";
 "General" = "General";
-"Language" = "English";
+"Language" = "Language";
+"Turkish" = "Turkish";
 "Currency Display" = "Currency Display";
 "Payment Currency" = "Payment Currency";
 "Timezone & Chart Settings" = "Timezone & Chart Settings";
@@ -210,6 +213,17 @@
 "Check for Updates" = "Check for Updates";
 "Follow Us" = "Follow Us";
 "Change Password" = "Change Password";
+"Change Language" = "Change Language";
+"You can change the language to English or Turkish." = "You can change the language to English or Turkish.";
+"Legal & Policies" = "Legal & Policies";
+"Notification Settings" = "Notification Settings";
+"Push Notifications" = "Push Notifications";
+"Enable or disable push notifications" = "Enable or disable push notifications";
+"Notification Topics" = "Notification Topics";
+"Select which types of notifications you want to receive" = "Select which types of notifications you want to receive";
+"Current Password" = "Current Password";
+"Update Password" = "Update Password";
+"Enter your current password and choose a new one to update your account security." = "Enter your current password and choose a new one to update your account security.";
 
 //Silkroad View
 "Caravan" = "Caravan";
