@@ -8,15 +8,17 @@
 import SwiftUI
 
 struct MerchantSearchFilter: View {
+    var games: [GameModel]
+
     @Binding var selectedSearchIndex: Int
     @Binding var sort: String
     @Binding var showSearch: Bool
     @Binding var searchText: String
     @FocusState.Binding var isFocused: Bool
-    
+
     var body: some View {
         HStack(spacing: normalizeWidth(4)) {
-            
+
             // MARK: - Scrollable Content (Filters or Search Field)
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(4)) {
@@ -27,16 +29,19 @@ struct MerchantSearchFilter: View {
                                 withAnimation {
                                     showSearch = false
                                     isFocused = false
-                                    searchText = "" // Optional: Clear text on close
+                                    searchText = ""  // Optional: Clear text on close
                                 }
                             } label: {
                                 Image("MagnifyingGlass")
                                     .resizable()
                                     .renderingMode(.template)
-                                    .frame(width: normalizeWidth(20), height: normalizeWidth(20))
+                                    .frame(
+                                        width: normalizeWidth(20),
+                                        height: normalizeWidth(20)
+                                    )
                                     .foregroundStyle(.colorTextMutedDark)
                             }
-                            
+
                             TextField(
                                 "",
                                 text: $searchText,
@@ -57,19 +62,28 @@ struct MerchantSearchFilter: View {
                         )
                     } else {
                         // Filter Buttons
-                        ForEach(0..<4) { i in
-                            let titles = ["All", "MineRift", "FightArena", "MergeFall"]
+                        ForEach(0..<(games.count + 1), id: \.self) { i in
                             Button(action: {
                                 selectedSearchIndex = i
                             }) {
                                 ZStack {
                                     RoundedRectangle(cornerRadius: normalize(4))
-                                        .frame(width: normalizeWidth(72), height: normalizeHeight(24))
+                                        .frame(
+                                            width: normalizeWidth(72),
+                                            height: normalizeHeight(24)
+                                        )
                                         .foregroundStyle(.colorSurfaceDark)
-                                    
-                                    Text(LocalizedStringKey(titles[i]))
-                                        .font(.dmSans(normalize(12), weight: selectedSearchIndex == i ? .bold : .regular))
+
+                                    Text(i == 0 ? "All" : games[i - 1].name)
+                                        .font(
+                                            .dmSans(
+                                                normalize(12),
+                                                weight: selectedSearchIndex == i
+                                                    ? .bold : .regular
+                                            )
+                                        )
                                         .foregroundStyle(.colorTextDark)
+                                        .lineLimit(1)
                                 }
                             }
                             .buttonStyle(PlainButtonStyle())
@@ -77,10 +91,10 @@ struct MerchantSearchFilter: View {
                     }
                 }
             }
-            
+
             // MARK: - Fixed Buttons (Search Toggle & Sort)
             // These stay visible and fixed on the right side
-            
+
             if !showSearch {
                 // Search Toggle Button
                 Button {
@@ -92,12 +106,15 @@ struct MerchantSearchFilter: View {
                     Image("MagnifyingGlass")
                         .resizable()
                         .renderingMode(.template)
-                        .frame(width: normalizeWidth(22), height: normalizeWidth(22))
+                        .frame(
+                            width: normalizeWidth(22),
+                            height: normalizeWidth(22)
+                        )
                         .foregroundStyle(.colorTextDark)
                         .padding(.leading, normalizeWidth(2))
                 }
             }
-            
+
             // Sort Button
             Button {
                 if sort == "asc" {
@@ -109,7 +126,10 @@ struct MerchantSearchFilter: View {
                 Image(sort == "asc" ? "ArrowsDownUp" : "ArrowsDownUp2")
                     .resizable()
                     .renderingMode(.template)
-                    .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                    .frame(
+                        width: normalizeWidth(24),
+                        height: normalizeWidth(24)
+                    )
                     .foregroundStyle(.colorTextDark)
                     .padding(.leading, normalizeWidth(6))
             }

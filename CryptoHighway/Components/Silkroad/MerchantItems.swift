@@ -9,6 +9,8 @@ import SwiftUI
 
 struct MerchantItems: View {
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    var games: [GameModel]
+    @Binding var selectedSearchIndex: Int
     @Binding var searchText: String
     @Binding var sort: String
     @Binding var selectedItem: StoreItem?
@@ -30,7 +32,7 @@ struct MerchantItems: View {
                         .multilineTextAlignment(.center)
 
                     Button("Retry") {
-                        storeItemsVM.loadFirstPage(forceRefresh: true)
+                        updateFilterAndLoad(force: true)
                     }
                     .font(.dmSans(normalize(14), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
@@ -55,7 +57,8 @@ struct MerchantItems: View {
                         }
                         .onAppear {
                             DispatchQueue.main.async {
-                                if item.id == storeItemsVM.items.suffix(3).first?.id
+                                if item.id
+                                    == storeItemsVM.items.suffix(3).first?.id
                                 {
                                     storeItemsVM.loadMore()
                                 }
@@ -81,14 +84,11 @@ struct MerchantItems: View {
             }
         }
         .refreshable {
-            // Pull-to-refresh
-            storeItemsVM.refresh()
+            updateFilterAndLoad(force: true)
         }
         .onAppear {
             DispatchQueue.main.async {
-                storeItemsVM.searchText = searchText.isEmpty ? nil : searchText
-                storeItemsVM.sort = sort.isEmpty ? nil : sort
-                storeItemsVM.loadFirstPage()
+                updateFilterAndLoad()
             }
         }
         .onChange(of: searchText) { oldValue, newValue in
@@ -99,6 +99,36 @@ struct MerchantItems: View {
         .onChange(of: sort) { oldValue, newValue in
             storeItemsVM.sort = newValue.isEmpty ? nil : newValue
             storeItemsVM.refresh()
+        }
+        .onChange(of: selectedSearchIndex) { oldValue, newValue in
+            updateFilterAndLoad()
+        }
+        .onChange(of: games.count) { oldValue, newValue in
+            if selectedSearchIndex > 0 {
+                updateFilterAndLoad()
+            }
+        }
+    }
+
+    private func updateFilterAndLoad(force: Bool = false) {
+        storeItemsVM.searchText = searchText.isEmpty ? nil : searchText
+        storeItemsVM.sort = sort.isEmpty ? nil : sort
+
+        // GAME ID BELİRLEME MANTIĞI
+        // Index 0 -> "All" -> gameId = nil
+        // Index 1 -> games[0]
+        if selectedSearchIndex == 0 {
+            storeItemsVM.gameId = nil
+        } else if selectedSearchIndex - 1 < games.count {
+            storeItemsVM.gameId = games[selectedSearchIndex - 1].id
+        } else {
+            storeItemsVM.gameId = nil
+        }
+
+        if force {
+            storeItemsVM.refresh()
+        } else {
+            storeItemsVM.loadFirstPage()
         }
     }
 }

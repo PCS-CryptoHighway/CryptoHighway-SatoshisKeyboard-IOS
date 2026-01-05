@@ -30,6 +30,7 @@ final class AppCoordinator: Coordinator {
     private let avatarVM = AvatarViewModel()
     private let appInfoVM = AppInfoViewModel()
     private let itemsVM = ItemsViewModel()
+    private let gamesVM = GamesViewModel()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -239,6 +240,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(avatarVM)
             .environmentObject(appInfoVM)
             .environmentObject(itemsVM)
+            .environmentObject(gamesVM)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)
