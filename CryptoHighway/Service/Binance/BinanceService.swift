@@ -17,6 +17,7 @@ public struct Candle: Identifiable, Equatable {
 }
 
 public struct Ticker24h: Decodable {
+    public let symbol: String
     public let lastPrice: String
     public let priceChange: String
     public let priceChangePercent: String
@@ -76,43 +77,59 @@ public final class BinanceService {
         var queryItems = [
             URLQueryItem(name: "symbol", value: symbol),
             URLQueryItem(name: "interval", value: interval),
-            URLQueryItem(name: "limit", value: "\(limit)")
+            URLQueryItem(name: "limit", value: "\(limit)"),
         ]
-        if let s = startTime { queryItems.append(URLQueryItem(name: "startTime", value: "\(s)")) }
-        if let e = endTime   { queryItems.append(URLQueryItem(name: "endTime",   value: "\(e)")) }
+        if let s = startTime {
+            queryItems.append(URLQueryItem(name: "startTime", value: "\(s)"))
+        }
+        if let e = endTime {
+            queryItems.append(URLQueryItem(name: "endTime", value: "\(e)"))
+        }
         comps.queryItems = queryItems
 
         let req = URLRequest(url: comps.url!)
         let task = session.dataTask(with: req) { data, _, err in
-            if let err = err { completion(.failure(err)); return }
+            if let err = err {
+                completion(.failure(err))
+                return
+            }
             guard let data = data else {
-                completion(.failure(NSError(domain: "no-data", code: 0))); return
+                completion(.failure(NSError(domain: "no-data", code: 0)))
+                return
             }
             do {
-                guard let arr = try JSONSerialization.jsonObject(with: data) as? [[Any]] else {
-                    completion(.failure(NSError(domain: "parse-error", code: 0))); return
+                guard
+                    let arr = try JSONSerialization.jsonObject(with: data)
+                        as? [[Any]]
+                else {
+                    completion(
+                        .failure(NSError(domain: "parse-error", code: 0))
+                    )
+                    return
                 }
                 let candles = arr.compactMap { item -> Candle? in
                     guard item.count >= 12,
-                          let openTimeMs   = (item[0] as? NSNumber)?.doubleValue ?? item[0] as? Double,
-                          let openStr      = item[1] as? String,
-                          let highStr      = item[2] as? String,
-                          let lowStr       = item[3] as? String,
-                          let closeStr     = item[4] as? String,
-                          let volStr       = item[5] as? String,
-                          let closeTimeMs  = (item[6] as? NSNumber)?.doubleValue ?? item[6] as? Double,
-                          let qVolStr      = item[7] as? String
+                        let openTimeMs = (item[0] as? NSNumber)?.doubleValue
+                            ?? item[0] as? Double,
+                        let openStr = item[1] as? String,
+                        let highStr = item[2] as? String,
+                        let lowStr = item[3] as? String,
+                        let closeStr = item[4] as? String,
+                        let volStr = item[5] as? String,
+                        let closeTimeMs = (item[6] as? NSNumber)?.doubleValue
+                            ?? item[6] as? Double,
+                        let qVolStr = item[7] as? String
                     else { return nil }
 
                     return Candle(
-                        openTime:    openTimeMs / 1000.0,
-                        open:        Double(openStr)  ?? 0,
-                        high:        Double(highStr)  ?? 0,
-                        low:         Double(lowStr)   ?? 0,
-                        close:       Double(closeStr) ?? 0,
-                        volume:      Double(volStr)   ?? 0,
-                        quoteVolume: Double(qVolStr)  ?? 0,
-                        closeTime:   closeTimeMs / 1000.0
+                        openTime: openTimeMs / 1000.0,
+                        open: Double(openStr) ?? 0,
+                        high: Double(highStr) ?? 0,
+                        low: Double(lowStr) ?? 0,
+                        close: Double(closeStr) ?? 0,
+                        volume: Double(volStr) ?? 0,
+                        quoteVolume: Double(qVolStr) ?? 0,
+                        closeTime: closeTimeMs / 1000.0
                     )
                 }
                 completion(.success(candles))
@@ -127,21 +144,60 @@ public final class BinanceService {
         symbol: String,
         completion: @escaping (Result<Ticker24h, Error>) -> Void
     ) {
-        guard var comps = URLComponents(string: "\(restBase)/api/v3/ticker/24hr") else {
-            completion(.failure(NSError(domain: "bad-url", code: 0))); return
+        guard
+            var comps = URLComponents(string: "\(restBase)/api/v3/ticker/24hr")
+        else {
+            completion(.failure(NSError(domain: "bad-url", code: 0)))
+            return
         }
         comps.queryItems = [URLQueryItem(name: "symbol", value: symbol)]
         guard let url = comps.url else {
-            completion(.failure(NSError(domain: "bad-url", code: 1))); return
+            completion(.failure(NSError(domain: "bad-url", code: 1)))
+            return
         }
         let task = session.dataTask(with: url) { data, _, err in
-            if let err = err { completion(.failure(err)); return }
+            if let err = err {
+                completion(.failure(err))
+                return
+            }
             guard let data = data else {
-                completion(.failure(NSError(domain: "no-data", code: 0))); return
+                completion(.failure(NSError(domain: "no-data", code: 0)))
+                return
             }
             do {
-                let ticker = try JSONDecoder().decode(Ticker24h.self, from: data)
+                let ticker = try JSONDecoder().decode(
+                    Ticker24h.self,
+                    from: data
+                )
                 completion(.success(ticker))
+            } catch {
+                completion(.failure(error))
+            }
+        }
+        task.resume()
+    }
+
+    public func fetchAll24hTickers(
+        completion: @escaping (Result<[Ticker24h], Error>) -> Void
+    ) {
+        // Sembol parametresi olmadan çağrıldığında tüm listeyi döner
+        let url = URL(string: "https://api.binance.com/api/v3/ticker/24hr")!
+
+        let task = session.dataTask(with: url) { data, _, err in
+            if let err = err {
+                completion(.failure(err))
+                return
+            }
+            guard let data = data else {
+                completion(.failure(NSError(domain: "no-data", code: 0)))
+                return
+            }
+            do {
+                let tickers = try JSONDecoder().decode(
+                    [Ticker24h].self,
+                    from: data
+                )
+                completion(.success(tickers))
             } catch {
                 completion(.failure(error))
             }
@@ -156,7 +212,7 @@ public final class BinanceService {
         interval: String = "1m",
         onUpdate: @escaping ([String: Any]) -> Void
     ) {
-        disconnectKline() // sadece kline’ı kapat
+        disconnectKline()  // sadece kline’ı kapat
 
         let stream = "\(symbol.lowercased())@kline_\(interval)"
         let url = URL(string: "\(streamBase)/ws/\(stream)")!
@@ -177,10 +233,12 @@ public final class BinanceService {
                 if !Self.isBenignWS(err) {
                     print("kline ws receive error:", err)
                 }
-                // İstersen burada retry/backoff ekleyebilirsin
+            // İstersen burada retry/backoff ekleyebilirsin
             case .success(let message):
                 if let data = message.stringData,
-                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] {
+                    let json = try? JSONSerialization.jsonObject(with: data)
+                        as? [String: Any]
+                {
                     onUpdate(json)
                 }
                 // devam dinle
@@ -202,7 +260,7 @@ public final class BinanceService {
         symbols: Set<String>? = nil,
         onUpdate: @escaping ([String: Any]) -> Void
     ) {
-        disconnectMiniTicker() // sadece miniTicker’ı kapat
+        disconnectMiniTicker()  // sadece miniTicker’ı kapat
 
         let url = URL(string: "\(streamBase)/ws/!miniTicker@arr")!
         miniTickerTask = session.webSocketTask(with: url)
@@ -237,17 +295,20 @@ public final class BinanceService {
                 if let arr = parsed as? [[String: Any]] {
                     for obj in arr {
                         if let sym = (obj["s"] as? String)?.uppercased(),
-                           symbols?.contains(sym) ?? true {
+                            symbols?.contains(sym) ?? true
+                        {
                             onUpdate(obj)
                         }
                     }
                 }
                 // 2) /stream wrapper (pek kullanmıyoruz ama tolerans)
                 else if let wrapper = parsed as? [String: Any],
-                        let dataArr = wrapper["data"] as? [[String: Any]] {
+                    let dataArr = wrapper["data"] as? [[String: Any]]
+                {
                     for obj in dataArr {
                         if let sym = (obj["s"] as? String)?.uppercased(),
-                           symbols?.contains(sym) ?? true {
+                            symbols?.contains(sym) ?? true
+                        {
                             onUpdate(obj)
                         }
                     }
@@ -255,7 +316,8 @@ public final class BinanceService {
                 // 3) Tek obje (nadir)
                 else if let obj = parsed as? [String: Any] {
                     if let sym = (obj["s"] as? String)?.uppercased(),
-                       symbols?.contains(sym) ?? true {
+                        symbols?.contains(sym) ?? true
+                    {
                         onUpdate(obj)
                     }
                 }
@@ -284,22 +346,27 @@ public final class BinanceService {
     private enum PingKind { case kline, mini }
 
     private func startPingTimer(for kind: PingKind) {
-        let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) { [weak self] _ in
+        let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) {
+            [weak self] _ in
             guard let self else { return }
             switch kind {
             case .kline:
                 self.klineTask?.sendPing { err in
-                    if let err, !Self.isBenignWS(err) { print("kline ping error:", err) }
+                    if let err, !Self.isBenignWS(err) {
+                        print("kline ping error:", err)
+                    }
                 }
             case .mini:
                 self.miniTickerTask?.sendPing { err in
-                    if let err, !Self.isBenignWS(err) { print("miniTicker ping error:", err) }
+                    if let err, !Self.isBenignWS(err) {
+                        print("miniTicker ping error:", err)
+                    }
                 }
             }
         }
         switch kind {
         case .kline: pingTimerKline = timer
-        case .mini:  pingTimerMini  = timer
+        case .mini: pingTimerMini = timer
         }
         RunLoop.main.add(timer, forMode: .common)
     }
@@ -318,9 +385,15 @@ public final class BinanceService {
     /// `-999 cancelled`, `POSIX 57 Socket is not connected` gibi doğal kapatma/yeniden bağlanma durumlarını filtrele
     private static func isBenignWS(_ error: Error) -> Bool {
         let nsErr = error as NSError
-        if nsErr.domain == NSURLErrorDomain && nsErr.code == -999 { return true } // cancelled
-        if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 57 { return true } // socket not connected
-        if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 53 { return true } //software caused connection abort
+        if nsErr.domain == NSURLErrorDomain && nsErr.code == -999 {
+            return true
+        }  // cancelled
+        if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 57 {
+            return true
+        }  // socket not connected
+        if nsErr.domain == NSPOSIXErrorDomain && nsErr.code == 53 {
+            return true
+        }  //software caused connection abort
         return false
     }
 
@@ -329,12 +402,19 @@ public final class BinanceService {
     ) {
         let url = URL(string: "https://api.binance.com/api/v3/exchangeInfo")!
         let task = session.dataTask(with: url) { data, _, err in
-            if let err = err { completion(.failure(err)); return }
+            if let err = err {
+                completion(.failure(err))
+                return
+            }
             guard let data = data else {
-                completion(.failure(NSError(domain: "no-data", code: 0))); return
+                completion(.failure(NSError(domain: "no-data", code: 0)))
+                return
             }
             do {
-                let info = try JSONDecoder().decode(ExchangeInfo.self, from: data)
+                let info = try JSONDecoder().decode(
+                    ExchangeInfo.self,
+                    from: data
+                )
                 completion(.success(info))
             } catch {
                 completion(.failure(error))
@@ -346,12 +426,12 @@ public final class BinanceService {
 
 // MARK: - Message helper
 
-private extension URLSessionWebSocketTask.Message {
-    var stringData: Data? {
+extension URLSessionWebSocketTask.Message {
+    fileprivate var stringData: Data? {
         switch self {
         case .string(let s): return s.data(using: .utf8)
-        case .data(let d):   return d
-        @unknown default:    return nil
+        case .data(let d): return d
+        @unknown default: return nil
         }
     }
 }
