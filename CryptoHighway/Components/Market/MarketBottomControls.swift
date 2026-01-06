@@ -26,6 +26,8 @@ struct MarketBottomControls: View {
     // Loading State
     let isLoading: Bool
 
+    var onLeverageInteraction: () -> Void = {}
+    
     var body: some View {
         VStack(spacing: 0) {
             CoinAction(text: selectedSymbol, pnl: pnl)
@@ -45,7 +47,8 @@ struct MarketBottomControls: View {
                 limitInput: $limitInput,
                 selection: $selection,
                 marginUsdInput: $marginUsdInput,
-                coinValue: $coinValue
+                coinValue: $coinValue,
+                onSliderTouch: onLeverageInteraction
             )
             .padding(.top, normalizeHeight(12))
             .padding(.bottom, normalizeHeight(20))

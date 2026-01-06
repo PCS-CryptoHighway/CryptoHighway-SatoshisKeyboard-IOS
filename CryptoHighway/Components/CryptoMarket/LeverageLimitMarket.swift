@@ -20,6 +20,8 @@ struct LeverageLimitMarket: View {
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
     
+    var onSliderTouch: () -> Void = {}
+    
     var body: some View {
         VStack{
             HStack {
@@ -38,7 +40,12 @@ struct LeverageLimitMarket: View {
                     trackHeight: 2,
                     thumbSize: 8,
                     dotSize: 6,
-                    valueLabel: { v in "\(Int(v))x" }
+                    onEditingChanged: { isEditing in
+                        if isEditing {
+                            onSliderTouch()
+                        }
+                    },
+                    valueLabel: { v in "\(Int(v))x" },
                 )
                 .padding(.horizontal)
 
@@ -110,7 +117,8 @@ struct LeverageLimitMarket: View {
                         tickCount: 5,
                         trackHeight: 1,
                         thumbSize: 6,
-                        dotSize: 4
+                        dotSize: 4,
+                        snapToTicks: true
                     )
                     .frame(width: normalizeWidth(140))
                     .onChange(of: coinValue) {

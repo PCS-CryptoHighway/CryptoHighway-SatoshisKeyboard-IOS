@@ -5,104 +5,131 @@
 //  Created by Mahmut Özkan on 12.12.2025.
 //
 
-import SwiftUI
 import Combine
+import SwiftUI
 
 @MainActor
 class MarketScreenViewModel: ObservableObject {
-    
+
     // MARK: - Market Data State
     @Published var selectedSymbol: String = "BTC"
     @Published var selectedTime: String = "1s"
-    @Published var selectedIntervals: Set<String> = ["1s", "1m", "3m", "5m", "30m", "1h"]
-    
+    @Published var selectedIntervals: Set<String> = [
+        "1s", "1m", "3m", "5m", "30m", "1h",
+    ]
+
     // MARK: - Input State (Leverage, Margin, Price)
-    @Published var value: Double = 1 // Leverage
-    @Published var coinValue: Double = 1 // Margin USD
+    @Published var value: Double = 1  // Leverage
+    @Published var coinValue: Double = 1  // Margin USD
     @Published var limitInput: String = ""
     @Published var marginUsdInput: String = ""
-    @Published var selection: Int = 1 // 0: Limit, 1: Market
-    
+    @Published var selection: Int = 1  // 0: Limit, 1: Market
+
     // MARK: - Tab & List State
-    @Published var orderSelection: Int = 0 // 0: Positions, 1: Orders, 2: Trades
-    
+    @Published var orderSelection: Int = 0  // 0: Positions, 1: Orders, 2: Trades
+
     // MARK: - Search & Sheets State
     @Published var searchFavorite: Bool = false
     @Published var searchText: String = ""
     @Published var searchSelection: Int = 0
     @Published var showIntervals: Bool = false
     @Published var showHarvestInfo: Bool = false
-    
+    @Published var showLeverageWarning: Bool = false
+
     // MARK: - Animation & Overlays
     @Published var timeMachineAnimation: Bool = false
     @Published var attackType: AttackType = .bull
     @Published var currentLeverage: Int = 100
     @Published var attackTriggerID: UUID? = nil
-    
+
     // MARK: - Private Properties
     private var selectionDebounceTask: Task<Void, Never>?
-    
+
     // MARK: - Computed Helpers
     var backendSymbol: String {
         let up = selectedSymbol.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
-    
+
     var isLimitOrder: Bool {
         return selection == 0
     }
-    
+
     // MARK: - User Intent Actions (Logic)
-    
+
     /// Tüm input alanlarını temizler ve varsayılana döndürür
     func clearInputs() {
         limitInput = ""
         marginUsdInput = ""
         coinValue = 1
         value = 1
-        selection = 1 // Reset to Market
+        selection = 1  // Reset to Market
     }
-    
+
     /// Backend formatına çevirici (View içinde helper olarak vardı)
     func toBackend(_ s: String) -> String {
         let up = s.uppercased()
         return up.hasSuffix("USDT") ? up : up + "USDT"
     }
-    
+
     /// Tab değişimlerini yönetir (Debounce dahil)
-    func handleTabChange(to newSelection: Int,
-                         positionsVM: PositionsViewModel,
-                         orderVM: OrderViewModel) {
+    func handleTabChange(
+        to newSelection: Int,
+        positionsVM: PositionsViewModel,
+        orderVM: OrderViewModel
+    ) {
         // Task iptali (Debounce mantığı)
         selectionDebounceTask?.cancel()
-        
+
         selectionDebounceTask = Task {
-            try? await Task.sleep(nanoseconds: 200_000_000) // 0.2s bekle
+            try? await Task.sleep(nanoseconds: 200_000_000)  // 0.2s bekle
             guard !Task.isCancelled else { return }
-            
+
             // UI güncellemesi zaten @Published ile oldu, şimdi veri çekme zamanı
-            performRefreshForTab(newSelection, positionsVM: positionsVM, orderVM: orderVM)
+            performRefreshForTab(
+                newSelection,
+                positionsVM: positionsVM,
+                orderVM: orderVM
+            )
         }
     }
-    
+
     /// Belirtilen Tab için veri yenileme isteği yapar
-    func performRefreshForTab(_ tabIndex: Int,
-                              positionsVM: PositionsViewModel,
-                              orderVM: OrderViewModel,
-                              force: Bool = false) {
+    func performRefreshForTab(
+        _ tabIndex: Int,
+        positionsVM: PositionsViewModel,
+        orderVM: OrderViewModel,
+        force: Bool = false
+    ) {
         switch tabIndex {
         case 0:
-            positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: force)
+            positionsVM.refreshPositions(
+                targetStatus: "OPEN",
+                mode: "MARKET",
+                forceRefresh: force
+            )
         case 1:
-            orderVM.refreshOrders(targetStatus: "PENDING", mode: "MARKET", forceRefresh: force)
+            orderVM.refreshOrders(
+                targetStatus: "PENDING",
+                mode: "MARKET",
+                forceRefresh: force
+            )
         case 2:
-            positionsVM.refreshPositions(targetStatus: "CLOSED", mode: "MARKET", forceRefresh: force)
+            positionsVM.refreshPositions(
+                targetStatus: "CLOSED",
+                mode: "MARKET",
+                forceRefresh: force
+            )
         default: break
         }
     }
-    
+
     /// Short veya Long emir oluşturma mantığını yönetir
-    func createOrder(side: String, orderVM: OrderViewModel, onSuccess: @escaping () -> Void) {
+    func createOrder(
+        side: String,
+        orderVM: OrderViewModel,
+        onSuccess: @escaping () -> Void
+    ) {
         // UI State Hazırlığı
         if side == "SHORT" {
             attackType = .bear
@@ -111,14 +138,14 @@ class MarketScreenViewModel: ObservableObject {
         }
         currentLeverage = Int(value)
         attackTriggerID = UUID()
-        
+
         // Parametre Hazırlığı
         let symbol = backendSymbol
         let type = isLimitOrder ? "LIMIT" : "MARKET"
         // Long için marginUsd int, Short için string geliyordu logicte, bunu koruduk:
         let margin = side == "LONG" ? "\(Int(coinValue))" : "\(coinValue)"
         let price = isLimitOrder ? payloadString(from: limitInput) : nil
-        
+
         // Emir İsteği
         orderVM.createOrder(
             symbol: symbol,
@@ -130,26 +157,34 @@ class MarketScreenViewModel: ObservableObject {
             leverage: Int(value)
         ) { [weak self] in
             // Başarılı olursa
-            self?.handleOrderSuccess(positionsVM: nil, orderVM: orderVM, userVM: nil)
+            self?.handleOrderSuccess(
+                positionsVM: nil,
+                orderVM: orderVM,
+                userVM: nil
+            )
             // Not: UserVM ve PositionsVM parametre olarak gelirse onları da güncelleriz
             // Buradaki callback içinde sadece basit işlemler yapılır, asıl güncelleme handleOrderSuccess'te
             onSuccess()
         }
     }
-    
+
     /// Emir başarılı olduğunda çalışacak temizlik ve yenileme fonksiyonu
-    func handleOrderSuccess(positionsVM: PositionsViewModel?, orderVM: OrderViewModel?, userVM: UserViewModel?) {
+    func handleOrderSuccess(
+        positionsVM: PositionsViewModel?,
+        orderVM: OrderViewModel?,
+        userVM: UserViewModel?
+    ) {
         clearInputs()
-        
+
         Task {
             userVM?.getUserWallet(forceRefresh: true)
-            
+
             orderVM?.refreshOrders(
                 targetStatus: "PENDING",
                 mode: "MARKET",
                 forceRefresh: true
             )
-            
+
             positionsVM?.refreshPositions(
                 targetStatus: "OPEN",
                 mode: "MARKET",
@@ -157,9 +192,22 @@ class MarketScreenViewModel: ObservableObject {
             )
         }
     }
-    
+
     // Input String temizleyici (Mevcut kodunuzda global olabilir, buraya örnek ekledim)
     private func payloadString(from input: String) -> String {
         return input.replacingOccurrences(of: ",", with: ".")
+    }
+
+    func checkLeverageWarning() {
+        let lastShown = UserDefaults.standard.double(
+            forKey: "LeverageWarningLastShown"
+        )
+        let now = Date().timeIntervalSince1970
+        let thirtyDaysInSeconds: TimeInterval = 30 * 24 * 60 * 60
+
+        // Eğer hiç kaydedilmemişse (0) veya 30 günden fazla geçmişse göster
+        if lastShown == 0 || (now - lastShown) > thirtyDaysInSeconds {
+            showLeverageWarning = true
+        }
     }
 }
