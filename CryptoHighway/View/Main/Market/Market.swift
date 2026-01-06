@@ -61,7 +61,10 @@ struct Market: View {
                         onCreateShort: createShortOrder,
                         onCreateLong: createLongOrder,
                         onHarvestAction: handleHarvestAction,
-                        isLoading: orderVM.isLoadingCreate
+                        isLoading: orderVM.isLoadingCreate,
+                        onLeverageInteraction: {
+                            vm.checkLeverageWarning()
+                        }
                     )
                     .layoutPriority(1)
                     .padding(.bottom, normalizeHeight(72))
@@ -130,6 +133,11 @@ struct Market: View {
                     harvestInfoContent
                 }
             )
+            .sheet(isPresented: $vm.showLeverageWarning) {
+                LeverageWarningSheet {
+                    vm.showLeverageWarning = false
+                }
+            }
         }
     }
 

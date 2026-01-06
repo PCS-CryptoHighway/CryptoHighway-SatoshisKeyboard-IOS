@@ -74,7 +74,6 @@ struct SearchAndFavoritesSheet: View {
                         }
                     } else {
                         // MARK: - NEW (SEARCH) TAB
-                        let results = symbolSearchVM.results
                         let isSearchEmpty = searchText.trimmingCharacters(in: .whitespaces).isEmpty
                         let displayList = isSearchEmpty ? symbolSearchVM.topCoins : symbolSearchVM.results
                         

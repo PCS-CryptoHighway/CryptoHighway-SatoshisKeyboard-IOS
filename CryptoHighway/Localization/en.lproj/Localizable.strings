@@ -26,6 +26,7 @@
 "See all" = "See All";
 "Delete Account" = "Delete Account";
 "Save" = "Save";
+"Okay" = "Okay";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -114,6 +115,11 @@
 "Close\n All" = "Close\n All";
 "Order Placed!\n You can view it in Open Orders" = "Order Placed!\n You can view it in Open Orders";
 "Action" = "Action";
+"Leveraged Trading Warning" = "Leveraged Trading Warning";
+"You are acting outside the analysis on the Signal page" = "You are acting outside the analysis on the Signal page";
+"This is a gaming experience, not the real stock market" = "This is a gaming experience, not the real stock market";
+"Statistics are pulled from Binance API" = "Statistics are pulled from Binance API";
+"Don't show again for 30 days" = "Don't show again for 30 days";
 
 //LeaderBoard view
 "Leaderboard" = "Leaderboard";
@@ -243,6 +249,10 @@
 "List for Sale" = "List for Sale";
 "Open Merchant" = "Open Merchant";
 "Items" = "Items";
+
+//Signal View
+"Apply Signal" = "Apply Signal";
+"This action will affect open positions. Do you want to continue?" = "This action will affect open positions. Do you want to continue?";
 
 //Onboarding View
 "Welcome to" = "Welcome to";

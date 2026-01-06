@@ -175,7 +175,7 @@ extension Signal {
                 RoundedRectangle(cornerRadius: normalize(4))
                     .foregroundStyle(.colorSurfaceDark)
             )
-            .padding(.top, normalizeHeight(56))
+            .padding(.top, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(16))
         }
         .padding(.bottom, normalizeHeight(72))
