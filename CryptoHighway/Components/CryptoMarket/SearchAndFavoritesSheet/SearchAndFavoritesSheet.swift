@@ -75,18 +75,20 @@ struct SearchAndFavoritesSheet: View {
                     } else {
                         // MARK: - NEW (SEARCH) TAB
                         let results = symbolSearchVM.results
+                        let isSearchEmpty = searchText.trimmingCharacters(in: .whitespaces).isEmpty
+                        let displayList = isSearchEmpty ? symbolSearchVM.topCoins : symbolSearchVM.results
                         
-                        if searchText.trimmingCharacters(in: .whitespaces).isEmpty {
-                            EmptySearch(text: "Search a coin.")
+                        if symbolSearchVM.isLoadingTopCoins && isSearchEmpty {
+                           ProgressView()
                                 .padding(.top, normalizeHeight(24))
-                        } else if results.isEmpty {
-                            EmptySearch(text: "No results!")
+                        } else if displayList.isEmpty {
+                            EmptySearch(text: isSearchEmpty ? "Loading markets..." : "No results!")
                                 .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {
-                                ForEach(results, id: \.symbol) { info in
+                                ForEach(displayList, id: \.symbol) { info in
                                     let bsym = info.symbol.uppercased()
-                                    let short = toShort(bsym)
+                                    let short = info.baseAsset.uppercased()
                                     let fav = favoritesVM.isFavorite(short)
 
                                     // Yardımcı Container Kullanıyoruz
