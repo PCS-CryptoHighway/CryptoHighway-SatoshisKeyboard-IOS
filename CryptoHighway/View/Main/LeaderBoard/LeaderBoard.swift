@@ -4,14 +4,14 @@ struct LeaderBoard: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
-    let source: MainTabView.SuiteMode
+    let context: PageContext
 
     // Başlangıç değerleri source’a göre
-    init(source: MainTabView.SuiteMode) {
-        self.source = source
+    init(context: PageContext) {
+        self.context = context
         _period = State(initialValue: .daily)
         _module = State(
-            initialValue: source == .crypto ? .cryptoMarket : .market
+            initialValue: context == .cryptoMarket ? .market : .market
         )
     }
 
@@ -24,7 +24,7 @@ struct LeaderBoard: View {
 
     private func applyFilters() {
         let result = LeaderBoardQueryBuilder.buildQueries(
-            sourceIsCrypto: (source == .crypto),
+            sourceIsCrypto: (context == .cryptoMarket),
             period: period,
             module: module
         )
@@ -38,7 +38,7 @@ struct LeaderBoard: View {
                 
                 VStack(spacing: 0) {
                     Header(pageName: "Leaderboard") {
-                        router.pushProfile(from: source)
+                        router.pushProfile(context: .terminal)
                     }
                     
                     ScoreHeading(leaderBoardButton: true)
@@ -51,7 +51,7 @@ struct LeaderBoard: View {
                         
                         // Filtre bar
                         LeaderBoardFilterBar(
-                            sourceIsCrypto: (source == .crypto),
+                            sourceIsCrypto: (context == .cryptoMarket),
                             period: $period,
                             module: $module,
                             silkroadIconVisibility: $silkroadIconVisibility,
@@ -76,7 +76,7 @@ struct LeaderBoard: View {
 }
 
 #Preview {
-    LeaderBoard(source: .crypto)
+    LeaderBoard(context: .terminal)
         .environmentObject(LeaderBoardViewModel())
         .environmentObject(UserViewModel())
 }

@@ -7,6 +7,33 @@
 
 import SwiftUI
 
+enum BottomTab: Equatable {
+    case activity
+    case main
+    case pro
+}
+
+enum PageContext: String, CaseIterable, Equatable {
+    case terminal
+    case signal
+    case cryptoMarket
+    case lfa
+    case rift
+    case fall
+
+    var icon: String {
+        return "swapButton"
+    }
+    
+    var iconActive: String {
+        return "swapButtonActive"
+    }
+
+    var title: String {
+        return self.rawValue.capitalized
+    }
+}
+
 struct MainTabView: View {
     @EnvironmentObject private var router: MainFlowRouter
 
@@ -33,55 +60,11 @@ struct MainTabView: View {
     @EnvironmentObject var itemsVM: ItemsViewModel
     @EnvironmentObject var gamesVM: GamesViewModel
 
-    // İki farklı suite
-    enum SuiteMode: Equatable {
-        case gaming, crypto, mineRift, mergeFall, lfaGame, fightArena
-    }
-
-    // Game alt seçimleri
-    enum GameSelection: String, Equatable {
-        case market
-    }
-
-    // Tüm olası tab kimlikleri (6 adet)
-    enum TabID: Hashable, CaseIterable {
-        case signal, silkroad, game
-        case cryptohighway, cryptomarket
-
-        var title: String {
-            switch self {
-            case .game: return "Market"
-            case .silkroad: return "Silkroad"
-            case .signal: return "Signal"
-            case .cryptohighway: return "CryptoHighway"
-            case .cryptomarket: return "CryptoMarket"
-            }
-        }
-
-        var icon: String {
-            switch self {
-            case .game: return "ChartBar"
-            case .silkroad: return "cryptohighway2"
-            case .signal: return "signals"
-            case .cryptohighway: return "cryptohighway2"
-            case .cryptomarket: return "ChartBar"
-            }
-        }
-    }
-
-    // Mevcut suite’e göre gösterilecek 3’lü set
-    private var gamingTabs: [TabID] { [.signal, .silkroad, .game] }
-    private var cryptoTabs: [TabID] {
-        [.signal, .cryptohighway, .cryptomarket]
-    }
-
-    @State private var mode: SuiteMode = .gaming
-    @State private var selected: TabID = .silkroad
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
-    @AppStorage("savedSelectedGame") private var selectedGame: GameSelection =
-        .market
 
+    @State private var showSidebar = false
+    
     @AppStorage("userThemePreference") private var themePreference: String =
         "dark"
     var selectedColorScheme: ColorScheme? {
@@ -99,22 +82,14 @@ struct MainTabView: View {
         normalizeHeight(72)
     }
 
-    private var currentTabs: [TabID] {
-        switch mode {
-        case .gaming: return gamingTabs
-        case .crypto: return cryptoTabs
-        case .lfaGame, .fightArena, .mergeFall, .mineRift: return gamingTabs
-        }
-    }
-
     @AppStorage("lfaScreenPosition") private var lfaPosition:
         ScreenPositionOption = .bottomCenter
     @AppStorage("lfaAppearanceMode") private var lfaAppearance:
-        AppearanceOption = .everywhere
+        AppearanceOption = .signalOnly
 
     private var shouldShowLFAButton: Bool {
         // 1. Eğer menüler açıksa buton kesinlikle gizli olsun
-        if showSwitchMenu || showGameMenu { return false }
+        if showSwitchMenu || showGameMenu || showSidebar { return false }
 
         // 2. Kullanıcının seçimine göre karar ver
         switch lfaAppearance {
@@ -122,232 +97,139 @@ struct MainTabView: View {
             return false  // Asla gösterme
 
         case .signalOnly:
-            return selected == .signal && router.path.isEmpty // Sadece 'Signal' tabındaysan göster
+            return activePage == .signal && router.path.isEmpty  // Sadece 'Signal' tabındaysan göster
 
         case .everywhere:
             return true  // Her yerde göster
         }
     }
 
+    @State private var selectedTab: BottomTab = .main
+    @State private var activePage: PageContext = .terminal
+
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: .bottom) {
+            ZStack {
 
                 // MARK: - CONTENT AREA
                 // NavigationStack'i buradan kaldırdık ve aşağıda her case'in içine koyduk.
                 Group {
-                    switch selected {
-                    case .game:
+                    switch selectedTab {
+                    case .activity:
                         NavigationStack(path: $router.path) {
-                            switch selectedGame {
-                            case .market:
-                                Market {
-                                    mode = .gaming
-                                    selected = .silkroad
-                                }
+                            ActivityView()
                                 .withRouterDestinations(router: router)
-                            }
                         }
-
-                    case .silkroad:
+                    case .main:
                         NavigationStack(path: $router.path) {
-                            Silkroad()
+                            mainContentView(for: activePage)
                                 .withRouterDestinations(router: router)
                         }
 
-                    case .signal:
+                    case .pro:
+                        // SAĞ BUTON: Context-Aware Pro Sayfası
+                        // O an hangi sayfadaysak onun Pro'su açılır.
                         NavigationStack(path: $router.path) {
-                            Signal(onOpenMarket: {
-                                mode = .gaming
-                                selected = .game
-                                selectedGame = .market
-                            })
-                            .withRouterDestinations(router: router)
-                        }
-
-                    case .cryptohighway:
-                        NavigationStack(path: $router.path) {
-                            CryptoHighwayHome()
-                                .withRouterDestinations(router: router)
-                        }
-
-                    case .cryptomarket:
-                        NavigationStack(path: $router.path) {
-                            CryptoMarket()
+                            proContentView(for: activePage)
                                 .withRouterDestinations(router: router)
                         }
                     }
                 }
-                .id(selected)  // KİLİT NOKTA: Tab değişince eski stack'i yok et.
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-                .environment(\.suiteMode, mode)
-                .onPreferenceChange(TabBarHiddenKey.self) { isHidden in
-                    withAnimation {
-                        self.isTabBarHidden = isHidden
-                    }
-                }
+            }
+            .environment(\.openSidebar, { showSidebar = true })
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
 
-                // MARK: - CUSTOM TAB BAR & MENUS
-                CustomTabBar(
-                    tabs: currentTabs,
-                    selected: $selected,
-                    showSwitchMenu: $showSwitchMenu,
-                    showGameMenu: $showGameMenu,
-                    onTapSilkroadCenter: {
-                        showGameMenu = false
-                        if showSwitchMenu {
-                            withAnimation(.easeInOut) {
-                                showSwitchMenu = false
-                            }
-                            return
-                        }
-                        let targetTab: TabID =
-                            (mode == .crypto) ? .cryptohighway : .silkroad
-
-                        if selected == targetTab {
-                            // Zaten oradaysak root'a dön
-                            router.popToRoot()
-                        } else {
-                            // Değilsek önce geç, sonra root'a dön (temiz başlangıç)
-                            selected = targetTab
-                            router.popToRoot()
-                        }
-                    },
-                    onTapGame: {
-                        showSwitchMenu = false
-                        if showGameMenu {
-                            withAnimation(.easeInOut) {
-                                showGameMenu = false
-                            }
-                            return
-                        }
-                        if selected == .game {
-                            router.popToRoot()
-                        } else {
-                            selected = .game
-                            router.popToRoot()
-                        }
-                    },
-                    onLongPressSilkroadCenter: {
-                        withAnimation {
-                            showSwitchMenu = true
-                        }
-                        showGameMenu = false
-                    },
-                    onLongPressGame: {
-                        // showGameMenu = true
-                        // showSwitchMenu = false
-                    },
-                    onTapStandard: { tab in
-                        showSwitchMenu = false
-                        showGameMenu = false
-                        if selected == tab {
-                            router.popToRoot()
-                        } else {
-                            selected = tab
-                            router.popToRoot()
-                        }
-                    },
-                    mode: mode,
-                    onSelectGame: { game in
-                        withAnimation(
-                            .spring(response: 0.25, dampingFraction: 0.9)
-                        ) {
-                            // Oyun değiştiğinde temizle
-                            if selected == .game && selectedGame != game {
-                                router.popToRoot()
-                            }
-
-                            selected = .game
-                            selectedGame = game
-                            showGameMenu = false
-                        }
-                    },
-                    onSelectSuite: { newMode in
-                        withAnimation(.easeInOut) {
-                            mode = newMode
-                            selected =
-                                (newMode == .gaming)
-                                ? .silkroad : .cryptohighway
-                            // Suite değişince kesinlikle path temizlenmeli
-                            router.popToRoot()
-                        }
-                    },
-                    selectedGame: selectedGame
-                )
-                .zIndex(100)
-                .allowsHitTesting(true)
-
-                if showSwitchMenu {
-                    SuiteSwitchMenu(
-                        isPresented: $showSwitchMenu,
-                        currentMode: mode,
-                        onSelectMode: { newMode in
-                            onSelectSuiteFromMenu(newMode)
+            // MARK: - CUSTOM TAB BAR
+            VStack(spacing: 0) {
+                Spacer()
+                if !isTabBarHidden {
+                    NewCustomTabBar(
+                        selectedTab: $selectedTab,
+                        activePage: activePage,  // Orta ikon için gerekli
+                        onTapActivity: {
+                            switchTab(to: .activity)
+                        },
+                        onTapMain: {
+                            // Eğer zaten Main'deysek belki Sidebar açılır veya en başa döner
+                            switchTab(to: .main)
+                        },
+                        onTapPro: {
+                            switchTab(to: .pro)
                         }
                     )
-                    .zIndex(200)
-                    .offset(
-                        y: -(tabBarStaticHeight)
-                    )
-                }
-
-                if showGameMenu {
-                    GameSelectionMenu(
-                        isPresented: $showGameMenu,
-                        selectedGame: selectedGame,
-                        onSelectMarket: { selectGame(.market) }
-                    )
-                    .zIndex(200)
-                    .offset(
-                        y: -(tabBarStaticHeight)
-                    )
+                    .zIndex(100)
                 }
             }
-            .overlay(alignment: lfaPosition.alignment) {
-                if shouldShowLFAButton {
-                    LFAButton()
-                        .rotationEffect(lfaPosition.rotation)
-                        .padding(.horizontal)
-                        .safeAreaPadding(.bottom)
-                        .zIndex(90)
-                }
-            }
-            .overlay(alignment: .center) {
-                if lfaStore.isOverlayVisible {
-                    OnegetsuOverlay(store: lfaStore)
-                        .ignoresSafeArea()  // tüm ekranın üstüne otursun
-                        .transition(.opacity)
-                        .allowsHitTesting(true)
-                }
-            }
-            .ignoresSafeArea(edges: .bottom)
-            .background(Color.colorSurfaceDark3.ignoresSafeArea())
-            .preferredColorScheme(selectedColorScheme)
+            
+            SideMenuView(isShowing: $showSidebar, activePage: $activePage, selectedTab: $selectedTab)
         }
+        .overlay(alignment: lfaPosition.alignment) {
+            if shouldShowLFAButton {
+                LFAButton()
+                    .rotationEffect(lfaPosition.rotation)
+                    .padding(.horizontal)
+                    .safeAreaPadding(.bottom)
+                    .zIndex(90)
+            }
+        }
+        .overlay(alignment: .center) {
+            if lfaStore.isOverlayVisible {
+                OnegetsuOverlay(store: lfaStore)
+                    .ignoresSafeArea()  // tüm ekranın üstüne otursun
+                    .transition(.opacity)
+                    .allowsHitTesting(true)
+            }
+        }
+        .ignoresSafeArea(edges: .bottom)
+        .background(Color.colorSurfaceDark3.ignoresSafeArea())
+        .preferredColorScheme(selectedColorScheme)
     }
 
-    private func selectGame(_ game: GameSelection) {
-        withAnimation {
-            selected = .game
-            selectedGame = game
-            showGameMenu = false
-        }
-    }
-
-    private func onSelectSuiteFromMenu(_ newMode: SuiteMode) {
-        withAnimation(.easeInOut) {
-            mode = newMode
-            switch newMode {
-            case .crypto:
-                selected = .cryptohighway
-            case .gaming, .fightArena, .lfaGame, .mergeFall, .mineRift:
-                selected = .silkroad
-            }
+    private func switchTab(to tab: BottomTab) {
+        if selectedTab == tab {
+            // Zaten o sekmedeysek root'a dön
             router.popToRoot()
-            showSwitchMenu = false
+        } else {
+            selectedTab = tab
+            router.popToRoot()  // Yeni sekmeye temiz başlangıç
         }
     }
+    @ViewBuilder
+    private func mainContentView(for page: PageContext) -> some View {
+        switch page {
+        case .terminal:
+            Terminal()  
+        case .signal:
+            Signal(onOpenMarket: {})
+        case .cryptoMarket:
+            Market()
+        case .lfa:
+            LFAGame() 
+        case .rift:
+            Text("Rift View")
+        case .fall:
+            Text("Fall View")
+        }
+    }
+
+    @ViewBuilder
+    private func proContentView(for page: PageContext) -> some View {
+        switch page {
+        case .terminal:
+            Text("Terminal PRO View")  // Terminal'in Pro ekranı
+        case .signal:
+            Text("Signal PRO View")
+        case .cryptoMarket:
+            Text("Market Pro View") // Örnek: CryptoHighway'in Prosu Market olabilir
+        case .lfa:
+            Text("LFA PRO View")
+        case .rift:
+            Text("Rift PRO View")
+        case .fall:
+            Text("Fall PRO View")
+        }
+    }
+
 }
 
 // MARK: - Helper Extension
@@ -361,20 +243,6 @@ extension View {
     }
 }
 
-// SuiteMode'u Environment'a eklemek için bir anahtar oluşturuyoruz.
-private struct SuiteModeKey: EnvironmentKey {
-    // Varsayılan bir değer belirtmemiz gerekiyor.
-    static let defaultValue: MainTabView.SuiteMode = .gaming
-}
-
-// EnvironmentValues'a kolay erişim için bir uzantı yazıyoruz.
-extension EnvironmentValues {
-    var suiteMode: MainTabView.SuiteMode {
-        get { self[SuiteModeKey.self] }
-        set { self[SuiteModeKey.self] = newValue }
-    }
-}
-
 // Tab bar'ın görünürlüğünü yukarıya bildirmek için bir anahtar
 struct TabBarHiddenKey: PreferenceKey {
     static var defaultValue: Bool = false
@@ -382,5 +250,36 @@ struct TabBarHiddenKey: PreferenceKey {
     static func reduce(value: inout Bool, nextValue: () -> Bool) {
         // Hiyerarşideki herhangi bir view 'true' derse, sonuç 'true' olsun.
         value = value || nextValue()
+    }
+}
+
+// MARK: - PageContext Environment Key
+private struct PageContextKey: EnvironmentKey {
+    static let defaultValue: PageContext = .terminal  // Varsayılan değer
+}
+
+extension EnvironmentValues {
+    var pageContext: PageContext {
+        get { self[PageContextKey.self] }
+        set { self[PageContextKey.self] = newValue }
+    }
+}
+
+// SwiftUI View'larında kullanmak için kısayol (Opsiyonel ama temiz durur)
+extension View {
+    func pageContext(_ context: PageContext) -> some View {
+        environment(\.pageContext, context)
+    }
+}
+
+// MARK: - Sidebar Environment Key
+struct OpenSidebarKey: EnvironmentKey {
+    static let defaultValue: () -> Void = {}
+}
+
+extension EnvironmentValues {
+    var openSidebar: () -> Void {
+        get { self[OpenSidebarKey.self] }
+        set { self[OpenSidebarKey.self] = newValue }
     }
 }

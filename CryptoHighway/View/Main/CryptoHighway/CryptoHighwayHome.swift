@@ -13,10 +13,6 @@ struct CryptoHighwayHome: View {
     var pageName: String = "CryptoHighway"
     @State private var selection: Int = 0
     
-    
-    
-    
-    
     var body: some View {
         GeometryReader{ geo in
             ZStack(alignment: .bottomTrailing){
@@ -25,7 +21,7 @@ struct CryptoHighwayHome: View {
                 
                 VStack(spacing: 0){
                     Header(pageName: pageName){
-                        router.pushProfile(from: .crypto)
+                        router.pushProfile(context: .cryptoMarket)
                     }
                     
                     ScoreHeading()

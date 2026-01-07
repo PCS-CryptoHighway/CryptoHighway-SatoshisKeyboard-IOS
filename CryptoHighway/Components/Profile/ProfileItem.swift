@@ -291,7 +291,7 @@ struct ProfileItem: View {
 }
 
 #Preview {
-    Profile(source: .gaming)
+    Profile(context: .terminal)
         .environmentObject(UserViewModel())
         .environmentObject(AuthViewModel())
         .environmentObject(StoreItemsViewModel())
