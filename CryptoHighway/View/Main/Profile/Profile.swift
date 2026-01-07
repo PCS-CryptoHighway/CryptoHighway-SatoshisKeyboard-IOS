@@ -13,7 +13,7 @@ struct Profile: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
-    let source: MainTabView.SuiteMode
+    let context: PageContext
 
     @StateObject private var vm = ProfileViewModel()
 
@@ -40,7 +40,7 @@ struct Profile: View {
 }
 
 #Preview {
-    Profile(source: .crypto)
+    Profile(context: .terminal)
         .environmentObject(UserViewModel())
         .environmentObject(AuthViewModel())
         .environmentObject(StoreItemsViewModel())

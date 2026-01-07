@@ -7,118 +7,72 @@
 
 import SwiftUI
 
-struct CustomTabBar: View {
-    let tabs: [MainTabView.TabID]
-    @Binding var selected: MainTabView.TabID
-    @Binding var showSwitchMenu: Bool
-    @Binding var showGameMenu: Bool
-    var onTapSilkroadCenter: () -> Void
-    var onTapGame: () -> Void
-    var onLongPressSilkroadCenter: () -> Void
-    var onLongPressGame: () -> Void
-    var onTapStandard: (MainTabView.TabID) -> Void
-    var mode: MainTabView.SuiteMode
+struct NewCustomTabBar: View {
+    @Binding var selectedTab: BottomTab
+    let activePage: PageContext  // Orta butonun ikonunu belirler
 
-    var onSelectGame: (MainTabView.GameSelection) -> Void
-    var onSelectSuite: (MainTabView.SuiteMode) -> Void
+    var onTapActivity: () -> Void
+    var onTapMain: () -> Void
+    var onTapPro: () -> Void
 
-    let selectedGame: MainTabView.GameSelection
-
-    private var height: CGFloat {
-        normalizeHeight(72)
-    }
-
-    private var isMenuPresented: Bool { showSwitchMenu }
-    private var isGameMenuPresented: Bool { showGameMenu }
+    var height: CGFloat { normalizeHeight(72) }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            HStack(spacing: 0) {
-                ForEach(tabs, id: \.self) { tab in
-                    TabButton(
-                        tab: tab,
-                        selected: $selected,
-                        mode: mode,
-                        isMenuPresented: $showSwitchMenu,
-                        onTap: {
-                            if tab == .silkroad || tab == .cryptohighway {
-                                onTapSilkroadCenter()
-                            } else if tab == .game {
-                                onTapGame()
-                            } else {
-                                onTapStandard(tab)
-                            }
-                        },
-                        onLongPress: {
-                            if tab == .silkroad || tab == .cryptohighway {
-                                onLongPressSilkroadCenter()
-                            } else if tab == .game {
-                                onLongPressGame()
-                            }
-                        }
-                    )
-                    .frame(maxWidth: .infinity)
-                }
-            }
-            .frame(height: height)
-            .padding(.horizontal)
-            .background(
-                Color.colorSurfaceDark
-                    .frame(height: height)
-                    .ignoresSafeArea(edges: .bottom)
-                    .allowsHitTesting(false), alignment: .bottom
+        HStack(spacing: 0) {
+
+            // 1. ACTIVITY BUTTON (SOL)
+            TabBarItem(
+                icon: selectedTab == .activity ? "activityButtonActive" : "activityButton",
+                title: "Activity",
+                isSelected: selectedTab == .activity,
+                onTap: onTapActivity
+            )
+
+            // 2. MAIN CONTEXT BUTTON (ORTA)
+            TabBarItem(
+                icon: selectedTab == .main ? activePage.iconActive : activePage.icon,
+                title: activePage.title,
+                isSelected: selectedTab == .main,
+                onTap: onTapMain
+            )
+
+            // 3. PRO BUTTON (SAĞ)
+            TabBarItem(
+                icon: selectedTab == .pro ? "proButtonActive" : "proButton",  
+                title: "Pro",
+                isSelected: selectedTab == .pro,
+                onTap: onTapPro
             )
         }
+        .frame(height: height)
+        .background(
+            Color.colorTabBar
+                .ignoresSafeArea(edges: .bottom)
+        )
     }
 }
 
-struct TabButton: View {
-    let tab: MainTabView.TabID
-    @Binding var selected: MainTabView.TabID
-    let mode: MainTabView.SuiteMode
-    @Binding var isMenuPresented: Bool
+// Standart buton yapısı
+struct TabBarItem: View {
+    let icon: String
+    let title: String
+    let isSelected: Bool
     let onTap: () -> Void
-    let onLongPress: () -> Void
-
-    private var isSelected: Bool {
-        selected == tab
-    }
 
     var body: some View {
-        content
-            .contentShape(Rectangle())
-            .onTapGesture {
-                onTap()
-            }
-            .onLongPressGesture {
-                onLongPress()
-            }
-    }
+        Button(action: onTap) {
+            VStack(spacing: 4) {
+                Image(icon)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 24, height: 24)
 
-    @ViewBuilder
-    private var content: some View {
-        if tab == .silkroad || tab == .cryptohighway {
-            SilkroadCenterItem(
-                icon: tab.icon,
-                mode: mode,
-                isMenuPresented: $isMenuPresented
-            )
-        } else if tab == .game {
-            StandardTabItem(
-                title: tab.title,
-                icon: tab.icon,
-                isSelected: isSelected,
-                mode: mode
-            )
-            .frame(maxHeight: .infinity)
-        } else {
-            StandardTabItem(
-                title: tab.title,
-                icon: tab.icon,
-                isSelected: isSelected,
-                mode: mode
-            )
-            .frame(maxHeight: .infinity)
+                Text(title)
+                    .font(.caption)
+                    .foregroundColor(isSelected ? .newPrimary : .newPrimaryDisabled)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
     }
 }
+

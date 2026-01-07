@@ -90,7 +90,7 @@ extension StoreItem {
             status: "active",
             itemId: "base-item-001",
             name: "Golden Dagger",
-            description: "A legendary weapon forged in the ancient Silkroad.",
+            description: "A legendary weapon forged in the ancient Terminal.",
             imageUrl: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3",
             note: ""
         )

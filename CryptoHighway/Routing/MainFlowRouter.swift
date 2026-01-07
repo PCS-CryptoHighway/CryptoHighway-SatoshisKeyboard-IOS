@@ -6,18 +6,16 @@ final class MainFlowRouter: ObservableObject {
     // MARK: - Properties
     @Published var path: [Screen] = []
 
-    typealias SuiteMode = MainTabView.SuiteMode
-
     // MARK: - Destinations
     enum Screen: Hashable {
-        case profile(source: SuiteMode)
+        case profile(context: PageContext)
         case accountInfo
         case wallet
         case trade
         case inventory
         case friends
         case settings
-        case leaderBoard(source: SuiteMode)
+        case leaderBoard(context: PageContext)
         case connectSolanaWallet
         case maintenance(title: String?, description: String?)
         case notifications
@@ -25,8 +23,11 @@ final class MainFlowRouter: ObservableObject {
     }
 
     // MARK: - Navigation Actions
-    func pushProfile(from source: SuiteMode) {
-        path.append(.profile(source: source))
+    func pushProfile(context: PageContext) {
+        if path.last == .profile(context: context) {
+            return
+        }
+        path.append(.profile(context: context))
     }
 
     func pushAccountInfo() {
@@ -38,10 +39,16 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func pushWallet() {
+        if path.last == .wallet {
+            return
+        }
         path.append(.wallet)
     }
 
     func pushInventory() {
+        if path.last == .inventory {
+            return
+        }
         path.append(.inventory)
     }
 
@@ -53,8 +60,8 @@ final class MainFlowRouter: ObservableObject {
         path.append(.settings)
     }
 
-    func pushLeaderBoard(from source: SuiteMode) {
-        path.append(.leaderBoard(source: source))
+    func pushLeaderBoard(context: PageContext) {
+        path.append(.leaderBoard(context: context))
     }
 
     func pushConnectSolanaWallet() {
@@ -88,14 +95,14 @@ final class MainFlowRouter: ObservableObject {
     func destinationView(for screen: Screen) -> some View {
         Group {
             switch screen {
-            case .profile(let source): Profile(source: source)
+            case .profile(let context): Profile(context: context)
             case .accountInfo: AccountInfo()
             case .wallet: Wallet()
             case .trade: Trade()
             case .inventory: Inventory()
             case .friends: Friends()
             case .settings: Settings()
-            case .leaderBoard(let source): LeaderBoard(source: source)
+            case .leaderBoard(let context): LeaderBoard(context: context)
             case .connectSolanaWallet: ConnectSolanaWallet()
             case .maintenance(let title, let description):
                 if let title, let description {

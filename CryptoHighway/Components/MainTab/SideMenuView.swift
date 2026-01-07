@@ -1,0 +1,416 @@
+//
+//  SideMenuView.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 7.01.2026.
+//
+
+import SwiftUI
+
+// MARK: - Main Side Menu View
+struct SideMenuView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @Binding var isShowing: Bool
+    @Binding var activePage: PageContext
+    @Binding var selectedTab: BottomTab
+    @State private var dragOffset: CGFloat = 0
+    @State private var isDragging: Bool = false
+
+    var body: some View {
+        ZStack(alignment: .leading) {
+            // Background Dimming
+            if isShowing {
+                Color.black.opacity(0.4)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .onTapGesture {
+                        withAnimation(.easeInOut(duration: 0.3)) {
+                            isShowing = false
+                        }
+                    }
+                    .zIndex(1)
+            }
+
+            // Menu Content
+            if isShowing {
+                HStack(alignment: .top, spacing: 0) {
+                    VStack(alignment: .leading, spacing: 0) {
+
+                        // User Header Profile Section
+                        headerSection
+
+                        // Account Section
+                        MenuSectionHeader(title: "Account")
+                        MenuRowButton(
+                            icon: "Wallet",
+                            title: "Wallet",
+                            action: {
+                                handleAction {
+                                    router.pushWallet()
+                                }
+                            }
+                        )
+                        MenuRowButton(
+                            icon: "signals",
+                            title: "Signals",
+                            action: {
+                                handleAction(page: .signal) {
+                                    router.popToRoot()
+                                }
+                            }
+                        )
+                        MenuRowButton(
+                            icon: "cryptohighway",
+                            title: "Activity",
+                            action: {
+                                handleAction(tab: .activity)
+                            }
+                        )
+
+                        // Train Section
+                        MenuSectionHeader(title: "Train")
+                        MenuRowButton(
+                            icon: "ArrowsDownUp2",
+                            title: "CryptoMarket",
+                            action: {
+                                handleAction(page: .cryptoMarket) {
+                                    router.popToRoot()
+                                }
+                            }
+                        )
+                        MenuRowButton(
+                            icon: "oneGetsu",
+                            title: "LFA",
+                            action: {
+                                handleAction(page: .lfa) {
+                                    router.popToRoot()
+                                }
+                            }
+                        )
+
+                        // Games Section
+                        MenuSectionHeader(title: "Games")
+                        MenuRowButton(
+                            icon: "ArrowsDownUp2",
+                            title: "Terminal",
+                            action: {
+                                handleAction(page: .terminal) {
+                                    router.popToRoot()
+                                }
+                            }
+                        )
+                        MenuRowButton(
+                            icon: "Storefront",
+                            title: "Rift(Soon)",
+                            action: {}
+                        )
+                        MenuRowButton(
+                            icon: "Storefront",
+                            title: "Fall(Soon)",
+                            action: {}
+                        )
+
+                        // Inventory Section
+                        MenuSectionHeader(title: "Inventory")
+                        MenuRowButton(
+                            icon: "openPackage",
+                            title: "Items",
+                            action: {
+                                handleAction {
+                                    router.pushInventory()
+                                }
+                            }
+                        )
+                        MenuRowButton(
+                            icon: "bodies-circle",
+                            title: "NFTs(Soon)",
+                            action: {}
+                        )
+
+                        // Bottom Action Buttons
+                        bottomActionButtons
+                            .padding(.bottom, normalizeHeight(50))
+
+                        Spacer()
+                    }
+                    .frame(width: normalizeWidth(314))
+                    .frame(maxHeight: .infinity)
+                    .background(Color(hex: "031822"))
+                    .clipShape(
+                        .rect(
+                            topLeadingRadius: 0,
+                            bottomLeadingRadius: 0,
+                            bottomTrailingRadius: normalize(20),
+                            topTrailingRadius: normalize(20)
+                        )
+                    )
+                    .ignoresSafeArea()
+                    .offset(x: dragOffset)
+                    .simultaneousGesture(
+                        DragGesture()
+                            .onChanged { value in
+                                if value.translation.width < 0 {
+                                    dragOffset = value.translation.width
+                                    if abs(dragOffset) > 5 {
+                                        isDragging = true
+                                    }
+                                }
+                            }
+                            .onEnded { value in
+                                DispatchQueue.main.asyncAfter(
+                                    deadline: .now() + 0.1
+                                ) {
+                                    isDragging = false
+                                }
+
+                                if -dragOffset > 100 {
+                                    isShowing = false
+                                    dragOffset = 0
+                                } else {
+                                    withAnimation(.spring) {
+                                        dragOffset = 0
+                                    }
+                                }
+                            }
+                    )
+
+                    Spacer()
+                }
+                .transition(.move(edge: .leading))
+                .zIndex(2)
+            }
+        }
+        .animation(
+            .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0),
+            value: isShowing
+        )
+    }
+
+    /// Menüyü kapatır ve varsa sayfa değişimi veya router işlemi yapar.
+    private func handleAction(
+        page: PageContext? = nil,
+        tab: BottomTab? = nil,
+        extraAction: (() -> Void)? = nil
+    ) {
+        guard !isDragging else { return }
+
+        if let page = page {
+            activePage = page
+        }
+        if let tab = tab {
+            selectedTab = tab
+        }
+        extraAction?()
+        closeMenu()
+    }
+
+    /// Sadece menüyü kapatır (Animasyonlu)
+    private func closeMenu() {
+        withAnimation(.easeInOut(duration: 0.3)) {
+            isShowing = false
+        }
+    }
+
+    // MARK: - Subviews
+
+    private var headerSection: some View {
+        HStack {
+            Avatar(
+                imageName: authVM.user?.avatarUrl ?? "",
+                frame: 36
+            )
+            VStack(alignment: .leading) {
+                Text(authVM.user?.username ?? "The Reader")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(Color(hex: "B9C7C7"))
+                Text(authVM.user?.email ?? "email@example.com")
+                    .font(.inter(normalize(11), weight: .regular))
+                    .foregroundStyle(Color(hex: "B9C7C7"))
+            }
+            Spacer()
+            Button {
+                router.pushProfile(context: activePage)
+            } label: {
+                Text("Profile")
+                    .font(.inter(normalize(13), weight: .bold))
+                    .foregroundStyle(Color.colorPrimary1)
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .frame(
+                                width: normalizeWidth(66),
+                                height: normalizeHeight(26)
+                            )
+                            .foregroundStyle(Color(hex: "0E7471").opacity(0.5))
+                    )
+                    .padding(.trailing, normalizeWidth(16))
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.bottom, normalizeHeight(10))
+        .padding(.top, normalizeHeight(70))
+        .onTapGesture {
+            handleAction {
+                router.pushProfile(context: activePage)
+            }
+        }
+    }
+
+    private var bottomActionButtons: some View {
+        HStack(spacing: 0) {
+            LargeActionButton(
+                icon: "star",
+                title: "Purchase",
+                gradient: LinearGradient(
+                    colors: [Color(hex: "32D77E"), Color(hex: "0E7471")],
+                    startPoint: .top,
+                    endPoint: .bottom
+                ),
+                isStroked: true,
+                paddingEdge: .leading
+            ) {
+                // Purchase Action
+            }
+
+            Spacer()
+
+            LargeActionButton(
+                icon: "GearSix",
+                title: "Settings",
+                iconColor: Color(hex: "B9C7C7"),
+                textColor: Color(hex: "B9C7C7"),
+                backgroundColor: Color(hex: "000304").opacity(0.26),
+                paddingEdge: .trailing
+            ) {
+                // Settings Action
+            }
+        }
+        .padding(.top, normalizeHeight(50))
+    }
+}
+
+// MARK: - Reusable Components
+
+struct MenuSectionHeader: View {
+    let title: String
+
+    var body: some View {
+        Text(title)
+            .font(.inter(normalize(11), weight: .medium))
+            .foregroundStyle(Color(hex: "6D7E82"))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(30))
+    }
+}
+
+struct MenuRowButton: View {
+    let icon: String
+    let title: String
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            HStack(spacing: normalizeWidth(13)) {
+                Image(icon)
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(Color(hex: "6B7C80"))
+                    .frame(
+                        width: normalizeWidth(24),
+                        height: normalizeWidth(24)
+                    )
+
+                Text(title)
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(Color(hex: "B9C7C7"))
+            }
+            .padding(.top, normalizeHeight(15))
+            .padding(.horizontal, normalizeWidth(16))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .contentShape(Rectangle())
+        }
+    }
+}
+
+struct LargeActionButton: View {
+    let icon: String
+    let title: String
+    var iconColor: Color? = nil
+    var textColor: Color? = nil
+    var backgroundColor: Color? = nil
+    var gradient: LinearGradient? = nil
+    var isStroked: Bool = false
+    var paddingEdge: Edge.Set
+    let action: () -> Void
+
+    var body: some View {
+        Button(action: action) {
+            ZStack {
+                if isStroked {
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .stroke(
+                            gradient
+                                ?? LinearGradient(
+                                    colors: [.white],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                            lineWidth: 2
+                        )
+                        .frame(
+                            width: normalizeWidth(136),
+                            height: normalizeHeight(43)
+                        )
+                } else {
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .foregroundStyle(
+                            gradient != nil
+                                ? AnyShapeStyle(gradient!)
+                                : AnyShapeStyle(backgroundColor ?? .black)
+                        )
+                        .frame(
+                            width: normalizeWidth(136),
+                            height: normalizeHeight(43)
+                        )
+                }
+
+                HStack {
+                    Image(icon)
+                        .resizable()
+                        .renderingMode(.template)
+                        .frame(
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
+                        )
+                        .foregroundStyle(
+                            isStroked && gradient != nil
+                                ? AnyShapeStyle(gradient!)
+                                : AnyShapeStyle(iconColor ?? .white)
+                        )
+
+                    Text(title)
+                        .font(.inter(normalize(15), weight: .semibold))
+                        .foregroundStyle(
+                            isStroked && gradient != nil
+                                ? AnyShapeStyle(gradient!)
+                                : AnyShapeStyle(textColor ?? .white)
+                        )
+                }
+            }
+        }
+        .padding(paddingEdge, normalizeWidth(16))
+    }
+}
+
+// MARK: - Preview
+#Preview {
+    @Previewable @State var isShowing: Bool = true
+    @Previewable @State var activePage: PageContext = .terminal
+    @Previewable @State var selectedTab: BottomTab = .main
+    SideMenuView(
+        isShowing: $isShowing,
+        activePage: $activePage,
+        selectedTab: $selectedTab
+    )
+    .environmentObject(AuthViewModel())
+}

@@ -7,14 +7,14 @@
 
 import SwiftUI
 
-struct Silkroad: View {
+struct Terminal: View {
     @EnvironmentObject private var router: MainFlowRouter
 
-    @StateObject private var vm = SilkroadViewModel()
+    @StateObject private var vm = TerminalViewModel()
 
     @FocusState private var searchFocused: Bool
 
-    var pageName: String = "Silkroad"
+    var pageName: String = "Terminal"
 
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var caravanVM: CaravanViewModel
@@ -75,7 +75,7 @@ struct Silkroad: View {
 }
 
 #Preview {
-    Silkroad()
+    Terminal()
         .environmentObject(UserViewModel())
         .environmentObject(StoreItemsViewModel())
         .environmentObject(CaravanViewModel())
@@ -87,11 +87,11 @@ struct Silkroad: View {
         .environmentObject(GamesViewModel())
 }
 
-extension Silkroad {
+extension Terminal {
     private func mainContent() -> some View {
         VStack(spacing: 0) {
-            Header(pageName: "Silkroad") {
-                router.pushProfile(from: .gaming)
+            Header(pageName: "Terminal") {
+                router.pushProfile(context: .terminal)
             }
             ScoreHeading()
 

@@ -10,7 +10,7 @@ import SwiftUI
 
 struct ScoreHeading: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @Environment(\.suiteMode) private var currentMode: MainTabView.SuiteMode
+    @Environment(\.pageContext) private var activeContext
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
     @State private var onlineCount: Int = 0
@@ -56,7 +56,7 @@ struct ScoreHeading: View {
             .padding(.top, normalizeHeight(3))
             .padding(.leading, normalizeWidth(8))
             .onTapGesture {
-                router.pushLeaderBoard(from: currentMode)
+                router.pushLeaderBoard(context: activeContext)
             }
             .disabled(leaderBoardButton)
 

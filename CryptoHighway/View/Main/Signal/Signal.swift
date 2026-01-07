@@ -30,7 +30,7 @@ struct Signal: View {
 
                 VStack(spacing: 0) {
                     Header(pageName: pageName) {
-                        router.pushProfile(from: .crypto)
+                        router.pushProfile(context: .signal)
                     }
 
                     ScoreHeading(signalButton: true)

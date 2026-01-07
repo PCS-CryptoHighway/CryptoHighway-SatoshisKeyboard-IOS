@@ -22,13 +22,13 @@ struct Market: View {
 
     @StateObject private var keyboard = KeyboardObserver()
 
-    var pageName: String = "Market"
-    let onOpenSilkroad: () -> Void
+    var pageName: String = "CryptoMarket"
+    let onOpenTerminal: () -> Void
 
-    init(pageName: String = "Market", onOpenSilkroad: @escaping () -> Void = {})
+    init(pageName: String = "CryptoMarket", onOpenSilkroad: @escaping () -> Void = {})
     {
         self.pageName = pageName
-        self.onOpenSilkroad = onOpenSilkroad
+        self.onOpenTerminal = onOpenSilkroad
     }
 
     var body: some View {
@@ -38,8 +38,8 @@ struct Market: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    Header(pageName: "Market") {
-                        router.pushProfile(from: .crypto)
+                    Header(pageName: "CryptoMarket") {
+                        router.pushProfile(context: .terminal)
                     }
 
                     ScoreHeading()
@@ -400,7 +400,7 @@ extension Market {
                     "You need \(requiredGold) GOLD to execute this action, you have \(currentGold) GOLD.",
                 buttonTitle: "Buy GOLD",
                 action: {
-                    onOpenSilkroad()
+                    onOpenTerminal()
                 }
             )
 
@@ -413,7 +413,7 @@ extension Market {
                     "Insufficient USD balance to open this position. You have \(currentUSD) USD.",
                 buttonTitle: "Deposit USD",
                 action: {
-                    onOpenSilkroad()
+                    onOpenTerminal()
                 }
             )
 
