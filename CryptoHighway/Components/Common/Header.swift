@@ -29,7 +29,8 @@ struct Header: View {
 
                 Avatar(
                     imageName: authVM.user?.avatarUrl ?? "human_1",
-                    frame: 24
+                    frame: 24,
+                    showBadge: true
                 )
                 .onTapGesture {
                     avatarTapGesture()

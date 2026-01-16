@@ -31,7 +31,7 @@ struct Profile: View {
                 ScoreHeading()
 
                 scrollContent()
-                
+
                 Spacer()
             }
         }
@@ -113,14 +113,20 @@ extension Profile {
                 buttonVisible: false,
                 isExpanded: $vm.notificationsExpanded,
                 section: vm.notificationsSection,
+                badgeCount: userVM.unreadNotificationCount
             ) {
                 router.pushNotificationsScreen()
             }
             .padding(.top, normalizeHeight(12))
+            .onChange(of: vm.notificationsExpanded) { _, isExpanded in
+                if isExpanded {
+                    markPreviewNotificationsAsRead()
+                }
+            }
 
         }
     }
-    
+
     //MARK: OnAppear
     private func setupView() {
         DispatchQueue.main.async {
@@ -129,7 +135,16 @@ extension Profile {
             storeItemsVM.loadUserBidsFirstPage()
             userVM.getUserItems()
             userVM.getUserNotifications(forceRefresh: true)
+            userVM.getUnreadNotificationCount()
             friendsVM.loadFirstPage()
+        }
+    }
+
+    // MARK: - Helper Logic
+    private func markPreviewNotificationsAsRead() {
+        let previewItems = userVM.notificationsItems.prefix(3)
+        for item in previewItems {
+            userVM.readNotification(id: item.id)
         }
     }
 }

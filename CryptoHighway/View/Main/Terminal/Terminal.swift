@@ -23,6 +23,7 @@ struct Terminal: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var gamesVM: GamesViewModel
+    @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {

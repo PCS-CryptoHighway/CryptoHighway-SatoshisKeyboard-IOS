@@ -19,6 +19,7 @@ struct ProfileItem: View {
     @Binding var isExpanded: Bool
     var section: Section
     let imageSelection: [String] = ["CaretDownFill", "cryptohighway"]
+    var badgeCount: Int = 0
     var onTapAction: () -> Void = {}
 
     var body: some View {
@@ -68,6 +69,15 @@ struct ProfileItem: View {
                         )
                 }
                 .buttonStyle(.plain)
+            }
+
+            if badgeCount > 0 {
+                Text("\(badgeCount)")
+                    .font(.inter(normalize(10), weight: .bold))
+                    .foregroundStyle(.white)
+                    .padding(normalize(6))
+                    .background(Circle().fill(Color.red))
+                    .padding(.leading, normalizeWidth(4))
             }
 
             if isExpandable {

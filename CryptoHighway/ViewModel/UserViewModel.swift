@@ -12,6 +12,7 @@ final class UserViewModel: ObservableObject {
     @Published var wallet: UserWallet? = nil
     @Published var userItems: [UserItem] = []
     @Published var notificationsItems: [NotificationsData] = []
+    @Published var unreadNotificationCount: Int = 0
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
 
@@ -27,8 +28,7 @@ final class UserViewModel: ObservableObject {
             .sink { [weak self] update in
                 let projectedValue = update.projected
                 let unrealizedPnlValue = update.unrealizedPnl
-                
-                
+
                 self?.unrealizedPnl = unrealizedPnlValue
                 self?.projectedUsd =
                     NSDecimalNumber(decimal: projectedValue).stringValue
@@ -108,6 +108,8 @@ final class UserViewModel: ObservableObject {
         .store(in: &cancellables)
     }
 
+    //MARK: Notifications
+
     func getUserNotifications(forceRefresh: Bool = false) {
         isNotificationsLoading = true
         notificationsErrorMessage = nil
@@ -136,6 +138,69 @@ final class UserViewModel: ObservableObject {
         }
         .store(in: &cancellables)
 
+    }
+
+    func getUnreadNotificationCount() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            return
+        }
+
+        UserRepository.shared.fetchUnreadNotificationCount(userId: userId)
+            .receive(on: DispatchQueue.main)
+            .sink { completion in
+                if case .failure(let error) = completion {
+                    print("Error fetching unread count: \(error)")
+                }
+            } receiveValue: { [weak self] count in
+                self?.unreadNotificationCount = count
+            }
+            .store(in: &cancellables)
+    }
+
+    func readAllNotifications() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            return
+        }
+
+        UserRepository.shared.readAllUserNotifications(userId: userId)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self?.notificationsErrorMessage = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] success in
+                if success {
+                    // Tümünü okuduğumuz için sayacı sıfırlıyoruz
+                    self?.unreadNotificationCount = 0
+                    // Listeyi yenilemek isterseniz:
+                    self?.getUserNotifications(forceRefresh: true)
+                    self?.getUnreadNotificationCount()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    func readNotification(id: String) {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+            return
+        }
+
+        UserRepository.shared.readUserNotification(
+            userId: userId,
+            notificationId: id
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { completion in
+            if case .failure(let error) = completion {
+                print("Error reading notification: \(error)")
+            }
+        } receiveValue: { [weak self] success in
+            if success {
+                self?.getUnreadNotificationCount()
+            }
+        }
+        .store(in: &cancellables)
     }
 
     //MARK: Delete Auth User
@@ -198,7 +263,7 @@ final class UserViewModel: ObservableObject {
         }
     }
 
-    // deinit'te artık güvenle çağırabilirsiniz
+    // deinit'te artık güvenle çağırabilirsinizww
     deinit {
         cancelAllRequests()
     }

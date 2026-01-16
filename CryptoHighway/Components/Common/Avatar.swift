@@ -9,17 +9,18 @@ import Kingfisher
 import SwiftUI
 
 struct Avatar: View {
+    @EnvironmentObject var userVM: UserViewModel
+
     var imageName: String
     var frame: CGFloat
-    var badgeCount: Int = 0
-    var showBadge: Bool = true
+    var showBadge: Bool = false
 
     @State private var isFailed: Bool = false
 
     var body: some View {
-        
+
         ZStack(alignment: .topTrailing) {
-            
+
             Group {
                 if isFailed {
                     Image("human_1")
@@ -29,7 +30,10 @@ struct Avatar: View {
                     KFImage(URL(string: imageName))
                         .placeholder {
                             ProgressView()
-                                .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+                                .frame(
+                                    width: normalizeWidth(frame),
+                                    height: normalizeWidth(frame)
+                                )
                         }
                         .onFailure { _ in isFailed = true }
                         .cacheMemoryOnly()
@@ -42,9 +46,9 @@ struct Avatar: View {
             .clipShape(Circle())
 
             if showBadge {
-                if badgeCount > 0 {
-                    Text("\(badgeCount)")
-                        .font(.dmSans(frame * 0.2, weight: .bold))
+                if userVM.unreadNotificationCount > 0 {
+                    Text("\(userVM.unreadNotificationCount)")
+                        .font(.inter(frame * 0.2, weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .padding(5)
                         .background(.colorError)
@@ -54,5 +58,8 @@ struct Avatar: View {
             }
         }
         .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+        .onAppear {
+            userVM.getUnreadNotificationCount()
+        }
     }
 }
