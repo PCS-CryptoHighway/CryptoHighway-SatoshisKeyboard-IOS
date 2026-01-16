@@ -218,7 +218,8 @@ struct SideMenuView: View {
         HStack {
             Avatar(
                 imageName: authVM.user?.avatarUrl ?? "",
-                frame: 36
+                frame: 36,
+                showBadge: true
             )
             VStack(alignment: .leading) {
                 Text(authVM.user?.username ?? "The Reader")

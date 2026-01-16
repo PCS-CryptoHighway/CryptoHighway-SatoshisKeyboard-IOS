@@ -1,155 +1,294 @@
-//
-//  NotificationsSettingsSheet.swift
-//  CryptoHighway
-//
-//  Created by Mahmut Özkan on 24.12.2025.
-//
-
 import SwiftUI
+import UserNotifications
 
 struct NotificationsSettingsSheet: View {
-    @State private var pushNotifications: Bool = false
-    var action: () -> Void = { }
+    @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
+    @Environment(\.scenePhase) var scenePhase
+
+    // MARK: - State Properties
     
+    // 1. Cihazın Gerçek İzin Durumu (Sadece Okuma Amaçlı Kontrol)
+    @State private var isSystemPermissionAuthorized: Bool = false
+    
+    // 2. Backend'deki "Push Enabled" Ayarı (Toggle buna bağlanacak)
+    @State private var isBackendPushEnabled: Bool = false
+
+    // Konu Başlıkları
+    @State private var topicSystem: Bool = false
+    @State private var topicMarket: Bool = false
+    @State private var topicTrade: Bool = false
+    @State private var topicMarketing: Bool = false
+    @State private var topicSocial: Bool = false
+
+    @State private var showSettingsAlert = false
+
+    var action: () -> Void = {}
+
+    // MARK: - Body
     var body: some View {
-        ZStack{
+        ZStack {
             Color.colorSurfaceDark2.ignoresSafeArea()
-            VStack(spacing: 0){
-                HStack{
-                    Text("Notification Settings")
-                        .font(.dmSans(normalize(24), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                    Spacer()
-                }
-                .padding(.top, normalizeHeight(32))
-                
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("Push Notifications")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                        
-                        Text("Enable or disable push notifications")
-                            .font(.dmSans(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextMutedDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-                HStack{
-                    Text("Notification Topics")
-                        .font(.dmSans(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                    Spacer()
-                }
-                .padding(.top, normalizeHeight(32))
-                
-                HStack{
-                    Text("Select which types of notifications you want to receive")
-                        .font(.dmSans(normalize(16), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark)
-                    Spacer()
-                }
-                .padding(.top, normalizeHeight(16))
-                
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("System")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-               Rectangle()
-                    .frame(height: 0.5)
-                    .foregroundStyle(.colorTextMutedDark)
-                    .padding(.top, normalizeHeight(16))
-                
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("MarketPlace")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-                Rectangle()
-                     .frame(height: 0.5)
-                     .foregroundStyle(.colorTextMutedDark)
-                     .padding(.top, normalizeHeight(16))
-                
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("Trade")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-               Rectangle()
-                    .frame(height: 0.5)
-                    .foregroundStyle(.colorTextMutedDark)
-                    .padding(.top, normalizeHeight(16))
-                                        
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("Marketing")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-                Rectangle()
-                     .frame(height: 0.5)
-                     .foregroundStyle(.colorTextMutedDark)
-                     .padding(.top, normalizeHeight(16))
-                
-                HStack(alignment: .center){
-                    VStack(alignment: .leading) {
-                        Text("Social")
-                            .font(.dmSans(normalize(16), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    
-                    Toggle("", isOn: $pushNotifications)
-                }
-                .padding(.top, normalizeHeight(16))
-                
-                Rectangle()
-                     .frame(height: 0.5)
-                     .foregroundStyle(.colorTextMutedDark)
-                     .padding(.top, normalizeHeight(16))
-                
-                Spacer()
-                
-                CustomButton(title: "Save", bgColor: .colorPrimary1, textColor: .colorBackgroundDark) {
-                    action()
-                }
-                .padding(.top, normalizeHeight(16))
-                .padding(.bottom, normalizeHeight(16))
-                
-            }
-            .padding(.horizontal, normalizeWidth(16))
-            
+
+            // İçerik
+            mainContent
+                .opacity(notificationsPreferencesVM.isGetUserNotificationsPreferencesLoading ? 0.3 : 1.0)
+
+            // Loading
+            loadingIndicator
         }
         .presentationDragIndicator(.visible)
+        .onAppear {
+            // Cache kontrolü
+            if let existingData = notificationsPreferencesVM.notificationsPreferences {
+                updateUIToggles(with: existingData)
+            }
+            
+            // Gecikmeli yükleme ve İzin Kontrolü
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+                checkAndRequestPermission() // Sayfaya girince izin iste
+                refreshBackendData()
+            }
+        }
+        .onChange(of: scenePhase) { _, newPhase in
+            if newPhase == .active {
+//                print("App Active: İzinler ve Veriler kontrol ediliyor...")
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    checkAndRequestPermission()
+                    refreshBackendData()
+                }
+            }
+        }
+        .onChange(of: notificationsPreferencesVM.notificationsPreferences) { _, newData in
+            if let data = newData {
+                updateUIToggles(with: data)
+            }
+        }
+        .alert("Notifications Disabled", isPresented: $showSettingsAlert) {
+            Button("Cancel", role: .cancel) {}
+            Button("Settings") {
+                if let url = URL(string: UIApplication.openSettingsURLString) {
+                    UIApplication.shared.open(url)
+                }
+            }
+        } message: {
+            Text("Please enable notifications in iOS Settings to use this feature.")
+        }
     }
 }
 
-#Preview {
-    NotificationsSettingsSheet()
+// MARK: - Subviews
+extension NotificationsSettingsSheet {
+
+    private var mainContent: some View {
+        VStack(spacing: 0) {
+            headerView
+            masterToggleSection
+            topicsHeaderView
+            topicsScrollView
+            Spacer()
+            saveButton
+        }
+    }
+
+    private var headerView: some View {
+        HStack {
+            Text("Notification Settings")
+                .font(.dmSans(normalize(24), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Spacer()
+        }
+        .padding(.top, normalizeHeight(32))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    private var masterToggleSection: some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading) {
+                Text("Push Notifications")
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+
+                Text("Enable or disable push notifications")
+                    .font(.dmSans(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark)
+            }
+
+            // Toggle artık Backend State'ine bağlı
+            Toggle("", isOn: Binding(
+                get: { isBackendPushEnabled },
+                set: { newValue in
+                    handleBackendToggleChange(newValue)
+                }
+            ))
+        }
+        .padding(.top, normalizeHeight(16))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    private var topicsHeaderView: some View {
+        HStack {
+            Text("Notification Topics")
+                .font(.dmSans(normalize(20), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Spacer()
+        }
+        .padding(.top, normalizeHeight(32))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    private var topicsScrollView: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                topicRow(title: "System", isOn: $topicSystem)
+                divider
+                topicRow(title: "MarketPlace", isOn: $topicMarket)
+                divider
+                topicRow(title: "Trade", isOn: $topicTrade)
+                divider
+                topicRow(title: "Marketing", isOn: $topicMarketing)
+                divider
+                topicRow(title: "Social", isOn: $topicSocial)
+            }
+            // Master Toggle (Backend) kapalıysa konular pasif olsun
+            .disabled(!isBackendPushEnabled)
+            .opacity(isBackendPushEnabled ? 1.0 : 0.5)
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    private var saveButton: some View {
+        CustomButton(
+            title: "Save",
+            bgColor: .colorPrimary1,
+            textColor: .colorBackgroundDark
+        ) {
+            saveSettingsToBackend()
+        }
+        .padding(.vertical, normalizeHeight(16))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    @ViewBuilder
+    private var loadingIndicator: some View {
+        if notificationsPreferencesVM.isGetUserNotificationsPreferencesLoading {
+            ProgressView()
+                .scaleEffect(1.5)
+                .tint(.white)
+        }
+    }
+
+    @ViewBuilder
+    private func topicRow(title: String, isOn: Binding<Bool>) -> some View {
+        HStack(alignment: .center) {
+            VStack(alignment: .leading) {
+                Text(title)
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+            }
+            Toggle("", isOn: isOn)
+        }
+        .padding(.top, normalizeHeight(16))
+    }
+
+    private var divider: some View {
+        Rectangle()
+            .frame(height: 0.5)
+            .foregroundStyle(.colorTextMutedDark)
+            .padding(.top, normalizeHeight(16))
+    }
+}
+
+// MARK: - Logic Functions
+extension NotificationsSettingsSheet {
+
+    // 1. İzinleri Kontrol Et ve Gerekirse İste
+    private func checkAndRequestPermission() {
+        UNUserNotificationCenter.current().getNotificationSettings { settings in
+            DispatchQueue.main.async {
+                // Durumu güncelle
+                self.isSystemPermissionAuthorized = (settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional)
+                
+                // Eğer hiç sorulmamışsa, hemen sor
+                if settings.authorizationStatus == .notDetermined {
+                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
+                        DispatchQueue.main.async {
+                            self.isSystemPermissionAuthorized = granted
+                            // İzin verildiyse APNS kaydı yapabilirsin (AppDelegate'de yoksa)
+                            if granted { UIApplication.shared.registerForRemoteNotifications() }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private func refreshBackendData() {
+        notificationsPreferencesVM.getUserNotificationsPreferences()
+    }
+
+    // 2. Backend'den gelen veriyi UI'a işle
+    private func updateUIToggles(with data: NotificationsPreferencesData) {
+//        print("📥 Backend Data: Enabled: \(data.pushEnabled), Topics: \(data.allowedTopics)")
+        
+        let activeTopics = Set(data.allowedTopics.map { $0.uppercased() })
+        
+        DispatchQueue.main.async {
+            withAnimation {
+                // Backend'deki ana switch durumu
+                self.isBackendPushEnabled = data.pushEnabled
+                
+                // Konular
+                self.topicSystem = activeTopics.contains("SYSTEM")
+                self.topicMarket = activeTopics.contains("MARKETPLACE")
+                self.topicTrade = activeTopics.contains("TRADE")
+                self.topicMarketing = activeTopics.contains("MARKETING")
+                self.topicSocial = activeTopics.contains("SOCIAL")
+            }
+        }
+    }
+
+    // 3. Kullanıcı Master Toggle'a bastığında
+    private func handleBackendToggleChange(_ newValue: Bool) {
+        if newValue {
+            // Kullanıcı AÇMAK istiyor.
+            // ÖNCE Cihaz İzni var mı kontrol et.
+            if isSystemPermissionAuthorized {
+                // İzin var -> Açmasına izin ver
+                self.isBackendPushEnabled = true
+            } else {
+                // İzin yok -> Açamazsın, Ayarlara gitmelisin
+                self.isBackendPushEnabled = false // Geri kapat
+                self.showSettingsAlert = true
+            }
+        } else {
+            // Kullanıcı KAPATMAK istiyor.
+            // Her zaman kapatabilir (Backend'e false gidecek)
+            self.isBackendPushEnabled = false
+        }
+    }
+
+    // 4. Kaydetme İşlemi
+    private func saveSettingsToBackend() {
+        var selectedTopics: [String] = []
+        if topicSystem { selectedTopics.append("SYSTEM") }
+        if topicMarket { selectedTopics.append("MARKETPLACE") }
+        if topicTrade { selectedTopics.append("TRADE") }
+        if topicMarketing { selectedTopics.append("MARKETING") }
+        if topicSocial { selectedTopics.append("SOCIAL") }
+
+        let locale = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        let timezone = TimeZone.current.identifier
+
+        // ÖNEMLİ: pushEnabled parametresine artık UI'daki toggle değerini (backend tercihi) gönderiyoruz.
+        // isSystemPermissionGranted göndermiyoruz.
+        notificationsPreferencesVM.createOrUpdateNotificationsPreferences(
+            pushEnabled: isBackendPushEnabled,
+            locale: locale,
+            timezone: timezone,
+            allowedTopics: selectedTopics
+        ) {
+//            print("Ayarlar başarı ile kaydedildi! ✅")
+            action()
+        }
+    }
 }

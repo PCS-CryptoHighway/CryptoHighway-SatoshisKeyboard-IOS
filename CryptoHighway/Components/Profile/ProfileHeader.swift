@@ -17,7 +17,8 @@ struct ProfileHeader: View {
             HStack {
                 Avatar(
                     imageName: authVM.user?.avatarUrl ?? "",
-                    frame: 24
+                    frame: 24,
+                    showBadge: true
                 )
                 .onTapGesture {
                     router.pushAccountInfo()

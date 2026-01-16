@@ -33,6 +33,26 @@ struct GetUserNotifications: Decodable {
     let cursor: String?
 }
 
+//MARK: Get Unread Notification Count Response
+struct GetUnreadNotificationCountResponse: Decodable {
+    let data: UnreadNotificationData
+    
+    struct UnreadNotificationData: Decodable {
+        let count: Int
+    }
+}
+
+//MARK: Read All User Notification
+struct ReadAllUserNotificationResponse: Decodable {
+    let count: Int
+    let success: Bool
+}
+
+//MARK: Read User Notification
+struct ReadUserNotificationResponse: Decodable {
+    let success: Bool
+}
+
 
 
 final class UserService {
@@ -73,6 +93,24 @@ final class UserService {
     //MARK: Delete Auth User
     func deleteAuthUser(id: String, bearerToken: String)-> AnyPublisher<EmptyResponseBody, APIError>{
         let endpoint = Endpoint(path: "/users/\(id)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Get Unread Notification Count
+    func getUnreadNotificationCount(userId: String, bearerToken: String) -> AnyPublisher<GetUnreadNotificationCountResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/notifications/unread-count", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Read All User Notification
+    func readAllUserNotification(userId: String, bearerToken: String) -> AnyPublisher<ReadAllUserNotificationResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/notifications/read", method: .POST)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: Read User Notification
+    func readUserNotification(userId: String, id: String, bearerToken: String) -> AnyPublisher<ReadUserNotificationResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/notifications/\(id)/read", method: .POST)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
     }
 }

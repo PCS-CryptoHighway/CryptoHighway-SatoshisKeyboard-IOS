@@ -104,9 +104,14 @@ struct Notifications: View {
 
                     Spacer()
 
-                    Text("Mark all as read")
-                        .font(.dmSans(normalize(12), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                    Button {
+                        userVM.readAllNotifications()
+                    } label: {
+                        Text("Mark all as read")
+                            .font(.dmSans(normalize(12), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                    .disabled(userVM.isNotificationsLoading)
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(16))
@@ -142,11 +147,18 @@ struct Notifications: View {
                                     description: item.body,
                                     isDetail: true
                                 )
+                                .onTapGesture {
+                                    handleNotificationTap(item)
+                                }
                             }
                         }
                     }
                     .padding(.top, normalizeHeight(16))
                     .padding(.bottom, normalizeHeight(60))
+                    .refreshable {
+                        userVM.getUserNotifications(forceRefresh: true)
+                        userVM.getUnreadNotificationCount()
+                    }
                 }
 
                 Spacer()
@@ -155,13 +167,20 @@ struct Notifications: View {
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserNotifications()
+                userVM.getUnreadNotificationCount()
             }
         }
+    }
+
+    private func handleNotificationTap(_ item: NotificationsData) {
+        userVM.readNotification(id: item.id)
     }
 }
 
 #Preview {
     Notifications()
+        .environmentObject(AuthViewModel())
         .environmentObject(UserViewModel())
         .environmentObject(SignalViewModel())
+        .environmentObject(NotificationsDevicesViewModel())
 }

@@ -31,6 +31,8 @@ final class AppCoordinator: Coordinator {
     private let appInfoVM = AppInfoViewModel()
     private let itemsVM = ItemsViewModel()
     private let gamesVM = GamesViewModel()
+    private let notificationsVM = NotificationsDevicesViewModel()
+    private let notificationsPreferencesVM = NotificationsPreferencesViewModel()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -241,6 +243,8 @@ final class AppCoordinator: Coordinator {
             .environmentObject(appInfoVM)
             .environmentObject(itemsVM)
             .environmentObject(gamesVM)
+            .environmentObject(notificationsVM)
+            .environmentObject(notificationsPreferencesVM)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)

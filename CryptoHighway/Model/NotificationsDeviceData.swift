@@ -21,3 +21,11 @@ struct NotificationsDeviceData: Decodable, Identifiable {
     let createdAt: String?
     let updatedAt: String?
 }
+
+struct NotificationsPreferencesData: Decodable, Equatable {
+    let userId: String
+    let pushEnabled: Bool
+    let locale: String
+    let timezone: String
+    let allowedTopics: [String]
+}

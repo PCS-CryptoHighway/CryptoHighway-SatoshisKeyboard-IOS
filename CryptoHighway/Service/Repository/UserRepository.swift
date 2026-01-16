@@ -56,12 +56,12 @@ final class UserRepository {
             })
 
         if let cached {
-            if !cached.isExpired && !forceRefresh{
+            if !cached.isExpired && !forceRefresh {
                 return Just(cached.value)
                     .setFailureType(to: Error.self)
                     .eraseToAnyPublisher()
             }
-            
+
             return Just(cached.value)
                 .setFailureType(to: Error.self)
                 .append(network)
@@ -143,6 +143,68 @@ final class UserRepository {
             })
             .eraseToAnyPublisher()
 
+    }
+
+    //MARK: Fetch Unread Count
+    func fetchUnreadNotificationCount(userId: String) -> AnyPublisher<
+        Int, Error
+    > {
+        return SessionManager.shared.accessTokenPublisher
+            .flatMap { token in
+                UserService.shared.getUnreadNotificationCount(
+                    userId: userId,
+                    bearerToken: token
+                )
+                .map(\.data.count)
+                .mapError { $0 as Error }
+            }
+            .eraseToAnyPublisher()
+    }
+
+    // MARK: Read All Notifications
+    func readAllUserNotifications(userId: String) -> AnyPublisher<Bool, Error> {
+        return SessionManager.shared.accessTokenPublisher
+            .flatMap { token in
+                UserService.shared.readAllUserNotification(
+                    userId: userId,
+                    bearerToken: token
+                )
+                .map(\.success)
+                .mapError { $0 as Error }
+            }
+            .handleEvents(receiveOutput: { [weak self] success in
+                if success {
+                    self?.queue.async {
+                        self?.notificationsCache.removeValue(forKey: userId)
+                    }
+                }
+            })
+            .eraseToAnyPublisher()
+    }
+
+    // MARK: Read Single Notification
+    func readUserNotification(userId: String, notificationId: String)
+        -> AnyPublisher<Bool, Error>
+    {
+        return SessionManager.shared.accessTokenPublisher
+            .flatMap { token in
+                UserService.shared.readUserNotification(
+                    userId: userId,
+                    id: notificationId,
+                    bearerToken: token
+                )
+                .map(\.success)
+                .mapError { $0 as Error }
+            }
+            .handleEvents(receiveOutput: { [weak self] success in
+                // Invalidate cache to force a refresh on next list view
+                if success {
+                    self?.queue.async {
+                        self?.notificationsCache.removeValue(forKey: userId)
+                    }
+                }
+            })
+            .eraseToAnyPublisher()
     }
 
     // MARK: - Invalidation

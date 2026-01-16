@@ -1,0 +1,76 @@
+//
+//  NotificationsPreferencesViewModel.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 16.01.2026.
+//
+
+import Foundation
+import Combine
+
+final class NotificationsPreferencesViewModel: ObservableObject {
+    @Published var isGetUserNotificationsPreferencesLoading: Bool = false
+    @Published var isGetUserNotificationsPreferencesError: String? = nil
+    @Published var notificationsPreferences: NotificationsPreferencesData? = nil
+    
+    @Published var createOrUpdateNotificationsPreferencesError: String? = nil
+    @Published var createOrUpdateNotificationsPreferencesLoading: Bool = false
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    func getUserNotificationsPreferences(onSuccess: (() -> Void)? = nil) {
+        isGetUserNotificationsPreferencesLoading = true
+        isGetUserNotificationsPreferencesError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                NotificationsPreferencesService.shared.getUserNotificationsPreferences(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isGetUserNotificationsPreferencesLoading = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isGetUserNotificationsPreferencesError = appError.localizedDescription
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.notificationsPreferences = resp.data
+            }
+            .store(in: &cancellables)
+    }
+    
+    func createOrUpdateNotificationsPreferences(pushEnabled: Bool, locale: String, timezone: String, allowedTopics: [String], onSuccess: (()-> Void)? = nil) {
+        createOrUpdateNotificationsPreferencesError = nil
+        createOrUpdateNotificationsPreferencesLoading = true
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                NotificationsPreferencesService.shared.createOrUpdateNotificationsPreferences(pushEnabled: pushEnabled, locale: locale, timezone: timezone, allowedTopics: allowedTopics, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.createOrUpdateNotificationsPreferencesLoading = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.createOrUpdateNotificationsPreferencesError = appError.localizedDescription
+                }
+            } receiveValue: { _ in
+                //
+            }
+            .store(in: &cancellables)
+    }
+    
+}

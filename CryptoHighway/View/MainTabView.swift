@@ -59,11 +59,17 @@ struct MainTabView: View {
     @EnvironmentObject var appInfoVM: AppInfoViewModel
     @EnvironmentObject var itemsVM: ItemsViewModel
     @EnvironmentObject var gamesVM: GamesViewModel
+    @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
+    @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
 
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
 
     @State private var showSidebar = false
+    
+    @State private var showToast: Bool = false
+    @State private var toastTitle: String = ""
+    @State private var toastMessage: String = ""
     
     @AppStorage("userThemePreference") private var themePreference: String =
         "dark"
@@ -180,6 +186,39 @@ struct MainTabView: View {
                     .allowsHitTesting(true)
             }
         }
+        .overlay(alignment: .top) {
+            if showToast {
+                ToastMessageView(title: toastTitle, message: toastMessage)
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .onAppear {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                            withAnimation {
+                                showToast = false
+                            }
+                        }
+                    }
+                    .onTapGesture {
+                        withAnimation {
+                            showToast = false
+                        }
+                    }
+            }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .showInAppToast), perform: { notification in
+            if let userInfo = notification.userInfo,
+               let title = userInfo["title"] as? String,
+               let message = userInfo["message"] as? String {
+                self.toastTitle = title
+                self.toastMessage = message
+                withAnimation {
+                    self.showToast = true
+                }
+                userVM.getUnreadNotificationCount()
+            }
+        })
+        .onAppear {
+            notificationsVM.requestPermissionAndRegister()
+        }
         .ignoresSafeArea(edges: .bottom)
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
@@ -187,11 +226,10 @@ struct MainTabView: View {
 
     private func switchTab(to tab: BottomTab) {
         if selectedTab == tab {
-            // Zaten o sekmedeysek root'a dön
             router.popToRoot()
         } else {
             selectedTab = tab
-            router.popToRoot()  // Yeni sekmeye temiz başlangıç
+            router.popToRoot() 
         }
     }
     @ViewBuilder
