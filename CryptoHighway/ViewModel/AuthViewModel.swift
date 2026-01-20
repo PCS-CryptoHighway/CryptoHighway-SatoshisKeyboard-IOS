@@ -4,6 +4,8 @@ import FirebaseCore
 import Foundation
 import GoogleSignIn
 import GoogleSignInSwift
+import AuthenticationServices
+import CryptoKit
 
 final class AuthViewModel: ObservableObject {
     // input
@@ -383,6 +385,102 @@ final class AuthViewModel: ObservableObject {
             }
         }
     }
+    
+    func sha256(_ input: String) -> String {
+        let inputData = Data(input.utf8)
+        let hashed = SHA256.hash(data: inputData)
+        return hashed.compactMap { String(format: "%02x", $0) }.joined()
+    }
+
+    func randomNonceString(length: Int = 32) -> String {
+        precondition(length > 0)
+        let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        var result = ""
+        var remainingLength = length
+
+        while remainingLength > 0 {
+            var randoms = [UInt8](repeating: 0, count: 16)
+            let status = SecRandomCopyBytes(kSecRandomDefault, randoms.count, &randoms)
+            if status != errSecSuccess {
+                fatalError("Unable to generate nonce. SecRandomCopyBytes failed.")
+            }
+
+            randoms.forEach { random in
+                if remainingLength == 0 { return }
+                if random < charset.count {
+                    result.append(charset[Int(random)])
+                    remainingLength -= 1
+                }
+            }
+        }
+        return result
+    }
+    
+    @MainActor
+    func signInWithApple() async -> Bool {
+        do {
+            // 1) Nonce'u EN BAŞTA üret
+            let rawNonce = randomNonceString()
+
+            let appleIdProvider = ASAuthorizationAppleIDProvider()
+            let request = appleIdProvider.createRequest()
+            request.requestedScopes = [.fullName, .email]
+            request.nonce = sha256(rawNonce) // 2) request'e HASH'li nonce ver
+
+            let authorizationController = ASAuthorizationController(authorizationRequests: [request])
+
+            let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ASAuthorization, Error>) in
+                let delegate = AppleSignInDelegate(continuation: continuation)
+                authorizationController.delegate = delegate
+                authorizationController.presentationContextProvider = delegate
+                authorizationController.performRequests()
+                objc_setAssociatedObject(authorizationController, "delegate", delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+            }
+
+            guard let appleIDCredential = result.credential as? ASAuthorizationAppleIDCredential,
+                  let identityToken = appleIDCredential.identityToken,
+                  let idTokenString = String(data: identityToken, encoding: .utf8) else {
+                throw NSError(domain: "AppleSignIn", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple ID token"])
+            }
+
+            // 3) Firebase credential: DOĞRU METOD
+            let credential = OAuthProvider.appleCredential(
+                withIDToken: idTokenString,
+                rawNonce: rawNonce,
+                fullName: appleIDCredential.fullName
+            )
+
+            _ = try await Auth.auth().signIn(with: credential)
+            return true
+        } catch {
+            errorMessage = error.localizedDescription
+            return false
+        }
+    }
+    
+    //MARK: Handle Apple Sign In
+        func handleAppleSignIn(
+            router: AuthFlowRouter,
+            onSuccess: @escaping () -> Void
+        ) {
+            Task {
+                let success = await signInWithApple()
+                
+                if success {
+                    await MainActor.run {
+                        self.getAuthUser {
+                            SessionManager.shared.completeSignupFlow()
+                            onSuccess()
+                        } onError: { error in
+                            if let email = FirebaseAuthService.shared.currentUser?.email {
+                                SessionManager.shared.markEmailAsVerified(email: email)
+                            }
+                            router.pushStoryPages()
+                        }
+                    }
+                }
+            }
+        }
     
     //MARK: Update Auth User
     func updateAuthUser(avatarUrl: String, onSuccess: (()->Void)? = nil){

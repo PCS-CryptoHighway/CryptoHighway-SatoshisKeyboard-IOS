@@ -30,8 +30,9 @@ struct CreateStoreItem: View {
                     }
                 
                 if userVM.isLoading{
-                    ProgressView().tint(.colorPrimary1)
-                        .padding(.top, normalizeHeight(10))
+                    ProgressView()
+                        .padding(.top, normalizeHeight(20))
+                        .controlSize(.large)
                 }else if userVM.userItems.isEmpty{
                     ZStack{
                         
@@ -70,6 +71,9 @@ struct CreateStoreItem: View {
                         }
                     }
                     .padding(.top, normalizeHeight(32))
+                    .refreshable {
+                        userVM.getUserItems(forceRefresh: true)
+                    }
                 }
                 
                 Spacer()
@@ -79,7 +83,7 @@ struct CreateStoreItem: View {
         .presentationDragIndicator(.visible)
         .onAppear {
             DispatchQueue.main.async{
-                userVM.getUserItems()
+                userVM.getUserItems(forceRefresh: true)
             }
         }
     }

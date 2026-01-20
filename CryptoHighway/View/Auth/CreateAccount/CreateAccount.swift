@@ -57,7 +57,9 @@ struct CreateAccount: View {
                     
                     AppleAndGoogleSquare(
                         appleAction: {
-//                            router.onSignInWithApple()
+                            authVM.handleAppleSignIn(router: router) {
+                                router.onSignedIn()
+                            }
                         }, googleAction: {
                             authVM.handleGoogleSignIn(router: router) {
                                 router.onSignedIn()
