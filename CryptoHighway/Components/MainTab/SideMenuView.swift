@@ -231,7 +231,9 @@ struct SideMenuView: View {
             }
             Spacer()
             Button {
-                router.pushProfile(context: activePage)
+                handleAction {
+                    router.pushProfile(context: activePage)
+                }
             } label: {
                 Text("Profile")
                     .font(.inter(normalize(13), weight: .bold))
@@ -284,6 +286,9 @@ struct SideMenuView: View {
                 paddingEdge: .trailing
             ) {
                 // Settings Action
+                handleAction {
+                    router.pushSettings()
+                }
             }
         }
         .padding(.top, normalizeHeight(50))
