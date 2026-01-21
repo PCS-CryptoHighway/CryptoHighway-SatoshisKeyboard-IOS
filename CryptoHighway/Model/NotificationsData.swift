@@ -15,4 +15,5 @@ struct NotificationsData: Decodable, Identifiable {
     let imageUrl: String?
     let sentAt: String
     let openedAt: String?
+    let topic: String
 }
