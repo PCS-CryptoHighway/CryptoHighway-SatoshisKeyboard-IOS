@@ -15,6 +15,18 @@ struct GetCaravanTopupsResponse: Decodable {
     let limit: Int?
 }
 
+struct CaravanTopupPurchaseRequest: Encodable {
+    let type: String = "TOPUP"
+    let provider: String = "APPLE"
+    let receipt: String
+    let topupId: String
+}
+
+struct PurchaseVerificationResponse: Decodable {
+    let success: Bool?
+    let message: String?
+}
+
 final class CaravanTopupsService {
     static let shared = CaravanTopupsService()
     private let client = APIClient()
@@ -32,9 +44,11 @@ final class CaravanTopupsService {
         if let cursor, !cursor.isEmpty {
             queryItems.append(URLQueryItem(name: "cursor", value: cursor))
         }
-        
+
         if let query, !query.isEmpty {
-            queryItems.append(URLQueryItem(name: "query", value: "currency==\(query)"))
+            queryItems.append(
+                URLQueryItem(name: "query", value: "currency==\(query)")
+            )
         }
 
         let endpoint = Endpoint(
@@ -46,6 +60,30 @@ final class CaravanTopupsService {
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    // MARK: - NEW: Verify Purchase Function
+    func verifyPurchase(
+        topupId: String,
+        transactionId: String,
+        bearerToken: String
+    ) -> AnyPublisher<PurchaseVerificationResponse, APIError> {
+
+        let body = CaravanTopupPurchaseRequest(
+            receipt: transactionId,
+            topupId: topupId
+        )
+
+        let endpoint = Endpoint(
+            path: "/purchases",
+            method: .POST
+        )
+
+        return client.send(
+            endpoint,
+            body: body,  // Body'yi gönderiyoruz
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
         )
     }

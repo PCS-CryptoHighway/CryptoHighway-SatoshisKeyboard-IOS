@@ -42,7 +42,7 @@ final class PositionsViewModel: ObservableObject {
     private var closedCursor: String?
     private var canLoadMoreOpen = true
     private var canLoadMoreClosed = true
-    private var pageSize = 6
+    private var pageSize = 20
 
     // Seen IDs per status
     private var seenOpenIds = Set<String>()

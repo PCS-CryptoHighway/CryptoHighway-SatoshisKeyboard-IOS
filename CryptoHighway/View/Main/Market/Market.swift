@@ -166,12 +166,12 @@ struct Market: View {
                     selectedSymbol: vm.selectedSymbol,
                     selectedTime: vm.selectedTime
                 )
+                .padding(.bottom, normalizeHeight(0.5))
 
                 Section(header: stickyHeader) {
                     listContent
                     Spacer()
                 }
-                .padding(.top, normalizeHeight(1))
             }
         }
         .refreshable {

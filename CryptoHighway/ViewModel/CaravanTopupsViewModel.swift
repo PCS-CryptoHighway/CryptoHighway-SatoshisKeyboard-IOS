@@ -7,6 +7,7 @@
 
 import Combine
 import Foundation
+import StoreKit
 
 enum TopupsCurrencyFilter: Equatable {
     case all
@@ -24,6 +25,10 @@ enum TopupsCurrencyFilter: Equatable {
 
 @MainActor
 final class CaravanTopupsViewModel: ObservableObject {
+
+    // MARK: - Dependencies
+    private let iapManager = IAPManager.shared  // EKLENDİ
+
     // Raw data
     @Published var all: [CaravanTopups] = []
     @Published var usd: [CaravanTopups] = []
@@ -35,6 +40,8 @@ final class CaravanTopupsViewModel: ObservableObject {
 
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
+
+    @Published var isPurchasing: Bool = false
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -61,6 +68,9 @@ final class CaravanTopupsViewModel: ObservableObject {
             guard let self else { return }
             self.applyIncoming(items)
             self.applyFilter(self.selectedFilter)
+
+            // Backend verisi geldikten sonra Apple ürünlerini de yükle
+            self.fetchIAPProducts(for: items)
         }
         .store(in: &cancellables)
     }
@@ -79,6 +89,94 @@ final class CaravanTopupsViewModel: ObservableObject {
             displayed = usd
         case .gold:
             displayed = gold
+        }
+    }
+
+    // MARK: - IAP Integration (YENİ)
+
+    /// Backend'den gelen items içindeki ID'leri alıp StoreKit'ten fiyatlarını çeker
+    private func fetchIAPProducts(for items: [CaravanTopups]) {
+        // NOT: CaravanTopups modelinde App Store Product ID'sinin olduğu bir alan olmalı.
+        // Örn: item.appleProductId veya item.sku
+        // Burayı senin modeline göre güncellemelisin:
+
+        let productIds = items.compactMap { $0.appleProductId }  // ⚠️ Burayı kontrol et
+        print("🚀 Backendden gelen id'ler: \(productIds)")
+
+        guard !productIds.isEmpty else {
+            print("⚠️ HATA: Sorgulanacak Product ID listesi boş!")
+            return
+        }
+
+        Task {
+            await iapManager.loadProducts(ids: productIds)
+            // UI'ı tetiklemek için gerekirse objectWillChange.send()
+            self.objectWillChange.send()
+        }
+    }
+
+    /// UI'da fiyat gösterirken Backend'deki statik "$0.99" yerine
+    /// Apple'dan gelen yerel "₺34,99" fiyatını kullanmak için.
+    func getLocalizedPrice(for item: CaravanTopups) -> String {
+        // Backend item'ı ile Apple product'ını eşleştir
+        if let product = iapManager.products.first(where: {
+            $0.id == item.appleProductId
+        }) {
+            return product.displayPrice  // Örn: "₺39,99"
+        }
+        // Apple henüz yüklenmediyse veya bulunamadıysa backend'deki varsayılanı göster
+        return "\(item.defaultPrice) \(item.defaultPriceCurrency)"
+    }
+
+    /// Satın alma işlemini başlatır
+    func buyItem(_ item: CaravanTopups, onSuccess: (() -> Void)? = nil) {
+        guard
+            let product = iapManager.products.first(where: {
+                $0.id == item.appleProductId
+            })
+        else {
+            self.errorMessage = "Ürün App Store'da bulunamadı."
+            return
+        }
+
+        guard !isPurchasing else { return }
+        isPurchasing = true
+
+        Task {
+            do {
+                // 1. Apple Satın Alma
+                if let transaction = try await iapManager.purchase(product) {
+                    print("💰 Apple Onayladı! ID: \(transaction.id)")
+
+                    // 2. Backend Doğrulama
+                    CaravanTopupsRepository.shared.verifyPurchase(
+                        topupId: item.id,
+                        transactionId: String(transaction.id)
+                    )
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] completion in
+                        self?.isPurchasing = false  // İşlem bitti
+                        switch completion {
+                        case .finished:
+                            onSuccess?()
+                            print("Başarılı")
+                        case .failure(let error):
+                            let appError = ErrorMapper.toAppError(error)
+                            self?.errorMessage = appError.localizedDescription
+//                            print(self?.errorMessage)
+                        }
+                    } receiveValue: { _ in
+                        print("✅ Backend Onayladı!")
+                    }
+                    .store(in: &cancellables)
+
+                } else {
+                    isPurchasing = false
+                }
+            } catch {
+                self.errorMessage = "Hata: \(error.localizedDescription)"
+                self.isPurchasing = false
+            }
         }
     }
 

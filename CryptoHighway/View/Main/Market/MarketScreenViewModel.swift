@@ -143,7 +143,7 @@ class MarketScreenViewModel: ObservableObject {
         let symbol = backendSymbol
         let type = isLimitOrder ? "LIMIT" : "MARKET"
         // Long için marginUsd int, Short için string geliyordu logicte, bunu koruduk:
-        let margin = side == "LONG" ? "\(Int(coinValue))" : "\(coinValue)"
+        let margin = "\(Int(coinValue))"
         let price = isLimitOrder ? payloadString(from: limitInput) : nil
 
         // Emir İsteği

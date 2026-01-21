@@ -10,6 +10,7 @@ import SwiftUI
 struct CaravanSection: View {
     @EnvironmentObject var caravanVM: CaravanViewModel
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
+    @EnvironmentObject var userVM: UserViewModel
 
     @State private var selectedIndex: Int = 0
     @Binding var caravanIndex: Int?
@@ -28,6 +29,7 @@ struct CaravanSection: View {
 
         Group {
             if selectedIndex == 0 {
+                //MARK: Gold Section
                 CenteredHScroll(
                     items: caravanTopupsVM.gold,
                     index: $goldIndex,
@@ -35,9 +37,23 @@ struct CaravanSection: View {
                     height: normalizeHeight(118),
                     spacing: normalizeWidth(25)
                 ) { item in
-                    CaravanBuyCard(type: .gold, amount: formatToShortNumber(item.amount), price: item.defaultPrice, currency: item.defaultPriceCurrency)
+                    Button {
+                        caravanTopupsVM.buyItem(item) {
+                            userVM.getUserWallet(forceRefresh: true)
+                        }
+                    } label: {
+                        CaravanBuyCard(
+                            type: .gold,
+                            amount: formatToShortNumber(item.amount),
+                            price: caravanTopupsVM.getLocalizedPrice(for: item),
+                            currency: ""
+                        )
+                    }
+                    .disabled(caravanTopupsVM.isPurchasing)
+                    .opacity(caravanTopupsVM.isPurchasing ? 0.6 : 1.0)
                 }
             } else if selectedIndex == 1 {
+                //MARK: USD Section
                 CenteredHScroll(
                     items: caravanTopupsVM.usd,
                     index: $usdIndex,
@@ -45,9 +61,23 @@ struct CaravanSection: View {
                     height: normalizeHeight(118),
                     spacing: normalizeWidth(25)
                 ) { item in
-                    CaravanBuyCard(type: .usd, amount: formatToShortNumber(item.amount), price: item.defaultPrice, currency: item.defaultPriceCurrency)
+                    Button {
+                        caravanTopupsVM.buyItem(item) {
+                            userVM.getUserWallet(forceRefresh: true)
+                        }
+                    } label: {
+                        CaravanBuyCard(
+                            type: .usd,
+                            amount: formatToShortNumber(item.amount),
+                            price: caravanTopupsVM.getLocalizedPrice(for: item),
+                            currency: ""
+                        )
+                    }
+                    .disabled(caravanTopupsVM.isPurchasing)
+                    .opacity(caravanTopupsVM.isPurchasing ? 0.6 : 1.0)
                 }
             } else {
+                //MARK: ITEM Section
                 CenteredHScroll(
                     items: caravanVM.items,
                     index: $caravanIndex,
@@ -55,7 +85,16 @@ struct CaravanSection: View {
                     height: normalizeHeight(118),
                     spacing: normalizeWidth(25)
                 ) { item in
-                    ItemsBuyCard(item: item)
+                    ItemsBuyCard(
+                        item: item,
+                        displayPrice: caravanVM.getLocalizedPrice(for: item)
+                    ) {
+                        caravanVM.buyItem(item) {
+                            userVM.getUserItems(forceRefresh: true)
+                        }
+                    }
+                    .disabled(caravanVM.isPurchasing)  
+                    .opacity(caravanVM.isPurchasing ? 0.6 : 1.0)
                 }
             }
         }

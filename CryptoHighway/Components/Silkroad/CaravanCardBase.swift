@@ -11,7 +11,6 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
     let price: String
     let currency: String
     let height: CGFloat
-    let action: () -> Void
 
     @ViewBuilder let backgroundLayer: BackgroundLayer
     @ViewBuilder let content: Content
@@ -39,25 +38,23 @@ struct CaravanCardBase<Content: View, BackgroundLayer: View>: View {
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(11))
 
-                Button(action: action) {
-                    Text("BUY")
-                        .font(.dmSans(normalize(10), weight: .bold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(hex: "#1A7142"), .colorPrimary1,
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
+                Text("BUY")
+                    .font(.dmSans(normalize(10), weight: .bold))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: "#1A7142"), .colorPrimary1,
+                            ],
+                            startPoint: .leading,
+                            endPoint: .trailing
                         )
-                        .padding(.horizontal, normalizeWidth(10))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .foregroundStyle(.colorSurfaceDark)
-                        )
-                }
-                .padding(.bottom, normalizeHeight(9))
+                    )
+                    .padding(.horizontal, normalizeWidth(10))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .foregroundStyle(.colorSurfaceDark)
+                    )
+                    .padding(.bottom, normalizeHeight(9))
             }
         }
         .frame(width: normalizeWidth(86), height: height)

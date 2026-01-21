@@ -5,10 +5,13 @@
 //  Created by Mahmut Özkan on 24.09.2025.
 //
 
-import Foundation
 import Combine
+import Foundation
+import StoreKit
 
+@MainActor
 final class CaravanViewModel: ObservableObject {
+    private let iapManager = IAPManager.shared
     @Published var items: [CaravanItem] = []
     @Published var nextCursor: String? = nil
 
@@ -17,30 +20,37 @@ final class CaravanViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var canLoadMore: Bool = true
 
+    @Published var isPurchasing: Bool = false
+
     private var cancellables = Set<AnyCancellable>()
 
     // İlk sayfa
-    func getCurrentCaravanRotation(forceRefresh: Bool = false, limit: Int = 10) {
+    func getCurrentCaravanRotation(forceRefresh: Bool = false, limit: Int = 10)
+    {
         guard !isLoading else { return }
         errorMessage = nil
         isLoading = true
 
-        CaravanRepository.shared.fetchFirstPage(limit: limit, forceRefresh: forceRefresh)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isLoading = false
-                if case .failure(let err) = completion {
-                    let appError = ErrorMapper.toAppError(err)
-                    self.errorMessage = appError.localizedMessage
-                }
-            } receiveValue: { [weak self] output in
-                guard let self else { return }
-                self.items = output.items
-                self.nextCursor = output.nextCursor
-                self.canLoadMore = (output.nextCursor?.isEmpty == false)
+        CaravanRepository.shared.fetchFirstPage(
+            limit: limit,
+            forceRefresh: forceRefresh
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isLoading = false
+            if case .failure(let err) = completion {
+                let appError = ErrorMapper.toAppError(err)
+                self.errorMessage = appError.localizedMessage
             }
-            .store(in: &cancellables)
+        } receiveValue: { [weak self] output in
+            guard let self else { return }
+            self.items = output.items
+            self.nextCursor = output.nextCursor
+            self.canLoadMore = (output.nextCursor?.isEmpty == false)
+            self.fetchIAPProducts(for: output.items)
+        }
+        .store(in: &cancellables)
     }
 
     // Sonraki sayfa
@@ -55,8 +65,10 @@ final class CaravanViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingMore = false
                 if case .failure(let err) = completion {
-                    if let repoErr = err as? CaravanRepository.CaravanRepositoryError,
-                       case .noMorePages = repoErr {
+                    if let repoErr = err
+                        as? CaravanRepository.CaravanRepositoryError,
+                        case .noMorePages = repoErr
+                    {
                         self.canLoadMore = false
                     } else {
                         let appError = ErrorMapper.toAppError(err)
@@ -69,6 +81,7 @@ final class CaravanViewModel: ObservableObject {
                 self.items = Self.dedup(self.items + output.items, by: \.id)
                 self.nextCursor = output.nextCursor
                 self.canLoadMore = (output.nextCursor?.isEmpty == false)
+                self.fetchIAPProducts(for: output.items)
             }
             .store(in: &cancellables)
     }
@@ -79,9 +92,96 @@ final class CaravanViewModel: ObservableObject {
         getCurrentCaravanRotation(forceRefresh: true)
     }
 
+    // MARK: - IAP Integration
+    /// Items içindeki 'appleProductId'leri toplayıp StoreKit'e sorar
+    private func fetchIAPProducts(for items: [CaravanItem]) {
+        let productIds = items.map { $0.appleProductId }  // ID'leri al
+        guard !productIds.isEmpty else { return }
+
+        Task {
+            await iapManager.loadProducts(ids: productIds)
+            self.objectWillChange.send()  // UI'ı tetikle
+        }
+    }
+
+    /// UI'da gösterilecek fiyat (Örn: ₺34,99)
+    func getLocalizedPrice(for item: CaravanItem) -> String {
+        if let product = iapManager.products.first(where: {
+            $0.id == item.appleProductId
+        }) {
+            return product.displayPrice
+        }
+        return "\(item.defaultPrice) \(item.defaultPriceCurrency)"
+    }
+
+    /// Satın Al
+    func buyItem(_ item: CaravanItem, onSuccess: (() -> Void)? = nil) {
+        guard
+            let product = iapManager.products.first(where: {
+                $0.id == item.appleProductId
+            })
+        else {
+            self.errorMessage = "Item not found in App Store"
+            return
+        }
+
+        guard !isPurchasing else { return }
+        isPurchasing = true
+
+        Task {
+            do {
+                // 1. Apple Satın Alımı
+                if let transaction = try await iapManager.purchase(product) {
+
+                    print(
+                        "🎉 Apple Onayladı! Backend'e gönderiliyor... ID: \(transaction.id)"
+                    )
+
+                    // 2. Backend Doğrulama (Combine)
+                    CaravanRepository.shared.verifyPurchase(
+                        caravanItemId: item.id,
+                        transactionId: String(transaction.id)  // UInt64 -> String
+                    )
+                    .receive(on: DispatchQueue.main)
+                    .sink { [weak self] completion in
+                        // İşlem tamamen bittiğinde loading'i kapat
+                        self?.isPurchasing = false
+                        switch completion {
+                        case .finished:
+                            onSuccess?()
+                        case .failure(let error):
+                            let appError = ErrorMapper.toAppError(error)
+                            self?.errorMessage = appError.localizedDescription
+//                            print(self?.errorMessage)
+                        }
+                    } receiveValue: { [weak self] response in
+                        print(
+                            "✅ Backend Onayladı! Success: \(String(describing: response.success))"
+                        )
+
+                        // Başarılı olursa listeyi yenile ki item alındı görünsün veya kaybolsun
+                        self?.refresh()
+                    }
+                    .store(in: &cancellables)
+
+                } else {
+                    // Kullanıcı iptal etti
+                    isPurchasing = false
+                }
+            } catch {
+                self.errorMessage =
+                    "Purchase failed: \(error.localizedDescription)"
+                self.isPurchasing = false
+            }
+        }
+    }
+
     // MARK: - Helpers
 
-    private static func dedup<T, K: Hashable>(_ items: [T], by keyPath: KeyPath<T, K>) -> [T] {
+    private static func dedup<T, K: Hashable>(
+        _ items: [T],
+        by keyPath: KeyPath<T, K>
+    ) -> [T] {
         var seen = Set<K>()
         var result: [T] = []
         result.reserveCapacity(items.count)
