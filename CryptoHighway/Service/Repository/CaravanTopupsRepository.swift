@@ -169,6 +169,22 @@ final class CaravanTopupsRepository {
         }
     }
 
+    func verifyPurchase(topupId: String, transactionId: String) -> AnyPublisher<
+        PurchaseVerificationResponse, Error
+    > {
+        return FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }  // Auth hatasını genel Error'a çevir
+            .flatMap { token in
+                CaravanTopupsService.shared.verifyPurchase(
+                    topupId: topupId,
+                    transactionId: transactionId,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }  // APIError'ı genel Error'a çevir
+            }
+            .eraseToAnyPublisher()
+    }
+
     // MARK: - Paging helper
 
     /// Tüm sayfaları tüketir; `query` verildiyse `currency==QUERY` olarak server-side filtre uygular.

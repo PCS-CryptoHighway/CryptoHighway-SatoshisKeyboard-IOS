@@ -1,0 +1,242 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "39E219A4",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "1.0",
+      "familyShareable" : false,
+      "internalID" : "6758086064",
+      "localizations" : [
+        {
+          "description" : "Premium Eşya",
+          "displayName" : "10 GOLD",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Premium Item",
+          "displayName" : "10 GOLD",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.gold_tier_1",
+      "referenceName" : "10 GOLD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.0",
+      "familyShareable" : false,
+      "internalID" : "6758086787",
+      "localizations" : [
+        {
+          "description" : "Premium Item",
+          "displayName" : "100 GOLD",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Premium Eşya",
+          "displayName" : "100 GOLD",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.cryptohighway.gold_tier3",
+      "referenceName" : "100 GOLD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6758086963",
+      "localizations" : [
+        {
+          "description" : "Sanal USD",
+          "displayName" : "100K USD",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Virtual USD",
+          "displayName" : "100K USD",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.usd_tier2",
+      "referenceName" : "100K USD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "6758086936",
+      "localizations" : [
+        {
+          "description" : "Virtual USD",
+          "displayName" : "10K USD",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Sanal USD",
+          "displayName" : "10K USD",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.cryptohighway.usd_tier1",
+      "referenceName" : "10K USD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "5.49",
+      "familyShareable" : false,
+      "internalID" : "6758087045",
+      "localizations" : [
+        {
+          "description" : "Virtual USD",
+          "displayName" : "300M USD",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "Sanal USD",
+          "displayName" : "300M USD",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.cryptohighway.usd_tier3",
+      "referenceName" : "300M USD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.0",
+      "familyShareable" : false,
+      "internalID" : "6758086862",
+      "localizations" : [
+        {
+          "description" : "Premium Eşya",
+          "displayName" : "50 GOLD",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Premium Item",
+          "displayName" : "50 GOLD",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.gold_tier2",
+      "referenceName" : "50 GOLD",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084648",
+      "localizations" : [
+        {
+          "description" : "In LFA, you earn new CPS every 10 clicks.",
+          "displayName" : "Fire",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "LFA'da her 10 tıklamada yeni CPS kazandırır.",
+          "displayName" : "Fire",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.fire",
+      "referenceName" : "Fire",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084333",
+      "localizations" : [
+        {
+          "description" : "Fire Master ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Speed Master",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Fire Master.",
+          "displayName" : "Fire Master",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.fire_master",
+      "referenceName" : "Fire Master",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758083931",
+      "localizations" : [
+        {
+          "description" : "Onegetsu ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Onegetsu",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Onegetsu.",
+          "displayName" : "Onegetsu",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.onegetsu",
+      "referenceName" : "Onegetsu",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084163",
+      "localizations" : [
+        {
+          "description" : "Speed Master ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Speed Master",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Speed Master.",
+          "displayName" : "Speed Master",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.speed_master",
+      "referenceName" : "Speed Master",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6758083635",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_developerTeamID" : "CB27R6K37R",
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 790681729.10923302,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 4,
+    "minor" : 0
+  }
+}
