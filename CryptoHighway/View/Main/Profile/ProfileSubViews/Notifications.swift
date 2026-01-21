@@ -10,16 +10,22 @@ import SwiftUI
 struct Notifications: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject private var userVM: UserViewModel
-    @State private var selectedTab: Int = 0
-
-    private let tabs = [
-        "All", "MarketPlace", "Trade", "Social", "System", "Marketing",
-    ]
+    @State private var selectedTab: NotificationType = .all
 
     private var headerTitle: String {
-        let selected = tabs[selectedTab]
-        return selected == "All"
-            ? "All Notifications" : "\(selected) Notifications"
+        return selectedTab == .all
+            ? "All Notifications"
+            : "\(selectedTab.title) Notifications"
+    }
+
+    private var filteredNotifications: [NotificationsData] {
+        if selectedTab == .all {
+            return Array(userVM.notificationsItems)
+        } else {
+            return userVM.notificationsItems.filter { item in
+                return item.topic.uppercased() == selectedTab.rawValue
+            }
+        }
     }
 
     var body: some View {
@@ -51,30 +57,26 @@ struct Notifications: View {
 
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: normalizeWidth(8)) {
-                        ForEach(tabs.indices, id: \.self) { i in
-
+                        // Enum üzerinden döngü kuruyoruz
+                        ForEach(NotificationType.allCases) { type in
                             Button(action: {
-                                selectedTab = i
+                                selectedTab = type
                             }) {
                                 ZStack {
-
-                                    Text(LocalizedStringKey(tabs[i]))
+                                    Text(LocalizedStringKey(type.title))  // Enum title kullanılıyor
                                         .font(
                                             .dmSans(
                                                 normalize(12),
-                                                weight: selectedTab
-                                                    == i ? .bold : .regular
+                                                weight: selectedTab == type
+                                                    ? .bold : .regular
                                             )
                                         )
                                         .foregroundStyle(
-                                            selectedTab == i
+                                            selectedTab == type
                                                 ? .colorSurfaceDark3
                                                 : .colorTextDark
                                         )
-                                        .padding(
-                                            .vertical,
-                                            normalizeHeight(2)
-                                        )
+                                        .padding(.vertical, normalizeHeight(2))
                                         .padding(
                                             .horizontal,
                                             normalizeHeight(10)
@@ -82,8 +84,9 @@ struct Notifications: View {
                                         .background {
                                             RoundedRectangle(
                                                 cornerRadius: normalize(4)
-                                            ).foregroundStyle(
-                                                selectedTab == i
+                                            )
+                                            .foregroundStyle(
+                                                selectedTab == type
                                                     ? .colorTextDark
                                                     : .colorSurfaceDark3
                                             )
@@ -96,7 +99,6 @@ struct Notifications: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(12))
                 }
-
                 HStack {
                     Text(LocalizedStringKey(headerTitle))
                         .font(.dmSans(normalize(20), weight: .bold))
@@ -138,11 +140,12 @@ struct Notifications: View {
                     ScrollView(showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
                             ForEach(
-                                Array(userVM.notificationsItems)
+                                filteredNotifications
                             ) { item in
+                                let notificationType = NotificationType(rawValue: item.topic.uppercased()) ?? .system
                                 NotificationsItem(
-                                    imageName: "Users",
-                                    notificationName: "Social",
+                                    imageName: notificationType.iconName,
+                                    notificationName: item.topic,
                                     title: item.title,
                                     description: item.body,
                                     isDetail: true
