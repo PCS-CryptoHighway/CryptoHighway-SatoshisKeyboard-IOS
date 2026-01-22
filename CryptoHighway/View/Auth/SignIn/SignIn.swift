@@ -153,7 +153,7 @@ extension SignIn {
                 .tint(.colorTextDark)
                 .frame(width: normalizeWidth(350), height: normalizeHeight(60))
                 .padding(.top, normalizeHeight(42))
-        }else{
+        } else {
             CustomButton(title: signInVM.signIn) {
                 //MARK: Sign In Button
                 trySignIn()
@@ -172,51 +172,41 @@ extension SignIn {
                 iconName: "google",
                 title: "Sign In With Google"
             ) {
-                //MARK: Sign In With Google
-                Task {
-                    let success = await vm.signInWithGoogle()
-                    if success {
-                        vm.getAuthUser {
-                            router.onSignedIn()
-                        } onError: { _ in
-                            if let email = FirebaseAuthService
-                                .shared.currentUser?.email
-                            {
-                                SessionManager.shared
-                                    .markEmailAsVerified(
-                                        email: email
-                                    )
-                                router.createEmail = email
-                                router.createName =
-                                    FirebaseAuthService.shared
-                                    .currentUser?.displayName ?? ""
-                            }
-                            router.pushStoryPages()
-                        }
+                vm.handleGoogleSignIn(
+                    onSuccess: {
+                        router.onSignedIn()
+                    },
+                    onNewUser: { email, name in
+                        router.createEmail = email
+                        router.createName = name
+                        router.pushStoryPages()
+                    },
+                    onError: { errorMsg in
+                        print("Google Sign In Error: \(errorMsg)")
                     }
-                }
+                )
             }
+            .disabled(vm.isLoading)
 
             SignInWithButton(
                 iconName: "apple-dark",
                 title: "Sign In With Apple"
             ) {
-                Task {
-                    let success = await vm.signInWithApple()
-                    if success {
-                        vm.getAuthUser {
-                            router.onSignedIn()
-                        } onError: { _ in
-                            if let email = FirebaseAuthService.shared.currentUser?.email {
-                                SessionManager.shared.markEmailAsVerified(email: email)
-                                router.createEmail = email
-                            }
-                            router.createName = FirebaseAuthService.shared.currentUser?.displayName ?? ""
-                            router.pushStoryPages()
-                        }
+                vm.handleAppleSignIn(
+                    onSuccess: {
+                        router.onSignedIn()
+                    },
+                    onNewUser: { email, name in
+                        router.createEmail = email
+                        router.createName = name
+                        router.pushStoryPages()
+                    },
+                    onError: { errorMsg in
+                        print("Apple Sign In Error: \(errorMsg)")
                     }
-                }
+                )
             }
+            .disabled(vm.isLoading)
         }
         .padding(.top, normalizeHeight(38))
     }

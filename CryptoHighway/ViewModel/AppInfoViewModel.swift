@@ -5,22 +5,36 @@
 //  Created by Mahmut Özkan on 25.12.2025.
 //
 
-import Foundation
 import Combine
+import Foundation
+import UIKit
 
 final class AppInfoViewModel: ObservableObject {
-    
+
     @Published var getAppInfoLoading: Bool = false
     @Published var getAppInfoError: String? = nil
     @Published var appInfo: AppInfo?
-    
+
+    var localAppVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+            ?? "Unknown"
+    }
+
+    var localBuildNumber: String {
+        Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
+    }
+
+    var localPlatformName: String {
+        UIDevice.current.systemName
+    }
+
     private var cancellables = Set<AnyCancellable>()
-    
+
     //MARK: Get App Info
-    func getAppInfo(onSuccess: (()-> Void)? = nil) {
+    func getAppInfo(onSuccess: (() -> Void)? = nil) {
         getAppInfoLoading = true
         getAppInfoError = nil
-        
+
         AppInfoService.shared.getAppInfo()
             .mapError { $0 as Error }
             .receive(on: DispatchQueue.main)

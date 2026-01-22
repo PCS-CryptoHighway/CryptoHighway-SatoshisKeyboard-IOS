@@ -67,7 +67,8 @@ struct Market: View {
                         }
                     )
                     .layoutPriority(1)
-                    .padding(.bottom, normalizeHeight(72))
+                    .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(72))
+                    .animation(.easeOut(duration: 0.25), value: keyboard.height)
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom)
                 .onChange(of: vm.orderSelection) { _, newSel in
@@ -200,8 +201,6 @@ struct Market: View {
                 default: TradesList(mode: "MARKET")
                 }
             }
-            // Bu listelerin minimum bir yüksekliği olduğundan emin olun
-            .frame(minHeight: 300, alignment: .top)
         }
     }
 

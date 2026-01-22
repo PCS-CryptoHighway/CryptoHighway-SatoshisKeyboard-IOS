@@ -20,44 +20,63 @@ struct AuthOptions: View {
     var signIn: String = "Sign in"
     var createAccount: String = "Create a new account"
     var body: some View {
-        ZStack{
+        ZStack {
             Color.colorBackgroundDark
                 .ignoresSafeArea()
-            VStack{
+            VStack {
                 Image("cryptohighway")
                     .resizable()
-                    .frame(width: normalizeWidth(100), height: normalizeWidth(100))
+                    .frame(
+                        width: normalizeWidth(100),
+                        height: normalizeWidth(100)
+                    )
                     .padding(.top, normalizeHeight(127))
-                
+
                 Text(LocalizedStringKey(title))
                     .font(.dmSans(20, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(54))
-                
-                CustomButton(title:signIn){
+
+                CustomButton(title: signIn) {
                     router.pushSignIn()
                 }
                 .padding(.top, normalizeHeight(22))
-                
-                
-                
-                CustomButton(title: createAccount){ router.pushCreateAccount() }
-                    .padding(.top, normalizeHeight(22))
-                
+
+                CustomButton(title: createAccount) {
+                    router.pushCreateAccount()
+                }
+                .padding(.top, normalizeHeight(22))
+
                 orText()
                     .padding(.top, normalizeHeight(46))
-                
+
                 AppleAndGoogleSquare(
                     appleAction: {
-//                        router.onSignInWithApple()
-                }, googleAction: {
-                    authVM.handleGoogleSignIn(router: router) {
-                        router.pushSignIn()
+                        authVM.handleAppleSignIn(
+                            onSuccess: { router.onSignedIn() },
+                            onNewUser: { email, name in
+                                router.createEmail = email
+                                router.createName = name
+                                router.pushStoryPages()
+                            },
+                            onError: { _ in }
+                        )
+                    },
+                    googleAction: {
+                        authVM.handleGoogleSignIn(
+                            onSuccess: { router.onSignedIn() },
+                            onNewUser: { email, name in
+                                router.createEmail = email
+                                router.createName = name
+                                router.pushStoryPages()
+                            },
+                            onError: { _ in }
+                        )
                     }
-                })
+                )
                 .padding(.top, normalizeHeight(42))
-                
-                TermsAndPrivacyPolicy(){
+
+                TermsAndPrivacyPolicy {
                     //MARK: Open Privacy Policy
                 }
             }
