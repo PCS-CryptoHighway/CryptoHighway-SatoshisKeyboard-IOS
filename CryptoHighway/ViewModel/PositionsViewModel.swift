@@ -185,21 +185,27 @@ final class PositionsViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
+                
+                Task.detached(priority: .userInitiated) {
+                    let newPositions = result.positions
+                    
+                    await MainActor.run {
+                        var currentSeen = self.getSeenIds(for: status)
+                        var newUniquePositions: [Position] = []
 
-                var currentSeen = self.getSeenIds(for: status)
-                var newUniquePositions: [Position] = []
+                        for position in newPositions {
+                            if !currentSeen.contains(position.id) {
+                                currentSeen.insert(position.id)
+                                newUniquePositions.append(position)
+                            }
+                        }
 
-                for position in result.positions {
-                    if !currentSeen.contains(position.id) {
-                        currentSeen.insert(position.id)
-                        newUniquePositions.append(position)
+                        self.setSeenIds(currentSeen, for: status)
+                        self.appendPositions(newUniquePositions, for: status)
+                        self.setCursor(result.cursor, for: status)
+                        self.setCanLoadMore(result.cursor != nil, for: status)
                     }
                 }
-
-                self.setSeenIds(currentSeen, for: status)
-                self.appendPositions(newUniquePositions, for: status)
-                self.setCursor(result.cursor, for: status)
-                self.setCanLoadMore(result.cursor != nil, for: status)
             }
             .store(in: &cancellables)
     }

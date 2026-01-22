@@ -37,32 +37,40 @@ struct TradesList: View {
 
     var body: some View {
         let items = positionsVM.closedPositions
-        VStack {
-            if items.isEmpty && !positionsVM.isLoadingClosed {
-                Image("noData")
-                    .resizable()
-                    .frame(
-                        width: normalizeWidth(
-                            26
-                        ),
-                        height: normalizeHeight(
-                            31
+        Group {
+            if positionsVM.isLoadingClosed && items.isEmpty {
+                VStack {
+                    ProgressView()
+                }
+                .frame(maxWidth: .infinity)
+            } else if items.isEmpty {
+                VStack {
+                    Image("noData")
+                        .resizable()
+                        .frame(
+                            width: normalizeWidth(
+                                26
+                            ),
+                            height: normalizeHeight(
+                                31
+                            )
                         )
-                    )
-                    .padding(
-                        .top,
-                        normalizeHeight(10)
-                    )
-                Text("No Available Data")
-                    .font(
-                        .dmSans(
-                            normalize(12),
-                            weight: .light
+                        .padding(
+                            .top,
+                            normalizeHeight(10)
                         )
-                    )
-                    .foregroundStyle(
-                        .colorTextMutedDark2
-                    )
+                    Text("No Available Data")
+                        .font(
+                            .dmSans(
+                                normalize(12),
+                                weight: .light
+                            )
+                        )
+                        .foregroundStyle(
+                            .colorTextMutedDark2
+                        )
+                }
+                .frame(maxWidth: .infinity)
             } else {
                 ForEach(items) { position in
                     TradesCard(
@@ -80,10 +88,11 @@ struct TradesList: View {
                         closedAt: position.closedAt ?? "",
                         isActioned: position.actioned
                     )
+                    .id(position.id)
                     .onAppear {
                         if let idx = items.firstIndex(where: {
                             $0.id == position.id
-                        }), idx >= items.count - 3 {
+                        }), idx >= items.count - 5 {
                             positionsVM.loadMorePositions(
                                 targetStatus: "CLOSED",
                                 mode: mode
@@ -96,16 +105,6 @@ struct TradesList: View {
                 ProgressView()
                     .tint(.colorPrimary1)
                     .padding(.top, normalizeHeight(10))
-            }
-        }
-        .overlay {
-            if positionsVM.isLoadingClosed {
-                ProgressView()
-                    .tint(.colorPrimary1)
-                    .padding(
-                        .top,
-                        normalizeHeight(20)
-                    )
             }
         }
     }

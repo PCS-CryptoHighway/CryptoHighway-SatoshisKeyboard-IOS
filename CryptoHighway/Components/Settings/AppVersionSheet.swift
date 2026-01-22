@@ -36,7 +36,7 @@ struct AppVersionSheet: View {
                     
                     Spacer()
                     
-                    Text(appInfoVM.appInfo?.currentVersion ?? "")
+                    Text(appInfoVM.localAppVersion)
                         .font(.dmSans(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -54,7 +54,7 @@ struct AppVersionSheet: View {
                     
                     Spacer()
                     
-                    Text("17")
+                    Text(appInfoVM.localBuildNumber)
                         .font(.dmSans(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -72,7 +72,7 @@ struct AppVersionSheet: View {
                     
                     Spacer()
                     
-                    Text("iOS")
+                    Text(appInfoVM.localPlatformName)
                         .font(.dmSans(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }

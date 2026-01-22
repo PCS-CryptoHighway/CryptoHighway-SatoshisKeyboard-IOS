@@ -1,11 +1,11 @@
+import AuthenticationServices
 import Combine
+import CryptoKit
 import FirebaseAuth
 import FirebaseCore
 import Foundation
 import GoogleSignIn
 import GoogleSignInSwift
-import AuthenticationServices
-import CryptoKit
 
 final class AuthViewModel: ObservableObject {
     // input
@@ -18,14 +18,14 @@ final class AuthViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var verificationSucceeded: Bool = false
     @Published var resetToken: String? = nil
-    @Published var isResetPasswordLoading : Bool = false
+    @Published var isResetPasswordLoading: Bool = false
     @Published var isResetPasswordError: String? = nil
 
     //MARK: Get Auth User States
     @Published var getAuthUserError: String? = nil
     @Published var isGetAuthUserLoading: Bool = false
     @Published var user: AppUser?
-    
+
     //MARK: Update Auth User
     @Published var updateAuthUserLoading: Bool = false
     @Published var updateAuthUserError: String? = nil
@@ -173,33 +173,42 @@ final class AuthViewModel: ObservableObject {
         .store(in: &cancellables)
 
     }
-    
+
     //MARK: Reset Password
-    func resetPassword(password: String, email: String? = nil, resetToken: String, onSuccess: (()->Void)? = nil){
+    func resetPassword(
+        password: String,
+        email: String? = nil,
+        resetToken: String,
+        onSuccess: (() -> Void)? = nil
+    ) {
         isResetPasswordError = nil
         isResetPasswordLoading = true
         let target = (email ?? self.email).trimmingCharacters(
             in: .whitespacesAndNewlines
         ).lowercased()
-        
-        AuthService.shared.resetPassword(password: password, email: target, resetToken: resetToken)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.isResetPasswordLoading = false
-                self.isResetPasswordError = nil
-                
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                case .failure(let error):
-                    let appError = ErrorMapper.toAppError(error)
-                    self.isResetPasswordError = appError.localizedDescription
-                }
-            } receiveValue: { _ in
-                //
+
+        AuthService.shared.resetPassword(
+            password: password,
+            email: target,
+            resetToken: resetToken
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { [weak self] completion in
+            guard let self else { return }
+            self.isResetPasswordLoading = false
+            self.isResetPasswordError = nil
+
+            switch completion {
+            case .finished:
+                onSuccess?()
+            case .failure(let error):
+                let appError = ErrorMapper.toAppError(error)
+                self.isResetPasswordError = appError.localizedDescription
             }
-            .store(in: &cancellables)
+        } receiveValue: { _ in
+            //
+        }
+        .store(in: &cancellables)
     }
 
     // MARK: - ID Token Management
@@ -341,51 +350,81 @@ final class AuthViewModel: ObservableObject {
             print("There is no root view controller")
             return false
         }
-        
+
         do {
-            let userAuthentication = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootViewController)
+            let userAuthentication = try await GIDSignIn.sharedInstance.signIn(
+                withPresenting: rootViewController
+            )
             let user = userAuthentication.user
             guard let idToken = user.idToken else {
                 throw NSError(domain: "No ID token", code: 0, userInfo: nil)
             }
             let accessToken = user.accessToken
-            let credential = GoogleAuthProvider.credential(withIDToken: idToken.tokenString, accessToken: accessToken.tokenString)
+            let credential = GoogleAuthProvider.credential(
+                withIDToken: idToken.tokenString,
+                accessToken: accessToken.tokenString
+            )
             let result = try await Auth.auth().signIn(with: credential)
             let firebaseUser = result.user
-            print("User \(firebaseUser.uid) signed in with email \(firebaseUser.email ?? "unknown")")
+            print(
+                "User \(firebaseUser.uid) signed in with email \(firebaseUser.email ?? "unknown")"
+            )
             return true
-        }
-        catch{
+        } catch {
             print(error.localizedDescription)
             errorMessage = error.localizedDescription
             return false
         }
     }
-    
+
     //MARK: Handle Google Sing In
     func handleGoogleSignIn(
-        router: AuthFlowRouter,
-        onSuccess: @escaping () -> Void
-    ){
+        onSuccess: @escaping () -> Void,
+        onNewUser: @escaping (_ email: String, _ name: String) -> Void,
+        onError: @escaping (String) -> Void
+    ) {
         Task {
+            // Loading kontrolü ekleyebiliriz (isteğe bağlı)
+            await MainActor.run { self.isLoading = true }
+
             let success = await signInWithGoogle()
-            
+
             if success {
                 await MainActor.run {
-                    self.getAuthUser{
+                    self.getAuthUser {
+                        // 1. Kullanıcı veritabanında var, giriş başarılı
+                        self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
-                    } onError: { error in
-                        if let email = FirebaseAuthService.shared.currentUser?.email{
-                            SessionManager.shared.markEmailAsVerified(email: email)
+                    } onError: { errorMsg in
+                        // 2. Kullanıcı veritabanında yok (GetAuthUser başarısız), yani Yeni Kullanıcı
+                        self.isLoading = false
+
+                        // Firebase'den email ve ismi alıp View'a gönderelim
+                        if let user = FirebaseAuthService.shared.currentUser,
+                            let email = user.email
+                        {
+                            SessionManager.shared.markEmailAsVerified(
+                                email: email
+                            )
+                            let name = user.displayName ?? ""
+                            onNewUser(email, name)
+                        } else {
+                            onError(
+                                "Google Sign In failed: No user details found."
+                            )
                         }
-                        router.pushStoryPages()
                     }
+                }
+            } else {
+                await MainActor.run {
+                    self.isLoading = false
+                    onError(self.errorMessage ?? "Unknown error")
                 }
             }
         }
     }
-    
+
     func sha256(_ input: String) -> String {
         let inputData = Data(input.utf8)
         let hashed = SHA256.hash(data: inputData)
@@ -394,15 +433,23 @@ final class AuthViewModel: ObservableObject {
 
     func randomNonceString(length: Int = 32) -> String {
         precondition(length > 0)
-        let charset: [Character] = Array("0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._")
+        let charset: [Character] = Array(
+            "0123456789ABCDEFGHIJKLMNOPQRSTUVXYZabcdefghijklmnopqrstuvwxyz-._"
+        )
         var result = ""
         var remainingLength = length
 
         while remainingLength > 0 {
             var randoms = [UInt8](repeating: 0, count: 16)
-            let status = SecRandomCopyBytes(kSecRandomDefault, randoms.count, &randoms)
+            let status = SecRandomCopyBytes(
+                kSecRandomDefault,
+                randoms.count,
+                &randoms
+            )
             if status != errSecSuccess {
-                fatalError("Unable to generate nonce. SecRandomCopyBytes failed.")
+                fatalError(
+                    "Unable to generate nonce. SecRandomCopyBytes failed."
+                )
             }
 
             randoms.forEach { random in
@@ -415,7 +462,7 @@ final class AuthViewModel: ObservableObject {
         }
         return result
     }
-    
+
     @MainActor
     func signInWithApple() async -> Bool {
         do {
@@ -425,22 +472,39 @@ final class AuthViewModel: ObservableObject {
             let appleIdProvider = ASAuthorizationAppleIDProvider()
             let request = appleIdProvider.createRequest()
             request.requestedScopes = [.fullName, .email]
-            request.nonce = sha256(rawNonce) // 2) request'e HASH'li nonce ver
+            request.nonce = sha256(rawNonce)  // 2) request'e HASH'li nonce ver
 
-            let authorizationController = ASAuthorizationController(authorizationRequests: [request])
+            let authorizationController = ASAuthorizationController(
+                authorizationRequests: [request])
 
-            let result = try await withCheckedThrowingContinuation { (continuation: CheckedContinuation<ASAuthorization, Error>) in
+            let result = try await withCheckedThrowingContinuation {
+                (continuation: CheckedContinuation<ASAuthorization, Error>) in
                 let delegate = AppleSignInDelegate(continuation: continuation)
                 authorizationController.delegate = delegate
                 authorizationController.presentationContextProvider = delegate
                 authorizationController.performRequests()
-                objc_setAssociatedObject(authorizationController, "delegate", delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+                objc_setAssociatedObject(
+                    authorizationController,
+                    "delegate",
+                    delegate,
+                    .OBJC_ASSOCIATION_RETAIN_NONATOMIC
+                )
             }
 
-            guard let appleIDCredential = result.credential as? ASAuthorizationAppleIDCredential,
-                  let identityToken = appleIDCredential.identityToken,
-                  let idTokenString = String(data: identityToken, encoding: .utf8) else {
-                throw NSError(domain: "AppleSignIn", code: -1, userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple ID token"])
+            guard
+                let appleIDCredential = result.credential
+                    as? ASAuthorizationAppleIDCredential,
+                let identityToken = appleIDCredential.identityToken,
+                let idTokenString = String(data: identityToken, encoding: .utf8)
+            else {
+                throw NSError(
+                    domain: "AppleSignIn",
+                    code: -1,
+                    userInfo: [
+                        NSLocalizedDescriptionKey:
+                            "Failed to get Apple ID token"
+                    ]
+                )
             }
 
             // 3) Firebase credential: DOĞRU METOD
@@ -457,46 +521,70 @@ final class AuthViewModel: ObservableObject {
             return false
         }
     }
-    
-    //MARK: Handle Apple Sign In
-        func handleAppleSignIn(
-            router: AuthFlowRouter,
-            onSuccess: @escaping () -> Void
-        ) {
-            Task {
-                let success = await signInWithApple()
-                
-                if success {
-                    await MainActor.run {
-                        self.getAuthUser {
-                            SessionManager.shared.completeSignupFlow()
-                            onSuccess()
-                        } onError: { error in
-                            if let email = FirebaseAuthService.shared.currentUser?.email {
-                                SessionManager.shared.markEmailAsVerified(email: email)
-                            }
-                            router.pushStoryPages()
+
+    // MARK: - Handle Apple Sign In
+    func handleAppleSignIn(
+        onSuccess: @escaping () -> Void,
+        onNewUser: @escaping (_ email: String, _ name: String) -> Void,
+        onError: @escaping (String) -> Void
+    ) {
+        Task {
+            await MainActor.run { self.isLoading = true }
+
+            let success = await signInWithApple()
+
+            if success {
+                await MainActor.run {
+                    self.getAuthUser {
+                        self.isLoading = false
+                        SessionManager.shared.completeSignupFlow()
+                        onSuccess()
+                    } onError: { errorMsg in
+                        self.isLoading = false
+
+                        if let user = FirebaseAuthService.shared.currentUser,
+                            let email = user.email
+                        {
+                            SessionManager.shared.markEmailAsVerified(
+                                email: email
+                            )
+                            let name = user.displayName ?? ""
+                            onNewUser(email, name)
+                        } else {
+                            onError(
+                                "Apple Sign In failed: No user details found."
+                            )
                         }
                     }
                 }
+            } else {
+                await MainActor.run {
+                    self.isLoading = false
+                    onError(self.errorMessage ?? "Unknown error")
+                }
             }
         }
+    }
     
     //MARK: Update Auth User
-    func updateAuthUser(avatarUrl: String, onSuccess: (()->Void)? = nil){
+    func updateAuthUser(avatarUrl: String, onSuccess: (() -> Void)? = nil) {
         updateAuthUserLoading = true
         updateAuthUserError = nil
-        
+
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
             self.updateAuthUserError = "User not logged in."
             return
         }
-        
+
         FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error}
+            .mapError { $0 as Error }
             .flatMap { token in
-                AuthService.shared.updateAuthUser(avatarUrl: avatarUrl, userId: userId, bearerToken: token)
-                    .mapError { $0 as Error }
+                AuthService.shared.updateAuthUser(
+                    avatarUrl: avatarUrl,
+                    userId: userId,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -515,19 +603,26 @@ final class AuthViewModel: ObservableObject {
             }
             .store(in: &cancellables)
     }
-    
+
     //MARK: Update Password
-    func updatePassword(current: String, new: String, completion: @escaping (Result<Void, Error>) -> Void){
-        FirebaseAuthService.shared.updatePassword(currentPassword: current, newPassword: new)
-            .receive(on: DispatchQueue.main)
-            .sink { completionResult in
-                if case .failure(let error) = completionResult {
-                    completion(.failure(error))
-                }
-            } receiveValue: { _ in
-                completion(.success(()))
+    func updatePassword(
+        current: String,
+        new: String,
+        completion: @escaping (Result<Void, Error>) -> Void
+    ) {
+        FirebaseAuthService.shared.updatePassword(
+            currentPassword: current,
+            newPassword: new
+        )
+        .receive(on: DispatchQueue.main)
+        .sink { completionResult in
+            if case .failure(let error) = completionResult {
+                completion(.failure(error))
             }
-            .store(in: &cancellables)
+        } receiveValue: { _ in
+            completion(.success(()))
+        }
+        .store(in: &cancellables)
     }
 
 }
