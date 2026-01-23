@@ -34,7 +34,7 @@ struct LeaderBoard: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorBackgroundDark.ignoresSafeArea()
+                Color.colorTabBar.ignoresSafeArea()
                 
                 VStack(spacing: 0) {
                     Header(pageName: "Leaderboard") {
@@ -79,4 +79,6 @@ struct LeaderBoard: View {
     LeaderBoard(context: .terminal)
         .environmentObject(LeaderBoardViewModel())
         .environmentObject(UserViewModel())
+        .environmentObject(AuthViewModel())
+        .environmentObject(SignalViewModel())
 }

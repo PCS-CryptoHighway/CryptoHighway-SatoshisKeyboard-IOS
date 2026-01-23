@@ -17,7 +17,7 @@ struct Friends: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark
+            Color.colorTabBar
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -235,4 +235,5 @@ struct Friends: View {
         .environmentObject(UserViewModel())
         .environmentObject(FriendsViewModel())
         .environmentObject(SignalViewModel())
+        .environmentObject(AuthViewModel())
 }

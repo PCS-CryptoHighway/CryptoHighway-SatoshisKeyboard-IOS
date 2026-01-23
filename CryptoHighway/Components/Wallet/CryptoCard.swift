@@ -65,7 +65,7 @@ struct CryptoCard: View {
         .padding(.vertical, normalizeHeight(20))
         .background(
             RoundedRectangle(cornerRadius: normalize(2))
-                .foregroundStyle(.colorBackgroundDark)
+                .foregroundStyle(.colorTabBar)
                 .overlay(alignment: .bottom){
                     RoundedRectangle(cornerRadius: normalize(2))
                         .frame(height: normalizeHeight(1))

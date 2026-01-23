@@ -14,7 +14,7 @@ struct Wallet: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
                 
                 ScrollView (showsIndicators: false) {

@@ -21,7 +21,7 @@ struct ForgotPassword: View {
     var body: some View {
         GeometryReader{ geo in
             ZStack{
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
                 
                 VStack{

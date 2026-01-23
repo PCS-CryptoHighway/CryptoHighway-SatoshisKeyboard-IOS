@@ -18,7 +18,7 @@ struct VerifyEmail: View {
     var body: some View {
         GeometryReader { _ in
             ZStack {
-                Color.colorBackgroundDark.ignoresSafeArea()
+                Color.colorTabBar.ignoresSafeArea()
                 
                 VStack {
                     // Header

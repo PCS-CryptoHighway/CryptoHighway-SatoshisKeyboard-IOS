@@ -22,7 +22,7 @@ struct ResetPassword: View {
     var body: some View {
         GeometryReader{ geo in
             ZStack{
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
                 
                 VStack(spacing: 0){

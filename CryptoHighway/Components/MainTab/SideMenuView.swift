@@ -103,11 +103,13 @@ struct SideMenuView: View {
                         MenuRowButton(
                             icon: "Storefront",
                             title: "Rift(Soon)",
+                            isLocked: true,
                             action: {}
                         )
                         MenuRowButton(
                             icon: "Storefront",
                             title: "Fall(Soon)",
+                            isLocked: true,
                             action: {}
                         )
 
@@ -125,6 +127,7 @@ struct SideMenuView: View {
                         MenuRowButton(
                             icon: "bodies-circle",
                             title: "NFTs(Soon)",
+                            isLocked: true,
                             action: {}
                         )
 
@@ -312,6 +315,7 @@ struct MenuSectionHeader: View {
 struct MenuRowButton: View {
     let icon: String
     let title: String
+    var isLocked: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -329,12 +333,26 @@ struct MenuRowButton: View {
                 Text(title)
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "B9C7C7"))
+
+                if isLocked {
+                    Spacer()
+
+                    Image("LockKey")
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(Color(hex: "6B7C80"))
+                        .frame(
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
+                        )
+                }
             }
             .padding(.top, normalizeHeight(15))
             .padding(.horizontal, normalizeWidth(16))
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
+        .disabled(isLocked)
     }
 }
 

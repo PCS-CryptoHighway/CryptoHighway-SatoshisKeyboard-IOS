@@ -19,9 +19,11 @@ struct AuthOptions: View {
     var privacyPolicy: String = "Privacy Policy"
     var signIn: String = "Sign in"
     var createAccount: String = "Create a new account"
+    @State private var showTermsSheet: Bool = false
+    @State private var showPrivacyPolicySheet: Bool = false
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark
+            Color.colorTabBar
                 .ignoresSafeArea()
             VStack {
                 Image("cryptohighway")
@@ -76,11 +78,20 @@ struct AuthOptions: View {
                 )
                 .padding(.top, normalizeHeight(42))
 
-                TermsAndPrivacyPolicy {
-                    //MARK: Open Privacy Policy
-                }
+                TermsAndPrivacyPolicy(
+                    termsAction: {
+                        showTermsSheet = true
+                    },
+                    privacyAction: { showPrivacyPolicySheet = true }
+                )
             }
             .padding(.horizontal, normalizeWidth(20))
+        }
+        .sheet(isPresented: $showTermsSheet) {
+            TermsOfUseSheet()
+        }
+        .sheet(isPresented: $showPrivacyPolicySheet) {
+            PrivacyPolicySheet()
         }
     }
 }

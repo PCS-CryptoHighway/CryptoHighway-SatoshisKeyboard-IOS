@@ -30,7 +30,7 @@ struct Notifications: View {
 
     var body: some View {
         ZStack {
-            Color.colorBackgroundDark.ignoresSafeArea()
+            Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 Header(pageName: "Notifications") { router.pop() }

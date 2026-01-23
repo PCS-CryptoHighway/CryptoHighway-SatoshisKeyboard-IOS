@@ -25,7 +25,7 @@ struct Signal: View {
     var body: some View {
         GeometryReader { geo in
             ZStack(alignment: .bottom) {
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
