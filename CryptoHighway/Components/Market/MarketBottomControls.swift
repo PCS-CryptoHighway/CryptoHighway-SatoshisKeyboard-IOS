@@ -53,6 +53,6 @@ struct MarketBottomControls: View {
             .padding(.top, normalizeHeight(12))
             .padding(.bottom, normalizeHeight(20))
         }
-        .background(Color.colorBackgroundDark)
+        .background(Color.colorTabBar)
     }
 }

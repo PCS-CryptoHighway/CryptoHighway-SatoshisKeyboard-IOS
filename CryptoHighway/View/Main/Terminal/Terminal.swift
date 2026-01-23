@@ -27,7 +27,7 @@ struct Terminal: View {
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
-            Color.colorBackgroundDark
+            Color.colorTabBar
                 .ignoresSafeArea()
             ZStack(alignment: .bottomTrailing) {
                 mainContent()

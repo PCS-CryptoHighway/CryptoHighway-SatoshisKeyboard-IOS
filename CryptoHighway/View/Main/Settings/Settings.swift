@@ -18,11 +18,13 @@ struct Settings: View {
     @State private var showNotificationsSheet: Bool = false
     @State private var showUpdatePasswordSheet: Bool = false
     @State private var showAppVersion: Bool = false
+    @State private var showPrivacyPolicySheet: Bool = false
+    @State private var showTermsSheet: Bool = false
     
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
 
                 settingsContent(geo: geo)
@@ -59,6 +61,12 @@ struct Settings: View {
             }
             .sheet(isPresented: $showAppVersion) {
                 AppVersionSheet()
+            }
+            .sheet(isPresented: $showPrivacyPolicySheet) {
+                PrivacyPolicySheet()
+            }
+            .sheet(isPresented: $showTermsSheet) {
+                TermsOfUseSheet()
             }
         }
     }
@@ -104,8 +112,12 @@ extension Settings {
                 SettingsSectionTitle(title: "Legal & Policies")
                     .padding(.top, normalizeHeight(16))
 
-                SettingsSectionItem(title: "Privacy Policy")
-                SettingsSectionItem(title: "Terms of Use")
+                SettingsSectionItem(title: "Privacy Policy"){
+                    showPrivacyPolicySheet = true
+                }
+                SettingsSectionItem(title: "Terms of Use"){
+                    showTermsSheet = true
+                }
 
                 SettingsSectionTitle(title: "About")
                     .padding(.top, normalizeHeight(16))

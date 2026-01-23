@@ -33,7 +33,7 @@ struct CreatePassword: View {
     
     var body: some View {
         ZStack{
-            Color.colorBackgroundDark
+            Color.colorTabBar
                 .ignoresSafeArea()
             
             VStack(spacing: 0){

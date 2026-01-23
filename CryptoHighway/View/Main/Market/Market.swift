@@ -34,7 +34,7 @@ struct Market: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorBackgroundDark
+                Color.colorTabBar
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
@@ -218,7 +218,7 @@ struct Market: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))
-        .background(Color.colorBackgroundDark)
+        .background(Color.colorTabBar)
     }
 
     // Close Button Helper

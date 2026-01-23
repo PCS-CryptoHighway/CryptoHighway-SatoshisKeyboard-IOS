@@ -50,7 +50,7 @@ struct LFAGame: View {
 
         ZStack {
 
-            Color.colorBackgroundDark
+            Color.colorTabBar
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
@@ -128,4 +128,7 @@ struct LFAGame: View {
 #Preview {
     LFAGame()
         .environmentObject(LFAViewModel())
+        .environmentObject(AuthViewModel())
+        .environmentObject(UserViewModel())
+        .environmentObject(SignalViewModel())
 }
