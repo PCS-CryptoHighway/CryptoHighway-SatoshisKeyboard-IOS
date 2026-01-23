@@ -201,7 +201,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
@@ -233,7 +233,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 3;
+				CURRENT_PROJECT_VERSION = 4;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
