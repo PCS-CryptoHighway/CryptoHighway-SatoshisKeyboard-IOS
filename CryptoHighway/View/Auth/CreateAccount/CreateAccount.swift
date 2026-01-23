@@ -101,6 +101,9 @@ struct CreateAccount: View {
                 }
                 .padding(.horizontal, normalizeWidth(20))
             }
+            .onTapGesture {
+                hideKeyboard()
+            }
         }
     }
 }

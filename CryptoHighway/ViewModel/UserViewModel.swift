@@ -7,6 +7,7 @@
 
 import Combine
 import Foundation
+import FirebaseAuth
 
 final class UserViewModel: ObservableObject {
     @Published var wallet: UserWallet? = nil
@@ -15,6 +16,8 @@ final class UserViewModel: ObservableObject {
     @Published var unreadNotificationCount: Int = 0
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
+    @Published var showReauthAlert: Bool = false
+    @Published var reauthError: String? = nil
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -207,13 +210,10 @@ final class UserViewModel: ObservableObject {
     func deleteAuthUser(onSuccess: (() -> Void)? = nil) {
         isDeleteAuthUserLoading = true
         deleteAuthUserError = nil
+        
+        guard let id = FirebaseAuthService.shared.currentUser?.uid else { return }
 
-        guard let id = FirebaseAuthService.shared.currentUser?.uid else {
-            self.deleteAuthUserError = "User not logged in"
-            self.isDeleteAuthUserLoading = false
-            return
-        }
-
+        // 1. Backend'den silmeyi dene
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -223,35 +223,70 @@ final class UserViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
-                self.isDeleteAuthUserLoading = false
+                
                 switch completion {
                 case .finished:
-                    FirebaseAuthService.shared.deleteAccount()
-                        .receive(on: DispatchQueue.main)
-                        .sink { [weak self] deleteCompletion in
-                            guard let self = self else { return }
-                            self.isDeleteAuthUserLoading = false
-
-                            switch deleteCompletion {
-                            case .finished:
-                                onSuccess?()
-                            case .failure(let error):
-                                let appError = ErrorMapper.toAppError(error)
-                                self.deleteAuthUserError =
-                                    appError.localizedMessage
-                            }
-                        } receiveValue: { _ in
-                            // deleteAccount Future<Void, Error> → value kısmı boş
-                        }
-                        .store(in: &self.cancellables)
-
+                    // Backend silindi, şimdi Firebase'den silelim
+                    self.deleteFirebaseAccount(onSuccess: onSuccess)
                 case .failure(let error):
-                    let appError = ErrorMapper.toAppError(error)
-                    self.deleteAuthUserError = appError.localizedMessage
+                    self.isDeleteAuthUserLoading = false
+                    self.deleteAuthUserError = ErrorMapper.toAppError(error).localizedMessage
                 }
-            } receiveValue: { _ in
-                //
-            }
+            } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    // Yardımcı Fonksiyon: Firebase Silme
+    private func deleteFirebaseAccount(onSuccess: (() -> Void)?) {
+        FirebaseAuthService.shared.deleteAccount()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self = self else { return }
+                
+                switch completion {
+                case .finished:
+                    self.isDeleteAuthUserLoading = false
+                    onSuccess?()
+                    
+                case .failure(let error):
+                    let nsError = error as NSError
+                    
+                    // KOD 17014: Recent Login Required
+                    if nsError.code == AuthErrorCode.requiresRecentLogin.rawValue {
+                        self.isDeleteAuthUserLoading = false
+                        // Hata vermek yerine Reauth Popup'ını açtırıyoruz
+                        self.showReauthAlert = true
+                    } else {
+                        self.isDeleteAuthUserLoading = false
+                        self.deleteAuthUserError = ErrorMapper.toAppError(error).localizedMessage
+                    }
+                }
+            } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    // UI'dan Şifre Gelince Çağrılacak Fonksiyon
+    func confirmReauthAndDelete(password: String, onSuccess: (() -> Void)? = nil) {
+        isDeleteAuthUserLoading = true
+        reauthError = nil
+        
+        FirebaseAuthService.shared.reauthenticateAsync(password: password)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self = self else { return }
+                
+                switch completion {
+                case .finished:
+                    // Reauth başarılı! Şimdi tekrar silmeyi deniyoruz.
+                    // Backend zaten silinmişti, direkt Firebase'i siliyoruz.
+                    self.deleteFirebaseAccount(onSuccess: onSuccess)
+                    
+                case .failure(let error):
+                    self.isDeleteAuthUserLoading = false
+                    self.reauthError = "Şifre yanlış veya bir hata oluştu."
+                    print(error.localizedDescription)
+                }
+            } receiveValue: { _ in }
             .store(in: &cancellables)
     }
 
