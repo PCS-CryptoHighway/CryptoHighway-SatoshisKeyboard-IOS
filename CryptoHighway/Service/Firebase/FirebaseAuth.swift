@@ -246,4 +246,23 @@ final class FirebaseAuthService {
             }
         }
     }
+    
+    func reauthenticateAsync(password: String) -> Future<Void, Error>{
+        return Future { promise in
+            guard let user = self.currentUser, let email = user.email else {
+                promise(.failure(NSError(domain: "Auth", code: -1, userInfo: [NSLocalizedDescriptionKey: "User not found"])))
+                return
+            }
+            
+            let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+            
+            user.reauthenticate(with: credential) { authResult, error in
+                if let error = error {
+                    promise(.failure(error))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+    }
 }

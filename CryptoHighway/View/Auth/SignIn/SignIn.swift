@@ -13,33 +13,30 @@ struct SignIn: View {
     @StateObject private var signInVM = SignInViewModel()
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+        ZStack {
+            Color.colorTabBar
+                .ignoresSafeArea()
 
-                VStack(spacing: 0) {
+            VStack(spacing: 0) {
 
-                    titleSection
+                titleSection
 
-                    inputSection
+                inputSection
 
-                    forgotPasswordSection
+                forgotPasswordSection
 
-                    signInButtonSection
+                signInButtonSection
 
-                    googleAndAppleSection
+                googleAndAppleSection
 
-                    footerSection
-
-                }
-                .padding(.horizontal, normalizeWidth(20))
+                footerSection
 
             }
-            .onTapGesture {
-                hideKeyboard()
-            }
+            .padding(.horizontal, normalizeWidth(20))
 
+        }
+        .onTapGesture {
+            hideKeyboard()
         }
         .ignoresSafeArea(.keyboard)
         .onChange(of: vm.errorMessage) { _, newValue in

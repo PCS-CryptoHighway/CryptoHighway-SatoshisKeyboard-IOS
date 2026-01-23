@@ -20,6 +20,9 @@ struct CreatePassword: View {
     let passwordPlaceHolder: String = "Password"
     let confirmPasswordPlaceHolder: String = "Confirm Password"
     @State private var error: Bool = false
+    @State private var showAlert = false
+    @State private var showPrivacySheet: Bool = false
+    @State private var showTermsSheet: Bool = false
     
     private func validate() {
         // Show error only after user started typing confirmPassword
@@ -82,9 +85,7 @@ struct CreatePassword: View {
                 }
                 .padding(.top, normalizeHeight(22))
                 
-                TermsAndPrivacyPolicy(){
-                    //MARK: Open Privacy Policy
-                }
+                TermsAndPrivacyPolicy(termsAction: {showTermsSheet = true}, privacyAction: {showPrivacySheet = true})
                 .padding(.top, normalizeHeight(220))
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -104,6 +105,25 @@ struct CreatePassword: View {
             if let msg = message{
                 print(msg)
             }
+        }
+        .onChange(of: vm.errorMessage, { _, newValue in
+            if newValue != nil {
+                showAlert = true
+            }
+        })
+        .sheet(isPresented: $showTermsSheet) {
+            TermsOfUseSheet()
+        }
+        .sheet(isPresented: $showPrivacySheet) {
+            PrivacyPolicySheet()
+        }
+        .alert("Something went wrong", isPresented: $showAlert) {
+            Button("OK", role: .cancel) {
+                vm.errorMessage = nil
+                showAlert = false
+            }
+        } message: {
+            Text(vm.errorMessage ?? "Unknown error")
         }
     }
 }
