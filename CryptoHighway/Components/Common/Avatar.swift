@@ -19,7 +19,8 @@ struct Avatar: View {
 
     // URL'in geçerli olup olmadığını basitçe kontrol edelim
     private var isValidUrl: Bool {
-        return !imageName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        return !imageName.trimmingCharacters(in: .whitespacesAndNewlines)
+            .isEmpty
     }
 
     var body: some View {
@@ -32,7 +33,10 @@ struct Avatar: View {
                     KFImage(URL(string: imageName))
                         .placeholder {
                             ProgressView()
-                                .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+                                .frame(
+                                    width: normalizeWidth(frame),
+                                    height: normalizeWidth(frame)
+                                )
                         }
                         .onFailure { _ in
                             // Hata durumunda state'i güncelle
@@ -61,18 +65,18 @@ struct Avatar: View {
             userVM.getUnreadNotificationCount()
         }
         // ÖNEMLİ: URL değiştiğinde hata durumunu sıfırla
-        .onChange(of: imageName) { _ in
+        .onChange(of: imageName) { _, _ in
             isFailed = false
         }
     }
-    
+
     // Kod temizliği için Fallback Image'ı ayırdım
     private var fallbackImage: some View {
-        Image("human_1") // Buraya projenin varsayılan "no-user" ikonu gelmeli
+        Image("human_1")  // Buraya projenin varsayılan "no-user" ikonu gelmeli
             .resizable()
             .scaledToFill()
     }
-    
+
     // Kod temizliği için Badge View'ı ayırdım
     private var badgeView: some View {
         Text("\(userVM.unreadNotificationCount)")

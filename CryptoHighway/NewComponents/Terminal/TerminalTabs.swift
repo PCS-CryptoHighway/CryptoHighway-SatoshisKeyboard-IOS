@@ -14,6 +14,7 @@ enum TerminalTab: String, CaseIterable {
 }
 
 struct TerminalTabs: View {
+    @EnvironmentObject var router: MainFlowRouter
     @State private var selectedTab: TerminalTab = .merchants
     var body: some View {
         HStack(spacing: 0) {
@@ -73,9 +74,10 @@ struct TerminalTabs: View {
 
             // MARK: - Camel Button
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    selectedTab = .camel
-                }
+//                withAnimation(.easeInOut(duration: 0.2)) {
+//                    selectedTab = .camel
+//                }
+                router.pushOldTerminal()
             } label: {
                 Text("Camel")
                     .font(.inter(normalize(11), weight: .semibold))

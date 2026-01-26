@@ -74,10 +74,11 @@ final class UserRepository {
     // MARK: Fetch User Items (first page: limit=20, cursor=nil)
     func fetchUserItemsFirstPage(
         userId: String,
+        itemId: String? = nil,
         limit: Int = 20,
         forceRefresh: Bool = false
     ) -> AnyPublisher<[UserItem], Error> {
-        if !forceRefresh,
+        if itemId == nil, !forceRefresh,
             let cached = queue.sync(execute: { itemsCache[userId] }),
             !cached.isExpired
         {
@@ -89,6 +90,7 @@ final class UserRepository {
             .flatMap { token in
                 UserService.shared.getUserItems(
                     userId: userId,
+                    itemId: itemId,
                     bearerToken: token,
                     limit: limit,
                     cursor: nil
@@ -98,11 +100,13 @@ final class UserRepository {
             }
             .handleEvents(receiveOutput: { [weak self] items in
                 guard let self = self else { return }
-                self.queue.async {
-                    self.itemsCache[userId] = Cached(
-                        value: items,
-                        expiry: Date().addingTimeInterval(self.itemsTTL)
-                    )
+                if itemId == nil {
+                    self.queue.async {
+                        self.itemsCache[userId] = Cached(
+                            value: items,
+                            expiry: Date().addingTimeInterval(self.itemsTTL)
+                        )
+                    }
                 }
             })
             .eraseToAnyPublisher()

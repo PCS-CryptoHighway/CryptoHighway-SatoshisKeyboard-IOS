@@ -131,7 +131,7 @@ extension Terminal {
                     sort: $vm.sort,
                     selectedItem: $vm.selectedItem
                 )
-                .padding(.bottom, normalizeHeight(72))
+                .padding(.bottom, normalizeHeight(75))
             }
             Spacer()
         }
@@ -143,7 +143,7 @@ extension Terminal {
         }
         .padding()
         .ignoresSafeArea(.all, edges: .bottom)
-        .padding(.bottom, normalizeHeight(72))
+        .padding(.bottom, normalizeHeight(75))
     }
 
     private func setupView() {

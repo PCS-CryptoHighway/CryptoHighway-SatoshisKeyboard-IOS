@@ -20,6 +20,7 @@ final class MainFlowRouter: ObservableObject {
         case maintenance(title: String?, description: String?)
         case notifications
         case signal
+        case oldTerminal
     }
 
     // MARK: - Navigation Actions
@@ -79,6 +80,10 @@ final class MainFlowRouter: ObservableObject {
     func pushSignal() {
         path.append(.signal)
     }
+    
+    func pushOldTerminal() {
+        path.append(.oldTerminal)
+    }
 
     func pop() {
         if !path.isEmpty {
@@ -112,6 +117,7 @@ final class MainFlowRouter: ObservableObject {
                 }
             case .notifications: Notifications()
             case .signal: Signal()
+            case .oldTerminal: Terminal()
             }
         }
         .navigationBarBackButtonHidden()

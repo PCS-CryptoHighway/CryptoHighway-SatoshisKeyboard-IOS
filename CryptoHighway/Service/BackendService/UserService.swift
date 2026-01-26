@@ -5,8 +5,8 @@
 //  Created by Mahmut Özkan on 25.09.2025.
 //
 
-import Foundation
 import Combine
+import Foundation
 
 //MARK: Get User Wallet Request
 struct GetUserWalletRequest: Encodable {}
@@ -26,6 +26,10 @@ struct GetUserItemResponse: Decodable {
     let cursor: String?
 }
 
+struct GetUserSingleItemResponse: Decodable {
+    let data: UserItem
+}
+
 //MARK: Get User Notifications Response
 struct GetUserNotifications: Decodable {
     let data: [NotificationsData]
@@ -36,7 +40,7 @@ struct GetUserNotifications: Decodable {
 //MARK: Get Unread Notification Count Response
 struct GetUnreadNotificationCountResponse: Decodable {
     let data: UnreadNotificationData
-    
+
     struct UnreadNotificationData: Decodable {
         let count: Int
     }
@@ -53,65 +57,144 @@ struct ReadUserNotificationResponse: Decodable {
     let success: Bool
 }
 
-
-
 final class UserService {
     static let shared = UserService()
     private let client = APIClient()
-    private init () {}
-    
+    private init() {}
+
     //MARK: Get User Wallet
-    func getUserWallet(userId: String, bearerToken: String)->AnyPublisher<GetUserWalletResponse,APIError>{
+    func getUserWallet(userId: String, bearerToken: String) -> AnyPublisher<
+        GetUserWalletResponse, APIError
+    > {
         let endpoint = Endpoint(path: "/users/\(userId)/wallet", method: .GET)
-        return client.send(endpoint, body: Optional<GetUserWalletRequest>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+        return client.send(
+            endpoint,
+            body: Optional<GetUserWalletRequest>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
-    func getUserItems(userId: String, bearerToken: String, limit: Int, cursor: String? = nil) -> AnyPublisher<GetUserItemResponse, APIError>{
+
+    func getUserItems(
+            userId: String,
+            itemId: String? = nil,
+            bearerToken: String,
+            limit: Int,
+            cursor: String? = nil
+        ) -> AnyPublisher<GetUserItemResponse, APIError> {
+            
+            // 1. QUERY PARAMS (Ortak)
+            var queryItems: [URLQueryItem] = [
+                URLQueryItem(name: "limit", value: String(limit))
+            ]
+            if let cursor, !cursor.isEmpty {
+                queryItems.append(URLQueryItem(name: "cursor", value: cursor))
+            }
+            
+            // 2. ID VAR MI KONTROLÜ
+            if let id = itemId, !id.isEmpty {
+                // --- SENARYO 1: TEKİL ITEM (ID VAR) ---
+                let endpoint = Endpoint(path: "/users/\(userId)/items/\(id)", method: .GET, queryItems: queryItems)
+                
+                // Dikkat: 'GetUserSingleItemResponse' olarak decode ediyoruz
+                return client.send(endpoint, body: Optional<GetUserItemRequest>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+                    .map { (singleResponse: GetUserSingleItemResponse) -> GetUserItemResponse in
+                        // Gelen tekil veriyi, sanki liste cevabıymış gibi paketliyoruz.
+                        // Cursor ve limit tekil işlemde nil olabilir.
+                        return GetUserItemResponse(
+                            data: [singleResponse.data], // Tek elemanlı diziye çevirdik
+                            limit: nil,
+                            cursor: nil
+                        )
+                    }
+                    .eraseToAnyPublisher()
+                
+            } else {
+                // --- SENARYO 2: LISTE (ID YOK) ---
+                let endpoint = Endpoint(path: "/users/\(userId)/items", method: .GET, queryItems: queryItems)
+                
+                // Eski mantık aynen devam (Direkt liste response decode edilir)
+                return client.send(endpoint, body: Optional<GetUserItemRequest>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+            }
+        }
+
+    func getUserNotifications(
+        userId: String,
+        bearerToken: String,
+        limit: Int,
+        cursor: String? = nil
+    ) -> AnyPublisher<GetUserNotifications, APIError> {
         var queryItems: [URLQueryItem] = [
             URLQueryItem(name: "limit", value: String(limit))
         ]
         if let cursor, !cursor.isEmpty {
             queryItems.append(URLQueryItem(name: "cursor", value: cursor))
         }
-        
-        let endpoint = Endpoint(path: "/users/\(userId)/items", method: .GET, queryItems: queryItems)
-        
-        return client.send(endpoint, body: Optional<GetUserItemRequest>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+        let endpoint = Endpoint(
+            path: "/users/\(userId)/notifications",
+            method: .GET,
+            queryItems: queryItems
+        )
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
-    func getUserNotifications(userId: String, bearerToken: String, limit: Int, cursor: String? = nil) -> AnyPublisher<GetUserNotifications, APIError>{
-        var queryItems: [URLQueryItem] = [
-            URLQueryItem(name: "limit", value: String(limit))
-        ]
-        if let cursor, !cursor.isEmpty {
-            queryItems.append(URLQueryItem(name: "cursor", value: cursor))
-        }
-        let endpoint = Endpoint(path: "/users/\(userId)/notifications", method: .GET, queryItems: queryItems)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
-    }
-    
+
     //MARK: Delete Auth User
-    func deleteAuthUser(id: String, bearerToken: String)-> AnyPublisher<EmptyResponseBody, APIError>{
+    func deleteAuthUser(id: String, bearerToken: String) -> AnyPublisher<
+        EmptyResponseBody, APIError
+    > {
         let endpoint = Endpoint(path: "/users/\(id)", method: .DELETE)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
+
     //MARK: Get Unread Notification Count
-    func getUnreadNotificationCount(userId: String, bearerToken: String) -> AnyPublisher<GetUnreadNotificationCountResponse, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/notifications/unread-count", method: .GET)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    func getUnreadNotificationCount(userId: String, bearerToken: String)
+        -> AnyPublisher<GetUnreadNotificationCountResponse, APIError>
+    {
+        let endpoint = Endpoint(
+            path: "/users/\(userId)/notifications/unread-count",
+            method: .GET
+        )
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
+
     //MARK: Read All User Notification
-    func readAllUserNotification(userId: String, bearerToken: String) -> AnyPublisher<ReadAllUserNotificationResponse, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/notifications/read", method: .POST)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    func readAllUserNotification(userId: String, bearerToken: String)
+        -> AnyPublisher<ReadAllUserNotificationResponse, APIError>
+    {
+        let endpoint = Endpoint(
+            path: "/users/\(userId)/notifications/read",
+            method: .POST
+        )
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
-    
+
     //MARK: Read User Notification
-    func readUserNotification(userId: String, id: String, bearerToken: String) -> AnyPublisher<ReadUserNotificationResponse, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/notifications/\(id)/read", method: .POST)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization" : "Bearer \(bearerToken)"])
+    func readUserNotification(userId: String, id: String, bearerToken: String)
+        -> AnyPublisher<ReadUserNotificationResponse, APIError>
+    {
+        let endpoint = Endpoint(
+            path: "/users/\(userId)/notifications/\(id)/read",
+            method: .POST
+        )
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
     }
 }
-
