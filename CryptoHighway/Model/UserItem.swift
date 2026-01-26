@@ -16,5 +16,5 @@ struct UserItem: Codable, Identifiable {
     let name: String
     let description: String
     let imageUrl: String
-    let createdAt: String
+    let createdAt: String?
 }

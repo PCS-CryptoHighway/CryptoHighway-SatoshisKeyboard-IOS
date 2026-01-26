@@ -1,5 +1,5 @@
 {
-  "originHash" : "3593b5b3562f9773424870a8ed306469c4c1c90a8b81991b8679390194e250c5",
+  "originHash" : "a82c99bb2d7021e4638b9080ce69291cc0207589188d3eaaf801c409eeafee60",
   "pins" : [
     {
       "identity" : "abseil-cpp-binary",
@@ -8,6 +8,15 @@
       "state" : {
         "revision" : "bbe8b69694d7873315fd3a4ad41efe043e1c07c5",
         "version" : "1.2024072200.0"
+      }
+    },
+    {
+      "identity" : "alamofire",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Alamofire/Alamofire.git",
+      "state" : {
+        "revision" : "7be73f6c2b5cd90e40798b06ebd5da8f9f79cf88",
+        "version" : "5.11.0"
       }
     },
     {

@@ -15,7 +15,7 @@ struct NewCustomTabBar: View {
     var onTapMain: () -> Void
     var onTapPro: () -> Void
 
-    var height: CGFloat { normalizeHeight(72) }
+    var height: CGFloat { normalizeHeight(75) }
 
     var body: some View {
         HStack(spacing: 0) {

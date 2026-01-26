@@ -32,8 +32,8 @@ struct TerminalNumpad: View {
     // Data
     private let keypadData: [[KeypadItem]] = [
         [.text("MAX"), .text("1"), .text("2"), .text("3")],
-        [.text("%73"), .text("4"), .text("5"), .text("6")],
-        [.text("%55"), .text("7"), .text("8"), .text("9")],
+        [.text("%75"), .text("4"), .text("5"), .text("6")],
+        [.text("%50"), .text("7"), .text("8"), .text("9")],
         [.text("CLEAR"), .text(","), .text("0"), .icon("arrow.left")]
     ]
     
@@ -50,12 +50,12 @@ struct TerminalNumpad: View {
                                 Color(hex: "FFFFFF").opacity(0.05),
                                 lineWidth: 1
                             )
-                            .frame(height: normalizeHeight(48))
+                            .frame(width: normalizeWidth(80), height: normalizeHeight(42))
                         
                         switch item {
                         case .text(let str):
                             Text(str)
-                                .font(.inter(normalize(isActionBtn(str) ? 14 : 20), weight: .semibold))
+                                .font(.inter(normalize(isActionBtn(str) ? 14 : 32), weight: .semibold))
                                 .foregroundStyle(isActionBtn(str) ? Color(hex: "045A58") : Color(hex: "FFFFFF"))
                                 
                         case .icon(let iconName):

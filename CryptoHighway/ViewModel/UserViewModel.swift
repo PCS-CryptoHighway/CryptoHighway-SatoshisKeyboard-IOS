@@ -6,8 +6,8 @@
 //
 
 import Combine
-import Foundation
 import FirebaseAuth
+import Foundation
 
 final class UserViewModel: ObservableObject {
     @Published var wallet: UserWallet? = nil
@@ -19,7 +19,7 @@ final class UserViewModel: ObservableObject {
     @Published var showReauthAlert: Bool = false
     @Published var reauthError: String? = nil
 
-    private var cancellables = Set<AnyCancellable>()
+    public var cancellables = Set<AnyCancellable>()
 
     init() {
         startListeningToEquity()
@@ -82,7 +82,7 @@ final class UserViewModel: ObservableObject {
 
     }
 
-    func getUserItems(forceRefresh: Bool = false) {
+    func getUserItems(itemId: String? = nil, forceRefresh: Bool = false) {
         isLoading = true
         errorMessage = nil
 
@@ -94,6 +94,7 @@ final class UserViewModel: ObservableObject {
 
         UserRepository.shared.fetchUserItemsFirstPage(
             userId: userId,
+            itemId: itemId,
             limit: 20,
             forceRefresh: forceRefresh
         )
@@ -109,6 +110,28 @@ final class UserViewModel: ObservableObject {
             self?.userItems = items
         }
         .store(in: &cancellables)
+    }
+
+    func fetchSingleItem(itemId: String) -> AnyPublisher<UserItem?, Never> {
+        return Future<UserItem?, Never> { promise in
+            // Repository'deki fonksiyonu kullanıyoruz
+            UserRepository.shared.fetchUserItemsFirstPage(
+                userId: FirebaseAuthService.shared.currentUser?.uid ?? "",
+                itemId: itemId,  // Sadece bu ID'yi istiyoruz
+                limit: 1
+            )
+            .receive(on: DispatchQueue.main)
+            .sink { completion in
+                if case .failure = completion {
+                    promise(.success(nil))  // Hata varsa nil dön
+                }
+            } receiveValue: { items in
+                // Dizi tek elemanlı döneceği için ilkini alıyoruz
+                promise(.success(items.first))
+            }
+            .store(in: &self.cancellables)
+        }
+        .eraseToAnyPublisher()
     }
 
     //MARK: Notifications
@@ -210,8 +233,10 @@ final class UserViewModel: ObservableObject {
     func deleteAuthUser(onSuccess: (() -> Void)? = nil) {
         isDeleteAuthUserLoading = true
         deleteAuthUserError = nil
-        
-        guard let id = FirebaseAuthService.shared.currentUser?.uid else { return }
+
+        guard let id = FirebaseAuthService.shared.currentUser?.uid else {
+            return
+        }
 
         // 1. Backend'den silmeyi dene
         FirebaseAuthService.shared.getTokenAsync()
@@ -223,16 +248,18 @@ final class UserViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
-                
+
                 switch completion {
                 case .finished:
                     // Backend silindi, şimdi Firebase'den silelim
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
                 case .failure(let error):
                     self.isDeleteAuthUserLoading = false
-                    self.deleteAuthUserError = ErrorMapper.toAppError(error).localizedMessage
+                    self.deleteAuthUserError =
+                        ErrorMapper.toAppError(error).localizedMessage
                 }
-            } receiveValue: { _ in }
+            } receiveValue: { _ in
+            }
             .store(in: &cancellables)
     }
 
@@ -242,51 +269,59 @@ final class UserViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
-                
+
                 switch completion {
                 case .finished:
                     self.isDeleteAuthUserLoading = false
                     onSuccess?()
-                    
+
                 case .failure(let error):
                     let nsError = error as NSError
-                    
+
                     // KOD 17014: Recent Login Required
-                    if nsError.code == AuthErrorCode.requiresRecentLogin.rawValue {
+                    if nsError.code
+                        == AuthErrorCode.requiresRecentLogin.rawValue
+                    {
                         self.isDeleteAuthUserLoading = false
                         // Hata vermek yerine Reauth Popup'ını açtırıyoruz
                         self.showReauthAlert = true
                     } else {
                         self.isDeleteAuthUserLoading = false
-                        self.deleteAuthUserError = ErrorMapper.toAppError(error).localizedMessage
+                        self.deleteAuthUserError =
+                            ErrorMapper.toAppError(error).localizedMessage
                     }
                 }
-            } receiveValue: { _ in }
+            } receiveValue: { _ in
+            }
             .store(in: &cancellables)
     }
 
     // UI'dan Şifre Gelince Çağrılacak Fonksiyon
-    func confirmReauthAndDelete(password: String, onSuccess: (() -> Void)? = nil) {
+    func confirmReauthAndDelete(
+        password: String,
+        onSuccess: (() -> Void)? = nil
+    ) {
         isDeleteAuthUserLoading = true
         reauthError = nil
-        
+
         FirebaseAuthService.shared.reauthenticateAsync(password: password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
-                
+
                 switch completion {
                 case .finished:
                     // Reauth başarılı! Şimdi tekrar silmeyi deniyoruz.
                     // Backend zaten silinmişti, direkt Firebase'i siliyoruz.
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
-                    
+
                 case .failure(let error):
                     self.isDeleteAuthUserLoading = false
                     self.reauthError = "Şifre yanlış veya bir hata oluştu."
                     print(error.localizedDescription)
                 }
-            } receiveValue: { _ in }
+            } receiveValue: { _ in
+            }
             .store(in: &cancellables)
     }
 

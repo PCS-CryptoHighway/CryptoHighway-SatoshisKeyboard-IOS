@@ -11,24 +11,27 @@ struct NewHeader: View {
     var pageName: String
     var body: some View {
         //NEW HEADER
-        HStack {
-            Text(pageName)
-                .font(.inter(normalize(16), weight: .semibold))
-                .foregroundStyle(Color(hex: "FFFFFF"))
-            
-            Spacer()
+        VStack {
+            HStack {
+                Text(pageName)
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(Color(hex: "FFFFFF"))
+                
+                Spacer()
 
-            CircularStrokeImageButton(imageName: "ClockClockwise")
-                .padding(.trailing, normalizeWidth(12))
+                CircularStrokeImageButton(imageName: "ClockClockwise")
+                    .padding(.trailing, normalizeWidth(12))
 
-            CircularStrokeImageButton(imageName: "Users")
-                .padding(.trailing, normalizeWidth(12))
+                CircularStrokeImageButton(imageName: "Users")
+                    .padding(.trailing, normalizeWidth(12))
 
-            CircularStrokeImageButton(imageName: "ArrowsDownUp2")
+                CircularStrokeImageButton(imageName: "ArrowsDownUp2")
 
+            }
+            .padding(.leading, normalizeWidth(32))
+            .padding(.trailing, normalizeWidth(18))
         }
-        .padding(.leading, normalizeWidth(32))
-        .padding(.trailing, normalizeWidth(18))
+        .padding(.top, normalizeHeight(12))
     }
 }
 

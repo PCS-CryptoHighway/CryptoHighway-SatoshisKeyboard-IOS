@@ -61,6 +61,7 @@ struct MainTabView: View {
     @EnvironmentObject var gamesVM: GamesViewModel
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
     @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
+    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
 
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
@@ -236,7 +237,7 @@ struct MainTabView: View {
     private func mainContentView(for page: PageContext) -> some View {
         switch page {
         case .terminal:
-            Terminal()  
+            NewTerminalView()
         case .signal:
             Signal(onOpenMarket: {})
         case .cryptoMarket:
