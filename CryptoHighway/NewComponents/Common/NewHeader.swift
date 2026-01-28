@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct NewHeader: View {
+    @Environment(\.openSidebar) var openSidebar
     var pageName: String
     var body: some View {
         //NEW HEADER
@@ -16,6 +17,13 @@ struct NewHeader: View {
                 Text(pageName)
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
+                    .onTapGesture {
+                        withAnimation(
+                            .spring(response: 0.4, dampingFraction: 0.8)
+                        ) {
+                            openSidebar()
+                        }
+                    }
                 
                 Spacer()
 
