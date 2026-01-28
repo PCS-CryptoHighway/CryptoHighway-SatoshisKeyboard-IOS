@@ -18,7 +18,9 @@ struct PairData: Decodable, Identifiable {
     let quoteItemImageUrl: String?
     let status: String
     let minQuantity: Int
-    let lastPrice: String
+    let lastPrice: String?
     let volume24h: String
     let priceChange24h: String
+    let high24h: String?
+    let low24h: String?
 }

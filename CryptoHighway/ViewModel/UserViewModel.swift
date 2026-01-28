@@ -53,7 +53,7 @@ final class UserViewModel: ObservableObject {
     @Published var isDeleteAuthUserLoading: Bool = false
     @Published var deleteAuthUserError: String? = nil
 
-    func getUserWallet(forceRefresh: Bool = false) {
+    func getUserWallet(forceRefresh: Bool = false, onSuccess: (()-> Void)? = nil) {
         isLoading = true
         errorMessage = nil
 
@@ -74,6 +74,8 @@ final class UserViewModel: ObservableObject {
             if case .failure(let error) = completion {
                 let appError = ErrorMapper.toAppError(error)
                 self.errorMessage = appError.localizedMessage
+            }else{
+                onSuccess?()
             }
         } receiveValue: { [weak self] wallet in
             self?.wallet = wallet

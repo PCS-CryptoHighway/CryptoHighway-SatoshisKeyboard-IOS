@@ -6,16 +6,35 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct TerminalValueCard: View {
+    var valueText: String
+    var baseImageUrl: String?
+    var estimatedText: String?
+
     var body: some View {
-        VStack {
-            Text("34000")
-                .font(.inter(normalize(26), weight: .bold))
-                .foregroundStyle(Color(hex: "FFFFFF"))
-            Text("~3400GOLD")
-                .font(.inter(normalize(11), weight: .medium))
-                .foregroundStyle(Color(hex: "787D8F"))
+        ZStack {
+            if let baseImageUrl, !baseImageUrl.isEmpty {
+                KFImage(URL(string: baseImageUrl))
+                    .resizable()
+                    .fade(duration: 0.25)
+                    .cacheOriginalImage()
+                    .scaledToFit()
+                    .frame(width: normalizeWidth(50), height: normalizeWidth(50))
+                    .opacity(0.12)
+            }
+
+            VStack {
+                Text(valueText)
+                    .font(.inter(normalize(26), weight: .bold))
+                    .foregroundStyle(Color(hex: "FFFFFF"))
+                if let estimatedText, !estimatedText.isEmpty {
+                    Text("$\(formattedPrice(estimatedText))")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(Color(hex: "787D8F"))
+                }
+            }
         }
         .padding(.vertical, normalizeHeight(75))
         .frame(maxWidth: .infinity)

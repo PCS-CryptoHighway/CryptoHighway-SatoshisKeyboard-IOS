@@ -8,20 +8,48 @@
 import SwiftUI
 
 struct TerminalCashCardInfo: View {
+    var pair: PairData?
+    var snapshot: PairSnapshotData?
+
+    private var lastPriceText: String {
+        if let pair,
+           let snapshot,
+           snapshot.tradePairId == pair.id {
+            return snapshot.lastPrice
+        }
+        if let pair {
+            return pair.lastPrice ?? ""
+        }
+        return "-"
+    }
+
+    /// Soldaki "1 ..." kısmı: her zaman base item
+    private var baseName: String {
+        return pair?.baseItemName ?? "-"
+    }
+
+    /// Sağ tarafta gösterilen asset:
+    /// - Quote asset USD ise: "USD"
+    /// - Değilse: item adı (örn. Gold) – varsa quoteItemName, yoksa quoteAsset
+    private var quoteAsset: String {
+        guard let pair else { return "USD" }
+        if pair.quoteAsset == "USD" {
+            return "USD"
+        }
+        return pair.quoteItemName ?? pair.quoteAsset
+    }
+
     var body: some View {
         HStack {
-            Text("1 GOLD ~ $10")
-                .font(.inter(normalize(10), weight: .semibold))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            Color(hex: "32D77E"),
-                            Color(hex: "FFFFFF"),
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
+            Spacer()
+            VStack(spacing: 2) {
+                Text(
+                    "1 \(baseName) ~ \(formattedPrice(lastPriceText)) \(quoteAsset)"
                 )
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(LinearGradient(colors: [.colorPrimary1, .colorTextDark], startPoint: .leading, endPoint: .trailing))
+            }
+            Spacer()
         }
         .padding(.vertical, normalizeHeight(10))
         .frame(maxWidth: .infinity)
@@ -47,8 +75,4 @@ struct TerminalCashCardInfo: View {
             }
         )
     }
-}
-
-#Preview {
-    TerminalCashCardInfo()
 }

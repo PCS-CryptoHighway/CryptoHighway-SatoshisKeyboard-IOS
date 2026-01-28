@@ -5,7 +5,6 @@
 //  Created by Mahmut Özkan on 26.01.2026.
 //
 
-import Alamofire
 import Combine
 import Foundation
 
@@ -13,22 +12,75 @@ struct GetPairsResponse: Decodable {
     let data: [PairData]
 }
 
+struct GetPairSnapshotResponse: Decodable {
+    let data: PairSnapshotData
+}
+
+struct GetMarketQuoteResponse: Decodable {
+    let data: MarketQuoteData
+}
+
+struct BuyAnItemRequest: Encodable {
+    let tradePairId: String
+    let quantity: Int
+}
+
+struct BuyAnItemResponse: Decodable {
+    let data: BuyAnItemData
+}
+
 final class MarketPlaceService {
     static let shared = MarketPlaceService()
+    private let client = APIClient()
     private init() {}
 
-    func getPairs() -> AnyPublisher<[PairData], APIError> {
+    func getPairs(bearerToken: String) -> AnyPublisher<GetPairsResponse, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/pairs", method: .GET)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
 
-        return NetworkManager.shared.session
-            .request(APIRouter.getPairs)
-            .validate()
-            .publishDecodable(
-                type: GetPairsResponse.self,
-                decoder: NetworkManager.shared.decoder
-            )
-            .value()
-            .map(\.data)
-            .mapError { APIError.from(afError: $0) }
-            .eraseToAnyPublisher()
+    func getPairSnapshot(bearerToken: String, pairId: String) -> AnyPublisher<GetPairSnapshotResponse, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/snapshot/\(pairId)", method: .GET)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    func getMarketQuote(bearerToken: String, tradePairId: String, side: String, quantity: String) -> AnyPublisher<GetMarketQuoteResponse, APIError> {
+        let queryItems = [
+            URLQueryItem(name: "tradePairId", value: tradePairId),
+            URLQueryItem(name: "side", value: side),
+            URLQueryItem(name: "quantity", value: quantity)
+        ]
+        let endpoint = Endpoint(path: "/marketplace/market/quote", method: .GET, queryItems: queryItems)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    func buyAnItem(bearerToken: String, tradePairId: String, quantity: Int) -> AnyPublisher<BuyAnItemResponse, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/market/buy", method: .POST)
+        let requestBody = BuyAnItemRequest(tradePairId: tradePairId, quantity: quantity)
+        
+        return client.send(
+            endpoint,
+            body: requestBody,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+    
+    func sellAnItem(bearerToken: String, tradePairId: String, quantity: Int) -> AnyPublisher<BuyAnItemResponse, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/market/sell", method: .POST)
+        let requestBody = BuyAnItemRequest(tradePairId: tradePairId, quantity: quantity)
+        
+        return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }

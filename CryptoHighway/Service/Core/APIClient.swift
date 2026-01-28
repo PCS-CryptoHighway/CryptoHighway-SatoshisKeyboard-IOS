@@ -5,14 +5,12 @@
 //  Created by Mahmut Özkan on 18.09.2025.
 //
 
-import Alamofire
 import Combine
 import Foundation
 
 enum APIError: Error, LocalizedError {
     case invalidURL
     case network(URLError)
-    case alamofire(AFError)
     case server(status: Int, message: String?)
     case decoding(DecodingError)
     case unknown(Error)
@@ -22,8 +20,6 @@ enum APIError: Error, LocalizedError {
         switch self {
         case .invalidURL: return "Invalid URL."
         case .network(let e): return "Network Error: \(e.localizedDescription)"
-        case .alamofire(let e):
-            return "Connection Error: \(e.localizedDescription)"
         case .server(let status, let message):
             if let message,
                 let data = message.data(using: .utf8),
@@ -52,16 +48,6 @@ enum APIError: Error, LocalizedError {
         case .unknown(let e): return e.localizedDescription
         case .emptyResponse: return "Empty Response."
         }
-    }
-
-    static func from(afError: AFError) -> APIError {
-        if case .responseSerializationFailed(let reason) = afError {
-            if case .decodingFailed(let underlyingError) = reason {
-                return .decoding(underlyingError as! DecodingError)
-            }
-        }
-
-        return .alamofire(afError)
     }
 }
 

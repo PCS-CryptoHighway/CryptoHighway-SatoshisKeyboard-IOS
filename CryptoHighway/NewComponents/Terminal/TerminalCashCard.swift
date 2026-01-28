@@ -13,6 +13,8 @@ struct TerminalCashCard: View {
     @Binding var isBuyMode: Bool
     var pair: PairData?
     var userItem: UserItem?
+    var valueText: String
+    var estimatedText: String?
 
     var body: some View {
         HStack {
@@ -90,15 +92,19 @@ struct TerminalCashCard: View {
             Spacer()
 
             VStack {
-                Text("4")
+                // Üstte numpadden girilen değer
+                Text(valueText)
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
 
-                Text("~34000 (-%0,03)")
-                    .font(
-                        .inter(normalize(11), weight: .regular)
-                    )
-                    .foregroundStyle(Color(hex: "787D8F"))
+                // Altta market quote'dan gelen estimated total
+                if let estimatedText, !estimatedText.isEmpty {
+                    Text("$\(formattedPrice(estimatedText))")
+                        .font(
+                            .inter(normalize(11), weight: .regular)
+                        )
+                        .foregroundStyle(Color(hex: "787D8F"))
+                }
             }
         }
         .padding(.vertical, normalizeHeight(12))

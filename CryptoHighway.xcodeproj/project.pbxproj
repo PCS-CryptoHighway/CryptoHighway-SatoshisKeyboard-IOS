@@ -16,7 +16,6 @@
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
-		045AD2642F27526800FA6E55 /* Alamofire in Frameworks */ = {isa = PBXBuildFile; productRef = 045AD2632F27526800FA6E55 /* Alamofire */; };
 		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
 /* End PBXBuildFile section */
@@ -74,7 +73,6 @@
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
 				044341512E60931B00E8549E /* FirebaseAuth in Frameworks */,
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
-				045AD2642F27526800FA6E55 /* Alamofire in Frameworks */,
 				041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */,
 				041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */,
 			);
@@ -139,7 +137,6 @@
 				041FE7402ED4894200B379DB /* GoogleSignInSwift */,
 				04FD30592EEBEE270041F98D /* Lottie */,
 				0414D9E62EF12CE100D7891B /* Kingfisher */,
-				045AD2632F27526800FA6E55 /* Alamofire */,
 			);
 			productName = CryptoHighway;
 			productReference = 04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */;
@@ -178,7 +175,6 @@
 				041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
 				04FD30582EEBEE270041F98D /* XCRemoteSwiftPackageReference "lottie-spm" */,
 				0414D9E52EF12CE100D7891B /* XCRemoteSwiftPackageReference "Kingfisher" */,
-				045AD2622F27526800FA6E55 /* XCRemoteSwiftPackageReference "Alamofire" */,
 			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 04D2A61B2E5F1B1D005DC4EF /* Products */;
@@ -448,14 +444,6 @@
 				minimumVersion = 12.2.0;
 			};
 		};
-		045AD2622F27526800FA6E55 /* XCRemoteSwiftPackageReference "Alamofire" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/Alamofire/Alamofire.git";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 5.11.0;
-			};
-		};
 		04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/bitmark-inc/tweetnacl-swiftwrap";
@@ -529,11 +517,6 @@
 		0445073F2EAB512C0066F675 /* LightweightCharts */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LightweightCharts;
-		};
-		045AD2632F27526800FA6E55 /* Alamofire */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 045AD2622F27526800FA6E55 /* XCRemoteSwiftPackageReference "Alamofire" */;
-			productName = Alamofire;
 		};
 		04E81BF62E9CD3C20054BB6A /* TweetNacl */ = {
 			isa = XCSwiftPackageProductDependency;

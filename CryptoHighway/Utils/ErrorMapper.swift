@@ -185,8 +185,6 @@ struct ErrorMapper {
                 key: "errors.api.emptyResponse",
                 original: apiError
             )
-        case .alamofire(_):
-            return AppError(code: .internalError, key: "errors.api.alamofire", original: apiError)
         }
     }
 
