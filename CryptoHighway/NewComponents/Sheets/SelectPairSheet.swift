@@ -103,7 +103,7 @@ struct PairRowItem: View {
 
             // Sağ Taraf: Fiyat
             VStack(alignment: .trailing, spacing: 2) {
-                Text(pair.lastPrice)
+                Text(pair.lastPrice ?? "")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.white)
 

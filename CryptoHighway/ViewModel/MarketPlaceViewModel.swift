@@ -5,34 +5,184 @@
 //  Created by Mahmut Özkan on 26.01.2026.
 //
 
-import SwiftUI
 import Combine
+import SwiftUI
 
 class MarketPlaceViewModel: ObservableObject {
     @Published var pairs: [PairData] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
+
+    //MARK: GET PAIR SNAPSHOT
+    @Published var pairSnapshot: PairSnapshotData?
+    @Published var isGetPairSnapshotLoading = false
+    @Published var isGetPairSnapshotError: String? = nil
+
+    //MARK: GET MARKET QUOTE
+    @Published var marketQuote: MarketQuoteData?
+    @Published var isGetMarketQuoteLoading = false
+    @Published var isGetMarketQuoteError: String? = nil
+
+    //MARK: POST BUY AN ITEM
+    @Published var isBuyAnItemLoading: Bool = false
+    @Published var isBuyAnItemError: String? = nil
     
+    //MARK: POST SELL AN ITEM
+    @Published var isSellAnItemLoading: Bool = false
+    @Published var isSellAnItemError: String? = nil
+
     private var cancellables = Set<AnyCancellable>()
-    
+
     private let repository = MarketPlaceRepository.shared
-    
+    private let service = MarketPlaceService.shared
+
     func getPairs(onSuccess: (() -> Void)? = nil) {
         isLoading = true
         errorMessage = nil
-        repository.getPairs()
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service.getPairs(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
                 self.isLoading = false
                 if case .failure(let error) = completion {
-                    self.errorMessage = error.localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedDescription
+                }else{
+                    onSuccess?()
                 }
-            } receiveValue: { [weak self] data in
+            } receiveValue: { [weak self] resp in
                 guard let self else { return }
-                self.pairs = data
-                // Callback'i receiveValue içinde çağır ki pairs set edildikten sonra çalışsın
+                self.pairs = resp.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func getPairSnapshot(pairId: String, onSuccess: (() -> Void)? = nil) {
+        isGetPairSnapshotLoading = true
+        isGetPairSnapshotError = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service
+                    .getPairSnapshot(bearerToken: token, pairId: pairId)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isGetPairSnapshotLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isGetPairSnapshotError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.pairSnapshot = resp.data
                 onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    func getMarketQuote(
+        tradePairId: String,
+        side: String,
+        quantity: String,
+        onSuccess: (() -> Void)? = nil
+    ) {
+        isGetMarketQuoteLoading = true
+        isGetMarketQuoteError = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service
+                    .getMarketQuote(
+                        bearerToken: token,
+                        tradePairId: tradePairId,
+                        side: side,
+                        quantity: quantity
+                    )
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isGetMarketQuoteLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isGetMarketQuoteError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.marketQuote = resp.data
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    //MARK: Buy An Item
+    func buyAnItem(
+        tradePairId: String,
+        quantity: Int,
+        onSuccess: (() -> Void)? = nil
+    ) {
+        isBuyAnItemLoading = true
+        isBuyAnItemError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service.buyAnItem(bearerToken: token, tradePairId: tradePairId, quantity: quantity)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else {return}
+                self.isBuyAnItemLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isBuyAnItemError = appError.localizedMessage
+                }else{
+                    onSuccess?()
+                }
+            } receiveValue: { _ in
+            }
+            .store(in: &cancellables)
+    }
+    
+    //MARK: Sell An Item
+    func sellAnItem(
+        tradePairId: String,
+        quantity: Int,
+        onSuccess: (() -> Void)? = nil
+    ) {
+        isSellAnItemLoading = true
+        isSellAnItemError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service.sellAnItem(bearerToken: token, tradePairId: tradePairId, quantity: quantity)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else {return}
+                self.isSellAnItemLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isSellAnItemError = appError.localizedMessage
+                }else{
+                    onSuccess?()
+                }
+            } receiveValue: { _ in
             }
             .store(in: &cancellables)
     }

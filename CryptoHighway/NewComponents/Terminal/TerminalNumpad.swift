@@ -21,6 +21,10 @@ enum KeypadItem: Identifiable {
 }
 
 struct TerminalNumpad: View {
+    @Binding var input: String
+    /// Allowed max value for numpad input (integer-only).
+    var maxValue: Int = 0
+
     // Grid Columns
     private let columns = [
         GridItem(.flexible(), spacing: normalizeWidth(12)),
@@ -41,7 +45,7 @@ struct TerminalNumpad: View {
         LazyVGrid(columns: columns, spacing: normalizeHeight(12)) {
             ForEach(keypadData.flatMap { $0 }, id: \.id) { item in
                 Button {
-                    // Button Action
+                    handleTap(item)
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: normalize(getItemRadius(item)))
@@ -56,7 +60,7 @@ struct TerminalNumpad: View {
                         case .text(let str):
                             Text(str)
                                 .font(.inter(normalize(isActionBtn(str) ? 14 : 32), weight: .semibold))
-                                .foregroundStyle(isActionBtn(str) ? Color(hex: "045A58") : Color(hex: "FFFFFF"))
+                                .foregroundStyle(textColor(for: str))
                                 
                         case .icon(let iconName):
                             Image(systemName: iconName)
@@ -65,6 +69,8 @@ struct TerminalNumpad: View {
                         }
                     }
                 }
+                .disabled(isDisabled(item))
+                .opacity(isDisabled(item) ? 0.35 : 1)
             }
         }
     }
@@ -72,7 +78,7 @@ struct TerminalNumpad: View {
     // MARK: - Helpers
     
     private func isActionBtn(_ str: String) -> Bool {
-        return ["MAX", "%73", "%55", "CLEAR"].contains(str)
+        return ["MAX", "%75", "%50", "CLEAR"].contains(str)
     }
     
     private func getItemRadius(_ item: KeypadItem) -> CGFloat {
@@ -82,5 +88,75 @@ struct TerminalNumpad: View {
         case .icon:
             return 16
         }
+    }
+
+    private func isDisabled(_ item: KeypadItem) -> Bool {
+        // Decimal input is disabled for now.
+        if case .text(let str) = item, str == "," { return true }
+        return false
+    }
+
+    private func textColor(for str: String) -> Color {
+        if str == "," { return Color(hex: "787D8F") }
+        return isActionBtn(str) ? Color(hex: "045A58") : Color(hex: "FFFFFF")
+    }
+
+    private func handleTap(_ item: KeypadItem) {
+        switch item {
+        case .text(let str):
+            handleTextTap(str)
+        case .icon:
+            backspace()
+        }
+    }
+
+    private func handleTextTap(_ str: String) {
+        switch str {
+        case "MAX":
+            setValue(maxValue)
+        case "%75":
+            setValue(Int(Double(maxValue) * 0.75))
+        case "%50":
+            setValue(Int(Double(maxValue) * 0.50))
+        case "CLEAR":
+            input = "0"
+        case ",":
+            // disabled
+            break
+        default:
+            // digits only
+            if let digit = Int(str), (0...9).contains(digit) {
+                appendDigit(str)
+            }
+        }
+    }
+
+    private func appendDigit(_ digit: String) {
+        var next = input
+        if next == "0" { next = "" }
+        next.append(digit)
+
+        // avoid empty -> treat as 0
+        let candidate = Int(next) ?? 0
+        setValue(candidate)
+    }
+
+    private func backspace() {
+        guard input != "0" else { return }
+        if input.count <= 1 {
+            input = "0"
+            return
+        }
+        input.removeLast()
+        clampToMax()
+    }
+
+    private func setValue(_ value: Int) {
+        let clamped = min(max(value, 0), max(maxValue, 0))
+        input = String(clamped)
+    }
+
+    private func clampToMax() {
+        setValue(Int(input) ?? 0)
     }
 }
