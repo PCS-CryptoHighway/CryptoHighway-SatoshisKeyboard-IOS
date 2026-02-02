@@ -283,6 +283,7 @@
 "errors.backend.internal" = "An internal server error occurred";
 "errors.backend.expiredToken" = "Your session has expired. Please login again";
 "errors.backend.limitReached" = "You have reached the limit for this operation";
+"errors.backend.insufficientUSD" = "Your resources are insufficient for this operation!";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Invalid request";

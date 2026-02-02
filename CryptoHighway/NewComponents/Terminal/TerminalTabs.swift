@@ -15,7 +15,7 @@ enum TerminalTab: String, CaseIterable {
 
 struct TerminalTabs: View {
     @EnvironmentObject var router: MainFlowRouter
-    @State private var selectedTab: TerminalTab = .merchants
+    @Binding var selectedTab: TerminalTab
     var body: some View {
         HStack(spacing: 0) {
 
@@ -44,23 +44,6 @@ struct TerminalTabs: View {
                 }
             } label: {
                 HStack(spacing: normalizeWidth(4)) {
-                    Image("LockKey")
-                        .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    Color(hex: "32D77E"), Color(hex: "0E7471"),
-                                ],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .frame(
-                            width: normalizeWidth(10),
-                            height: normalizeWidth(10)
-                        )
-
                     Text("Time")
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(
@@ -74,9 +57,6 @@ struct TerminalTabs: View {
 
             // MARK: - Camel Button
             Button {
-//                withAnimation(.easeInOut(duration: 0.2)) {
-//                    selectedTab = .camel
-//                }
                 router.pushOldTerminal()
             } label: {
                 Text("Camel")
@@ -117,10 +97,6 @@ struct TerminalTabs: View {
             )
         }
     }
-}
-
-#Preview {
-    TerminalTabs()
 }
 
 struct TerminalTabBackground: ViewModifier {

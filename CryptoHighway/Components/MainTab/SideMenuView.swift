@@ -82,10 +82,12 @@ struct SideMenuView: View {
                         MenuRowButton(
                             icon: "oneGetsu",
                             title: "LFA",
+                            isLocked: true,
                             action: {
-                                handleAction(page: .lfa) {
-                                    router.popToRoot()
-                                }
+                                //MARK: LFA Açıldığında burası aktif edilecek.
+//                                handleAction(page: .lfa) {
+//                                    router.popToRoot()
+//                                }
                             }
                         )
 

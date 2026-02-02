@@ -283,6 +283,7 @@
 "errors.backend.internal" = "Sunucu hatası oluştu";
 "errors.backend.expiredToken" = "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın";
 "errors.backend.limitReached" = "Bu işlem için limite ulaştınız";
+"errors.backend.insufficientUSD" = "Kaynaklarınız bu işlem için yetersiz!";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Geçersiz istek";

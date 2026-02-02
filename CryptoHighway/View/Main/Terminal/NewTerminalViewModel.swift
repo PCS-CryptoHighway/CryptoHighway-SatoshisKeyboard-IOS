@@ -9,42 +9,183 @@ import Combine
 import SwiftUI
 
 class NewTerminalViewModel: ObservableObject {
+    // MARK: - UI States
+    @Published var selectedTab: TerminalTab = .merchants
+    @Published var numpadValue: String = "0"
+    @Published var limitPriceText: String? = nil
+    
+    // Sheet States
     @Published var showSelectPairSheet: Bool = false
+    @Published var showPriceSheet: Bool = false
+    @Published var showSuccessSheet: Bool = false
+    @Published var showOrderSuccessSheet: Bool = false
+    @Published var showErrorSheet: Bool = false
+    @Published var errorText: String = ""
+    
+    // Logic States
     @Published var isBuyMode: Bool = true
     @Published var selectedPair: PairData?
     @Published var quoteUserItem: UserItem?
     @Published var baseUserItem: UserItem?
-    @Published var numpadValue: String = "0"
-
-    @Published var showSuccessSheet: Bool = false
-    @Published var showErrorSheet: Bool = false
-    @Published var errorText: String = ""
-
+    
     private var cancellables = Set<AnyCancellable>()
+    private var timerCancellable: AnyCancellable?
 
-    func calculateMaxNumpadValue(snapshot: PairSnapshotData?) -> Int {
+    // MARK: - Initialization & Timer
+    init() {
+        startTimer()
+    }
+    
+    private func startTimer() {
+        // Timer mantığını buraya taşıdık, View deallocate olsa bile yönetilebilir.
+        timerCancellable = Timer.publish(every: 10, on: .main, in: .common)
+            .autoconnect()
+            .sink { [weak self] _ in
+                self?.refreshDataTriggered()
+            }
+    }
+    
+    // View'den tetiklenecek refresh aksiyonu (MarketplaceVM'e erişim View üzerinden sağlanacaksa callback kullanılabilir veya dependency injection yapılabilir)
+    var onRefresh: (() -> Void)?
+
+    private func refreshDataTriggered() {
+        onRefresh?()
+    }
+
+    // MARK: - Calculation Logic
+    
+    func calculateMaxNumpadValue(snapshot: PairSnapshotData?, wallet: UserWallet?) -> Int {
         guard let snapshot = snapshot else { return 0 }
 
         if isBuyMode {
-            return max(0, snapshot.availableForSale)
+            if selectedTab == .time {
+                // Limit Order Buy Logic
+                guard let pair = selectedPair else { return 0 }
+                let price = Double(snapshot.lastPrice) ?? Double(pair.lastPrice ?? "0") ?? 0
+                if price <= 0 { return max(0, snapshot.availableForSale) }
+
+                let quoteBalance: Double = {
+                    if pair.quoteAsset == "USD" {
+                        return wallet?.usdBalanceValue ?? 0
+                    } else {
+                        return Double(quoteUserItem?.availableQuantity ?? 0)
+                    }
+                }()
+                
+                let affordableByWallet = Int(quoteBalance / price)
+                return max(0, min(snapshot.availableForSale, affordableByWallet))
+            } else {
+                // Merchant Buy Logic
+                return max(0, snapshot.availableForSale)
+            }
         } else {
+            // Sell Logic
             let userBase = baseUserItem?.availableQuantity ?? 0
             return max(0, min(userBase, snapshot.availableForBuy))
         }
     }
 
-    func clampNumpad(snapshot: PairSnapshotData?) {
-        let maxVal = calculateMaxNumpadValue(snapshot: snapshot)
+    func clampNumpad(snapshot: PairSnapshotData?, wallet: UserWallet?) {
+        let maxVal = calculateMaxNumpadValue(snapshot: snapshot, wallet: wallet)
         let current = Int(numpadValue) ?? 0
         let clamped = min(max(current, 0), maxVal)
+        
         if clamped != current {
             numpadValue = String(clamped)
         }
     }
-
+    
+    // MARK: - Helper Logic
+    
     func reset() {
         numpadValue = "0"
         baseUserItem = nil
         quoteUserItem = nil
+        limitPriceText = nil
+    }
+    
+    /// PriceSheet açıldığında varsayılan fiyatı hesaplar
+    func getInitialPriceForLimit(snapshot: PairSnapshotData?) -> String {
+        if let override = limitPriceText {
+            return override
+        } else if let snapshot = snapshot,
+                  let pair = selectedPair,
+                  snapshot.tradePairId == pair.id {
+            return snapshot.lastPrice
+        } else {
+            return selectedPair?.lastPrice ?? "0"
+        }
+    }
+    
+    // MARK: - Actions
+    
+    func handlePairSelection(_ pair: PairData) {
+        selectedPair = pair
+        reset()
+        showSelectPairSheet = false
+    }
+    
+    func validateAndExecuteTrade(
+        marketplaceVM: MarketPlaceViewModel,
+        userVM: UserViewModel,
+        onSuccess: @escaping () -> Void
+    ) {
+        if selectedTab == .time {
+            createLimitOrder(marketplaceVM: marketplaceVM, userVM: userVM)
+        } else {
+            executeInstantTrade(marketplaceVM: marketplaceVM, userVM: userVM, onSuccess: onSuccess)
+        }
+    }
+
+    private func executeInstantTrade(
+        marketplaceVM: MarketPlaceViewModel,
+        userVM: UserViewModel,
+        onSuccess: @escaping () -> Void
+    ) {
+        guard let qty = Int(numpadValue), qty > 0,
+              let tradePairId = marketplaceVM.pairSnapshot?.tradePairId
+        else { return }
+
+        let completion = {
+            userVM.getUserWallet(forceRefresh: true) {
+                userVM.getUserItems(forceRefresh: true)
+                self.showSuccessSheet = true
+                marketplaceVM.getPairs()
+                onSuccess() // View tarafında quote yenileme vb.
+            }
+        }
+
+        if isBuyMode {
+            marketplaceVM.buyAnItem(tradePairId: tradePairId, quantity: qty, onSuccess: completion)
+        } else {
+            marketplaceVM.sellAnItem(tradePairId: tradePairId, quantity: qty, onSuccess: completion)
+        }
+    }
+
+    private func createLimitOrder(marketplaceVM: MarketPlaceViewModel, userVM: UserViewModel) {
+        guard let pair = selectedPair else { return }
+        
+        let side = isBuyMode ? "BUY" : "SELL"
+        let price = limitPriceText
+            ?? (marketplaceVM.pairSnapshot?.tradePairId == pair.id ? marketplaceVM.pairSnapshot?.lastPrice : nil)
+            ?? pair.lastPrice
+            
+        guard let price, !price.isEmpty else { return }
+        guard let qty = Int(numpadValue), qty > 0 else { return }
+
+        marketplaceVM.createOrder(
+            tradePairId: pair.id,
+            side: side,
+            type: "LIMIT",
+            price: price,
+            quantity: qty
+        ) {
+            self.showOrderSuccessSheet = true
+            userVM.getUserWallet(forceRefresh: true)
+            userVM.getUserItems(forceRefresh: true)
+            self.numpadValue = "0"
+            self.limitPriceText = nil
+            marketplaceVM.getPairSnapshot(pairId: pair.id)
+        }
     }
 }

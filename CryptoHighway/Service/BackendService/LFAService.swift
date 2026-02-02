@@ -13,7 +13,7 @@ struct LFAGameItem: Identifiable, Codable {
     let name: String
     let description: String
     let imageUrl: String
-    let metadata: LFAMetadata
+    let metadata: LFAMetadata?
 }
 
 struct LFAMetadata: Codable {

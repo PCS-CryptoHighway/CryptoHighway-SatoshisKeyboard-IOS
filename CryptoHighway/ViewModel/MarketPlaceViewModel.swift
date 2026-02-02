@@ -26,10 +26,14 @@ class MarketPlaceViewModel: ObservableObject {
     //MARK: POST BUY AN ITEM
     @Published var isBuyAnItemLoading: Bool = false
     @Published var isBuyAnItemError: String? = nil
-    
+
     //MARK: POST SELL AN ITEM
     @Published var isSellAnItemLoading: Bool = false
     @Published var isSellAnItemError: String? = nil
+
+    //MARK: CREATE ORDER
+    @Published var isCreateOrderLoading: Bool = false
+    @Published var isCreateOrderError: String? = nil
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -53,7 +57,7 @@ class MarketPlaceViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.errorMessage = appError.localizedDescription
-                }else{
+                } else {
                     onSuccess?()
                 }
             } receiveValue: { [weak self] resp in
@@ -135,28 +139,32 @@ class MarketPlaceViewModel: ObservableObject {
     ) {
         isBuyAnItemLoading = true
         isBuyAnItemError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                self.service.buyAnItem(bearerToken: token, tradePairId: tradePairId, quantity: quantity)
-                    .mapError { $0 as Error }
+                self.service.buyAnItem(
+                    bearerToken: token,
+                    tradePairId: tradePairId,
+                    quantity: quantity
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else {return}
+                guard let self else { return }
                 self.isBuyAnItemLoading = false
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.isBuyAnItemError = appError.localizedMessage
-                }else{
+                } else {
                     onSuccess?()
                 }
             } receiveValue: { _ in
             }
             .store(in: &cancellables)
     }
-    
+
     //MARK: Sell An Item
     func sellAnItem(
         tradePairId: String,
@@ -165,20 +173,50 @@ class MarketPlaceViewModel: ObservableObject {
     ) {
         isSellAnItemLoading = true
         isSellAnItemError = nil
-        
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                self.service.sellAnItem(bearerToken: token, tradePairId: tradePairId, quantity: quantity)
-                    .mapError { $0 as Error }
+                self.service.sellAnItem(
+                    bearerToken: token,
+                    tradePairId: tradePairId,
+                    quantity: quantity
+                )
+                .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
-                guard let self else {return}
+                guard let self else { return }
                 self.isSellAnItemLoading = false
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.isSellAnItemError = appError.localizedMessage
+                } else {
+                    onSuccess?()
+                }
+            } receiveValue: { _ in
+            }
+            .store(in: &cancellables)
+    }
+
+    //MARK: Create Order
+    func createOrder(tradePairId: String, side: String, type: String, price: String, quantity: Int, onSuccess: (()->Void)? = nil) {
+        isCreateOrderLoading = true
+        isCreateOrderError = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                self.service.createOrder(bearerToken: token, tradePairId: tradePairId, side: side, type: type, price: price, quantity: quantity)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isCreateOrderLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isCreateOrderError = appError.localizedMessage
                 }else{
                     onSuccess?()
                 }

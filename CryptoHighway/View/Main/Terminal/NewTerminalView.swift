@@ -4,12 +4,8 @@ struct NewTerminalView: View {
     // Global ViewModels
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var userVM: UserViewModel
-    
-    // Local View State (Yeni oluşturduğumuz sınıf)
+
     @StateObject private var vm = NewTerminalViewModel()
-    
-    // Timer
-    private let refreshTimer = Timer.publish(every: 10, on: .main, in: .common).autoconnect()
 
     var body: some View {
         ZStack {
@@ -18,17 +14,20 @@ struct NewTerminalView: View {
             VStack(spacing: 0) {
                 NewHeader(pageName: "Terminal")
 
-                TerminalTabs()
+                TerminalTabs(selectedTab: $vm.selectedTab)
                     .padding(.top, normalizeHeight(20))
                     .padding(.horizontal, normalizeWidth(16))
 
-                contentSection // Kartları buraya ayırdık (Aşağıya bakınız)
+                contentSection
 
-                actionButtonSection // Butonu buraya ayırdık
-                
+                actionButtonSection
+
                 TerminalNumpad(
                     input: $vm.numpadValue,
-                    maxValue: vm.calculateMaxNumpadValue(snapshot: marketplaceVM.pairSnapshot)
+                    maxValue: vm.calculateMaxNumpadValue(
+                        snapshot: marketplaceVM.pairSnapshot,
+                        wallet: userVM.wallet
+                    )
                 )
                 .padding(.top, normalizeHeight(10))
                 .padding(.horizontal, normalizeWidth(16))
@@ -37,21 +36,47 @@ struct NewTerminalView: View {
             }
         }
         .onAppear(perform: setupView)
-        .onReceive(refreshTimer) { _ in refreshData() }
-        .sheet(isPresented: $vm.showSelectPairSheet) {
-            SelectPairSheet { pair in self.handlePairSelection(pair) }
+        // Timer ve Logic Binding'leri
+        .onChange(of: vm.numpadValue) { _, _ in requestMarketQuote() }
+        .onChange(of: vm.isBuyMode) { _, _ in handleModeOrSnapshotChange() }
+        .onChange(of: vm.selectedTab) { _, _ in
+            handleModeOrSnapshotChange()
         }
-        .sheet(isPresented: $vm.showSuccessSheet) { successSheetContent }
-        .sheet(isPresented: $vm.showErrorSheet) { errorSheetContent }
-        // Hata ve Logic dinleyicilerini tek bir modifier grubuna alabiliriz
-        .modifier(TerminalLogicListeners(vm: vm, marketplaceVM: marketplaceVM, requestQuote: requestMarketQuote))
+        .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
+            handleModeOrSnapshotChange()
+        }
+        .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
+            handleError(val)
+        }
+        .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
+            handleError(val)
+        }
+
+        // Sheets
+        .sheet(isPresented: $vm.showSelectPairSheet) {
+            SelectPairSheet { pair in handlePairSelection(pair) }
+        }
+        .sheet(isPresented: $vm.showSuccessSheet) {
+            statusSheet(
+                image: "success-2",
+                text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+            )
+        }
+        .sheet(isPresented: $vm.showOrderSuccessSheet) {
+            statusSheet(image: "success-2", text: "Order created successfully!")
+        }
+        .sheet(isPresented: $vm.showErrorSheet) {
+            statusSheet(image: "error", text: vm.errorText)
+        }
+        .sheet(isPresented: $vm.showPriceSheet) {
+            priceSheetContent
+        }
     }
 }
 
-// MARK: - Subviews & Components Extraction
-// View body'sini okumayı kolaylaştırmak için parçalara bölüyoruz.
+// MARK: - Content Components
 extension NewTerminalView {
-    
+
     var contentSection: some View {
         Group {
             TerminalMerchantsCard(
@@ -66,7 +91,8 @@ extension NewTerminalView {
             TerminalValueCard(
                 valueText: vm.numpadValue,
                 baseImageUrl: vm.selectedPair?.baseItemImageUrl,
-                estimatedText: estimatedTotalText
+                estimatedText: estimatedTotalText,
+                quoteUnit: getQuoteUnit()
             )
             .padding(.top, normalizeHeight(3))
             .zIndex(1)
@@ -80,157 +106,152 @@ extension NewTerminalView {
             )
             .padding(.top, normalizeHeight(3))
             .zIndex(1)
-            
+
             TerminalCashCardInfo(
                 pair: vm.selectedPair,
-                snapshot: marketplaceVM.pairSnapshot
+                snapshot: marketplaceVM.pairSnapshot,
+                isBuyMode: vm.isBuyMode,
+                isTimeTab: vm.selectedTab == .time,
+                isButton: vm.selectedTab == .time,
+                overridePriceText: vm.limitPriceText,
+                onTap: { vm.showPriceSheet = true }
             )
             .padding(.top, normalizeHeight(1))
         }
         .padding(.horizontal, normalizeWidth(16))
     }
-    
+
     var actionButtonSection: some View {
         NewActionButton(
             name: vm.isBuyMode ? "BUY" : "SELL",
-            backgroundColor: vm.isBuyMode ? Color(hex: "0E7471") : .colorPrimary2,
-            action: executeTrade
+            backgroundColor: vm.isBuyMode
+                ? Color(hex: "0E7471") : .colorPrimary2,
+            action: {
+                vm.validateAndExecuteTrade(
+                    marketplaceVM: marketplaceVM,
+                    userVM: userVM
+                ) {
+                    if let current = vm.selectedPair {
+                        handlePairSelection(current)
+                    }
+                    requestMarketQuote()
+                }
+            }
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }
-    
-    var successSheetContent: some View {
-        Image_TextSheet(imageName: "success-2", text: "Item bought successfully!")
-            .presentationDetents([.height(200)])
-            .onDisappear { handleSheetDismiss() }
+
+    // MARK: - Computed & Helpers for UI
+
+    private var priceSheetContent: some View {
+        let rawBase = vm.getInitialPriceForLimit(
+            snapshot: marketplaceVM.pairSnapshot
+        )
+        let initial = rawBase.filter { $0.isNumber }
+
+        return PriceSheet(
+            isBuyMode: vm.isBuyMode,
+            quoteAssetName: getQuoteUnit(),
+            currentPrice: rawBase,
+            initialPrice: initial,
+            onConfirm: { newPrice in
+                vm.limitPriceText = newPrice
+            }
+        )
     }
-    
-    var errorSheetContent: some View {
-        Image_TextSheet(imageName: "error", text: "Something went wrong!")
+
+    private func getQuoteUnit() -> String {
+        guard let pair = vm.selectedPair else { return "USD" }
+        return pair.quoteAsset == "USD"
+            ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+    }
+
+    private var estimatedTotalText: String? {
+        guard let quote = marketplaceVM.marketQuote,
+            quote.tradePairId == vm.selectedPair?.id
+        else { return nil }
+        return quote.estimatedTotal
+    }
+
+    private func statusSheet(image: String, text: String) -> some View {
+        Image_TextSheet(imageName: image, text: text)
             .presentationDetents([.height(200)])
-            .onDisappear { handleSheetDismiss() }
+            .onDisappear {
+                vm.numpadValue = "0"
+                marketplaceVM.marketQuote = nil
+                marketplaceVM.pairSnapshot = nil
+                if let pair = vm.selectedPair {
+                    marketplaceVM.getPairSnapshot(pairId: pair.id)
+                }
+            }
     }
 }
 
 // MARK: - Logic & Actions
-// Karmaşık fonksiyonları extension içine alıyoruz.
 extension NewTerminalView {
-    
+
     private func setupView() {
         DispatchQueue.main.async { userVM.getUserWallet() }
         if marketplaceVM.pairs.isEmpty { marketplaceVM.getPairs() }
-    }
-    
-    private func refreshData() {
-        if let pair = vm.selectedPair {
-            marketplaceVM.getPairSnapshot(pairId: pair.id)
-            requestMarketQuote()
+
+        vm.onRefresh = {
+            if let pair = vm.selectedPair {
+                marketplaceVM.getPairSnapshot(pairId: pair.id)
+                requestMarketQuote()
+            }
         }
     }
-    
+
+    private func handleModeOrSnapshotChange() {
+        vm.clampNumpad(
+            snapshot: marketplaceVM.pairSnapshot,
+            wallet: userVM.wallet
+        )
+        requestMarketQuote()
+    }
+
+    private func handleError(_ msg: String?) {
+        if let msg = msg {
+            vm.errorText = msg
+            vm.showErrorSheet = true
+        }
+    }
+
     private func handlePairSelection(_ pair: PairData) {
-        vm.selectedPair = pair
-        vm.reset()
+        vm.handlePairSelection(pair)
         marketplaceVM.marketQuote = nil
         userVM.cancellables.removeAll()
 
         marketplaceVM.getPairSnapshot(pairId: pair.id)
-        
-        // Fetch Base Item
+
+        // Item fetch logic (Bu kısım userVM içinde bir metoda da taşınabilir)
         userVM.fetchSingleItem(itemId: pair.baseItemId)
             .receive(on: DispatchQueue.main)
             .sink { vm.baseUserItem = $0 }
             .store(in: &userVM.cancellables)
 
-        // Fetch Quote Item
         if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
             userVM.fetchSingleItem(itemId: quoteId)
                 .receive(on: DispatchQueue.main)
                 .sink { vm.quoteUserItem = $0 }
                 .store(in: &userVM.cancellables)
         }
-        vm.showSelectPairSheet = false
     }
-    
-    // Devasa Buton Logic'ini buraya aldık
-    private func executeTrade() {
-        guard let qty = Int(vm.numpadValue), qty > 0,
-              let tradePairId = marketplaceVM.pairSnapshot?.tradePairId else { return }
-        
-        let completion = {
-            userVM.getUserWallet(forceRefresh: true) {
-                userVM.getUserItems(forceRefresh: true)
-                vm.showSuccessSheet = true
-                marketplaceVM.getPairs()
-                if let current = vm.selectedPair { handlePairSelection(current) }
-                requestMarketQuote()
+
+    private func requestMarketQuote() {
+        guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0
+        else {
+            if (Int(vm.numpadValue) ?? 0) <= 0 {
+                marketplaceVM.marketQuote = nil
             }
+            return
         }
 
-        if vm.isBuyMode {
-            marketplaceVM.buyAnItem(tradePairId: tradePairId, quantity: qty) {
-                completion()
-            }
-        } else {
-            marketplaceVM.sellAnItem(tradePairId: tradePairId, quantity: qty) {
-                completion()
-            }
-        }
-    }
-    
-    private func handleSheetDismiss() {
-        vm.numpadValue = "0"
-        marketplaceVM.marketQuote = nil
-        marketplaceVM.pairSnapshot = nil
-        if let pair = vm.selectedPair {
-            marketplaceVM.getPairSnapshot(pairId: pair.id)
-        }
-    }
-    
-    private func requestMarketQuote() {
-        guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0 else { return }
         marketplaceVM.getMarketQuote(
             tradePairId: pair.id,
             side: vm.isBuyMode ? "BUY" : "SELL",
             quantity: String(qty)
         )
-    }
-    
-    private var estimatedTotalText: String? {
-        guard let quote = marketplaceVM.marketQuote,
-              quote.tradePairId == vm.selectedPair?.id else { return nil }
-        return quote.estimatedTotal
-    }
-}
-
-// MARK: - Logic Listeners Modifier
-// onChange kalabalığını temizlemek için özel bir modifier
-struct TerminalLogicListeners: ViewModifier {
-    @ObservedObject var vm: NewTerminalViewModel
-    var marketplaceVM: MarketPlaceViewModel
-    var requestQuote: () -> Void
-    
-    func body(content: Content) -> some View {
-        content
-            .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
-                if let msg = val { vm.errorText = msg; vm.showErrorSheet = true }
-            }
-            .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
-                if let msg = val { vm.errorText = msg; vm.showErrorSheet = true }
-            }
-            .onChange(of: vm.isBuyMode) { _, _ in
-                // refreshUserItems mantığını buraya veya handlePairSelection'a taşıyabilirsiniz
-                vm.clampNumpad(snapshot: marketplaceVM.pairSnapshot)
-                requestQuote()
-            }
-            .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
-                vm.clampNumpad(snapshot: marketplaceVM.pairSnapshot)
-                requestQuote()
-            }
-            .onChange(of: vm.numpadValue) { _, val in
-                if (Int(val) ?? 0) <= 0 { marketplaceVM.marketQuote = nil }
-                requestQuote()
-            }
     }
 }
