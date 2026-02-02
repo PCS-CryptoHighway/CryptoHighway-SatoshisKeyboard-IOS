@@ -15,6 +15,15 @@ struct TerminalCashCard: View {
     var userItem: UserItem?
     var valueText: String
     var estimatedText: String?
+    
+    private var quoteUnit: String {
+        guard let pair = pair else { return "USD" }
+        if pair.quoteAsset == "USD" {
+            return "USD"
+        } else {
+            return pair.quoteItemName ?? pair.quoteAsset
+        }
+    }
 
     var body: some View {
         HStack {
@@ -33,8 +42,8 @@ struct TerminalCashCard: View {
                         )
                 }
                 .resizable()
-                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-                .cacheOriginalImage()  // Resmi cache'le
+                .fade(duration: 0.25)  
+                .cacheOriginalImage()
                 .aspectRatio(contentMode: .fill)
                 .frame(
                     width: normalizeWidth(32),
@@ -99,7 +108,7 @@ struct TerminalCashCard: View {
 
                 // Altta market quote'dan gelen estimated total
                 if let estimatedText, !estimatedText.isEmpty {
-                    Text("$\(formattedPrice(estimatedText))")
+                    Text("\(formattedPrice(estimatedText))\(quoteUnit)")
                         .font(
                             .inter(normalize(11), weight: .regular)
                         )

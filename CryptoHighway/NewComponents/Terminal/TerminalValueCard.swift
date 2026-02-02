@@ -12,6 +12,7 @@ struct TerminalValueCard: View {
     var valueText: String
     var baseImageUrl: String?
     var estimatedText: String?
+    var quoteUnit: String
 
     var body: some View {
         ZStack {
@@ -30,7 +31,7 @@ struct TerminalValueCard: View {
                     .font(.inter(normalize(26), weight: .bold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
                 if let estimatedText, !estimatedText.isEmpty {
-                    Text("$\(formattedPrice(estimatedText))")
+                    Text("\(formattedPrice(estimatedText))\(quoteUnit)")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color(hex: "787D8F"))
                 }

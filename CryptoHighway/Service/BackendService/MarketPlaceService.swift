@@ -29,6 +29,18 @@ struct BuyAnItemResponse: Decodable {
     let data: BuyAnItemData
 }
 
+struct MarketPlaceCreateOrderRequest: Encodable {
+    let tradePairId: String
+    let side: String
+    let type: String
+    let price: String
+    let quantity: Int
+}
+
+struct MarketPlaceCreateOrderResponse: Decodable {
+    let data: MarketPlaceOrderData
+}
+
 final class MarketPlaceService {
     static let shared = MarketPlaceService()
     private let client = APIClient()
@@ -80,6 +92,14 @@ final class MarketPlaceService {
     func sellAnItem(bearerToken: String, tradePairId: String, quantity: Int) -> AnyPublisher<BuyAnItemResponse, APIError> {
         let endpoint = Endpoint(path: "/marketplace/market/sell", method: .POST)
         let requestBody = BuyAnItemRequest(tradePairId: tradePairId, quantity: quantity)
+        
+        return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+    
+    //MARK: ORDERS
+    func createOrder(bearerToken: String, tradePairId: String, side: String, type: String, price: String, quantity: Int) -> AnyPublisher<MarketPlaceCreateOrderResponse, APIError> {
+        let endpoint = Endpoint(path: "/marketplace/orders", method: .POST)
+        let requestBody = MarketPlaceCreateOrderRequest(tradePairId: tradePairId, side: side, type: type, price: price, quantity: quantity)
         
         return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }

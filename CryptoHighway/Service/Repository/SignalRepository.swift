@@ -60,26 +60,6 @@ final class SignalRepository {
             .eraseToAnyPublisher()
 
     }
-
-    func fetchSignalPositions(
-        limit: Int,
-        cursor: String? = nil,
-        status: String? = "OPEN"
-    ) -> AnyPublisher<SignalPositionsResponse, Error> {
-        return FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                SignalService.shared.getSignalPositions(
-                    bearerToken: token,
-                    limit: limit,
-                    cursor: cursor,
-                    status: status
-                )
-                .mapError { $0 as Error }
-            }
-            .eraseToAnyPublisher()
-    }
-
     func invalidateAll() {
         queue.async {
             self.signalCache.removeAll()
