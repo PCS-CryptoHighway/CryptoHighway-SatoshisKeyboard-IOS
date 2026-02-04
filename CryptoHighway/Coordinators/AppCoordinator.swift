@@ -37,6 +37,11 @@ final class AppCoordinator: Coordinator {
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
+    
+    /// İnternet kesildiğinde önceki ViewController'ı saklamak için
+    private var savedViewController: UIViewController?
+    /// MaintenanceView gösterilip gösterilmediğini takip eder
+    private var isShowingNoInternet: Bool = false
 
     init(window: UIWindow?) {
         self.window = window
@@ -45,6 +50,7 @@ final class AppCoordinator: Coordinator {
     func start() {
         SessionManager.shared.start()
         self.observePhaseAndRoute()
+        self.observeNetworkStatus()
         // Splash'ı root olarak göster ve ardından mevcut oturum durumuna göre yönlendir
         let splash = SplashVideoView { [weak self] in
             self?.handleVideoFinished()
@@ -83,6 +89,74 @@ final class AppCoordinator: Coordinator {
                 }
             }
             .store(in: &cancellables)
+    }
+    
+    // MARK: - Network Monitoring
+    
+    private func observeNetworkStatus() {
+        NetworkMonitor.shared.$isConnected
+            .dropFirst() // Başlangıçtaki değeri atla, sadece değişimleri dinle
+            .removeDuplicates()
+            .debounce(for: .milliseconds(500), scheduler: DispatchQueue.main) // Ek güvenlik için debounce
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] isConnected in
+                guard let self = self else { return }
+                if isConnected {
+                    // İnternet geri geldi - önceki ekrana dön
+                    self.restorePreviousView()
+                } else {
+                    // İnternet kesildi - MaintenanceView göster
+                    self.showNoInternetView()
+                }
+            }
+            .store(in: &cancellables)
+    }
+    
+    private func showNoInternetView() {
+        guard !isShowingNoInternet else { return }
+        guard let window = window else { return }
+        
+        // Mevcut ViewController'ı sakla
+        savedViewController = window.rootViewController
+        isShowingNoInternet = true
+        
+        let maintenanceView = MaintenanceView(
+            title: "No Internet Connection",
+            description: "Please check your internet connection and try again."
+        )
+        .environment(\.locale, LanguageManager.shared.locale)
+        
+        let hosting = UIHostingController(rootView: maintenanceView)
+        
+        UIView.transition(
+            with: window,
+            duration: 0.35,
+            options: .transitionCrossDissolve,
+            animations: {
+                window.rootViewController = hosting
+            },
+            completion: nil
+        )
+    }
+    
+    private func restorePreviousView() {
+        guard isShowingNoInternet else { return }
+        guard let window = window,
+              let savedVC = savedViewController else { return }
+        
+        isShowingNoInternet = false
+        
+        UIView.transition(
+            with: window,
+            duration: 0.35,
+            options: .transitionCrossDissolve,
+            animations: {
+                window.rootViewController = savedVC
+            },
+            completion: { [weak self] _ in
+                self?.savedViewController = nil
+            }
+        )
     }
 
     private func startPrefetchingData() {
