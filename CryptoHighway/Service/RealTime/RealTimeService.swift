@@ -9,6 +9,7 @@
 import Combine
 import FirebaseAuth
 import Foundation
+import Network
 
 // MARK: - Outgoing Subscribe Models
 
@@ -183,6 +184,11 @@ public final class RealTimeService: NSObject {
     private var reconnectTask: Task<Void, Never>?
     private var reconnectAttempt: Int = 0
     private var isUserInitiatedClose = false
+    
+    /// İnternet bağlantısı durumu için Combine subscription
+    private var networkCancellable: AnyCancellable?
+    /// İnternet kesilmeden önceki bağlantı durumu (geri geldiğinde reconnect için)
+    private var wasConnectedBeforeNetworkLoss = false
 
     // reconnect sonrası tekrar kurulacak “niyet”ler
     private var desiredPresence: Bool = false
@@ -194,6 +200,7 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = false
+            self.startNetworkObserver()
             self.connectInternal()
         }
     }
@@ -202,6 +209,7 @@ public final class RealTimeService: NSObject {
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = true
+            self.stopNetworkObserver()
             self.closeInternal(
                 code: .normalClosure,
                 reason: "user-initiated",
@@ -272,6 +280,11 @@ public final class RealTimeService: NSObject {
     // MARK: Connect/Close internals
 
     private func connectInternal() {
+        // İnternet yoksa bağlanmaya çalışma
+        guard NetworkMonitor.shared.isConnected else {
+            print("[RealTimeService] No internet connection, skipping connect")
+            return
+        }
         guard task == nil else { return }
         statePublisher.send(.connecting)
 
@@ -494,6 +507,12 @@ public final class RealTimeService: NSObject {
 
     private func scheduleReconnect() {
         guard config.autoReconnect, !isUserInitiatedClose else { return }
+        
+        // İnternet yoksa reconnect deneme
+        guard NetworkMonitor.shared.isConnected else {
+            print("[RealTimeService] No internet, skipping reconnect")
+            return
+        }
 
         if let max = config.maxReconnectAttempts, reconnectAttempt >= max {
             statePublisher.send(.failed("Max reconnect attemps reached"))
@@ -502,9 +521,15 @@ public final class RealTimeService: NSObject {
 
         reconnectTask?.cancel()
         let delay = nextBackoff()
+        print("[RealTimeService] Scheduling reconnect in \(delay)s (attempt \(reconnectAttempt + 1))")
         reconnectTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
+            // Reconnect öncesi tekrar internet kontrolü
+            guard NetworkMonitor.shared.isConnected else {
+                print("[RealTimeService] No internet after delay, cancelling reconnect")
+                return
+            }
             self.connectInternal()
         }
     }
@@ -521,12 +546,63 @@ public final class RealTimeService: NSObject {
     // MARK: Failure
 
     private func handleFailure(_ error: Error) {
+        // İnternet yoksa hata loglamayı minimize et
+        if !NetworkMonitor.shared.isConnected {
+            print("[RealTimeService] Connection failed (no internet)")
+            statePublisher.send(.disconnected)
+            task = nil
+            stopPing()
+            receiveTask?.cancel()
+            // Reconnect denemesi yapma - network observer halledecek
+            return
+        }
+        
         errors.send(error)
         statePublisher.send(.failed(error.localizedDescription))
         task = nil
         stopPing()
         receiveTask?.cancel()
         scheduleReconnect()
+    }
+    
+    // MARK: - Network Observer
+    
+    private func startNetworkObserver() {
+        networkCancellable?.cancel()
+        networkCancellable = NetworkMonitor.shared.$isConnected
+            .dropFirst()
+            .removeDuplicates()
+            .receive(on: workQueue)
+            .sink { [weak self] isConnected in
+                guard let self else { return }
+                if isConnected {
+                    // İnternet geri geldi - reconnect dene
+                    print("[RealTimeService] Internet restored, attempting reconnect")
+                    if self.wasConnectedBeforeNetworkLoss && self.task == nil {
+                        self.reconnectAttempt = 0
+                        self.connectInternal()
+                    }
+                } else {
+                    // İnternet kesildi - bağlantıyı kapat ve reconnect denemelerini iptal et
+                    print("[RealTimeService] Internet lost, pausing connection")
+                    self.wasConnectedBeforeNetworkLoss = (self.task != nil)
+                    self.reconnectTask?.cancel()
+                    self.reconnectTask = nil
+                    // Mevcut task'ı temizle ama user-initiated değil
+                    if self.task != nil {
+                        self.stopPing()
+                        self.receiveTask?.cancel()
+                        self.task?.cancel(with: .goingAway, reason: "network-lost".data(using: .utf8))
+                        self.task = nil
+                        self.statePublisher.send(.disconnected)
+                    }
+                }
+            }
+    }
+    
+    private func stopNetworkObserver() {
+        networkCancellable?.cancel()
+        networkCancellable = nil
     }
 }
 
