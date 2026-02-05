@@ -7,7 +7,7 @@
 
 import Foundation
 
-struct PairData: Decodable, Identifiable {
+struct PairData: Decodable, Identifiable, Equatable {
     let id: String
     let baseItemId: String
     let baseItemName: String

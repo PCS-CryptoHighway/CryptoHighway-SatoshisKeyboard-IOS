@@ -10,19 +10,31 @@ import SwiftUI
 struct NewActionButton: View {
     var name: String
     var backgroundColor: Color = Color(hex: "0E7471")
+    var isLoading: Bool = false
     var action: () -> Void = {}
-    
+
     var body: some View {
-        Button(action: { action() }) {
-            Text(name)
-                .font(.inter(normalize(20), weight: .semibold))
-                .foregroundStyle(Color(hex: "020E14"))
-                .padding(.vertical, normalizeHeight(14))
-                .frame(maxWidth: .infinity)
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(12))
-                        .foregroundStyle(backgroundColor)
-                )
+        Button(action: { if !isLoading { action() } }) {
+            ZStack {
+                if isLoading {
+                    ProgressView()
+                        .tint(Color(hex: "020E14"))
+                }
+
+                Text(name)
+                    .font(.inter(normalize(20), weight: .semibold))
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .opacity(isLoading ? 0 : 1)
+            }
+            .padding(.vertical, normalizeHeight(14))
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .foregroundStyle(
+                        backgroundColor.opacity(isLoading ? 0.6 : 1.0)
+                    )
+            )
         }
+        .disabled(isLoading)
     }
 }
