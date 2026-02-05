@@ -8,6 +8,15 @@ struct NewTerminalView: View {
     @StateObject private var vm = NewTerminalViewModel()
 
     var body: some View {
+        applySheetListeners(
+            to: applyDataListeners(
+                to: applyInteractionListeners(to: rootLayout)
+            )
+        )
+        .onAppear(perform: setupView)
+    }
+
+    var rootLayout: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
@@ -35,42 +44,63 @@ struct NewTerminalView: View {
                 Spacer()
             }
         }
-        .onAppear(perform: setupView)
-        // Timer ve Logic Binding'leri
-        .onChange(of: vm.numpadValue) { _, _ in requestMarketQuote() }
-        .onChange(of: vm.isBuyMode) { _, _ in handleModeOrSnapshotChange() }
-        .onChange(of: vm.selectedTab) { _, _ in
-            handleModeOrSnapshotChange()
-        }
-        .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
-            handleModeOrSnapshotChange()
-        }
-        .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
-            handleError(val)
-        }
-        .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
-            handleError(val)
-        }
+    }
 
-        // Sheets
-        .sheet(isPresented: $vm.showSelectPairSheet) {
-            SelectPairSheet { pair in handlePairSelection(pair) }
-        }
-        .sheet(isPresented: $vm.showSuccessSheet) {
-            statusSheet(
-                image: "success-2",
-                text: vm.isBuyMode ? "Item bought!" : "Item sold!"
-            )
-        }
-        .sheet(isPresented: $vm.showOrderSuccessSheet) {
-            statusSheet(image: "success-2", text: "Order created successfully!")
-        }
-        .sheet(isPresented: $vm.showErrorSheet) {
-            statusSheet(image: "error", text: vm.errorText)
-        }
-        .sheet(isPresented: $vm.showPriceSheet) {
-            priceSheetContent
-        }
+    // MARK: - Modifier Helpers
+
+    private func applyInteractionListeners<V: View>(to view: V) -> some View {
+        view
+            .onChange(of: vm.numpadValue) { _, _ in requestMarketQuote() }
+            .onChange(of: vm.isBuyMode) { _, _ in handleModeOrSnapshotChange() }
+            .onChange(of: vm.selectedTab) { _, _ in handleModeOrSnapshotChange()
+            }
+    }
+
+    private func applyDataListeners<V: View>(to view: V) -> some View {
+        view
+            .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
+                handleModeOrSnapshotChange()
+            }
+            .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
+                handleError(val)
+            }
+            .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
+                handleError(val)
+            }
+            .onChange(of: marketplaceVM.pairs) { _, pairs in
+                if !pairs.isEmpty, vm.selectedPair == nil {
+                    if let restored = vm.restoreLastSelectedPair(
+                        availablePairs: pairs
+                    ) {
+                        handlePairSelection(restored)
+                    }
+                }
+            }
+    }
+
+    private func applySheetListeners<V: View>(to view: V) -> some View {
+        view
+            .sheet(isPresented: $vm.showSelectPairSheet) {
+                SelectPairSheet { pair in handlePairSelection(pair) }
+            }
+            .sheet(isPresented: $vm.showSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                )
+            }
+            .sheet(isPresented: $vm.showOrderSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: "Order created successfully!"
+                )
+            }
+            .sheet(isPresented: $vm.showErrorSheet) {
+                statusSheet(image: "error", text: vm.errorText)
+            }
+            .sheet(isPresented: $vm.showPriceSheet) {
+                priceSheetContent
+            }
     }
 }
 
@@ -126,6 +156,7 @@ extension NewTerminalView {
             name: vm.isBuyMode ? "BUY" : "SELL",
             backgroundColor: vm.isBuyMode
                 ? Color(hex: "0E7471") : .colorPrimary2,
+            isLoading: vm.isTrading,
             action: {
                 vm.validateAndExecuteTrade(
                     marketplaceVM: marketplaceVM,
@@ -192,13 +223,14 @@ extension NewTerminalView {
 extension NewTerminalView {
 
     private func setupView() {
-        DispatchQueue.main.async { userVM.getUserWallet() }
-        if marketplaceVM.pairs.isEmpty { marketplaceVM.getPairs() }
+        userVM.getUserWallet(forceRefresh: true) {
+            if marketplaceVM.pairs.isEmpty { marketplaceVM.getPairs() }
 
-        vm.onRefresh = {
-            if let pair = vm.selectedPair {
-                marketplaceVM.getPairSnapshot(pairId: pair.id)
-                requestMarketQuote()
+            vm.onRefresh = {
+                if let pair = vm.selectedPair {
+                    marketplaceVM.getPairSnapshot(pairId: pair.id)
+                    requestMarketQuote()
+                }
             }
         }
     }
@@ -212,6 +244,7 @@ extension NewTerminalView {
     }
 
     private func handleError(_ msg: String?) {
+        vm.isTrading = false
         if let msg = msg {
             vm.errorText = msg
             vm.showErrorSheet = true

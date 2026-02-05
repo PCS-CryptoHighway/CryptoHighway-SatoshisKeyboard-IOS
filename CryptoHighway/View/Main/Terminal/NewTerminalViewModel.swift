@@ -13,7 +13,8 @@ class NewTerminalViewModel: ObservableObject {
     @Published var selectedTab: TerminalTab = .merchants
     @Published var numpadValue: String = "0"
     @Published var limitPriceText: String? = nil
-    
+    @Published var isTrading: Bool = false
+
     // Sheet States
     @Published var showSelectPairSheet: Bool = false
     @Published var showPriceSheet: Bool = false
@@ -21,13 +22,13 @@ class NewTerminalViewModel: ObservableObject {
     @Published var showOrderSuccessSheet: Bool = false
     @Published var showErrorSheet: Bool = false
     @Published var errorText: String = ""
-    
+
     // Logic States
     @Published var isBuyMode: Bool = true
     @Published var selectedPair: PairData?
     @Published var quoteUserItem: UserItem?
     @Published var baseUserItem: UserItem?
-    
+
     private var cancellables = Set<AnyCancellable>()
     private var timerCancellable: AnyCancellable?
 
@@ -35,7 +36,7 @@ class NewTerminalViewModel: ObservableObject {
     init() {
         startTimer()
     }
-    
+
     private func startTimer() {
         // Timer mantığını buraya taşıdık, View deallocate olsa bile yönetilebilir.
         timerCancellable = Timer.publish(every: 10, on: .main, in: .common)
@@ -44,7 +45,7 @@ class NewTerminalViewModel: ObservableObject {
                 self?.refreshDataTriggered()
             }
     }
-    
+
     // View'den tetiklenecek refresh aksiyonu (MarketplaceVM'e erişim View üzerinden sağlanacaksa callback kullanılabilir veya dependency injection yapılabilir)
     var onRefresh: (() -> Void)?
 
@@ -53,15 +54,20 @@ class NewTerminalViewModel: ObservableObject {
     }
 
     // MARK: - Calculation Logic
-    
-    func calculateMaxNumpadValue(snapshot: PairSnapshotData?, wallet: UserWallet?) -> Int {
+
+    func calculateMaxNumpadValue(
+        snapshot: PairSnapshotData?,
+        wallet: UserWallet?
+    ) -> Int {
         guard let snapshot = snapshot else { return 0 }
 
         if isBuyMode {
             if selectedTab == .time {
                 // Limit Order Buy Logic
                 guard let pair = selectedPair else { return 0 }
-                let price = Double(snapshot.lastPrice) ?? Double(pair.lastPrice ?? "0") ?? 0
+                let price =
+                    Double(snapshot.lastPrice) ?? Double(pair.lastPrice ?? "0")
+                    ?? 0
                 if price <= 0 { return max(0, snapshot.availableForSale) }
 
                 let quoteBalance: Double = {
@@ -71,9 +77,12 @@ class NewTerminalViewModel: ObservableObject {
                         return Double(quoteUserItem?.availableQuantity ?? 0)
                     }
                 }()
-                
+
                 let affordableByWallet = Int(quoteBalance / price)
-                return max(0, min(snapshot.availableForSale, affordableByWallet))
+                return max(
+                    0,
+                    min(snapshot.availableForSale, affordableByWallet)
+                )
             } else {
                 // Merchant Buy Logic
                 return max(0, snapshot.availableForSale)
@@ -89,51 +98,59 @@ class NewTerminalViewModel: ObservableObject {
         let maxVal = calculateMaxNumpadValue(snapshot: snapshot, wallet: wallet)
         let current = Int(numpadValue) ?? 0
         let clamped = min(max(current, 0), maxVal)
-        
+
         if clamped != current {
             numpadValue = String(clamped)
         }
     }
-    
+
     // MARK: - Helper Logic
-    
+
     func reset() {
         numpadValue = "0"
         baseUserItem = nil
         quoteUserItem = nil
         limitPriceText = nil
     }
-    
+
     /// PriceSheet açıldığında varsayılan fiyatı hesaplar
     func getInitialPriceForLimit(snapshot: PairSnapshotData?) -> String {
         if let override = limitPriceText {
             return override
         } else if let snapshot = snapshot,
-                  let pair = selectedPair,
-                  snapshot.tradePairId == pair.id {
+            let pair = selectedPair,
+            snapshot.tradePairId == pair.id
+        {
             return snapshot.lastPrice
         } else {
             return selectedPair?.lastPrice ?? "0"
         }
     }
-    
+
     // MARK: - Actions
-    
+
     func handlePairSelection(_ pair: PairData) {
         selectedPair = pair
+        saveSelectedPairId(pair.id)
         reset()
         showSelectPairSheet = false
     }
-    
+
     func validateAndExecuteTrade(
         marketplaceVM: MarketPlaceViewModel,
         userVM: UserViewModel,
         onSuccess: @escaping () -> Void
     ) {
+        guard !isTrading else { return }
+        isTrading = true
         if selectedTab == .time {
             createLimitOrder(marketplaceVM: marketplaceVM, userVM: userVM)
         } else {
-            executeInstantTrade(marketplaceVM: marketplaceVM, userVM: userVM, onSuccess: onSuccess)
+            executeInstantTrade(
+                marketplaceVM: marketplaceVM,
+                userVM: userVM,
+                onSuccess: onSuccess
+            )
         }
     }
 
@@ -143,35 +160,58 @@ class NewTerminalViewModel: ObservableObject {
         onSuccess: @escaping () -> Void
     ) {
         guard let qty = Int(numpadValue), qty > 0,
-              let tradePairId = marketplaceVM.pairSnapshot?.tradePairId
-        else { return }
+            let tradePairId = marketplaceVM.pairSnapshot?.tradePairId
+        else {
+            isTrading = false
+            return
+        }
 
         let completion = {
             userVM.getUserWallet(forceRefresh: true) {
                 userVM.getUserItems(forceRefresh: true)
                 self.showSuccessSheet = true
                 marketplaceVM.getPairs()
-                onSuccess() // View tarafında quote yenileme vb.
+                self.isTrading = false
+                onSuccess()  // View tarafında quote yenileme vb.
             }
         }
 
         if isBuyMode {
-            marketplaceVM.buyAnItem(tradePairId: tradePairId, quantity: qty, onSuccess: completion)
+            marketplaceVM.buyAnItem(
+                tradePairId: tradePairId,
+                quantity: qty,
+                onSuccess: completion
+            )
         } else {
-            marketplaceVM.sellAnItem(tradePairId: tradePairId, quantity: qty, onSuccess: completion)
+            marketplaceVM.sellAnItem(
+                tradePairId: tradePairId,
+                quantity: qty,
+                onSuccess: completion
+            )
         }
     }
 
-    private func createLimitOrder(marketplaceVM: MarketPlaceViewModel, userVM: UserViewModel) {
-        guard let pair = selectedPair else { return }
-        
+    private func createLimitOrder(
+        marketplaceVM: MarketPlaceViewModel,
+        userVM: UserViewModel
+    ) {
+        guard let pair = selectedPair else {
+            isTrading = false
+            return
+        }
+
         let side = isBuyMode ? "BUY" : "SELL"
-        let price = limitPriceText
-            ?? (marketplaceVM.pairSnapshot?.tradePairId == pair.id ? marketplaceVM.pairSnapshot?.lastPrice : nil)
+        let price =
+            limitPriceText
+            ?? (marketplaceVM.pairSnapshot?.tradePairId == pair.id
+                ? marketplaceVM.pairSnapshot?.lastPrice : nil)
             ?? pair.lastPrice
-            
-        guard let price, !price.isEmpty else { return }
-        guard let qty = Int(numpadValue), qty > 0 else { return }
+
+        guard let price, !price.isEmpty, let qty = Int(numpadValue), qty > 0
+        else {
+            isTrading = false
+            return
+        }
 
         marketplaceVM.createOrder(
             tradePairId: pair.id,
@@ -186,6 +226,26 @@ class NewTerminalViewModel: ObservableObject {
             self.numpadValue = "0"
             self.limitPriceText = nil
             marketplaceVM.getPairSnapshot(pairId: pair.id)
+            self.isTrading = false
         }
+    }
+
+    // MARK: - Persistence
+
+    private let lastSelectedPairKey = "LastSelectedPairId"
+
+    private func saveSelectedPairId(_ id: String) {
+        UserDefaults.standard.set(id, forKey: lastSelectedPairKey)
+    }
+
+    func restoreLastSelectedPair(availablePairs: [PairData]) -> PairData? {
+        guard
+            let savedId = UserDefaults.standard.string(
+                forKey: lastSelectedPairKey
+            )
+        else {
+            return nil
+        }
+        return availablePairs.first { $0.id == savedId }
     }
 }
