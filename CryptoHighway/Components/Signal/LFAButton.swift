@@ -46,8 +46,8 @@ struct LFAButton: View {
                 ZStack {
                     Circle()
                         .frame(width: normalizeWidth(42), height: normalizeWidth(42))
-                        .foregroundStyle(.colorTextDark)
-                    Image("CaretDown")
+                        .foregroundStyle(Color(hex: "20FFEA"))
+                    Image("cryptohighway2")
                         .resizable()
                         .renderingMode(.template)
                         .frame(width: normalizeWidth(25), height: normalizeWidth(25))
@@ -81,7 +81,7 @@ struct LFAButton: View {
                     }
                 } label: {
                     ZStack {
-                        Image("oneGetsu")
+                        Image("lfa_circle")
                             .opacity(lfaStore.isOnegetsuActive ? 1.0 : 0.4)
                     }
                 }

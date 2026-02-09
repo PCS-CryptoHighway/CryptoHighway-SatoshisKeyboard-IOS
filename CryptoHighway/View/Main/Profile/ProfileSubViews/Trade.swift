@@ -56,6 +56,7 @@ struct Trade: View {
                 Spacer(minLength: 0)
             }
         }
+        .listenToLiveEquity(using: userVM)
         .sheet(
             item: $acceptSelectedBid,
             onDismiss: {

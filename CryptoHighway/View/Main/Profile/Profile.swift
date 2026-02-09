@@ -35,6 +35,7 @@ struct Profile: View {
                 Spacer()
             }
         }
+        .listenToLiveEquity(using: userVM)
         .onAppear(perform: setupView)
     }
 }

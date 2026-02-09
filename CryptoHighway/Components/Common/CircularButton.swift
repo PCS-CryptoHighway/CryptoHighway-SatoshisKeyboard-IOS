@@ -17,7 +17,7 @@ struct CircularButton: View {
             Image(imageName)
                 .resizable()
                 .renderingMode(.template)
-                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                 .foregroundStyle(.colorTextMutedDark2)
                 .background(
                     Circle()

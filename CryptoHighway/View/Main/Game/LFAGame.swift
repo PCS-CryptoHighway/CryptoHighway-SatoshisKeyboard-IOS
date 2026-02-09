@@ -42,6 +42,7 @@ enum ScreenPositionOption: String, CaseIterable {
 
 struct LFAGame: View {
     @EnvironmentObject var lfaVM: LFAViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @AppStorage("lfaScreenPosition") private var selectedScreenPosition: ScreenPositionOption = .bottomCenter
     @AppStorage("lfaAppearanceMode") private var selectedAppearance: AppearanceOption = .signalOnly
     var body: some View {
@@ -122,6 +123,7 @@ struct LFAGame: View {
         .onAppear {
             lfaVM.getLFAUserStats()
         }
+        .listenToLiveEquity(using: userVM)
     }
 }
 

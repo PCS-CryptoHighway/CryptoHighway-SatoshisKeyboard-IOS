@@ -43,6 +43,7 @@ struct Terminal: View {
                     }
                 }
             }
+            .listenToLiveEquity(using: userVM)
             .onAppear(perform: setupView)
             .onDisappear {
                 vm.showSearch = false

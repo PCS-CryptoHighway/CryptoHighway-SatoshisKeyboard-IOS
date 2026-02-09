@@ -6,18 +6,9 @@ struct LeaderBoard: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
     let context: PageContext
 
-    // Başlangıç değerleri source’a göre
-    init(context: PageContext) {
-        self.context = context
-        _period = State(initialValue: .daily)
-        _module = State(
-            initialValue: context == .cryptoMarket ? .market : .market
-        )
-    }
-
     // UI state
-    @State private var period: LBPeriod
-    @State private var module: LBModule
+    @State private var period: LBPeriod = .daily
+    @State private var module: LBModule = .market
     @State private var silkroadIconVisibility: Bool = true
     @State private var cryptoIconVisibility: Bool = false
     @State private var didBootstrap = false
@@ -30,9 +21,21 @@ struct LeaderBoard: View {
         )
         leaderBoardVM.setFilters(title: result.title, queries: result.queries)
     }
+    
+    private func setupInitialState() {
+        if !didBootstrap {
+            if context == .cryptoMarket {
+                module = .market
+            } else {
+                module = .market
+            }
+            
+            didBootstrap = true
+            applyFilters()
+        }
+    }
 
     var body: some View {
-        GeometryReader { geo in
             ZStack {
                 Color.colorTabBar.ignoresSafeArea()
                 
@@ -63,15 +66,12 @@ struct LeaderBoard: View {
                     Spacer()
                 }
             }
-            .onAppear {
-                DispatchQueue.main.async {
-                    guard !didBootstrap else { return }
-                    didBootstrap = true
-                    applyFilters()
-                }
-            }
             .ignoresSafeArea(edges: .bottom)
-        }
+            .onAppear {
+                setupInitialState()
+            }
+            .listenToLiveEquity(using: userVM)
+           
     }
 }
 

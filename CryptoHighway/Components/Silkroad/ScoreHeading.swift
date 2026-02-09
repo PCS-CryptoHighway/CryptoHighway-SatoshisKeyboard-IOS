@@ -8,22 +8,31 @@
 import Combine
 import SwiftUI
 
-struct ScoreHeading: View {
+struct ScoreHeading: View, Equatable {
     @EnvironmentObject private var router: MainFlowRouter
     @Environment(\.pageContext) private var activeContext
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
+    
     @State private var onlineCount: Int = 0
+    
     var leaderBoardButton = false
     var signalButton = false
     var walletButton = false
-    
+
+    static func == (lhs: ScoreHeading, rhs: ScoreHeading) -> Bool {
+        return lhs.leaderBoardButton == rhs.leaderBoardButton
+            && lhs.signalButton == rhs.signalButton
+            && lhs.walletButton == rhs.walletButton
+            && lhs.onlineCount == rhs.onlineCount
+    }
+
     private var pnlColor: Color {
         if userVM.unrealizedPnl < 0 {
             return .colorError
-        }else if userVM.unrealizedPnl > 0 {
+        } else if userVM.unrealizedPnl > 0 {
             return .colorPrimary1
-        }else{
+        } else {
             return .colorTextMutedDark2
         }
     }
@@ -32,7 +41,7 @@ struct ScoreHeading: View {
         HStack(alignment: .top, spacing: 0) {
             let mtpi = signalVM.signalData?.mtpiValue ?? 0
             let textColor =
-            mtpi > 0 ? Color.colorPrimary1 : Color.colorError
+                mtpi > 0 ? Color.colorPrimary1 : Color.colorError
             Score(
                 iconName: "signals",
                 iconSize: 13,
@@ -75,9 +84,15 @@ struct ScoreHeading: View {
 
             WalletCoin(
                 coinName: "uPNL",
-                coinValue: userVM.projectedUsd == "0" ? "?" :  formatToShortNumber(userVM.projectedUsd),
+                coinValue: userVM.projectedUsd == "0"
+                    ? "?" : formatToShortNumber(userVM.projectedUsd),
                 color: pnlColor
             )
+            .monospacedDigit()
+            .contentTransition(
+                .numericText(countsDown: userVM.unrealizedPnl < 0)
+            )
+            .animation(.default, value: userVM.projectedUsd)
             .onTapGesture {
                 router.pushWallet()
             }
@@ -100,9 +115,6 @@ struct ScoreHeading: View {
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserWallet()
-                RealTimeCenter.shared.connect()
-                RealTimeCenter.shared.subscribePresence()
-                RealTimeCenter.shared.subscribeEquity()
             }
         }
         .onReceive(
@@ -110,15 +122,6 @@ struct ScoreHeading: View {
                 .receive(on: DispatchQueue.main)
         ) { count in
             onlineCount = count
-        }
-        .onReceive(
-            RealTimeCenter.shared.service.statePublisher
-                .receive(on: DispatchQueue.main)
-        ) { state in
-            if case .connected = state {
-                RealTimeCenter.shared.subscribePresence()
-                RealTimeCenter.shared.subscribeEquity()
-            }
         }
     }
 }

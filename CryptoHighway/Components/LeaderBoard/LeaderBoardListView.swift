@@ -46,10 +46,8 @@ struct LeaderBoardListView: View {
                             score: formatScore(row.score)
                         )
                         .onAppear {
-                            DispatchQueue.main.async {
-                                if index == leaderBoardVM.items.count - 1 {
-                                    leaderBoardVM.loadMore()
-                                }
+                            if index == leaderBoardVM.items.count - 1 {
+                                leaderBoardVM.loadMore()
                             }
                         }
                     }
@@ -64,42 +62,42 @@ struct LeaderBoardListView: View {
             .padding(.horizontal, normalizeWidth(16))
         }
     }
-    
+
     //MARK: Format Market Score
     func formatMarketScore(_ scoreText: String) -> String {
         let normalized = scoreText.replacingOccurrences(of: ",", with: ".")
-        
+
         guard let value = Double(normalized) else {
             return scoreText
         }
-        
+
         let formatter = NumberFormatter()
         formatter.locale = Locale(identifier: "en_US_POSIX")
         formatter.numberStyle = .decimal
         formatter.minimumFractionDigits = 2
         formatter.maximumFractionDigits = 2
-        
+
         let text = formatter.string(from: NSNumber(value: value)) ?? normalized
         return text + "%"
     }
-    
+
     //MARK: Format Minerift Score
     func formatMineriftScore(_ scoreText: String) -> String {
         guard let ms = Int(scoreText) else {
             return scoreText
         }
-        
+
         return formatMillisAsStopwatch(ms)
     }
-    
+
     //MARK: Format Millis As Stop Watch
     func formatMillisAsStopwatch(_ millis: Int) -> String {
         let totalSeconds = millis / 1000
         let minutes = totalSeconds / 60
         let seconds = totalSeconds % 60
-        
+
         let centiseconds = (millis % 1000) / 10
-        
+
         return String(format: "%02d:%02d:%02d", minutes, seconds, centiseconds)
     }
 }

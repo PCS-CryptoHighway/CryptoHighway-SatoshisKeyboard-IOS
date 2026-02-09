@@ -8,6 +8,7 @@
 import Combine
 import SwiftUI
 
+@MainActor
 class NewTerminalViewModel: ObservableObject {
     // MARK: - UI States
     @Published var selectedTab: TerminalTab = .merchants

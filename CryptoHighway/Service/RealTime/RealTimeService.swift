@@ -184,7 +184,7 @@ public final class RealTimeService: NSObject {
     private var reconnectTask: Task<Void, Never>?
     private var reconnectAttempt: Int = 0
     private var isUserInitiatedClose = false
-    
+
     /// İnternet bağlantısı durumu için Combine subscription
     private var networkCancellable: AnyCancellable?
     /// İnternet kesilmeden önceki bağlantı durumu (geri geldiğinde reconnect için)
@@ -414,6 +414,7 @@ public final class RealTimeService: NSObject {
 
     private func handleText(_ text: String) {
         guard let data = text.data(using: .utf8) else { return }
+        let decoder = JSONDecoder()
 
         if let peek = try? JSONDecoder().decode(EnvelopePeek.self, from: data) {
             switch peek.type {
@@ -447,12 +448,19 @@ public final class RealTimeService: NSObject {
                 break
 
             case "equityUpdate":
-                if let env = try? JSONDecoder().decode(
-                    EquityUpdateEnvelope.self,
-                    from: data
-                ) {
+                do {
+                    // try? yerine do-try-catch kullanıyoruz
+                    let env = try decoder.decode(
+                        EquityUpdateEnvelope.self,
+                        from: data
+                    )
                     let domainModel = env.payload.toDomain()
+
                     equityUpdates.send(domainModel)
+                } catch {
+                    // HATA KONSOLA BASILACAK
+                    print("❌ Equity Decoding Hatası: \(error)")
+                    print("❌ Gelen Hatalı Veri: \(text)")
                 }
 
             default:
@@ -507,7 +515,7 @@ public final class RealTimeService: NSObject {
 
     private func scheduleReconnect() {
         guard config.autoReconnect, !isUserInitiatedClose else { return }
-        
+
         // İnternet yoksa reconnect deneme
         guard NetworkMonitor.shared.isConnected else {
             print("[RealTimeService] No internet, skipping reconnect")
@@ -521,13 +529,17 @@ public final class RealTimeService: NSObject {
 
         reconnectTask?.cancel()
         let delay = nextBackoff()
-        print("[RealTimeService] Scheduling reconnect in \(delay)s (attempt \(reconnectAttempt + 1))")
+        print(
+            "[RealTimeService] Scheduling reconnect in \(delay)s (attempt \(reconnectAttempt + 1))"
+        )
         reconnectTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             // Reconnect öncesi tekrar internet kontrolü
             guard NetworkMonitor.shared.isConnected else {
-                print("[RealTimeService] No internet after delay, cancelling reconnect")
+                print(
+                    "[RealTimeService] No internet after delay, cancelling reconnect"
+                )
                 return
             }
             self.connectInternal()
@@ -556,7 +568,7 @@ public final class RealTimeService: NSObject {
             // Reconnect denemesi yapma - network observer halledecek
             return
         }
-        
+
         errors.send(error)
         statePublisher.send(.failed(error.localizedDescription))
         task = nil
@@ -564,9 +576,9 @@ public final class RealTimeService: NSObject {
         receiveTask?.cancel()
         scheduleReconnect()
     }
-    
+
     // MARK: - Network Observer
-    
+
     private func startNetworkObserver() {
         networkCancellable?.cancel()
         networkCancellable = NetworkMonitor.shared.$isConnected
@@ -577,7 +589,9 @@ public final class RealTimeService: NSObject {
                 guard let self else { return }
                 if isConnected {
                     // İnternet geri geldi - reconnect dene
-                    print("[RealTimeService] Internet restored, attempting reconnect")
+                    print(
+                        "[RealTimeService] Internet restored, attempting reconnect"
+                    )
                     if self.wasConnectedBeforeNetworkLoss && self.task == nil {
                         self.reconnectAttempt = 0
                         self.connectInternal()
@@ -592,14 +606,17 @@ public final class RealTimeService: NSObject {
                     if self.task != nil {
                         self.stopPing()
                         self.receiveTask?.cancel()
-                        self.task?.cancel(with: .goingAway, reason: "network-lost".data(using: .utf8))
+                        self.task?.cancel(
+                            with: .goingAway,
+                            reason: "network-lost".data(using: .utf8)
+                        )
                         self.task = nil
                         self.statePublisher.send(.disconnected)
                     }
                 }
             }
     }
-    
+
     private func stopNetworkObserver() {
         networkCancellable?.cancel()
         networkCancellable = nil

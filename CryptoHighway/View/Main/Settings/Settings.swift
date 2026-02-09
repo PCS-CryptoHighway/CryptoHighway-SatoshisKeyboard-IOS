@@ -29,6 +29,7 @@ struct Settings: View {
 
                 settingsContent(geo: geo)
             }
+            .listenToLiveEquity(using: userVM)
             .sheet(isPresented: $showChangeLanguageSheet) {
                 DeleteItemSheet(
                     title: "Change Language",

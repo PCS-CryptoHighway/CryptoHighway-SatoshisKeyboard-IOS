@@ -61,6 +61,7 @@ struct AccountInfo: View {
                 Spacer()
             }
         }
+        .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async {
                 authVM.getAuthUser()
