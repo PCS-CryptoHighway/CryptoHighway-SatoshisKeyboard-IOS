@@ -54,6 +54,7 @@ struct Inventory: View {
                 Spacer()
             }
         }
+        .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserItems()

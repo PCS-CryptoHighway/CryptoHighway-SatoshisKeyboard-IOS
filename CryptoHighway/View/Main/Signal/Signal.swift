@@ -42,6 +42,7 @@ struct Signal: View {
 
             }
             .ignoresSafeArea(edges: .bottom)
+            .listenToLiveEquity(using: userVM)
             .refreshable {
                 refreshView()
             }

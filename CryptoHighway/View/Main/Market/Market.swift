@@ -97,6 +97,7 @@ struct Market: View {
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .onTapGesture { hideKeyboard() }
+            .listenToLiveEquity(using: userVM)
             .onAppear(perform: handleOnAppear)
             .onDisappear(perform: handleOnDisappear)
             .sheet(isPresented: $vm.searchFavorite) {

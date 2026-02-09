@@ -17,7 +17,6 @@ struct Avatar: View {
 
     @State private var isFailed: Bool = false
 
-    // URL'in geçerli olup olmadığını basitçe kontrol edelim
     private var isValidUrl: Bool {
         return !imageName.trimmingCharacters(in: .whitespacesAndNewlines)
             .isEmpty
@@ -26,7 +25,6 @@ struct Avatar: View {
     var body: some View {
         ZStack(alignment: .topTrailing) {
             Group {
-                // Eğer URL boşsa YA DA yükleme hata verdiyse Placeholder göster
                 if !isValidUrl || isFailed {
                     fallbackImage
                 } else {
@@ -39,7 +37,6 @@ struct Avatar: View {
                                 )
                         }
                         .onFailure { _ in
-                            // Hata durumunda state'i güncelle
                             withAnimation {
                                 isFailed = true
                             }
@@ -48,43 +45,56 @@ struct Avatar: View {
                         .fade(duration: 0.25)
                         .resizable()
                         .scaledToFill()
-                        // Kingfisher'ın aynı URL tekrar tetiklenirse algılaması için ID ekleyebilirsin
                         .id(imageName)
                 }
             }
             .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
             .clipShape(Circle())
-
-            // Badge Kısmı
+        }
+        .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+        .overlay(alignment: .topTrailing) {
             if showBadge && userVM.unreadNotificationCount > 0 {
                 badgeView
             }
         }
-        .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
         .onAppear {
-            userVM.getUnreadNotificationCount()
+            if showBadge {
+                userVM.getUnreadNotificationCount()
+            }
         }
-        // ÖNEMLİ: URL değiştiğinde hata durumunu sıfırla
         .onChange(of: imageName) { _, _ in
             isFailed = false
         }
     }
 
-    // Kod temizliği için Fallback Image'ı ayırdım
     private var fallbackImage: some View {
-        Image("human_1")  // Buraya projenin varsayılan "no-user" ikonu gelmeli
+        Image("human_1")
             .resizable()
-            .scaledToFill()
+            .frame(
+                width: normalizeHeight(frame),
+                height: normalizeHeight(frame)
+            )
     }
 
-    // Kod temizliği için Badge View'ı ayırdım
     private var badgeView: some View {
-        Text("\(userVM.unreadNotificationCount)")
-            .font(.inter(frame * 0.2, weight: .bold))
-            .foregroundStyle(.colorTextDark)
-            .padding(5)
-            .background(.colorError)
-            .clipShape(Circle())
-            .offset(x: frame * 0.2, y: -frame * 0.2)
+        let badgeSize = frame * 0.35
+        let offsetAmount = frame * 0.05
+
+        return ZStack {
+            Circle()
+                .fill(.colorError)
+            Text("\(userVM.unreadNotificationCount)")
+                .font(.inter(frame * 0.2, weight: .bold))
+                .foregroundStyle(.colorTextDark)
+                .minimumScaleFactor(0.5)
+        }
+        .frame(
+            width: normalizeWidth(badgeSize),
+            height: normalizeWidth(badgeSize)
+        )
+        .offset(
+            x: normalizeWidth(offsetAmount),
+            y: -normalizeWidth(offsetAmount)
+        )
     }
 }

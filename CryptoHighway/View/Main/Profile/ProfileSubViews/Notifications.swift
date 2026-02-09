@@ -167,6 +167,7 @@ struct Notifications: View {
                 Spacer()
             }
         }
+        .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserNotifications()

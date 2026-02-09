@@ -200,6 +200,7 @@ struct Friends: View {
 
             }
         }
+        .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async {
                 friendsVM.loadFirstPage()
