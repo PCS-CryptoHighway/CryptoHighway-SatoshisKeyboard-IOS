@@ -7,6 +7,7 @@
 
 import SwiftUI
 import Combine
+import QuartzCore
 
 @MainActor
 class LFAStore: ObservableObject {
@@ -25,6 +26,11 @@ class LFAStore: ObservableObject {
     private var oneGetsuTimerTask: Task<Void, Never>?
     private var gameDurationTask: Task<Void, Never>?
     
+    // --- DISPLAY LINK TIMER ---
+    private var displayLink: CADisplayLink?
+    private var lastFrameTime: CFTimeInterval = 0
+    private var isTimerRunning = false
+    
     // --- TIKLAMA KAYITLARI (Onegetsu Modu İçin) ---
     private var sessionClickCount: Int = 0
     private var sessionTimestamps: [Double] = []
@@ -32,6 +38,30 @@ class LFAStore: ObservableObject {
     var lastInteractionTime: Date = Date()
     private let maxIdleTime: TimeInterval = 100
     private var accumulator: Double = 0
+    
+    // MARK: - DISPLAY LINK TIMER
+    func startTimer() {
+        guard !isTimerRunning else { return }
+        isTimerRunning = true
+        
+        displayLink = CADisplayLink(target: self, selector: #selector(displayLinkTick))
+        displayLink?.preferredFrameRateRange = CAFrameRateRange(minimum: 10, maximum: 15, preferred: 10)
+        displayLink?.add(to: .main, forMode: .common)
+        lastFrameTime = CACurrentMediaTime()
+    }
+    
+    func stopTimer() {
+        displayLink?.invalidate()
+        displayLink = nil
+        isTimerRunning = false
+    }
+    
+    @objc private func displayLinkTick() {
+        let currentTime = CACurrentMediaTime()
+        let deltaTime = currentTime - lastFrameTime
+        lastFrameTime = currentTime
+        tick(deltaTime: deltaTime)
+    }
     
     func setItems(_ newItems: [LFAGameItem]) {
         self.items = newItems
