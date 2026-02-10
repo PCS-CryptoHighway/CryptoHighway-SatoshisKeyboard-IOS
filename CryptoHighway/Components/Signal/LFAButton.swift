@@ -5,56 +5,65 @@
 //  Created by Mahmut Özkan on 12.12.2025.
 //
 
+import Combine
 import SwiftUI
 
 struct LFAButton: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
-    
-    let timer = Timer.publish(every: 0.1, on: .main, in: .common).autoconnect()
-    @State private var lastFrameTime: Date = Date()
+
+    @State private var hasLoaded = false
     let haptic = UIImpactFeedbackGenerator(style: .medium)
-    
+
     var body: some View {
         buttonContent
-        .onReceive(timer) { currentTime in
-            let deltaTime = currentTime.timeIntervalSince(lastFrameTime)
-            lastFrameTime = currentTime
-            lfaStore.tick(deltaTime: deltaTime)
-        }
-        .onAppear {
-            lastFrameTime = Date()
-            lfaVM.getLfaItems {
-                lfaStore.setItems(lfaVM.items)
+            .onAppear {
+                haptic.prepare()
+                lfaStore.startTimer()
+
+                // getLfaItems sadece bir kez çağrılır - tekrar onAppear tetiklenirse çalışmaz
+                guard !hasLoaded else { return }
+                hasLoaded = true
+
+                lfaVM.getLfaItems {
+                    lfaStore.setItems(lfaVM.items)
+                }
             }
-            haptic.prepare()
-        }
-        .safeAreaPadding(.bottom, normalizeHeight(82))
+            .onDisappear {
+                lfaStore.stopTimer()
+            }
+            .safeAreaPadding(.bottom, normalizeHeight(82))
     }
-    
+
     var buttonContent: some View {
         // ... (Bu kısım tamamen aynı kalacak, kodlarını koru) ...
         ZStack {
             RoundedRectangle(cornerRadius: normalize(32))
                 .foregroundStyle(.colorTextDark.opacity(0.1))
-            
+
             Button {
                 lfaStore.click()
                 haptic.impactOccurred()
             } label: {
                 ZStack {
                     Circle()
-                        .frame(width: normalizeWidth(42), height: normalizeWidth(42))
+                        .frame(
+                            width: normalizeWidth(42),
+                            height: normalizeWidth(42)
+                        )
                         .foregroundStyle(Color(hex: "20FFEA"))
                     Image("cryptohighway2")
                         .resizable()
                         .renderingMode(.template)
-                        .frame(width: normalizeWidth(25), height: normalizeWidth(25))
+                        .frame(
+                            width: normalizeWidth(25),
+                            height: normalizeWidth(25)
+                        )
                         .foregroundStyle(.colorBackgroundDark)
                 }
             }
-            
+
             HStack {
                 Button {
                     if lfaStore.combo <= 0 { return }
@@ -69,14 +78,14 @@ struct LFAButton: View {
                     }
                 }
                 .disabled(lfaVM.comboClaimsLoading || lfaStore.combo == 0)
-                
+
                 Spacer()
-                
+
                 Button {
                     haptic.impactOccurred()
                     // Store tetiklenir, overlay MainTabView üzerinden açılır.
                     lfaStore.startOneGetsuGame { score, mr in
-                         // API Call
+                        // API Call
                         lfaVM.sumbitScore(score: score, mr: mr)
                     }
                 } label: {
@@ -86,8 +95,13 @@ struct LFAButton: View {
                     }
                 }
                 .disabled(!lfaStore.isOnegetsuActive)
-                .background { RippleEffect(isActive: lfaStore.isOnegetsuActive) }
-                .shakeRotation(isActive: lfaStore.isOnegetsuActive, intensity: 10)
+                .background {
+                    RippleEffect(isActive: lfaStore.isOnegetsuActive)
+                }
+                .shakeRotation(
+                    isActive: lfaStore.isOnegetsuActive,
+                    intensity: 10
+                )
             }
             .padding(.horizontal, normalizeWidth(11))
         }
@@ -100,10 +114,10 @@ struct LFAButton: View {
 
 struct RippleEffect: View {
     var isActive: Bool
-    
+
     // Animasyon Süresi (Shake ile aynı olmalı)
     private let duration: Double = 0.6
-    
+
     var body: some View {
         ZStack {
             // Halka 1
@@ -112,15 +126,24 @@ struct RippleEffect: View {
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                 .scaleEffect(isActive ? 2.5 : 1)
                 .opacity(isActive ? 0 : 1)
-                .animation(isActive ? .easeOut(duration: duration) : .linear(duration: 0), value: isActive)
-            
+                .animation(
+                    isActive
+                        ? .easeOut(duration: duration) : .linear(duration: 0),
+                    value: isActive
+                )
+
             // Halka 2
             Circle()
                 .stroke(Color.colorPrimary2.opacity(0.7), lineWidth: 2)
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                 .scaleEffect(isActive ? 2 : 1)
                 .opacity(isActive ? 0 : 1)
-                .animation(isActive ? .easeOut(duration: duration).delay(0.1) : .linear(duration: 0), value: isActive)
+                .animation(
+                    isActive
+                        ? .easeOut(duration: duration).delay(0.1)
+                        : .linear(duration: 0),
+                    value: isActive
+                )
         }
         .opacity(isActive ? 1 : 0)
         .animation(nil, value: isActive)
@@ -132,12 +155,12 @@ struct ShakeRotationModifier: ViewModifier, Animatable {
     var intensity: Double
     var shakes: Double
     var progress: Double
-    
+
     var animatableData: Double {
         get { progress }
         set { progress = newValue }
     }
-    
+
     func body(content: Content) -> some View {
         content
             .rotationEffect(
@@ -148,8 +171,17 @@ struct ShakeRotationModifier: ViewModifier, Animatable {
 
 extension View {
     func shakeRotation(isActive: Bool, intensity: Double = 10) -> some View {
-        self.modifier(ShakeRotationModifier(intensity: intensity, shakes: 30, progress: isActive ? 1 : 0))
-            .animation(isActive ? .linear(duration: 0.6) : .linear(duration: 0), value: isActive)
+        self.modifier(
+            ShakeRotationModifier(
+                intensity: intensity,
+                shakes: 30,
+                progress: isActive ? 1 : 0
+            )
+        )
+        .animation(
+            isActive ? .linear(duration: 0.6) : .linear(duration: 0),
+            value: isActive
+        )
     }
 }
 

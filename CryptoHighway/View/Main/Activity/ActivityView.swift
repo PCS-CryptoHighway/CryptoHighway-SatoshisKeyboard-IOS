@@ -11,11 +11,8 @@ struct ActivityView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
     @State private var selectedTab: Int = 0
-
-    /// Subscription'ın sadece bir kez yapılmasını sağlayan flag
-    @State private var didConnectSocket = false
-    @State private var isVisible = true
 
     var body: some View {
 
@@ -24,103 +21,93 @@ struct ActivityView: View {
 
             ActivityBackgroundImage()
 
-            if isVisible {
-                VStack(spacing: 0) {
-                    ///Activity Header
-                    ActivityHeader(
-                        selectedTab: $selectedTab, avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
-                    )
+            VStack(spacing: 0) {
+                ///Activity Header
+                ActivityHeader(
+                    selectedTab: $selectedTab, avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
+                )
 
-                    Text(authVM.user?.username ?? "")
-                        .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.8))
-                        .padding(.top, normalizeHeight(21))
+                Text(authVM.user?.username ?? "")
+                    .font(.inter(normalize(14), weight: .semibold))
+                    .foregroundStyle(.colorTextDark.opacity(0.8))
+                    .padding(.top, normalizeHeight(21))
 
-                    Text("$\(formattedPrice(userVM.wallet?.usdBalance ?? ""))")
-                        .foregroundStyle(.colorTextDark)
-                        .font(.inter(normalize(40), weight: .semibold))
-                        .padding(.top, normalizeHeight(8))
+                Text("$\(formattedPrice(userVM.wallet?.usdBalance ?? ""))")
+                    .foregroundStyle(.colorTextDark)
+                    .font(.inter(normalize(40), weight: .semibold))
+                    .padding(.top, normalizeHeight(8))
 
-                    HStack {
-                        ActivityItemButton(
-                            icon: "chips-circle",
-                            text: "Chips Circle"
-                        ) {
-                            router.pushWallet()
-                        }
-
-                        ActivityItemButton(
-                            icon: "bodies-circle",
-                            text: "Bodies Circle"
-                        ) {
-                            print("Buy tapped")
-                        }
-
-                        ActivityItemButton(
-                            icon: "bodies-circle",
-                            text: "Bodies Circle"
-                        ) {
-                            print("Items tapped")
-                        }
-
+                HStack {
+                    ActivityItemButton(
+                        icon: "chips-circle",
+                        text: "Chips Circle"
+                    ) {
+                        router.pushWallet()
                     }
-                    .padding(.top, normalizeHeight(24))
 
-                    ActivityPnl(unrealizedPnl: userVM.unrealizedPnl, projectedUsd: userVM.projectedUsd)
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(36))
-
-                    ///Instant Combo
-                    HStack {
-                        VStack(alignment: .leading, spacing: normalizeHeight(8))
-                        {
-                            Text("Instant Combo")
-                                .foregroundStyle(.colorTextDark)
-                                .font(.inter(normalize(16), weight: .bold))
-
-                            Text(
-                                "Rum tender fluke killick\nblack yard spirits blow"
-                            )
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
-                            .font(.inter(normalize(12), weight: .medium))
-                            .multilineTextAlignment(.leading)
-                        }
-
-                        Spacer()
-
+                    ActivityItemButton(
+                        icon: "bodies-circle",
+                        text: "Bodies Circle"
+                    ) {
+                        print("Buy tapped")
                     }
-                    .padding(.vertical, normalizeHeight(24))
-                    .padding(.horizontal, normalizeHeight(16))
-                    .overlay(alignment: .trailing) {
-                        LFAButton()
-                            .padding(.top, normalizeHeight(80))
-                            .padding(.trailing, normalizeHeight(20))
+
+                    ActivityItemButton(
+                        icon: "bodies-circle",
+                        text: "Bodies Circle"
+                    ) {
+                        print("Items tapped")
                     }
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
-                            .foregroundStyle(Color(hex: "00917D"))
-                            .frame(maxHeight: normalizeHeight(104))
-                    )
-                    .padding(.horizontal, normalizeHeight(16))
-                    .padding(.top, normalizeHeight(12))
+
+                }
+                .padding(.top, normalizeHeight(24))
+
+                ActivityPnl(unrealizedPnl: realTimeVM.unrealizedPnl, projectedUsd: realTimeVM.projectedUsd)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(36))
+
+                ///Instant Combo
+                HStack {
+                    VStack(alignment: .leading, spacing: normalizeHeight(8))
+                    {
+                        Text("Instant Combo")
+                            .foregroundStyle(.colorTextDark)
+                            .font(.inter(normalize(16), weight: .bold))
+
+                        Text(
+                            "Rum tender fluke killick\nblack yard spirits blow"
+                        )
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .font(.inter(normalize(12), weight: .medium))
+                        .multilineTextAlignment(.leading)
+                    }
 
                     Spacer()
-                }
-            }
-            else {
-                Color.clear
-            }
 
+                }
+                .padding(.vertical, normalizeHeight(24))
+                .padding(.horizontal, normalizeHeight(16))
+                .overlay(alignment: .trailing) {
+                    LFAButton()
+                        .padding(.top, normalizeHeight(80))
+                        .padding(.trailing, normalizeHeight(20))
+                }
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .foregroundStyle(Color(hex: "00917D"))
+                        .frame(maxHeight: normalizeHeight(104))
+                )
+                .padding(.horizontal, normalizeHeight(16))
+                .padding(.top, normalizeHeight(12))
+
+                Spacer()
+            }
         }
         .onAppear {
-            isVisible = true
             userVM.getUserItems()
             userVM.getUserWallet()
         }
         .listenToLiveEquity(using: userVM)
-        .onDisappear{
-            isVisible = false
-        }
     }
 }
 
@@ -128,6 +115,7 @@ struct ActivityView: View {
     ActivityView()
         .environmentObject(AuthViewModel())
         .environmentObject(UserViewModel())
+        .environmentObject(RealTimeViewModel())
         .environmentObject(LFAViewModel())
         .environmentObject(LFAStore())
 }

@@ -170,15 +170,15 @@ struct MainTabView: View {
             
             SideMenuView(isShowing: $showSidebar, activePage: $activePage, selectedTab: $selectedTab)
         }
-        .overlay(alignment: lfaPosition.alignment) {
-            if shouldShowLFAButton {
-                LFAButton()
-                    .rotationEffect(lfaPosition.rotation)
-                    .padding(.horizontal)
-                    .safeAreaPadding(.bottom)
-                    .zIndex(90)
-            }
-        }
+//        .overlay(alignment: lfaPosition.alignment) {
+//            if shouldShowLFAButton {
+//                LFAButton()
+//                    .rotationEffect(lfaPosition.rotation)
+//                    .padding(.horizontal)
+//                    .safeAreaPadding(.bottom)
+//                    .zIndex(90)
+//            }
+//        }
         .overlay(alignment: .center) {
             if lfaStore.isOverlayVisible {
                 OnegetsuOverlay(store: lfaStore)

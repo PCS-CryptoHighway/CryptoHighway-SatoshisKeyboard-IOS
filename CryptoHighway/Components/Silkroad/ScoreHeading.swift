@@ -5,16 +5,14 @@
 //  Created by Mahmut Özkan on 4.09.2025.
 //
 
-import Combine
 import SwiftUI
 
 struct ScoreHeading: View, Equatable {
     @EnvironmentObject private var router: MainFlowRouter
     @Environment(\.pageContext) private var activeContext
     @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject private var realTimeVM: RealTimeViewModel
     @EnvironmentObject private var signalVM: SignalViewModel
-    
-    @State private var onlineCount: Int = 0
     
     var leaderBoardButton = false
     var signalButton = false
@@ -24,13 +22,12 @@ struct ScoreHeading: View, Equatable {
         return lhs.leaderBoardButton == rhs.leaderBoardButton
             && lhs.signalButton == rhs.signalButton
             && lhs.walletButton == rhs.walletButton
-            && lhs.onlineCount == rhs.onlineCount
     }
 
     private var pnlColor: Color {
-        if userVM.unrealizedPnl < 0 {
+        if realTimeVM.unrealizedPnl < 0 {
             return .colorError
-        } else if userVM.unrealizedPnl > 0 {
+        } else if realTimeVM.unrealizedPnl > 0 {
             return .colorPrimary1
         } else {
             return .colorTextMutedDark2
@@ -59,7 +56,7 @@ struct ScoreHeading: View, Equatable {
             Score(
                 iconName: "ellipse",
                 iconSize: 8,
-                number: "\(formatToShortNumber(onlineCount))",
+                number: "\(formatToShortNumber(realTimeVM.onlineCount))",
                 color: .colorPrimary1
             )
             .padding(.top, normalizeHeight(3))
@@ -84,15 +81,15 @@ struct ScoreHeading: View, Equatable {
 
             WalletCoin(
                 coinName: "uPNL",
-                coinValue: userVM.projectedUsd == "0"
-                    ? "?" : formatToShortNumber(userVM.projectedUsd),
+                coinValue: realTimeVM.projectedUsd == "0"
+                    ? "?" : formatToShortNumber(realTimeVM.projectedUsd),
                 color: pnlColor
             )
             .monospacedDigit()
             .contentTransition(
-                .numericText(countsDown: userVM.unrealizedPnl < 0)
+                .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
             )
-            .animation(.default, value: userVM.projectedUsd)
+            .animation(.default, value: realTimeVM.projectedUsd)
             .onTapGesture {
                 router.pushWallet()
             }
@@ -117,17 +114,12 @@ struct ScoreHeading: View, Equatable {
                 userVM.getUserWallet()
             }
         }
-        .onReceive(
-            RealTimeCenter.shared.service.onlineCount
-                .receive(on: DispatchQueue.main)
-        ) { count in
-            onlineCount = count
-        }
     }
 }
 
 #Preview {
     ScoreHeading()
         .environmentObject(UserViewModel())
+        .environmentObject(RealTimeViewModel())
         .environmentObject(SignalViewModel())
 }

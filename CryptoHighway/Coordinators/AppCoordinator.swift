@@ -12,6 +12,7 @@ final class AppCoordinator: Coordinator {
     private var isInInitialSignupFlow = false
 
     private let userVM = UserViewModel()
+    private let realTimeVM = RealTimeViewModel()
     private let storeItemsVM = StoreItemsViewModel()
     private let friendsVM = FriendsViewModel()
     private let walletVM = WalletViewModel()
@@ -292,6 +293,9 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startMainFlow() {
+        // Real-time subscription'ları başlat (bir kere, app lifecycle boyunca)
+        realTimeVM.startListening()
+        
         let currentLocale = LanguageManager.shared.locale
         let currentLangCode = LanguageManager.shared.currentLanguage
 
@@ -299,6 +303,7 @@ final class AppCoordinator: Coordinator {
         let mainTabView = MainTabView()
             .environmentObject(router)
             .environmentObject(userVM)
+            .environmentObject(realTimeVM)
             .environmentObject(storeItemsVM)
             .environmentObject(friendsVM)
             .environmentObject(walletVM)

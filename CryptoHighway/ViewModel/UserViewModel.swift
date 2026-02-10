@@ -15,58 +15,10 @@ final class UserViewModel: ObservableObject {
     @Published var userItems: [UserItem] = []
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
-    @Published var projectedUsd: String = "0"
-    @Published var unrealizedPnl: Decimal = 0
     @Published var showReauthAlert: Bool = false
     @Published var reauthError: String? = nil
 
     public var cancellables = Set<AnyCancellable>()
-    
-    /// Equity subscription'ın tekrar tekrar eklenmesini önlemek için flag
-    private var isListeningToEquity = false
-
-//    init() {
-//        startListeningToEquity()
-//    }
-
-    func startListeningToEquity() {
-        // Zaten dinliyorsak tekrar subscription ekleme
-        guard !isListeningToEquity else { return }
-        isListeningToEquity = true
-
-        RealTimeCenter.shared.service.equityUpdates
-            .throttle(for: .milliseconds(300), scheduler: RunLoop.main, latest: true)
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] update in
-                guard let self = self else {
-                    print("⚠️ UserViewModel deallocate olmuş (self nil).")
-                    return
-                }
-
-                let projectedValue = update.projected
-                let unrealizedPnlValue = update.unrealizedPnl
-
-                if self.unrealizedPnl != unrealizedPnlValue {
-                    self.unrealizedPnl = unrealizedPnlValue
-                }
-               
-                // String'e çevirip atıyoruz
-                let newProjectedString = NSDecimalNumber(
-                    decimal: projectedValue
-                ).stringValue
-                if self.projectedUsd != newProjectedString {
-                                    self.projectedUsd = newProjectedString
-                                }
-            }
-            .store(in: &cancellables)
-
-        RealTimeCenter.shared.subscribeEquity()
-    }
-    
-    func stopListeningToEquity() {
-        cancellables.removeAll()
-        isListeningToEquity = false
-    }
 
     ///State
     @Published var isLoading: Bool = false

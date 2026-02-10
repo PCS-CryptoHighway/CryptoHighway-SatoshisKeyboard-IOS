@@ -9,10 +9,10 @@ import SwiftUI
 
 struct ActivityHeader: View, Equatable {
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
     @Binding var selectedTab: Int
-    @State private var onlineCount: Int = 0
     
     let avatarUrl: String
 
@@ -23,7 +23,6 @@ struct ActivityHeader: View, Equatable {
     static func == (lhs: ActivityHeader, rhs: ActivityHeader) -> Bool {
         return lhs.selectedTab == rhs.selectedTab
             && lhs.avatarUrl == rhs.avatarUrl
-            && lhs.onlineCount == rhs.onlineCount  // State kontrolü zordur ama internal state olduğu için SwiftUI halleder genelde.
     }
 
     var body: some View {
@@ -72,7 +71,7 @@ struct ActivityHeader: View, Equatable {
                     }
                 )
                 .overlay(alignment: .bottom) {
-                    Text("\(onlineCount)")
+                    Text("\(realTimeVM.onlineCount)")
                         .foregroundStyle(.colorBackgroundDark)
                         .font(.inter(normalize(8), weight: .semibold))
                         .padding(.vertical, normalizeHeight(2))
@@ -95,12 +94,6 @@ struct ActivityHeader: View, Equatable {
         }
         .padding(.leading, normalizeWidth(19))
         .padding(.trailing, normalizeWidth(16))
-        .onReceive(
-            RealTimeCenter.shared.service.onlineCount
-                .receive(on: DispatchQueue.main)
-        ) { count in
-            onlineCount = count
-        }
     }
 
     @ViewBuilder
