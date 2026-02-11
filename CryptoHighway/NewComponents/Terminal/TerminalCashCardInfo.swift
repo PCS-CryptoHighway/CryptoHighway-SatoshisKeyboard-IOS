@@ -74,9 +74,9 @@ struct TerminalCashCardInfo: View {
     private var content: some View {
         HStack {
             Spacer()
-            VStack(spacing: 2) {
+            VStack(spacing: normalizeHeight(2)) {
                 Text(infoText)
-                    .font(.inter(normalize(16), weight: .semibold))
+                    .font(.inter(16, weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
                             colors: [.colorPrimary1, .colorTextDark],
@@ -87,7 +87,7 @@ struct TerminalCashCardInfo: View {
             }
             Spacer()
         }
-        .padding(.vertical, normalizeHeight(10))
+        .padding(.vertical, normalizeHeight(12))
         .frame(maxWidth: .infinity)
         .background(backgroundView)
     }
@@ -96,21 +96,18 @@ struct TerminalCashCardInfo: View {
         ZStack {
             UnevenRoundedRectangle(
                 topLeadingRadius: 0,
-                bottomLeadingRadius: normalize(12),
-                bottomTrailingRadius: normalize(12),
+                bottomLeadingRadius: 12,
+                bottomTrailingRadius: 12,
                 topTrailingRadius: 0
             )
             .fill(Color(hex: "020E14"))
             UnevenRoundedRectangle(
                 topLeadingRadius: 0,
-                bottomLeadingRadius: normalize(12),
-                bottomTrailingRadius: normalize(12),
+                bottomLeadingRadius: 12,
+                bottomTrailingRadius: 12,
                 topTrailingRadius: 0
             )
-            .stroke(
-                Color(hex: "FFFFFF").opacity(0.05),
-                lineWidth: 0.5
-            )
+            .fill(Color(hex: "020E14"))
         }
     }
 

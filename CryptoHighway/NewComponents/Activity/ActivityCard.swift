@@ -1,0 +1,65 @@
+//
+//  ImplementSignals.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 10.02.2026.
+//
+
+import SwiftUI
+
+struct ActivityCard: View {
+    var title: String = ""
+    var description: String = ""
+    var openString: String = ""
+    var openValue: String = ""
+    var imageName: String = ""
+    var bgColor: Color = Color(hex: "009EA7")
+    var body: some View {
+        
+        HStack(alignment: .top) {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text(title)
+                    .font(.inter(normalize(17), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.horizontal, normalizeWidth(20))
+
+                Text(description)
+                    .font(.inter(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.horizontal, normalizeWidth(20))
+
+                (Text("\(openString): ")
+                    .font(.inter(normalize(12), weight: .bold))
+                 + Text(openValue)
+                    .font(.inter(normalize(12), weight: .regular)))
+                .foregroundStyle(.colorTextDark) 
+                .padding(.top, normalizeHeight(25))
+                .padding(.horizontal, normalizeWidth(20))
+            }
+
+            Spacer()
+
+        }
+        .padding(.vertical, normalizeHeight(20))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .foregroundStyle(bgColor)
+        )
+        .overlay(alignment: .top) {
+            Rectangle()
+                .frame(height: 1)
+                .foregroundStyle(.colorTextDark.opacity(0.1))
+                .padding(.top, normalizeHeight(96))
+        }
+        .overlay(alignment: .topTrailing) {
+            Image(imageName)
+                .resizable()
+                .frame(width: normalizeWidth(160), height: normalizeHeight(96))
+                .zIndex(-1)
+        }
+    }
+}
+
+#Preview {
+    ActivityCard()
+}

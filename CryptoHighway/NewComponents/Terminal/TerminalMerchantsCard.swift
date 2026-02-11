@@ -104,13 +104,13 @@ struct TerminalMerchantsCard: View {
                                 // Item ise UserItem'dan gelen adedi göster
                                 Text("\(userItem?.availableQuantity ?? 0)")
                                     .font(
-                                        .inter(normalize(11), weight: .regular)
+                                        .inter(11, weight: .regular)
                                     )
                                     .foregroundStyle(Color(hex: "FFFFFF"))
                             }
                         } else {
                             Text("Select Pair")
-                                .font(.inter(normalize(11), weight: .regular))
+                                .font(.inter(11, weight: .regular))
                                 .foregroundStyle(
                                     Color(hex: "FFFFFF").opacity(0.6)
                                 )
@@ -120,24 +120,24 @@ struct TerminalMerchantsCard: View {
                 Spacer()
             }
             .padding(.vertical, normalizeHeight(12))
-            .padding(.horizontal, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
             .background(
                 ZStack {
                     UnevenRoundedRectangle(
-                        topLeadingRadius: normalize(12),
+                        topLeadingRadius: 12,
                         bottomLeadingRadius: 0,
                         bottomTrailingRadius: 0,
-                        topTrailingRadius: normalize(12)
+                        topTrailingRadius: 12
                     )
                     .fill(Color(hex: "020E14"))
 
                     UnevenRoundedRectangle(
-                        topLeadingRadius: normalize(12),
+                        topLeadingRadius: 12,
                         bottomLeadingRadius: 0,
                         bottomTrailingRadius: 0,
-                        topTrailingRadius: normalize(12)
+                        topTrailingRadius: 12
                     )
-                    .stroke(Color(hex: "FFFFFF").opacity(0.05), lineWidth: 0.5)
+                    .fill(Color(hex: "020E14"))
                 }
             )
         }

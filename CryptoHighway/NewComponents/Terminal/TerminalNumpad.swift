@@ -11,7 +11,7 @@ import SwiftUI
 enum KeypadItem: Identifiable {
     case text(String)
     case icon(String)
-    
+
     var id: String {
         switch self {
         case .text(let str): return str
@@ -27,45 +27,55 @@ struct TerminalNumpad: View {
 
     // Grid Columns
     private let columns = [
-        GridItem(.flexible(), spacing: normalizeWidth(12)),
-        GridItem(.flexible(), spacing: normalizeWidth(12)),
-        GridItem(.flexible(), spacing: normalizeWidth(12)),
-        GridItem(.flexible(), spacing: normalizeWidth(12))
+        GridItem(.flexible(), spacing: normalizeWidth(10)),
+        GridItem(.flexible(), spacing: normalizeWidth(10)),
+        GridItem(.flexible(), spacing: normalizeWidth(10)),
+        GridItem(.flexible(), spacing: normalizeWidth(10)),
     ]
-    
+
     // Data
     private let keypadData: [[KeypadItem]] = [
         [.text("MAX"), .text("1"), .text("2"), .text("3")],
         [.text("%75"), .text("4"), .text("5"), .text("6")],
         [.text("%50"), .text("7"), .text("8"), .text("9")],
-        [.text("CLEAR"), .text(","), .text("0"), .icon("arrow.left")]
+        [.text("CLEAR"), .text(","), .text("0"), .icon("delete.left.fill")],
     ]
-    
+
     var body: some View {
-        LazyVGrid(columns: columns, spacing: normalizeHeight(12)) {
+        LazyVGrid(columns: columns, spacing: normalizeHeight(8)) {
             ForEach(keypadData.flatMap { $0 }, id: \.id) { item in
                 Button {
                     handleTap(item)
                 } label: {
                     ZStack {
-                        RoundedRectangle(cornerRadius: normalize(getItemRadius(item)))
-                            .fill(Color(hex: "020E14"))
-                            .stroke(
-                                Color(hex: "FFFFFF").opacity(0.05),
-                                lineWidth: 1
-                            )
-                            .frame(width: normalizeWidth(80), height: normalizeHeight(42))
-                        
+                        RoundedRectangle(
+                            cornerRadius: normalize(getItemRadius(item))
+                        )
+                        .fill(getBackgroundColor(for: item))
+//                        .frame(
+//                            maxHeight: .infinity
+//                        )
+
                         switch item {
                         case .text(let str):
                             Text(str)
-                                .font(.inter(normalize(isActionBtn(str) ? 14 : 32), weight: .semibold))
+                                .font(
+                                    .inter(
+                                        isActionBtn(str) ? 14 : 32,
+                                        weight: isActionBtn(str) ? .semibold : .medium
+                                    )
+                                )
                                 .foregroundStyle(textColor(for: str))
-                                
+
                         case .icon(let iconName):
                             Image(systemName: iconName)
-                                .font(.system(size: normalize(18), weight: .semibold))
-                                .foregroundStyle(Color(hex: "045A58"))
+                                .font(
+                                    .system(
+                                        size: 18,
+                                        weight: .semibold
+                                    )
+                                )
+                                .foregroundStyle(Color(hex: "20FFEA"))
                         }
                     }
                 }
@@ -74,17 +84,17 @@ struct TerminalNumpad: View {
             }
         }
     }
-    
+
     // MARK: - Helpers
-    
+
     private func isActionBtn(_ str: String) -> Bool {
         return ["MAX", "%75", "%50", "CLEAR"].contains(str)
     }
-    
+
     private func getItemRadius(_ item: KeypadItem) -> CGFloat {
         switch item {
-        case .text(let str):
-            return isActionBtn(str) ? 16 : 5
+        case .text( _):
+            return 12
         case .icon:
             return 16
         }
@@ -97,8 +107,27 @@ struct TerminalNumpad: View {
     }
 
     private func textColor(for str: String) -> Color {
-        if str == "," { return Color(hex: "787D8F") }
-        return isActionBtn(str) ? Color(hex: "045A58") : Color(hex: "FFFFFF")
+        if str == "," { return Color(hex: "FFFFFF") }
+        return isActionBtn(str) ? Color(hex: "#20FFEA") : Color(hex: "FFFFFF")
+    }
+
+    private func getBackgroundColor(for item: KeypadItem) -> Color {
+        // Ortak kullanılan özel renk (Cyan/Teal benzeri renk ve opacity)
+        let actionColor = Color(hex: "20FFEA").opacity(0.05)
+
+        switch item {
+        case .text(let str):
+            // Eğer aksiyon butonuysa (MAX, %75 vs.) renkli, değilse şeffaf
+            if isActionBtn(str) {
+                return actionColor
+            } else {
+                return .clear
+            }
+
+        case .icon:
+            // Silme butonu (Icon) her zaman renkli olacak
+            return actionColor
+        }
     }
 
     private func handleTap(_ item: KeypadItem) {
@@ -159,4 +188,18 @@ struct TerminalNumpad: View {
     private func clampToMax() {
         setValue(Int(input) ?? 0)
     }
+}
+
+#Preview {
+    ZStack {
+        Color.colorTabBar
+            .ignoresSafeArea()
+        VStack {
+            NewActionButton(name: "Test")
+            TerminalNumpad(input: .constant("123"))
+               
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
 }

@@ -12,7 +12,11 @@ struct ActivityView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
-    @State private var selectedTab: Int = 0
+
+    @Binding var activePage: PageContext
+    @Binding var selectedTab: BottomTab
+
+    @State private var selectedHeaderTab: Int = 0
 
     var body: some View {
 
@@ -23,82 +27,85 @@ struct ActivityView: View {
 
             VStack(spacing: 0) {
                 ///Activity Header
-                ActivityHeader(
-                    selectedTab: $selectedTab, avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
+                HeaderView(
+                    selectedTab: $selectedHeaderTab,
+                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
                 )
 
-                Text(authVM.user?.username ?? "")
-                    .font(.inter(normalize(14), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.8))
-                    .padding(.top, normalizeHeight(21))
+                ScrollView(showsIndicators: false) {
+                    Text(authVM.user?.username ?? "")
+                        .font(.inter(normalize(14), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.8))
+                        .padding(.top, normalizeHeight(21))
 
-                Text("$\(formattedPrice(userVM.wallet?.usdBalance ?? ""))")
+                    Text(
+                        "$\(formatToShortNumber(userVM.wallet?.usdBalance ?? ""))"
+                    )
                     .foregroundStyle(.colorTextDark)
                     .font(.inter(normalize(40), weight: .semibold))
                     .padding(.top, normalizeHeight(8))
 
-                HStack {
-                    ActivityItemButton(
-                        icon: "chips-circle",
-                        text: "Chips Circle"
-                    ) {
-                        router.pushWallet()
-                    }
+                    ActivityItemsView(itemAction: {
+                        router.pushInventory()
+                    })
+                    .padding(.top, normalizeHeight(24))
 
-                    ActivityItemButton(
-                        icon: "bodies-circle",
-                        text: "Bodies Circle"
-                    ) {
-                        print("Buy tapped")
-                    }
-
-                    ActivityItemButton(
-                        icon: "bodies-circle",
-                        text: "Bodies Circle"
-                    ) {
-                        print("Items tapped")
-                    }
-
-                }
-                .padding(.top, normalizeHeight(24))
-
-                ActivityPnl(unrealizedPnl: realTimeVM.unrealizedPnl, projectedUsd: realTimeVM.projectedUsd)
+                    ActivityPnl(
+                        unrealizedPnl: realTimeVM.unrealizedPnl,
+                        projectedUsd: realTimeVM.projectedUsd
+                    )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(36))
 
-                ///Instant Combo
-                HStack {
-                    VStack(alignment: .leading, spacing: normalizeHeight(8))
-                    {
-                        Text("Instant Combo")
-                            .foregroundStyle(.colorTextDark)
-                            .font(.inter(normalize(16), weight: .bold))
+                    InstantComboView()
+                        .padding(.horizontal, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(12))
 
-                        Text(
-                            "Rum tender fluke killick\nblack yard spirits blow"
-                        )
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                        .font(.inter(normalize(12), weight: .medium))
-                        .multilineTextAlignment(.leading)
-                    }
+                    CustomTextButton(text: "Open LFA")
+                        .padding(.top, normalizeHeight(12))
 
-                    Spacer()
+                    ActivityCard(
+                        title: "Implement Signals",
+                        description:
+                            "Rum tender fluke killick\nblack yard spirits blow.",
+                        openString: "Open Signals",
+                        openValue: "4",
+                        imageName: "2gold"
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(20))
 
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(.colorTextDark.opacity(0.05))
+                        .padding(.top, normalizeHeight(12))
+                        .padding(.horizontal, normalizeWidth(16))
+
+                    ActivityCard(
+                        title: "Crypto Market",
+                        description:
+                            "Hang main seven ipsum\nblimey lubber clipper aft no.",
+                        openString: "Open Positions",
+                        openValue: "400x",
+                        imageName: "crypto_market",
+                        bgColor: Color(hex: "330909")
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(12))
+
+                    CustomTextButton(
+                        text: "Open Market",
+                        action: {
+                            withAnimation {
+                                activePage = .cryptoMarket
+                                selectedTab = .main
+                                router.popToRoot()
+                            }
+                        }
+                    )
+                    .padding(.top, normalizeHeight(20))
+                    .padding(.bottom, normalizeHeight(76))
                 }
-                .padding(.vertical, normalizeHeight(24))
-                .padding(.horizontal, normalizeHeight(16))
-                .overlay(alignment: .trailing) {
-                    LFAButton()
-                        .padding(.top, normalizeHeight(80))
-                        .padding(.trailing, normalizeHeight(20))
-                }
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(14))
-                        .foregroundStyle(Color(hex: "00917D"))
-                        .frame(maxHeight: normalizeHeight(104))
-                )
-                .padding(.horizontal, normalizeHeight(16))
-                .padding(.top, normalizeHeight(12))
 
                 Spacer()
             }
@@ -112,10 +119,13 @@ struct ActivityView: View {
 }
 
 #Preview {
-    ActivityView()
-        .environmentObject(AuthViewModel())
-        .environmentObject(UserViewModel())
-        .environmentObject(RealTimeViewModel())
-        .environmentObject(LFAViewModel())
-        .environmentObject(LFAStore())
+    ActivityView(
+        activePage: .constant(.terminal),
+        selectedTab: .constant(.activity)
+    )
+    .environmentObject(AuthViewModel())
+    .environmentObject(UserViewModel())
+    .environmentObject(RealTimeViewModel())
+    .environmentObject(LFAViewModel())
+    .environmentObject(LFAStore())
 }

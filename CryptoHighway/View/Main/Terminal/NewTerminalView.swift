@@ -4,6 +4,7 @@ struct NewTerminalView: View {
     // Global ViewModels
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
 
     @StateObject private var vm = NewTerminalViewModel()
 
@@ -21,28 +22,43 @@ struct NewTerminalView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                NewHeader(pageName: "Terminal")
+                HeaderView(
+                    selectedTab: .constant(1),
+                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown",
+                    isHidden: true
+                )
 
                 TerminalTabs(selectedTab: $vm.selectedTab)
-                    .padding(.top, normalizeHeight(20))
+                    .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(16))
 
-                contentSection
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
+                        contentSection
+                    }
+                }
+                .safeAreaInset(edge: .bottom) {
+                    VStack(spacing: 0) {
+                        actionButtonSection
 
-                actionButtonSection
+                        TerminalNumpad(
+                            input: $vm.numpadValue,
+                            maxValue: vm.calculateMaxNumpadValue(
+                                snapshot: marketplaceVM.pairSnapshot,
+                                wallet: userVM.wallet
+                            )
+                        )
+                        .padding(.top, normalizeHeight(16))
+                        .padding(.horizontal, normalizeWidth(16))
 
-                TerminalNumpad(
-                    input: $vm.numpadValue,
-                    maxValue: vm.calculateMaxNumpadValue(
-                        snapshot: marketplaceVM.pairSnapshot,
-                        wallet: userVM.wallet
-                    )
-                )
-                .padding(.top, normalizeHeight(10))
-                .padding(.horizontal, normalizeWidth(16))
+                    }
+                    .background(Color.colorTabBar)
 
-                Spacer()
+                }
+
+                Spacer(minLength: normalizeHeight(82))
             }
+
         }
     }
 
@@ -115,7 +131,7 @@ extension NewTerminalView {
                 isBuyMode: vm.isBuyMode,
                 action: { vm.showSelectPairSheet = true }
             )
-            .padding(.top, normalizeHeight(10))
+            .padding(.top, normalizeHeight(8))
             .zIndex(0)
 
             TerminalValueCard(
@@ -124,7 +140,7 @@ extension NewTerminalView {
                 estimatedText: estimatedTotalText,
                 quoteUnit: getQuoteUnit()
             )
-            .padding(.top, normalizeHeight(3))
+            .padding(.top, 1)
             .zIndex(1)
 
             TerminalCashCard(
@@ -134,7 +150,7 @@ extension NewTerminalView {
                 valueText: vm.numpadValue,
                 estimatedText: estimatedTotalText
             )
-            .padding(.top, normalizeHeight(3))
+            .padding(.top, normalizeHeight(4))
             .zIndex(1)
 
             TerminalCashCardInfo(
@@ -146,16 +162,16 @@ extension NewTerminalView {
                 overridePriceText: vm.limitPriceText,
                 onTap: { vm.showPriceSheet = true }
             )
-            .padding(.top, normalizeHeight(1))
+            .padding(.top, 1)
         }
         .padding(.horizontal, normalizeWidth(16))
     }
 
     var actionButtonSection: some View {
         NewActionButton(
-            name: vm.isBuyMode ? "BUY" : "SELL",
+            name: vm.isBuyMode ? "Buy" : "Sell",
             backgroundColor: vm.isBuyMode
-                ? Color(hex: "0E7471") : .colorPrimary2,
+                ? Color(hex: "#00FFE6") : .colorPrimary2,
             isLoading: vm.isTrading,
             action: {
                 vm.validateAndExecuteTrade(
@@ -169,7 +185,6 @@ extension NewTerminalView {
                 }
             }
         )
-        .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }
 
@@ -287,4 +302,23 @@ extension NewTerminalView {
             quantity: String(qty)
         )
     }
+}
+
+#Preview {
+    ZStack(alignment: .bottom) {
+        NewTerminalView()
+            .environmentObject(UserViewModel())
+            .environmentObject(RealTimeViewModel())
+            .environmentObject(MarketPlaceViewModel())
+            .environmentObject(AuthViewModel())
+
+        NewCustomTabBar(selectedTab: .constant(.main), activePage: .terminal) {
+            //
+        } onTapMain: {
+            //
+        } onTapPro: {
+            //
+        }
+    }
+
 }

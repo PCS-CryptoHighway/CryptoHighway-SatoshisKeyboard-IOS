@@ -5,8 +5,8 @@
 //  Created by Mahmut Özkan on 8.01.2026.
 //
 
-import SwiftUI
 import Kingfisher
+import SwiftUI
 
 struct TerminalValueCard: View {
     var valueText: String
@@ -16,47 +16,62 @@ struct TerminalValueCard: View {
 
     var body: some View {
         ZStack {
-            if let baseImageUrl, !baseImageUrl.isEmpty {
-                KFImage(URL(string: baseImageUrl))
-                    .resizable()
-                    .fade(duration: 0.25)
-                    .cacheOriginalImage()
-                    .scaledToFit()
-                    .frame(width: normalizeWidth(50), height: normalizeWidth(50))
-                    .opacity(0.12)
+            Group {
+                if let baseImageUrl, !baseImageUrl.isEmpty {
+                    KFImage(URL(string: baseImageUrl))
+                        .resizable()
+                        .fade(duration: 0.25)
+                        .cacheOriginalImage()
+                        .scaledToFit()
+
+                } else {
+                    Color.clear
+                }
             }
+            .frame(width: normalizeWidth(136), height: normalizeWidth(136))
+            .opacity(0.12)
+            .padding(.vertical, normalizeHeight(30))
 
             VStack {
                 Text(valueText)
-                    .font(.inter(normalize(26), weight: .bold))
+                    .font(.inter(28, weight: .bold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
                 if let estimatedText, !estimatedText.isEmpty {
                     Text("\(formattedPrice(estimatedText))\(quoteUnit)")
-                        .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "787D8F"))
+                        .font(.inter(12, weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
             }
+            .padding(.vertical, normalizeHeight(40))
         }
-        .padding(.vertical, normalizeHeight(75))
         .frame(maxWidth: .infinity)
         .background(
             ZStack {
                 UnevenRoundedRectangle(
-                    topLeadingRadius: normalize(0),
-                    bottomLeadingRadius: normalize(12),
-                    bottomTrailingRadius: normalize(12),
-                    topTrailingRadius: normalize(0)
+                    topLeadingRadius: 0,
+                    bottomLeadingRadius: 12,
+                    bottomTrailingRadius: 12,
+                    topTrailingRadius: 0
                 )
                 .fill(Color(hex: "020E14"))
-                
+
                 UnevenRoundedRectangle(
-                    topLeadingRadius: normalize(0),
-                    bottomLeadingRadius: normalize(12),
-                    bottomTrailingRadius: normalize(12),
-                    topTrailingRadius: normalize(0)
+                    topLeadingRadius: 0,
+                    bottomLeadingRadius: 12,
+                    bottomTrailingRadius: 12,
+                    topTrailingRadius: 0
                 )
-                .stroke(Color(hex: "FFFFFF").opacity(0.05), lineWidth: 0.5)
+                .fill(Color(hex: "020E14"))
             }
         )
     }
+}
+
+#Preview {
+    TerminalValueCard(
+        valueText: "123",
+        baseImageUrl: "",
+        estimatedText: "123",
+        quoteUnit: "USD"
+    )
 }
