@@ -32,8 +32,8 @@ struct Avatar: View {
                         .placeholder {
                             ProgressView()
                                 .frame(
-                                    width: normalizeWidth(frame),
-                                    height: normalizeWidth(frame)
+                                    width: frame,
+                                    height: frame
                                 )
                         }
                         .onFailure { _ in
@@ -48,10 +48,10 @@ struct Avatar: View {
                         .id(imageName)
                 }
             }
-            .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+            .frame(width: frame, height: frame)
             .clipShape(Circle())
         }
-        .frame(width: normalizeWidth(frame), height: normalizeWidth(frame))
+        .frame(width: frame, height: frame)
         .overlay(alignment: .topTrailing) {
             if showBadge && userVM.unreadNotificationCount > 0 {
                 badgeView
@@ -71,8 +71,8 @@ struct Avatar: View {
         Image("human_1")
             .resizable()
             .frame(
-                width: normalizeHeight(frame),
-                height: normalizeHeight(frame)
+                width: frame,
+                height: frame
             )
     }
 
@@ -89,12 +89,12 @@ struct Avatar: View {
                 .minimumScaleFactor(0.5)
         }
         .frame(
-            width: normalizeWidth(badgeSize),
-            height: normalizeWidth(badgeSize)
+            width: badgeSize,
+            height: badgeSize
         )
         .offset(
-            x: normalizeWidth(offsetAmount),
-            y: -normalizeWidth(offsetAmount)
+            x: offsetAmount,
+            y: -offsetAmount
         )
     }
 }

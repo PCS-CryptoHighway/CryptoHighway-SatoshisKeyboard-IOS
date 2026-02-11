@@ -15,7 +15,7 @@ struct TerminalCashCard: View {
     var userItem: UserItem?
     var valueText: String
     var estimatedText: String?
-    
+
     private var quoteUnit: String {
         guard let pair = pair else { return "USD" }
         if pair.quoteAsset == "USD" {
@@ -42,7 +42,7 @@ struct TerminalCashCard: View {
                         )
                 }
                 .resizable()
-                .fade(duration: 0.25)  
+                .fade(duration: 0.25)
                 .cacheOriginalImage()
                 .aspectRatio(contentMode: .fill)
                 .frame(
@@ -59,7 +59,7 @@ struct TerminalCashCard: View {
                             : (pair?.quoteItemName ?? pair?.quoteAsset
                                 ?? "Select Pair")
                     )
-                    .font(.inter(normalize(13), weight: .semibold))
+                    .font(.inter(13, weight: .semibold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
                 }
                 HStack {
@@ -82,17 +82,17 @@ struct TerminalCashCard: View {
                             Text(
                                 formattedPrice(userVM.wallet?.usdBalance ?? "-")
                             )
-                            .font(.inter(normalize(11), weight: .regular))
+                            .font(.inter(11, weight: .regular))
                             .foregroundStyle(Color(hex: "FFFFFF"))
                         } else {
                             // Item ise UserItem'dan gelen adedi göster
                             Text("\(userItem?.availableQuantity ?? 0)")
-                                .font(.inter(normalize(11), weight: .regular))
+                                .font(.inter(11, weight: .regular))
                                 .foregroundStyle(Color(hex: "FFFFFF"))
                         }
                     } else {
                         Text("Select Pair")
-                            .font(.inter(normalize(11), weight: .regular))
+                            .font(.inter(11, weight: .regular))
                             .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
                     }
                 }
@@ -103,14 +103,14 @@ struct TerminalCashCard: View {
             VStack {
                 // Üstte numpadden girilen değer
                 Text(valueText)
-                    .font(.inter(normalize(13), weight: .semibold))
+                    .font(.inter(13, weight: .semibold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
 
                 // Altta market quote'dan gelen estimated total
                 if let estimatedText, !estimatedText.isEmpty {
                     Text("\(formattedPrice(estimatedText))\(quoteUnit)")
                         .font(
-                            .inter(normalize(11), weight: .regular)
+                            .inter(11, weight: .regular)
                         )
                         .foregroundStyle(Color(hex: "787D8F"))
                 }
@@ -121,22 +121,19 @@ struct TerminalCashCard: View {
         .background(
             ZStack {
                 UnevenRoundedRectangle(
-                    topLeadingRadius: normalize(12),
+                    topLeadingRadius: 12,
                     bottomLeadingRadius: 0,
                     bottomTrailingRadius: 0,
-                    topTrailingRadius: normalize(12)
+                    topTrailingRadius: 12
                 )
                 .fill(Color(hex: "020E14"))
                 UnevenRoundedRectangle(
-                    topLeadingRadius: normalize(12),
+                    topLeadingRadius: 12,
                     bottomLeadingRadius: 0,
                     bottomTrailingRadius: 0,
-                    topTrailingRadius: normalize(12)
+                    topTrailingRadius: 12
                 )
-                .stroke(
-                    Color(hex: "FFFFFF").opacity(0.05),
-                    lineWidth: 0.5
-                )
+                .fill(Color(hex: "020E14"))
             }
         )
         .overlay(alignment: .top) {
@@ -146,12 +143,27 @@ struct TerminalCashCard: View {
                 }
             }) {
                 ZStack {
-                    Image("swapButtonActive")
-                        .resizable()
+                    Circle()
+                        .foregroundStyle(.colorTabBar)
                         .frame(
-                            width: normalizeWidth(20),
-                            height: normalizeWidth(20)
+                            width: normalizeWidth(44),
+                            height: normalizeWidth(44)
                         )
+
+                    Circle()
+                        .foregroundStyle(Color(hex: "#FFFFFF").opacity(0.05))
+                        .frame(
+                            width: normalizeWidth(34),
+                            height: normalizeWidth(34)
+                        )
+
+                    Circle()
+                        .foregroundStyle(Color(hex: "#20FFEA").opacity(0.2))
+                        .frame(
+                            width: normalizeWidth(32),
+                            height: normalizeWidth(32)
+                        )
+
                     Image("ArrowsDownUp2")
                         .resizable()
                         .renderingMode(.template)
@@ -159,21 +171,17 @@ struct TerminalCashCard: View {
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
                         )
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [
-                                    isBuyMode
-                                        ? Color(hex: "00E6CF")
-                                        : Color(hex: "F7A600"),
-                                    Color(hex: "FFFFFF"),
-                                ],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
+                        .foregroundStyle(Color(hex: "#20FFEA"))
                 }
-                .offset(y: -normalizeHeight(10))
+                .offset(y: -normalizeHeight(25))
             }
         }
     }
+}
+
+#Preview {
+    NewTerminalView()
+        .environmentObject(UserViewModel())
+        .environmentObject(RealTimeViewModel())
+        .environmentObject(MarketPlaceViewModel())
 }

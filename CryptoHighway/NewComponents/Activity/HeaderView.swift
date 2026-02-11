@@ -7,20 +7,20 @@
 
 import SwiftUI
 
-struct ActivityHeader: View, Equatable {
+struct HeaderView: View, Equatable {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
     @Binding var selectedTab: Int
-    
-    let avatarUrl: String
 
+    let avatarUrl: String
+    var isHidden: Bool = false
     var onLineChartTap: () -> Void = {}
     var onCupTap: () -> Void = {}
     var onClockTap: () -> Void = {}
 
-    static func == (lhs: ActivityHeader, rhs: ActivityHeader) -> Bool {
+    static func == (lhs: HeaderView, rhs: HeaderView) -> Bool {
         return lhs.selectedTab == rhs.selectedTab
             && lhs.avatarUrl == rhs.avatarUrl
     }
@@ -37,31 +37,40 @@ struct ActivityHeader: View, Equatable {
                 openSidebar()
             }
 
-            HStack {
-                TabVisual(icon: "inbox", index: 0)
-                TabVisual(icon: "bank_card", index: 1)
-            }
-            .padding(.vertical, normalizeHeight(9))
-            .padding(.horizontal, normalizeWidth(9))
-            .background {
-                Capsule()
-                    .fill(.clear)
-                    .background(
-                        TransparentBlurView(removeAllFilters: true)
-                            .blur(radius: 4, opaque: true)
-                            .background(.white.opacity(0.05))
-                    )
-                    .clipShape(Capsule())
-            }
-            .onTapGesture {
-                withAnimation(.smooth(duration: 0.2)) {
-                    selectedTab = (selectedTab == 0 ? 1 : 0)
+            if !isHidden {
+                HStack {
+                    TabVisual(icon: "inbox", index: 0)
+                    TabVisual(icon: "bank_card", index: 1)
+                }
+                .padding(.vertical, normalizeHeight(9))
+                .padding(.horizontal, normalizeWidth(9))
+                .background {
+                    Capsule()
+                        .fill(.clear)
+                        .background(
+                            TransparentBlurView(removeAllFilters: true)
+                                .blur(radius: 4, opaque: true)
+                                .background(.white.opacity(0.05))
+                        )
+                        .clipShape(Capsule())
+                }
+                .onTapGesture {
+                    withAnimation(.smooth(duration: 0.2)) {
+                        selectedTab = (selectedTab == 0 ? 1 : 0)
+                    }
                 }
             }
 
             Spacer()
 
             HStack {
+                CircularBlurButton(
+                    icon: "ClockClockwise",
+                    isTemplate: true,
+                    color: .colorTextDark,
+                    action: onClockTap
+                )
+
                 CircularBlurButton(icon: "line_chart", action: onLineChartTap)
 
                 CircularBlurButton(
@@ -73,41 +82,34 @@ struct ActivityHeader: View, Equatable {
                 .overlay(alignment: .bottom) {
                     Text("\(realTimeVM.onlineCount)")
                         .foregroundStyle(.colorBackgroundDark)
-                        .font(.inter(normalize(8), weight: .semibold))
-                        .padding(.vertical, normalizeHeight(2))
-                        .padding(.horizontal, normalizeWidth(4))
+                        .font(.inter(8, weight: .semibold))
+                        .padding(.vertical, 2)
+                        .padding(.horizontal, 4)
                         .background {
-                            RoundedRectangle(cornerRadius: normalize(16))
+                            RoundedRectangle(cornerRadius: 16)
                                 .foregroundStyle(Color(hex: "20FFEA"))
                         }
                         .fixedSize()
-                        .offset(y: normalizeHeight(5))
+                        .offset(y: 5)
                 }
-
-                CircularBlurButton(
-                    icon: "ClockClockwise",
-                    isTemplate: true,
-                    color: .colorTextDark,
-                    action: onClockTap
-                )
             }
         }
-        .padding(.leading, normalizeWidth(19))
-        .padding(.trailing, normalizeWidth(16))
+        .padding(.leading, 19)
+        .padding(.trailing, 16)
     }
 
     @ViewBuilder
     private func TabVisual(icon: String, index: Int) -> some View {
         Image(icon)
             .resizable()
-            .frame(width: normalizeWidth(18), height: normalizeWidth(18))
+            .frame(width: 18, height: 18)
             .background {
                 if selectedTab == index {
                     Circle()
                         .foregroundStyle(.white.opacity(0.2))
                         .frame(
-                            width: normalizeWidth(32),
-                            height: normalizeHeight(32)
+                            width: 32,
+                            height: 32
                         )
                         .transition(.opacity)
                 }
@@ -126,12 +128,13 @@ struct ActivityHeader: View, Equatable {
                 .resizable()
                 .renderingMode(isTemplate ? .template : .original)
                 .foregroundStyle(color ?? .white)
-                .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                .padding(normalize(9))
+                .frame(width: 20, height: 20)
+                .frame(width: 36, height: 36)
                 .background(
                     TransparentBlurView(removeAllFilters: true)
                         .blur(radius: 4, opaque: true)
                         .background(.white.opacity(0.05))
+                        .clipShape(Circle())
                 )
                 .clipShape(Circle())
         }

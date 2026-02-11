@@ -15,40 +15,48 @@ struct NewCustomTabBar: View {
     var onTapMain: () -> Void
     var onTapPro: () -> Void
 
-    var height: CGFloat { normalizeHeight(75) }
-
     var body: some View {
-        HStack(spacing: 0) {
+        VStack(spacing: 0){
+            Rectangle()
+                .frame(height: 1)
+                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .padding(.bottom, normalizeHeight(10))
+            
+            HStack(spacing: 0) {
 
-            // 1. ACTIVITY BUTTON (SOL)
-            TabBarItem(
-                icon: selectedTab == .activity ? "activityButtonActive" : "activityButton",
-                title: "Activity",
-                isSelected: selectedTab == .activity,
-                onTap: onTapActivity
-            )
+                // 1. ACTIVITY BUTTON (SOL)
+                TabBarItem(
+                    icon: selectedTab == .activity
+                        ? "activityButtonActive" : "activityButton",
+                    title: "Activity",
+                    isSelected: selectedTab == .activity,
+                    onTap: onTapActivity
+                )
 
-            // 2. MAIN CONTEXT BUTTON (ORTA)
-            TabBarItem(
-                icon: selectedTab == .main ? activePage.iconActive : activePage.icon,
-                title: activePage.title,
-                isSelected: selectedTab == .main,
-                onTap: onTapMain
-            )
+                // 2. MAIN CONTEXT BUTTON (ORTA)
+                TabBarItem(
+                    icon: selectedTab == .main
+                        ? activePage.iconActive : activePage.icon,
+                    title: activePage.title,
+                    isSelected: selectedTab == .main,
+                    onTap: onTapMain
+                )
 
-            // 3. PRO BUTTON (SAĞ)
-            TabBarItem(
-                icon: selectedTab == .pro ? "proButtonActive" : "proButton",  
-                title: "Pro",
-                isSelected: selectedTab == .pro,
-                onTap: onTapPro
-            )
+                // 3. PRO BUTTON (SAĞ)
+                TabBarItem(
+                    icon: selectedTab == .pro ? "proButtonActive" : "proButton",
+                    title: "Pro",
+                    isSelected: selectedTab == .pro,
+                    onTap: onTapPro
+                )
+            }
         }
-        .frame(height: height)
+        
         .background(
             Color.colorTabBar
                 .ignoresSafeArea(edges: .bottom)
         )
+
     }
 }
 
@@ -61,18 +69,36 @@ struct TabBarItem: View {
 
     var body: some View {
         Button(action: onTap) {
-            VStack(spacing: 4) {
+            VStack(spacing: normalizeHeight(8)) {
                 Image(icon)
                     .resizable()
-                    .scaledToFit()
-                    .frame(width: 24, height: 24)
+                    .frame(
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
+                    )
 
                 Text(title)
-                    .font(.caption)
-                    .foregroundColor(isSelected ? .newPrimary : .newPrimaryDisabled)
+                    .font(.inter(11, weight: .medium))
+                    .foregroundColor(
+                        isSelected ? .newPrimary : .newPrimaryDisabled
+                    )
             }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .frame(maxWidth: .infinity)
         }
     }
 }
 
+#Preview {
+    ZStack(alignment: .bottom) {
+        Color.colorTabBar
+            .ignoresSafeArea()
+
+        NewCustomTabBar(selectedTab: .constant(.main), activePage: .terminal) {
+            //
+        } onTapMain: {
+            //
+        } onTapPro: {
+            //
+        }
+    }
+}

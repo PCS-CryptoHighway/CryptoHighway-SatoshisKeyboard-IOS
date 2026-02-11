@@ -25,16 +25,24 @@ struct TerminalTabs: View {
                     selectedTab = .merchants
                 }
             } label: {
-                Text("Merchants")
-                    .font(.inter(normalize(11), weight: .semibold))
-                    .foregroundStyle(
-                        textGradient(isSelected: selectedTab == .merchants)
-                    )
-                    .modifier(
-                        TerminalTabBackground(
-                            isSelected: selectedTab == .merchants
+                HStack {
+
+                    Image("flash")
+                        .foregroundStyle(
+                            textGradient(isSelected: selectedTab == .merchants)
                         )
+
+                    Text("Merchants")
+                        .font(.inter(11, weight: .semibold))
+                        .foregroundStyle(
+                            textGradient(isSelected: selectedTab == .merchants)
+                        )
+                }
+                .modifier(
+                    TerminalTabBackground(
+                        isSelected: selectedTab == .merchants
                     )
+                )
             }
 
             // MARK: - Time Button
@@ -43,9 +51,14 @@ struct TerminalTabs: View {
                     selectedTab = .time
                 }
             } label: {
-                HStack(spacing: normalizeWidth(4)) {
+                HStack {
+                    Image("notification")
+                        .foregroundStyle(
+                            textGradient(isSelected: selectedTab == .time)
+                        )
+
                     Text("Time")
-                        .font(.inter(normalize(11), weight: .semibold))
+                        .font(.inter(11, weight: .semibold))
                         .foregroundStyle(
                             textGradient(isSelected: selectedTab == .time)
                         )
@@ -59,42 +72,37 @@ struct TerminalTabs: View {
             Button {
                 router.pushOldTerminal()
             } label: {
-                Text("Camel")
-                    .font(.inter(normalize(11), weight: .semibold))
-                    .foregroundStyle(
-                        textGradient(isSelected: selectedTab == .camel)
-                    )
-                    .modifier(
-                        TerminalTabBackground(isSelected: selectedTab == .camel)
-                    )
+                HStack {
+                    Image("update_left")
+                        .foregroundStyle(
+                            textGradient(isSelected: selectedTab == .camel)
+                        )
+
+                    Text("Camel")
+                        .font(.inter(normalize(11), weight: .semibold))
+                        .foregroundStyle(
+                            textGradient(isSelected: selectedTab == .camel)
+                        )
+                }
+                .modifier(
+                    TerminalTabBackground(isSelected: selectedTab == .camel)
+                )
             }
         }
-        .padding(.vertical, normalizeHeight(2.5))
-        .padding(.horizontal, normalizeWidth(3.5))
+        .padding(.vertical, 4)
+        .padding(.horizontal, 4)
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: normalize(12))
-                .stroke(
-                    Color(hex: "FFFFFF").opacity(0.05),
-                    style: StrokeStyle(lineWidth: 0.5)
-                )
-                .fill(Color(hex: "020E14"))
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(hex: "000000").opacity(0.2))
         )
     }
 
-    func textGradient(isSelected: Bool) -> LinearGradient {
+    func textGradient(isSelected: Bool) -> Color {
         if isSelected {
-            return LinearGradient(
-                colors: [Color(hex: "0E7471"), Color(hex: "FFFFFF")],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
+            return Color(hex: "#20FFEA")
         } else {
-            return LinearGradient(
-                colors: [Color(hex: "6D7E82"), Color(hex: "6D7E82")],
-                startPoint: .leading,
-                endPoint: .trailing
-            )
+            return .colorTextDark.opacity(0.6)
         }
     }
 }
@@ -104,16 +112,12 @@ struct TerminalTabBackground: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .padding(.vertical, normalizeHeight(7.5))
+            .padding(.vertical, 8)
             .frame(maxWidth: .infinity)
             .background(
                 ZStack {
                     if isSelected {
-                        RoundedRectangle(cornerRadius: normalize(8))
-                            .stroke(
-                                Color(hex: "32D77E").opacity(0.05),
-                                style: .init(lineWidth: 0.5)
-                            )
+                        RoundedRectangle(cornerRadius: 12)
                             .fill(Color(hex: "031822"))
                     } else {
                         Color.clear
@@ -121,4 +125,14 @@ struct TerminalTabBackground: ViewModifier {
                 }
             )
     }
+}
+
+#Preview {
+    ZStack {
+        Color.colorTabBar
+            .ignoresSafeArea()
+        TerminalTabs(selectedTab: .constant(.merchants))
+            .padding(.horizontal, normalizeWidth(16))
+    }
+
 }

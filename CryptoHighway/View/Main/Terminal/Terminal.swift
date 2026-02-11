@@ -31,10 +31,11 @@ struct Terminal: View {
                 .ignoresSafeArea()
             ZStack(alignment: .bottomTrailing) {
                 mainContent()
-
-                floatingButton()
             }
             .ignoresSafeArea(edges: .bottom)
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("didTapTerminalFloatingButton"))) { _ in
+                vm.activeSheet = .inventory
+            }
             .onTapGesture {
                 if vm.showSearch {
                     withAnimation {
@@ -87,6 +88,7 @@ struct Terminal: View {
         .environmentObject(LFAViewModel())
         .environmentObject(LFAStore())
         .environmentObject(GamesViewModel())
+        .environmentObject(RealTimeViewModel())
 }
 
 extension Terminal {
@@ -136,15 +138,6 @@ extension Terminal {
             }
             Spacer()
         }
-    }
-
-    private func floatingButton() -> some View {
-        FloatingPlusButton(color: .colorPrimary1) {
-            vm.activeSheet = .inventory
-        }
-        .padding()
-        .ignoresSafeArea(.all, edges: .bottom)
-        .padding(.bottom, normalizeHeight(75))
     }
 
     private func setupView() {

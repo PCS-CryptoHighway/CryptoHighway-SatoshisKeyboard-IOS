@@ -193,7 +193,7 @@ struct SideMenuView: View {
     }
 
     /// Menüyü kapatır ve varsa sayfa değişimi veya router işlemi yapar.
-    private func handleAction(
+    func handleAction(
         page: PageContext? = nil,
         tab: BottomTab? = nil,
         extraAction: (() -> Void)? = nil
@@ -439,4 +439,5 @@ struct LargeActionButton: View {
         selectedTab: $selectedTab
     )
     .environmentObject(AuthViewModel())
+    .environmentObject(UserViewModel())
 }

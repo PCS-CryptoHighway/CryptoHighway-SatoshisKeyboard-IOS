@@ -86,7 +86,7 @@ struct MainTabView: View {
     }
 
     var tabBarStaticHeight: CGFloat {
-        normalizeHeight(72)
+        normalizeHeight(65)
     }
 
     @AppStorage("lfaScreenPosition") private var lfaPosition:
@@ -124,7 +124,7 @@ struct MainTabView: View {
                     switch selectedTab {
                     case .activity:
                         NavigationStack(path: $router.path) {
-                            ActivityView()
+                            ActivityView(activePage: $activePage, selectedTab: $selectedTab)
                                 .withRouterDestinations(router: router)
                         }
                     case .main:
@@ -147,38 +147,48 @@ struct MainTabView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
 
             // MARK: - CUSTOM TAB BAR
-            VStack(spacing: 0) {
-                Spacer()
+            ZStack(alignment: .bottom) {
                 if !isTabBarHidden {
-                    NewCustomTabBar(
-                        selectedTab: $selectedTab,
-                        activePage: activePage,  // Orta ikon için gerekli
-                        onTapActivity: {
-                            switchTab(to: .activity)
-                        },
-                        onTapMain: {
-                            // Eğer zaten Main'deysek belki Sidebar açılır veya en başa döner
-                            switchTab(to: .main)
-                        },
-                        onTapPro: {
-                            switchTab(to: .pro)
-                        }
-                    )
+                    VStack(spacing: 0) {
+                        Spacer()
+                        NewCustomTabBar(
+                            selectedTab: $selectedTab,
+                            activePage: activePage,  // Orta ikon için gerekli
+                            onTapActivity: {
+                                switchTab(to: .activity)
+                            },
+                            onTapMain: {
+                                // Eğer zaten Main'deysek belki Sidebar açılır veya en başa döner
+                                switchTab(to: .main)
+                            },
+                            onTapPro: {
+                                switchTab(to: .pro)
+                            }
+                        )
+                    }
                     .zIndex(100)
+                }
+
+                // Floating Button for Terminal
+                if selectedTab == .main && router.path.last == .oldTerminal {
+                    VStack {
+                        Spacer()
+                        HStack {
+                            Spacer()
+                            FloatingPlusButton(color: .colorPrimary1) {
+                                NotificationCenter.default.post(name: Notification.Name("didTapTerminalFloatingButton"), object: nil)
+                            }
+                            .padding(.trailing, 16)
+                        }
+                        .padding(.bottom, tabBarStaticHeight + normalizeHeight(20)) 
+                    }
+                    .zIndex(101)
+                    .transition(.scale.combined(with: .opacity))
                 }
             }
             
             SideMenuView(isShowing: $showSidebar, activePage: $activePage, selectedTab: $selectedTab)
         }
-//        .overlay(alignment: lfaPosition.alignment) {
-//            if shouldShowLFAButton {
-//                LFAButton()
-//                    .rotationEffect(lfaPosition.rotation)
-//                    .padding(.horizontal)
-//                    .safeAreaPadding(.bottom)
-//                    .zIndex(90)
-//            }
-//        }
         .overlay(alignment: .center) {
             if lfaStore.isOverlayVisible {
                 OnegetsuOverlay(store: lfaStore)
@@ -220,7 +230,6 @@ struct MainTabView: View {
         .onAppear {
             notificationsVM.requestPermissionAndRegister()
         }
-        .ignoresSafeArea(edges: .bottom)
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
     }

@@ -22,14 +22,14 @@ struct NewActionButton: View {
                 }
 
                 Text(name)
-                    .font(.inter(normalize(20), weight: .semibold))
+                    .font(.inter(16, weight: .semibold))
                     .foregroundStyle(Color(hex: "020E14"))
                     .opacity(isLoading ? 0 : 1)
             }
             .padding(.vertical, normalizeHeight(14))
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: normalize(12))
+                RoundedRectangle(cornerRadius: 12)
                     .foregroundStyle(
                         backgroundColor.opacity(isLoading ? 0.6 : 1.0)
                     )
