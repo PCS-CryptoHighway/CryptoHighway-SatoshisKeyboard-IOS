@@ -214,6 +214,7 @@ extension NewTerminalView {
     }
 
     private var estimatedTotalText: String? {
+        guard let qty = Int(vm.numpadValue), qty > 0 else { return nil }
         guard let quote = marketplaceVM.marketQuote,
             quote.tradePairId == vm.selectedPair?.id
         else { return nil }
@@ -247,6 +248,16 @@ extension NewTerminalView {
                     requestMarketQuote()
                 }
             }
+        }
+        
+        if !marketplaceVM.pairs.isEmpty, vm.selectedPair == nil {
+            if let restored = vm.restoreLastSelectedPair(availablePairs: marketplaceVM.pairs){
+                handlePairSelection(restored)
+            }
+        }
+        
+        if marketplaceVM.pairs.isEmpty {
+            marketplaceVM.getPairs()
         }
     }
 

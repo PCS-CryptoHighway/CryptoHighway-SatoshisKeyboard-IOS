@@ -13,6 +13,7 @@ struct PositionsResponse: Decodable {
     let data: [Position]
     let limit: Int?
     let cursor: String?
+    let count: Int
 }
 
 //MARK: Add Order Request
