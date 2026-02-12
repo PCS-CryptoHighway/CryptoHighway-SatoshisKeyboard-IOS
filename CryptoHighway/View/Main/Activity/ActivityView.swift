@@ -10,8 +10,9 @@ import SwiftUI
 struct ActivityView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var realTimeVM: RealTimeViewModel
+    @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
 
     @Binding var activePage: PageContext
     @Binding var selectedTab: BottomTab
@@ -51,8 +52,9 @@ struct ActivityView: View {
                     .padding(.top, normalizeHeight(24))
 
                     ActivityPnl(
-                        unrealizedPnl: realTimeVM.unrealizedPnl,
-                        projectedUsd: realTimeVM.projectedUsd
+                        pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.percentage ?? 0,
+                        pnl7d: pnlStatsVM.pnlStats?.data.pnl7d.percentage ?? 0,
+                        isLoading: pnlStatsVM.isLoading
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(36))
@@ -69,11 +71,14 @@ struct ActivityView: View {
                         description:
                             "Rum tender fluke killick\nblack yard spirits blow.",
                         openString: "Open Signals",
-                        openValue: "4",
+                        openValue: "\(positionsVM.openSignalPositions.count)",
                         imageName: "2gold"
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(20))
+                    .onTapGesture {
+                        router.pushSignal()
+                    }
 
                     Rectangle()
                         .frame(height: 1)
@@ -86,7 +91,7 @@ struct ActivityView: View {
                         description:
                             "Hang main seven ipsum\nblimey lubber clipper aft no.",
                         openString: "Open Positions",
-                        openValue: "400x",
+                        openValue: "\(positionsVM.openPositions.count)",
                         imageName: "crypto_market",
                         bgColor: Color(hex: "330909")
                     )
@@ -113,8 +118,16 @@ struct ActivityView: View {
         .onAppear {
             userVM.getUserItems()
             userVM.getUserWallet()
+            positionsVM.refreshPositions(forceRefresh: true)
+            pnlStatsVM.getPnlStats()
+
         }
-        .listenToLiveEquity(using: userVM)
+        .refreshable {
+            userVM.getUserItems()
+            userVM.getUserWallet()
+            positionsVM.refreshPositions(forceRefresh: true)
+            pnlStatsVM.getPnlStats()
+        }
     }
 }
 
@@ -125,7 +138,8 @@ struct ActivityView: View {
     )
     .environmentObject(AuthViewModel())
     .environmentObject(UserViewModel())
-    .environmentObject(RealTimeViewModel())
     .environmentObject(LFAViewModel())
     .environmentObject(LFAStore())
+    .environmentObject(PositionsViewModel())
+    .environmentObject(PnlStatsViewModel())
 }

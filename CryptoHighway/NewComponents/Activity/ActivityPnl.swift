@@ -9,25 +9,17 @@ import SwiftUI
 
 struct ActivityPnl: View, Equatable {
 
-    let unrealizedPnl: Decimal
-    let projectedUsd: String
-    
+    let pnl24h: Double
+    let pnl7d: Double
+    let isLoading: Bool
+
     // Animasyon için state (Skeleton efekti için)
     @State private var isLoadingAnimation: Bool = false
 
     static func == (lhs: ActivityPnl, rhs: ActivityPnl) -> Bool {
-        return lhs.unrealizedPnl == rhs.unrealizedPnl
-            && lhs.projectedUsd == rhs.projectedUsd
-    }
-
-    private var pnlColor: Color {
-        if unrealizedPnl < 0 {
-            return .colorError
-        } else if unrealizedPnl > 0 {
-            return .colorPrimary1
-        } else {
-            return .colorTextMutedDark2
-        }
+        return lhs.pnl24h == rhs.pnl24h
+            && lhs.pnl7d == rhs.pnl7d
+            && lhs.isLoading == rhs.isLoading
     }
 
     var body: some View {
@@ -37,7 +29,7 @@ struct ActivityPnl: View, Equatable {
                 .renderingMode(.template)
                 .frame(width: normalizeWidth(16), height: normalizeHeight(16))
                 .foregroundStyle(Color(hex: "20FFEA"))
-            
+
             Text("PNL")
                 .foregroundStyle(Color(hex: "20FFEA"))
                 .font(.inter(normalize(14), weight: .bold))
@@ -49,7 +41,7 @@ struct ActivityPnl: View, Equatable {
                 .padding(.leading, normalizeWidth(24))
 
             // Yardımcı view kullanımı
-            PnlValueView(value: projectedUsd, color: pnlColor, isNegative: unrealizedPnl < 0)
+            PnlValueView(value: pnl24h)
 
             Circle()
                 .frame(width: normalizeWidth(4), height: normalizeWidth(4))
@@ -61,7 +53,7 @@ struct ActivityPnl: View, Equatable {
                 .font(.inter(normalize(12), weight: .medium))
 
             // Yardımcı view kullanımı (Burada 7d için ayrı bir değeriniz varsa onu göndermelisiniz, şu an aynı datayı kullanıyorsunuz)
-            PnlValueView(value: projectedUsd, color: pnlColor, isNegative: unrealizedPnl < 0)
+            PnlValueView(value: pnl7d)
 
             Spacer()
 
@@ -89,7 +81,9 @@ struct ActivityPnl: View, Equatable {
         .clipShape(.rect(cornerRadius: normalize(16)))
         .onAppear {
             // Skeleton animasyonunu başlat
-            withAnimation(.easeInOut(duration: 1.0).repeatForever(autoreverses: true)) {
+            withAnimation(
+                .easeInOut(duration: 1.0).repeatForever(autoreverses: true)
+            ) {
                 isLoadingAnimation = true
             }
         }
@@ -97,22 +91,25 @@ struct ActivityPnl: View, Equatable {
 
     // MARK: - Helper View (Değer veya Loading Gösterir)
     @ViewBuilder
-    func PnlValueView(value: String, color: Color, isNegative: Bool) -> some View {
-        if value == "0" || value.isEmpty {
+    func PnlValueView(value: Double) -> some View {
+        if isLoading {
             // Loading State (Skeleton)
             RoundedRectangle(cornerRadius: 4)
                 .fill(Color.gray.opacity(0.3))
                 .frame(width: normalizeWidth(40), height: normalizeHeight(12))
-                // Yanıp sönme efekti
                 .opacity(isLoadingAnimation ? 0.3 : 0.7)
         } else {
+            let color: Color =
+                value < 0
+                ? .colorError
+                : (value > 0 ? .colorPrimary1 : .colorTextMutedDark2)
             // Data State
-            Text(formatToShortNumber(value))
+            Text(String(format: "%.2f", value))
                 .foregroundStyle(color)
                 .font(.inter(normalize(12), weight: .medium))
                 .monospacedDigit()
                 .contentTransition(
-                    .numericText(countsDown: isNegative)
+                    .numericText(countsDown: value < 0)
                 )
                 .animation(.default, value: value)
         }

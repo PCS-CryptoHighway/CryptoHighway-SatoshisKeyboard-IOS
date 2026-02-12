@@ -35,6 +35,7 @@ final class AppCoordinator: Coordinator {
     private let notificationsVM = NotificationsDevicesViewModel()
     private let notificationsPreferencesVM = NotificationsPreferencesViewModel()
     private let marketplaceVM = MarketPlaceViewModel()
+    private let pnlStatsVM = PnlStatsViewModel()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -326,6 +327,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(notificationsVM)
             .environmentObject(notificationsPreferencesVM)
             .environmentObject(marketplaceVM)
+            .environmentObject(pnlStatsVM)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)

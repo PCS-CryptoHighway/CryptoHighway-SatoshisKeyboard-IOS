@@ -62,6 +62,7 @@ struct MainTabView: View {
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
     @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
+    @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
 
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
@@ -186,6 +187,7 @@ struct MainTabView: View {
                     .transition(.scale.combined(with: .opacity))
                 }
             }
+            .ignoresSafeArea(.keyboard, edges: .bottom)
             
             SideMenuView(isShowing: $showSidebar, activePage: $activePage, selectedTab: $selectedTab)
         }

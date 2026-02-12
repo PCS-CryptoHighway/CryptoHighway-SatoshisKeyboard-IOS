@@ -67,7 +67,7 @@ struct Market: View {
                         }
                     )
                     .layoutPriority(1)
-                    .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(72))
+                    .padding(.bottom, keyboard.height > 0 ? keyboard.height : normalizeHeight(82))
                     .animation(.easeOut(duration: 0.25), value: keyboard.height)
                 }
                 .ignoresSafeArea(.keyboard, edges: .bottom)

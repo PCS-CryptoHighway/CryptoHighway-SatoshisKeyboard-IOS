@@ -1,0 +1,46 @@
+//
+//  PnlStatsViewModel.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 12.02.2026.
+//
+
+import Foundation
+import Combine
+
+final class PnlStatsViewModel: ObservableObject {
+    @Published var pnlStats: GetPnlStatsResponse?
+    @Published var isLoading: Bool = false
+    @Published var errorMessage: String?
+    
+    private var cancellables = Set<AnyCancellable>()
+    
+    func getPnlStats(onSuccess: (()->Void)? = nil) {
+        isLoading = true
+        errorMessage = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PnlStatsService.shared.getPnlStats(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoading = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedDescription
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else {return}
+                self.pnlStats = resp
+            }
+            .store(in: &cancellables)
+
+    }
+}

@@ -55,7 +55,7 @@ struct SideMenuView: View {
                             icon: "signals",
                             title: "Signals",
                             action: {
-                                handleAction(page: .signal) {
+                                handleAction(page: .signal, tab: .main) {
                                     router.popToRoot()
                                 }
                             }
@@ -74,7 +74,7 @@ struct SideMenuView: View {
                             icon: "ArrowsDownUp2",
                             title: "CryptoMarket",
                             action: {
-                                handleAction(page: .cryptoMarket) {
+                                handleAction(page: .cryptoMarket, tab: .main) {
                                     router.popToRoot()
                                 }
                             }
@@ -97,7 +97,7 @@ struct SideMenuView: View {
                             icon: "ArrowsDownUp2",
                             title: "Terminal",
                             action: {
-                                handleAction(page: .terminal) {
+                                handleAction(page: .terminal, tab: .main) {
                                     router.popToRoot()
                                 }
                             }
