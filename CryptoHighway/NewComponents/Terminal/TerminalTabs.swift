@@ -21,6 +21,7 @@ struct TerminalTabs: View {
 
             // MARK: - Merchants Button
             Button {
+                hapticFeedback()
                 withAnimation(.easeInOut(duration: 0.2)) {
                     selectedTab = .merchants
                 }
@@ -47,6 +48,7 @@ struct TerminalTabs: View {
 
             // MARK: - Time Button
             Button {
+                hapticFeedback()
                 withAnimation(.easeInOut(duration: 0.2)) {
                     selectedTab = .time
                 }
@@ -70,6 +72,7 @@ struct TerminalTabs: View {
 
             // MARK: - Camel Button
             Button {
+                hapticFeedback()
                 router.pushOldTerminal()
             } label: {
                 HStack {

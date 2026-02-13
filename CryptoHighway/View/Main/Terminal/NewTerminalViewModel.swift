@@ -29,28 +29,37 @@ class NewTerminalViewModel: ObservableObject {
     @Published var selectedPair: PairData?
     @Published var quoteUserItem: UserItem?
     @Published var baseUserItem: UserItem?
+    @Published var lastTimerTriggerDate: Date = Date()
 
-    private var cancellables = Set<AnyCancellable>()
+    var cancellables = Set<AnyCancellable>()
     private var timerCancellable: AnyCancellable?
 
     // MARK: - Initialization & Timer
     init() {
-        startTimer()
+        // init'te timer başlatmıyoruz, view onAppear'da başlatacak
     }
 
-    private func startTimer() {
-        // Timer mantığını buraya taşıdık, View deallocate olsa bile yönetilebilir.
-        timerCancellable = Timer.publish(every: 10, on: .main, in: .common)
+    func startTimer() {
+        stopTimer() // Önce varsa durdur
+        self.lastTimerTriggerDate = Date()
+        timerCancellable = Timer.publish(every: 5, on: .main, in: .common)
             .autoconnect()
             .sink { [weak self] _ in
+                self?.lastTimerTriggerDate = Date()
                 self?.refreshDataTriggered()
             }
+    }
+    
+    func stopTimer() {
+        timerCancellable?.cancel()
+        timerCancellable = nil
     }
 
     // View'den tetiklenecek refresh aksiyonu (MarketplaceVM'e erişim View üzerinden sağlanacaksa callback kullanılabilir veya dependency injection yapılabilir)
     var onRefresh: (() -> Void)?
 
     private func refreshDataTriggered() {
+        print("DEBUG: Refresh data triggered by timer. SelectedPair: \(selectedPair?.baseItemName ?? "nil")/\(selectedPair?.quoteAsset ?? "nil"), Numpad: \(numpadValue)")
         onRefresh?()
     }
 

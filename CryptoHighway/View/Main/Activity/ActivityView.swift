@@ -77,6 +77,7 @@ struct ActivityView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(20))
                     .onTapGesture {
+                        hapticFeedback()
                         router.pushSignal()
                     }
 
