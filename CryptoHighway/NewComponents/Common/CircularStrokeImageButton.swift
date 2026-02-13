@@ -12,6 +12,7 @@ struct CircularStrokeImageButton: View {
     var action: () -> Void = {}
     var body: some View {
         Button {
+            hapticFeedback()
             action()
         } label: {
             Image(imageName)

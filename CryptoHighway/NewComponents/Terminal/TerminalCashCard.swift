@@ -16,6 +16,8 @@ struct TerminalCashCard: View {
     var valueText: String
     var estimatedText: String?
 
+    var isLoading: Bool = false
+
     private var quoteUnit: String {
         guard let pair = pair else { return "USD" }
         if pair.quoteAsset == "USD" {
@@ -107,12 +109,23 @@ struct TerminalCashCard: View {
                     .foregroundStyle(Color(hex: "FFFFFF"))
 
                 // Altta market quote'dan gelen estimated total
-                if let estimatedText, !estimatedText.isEmpty {
-                    Text("\(formattedPrice(estimatedText))\(quoteUnit)")
+                if isLoading
+                    || (estimatedText != nil && !estimatedText!.isEmpty)
+                {
+                    let text =
+                        (estimatedText == nil || estimatedText!.isEmpty)
+                        ? "0000.00 \(quoteUnit)"
+                        : "\(formattedPrice(estimatedText))\(quoteUnit)"
+
+                    Text(text)
                         .font(
                             .inter(11, weight: .regular)
                         )
-                        .foregroundStyle(Color(hex: "787D8F"))
+                        .foregroundStyle(
+                            Color(hex: "787D8F")
+                        )
+                        .redacted(reason: isLoading ? .placeholder : [])
+                        .shimmering(active: isLoading)
                 }
             }
         }

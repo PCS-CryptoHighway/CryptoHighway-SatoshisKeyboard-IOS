@@ -7,6 +7,16 @@
 
 import SwiftUI
 
+public struct TerminalNumpadAction {
+    public let title: String
+    public let action: () -> Void
+    
+    public init(title: String, action: @escaping () -> Void) {
+        self.title = title
+        self.action = action
+    }
+}
+
 // Helper Model for Keypad
 enum KeypadItem: Identifiable {
     case text(String)
@@ -24,6 +34,10 @@ struct TerminalNumpad: View {
     @Binding var input: String
     /// Allowed max value for numpad input (integer-only).
     var maxValue: Int = 0
+    
+    var maxButton: TerminalNumpadAction?
+    var percent75Button: TerminalNumpadAction?
+    var percent50Button: TerminalNumpadAction?
 
     // Grid Columns
     private let columns = [
@@ -34,12 +48,18 @@ struct TerminalNumpad: View {
     ]
 
     // Data
-    private let keypadData: [[KeypadItem]] = [
-        [.text("MAX"), .text("1"), .text("2"), .text("3")],
-        [.text("%75"), .text("4"), .text("5"), .text("6")],
-        [.text("%50"), .text("7"), .text("8"), .text("9")],
-        [.text("CLEAR"), .text(","), .text("0"), .icon("delete.left.fill")],
-    ]
+    private var keypadData: [[KeypadItem]] {
+        let maxTitle = maxButton?.title ?? "MAX"
+        let p75Title = percent75Button?.title ?? "%75"
+        let p50Title = percent50Button?.title ?? "%50"
+
+        return [
+            [.text(maxTitle), .text("1"), .text("2"), .text("3")],
+            [.text(p75Title), .text("4"), .text("5"), .text("6")],
+            [.text(p50Title), .text("7"), .text("8"), .text("9")],
+            [.text("CLEAR"), .text(","), .text("0"), .icon("delete.left.fill")],
+        ]
+    }
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: normalizeHeight(8)) {
@@ -88,7 +108,10 @@ struct TerminalNumpad: View {
     // MARK: - Helpers
 
     private func isActionBtn(_ str: String) -> Bool {
-        return ["MAX", "%75", "%50", "CLEAR"].contains(str)
+        let maxTitle = maxButton?.title ?? "MAX"
+        let p75Title = percent75Button?.title ?? "%75"
+        let p50Title = percent50Button?.title ?? "%50"
+        return [maxTitle, p75Title, p50Title, "CLEAR"].contains(str)
     }
 
     private func getItemRadius(_ item: KeypadItem) -> CGFloat {
@@ -131,6 +154,9 @@ struct TerminalNumpad: View {
     }
 
     private func handleTap(_ item: KeypadItem) {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
         switch item {
         case .text(let str):
             handleTextTap(str)
@@ -140,13 +166,38 @@ struct TerminalNumpad: View {
     }
 
     private func handleTextTap(_ str: String) {
+        let maxTitle = maxButton?.title ?? "MAX"
+        let p75Title = percent75Button?.title ?? "%75"
+        let p50Title = percent50Button?.title ?? "%50"
+        
+        if str == maxTitle {
+            if let action = maxButton?.action {
+                action()
+            } else {
+                setValue(maxValue)
+            }
+            return
+        }
+        
+        if str == p75Title {
+            if let action = percent75Button?.action {
+                action()
+            } else {
+                setValue(Int(Double(maxValue) * 0.75))
+            }
+            return
+        }
+        
+        if str == p50Title {
+            if let action = percent50Button?.action {
+                action()
+            } else {
+                setValue(Int(Double(maxValue) * 0.50))
+            }
+            return
+        }
+        
         switch str {
-        case "MAX":
-            setValue(maxValue)
-        case "%75":
-            setValue(Int(Double(maxValue) * 0.75))
-        case "%50":
-            setValue(Int(Double(maxValue) * 0.50))
         case "CLEAR":
             input = "0"
         case ",":

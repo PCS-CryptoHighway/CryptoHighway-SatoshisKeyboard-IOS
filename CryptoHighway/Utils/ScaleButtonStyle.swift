@@ -14,3 +14,8 @@ struct ScaleButtonStyle: ButtonStyle {
             .animation(.easeInOut(duration: 0.1), value: configuration.isPressed)
     }
 }
+
+func hapticFeedback(style: UIImpactFeedbackGenerator.FeedbackStyle? = nil) {
+    let generator = UIImpactFeedbackGenerator(style: style ?? .light)
+    generator.impactOccurred()
+}

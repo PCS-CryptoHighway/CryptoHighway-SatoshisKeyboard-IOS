@@ -198,6 +198,7 @@ struct SideMenuView: View {
         tab: BottomTab? = nil,
         extraAction: (() -> Void)? = nil
     ) {
+        hapticFeedback()
         guard !isDragging else { return }
 
         if let page = page {

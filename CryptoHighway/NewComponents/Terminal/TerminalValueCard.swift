@@ -13,6 +13,7 @@ struct TerminalValueCard: View {
     var baseImageUrl: String?
     var estimatedText: String?
     var quoteUnit: String
+    var isLoading: Bool = false
 
     var body: some View {
         ZStack {
@@ -36,10 +37,15 @@ struct TerminalValueCard: View {
                 Text(valueText)
                     .font(.inter(28, weight: .bold))
                     .foregroundStyle(Color(hex: "FFFFFF"))
-                if let estimatedText, !estimatedText.isEmpty {
-                    Text("\(formattedPrice(estimatedText))\(quoteUnit)")
+                
+                if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
+                    let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText))\(quoteUnit)"
+                    
+                    Text(text)
                         .font(.inter(12, weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .redacted(reason: isLoading ? .placeholder : [])
+                        .shimmering(active: isLoading)
                 }
             }
             .padding(.vertical, normalizeHeight(40))
@@ -65,7 +71,8 @@ struct TerminalValueCard: View {
             }
         )
     }
-}
+    }
+
 
 #Preview {
     TerminalValueCard(

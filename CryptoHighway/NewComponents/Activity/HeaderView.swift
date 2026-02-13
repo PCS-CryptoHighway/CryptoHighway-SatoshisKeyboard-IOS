@@ -34,6 +34,7 @@ struct HeaderView: View, Equatable {
                 showBadge: true
             )
             .onTapGesture {
+                hapticFeedback()
                 openSidebar()
             }
 
@@ -55,6 +56,7 @@ struct HeaderView: View, Equatable {
                         .clipShape(Capsule())
                 }
                 .onTapGesture {
+                    hapticFeedback()
                     withAnimation(.smooth(duration: 0.2)) {
                         selectedTab = (selectedTab == 0 ? 1 : 0)
                     }
@@ -68,14 +70,24 @@ struct HeaderView: View, Equatable {
                     icon: "ClockClockwise",
                     isTemplate: true,
                     color: .colorTextDark,
-                    action: onClockTap
+                    action: {
+                        hapticFeedback()
+                        onClockTap()
+                    }
                 )
 
-                CircularBlurButton(icon: "line_chart", action: onLineChartTap)
+                CircularBlurButton(
+                    icon: "line_chart",
+                    action: {
+                        hapticFeedback()
+                        onLineChartTap()
+                    }
+                )
 
                 CircularBlurButton(
                     icon: "cup",
                     action: {
+                        hapticFeedback()
                         router.pushLeaderBoard(context: activeContext)
                     }
                 )

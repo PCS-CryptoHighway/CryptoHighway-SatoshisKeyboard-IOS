@@ -94,16 +94,21 @@ class MarketPlaceViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    private var marketQuoteCancellable: AnyCancellable?
+
     func getMarketQuote(
         tradePairId: String,
         side: String,
         quantity: String,
         onSuccess: (() -> Void)? = nil
     ) {
+        // Cancel any pending request
+        marketQuoteCancellable?.cancel()
+        
         isGetMarketQuoteLoading = true
         isGetMarketQuoteError = nil
 
-        FirebaseAuthService.shared.getTokenAsync()
+        marketQuoteCancellable = FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
                 self.service
@@ -128,7 +133,6 @@ class MarketPlaceViewModel: ObservableObject {
                 self.marketQuote = resp.data
                 onSuccess?()
             }
-            .store(in: &cancellables)
     }
 
     //MARK: Buy An Item

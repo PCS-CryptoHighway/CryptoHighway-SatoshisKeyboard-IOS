@@ -14,7 +14,15 @@ struct NewTerminalView: View {
                 to: applyInteractionListeners(to: rootLayout)
             )
         )
-        .onAppear(perform: setupView)
+        .onAppear {
+            setupView()
+            vm.startTimer()
+        }
+        .onDisappear {
+            vm.stopTimer()
+            vm.reset()
+            marketplaceVM.marketQuote = nil
+        }
     }
 
     var rootLayout: some View {
@@ -114,7 +122,7 @@ struct NewTerminalView: View {
             .sheet(isPresented: $vm.showErrorSheet) {
                 statusSheet(image: "error", text: vm.errorText)
             }
-            .sheet(isPresented: $vm.showPriceSheet) {
+            .fullScreenCover(isPresented: $vm.showPriceSheet) {
                 priceSheetContent
             }
     }
@@ -138,7 +146,8 @@ extension NewTerminalView {
                 valueText: vm.numpadValue,
                 baseImageUrl: vm.selectedPair?.baseItemImageUrl,
                 estimatedText: estimatedTotalText,
-                quoteUnit: getQuoteUnit()
+                quoteUnit: getQuoteUnit(),
+                isLoading: marketplaceVM.isGetMarketQuoteLoading
             )
             .padding(.top, 1)
             .zIndex(1)
@@ -148,7 +157,8 @@ extension NewTerminalView {
                 pair: vm.selectedPair,
                 userItem: vm.isBuyMode ? vm.baseUserItem : vm.quoteUserItem,
                 valueText: vm.numpadValue,
-                estimatedText: estimatedTotalText
+                estimatedText: estimatedTotalText,
+                isLoading: marketplaceVM.isGetMarketQuoteLoading
             )
             .padding(.top, normalizeHeight(4))
             .zIndex(1)
@@ -159,8 +169,10 @@ extension NewTerminalView {
                 isBuyMode: vm.isBuyMode,
                 isTimeTab: vm.selectedTab == .time,
                 isButton: vm.selectedTab == .time,
-                overridePriceText: vm.limitPriceText,
-                onTap: { vm.showPriceSheet = true }
+                overridePriceText: vm.selectedTab == .time ? vm.limitPriceText : nil,
+                onTap: { vm.showPriceSheet = true },
+                isLoading: marketplaceVM.isGetPairSnapshotLoading,
+                lastTimerTriggerDate: vm.lastTimerTriggerDate
             )
             .padding(.top, 1)
         }
@@ -194,13 +206,21 @@ extension NewTerminalView {
         let rawBase = vm.getInitialPriceForLimit(
             snapshot: marketplaceVM.pairSnapshot
         )
-        let initial = rawBase.filter { $0.isNumber }
+        let initial = rawBase.filter { $0.isNumber || $0 == "." || $0 == "," }
+
+        let triggerTitle = "Trigger when"
+        
+        let baseImg = vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
+        let quoteImg = vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
 
         return PriceSheet(
             isBuyMode: vm.isBuyMode,
+            triggerTitle: triggerTitle,
             quoteAssetName: getQuoteUnit(),
             currentPrice: rawBase,
             initialPrice: initial,
+            baseImageUrl: baseImg,
+            quoteImageUrl: quoteImg,
             onConfirm: { newPrice in
                 vm.limitPriceText = newPrice
             }
@@ -280,7 +300,7 @@ extension NewTerminalView {
     private func handlePairSelection(_ pair: PairData) {
         vm.handlePairSelection(pair)
         marketplaceVM.marketQuote = nil
-        userVM.cancellables.removeAll()
+        vm.cancellables.removeAll()
 
         marketplaceVM.getPairSnapshot(pairId: pair.id)
 
@@ -288,17 +308,18 @@ extension NewTerminalView {
         userVM.fetchSingleItem(itemId: pair.baseItemId)
             .receive(on: DispatchQueue.main)
             .sink { vm.baseUserItem = $0 }
-            .store(in: &userVM.cancellables)
+            .store(in: &vm.cancellables)
 
         if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
             userVM.fetchSingleItem(itemId: quoteId)
                 .receive(on: DispatchQueue.main)
                 .sink { vm.quoteUserItem = $0 }
-                .store(in: &userVM.cancellables)
+                .store(in: &vm.cancellables)
         }
     }
-
+	
     private func requestMarketQuote() {
+        print("DEBUG: requestMarketQuote called. Numpad: \(vm.numpadValue), Pair: \(vm.selectedPair?.id ?? "nil"), Side: \(vm.isBuyMode ? "BUY" : "SELL")")
         guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0
         else {
             if (Int(vm.numpadValue) ?? 0) <= 0 {
