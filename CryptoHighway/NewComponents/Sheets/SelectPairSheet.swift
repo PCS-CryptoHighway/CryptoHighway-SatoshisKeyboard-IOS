@@ -12,17 +12,33 @@ struct SelectPairSheet: View {
     @EnvironmentObject var marketPlaceVM: MarketPlaceViewModel
     var onSelect: (PairData) -> Void
     @State private var selectedTab: Int = 0
+    @State private var searchText: String = ""
     private let tabs = ["All", "USD", "ITEM"]
 
     var filteredPairs: [PairData] {
+        let tabFilteredList: [PairData]
         switch selectedTab {
-        case 0: return marketPlaceVM.pairs
         case 1:
-            return marketPlaceVM.pairs.filter { $0.quoteAsset.contains("USD") }
+            tabFilteredList = marketPlaceVM.pairs.filter {
+                $0.quoteAsset.contains("USD")
+            }
         case 2:
-            return marketPlaceVM.pairs.filter { $0.quoteAsset.contains("ITEM") }
+            tabFilteredList = marketPlaceVM.pairs.filter {
+                $0.quoteAsset.contains("ITEM")
+            }
         default:
-            return marketPlaceVM.pairs
+            tabFilteredList = marketPlaceVM.pairs
+        }
+
+        if searchText.isEmpty {
+            return tabFilteredList
+        } else {
+            return tabFilteredList.filter { pair in
+                pair.baseItemName.localizedCaseInsensitiveContains(searchText)
+                    || pair.quoteAsset.localizedCaseInsensitiveContains(
+                        searchText
+                    )
+            }
         }
     }
     var body: some View {
@@ -30,15 +46,25 @@ struct SelectPairSheet: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
+
+                PairSearchField(searchText: $searchText)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(16))
                 // MARK: - Custom Picker
-                UnderlineSegmentedPicker(
-                    selection: $selectedTab,
-                    items: tabs,
-                    color: Color(hex: "0E7471")
-                )
+                HStack {
+                    FilterChipsView(
+                        selection: $selectedTab,
+                        items: tabs
+                    )
+                    Spacer()
+                }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(30))
+                .padding(.top, normalizeHeight(16))
                 .padding(.bottom, normalizeHeight(10))
+
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(Color(hex: "FFFFFF").opacity(0.05))
 
                 // MARK: - List
                 if marketPlaceVM.isLoading {
@@ -60,6 +86,7 @@ struct SelectPairSheet: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.bottom, normalizeHeight(40))  // Alt boşluk
                     }
+                    .scrollDismissesKeyboard(.immediately)
                 }
             }
         }

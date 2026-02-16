@@ -22,3 +22,9 @@ struct FillMarketQuote: Decodable {
     let quantity: Int
     let total: String
 }
+
+struct PriceInfoDisplayData {
+    let rate: String
+    let impact: String
+    let minReceived: String
+}

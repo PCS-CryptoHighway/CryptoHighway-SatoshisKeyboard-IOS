@@ -59,7 +59,6 @@ class NewTerminalViewModel: ObservableObject {
     var onRefresh: (() -> Void)?
 
     private func refreshDataTriggered() {
-        print("DEBUG: Refresh data triggered by timer. SelectedPair: \(selectedPair?.baseItemName ?? "nil")/\(selectedPair?.quoteAsset ?? "nil"), Numpad: \(numpadValue)")
         onRefresh?()
     }
 
@@ -257,5 +256,43 @@ class NewTerminalViewModel: ObservableObject {
             return nil
         }
         return availablePairs.first { $0.id == savedId }
+    }
+    
+    func calculatePriceInfo(
+        pairSnapShot: PairSnapshotData?,
+        marketQuote: MarketQuoteData?
+    ) -> PriceInfoDisplayData {
+        guard let pair = self.selectedPair else {
+            return PriceInfoDisplayData(rate: "-", impact: "-", minReceived: "-")
+        }
+        
+        let baseName = pair.baseItemName
+        let quoteName = (pair.quoteAsset == "USD") ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+        
+        let priceString = pairSnapShot?.lastPrice ?? pair.lastPrice ?? "0"
+        
+        let rateText = "1 \(baseName) = \(formattedPrice(priceString)) \(quoteName)"
+        
+        var impactText = "0.00%"
+        
+        if let lastPriceStr = pairSnapShot?.lastPrice ?? pair.lastPrice,
+           let lastPrice = Double(lastPriceStr),
+           lastPrice > 0,
+           let totalStr = marketQuote?.estimatedTotal,
+           let totalAmount = Double(totalStr),
+           let quantity = Int(self.numpadValue),
+           quantity > 0 {
+            let effectivePrice = totalAmount / Double(quantity)
+            let diffPercent = ((effectivePrice - lastPrice) / lastPrice) * 100
+            
+            if abs(diffPercent) > 0.001 {
+                impactText = String(format: "%+.2f%%", diffPercent)
+            }
+        }
+        
+        let totalVal = marketQuote?.estimatedTotal ?? "0"
+        let minReceivedText = "\(formattedPrice(totalVal)) \(quoteName)"
+        
+        return PriceInfoDisplayData(rate: rateText, impact: impactText, minReceived: minReceivedText)
     }
 }
