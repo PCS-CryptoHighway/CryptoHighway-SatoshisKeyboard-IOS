@@ -20,7 +20,7 @@ struct UnderlineSegmentedPicker: View {
                 } label: {
                     ZStack(alignment: .bottom) {
                         Text(LocalizedStringKey(items[i]))
-                            .font(.dmSans(normalize(12), weight: .regular))
+                            .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextDark)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(6))
@@ -157,4 +157,37 @@ struct ScrollableUnderlinePicker: View {
         .frame(height: normalizeHeight(25))
         .frame(maxWidth: .infinity)
     }
+}
+
+struct FilterChipsView: View {
+    @Binding var selection: Int
+    let items: [String]
+    
+    var body: some View {
+        HStack(spacing: normalizeWidth(8)){
+            ForEach(items.indices, id: \.self) { i in
+                Button {
+                    hapticFeedback()
+                    withAnimation {
+                        selection = i
+                    }
+                } label: {
+                    Text(items[i])
+                        .font(.inter(normalize(13), weight: .medium))
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.vertical, normalizeHeight(8))
+                        .foregroundStyle(selection == i ? .colorBackgroundDark : .colorTextDark)
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .foregroundStyle(selection == i ? Color(hex: "#20FFEA") : Color(hex: "#FFFFFF").opacity(0.05))
+                        )
+                }
+                
+            }
+        }
+    }
+}
+
+#Preview {
+    FilterChipsView(selection: .constant(0), items: ["All", "USD", "Items"])
 }

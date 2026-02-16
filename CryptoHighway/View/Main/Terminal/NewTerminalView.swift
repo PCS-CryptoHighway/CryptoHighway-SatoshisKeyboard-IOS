@@ -7,6 +7,7 @@ struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
 
     @StateObject private var vm = NewTerminalViewModel()
+    @State private var priceInfoSheet = false
 
     var body: some View {
         applySheetListeners(
@@ -122,6 +123,22 @@ struct NewTerminalView: View {
             .sheet(isPresented: $vm.showErrorSheet) {
                 statusSheet(image: "error", text: vm.errorText)
             }
+            .sheet(
+                isPresented: $priceInfoSheet,
+                content: {
+                    let info = vm.calculatePriceInfo(
+                        pairSnapShot: marketplaceVM.pairSnapshot,
+                        marketQuote: marketplaceVM.marketQuote
+                    )
+                    PriceInfoSheet(
+                        rate: info.rate,
+                        priceImpact: info.impact,
+                        minReceived: info.minReceived
+                    ) {
+                        priceInfoSheet = false
+                    }
+                }
+            )
             .fullScreenCover(isPresented: $vm.showPriceSheet) {
                 priceSheetContent
             }
@@ -137,7 +154,10 @@ extension NewTerminalView {
                 pair: vm.selectedPair,
                 userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
                 isBuyMode: vm.isBuyMode,
-                action: { vm.showSelectPairSheet = true }
+                action: {
+                    hapticFeedback()
+                    vm.showSelectPairSheet = true
+                }
             )
             .padding(.top, normalizeHeight(8))
             .zIndex(0)
@@ -168,9 +188,16 @@ extension NewTerminalView {
                 snapshot: marketplaceVM.pairSnapshot,
                 isBuyMode: vm.isBuyMode,
                 isTimeTab: vm.selectedTab == .time,
-                isButton: vm.selectedTab == .time,
-                overridePriceText: vm.selectedTab == .time ? vm.limitPriceText : nil,
-                onTap: { vm.showPriceSheet = true },
+                overridePriceText: vm.selectedTab == .time
+                    ? vm.limitPriceText : nil,
+                onTap: {
+                    hapticFeedback()
+                    if vm.selectedTab == .time {
+                        vm.showPriceSheet = true
+                    } else {
+                        priceInfoSheet = true
+                    }
+                },
                 isLoading: marketplaceVM.isGetPairSnapshotLoading,
                 lastTimerTriggerDate: vm.lastTimerTriggerDate
             )
@@ -209,9 +236,11 @@ extension NewTerminalView {
         let initial = rawBase.filter { $0.isNumber || $0 == "." || $0 == "," }
 
         let triggerTitle = "Trigger when"
-        
-        let baseImg = vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
-        let quoteImg = vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
+
+        let baseImg =
+            vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
+        let quoteImg =
+            vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
 
         return PriceSheet(
             isBuyMode: vm.isBuyMode,
@@ -269,13 +298,15 @@ extension NewTerminalView {
                 }
             }
         }
-        
+
         if !marketplaceVM.pairs.isEmpty, vm.selectedPair == nil {
-            if let restored = vm.restoreLastSelectedPair(availablePairs: marketplaceVM.pairs){
+            if let restored = vm.restoreLastSelectedPair(
+                availablePairs: marketplaceVM.pairs
+            ) {
                 handlePairSelection(restored)
             }
         }
-        
+
         if marketplaceVM.pairs.isEmpty {
             marketplaceVM.getPairs()
         }
@@ -317,9 +348,8 @@ extension NewTerminalView {
                 .store(in: &vm.cancellables)
         }
     }
-	
+
     private func requestMarketQuote() {
-        print("DEBUG: requestMarketQuote called. Numpad: \(vm.numpadValue), Pair: \(vm.selectedPair?.id ?? "nil"), Side: \(vm.isBuyMode ? "BUY" : "SELL")")
         guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0
         else {
             if (Int(vm.numpadValue) ?? 0) <= 0 {
@@ -334,6 +364,7 @@ extension NewTerminalView {
             quantity: String(qty)
         )
     }
+
 }
 
 #Preview {
