@@ -21,6 +21,7 @@ final class MainFlowRouter: ObservableObject {
         case notifications
         case signal
         case oldTerminal
+        case history
     }
 
     // MARK: - Navigation Actions
@@ -84,6 +85,10 @@ final class MainFlowRouter: ObservableObject {
     func pushOldTerminal() {
         path.append(.oldTerminal)
     }
+    
+    func pushHistoryView() {
+        path.append(.history)
+    }
 
     func pop() {
         if !path.isEmpty {
@@ -118,6 +123,7 @@ final class MainFlowRouter: ObservableObject {
             case .notifications: Notifications()
             case .signal: Signal()
             case .oldTerminal: Terminal()
+            case .history: HistoryView()
             }
         }
         .navigationBarBackButtonHidden()

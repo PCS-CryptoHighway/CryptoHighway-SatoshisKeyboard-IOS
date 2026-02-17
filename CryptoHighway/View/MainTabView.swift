@@ -63,6 +63,7 @@ struct MainTabView: View {
     @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
+    @EnvironmentObject var tradeVM: TradeViewModel
 
     @State private var showSwitchMenu = false
     @State private var showGameMenu = false
