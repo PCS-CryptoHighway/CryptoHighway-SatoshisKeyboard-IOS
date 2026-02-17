@@ -11,7 +11,7 @@ struct UnderlineSegmentedPicker: View {
     @Binding var selection: Int
     let items: [String]
     var color: Color = Color.colorPrimary2
-    
+
     var body: some View {
         HStack(spacing: 0) {
             ForEach(items.indices, id: \.self) { i in
@@ -24,7 +24,7 @@ struct UnderlineSegmentedPicker: View {
                             .foregroundStyle(.colorTextDark)
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(6))
-                        
+
                         if selection == i {
                             Rectangle()
                                 .fill(color)
@@ -44,7 +44,7 @@ struct UnderlineSegmentedImagePicker: View {
     var width: CGFloat?
     private var iconSize: CGFloat { normalizeWidth(16) }
     private var underlineW: CGFloat { normalizeWidth(width ?? 16) }
-    
+
     var body: some View {
         HStack(spacing: normalizeWidth(120)) {
             ForEach(items.indices, id: \.self) { i in
@@ -60,11 +60,18 @@ struct UnderlineSegmentedImagePicker: View {
                         .overlay(alignment: .bottom) {
                             Rectangle()
                                 .fill(color)
-                                .frame(width: underlineW, height: normalizeHeight(1))
+                                .frame(
+                                    width: underlineW,
+                                    height: normalizeHeight(1)
+                                )
                                 .opacity(selection == i ? 1 : 0)
                                 .animation(nil, value: selection)
                         }
-                        .frame(width: max(iconSize, underlineW), height: iconSize, alignment: .bottom)
+                        .frame(
+                            width: max(iconSize, underlineW),
+                            height: iconSize,
+                            alignment: .bottom
+                        )
                 }
             }
         }
@@ -72,21 +79,28 @@ struct UnderlineSegmentedImagePicker: View {
     }
 }
 
-
 struct UnderlineSegmentedPickerWithoutFrame: View {
     @Binding var selection: Int
     let items: [String]
     var color: Color = .colorPrimary2
-    
+
     var body: some View {
-        HStack(spacing: normalizeWidth(16)) { // ihtiyaca göre spacing
+        HStack(spacing: normalizeWidth(16)) {  // ihtiyaca göre spacing
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     withAnimation(.none) { selection = i }
                 } label: {
                     Text(LocalizedStringKey(items[i]))
-                        .font(.dmSans(normalize(16), weight: selection == i ? .bold : .regular))
-                        .foregroundStyle(selection == i ? .colorTextDark : .colorTextMutedDark)
+                        .font(
+                            .dmSans(
+                                normalize(16),
+                                weight: selection == i ? .bold : .regular
+                            )
+                        )
+                        .foregroundStyle(
+                            selection == i
+                                ? .colorTextDark : .colorTextMutedDark
+                        )
                         .padding(.horizontal, normalizeWidth(10))
                         .padding(.vertical, normalizeHeight(6))
                         .overlay(alignment: .bottom) {
@@ -104,42 +118,52 @@ struct UnderlineSegmentedPickerWithoutFrame: View {
     }
 }
 
-
 struct ScrollableUnderlinePicker: View {
     // MARK: - Properties
-    
+
     @Binding var selection: Int
     let items: [String]
-    
+
     // Dışarıdan ayarlanabilir özellikler
     var spacing: CGFloat = normalizeWidth(16)
-    var color: Color = .colorPrimary2 // Örnek renk
-    
+    var color: Color = .colorPrimary2  // Örnek renk
+
     // Animasyon için gerekli namespace
     @Namespace private var underlineNamespace
-    
+
     // MARK: - Body
-    
+
     var body: some View {
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: spacing) {
                 ForEach(items.indices, id: \.self) { index in
                     Button {
-                        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        withAnimation(
+                            .spring(response: 0.3, dampingFraction: 0.7)
+                        ) {
                             selection = index
                         }
                     } label: {
                         VStack(spacing: normalizeWidth(6)) {
                             Text(LocalizedStringKey(items[index]))
-                                .font(.dmSans(normalize(16), weight: selection == index ? .bold : .medium))
+                                .font(
+                                    .dmSans(
+                                        normalize(16),
+                                        weight: selection == index
+                                            ? .bold : .medium
+                                    )
+                                )
                                 .foregroundStyle(.colorTextDark)
-                            
+
                             // Alt Çizgi
                             if selection == index {
                                 Rectangle()
                                     .fill(color)
                                     .frame(height: normalizeHeight(1))
-                                    .matchedGeometryEffect(id: "underline", in: underlineNamespace)
+                                    .matchedGeometryEffect(
+                                        id: "underline",
+                                        in: underlineNamespace
+                                    )
                             } else {
                                 // Seçili olmayan elemanların altında görünmez bir boşluk bırakarak
                                 // zıplama yapmasını engelliyoruz.
@@ -162,9 +186,9 @@ struct ScrollableUnderlinePicker: View {
 struct FilterChipsView: View {
     @Binding var selection: Int
     let items: [String]
-    
+
     var body: some View {
-        HStack(spacing: normalizeWidth(8)){
+        HStack(spacing: normalizeWidth(8)) {
             ForEach(items.indices, id: \.self) { i in
                 Button {
                     hapticFeedback()
@@ -176,18 +200,89 @@ struct FilterChipsView: View {
                         .font(.inter(normalize(13), weight: .medium))
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.vertical, normalizeHeight(8))
-                        .foregroundStyle(selection == i ? .colorBackgroundDark : .colorTextDark)
+                        .foregroundStyle(
+                            selection == i
+                                ? .colorBackgroundDark : .colorTextDark
+                        )
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .foregroundStyle(selection == i ? Color(hex: "#20FFEA") : Color(hex: "#FFFFFF").opacity(0.05))
+                                .foregroundStyle(
+                                    selection == i
+                                        ? Color(hex: "#20FFEA")
+                                        : Color(hex: "#FFFFFF").opacity(0.05)
+                                )
                         )
                 }
-                
+
+            }
+        }
+    }
+}
+
+struct StrokeImageTextPicker: View {
+    @Binding var selection: Int
+    let items: [(icon: String, title: String)]
+    var body: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            ForEach(items.indices, id: \.self) { index in
+                let item = items[index]
+                Button {
+                    hapticFeedback()
+                    withAnimation {
+                        selection = index
+                    }
+                } label: {
+                    HStack {
+                        if !item.icon.isEmpty {
+                            Image(item.icon)
+                                .resizable()
+                                .renderingMode(.template)
+                                .frame(
+                                    width: normalizeWidth(12),
+                                    height: normalizeWidth(12)
+                                )
+                                .foregroundStyle(
+                                    selection == index
+                                        ? Color(hex: "#20FFEA")
+                                        : .colorTextDark.opacity(0.6)
+                                )
+                        }
+
+                        Text(item.title)
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(
+                                selection == index
+                                    ? Color(hex: "#20FFEA")
+                                    : .colorTextDark.opacity(0.6)
+                            )
+                    }
+                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.horizontal, normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(24))
+                            .foregroundStyle(.colorTextDark.opacity(0.05))
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(24))
+                            .stroke(
+                                selection == index
+                                    ? Color(hex: "#20FFEA").opacity(0.2)
+                                    : Color.clear,
+                                lineWidth: 0.5
+                            )
+                    )
+                }
             }
         }
     }
 }
 
 #Preview {
-    FilterChipsView(selection: .constant(0), items: ["All", "USD", "Items"])
+    ZStack {
+        Color.colorTabBar.ignoresSafeArea()
+        StrokeImageTextPicker(
+            selection: .constant(1),
+            items: [("flash", "Swap"), ("notification", "Limit")]
+        )
+    }
 }

@@ -1,0 +1,42 @@
+//
+//  Arrow+Header.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 16.02.2026.
+//
+
+import SwiftUI
+
+struct Arrow_Header: View {
+    var title: String = ""
+    var action: () -> Void = { }
+    
+    
+    var body: some View {
+        HStack (spacing: normalizeWidth(16)) {
+            Button {
+                action()
+            } label: {
+                Image("ArrowLeft")
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(.colorTextDark)
+                    .frame(
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
+                    )
+            }
+
+            Text(title)
+                .font(.inter(normalize(20), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Spacer()
+
+        }
+    }
+}
+
+#Preview {
+    Arrow_Header()
+}

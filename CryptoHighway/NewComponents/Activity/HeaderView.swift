@@ -72,6 +72,7 @@ struct HeaderView: View, Equatable {
                     color: .colorTextDark,
                     action: {
                         hapticFeedback()
+                        router.pushHistoryView()
                         onClockTap()
                     }
                 )
