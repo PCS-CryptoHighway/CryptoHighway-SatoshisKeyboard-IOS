@@ -15,6 +15,7 @@ struct Arrow_Header: View {
     var body: some View {
         HStack (spacing: normalizeWidth(16)) {
             Button {
+                hapticFeedback()
                 action()
             } label: {
                 Image("ArrowLeft")

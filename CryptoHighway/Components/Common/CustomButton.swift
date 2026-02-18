@@ -11,20 +11,23 @@ struct CustomButton: View {
     var title: String = "Button"
     var bgColor: Color = .colorSurfaceDark
     var textColor: Color = .colorTextDark
+    var cornerRadius: CGFloat = 12
     var action: () -> Void = {}
     var body: some View {
         Button {
+            hapticFeedback()
             action()
         } label: {
-            ZStack{
-                RoundedRectangle(cornerRadius: normalize(8))
-                    .frame(width: normalizeWidth(350), height: normalizeHeight(60))
-                    .foregroundStyle(bgColor)
-                
-                Text(LocalizedStringKey(title))
-                    .font(.dmSans(16, weight: .bold))
-                    .foregroundStyle(textColor)
-            }
+
+            Text(LocalizedStringKey(title))
+                .font(.dmSans(16, weight: .bold))
+                .foregroundStyle(textColor)
+                .padding(.vertical, normalizeHeight(16))
+                .frame(maxWidth: .infinity)
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(cornerRadius))
+                        .foregroundStyle(bgColor)
+                )
         }
     }
 }
@@ -40,8 +43,8 @@ struct CustomBorderButton: View {
         Button {
             action()
         } label: {
-            ZStack{
-                
+            ZStack {
+
                 Text(LocalizedStringKey(title))
                     .font(.dmSans(16, weight: .bold))
                     .foregroundStyle(textColor)
@@ -59,10 +62,10 @@ struct CustomBorderButton: View {
 }
 
 #Preview {
-    ZStack{
+    ZStack {
         Color.colorTabBar
             .ignoresSafeArea()
-        VStack{
+        VStack {
             CustomButton()
             CustomBorderButton()
         }

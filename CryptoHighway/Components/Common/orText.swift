@@ -15,15 +15,15 @@ struct orText: View {
                 .foregroundStyle(.colorSurfaceDark)
             
             Text("or")
-                .font(.dmSans(14, weight: .regular))
-                .foregroundStyle(.colorTextDark)
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
                 .padding(.horizontal, normalizeWidth(16))
             
             Rectangle()
                 .frame(height: normalizeHeight(1))
                 .foregroundStyle(.colorSurfaceDark)
         }
-        .padding(.horizontal, normalizeWidth(16))
+//        .padding(.horizontal, normalizeWidth(16))
     }
 }
 

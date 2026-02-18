@@ -12,20 +12,23 @@ struct FooterButton: View {
     var secondText: String
     var action: () -> Void = {}
     var body: some View {
-        HStack{
+        HStack {
             Text(LocalizedStringKey(firstText))
-                .font(.dmSans(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark)
-            
-            Button(action: {
-                //MARK: Sign Up
-              action()
-            }, label: {
-                Text(LocalizedStringKey(secondText))
-                    .font(.dmSans(normalize(12), weight: .bold))
-                    .foregroundStyle(.colorPrimary1)
-            })
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+
+            Button(
+                action: {
+                    //MARK: Sign Up
+                    hapticFeedback()
+                    action()
+                },
+                label: {
+                    Text(LocalizedStringKey(secondText))
+                        .font(.inter(normalize(12), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                }
+            )
         }
     }
 }
-

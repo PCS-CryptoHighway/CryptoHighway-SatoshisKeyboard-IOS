@@ -7,24 +7,28 @@
 
 import SwiftUI
 
-struct SignInWithButton: View { 
+struct SignInWithButton: View {
     var iconName: String = ""
     var title: String = ""
     var action: () -> Void = {}
-   
+
     var body: some View {
         Button {
+            hapticFeedback()
             action()
         } label: {
-            ZStack{
+            ZStack {
                 RoundedRectangle(cornerRadius: normalize(14))
                     .foregroundStyle(.colorTextDark)
                     .frame(height: normalizeHeight(54))
-                
-                HStack{
+
+                HStack {
                     Image(iconName)
                         .resizable()
-                        .frame(width: normalizeWidth(18), height: normalizeWidth(18))
+                        .frame(
+                            width: normalizeWidth(18),
+                            height: normalizeWidth(18)
+                        )
                     Text(LocalizedStringKey(title))
                         .fontWeight(.semibold)
                         .font(.system(size: 18))
@@ -41,4 +45,27 @@ struct SignInWithButton: View {
 #Preview {
     SignInWithButton()
         .background(Color.black)
+}
+
+struct SignInWithCircleButton: View {
+    var iconName: String
+    var action: () -> Void = {}
+    var body: some View {
+        Button(
+            action: {
+                action()
+            },
+            label: {
+                Image(iconName)
+                    .resizable()
+                    .frame(
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
+                    )
+                    .padding(normalize(16))
+                    .background(.colorTextDark.opacity(0.05))
+                    .clipShape(Circle())
+            }
+        )
+    }
 }

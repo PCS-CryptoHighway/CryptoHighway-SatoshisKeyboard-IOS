@@ -18,20 +18,16 @@ struct CustomPasswordInput: View {
 
     var body: some View {
         ZStack {
-            RoundedRectangle(cornerRadius: normalize(8))
-                .stroke(error ? Color.colorError : (!isFocused ? Color.colorTextMutedDark : Color.colorPrimary1), lineWidth: 1)
-                .frame(height: normalizeHeight(60))
-
             HStack(spacing: normalizeWidth(8)) {
                 // Left icon
                 Image(leftIconName)
                     .renderingMode(.template)
                     .resizable()
                     .frame(
-                        width: normalizeWidth(24),
-                        height: normalizeHeight(24)
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
                     )
-                    .foregroundStyle(.colorTextMutedDark)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
 
                 // Text/Secure field
                 Group {
@@ -40,7 +36,7 @@ struct CustomPasswordInput: View {
                             "",
                             text: $password,
                             prompt: Text(LocalizedStringKey(placeholder))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(.colorTextDark.opacity(0.4))
                         )
                         .focused($isFocused)
                     } else {
@@ -48,12 +44,12 @@ struct CustomPasswordInput: View {
                             "",
                             text: $password,
                             prompt: Text(LocalizedStringKey(placeholder))
-                                .foregroundStyle(.colorTextMutedDark)
+                                .foregroundStyle(.colorTextDark.opacity(0.4))
                         )
                         .focused($isFocused)
                     }
                 }
-                .font(.dmSans(16, weight: .regular))
+                .font(.inter(normalize(16), weight: .regular))
                 .foregroundStyle(.colorTextDark)
                 .padding(.leading, normalizeWidth(4))
 
@@ -67,16 +63,31 @@ struct CustomPasswordInput: View {
                         .renderingMode(.template)
                         .resizable()
                         .frame(
-                            width: normalizeWidth(24),
-                            height: normalizeHeight(24)
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
                         )
-                        .foregroundStyle(.colorTextMutedDark)
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
                 .padding(.leading, normalizeWidth(8))
             }
-            .padding(.horizontal, normalizeWidth(12))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .stroke(error ? Color.colorError : (!isFocused ? .clear : Color.colorTextDark), lineWidth: 1)
+                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1) :.colorTextDark.opacity(0.05))
+            )
         }
     }
+}
+
+#Preview {
+    ZStack{
+        Color.colorTabBar.ignoresSafeArea()
+        CustomPasswordInput(password: .constant(""), placeholder: "Şifreniz", leftIconName: "password", error: false)
+            .padding(.horizontal)
+    }
+  
 }

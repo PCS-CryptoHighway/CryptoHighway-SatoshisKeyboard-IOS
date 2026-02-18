@@ -12,7 +12,7 @@
 "Switch Account" = "Hesap Değiştir";
 "Cancel" = "İptal";
 "Accept" = "Onayla";
-"or" = "ya da";
+"or" = "veya";
 "username*" = "kullanıcıadı*";
 "choose an avatar*" = "bir avatar seçin*";
 "Animal" = "Hayvan";
@@ -53,18 +53,18 @@
 "Terms" = "Şartlar";
 " and " = " ve ";
 "Privacy Policy" = "Gizlilik Politikası";
-"Sign in" = "Oturum aç";
+"Sign in" = "Giriş Yap";
 "Create a new account" = "Yeni bir hesap oluştur";
 "welcome_message" = "**CryptoHighway**'e\nHoşgeldiniz";
 
 //Sign In View
 "Email" = "E-posta";
 "Remember Me" = "Beni Hatırla";
-"Forgot Password?" = "Şifreni mi Unuttun?";
-"Sign In" = "Oturum Aç";
+"Forgot Password?" = "Şifremi Unuttum";
+"Sign In" = "Giriş Yap";
 "Sign In With Google" = "Google ile Oturum Açın";
 "Sign In With Apple" = "Apple ile Oturum Açın";
-"Don't you have an account?" = "Hesabınız yok mu?";
+"Don't you have an account?" = "Bir hesabın yok mu?";
 "Sign Up" = "Kayıt Ol";
 "Login Failed" = "Giriş Başarısız Oldu";
 
