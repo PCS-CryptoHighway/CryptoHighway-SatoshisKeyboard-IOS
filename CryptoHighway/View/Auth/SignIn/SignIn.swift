@@ -24,21 +24,21 @@ struct SignIn: View {
                 inputSection
 
                 forgotPasswordSection
+                
+                googleAndAppleSection
 
                 signInButtonSection
 
-                googleAndAppleSection
-
-                footerSection
-
             }
             .padding(.horizontal, normalizeWidth(20))
+            .safeAreaInset(edge: .bottom) {
+                footerSection
+            }
 
         }
         .onTapGesture {
             hideKeyboard()
         }
-        .ignoresSafeArea(.keyboard)
         .onChange(of: vm.errorMessage) { _, newValue in
             if newValue != nil {
                 signInVM.showAlert = true
@@ -76,12 +76,16 @@ extension SignIn {
 
     @ViewBuilder
     private var titleSection: some View {
-        CryptoHighwayHeader()
-
-        Text(LocalizedStringKey(signInVM.signIn))
-            .font(.dmSans(30, weight: .bold))
-            .foregroundStyle(.colorTextDark)
-            .padding(.top, normalizeHeight(51))
+        Arrow_Header(title: "Hesabınıza giriş yapın"){
+            router.pop()
+        }
+        
+        Text("CryptoHighway hesabınıza giriş yapın.")
+            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .font(.inter(normalize(13), weight: .medium))
+            .padding(.top, normalizeHeight(16))
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.leading, normalizeWidth(52))
     }
 
     @ViewBuilder
@@ -92,7 +96,7 @@ extension SignIn {
             iconName: "email",
             error: signInVM.showAlert
         )
-        .padding(.top, normalizeHeight(87))
+        .padding(.top, normalizeHeight(32))
 
         CustomPasswordInput(
             password: $vm.password,
@@ -104,108 +108,102 @@ extension SignIn {
     @ViewBuilder
     private var forgotPasswordSection: some View {
         HStack {
-            Button {
-                signInVM.authRememberMe.toggle()
-            } label: {
-                Image(
-                    !signInVM.authRememberMe
-                        ? "checkSquare" : "checkSquareFill"
-                )
-                .renderingMode(.template)
-                .resizable()
-                .frame(
-                    width: normalizeWidth(20),
-                    height: normalizeHeight(20)
-                )
-                .foregroundStyle(
-                    !signInVM.authRememberMe
-                        ? .colorTextDark : .colorPrimary1
-                )
-                Text(LocalizedStringKey(signInVM.rememberMe))
-                    .font(.dmSans(12, weight: .regular))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.leading, normalizeWidth(2))
-            }
-
             Spacer()
 
             Button {
                 //MARK: Forgot Password
+                hapticFeedback()
                 router.confirmType = "reset-password"
                 router.pushForgotPassword()
             } label: {
-                Text(LocalizedStringKey(signInVM.forgotPassword))
-                    .font(.dmSans(12, weight: .regular))
-                    .foregroundStyle(.colorTextDark)
-                    .underline()
+                HStack {
+                    Image("fish")
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    Text(LocalizedStringKey(signInVM.forgotPassword))
+                        .font(.inter(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        
+                }
             }
         }
-        .padding(.top, normalizeHeight(4))
+        .padding(.top, normalizeHeight(8))
+    }
+
+    private var isFormValid: Bool {
+        !vm.email.trimmingCharacters(in: .whitespaces).isEmpty &&
+        !vm.password.isEmpty
     }
 
     @ViewBuilder
     private var signInButtonSection: some View {
+        Spacer()
         if vm.isLoading {
             ProgressView()
                 .tint(.colorTextDark)
                 .frame(width: normalizeWidth(350), height: normalizeHeight(60))
                 .padding(.top, normalizeHeight(42))
         } else {
-            CustomButton(title: signInVM.signIn) {
+            CustomButton(
+                title: signInVM.signIn,
+                bgColor: isFormValid ? Color(hex: "#00FFE6") : Color(hex: "#20FFEA").opacity(0.1),
+                textColor: isFormValid ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
+            ) {
                 //MARK: Sign In Button
                 trySignIn()
             }
-            .padding(.top, normalizeHeight(42))
+            .disabled(!isFormValid)
         }
 
-        orText()
-            .padding(.top, normalizeHeight(36))
+        
     }
 
     @ViewBuilder
     private var googleAndAppleSection: some View {
         VStack(spacing: normalizeHeight(16)) {
-            SignInWithButton(
-                iconName: "google",
-                title: "Sign In With Google"
-            ) {
-                vm.handleGoogleSignIn(
-                    onSuccess: {
-                        router.onSignedIn()
-                    },
-                    onNewUser: { email, name in
-                        router.createEmail = email
-                        router.createName = name
-                        router.pushStoryPages()
-                    },
-                    onError: { errorMsg in
-                        print("Google Sign In Error: \(errorMsg)")
-                    }
-                )
-            }
-            .disabled(vm.isLoading)
+            orText()
+            
+            HStack{
+                
+                SignInWithCircleButton(iconName: "google", action: {
+                    vm.handleGoogleSignIn(
+                        onSuccess: {
+                            router.onSignedIn()
+                        },
+                        onNewUser: { email, name in
+                            router.createEmail = email
+                            router.createName = name
+                            router.pushStoryPages()
+                        },
+                        onError: { errorMsg in
+                            print("Google Sign In Error: \(errorMsg)")
+                        }
+                    )
+                })
+                .disabled(vm.isLoading)
 
-            SignInWithButton(
-                iconName: "apple-dark",
-                title: "Sign In With Apple"
-            ) {
-                vm.handleAppleSignIn(
-                    onSuccess: {
-                        router.onSignedIn()
-                    },
-                    onNewUser: { email, name in
-                        router.createEmail = email
-                        router.createName = name
-                        router.pushStoryPages()
-                    },
-                    onError: { errorMsg in
-                        print("Apple Sign In Error: \(errorMsg)")
-                    }
-                )
+                SignInWithCircleButton(iconName: "apple-light", action: {
+                    vm.handleAppleSignIn(
+                        onSuccess: {
+                            router.onSignedIn()
+                        },
+                        onNewUser: { email, name in
+                            router.createEmail = email
+                            router.createName = name
+                            router.pushStoryPages()
+                        },
+                        onError: { errorMsg in
+                            print("Apple Sign In Error: \(errorMsg)")
+                        }
+                    )
+                })
+                .disabled(vm.isLoading)
             }
-            .disabled(vm.isLoading)
         }
-        .padding(.top, normalizeHeight(38))
+        .padding(.top, normalizeHeight(16))
+        .padding(.bottom, normalizeHeight(20))
     }
 
     @ViewBuilder
@@ -217,7 +215,7 @@ extension SignIn {
                 router.pushCreateAccount()
             }
         )
-        .padding(.top, normalizeHeight(36))
+        .padding(.top, normalizeHeight(12))
         .padding(.bottom, normalizeHeight(8))
     }
 }
