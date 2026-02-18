@@ -24,7 +24,7 @@ enum PageContext: String, CaseIterable, Equatable {
     var icon: String {
         return "swapButton"
     }
-    
+
     var iconActive: String {
         return "swapButtonActive"
     }
@@ -60,7 +60,8 @@ struct MainTabView: View {
     @EnvironmentObject var itemsVM: ItemsViewModel
     @EnvironmentObject var gamesVM: GamesViewModel
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
-    @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
+    @EnvironmentObject var notificationsPreferencesVM:
+        NotificationsPreferencesViewModel
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
     @EnvironmentObject var tradeVM: TradeViewModel
@@ -69,11 +70,11 @@ struct MainTabView: View {
     @State private var showGameMenu = false
 
     @State private var showSidebar = false
-    
+
     @State private var showToast: Bool = false
     @State private var toastTitle: String = ""
     @State private var toastMessage: String = ""
-    
+
     @AppStorage("userThemePreference") private var themePreference: String =
         "dark"
     var selectedColorScheme: ColorScheme? {
@@ -126,8 +127,11 @@ struct MainTabView: View {
                     switch selectedTab {
                     case .activity:
                         NavigationStack(path: $router.path) {
-                            ActivityView(activePage: $activePage, selectedTab: $selectedTab)
-                                .withRouterDestinations(router: router)
+                            ActivityView(
+                                activePage: $activePage,
+                                selectedTab: $selectedTab
+                            )
+                            .withRouterDestinations(router: router)
                         }
                     case .main:
                         NavigationStack(path: $router.path) {
@@ -150,26 +154,27 @@ struct MainTabView: View {
 
             // MARK: - CUSTOM TAB BAR
             ZStack(alignment: .bottom) {
-                if !isTabBarHidden {
-                    VStack(spacing: 0) {
-                        Spacer()
-                        NewCustomTabBar(
-                            selectedTab: $selectedTab,
-                            activePage: activePage,  // Orta ikon için gerekli
-                            onTapActivity: {
-                                switchTab(to: .activity)
-                            },
-                            onTapMain: {
-                                // Eğer zaten Main'deysek belki Sidebar açılır veya en başa döner
-                                switchTab(to: .main)
-                            },
-                            onTapPro: {
-                                switchTab(to: .pro)
-                            }
-                        )
-                    }
-                    .zIndex(100)
+                VStack(spacing: 0) {
+                    Spacer()
+                    NewCustomTabBar(
+                        selectedTab: $selectedTab,
+                        activePage: activePage,  // Orta ikon için gerekli
+                        onTapActivity: {
+                            switchTab(to: .activity)
+                        },
+                        onTapMain: {
+                            // Eğer zaten Main'deysek belki Sidebar açılır veya en başa döner
+                            switchTab(to: .main)
+                        },
+                        onTapPro: {
+                            switchTab(to: .pro)
+                        }
+                    )
                 }
+                .zIndex(100)
+                .offset(y: isTabBarHidden ? 200 : 0)
+                .allowsTightening(!isTabBarHidden)
+                .animation(.spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0), value: isTabBarHidden)
 
                 // Floating Button for Terminal
                 if selectedTab == .main && router.path.last == .oldTerminal {
@@ -178,19 +183,34 @@ struct MainTabView: View {
                         HStack {
                             Spacer()
                             FloatingPlusButton(color: .colorPrimary1) {
-                                NotificationCenter.default.post(name: Notification.Name("didTapTerminalFloatingButton"), object: nil)
+                                NotificationCenter.default.post(
+                                    name: Notification.Name(
+                                        "didTapTerminalFloatingButton"
+                                    ),
+                                    object: nil
+                                )
                             }
                             .padding(.trailing, 16)
                         }
-                        .padding(.bottom, tabBarStaticHeight + normalizeHeight(20)) 
+                        .padding(
+                            .bottom,
+                            tabBarStaticHeight + normalizeHeight(20)
+                        )
                     }
                     .zIndex(101)
                     .transition(.scale.combined(with: .opacity))
                 }
             }
             .ignoresSafeArea(.keyboard, edges: .bottom)
-            
-            SideMenuView(isShowing: $showSidebar, activePage: $activePage, selectedTab: $selectedTab)
+
+            SideMenuView(
+                isShowing: $showSidebar,
+                activePage: $activePage,
+                selectedTab: $selectedTab
+            )
+        }
+        .onPreferenceChange(TabBarHiddenKey.self) { shouldHide in
+            self.isTabBarHidden = shouldHide
         }
         .overlay(alignment: .center) {
             if lfaStore.isOverlayVisible {
@@ -218,18 +238,22 @@ struct MainTabView: View {
                     }
             }
         }
-        .onReceive(NotificationCenter.default.publisher(for: .showInAppToast), perform: { notification in
-            if let userInfo = notification.userInfo,
-               let title = userInfo["title"] as? String,
-               let message = userInfo["message"] as? String {
-                self.toastTitle = title
-                self.toastMessage = message
-                withAnimation {
-                    self.showToast = true
+        .onReceive(
+            NotificationCenter.default.publisher(for: .showInAppToast),
+            perform: { notification in
+                if let userInfo = notification.userInfo,
+                    let title = userInfo["title"] as? String,
+                    let message = userInfo["message"] as? String
+                {
+                    self.toastTitle = title
+                    self.toastMessage = message
+                    withAnimation {
+                        self.showToast = true
+                    }
+                    userVM.getUnreadNotificationCount()
                 }
-                userVM.getUnreadNotificationCount()
             }
-        })
+        )
         .onAppear {
             notificationsVM.requestPermissionAndRegister()
         }
@@ -242,7 +266,7 @@ struct MainTabView: View {
             router.popToRoot()
         } else {
             selectedTab = tab
-            router.popToRoot() 
+            router.popToRoot()
         }
     }
     @ViewBuilder
@@ -255,7 +279,7 @@ struct MainTabView: View {
         case .cryptoMarket:
             Market()
         case .lfa:
-            LFAGame() 
+            LFAGame()
         case .rift:
             Text("Rift View")
         case .fall:
@@ -271,7 +295,7 @@ struct MainTabView: View {
         case .signal:
             Text("Signal PRO View")
         case .cryptoMarket:
-            Text("Market Pro View") // Örnek: CryptoHighway'in Prosu Market olabilir
+            Text("Market Pro View")  // Örnek: CryptoHighway'in Prosu Market olabilir
         case .lfa:
             Text("LFA PRO View")
         case .rift:

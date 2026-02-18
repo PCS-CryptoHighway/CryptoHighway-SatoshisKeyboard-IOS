@@ -24,6 +24,7 @@ struct NewTerminalView: View {
             vm.reset()
             marketplaceVM.marketQuote = nil
         }
+        .toolbar(.hidden, for: .navigationBar)
     }
 
     var rootLayout: some View {

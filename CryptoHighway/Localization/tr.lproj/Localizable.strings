@@ -55,6 +55,7 @@
 "Privacy Policy" = "Gizlilik Politikası";
 "Sign in" = "Oturum aç";
 "Create a new account" = "Yeni bir hesap oluştur";
+"welcome_message" = "**CryptoHighway**'e\nHoşgeldiniz";
 
 //Sign In View
 "Email" = "E-posta";

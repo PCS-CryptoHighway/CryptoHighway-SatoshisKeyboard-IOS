@@ -94,6 +94,7 @@ struct Market: View {
                 }
 
             }
+            .toolbar(.hidden, for: .navigationBar)
             .ignoresSafeArea(edges: .bottom)
             .ignoresSafeArea(.keyboard, edges: .bottom)
             .onTapGesture { hideKeyboard() }

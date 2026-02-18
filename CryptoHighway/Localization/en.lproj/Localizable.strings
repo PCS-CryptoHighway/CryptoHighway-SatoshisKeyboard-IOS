@@ -55,6 +55,7 @@
 "Privacy Policy" = "Privacy Policy";
 "Sign in" = "Sign in";
 "Create a new account" = "Create a new account";
+"welcome_message" = "Welcome to\n**CryptoHighway**";
 
 //Sign In View
 "Email" = "Email";
