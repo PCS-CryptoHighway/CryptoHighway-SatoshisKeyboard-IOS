@@ -53,6 +53,7 @@ struct PriceSheet: View {
 
             HStack {
                 Button {
+                    hapticFeedback()
                     dismiss()
                 } label: {
                     Image("ArrowLeft")
