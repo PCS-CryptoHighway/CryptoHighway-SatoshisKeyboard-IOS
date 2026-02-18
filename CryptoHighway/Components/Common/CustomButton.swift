@@ -20,7 +20,7 @@ struct CustomButton: View {
         } label: {
 
             Text(LocalizedStringKey(title))
-                .font(.dmSans(16, weight: .bold))
+                .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(textColor)
                 .padding(.vertical, normalizeHeight(16))
                 .frame(maxWidth: .infinity)

@@ -56,6 +56,7 @@
 "Sign in" = "Giriş Yap";
 "Create a new account" = "Yeni bir hesap oluştur";
 "welcome_message" = "**CryptoHighway**'e\nHoşgeldiniz";
+"Register" = "Kayıt Ol";
 
 //Sign In View
 "Email" = "E-posta";

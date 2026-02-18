@@ -127,6 +127,8 @@ struct HistoryDetailView: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeWidth(8))
+//                .padding(.bottom, normalizeHeight(20))
+                .safeAreaPadding(.bottom)
 
             }
         }
