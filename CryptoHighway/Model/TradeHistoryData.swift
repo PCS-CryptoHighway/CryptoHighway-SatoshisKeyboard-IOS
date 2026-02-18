@@ -27,3 +27,14 @@ extension TradeHistoryData {
         return formatter.date(from: self.executedAt)
     }
 }
+
+struct HistoryDetailParams: Hashable {
+    let baseName: String
+    let baseImage: String
+    let quoteName: String
+    let quoteImage: String
+    let totalAmount: String
+    let price: String
+    let quantity: String
+    let date: String
+}

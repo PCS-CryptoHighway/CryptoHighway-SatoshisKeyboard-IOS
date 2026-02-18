@@ -58,7 +58,7 @@ struct HistoryView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.05))
                     .padding(.vertical, normalizeHeight(12))
 
-                ScrollView {
+                ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(16), pinnedViews: []) {
 
                         ForEach(groupedTrades, id: \.dateString) { section in
@@ -100,6 +100,11 @@ struct HistoryView: View {
                                     )
                                     .padding(.horizontal, normalizeWidth(16))
                                     .padding(.bottom, normalizeHeight(8))
+                                    .onTapGesture {
+                                        hapticFeedback()
+                                        let params = HistoryDetailParams(baseName: finalBaseName, baseImage: finalBaseImage, quoteName: finalQuoteName, quoteImage: finalQuoteImage, totalAmount: trade.totalAmount, price: trade.price, quantity: "\(trade.quantity)", date: formatTime(trade.executedAt))
+                                        router.pushHistoryDetailView(params: params)
+                                    }
                                     .onAppear {
                                         if trade.id == tradeVM.trades.last?.id {
                                             tradeVM.loadMore()
