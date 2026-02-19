@@ -11,9 +11,9 @@ struct OTPInput: View {
     @FocusState private var focused: Bool
     @State private var prevCount: Int = 0
 
-    private var cellW: CGFloat { normalizeWidth(70) }
-    private var cellH: CGFloat { normalizeHeight(70) }
-    private var gap: CGFloat  { normalizeWidth(18) }
+    private var cellW: CGFloat { normalizeWidth(85) }
+    private var cellH: CGFloat { normalizeHeight(64) }
+    private var gap: CGFloat  { normalizeWidth(4) }
 
     var body: some View {
         ZStack {
@@ -48,7 +48,7 @@ struct OTPInput: View {
 
                     let strokeColor: Color = {
                         switch status {
-                        case .none:    return .colorPrimary1
+                        case .none:    return Color(hex: "00FFE6").opacity(0.2)
                         case .success: return .green
                         case .error:   return .colorError
                         }
@@ -61,30 +61,23 @@ struct OTPInput: View {
                     }
                     .frame(width: cellW, height: cellH)
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(4))
-                            .fill(Color.colorSurfaceDark)
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .stroke(!ch.isEmpty || isActive ? strokeColor : .colorTextDark.opacity(0.1))
+                            .fill(!ch.isEmpty || isActive ? .colorTextDark.opacity(0.05) : .clear)
                     )
                     .contentShape(Rectangle())
                     .onTapGesture { focused = true }
-                    .overlay {
-                        switch status {
-                        case .none, .success:
-                            if isActive {
-                                RoundedRectangle(cornerRadius: normalize(4))
-                                    .stroke(strokeColor, lineWidth: normalize(2))
-                            } else {
-                                Rectangle()
-                                    .frame(height: normalize(2))
-                                    .foregroundStyle(strokeColor)
-                                    .frame(maxHeight: .infinity, alignment: .bottom)
-                            }
-                        case .error:
-                            RoundedRectangle(cornerRadius: normalize(4))
-                                .stroke(strokeColor, lineWidth: normalize(2))
-                        }
-                    }
                 }
             }
         }
+    }
+}
+
+#Preview {
+    ZStack{
+        Color.colorTabBar.ignoresSafeArea()
+        OTPInput(code: .constant(""), status: .constant(.none), onComplete: { _ in
+            //
+        })
     }
 }

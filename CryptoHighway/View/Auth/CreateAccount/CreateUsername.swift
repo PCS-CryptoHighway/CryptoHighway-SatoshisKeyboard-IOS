@@ -1,0 +1,115 @@
+//
+//  CreateUsername.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 12.09.2025.
+//
+
+import SwiftUI
+
+struct CreateUsername: View {
+    @EnvironmentObject var router: AuthFlowRouter
+    @StateObject private var authVM = AuthViewModel()
+    @State private var username: String = ""
+
+    var isButtonDisabled: Bool {
+        username.isEmpty || authVM.isCheckUsernameLoading
+    }
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.colorTabBar
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+
+                Arrow_Header(title: "Kullanıcı adınızı belirleyin") {
+                    router.pop()
+                }
+
+                CustomTextInput(
+                    input: $username,
+                    placeholder: "@username",
+                    iconName: "password",
+                    error: false
+                )
+                .onChange(of: username) { _, newValue in
+                    let trimmed = String(newValue.prefix(20))
+                    let filtered = trimmed.filter { !$0.isWhitespace }
+                    if username != filtered {
+                        username = filtered
+                    }
+                }
+                .padding(.top, normalizeHeight(32))
+
+                if authVM.isUsernameAvailable == true {
+                    Label {
+                        Text("Kullanıma uygun")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(Color(hex: "#00FFE6"))
+                    } icon: {
+                        Image("checkGreen")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    }
+                    .padding(.top, normalizeHeight(16))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else if authVM.isCheckUsernameError != nil {
+                    Label {
+                        Text("Kullanıcı adı daha önce alınmış")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorError)
+                    } icon: {
+                        Image("danger")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    }
+                    .padding(.top, normalizeHeight(16))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                }
+
+                Spacer()
+
+            }
+            .safeAreaInset(edge: .bottom, content: {
+                CustomButton(
+                    title: authVM.isCheckUsernameLoading
+                        ? "Kontrol ediliyor..." : "Continue",
+                    bgColor: isButtonDisabled
+                        ? Color(hex: "20FFEA").opacity(0.1)
+                        : Color(hex: "#00FFE6"),
+                    textColor: isButtonDisabled
+                        ? .colorTextDark.opacity(0.4) : Color(hex: "#002420")
+                ) {
+                    guard !isButtonDisabled else { return }
+                    authVM.isCheckUsernameError = nil
+                    
+                    authVM.checkUsername(username: username) {
+                        if authVM.isUsernameAvailable == true {
+                            print(
+                                "Kullanıcı adı uygun, sonraki adıma geçiliyor..."
+                            )
+                            router.createUsername = username
+                            router.pushCreatePassword()
+                        } else {
+                            print("Kullanıcı adı alınmış.")
+                        }
+                    }
+                }
+                .disabled(isButtonDisabled)
+                .padding(.bottom, normalizeHeight(16))
+            })
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+}
+
+#Preview {
+    CreateUsername()
+}

@@ -59,6 +59,20 @@ struct UpdateAuthUserRequest: Encodable {
     let avatarUrl: String
 }
 
+//MARK: Check Username Response
+struct CheckUsernameResponse: Decodable {
+    let data: CheckUsernameData
+    
+    struct CheckUsernameData: Decodable {
+        let exists: Bool
+    }
+}
+
+//MARK Check username request
+struct CheckUsernameRequest: Encodable {
+    let username: String
+}
+
 final class AuthService {
     static let shared = AuthService()
     private let client = APIClient()
@@ -144,5 +158,11 @@ final class AuthService {
             body: body,
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
         )
+    }
+    
+    func checkUsername(username: String) -> AnyPublisher<CheckUsernameResponse, APIError>{
+        let endpoint = Endpoint(path: "/auth/check-username", method: .POST)
+        let body = CheckUsernameRequest(username: username)
+        return client.send(endpoint, body: body)
     }
 }

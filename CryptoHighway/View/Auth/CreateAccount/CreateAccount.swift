@@ -16,7 +16,7 @@ struct CreateAccount: View {
     @State private var password: String = ""
     @State private var confirmPassword: String = ""
 
-    var createNewAccount: String = "Create new account"
+    var createNewAccount: String = "Register"
     var namePlaceHolder: String = "Name"
     var emailPlaceHolder: String = "Email or phone"
     var createYourAccount: String = "Create Your Account"
@@ -28,66 +28,63 @@ struct CreateAccount: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    CryptoHighwayHeader()
-
-                    Text(LocalizedStringKey(createNewAccount))
-                        .font(.dmSans(30, weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.top, normalizeHeight(51))
-
-                    CustomTextInput(
-                        input: $name,
-                        placeholder: namePlaceHolder,
-                        iconName: "UserCircle"
-                    )
-                    .padding(.top, normalizeHeight(87))
+                    Arrow_Header(title: "Yeni hesap oluşturun"){
+                        router.pop()
+                    }
+                    
+                    Text("CryptoHighway'de yeni hesabınızı oluşturun.")
+                        .font(.inter(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(16))
 
                     CustomTextInput(
                         input: $email,
                         placeholder: emailPlaceHolder,
                         iconName: "email"
                     )
-                    .padding(.top, normalizeHeight(16))
-
-                    CustomButton(title: createYourAccount) {
-                        router.verifyEmail = email
-                        router.createName = name
-                        router.createEmail = email
-                        router.pushCreatePassword()
-                    }
-                    .padding(.top, normalizeHeight(66))
-                    .disabled(email.isEmpty || name.isEmpty)
-                    .opacity(email.isEmpty || name.isEmpty ? 0.5 : 1)
+                    .padding(.top, normalizeHeight(28))
 
                     orText()
                         .padding(.top, normalizeHeight(36))
-
-                    AppleAndGoogleSquare(
-                        appleAction: {
-                            authVM.handleAppleSignIn(
-                                onSuccess: { router.onSignedIn() },
-                                onNewUser: { email, name in
-                                    router.createEmail = email
-                                    router.createName = name
-                                    router.pushStoryPages()
-                                },
-                                onError: { _ in }
-                            )
-                        },
-                        googleAction: {
+                    
+                    HStack(spacing: normalizeWidth(16)){
+                        SignInWithCircleButton(iconName: "google") {
                             authVM.handleGoogleSignIn(
                                 onSuccess: { router.onSignedIn() },
                                 onNewUser: { email, name in
-                                    router.createEmail = email
-                                    router.createName = name
-                                    router.pushStoryPages()
+                                    router.pushCreateUsername()
                                 },
                                 onError: { _ in }
                             )
                         }
-                    )
+                        SignInWithCircleButton(iconName: "apple-light") {
+                            authVM.handleAppleSignIn(
+                                onSuccess: { router.onSignedIn() },
+                                onNewUser: { email, name in
+                                    router.pushCreateUsername()
+                                },
+                                onError: { _ in }
+                            )
+                        }
+                    }
                     .padding(.top, normalizeHeight(36))
+                    
+                    Spacer()
+                    
+                    CustomButton(title: createYourAccount, bgColor: email.isEmpty ? Color(hex: "20FFEA").opacity(0.1) : Color(hex: "#00FFE6"), textColor: email.isEmpty ? .colorTextDark.opacity(0.4) : Color(hex: "#002420")) {
+                        router.verifyEmail = email
+                        router.createEmail = email
+                        authVM.sendVerificationCode(email: router.verifyEmail) {
+                            router.pushVerifyEmail()
+                        }
+                    }
+                    .padding(.top, normalizeHeight(66))
+                    .disabled(email.isEmpty)
+                    .opacity(email.isEmpty ? 0.5 : 1)
 
+                    
+                }
+                .safeAreaInset(edge: .bottom, content: {
                     FooterButton(
                         firstText: "Already have an account?",
                         secondText: "Sign In",
@@ -95,10 +92,9 @@ struct CreateAccount: View {
                             router.pushSignIn()
                         }
                     )
-                    .padding(.top, normalizeHeight(120))
-                    .padding(.bottom, normalizeHeight(8))
-
-                }
+                    .padding(.top, normalizeHeight(12))
+                    .padding(.bottom, normalizeHeight(16))
+                })
                 .padding(.horizontal, normalizeWidth(20))
             }
             .onTapGesture {

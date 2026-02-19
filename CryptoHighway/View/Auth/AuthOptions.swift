@@ -86,20 +86,20 @@ struct AuthOptions: View {
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
                         CustomButton(
-                            title: signIn,
+                            title: createAccount,
                             bgColor: Color(hex: "#00FFE6"),
                             textColor: Color(hex: "#002420")
                         ) {
-                            router.pushSignIn()
+                            router.pushCreateAccount()
                         }
                         .padding(.horizontal, normalizeWidth(16))
 
                         CustomButton(
-                            title: createAccount,
+                            title: signIn,
                             bgColor: .clear,
                             textColor: .colorTextDark
                         ) {
-                            router.pushCreateAccount()
+                            router.pushSignIn()
                         }
                         .padding(.top, normalizeHeight(8))
                         .padding(.horizontal, normalizeWidth(16))
