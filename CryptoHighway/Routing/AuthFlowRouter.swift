@@ -6,7 +6,9 @@ final class AuthFlowRouter: ObservableObject {
     @Published var forgotEmail: String = ""
     @Published var verifyEmail: String = ""
     @Published var createName: String = ""
+    @Published var createUsername: String = ""
     @Published var createEmail: String = ""
+    @Published var password: String = ""
     @Published var confirmType: String = ""
     @Published var resetToken: String = ""
     
@@ -18,7 +20,9 @@ final class AuthFlowRouter: ObservableObject {
         case forgotPasswordVerify
         case resetPassword
         case createPassword
-        case storyPages
+        case createName
+        case createUsername
+        case avatarSelection
     }
     
     var onSignedIn: () -> Void = {}
@@ -34,7 +38,9 @@ final class AuthFlowRouter: ObservableObject {
         onSignupStarted()
         path.append(Screen.createPassword)
     }
-    func pushStoryPages() { path.append(Screen.storyPages) }
+    func pushCreateName() { path.append(Screen.createName) }
+    func pushCreateUsername() { path.append(Screen.createUsername) }
+    func pushAvatarSelection() { path.append(Screen.avatarSelection) }
     
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
@@ -75,8 +81,14 @@ final class AuthFlowRouter: ObservableObject {
         case .createPassword:
             CreatePassword()
                 .navigationBarBackButtonHidden()
-        case .storyPages:
-            StoryPages()
+        case .createName:
+            CreateName()
+                .navigationBarBackButtonHidden()
+        case .createUsername:
+            CreateUsername()
+                .navigationBarBackButtonHidden()
+        case .avatarSelection:
+            AvatarSelection()
                 .navigationBarBackButtonHidden()
         }
     }

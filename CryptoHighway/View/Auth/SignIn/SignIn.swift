@@ -175,7 +175,7 @@ extension SignIn {
                         onNewUser: { email, name in
                             router.createEmail = email
                             router.createName = name
-                            router.pushStoryPages()
+//                            router.pushStoryPages()
                         },
                         onError: { errorMsg in
                             print("Google Sign In Error: \(errorMsg)")
@@ -192,7 +192,7 @@ extension SignIn {
                         onNewUser: { email, name in
                             router.createEmail = email
                             router.createName = name
-                            router.pushStoryPages()
+//                            router.pushStoryPages()
                         },
                         onError: { errorMsg in
                             print("Apple Sign In Error: \(errorMsg)")

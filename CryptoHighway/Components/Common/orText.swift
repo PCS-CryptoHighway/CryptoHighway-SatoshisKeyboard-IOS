@@ -23,7 +23,6 @@ struct orText: View {
                 .frame(height: normalizeHeight(1))
                 .foregroundStyle(.colorSurfaceDark)
         }
-//        .padding(.horizontal, normalizeWidth(16))
     }
 }
 

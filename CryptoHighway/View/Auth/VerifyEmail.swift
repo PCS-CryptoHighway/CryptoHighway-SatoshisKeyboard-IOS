@@ -74,14 +74,14 @@ struct VerifyEmail: View {
                     .onChange(of: code) { _, newValue in
                         if newValue.count == 4 && otpStatus != .success {
                             otpStatus = .none
-                            vm.confirmVerificationCode(code: newValue, type: router.confirmType, email: router.createEmail)
+                            vm.confirmVerificationCode(code: newValue, type: "pre-verify", email: router.createEmail)
                         }
                     }
                     
                     // Success → button, else → resend/timer
                     if otpStatus == .success {
                         CustomButton(title: "Create your account") {
-                            router.pushStoryPages()
+                            router.pushCreateName()
                         }
                         .padding(.top, normalizeHeight(110))
                     } else {

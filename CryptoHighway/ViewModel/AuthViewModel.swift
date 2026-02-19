@@ -29,6 +29,11 @@ final class AuthViewModel: ObservableObject {
     //MARK: Update Auth User
     @Published var updateAuthUserLoading: Bool = false
     @Published var updateAuthUserError: String? = nil
+    
+    //CheckUsername
+    @Published var isCheckUsernameLoading: Bool = false
+    @Published var isCheckUsernameError: String? = nil
+    @Published var isUsernameAvailable: Bool? = nil
 
     private var cancellables = Set<AnyCancellable>()
     private let auth: FirebaseAuthService
@@ -53,6 +58,34 @@ final class AuthViewModel: ObservableObject {
             && password.count >= 6
     }
 
+    func checkUsername(username: String, onSuccess: (()->Void)? = nil){
+        isCheckUsernameLoading = true
+        isCheckUsernameError = nil
+        
+        AuthService.shared.checkUsername(username: username)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isCheckUsernameLoading = false
+                switch completion {
+                case .finished:
+                    break
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.isCheckUsernameError = appError.localizedDescription
+                    print(error)
+                    print("❌ API Hatası: \(appError.localizedDescription)")
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.isUsernameAvailable = !resp.data.exists
+                print("API Başarılı username uygun✅")
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+
+    }
+    
     func signIn(onSuccess: @escaping () -> Void) {
         guard isFormValid else {
             self.errorMessage =
@@ -87,7 +120,9 @@ final class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func signUp(onSuccess: @escaping () -> Void) {
+    func signUp(email: String, password: String, onSuccess: @escaping () -> Void) {
+        self.email = email
+        self.password = password
         guard isFormValid else {
             self.errorMessage =
                 "Please enter a valid email and at least 6-char password."
@@ -99,7 +134,7 @@ final class AuthViewModel: ObservableObject {
         // SessionManager'a signup flow başladığını bildir
         SessionManager.shared.startSignupFlow()
 
-        auth.signUp(email: email, password: password)
+        auth.signUp(email: self.email, password: self.password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }

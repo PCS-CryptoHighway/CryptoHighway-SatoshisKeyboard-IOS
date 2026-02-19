@@ -81,11 +81,11 @@ final class AppCoordinator: Coordinator {
                         break
                     }
 
-                    self.startAuthFlowWithStoryPages()
+                    self.startAuthFlow()
                 case .needsEmailVerify(let email):
                     // Email verification gerekiyor
                     self.isInInitialSignupFlow = false
-                    self.startAuthFlowWithVerifyEmail(email: email)
+                    self.startAuthFlow()
                 case .signedIn(_):
                     self.isInInitialSignupFlow = false
                     self.startPrefetchingData()
@@ -195,77 +195,6 @@ final class AppCoordinator: Coordinator {
         if isVideoFinished && isDataFetchFinished {
             startMainFlow()
         }
-    }
-
-    private func startAuthFlowWithStoryPages() {
-        let router = AuthFlowRouter()
-        router.onSignedIn = {}
-
-        // Firebase user'dan bilgileri al
-        if let firebaseUser = Auth.auth().currentUser {
-            router.createEmail = firebaseUser.email ?? ""
-            router.createName = firebaseUser.displayName ?? ""
-        }
-
-        let rootView = RootView()
-            .environmentObject(router)
-            .environment(\.locale, LanguageManager.shared.locale)
-            .id(LanguageManager.shared.currentLanguage)
-        let hosting = UIHostingController(rootView: rootView)
-
-        guard let window = window else { return }
-        UIView.transition(
-            with: window,
-            duration: 0.35,
-            options: .transitionCrossDissolve,
-            animations: {
-                window.rootViewController = hosting
-            },
-            completion: { _ in
-                DispatchQueue.main.async {
-                    router.pushStoryPages()
-                }
-            }
-        )
-    }
-
-    private func startAuthFlowWithVerifyEmail(email: String) {
-        let router = AuthFlowRouter()
-        //        router.onSignedIn = { [weak self] in
-        //            self?.startMainFlow()
-        //        }
-
-        // Email verification bilgilerini set et
-        router.verifyEmail = email
-        router.createEmail = email
-        router.confirmType = "signup"
-
-        // Firebase user'dan name'i al
-        if let firebaseUser = Auth.auth().currentUser {
-            router.createName = firebaseUser.displayName ?? ""
-        }
-
-        let rootView = RootView()
-            .environmentObject(router)
-            .environment(\.locale, LanguageManager.shared.locale)
-            .id(LanguageManager.shared.currentLanguage)
-        let hosting = UIHostingController(rootView: rootView)
-
-        guard let window = window else { return }
-
-        UIView.transition(
-            with: window,
-            duration: 0.35,
-            options: .transitionCrossDissolve,
-            animations: {
-                window.rootViewController = hosting
-            },
-            completion: { _ in
-                DispatchQueue.main.async {
-                    router.pushVerifyEmail()
-                }
-            }
-        )
     }
 
     private func startAuthFlow() {
