@@ -13,7 +13,7 @@ struct PrivacyPolicySheet: View {
             Color.colorTabBar
                 .ignoresSafeArea()
             
-            ScrollView {
+            ScrollView(showsIndicators: false) {
                 VStack(alignment: .leading, spacing: normalizeHeight(16)) {
                     
                     // MARK: - Header Section

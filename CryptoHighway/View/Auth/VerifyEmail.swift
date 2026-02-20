@@ -80,7 +80,7 @@ struct VerifyEmail: View {
                     
                     // Success → button, else → resend/timer
                     if otpStatus == .success {
-                        CustomButton(title: "Create your account") {
+                        CustomButton(title: "Create your account", bgColor: Color(hex: "#00FFE6"), textColor: Color(hex: "#002420")) {
                             router.pushCreateName()
                         }
                         .padding(.top, normalizeHeight(110))
@@ -133,9 +133,6 @@ struct VerifyEmail: View {
                 remainingSec = 0
                 withAnimation { canResend = true }
             }
-        }
-        .onAppear {
-            vm.sendVerificationCode(email: router.createEmail)
         }
         .onChange(of: vm.verificationSucceeded) { _, ok in
             if ok {

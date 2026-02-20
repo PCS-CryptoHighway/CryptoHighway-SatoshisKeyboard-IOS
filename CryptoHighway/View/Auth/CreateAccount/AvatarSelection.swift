@@ -7,8 +7,6 @@ struct AvatarSelection: View {
 
     @StateObject private var authVM = AuthViewModel()
     @StateObject private var avatarVM = AvatarViewModel()
-    @StateObject private var notificationsDevicesVM =
-        NotificationsDevicesViewModel()
 
     // Seçili resmin URL'sini tutuyoruz artık
     @State private var selectedAvatarUrl: String = ""
@@ -131,27 +129,8 @@ struct AvatarSelection: View {
                             bgColor: Color(hex: "20FFEA"),
                             textColor: Color(hex: "#002420")
                         ) {
-                            authVM.signUp(
-                                email: router.createEmail,
-                                password: router.password
-                            ) {
-                                authVM.createAuthUser(
-                                    platform: "IOS",
-                                    avatarUrl: selectedAvatarUrl,
-                                    username: router.createUsername,
-                                    name: router.createName
-                                ) {
-                                    let email = router.createEmail.lowercased()
-                                    SessionManager.shared.markEmailAsVerified(
-                                        email: email
-                                    )
-                                    SessionManager.shared.completeSignupFlow()
-
-                                    requestNotificationPermissionThenRegisterDevice()
-                                } onError: { msg in
-                                    print("createAuthUserFailed: ", msg)
-                                }
-                            }
+                            router.selectedAvatarUrl = selectedAvatarUrl
+                            router.pushStart()
                         }
                         .padding(.top, normalizeHeight(16))
                         .disabled(authVM.isLoading)
@@ -187,31 +166,6 @@ struct AvatarSelection: View {
 
         // Veriyi Çek
         avatarVM.loadAvatars(kind: kind)
-    }
-
-    func requestNotificationPermissionThenRegisterDevice() {
-        UNUserNotificationCenter.current()
-            .requestAuthorization(options: [.alert, .badge, .sound]) {
-                granted,
-                error in
-                if let error = error {
-                    print("Notification permission error: \(error)")
-                }
-                if granted {
-                    DispatchQueue.main.async {
-                        UIApplication.shared.registerForRemoteNotifications()
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-                        notificationsDevicesVM.registerCurrentDevice()
-                        router.onSignedIn()
-                    }
-                } else {
-                    // Kullanıcı izin vermedi → sadece flow'u tamamla
-                    DispatchQueue.main.async {
-                        router.onSignedIn()
-                    }
-                }
-            }
     }
 }
 

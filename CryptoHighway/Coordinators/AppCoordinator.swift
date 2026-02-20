@@ -10,6 +10,7 @@ final class AppCoordinator: Coordinator {
     private let session = SessionManager.shared
 
     private var isInInitialSignupFlow = false
+    private var isShowingAuthFlow = false
 
     private let userVM = UserViewModel()
     private let realTimeVM = RealTimeViewModel()
@@ -77,7 +78,7 @@ final class AppCoordinator: Coordinator {
                     self.isInInitialSignupFlow = false
                     self.startAuthFlow()
                 case .signingUp:
-                    if self.isInInitialSignupFlow {
+                    if self.isInInitialSignupFlow || self.isShowingAuthFlow {
                         break
                     }
 
@@ -198,6 +199,7 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startAuthFlow() {
+        isShowingAuthFlow = true
         let router = AuthFlowRouter()
         router.onSignedIn = {}
 
@@ -224,6 +226,7 @@ final class AppCoordinator: Coordinator {
     }
 
     private func startMainFlow() {
+        isShowingAuthFlow = false
         // Real-time subscription'ları başlat (bir kere, app lifecycle boyunca)
         realTimeVM.startListening()
         

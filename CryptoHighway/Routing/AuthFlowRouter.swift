@@ -9,8 +9,10 @@ final class AuthFlowRouter: ObservableObject {
     @Published var createUsername: String = ""
     @Published var createEmail: String = ""
     @Published var password: String = ""
+    @Published var selectedAvatarUrl: String = ""
     @Published var confirmType: String = ""
     @Published var resetToken: String = ""
+    @Published var isOAuthFlow: Bool = false
     
     enum Screen: Hashable {
         case signIn
@@ -23,6 +25,7 @@ final class AuthFlowRouter: ObservableObject {
         case createName
         case createUsername
         case avatarSelection
+        case start
     }
     
     var onSignedIn: () -> Void = {}
@@ -41,6 +44,7 @@ final class AuthFlowRouter: ObservableObject {
     func pushCreateName() { path.append(Screen.createName) }
     func pushCreateUsername() { path.append(Screen.createUsername) }
     func pushAvatarSelection() { path.append(Screen.avatarSelection) }
+    func pushStart() { path.append(Screen.start) }
     
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
@@ -89,6 +93,9 @@ final class AuthFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .avatarSelection:
             AvatarSelection()
+                .navigationBarBackButtonHidden()
+        case .start:
+            StartView()
                 .navigationBarBackButtonHidden()
         }
     }

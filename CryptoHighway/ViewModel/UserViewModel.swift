@@ -31,6 +31,9 @@ final class UserViewModel: ObservableObject {
     //MARK: Delete Auth User States
     @Published var isDeleteAuthUserLoading: Bool = false
     @Published var deleteAuthUserError: String? = nil
+    /// requiresRecentLogin tetiklendiğinde mevcut provider'ları tutar.
+    /// View bu listeye bakarak hangi reauth UI'ını göstereceğine karar verir.
+    @Published var reauthProviderIDs: [String] = []
 
     func getUserWallet(
         forceRefresh: Bool = false,
@@ -267,7 +270,8 @@ final class UserViewModel: ObservableObject {
                         == AuthErrorCode.requiresRecentLogin.rawValue
                     {
                         self.isDeleteAuthUserLoading = false
-                        // Hata vermek yerine Reauth Popup'ını açtırıyoruz
+                        // Provider listesini kaydet; view hangi reauth UI'ını göstereceğine baksın
+                        self.reauthProviderIDs = FirebaseAuthService.shared.currentUserProviderIDs
                         self.showReauthAlert = true
                     } else {
                         self.isDeleteAuthUserLoading = false
@@ -277,6 +281,29 @@ final class UserViewModel: ObservableObject {
                 }
             } receiveValue: { _ in
             }
+            .store(in: &cancellables)
+    }
+
+    // UI'dan OAuth Credential Gelince Çağrılacak Fonksiyon (Apple / Google)
+    func confirmOAuthReauthAndDelete(
+        credential: AuthCredential,
+        onSuccess: (() -> Void)? = nil
+    ) {
+        isDeleteAuthUserLoading = true
+        reauthError = nil
+
+        FirebaseAuthService.shared.reauthenticate(with: credential)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self = self else { return }
+                switch completion {
+                case .finished:
+                    self.deleteFirebaseAccount(onSuccess: onSuccess)
+                case .failure:
+                    self.isDeleteAuthUserLoading = false
+                    self.reauthError = "Kimlik doğrulaması başarısız oldu."
+                }
+            } receiveValue: { _ in }
             .store(in: &cancellables)
     }
 

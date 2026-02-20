@@ -419,8 +419,10 @@ final class AuthViewModel: ObservableObject {
         onError: @escaping (String) -> Void
     ) {
         Task {
-            // Loading kontrolü ekleyebiliriz (isteğe bağlı)
-            await MainActor.run { self.isLoading = true }
+            await MainActor.run {
+                self.isLoading = true
+                SessionManager.shared.startSignupFlow()
+            }
 
             let success = await signInWithGoogle()
 
@@ -454,6 +456,7 @@ final class AuthViewModel: ObservableObject {
             } else {
                 await MainActor.run {
                     self.isLoading = false
+                    SessionManager.shared.refresh()
                     onError(self.errorMessage ?? "Unknown error")
                 }
             }
@@ -464,6 +467,78 @@ final class AuthViewModel: ObservableObject {
         let inputData = Data(input.utf8)
         let hashed = SHA256.hash(data: inputData)
         return hashed.compactMap { String(format: "%02x", $0) }.joined()
+    }
+
+    // MARK: - Reauth Credentials (hesap silme için)
+
+    @MainActor
+    func getAppleCredential() async throws -> OAuthCredential {
+        let rawNonce = randomNonceString()
+        let appleIdProvider = ASAuthorizationAppleIDProvider()
+        let request = appleIdProvider.createRequest()
+        request.requestedScopes = [.fullName, .email]
+        request.nonce = sha256(rawNonce)
+
+        let authorizationController = ASAuthorizationController(authorizationRequests: [request])
+        let result = try await withCheckedThrowingContinuation {
+            (continuation: CheckedContinuation<ASAuthorization, Error>) in
+            let delegate = AppleSignInDelegate(continuation: continuation)
+            authorizationController.delegate = delegate
+            authorizationController.presentationContextProvider = delegate
+            authorizationController.performRequests()
+            objc_setAssociatedObject(
+                authorizationController, "delegate", delegate, .OBJC_ASSOCIATION_RETAIN_NONATOMIC)
+        }
+
+        guard
+            let appleIDCredential = result.credential as? ASAuthorizationAppleIDCredential,
+            let identityToken = appleIDCredential.identityToken,
+            let idTokenString = String(data: identityToken, encoding: .utf8)
+        else {
+            throw NSError(
+                domain: "AppleSignIn", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "Failed to get Apple credential"])
+        }
+
+        return OAuthProvider.appleCredential(
+            withIDToken: idTokenString,
+            rawNonce: rawNonce,
+            fullName: appleIDCredential.fullName
+        )
+    }
+
+    @MainActor
+    func getGoogleCredential() async throws -> AuthCredential {
+        guard let clientID = FirebaseApp.app()?.options.clientID else {
+            throw NSError(
+                domain: "GoogleSignIn", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "No client ID"])
+        }
+        let config = GIDConfiguration(clientID: clientID)
+        GIDSignIn.sharedInstance.configuration = config
+
+        guard
+            let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+            let window = windowScene.windows.first,
+            let rootVC = window.rootViewController
+        else {
+            throw NSError(
+                domain: "GoogleSignIn", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "No root view controller"])
+        }
+
+        let userAuthentication = try await GIDSignIn.sharedInstance.signIn(withPresenting: rootVC)
+        let user = userAuthentication.user
+        guard let idToken = user.idToken else {
+            throw NSError(
+                domain: "GoogleSignIn", code: -1,
+                userInfo: [NSLocalizedDescriptionKey: "No ID token"])
+        }
+
+        return GoogleAuthProvider.credential(
+            withIDToken: idToken.tokenString,
+            accessToken: user.accessToken.tokenString
+        )
     }
 
     func randomNonceString(length: Int = 32) -> String {
@@ -564,7 +639,10 @@ final class AuthViewModel: ObservableObject {
         onError: @escaping (String) -> Void
     ) {
         Task {
-            await MainActor.run { self.isLoading = true }
+            await MainActor.run {
+                self.isLoading = true
+                SessionManager.shared.startSignupFlow()
+            }
 
             let success = await signInWithApple()
 
@@ -595,12 +673,13 @@ final class AuthViewModel: ObservableObject {
             } else {
                 await MainActor.run {
                     self.isLoading = false
+                    SessionManager.shared.refresh()
                     onError(self.errorMessage ?? "Unknown error")
                 }
             }
         }
     }
-    
+
     //MARK: Update Auth User
     func updateAuthUser(avatarUrl: String, onSuccess: (() -> Void)? = nil) {
         updateAuthUserLoading = true

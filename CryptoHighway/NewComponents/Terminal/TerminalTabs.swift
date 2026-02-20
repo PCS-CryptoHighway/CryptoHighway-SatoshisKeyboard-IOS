@@ -13,129 +13,83 @@ enum TerminalTab: String, CaseIterable {
     case camel = "Camel"
 }
 
+private struct TabItem {
+    let tab: TerminalTab
+    let image: String
+    let title: String
+    let action: () -> Void
+}
+
 struct TerminalTabs: View {
     @EnvironmentObject var router: MainFlowRouter
     @Binding var selectedTab: TerminalTab
-    var body: some View {
-        HStack(spacing: 0) {
+    @Namespace private var tabNamespace
 
-            // MARK: - Merchants Button
-            Button {
-                hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.2)) {
+    private var tabItems: [TabItem] {
+        [
+            TabItem(tab: .merchants, image: "flash", title: "Merchants") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .merchants
                 }
-            } label: {
-                HStack {
-
-                    Image("flash")
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .merchants)
-                        )
-
-                    Text("Merchants")
-                        .font(.inter(11, weight: .semibold))
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .merchants)
-                        )
-                }
-                .modifier(
-                    TerminalTabBackground(
-                        isSelected: selectedTab == .merchants
-                    )
-                )
-            }
-
-            // MARK: - Time Button
-            Button {
-                hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.2)) {
+            },
+            TabItem(tab: .time, image: "notification", title: "Time") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .time
                 }
-            } label: {
-                HStack {
-                    Image("notification")
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .time)
-                        )
-
-                    Text("Time")
-                        .font(.inter(11, weight: .semibold))
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .time)
-                        )
-                }
-                .modifier(
-                    TerminalTabBackground(isSelected: selectedTab == .time)
-                )
-            }
-
-            // MARK: - Camel Button
-            Button {
-                hapticFeedback()
+            },
+            TabItem(tab: .camel, image: "update_left", title: "Camel") {
                 router.pushOldTerminal()
-            } label: {
-                HStack {
-                    Image("update_left")
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .camel)
-                        )
+            },
+        ]
+    }
 
-                    Text("Camel")
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(
-                            textGradient(isSelected: selectedTab == .camel)
-                        )
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(tabItems, id: \.tab) { item in
+                Button {
+                    hapticFeedback()
+                    item.action()
+                } label: {
+                    HStack {
+                        Image(item.image)
+                            .foregroundStyle(textGradient(isSelected: selectedTab == item.tab))
+
+                        Text(item.title)
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(textGradient(isSelected: selectedTab == item.tab))
+                    }
+                    .padding(.vertical, normalizeHeight(8))
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        if selectedTab == item.tab {
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(Color(hex: "031822"))
+                                .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
+                        }
+                    }
                 }
-                .modifier(
-                    TerminalTabBackground(isSelected: selectedTab == .camel)
-                )
             }
         }
-        .padding(.vertical, 4)
-        .padding(.horizontal, 4)
+        .padding(.vertical, normalizeHeight(4))
+        .padding(.horizontal, normalizeWidth(4))
         .frame(maxWidth: .infinity)
         .background(
-            RoundedRectangle(cornerRadius: 16)
+            RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color(hex: "000000").opacity(0.2))
         )
     }
 
-    func textGradient(isSelected: Bool) -> Color {
-        if isSelected {
-            return Color(hex: "#20FFEA")
-        } else {
-            return .colorTextDark.opacity(0.6)
-        }
-    }
-}
-
-struct TerminalTabBackground: ViewModifier {
-    var isSelected: Bool
-
-    func body(content: Content) -> some View {
-        content
-            .padding(.vertical, 8)
-            .frame(maxWidth: .infinity)
-            .background(
-                ZStack {
-                    if isSelected {
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Color(hex: "031822"))
-                    } else {
-                        Color.clear
-                    }
-                }
-            )
+    private func textGradient(isSelected: Bool) -> Color {
+        isSelected ? Color(hex: "#20FFEA") : .colorTextDark.opacity(0.6)
     }
 }
 
 #Preview {
+    @Previewable @State var selectedTab: TerminalTab = .merchants
     ZStack {
         Color.colorTabBar
             .ignoresSafeArea()
-        TerminalTabs(selectedTab: .constant(.merchants))
+        TerminalTabs(selectedTab: $selectedTab)
             .padding(.horizontal, normalizeWidth(16))
     }
-
 }

@@ -14,6 +14,16 @@ extension Notification.Name {
 class LanguageManager {
     static var shared = LanguageManager()
     @AppStorage("app_language") var currentLanguage: String = "en"
+
+    init() {
+        if UserDefaults.standard.string(forKey: "app_language") == nil {
+            let deviceCode = Locale.current.language.languageCode?.identifier ?? "en"
+            let lang = deviceCode == "tr" ? "tr" : "en"
+            UserDefaults.standard.set(lang, forKey: "app_language")
+            UserDefaults.standard.set([lang], forKey: "AppleLanguages")
+            UserDefaults.standard.synchronize()
+        }
+    }
     
     var locale: Locale {
         return Locale(identifier: currentLanguage)

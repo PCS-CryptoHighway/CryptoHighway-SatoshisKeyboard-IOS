@@ -52,6 +52,9 @@ struct CreateAccount: View {
                             authVM.handleGoogleSignIn(
                                 onSuccess: { router.onSignedIn() },
                                 onNewUser: { email, name in
+                                    router.createEmail = email
+                                    router.createName = name
+                                    router.isOAuthFlow = true
                                     router.pushCreateUsername()
                                 },
                                 onError: { _ in }
@@ -61,6 +64,9 @@ struct CreateAccount: View {
                             authVM.handleAppleSignIn(
                                 onSuccess: { router.onSignedIn() },
                                 onNewUser: { email, name in
+                                    router.createEmail = email
+                                    router.createName = name
+                                    router.isOAuthFlow = true
                                     router.pushCreateUsername()
                                 },
                                 onError: { _ in }

@@ -96,7 +96,11 @@ struct CreateUsername: View {
                                 "Kullanıcı adı uygun, sonraki adıma geçiliyor..."
                             )
                             router.createUsername = username
-                            router.pushCreatePassword()
+                            if router.isOAuthFlow {
+                                router.pushAvatarSelection()
+                            } else {
+                                router.pushCreatePassword()
+                            }
                         } else {
                             print("Kullanıcı adı alınmış.")
                         }

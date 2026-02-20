@@ -253,9 +253,9 @@ final class FirebaseAuthService {
                 promise(.failure(NSError(domain: "Auth", code: -1, userInfo: [NSLocalizedDescriptionKey: "User not found"])))
                 return
             }
-            
+
             let credential = EmailAuthProvider.credential(withEmail: email, password: password)
-            
+
             user.reauthenticate(with: credential) { authResult, error in
                 if let error = error {
                     promise(.failure(error))
@@ -264,5 +264,27 @@ final class FirebaseAuthService {
                 }
             }
         }
+    }
+
+    func reauthenticate(with credential: AuthCredential) -> Future<Void, Error> {
+        return Future { promise in
+            guard let user = self.currentUser else {
+                promise(.failure(NSError(domain: "Auth", code: -1, userInfo: [NSLocalizedDescriptionKey: "User not found"])))
+                return
+            }
+            user.reauthenticate(with: credential) { _, error in
+                if let error = error {
+                    promise(.failure(error))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+    }
+
+    /// Mevcut kullanıcının bağlı provider ID'lerini döner.
+    /// Örnek: ["password", "apple.com", "google.com"]
+    var currentUserProviderIDs: [String] {
+        Auth.auth().currentUser?.providerData.map { $0.providerID } ?? []
     }
 }
