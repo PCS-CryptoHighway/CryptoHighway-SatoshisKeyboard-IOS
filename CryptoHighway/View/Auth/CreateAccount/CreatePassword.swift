@@ -67,7 +67,7 @@ struct CreatePassword: View {
                 if error {
                     HStack {
                         Text("Passwords do not match")
-                            .font(.dmSans(normalize(12), weight: .regular))
+                            .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.colorError)
 
                         Spacer()
@@ -75,15 +75,15 @@ struct CreatePassword: View {
                 }
 
                 ///öneriler
-                VStack(alignment: .leading) {
-                    Text("Öneriler")
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    Text("Suggestions")
 
                     Text(
-                        "1. Şifrenizde sayılar, yazılar ve semboller karışık olsun."
+                        "1. Mix numbers, texts and symbols in your password."
                     )
 
                     Text(
-                        "2. Doğum tarihi, isim-soyisim gibi verileri kullanmamanızı tavsiye ederiz."
+                        "2. We recommend that you do not use data such as date of birth, name-surname."
                     )
                 }
                 .font(.inter(normalize(13), weight: .regular))

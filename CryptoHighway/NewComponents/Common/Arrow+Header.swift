@@ -28,7 +28,7 @@ struct Arrow_Header: View {
                     )
             }
 
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 

@@ -13,7 +13,7 @@ final class AuthFlowRouter: ObservableObject {
     @Published var confirmType: String = ""
     @Published var resetToken: String = ""
     @Published var isOAuthFlow: Bool = false
-    
+
     enum Screen: Hashable {
         case signIn
         case createAccount
@@ -21,22 +21,24 @@ final class AuthFlowRouter: ObservableObject {
         case forgotPassword
         case forgotPasswordVerify
         case resetPassword
+        case resetPasswordSuccess
         case createPassword
         case createName
         case createUsername
         case avatarSelection
         case start
     }
-    
+
     var onSignedIn: () -> Void = {}
     var onSignupStarted: () -> Void = {}
-    
+
     func pushSignIn() { path.append(Screen.signIn) }
     func pushCreateAccount() { path.append(Screen.createAccount) }
     func pushVerifyEmail() { path.append(Screen.verifyEmail) }
     func pushForgotPassword() { path.append(Screen.forgotPassword) }
     func pushForgotPasswordVerify() { path.append(Screen.forgotPasswordVerify) }
     func pushResetPassword() { path.append(Screen.resetPassword) }
+    func pushResetPasswordSuccess() { path.append(Screen.resetPasswordSuccess) }
     func pushCreatePassword() {
         onSignupStarted()
         path.append(Screen.createPassword)
@@ -45,22 +47,22 @@ final class AuthFlowRouter: ObservableObject {
     func pushCreateUsername() { path.append(Screen.createUsername) }
     func pushAvatarSelection() { path.append(Screen.avatarSelection) }
     func pushStart() { path.append(Screen.start) }
-    
+
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
-    
-    func returnToSignIn(){
+
+    func returnToSignIn() {
         var newPath = NavigationPath()
         newPath.append(Screen.signIn)
-        
+
         var transaction = Transaction()
         transaction.disablesAnimations = true
-        
+
         withTransaction(transaction) {
             self.path = newPath
         }
     }
-    
+
     @ViewBuilder
     func destinationView(for screen: Screen) -> some View {
         switch screen {
@@ -82,6 +84,9 @@ final class AuthFlowRouter: ObservableObject {
         case .resetPassword:
             ResetPassword()
                 .navigationBarBackButtonHidden()
+        case .resetPasswordSuccess:
+            ResetPasswordSuccess()
+                .navigationBarBackButtonHidden()
         case .createPassword:
             CreatePassword()
                 .navigationBarBackButtonHidden()
@@ -100,5 +105,3 @@ final class AuthFlowRouter: ObservableObject {
         }
     }
 }
-
-

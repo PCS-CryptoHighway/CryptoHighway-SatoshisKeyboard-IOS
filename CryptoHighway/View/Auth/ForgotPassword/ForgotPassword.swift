@@ -10,68 +10,64 @@ import SwiftUI
 struct ForgotPassword: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @Environment(\.dismiss) private var dismiss
-    
+
     @StateObject private var vm = AuthViewModel()
-    
+
     @State private var email: String = ""
-    @State private var showSendCodeMessage: Bool = false
-    
+
     var emailPlaceholder: String = "Email address"
     
+    var isEmailValid: Bool {
+        !email.isEmpty && email.contains("@")
+    }
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
-                Color.colorTabBar
-                    .ignoresSafeArea()
-                
-                VStack{
-                    ArrowLeft {
-                        dismiss()
-                    }
-                    
-                    HStack{
-                        Text("Forgot Password?")
-                            .font(.dmSans( normalize(24), weight: .bold))
-                            .foregroundColor(.colorTextDark)
-                        Spacer()
-                    }
-                    .padding(.top, normalizeHeight(36))
-                    
-                    HStack{
-                        Text("Don’t worry! It happens. Please enter the email associated with your account.")
-                            .font(.system(size: normalize(14), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                    }
-                    .padding(.top, normalizeHeight(22))
-                    
-                    CustomTextInput(input: $email, placeholder: emailPlaceholder, iconName: "email")
-                        .padding(.top, normalizeHeight(40))
-                    
-                    CustomButton(title: "Send Code", action: {
-                        //MARK: Send Code Action
-                        vm.sendVerificationCode(email: email){
-                            showSendCodeMessage = true
-                        }
-                    })
-                    .padding(.top, normalizeHeight(42))
-                    
+        ZStack(alignment: .top) {
+            Color.colorTabBar
+                .ignoresSafeArea()
+
+            VStack {
+                Arrow_Header(title: "Forgot Password") {
+                    router.pop()
+                }
+
+                HStack {
+                    Text(
+                        "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address."
+                    )
+                    .font(.inter(normalize(13), weight: .medium))
+                    .multilineTextAlignment(.leading)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
                     Spacer()
                 }
-                .padding(.horizontal, normalizeWidth(16))
-            }
-            .sheet(isPresented: $showSendCodeMessage, onDismiss: {
-                showSendCodeMessage = false
-                router.forgotEmail = email
-                router.pushForgotPasswordVerify()
-            }) {
-                CustomEmailSheetView(firstText: "Check your email", email: $email) {
-                    showSendCodeMessage = false
-                    router.forgotEmail = email
-                    router.confirmType = "reset-password"
-                }
-            }
+                .padding(.top, normalizeHeight(22))
 
+                CustomTextInput(
+                    input: $email,
+                    placeholder: emailPlaceholder,
+                    iconName: "email"
+                )
+                .padding(.top, normalizeHeight(28))
+
+                Spacer()
+            }
+            .safeAreaInset(edge: .bottom, content: {
+                CustomButton(
+                    title: "Send Code",
+                    bgColor: isEmailValid ? Color(hex: "00FFE6") : Color(hex: "20FFEA").opacity(0.1),
+                    textColor: isEmailValid ? Color(hex: "002420") : .colorTextDark.opacity(0.4),
+                    action: {
+                        //MARK: Send Code Action
+                        vm.sendVerificationCode(email: email) {
+                            router.forgotEmail = email
+                            router.confirmType = "reset-password"
+                            router.pushForgotPasswordVerify()
+                        }
+                    }
+                )
+                .padding(.bottom, normalizeHeight(16))
+            })
+            .padding(.horizontal, normalizeWidth(16))
         }
     }
 }

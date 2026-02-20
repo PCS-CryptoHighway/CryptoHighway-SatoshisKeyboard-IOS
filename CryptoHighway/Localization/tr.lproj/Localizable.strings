@@ -88,7 +88,8 @@
 //Forgot Password View
 "Email address" = "E-posta adresi";
 "Forgot Password?" = "Şifreni mi Unuttun?";
-"Don’t worry! It happens. Please enter the email associated with your account." = "Merak etme! Bu olabilir. Lütfen hesabınızla ilişkili e-postayı girin.";
+"Forgot Password" = "Şifremi unuttum";
+"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "Bu menüden CryptoHighway şifrenizi sıfırlayabilirsiniz. E-Posta adresinize bir doğrulama kodu gidecektir.";
 "Send Code" = "Kodu Gönder";
 "Check your email" = "E-postanızı kontrol edin";
 
@@ -104,6 +105,12 @@
 "Use 8 or more characters with a mix of letters, numbers, and symbols." = "Harf, sayı ve simgelerin karışımından oluşan 8 veya daha fazla karakter kullanın.";
 "Password Changed" = "Şifre Değiştirildi";
 "Your password has been changed successfully" = "Şifreniz başarıyla değiştirildi";
+"Suggestions" = "Öneriler";
+"1. Mix numbers, texts and symbols in your password." = "1. Şifrenizde sayılar, yazılar ve semboller karışık olsun.";
+"2. We recommend that you do not use data such as date of birth, name-surname." = "2. Doğum tarihi, isim-soyisim gibi verileri kullanmamanızı tavsiye ederiz.";
+
+//Reset Password Success View
+"Your Password Has Been\nSuccessfully Changed" = "Şifreniz Başarıyla\nDeğiştirildi";
 
 //Connect Solana Wallet View
 "Connect your Solana wallet" = "Solana cüzdanınızı bağlayın";
