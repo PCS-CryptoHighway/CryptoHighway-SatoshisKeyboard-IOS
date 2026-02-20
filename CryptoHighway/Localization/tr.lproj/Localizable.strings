@@ -79,6 +79,12 @@
 "Resend" = "Yeniden Gönder";
 "Send code again" = "Kodu tekrar gönder";
 
+//Start View
+"accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
+"welcome_user" = "CryptoHighway'e\n**Hoşgeldin %@**";
+"start_description" = "Şimdi eğlenmeye ve kazanmaya\nbaşlama zamanı!";
+"Start" = "Başla";
+
 //Forgot Password View
 "Email address" = "E-posta adresi";
 "Forgot Password?" = "Şifreni mi Unuttun?";

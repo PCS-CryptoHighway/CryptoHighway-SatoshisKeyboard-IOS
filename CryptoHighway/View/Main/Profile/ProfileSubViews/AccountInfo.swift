@@ -97,7 +97,11 @@ struct AccountInfo: View {
             )
             .environmentObject(avatarVM)
         }
-        .alert("Güvenlik Doğrulaması", isPresented: $userVM.showReauthAlert) {
+        // Email/şifre reauth alert'i
+        .alert("Güvenlik Doğrulaması", isPresented: Binding(
+            get: { userVM.showReauthAlert && userVM.reauthProviderIDs.contains("password") },
+            set: { if !$0 { userVM.showReauthAlert = false } }
+        )) {
             SecureField("Şifrenizi giriniz", text: $reauthPassword)
 
             Button("İptal", role: .cancel) {
@@ -112,8 +116,26 @@ struct AccountInfo: View {
                 reauthPassword = ""
             }
         } message: {
-            Text(
-                "Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız."
+            Text("Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.")
+        }
+        // Apple / Google reauth sheet'i
+        .sheet(isPresented: Binding(
+            get: { userVM.showReauthAlert && !userVM.reauthProviderIDs.contains("password") },
+            set: { if !$0 { userVM.showReauthAlert = false } }
+        )) {
+            OAuthReauthSheet(
+                providerIDs: userVM.reauthProviderIDs,
+                onCancel: {
+                    userVM.showReauthAlert = false
+                    userVM.isDeleteAuthUserLoading = false
+                },
+                onCredential: { credential in
+                    userVM.showReauthAlert = false
+                    userVM.confirmOAuthReauthAndDelete(credential: credential) {
+                        SessionManager.shared.signOut()
+                    }
+                },
+                authVM: authVM
             )
         }
         .alert(

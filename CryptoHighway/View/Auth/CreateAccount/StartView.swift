@@ -1,0 +1,208 @@
+//
+//  StartView.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 19.02.2026.
+//
+
+import SwiftUI
+import Kingfisher
+
+struct StartView: View {
+    @EnvironmentObject var router: AuthFlowRouter
+    @StateObject private var authVM = AuthViewModel()
+    @StateObject private var notificationsDevicesVM =
+        NotificationsDevicesViewModel()
+    @State private var isFailed: Bool = false
+    @State private var showTermsOfUse: Bool = false
+    @State private var showPrivacyPolicy: Bool = false
+    
+    var body: some View {
+        ZStack(alignment: .top){
+            VStack(spacing: 0){
+                Image("Logo")
+                    .resizable()
+                    .frame(width: normalizeWidth(32), height: normalizeWidth(32))
+                    .padding(.top, normalizeHeight(16))
+                
+                Group{
+                    if isFailed {
+                        fallbackImage
+                    }else{
+                        KFImage(URL(string: router.selectedAvatarUrl))
+                            .placeholder {
+                                ProgressView()
+                            }
+                            .onFailure { _ in
+                                withAnimation {
+                                    isFailed = true
+                                }
+                            }
+                            .cacheMemoryOnly()
+                            .fade(duration: 0.25)
+                            .resizable()
+                            .scaledToFill()
+                    }
+                }
+                .frame(width: normalizeWidth(128), height: normalizeWidth(128))
+                .clipShape(Circle())
+                .padding(.top, normalizeHeight(140))
+               
+                Text(welcomeText)
+                    .font(.inter(normalize(24), weight: .regular))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(20))
+                    .multilineTextAlignment(.center)
+                
+                Text("start_description")
+                    .font(.inter(normalize(14), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.8))
+                    .padding(.top, normalizeHeight(16))
+                    .multilineTextAlignment(.center)
+                
+                CustomButton(title: "Start", bgColor: Color(hex: "20FFEA"), textColor: Color(hex: "002420")) {
+                    if router.isOAuthFlow {
+                        authVM.createAuthUser(
+                            platform: "IOS",
+                            avatarUrl: router.selectedAvatarUrl,
+                            username: router.createUsername,
+                            name: router.createName
+                        ) {
+                            let email = router.createEmail.lowercased()
+                            SessionManager.shared.markEmailAsVerified(
+                                email: email
+                            )
+                            SessionManager.shared.completeSignupFlow()
+                            requestNotificationPermissionThenRegisterDevice()
+                        } onError: { msg in
+                            print("createAuthUserFailed: ", msg)
+                        }
+                    } else {
+                        authVM.signUp(
+                            email: router.createEmail,
+                            password: router.password
+                        ) {
+                            authVM.createAuthUser(
+                                platform: "IOS",
+                                avatarUrl: router.selectedAvatarUrl,
+                                username: router.createUsername,
+                                name: router.createName
+                            ) {
+                                let email = router.createEmail.lowercased()
+                                SessionManager.shared.markEmailAsVerified(
+                                    email: email
+                                )
+                                SessionManager.shared.completeSignupFlow()
+                                requestNotificationPermissionThenRegisterDevice()
+                            } onError: { msg in
+                                print("createAuthUserFailed: ", msg)
+                            }
+                        }
+                    }
+                }
+                .padding(.top, normalizeHeight(40))
+                
+                Spacer()
+            }
+            .safeAreaInset(edge: .bottom) {
+                Text(termsAndPrivacyText)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
+                    .multilineTextAlignment(.center)
+                    .padding(.bottom, normalizeHeight(16))
+                    .tint(.colorTextDark)
+                    .environment(\.openURL, OpenURLAction { url in
+                        if url.absoluteString == "app://terms" {
+                            showTermsOfUse = true
+                        } else if url.absoluteString == "app://privacy" {
+                            showPrivacyPolicy = true
+                        }
+                        return .handled
+                    })
+            }
+            .padding(.horizontal, normalizeWidth(20))
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(alignment: .top) {
+            Image("startBG")
+                .resizable()
+                .scaledToFill()
+                .ignoresSafeArea()
+                .overlay(alignment: .top) {
+                    LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
+                        .ignoresSafeArea()
+                }
+                .overlay(alignment: .bottom) {
+                    LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
+                        .ignoresSafeArea()
+                }
+        }
+        .sheet(isPresented: $showPrivacyPolicy) {
+            PrivacyPolicySheet()
+        }
+        .sheet(isPresented: $showTermsOfUse) {
+            TermsOfUseSheet()
+        }
+    }
+    
+    private var termsAndPrivacyText: AttributedString {
+        let raw = NSLocalizedString("accept_terms_and_privacy", comment: "")
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        guard var attributed = try? AttributedString(markdown: raw, options: options) else {
+            return AttributedString(raw)
+        }
+        var isFirst = true
+        for run in attributed.runs {
+            guard let intent = run.inlinePresentationIntent,
+                  intent.contains(.stronglyEmphasized) else { continue }
+            if isFirst {
+                attributed[run.range].link = URL(string: "app://terms")
+                isFirst = false
+            } else {
+                attributed[run.range].link = URL(string: "app://privacy")
+            }
+        }
+        return attributed
+    }
+
+    private var welcomeText: AttributedString {
+        let raw = String(format: NSLocalizedString("welcome_user", comment: ""), router.createUsername)
+        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
+        return (try? AttributedString(markdown: raw, options: options)) ?? AttributedString(raw)
+    }
+
+    private var fallbackImage: some View {
+        Image("human_1")
+            .resizable()
+    }
+    
+    func requestNotificationPermissionThenRegisterDevice() {
+        UNUserNotificationCenter.current()
+            .requestAuthorization(options: [.alert, .badge, .sound]) {
+                granted,
+                error in
+                if let error = error {
+                    print("Notification permission error: \(error)")
+                }
+                if granted {
+                    DispatchQueue.main.async {
+                        UIApplication.shared.registerForRemoteNotifications()
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                        notificationsDevicesVM.registerCurrentDevice()
+                        router.onSignedIn()
+                    }
+                } else {
+                    // Kullanıcı izin vermedi → sadece flow'u tamamla
+                    DispatchQueue.main.async {
+                        router.onSignedIn()
+                    }
+                }
+            }
+    }
+}
+
+#Preview {
+    StartView()
+        .environmentObject(AuthFlowRouter())
+}

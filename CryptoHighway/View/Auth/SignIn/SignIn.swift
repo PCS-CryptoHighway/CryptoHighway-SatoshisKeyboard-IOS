@@ -24,7 +24,7 @@ struct SignIn: View {
                 inputSection
 
                 forgotPasswordSection
-                
+
                 googleAndAppleSection
 
                 signInButtonSection
@@ -76,10 +76,10 @@ extension SignIn {
 
     @ViewBuilder
     private var titleSection: some View {
-        Arrow_Header(title: "Hesabınıza giriş yapın"){
+        Arrow_Header(title: "Hesabınıza giriş yapın") {
             router.pop()
         }
-        
+
         Text("CryptoHighway hesabınıza giriş yapın.")
             .foregroundStyle(.colorTextDark.opacity(0.4))
             .font(.inter(normalize(13), weight: .medium))
@@ -121,11 +121,14 @@ extension SignIn {
                         .resizable()
                         .renderingMode(.template)
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                        .frame(
+                            width: normalizeWidth(16),
+                            height: normalizeWidth(16)
+                        )
                     Text(LocalizedStringKey(signInVM.forgotPassword))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        
+
                 }
             }
         }
@@ -133,8 +136,8 @@ extension SignIn {
     }
 
     private var isFormValid: Bool {
-        !vm.email.trimmingCharacters(in: .whitespaces).isEmpty &&
-        !vm.password.isEmpty
+        !vm.email.trimmingCharacters(in: .whitespaces).isEmpty
+            && !vm.password.isEmpty
     }
 
     @ViewBuilder
@@ -148,8 +151,11 @@ extension SignIn {
         } else {
             CustomButton(
                 title: signInVM.signIn,
-                bgColor: isFormValid ? Color(hex: "#00FFE6") : Color(hex: "#20FFEA").opacity(0.1),
-                textColor: isFormValid ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
+                bgColor: isFormValid
+                    ? Color(hex: "#00FFE6")
+                    : Color(hex: "#20FFEA").opacity(0.1),
+                textColor: isFormValid
+                    ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
             ) {
                 //MARK: Sign In Button
                 trySignIn()
@@ -157,48 +163,47 @@ extension SignIn {
             .disabled(!isFormValid)
         }
 
-        
     }
 
     @ViewBuilder
     private var googleAndAppleSection: some View {
         VStack(spacing: normalizeHeight(16)) {
             orText()
-            
-            HStack{
-                
-                SignInWithCircleButton(iconName: "google", action: {
-                    vm.handleGoogleSignIn(
-                        onSuccess: {
-                            router.onSignedIn()
-                        },
-                        onNewUser: { email, name in
-                            router.createEmail = email
-                            router.createName = name
-//                            router.pushStoryPages()
-                        },
-                        onError: { errorMsg in
-                            print("Google Sign In Error: \(errorMsg)")
-                        }
-                    )
-                })
+
+            HStack {
+
+                SignInWithCircleButton(
+                    iconName: "google",
+                    action: {
+                        vm.handleGoogleSignIn(
+                            onSuccess: { router.onSignedIn() },
+                            onNewUser: { email, name in
+                                router.createEmail = email
+                                router.createName = name
+                                router.isOAuthFlow = true
+                                router.pushCreateUsername()
+                            },
+                            onError: { _ in }
+                        )
+                    }
+                )
                 .disabled(vm.isLoading)
 
-                SignInWithCircleButton(iconName: "apple-light", action: {
-                    vm.handleAppleSignIn(
-                        onSuccess: {
-                            router.onSignedIn()
-                        },
-                        onNewUser: { email, name in
-                            router.createEmail = email
-                            router.createName = name
-//                            router.pushStoryPages()
-                        },
-                        onError: { errorMsg in
-                            print("Apple Sign In Error: \(errorMsg)")
-                        }
-                    )
-                })
+                SignInWithCircleButton(
+                    iconName: "apple-light",
+                    action: {
+                        vm.handleAppleSignIn(
+                            onSuccess: { router.onSignedIn() },
+                            onNewUser: { email, name in
+                                router.createEmail = email
+                                router.createName = name
+                                router.isOAuthFlow = true
+                                router.pushCreateUsername()
+                            },
+                            onError: { _ in }
+                        )
+                    }
+                )
                 .disabled(vm.isLoading)
             }
         }

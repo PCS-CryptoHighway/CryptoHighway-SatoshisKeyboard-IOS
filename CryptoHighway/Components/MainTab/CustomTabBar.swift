@@ -68,7 +68,10 @@ struct TabBarItem: View {
     let onTap: () -> Void
 
     var body: some View {
-        Button(action: onTap) {
+        Button(action: {
+            hapticFeedback()
+            onTap()
+        }) {
             VStack(spacing: normalizeHeight(8)) {
                 Image(icon)
                     .resizable()

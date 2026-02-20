@@ -79,6 +79,12 @@
 "Resend" = "Resend";
 "Send code again" = "Send code again";
 
+//Start View
+"accept_terms_and_privacy" = "By pressing the start button; You are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
+"welcome_user" = "**Welcome to** CryptoHighway **%@**";
+"start_description" = "Now it's time to\n start having fun and winning!";
+"Start" = "Start";
+
 //Forgot Password View
 "Email address" = "Email address";
 "Forgot Password?" = "Forgot Password?";
