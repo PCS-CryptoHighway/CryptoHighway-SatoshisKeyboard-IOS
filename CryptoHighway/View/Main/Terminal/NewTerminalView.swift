@@ -251,8 +251,9 @@ extension NewTerminalView {
             initialPrice: initial,
             baseImageUrl: baseImg,
             quoteImageUrl: quoteImg,
-            onConfirm: { newPrice in
+            onConfirm: { newPrice, expiresAt in
                 vm.limitPriceText = newPrice
+                vm.limitExpiresAt = expiresAt
             }
         )
     }

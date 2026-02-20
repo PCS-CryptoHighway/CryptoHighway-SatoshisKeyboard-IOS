@@ -204,14 +204,14 @@ class MarketPlaceViewModel: ObservableObject {
     }
 
     //MARK: Create Order
-    func createOrder(tradePairId: String, side: String, type: String, price: String, quantity: Int, onSuccess: (()->Void)? = nil) {
+    func createOrder(tradePairId: String, side: String, type: String, price: String, quantity: Int, expiresAt: String, onSuccess: (()->Void)? = nil) {
         isCreateOrderLoading = true
         isCreateOrderError = nil
         
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                self.service.createOrder(bearerToken: token, tradePairId: tradePairId, side: side, type: type, price: price, quantity: quantity)
+                self.service.createOrder(bearerToken: token, tradePairId: tradePairId, side: side, type: type, price: price, quantity: quantity, expiresAt: expiresAt)
                     .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
