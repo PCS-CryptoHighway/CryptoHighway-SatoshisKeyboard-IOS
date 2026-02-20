@@ -14,6 +14,7 @@ class NewTerminalViewModel: ObservableObject {
     @Published var selectedTab: TerminalTab = .merchants
     @Published var numpadValue: String = "0"
     @Published var limitPriceText: String? = nil
+    @Published var limitExpiresAt: String? = nil
     @Published var isTrading: Bool = false
 
     // Sheet States
@@ -120,6 +121,7 @@ class NewTerminalViewModel: ObservableObject {
         baseUserItem = nil
         quoteUserItem = nil
         limitPriceText = nil
+        limitExpiresAt = nil
     }
 
     /// PriceSheet açıldığında varsayılan fiyatı hesaplar
@@ -222,12 +224,15 @@ class NewTerminalViewModel: ObservableObject {
             return
         }
 
+        let expiresAt = limitExpiresAt ?? "2099-12-31T23:59:59Z"
+
         marketplaceVM.createOrder(
             tradePairId: pair.id,
             side: side,
             type: "LIMIT",
             price: price,
-            quantity: qty
+            quantity: qty,
+            expiresAt: expiresAt
         ) {
             self.showOrderSuccessSheet = true
             userVM.getUserWallet(forceRefresh: true)
