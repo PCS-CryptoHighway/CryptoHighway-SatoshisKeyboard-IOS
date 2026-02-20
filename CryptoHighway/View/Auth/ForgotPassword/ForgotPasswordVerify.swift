@@ -22,24 +22,25 @@ struct ForgotPasswordVerify: View {
         .autoconnect()
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+        ZStack(alignment: .top) {
+            Color.colorTabBar
+                .ignoresSafeArea()
 
-                VStack {
-                    buttonContent
+            VStack {
+                buttonContent
 
-                    checkEmailContent
+                checkEmailContent
 
-                    otpInputSection
+                otpInputSection
+                
+                Spacer()
 
-                    continueButtonContent
-
-                    Spacer()
-                }
-                .padding(.horizontal, normalizeWidth(16))
             }
+            .safeAreaInset(edge: .bottom, content: {
+                continueButtonContent
+                    .padding(.bottom, normalizeHeight(16))
+            })
+            .padding(.horizontal, normalizeWidth(16))
         }
         .onReceive(ticker) { _ in
             guard !canResend, otpStatus != .success else { return }  // success'ta sayacı durdur
@@ -124,7 +125,7 @@ extension ForgotPasswordVerify {
         OTPInput(code: $code, status: $otpStatus) { _ in
 
         }
-        .padding(.top, normalizeHeight(56))
+        .padding(.top, normalizeHeight(28))
         .onChange(of: code) { _, newValue in
             if newValue.count == 4 && otpStatus != .success {
                 otpStatus = .none
@@ -135,53 +136,55 @@ extension ForgotPasswordVerify {
                 )
             }
         }
+        
+        Group {
+            if canResend {
+                // Sayaç bitti → "Didn't get a code? Resend"
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("Didn't get a code?")
+                        .font(.inter(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                    Button(action: resendCode) {
+                        Text("Resend")
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                    .buttonStyle(.plain)
+                }
+                .transition(.opacity)
+            } else {
+                // Sayaç çalışıyor → "Send code again" + timer
+                HStack(spacing: normalizeWidth(8)) {
+                    Text("Send code again")
+                        .font(.inter(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .opacity(0.6)
+
+                    Text(timeString(remainingSec))
+                        .font(.inter(normalize(13), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                }
+                .transition(.opacity)
+            }
+        }
+        .padding(.top, normalizeHeight(16))
+        .animation(.easeInOut, value: canResend)
     }
 
     @ViewBuilder
     private var continueButtonContent: some View {
-        if otpStatus == .success {
-            CustomButton(title: "Continue") {
-                // TODO: hesap oluşturma adımına geç
-                if let token = vm.resetToken {
-                    router.resetToken = token
-                }
-                router.pushResetPassword()
+        let isSuccess = otpStatus == .success
+        CustomButton(
+            title: "Kodu Doğrula",
+            bgColor: isSuccess ? Color(hex: "#00FFE6") : Color(hex: "20FFEA").opacity(0.1),
+            textColor: isSuccess ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
+        ) {
+            guard isSuccess else { return }
+            if let token = vm.resetToken {
+                router.resetToken = token
             }
-            .padding(.top, normalizeHeight(70))
-        } else {
-            Group {
-                if canResend {
-                    // Sayaç bitti → "Didn't get a code? Resend"
-                    HStack(spacing: normalizeWidth(6)) {
-                        Text("Didn't get a code?")
-                            .font(.dmSans(14, weight: .regular))
-                            .foregroundStyle(.colorTextDark)
-
-                        Button(action: resendCode) {
-                            Text("Resend")
-                                .font(.dmSans(14, weight: .semibold))
-                                .foregroundStyle(.colorPrimary1)
-                        }
-                        .buttonStyle(.plain)
-                    }
-                    .transition(.opacity)
-                } else {
-                    // Sayaç çalışıyor → "Send code again" + timer
-                    HStack(spacing: normalizeWidth(8)) {
-                        Text("Send code again")
-                            .font(.dmSans(14, weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
-                            .opacity(0.6)
-
-                        Text(timeString(remainingSec))
-                            .font(.dmSans(14))
-                            .foregroundStyle(.colorTextDark)
-                    }
-                    .transition(.opacity)
-                }
-            }
-            .padding(.top, normalizeHeight(70))
-            .animation(.easeInOut, value: canResend)
+            router.pushResetPassword()
         }
     }
 }

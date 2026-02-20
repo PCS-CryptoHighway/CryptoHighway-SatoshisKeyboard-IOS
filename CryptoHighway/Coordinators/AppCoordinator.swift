@@ -83,7 +83,7 @@ final class AppCoordinator: Coordinator {
                     }
 
                     self.startAuthFlow()
-                case .needsEmailVerify(let email):
+                case .needsEmailVerify( _):
                     // Email verification gerekiyor
                     self.isInInitialSignupFlow = false
                     self.startAuthFlow()

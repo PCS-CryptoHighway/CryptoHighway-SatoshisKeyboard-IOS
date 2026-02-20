@@ -10,80 +10,131 @@ import SwiftUI
 struct ResetPassword: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @Environment(\.dismiss) private var dismiss
-    
+
     @StateObject private var vm = AuthViewModel()
-    
+
     @State private var password: String = ""
     @State private var confirmPassword: String = ""
     @State private var error: Bool = false
-    @State private var confirmError: Bool = false
-    @State private var showSuccessSheet: Bool = false
-    
+
+    private func validate() {
+        // Show error only after user started typing confirmPassword
+        if !confirmPassword.isEmpty {
+            error = (confirmPassword != password)
+        } else {
+            error = false
+        }
+    }
+
+    var isButtonDisabled: Bool {
+        error || password.isEmpty || confirmPassword.isEmpty
+    }
+
     var body: some View {
-        GeometryReader{ geo in
-            ZStack{
-                Color.colorTabBar
-                    .ignoresSafeArea()
+        ZStack(alignment: .top) {
+            Color.colorTabBar
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+
+                Arrow_Header(title: "Yeni şifrenizi belirleyin") {
+                    router.pop()
+                }
+
+                HStack {
+                    Text(
+                        "Your new password must be different from previous used password."
+                    )
+                    .font(.inter(normalize(13), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .multilineTextAlignment(.leading)
+                    Spacer()
+                }
+                .padding(.top, normalizeHeight(13))
+
+                CustomPasswordInput(
+                    password: $password,
+                    placeholder: "New Password",
+                    leftIconName: "LockKey",
+                    error: error
+                )
+                .padding(.top, normalizeHeight(28))
+
+                CustomPasswordInput(
+                    password: $confirmPassword,
+                    placeholder: "Confirm New Password",
+                    leftIconName: "LockKey",
+                    error: error
+                )
+                .padding(.top, normalizeHeight(16))
                 
-                VStack(spacing: 0){
-                    
-                    ArrowLeft {
-                        dismiss()
-                    }
-                    
-                    HStack{
-                        Text("Reset Password")
-                            .font(.dmSans( normalize(24), weight: .bold))
-                            .foregroundColor(.colorTextDark)
+                if error {
+                    HStack {
+                        Text("Passwords do not match")
+                            .font(.inter(normalize(12), weight: .regular))
+                            .foregroundStyle(.colorError)
+
                         Spacer()
                     }
-                    .padding(.top, normalizeHeight(36))
-                    
-                    HStack{
-                        Text("Your new password must be different from previous used password.")
-                            .font(.system(size: normalize(14), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                    }
-                    .padding(.top, normalizeHeight(13))
-                    
-                    CustomPasswordInput(password: $password, placeholder: "New Password", leftIconName: "LockKey", error: error)
-                        .padding(.top, normalizeHeight(47))
-                    
-                    CustomPasswordInput(password: $confirmPassword, placeholder: "Confirm New Password", leftIconName: "LockKey", error: confirmError)
-                        .padding(.top, normalizeHeight(16))
-                    
-                    Text("Use 8 or more characters with a mix of letters, numbers, and symbols.")
-                        .font(.dmSans(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.top, normalizeHeight(18))
-                    
-                    CustomButton(title: "Reset Password") {
-                        vm.resetPassword(password: password, email: router.forgotEmail, resetToken: router.resetToken) {
-                            showSuccessSheet = true
+                }
+
+                ///öneriler
+                VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                    Text("Suggestions")
+
+                    Text(
+                        "1. Mix numbers, texts and symbols in your password."
+                    )
+
+                    Text(
+                        "2. We recommend that you do not use data such as date of birth, name-surname."
+                    )
+                }
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.vertical, normalizeHeight(16))
+                .padding(.horizontal, normalizeWidth(16))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .stroke(.colorTextDark.opacity(0.02), lineWidth: 2)
+                        .foregroundStyle(.clear)
+                )
+                .padding(.top, normalizeHeight(16))
+
+                Spacer()
+
+            }
+            .safeAreaInset(
+                edge: .bottom,
+                content: {
+                    CustomButton(
+                        title: "Reset Password",
+                        bgColor: isButtonDisabled
+                            ? Color(hex: "20FFEA").opacity(0.1)
+                            : Color(hex: "#00FFE6"),
+                        textColor: isButtonDisabled
+                            ? .colorTextDark.opacity(0.4)
+                            : Color(hex: "#002420")
+                    ) {
+                        vm.resetPassword(
+                            password: password,
+                            email: router.forgotEmail,
+                            resetToken: router.resetToken
+                        ) {
+                            router.pushResetPasswordSuccess()
                         }
                     }
-                    .padding(.top, normalizeHeight(32))
-                    
-                    FooterButton(firstText: "Already have an account?", secondText: "Sign In") {
-                        router.pushSignIn()
-                    }
-                    .padding(.top, normalizeHeight(260))
+                    .padding(.bottom, normalizeHeight(16))
                 }
-                .padding(.horizontal, normalizeWidth(16))
-            }
-            .onTapGesture {
-                hideKeyboard()
-            }
-            .sheet(isPresented: $showSuccessSheet, onDismiss: {
-                showSuccessSheet = false
-                router.returnToSignIn()
-            }) {
-                CustomSheetView(imageName: "passwordChanged", firstText: "Password Changed", secondText: "Your password has been changed successfully", imageHeight: 190, imageWidth: 145) {
-                    showSuccessSheet = false
-                }
-            }
-       
+            )
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .onTapGesture {
+            hideKeyboard()
+        }
+        .onChange(of: confirmPassword) { _, _ in
+            validate()
         }
     }
 }

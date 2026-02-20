@@ -88,7 +88,8 @@
 //Forgot Password View
 "Email address" = "Email address";
 "Forgot Password?" = "Forgot Password?";
-"Don’t worry! It happens. Please enter the email associated with your account." = "Don’t worry! It happens. Please enter the email associated with your account.";
+"Forgot Password" = "Forgot password";
+"You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address." = "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address.";
 "Send Code" = "Send Code";
 "Check your email" = "Check your email";
 
@@ -104,6 +105,12 @@
 "Use 8 or more characters with a mix of letters, numbers, and symbols." = "Use 8 or more characters with a mix of letters, numbers, and symbols.";
 "Password Changed" = "Password Changed";
 "Your password has been changed successfully" = "Your password has been changed successfully";
+"Suggestions" = "Suggestions";
+"1. Mix numbers, texts and symbols in your password." = "1. Mix numbers, texts and symbols in your password.";
+"2. We recommend that you do not use data such as date of birth, name-surname." = "2. We recommend that you do not use data such as date of birth, name-surname.";
+
+//Reset Password Success View
+"Your Password Has Been\nSuccessfully Changed" = "Your Password Has Been\nSuccessfully Changed";
 
 //Connect Solana Wallet View
 "Connect your Solana wallet" = "Connect your Solana wallet";
