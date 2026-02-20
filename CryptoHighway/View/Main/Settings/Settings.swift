@@ -57,7 +57,7 @@ struct Settings: View {
                     showNotificationsSheet = false
                 }
             }
-            .sheet(isPresented: $showUpdatePasswordSheet) {
+            .fullScreenCover(isPresented: $showUpdatePasswordSheet) {
                 UpdatePasswordSheet()
             }
             .sheet(isPresented: $showAppVersion) {
@@ -79,6 +79,7 @@ struct Settings: View {
         .environmentObject(SignalViewModel())
         .environmentObject(AuthViewModel())
         .environmentObject(AppInfoViewModel())
+        .environmentObject(RealTimeViewModel())
 }
 
 extension Settings {

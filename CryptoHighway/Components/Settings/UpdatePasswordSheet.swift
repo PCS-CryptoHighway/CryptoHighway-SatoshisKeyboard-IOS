@@ -18,57 +18,64 @@ struct UpdatePasswordSheet: View {
     @State private var isLoading: Bool = false
     @State private var apiErrorMessage: String?
     @State private var showSuccessAlert: Bool = false
+    @State private var showErrorAlert: Bool = false
     @State private var passwordMismatchError: Bool = false
 
     var body: some View {
-        ZStack {
-            Color.colorSurfaceDark2.ignoresSafeArea()
+        VStack(spacing: 0) {
+            Arrow_Header(title: "Change Your Password") {
+                dismiss()
+            }
+            .padding(.top, normalizeHeight(12))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(Color.colorTabBar)
 
-            VStack(spacing: 0) {
-                Text("Change Password")
-                    .font(.dmSans(normalize(24), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.top, normalizeHeight(32))
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    HStack {
+                        Text("Mevcut Şifreniz")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Spacer()
+                    }
+                    .padding(.top, normalizeHeight(28))
+                    CustomPasswordInput(
+                        password: $currentPassword,
+                        placeholder: "Current Password",
+                        leftIconName: "password"
+                    )
+                    .padding(.top, normalizeHeight(12))
 
-                Text(
-                    "Enter your current password and choose a new one to update your account security."
-                )
-                .font(.dmSans(normalize(16), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark)
-                .multilineTextAlignment(.center)
-                .padding(.top, normalizeHeight(16))
+                    HStack {
+                        Text("Yeni Şifreniz")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Spacer()
+                    }
+                    .padding(.top, normalizeHeight(16))
+                    CustomPasswordInput(
+                        password: $newPassword,
+                        placeholder: "New Password",
+                        leftIconName: "password",
+                        error: passwordMismatchError
+                    )
+                    .padding(.top, normalizeHeight(12))
 
-                if let apiError = apiErrorMessage {
-                    Text(apiError)
-                        .font(.dmSans(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorError)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, normalizeHeight(16))
-                }
+                    HStack {
+                        Text("Yeni Şifreniz (Tekrar)")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Spacer()
+                    }
+                    .padding(.top, normalizeHeight(16))
+                    CustomPasswordInput(
+                        password: $confirmPassword,
+                        placeholder: "Confirm New Password",
+                        leftIconName: "password",
+                        error: passwordMismatchError
+                    )
+                    .padding(.top, normalizeHeight(12))
 
-                CustomPasswordInput(
-                    password: $currentPassword,
-                    placeholder: "Current Password"
-                )
-                .padding(.top, normalizeHeight(32))
-
-                CustomPasswordInput(
-                    password: $newPassword,
-                    placeholder: "New Password",
-                    leftIconName: "LockKey",
-                    error: passwordMismatchError
-                )
-                .padding(.top, normalizeHeight(16))
-
-                CustomPasswordInput(
-                    password: $confirmPassword,
-                    placeholder: "Confirm New Password",
-                    leftIconName: "LockKey",
-                    error: passwordMismatchError
-                )
-                .padding(.top, normalizeHeight(16))
-
-                if passwordMismatchError {
                     HStack {
                         Text("Passwords do not match")
                             .font(.dmSans(normalize(12), weight: .regular))
@@ -76,45 +83,59 @@ struct UpdatePasswordSheet: View {
                         Spacer()
                     }
                     .padding(.top, normalizeHeight(8))
-                }
+                    .opacity(passwordMismatchError ? 1 : 0)
 
-                HStack(alignment: .top) {
-                    Image(systemName: "info.circle")
-                        .resizable()
-                        .frame(
-                            width: normalizeWidth(13),
-                            height: normalizeWidth(13)
+                    ///öneriler
+                    VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                        Text("Suggestions")
+
+                        Text(
+                            "1. Mix numbers, texts and symbols in your password."
                         )
-                        .foregroundStyle(.colorTextDark)
-                    Text(
-                        "Use at least 8 characters. A mix of letters and numbers works best"
-                    )
-                    .font(.dmSans(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
-                }
-                .padding(.top, normalizeHeight(22))
 
-                if isLoading {
-                    ProgressView()
-                        .tint(.colorPrimary1)
-                        .padding(.top, normalizeHeight(16))
-                } else {
-                    CustomButton(
-                        title: "Update Password",
-                        bgColor: .colorPrimary1,
-                        textColor: .colorBackgroundDark
-                    ) {
-                        performUpdate()
+                        Text(
+                            "2. We recommend that you do not use data such as date of birth, name-surname."
+                        )
                     }
+                    .font(.inter(normalize(13), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.vertical, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(16))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .stroke(.colorTextDark.opacity(0.02), lineWidth: 2)
+                            .foregroundStyle(.clear)
+                    )
                     .padding(.top, normalizeHeight(16))
-                    .opacity(isButtonDisabled ? 0.5 : 1.0)
-                    .disabled(isButtonDisabled)
                 }
-
-                Spacer()
+                .padding(.horizontal, normalizeWidth(16))
             }
-            .padding(.horizontal, normalizeWidth(16))
+            .scrollDismissesKeyboard(.interactively)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(Color.colorTabBar)
+
+            if isLoading {
+                ProgressView()
+                    .padding(.vertical, normalizeHeight(16))
+            } else {
+                CustomButton(
+                    title: "Change Your Password",
+                    bgColor: isButtonDisabled
+                        ? Color(hex: "20FFEA").opacity(0.1)
+                        : Color(hex: "#00FFE6"),
+                    textColor: isButtonDisabled
+                        ? .colorTextDark.opacity(0.4)
+                        : Color(hex: "#002420")
+                ) {
+                    performUpdate()
+                }
+                .disabled(isButtonDisabled)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.bottom, normalizeHeight(16))
+            }
         }
+        .background(Color.colorTabBar.ignoresSafeArea())
         .presentationDragIndicator(.visible)
         .alert("Success", isPresented: $showSuccessAlert) {
             Button("OK") {
@@ -122,6 +143,13 @@ struct UpdatePasswordSheet: View {
             }
         } message: {
             Text("Your password has been successfully updated.")
+        }
+        .alert("Şifre Değiştirilemedi", isPresented: $showErrorAlert) {
+            Button("Tamam", role: .cancel) {
+                dismiss()
+            }
+        } message: {
+            Text(apiErrorMessage ?? "Bir hata oluştu. Lütfen tekrar deneyin.")
         }
         .onTapGesture {
             hideKeyboard()
@@ -163,18 +191,9 @@ struct UpdatePasswordSheet: View {
                 showSuccessAlert = true
             case .failure(let error):
                 apiErrorMessage = error.localizedDescription
+                showErrorAlert = true
             }
         }
-    }
-
-    // Klavye kapatma yardımcısı
-    private func hideKeyboard() {
-        UIApplication.shared.sendAction(
-            #selector(UIResponder.resignFirstResponder),
-            to: nil,
-            from: nil,
-            for: nil
-        )
     }
 }
 
