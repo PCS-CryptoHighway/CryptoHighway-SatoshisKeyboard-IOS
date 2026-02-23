@@ -94,6 +94,29 @@ struct TerminalCashCardInfo: View {
                         )
                         .font(.inter(12, weight: .regular))
                         .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
+                        
+                        Spacer()
+                        
+                        HStack{
+                            Image("flame")
+                                .resizable()
+                                .frame(width: normalizeWidth(12), height: normalizeWidth(12))
+                            Text("Gasless")
+                                .font(.inter(normalize(12), weight: .semibold))
+                                .foregroundStyle(Color(hex: "7CCF00"))
+                        }
+                        .padding(.vertical, normalizeHeight(4))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(Color(hex: "7CCF00").opacity(0.2))
+                        )
+                        
+                        Image("CaretRight")
+                            .resizable()
+                            .frame(width: normalizeWidth(12), height: normalizeWidth(12))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .padding(.leading, normalizeWidth(8))
                     }
                 }
             }
