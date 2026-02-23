@@ -1,0 +1,107 @@
+//
+//  ChooseLanguageView.swift
+//  CryptoHighway
+//
+//  Created by Mahmut Özkan on 23.02.2026.
+//
+
+import SwiftUI
+
+struct ChooseLanguageView: View {
+    @Environment(\.dismiss) var dismiss
+    @AppStorage("app_language") var currentLanguage: String = "en"
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.colorTabBar.ignoresSafeArea()
+            VStack(spacing: 0) {
+                Arrow_Header(title: "Change Language") {
+                    dismiss()
+                }
+
+                ScrollView(showsIndicators: false) {
+                    ChooseLanguageItem(
+                        flagName: "tr-flag",
+                        title: "Türkçe",
+                        description: "Turkish",
+                        isSelected: currentLanguage == "tr"
+                    ) {
+                        LanguageManager.shared.setLanguage("tr")
+                    }
+                    ChooseLanguageItem(
+                        flagName: "en-flag",
+                        title: "English",
+                        description: "English",
+                        isSelected: currentLanguage == "en"
+                    ) {
+                        LanguageManager.shared.setLanguage("en")
+                    }
+                }
+                .padding(.top, normalizeHeight(24))
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+}
+
+#Preview {
+    ChooseLanguageView()
+}
+
+struct ChooseLanguageItem: View {
+    var flagName: String
+    var title: String
+    var description: String
+    var isSelected: Bool = false
+    var action: () -> Void = {}
+    var body: some View {
+        HStack(alignment: .top) {
+            Image(flagName)
+                .resizable()
+                .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+
+            VStack {
+                HStack {
+                    VStack(alignment: .leading) {
+                        Text(title)
+                            .font(.inter(normalize(16), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+
+                        Text(description)
+                            .font(.inter(normalize(13), weight: .regular))
+                            .foregroundStyle(Color(hex: "#8C8C8C"))
+                    }
+                    .padding(.leading, normalizeWidth(20))
+
+                    Spacer()
+
+                    Button {
+                        hapticFeedback()
+                        action()
+                    } label: {
+                        if isSelected {
+                            Image("checkGreen")
+                                .resizable()
+                                .frame(
+                                    width: normalizeWidth(24),
+                                    height: normalizeWidth(24)
+                                )
+                        } else {
+                            Circle()
+                                .frame(
+                                    width: normalizeWidth(24),
+                                    height: normalizeWidth(24)
+                                )
+                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                        }
+                    }
+                }
+
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .padding(.vertical, normalizeHeight(20))
+            }
+
+        }
+    }
+}
