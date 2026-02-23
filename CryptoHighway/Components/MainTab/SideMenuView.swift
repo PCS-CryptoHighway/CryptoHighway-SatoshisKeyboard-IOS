@@ -132,25 +132,15 @@ struct SideMenuView: View {
                             isLocked: true,
                             action: {}
                         )
-
-                        // Bottom Action Buttons
-                        bottomActionButtons
-                            .padding(.bottom, normalizeHeight(50))
-
                         Spacer()
                     }
+                    .safeAreaInset(edge: .bottom, content: {
+                        bottomActionButtons
+                            .padding(.bottom, normalizeHeight(10))
+                    })
                     .frame(width: normalizeWidth(314))
                     .frame(maxHeight: .infinity)
                     .background(Color(hex: "031822"))
-                    .clipShape(
-                        .rect(
-                            topLeadingRadius: 0,
-                            bottomLeadingRadius: 0,
-                            bottomTrailingRadius: normalize(20),
-                            topTrailingRadius: normalize(20)
-                        )
-                    )
-                    .ignoresSafeArea()
                     .offset(x: dragOffset)
                     .simultaneousGesture(
                         DragGesture()
@@ -257,7 +247,7 @@ struct SideMenuView: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.bottom, normalizeHeight(10))
-        .padding(.top, normalizeHeight(70))
+//        .padding(.top, normalizeHeight(60))
         .onTapGesture {
             handleAction {
                 router.pushProfile(context: activePage)
@@ -327,26 +317,25 @@ struct MenuRowButton: View {
                 Image(icon)
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(Color(hex: "6B7C80"))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
                     .frame(
                         width: normalizeWidth(24),
                         height: normalizeWidth(24)
                     )
 
                 Text(title)
-                    .font(.inter(normalize(15), weight: .bold))
-                    .foregroundStyle(Color(hex: "B9C7C7"))
+                    .font(.inter(normalize(20), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
 
                 if isLocked {
-                    Spacer()
-
-                    Image("LockKey")
-                        .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(Color(hex: "6B7C80"))
-                        .frame(
-                            width: normalizeWidth(20),
-                            height: normalizeWidth(20)
+                    Text("Coming Soon")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(Color(hex: "#00FFE6"))
+                        .padding(.vertical, normalizeHeight(4))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(Color(hex: "20FFEA").opacity(0.2))
                         )
                 }
             }
