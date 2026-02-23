@@ -13,14 +13,14 @@ struct Settings: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var appInfoVM: AppInfoViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
-    
+
     @State private var showChangeLanguageSheet: Bool = false
     @State private var showNotificationsSheet: Bool = false
     @State private var showUpdatePasswordSheet: Bool = false
     @State private var showAppVersion: Bool = false
     @State private var showPrivacyPolicySheet: Bool = false
     @State private var showTermsSheet: Bool = false
-    
+
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -29,28 +29,21 @@ struct Settings: View {
 
                 settingsContent(geo: geo)
             }
-            .listenToLiveEquity(using: userVM)
-            .sheet(isPresented: $showChangeLanguageSheet) {
-                DeleteItemSheet(
-                    title: "Change Language",
-                    description:
-                        "You can change the language to English or Turkish.",
-                    buttonColors: [.colorSurfaceDark4, .colorSurfaceDark4],
-                    cancelButtonName: "Turkish",
-                    cancelAction: {
-                        //MARK: Turkish Selection
-                        showChangeLanguageSheet = false
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                            LanguageManager.shared.setLanguage("tr")
-                        }
-                    },
-                    actionButtonName: "English"
-                ) {
-                    //MARK: English Selection
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                        LanguageManager.shared.setLanguage("en")
+            .safeAreaInset(
+                edge: .bottom,
+                content: {
+                    HStack {
+                        Text("Version \(appInfoVM.localAppVersion)")
+                        Text("All Right Reserved")
                     }
+                    .font(.inter(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .padding(.bottom, normalizeHeight(16))
                 }
+            )
+            .listenToLiveEquity(using: userVM)
+            .fullScreenCover(isPresented: $showChangeLanguageSheet) {
+                ChooseLanguageView()
             }
             .sheet(isPresented: $showNotificationsSheet) {
                 NotificationsSettingsSheet {
@@ -85,90 +78,140 @@ struct Settings: View {
 extension Settings {
     private func settingsContent(geo: GeometryProxy) -> some View {
         VStack(spacing: 0) {
-            popNavigate()
 
-            ScoreHeading()
+            Arrow_Header(title: "Ayarlar") {
+                router.pop()
+            }
 
             ScrollView(showsIndicators: false) {
                 SettingsSectionTitle(title: "General")
 
-                SettingsSectionItem(title: "Notifications") {
-                    showNotificationsSheet = true
-                }
-
-                SettingsSectionItem(
-                    title: "Language",
-                    subtitle: currentLanguage == "tr"
-                        ? "Türkçe" : "English"
-                ) {
-                    showChangeLanguageSheet = true
+                SettingsSectionCard {
+                    SettingsSectionRow(title: "Notifications") {
+                        showNotificationsSheet = true
+                    }
+                    SettingsDivider()
+                    SettingsSectionRow(
+                        title: "Language",
+                        subtitle: currentLanguage == "tr" ? "Türkçe" : "English"
+                    ) {
+                        showChangeLanguageSheet = true
+                    }
                 }
 
                 SettingsSectionTitle(title: "Account & Security")
                     .padding(.top, normalizeHeight(16))
 
-                SettingsSectionItem(title: "Change Password") {
-                    showUpdatePasswordSheet = true
+                SettingsSectionCard {
+                    SettingsSectionRow(title: "Change Password") {
+                        showUpdatePasswordSheet = true
+                    }
                 }
 
                 SettingsSectionTitle(title: "Legal & Policies")
                     .padding(.top, normalizeHeight(16))
 
-                SettingsSectionItem(title: "Privacy Policy"){
-                    showPrivacyPolicySheet = true
-                }
-                SettingsSectionItem(title: "Terms of Use"){
-                    showTermsSheet = true
+                SettingsSectionCard {
+                    SettingsSectionRow(title: "Privacy Policy") {
+                        showPrivacyPolicySheet = true
+                    }
+                    SettingsDivider()
+                    SettingsSectionRow(title: "Terms of Use") {
+                        showTermsSheet = true
+                    }
                 }
 
                 SettingsSectionTitle(title: "About")
                     .padding(.top, normalizeHeight(16))
 
-                SettingsSectionItem(title: "App Version") {
-                    appInfoVM.getAppInfo {
-                        showAppVersion = true
+                SettingsSectionCard {
+
+                    Button {
+                        //
+                    } label: {
+                        HStack {
+                            Text("Contact Us")
+                                .font(.inter(normalize(15), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+
+                            Spacer()
+
+                            Text(verbatim: "info@cryptohigway.com")
+                                .font(.inter(normalize(13), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                        }
+                    }
+
+                    SettingsDivider()
+                    SettingsSectionRow(title: "Check for Updates") {
+                        //App Store
                     }
                 }
-                SettingsSectionItem(title: "Check for Updates")
-                    .padding(.bottom, normalizeHeight(12))
-
             }
-            .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(22))
 
             Spacer()
         }
+        .padding(.horizontal, normalizeWidth(20))
     }
-    
-    private func popNavigate()-> some View {
-        HStack {
-            Button {
-                //MARK: Pop Navigate
-                router.pop()
-            } label: {
-                Image("ArrowLeft")
-                    .resizable()
-                    .renderingMode(.template)
-                    .frame(
-                        width: normalizeWidth(24),
-                        height: normalizeWidth(24)
-                    )
-                    .foregroundStyle(.colorTextDark)
+
+    struct SettingsSectionCard<Content: View>: View {
+        @ViewBuilder var content: () -> Content
+
+        var body: some View {
+            VStack(spacing: normalizeHeight(16)) {
+                content()
             }
-
-            Text("Settings")
-                .font(.dmSans(normalize(22), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-
-            Spacer()
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(20))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(24))
+                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+            )
         }
-        .padding(.horizontal, normalizeWidth(16))
-        .padding(.bottom, normalizeHeight(12))
-        .overlay(alignment: .bottom) {
+    }
+
+    struct SettingsSectionRow: View {
+        var title: String
+        var subtitle: String? = nil
+        var action: () -> Void = {}
+
+        var body: some View {
+            Button(action: {
+                hapticFeedback()
+                action()
+            }) {
+                HStack {
+                    Text(LocalizedStringKey(title))
+                        .font(.inter(normalize(15), weight: .semibold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Spacer()
+
+                    if let subtitle {
+                        Text(subtitle)
+                            .font(.inter(normalize(13), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                    }
+
+                    Image("CaretRight")
+                        .resizable()
+                        .frame(
+                            width: normalizeWidth(12),
+                            height: normalizeWidth(12)
+                        )
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+
+                }
+            }
+        }
+    }
+
+    struct SettingsDivider: View {
+        var body: some View {
             Rectangle()
-                .frame(height: normalizeHeight(1))
-                .foregroundStyle(.colorSurfaceDark)
+                .frame(height: 1)
+                .foregroundStyle(.colorTextDark.opacity(0.05))
         }
-        .padding(.top, normalizeHeight(12))
     }
 }

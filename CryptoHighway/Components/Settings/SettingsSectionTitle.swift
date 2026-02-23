@@ -12,8 +12,8 @@ struct SettingsSectionTitle: View {
     var body: some View {
         HStack{
             Text(LocalizedStringKey(title))
-                .font(.dmSans(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
             Spacer()
         }
     }
