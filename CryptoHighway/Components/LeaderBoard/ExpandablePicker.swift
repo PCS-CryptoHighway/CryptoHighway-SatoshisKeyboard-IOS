@@ -14,104 +14,119 @@ struct PickerOption: Identifiable {
 }
 
 struct ExpandablePicker: View {
-    // --- DIŞARIDAN ALINACAK DEĞERLER ---
     let title: String
-    let iconName: String
-    @Binding var iconVisibility: Bool
     let options: [PickerOption]
-    
-    // --- İÇ STATE ---
-    // Genişleme durumunu component kendi içinde tutuyor
+
     @State private var isExpanded: Bool = false
-    
+    @State private var selectedOptionId: UUID? = nil
+    @State private var buttonMaxY: CGFloat = 0
+
     var body: some View {
-        VStack {
-            
-            HStack(spacing: normalizeWidth(8)) {
-                if iconVisibility {
-                    Image(iconName)
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                        .foregroundColor(.colorTextMutedDark2)
+        HStack(spacing: normalizeWidth(8)) {
+
+            Text(title)
+                .font(.dmSans(normalize(14), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Spacer(minLength: 0)
+
+            Button {
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isExpanded.toggle()
                 }
-                
-                Text(title)
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                
-                Spacer(minLength: 0)
-                
-                Button {
-                    withAnimation(.linear) {
-                        isExpanded.toggle()
-                    }
-                } label: {
-                    Image("CaretDown")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                        .foregroundColor(.colorTextMutedDark2)
-                        .rotationEffect(.degrees(isExpanded ? -180 : 0))
-                }
+            } label: {
+                Image("CaretDown")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(20), height: normalizeWidth(20))
+                    .foregroundColor(.colorTextDark.opacity(0.4))
+                    .rotationEffect(.degrees(isExpanded ? -180 : 0))
             }
-            
-            if isExpanded {
-                
-                ForEach(options) { option in
-                    Button {
-                        
-                        option.action()
-                        withAnimation { isExpanded = false }
-                    } label: {
-                        HStack {
-                            Text(option.title)
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                            Spacer()
-                        }
-                        .frame(maxWidth: .infinity)
-                        .padding(.bottom, normalizeHeight(2))
-                        .overlay(alignment: .bottom){
-                            Rectangle()
-                                .frame(height: 1)
-                                .foregroundStyle(.colorSurfaceDark)
-                        }
+            .background(
+                GeometryReader { geo in
+                    Color.clear.onAppear {
+                        buttonMaxY = geo.frame(in: .named("expandablePickerCoord")).maxY
                     }
-                    .padding(.horizontal, normalizeHeight(8))
                 }
-            }
+            )
         }
-        .padding(.vertical, normalizeHeight(8))
-        .padding(.horizontal, normalizeHeight(8))
-        .frame(maxWidth: normalizeWidth(153))
-        .background(Color.colorSurfaceDark2)
-        .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeHeight(16))
+        .frame(maxWidth: normalizeWidth(170))
+        .background(Color.colorTextDark.opacity(0.05))
+        .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
         .shadow(
             color: .black.opacity(0.35),
             radius: isExpanded ? 4 : 0,
             x: 0, y: isExpanded ? 4 : 0
         )
+        .coordinateSpace(name: "expandablePickerCoord")
+        .overlay(alignment: .topTrailing) {
+            if isExpanded {
+                pickerListView
+                    .padding(.top, buttonMaxY + 4)
+                    .transition(
+                        .opacity.combined(
+                            with: .scale(scale: 0.95, anchor: .topTrailing)
+                        )
+                    )
+            }
+        }
+    }
+
+    @ViewBuilder
+    private var pickerListView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedOptionId = option.id
+                        option.action()
+                        isExpanded = false
+                    }
+                } label: {
+                    Text(option.title)
+                        .font(.inter(normalize(15), weight: .medium))
+                        .foregroundStyle(
+                            selectedOptionId == option.id
+                                ? Color(hex: "#20FFEA")
+                                : .colorTextDark
+                        )
+                        .padding(.vertical, normalizeHeight(12))
+                        .padding(.horizontal, normalizeWidth(16))
+                }
+
+                if index < options.count - 1 {
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                }
+            }
+        }
+        .fixedSize()
+        .background(
+            RoundedRectangle(cornerRadius: normalize(20))
+                .foregroundStyle(Color(hex: "#072736"))
+        )
     }
 }
 
 #Preview {
-    @Previewable @State var iconVisibility = false
     var pickerOptions: [PickerOption] {
         [
             .init(title: "Daily", action: {
                 print("Daily seçildi!")
-                // Buraya Daily için yapılacak işlemi yazın
             }),
             .init(title: "Weekly", action: {
                 print("Weekly seçildi!")
-                // Buraya Weekly için yapılacak işlemi yazın
             }),
             .init(title: "Monthly", action: {
                 print("Monthly seçildi!")
-                // Buraya Monthly için yapılacak işlemi yazın
             })
         ]
     }
-    ExpandablePicker(title: "Select Range", iconName: "Calendar", iconVisibility: $iconVisibility, options: pickerOptions)
+    ZStack {
+        Color.colorTabBar.ignoresSafeArea()
+        ExpandablePicker(title: "Select Range", options: pickerOptions)
+    }
 }

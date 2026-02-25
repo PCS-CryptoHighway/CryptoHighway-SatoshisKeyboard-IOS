@@ -18,19 +18,19 @@ struct LeaderBoardListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Rank").font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark)
+                Text("Rank").font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                
+                Text("Username").font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .padding(.leading, normalizeWidth(44))
                 Spacer()
-                Text("Username").font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark)
-                Spacer()
-                Text("Score").font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark)
+                Text("Score").font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
             }
             .padding(.top, normalizeHeight(20))
             .padding(.bottom, normalizeHeight(10))
-            .padding(.leading, normalizeWidth(40))
-            .padding(.trailing, normalizeWidth(35))
+            .padding(.horizontal, normalizeWidth(36))
 
             ScrollView(showsIndicators: false) {
                 LazyVStack(spacing: 0) {
@@ -57,7 +57,10 @@ struct LeaderBoardListView: View {
                     }
                 }
             }
-            .background(Color.colorSurfaceDark2)
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+            )
             .padding(.bottom, normalizeHeight(35))
             .padding(.horizontal, normalizeWidth(16))
         }

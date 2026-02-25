@@ -105,39 +105,18 @@ struct LeaderBoardFilterBar: View {
     }
 
     var body: some View {
-        HStack(alignment: .top) {
+        HStack(alignment: .top, spacing: normalizeWidth(12)) {
             ExpandablePicker(
                 title: module == .wallet ? "All Times" : period.rawValue,
-                iconName: "Calendar",
-                iconVisibility: $silkroadIconVisibility,
                 options: periodOptions
             )
             .disabled(module == .wallet)
 
             ExpandablePicker(
                 title: module.rawValue,
-                iconName: "DiamondsFour",
-                iconVisibility: $cryptoIconVisibility,
                 options: sourceIsCrypto
                     ? cryptoModuleOptions : silkroadModuleOptions
             )
-
-            Spacer()
-
-            Image(sourceIsCrypto ? "cryptohighway" : "CaretDownFill")
-                .resizable()
-                .renderingMode(.template)
-                .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                .foregroundStyle(.colorTextMutedDark2)
-                .padding(.vertical, normalizeHeight(7))
-                .padding(.horizontal, normalizeWidth(12))
-                .overlay(alignment: .bottom) {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(
-                            sourceIsCrypto ? .colorPrimary2 : .colorPrimary1
-                        )
-                }
         }
         .padding(.top, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
