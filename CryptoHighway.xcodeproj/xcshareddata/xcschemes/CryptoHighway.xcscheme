@@ -15,6 +15,20 @@
             buildForAnalyzing = "YES">
             <BuildableReference
                BuildableIdentifier = "primary"
+               BlueprintIdentifier = "9D25AB9C213FB47800354C27"
+               BuildableName = "UnityFramework.framework"
+               BlueprintName = "UnityFramework"
+               ReferencedContainer = "container:Unity-iOS-Export/Unity-iPhone.xcodeproj">
+            </BuildableReference>
+         </BuildActionEntry>
+         <BuildActionEntry
+            buildForTesting = "YES"
+            buildForRunning = "YES"
+            buildForProfiling = "YES"
+            buildForArchiving = "YES"
+            buildForAnalyzing = "YES">
+            <BuildableReference
+               BuildableIdentifier = "primary"
                BlueprintIdentifier = "04D2A6192E5F1B1D005DC4EF"
                BuildableName = "CryptoHighway.app"
                BlueprintName = "CryptoHighway"

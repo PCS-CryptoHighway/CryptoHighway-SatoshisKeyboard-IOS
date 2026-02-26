@@ -16,6 +16,9 @@
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
+		04799BDB2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework in Frameworks */ = {isa = PBXBuildFile; fileRef = 04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */; };
+		04799BDC2F4EB9B600FF8832 /* CryptoHighway/UnityFramework.xcframework in Embed Frameworks */ = {isa = PBXBuildFile; fileRef = 04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		04799BDE2F4EBA7C00FF8832 /* Data in Resources */ = {isa = PBXBuildFile; fileRef = 04799BDD2F4EBA7C00FF8832 /* Data */; };
 		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
 /* End PBXBuildFile section */
@@ -27,6 +30,7 @@
 			dstPath = "";
 			dstSubfolderSpec = 10;
 			files = (
+				04799BDC2F4EB9B600FF8832 /* CryptoHighway/UnityFramework.xcframework in Embed Frameworks */,
 			);
 			name = "Embed Frameworks";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -35,6 +39,8 @@
 
 /* Begin PBXFileReference section */
 		041E1E822F18C0A70000ADA6 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
+		04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = CryptoHighway/UnityFramework.xcframework; sourceTree = SOURCE_ROOT; };
+		04799BDD2F4EBA7C00FF8832 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = "Unity-iOS-Export/Data"; sourceTree = SOURCE_ROOT; };
 		04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptoHighway.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -75,6 +81,7 @@
 				044341552E60931B00E8549E /* FirebaseStorage in Frameworks */,
 				041FE73F2ED4894200B379DB /* GoogleSignIn in Frameworks */,
 				041E1E832F18C0A80000ADA6 /* StoreKit.framework in Frameworks */,
+				04799BDB2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -84,6 +91,7 @@
 		04D2A6112E5F1B1D005DC4EF = {
 			isa = PBXGroup;
 			children = (
+				04799BDD2F4EBA7C00FF8832 /* Data */,
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
 				04D9DF6C2E9906F600D7210A /* Frameworks */,
 				04D2A61B2E5F1B1D005DC4EF /* Products */,
@@ -101,6 +109,7 @@
 		04D9DF6C2E9906F600D7210A /* Frameworks */ = {
 			isa = PBXGroup;
 			children = (
+				04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */,
 				041E1E822F18C0A70000ADA6 /* StoreKit.framework */,
 			);
 			name = Frameworks;
@@ -191,6 +200,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				04799BDE2F4EBA7C00FF8832 /* Data in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -217,6 +227,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = CB27R6K37R;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
+					"$(PROJECT_DIR)/CryptoHighway",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -231,10 +245,12 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CryptoHighway/CryptoHighway-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};
@@ -250,6 +266,10 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = CB27R6K37R;
+				FRAMEWORK_SEARCH_PATHS = (
+					"$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
+					"$(PROJECT_DIR)/CryptoHighway",
+				);
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CryptoHighway/Info.plist;
 				INFOPLIST_KEY_ITSAppUsesNonExemptEncryption = NO;
@@ -264,10 +284,12 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
+				OTHER_LDFLAGS = "";
 				PRODUCT_BUNDLE_IDENTIFIER = com.pcs.cryptohighway;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				PROVISIONING_PROFILE_SPECIFIER = "";
 				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OBJC_BRIDGING_HEADER = "CryptoHighway/CryptoHighway-Bridging-Header.h";
 				SWIFT_VERSION = 5.0;
 				TARGETED_DEVICE_FAMILY = "1,2";
 			};

@@ -68,3 +68,9 @@ index/
 # CryptoHighway custom ignores
 .env
 .env.*
+
+# Unity integration - large binaries
+CryptoHighway/UnityFramework.framework/
+CryptoHighway/UnityFramework.xcframework/
+Unity-iOS-Export/
+CryptoHighway_Unity.xcworkspace/

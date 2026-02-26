@@ -110,9 +110,12 @@ struct SideMenuView: View {
                         )
                         MenuRowButton(
                             icon: "Storefront",
-                            title: "Fall(Soon)",
-                            isLocked: true,
-                            action: {}
+                            title: "MergeFall",
+                            action: {
+                                handleAction {
+                                    UnityBridge.shared.launchMergeFall()
+                                }
+                            }
                         )
 
                         // Inventory Section
