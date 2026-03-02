@@ -13,6 +13,10 @@ final class PnlStatsViewModel: ObservableObject {
     @Published var isLoading: Bool = false
     @Published var errorMessage: String?
     
+    @Published var pnlAnalysis: GetPnlAnalysisResponse?
+    @Published var isLoadingPnlAnalysis: Bool = false
+    @Published var errorMessagePnlAnalysis: String?
+    
     private var cancellables = Set<AnyCancellable>()
     
     func getPnlStats(onSuccess: (()->Void)? = nil) {
@@ -42,5 +46,33 @@ final class PnlStatsViewModel: ObservableObject {
             }
             .store(in: &cancellables)
 
+    }
+    
+    func getPnlAnalysis(onSuccess: (()->Void)? = nil) {
+        isLoadingPnlAnalysis = true
+        errorMessagePnlAnalysis = nil
+        
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                PnlStatsService.shared.getPnlAnalysis(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isLoadingPnlAnalysis = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessagePnlAnalysis = appError.localizedDescription
+                }
+            } receiveValue: { [weak self] resp in
+                guard let self else { return }
+                self.pnlAnalysis = resp
+            }
+            .store(in: &cancellables)
     }
 }

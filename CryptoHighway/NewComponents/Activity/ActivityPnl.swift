@@ -24,45 +24,44 @@ struct ActivityPnl: View, Equatable {
     }
 
     var body: some View {
-        HStack {
-            Image("pnl_chart")
-                .resizable()
-                .renderingMode(.template)
-                .frame(width: normalizeWidth(16), height: normalizeHeight(16))
-                .foregroundStyle(Color(hex: "20FFEA"))
+        Button {
+            hapticFeedback()
+            router.pushPnlAnalysisView()
+        } label: {
+            HStack {
+                Image("pnl_chart")
+                    .resizable()
+                    .renderingMode(.template)
+                    .frame(width: normalizeWidth(16), height: normalizeHeight(16))
+                    .foregroundStyle(Color(hex: "20FFEA"))
 
-            Text("PNL")
-                .foregroundStyle(Color(hex: "20FFEA"))
-                .font(.inter(normalize(14), weight: .bold))
+                Text("PNL")
+                    .foregroundStyle(Color(hex: "20FFEA"))
+                    .font(.inter(normalize(14), weight: .bold))
 
-            // MARK: - 24h Section
-            Text("24h")
-                .foregroundStyle(.colorTextMutedDark2)
-                .font(.inter(normalize(12), weight: .medium))
-                .padding(.leading, normalizeWidth(24))
+                // MARK: - 24h Section
+                Text("24h")
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .padding(.leading, normalizeWidth(24))
 
-            // Yardımcı view kullanımı
-            PnlValueView(value: pnl24h)
+                // Yardımcı view kullanımı
+                PnlValueView(value: pnl24h)
 
-            Circle()
-                .frame(width: normalizeWidth(4), height: normalizeWidth(4))
-                .foregroundStyle(.colorTextDark.opacity(0.2))
+                Circle()
+                    .frame(width: normalizeWidth(4), height: normalizeWidth(4))
+                    .foregroundStyle(.colorTextDark.opacity(0.2))
 
-            // MARK: - 7d Section
-            Text("7d")
-                .foregroundStyle(.colorTextMutedDark2)
-                .font(.inter(normalize(12), weight: .medium))
+                // MARK: - 7d Section
+                Text("7d")
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .font(.inter(normalize(12), weight: .medium))
 
-            // Yardımcı view kullanımı (Burada 7d için ayrı bir değeriniz varsa onu göndermelisiniz, şu an aynı datayı kullanıyorsunuz)
-            PnlValueView(value: pnl7d)
+                // Yardımcı view kullanımı (Burada 7d için ayrı bir değeriniz varsa onu göndermelisiniz, şu an aynı datayı kullanıyorsunuz)
+                PnlValueView(value: pnl7d)
 
-            Spacer()
+                Spacer()
 
-            Button {
-                // Action
-                hapticFeedback()
-                router.pushPnlAnalysisView()
-            } label: {
                 Image("CaretRight")
                     .resizable()
                     .renderingMode(.template)
@@ -71,25 +70,26 @@ struct ActivityPnl: View, Equatable {
                         height: normalizeWidth(16)
                     )
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-            }
 
-        }
-        .padding(.vertical, normalizeHeight(14))
-        .padding(.horizontal, normalizeHeight(16))
-        .background(
-            TransparentBlurView(removeAllFilters: true)
-                .blur(radius: 4, opaque: true)
-                .background(.white.opacity(0.05))
-        )
-        .clipShape(.rect(cornerRadius: normalize(16)))
-        .onAppear {
-            // Skeleton animasyonunu başlat
-            withAnimation(
-                .easeInOut(duration: 1.0).repeatForever(autoreverses: true)
-            ) {
-                isLoadingAnimation = true
+            }
+            .padding(.vertical, normalizeHeight(14))
+            .padding(.horizontal, normalizeHeight(16))
+            .background(
+                TransparentBlurView(removeAllFilters: true)
+                    .blur(radius: 4, opaque: true)
+                    .background(.white.opacity(0.05))
+            )
+            .clipShape(.rect(cornerRadius: normalize(16)))
+            .onAppear {
+                // Skeleton animasyonunu başlat
+                withAnimation(
+                    .easeInOut(duration: 1.0).repeatForever(autoreverses: true)
+                ) {
+                    isLoadingAnimation = true
+                }
             }
         }
+
     }
 
     // MARK: - Helper View (Değer veya Loading Gösterir)
