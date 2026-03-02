@@ -36,6 +36,15 @@ func formattedPnl(_ pct: Double) -> String {
     return "\(sign)\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
 }
 
+func analysisFormatPnl(_ pct: Double) -> String {
+    let nf = NumberFormatter()
+    nf.locale = Locale(identifier: "en_US_POSIX")
+    nf.numberStyle = .decimal
+    nf.minimumFractionDigits = 2
+    nf.maximumFractionDigits = 2
+    return "\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
+}
+
 //MARK: Formatted Price
 func formattedPrice(_ p: Double) -> String {
     // TS: if (isNaN(num)) return '0.00';
