@@ -137,10 +137,10 @@ struct StartView: View {
                         .ignoresSafeArea()
                 }
         }
-        .sheet(isPresented: $showPrivacyPolicy) {
+        .fullScreenCover(isPresented: $showPrivacyPolicy) {
             PrivacyPolicySheet()
         }
-        .sheet(isPresented: $showTermsOfUse) {
+        .fullScreenCover(isPresented: $showTermsOfUse) {
             TermsOfUseSheet()
         }
     }

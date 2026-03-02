@@ -23,6 +23,7 @@ final class MainFlowRouter: ObservableObject {
         case oldTerminal
         case history
         case historyDetail(params: HistoryDetailParams)
+        case pnlAnalysis
     }
 
     // MARK: - Navigation Actions
@@ -94,6 +95,10 @@ final class MainFlowRouter: ObservableObject {
     func pushHistoryDetailView(params: HistoryDetailParams){
         path.append(.historyDetail(params: params))
     }
+    
+    func pushPnlAnalysisView() {
+        path.append(.pnlAnalysis)
+    }
 
     func pop() {
         if !path.isEmpty {
@@ -130,6 +135,7 @@ final class MainFlowRouter: ObservableObject {
             case .oldTerminal: Terminal()
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)
+            case .pnlAnalysis: PnlAnalysisView()
             }
         }
         .navigationBarBackButtonHidden()

@@ -8,6 +8,7 @@
 import SwiftUI
 
 struct ActivityPnl: View, Equatable {
+    @EnvironmentObject var router: MainFlowRouter
 
     let pnl24h: Double
     let pnl7d: Double
@@ -59,6 +60,8 @@ struct ActivityPnl: View, Equatable {
 
             Button {
                 // Action
+                hapticFeedback()
+                router.pushPnlAnalysisView()
             } label: {
                 Image("CaretRight")
                     .resizable()
