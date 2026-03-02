@@ -2,6 +2,8 @@ import Foundation
 import UIKit
 import FirebaseAuth
 
+#if !targetEnvironment(simulator)
+
 class UnityBridge: NSObject {
 
     static let shared = UnityBridge()
@@ -41,7 +43,22 @@ class UnityBridge: NSObject {
             unityWindow?.isHidden = false
             ufw?.pause(false)
             ufw?.showUnityWindow()
-            // Pause'dan devam - ROUTER_AVAILABLE tekrar gelmez, direkt gönder
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let self, let scene = self.pendingScene else { return }
+                self.sendToUnity(gameObject: "SceneRouter", method: "LoadScene", message: scene)
+            }
+        } else {
+            initializeUnity()
+        }
+    }
+
+    func launchMineRift() {
+        pendingScene = "MineRift"
+
+        if isInitialized {
+            unityWindow?.isHidden = false
+            ufw?.pause(false)
+            ufw?.showUnityWindow()
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
                 guard let self, let scene = self.pendingScene else { return }
                 self.sendToUnity(gameObject: "SceneRouter", method: "LoadScene", message: scene)
@@ -141,3 +158,17 @@ extension UnityBridge: UnityFrameworkListener {
         ufw = nil
     }
 }
+
+#else
+
+// MARK: - Simulator Stub
+class UnityBridge: NSObject {
+    static let shared = UnityBridge()
+    var onUnityHidden: (() -> Void)?
+    private override init() { super.init() }
+    func launchMergeFall() {}
+    func launchMineRift() {}
+    func hideUnity() {}
+}
+
+#endif

@@ -12,7 +12,7 @@ struct GetPnlStatsResponse: Decodable {
     let data: PnlStatsData
 
     struct PnlStatsData: Decodable {
-        let currentNetWorth: Int
+        let currentNetWorth: Double
         let pnl24h: PnlSubData
         let pnl7d: PnlSubData
 

@@ -227,6 +227,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = CB27R6K37R;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "UnityFramework.xcframework";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
 					"$(PROJECT_DIR)/CryptoHighway",
@@ -266,6 +267,7 @@
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 8;
 				DEVELOPMENT_TEAM = CB27R6K37R;
+				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = "UnityFramework.xcframework";
 				FRAMEWORK_SEARCH_PATHS = (
 					"$(BUILD_DIR)/$(CONFIGURATION)$(EFFECTIVE_PLATFORM_NAME)",
 					"$(PROJECT_DIR)/CryptoHighway",
