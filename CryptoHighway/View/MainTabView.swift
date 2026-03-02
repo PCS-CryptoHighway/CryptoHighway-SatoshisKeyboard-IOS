@@ -256,6 +256,11 @@ struct MainTabView: View {
         )
         .onAppear {
             notificationsVM.requestPermissionAndRegister()
+            UnityBridge.shared.onUnityHidden = {
+                Task { @MainActor in
+                    userVM.getUserWallet(forceRefresh: true)
+                }
+            }
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)

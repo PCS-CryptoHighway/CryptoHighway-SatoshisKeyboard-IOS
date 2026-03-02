@@ -104,9 +104,12 @@ struct SideMenuView: View {
                         )
                         MenuRowButton(
                             icon: "Storefront",
-                            title: "Rift(Soon)",
-                            isLocked: true,
-                            action: {}
+                            title: "Rift",
+                            action: {
+                                handleAction{
+                                    UnityBridge.shared.launchMineRift()
+                                }
+                            }
                         )
                         MenuRowButton(
                             icon: "Storefront",
