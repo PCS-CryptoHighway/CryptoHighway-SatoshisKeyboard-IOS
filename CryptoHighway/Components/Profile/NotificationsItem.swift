@@ -10,42 +10,70 @@ import SwiftUI
 struct NotificationsItem: View {
     var imageName: String = "cryptogamesfill"
     var notificationName: String = "System"
+    var sentAt: String = ""
     var title: String = "Title"
     var description: String =
         "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
     var isDetail: Bool = false
+
     private var truncatedDescription: String {
         let words = description.split(separator: " ")
         guard words.count > 5 else { return description }
         return words.prefix(5).joined(separator: " ") + "..."
     }
 
+    private var formattedSentAt: String {
+        guard !sentAt.isEmpty else { return "" }
+        let parser = ISO8601DateFormatter()
+        parser.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        var date = parser.date(from: sentAt)
+        if date == nil {
+            parser.formatOptions = [.withInternetDateTime]
+            date = parser.date(from: sentAt)
+        }
+        guard let date else { return sentAt }
+        let formatter = DateFormatter()
+        formatter.dateFormat = "d MMMM yyyy, HH:mm"
+        formatter.locale = Locale(identifier: LanguageManager.shared.currentLanguage)
+        return formatter.string(from: date)
+    }
+
     var body: some View {
-        HStack {
+        HStack (alignment: .top, spacing: normalizeWidth(16)){
             Image(imageName)
                 .resizable()
                 .renderingMode(.template)
-                .frame(width: normalizeWidth(20), height: normalizeHeight(22))
-                .foregroundStyle(.colorTextMutedDark2)
-
-            Text(notificationName)
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-                .frame(width: normalizeWidth(90), alignment: .leading)
+                .frame(width: normalizeWidth(20), height: normalizeWidth(20))
+                .padding(normalize(8))
+                .background(
+                    Circle()
+                        .foregroundStyle(Color(hex: "20FFEA").opacity(0.1))
+                )
+                .foregroundStyle(Color(hex: "20FFEA"))
 
             VStack(alignment: .leading) {
                 Text(title)
-                    .font(.dmSans(normalize(10), weight: .bold))
+                    .font(.inter(normalize(15), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
+                
+                Text("\(notificationName) · \(formattedSentAt)")
+                    .font(.inter(normalize(11), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
 
                 Text(isDetail ? description : truncatedDescription)
-                    .font(.dmSans(normalize(10), weight: .regular))
+                    .font(.inter(normalize(13), weight: .regular))
                     .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(12))
+            }
+            .padding(.bottom, normalizeHeight(12))
+            .overlay(alignment: .bottom) {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
             }
 
             Spacer()
         }
-        .padding(.horizontal, normalizeWidth(26))
     }
 }
 
@@ -53,12 +81,13 @@ struct NotificationsItem: View {
     ZStack {
         Color.colorBackgroundDark
             .ignoresSafeArea()
-        VStack(spacing: normalize(8)){
+        VStack(spacing: normalizeHeight(12)){
             NotificationsItem(imageName: "Storefront", notificationName: "MarketPlace", title: "Item", description: "There is a sale on this item")
             
             NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", description: "@yusufsonmez have added you as a friend")
             NotificationsItem(imageName: "Users", notificationName: "Friends", title: "Friends", description: "@yusufsonmez have added you as a friend")
         }
+        .padding(.horizontal, normalizeWidth(16))
       
     }
 }

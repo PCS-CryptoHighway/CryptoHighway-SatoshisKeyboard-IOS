@@ -33,11 +33,11 @@ enum NotificationType: String, CaseIterable, Identifiable {
     var iconName: String {
             switch self {
             case .all: return ""
-            case .social: return "Users"
-            case .trade: return "Wallet"
-            case .marketPlace: return "Storefront"
-            case .system: return "signals"
-            case .marketing: return "email"
+            case .social: return "social-notification"
+            case .trade: return "trade-notification"
+            case .marketPlace: return "market-notification"
+            case .system: return "system-notification"
+            case .marketing: return "marketing"
             }
         }
 }

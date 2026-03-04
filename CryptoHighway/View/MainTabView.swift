@@ -174,7 +174,7 @@ struct MainTabView: View {
                 .zIndex(100)
                 .offset(y: isTabBarHidden ? 200 : 0)
                 .allowsTightening(!isTabBarHidden)
-                .animation(.spring(response: 0.5, dampingFraction: 0.7, blendDuration: 0), value: isTabBarHidden)
+                .animation(.easeInOut(duration: 0.3), value: isTabBarHidden)
 
                 // Floating Button for Terminal
                 if selectedTab == .main && router.path.last == .oldTerminal {

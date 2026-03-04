@@ -24,6 +24,9 @@ final class MainFlowRouter: ObservableObject {
         case history
         case historyDetail(params: HistoryDetailParams)
         case pnlAnalysis
+        case notificationsSettings
+        case chooseLanguage
+        case updatePassword
     }
 
     // MARK: - Navigation Actions
@@ -99,6 +102,18 @@ final class MainFlowRouter: ObservableObject {
     func pushPnlAnalysisView() {
         path.append(.pnlAnalysis)
     }
+    
+    func pushNotificationsSettings(){
+        path.append(.notificationsSettings)
+    }
+    
+    func pushChooseLanguage(){
+        path.append(.chooseLanguage)
+    }
+    
+    func pushUpdatePassword(){
+        path.append(.updatePassword)
+    }
 
     func pop() {
         if !path.isEmpty {
@@ -136,6 +151,9 @@ final class MainFlowRouter: ObservableObject {
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)
             case .pnlAnalysis: PnlAnalysisView()
+            case .notificationsSettings: NotificationsSettingsView()
+            case .chooseLanguage: ChooseLanguageView()
+            case .updatePassword: UpdatePasswordView()
             }
         }
         .navigationBarBackButtonHidden()

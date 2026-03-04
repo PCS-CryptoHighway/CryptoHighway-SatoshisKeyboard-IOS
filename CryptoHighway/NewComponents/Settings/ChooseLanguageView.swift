@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct ChooseLanguageView: View {
-    @Environment(\.dismiss) var dismiss
+    @EnvironmentObject var router: MainFlowRouter
     @AppStorage("app_language") var currentLanguage: String = "en"
     var body: some View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
             VStack(spacing: 0) {
                 Arrow_Header(title: "Change Language") {
-                    dismiss()
+                    router.pop()
                 }
 
                 ScrollView(showsIndicators: false) {

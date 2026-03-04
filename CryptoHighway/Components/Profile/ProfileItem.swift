@@ -286,9 +286,11 @@ struct ProfileItem: View {
                             NotificationsItem(
                                 imageName: notificationType.iconName,
                                 notificationName: item.topic,
+                                sentAt: item.sentAt,
                                 title: item.title,
                                 description: item.body
                             )
+                            .padding(.leading, normalizeWidth(26))
                         }
                     }
                 }

@@ -14,9 +14,6 @@ struct Settings: View {
     @EnvironmentObject var appInfoVM: AppInfoViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
 
-    @State private var showChangeLanguageSheet: Bool = false
-    @State private var showNotificationsSheet: Bool = false
-    @State private var showUpdatePasswordSheet: Bool = false
     @State private var showAppVersion: Bool = false
     @State private var showPrivacyPolicySheet: Bool = false
     @State private var showTermsSheet: Bool = false
@@ -42,17 +39,6 @@ struct Settings: View {
                 }
             )
             .listenToLiveEquity(using: userVM)
-            .fullScreenCover(isPresented: $showChangeLanguageSheet) {
-                ChooseLanguageView()
-            }
-            .sheet(isPresented: $showNotificationsSheet) {
-                NotificationsSettingsSheet {
-                    showNotificationsSheet = false
-                }
-            }
-            .fullScreenCover(isPresented: $showUpdatePasswordSheet) {
-                UpdatePasswordSheet()
-            }
             .sheet(isPresented: $showAppVersion) {
                 AppVersionSheet()
             }
@@ -88,14 +74,14 @@ extension Settings {
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Notifications") {
-                        showNotificationsSheet = true
+                        router.pushNotificationsSettings()
                     }
                     SettingsDivider()
                     SettingsSectionRow(
                         title: "Language",
                         subtitle: currentLanguage == "tr" ? "Türkçe" : "English"
                     ) {
-                        showChangeLanguageSheet = true
+                        router.pushChooseLanguage()
                     }
                 }
 
@@ -104,7 +90,7 @@ extension Settings {
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Change Password") {
-                        showUpdatePasswordSheet = true
+                        router.pushUpdatePassword()
                     }
                 }
 

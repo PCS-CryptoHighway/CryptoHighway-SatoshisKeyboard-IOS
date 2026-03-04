@@ -1,7 +1,8 @@
 import SwiftUI
 import UserNotifications
 
-struct NotificationsSettingsSheet: View {
+struct NotificationsSettingsView: View {
+    @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
     @Environment(\.scenePhase) var scenePhase
 
@@ -26,8 +27,8 @@ struct NotificationsSettingsSheet: View {
 
     // MARK: - Body
     var body: some View {
-        ZStack {
-            Color.colorSurfaceDark2.ignoresSafeArea()
+        ZStack(alignment: .top) {
+            Color.colorTabBar.ignoresSafeArea()
 
             // İçerik
             mainContent
@@ -37,6 +38,9 @@ struct NotificationsSettingsSheet: View {
             loadingIndicator
         }
         .presentationDragIndicator(.visible)
+        .onDisappear{
+            saveSettingsToBackend()
+        }
         .onAppear {
             // Cache kontrolü
             if let existingData = notificationsPreferencesVM.notificationsPreferences {
@@ -77,7 +81,7 @@ struct NotificationsSettingsSheet: View {
 }
 
 // MARK: - Subviews
-extension NotificationsSettingsSheet {
+extension NotificationsSettingsView {
 
     private var mainContent: some View {
         VStack(spacing: 0) {
@@ -85,41 +89,48 @@ extension NotificationsSettingsSheet {
             masterToggleSection
             topicsHeaderView
             topicsScrollView
-            Spacer()
-            saveButton
         }
     }
 
     private var headerView: some View {
-        HStack {
-            Text("Notification Settings")
-                .font(.dmSans(normalize(24), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-            Spacer()
-        }
-        .padding(.top, normalizeHeight(32))
+        Arrow_Header(title: "Notification Settings", action: {
+            saveSettingsToBackend()
+            router.pop()
+        })
         .padding(.horizontal, normalizeWidth(16))
     }
 
     private var masterToggleSection: some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading) {
-                Text("Push Notifications")
-                    .font(.dmSans(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-
-                Text("Enable or disable push notifications")
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
-            }
-
-            // Toggle artık Backend State'ine bağlı
-            Toggle("", isOn: Binding(
-                get: { isBackendPushEnabled },
-                set: { newValue in
-                    handleBackendToggleChange(newValue)
+        VStack (alignment: .leading) {
+            Text("General")
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+            HStack(alignment: .center) {
+                VStack(alignment: .leading) {
+                    Text("Push Notifications")
+                        .font(.dmSans(normalize(16), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    
+                    Text("Enable or disable push notifications")
+                        .font(.dmSans(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark)
                 }
-            ))
+                
+                // Toggle artık Backend State'ine bağlı
+                Toggle("", isOn: Binding(
+                    get: { isBackendPushEnabled },
+                    set: { newValue in
+                        handleBackendToggleChange(newValue)
+                    }
+                ))
+                .tint(Color(hex: "#20FFEA"))
+            }
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(24))
+                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+            )
         }
         .padding(.top, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
@@ -149,23 +160,10 @@ extension NotificationsSettingsSheet {
                 divider
                 topicRow(title: "Social", isOn: $topicSocial)
             }
-            // Master Toggle (Backend) kapalıysa konular pasif olsun
             .disabled(!isBackendPushEnabled)
             .opacity(isBackendPushEnabled ? 1.0 : 0.5)
             .padding(.horizontal, normalizeWidth(16))
         }
-    }
-
-    private var saveButton: some View {
-        CustomButton(
-            title: "Save",
-            bgColor: .colorPrimary1,
-            textColor: .colorBackgroundDark
-        ) {
-            saveSettingsToBackend()
-        }
-        .padding(.vertical, normalizeHeight(16))
-        .padding(.horizontal, normalizeWidth(16))
     }
 
     @ViewBuilder
@@ -182,10 +180,11 @@ extension NotificationsSettingsSheet {
         HStack(alignment: .center) {
             VStack(alignment: .leading) {
                 Text(title)
-                    .font(.dmSans(normalize(16), weight: .bold))
+                    .font(.inter(normalize(15), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
             }
             Toggle("", isOn: isOn)
+                .tint(Color(hex: "#20FFEA"))
         }
         .padding(.top, normalizeHeight(16))
     }
@@ -199,7 +198,7 @@ extension NotificationsSettingsSheet {
 }
 
 // MARK: - Logic Functions
-extension NotificationsSettingsSheet {
+extension NotificationsSettingsView {
 
     // 1. İzinleri Kontrol Et ve Gerekirse İste
     private func checkAndRequestPermission() {
@@ -287,8 +286,12 @@ extension NotificationsSettingsSheet {
             timezone: timezone,
             allowedTopics: selectedTopics
         ) {
-//            print("Ayarlar başarı ile kaydedildi! ✅")
             action()
         }
     }
+}
+
+#Preview{
+    NotificationsSettingsView()
+        .environmentObject(NotificationsPreferencesViewModel())
 }
