@@ -65,7 +65,7 @@ extension Settings {
     private func settingsContent(geo: GeometryProxy) -> some View {
         VStack(spacing: 0) {
 
-            Arrow_Header(title: "Ayarlar") {
+            Arrow_Header(title: "Settings") {
                 router.pop()
             }
 
