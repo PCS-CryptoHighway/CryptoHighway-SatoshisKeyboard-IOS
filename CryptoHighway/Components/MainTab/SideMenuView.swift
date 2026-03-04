@@ -113,7 +113,7 @@ struct SideMenuView: View {
                         )
                         MenuRowButton(
                             icon: "Storefront",
-                            title: "MergeFall",
+                            title: "Fall",
                             action: {
                                 handleAction {
                                     UnityBridge.shared.launchMergeFall()

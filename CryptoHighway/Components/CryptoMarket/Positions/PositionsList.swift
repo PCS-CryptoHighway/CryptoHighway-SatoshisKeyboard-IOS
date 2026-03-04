@@ -109,6 +109,12 @@ struct RealTimeTrackingModifier: ViewModifier {
             .onAppear {
                 Task { @MainActor in
                     RealTimeCenter.shared.connect()
+                    // If already connected, statePublisher won't emit .connected again,
+                    // so we manually re-subscribe (e.g. after returning from Unity window).
+                    if RealTimeCenter.shared.service.statePublisher.value == .connected {
+                        let ids = positionsVM.openPositions.map(\.id)
+                        RealTimeCenter.shared.subscribePnl(positionIds: ids)
+                    }
                 }
             }
             .onReceive(

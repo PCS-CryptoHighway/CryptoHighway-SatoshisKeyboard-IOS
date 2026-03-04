@@ -259,6 +259,11 @@ struct MainTabView: View {
             UnityBridge.shared.onUnityHidden = {
                 Task { @MainActor in
                     userVM.getUserWallet(forceRefresh: true)
+                    // Set desired position IDs BEFORE reconnect so subscribeDesired()
+                    // restores PnL streaming with the correct IDs.
+                    let ids = positionsVM.openPositions.map(\.id)
+                    RealTimeCenter.shared.service.subscribePnl(positionIds: ids)
+                    RealTimeCenter.shared.reconnect()
                 }
             }
         }

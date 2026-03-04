@@ -318,3 +318,11 @@
 
 //Error Messages - General
 "errors.unknown" = "An unexpected error occurred";
+
+//PnL Analysis View
+"Share" = "Share";
+"PnL Analysis" = "PnL Analysis";
+
+//History View
+"History" = "History";
+

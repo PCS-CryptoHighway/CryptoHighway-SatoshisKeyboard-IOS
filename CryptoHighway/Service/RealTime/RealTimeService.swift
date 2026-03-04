@@ -404,7 +404,11 @@ public final class RealTimeService: NSObject {
                     @unknown default: break
                     }
                 } catch {
-                    if (error as NSError).code == NSURLErrorCancelled { break }
+                    // Only break silently if WE explicitly cancelled the task.
+                    // If iOS cancelled it (e.g. app suspended by Unity), we must reconnect.
+                    if (error as NSError).code == NSURLErrorCancelled && Task.isCancelled {
+                        break
+                    }
                     self.handleFailure(error)
                     break
                 }
