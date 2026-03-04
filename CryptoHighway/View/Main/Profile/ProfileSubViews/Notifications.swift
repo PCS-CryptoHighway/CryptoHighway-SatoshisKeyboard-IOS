@@ -33,119 +33,175 @@ struct Notifications: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Header(pageName: "Notifications") { router.pop() }
-
-                ScoreHeading()
-
-                Button {
-                    router.pop()
-                } label: {
-                    HStack {
-                        Image("ArrowLeft")
-                            .resizable()
-                            .renderingMode(.template)
-                            .frame(
-                                width: normalizeWidth(24),
-                                height: normalizeWidth(24)
-                            )
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
+                HStack {
+                    Arrow_Header(title: "Notifications") {
+                        router.pop()
                     }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(16))
+
+                    if userVM.isNotificationsLoading
+                        || !userVM.notificationsItems.isEmpty
+                    {
+                        Button {
+                            hapticFeedback()
+                            userVM.readAllNotifications()
+                        } label: {
+                            Text("Read All")
+                                .font(.inter(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                                .padding(.vertical, normalizeHeight(8.5))
+                                .padding(.horizontal, normalizeWidth(12))
+                                .background(
+                                    RoundedRectangle(
+                                        cornerRadius: normalize(12)
+                                    )
+                                    .foregroundStyle(
+                                        .colorTextDark.opacity(0.05)
+                                    )
+                                )
+                        }
+
+                        Button {
+                            hapticFeedback()
+                            //MARK: Delete Notifications
+                        } label: {
+                            Image("delete")
+                                .resizable()
+                                .frame(
+                                    width: normalizeWidth(20),
+                                    height: normalizeWidth(20)
+                                )
+                                .padding(.vertical, normalizeHeight(6))
+                                .padding(.horizontal, normalizeHeight(10))
+                                .background(
+                                    RoundedRectangle(
+                                        cornerRadius: normalize(12)
+                                    )
+                                    .foregroundStyle(
+                                        Color(hex: "FB2C36").opacity(0.1)
+                                    )
+                                )
+                        }
+                    }
                 }
 
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: normalizeWidth(8)) {
-                        // Enum üzerinden döngü kuruyoruz
-                        ForEach(NotificationType.allCases) { type in
-                            Button(action: {
-                                selectedTab = type
-                            }) {
-                                ZStack {
-                                    Text(LocalizedStringKey(type.title))  // Enum title kullanılıyor
+                if userVM.isNotificationsLoading
+                    || !userVM.notificationsItems.isEmpty
+                {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack {
+                            ForEach(NotificationType.allCases) { type in
+                                Button(action: {
+                                    selectedTab = type
+                                }) {
+                                    Text(LocalizedStringKey(type.title))
                                         .font(
-                                            .dmSans(
+                                            .inter(
                                                 normalize(12),
-                                                weight: selectedTab == type
-                                                    ? .bold : .regular
+                                                weight: .medium
                                             )
                                         )
                                         .foregroundStyle(
                                             selectedTab == type
-                                                ? .colorSurfaceDark3
-                                                : .colorTextDark
+                                                ? Color(hex: "20FFEA")
+                                                : .colorTextDark.opacity(0.6)
                                         )
-                                        .padding(.vertical, normalizeHeight(2))
+                                        .padding(
+                                            .vertical,
+                                            normalizeHeight(8.5)
+                                        )
                                         .padding(
                                             .horizontal,
-                                            normalizeHeight(10)
+                                            normalizeWidth(12)
                                         )
-                                        .background {
+                                        .background(
                                             RoundedRectangle(
-                                                cornerRadius: normalize(4)
+                                                cornerRadius: normalize(16)
                                             )
                                             .foregroundStyle(
                                                 selectedTab == type
-                                                    ? .colorTextDark
-                                                    : .colorSurfaceDark3
+                                                    ? Color(hex: "20FFEA")
+                                                        .opacity(
+                                                            0.2
+                                                        )
+                                                    : .clear
                                             )
-                                        }
+                                        )
                                 }
                             }
-                            .buttonStyle(PlainButtonStyle())
                         }
                     }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(12))
-                }
-                HStack {
-                    Text(LocalizedStringKey(headerTitle))
-                        .font(.dmSans(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    Button {
-                        userVM.readAllNotifications()
-                    } label: {
-                        Text("Mark all as read")
-                            .font(.dmSans(normalize(12), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
+                    .padding(.vertical, normalizeHeight(2))
+                    .padding(.horizontal, normalizeWidth(2))
+                    .background {
+                        RoundedRectangle(
+                            cornerRadius: normalize(16)
+                        )
+                        .foregroundStyle(
+                            Color(hex: "000000").opacity(0.2)
+                        )
                     }
-                    .disabled(userVM.isNotificationsLoading)
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(16))
+                    .padding(.top, normalizeHeight(12))
+                }  // end if notifications not empty
 
                 if userVM.isNotificationsLoading {
                     ProgressView().tint(.colorPrimary2)
                         .padding(.top, normalizeHeight(12))
                 } else if userVM.notificationsItems.isEmpty {
+                    Spacer()
                     VStack {
-                        Text("No notifications yet")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark)
+                        Image("notification-fill")
+                            .resizable()
+                            .renderingMode(.template)
+                            .foregroundStyle(Color(hex: "20FFEA"))
+                            .frame(
+                                width: normalizeWidth(40),
+                                height: normalizeWidth(40)
+                            )
+                            .padding(normalize(12))
+                            .background(
+                                Circle()
+                                    .foregroundStyle(
+                                        Color(hex: "20FFEA").opacity(0.2)
+                                    )
+                            )
+
+                        Text("Yeni Bir Bildiriminiz Yok")
+                            .font(.inter(normalize(17), weight: .semibold))
+                            .foregroundStyle(.colorTextDark)
+                            .padding(.top, normalizeHeight(24))
 
                         Text(
-                            "You will see notifications here when they are any"
+                            "Yeni bildirimleriniz olduğunda burada listelenecek"
                         )
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark)
-                        .multilineTextAlignment(.center)
-                        .padding(.top, normalizeHeight(4))
+                        .font(.inter(normalize(13), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .padding(.top, normalizeHeight(1))
+                        .padding(.bottom, normalizeHeight(24))
+                        .overlay(
+                            alignment: .bottom,
+                            content: {
+                                Rectangle()
+                                    .frame(height: 1)
+                                    .foregroundStyle(
+                                        .colorTextDark.opacity(0.1)
+                                    )
+                            }
+                        )
                     }
-                    .padding(.top, normalizeHeight(16))
                 } else {
                     ScrollView(showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
                             ForEach(
                                 filteredNotifications
                             ) { item in
-                                let notificationType = NotificationType(rawValue: item.topic.uppercased()) ?? .system
+                                let notificationType =
+                                    NotificationType(
+                                        rawValue: item.topic.uppercased()
+                                    ) ?? .system
                                 NotificationsItem(
                                     imageName: notificationType.iconName,
                                     notificationName: item.topic,
+                                    sentAt: item.sentAt,
                                     title: item.title,
                                     description: item.body,
                                     isDetail: true
@@ -153,6 +209,7 @@ struct Notifications: View {
                                 .onTapGesture {
                                     handleNotificationTap(item)
                                 }
+                                
                             }
                         }
                     }
@@ -166,6 +223,7 @@ struct Notifications: View {
 
                 Spacer()
             }
+            .padding(.horizontal, normalizeWidth(16))
         }
         .listenToLiveEquity(using: userVM)
         .onAppear {

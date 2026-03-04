@@ -63,38 +63,38 @@ struct PnlAnalysisView: View {
                         .padding(.vertical, normalizeHeight(24))
                 }
 
-                StrokeImageTextPicker(
-                    selection: $selectedPositionOption,
-                    items: positionOptions
-                )
-                .padding(.top, normalizeHeight(34))
-                .padding(.bottom, normalizeHeight(26))
-
-                HStack(spacing: normalizeWidth(32)) {
-                    Text("Tokens")
-                        .font(.inter(normalize(11), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-
-                    Spacer()
-
-                    Text("Balance")
-                        .font(.inter(normalize(11), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-
-                    Text("Total PnL")
-                        .font(.inter(normalize(11), weight: .light))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                }
-                .padding(.horizontal, normalizeWidth(16))
-
-                ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(1..<10) { _ in
-                            PositionInfoCard()
-                        }
-                    }
-                }
-                .padding(.top, normalizeHeight(12))
+//                StrokeImageTextPicker(
+//                    selection: $selectedPositionOption,
+//                    items: positionOptions
+//                )
+//                .padding(.top, normalizeHeight(34))
+//                .padding(.bottom, normalizeHeight(26))
+//
+//                HStack(spacing: normalizeWidth(32)) {
+//                    Text("Tokens")
+//                        .font(.inter(normalize(11), weight: .light))
+//                        .foregroundStyle(.colorTextDark.opacity(0.4))
+//
+//                    Spacer()
+//
+//                    Text("Balance")
+//                        .font(.inter(normalize(11), weight: .light))
+//                        .foregroundStyle(.colorTextDark.opacity(0.4))
+//
+//                    Text("Total PnL")
+//                        .font(.inter(normalize(11), weight: .light))
+//                        .foregroundStyle(.colorTextDark.opacity(0.4))
+//                }
+//                .padding(.horizontal, normalizeWidth(16))
+//
+//                ScrollView(showsIndicators: false) {
+//                    LazyVStack(spacing: normalizeHeight(8)) {
+//                        ForEach(1..<10) { _ in
+//                            PositionInfoCard()
+//                        }
+//                    }
+//                }
+//                .padding(.top, normalizeHeight(12))
 
                 Spacer()
             }
