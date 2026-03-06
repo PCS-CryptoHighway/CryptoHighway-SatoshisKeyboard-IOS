@@ -256,16 +256,7 @@ struct MainTabView: View {
         )
         .onAppear {
             notificationsVM.requestPermissionAndRegister()
-            UnityBridge.shared.onUnityHidden = {
-                Task { @MainActor in
-                    userVM.getUserWallet(forceRefresh: true)
-                    // Set desired position IDs BEFORE reconnect so subscribeDesired()
-                    // restores PnL streaming with the correct IDs.
-                    let ids = positionsVM.openPositions.map(\.id)
-                    RealTimeCenter.shared.service.subscribePnl(positionIds: ids)
-                    RealTimeCenter.shared.reconnect()
-                }
-            }
+            // Unity games are temporarily suspended
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)

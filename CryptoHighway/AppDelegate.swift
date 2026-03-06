@@ -16,9 +16,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
     UNUserNotificationCenterDelegate, MessagingDelegate
 {
 
-    /// Unity'nin runEmbedded çağrısında kullanılmak üzere saklanan launch options
-    static var savedLaunchOptions: [UIApplication.LaunchOptionsKey: Any]?
-
     func application(
         _ application: UIApplication,
         didFinishLaunchingWithOptions launchOptions: [UIApplication
@@ -33,19 +30,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         Messaging.messaging().delegate = self
 
         application.registerForRemoteNotifications()
-
-        AppDelegate.savedLaunchOptions = launchOptions
-
-        // Unity'nin thread pool'u QoS ayarı yapmıyor — Thread Performance Checker
-        // bu durumu priority inversion olarak raporluyor ve Release modda watchdog'u
-        // tetikleyebiliyor. Bu flag cooperative pool strict check'ini devre dışı bırakır.
-        setenv("LIBDISPATCH_COOPERATIVE_POOL_STRICT", "0", 1)
-
-        #if !targetEnvironment(simulator)
-        DispatchQueue.main.async {
-            UnityBridge.shared.warmUp()
-        }
-        #endif
 
         return true
     }
