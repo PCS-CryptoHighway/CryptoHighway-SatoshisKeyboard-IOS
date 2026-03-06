@@ -181,8 +181,9 @@
 "Marketing" = "Pazarlama";
 "Notifications" = "Bildirimler";
 "Mark all as read" = "Hepsini okundu işaretle";
-"No notifications yet" = "Henüz bildirim yok";
+"You Have No Notifications Yet" = "Yeni Bir Bildiriminiz Yok";
 "You will see notifications here when they are any" = "Herhangi bir bildirim olduğunda burada bildirimleri göreceksiniz";
+"Read All" = "Tümünü Oku";
 
 //Profile View
 "Trade / Ask" = "Trade / Ask";

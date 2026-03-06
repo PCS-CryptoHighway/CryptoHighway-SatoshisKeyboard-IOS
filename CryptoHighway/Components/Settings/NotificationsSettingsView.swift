@@ -179,7 +179,7 @@ extension NotificationsSettingsView {
     private func topicRow(title: String, isOn: Binding<Bool>) -> some View {
         HStack(alignment: .center) {
             VStack(alignment: .leading) {
-                Text(title)
+                Text(LocalizedStringKey(title))
                     .font(.inter(normalize(15), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
             }
