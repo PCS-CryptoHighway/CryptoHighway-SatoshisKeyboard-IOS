@@ -225,7 +225,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = UnityFramework.xcframework;
 				FRAMEWORK_SEARCH_PATHS = (
@@ -265,7 +265,7 @@
 				CODE_SIGN_ENTITLEMENTS = CryptoHighway/CryptoHighway.entitlements;
 				CODE_SIGN_IDENTITY = "Apple Development";
 				CODE_SIGN_STYLE = Automatic;
-				CURRENT_PROJECT_VERSION = 11;
+				CURRENT_PROJECT_VERSION = 12;
 				DEVELOPMENT_TEAM = CB27R6K37R;
 				"EXCLUDED_SOURCE_FILE_NAMES[sdk=iphonesimulator*]" = UnityFramework.xcframework;
 				FRAMEWORK_SEARCH_PATHS = (
