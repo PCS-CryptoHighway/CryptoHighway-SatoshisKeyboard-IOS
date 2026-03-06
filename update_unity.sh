@@ -99,9 +99,12 @@ cp -R "$BUILD_DIR/UnityFramework.xcframework" "$XCFW_DEST"
 # Data klasörünü device framework içine göm
 cp -R "$EXPORT_PATH/Data" "$XCFW_DEST/ios-arm64/UnityFramework.framework/Data"
 
-# Data eklendikten sonra imzayı yenile (sealed resources değişti)
+# Data eklendikten sonra imzaları yenile (sealed resources değişti)
 SIGN_IDENTITY="Apple Distribution: PCS YAZILIM ORGANIZASYON LIMITED SIRKETI (CB27R6K37R)"
 codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64/UnityFramework.framework"
+codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64-simulator/UnityFramework.framework"
+codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST"
+echo "  ✓ xcframework + framework'ler imzalandı"
 
 # Unity-iOS-Export/Data güncelle
 rm -rf "$DATA_DEST"
