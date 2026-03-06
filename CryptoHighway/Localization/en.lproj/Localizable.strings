@@ -181,8 +181,9 @@
 "Marketing" = "Marketing";
 "Notifications" = "Notifications";
 "Mark all as read" = "Mark all as read";
-"No notifications yet" = "No notifications yet";
+"You Have No Notifications Yet" = "You Have No Notifications Yet";
 "You will see notifications here when they are any" = "You will see notifications here when they are any";
+"Read All" = "Read All";
 
 //Profile View
 "Trade / Ask" = "Trade / Ask";

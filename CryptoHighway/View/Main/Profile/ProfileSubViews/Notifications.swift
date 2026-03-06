@@ -165,13 +165,13 @@ struct Notifications: View {
                                     )
                             )
 
-                        Text("Yeni Bir Bildiriminiz Yok")
+                        Text("You Have No Notifications Yet")
                             .font(.inter(normalize(17), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                             .padding(.top, normalizeHeight(24))
 
                         Text(
-                            "Yeni bildirimleriniz olduğunda burada listelenecek"
+                            "You will see notifications here when they are any"
                         )
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
