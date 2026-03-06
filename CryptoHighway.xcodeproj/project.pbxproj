@@ -39,7 +39,7 @@
 
 /* Begin PBXFileReference section */
 		041E1E822F18C0A70000ADA6 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
-		04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */ = {isa = PBXFileReference; expectedSignature = "AppleDeveloperProgram:CB27R6K37R:PCS YAZILIM ORGANIZASYON LIMITED SIRKETI"; lastKnownFileType = wrapper.xcframework; path = CryptoHighway/UnityFramework.xcframework; sourceTree = SOURCE_ROOT; };
+		04799BDA2F4EB97400FF8832 /* CryptoHighway/UnityFramework.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; path = CryptoHighway/UnityFramework.xcframework; sourceTree = SOURCE_ROOT; };
 		04799BDD2F4EBA7C00FF8832 /* Data */ = {isa = PBXFileReference; lastKnownFileType = folder; name = Data; path = "Unity-iOS-Export/Data"; sourceTree = SOURCE_ROOT; };
 		04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptoHighway.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
