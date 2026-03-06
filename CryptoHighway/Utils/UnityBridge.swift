@@ -10,6 +10,7 @@ class UnityBridge: NSObject {
 
     private var ufw: UnityFramework?
     private var isInitialized = false
+    private var isInitializing = false
     private var pendingScene: String?
 
     var onUnityHidden: (() -> Void)?
@@ -28,6 +29,24 @@ class UnityBridge: NSObject {
             name: NSNotification.Name("UnityMessageToSwift"),
             object: nil
         )
+        // Framework bundle'ını önceden yükle (runEmbedded çağırmadan)
+        preloadFramework()
+    }
+
+    /// Framework binary'sini belleğe yükler ama Unity'yi başlatmaz.
+    /// İlk launch'ta ağır disk I/O'yu önceden halleder.
+    private func preloadFramework() {
+        let bundlePath = Bundle.main.bundlePath + "/Frameworks/UnityFramework.framework"
+        guard let bundle = Bundle(path: bundlePath) else {
+            print("UnityBridge [preload]: Framework bundle bulunamadı: \(bundlePath)")
+            return
+        }
+        if !bundle.isLoaded {
+            bundle.load()
+        }
+        let dataPath = bundlePath + "/Data"
+        let dataExists = FileManager.default.fileExists(atPath: dataPath)
+        print("UnityBridge [preload]: Bundle loaded=\(bundle.isLoaded), Data exists=\(dataExists)")
     }
 
     deinit {
@@ -37,34 +56,66 @@ class UnityBridge: NSObject {
     // MARK: - Public
 
     func launchMergeFall() {
-        pendingScene = "MergeFall"
-
-        if isInitialized {
-            unityWindow?.isHidden = false
-            ufw?.pause(false)
-            ufw?.showUnityWindow()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                guard let self, let scene = self.pendingScene else { return }
-                self.sendToUnity(gameObject: "SceneRouter", method: "LoadScene", message: scene)
-            }
-        } else {
-            initializeUnity()
-        }
+        launchScene("MergeFall")
     }
 
     func launchMineRift() {
-        pendingScene = "MineRift"
+        launchScene("MineRift")
+    }
+
+    private func launchScene(_ scene: String) {
+        pendingScene = scene
 
         if isInitialized {
-            unityWindow?.isHidden = false
-            ufw?.pause(false)
-            ufw?.showUnityWindow()
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
-                guard let self, let scene = self.pendingScene else { return }
-                self.sendToUnity(gameObject: "SceneRouter", method: "LoadScene", message: scene)
-            }
+            showUnityAndLoadScene()
         } else {
-            initializeUnity()
+            // SwiftUI update cycle dışına çıkar — watchdog kill'i önler
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                self.initializeUnity()
+                // İlk başlatma sonrası Unity penceresini göster ve sahneyi yükle
+                if self.isInitialized {
+                    self.showUnityAndLoadScene()
+                }
+            }
+        }
+    }
+
+    private func showUnityAndLoadScene() {
+        // Unity'nin penceresini uygulamanın UIWindowScene'ine bağla.
+        // Unity UIWindow(frame:) ile pencere oluşturur — scene-based lifecycle'da
+        // scene'siz pencere görüntülenemez ve Unity kendini kapatır.
+        attachUnityWindowToScene()
+
+        unityWindow?.isHidden = false
+        ufw?.pause(false)
+        ufw?.showUnityWindow()
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+            guard let self, let scene = self.pendingScene else { return }
+            self.sendToUnity(gameObject: "SceneRouter", method: "LoadScene", message: scene)
+        }
+    }
+
+    /// Unity'nin UIWindow'unu aktif UIWindowScene'e bağlar.
+    private func attachUnityWindowToScene() {
+        guard let unityWin = unityWindow else {
+            print("UnityBridge: Unity window bulunamadı, scene ataması yapılamıyor")
+            return
+        }
+        if unityWin.windowScene == nil {
+            if let activeScene = UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first(where: { $0.activationState == .foregroundActive })
+                ?? UIApplication.shared.connectedScenes
+                .compactMap({ $0 as? UIWindowScene })
+                .first
+            {
+                unityWin.windowScene = activeScene
+                print("UnityBridge: Unity window → UIWindowScene bağlandı")
+            } else {
+                print("UnityBridge: Aktif UIWindowScene bulunamadı!")
+            }
         }
     }
 
@@ -81,15 +132,35 @@ class UnityBridge: NSObject {
     }
 
     private func initializeUnity() {
+        guard !isInitializing, !isInitialized else { return }
+        isInitializing = true
+
         ufw = loadUnityFramework()
-        ufw?.setDataBundleId("com.unity3d.framework")
-        ufw?.register(self)
-        ufw?.runEmbedded(
-            withArgc: CommandLine.argc,
-            argv: CommandLine.unsafeArgv,
-            appLaunchOpts: nil
+        guard let ufw else {
+            print("UnityBridge: Framework yüklenemedi, init iptal.")
+            isInitializing = false
+            return
+        }
+        ufw.setDataBundleId("com.unity3d.framework")
+        ufw.register(self)
+
+        let argc = CommandLine.argc
+        let argv = CommandLine.unsafeArgv
+        let launchOpts = AppDelegate.savedLaunchOptions
+
+        print("UnityBridge: runEmbedded başlıyor (argc=\(argc), launchOpts=\(launchOpts != nil ? "set" : "nil"))")
+
+        ufw.runEmbedded(
+            withArgc: argc,
+            argv: argv,
+            appLaunchOpts: launchOpts
         )
         isInitialized = true
+        isInitializing = false
+        print("UnityBridge: runEmbedded tamamlandı")
+
+        // runEmbedded sonrası Unity penceresini hemen scene'e bağla
+        attachUnityWindowToScene()
     }
 
     private func sendToUnity(gameObject: String, method: String, message: String) {
