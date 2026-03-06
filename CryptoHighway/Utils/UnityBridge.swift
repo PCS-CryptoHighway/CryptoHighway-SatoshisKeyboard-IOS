@@ -55,6 +55,18 @@ class UnityBridge: NSObject {
 
     // MARK: - Public
 
+    /// App launch sırasında çağrılır. Unity'yi başlatır ve hemen pause/hide yapar.
+    /// Watchdog app launch'ta ~20s tolerans verir (normal kullanımda ~5s).
+    func warmUp() {
+        guard !isInitialized, !isInitializing else { return }
+        initializeUnity()
+        if isInitialized {
+            ufw?.pause(true)
+            unityWindow?.isHidden = true
+            print("UnityBridge: warmUp tamamlandı, Unity paused & hidden")
+        }
+    }
+
     func launchMergeFall() {
         launchScene("MergeFall")
     }
@@ -69,11 +81,10 @@ class UnityBridge: NSObject {
         if isInitialized {
             showUnityAndLoadScene()
         } else {
-            // SwiftUI update cycle dışına çıkar — watchdog kill'i önler
+            // warmUp henüz çağrılmadıysa fallback olarak burada başlat
             DispatchQueue.main.async { [weak self] in
                 guard let self else { return }
                 self.initializeUnity()
-                // İlk başlatma sonrası Unity penceresini göster ve sahneyi yükle
                 if self.isInitialized {
                     self.showUnityAndLoadScene()
                 }
