@@ -41,9 +41,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // tetikleyebiliyor. Bu flag cooperative pool strict check'ini devre dışı bırakır.
         setenv("LIBDISPATCH_COOPERATIVE_POOL_STRICT", "0", 1)
 
-        // Unity'yi app launch sırasında önceden başlat.
-        // Watchdog app launch'ta ~20s tolerans verir (buton tıklamasında ~5s).
-        // Bu sayede kullanıcı oyuna tıkladığında sadece unpause yapılır (anlık).
         #if !targetEnvironment(simulator)
         DispatchQueue.main.async {
             UnityBridge.shared.warmUp()
