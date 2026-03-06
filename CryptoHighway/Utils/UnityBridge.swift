@@ -44,9 +44,10 @@ class UnityBridge: NSObject {
         if !bundle.isLoaded {
             bundle.load()
         }
-        let dataPath = bundlePath + "/Data"
+        // Data artık framework içinde değil, main bundle'da
+        let dataPath = Bundle.main.bundlePath + "/Data"
         let dataExists = FileManager.default.fileExists(atPath: dataPath)
-        print("UnityBridge [preload]: Bundle loaded=\(bundle.isLoaded), Data exists=\(dataExists)")
+        print("UnityBridge [preload]: Bundle loaded=\(bundle.isLoaded), Data exists=\(dataExists) (main bundle)")
     }
 
     deinit {
@@ -152,7 +153,7 @@ class UnityBridge: NSObject {
             isInitializing = false
             return
         }
-        ufw.setDataBundleId("com.unity3d.framework")
+        ufw.setDataBundleId("com.pcs.cryptohighway")
         ufw.register(self)
 
         let argc = CommandLine.argc

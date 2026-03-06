@@ -96,10 +96,12 @@ echo "[5/6] Projeye kopyalanıyor..."
 rm -rf "$XCFW_DEST"
 cp -R "$BUILD_DIR/UnityFramework.xcframework" "$XCFW_DEST"
 
-# Data klasörünü device framework içine göm
-cp -R "$EXPORT_PATH/Data" "$XCFW_DEST/ios-arm64/UnityFramework.framework/Data"
+# Data klasörünü framework'e GÖMMEYİN — Apple'ın TestFlight binary processing'i
+# sealed resources nedeniyle code page hash'lerini bozuyor.
+# Data, Xcode projesinde ayrı bir folder reference olarak main bundle'a kopyalanıyor
+# ve Unity'ye setDataBundleId("com.pcs.cryptohighway") ile gösteriliyor.
 
-# Data eklendikten sonra imzaları yenile (sealed resources değişti)
+# Framework'leri imzala (Data olmadan — sealed resources temiz kalır)
 SIGN_IDENTITY="Apple Distribution: PCS YAZILIM ORGANIZASYON LIMITED SIRKETI (CB27R6K37R)"
 codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64/UnityFramework.framework"
 codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64-simulator/UnityFramework.framework"
