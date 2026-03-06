@@ -73,12 +73,14 @@ cp    "$DEVICE_FW/Info.plist"       "$SIM_FW/Info.plist"
 cp    "$DEVICE_FW/PrivacyInfo.xcprivacy" "$SIM_FW/" 2>/dev/null || true
 echo "  ✓ Simulator stub hazır"
 
-# ── 3.5. Framework'leri imzala ─────────────────
-echo "[3.5/6] Framework'ler imzalanıyor..."
-SIGN_IDENTITY="Apple Distribution: PCS YAZILIM ORGANIZASYON LIMITED SIRKETI (CB27R6K37R)"
-codesign --force --sign "$SIGN_IDENTITY" --timestamp "$DEVICE_FW"
-codesign --force --sign - --timestamp=none "$SIM_FW"
-echo "  ✓ Framework'ler imzalandı"
+# ── 3.5. Framework'leri ad-hoc imzala ──────────
+# Manuel Apple Distribution imzası KULLANMA — Xcode'un CodeSignOnCopy'si
+# archive sırasında doğru dağıtım sertifikasıyla imzalayacak.
+# Üçlü imza (manuel + Xcode + Apple) code page hash çakışmasına yol açıyor.
+echo "[3.5/6] Framework'ler ad-hoc imzalanıyor..."
+codesign --force --sign - "$DEVICE_FW"
+codesign --force --sign - "$SIM_FW"
+echo "  ✓ Framework'ler ad-hoc imzalandı"
 
 # ── 4. xcframework oluştur ───────────────────
 echo "[4/6] xcframework oluşturuluyor..."
@@ -101,12 +103,12 @@ cp -R "$BUILD_DIR/UnityFramework.xcframework" "$XCFW_DEST"
 # Data, Xcode projesinde ayrı bir folder reference olarak main bundle'a kopyalanıyor
 # ve Unity'ye setDataBundleId("com.pcs.cryptohighway") ile gösteriliyor.
 
-# Framework'leri imzala (Data olmadan — sealed resources temiz kalır)
-SIGN_IDENTITY="Apple Distribution: PCS YAZILIM ORGANIZASYON LIMITED SIRKETI (CB27R6K37R)"
-codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64/UnityFramework.framework"
-codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST/ios-arm64-simulator/UnityFramework.framework"
-codesign --force --sign "$SIGN_IDENTITY" --timestamp "$XCFW_DEST"
-echo "  ✓ xcframework + framework'ler imzalandı"
+# Ad-hoc imzala — Xcode'un CodeSignOnCopy'si archive sırasında
+# doğru dağıtım sertifikasıyla tekrar imzalayacak.
+codesign --force --sign - "$XCFW_DEST/ios-arm64/UnityFramework.framework"
+codesign --force --sign - "$XCFW_DEST/ios-arm64-simulator/UnityFramework.framework"
+codesign --force --sign - "$XCFW_DEST"
+echo "  ✓ xcframework ad-hoc imzalandı"
 
 # Unity-iOS-Export/Data güncelle
 rm -rf "$DATA_DEST"
