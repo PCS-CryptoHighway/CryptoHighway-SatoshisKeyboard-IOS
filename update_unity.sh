@@ -114,6 +114,17 @@ cp -R "$EXPORT_PATH/Data" "$DATA_DEST"
 
 echo "  ✓ Kopyalama tamamlandı"
 
+# ── 5.5. dSYM'i projeye kopyala (TestFlight crash raporları için) ──
+DSYM_SRC="$BUILD_DIR/UnityFramework-iOS.xcarchive/dSYMs/UnityFramework.framework.dSYM"
+DSYM_DEST="$PROJECT_ROOT/CryptoHighway/UnityFramework.framework.dSYM"
+if [ -d "$DSYM_SRC" ]; then
+    rm -rf "$DSYM_DEST"
+    cp -R "$DSYM_SRC" "$DSYM_DEST"
+    echo "  ✓ dSYM kopyalandı"
+else
+    echo "  ⚠ dSYM bulunamadı: $DSYM_SRC"
+fi
+
 # ── 6. DerivedData temizle ───────────────────
 echo "[6/6] DerivedData temizleniyor..."
 rm -rf ~/Library/Developer/Xcode/DerivedData/CryptoHighway-*
