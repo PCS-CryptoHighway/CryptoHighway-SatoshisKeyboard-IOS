@@ -73,6 +73,12 @@ cp    "$DEVICE_FW/Info.plist"       "$SIM_FW/Info.plist"
 cp    "$DEVICE_FW/PrivacyInfo.xcprivacy" "$SIM_FW/" 2>/dev/null || true
 echo "  ✓ Simulator stub hazır"
 
+# ── 3.5. Framework'leri imzala ─────────────────
+echo "[3.5/6] Framework'ler imzalanıyor..."
+codesign --force --sign - --timestamp=none "$DEVICE_FW"
+codesign --force --sign - --timestamp=none "$SIM_FW"
+echo "  ✓ Framework'ler imzalandı"
+
 # ── 4. xcframework oluştur ───────────────────
 echo "[4/6] xcframework oluşturuluyor..."
 xcodebuild -create-xcframework \

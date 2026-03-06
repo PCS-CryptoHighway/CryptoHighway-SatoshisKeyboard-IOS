@@ -105,21 +105,19 @@ struct SideMenuView: View {
                         MenuRowButton(
                             icon: "Storefront",
                             title: "Rift",
-                            isLocked: true,
                             action: {
-//                                handleAction{
-//                                    UnityBridge.shared.launchMineRift()
-//                                }
+                                handleAction{
+                                    UnityBridge.shared.launchMineRift()
+                                }
                             }
                         )
                         MenuRowButton(
                             icon: "Storefront",
                             title: "Fall",
-                            isLocked: true,
                             action: {
-//                                handleAction {
-//                                    UnityBridge.shared.launchMergeFall()
-//                                }
+                                handleAction {
+                                    UnityBridge.shared.launchMergeFall()
+                                }
                             }
                         )
 
