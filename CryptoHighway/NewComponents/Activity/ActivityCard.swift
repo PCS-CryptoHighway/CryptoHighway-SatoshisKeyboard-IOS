@@ -14,6 +14,7 @@ struct ActivityCard: View {
     var openValue: String = ""
     var imageName: String = ""
     var bgColor: Color = Color(hex: "009EA7")
+    @State private var isPremium: Bool = true
     var body: some View {
         
         HStack(alignment: .top) {
@@ -56,6 +57,46 @@ struct ActivityCard: View {
                 .resizable()
                 .frame(width: normalizeWidth(160), height: normalizeHeight(96))
                 .zIndex(-1)
+        }
+        .overlay {
+            if !isPremium {
+                ZStack {
+                    Image("noiseActivityCard")
+                        .resizable()
+                        .scaledToFill()
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+
+                    VStack {
+                        HStack{
+                            Image("LockKey")
+                                 .resizable()
+                                .renderingMode(.template)
+                                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                                .foregroundStyle(.white)
+
+                            Text("Implement Signals\nİçin Premium’a Geçin")
+                                .font(.inter(normalize(13), weight: .bold))
+                                .foregroundStyle(.white)
+                                .multilineTextAlignment(.leading)
+                        }
+
+                        Button {
+                            // TODO: Premium akışı
+//MARK: Paywall Yönlendirmesi
+                        } label: {
+                            Text("Premium'a Geç")
+                                .font(.inter(normalize(13), weight: .medium))
+                                .foregroundStyle(.black)
+                                .padding(.horizontal, normalizeWidth(20))
+                                .padding(.vertical, normalizeHeight(8))
+                                .background(Color.white)
+                                .clipShape(Capsule())
+                        }
+                    }
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+                .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            }
         }
     }
 }

@@ -27,6 +27,8 @@ final class MainFlowRouter: ObservableObject {
         case notificationsSettings
         case chooseLanguage
         case updatePassword
+        case privacyPolicy
+        case termsOfUse
     }
 
     // MARK: - Navigation Actions
@@ -114,6 +116,14 @@ final class MainFlowRouter: ObservableObject {
     func pushUpdatePassword(){
         path.append(.updatePassword)
     }
+    
+    func pushPrivacyPolicy(){
+        path.append(.privacyPolicy)
+    }
+    
+    func pushTermsOfUse(){
+        path.append(.termsOfUse)
+    }
 
     func pop() {
         if !path.isEmpty {
@@ -154,6 +164,8 @@ final class MainFlowRouter: ObservableObject {
             case .notificationsSettings: NotificationsSettingsView()
             case .chooseLanguage: ChooseLanguageView()
             case .updatePassword: UpdatePasswordView()
+            case .privacyPolicy: PrivacyPolicySheet()
+            case .termsOfUse: TermsOfUseSheet()
             }
         }
         .navigationBarBackButtonHidden()

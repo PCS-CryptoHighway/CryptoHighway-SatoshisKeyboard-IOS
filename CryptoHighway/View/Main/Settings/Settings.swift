@@ -15,8 +15,8 @@ struct Settings: View {
     @AppStorage("app_language") var currentLanguage: String = "en"
 
     @State private var showAppVersion: Bool = false
-    @State private var showPrivacyPolicySheet: Bool = false
-    @State private var showTermsSheet: Bool = false
+    @State private var showPrivacyPolicy: Bool = false
+    @State private var showTerms: Bool = false
 
     var body: some View {
         GeometryReader { geo in
@@ -42,10 +42,10 @@ struct Settings: View {
             .sheet(isPresented: $showAppVersion) {
                 AppVersionSheet()
             }
-            .sheet(isPresented: $showPrivacyPolicySheet) {
+            .fullScreenCover(isPresented: $showPrivacyPolicy) {
                 PrivacyPolicySheet()
             }
-            .sheet(isPresented: $showTermsSheet) {
+            .fullScreenCover(isPresented: $showTerms) {
                 TermsOfUseSheet()
             }
         }
@@ -99,11 +99,13 @@ extension Settings {
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Privacy Policy") {
-                        showPrivacyPolicySheet = true
+//                        showPrivacyPolicy = true
+                        router.pushPrivacyPolicy()
                     }
                     SettingsDivider()
                     SettingsSectionRow(title: "Terms of Use") {
-                        showTermsSheet = true
+//                        showTerms = true
+                        router.pushTermsOfUse()
                     }
                 }
 
