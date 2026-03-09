@@ -47,28 +47,25 @@ struct NewTerminalView: View {
                         contentSection
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
-                    VStack(spacing: 0) {
-                        actionButtonSection
 
-                        TerminalNumpad(
-                            input: $vm.numpadValue,
-                            maxValue: vm.calculateMaxNumpadValue(
-                                snapshot: marketplaceVM.pairSnapshot,
-                                wallet: userVM.wallet
-                            )
-                        )
-                        .padding(.top, normalizeHeight(16))
-                        .padding(.horizontal, normalizeWidth(16))
-
-                    }
-                    .background(Color.colorTabBar)
-
-                }
-
-                Spacer(minLength: normalizeHeight(82))
             }
+            .safeAreaInset(edge: .bottom) {
+                VStack(spacing: 0) {
+                    actionButtonSection
+                        .padding(.bottom, normalizeHeight(10))
 
+                    TerminalNumpad(
+                        input: $vm.numpadValue,
+                        maxValue: vm.calculateMaxNumpadValue(
+                            snapshot: marketplaceVM.pairSnapshot,
+                            wallet: userVM.wallet
+                        )
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+                .background(Color.colorTabBar)
+                .safeAreaPadding(.bottom)
+            }
         }
     }
 

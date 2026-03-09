@@ -214,14 +214,11 @@ struct Notifications: View {
                         }
                     }
                     .padding(.top, normalizeHeight(16))
-                    .padding(.bottom, normalizeHeight(60))
                     .refreshable {
                         userVM.getUserNotifications(forceRefresh: true)
                         userVM.getUnreadNotificationCount()
                     }
                 }
-
-                Spacer()
             }
             .padding(.horizontal, normalizeWidth(16))
         }

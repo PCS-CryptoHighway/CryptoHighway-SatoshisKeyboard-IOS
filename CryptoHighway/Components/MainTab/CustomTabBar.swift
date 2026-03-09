@@ -7,65 +7,68 @@
 
 import SwiftUI
 
+private let tabSelectedColor = Color(hex: "33FFEB")
+
 struct NewCustomTabBar: View {
     @Binding var selectedTab: BottomTab
-    let activePage: PageContext  // Orta butonun ikonunu belirler
+    let activePage: PageContext
 
     var onTapActivity: () -> Void
     var onTapMain: () -> Void
     var onTapPro: () -> Void
 
     var body: some View {
-        VStack(spacing: 0){
+        VStack(spacing: 0) {
             Rectangle()
                 .frame(height: 1)
                 .foregroundStyle(.colorTextDark.opacity(0.05))
                 .padding(.bottom, normalizeHeight(10))
-            
+
             HStack(spacing: 0) {
 
-                // 1. ACTIVITY BUTTON (SOL)
+                // 1. ACTIVITY (SOL) — asset image
                 TabBarItem(
-                    icon: selectedTab == .activity
-                        ? "activityButtonActive" : "activityButton",
+                    icon: "Logo",
                     title: "Activity",
+                    isSystemImage: false,
                     isSelected: selectedTab == .activity,
                     onTap: onTapActivity
                 )
 
-                // 2. MAIN CONTEXT BUTTON (ORTA)
+                // 2. MAIN CONTEXT (ORTA) — SF Symbol
                 TabBarItem(
-                    icon: selectedTab == .main
-                        ? activePage.iconActive : activePage.icon,
+                    icon: "arrow.up.arrow.down",
                     title: activePage.title,
+                    isSystemImage: true,
                     isSelected: selectedTab == .main,
                     onTap: onTapMain
                 )
 
-                // 3. PRO BUTTON (SAĞ)
+                // 3. PRO (SAĞ) — SF Symbol
                 TabBarItem(
-                    icon: selectedTab == .pro ? "proButtonActive" : "proButton",
+                    icon: "chart.line.uptrend.xyaxis",
                     title: "Pro",
+                    isSystemImage: true,
                     isSelected: selectedTab == .pro,
                     onTap: onTapPro
                 )
             }
         }
-        
         .background(
             Color.colorTabBar
                 .ignoresSafeArea(edges: .bottom)
         )
-
     }
 }
 
-// Standart buton yapısı
 struct TabBarItem: View {
     let icon: String
     let title: String
+    let isSystemImage: Bool
     let isSelected: Bool
     let onTap: () -> Void
+
+    @State private var bounceCounter = 0
 
     var body: some View {
         Button(action: {
@@ -73,20 +76,42 @@ struct TabBarItem: View {
             onTap()
         }) {
             VStack(spacing: normalizeHeight(8)) {
-                Image(icon)
-                    .resizable()
-                    .frame(
-                        width: normalizeWidth(20),
-                        height: normalizeWidth(20)
-                    )
+                if isSystemImage {
+                    Image(systemName: icon)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
+                        )
+                        .symbolEffect(.bounce, value: bounceCounter)
+                        .foregroundStyle(
+                            isSelected ? tabSelectedColor : .colorTextDark
+                        )
+                } else {
+                    Image(icon)
+                        .renderingMode(.template)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
+                        )
+                        .foregroundStyle(
+                            isSelected ? tabSelectedColor : .colorTextDark
+                        )
+                }
 
                 Text(title)
                     .font(.inter(11, weight: .medium))
-                    .foregroundColor(
-                        isSelected ? .newPrimary : .newPrimaryDisabled
+                    .foregroundStyle(
+                        isSelected ? tabSelectedColor : .colorTextDark
                     )
             }
             .frame(maxWidth: .infinity)
+        }
+        .onChange(of: isSelected) { _, newValue in
+            if newValue { bounceCounter += 1 }
         }
     }
 }

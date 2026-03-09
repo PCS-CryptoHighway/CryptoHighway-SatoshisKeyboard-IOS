@@ -110,10 +110,8 @@ struct ActivityView: View {
                         }
                     )
                     .padding(.top, normalizeHeight(20))
-                    .padding(.bottom, normalizeHeight(76))
+                    .padding(.bottom, normalizeHeight(28))
                 }
-
-                Spacer()
             }
         }
         .onAppear {
