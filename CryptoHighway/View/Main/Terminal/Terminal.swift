@@ -136,7 +136,7 @@ extension Terminal {
                 )
                 .padding(.bottom, normalizeHeight(75))
             }
-            Spacer()
+//            Spacer()
         }
     }
 

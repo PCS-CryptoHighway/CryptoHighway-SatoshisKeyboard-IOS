@@ -24,7 +24,7 @@ struct Signal: View {
     @State private var applySignalSheet: Bool = false
     var body: some View {
         GeometryReader { geo in
-            ZStack(alignment: .bottom) {
+            ZStack {
                 Color.colorTabBar
                     .ignoresSafeArea()
 
@@ -37,11 +37,10 @@ struct Signal: View {
 
                     scrollContent(geo: geo)
 
-                    Spacer()
                 }
 
             }
-            .ignoresSafeArea(edges: .bottom)
+//            .ignoresSafeArea(edges: .bottom)
             .listenToLiveEquity(using: userVM)
             .refreshable {
                 refreshView()
@@ -101,6 +100,7 @@ extension Signal {
                     }
                 )
                 .padding(.top, normalizeHeight(16))
+                .padding(.horizontal, normalizeWidth(16))
             }
 
             if !positionsVM.openSignalPositions.isEmpty {
@@ -179,7 +179,6 @@ extension Signal {
             .padding(.top, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(16))
         }
-        .padding(.bottom, normalizeHeight(72))
     }
 
     private func refreshView() {

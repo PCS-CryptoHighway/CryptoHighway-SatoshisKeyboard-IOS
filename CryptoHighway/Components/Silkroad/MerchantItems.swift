@@ -58,7 +58,7 @@ struct MerchantItems: View {
                         .onAppear {
                             DispatchQueue.main.async {
                                 if item.id
-                                    == storeItemsVM.items.suffix(3).first?.id
+                                    == storeItemsVM.items.suffix(5).first?.id
                                 {
                                     storeItemsVM.loadMore()
                                 }
