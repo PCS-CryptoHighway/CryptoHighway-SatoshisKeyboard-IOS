@@ -27,6 +27,7 @@
 "Delete Account" = "Hesabı Sil";
 "Save" = "Kaydet";
 "Okay" = "Tamam";
+"Upgrade" = "Yükselt";
 
 //Create Account View
 "Create new account" = "Yeni hesap oluştur";
@@ -250,6 +251,11 @@
 "Version" = "Versiyon";
 "Build Number" = "Build Numarası";
 "Change Your Password" = "Şifremi Değiştir";
+"Contact Us" = "İletişim";
+"Copied!" = "Kopyalandı!";
+"You've earned\na 7-day\nfree trial" = "7 Günlük ücretsiz\ndeneme hakkı\nkazandınız";
+"All Right Reserved" = "Tüm Hakları Saklıdır";
+"Version" = "Sürüm";
 
 //Terminal View
 "Caravan" = "Karavan";
@@ -326,3 +332,8 @@
 
 //History View
 "History" = "Geçmiş";
+
+//Side Menu View
+"Account" = "Hesap";
+"Items" = "Eşyalar";
+"Purchase" = "Ödeme";
