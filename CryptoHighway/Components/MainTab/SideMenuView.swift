@@ -128,7 +128,7 @@ struct SideMenuView: View {
                         )
                         MenuRowButton(
                             icon: "bodies-circle",
-                            title: "NFTs(Soon)",
+                            title: "NFTs",
                             isLocked: true,
                             action: {}
                         )
@@ -218,7 +218,7 @@ struct SideMenuView: View {
                 showBadge: true
             )
             VStack(alignment: .leading) {
-                Text(authVM.user?.username ?? "The Reader")
+                Text(authVM.user?.username ?? "Unknown")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "B9C7C7"))
                 Text(authVM.user?.email ?? "email@example.com")
@@ -404,7 +404,7 @@ struct LargeActionButton: View {
                                 : AnyShapeStyle(iconColor ?? .white)
                         )
 
-                    Text(title)
+                    Text(LocalizedStringKey(title))
                         .font(.inter(normalize(15), weight: .semibold))
                         .foregroundStyle(
                             isStroked && gradient != nil

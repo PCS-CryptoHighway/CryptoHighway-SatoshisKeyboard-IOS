@@ -17,38 +17,31 @@ struct Settings: View {
     @State private var showAppVersion: Bool = false
     @State private var showPrivacyPolicy: Bool = false
     @State private var showTerms: Bool = false
+    @State private var emailCopied: Bool = false
 
     var body: some View {
-        GeometryReader { geo in
-            ZStack {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+        ZStack {
+            Color.colorTabBar
+                .ignoresSafeArea()
 
-                settingsContent(geo: geo)
-            }
-            .safeAreaInset(
-                edge: .bottom,
-                content: {
-                    HStack {
-                        Text("Version \(appInfoVM.localAppVersion)")
-                        Text("All Right Reserved")
-                    }
-                    .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-                    .padding(.bottom, normalizeHeight(16))
-                }
-            )
-            .listenToLiveEquity(using: userVM)
-            .sheet(isPresented: $showAppVersion) {
-                AppVersionSheet()
-            }
-            .fullScreenCover(isPresented: $showPrivacyPolicy) {
-                PrivacyPolicySheet()
-            }
-            .fullScreenCover(isPresented: $showTerms) {
-                TermsOfUseSheet()
-            }
+            settingsContent()
         }
+        .safeAreaInset(
+            edge: .bottom,
+            content: {
+                HStack {
+                    Text("Version") + Text(verbatim: " \(appInfoVM.localAppVersion)")
+                    Text("All Right Reserved")
+                }
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+            }
+        )
+        .listenToLiveEquity(using: userVM)
+        .sheet(isPresented: $showAppVersion) {
+            AppVersionSheet()
+        }
+        .preference(key: TabBarHiddenKey.self, value: true)
     }
 }
 
@@ -62,12 +55,18 @@ struct Settings: View {
 }
 
 extension Settings {
-    private func settingsContent(geo: GeometryProxy) -> some View {
+    private func settingsContent() -> some View {
         VStack(spacing: 0) {
 
             Arrow_Header(title: "Settings") {
                 router.pop()
             }
+            
+            UpgradeBadge()
+            .padding(.top, normalizeHeight(16))
+            
+            UserCard(name: authVM.user?.name ?? "Unknown", username: authVM.user?.username ?? "Unknown")
+            .padding(.top, normalizeHeight(16))
 
             ScrollView(showsIndicators: false) {
                 SettingsSectionTitle(title: "General")
@@ -99,12 +98,10 @@ extension Settings {
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Privacy Policy") {
-//                        showPrivacyPolicy = true
                         router.pushPrivacyPolicy()
                     }
                     SettingsDivider()
                     SettingsSectionRow(title: "Terms of Use") {
-//                        showTerms = true
                         router.pushTermsOfUse()
                     }
                 }
@@ -115,7 +112,12 @@ extension Settings {
                 SettingsSectionCard {
 
                     Button {
-                        //
+                        UIPasteboard.general.string = "info@cryptohigway.com"
+                        emailCopied = true
+                        Task {
+                            try? await Task.sleep(for: .seconds(2))
+                            emailCopied = false
+                        }
                     } label: {
                         HStack {
                             Text("Contact Us")
@@ -124,9 +126,15 @@ extension Settings {
 
                             Spacer()
 
-                            Text(verbatim: "info@cryptohigway.com")
-                                .font(.inter(normalize(13), weight: .regular))
-                                .foregroundStyle(.colorTextDark.opacity(0.6))
+                            if emailCopied {
+                                Text("Copied!")
+                                    .font(.inter(normalize(13), weight: .regular))
+                                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                            } else {
+                                Text(verbatim: "info@cryptohigway.com")
+                                    .font(.inter(normalize(13), weight: .regular))
+                                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                            }
                         }
                     }
 
@@ -136,9 +144,7 @@ extension Settings {
                     }
                 }
             }
-            .padding(.top, normalizeHeight(22))
-
-            Spacer()
+            .padding(.top, normalizeHeight(20))
         }
         .padding(.horizontal, normalizeWidth(20))
     }

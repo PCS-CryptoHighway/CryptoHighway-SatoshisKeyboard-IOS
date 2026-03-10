@@ -27,6 +27,7 @@
 "Delete Account" = "Delete Account";
 "Save" = "Save";
 "Okay" = "Okay";
+"Upgrade" = "Upgrade";
 
 //Create Account View
 "Create new account" = "Create new account";
@@ -250,6 +251,11 @@
 "Version" = "Version";
 "Build Number" = "Build Number";
 "Change Your Password" = "Change Your Password";
+"Contact Us" = "Contact Us";
+"Copied!" = "Copied!";
+"You've earned\na 7-day\nfree trial" = "You've earned\na 7-day\nfree trial";
+"All Right Reserved" = "All Right Reserved";
+"Version" = "Version";
 
 //Terminal View
 "Caravan" = "Caravan";
@@ -327,3 +333,7 @@
 //History View
 "History" = "History";
 
+//Side Menu View
+"Account" = "Account";
+"Items" = "Items";
+"Purchase" = "Purchase";
