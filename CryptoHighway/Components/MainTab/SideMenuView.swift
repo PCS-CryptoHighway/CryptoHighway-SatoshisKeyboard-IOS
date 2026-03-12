@@ -18,7 +18,7 @@ struct SideMenuView: View {
     @State private var isDragging: Bool = false
 
     var body: some View {
-        ZStack(alignment: .leading) {
+        ZStack(alignment: .leading){
             // Background Dimming
             if isShowing {
                 Color.black.opacity(0.4)
@@ -42,8 +42,9 @@ struct SideMenuView: View {
 
                         // Account Section
                         MenuSectionHeader(title: "Account")
+                            .padding(.top, normalizeHeight(40))
                         MenuRowButton(
-                            icon: "Wallet",
+                            icon: "side-wallet",
                             title: "Wallet",
                             action: {
                                 handleAction {
@@ -51,8 +52,9 @@ struct SideMenuView: View {
                                 }
                             }
                         )
+                        .padding(.top, normalizeHeight(12))
                         MenuRowButton(
-                            icon: "signals",
+                            icon: "flash-icon",
                             title: "Signals",
                             action: {
                                 handleAction(page: .signal, tab: .main) {
@@ -60,18 +62,21 @@ struct SideMenuView: View {
                                 }
                             }
                         )
+                        .padding(.top, normalizeHeight(24))
                         MenuRowButton(
-                            icon: "cryptohighway",
+                            icon: "chart-three-line",
                             title: "Activity",
                             action: {
                                 handleAction(tab: .activity)
                             }
                         )
+                        .padding(.top, normalizeHeight(24))
 
                         // Train Section
                         MenuSectionHeader(title: "Train")
+                            .padding(.top, normalizeHeight(32))
                         MenuRowButton(
-                            icon: "ArrowsDownUp2",
+                            icon: "swap-vertical",
                             title: "CryptoMarket",
                             action: {
                                 handleAction(page: .cryptoMarket, tab: .main) {
@@ -79,8 +84,9 @@ struct SideMenuView: View {
                                 }
                             }
                         )
+                        .padding(.top, normalizeHeight(12))
                         MenuRowButton(
-                            icon: "oneGetsu",
+                            icon: "chart-circle",
                             title: "LFA",
                             isLocked: true,
                             action: {
@@ -90,11 +96,13 @@ struct SideMenuView: View {
 //                                }
                             }
                         )
+                        .padding(.top, normalizeHeight(24))
 
                         // Games Section
                         MenuSectionHeader(title: "Games")
+                            .padding(.top, normalizeHeight(32))
                         MenuRowButton(
-                            icon: "ArrowsDownUp2",
+                            icon: "side-wallet",
                             title: "Terminal",
                             action: {
                                 handleAction(page: .terminal, tab: .main) {
@@ -102,23 +110,26 @@ struct SideMenuView: View {
                                 }
                             }
                         )
+                        .padding(.top, normalizeHeight(12))
                         MenuRowButton(
-                            icon: "Storefront",
+                            icon: "flash-icon",
                             title: "Rift",
                             isLocked: true,
                             action: {}
                         )
+                        .padding(.top, normalizeHeight(24))
                         MenuRowButton(
-                            icon: "Storefront",
+                            icon: "chart-three-line",
                             title: "Fall",
                             isLocked: true,
                             action: {}
                         )
-
+                        .padding(.top, normalizeHeight(24))
                         // Inventory Section
                         MenuSectionHeader(title: "Inventory")
+                            .padding(.top, normalizeHeight(32))
                         MenuRowButton(
-                            icon: "openPackage",
+                            icon: "side-wallet",
                             title: "Items",
                             action: {
                                 handleAction {
@@ -126,20 +137,21 @@ struct SideMenuView: View {
                                 }
                             }
                         )
+                        .padding(.top, normalizeHeight(12))
                         MenuRowButton(
-                            icon: "bodies-circle",
+                            icon: "flash-icon",
                             title: "NFTs",
                             isLocked: true,
                             action: {}
                         )
-                        Spacer()
+                        .padding(.top, normalizeHeight(24))
+                        
                     }
+                    .frame(maxHeight: .infinity, alignment: .top)
                     .safeAreaInset(edge: .bottom, content: {
                         bottomActionButtons
-                            .padding(.bottom, normalizeHeight(10))
                     })
                     .frame(width: normalizeWidth(314))
-                    .frame(maxHeight: .infinity)
                     .background(Color(hex: "031822"))
                     .offset(x: dragOffset)
                     .simultaneousGesture(
@@ -246,8 +258,6 @@ struct SideMenuView: View {
             }
         }
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.bottom, normalizeHeight(10))
-//        .padding(.top, normalizeHeight(60))
         .onTapGesture {
             handleAction {
                 router.pushProfile(context: activePage)
@@ -258,14 +268,11 @@ struct SideMenuView: View {
     private var bottomActionButtons: some View {
         HStack(spacing: 0) {
             LargeActionButton(
-                icon: "star",
+                icon: "comet",
                 title: "Purchase",
-                gradient: LinearGradient(
-                    colors: [Color(hex: "32D77E"), Color(hex: "0E7471")],
-                    startPoint: .top,
-                    endPoint: .bottom
-                ),
-                isStroked: true,
+                iconColor: Color(hex: "00FFE6"),
+                textColor: Color(hex: "00FFE6"),
+                backgroundColor: Color(hex: "20FFEA").opacity(0.1),
                 paddingEdge: .leading
             ) {
                 // Purchase Action
@@ -287,7 +294,6 @@ struct SideMenuView: View {
                 }
             }
         }
-        .padding(.top, normalizeHeight(50))
     }
 }
 
@@ -301,7 +307,6 @@ struct MenuSectionHeader: View {
             .font(.inter(normalize(11), weight: .medium))
             .foregroundStyle(Color(hex: "6D7E82"))
             .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(30))
     }
 }
 
@@ -319,8 +324,8 @@ struct MenuRowButton: View {
                     .renderingMode(.template)
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .frame(
-                        width: normalizeWidth(24),
-                        height: normalizeWidth(24)
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
                     )
 
                 Text(title)
@@ -339,7 +344,6 @@ struct MenuRowButton: View {
                         )
                 }
             }
-            .padding(.top, normalizeHeight(15))
             .padding(.horizontal, normalizeWidth(16))
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
