@@ -53,7 +53,7 @@ struct RankUserScore: View {
 
             Text(score)
                 .font(.inter(normalize(15), weight: .semibold))
-                .foregroundStyle(Color(hex: "20FFEA"))
+                .foregroundStyle(.brand)
         }
         .padding(.top, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))

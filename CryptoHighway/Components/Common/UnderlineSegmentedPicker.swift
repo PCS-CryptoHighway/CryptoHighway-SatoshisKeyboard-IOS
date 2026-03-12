@@ -208,8 +208,8 @@ struct FilterChipsView: View {
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .foregroundStyle(
                                     selection == i
-                                        ? Color(hex: "#20FFEA")
-                                        : Color(hex: "#FFFFFF").opacity(0.05)
+                                        ? .brand
+                                        : .colorTextDark.opacity(0.05)
                                 )
                         )
                 }
@@ -243,7 +243,7 @@ struct StrokeImageTextPicker: View {
                                 )
                                 .foregroundStyle(
                                     selection == index
-                                        ? Color(hex: "#20FFEA")
+                                        ? .brand
                                         : .colorTextDark.opacity(0.6)
                                 )
                         }
@@ -252,7 +252,7 @@ struct StrokeImageTextPicker: View {
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(
                                 selection == index
-                                    ? Color(hex: "#20FFEA")
+                                    ? .brand
                                     : .colorTextDark.opacity(0.6)
                             )
                     }
@@ -266,7 +266,7 @@ struct StrokeImageTextPicker: View {
                         RoundedRectangle(cornerRadius: normalize(24))
                             .stroke(
                                 selection == index
-                                    ? Color(hex: "#20FFEA").opacity(0.2)
+                                    ? .brand.opacity(0.2)
                                     : Color.clear,
                                 lineWidth: 0.5
                             )

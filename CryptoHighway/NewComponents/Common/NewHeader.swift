@@ -16,7 +16,7 @@ struct NewHeader: View {
             HStack {
                 Text(pageName)
                     .font(.inter(normalize(16), weight: .semibold))
-                    .foregroundStyle(Color(hex: "FFFFFF"))
+                    .foregroundStyle(.colorTextDark)
                     .onTapGesture {
                         withAnimation(
                             .spring(response: 0.4, dampingFraction: 0.8)

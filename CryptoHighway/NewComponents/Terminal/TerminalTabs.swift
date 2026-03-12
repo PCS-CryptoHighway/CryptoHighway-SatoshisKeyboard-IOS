@@ -75,12 +75,12 @@ struct TerminalTabs: View {
         .frame(maxWidth: .infinity)
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color(hex: "000000").opacity(0.2))
+                .fill(.colorBlack.opacity(0.2))
         )
     }
 
     private func textGradient(isSelected: Bool) -> Color {
-        isSelected ? Color(hex: "#20FFEA") : .colorTextDark.opacity(0.6)
+        isSelected ? .brand : .colorTextDark.opacity(0.6)
     }
 }
 

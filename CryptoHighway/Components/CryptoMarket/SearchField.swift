@@ -46,14 +46,14 @@ struct PairSearchField: View {
             TextField(
                 "",
                 text: $searchText,
-                prompt: Text("Search...").foregroundStyle(Color(hex: "FFFFFF").opacity(0.4))
+                prompt: Text("Search...").foregroundStyle(.colorTextDark.opacity(0.4))
             )
             .font(.inter(normalize(14), weight: .semibold))
             .foregroundStyle(.colorTextDark)
         }
         .padding(.leading, normalizeWidth(16))
         .padding(.vertical, normalizeWidth(14))
-        .background(Color(hex: "000000").opacity(0.2))
+        .background(.colorBlack.opacity(0.2))
         .applyConcentricity()
     }
 }

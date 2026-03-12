@@ -23,7 +23,7 @@ struct UserCard: View {
                     Image("check-badge")
                         .resizable()
                         .renderingMode(.template)
-                        .foregroundStyle(Color(hex: "20FFEA"))
+                        .foregroundStyle(.brand)
                         .frame(width: normalizeWidth(12), height: normalizeWidth(12))
                 }
                 
@@ -46,7 +46,7 @@ struct UserCard: View {
         }
         .padding(.vertical, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
-        .background(Color(hex: "000000").opacity(0.2))
+        .background(.colorBlack.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
     }
 }

@@ -95,7 +95,7 @@ struct TerminalNumpad: View {
                                         weight: .semibold
                                     )
                                 )
-                                .foregroundStyle(Color(hex: "20FFEA"))
+                                .foregroundStyle(.brand)
                         }
                     }
                 }
@@ -130,13 +130,13 @@ struct TerminalNumpad: View {
     }
 
     private func textColor(for str: String) -> Color {
-        if str == "," { return Color(hex: "FFFFFF") }
-        return isActionBtn(str) ? Color(hex: "#20FFEA") : Color(hex: "FFFFFF")
+        if str == "," { return .colorTextDark }
+        return isActionBtn(str) ? .brand: .colorTextDark
     }
 
     private func getBackgroundColor(for item: KeypadItem) -> Color {
         // Ortak kullanılan özel renk (Cyan/Teal benzeri renk ve opacity)
-        let actionColor = Color(hex: "20FFEA").opacity(0.05)
+        let actionColor = Color.brand.opacity(0.05)
 
         switch item {
         case .text(let str):

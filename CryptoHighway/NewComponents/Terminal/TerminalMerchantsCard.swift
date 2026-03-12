@@ -63,7 +63,7 @@ struct TerminalMerchantsCard: View {
                     HStack(spacing: 0) {
                         Text(displayAsset ?? "Select Pair")
                             .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(Color(hex: "FFFFFF"))
+                            .foregroundStyle(.colorTextDark)
 
                         Image("CaretRight")
                             .resizable()
@@ -99,20 +99,20 @@ struct TerminalMerchantsCard: View {
                                     )
                                 )
                                 .font(.inter(normalize(11), weight: .regular))
-                                .foregroundStyle(Color(hex: "FFFFFF"))
+                                .foregroundStyle(.colorTextDark)
                             } else {
                                 // Item ise UserItem'dan gelen adedi göster
                                 Text("\(userItem?.availableQuantity ?? 0)")
                                     .font(
                                         .inter(11, weight: .regular)
                                     )
-                                    .foregroundStyle(Color(hex: "FFFFFF"))
+                                    .foregroundStyle(.colorTextDark)
                             }
                         } else {
                             Text("Select Pair")
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(
-                                    Color(hex: "FFFFFF").opacity(0.6)
+                                    .colorTextDark.opacity(0.6)
                                 )
                         }
                     }

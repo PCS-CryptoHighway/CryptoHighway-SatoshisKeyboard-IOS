@@ -152,10 +152,10 @@ extension SignIn {
             CustomButton(
                 title: signInVM.signIn,
                 bgColor: isFormValid
-                    ? Color(hex: "#00FFE6")
-                    : Color(hex: "#20FFEA").opacity(0.1),
+                    ? .brandTunes500
+                    : .brand.opacity(0.1),
                 textColor: isFormValid
-                    ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
+                ? .brandTunes950 : .colorTextDark.opacity(0.4)
             ) {
                 //MARK: Sign In Button
                 trySignIn()

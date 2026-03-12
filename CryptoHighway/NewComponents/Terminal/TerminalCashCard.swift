@@ -62,7 +62,7 @@ struct TerminalCashCard: View {
                                 ?? "Select Pair")
                     )
                     .font(.inter(13, weight: .semibold))
-                    .foregroundStyle(Color(hex: "FFFFFF"))
+                    .foregroundStyle(.colorTextDark)
                 }
                 HStack {
                     Image("Wallet")
@@ -85,17 +85,17 @@ struct TerminalCashCard: View {
                                 formattedPrice(userVM.wallet?.usdBalance ?? "-")
                             )
                             .font(.inter(11, weight: .regular))
-                            .foregroundStyle(Color(hex: "FFFFFF"))
+                            .foregroundStyle(.colorTextDark)
                         } else {
                             // Item ise UserItem'dan gelen adedi göster
                             Text("\(userItem?.availableQuantity ?? 0)")
                                 .font(.inter(11, weight: .regular))
-                                .foregroundStyle(Color(hex: "FFFFFF"))
+                                .foregroundStyle(.colorTextDark)
                         }
                     } else {
                         Text("Select Pair")
                             .font(.inter(11, weight: .regular))
-                            .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
                     }
                 }
             }
@@ -106,7 +106,7 @@ struct TerminalCashCard: View {
                 // Üstte numpadden girilen değer
                 Text(valueText)
                     .font(.inter(13, weight: .semibold))
-                    .foregroundStyle(Color(hex: "FFFFFF"))
+                    .foregroundStyle(.colorTextDark)
 
                 // Altta market quote'dan gelen estimated total
                 if isLoading
@@ -164,14 +164,14 @@ struct TerminalCashCard: View {
                         )
 
                     Circle()
-                        .foregroundStyle(Color(hex: "#FFFFFF").opacity(0.05))
+                        .foregroundStyle(.colorTextDark.opacity(0.05))
                         .frame(
                             width: normalizeWidth(34),
                             height: normalizeWidth(34)
                         )
 
                     Circle()
-                        .foregroundStyle(Color(hex: "#20FFEA").opacity(0.2))
+                        .foregroundStyle(.brand.opacity(0.2))
                         .frame(
                             width: normalizeWidth(32),
                             height: normalizeWidth(32)
@@ -184,7 +184,7 @@ struct TerminalCashCard: View {
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
                         )
-                        .foregroundStyle(Color(hex: "#20FFEA"))
+                        .foregroundStyle(.brand)
                 }
                 .offset(y: -normalizeHeight(25))
             }

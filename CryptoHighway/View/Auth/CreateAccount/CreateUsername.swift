@@ -46,7 +46,7 @@ struct CreateUsername: View {
                     Label {
                         Text("Kullanıma uygun")
                             .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(Color(hex: "#00FFE6"))
+                            .foregroundStyle(.brandTunes500)
                     } icon: {
                         Image("checkGreen")
                             .resizable()
@@ -77,38 +77,42 @@ struct CreateUsername: View {
                 Spacer()
 
             }
-            .safeAreaInset(edge: .bottom, content: {
-                CustomButton(
-                    title: authVM.isCheckUsernameLoading
-                        ? "Kontrol ediliyor..." : "Continue",
-                    bgColor: isButtonDisabled
-                        ? Color(hex: "20FFEA").opacity(0.1)
-                        : Color(hex: "#00FFE6"),
-                    textColor: isButtonDisabled
-                        ? .colorTextDark.opacity(0.4) : Color(hex: "#002420")
-                ) {
-                    guard !isButtonDisabled else { return }
-                    authVM.isCheckUsernameError = nil
-                    
-                    authVM.checkUsername(username: username) {
-                        if authVM.isUsernameAvailable == true {
-                            print(
-                                "Kullanıcı adı uygun, sonraki adıma geçiliyor..."
-                            )
-                            router.createUsername = username
-                            if router.isOAuthFlow {
-                                router.pushAvatarSelection()
+            .safeAreaInset(
+                edge: .bottom,
+                content: {
+                    CustomButton(
+                        title: authVM.isCheckUsernameLoading
+                            ? "Kontrol ediliyor..." : "Continue",
+                        bgColor: isButtonDisabled
+                            ? .brand.opacity(0.1)
+                            : .brandTunes500,
+                        textColor: isButtonDisabled
+                            ? .colorTextDark.opacity(0.4)
+                        : .brandTunes950
+                    ) {
+                        guard !isButtonDisabled else { return }
+                        authVM.isCheckUsernameError = nil
+
+                        authVM.checkUsername(username: username) {
+                            if authVM.isUsernameAvailable == true {
+                                print(
+                                    "Kullanıcı adı uygun, sonraki adıma geçiliyor..."
+                                )
+                                router.createUsername = username
+                                if router.isOAuthFlow {
+                                    router.pushAvatarSelection()
+                                } else {
+                                    router.pushCreatePassword()
+                                }
                             } else {
-                                router.pushCreatePassword()
+                                print("Kullanıcı adı alınmış.")
                             }
-                        } else {
-                            print("Kullanıcı adı alınmış.")
                         }
                     }
+                    .disabled(isButtonDisabled)
+                    .padding(.bottom, normalizeHeight(16))
                 }
-                .disabled(isButtonDisabled)
-                .padding(.bottom, normalizeHeight(16))
-            })
+            )
             .padding(.horizontal, normalizeWidth(16))
         }
     }

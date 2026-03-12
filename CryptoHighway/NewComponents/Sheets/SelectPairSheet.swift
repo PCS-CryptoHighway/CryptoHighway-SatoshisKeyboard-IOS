@@ -64,7 +64,7 @@ struct SelectPairSheet: View {
 
                 Rectangle()
                     .frame(height: 1)
-                    .foregroundStyle(Color(hex: "FFFFFF").opacity(0.05))
+                    .foregroundStyle(.colorTextDark.opacity(0.05))
 
                 // MARK: - List
                 if marketPlaceVM.isLoading {

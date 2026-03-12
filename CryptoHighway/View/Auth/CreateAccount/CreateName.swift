@@ -38,7 +38,7 @@ struct CreateName: View {
                 
             }
             .safeAreaInset(edge: .bottom) {
-                CustomButton(title: "Register", bgColor: name.isEmpty ? Color(hex: "20FFEA").opacity(0.1) : Color(hex: "00FFE6"), textColor: name.isEmpty ? .colorTextDark.opacity(0.4) : Color(hex: "#002420")) {
+                CustomButton(title: "Register", bgColor: name.isEmpty ? .brand.opacity(0.1) : .brandTunes500, textColor: name.isEmpty ? .colorTextDark.opacity(0.4) : .brandTunes950) {
                     router.createName = name
                     router.pushCreateUsername()
                 }

@@ -107,11 +107,11 @@ struct CreatePassword: View {
                     CustomButton(
                         title: createPassword,
                         bgColor: isButtonDisabled
-                            ? Color(hex: "20FFEA").opacity(0.1)
-                            : Color(hex: "#00FFE6"),
+                        ? .brand.opacity(0.1)
+                        : .brandTunes500,
                         textColor: isButtonDisabled
                             ? .colorTextDark.opacity(0.4)
-                            : Color(hex: "#002420")
+                        : .brandTunes950
                     ) {
                         router.password = password
                         router.pushAvatarSelection()

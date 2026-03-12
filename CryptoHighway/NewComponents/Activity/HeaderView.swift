@@ -100,7 +100,7 @@ struct HeaderView: View, Equatable {
                         .padding(.horizontal, 4)
                         .background {
                             RoundedRectangle(cornerRadius: 16)
-                                .foregroundStyle(Color(hex: "20FFEA"))
+                                .foregroundStyle(.brand)
                         }
                         .fixedSize()
                         .offset(y: 5)

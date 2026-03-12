@@ -23,7 +23,7 @@ struct CircularStrokeImageButton: View {
                 .background(
                     Circle()
                         .stroke(
-                            Color(hex: "FFFFFFF").opacity(0.5),
+                            .colorTextDark.opacity(0.5),
                             style: StrokeStyle.init(lineWidth: 0.5)
                         )
                         .fill(Color(hex: "020E14"))

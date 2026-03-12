@@ -54,8 +54,8 @@ struct ForgotPassword: View {
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(
                     title: "Send Code",
-                    bgColor: isEmailValid ? Color(hex: "00FFE6") : Color(hex: "20FFEA").opacity(0.1),
-                    textColor: isEmailValid ? Color(hex: "002420") : .colorTextDark.opacity(0.4),
+                    bgColor: isEmailValid ? .brandTunes500 : .brand.opacity(0.1),
+                    textColor: isEmailValid ? .brandTunes950 : .colorTextDark.opacity(0.4),
                     action: {
                         //MARK: Send Code Action
                         vm.sendVerificationCode(email: email) {

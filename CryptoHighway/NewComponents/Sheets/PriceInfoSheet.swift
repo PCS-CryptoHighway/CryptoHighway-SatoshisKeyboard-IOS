@@ -34,7 +34,7 @@ struct PriceInfoSheet: View {
                             .padding(normalize(8))
                             .background {
                                 Circle()
-                                    .foregroundStyle(Color(hex: "FFFFFF").opacity(0.05))
+                                    .foregroundStyle(.colorTextDark.opacity(0.05))
                             }
                     }
 

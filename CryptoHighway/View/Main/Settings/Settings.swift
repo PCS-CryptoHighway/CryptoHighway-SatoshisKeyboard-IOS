@@ -160,7 +160,7 @@ extension Settings {
             .padding(.horizontal, normalizeWidth(20))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
         }
     }

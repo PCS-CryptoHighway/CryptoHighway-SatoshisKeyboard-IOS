@@ -145,28 +145,8 @@ struct MainTabView: View {
                 }
                 .tag(BottomTab.pro)
             }
-            .tint(Color(hex: "33FFEB"))
+            .tint(.brandTunes400)
             .environment(\.openSidebar, { showSidebar = true })
-
-            // MARK: - Floating Button (Terminal)
-            if selectedTab == .main && router.path.last == .oldTerminal {
-                VStack {
-                    Spacer()
-                    HStack {
-                        Spacer()
-                        FloatingPlusButton(color: .colorPrimary1) {
-                            NotificationCenter.default.post(
-                                name: Notification.Name("didTapTerminalFloatingButton"),
-                                object: nil
-                            )
-                        }
-                        .padding(.trailing, 16)
-                    }
-                    .padding(.bottom, tabBarStaticHeight + normalizeHeight(20))
-                }
-                .zIndex(101)
-                .transition(.scale.combined(with: .opacity))
-            }
 
             // MARK: - Side Menu
             SideMenuView(

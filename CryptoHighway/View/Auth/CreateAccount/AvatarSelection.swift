@@ -126,8 +126,8 @@ struct AvatarSelection: View {
                     VStack {
                         CustomButton(
                             title: "Choose Avatar",
-                            bgColor: Color(hex: "20FFEA"),
-                            textColor: Color(hex: "#002420")
+                            bgColor: .brand,
+                            textColor: .brandTunes950
                         ) {
                             router.selectedAvatarUrl = selectedAvatarUrl
                             router.pushStart()
