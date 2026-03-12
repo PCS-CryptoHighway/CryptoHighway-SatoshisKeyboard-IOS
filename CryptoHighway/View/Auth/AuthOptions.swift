@@ -87,8 +87,8 @@ struct AuthOptions: View {
                     VStack(spacing: 0) {
                         CustomButton(
                             title: createAccount,
-                            bgColor: Color(hex: "#00FFE6"),
-                            textColor: Color(hex: "#002420")
+                            bgColor: .brandTunes500,
+                            textColor: .brandTunes950
                         ) {
                             router.pushCreateAccount()
                         }

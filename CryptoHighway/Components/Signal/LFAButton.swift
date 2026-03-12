@@ -52,7 +52,7 @@ struct LFAButton: View {
                             width: normalizeWidth(42),
                             height: normalizeWidth(42)
                         )
-                        .foregroundStyle(Color(hex: "20FFEA"))
+                        .foregroundStyle(.brand)
                     Image("cryptohighway2")
                         .resizable()
                         .renderingMode(.template)

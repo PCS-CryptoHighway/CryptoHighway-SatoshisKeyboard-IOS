@@ -59,7 +59,7 @@ struct LeaderBoardListView: View {
             }
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
             .padding(.bottom, normalizeHeight(35))
             .padding(.horizontal, normalizeWidth(16))

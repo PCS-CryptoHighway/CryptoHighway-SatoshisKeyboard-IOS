@@ -270,9 +270,9 @@ struct SideMenuView: View {
             LargeActionButton(
                 icon: "comet",
                 title: "Purchase",
-                iconColor: Color(hex: "00FFE6"),
-                textColor: Color(hex: "00FFE6"),
-                backgroundColor: Color(hex: "20FFEA").opacity(0.1),
+                iconColor: .brandTunes500,
+                textColor: .brandTunes500,
+                backgroundColor: .brand.opacity(0.1),
                 paddingEdge: .leading
             ) {
                 // Purchase Action
@@ -335,12 +335,12 @@ struct MenuRowButton: View {
                 if isLocked {
                     Text("Coming Soon")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color(hex: "#00FFE6"))
+                        .foregroundStyle(.brandTunes500)
                         .padding(.vertical, normalizeHeight(4))
                         .padding(.horizontal, normalizeWidth(8))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(Color(hex: "20FFEA").opacity(0.2))
+                                .foregroundStyle(.brand.opacity(0.2))
                         )
                 }
             }

@@ -208,7 +208,7 @@ extension NewTerminalView {
         NewActionButton(
             name: vm.isBuyMode ? "Buy" : "Sell",
             backgroundColor: vm.isBuyMode
-                ? Color(hex: "#00FFE6") : .colorPrimary2,
+            ? .brandTunes500 : .colorPrimary2,
             isLoading: vm.isTrading,
             action: {
                 vm.validateAndExecuteTrade(

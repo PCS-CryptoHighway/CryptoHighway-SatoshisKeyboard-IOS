@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-private let tabSelectedColor = Color(hex: "33FFEB")
+private let tabSelectedColor = Color.brandTunes400
 
 struct NewCustomTabBar: View {
     @Binding var selectedTab: BottomTab

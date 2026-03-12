@@ -177,8 +177,8 @@ extension ForgotPasswordVerify {
         let isSuccess = otpStatus == .success
         CustomButton(
             title: "Kodu Doğrula",
-            bgColor: isSuccess ? Color(hex: "#00FFE6") : Color(hex: "20FFEA").opacity(0.1),
-            textColor: isSuccess ? Color(hex: "#002420") : .colorTextDark.opacity(0.4)
+            bgColor: isSuccess ? .brandTunes500 : .brand.opacity(0.1),
+            textColor: isSuccess ? .brandTunes950 : .colorTextDark.opacity(0.4)
         ) {
             guard isSuccess else { return }
             if let token = vm.resetToken {

@@ -102,7 +102,7 @@ struct Notifications: View {
                                         )
                                         .foregroundStyle(
                                             selectedTab == type
-                                                ? Color(hex: "20FFEA")
+                                                ? .brand
                                                 : .colorTextDark.opacity(0.6)
                                         )
                                         .padding(
@@ -119,7 +119,7 @@ struct Notifications: View {
                                             )
                                             .foregroundStyle(
                                                 selectedTab == type
-                                                    ? Color(hex: "20FFEA")
+                                                    ? .brand
                                                         .opacity(
                                                             0.2
                                                         )
@@ -137,7 +137,7 @@ struct Notifications: View {
                             cornerRadius: normalize(16)
                         )
                         .foregroundStyle(
-                            Color(hex: "000000").opacity(0.2)
+                            .colorBlack.opacity(0.2)
                         )
                     }
                     .padding(.top, normalizeHeight(12))
@@ -152,7 +152,7 @@ struct Notifications: View {
                         Image("notification-fill")
                             .resizable()
                             .renderingMode(.template)
-                            .foregroundStyle(Color(hex: "20FFEA"))
+                            .foregroundStyle(.brand)
                             .frame(
                                 width: normalizeWidth(40),
                                 height: normalizeWidth(40)
@@ -161,7 +161,7 @@ struct Notifications: View {
                             .background(
                                 Circle()
                                     .foregroundStyle(
-                                        Color(hex: "20FFEA").opacity(0.2)
+                                        .brand.opacity(0.2)
                                     )
                             )
 
@@ -209,7 +209,7 @@ struct Notifications: View {
                                 .onTapGesture {
                                     handleNotificationTap(item)
                                 }
-                                
+
                             }
                         }
                     }

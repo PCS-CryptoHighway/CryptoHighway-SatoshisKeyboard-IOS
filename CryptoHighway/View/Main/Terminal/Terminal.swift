@@ -33,9 +33,6 @@ struct Terminal: View {
                 mainContent()
             }
             .ignoresSafeArea(edges: .bottom)
-            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("didTapTerminalFloatingButton"))) { _ in
-                vm.activeSheet = .inventory
-            }
             .onTapGesture {
                 if vm.showSearch {
                     withAnimation {
@@ -72,6 +69,16 @@ struct Terminal: View {
             .sheet(item: $vm.activeSheet, onDismiss: { vm.selectedItem = nil })
             { sheetType in
                 sheetContent(for: sheetType)
+            }
+            .safeAreaInset(edge: .bottom) {
+                HStack {
+                    Spacer()
+                    FloatingPlusButton(color: .colorPrimary1) {
+                        vm.activeSheet = .inventory
+                    }
+                    .padding(.trailing, normalizeWidth(16))
+                }
+                .padding(.bottom, normalizeHeight(16))
             }
         }
     }

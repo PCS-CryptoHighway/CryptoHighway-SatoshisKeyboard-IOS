@@ -37,7 +37,7 @@ struct ResetPasswordSuccess: View {
                 Spacer()
             }
             .safeAreaInset(edge: .bottom, content: {
-                CustomButton(title: "Tekrar Giriş Yap", bgColor: Color(hex: "#00FFE6"), textColor: Color(hex: "#002420")) {
+                CustomButton(title: "Tekrar Giriş Yap", bgColor: .brandTunes500, textColor: .brandTunes950) {
                     router.returnToSignIn()
                 }
                 .padding(.bottom, normalizeHeight(16))

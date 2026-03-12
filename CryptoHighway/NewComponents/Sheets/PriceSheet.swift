@@ -90,9 +90,9 @@ struct PriceSheet: View {
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .foregroundStyle(Color(hex: "#000000").opacity(0.2))
+                        .foregroundStyle(.colorBlack.opacity(0.2))
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color(hex: "#00FFE6"), lineWidth: 1)
+                        .stroke(.brandTunes500, lineWidth: 1)
 
                 }
             )
@@ -152,7 +152,7 @@ struct PriceSheet: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(Color(hex: "#000000").opacity(0.2))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(8))
@@ -201,7 +201,7 @@ struct PriceSheet: View {
                             "\(formattedPrice(priceText)) \(quoteAssetName)"
                         )
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "#00FFE6")))
+                        .foregroundStyle(.brandTunes500))
 
                     Spacer()
                 }
@@ -210,7 +210,7 @@ struct PriceSheet: View {
             .padding(normalize(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .foregroundStyle(Color(hex: "#000000").opacity(0.2))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
             .padding(.top, normalizeHeight(28))
             .padding(.horizontal, normalizeWidth(16))
@@ -220,7 +220,7 @@ struct PriceSheet: View {
             HStack {
                 NewActionButton(
                     name: "Save",
-                    backgroundColor: Color(hex: "00FFE6")
+                    backgroundColor: .brandTunes500
                 ) {
                     onConfirm(priceText, expiryISOString)
                     dismiss()
@@ -238,13 +238,13 @@ struct PriceSheet: View {
                             width: normalizeWidth(24),
                             height: normalizeWidth(24)
                         )
-                        .foregroundStyle(Color(hex: "#00FFE6"))
+                        .foregroundStyle(.brandTunes500)
                         .rotationEffect(.degrees(!isNumpadVisible ? 0 : 180))
                         .padding(normalize(12))
                         .background(
                             Circle()
                                 .foregroundStyle(
-                                    Color(hex: "00FFE6").opacity(0.2)
+                                    .brandTunes500.opacity(0.2)
                                 )
                         )
                 }
@@ -466,7 +466,7 @@ struct PriceSheet: View {
                         .font(.inter(normalize(15), weight: .medium))
                         .foregroundStyle(
                             selectedExpiry == option
-                                ? Color(hex: "#20FFEA")
+                            ? .brand
                                 : .colorTextDark
                         )
                         .padding(.vertical, normalizeHeight(12))

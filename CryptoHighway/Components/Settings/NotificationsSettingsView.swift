@@ -3,14 +3,15 @@ import UserNotifications
 
 struct NotificationsSettingsView: View {
     @EnvironmentObject var router: MainFlowRouter
-    @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
+    @EnvironmentObject var notificationsPreferencesVM:
+        NotificationsPreferencesViewModel
     @Environment(\.scenePhase) var scenePhase
 
     // MARK: - State Properties
-    
+
     // 1. Cihazın Gerçek İzin Durumu (Sadece Okuma Amaçlı Kontrol)
     @State private var isSystemPermissionAuthorized: Bool = false
-    
+
     // 2. Backend'deki "Push Enabled" Ayarı (Toggle buna bağlanacak)
     @State private var isBackendPushEnabled: Bool = false
 
@@ -32,37 +33,44 @@ struct NotificationsSettingsView: View {
 
             // İçerik
             mainContent
-                .opacity(notificationsPreferencesVM.isGetUserNotificationsPreferencesLoading ? 0.3 : 1.0)
+                .opacity(
+                    notificationsPreferencesVM
+                        .isGetUserNotificationsPreferencesLoading ? 0.3 : 1.0
+                )
 
             // Loading
             loadingIndicator
         }
         .presentationDragIndicator(.visible)
-        .onDisappear{
+        .onDisappear {
             saveSettingsToBackend()
         }
         .onAppear {
             // Cache kontrolü
-            if let existingData = notificationsPreferencesVM.notificationsPreferences {
+            if let existingData = notificationsPreferencesVM
+                .notificationsPreferences
+            {
                 updateUIToggles(with: existingData)
             }
-            
+
             // Gecikmeli yükleme ve İzin Kontrolü
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-                checkAndRequestPermission() // Sayfaya girince izin iste
+                checkAndRequestPermission()  // Sayfaya girince izin iste
                 refreshBackendData()
             }
         }
         .onChange(of: scenePhase) { _, newPhase in
             if newPhase == .active {
-//                print("App Active: İzinler ve Veriler kontrol ediliyor...")
+                //                print("App Active: İzinler ve Veriler kontrol ediliyor...")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     checkAndRequestPermission()
                     refreshBackendData()
                 }
             }
         }
-        .onChange(of: notificationsPreferencesVM.notificationsPreferences) { _, newData in
+        .onChange(of: notificationsPreferencesVM.notificationsPreferences) {
+            _,
+            newData in
             if let data = newData {
                 updateUIToggles(with: data)
             }
@@ -75,7 +83,9 @@ struct NotificationsSettingsView: View {
                 }
             }
         } message: {
-            Text("Please enable notifications in iOS Settings to use this feature.")
+            Text(
+                "Please enable notifications in iOS Settings to use this feature."
+            )
         }
     }
 }
@@ -93,15 +103,18 @@ extension NotificationsSettingsView {
     }
 
     private var headerView: some View {
-        Arrow_Header(title: "Notification Settings", action: {
-            saveSettingsToBackend()
-            router.pop()
-        })
+        Arrow_Header(
+            title: "Notification Settings",
+            action: {
+                saveSettingsToBackend()
+                router.pop()
+            }
+        )
         .padding(.horizontal, normalizeWidth(16))
     }
 
     private var masterToggleSection: some View {
-        VStack (alignment: .leading) {
+        VStack(alignment: .leading) {
             Text("General")
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
@@ -110,26 +123,29 @@ extension NotificationsSettingsView {
                     Text("Push Notifications")
                         .font(.dmSans(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
-                    
+
                     Text("Enable or disable push notifications")
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
-                
+
                 // Toggle artık Backend State'ine bağlı
-                Toggle("", isOn: Binding(
-                    get: { isBackendPushEnabled },
-                    set: { newValue in
-                        handleBackendToggleChange(newValue)
-                    }
-                ))
-                .tint(Color(hex: "#20FFEA"))
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { isBackendPushEnabled },
+                        set: { newValue in
+                            handleBackendToggleChange(newValue)
+                        }
+                    )
+                )
+                .tint(.brand)
             }
             .padding(.vertical, normalizeHeight(20))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(24))
-                    .foregroundStyle(Color(hex: "000000").opacity(0.2))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
         }
         .padding(.top, normalizeHeight(16))
@@ -184,7 +200,7 @@ extension NotificationsSettingsView {
                     .foregroundStyle(.colorTextDark)
             }
             Toggle("", isOn: isOn)
-                .tint(Color(hex: "#20FFEA"))
+                .tint(.brand)
         }
         .padding(.top, normalizeHeight(16))
     }
@@ -205,17 +221,23 @@ extension NotificationsSettingsView {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
             DispatchQueue.main.async {
                 // Durumu güncelle
-                self.isSystemPermissionAuthorized = (settings.authorizationStatus == .authorized || settings.authorizationStatus == .provisional)
-                
+                self.isSystemPermissionAuthorized =
+                    (settings.authorizationStatus == .authorized
+                        || settings.authorizationStatus == .provisional)
+
                 // Eğer hiç sorulmamışsa, hemen sor
                 if settings.authorizationStatus == .notDetermined {
-                    UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound, .badge]) { granted, _ in
-                        DispatchQueue.main.async {
-                            self.isSystemPermissionAuthorized = granted
-                            // İzin verildiyse APNS kaydı yapabilirsin (AppDelegate'de yoksa)
-                            if granted { UIApplication.shared.registerForRemoteNotifications() }
+                    UNUserNotificationCenter.current().requestAuthorization(
+                        options: [.alert, .sound, .badge]) { granted, _ in
+                            DispatchQueue.main.async {
+                                self.isSystemPermissionAuthorized = granted
+                                // İzin verildiyse APNS kaydı yapabilirsin (AppDelegate'de yoksa)
+                                if granted {
+                                    UIApplication.shared
+                                        .registerForRemoteNotifications()
+                                }
+                            }
                         }
-                    }
                 }
             }
         }
@@ -227,15 +249,15 @@ extension NotificationsSettingsView {
 
     // 2. Backend'den gelen veriyi UI'a işle
     private func updateUIToggles(with data: NotificationsPreferencesData) {
-//        print("📥 Backend Data: Enabled: \(data.pushEnabled), Topics: \(data.allowedTopics)")
-        
+        //        print("📥 Backend Data: Enabled: \(data.pushEnabled), Topics: \(data.allowedTopics)")
+
         let activeTopics = Set(data.allowedTopics.map { $0.uppercased() })
-        
+
         DispatchQueue.main.async {
             withAnimation {
                 // Backend'deki ana switch durumu
                 self.isBackendPushEnabled = data.pushEnabled
-                
+
                 // Konular
                 self.topicSystem = activeTopics.contains("SYSTEM")
                 self.topicMarket = activeTopics.contains("MARKETPLACE")
@@ -256,7 +278,7 @@ extension NotificationsSettingsView {
                 self.isBackendPushEnabled = true
             } else {
                 // İzin yok -> Açamazsın, Ayarlara gitmelisin
-                self.isBackendPushEnabled = false // Geri kapat
+                self.isBackendPushEnabled = false  // Geri kapat
                 self.showSettingsAlert = true
             }
         } else {
@@ -275,7 +297,10 @@ extension NotificationsSettingsView {
         if topicMarketing { selectedTopics.append("MARKETING") }
         if topicSocial { selectedTopics.append("SOCIAL") }
 
-        let locale = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        let locale = Locale.current.identifier.replacingOccurrences(
+            of: "_",
+            with: "-"
+        )
         let timezone = TimeZone.current.identifier
 
         // ÖNEMLİ: pushEnabled parametresine artık UI'daki toggle değerini (backend tercihi) gönderiyoruz.
@@ -291,7 +316,7 @@ extension NotificationsSettingsView {
     }
 }
 
-#Preview{
+#Preview {
     NotificationsSettingsView()
         .environmentObject(NotificationsPreferencesViewModel())
 }

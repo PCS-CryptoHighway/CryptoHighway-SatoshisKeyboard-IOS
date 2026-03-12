@@ -103,8 +103,8 @@ struct PnlAnalysisView: View {
                 content: {
                     CustomButton(
                         title: "Share",
-                        bgColor: Color(hex: "#00FFE6"),
-                        textColor: Color(hex: "#002420"),
+                        bgColor: .brandTunes500,
+                        textColor: .brandTunes950,
                         cornerRadius: normalize(12)
                     ) {
                         //Share Action

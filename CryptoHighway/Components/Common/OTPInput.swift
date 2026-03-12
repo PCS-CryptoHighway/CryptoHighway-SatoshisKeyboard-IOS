@@ -48,7 +48,7 @@ struct OTPInput: View {
 
                     let strokeColor: Color = {
                         switch status {
-                        case .none:    return Color(hex: "00FFE6").opacity(0.2)
+                        case .none:    return .brandTunes500.opacity(0.2)
                         case .success: return .green
                         case .error:   return .colorError
                         }

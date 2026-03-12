@@ -60,7 +60,7 @@ struct StartView: View {
                     .padding(.top, normalizeHeight(16))
                     .multilineTextAlignment(.center)
                 
-                CustomButton(title: "Start", bgColor: Color(hex: "20FFEA"), textColor: Color(hex: "002420")) {
+                CustomButton(title: "Start", bgColor: .brand, textColor: .brandTunes950) {
                     if router.isOAuthFlow {
                         authVM.createAuthUser(
                             platform: "IOS",

@@ -65,7 +65,7 @@ struct OAuthReauthSheet: View {
                             .font(.inter(normalize(15), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(14))
-                            .background(Color(hex: "FFFFFF"))
+                            .background(.colorTextDark)
                             .foregroundStyle(Color(hex: "1C1C1E"))
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                     }

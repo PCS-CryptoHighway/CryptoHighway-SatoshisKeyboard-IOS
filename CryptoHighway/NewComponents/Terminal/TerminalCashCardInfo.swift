@@ -69,22 +69,22 @@ struct TerminalCashCardInfo: View {
                         // Parça 1: "Trigger when "
                         Text("Trigger when ")
                             .font(.inter(12, weight: .regular))
-                            .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
 
                         // Parça 2: "1 BTC"
                         Text("1 \(baseName)")
                             .font(.inter(12, weight: .medium))
-                            .foregroundStyle(Color(hex: "#00FFE6"))
+                            .foregroundStyle(.brandTunes500)
 
                         // Parça 3: " = "
                         Text(" = ")
                             .font(.inter(12, weight: .regular))
-                            .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
 
                         // Parça 4: "96,000 USD"
                         Text("\(formattedPrice(lastPriceText)) \(quoteAsset)")
                             .font(.inter(12, weight: .medium))
-                            .foregroundStyle(Color(hex: "#00FFE6"))
+                            .foregroundStyle(.brandTunes500)
 
                     } else {
                         // --- NORMAL TAB FORMATI ---
@@ -93,7 +93,7 @@ struct TerminalCashCardInfo: View {
                             "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset)"
                         )
                         .font(.inter(12, weight: .regular))
-                        .foregroundStyle(Color(hex: "FFFFFF").opacity(0.6))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
                         
                         Spacer()
                         

@@ -54,7 +54,7 @@ struct RoundedSegmentedPicker: View {
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(
                             selection == i
-                                ? Color(hex: "20FFEA")
+                            ? .brand
                                 : .colorTextDark.opacity(0.6)
                         )
                         .frame(maxWidth: maxWidth)
@@ -65,7 +65,7 @@ struct RoundedSegmentedPicker: View {
                                     RoundedRectangle(
                                         cornerRadius: normalize(12)
                                     )
-                                    .fill(Color(hex: "20FFEA").opacity(0.2))
+                                    .fill(.brand.opacity(0.2))
                                     .padding(.vertical, normalizeHeight(2))
                                     .padding(.horizontal, normalizeWidth(2))
                                     .matchedGeometryEffect(

@@ -38,14 +38,18 @@ struct ExpandablePicker: View {
                 Image("CaretDown")
                     .resizable()
                     .renderingMode(.template)
-                    .frame(width: normalizeWidth(20), height: normalizeWidth(20))
+                    .frame(
+                        width: normalizeWidth(20),
+                        height: normalizeWidth(20)
+                    )
                     .foregroundColor(.colorTextDark.opacity(0.4))
                     .rotationEffect(.degrees(isExpanded ? -180 : 0))
             }
             .background(
                 GeometryReader { geo in
                     Color.clear.onAppear {
-                        buttonMaxY = geo.frame(in: .named("expandablePickerCoord")).maxY
+                        buttonMaxY =
+                            geo.frame(in: .named("expandablePickerCoord")).maxY
                     }
                 }
             )
@@ -58,7 +62,8 @@ struct ExpandablePicker: View {
         .shadow(
             color: .black.opacity(0.35),
             radius: isExpanded ? 4 : 0,
-            x: 0, y: isExpanded ? 4 : 0
+            x: 0,
+            y: isExpanded ? 4 : 0
         )
         .coordinateSpace(name: "expandablePickerCoord")
         .overlay(alignment: .topTrailing) {
@@ -77,7 +82,9 @@ struct ExpandablePicker: View {
     @ViewBuilder
     private var pickerListView: some View {
         VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(options.enumerated()), id: \.element.id) { index, option in
+            ForEach(Array(options.enumerated()), id: \.element.id) {
+                index,
+                option in
                 Button {
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedOptionId = option.id
@@ -89,7 +96,7 @@ struct ExpandablePicker: View {
                         .font(.inter(normalize(15), weight: .medium))
                         .foregroundStyle(
                             selectedOptionId == option.id
-                                ? Color(hex: "#20FFEA")
+                                ? .brand
                                 : .colorTextDark
                         )
                         .padding(.vertical, normalizeHeight(12))
@@ -114,15 +121,24 @@ struct ExpandablePicker: View {
 #Preview {
     var pickerOptions: [PickerOption] {
         [
-            .init(title: "Daily", action: {
-                print("Daily seçildi!")
-            }),
-            .init(title: "Weekly", action: {
-                print("Weekly seçildi!")
-            }),
-            .init(title: "Monthly", action: {
-                print("Monthly seçildi!")
-            })
+            .init(
+                title: "Daily",
+                action: {
+                    print("Daily seçildi!")
+                }
+            ),
+            .init(
+                title: "Weekly",
+                action: {
+                    print("Weekly seçildi!")
+                }
+            ),
+            .init(
+                title: "Monthly",
+                action: {
+                    print("Monthly seçildi!")
+                }
+            ),
         ]
     }
     ZStack {

@@ -36,7 +36,7 @@ struct TerminalValueCard: View {
             VStack {
                 Text(valueText)
                     .font(.inter(28, weight: .bold))
-                    .foregroundStyle(Color(hex: "FFFFFF"))
+                    .foregroundStyle(.colorTextDark)
                 
                 if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
                     let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText))\(quoteUnit)"
