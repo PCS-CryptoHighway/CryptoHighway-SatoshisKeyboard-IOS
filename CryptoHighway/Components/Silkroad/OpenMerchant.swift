@@ -228,8 +228,11 @@ struct OpenMerchant: View {
                 id: "preview-1",
                 userId: "aaaaa",
                 itemId: "previewItem-1",
+                itemCode: "previewCode",
                 quantity: 1,
                 availableQuantity: 5,
+                level: 1,
+                consumable: false,
                 name: "Ancient Relic",
                 description: "A rare artifact from the old empire.",
                 imageUrl:

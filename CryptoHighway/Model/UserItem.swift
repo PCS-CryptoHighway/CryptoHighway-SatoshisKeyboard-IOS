@@ -11,8 +11,11 @@ struct UserItem: Codable, Identifiable {
     let id: String
     let userId: String
     let itemId: String
+    let itemCode: String
     let quantity: Int
     let availableQuantity: Int
+    let level: Int
+    let consumable: Bool
     let name: String
     let description: String
     let imageUrl: String

@@ -272,6 +272,7 @@ extension NewTerminalView {
     private func statusSheet(image: String, text: String) -> some View {
         Image_TextSheet(imageName: image, text: text)
             .presentationDetents([.height(200)])
+            .presentationDragIndicator(.visible)
             .onDisappear {
                 vm.numpadValue = "0"
                 marketplaceVM.marketQuote = nil
@@ -295,6 +296,20 @@ extension NewTerminalView {
                     marketplaceVM.getPairSnapshot(pairId: pair.id)
                     requestMarketQuote()
                 }
+            }
+        }
+
+        if let pair = vm.selectedPair {
+            userVM.fetchSingleItem(itemId: pair.baseItemId)
+                .receive(on: DispatchQueue.main)
+                .sink { vm.baseUserItem = $0 }
+                .store(in: &vm.cancellables)
+
+            if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
+                userVM.fetchSingleItem(itemId: quoteId)
+                    .receive(on: DispatchQueue.main)
+                    .sink { vm.quoteUserItem = $0 }
+                    .store(in: &vm.cancellables)
             }
         }
 

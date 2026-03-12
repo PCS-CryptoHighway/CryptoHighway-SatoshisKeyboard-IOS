@@ -141,7 +141,7 @@ struct ProfileItem: View {
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
                 Text(
-                    "\(formatToShortNumber(userVM.wallet?.goldBalance ?? "0"))"
+                    "\(formatToShortNumber(userVM.goldItem?.availableQuantity ?? 0))"
                 )
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)

@@ -13,6 +13,7 @@ import Foundation
 final class UserViewModel: ObservableObject {
     @Published var wallet: UserWallet? = nil
     @Published var userItems: [UserItem] = []
+    @Published var goldItem: UserItem? = nil
     @Published var notificationsItems: [NotificationsData] = []
     @Published var unreadNotificationCount: Int = 0
     @Published var showReauthAlert: Bool = false
@@ -95,6 +96,9 @@ final class UserViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] items in
             self?.userItems = items
+            if let gold = items.first(where: { $0.itemCode == "GOLD" }) {
+                self?.goldItem = gold
+            }
         }
         .store(in: &cancellables)
     }

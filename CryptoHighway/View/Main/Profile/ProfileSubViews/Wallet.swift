@@ -56,10 +56,10 @@ struct Wallet: View {
                             .foregroundStyle(.colorTextDark)
                             .padding(.top, normalizeWidth(8))
 
-                        Text("\(userVM.wallet?.pnl.total.amount ?? "-")%")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-                            .padding(.top, normalizeWidth(8))
+//                        Text("\(userVM.wallet?.pnl.total.amount ?? "-")%")
+//                            .font(.dmSans(normalize(12), weight: .medium))
+//                            .foregroundStyle(.colorTextDark)
+//                            .padding(.top, normalizeWidth(8))
 
                         Spacer()
                     }
@@ -79,23 +79,23 @@ struct Wallet: View {
 
                     VStack {
 
-                        CryptoCard(
-                            coinSymbol: "USD",
-                            coinName: "USD",
-                            coinPrice: "\(userVM.wallet?.usdBalance ?? "-")",
-                            tetherPrice:
-                                "\(userVM.wallet?.usdBalance ?? "-") USD",
-                            PNL: "\(userVM.wallet?.pnl.usd.amount ?? "-")"
-                        )
+//                        CryptoCard(
+//                            coinSymbol: "USD",
+//                            coinName: "USD",
+//                            coinPrice: "\(userVM.wallet?.usdBalance ?? "-")",
+//                            tetherPrice:
+//                                "\(userVM.wallet?.usdBalance ?? "-") USD",
+//                            PNL: "\(userVM.wallet?.pnl.usd.amount ?? "-")"
+//                        )
 
-                        CryptoCard(
-                            coinSymbol: "GOLD",
-                            coinName: "GOLD",
-                            coinPrice: "\(userVM.wallet?.goldBalance ?? "-")",
-                            tetherPrice:
-                                "\(userVM.wallet?.goldBalance ?? "-") GOLD",
-                            PNL: "\(userVM.wallet?.pnl.gold.amount ?? "-")"
-                        )
+//                        CryptoCard(
+//                            coinSymbol: "GOLD",
+//                            coinName: "GOLD",
+//                            coinPrice: "\(userVM.wallet?.goldBalance ?? "-")",
+//                            tetherPrice:
+//                                "\(userVM.wallet?.goldBalance ?? "-") GOLD",
+//                            PNL: "\(userVM.wallet?.pnl.gold.amount ?? "-")"
+//                        )
 
                     }
                     .padding(.top, normalizeHeight(8))
