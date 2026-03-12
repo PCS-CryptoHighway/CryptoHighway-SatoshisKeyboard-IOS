@@ -82,7 +82,7 @@ class NewTerminalViewModel: ObservableObject {
 
                 let quoteBalance: Double = {
                     if pair.quoteAsset == "USD" {
-                        return wallet?.usdBalanceValue ?? 0
+                        return Double(wallet?.usdBalance ?? "0") ?? 0
                     } else {
                         return Double(quoteUserItem?.availableQuantity ?? 0)
                     }

@@ -54,20 +54,20 @@ extension Profile {
     private func scrollContent() -> some View {
         ScrollView(showsIndicators: false) {
 
-            //MARK: Wallet
-            ProfileItem(
-                itemImageName: "Wallet",
-                itemTitle:
-                    "\(formattedPrice(userVM.wallet?.btcBalance ?? "0")) BTC",
-                buttonVisible: false,
-                isExpandable: true,
-                isExpanded: $vm.walletExpanded,
-                section: vm.walletSection,
-                onTapAction: {
-                    router.pushWallet()
-                }
-            )
-            .padding(.top, normalizeHeight(12))
+//            //MARK: Wallet
+//            ProfileItem(
+//                itemImageName: "Wallet",
+//                itemTitle:
+//                    "\(formattedPrice(userVM.wallet?.btcBalance ?? "0")) BTC",
+//                buttonVisible: false,
+//                isExpandable: true,
+//                isExpanded: $vm.walletExpanded,
+//                section: vm.walletSection,
+//                onTapAction: {
+//                    router.pushWallet()
+//                }
+//            )
+//            .padding(.top, normalizeHeight(12))
 
             //MARK: Trade / Ask
             ProfileItem(

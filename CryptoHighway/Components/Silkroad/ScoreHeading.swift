@@ -70,8 +70,8 @@ struct ScoreHeading: View, Equatable {
 
             WalletCoin(
                 coinName: "GOLD",
-                coinValue: userVM.wallet.map {
-                    formatToShortNumber($0.goldBalanceValue)
+                coinValue: userVM.goldItem.map {
+                    formatToShortNumber($0.availableQuantity)
                 } ?? "-",
                 color: .colorPrimary2
             )
@@ -101,7 +101,7 @@ struct ScoreHeading: View, Equatable {
             WalletCoin(
                 coinName: "USD",
                 coinValue: userVM.wallet.map {
-                    formatToShortNumber($0.usdBalanceValue)
+                    formatToShortNumber($0.usdBalance)
                 } ?? "-"
             )
             .onTapGesture {
@@ -112,6 +112,7 @@ struct ScoreHeading: View, Equatable {
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserWallet()
+                userVM.getUserItems()
             }
         }
     }

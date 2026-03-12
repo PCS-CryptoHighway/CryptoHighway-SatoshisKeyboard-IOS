@@ -393,7 +393,7 @@ extension Market {
         case .insufficientGold:
             let currentLeverage = Int(vm.value)
             let requiredGold = currentLeverage / 100
-            let currentGold = userVM.wallet?.goldBalance ?? "0"
+            let currentGold = userVM.goldItem?.availableQuantity ?? 0
 
             return (
                 title: "Insufficient Funds",

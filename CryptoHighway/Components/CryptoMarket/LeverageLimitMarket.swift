@@ -111,8 +111,8 @@ struct LeverageLimitMarket: View {
                         value: $coinValue,
                         mode: .coin(
                             min: 1,
-                            max: userVM.wallet?
-                                .usdBalanceValue ?? 0
+                            max: Double(userVM.wallet?
+                                .usdBalance ?? "0") ?? 0
                         ),
                         tickCount: 5,
                         trackHeight: 1,
