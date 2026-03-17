@@ -1,0 +1,20 @@
+//
+//  CoinIconService.swift
+//  CryptoHighway
+//
+
+import Foundation
+
+struct CoinIconService {
+    private static let base = "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color"
+
+    /// "BTCUSDT", "BTC", "btc" gibi her formattan URL üretir
+    static func url(for symbol: String) -> URL? {
+        let base = symbol
+            .uppercased()
+            .replacingOccurrences(of: "USDT", with: "")
+            .replacingOccurrences(of: "BUSD", with: "")
+            .lowercased()
+        return URL(string: "\(Self.base)/\(base).png")
+    }
+}

@@ -18,81 +18,51 @@ struct PositionsListCore: View {
     var onClosePosition: ((Position) -> Void)?
     var onTpSl: ((Position) -> Void)?
 
-    private func getSideLabel(for position: Position) -> String {
-        if position.side == "LONG" {
-            if position.leverage == 1 {
-                return "HOLD"
-            }else{
-                return "BULL"
-            }
-        }else {
-            return "BEAR"
-        }
-    }
-    
-    private func getLeverageLabel(for position: Position) -> String {
-        if position.side == "LONG" {
-            if position.leverage == 1 {
-                return "SPOT"
-            }else{
-              return "\(position.leverage)X"
-            }
-        }else{
-            return "\(position.leverage)X"
-        }
-    }
-
     var body: some View {
         VStack {
-            if items.isEmpty && !isLoading {
-                EmptyPositionsView()
-            } else {
-                ForEach(Array(zip(items.indices, items)), id: \.1.id) {
-                    index,
-                    position in
+            ForEach(Array(zip(items.indices, items)), id: \.1.id) {
+                index,
+                position in
 
-                    PositionsCard(
-                        coinName: position.symbol,
-                        leverage: getLeverageLabel(for: position),
-                        side: getSideLabel(for: position),
-                        sideColor: position.side == "LONG"
-                            ? .colorPrimary1 : .colorError,
-                        sizeUsd: position.sizeUsd,
-                        marginUsd: position.marginUsd,
-                        pnlUsd: position.pnlUsd,
-                        entryPrice: position.entryPrice,
-                        liquidationPrice: position.liquidationPrice,
-                        isButtonVisible: isButtonVisible,
-                        isActioned: position.actioned,
-                        tpSl: {
-                            onTpSl?(position)
-                        },
-                        closePosition: {
-                            onClosePosition?(position)
-                        }
-                    )
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        onTapPosition?()
+                PositionsCard(
+                    coinName: position.symbol,
+                    leverage: position.leverage,
+                    side: position.side,
+                    sideColor: position.side == "LONG"
+                        ? .colorPrimary1 : .colorError,
+                    sizeUsd: position.sizeUsd,
+                    marginUsd: position.marginUsd,
+                    pnlUsd: position.pnlUsd,
+                    entryPrice: position.entryPrice,
+                    liquidationPrice: position.liquidationPrice,
+                    isButtonVisible: isButtonVisible,
+                    isActioned: position.actioned,
+                    tpSl: {
+                        onTpSl?(position)
+                    },
+                    closePosition: {
+                        onClosePosition?(position)
                     }
-                    .onAppear {
-                        if index >= items.count - 3 {
-                            onLoadMore?()
-                        }
+                )
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    onTapPosition?()
+                }
+                .onAppear {
+                    if index >= items.count - 3 {
+                        onLoadMore?()
                     }
                 }
             }
 
             if isLoadingMore {
                 ProgressView()
-                    .tint(.colorPrimary1)
                     .padding(.top, normalizeHeight(10))
             }
         }
         .overlay {
             if isLoading {
                 ProgressView()
-                    .tint(.colorPrimary1)
                     .padding(.top, normalizeHeight(20))
             }
         }

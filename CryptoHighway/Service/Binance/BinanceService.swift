@@ -48,6 +48,7 @@ public final class BinanceService {
     // Ayrı WS task’ları (çakışma engeli)
     private var klineTask: URLSessionWebSocketTask?
     private var miniTickerTask: URLSessionWebSocketTask?
+    private var tickerTask: URLSessionWebSocketTask?
 
     // Tek URLSession yeterli
     private lazy var session: URLSession = {
@@ -57,6 +58,7 @@ public final class BinanceService {
     // Keep-alive için basit ping
     private var pingTimerKline: Timer?
     private var pingTimerMini: Timer?
+    private var pingTimerTicker: Timer?
 
     public init() {}
 
@@ -253,6 +255,43 @@ public final class BinanceService {
         klineTask = nil
     }
 
+    // MARK: - WebSocket: Ticker (symbol@ticker — real-time 24h stats)
+
+    public func connectTicker(
+        symbol: String,
+        onUpdate: @escaping ([String: Any]) -> Void
+    ) {
+        disconnectTicker()
+        let url = URL(string: "\(streamBase)/ws/\(symbol.lowercased())@ticker")!
+        tickerTask = session.webSocketTask(with: url)
+        tickerTask?.resume()
+        startPingTimer(for: .ticker)
+        listenTicker(onUpdate: onUpdate)
+    }
+
+    private func listenTicker(onUpdate: @escaping ([String: Any]) -> Void) {
+        tickerTask?.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .failure(let err):
+                if !Self.isBenignWS(err) { print("ticker ws receive error:", err) }
+            case .success(let message):
+                if let data = message.stringData,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                {
+                    onUpdate(json)
+                }
+                self.listenTicker(onUpdate: onUpdate)
+            }
+        }
+    }
+
+    public func disconnectTicker() {
+        stopPingTimer(.ticker)
+        tickerTask?.cancel(with: .goingAway, reason: nil)
+        tickerTask = nil
+    }
+
     // MARK: - WebSocket: MiniTicker (!miniTicker@arr)
 
     /// Tüm semboller için miniTicker akışı. `symbols` verirsen sadece o semboller callback’e düşer.
@@ -339,11 +378,12 @@ public final class BinanceService {
     public func disconnectAll() {
         disconnectKline()
         disconnectMiniTicker()
+        disconnectTicker()
     }
 
     // MARK: - Helpers
 
-    private enum PingKind { case kline, mini }
+    private enum PingKind { case kline, mini, ticker }
 
     private func startPingTimer(for kind: PingKind) {
         let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) {
@@ -352,21 +392,22 @@ public final class BinanceService {
             switch kind {
             case .kline:
                 self.klineTask?.sendPing { err in
-                    if let err, !Self.isBenignWS(err) {
-                        print("kline ping error:", err)
-                    }
+                    if let err, !Self.isBenignWS(err) { print("kline ping error:", err) }
                 }
             case .mini:
                 self.miniTickerTask?.sendPing { err in
-                    if let err, !Self.isBenignWS(err) {
-                        print("miniTicker ping error:", err)
-                    }
+                    if let err, !Self.isBenignWS(err) { print("miniTicker ping error:", err) }
+                }
+            case .ticker:
+                self.tickerTask?.sendPing { err in
+                    if let err, !Self.isBenignWS(err) { print("ticker ping error:", err) }
                 }
             }
         }
         switch kind {
-        case .kline: pingTimerKline = timer
-        case .mini: pingTimerMini = timer
+        case .kline:  pingTimerKline = timer
+        case .mini:   pingTimerMini = timer
+        case .ticker: pingTimerTicker = timer
         }
         RunLoop.main.add(timer, forMode: .common)
     }
@@ -379,6 +420,9 @@ public final class BinanceService {
         case .mini:
             pingTimerMini?.invalidate()
             pingTimerMini = nil
+        case .ticker:
+            pingTimerTicker?.invalidate()
+            pingTimerTicker = nil
         }
     }
 

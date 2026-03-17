@@ -17,105 +17,53 @@ struct OrdersList: View {
     @FocusState private var stopLossFocused: Bool
     var mode: String? = "MARKET"
     
-    private func getSideLabel(for order: Order) -> String {
-        if order.side == "LONG" {
-            if order.leverage == 1 {
-                return "HOLD"
-            }else{
-                return "BULL"
-            }
-        }else {
-            return "BEAR"
-        }
-    }
-    
-    private func getLeverageLabel(for order: Order) -> String {
-        if order.side == "LONG" {
-            if order.leverage == 1 {
-                return "SPOT"
-            }else{
-              return "\(order.leverage)X"
-            }
-        }else{
-            return "\(order.leverage)X"
-        }
-    }
-    
     var body: some View {
         let items = orderVM.orders
-        VStack {
-            if items.isEmpty && !orderVM.isRefreshing {
-                Image("noData")
-                    .resizable()
-                    .frame(
-                        width: normalizeWidth(
-                            26
-                        ),
-                        height: normalizeHeight(
-                            31
+        VStack(spacing: 0) {
+            ForEach(items) { order in
+                OrdersCard(
+                    coinName: prettySymbol(order.symbol),
+                    leverage: order.leverage,
+                    side: order.side,
+                    sideColor: order.side == "LONG"
+                    ? .colorPrimary1 : .colorError,
+                    sizeUsd: formattedPrice(order.sizeUsd),
+                        marginUsd: formattedPrice(order.marginUsd),
+                    limitPrice: formattedPrice(order.price),
+                    tpSl: {
+                        //MARK: tpSl Action
+                        selectedOrder = order
+                    },
+                    cancelOrder: {
+                        //MARK: Cancel Order
+                        orderVM.cancelOrder(id: order.id) {
+                            userVM.getUserWallet(forceRefresh: true)
+                        }
+                    }
+                )
+                .onAppear {
+                    if let idx = items.firstIndex(where: {
+                        $0.id == order.id
+                    }), idx >= items.count - 3 {
+                        orderVM.loadMoreOrders(
+                            targetStatus: "PENDING",
+                            mode: mode
                         )
-                    )
+                    }
+                }
+            }
+            if orderVM.isLoadingMore {
+                ProgressView()
+                    .tint(.colorPrimary1)
                     .padding(
                         .top,
                         normalizeHeight(10)
                     )
-                Text("There is no order yet.")
-                    .font(
-                        .dmSans(
-                            normalize(12),
-                            weight: .light
-                        )
-                    )
-                    .foregroundStyle(
-                        .colorTextMutedDark2
-                    )
-            } else {
-                ForEach(items) { order in
-                    OrdersCard(
-                        coinName: prettySymbol(order.symbol),
-                        leverage: getLeverageLabel(for: order),
-                        side: getSideLabel(for: order),
-                        sideColor: order.side == "LONG"
-                            ? .colorPrimary1 : .colorError,
-                        sizeUsd: formattedPrice(order.sizeUsd),
-                        marginUsd: formattedPrice(order.marginUsd),
-                        limitPrice: formattedPrice(order.price),
-                        tpSl: {
-                            //MARK: tpSl Action
-                            selectedOrder = order
-                        },
-                        cancelOrder: {
-                            //MARK: Cancel Order
-                            orderVM.cancelOrder(id: order.id) {
-                                userVM.getUserWallet(forceRefresh: true)
-                            }
-                        }
-                    )
-                    .onAppear {
-                        if let idx = items.firstIndex(where: {
-                            $0.id == order.id
-                        }), idx >= items.count - 3 {
-                            orderVM.loadMoreOrders(
-                                targetStatus: "PENDING",
-                                mode: mode
-                            )
-                        }
-                    }
-                }
-                if orderVM.isLoadingMore {
-                    ProgressView()
-                        .tint(.colorPrimary1)
-                        .padding(
-                            .top,
-                            normalizeHeight(10)
-                        )
-                }
             }
         }
         .overlay {
             if orderVM.isRefreshing {
                 ProgressView()
-                    .tint(.colorPrimary1)
                     .padding(
                         .top,
                         normalizeHeight(20)

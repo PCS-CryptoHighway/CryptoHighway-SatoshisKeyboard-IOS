@@ -9,7 +9,7 @@ import SwiftUI
 
 struct OrdersCard: View {
     var coinName: String = "PEPEUSDT"
-    var leverage: String = "100"
+    var leverage: Int = 100
     var side: String = "Bull"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "10000"

@@ -11,6 +11,9 @@ public final class BinanceViewModel: ObservableObject {
     @Published public private(set) var lastPrice: Double = 0
     @Published public private(set) var dayChange: Double = 0
     @Published public private(set) var dayChangePct: Double = 0
+    @Published public private(set) var day24High: Double = 0
+    @Published public private(set) var day24Low: Double = 0
+    @Published public private(set) var day24Vol: Double = 0
 
     private let service: BinanceService
     private var symbol: String = "BTCUSDT"
@@ -65,13 +68,13 @@ public final class BinanceViewModel: ObservableObject {
             guard let self else { return }
             await self.loadBackfill(for: self.sessionID)
             await self.connectWS(for: self.sessionID)
-            await MainActor.run { self.updateFrom24hTicker() }
+            await self.connectTickerWS(for: self.sessionID)
         }
     }
 
     /// Durdur (ör. ekran kapanırken) - NONISOLATED!
     nonisolated public func stop() {
-        // Hemen WebSocket'i kapat - bu thread-safe
+        service.disconnectTicker()
         service.disconnectKline()
 
         // MainActor property'leri async olarak güncelle
@@ -188,23 +191,23 @@ public final class BinanceViewModel: ObservableObject {
         PriceStore.shared.manualUpdate(symbol: self.symbol, price: newCandle.close)
     }
 
-    private func updateFrom24hTicker() {
-        guard isStarted, !stopCalledOnce else { return }
-
-        service.fetch24hTicker(symbol: symbol) { [weak self] res in
+    private func connectTickerWS(for sid: UUID) async {
+        service.connectTicker(symbol: symbol) { [weak self] json in
             Task { @MainActor [weak self] in
                 guard let self else { return }
-                guard self.isStarted, !self.stopCalledOnce else { return }
-
-                switch res {
-                case .success(let t):
-                    self.lastPrice = Double(t.lastPrice) ?? self.lastPrice
-                    self.dayChange = Double(t.priceChange) ?? 0
-                    self.dayChangePct = Double(t.priceChangePercent) ?? 0
-                case .failure:
-                    break
-                }
+                guard self.isStarted, sid == self.sessionID, !self.stopCalledOnce else { return }
+                self.handleTickerEvent(json)
             }
         }
+    }
+
+    private func handleTickerEvent(_ json: [String: Any]) {
+        if let c = json["c"] as? String { self.lastPrice  = Double(c) ?? self.lastPrice }
+        if let p = json["p"] as? String { self.dayChange  = Double(p) ?? self.dayChange }
+        if let P = json["P"] as? String { self.dayChangePct = Double(P) ?? self.dayChangePct }
+        if let h = json["h"] as? String { self.day24High  = Double(h) ?? self.day24High }
+        if let l = json["l"] as? String { self.day24Low   = Double(l) ?? self.day24Low }
+        if let q = json["q"] as? String { self.day24Vol   = Double(q) ?? self.day24Vol }
+        PriceStore.shared.manualUpdate(symbol: self.symbol, price: self.lastPrice)
     }
 }

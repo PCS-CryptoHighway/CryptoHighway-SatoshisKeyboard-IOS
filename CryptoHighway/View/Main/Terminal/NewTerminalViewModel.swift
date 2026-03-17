@@ -11,7 +11,7 @@ import SwiftUI
 @MainActor
 class NewTerminalViewModel: ObservableObject {
     // MARK: - UI States
-    @Published var selectedTab: TerminalTab = .merchants
+    @Published var selectedTab: CaravanTab = .merchants
     @Published var numpadValue: String = "0"
     @Published var limitPriceText: String? = nil
     @Published var limitExpiresAt: String? = nil
