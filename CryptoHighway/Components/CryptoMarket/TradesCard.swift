@@ -6,15 +6,17 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct TradesCard: View {
-    var coinName: String = "PEPEUSDT"
-    var leverage: String = "100"
-    var side: String = "BULL"
+    var coinName: String = "SOL"
+    var leverage: Int = 1
+    var side: String = "LONG"
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
+    var liquidationPrice: String = "1234"
     var entryPrice: String = "114300.01"
     var closePrice: String = "118000"
     var closeReason: String = "MANUAL"
@@ -38,171 +40,136 @@ struct TradesCard: View {
         isLoss ? .colorError : .colorPrimary1
     }
 
+
     var body: some View {
         VStack(spacing: 0) {
-            ZStack {
-                Text(side)
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(sideColor)
+            HStack {
+                CoinIconView(symbol: coinName, size: normalizeWidth(20))
 
-                HStack {
-                    Text("\(prettySymbol(coinName)) \(leverage)")
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(pnlPercentColor)
+                Text(coinName)
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
 
-                    Spacer()
+                Text("\(leverage)x \(side)")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorPrimary1)
+                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorPrimary1.opacity(0.1))
+                    )
+                Spacer()
 
-                }
+                Text(formattedLocalDate(closedAt))
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
             }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.horizontal, normalizeWidth(10))
-            .background(
-                Rectangle()
-                    .foregroundStyle(.colorSurfaceDark)
-            )
 
-            VStack(spacing: normalizeHeight(6)) {
-                ZStack {
-
-                    HStack {
-                        Text(pnlPercentText)
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(pnlPercentColor)
-
-                        Spacer()
-
-                        Text(pnlValueText)
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(pnlPercentColor)
-                    }
-                }
-                HStack {
-                    Text("Size")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    Text("$\(formattedPrice(sizeUsd))")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                }
-
-                HStack {
-                    Text("Net Value")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.yellow)
-
-                    Spacer()
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Value")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
 
                     Text("$\(formattedPrice(marginUsd))")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.yellow)
-
-                }
-
-            }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(13))
-            .background(
-                ZStack(alignment: .bottom) {
-                    Rectangle()
-                        .foregroundStyle(.colorSurfaceDark3)
-
-                    Rectangle()
-                        .fill(Color.colorTextDark)
-                        .frame(height: 0.5)
-                }
-            )
-
-            VStack(spacing: normalizeHeight(6)) {
-                HStack {
-                    Text("Entry Price")
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Spacer()
+                    Text("Entry / Mark Price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
 
                     Text("$\(formattedPrice(entryPrice))")
-                        .font(.dmSans(normalize(12), weight: .medium))
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("Size")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("$\(formattedPrice(sizeUsd))")
+                        .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                 }
 
-                HStack {
-                    Text("Close Price")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(pnlPercentColor)
-
-                    Spacer()
-
-                    Text("$\(formattedPrice(closePrice))")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(pnlPercentColor)
-
-                }
-
-                HStack {
-                    Text("Close Reason")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    Text(closeReason)
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                }
-
-                HStack {
-                    Text("Closed At")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorPrimary2)
-
-                    Spacer()
-
-                    Text("\(formattedLocalDate(closedAt))")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorPrimary2)
-                }
-
-                if isActioned {
+                Spacer()
+                
+                VStack(alignment: .trailing){
+                    Text("PnL")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    
                     HStack {
-                        Text("Actioned")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                        Text("\(pnlValueText)")
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(pnlPercentColor)
 
-                        Spacer()
-
-                        Text("")
-                            .font(.dmSans(normalize(12), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
+                        Text("\(pnlPercentText)")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(pnlPercentColor)
+                            .padding(.vertical, normalizeHeight(1.5))
+                            .padding(.horizontal, normalizeWidth(4))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(6))
+                                    .foregroundStyle(
+                                        pnlPercentColor.opacity(0.1)
+                                    )
+                            )
                     }
+                    
+                    Text("Liq. Price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+                    
+                    Text("$\(formattedPrice(liquidationPrice))")
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(Color(hex: "FF8900"))
+                    
+                    Text("")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+                    
+                    Text("")
+                        .font(.inter(normalize(11), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        
                 }
             }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(13))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(2))
-                    .foregroundStyle(.colorSurfaceDark3)
-            )
+            .padding(.top, normalizeHeight(16))
+            
+            HStack{
+                Spacer()
+                
+                Button {
+                    //
+                    hapticFeedback()
+                } label: {
+                    Image("export")
+                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                }
+            }
 
         }
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
+                Color(hex: "001E2B")
+            )
+        )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }
 }
 
 #Preview {
-    VStack{
-        OrdersCard()
+    ZStack {
+        Color.colorTabBar.ignoresSafeArea()
         TradesCard()
-        PositionsCard()
     }
 }
-
-/*
- Trades Card -> CoinName ve Close Price, pnlPercent ile aynı renk olacak.
-*/

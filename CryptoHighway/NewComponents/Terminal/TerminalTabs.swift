@@ -8,14 +8,20 @@
 import SwiftUI
 
 enum TerminalTab: String, CaseIterable {
+    case caravan = "Caravan"
+    case signal = "Signal"
+    case item = "Item"
+    case crypto = "Crypto"
+}
+
+enum CaravanTab: String, CaseIterable {
     case merchants = "Merchants"
     case time = "Time"
     case camel = "Camel"
 }
 
-private struct TabItem {
-    let tab: TerminalTab
-    let image: String
+struct TabItem<Tab: Hashable> {
+    let tab: Tab
     let title: String
     let action: () -> Void
 }
@@ -25,21 +31,30 @@ struct TerminalTabs: View {
     @Binding var selectedTab: TerminalTab
     @Namespace private var tabNamespace
 
-    private var tabItems: [TabItem] {
+    private var tabItems: [TabItem<TerminalTab>] {
         [
-            TabItem(tab: .merchants, image: "flash", title: "Merchants") {
+            TabItem(tab: .caravan, title: "Caravan") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .merchants
+                    selectedTab = .caravan
                 }
             },
-            TabItem(tab: .time, image: "notification", title: "Time") {
+            TabItem(tab: .signal, title: "Signal") {
+//                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+//                    selectedTab = .signal
+//                }
+                router.pushSignal()
+            },
+            TabItem(tab: .item, title: "Item") {
+//                router.pushOldTerminal()
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .time
+                    selectedTab = .item
                 }
             },
-            TabItem(tab: .camel, image: "update_left", title: "Camel") {
-                router.pushOldTerminal()
-            },
+            TabItem(tab: .crypto, title: "Crypto") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .crypto
+                }
+            }
         ]
     }
 
@@ -51,9 +66,68 @@ struct TerminalTabs: View {
                     item.action()
                 } label: {
                     HStack {
-                        Image(item.image)
+                        Text(item.title)
+                            .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(textGradient(isSelected: selectedTab == item.tab))
+                    }
+                    .padding(.vertical, normalizeHeight(8))
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        if selectedTab == item.tab {
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(Color(hex: "031822"))
+                                .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, normalizeHeight(4))
+        .padding(.horizontal, normalizeWidth(4))
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(.colorBlack.opacity(0.2))
+        )
+    }
 
+    private func textGradient(isSelected: Bool) -> LinearGradient {
+        isSelected ? LinearGradient(colors: [.brand, Color(hex: "B5E3A3")], startPoint: .leading, endPoint: .trailing) : LinearGradient(colors: [.colorTextDark.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
+    }
+}
+
+struct CaravanTabs: View {
+    @Binding var selectedTab: CaravanTab
+    @Namespace private var tabNamespace
+
+    private var tabItems: [TabItem<CaravanTab>] {
+        [
+            TabItem(tab: .merchants, title: "Merchants") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .merchants
+                }
+            },
+            TabItem(tab: .time, title: "Time") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .time
+                }
+            },
+            TabItem(tab: .camel, title: "Camel") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .camel
+                }
+            }
+        ]
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(tabItems, id: \.tab) { item in
+                Button {
+                    hapticFeedback()
+                    item.action()
+                } label: {
+                    HStack {
                         Text(item.title)
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(textGradient(isSelected: selectedTab == item.tab))
@@ -85,7 +159,7 @@ struct TerminalTabs: View {
 }
 
 #Preview {
-    @Previewable @State var selectedTab: TerminalTab = .merchants
+    @Previewable @State var selectedTab: TerminalTab = .crypto
     ZStack {
         Color.colorTabBar
             .ignoresSafeArea()

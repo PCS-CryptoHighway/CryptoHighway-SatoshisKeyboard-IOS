@@ -9,33 +9,33 @@ import SwiftUI
 
 struct EmptyPositionsView: View {
     var body: some View {
-        Image("noData")
-            .resizable()
-            .frame(
-                width: normalizeWidth(
-                    26
-                ),
-                height: normalizeHeight(
-                    31
-                )
-            )
-            .padding(
-                .top,
-                normalizeHeight(10)
-            )
-        Text("There is no open position yet.")
-            .font(
-                .dmSans(
-                    normalize(12),
-                    weight: .light
-                )
-            )
-            .foregroundStyle(
-                .colorTextMutedDark2
-            )
+        VStack {
+            HStack {
+                Image("Info")
+                    .resizable()
+                    .renderingMode(.template)
+                    .foregroundStyle(.colorTextDark)
+                    .frame(
+                        width: normalizeWidth(16),
+                        height: normalizeWidth(16)
+                    )
+
+                Text("No postitions found.")
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+            }
+
+            Text("Open a trade position now!")
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+        }
+        .padding(.top, normalizeHeight(70))
     }
 }
 
 #Preview {
-    EmptyPositionsView()
+    ZStack {
+        Color.colorTabBar.ignoresSafeArea()
+        EmptyPositionsView()
+    }
 }

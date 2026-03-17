@@ -13,10 +13,10 @@ struct TimeButtons: View {
     var moreAction: () -> Void = {}
     var onAnyTap: () -> Void = {}
     
-    private let order = ["1s","1m","3m","5m","30m","1h","2h","6h","8h","12h","3d","1w","1M"]
+    private let order = ["1s","1m","5m","15m","30m","1h","2h","4h","6h","12h","1D","1W","1M"]
     
     private var visible: [String] {
-        let chosen = intervals.isEmpty ? Set(["1s","1m","3m","5m","30m"]) : intervals
+        let chosen = intervals.isEmpty ? Set(["1s","1m","1h","4h","1D"]) : intervals
         return order.filter { chosen.contains($0) }
     }
     
@@ -30,41 +30,42 @@ struct TimeButtons: View {
                             onAnyTap()
                         } label: {
                             Text(time)
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(selectedTime == time ? .colorTextDark : .colorTextMutedDark2)
-                                .padding(.vertical, normalizeHeight(6))
-                                .padding(.horizontal, normalizeWidth(10))
+                                .font(.inter(normalize(11), weight: .regular))
+                                .padding(.vertical, normalizeHeight(3))
+                                .padding(.horizontal, normalizeWidth(6))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(6))
+                                        .foregroundStyle(selectedTime == time ? .brand.opacity(0.1) : .clear)
+                                )
+                                .foregroundStyle(selectedTime == time ? .brandTunes500 : .colorTextMutedDark2)
+                               
                         }
                     }
+                    Button(action: moreAction) {
+                        HStack {
+                            Text("More")
+                                .font(.inter(normalize(11), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                        }
+                        .fixedSize(horizontal: true, vertical: false)
+                    }
+                    .padding(.vertical, normalizeHeight(6))
                 }
             }
-            .frame(width: normalizeWidth(220))
             
-            Button(action: moreAction) {
-                HStack {
-                    Text("More")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
-                    Image("CaretDownFill")
-                        .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                }
-                .fixedSize(horizontal: true, vertical: false)
-            }
-            .padding(.vertical, normalizeHeight(6))
-//            .padding(.horizontal, normalizeWidth(10))
             Spacer()
         }
     }
 }
 
 #Preview {
-    @Previewable @State var intervals: Set<String> = ["1s","1m","3m","5m", "30m"]
+    @Previewable @State var intervals: Set<String> = ["1m","1h","4h","1D"]
     @Previewable @State var selectedTime: String = "1s"
-    TimeButtons(intervals: $intervals, selectedTime: $selectedTime)
-        .padding(.leading, normalizeWidth(16))
-        .padding(.trailing, normalizeWidth(100))
-        .padding(.top, normalizeHeight(30))
+    ZStack{
+        Color.colorTabBar.ignoresSafeArea()
+        TimeButtons(intervals: $intervals, selectedTime: $selectedTime)
+            .padding(.leading, normalizeWidth(16))
+            .padding(.trailing, normalizeWidth(100))
+            .padding(.top, normalizeHeight(30))
+    }
 }

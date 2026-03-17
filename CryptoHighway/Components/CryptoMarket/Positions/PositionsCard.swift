@@ -6,11 +6,12 @@
 //
 
 import SwiftUI
+import Kingfisher
 
 struct PositionsCard: View {
     var coinName: String = "BTCUSDT"
-    var leverage: String = "1"
-    var side: String = "BULL"
+    var leverage: Int = 1
+    var side: String = "Long"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
@@ -22,17 +23,7 @@ struct PositionsCard: View {
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
 
-    @State private var isExpanded: Bool = false
-    
     @ObservedObject private var store = PriceStore.shared
-    
-    private var headerTitleColor: Color {
-        let uppercased = coinName.uppercased()
-        let normalizedSymbol = uppercased.hasSuffix("USDT") ? uppercased : "\(uppercased)USDT"
-        
-        let direction = store.tickers[normalizedSymbol]?.direction ?? .neutral
-        return direction.color
-    }
 
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
@@ -51,215 +42,185 @@ struct PositionsCard: View {
         isLoss ? .colorError : .colorPrimary1
     }
 
+
     var body: some View {
         VStack(spacing: 0) {
 
-            headerView
-                .zIndex(2)
-
-            VStack(spacing: 0) {
-
-                pnlSummaryView
-                    .zIndex(1)
-
-                if isExpanded {
-                    expandedDetailsView
-                        .transition(.move(edge: .top).combined(with: .opacity))
-                        .zIndex(0)
-                }
-            }
-            .background(
-                Rectangle()
-                    .foregroundStyle(.colorSurfaceDark3)
-            )
-            .clipped()  // Animasyonun taşmasını engeller
-            .contentShape(Rectangle())
-        }
-        .padding(.top, normalizeHeight(12))
-        .padding(.horizontal, normalizeWidth(16))
-    }
-
-    // MARK: - Header View
-    private var headerView: some View {
-        ZStack {
-            // Sol Taraf: Side (BULL/BEAR) - Tıklanınca açılır/kapanır
-            Button {
-                toggleExpand()
-            } label: {
-                Text(side)
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(sideColor)
-            }
-            .buttonStyle(.plain)
-
-            
             HStack {
-              
-                Text("\(prettySymbol(coinName)) \(leverage)")
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(headerTitleColor)
-                    .animation(
-                        .easeInOut(duration: 0.2),
-                        value: headerTitleColor
+                CoinIconView(symbol: coinName, size: normalizeWidth(20))
+
+                Text("\(prettySymbol(coinName))")
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+
+                Text("\(leverage)x \(side)")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorPrimary1)
+                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorPrimary1.opacity(0.1))
                     )
 
                 Spacer()
 
                 Button {
-                    toggleExpand()
+                    hapticFeedback()
                 } label: {
-                    Image("CaretDown")
+                    Image("export")
                         .resizable()
-                        .renderingMode(.template)
                         .frame(
-                            width: normalizeWidth(12),
-                            height: normalizeWidth(12)
+                            width: normalizeWidth(16),
+                            height: normalizeWidth(16)
                         )
+                }
+
+            }
+
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Value")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                    Text("$\(formattedPrice(marginUsd))")
+                        .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
-                        .rotationEffect(.degrees(isExpanded ? 90 : -90))
-                        .frame(width: normalizeWidth(40), alignment: .center)
-                        .contentShape(Rectangle())
+
+                    Text("Entry / Mark Price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("$\(formattedPrice(entryPrice))")
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("Size")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("$\(formattedPrice(sizeUsd))")
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+
                 }
-                .buttonStyle(.plain)
-                .padding(.trailing, normalizeWidth(4))
-            }
-        }
-        .padding(.vertical, normalizeHeight(6))
-        .padding(.horizontal, normalizeWidth(10))
-        .background(
-            Rectangle()
-                .foregroundStyle(.colorSurfaceDark)
-        )
-    }
-
-    // MARK: - Summary View (PNL Row)
-    private var pnlSummaryView: some View {
-        ZStack {
-            // KATMAN 1: Tam Ortadaki Yüzde Yazısı
-            Text(pnlPercentText)
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(pnlPercentColor)
-
-            // KATMAN 2: Sol ve Sağ Taraftaki Elemanlar
-            HStack {
-
-                // SOL: Live Price
-                LivePriceText(symbol: coinName)
-                .font(.dmSans(normalize(14), weight: .bold))
-                .contentShape(Rectangle())
-                .onTapGesture { toggleExpand() }
+                .padding(.top, normalizeHeight(16))
 
                 Spacer()
 
-                // SAĞ: PNL Değeri veya Buton
-                if isButtonVisible {
-                    Button {
-                        closePosition()
-                    } label: {
-                        Text(pnlValueText)
-                            .font(.dmSans(normalize(14), weight: .bold))
+                VStack(alignment: .trailing) {
+                    Text("PnL")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                    HStack {
+                        Text("\(pnlValueText)")
+                            .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(pnlPercentColor)
+
+                        Text("\(pnlPercentText)")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(pnlPercentColor)
+                            .padding(.vertical, normalizeHeight(1.5))
+                            .padding(.horizontal, normalizeWidth(4))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(6))
+                                    .foregroundStyle(
+                                        pnlPercentColor.opacity(0.1)
+                                    )
+                            )
                     }
-                } else {
-                    Text(pnlValueText)
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(pnlPercentColor)
+
+                    Text("Liq. Price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("\(formattedPrice(liquidationPrice))")
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(Color(hex: "FF8900"))
+
+                    Text("")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("")
+                        .font(.inter(normalize(11), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
             }
-        }
-        .padding(.vertical, normalizeHeight(6))
-        .padding(.leading, normalizeWidth(10))
-        .padding(.trailing, normalizeWidth(13))
-        .background(.colorSurfaceDark3)
-    }
-
-    // MARK: - Expanded Details View
-    private var expandedDetailsView: some View {
-        VStack(spacing: normalizeHeight(6)) {
-
-            // 1. Size & Net Value
-            PositionsDataRow(
-                title: "Size",
-                value: "$\(formattedPrice(sizeUsd))"
-            )
-            PositionsDataRow(
-                title: "Net Value",
-                value: "$\(formattedPrice(marginUsd))",
-                valueColor: .yellow
-            )
-
-            // 2. Entry Price
-            PositionsDataRow(
-                title: "Entry Price",
-                value: "$\(formattedPrice(entryPrice))"
-            )
-
-            // 3. Current Price Row (İstenilen renk eşleşmesi)
-            HStack {
-                Text("Current Price")
-                    .font(.dmSans(normalize(12), weight: .medium))
-                    .foregroundStyle(pnlPercentColor)  // Label rengi PNL rengiyle aynı
-
-                Spacer()
-
-                // Dinamik Fiyat Bileşeni - Rengi PNL rengine zorladık
-                LivePriceText(
-                    symbol: coinName,
-                    font: .dmSans(normalize(12), weight: .medium),
-                    forcedColor: pnlPercentColor
-                )
-            }
-
-            // 4. Liquidation Price
-            PositionsDataRow(
-                title: "Liq. Price",
-                value: "$\(formattedPrice(liquidationPrice))",
-                valueColor: .colorPrimary2
-            )
-
-            if isActioned {
-                PositionsDataRow(title: "Actioned", value: "")
-            }
-
-            if isButtonVisible {
-                actionButtonsRow
-            }
-        }
-        .padding(.bottom, normalizeHeight(12))  // Alt boşluk
-        .padding(.top, normalizeHeight(2))
-        .padding(.horizontal, normalizeWidth(10))
-    }
-
-    private var actionButtonsRow: some View {
-        ZStack {
-            PositionActionButton(title: "TP / SL", isPrimary: false) {
-                tpSl()
-            }
 
             HStack {
                 Spacer()
-                PositionActionButton(title: " Realize PNL ") {
+                //MARK: Manage Collateral
+//                Button {
+//                    //
+//                } label: {
+//                    Text("Manage Collateral")
+//                        .font(.inter(normalize(10), weight: .medium))
+//                        .foregroundStyle(.colorTextDark)
+//                        .padding(.vertical, normalizeHeight(6))
+//                        .padding(.horizontal, normalizeWidth(8))
+//                        .background(
+//                            RoundedRectangle(cornerRadius: normalize(8))
+//                                .foregroundStyle(.colorTextDark.opacity(0.1))
+//                        )
+//                }
+
+                Button {
+                    hapticFeedback()
+                    tpSl()
+                } label: {
+                    Text("Add TPSL")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(.vertical, normalizeHeight(6))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                        )
+                }
+
+                Button {
+                    hapticFeedback()
                     closePosition()
+                } label: {
+                    Text("Close")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.brand)
+                        .padding(.vertical, normalizeHeight(6))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(.brand.opacity(0.1))
+                        )
                 }
             }
+            .padding(.top, normalizeHeight(16))
         }
-        .padding(.top, normalizeHeight(6))
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .foregroundStyle(Color(hex: "001E2B"))
+        )
+        .padding(.top, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(16))
     }
 
-    private func toggleExpand() {
-        withAnimation(
-            .spring(response: 0.4, dampingFraction: 0.7, blendDuration: 0)
-        ) {
-            isExpanded.toggle()
-        }
-    }
 }
 
 #Preview {
-    VStack {
+    ZStack {
+        Color.colorTabBar
+            .ignoresSafeArea()
+
         PositionsCard(isButtonVisible: true)
-            .environmentObject(PriceStore.shared)  // LivePriceText için gerekli olabilir
+            .environmentObject(PriceStore.shared)
     }
-    .padding()
-    .background(Color.black)
 }
