@@ -17,8 +17,6 @@ struct CryptoView: View {
     @State private var selectedOption: String = "Positions"
     @State private var isLineChart: Bool = false
 
-    @State private var showChart: Bool = true
-
     private var symbol: String {
         switch selectedCoin {
         case "ETH": return "ETHUSDT"
@@ -88,20 +86,14 @@ struct CryptoView: View {
                         .padding(.horizontal, normalizeWidth(16))
 
                         ///Chart
-                        if showChart {
-                            TradingChart(
-                                candles: binanceVM.candles,
-                                symbol: symbol,
-                                interval: binanceInterval,
-                                isLineChart: isLineChart
-                            )
-                            .frame(height: normalizeHeight(260))
-                            .padding(.top, normalizeHeight(12))
-                        } else {
-                            Color.clear
-                                .frame(height: normalizeHeight(260))
-                                .padding(.top, normalizeHeight(12))
-                        }
+                        TradingChart(
+                            candles: binanceVM.candles,
+                            symbol: symbol,
+                            interval: binanceInterval,
+                            isLineChart: isLineChart
+                        )
+                        .frame(height: normalizeHeight(260))
+                        .padding(.top, normalizeHeight(12))
 
                         Color.clear.frame(height: 0).id("listAnchor")
 
@@ -202,7 +194,7 @@ struct CryptoView: View {
                     )
                 }
                 .onAppear {
-                    showChart = true
+
                     binanceVM.start(
                         symbol: symbol,
                         interval: binanceInterval,
