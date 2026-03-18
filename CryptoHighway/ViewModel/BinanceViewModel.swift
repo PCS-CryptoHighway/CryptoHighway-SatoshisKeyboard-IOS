@@ -23,6 +23,10 @@ public final class BinanceViewModel: ObservableObject {
     private var isStarted = false
     private var stopCalledOnce = false
 
+    /// `stop()` çağrıldığı anda senkron olarak set edilir (nonisolated erişim için).
+    /// MainActor kuyruğundaki in-flight callback'lerin hâlâ çalışmasını engeller.
+    private nonisolated(unsafe) var isForceStopped: Bool = false
+
     private var backfillTask: Task<Void, Never>?
     private var sessionID = UUID()
 
@@ -37,7 +41,7 @@ public final class BinanceViewModel: ObservableObject {
         backfillLimit: Int = 200,
         forceRefresh: Bool = false
     ) {
-        // Eğer zaten stop çağrıldıysa start'a izin verme
+        isForceStopped = false
         if stopCalledOnce {
             stopCalledOnce = false
         }
@@ -74,10 +78,11 @@ public final class BinanceViewModel: ObservableObject {
 
     /// Durdur (ör. ekran kapanırken) - NONISOLATED!
     nonisolated public func stop() {
+        // Senkron flag: kuyruktaki in-flight MainActor Task'ları hemen durur.
+        isForceStopped = true
         service.disconnectTicker()
         service.disconnectKline()
 
-        // MainActor property'leri async olarak güncelle
         Task { @MainActor [weak self] in
             guard let self else { return }
             guard !self.stopCalledOnce else { return }
@@ -113,16 +118,14 @@ public final class BinanceViewModel: ObservableObject {
     }
 
     private func connectWS(for sid: UUID) async {
-        // Bağlan, ama callback'te oturumu kontrol et
         service.connectKline(symbol: symbol, interval: interval) {
             [weak self] json in
+            guard let self, !self.isForceStopped else { return }
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, !self.isForceStopped else { return }
                 guard self.isStarted, sid == self.sessionID,
                     !self.stopCalledOnce
-                else {
-                    return
-                }
+                else { return }
                 self.handleKlineEvent(json)
             }
         }
@@ -193,8 +196,9 @@ public final class BinanceViewModel: ObservableObject {
 
     private func connectTickerWS(for sid: UUID) async {
         service.connectTicker(symbol: symbol) { [weak self] json in
+            guard let self, !self.isForceStopped else { return }
             Task { @MainActor [weak self] in
-                guard let self else { return }
+                guard let self, !self.isForceStopped else { return }
                 guard self.isStarted, sid == self.sessionID, !self.stopCalledOnce else { return }
                 self.handleTickerEvent(json)
             }

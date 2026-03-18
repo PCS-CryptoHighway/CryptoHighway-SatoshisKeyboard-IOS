@@ -94,6 +94,12 @@ final class OrderViewModel: ObservableObject {
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
+
+        guard !isRefreshing else {
+            print("⚠️ Orders zaten yenileniyor, spam engellendi.")
+            return
+        }
+
         getOrderError = nil
         isRefreshing = true
         nextCursor = nil
@@ -181,16 +187,16 @@ final class OrderViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 guard let self else { return }
-            
+
                 var uniqueNewOrders: [Order] = []
-                
+
                 for order in result.orders {
                     if !self.seenIds.contains(order.id) {
                         self.seenIds.insert(order.id)
                         uniqueNewOrders.append(order)
                     }
                 }
-                
+
                 self.orders.append(contentsOf: uniqueNewOrders)
                 self.nextCursor = result.cursor
                 self.canLoadMore = (result.cursor != nil)
@@ -200,9 +206,11 @@ final class OrderViewModel: ObservableObject {
 
     //MARK: Cancel Orders
     func cancelOrder(id: String, onSuccess: (() -> Void)? = nil) {
-        guard let index = orders.firstIndex(where: {$0.id == id}) else {return}
+        guard let index = orders.firstIndex(where: { $0.id == id }) else {
+            return
+        }
         let removedOrder = orders[index]
-        
+
         orders.remove(at: index)
 
         FirebaseAuthService.shared.getTokenAsync()

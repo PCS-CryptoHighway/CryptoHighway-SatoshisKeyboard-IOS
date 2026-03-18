@@ -89,6 +89,9 @@ final class PositionsViewModel: ObservableObject {
     ) {
         guard let status = targetStatus else { return }
 
+        // Re-entrancy guard: zaten bu status için yükleme yapılıyorsa çık
+        guard !isLoading(forStatus: status) else { return }
+
         // Set loading state
         setLoading(true, for: status)
         getPositionsError = nil

@@ -17,6 +17,7 @@ struct Market: View {
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
 
+    @State private var hasAppeared: Bool = false
     @FocusState private var isLimitFocused: Bool
     @FocusState private var isCoinFocused: Bool
 
@@ -259,6 +260,7 @@ struct Market: View {
                 positionsVM.postHarvestProfits {
                     vm.showHarvestInfo = false
                     vm.timeMachineAnimation = false
+                    print("⚠️ Post Harvest Profits Refresh")
                     positionsVM.refreshPositions(forceRefresh: true)
                     userVM.getUserWallet(forceRefresh: true)
                 }
@@ -274,6 +276,7 @@ extension Market {
     private func createShortOrder() {
         vm.createOrder(side: "SHORT", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
+            print("⚠️ Create Short Order Refresh")
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
                 mode: "MARKET",
@@ -286,6 +289,7 @@ extension Market {
     private func createLongOrder() {
         vm.createOrder(side: "LONG", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
+            print("⚠️ Create Long Order Refresh")
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
                 mode: "MARKET",
@@ -303,6 +307,8 @@ extension Market {
 
     // Lifecycle Handlers
     private func handleOnAppear() {
+        guard !hasAppeared else { return }
+        hasAppeared = true
         if positionsVM.openPositions.isEmpty {
             positionsVM.refreshPositions(targetStatus: "OPEN", mode: "MARKET")
         }
@@ -337,6 +343,7 @@ extension Market {
     }
 
     private func handleOnDisappear() {
+        hasAppeared = false
         isLimitFocused = false
         isCoinFocused = false
         vm.showIntervals = false

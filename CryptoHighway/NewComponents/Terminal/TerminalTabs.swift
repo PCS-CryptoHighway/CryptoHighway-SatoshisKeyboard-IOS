@@ -39,10 +39,9 @@ struct TerminalTabs: View {
                 }
             },
             TabItem(tab: .signal, title: "Signal") {
-//                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-//                    selectedTab = .signal
-//                }
-                router.pushSignal()
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .signal
+                }
             },
             TabItem(tab: .item, title: "Item") {
 //                router.pushOldTerminal()

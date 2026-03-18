@@ -32,30 +32,8 @@ struct MainTabView: View {
     @State private var isTabBarHidden = false
 
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
-    @EnvironmentObject var friendsVM: FriendsViewModel
-    @EnvironmentObject var walletVM: WalletViewModel
-    @EnvironmentObject var binanceVM: BinanceViewModel
-    @EnvironmentObject var orderVM: OrderViewModel
-    @EnvironmentObject var signalVM: SignalViewModel
-    @EnvironmentObject var positionsVM: PositionsViewModel
-    @EnvironmentObject var favoritesVM: FavoritesViewModel
-    @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
-    @EnvironmentObject var authVM: AuthViewModel
-    @EnvironmentObject var caravanVM: CaravanViewModel
-    @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
-    @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
-    @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var lfaStore: LFAStore
-    @EnvironmentObject var avatarVM: AvatarViewModel
-    @EnvironmentObject var appInfoVM: AppInfoViewModel
-    @EnvironmentObject var itemsVM: ItemsViewModel
-    @EnvironmentObject var gamesVM: GamesViewModel
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
-    @EnvironmentObject var notificationsPreferencesVM: NotificationsPreferencesViewModel
-    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
-    @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
-    @EnvironmentObject var tradeVM: TradeViewModel
 
     @State private var showSidebar = false
     @State private var showToast: Bool = false
@@ -80,13 +58,12 @@ struct MainTabView: View {
         if showSidebar { return false }
         switch lfaAppearance {
         case .hidden: return false
-        case .signalOnly: return activePage == .signal && router.path.isEmpty
+        case .signalOnly: return router.mainPath.last == .signal
         case .everywhere: return true
         }
     }
 
     @State private var selectedTab: BottomTab = .main
-    @State private var activePage: PageContext = .terminal
 
     private var tabBinding: Binding<BottomTab> {
         Binding(
@@ -97,6 +74,8 @@ struct MainTabView: View {
                     router.popToRoot()
                 } else {
                     selectedTab = newTab
+                    router.activeTab = newTab
+                    router.selectedBottomTab = newTab
                     router.popToRoot()
                 }
             }
@@ -107,8 +86,8 @@ struct MainTabView: View {
         ZStack {
             TabView(selection: tabBinding) {
                 // MARK: - ACTIVITY
-                NavigationStack(path: $router.path) {
-                    ActivityView(activePage: $activePage, selectedTab: $selectedTab)
+                NavigationStack(path: $router.activityPath) {
+                    ActivityView()
                         .withRouterDestinations(router: router)
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
@@ -119,22 +98,22 @@ struct MainTabView: View {
                 }
                 .tag(BottomTab.activity)
 
-                // MARK: - MAIN (context-aware)
-                NavigationStack(path: $router.path) {
-                    mainContentView(for: activePage)
+                // MARK: - MAIN (Terminal)
+                NavigationStack(path: $router.mainPath) {
+                    NewTerminalView()
                         .withRouterDestinations(router: router)
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
                 .animation(.default, value: isTabBarHidden)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
-                    Text(activePage.title)
+                    Text("Terminal")
                 }
                 .tag(BottomTab.main)
 
                 // MARK: - PRO
-                NavigationStack(path: $router.path) {
-                    proContentView(for: activePage)
+                NavigationStack(path: $router.proPath) {
+                    Text("Terminal PRO View")
                         .withRouterDestinations(router: router)
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
@@ -149,11 +128,7 @@ struct MainTabView: View {
             .environment(\.openSidebar, { showSidebar = true })
 
             // MARK: - Side Menu
-            SideMenuView(
-                isShowing: $showSidebar,
-                activePage: $activePage,
-                selectedTab: $selectedTab
-            )
+            SideMenuView(isShowing: $showSidebar)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
         .onPreferenceChange(TabBarHiddenKey.self) { shouldHide in
@@ -200,6 +175,11 @@ struct MainTabView: View {
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
+        .onChange(of: router.selectedBottomTab) { _, newTab in
+            if selectedTab != newTab {
+                selectedTab = newTab
+            }
+        }
     }
 
     // MARK: - Tab Bar Appearance
@@ -230,31 +210,6 @@ struct MainTabView: View {
         }
     }
 
-    // MARK: - Content Builders
-
-    @ViewBuilder
-    private func mainContentView(for page: PageContext) -> some View {
-        switch page {
-        case .terminal: NewTerminalView()
-        case .signal: Signal(onOpenMarket: {})
-        case .cryptoMarket: Market()
-        case .lfa: LFAGame()
-        case .rift: Text("Rift View")
-        case .fall: Text("Fall View")
-        }
-    }
-
-    @ViewBuilder
-    private func proContentView(for page: PageContext) -> some View {
-        switch page {
-        case .terminal: Text("Terminal PRO View")
-        case .signal: Text("Signal PRO View")
-        case .cryptoMarket: Text("Market Pro View")
-        case .lfa: Text("LFA PRO View")
-        case .rift: Text("Rift PRO View")
-        case .fall: Text("Fall PRO View")
-        }
-    }
 }
 
 // MARK: - Helper Extension

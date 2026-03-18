@@ -8,13 +8,16 @@
 import SwiftUI
 
 struct CryptoView: View {
-    @StateObject private var binanceVM = BinanceViewModel()
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var binanceVM: BinanceViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var orderVM: OrderViewModel
     @State private var selectedCoin: String = "SOL"
     @State private var selectedInterval: String = "1m"
     @State private var selectedOption: String = "Positions"
     @State private var isLineChart: Bool = false
+
+    @State private var showChart: Bool = true
 
     private var symbol: String {
         switch selectedCoin {
@@ -85,14 +88,20 @@ struct CryptoView: View {
                         .padding(.horizontal, normalizeWidth(16))
 
                         ///Chart
-                        TradingChart(
-                            candles: binanceVM.candles,
-                            symbol: symbol,
-                            interval: binanceInterval,
-                            isLineChart: isLineChart
-                        )
-                        .frame(height: normalizeHeight(260))
-                        .padding(.top, normalizeHeight(12))
+                        if showChart {
+                            TradingChart(
+                                candles: binanceVM.candles,
+                                symbol: symbol,
+                                interval: binanceInterval,
+                                isLineChart: isLineChart
+                            )
+                            .frame(height: normalizeHeight(260))
+                            .padding(.top, normalizeHeight(12))
+                        } else {
+                            Color.clear
+                                .frame(height: normalizeHeight(260))
+                                .padding(.top, normalizeHeight(12))
+                        }
 
                         Color.clear.frame(height: 0).id("listAnchor")
 
@@ -193,6 +202,7 @@ struct CryptoView: View {
                     )
                 }
                 .onAppear {
+                    showChart = true
                     binanceVM.start(
                         symbol: symbol,
                         interval: binanceInterval,
