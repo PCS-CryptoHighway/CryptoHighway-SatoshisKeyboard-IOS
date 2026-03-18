@@ -8,11 +8,12 @@
 import SwiftUI
 
 struct UserCard: View {
+    var imageName: String
     var name: String
     var username: String
     var body: some View {
         HStack{
-            Avatar(imageName: "human_1", frame: normalizeWidth(40))
+            Avatar(imageName: imageName, frame: normalizeWidth(40))
             
             VStack(alignment: .leading) {
                 HStack (spacing: normalizeWidth(4)) {

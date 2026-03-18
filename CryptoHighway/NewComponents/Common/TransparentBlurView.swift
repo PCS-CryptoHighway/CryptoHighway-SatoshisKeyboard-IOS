@@ -45,22 +45,27 @@ final class CustomVisualEffectView: UIVisualEffectView {
     }
     
     func updateFilters() {
-        // UI işlemlerini ana thread'de ve view hazır olduğunda yap
-        DispatchQueue.main.async { [weak self] in
-            guard let self = self else { return }
-            
-            // Backdrop layer'a erişim (UIVisualEffectView'ın arkasındaki blur katmanı)
-            if let backdropLayer = self.layer.sublayers?.first {
-                if self.removeAllFilters {
-                    backdropLayer.filters = []
-                } else {
-                    // Sadece GaussianBlur kalsın, diğer (tint, saturation vb.) filtreleri sil
-                    backdropLayer.filters?.removeAll { filter in
-                        let filterName = String(describing: filter)
-                        return filterName != "gaussianBlur"
-                    }
-                }
+        guard let backdropLayer = self.layer.sublayers?.first else { return }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        if self.removeAllFilters {
+            guard !(backdropLayer.filters?.isEmpty ?? true) else {
+                CATransaction.commit()
+                return
+            }
+            backdropLayer.filters = []
+        } else {
+            let hasNonGaussian = backdropLayer.filters?.contains {
+                String(describing: $0) != "gaussianBlur"
+            } ?? false
+            guard hasNonGaussian else {
+                CATransaction.commit()
+                return
+            }
+            backdropLayer.filters = backdropLayer.filters?.filter {
+                String(describing: $0) == "gaussianBlur"
             }
         }
+        CATransaction.commit()
     }
 }

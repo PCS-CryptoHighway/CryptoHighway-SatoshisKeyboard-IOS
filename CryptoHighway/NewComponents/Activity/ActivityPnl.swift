@@ -88,6 +88,16 @@ struct ActivityPnl: View, Equatable {
                     isLoadingAnimation = true
                 }
             }
+            .onDisappear {
+                isLoadingAnimation = false
+            }
+            .onChange(of: isLoading) { _, loading in
+                if !loading {
+                    withAnimation(.default) {
+                        isLoadingAnimation = false
+                    }
+                }
+            }
         }
 
     }

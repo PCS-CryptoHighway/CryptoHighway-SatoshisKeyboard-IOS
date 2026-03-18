@@ -4,7 +4,29 @@ import SwiftUI
 @MainActor
 final class MainFlowRouter: ObservableObject {
     // MARK: - Properties
-    @Published var path: [Screen] = []
+    @Published var activityPath: [Screen] = []
+    @Published var mainPath: [Screen] = []
+    @Published var proPath: [Screen] = []
+    @Published var activeTab: BottomTab = .main
+    @Published var selectedBottomTab: BottomTab = .main
+    @Published var terminalDeeplink: TerminalTab? = nil
+
+    private var activePath: [Screen] {
+        get {
+            switch activeTab {
+            case .activity: return activityPath
+            case .main: return mainPath
+            case .pro: return proPath
+            }
+        }
+        set {
+            switch activeTab {
+            case .activity: activityPath = newValue
+            case .main: mainPath = newValue
+            case .pro: proPath = newValue
+            }
+        }
+    }
 
     // MARK: - Destinations
     enum Screen: Hashable {
@@ -20,6 +42,7 @@ final class MainFlowRouter: ObservableObject {
         case maintenance(title: String?, description: String?)
         case notifications
         case signal
+        case lfa
         case oldTerminal
         case history
         case historyDetail(params: HistoryDetailParams)
@@ -33,106 +56,119 @@ final class MainFlowRouter: ObservableObject {
 
     // MARK: - Navigation Actions
     func pushProfile(context: PageContext) {
-        if path.last == .profile(context: context) {
+        if activePath.last == .profile(context: context) {
             return
         }
-        path.append(.profile(context: context))
+        activePath.append(.profile(context: context))
     }
 
     func pushAccountInfo() {
-        path.append(.accountInfo)
+        activePath.append(.accountInfo)
     }
 
     func pushTrade() {
-        path.append(.trade)
+        activePath.append(.trade)
     }
 
     func pushWallet() {
-        if path.last == .wallet {
+        if activePath.last == .wallet {
             return
         }
-        path.append(.wallet)
+        activePath.append(.wallet)
     }
 
     func pushInventory() {
-        if path.last == .inventory {
+        if activePath.last == .inventory {
             return
         }
-        path.append(.inventory)
+        activePath.append(.inventory)
     }
 
     func pushFriends() {
-        path.append(.friends)
+        activePath.append(.friends)
     }
 
     func pushSettings() {
-        path.append(.settings)
+        activePath.append(.settings)
     }
 
     func pushLeaderBoard(context: PageContext) {
-        path.append(.leaderBoard(context: context))
+        activePath.append(.leaderBoard(context: context))
     }
 
     func pushConnectSolanaWallet() {
-        path.append(.connectSolanaWallet)
+        activePath.append(.connectSolanaWallet)
     }
 
     func pushMaintenance(title: String? = nil, description: String? = nil) {
-        path.append(.maintenance(title: title, description: description))
+        activePath.append(.maintenance(title: title, description: description))
     }
 
     func pushNotificationsScreen() {
-        path.append(.notifications)
+        activePath.append(.notifications)
     }
 
     func pushSignal() {
-        path.append(.signal)
+        activePath.append(.signal)
     }
-    
+
+    func pushLFA() {
+        activePath.append(.lfa)
+    }
+
     func pushOldTerminal() {
-        path.append(.oldTerminal)
+        activePath.append(.oldTerminal)
     }
-    
+
     func pushHistoryView() {
-        path.append(.history)
+        activePath.append(.history)
     }
-    
+
     func pushHistoryDetailView(params: HistoryDetailParams){
-        path.append(.historyDetail(params: params))
+        activePath.append(.historyDetail(params: params))
     }
-    
+
     func pushPnlAnalysisView() {
-        path.append(.pnlAnalysis)
+        activePath.append(.pnlAnalysis)
     }
-    
+
     func pushNotificationsSettings(){
-        path.append(.notificationsSettings)
+        activePath.append(.notificationsSettings)
     }
-    
+
     func pushChooseLanguage(){
-        path.append(.chooseLanguage)
+        activePath.append(.chooseLanguage)
     }
-    
+
     func pushUpdatePassword(){
-        path.append(.updatePassword)
+        activePath.append(.updatePassword)
     }
-    
+
     func pushPrivacyPolicy(){
-        path.append(.privacyPolicy)
+        activePath.append(.privacyPolicy)
     }
-    
+
     func pushTermsOfUse(){
-        path.append(.termsOfUse)
+        activePath.append(.termsOfUse)
     }
 
     func pop() {
-        if !path.isEmpty {
-            path.removeLast()
+        if !activePath.isEmpty {
+            activePath.removeLast()
         }
     }
 
     func popToRoot() {
-        path.removeAll()
+        activePath.removeAll()
+    }
+
+    func navigateToTerminal(_ tab: TerminalTab) {
+        mainPath.removeAll()
+        DispatchQueue.main.async {
+            self.selectedBottomTab = .main
+            self.activeTab = .main
+            self.terminalDeeplink = tab
+        }
     }
 
     // MARK: - View Builder
@@ -156,7 +192,8 @@ final class MainFlowRouter: ObservableObject {
                     MaintenanceView()
                 }
             case .notifications: Notifications()
-            case .signal: Signal()
+            case .signal: Signal(onOpenMarket: { self.navigateToTerminal(.crypto) })
+            case .lfa: LFAGame()
             case .oldTerminal: Terminal()
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)

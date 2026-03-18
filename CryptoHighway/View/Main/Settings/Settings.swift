@@ -65,7 +65,7 @@ extension Settings {
             UpgradeBadge()
             .padding(.top, normalizeHeight(16))
             
-            UserCard(name: authVM.user?.name ?? "Unknown", username: authVM.user?.username ?? "Unknown")
+            UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "Unknown", username: authVM.user?.username ?? "Unknown")
             .padding(.top, normalizeHeight(16))
 
             ScrollView(showsIndicators: false) {

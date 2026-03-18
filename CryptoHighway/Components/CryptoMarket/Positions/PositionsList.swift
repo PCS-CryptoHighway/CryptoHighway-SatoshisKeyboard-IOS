@@ -94,34 +94,37 @@ struct PositionsList: View {
 
 struct RealTimeTrackingModifier: ViewModifier {
     @ObservedObject var positionsVM: PositionsViewModel
+    @State private var isActive = false
 
     func body(content: Content) -> some View {
         content
-            .onDisappear {
-                RealTimeCenter.shared.service.updatePnlPositions([])
-            }
-            .onChange(
-                of: positionsVM.openPositions.map(\.id),
-                { _, ids in
-                    RealTimeCenter.shared.service.updatePnlPositions(ids)
-                }
-            )
             .onAppear {
+                isActive = true
                 Task { @MainActor in
                     RealTimeCenter.shared.connect()
-                    // If already connected, statePublisher won't emit .connected again,
-                    // so we manually re-subscribe (e.g. after returning from Unity window).
                     if RealTimeCenter.shared.service.statePublisher.value == .connected {
                         let ids = positionsVM.openPositions.map(\.id)
                         RealTimeCenter.shared.subscribePnl(positionIds: ids)
                     }
                 }
             }
+            .onDisappear {
+                isActive = false
+                RealTimeCenter.shared.service.updatePnlPositions([])
+            }
+            .onChange(
+                of: positionsVM.openPositions.map(\.id),
+                { _, ids in
+                    guard isActive else { return }
+                    RealTimeCenter.shared.service.updatePnlPositions(ids)
+                }
+            )
             .onReceive(
                 RealTimeCenter.shared.service.statePublisher.receive(
                     on: DispatchQueue.main
                 ),
                 perform: { state in
+                    guard isActive else { return }
                     if case .connected = state {
                         let ids = positionsVM.positions.map(\.id)
                         RealTimeCenter.shared.subscribePnl(positionIds: ids)
@@ -132,6 +135,7 @@ struct RealTimeTrackingModifier: ViewModifier {
                 RealTimeCenter.shared.service.pnlUpdates
                     .receive(on: DispatchQueue.main),
                 perform: { upd in
+                    guard isActive else { return }
                     positionsVM.applyPnL(update: upd)
                 }
             )

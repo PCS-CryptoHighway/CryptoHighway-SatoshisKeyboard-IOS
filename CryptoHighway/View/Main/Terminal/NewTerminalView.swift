@@ -2,6 +2,7 @@ import SwiftUI
 
 struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var router: MainFlowRouter
 
     @State private var selectedTab: TerminalTab = .crypto
 
@@ -34,6 +35,12 @@ struct NewTerminalView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: router.terminalDeeplink) { _, deeplink in
+            if let deeplink {
+                selectedTab = deeplink
+                router.terminalDeeplink = nil
+            }
+        }
     }
 }
 

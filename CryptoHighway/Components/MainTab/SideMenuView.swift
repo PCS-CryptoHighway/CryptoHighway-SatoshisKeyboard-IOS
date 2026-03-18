@@ -12,8 +12,6 @@ struct SideMenuView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @Binding var isShowing: Bool
-    @Binding var activePage: PageContext
-    @Binding var selectedTab: BottomTab
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
 
@@ -57,8 +55,8 @@ struct SideMenuView: View {
                             icon: "flash-icon",
                             title: "Signals",
                             action: {
-                                handleAction(page: .signal, tab: .main) {
-                                    router.popToRoot()
+                                handleAction {
+                                    router.navigateToTerminal(.signal)
                                 }
                             }
                         )
@@ -67,7 +65,10 @@ struct SideMenuView: View {
                             icon: "chart-three-line",
                             title: "Activity",
                             action: {
-                                handleAction(tab: .activity)
+                                handleAction {
+                                    router.selectedBottomTab = .activity
+                                    router.activeTab = .activity
+                                }
                             }
                         )
                         .padding(.top, normalizeHeight(24))
@@ -79,8 +80,8 @@ struct SideMenuView: View {
                             icon: "swap-vertical",
                             title: "CryptoMarket",
                             action: {
-                                handleAction(page: .cryptoMarket, tab: .main) {
-                                    router.popToRoot()
+                                handleAction {
+                                    router.navigateToTerminal(.crypto)
                                 }
                             }
                         )
@@ -105,7 +106,9 @@ struct SideMenuView: View {
                             icon: "side-wallet",
                             title: "Terminal",
                             action: {
-                                handleAction(page: .terminal, tab: .main) {
+                                handleAction {
+                                    router.selectedBottomTab = .main
+                                    router.activeTab = .main
                                     router.popToRoot()
                                 }
                             }
@@ -194,23 +197,16 @@ struct SideMenuView: View {
         )
     }
 
-    /// Menüyü kapatır ve varsa sayfa değişimi veya router işlemi yapar.
-    func handleAction(
-        page: PageContext? = nil,
-        tab: BottomTab? = nil,
-        extraAction: (() -> Void)? = nil
-    ) {
+    /// Menüyü kapatır ve varsa router işlemi yapar.
+    func handleAction(extraAction: (() -> Void)? = nil) {
         hapticFeedback()
         guard !isDragging else { return }
-
-        if let page = page {
-            activePage = page
-        }
-        if let tab = tab {
-            selectedTab = tab
-        }
-        extraAction?()
         closeMenu()
+        if let extraAction = extraAction {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3){
+                extraAction()
+            }
+        }
     }
 
     /// Sadece menüyü kapatır (Animasyonlu)
@@ -240,7 +236,7 @@ struct SideMenuView: View {
             Spacer()
             Button {
                 handleAction {
-                    router.pushProfile(context: activePage)
+                    router.pushProfile(context: .terminal)
                 }
             } label: {
                 Text("Profile")
@@ -260,7 +256,7 @@ struct SideMenuView: View {
         .padding(.horizontal, normalizeWidth(16))
         .onTapGesture {
             handleAction {
-                router.pushProfile(context: activePage)
+                router.pushProfile(context: .terminal)
             }
         }
     }
@@ -425,13 +421,8 @@ struct LargeActionButton: View {
 // MARK: - Preview
 #Preview {
     @Previewable @State var isShowing: Bool = true
-    @Previewable @State var activePage: PageContext = .terminal
-    @Previewable @State var selectedTab: BottomTab = .main
-    SideMenuView(
-        isShowing: $isShowing,
-        activePage: $activePage,
-        selectedTab: $selectedTab
-    )
-    .environmentObject(AuthViewModel())
-    .environmentObject(UserViewModel())
+    SideMenuView(isShowing: $isShowing)
+        .environmentObject(AuthViewModel())
+        .environmentObject(UserViewModel())
+        .environmentObject(MainFlowRouter())
 }
