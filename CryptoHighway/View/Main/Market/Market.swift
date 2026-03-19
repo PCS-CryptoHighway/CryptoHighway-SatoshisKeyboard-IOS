@@ -12,7 +12,7 @@ struct Market: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var binanceVM: BinanceViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var orderVM: OrderViewModel
+    @Environment(OrderViewModel.self) var orderVM
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
@@ -113,20 +113,20 @@ struct Market: View {
                 IntervalsSheet(selected: $vm.selectedIntervals)
                     .presentationDragIndicator(.visible)
             }
-            .sheet(
-                item: $orderVM.createError
-            ) { error in
-                let content = errorContent(for: error)
-                DeleteItemSheet(
-                    title: content.title,
-                    description: content.description,
-                    actionButtonName: content.buttonTitle,
-                    action: {
-                        orderVM.createError = nil
-                        content.action()
-                    }
-                )
-            }
+//            .sheet(
+//                item: $orderVM.createError
+//            ) { error in
+//                let content = errorContent(for: error)
+//                DeleteItemSheet(
+//                    title: content.title,
+//                    description: content.description,
+//                    actionButtonName: content.buttonTitle,
+//                    action: {
+//                        orderVM.createError = nil
+//                        content.action()
+//                    }
+//                )
+//            }
             .sheet(
                 isPresented: $vm.showHarvestInfo,
                 onDismiss: {
@@ -440,7 +440,7 @@ extension Market {
 #Preview {
     Market()
         .environmentObject(UserViewModel())
-        .environmentObject(OrderViewModel())
+        .environment(OrderViewModel())
         .environmentObject(BinanceViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())

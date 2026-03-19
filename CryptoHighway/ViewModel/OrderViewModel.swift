@@ -7,39 +7,41 @@
 
 import Combine
 import Foundation
+import Observation
 
 @MainActor
-final class OrderViewModel: ObservableObject {
+@Observable
+final class OrderViewModel {
 
     // MARK: - Dependencies
-    private let repository = OrdersRepository.shared
+    @ObservationIgnored private let repository = OrdersRepository.shared
 
     // MARK: - State
-    @Published var orders: [Order] = []
-    @Published var createError: AppError?
-    @Published var isLoadingCreate = false
+     var orders: [Order] = []
+     var createError: AppError?
+     var isLoadingCreate = false
 
-    @Published var getOrderError: String?
-    @Published var isRefreshing = false  // ilk yükleme / pull-to-refresh
-    @Published var isLoadingMore = false  // sayfalama yüklemesi
-    @Published var canLoadMore = true  // nextCursor geldikçe true
+     var getOrderError: String?
+     var isRefreshing = false  // ilk yükleme / pull-to-refresh
+     var isLoadingMore = false  // sayfalama yüklemesi
+     var canLoadMore = true  // nextCursor geldikçe true
 
     //MARK: Cancel Order
-    @Published var cancelOrderError: String?
-    @Published var isCancellingOrder: Bool = false
+     var cancelOrderError: String?
+     var isCancellingOrder: Bool = false
 
     //MARK: Edit Order
-    @Published var editOrderError: String?
-    @Published var isEditingOrder: Bool = false
+     var editOrderError: String?
+     var isEditingOrder: Bool = false
 
     // Sayfalama kontrolü
     private(set) var nextCursor: String? = nil
     var pageSize: Int = 6
 
     // Duplicate koruması
-    private var seenIds = Set<String>()
+    @ObservationIgnored private var seenIds = Set<String>()
 
-    private var cancellables = Set<AnyCancellable>()
+    @ObservationIgnored private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Create Order
     func createOrder(

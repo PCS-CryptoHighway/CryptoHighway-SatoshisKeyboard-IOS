@@ -4,7 +4,7 @@ struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    @State private var selectedTab: TerminalTab = .crypto
+    @State private var selectedTab: TerminalTab = .item
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -24,7 +24,7 @@ struct NewTerminalView: View {
 
                 switch selectedTab {
                 case .caravan:
-                    CaravanView()
+                    TerminalCaravanView()
                 case .signal:
                     Text("Signal")
                 case .item:

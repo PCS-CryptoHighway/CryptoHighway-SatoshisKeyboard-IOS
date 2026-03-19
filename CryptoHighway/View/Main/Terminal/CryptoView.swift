@@ -8,14 +8,14 @@
 import SwiftUI
 
 struct CryptoView: View {
-    @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var binanceVM: BinanceViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
-    @EnvironmentObject var orderVM: OrderViewModel
+    @Environment(OrderViewModel.self) var orderVM
     @State private var selectedCoin: String = "SOL"
     @State private var selectedInterval: String = "1m"
     @State private var selectedOption: String = "Positions"
     @State private var isLineChart: Bool = false
+    @State private var orderPlacedSheet: Bool = false
 
     private var symbol: String {
         switch selectedCoin {
@@ -169,13 +169,13 @@ struct CryptoView: View {
                     .background(Color.colorTabBar)
                 }
                 .refreshable {
-                    handleRefresh()
+                    handleRefresh(isForced: true)
                 }
                 .onChange(of: selectedOption) { _, _ in
                     withAnimation {
                         proxy.scrollTo("top", anchor: .top)
                     }
-                    handleRefresh()
+                    handleRefresh(isForced: false)
                 }
                 .onChange(of: symbol) { _, _ in
                     binanceVM.start(
@@ -200,10 +200,23 @@ struct CryptoView: View {
                         interval: binanceInterval,
                         backfillLimit: backfillLimit
                     )
-                    handleRefresh()
+                    handleRefresh(isForced: false)
                 }
                 .onDisappear {
                     binanceVM.stop()
+                }
+                .sheet(
+                    isPresented: $orderPlacedSheet,
+                    onDismiss: {
+                        orderPlacedSheet = false
+                    }
+                ) {
+                    Image_TextSheet(
+                        imageName: "success-2",
+                        text: "Order Placed!\n You can view it in Open Orders."
+                    )
+                    .presentationDetents([.height(normalizeHeight(212))])
+                    .presentationDragIndicator(.visible)
                 }
             }  // ScrollViewReader
             .frame(maxHeight: .infinity)
@@ -211,22 +224,24 @@ struct CryptoView: View {
         }  // VStack
     }
 
-    private func handleRefresh() {
+    private func handleRefresh(isForced: Bool = false) {
         positionsVM.refreshPositions(
             targetStatus: "OPEN",
             mode: "MARKET",
-            forceRefresh: true
+            forceRefresh: isForced
         )
         positionsVM.refreshPositions(
             targetStatus: "CLOSED",
-            mode: "MARKET"
+            mode: "MARKET",
+            forceRefresh: isForced
         )
         orderVM.refreshOrders(
             targetStatus: "PENDING",
             mode: "MARKET",
-            forceRefresh: true
+            forceRefresh: isForced
         )
     }
+
 }
 
 #Preview {

@@ -242,7 +242,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(friendsVM)
             .environmentObject(walletVM)
             .environmentObject(binanceVM)
-            .environmentObject(orderVM)
+            .environment(orderVM)
             .environmentObject(signalVM)
             .environmentObject(positionsVM)
             .environmentObject(favoritesVM)
