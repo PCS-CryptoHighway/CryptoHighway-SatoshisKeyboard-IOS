@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct OrdersList: View {
-    @EnvironmentObject var orderVM: OrderViewModel
+    @Environment(OrderViewModel.self) var orderVM
     @EnvironmentObject var userVM: UserViewModel
     @State private var selectedOrder: Order?
     @State private var takeProfit: String = ""
@@ -118,6 +118,6 @@ struct OrdersList: View {
 
 #Preview {
     OrdersList()
-        .environmentObject(OrderViewModel())
+        .environment(OrderViewModel())
         .environmentObject(UserViewModel())
 }

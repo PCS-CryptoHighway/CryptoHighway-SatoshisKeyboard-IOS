@@ -3,10 +3,11 @@ import SwiftUI
 struct TerminalCashCardInfo: View {
     var pair: PairData?
     var snapshot: PairSnapshotData?
-    var isBuyMode: Bool
-    var isTimeTab: Bool = false
+    @State private var isMarketMode: Bool = true
     var overridePriceText: String? = nil
-    var onTap: (() -> Void)
+    var onMarketTap: () -> Void = {}
+    var onMarketModeSelected: (() -> Void)? = nil
+    var onSetTap: (() -> Void)
     var isLoading: Bool = false
     var lastTimerTriggerDate: Date
 
@@ -44,90 +45,136 @@ struct TerminalCashCardInfo: View {
 
     @ViewBuilder
     private var content: some View {
-        HStack(spacing: normalizeWidth(8)) {
+        VStack {
+            HStack(spacing: normalizeWidth(8)) {
 
-            //            if !isLoading {
-            TimerProgressView(
-                triggerDate: lastTimerTriggerDate,
-                duration: 5.0,
-                color: .white,
-                lineWidth: 2
-            )
-            .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-            //            }
-
-            // Yazıları yan yana, boşluksuz diziyoruz (spacing: 0)
-            HStack(spacing: 0) {
-                if isLoading {
-                    // Loading sırasında tek parça blok görünümü (Daha düzgün shimmer için)
-                    Text("Loading price information...")
-                        .font(.inter(12, weight: .regular))
-                        .foregroundStyle(.white.opacity(0.3))  // Shimmer için parlak zemin
-                } else {
-                    if isTimeTab {
-                        // --- TIME TAB FORMATI ---
-                        // Parça 1: "Trigger when "
-                        Text("Trigger when ")
-                            .font(.inter(12, weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
-
-                        // Parça 2: "1 BTC"
-                        Text("1 \(baseName)")
-                            .font(.inter(12, weight: .medium))
-                            .foregroundStyle(.brandTunes500)
-
-                        // Parça 3: " = "
-                        Text(" = ")
-                            .font(.inter(12, weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.6))
-
-                        // Parça 4: "96,000 USD"
-                        Text("\(formattedPrice(lastPriceText)) \(quoteAsset)")
-                            .font(.inter(12, weight: .medium))
-                            .foregroundStyle(.brandTunes500)
-
-                    } else {
-                        // --- NORMAL TAB FORMATI ---
-                        // "1 BTC = 96,000 USD" (Tek renk, tek font)
-                        Text(
-                            "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset)"
-                        )
-                        .font(.inter(12, weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                        
-                        Spacer()
-                        
-                        HStack{
-                            Image("flame")
+                Button {
+                    hapticFeedback()
+                    isMarketMode = true
+                    onMarketModeSelected?()
+                } label: {
+                    HStack {
+                        if isMarketMode {
+                            Image("checkGreen")
                                 .resizable()
-                                .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                            Text("Gasless")
-                                .font(.inter(normalize(12), weight: .semibold))
-                                .foregroundStyle(Color(hex: "7CCF00"))
+                                .renderingMode(.template)
+                                .frame(
+                                    width: normalizeWidth(16),
+                                    height: normalizeWidth(16)
+                                )
+                                .foregroundStyle(.brand)
+                        } else {
+                            Circle()
+                                .frame(
+                                    width: normalizeWidth(16),
+                                    height: normalizeWidth(16)
+                                )
+                                .foregroundStyle(.colorTextDark.opacity(0.1))
                         }
-                        .padding(.vertical, normalizeHeight(4))
-                        .padding(.horizontal, normalizeWidth(8))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(Color(hex: "7CCF00").opacity(0.2))
-                        )
-                        
-                        Image("CaretRight")
-                            .resizable()
-                            .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                            .padding(.leading, normalizeWidth(8))
+
+                        Text("Market Price")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
                     }
                 }
-            }
-            // Shimmer ve Redacted ayarları tüm gruba uygulanır
-            .redacted(reason: isLoading ? .placeholder : [])
-            .shimmering(active: isLoading)
 
-            Spacer()
+                Spacer()
+
+                Button {
+                    hapticFeedback()
+                    onMarketTap()
+                } label: {
+                    TimerProgressView(
+                        triggerDate: lastTimerTriggerDate,
+                        duration: 5.0,
+                        color: .white,
+                        lineWidth: 2
+                    )
+                    .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+
+                    HStack(spacing: 0) {
+                        if isLoading {
+                            Text("Loading price information...")
+                                .font(.inter(12, weight: .regular))
+                                .foregroundStyle(.white.opacity(0.3))
+                        } else {
+
+                            Text(
+                                "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset)"
+                            )
+                            .font(.inter(12, weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        }
+                    }
+                    .redacted(reason: isLoading ? .placeholder : [])
+                    .shimmering(active: isLoading)
+                }
+
+
+            }
+
+            Rectangle()
+                .frame(height: 1)
+                .padding(.horizontal, -normalizeHeight(18))
+                .foregroundStyle(.colorTabBar)
+
+            HStack {
+                Button {
+                    hapticFeedback()
+                    isMarketMode = false
+                } label: {
+                    HStack {
+                        if isMarketMode {
+                            Circle()
+                                .frame(
+                                    width: normalizeWidth(16),
+                                    height: normalizeWidth(16)
+                                )
+                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                        } else {
+                            Image("checkGreen")
+                                .resizable()
+                                .renderingMode(.template)
+                                .frame(
+                                    width: normalizeWidth(16),
+                                    height: normalizeWidth(16)
+                                )
+                                .foregroundStyle(.brand)
+                        }
+
+                        Text("Limit Price")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                }
+
+                Spacer()
+
+                Button {
+                    //Open Edit Limit Order
+                    hapticFeedback()
+                    onSetTap()
+                } label: {
+                    HStack {
+                        Text("Set")
+                            .font(.inter(normalize(11), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+
+                        Image("CaretRight")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(12),
+                                height: normalizeWidth(12)
+                            )
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                    }
+                }
+                .disabled(isMarketMode)
+
+            }
         }
-        .padding(.leading, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.vertical, normalizeHeight(10))
         .frame(maxWidth: .infinity)
         .background(backgroundView)
     }
@@ -154,9 +201,57 @@ struct TerminalCashCardInfo: View {
     // MARK: - Body
 
     var body: some View {
-        Button(action: onTap) {
-            content
-        }
-        .buttonStyle(.plain)
+
+        content
+
     }
+}
+
+#Preview {
+    let pair = PairData(
+        id: "pair-1",
+        baseItemId: "btc",
+        baseItemName: "BTC",
+        baseItemImageUrl: "",
+        quoteAsset: "USD",
+        quoteItemId: nil,
+        quoteItemName: nil,
+        quoteItemImageUrl: nil,
+        status: "ACTIVE",
+        minQuantity: 1,
+        lastPrice: "96000",
+        volume24h: "1200000",
+        priceChange24h: "2.5",
+        high24h: "97500",
+        low24h: "94000"
+    )
+
+    VStack(spacing: 16) {
+        // Normal tab - buy mode
+        TerminalCashCardInfo(
+            pair: pair,
+            snapshot: nil,
+            onSetTap: {},
+            lastTimerTriggerDate: Date()
+        )
+
+        // Time tab
+        TerminalCashCardInfo(
+            pair: pair,
+            snapshot: nil,
+            onSetTap: {},
+            lastTimerTriggerDate: Date()
+        )
+
+        // Loading state
+        TerminalCashCardInfo(
+            pair: pair,
+            snapshot: nil,
+            onSetTap: {},
+            isLoading: true,
+            lastTimerTriggerDate: Date()
+        )
+    }
+    .padding()
+    .background(Color.colorTabBar)
 }

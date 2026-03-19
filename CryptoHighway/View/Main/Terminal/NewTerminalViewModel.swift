@@ -11,7 +11,7 @@ import SwiftUI
 @MainActor
 class NewTerminalViewModel: ObservableObject {
     // MARK: - UI States
-    @Published var selectedTab: CaravanTab = .merchants
+    @Published var isLimitMode: Bool = false
     @Published var numpadValue: String = "0"
     @Published var limitPriceText: String? = nil
     @Published var limitExpiresAt: String? = nil
@@ -72,7 +72,7 @@ class NewTerminalViewModel: ObservableObject {
         guard let snapshot = snapshot else { return 0 }
 
         if isBuyMode {
-            if selectedTab == .time {
+            if isLimitMode {
                 // Limit Order Buy Logic
                 guard let pair = selectedPair else { return 0 }
                 let price =
@@ -154,7 +154,7 @@ class NewTerminalViewModel: ObservableObject {
     ) {
         guard !isTrading else { return }
         isTrading = true
-        if selectedTab == .time {
+        if isLimitMode {
             createLimitOrder(marketplaceVM: marketplaceVM, userVM: userVM)
         } else {
             executeInstantTrade(

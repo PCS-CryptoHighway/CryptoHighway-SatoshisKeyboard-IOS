@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct TpSlSheet: View {
-    @EnvironmentObject var orderVM: OrderViewModel
+    @Environment(OrderViewModel.self) var orderVM
     @Binding var selectedOrder: Order?
     @Binding var takeProfit: String
     @FocusState private var takeProfitFocused: Bool
