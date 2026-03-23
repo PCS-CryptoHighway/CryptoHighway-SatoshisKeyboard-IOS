@@ -11,7 +11,7 @@ struct PairSnapshotData: Decodable {
     let tradePairId: String
     let baseItemName: String
     let quoteAsset: String
-    let lastPrice: String
+    let lastPrice: String?
     let volume24h: String?
     let priceChange24h: String?
     let high24h: String?
