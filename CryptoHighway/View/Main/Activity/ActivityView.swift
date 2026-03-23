@@ -106,6 +106,8 @@ struct ActivityView: View {
                     .padding(.bottom, normalizeHeight(28))
                 }
             }
+
+            LFASlashOverlay()
         }
         .onAppear {
             DispatchQueue.main.async {

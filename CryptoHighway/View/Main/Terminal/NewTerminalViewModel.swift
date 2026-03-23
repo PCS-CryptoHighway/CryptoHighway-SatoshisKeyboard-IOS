@@ -76,7 +76,7 @@ class NewTerminalViewModel: ObservableObject {
                 // Limit Order Buy Logic
                 guard let pair = selectedPair else { return 0 }
                 let price =
-                    Double(snapshot.lastPrice) ?? Double(pair.lastPrice ?? "0")
+                    Double(snapshot.lastPrice ?? "0") ?? Double(pair.lastPrice ?? "0")
                     ?? 0
                 if price <= 0 { return max(0, snapshot.availableForSale) }
 
@@ -132,7 +132,7 @@ class NewTerminalViewModel: ObservableObject {
             let pair = selectedPair,
             snapshot.tradePairId == pair.id
         {
-            return snapshot.lastPrice
+            return snapshot.lastPrice ?? "0"
         } else {
             return selectedPair?.lastPrice ?? "0"
         }

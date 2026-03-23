@@ -21,7 +21,7 @@ struct TerminalCashCardInfo: View {
             let snapshot,
             snapshot.tradePairId == pair.id
         {
-            return snapshot.lastPrice
+            return snapshot.lastPrice ?? "0"
         }
         if let pair {
             return pair.lastPrice ?? ""

@@ -9,6 +9,12 @@ import SwiftUI
 import Combine
 import QuartzCore
 
+enum LFAComboPhase {
+    case idle
+    case firstTap
+    case again
+}
+
 @MainActor
 class LFAStore: ObservableObject {
     // --- OYUN VERİLERİ ---
@@ -21,6 +27,8 @@ class LFAStore: ObservableObject {
     @Published var isOverlayVisible: Bool = false // Siyah ekranın açık olup olmadığı
     
     @Published var manualClickCount: Int = 0
+    @Published var slashTrigger: Int = 0
+    @Published var comboPhase: LFAComboPhase = .idle
     
     // --- TASK YÖNETİMİ ---
     private var oneGetsuTimerTask: Task<Void, Never>?
@@ -63,6 +71,10 @@ class LFAStore: ObservableObject {
         tick(deltaTime: deltaTime)
     }
     
+    var hasFireItem: Bool {
+        items.contains { $0.name.lowercased().contains("fire") }
+    }
+
     func setItems(_ newItems: [LFAGameItem]) {
         self.items = newItems
     }
@@ -73,11 +85,12 @@ class LFAStore: ObservableObject {
         cps = 0
         accumulator = 0
         lastInteractionTime = Date()
-        
+        comboPhase = .idle
+
         // Resetlenirse her şeyi iptal et
         oneGetsuTimerTask?.cancel()
         gameDurationTask?.cancel()
-        
+
         withAnimation {
             isOnegetsuActive = false
             isOverlayVisible = false
@@ -119,6 +132,7 @@ class LFAStore: ObservableObject {
         self.cps = 0
         self.manualClickCount = 0
         self.accumulator = 0
+        self.comboPhase = .idle
         
         // 3. Onegetsu Verilerini Sıfırla
         sessionClickCount = 0
@@ -160,9 +174,13 @@ class LFAStore: ObservableObject {
         }
         combo += 1
         manualClickCount += 1
-        let stepCPS = manualClickCount / 10
-        self.cps = Double(stepCPS)
+        if hasFireItem {
+            let stepCPS = manualClickCount / 10
+            self.cps = Double(stepCPS)
+        }
         lastInteractionTime = now
+        slashTrigger += 1
+        comboPhase = combo == 1 ? .firstTap : .again
     }
     
     func tick(deltaTime: TimeInterval) {
