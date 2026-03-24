@@ -143,6 +143,7 @@ extension TerminalItemView {
                     vm.showSelectPairSheet = true
                 }
             )
+            .padding(.top, normalizeHeight(12))
             .zIndex(0)
 
             TerminalValueCard(

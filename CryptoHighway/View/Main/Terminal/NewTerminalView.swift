@@ -4,7 +4,7 @@ struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    @State private var selectedTab: TerminalTab = .item
+    @State private var selectedTab: TerminalTab = .crypto
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -19,7 +19,6 @@ struct NewTerminalView: View {
 
                 TerminalTabs(selectedTab: $selectedTab)
                     .padding(.top, normalizeHeight(8))
-                    .padding(.bottom, normalizeHeight(20))
                     .padding(.horizontal, normalizeWidth(16))
 
                 switch selectedTab {

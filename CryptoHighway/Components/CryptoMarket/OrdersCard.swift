@@ -20,137 +20,115 @@ struct OrdersCard: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            ZStack {
-                Text(side)
-                    .textCase(.uppercase)
-                    .font(.dmSans(normalize(14), weight: .semibold))
-                    .foregroundStyle(sideColor)
 
-                HStack {
-                    Text("\(prettySymbol(coinName)) \(leverage)")
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+            HStack {
+                CoinIconView(symbol: coinName, size: normalizeWidth(20))
 
-                    Spacer()
-                }
-            }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.horizontal, normalizeWidth(10))
-            .background(
-                Rectangle()
-                    .foregroundStyle(.colorSurfaceDark)
-            )
+                Text("\(prettySymbol(coinName))")
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
 
-            VStack(spacing: normalizeHeight(6)) {
-                HStack {
-                    Text("Size")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    Text("$\(sizeUsd)")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                }
-
-                HStack {
-                    Text("Net Value")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.yellow)
-
-                    Spacer()
-
-                    Text("$\(marginUsd)")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.yellow)
-
-                }
-            }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(13))
-            .background(
-                ZStack(alignment: .bottom) {
-                    Rectangle()
-                        .foregroundStyle(.colorSurfaceDark3)
-
-                    Rectangle()
-                        .fill(Color.colorTextDark)
-                        .frame(height: 0.5)
-                }
-            )
-
-            VStack(spacing: normalizeHeight(6)) {
-                HStack {
-                    Text("Limit Price")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    Text("$\(limitPrice)")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                }
-
-                HStack {
-                    Text("Current Price")
-                        .font(.dmSans(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-
-                    Spacer()
-
-                    LivePriceText(
-                        symbol: coinName,
-                        font: .dmSans(normalize(12), weight: .medium)
+                Text("\(leverage)x \(side)")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorPrimary1)
+                    .padding(.vertical, normalizeHeight(3.5))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorPrimary1.opacity(0.1))
                     )
+
+                Spacer()
+
+                Button {
+                    hapticFeedback()
+                } label: {
+                    Image("export")
+                        .resizable()
+                        .frame(
+                            width: normalizeWidth(16),
+                            height: normalizeWidth(16)
+                        )
                 }
 
-                ZStack {
-                    Button {
-                        tpSl()
-                    } label: {
-                        Text("TP / SL")
-                            .font(.dmSans(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
-                    }
-
-                    HStack {
-
-                        Spacer()
-
-                        Button {
-                            cancelOrder()
-                        } label: {
-                            Text(" Cancel Order ")
-                                .font(.dmSans(normalize(12), weight: .medium))
-                                .foregroundStyle(.colorTextDark)
-                                .padding(.vertical, normalizeHeight(2))
-                                .padding(.horizontal, normalizeWidth(4))
-                                .background(
-                                    RoundedRectangle(cornerRadius: normalize(4))
-                                        .foregroundStyle(.colorSurfaceDark)
-                                )
-                        }
-                        .contentShape(Rectangle())
-                        .onTapGesture {
-                            cancelOrder()
-                        }
-                    }
-
-                }
-                .padding(.top, normalizeHeight(10))
             }
-            .padding(.vertical, normalizeHeight(6))
-            .padding(.leading, normalizeWidth(10))
-            .padding(.trailing, normalizeWidth(13))
-            .background(
-                Rectangle()
-                    .foregroundStyle(.colorSurfaceDark3)
-            )
 
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("Value")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                    Text("$\(formattedPrice(marginUsd))")
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("Limit Price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("$\(formattedPrice(limitPrice))")
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("Size")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(12))
+
+                    Text("$\(formattedPrice(sizeUsd))")
+                        .font(.inter(normalize(13), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+
+                }
+                .padding(.top, normalizeHeight(16))
+
+                Spacer()
+
+            }
+
+            HStack {
+                Spacer()
+                
+                Button {
+                    hapticFeedback()
+                    tpSl()
+                } label: {
+                    Text("Add TPSL")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                        .padding(.vertical, normalizeHeight(6))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(.colorTextDark.opacity(0.1))
+                        )
+                }
+
+                Button {
+                    hapticFeedback()
+                    cancelOrder()
+                } label: {
+                    Text("Close")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.brand)
+                        .padding(.vertical, normalizeHeight(6))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .foregroundStyle(.brand.opacity(0.1))
+                        )
+                }
+            }
+            .padding(.top, normalizeHeight(16))
         }
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .foregroundStyle(Color(hex: "001E2B"))
+        )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }

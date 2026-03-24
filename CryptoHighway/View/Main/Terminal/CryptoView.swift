@@ -16,6 +16,7 @@ struct CryptoView: View {
     @State private var selectedOption: String = "Positions"
     @State private var isLineChart: Bool = false
     @State private var orderPlacedSheet: Bool = false
+    @State private var showLongSheet: Bool = false
 
     private var symbol: String {
         switch selectedCoin {
@@ -59,6 +60,7 @@ struct CryptoView: View {
             Coins(selectedCoin: $selectedCoin)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.bottom, normalizeHeight(20))
+                .padding(.top, normalizeHeight(20))
 
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
@@ -155,7 +157,9 @@ struct CryptoView: View {
                             bgColor: Color(hex: "00433B"),
                             textColor: Color(hex: "00CD87"),
                             cornerRadius: 12
-                        ) {}
+                        ) {
+                            showLongSheet = true
+                        }
                         CustomButton(
                             title: "Short",
                             bgColor: Color(hex: "402027"),
@@ -217,6 +221,16 @@ struct CryptoView: View {
                     )
                     .presentationDetents([.height(normalizeHeight(212))])
                     .presentationDragIndicator(.visible)
+                }
+                .sheet(
+                    isPresented: $showLongSheet,
+                    onDismiss: {
+                        handleRefresh(isForced: true)
+                    }
+                ) {
+                    LongShortSheet(coinName: selectedCoin)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
                 }
             }  // ScrollViewReader
             .frame(maxHeight: .infinity)

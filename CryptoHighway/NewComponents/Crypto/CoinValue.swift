@@ -28,13 +28,13 @@ struct CoinValue: View {
                     .animation(.easeInOut(duration: 0.3), value: price)
 
                 HStack {
-                    Text("\(isPositive ? "+" : "")\(formatPrice(change))")
+                    Text(change == 0 ? "$-" : "\(isPositive ? "+" : "")\(formatPrice(change))")
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(changeColor)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
 
-                    Text(String(format: "%@%.2f%%", isPositive ? "+" : "", changePct))
+                    Text(changePct == 0 ? "$-" : String(format: "%@%.2f%%", isPositive ? "+" : "", changePct))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(changeColor)
                         .padding(.vertical, normalizeHeight(2))
@@ -80,6 +80,7 @@ struct CoinValue: View {
     }
 
     private func formatPrice(_ value: Double) -> String {
+        guard value != 0 else { return "$-" }
         let decimals: Int
         if value >= 1 { decimals = 2 }
         else if value >= 0.01 { decimals = 4 }
@@ -89,6 +90,7 @@ struct CoinValue: View {
     }
 
     private func formatVol(_ value: Double) -> String {
+        guard value != 0 else { return "$-" }
         let formatted: String
         switch value {
         case 1_000_000_000...: formatted = String(format: "$%.1fB", value / 1_000_000_000)
