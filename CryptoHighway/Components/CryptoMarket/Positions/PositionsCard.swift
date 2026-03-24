@@ -23,8 +23,6 @@ struct PositionsCard: View {
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
 
-    @ObservedObject private var store = PriceStore.shared
-
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
     }
@@ -156,21 +154,7 @@ struct PositionsCard: View {
 
             HStack {
                 Spacer()
-                //MARK: Manage Collateral
-//                Button {
-//                    //
-//                } label: {
-//                    Text("Manage Collateral")
-//                        .font(.inter(normalize(10), weight: .medium))
-//                        .foregroundStyle(.colorTextDark)
-//                        .padding(.vertical, normalizeHeight(6))
-//                        .padding(.horizontal, normalizeWidth(8))
-//                        .background(
-//                            RoundedRectangle(cornerRadius: normalize(8))
-//                                .foregroundStyle(.colorTextDark.opacity(0.1))
-//                        )
-//                }
-
+                
                 Button {
                     hapticFeedback()
                     tpSl()
@@ -221,6 +205,5 @@ struct PositionsCard: View {
             .ignoresSafeArea()
 
         PositionsCard(isButtonVisible: true)
-            .environmentObject(PriceStore.shared)
     }
 }

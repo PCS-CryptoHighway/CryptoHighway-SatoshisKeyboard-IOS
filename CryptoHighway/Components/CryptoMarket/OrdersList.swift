@@ -51,7 +51,10 @@ struct OrdersList: View {
                         )
                     }
                 }
+                
+//                PositionsCard(coinName: prettySymbol(order.symbol), leverage: order.leverage, side: order.side, sideColor: order.side == "LONG" ? .colorPrimary1 : .colorError, sizeUsd: formattedPrice(order.sizeUsd), marginUsd: formattedPrice(order.marginUsd), pnlUsd: <#T##String#>, entryPrice: <#T##String#>, liquidationPrice: <#T##String#>, isButtonVisible: <#T##Bool#>, isActioned: <#T##Bool#>, tpSl: <#T##() -> Void#>, closePosition: <#T##() -> Void#>)
             }
+            
             if orderVM.isLoadingMore {
                 ProgressView()
                     .tint(.colorPrimary1)
