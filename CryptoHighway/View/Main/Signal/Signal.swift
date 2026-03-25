@@ -29,18 +29,16 @@ struct Signal: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    Header(pageName: pageName) {
-                        router.pushProfile(context: .signal)
-                    }
 
-                    ScoreHeading(signalButton: true)
+                    Arrow_Header(title: "Signal") {
+                        router.pop()
+                    }
 
                     scrollContent(geo: geo)
 
                 }
-
+                .padding(.horizontal, normalizeWidth(16))
             }
-//            .ignoresSafeArea(edges: .bottom)
             .listenToLiveEquity(using: userVM)
             .refreshable {
                 refreshView()
@@ -69,6 +67,7 @@ struct Signal: View {
         .environmentObject(PositionsViewModel())
         .environmentObject(LFAStore())
         .environmentObject(AuthViewModel())
+        .environmentObject(RealTimeViewModel())
 }
 
 extension Signal {
@@ -100,7 +99,6 @@ extension Signal {
                     }
                 )
                 .padding(.top, normalizeHeight(16))
-                .padding(.horizontal, normalizeWidth(16))
             }
 
             if !positionsVM.openSignalPositions.isEmpty {
@@ -124,60 +122,32 @@ extension Signal {
             //MARK: Current Market and Charts
 
             VStack(spacing: 0) {
-                HStack(spacing: normalizeWidth(16)) {
-                    Text("Current Market")
-                        .font(.dmSans(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                Text(signalVM.signalData?.currentMarket ?? "Current Market")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(10))
 
-                    HStack(spacing: normalizeWidth(4)) {
-                        Text(
-                            signalVM.signalData?.currentMarket ?? ""
-                        )
-                        .font(
-                            .dmSans(normalize(14), weight: .regular)
-                        )
-                        .foregroundStyle(.colorError)
-
-                        Image("XThin")
-                            .resizable()
-                            .renderingMode(.template)
-                            .frame(
-                                width: normalizeWidth(16),
-                                height: normalizeWidth(16)
-                            )
-                            .foregroundStyle(.colorError)
-                    }
-
-                    Image("Info")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(
-                            width: normalizeWidth(24),
-                            height: normalizeWidth(24)
-                        )
-                        .foregroundStyle(.colorSurfaceDark4)
-                        .padding(.leading, normalizeWidth(11))
-                }
-                .padding(.trailing, normalizeWidth(10))
-                .padding(.leading, normalizeWidth(40))
-                .padding(.vertical, normalizeHeight(10))
-
-                Text(signalVM.signalData?.marketTrend ?? "")
+                Text(signalVM.signalData?.marketTrend ?? "No Trend")
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(20))
 
-                TrendChart()
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(12))
 
-                Probabilities()
+                TrendChart(trendValue: signalVM.signalData?.trendValue ?? 0)
             }
-            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.vertical, normalizeHeight(16))
             .background(
-                RoundedRectangle(cornerRadius: normalize(4))
-                    .foregroundStyle(.colorSurfaceDark)
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            .padding(.top, normalizeHeight(16))
-            .padding(.horizontal, normalizeWidth(16))
+
+            Probabilities()
+                .padding(.top, normalizeHeight(16))
         }
     }
 

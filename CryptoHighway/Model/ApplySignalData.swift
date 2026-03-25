@@ -14,6 +14,6 @@ struct ApplySignalData: Decodable {
     struct ApplyOrder: Decodable {
         let symbol: String
         let status: String
-        let orderId: String
+        let orderId: String?
     }
 }

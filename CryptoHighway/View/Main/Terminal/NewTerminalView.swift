@@ -25,7 +25,7 @@ struct NewTerminalView: View {
                 case .caravan:
                     TerminalCaravanView()
                 case .signal:
-                    Text("Signal")
+                    Color.clear
                 case .item:
                     TerminalItemView()
                 case .crypto:
@@ -34,6 +34,12 @@ struct NewTerminalView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onChange(of: selectedTab) { _, tab in
+            if tab == .signal {
+                selectedTab = .crypto
+                router.pushSignal()
+            }
+        }
         .onChange(of: router.terminalDeeplink) { _, deeplink in
             if let deeplink {
                 selectedTab = deeplink
