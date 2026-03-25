@@ -38,8 +38,8 @@ struct CenterZeroBar: View {
                     fillPath,
                     with: .linearGradient(
                         Gradient(colors: [
-                            .colorBackgroundDark,
-                            .colorPrimary1.opacity(0.5)
+                            .colorPrimary1,
+                            .colorPrimary1
                         ]),
                         startPoint: CGPoint(x: fillRect.minX, y: fillRect.midY),
                         endPoint: CGPoint(x: fillRect.maxX, y: fillRect.midY)
@@ -50,8 +50,8 @@ struct CenterZeroBar: View {
                     fillPath,
                     with: .linearGradient(
                         Gradient(colors: [
-                            .colorError.opacity(0.5),
-                            .colorBackgroundDark
+                            .colorError,
+                            .colorError
                         ]),
                         startPoint: CGPoint(x: fillRect.maxX, y: fillRect.midY),
                         endPoint: CGPoint(x: fillRect.minX, y: fillRect.midY)
@@ -70,7 +70,7 @@ struct CenterZeroBar: View {
             .ignoresSafeArea()
         CenterZeroBar(
             width: normalizeWidth(180),
-            height: normalizeHeight(20),
+            height: normalizeHeight(3),
             amount: 0.75,
             direction: .right
         )

@@ -10,64 +10,93 @@ import SwiftUI
 struct Probabilities: View {
     @EnvironmentObject var signalVM : SignalViewModel
     var body: some View {
-        HStack {
-            Text("Medium Term Probability: ")
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+        HStack{
+            VStack{
+                Text("Medium")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                
+                Text("Trend Probability\nIndicator")
+                    .font(.inter(normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .multilineTextAlignment(.center)
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .padding(.vertical, normalizeHeight(16))
 
-            Text(
-                signalVM.signalData?.mediumTermProbability ?? ""
+                ZStack {
+                    // Visual ring
+                    let mtpi = signalVM.signalData?.mtpiValue ?? 0
+                    let mtpiRight =
+                        mtpi > 0 ? map01ToRing(abs(mtpi)) : 0.0
+                    let mtpiLeft =
+                        mtpi < 0 ? map01ToRing(abs(mtpi)) : 0.0
+                    RingChart(
+                        rightProgress: mtpiRight,
+                        leftProgress: mtpiLeft
+                    )
+                    VStack {
+                        Text("MTPI")
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                        Text("\(formattedPrice(mtpi))")
+                            .font(.inter(normalize(9), weight: .bold))
+                            .foregroundStyle(mtpi > 0 ? .colorPrimary1 : mtpi < 0 ? .colorError : .colorTextDark.opacity(0.5))
+                            .padding(.top, normalizeHeight(4))
+                    }
+                }
+            }
+            .padding(.vertical, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            .font(.dmSans(normalize(14), weight: .regular))
-            .foregroundStyle(.colorTextMutedDark)
-        }
-        .padding(.top, normalizeHeight(35))
+            
+            VStack{
+                Text("Long")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                
+                Text("Trend Probability\nIndicator")
+                    .font(.inter(normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .multilineTextAlignment(.center)
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .padding(.vertical, normalizeHeight(16))
 
-        ZStack {
-            // Visual ring
-            let mtpi = signalVM.signalData?.mtpiValue ?? 0
-            let mtpiRight =
-                mtpi > 0 ? map01ToRing(abs(mtpi)) : 0.0
-            let mtpiLeft =
-                mtpi < 0 ? map01ToRing(abs(mtpi)) : 0.0
-            RingChart(
-                rightProgress: mtpiRight,
-                leftProgress: mtpiLeft
+                ZStack(alignment: .center) {
+                    // Visual ring
+                    let ltpi = signalVM.signalData?.ltpiValue ?? 0.0
+                    let ltpiRight =
+                        ltpi > 0 ? map01ToRing(abs(ltpi)) : 0.0
+                    let ltpiLeft =
+                        ltpi < 0 ? map01ToRing(abs(ltpi)) : 0.0
+                    RingChart(
+                        rightProgress: ltpiRight,
+                        leftProgress: ltpiLeft
+                    )
+                    VStack {
+                        Text("LTPI")
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                        Text("\(formattedPrice(ltpi))")
+                            .font(.inter(normalize(9), weight: .bold))
+                            .foregroundStyle(ltpi > 0 ? .colorPrimary1 : ltpi < 0 ? .colorError : .colorTextDark.opacity(0.5))
+                            .padding(.top, normalizeHeight(4))
+                    }
+                }
+            }
+            .padding(.vertical, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            Text("MTPI")
-                .font(.dmSans(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark)
         }
-        .padding(.top, normalizeHeight(24))
-
-        HStack {
-            Text("Long Term Probability: ")
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-
-            Text(signalVM.signalData?.longTermProbability ?? "")
-                .font(.dmSans(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark)
-        }
-        .padding(.top, normalizeHeight(35))
-
-        ZStack(alignment: .center) {
-            // Visual ring
-            let ltpi = signalVM.signalData?.ltpiValue ?? 0
-            let ltpiRight =
-                ltpi > 0 ? map01ToRing(abs(ltpi)) : 0.0
-            let ltpiLeft =
-                ltpi < 0 ? map01ToRing(abs(ltpi)) : 0.0
-            RingChart(
-                rightProgress: ltpiRight,
-                leftProgress: ltpiLeft
-            )
-            Text("LTPI")
-                .font(.dmSans(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark)
-        }
-        .padding(.top, normalizeHeight(24))
-        .padding(.bottom, normalizeHeight(15))
     }
     
     // 0...1  -->  0...0.4
@@ -79,6 +108,12 @@ struct Probabilities: View {
 }
 
 #Preview {
-    Probabilities()
-        .environmentObject(SignalViewModel())
+    ZStack{
+        Color.colorTabBar
+            .ignoresSafeArea()
+        VStack{
+            Probabilities()
+        }
+    }
+    .environmentObject(SignalViewModel())
 }

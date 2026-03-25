@@ -8,24 +8,35 @@
 import SwiftUI
 
 struct TrendChart: View {
-    @EnvironmentObject var signalVM: SignalViewModel
+    var trendValue: Double = 0.5
     var body: some View {
         ZStack(alignment: .center) {
             Image("signalArrow")
-            let amount = signalVM.signalData?.trendValue ?? 0
             CenterZeroBar(
-                width: normalizeWidth(180),
-                height: normalizeHeight(20),
-                amount: abs(amount),
-                direction: amount >= 0 ? .right : .left
+                width: normalizeWidth(321),
+                height: normalizeHeight(3),
+                amount: abs(trendValue),
+                direction: trendValue >= 0 ? .right : .left
             )
-            .padding(.bottom, normalizeHeight(20))
-            Image("arrowValues")
+            HStack(spacing: normalizeWidth(65)){
+                Text("-1,0")
+                Text("-0,5")
+                Text("0    ")
+                Text("0,5")
+                Text("1,0")
+                   
+            }
+            .font(.inter(normalize(9), weight: .bold))
+            .foregroundStyle(.colorTextDark.opacity(0.6))
+            .padding(.top, normalizeHeight(40))
         }
-        .padding(.top, normalizeHeight(24))
     }
 }
 
 #Preview {
-    TrendChart()
+    ZStack{
+        Color.colorTabBar.ignoresSafeArea()
+        TrendChart()
+    }
+    
 }
