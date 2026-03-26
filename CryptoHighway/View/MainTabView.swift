@@ -89,6 +89,7 @@ struct MainTabView: View {
                 NavigationStack(path: $router.activityPath) {
                     ActivityView()
                         .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
                 .animation(.default, value: isTabBarHidden)
@@ -102,6 +103,7 @@ struct MainTabView: View {
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
                         .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
                 .animation(.default, value: isTabBarHidden)
@@ -115,6 +117,7 @@ struct MainTabView: View {
                 NavigationStack(path: $router.proPath) {
                     Text("Terminal PRO View")
                         .withRouterDestinations(router: router)
+                        .enableFullSwipeBack()
                 }
                 .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
                 .animation(.default, value: isTabBarHidden)
