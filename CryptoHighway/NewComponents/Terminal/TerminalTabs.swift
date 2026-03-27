@@ -15,9 +15,10 @@ enum TerminalTab: String, CaseIterable {
 }
 
 enum CaravanTab: String, CaseIterable {
-    case merchants = "Merchants"
-    case time = "Time"
-    case camel = "Camel"
+    case premium = "Premium"
+    case gold = "Gold"
+    case usd = "USD"
+    case items = "Items"
 }
 
 struct TabItem<Tab: Hashable> {
@@ -101,19 +102,24 @@ struct CaravanTabs: View {
 
     private var tabItems: [TabItem<CaravanTab>] {
         [
-            TabItem(tab: .merchants, title: "Merchants") {
+            TabItem(tab: .premium, title: "Premium") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .merchants
+                    selectedTab = .premium
                 }
             },
-            TabItem(tab: .time, title: "Time") {
+            TabItem(tab: .gold, title: "Gold") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .time
+                    selectedTab = .gold
                 }
             },
-            TabItem(tab: .camel, title: "Camel") {
+            TabItem(tab: .usd, title: "USD") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .camel
+                    selectedTab = .usd
+                }
+            },
+            TabItem(tab: .items, title: "Items"){
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)){
+                    selectedTab = .items
                 }
             }
         ]
