@@ -113,35 +113,35 @@ extension Terminal {
                         .colorTextDark, Color(hex: "#9DECC2"), .colorPrimary1,
                     ]
                 )
-                CaravanSection(
-                    caravanIndex: $vm.caravanIndex,
-                    goldIndex: $vm.goldIndex,
-                    usdIndex: $vm.usdIndex
-                )
-                .padding(.top, normalizeHeight(12))
+//                CaravanSection(
+//                    caravanIndex: $vm.caravanIndex,
+//                    goldIndex: $vm.goldIndex,
+//                    usdIndex: $vm.usdIndex
+//                )
+//                .padding(.top, normalizeHeight(12))
 
                 // Merchant UI
                 PageTitle(title: "Merchant", colors: [.colorTextDark])
                     .padding(.top, normalizeHeight(35))
 
-                MerchantSearchFilter(
-                    games: gamesVM.games,
-                    selectedSearchIndex: $vm.selectedSearchIndex,
-                    sort: $vm.sort,
-                    showSearch: $vm.showSearch,
-                    searchText: $vm.searchText,
-                    isFocused: $searchFocused
-                )
-                .padding(.horizontal, normalizeWidth(16))
+//                MerchantSearchFilter(
+//                    games: gamesVM.games,
+//                    selectedSearchIndex: $vm.selectedSearchIndex,
+//                    sort: $vm.sort,
+//                    showSearch: $vm.showSearch,
+//                    searchText: $vm.searchText,
+//                    isFocused: $searchFocused
+//                )
+//                .padding(.horizontal, normalizeWidth(16))
 
-                MerchantItems(
-                    games: gamesVM.games,
-                    selectedSearchIndex: $vm.selectedSearchIndex,
-                    searchText: $vm.searchText,
-                    sort: $vm.sort,
-                    selectedItem: $vm.selectedItem
-                )
-                .padding(.bottom, normalizeHeight(75))
+//                MerchantItems(
+//                    games: gamesVM.games,
+//                    selectedSearchIndex: $vm.selectedSearchIndex,
+//                    searchText: $vm.searchText,
+//                    sort: $vm.sort,
+//                    selectedItem: $vm.selectedItem
+//                )
+//                .padding(.bottom, normalizeHeight(75))
             }
 //            Spacer()
         }

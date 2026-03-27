@@ -78,9 +78,7 @@ struct MerchantItems: View {
                         .padding(.vertical, normalizeHeight(16))
                     }
                 }
-                .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(16))
-                .padding(.bottom, normalizeHeight(20))
             }
         }
         .refreshable {
@@ -91,19 +89,18 @@ struct MerchantItems: View {
                 updateFilterAndLoad()
             }
         }
-        .onChange(of: searchText) { oldValue, newValue in
-            // Search text değiştiğinde yeni arama yap
+        .onChange(of: searchText) { _, newValue in
             storeItemsVM.searchText = newValue.isEmpty ? nil : newValue
             storeItemsVM.refresh()
         }
-        .onChange(of: sort) { oldValue, newValue in
+        .onChange(of: sort) { _, newValue in
             storeItemsVM.sort = newValue.isEmpty ? nil : newValue
             storeItemsVM.refresh()
         }
-        .onChange(of: selectedSearchIndex) { oldValue, newValue in
+        .onChange(of: selectedSearchIndex) { _, _ in
             updateFilterAndLoad()
         }
-        .onChange(of: games.count) { oldValue, newValue in
+        .onChange(of: games.count) { _, _ in
             if selectedSearchIndex > 0 {
                 updateFilterAndLoad()
             }

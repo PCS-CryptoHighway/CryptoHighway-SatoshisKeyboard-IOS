@@ -23,7 +23,7 @@ struct NewTerminalView: View {
 
                 switch selectedTab {
                 case .caravan:
-                    TerminalCaravanView()
+                    Color.clear
                 case .signal:
                     Color.clear
                 case .item:
@@ -38,6 +38,9 @@ struct NewTerminalView: View {
             if tab == .signal {
                 selectedTab = .crypto
                 router.pushSignal()
+            }else if tab == .caravan {
+                selectedTab = .crypto
+                router.pushTerminalCaravan()
             }
         }
         .onChange(of: router.terminalDeeplink) { _, deeplink in

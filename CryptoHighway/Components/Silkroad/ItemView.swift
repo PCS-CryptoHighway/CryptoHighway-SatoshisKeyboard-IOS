@@ -29,33 +29,32 @@ struct ItemView: View {
                     .resizable()
                     .scaledToFill()
                     .frame(width: normalizeWidth(32), height: normalizeHeight(32))
-                    .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
+                    .clipShape(Circle())
                 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text("\(item.name) x\(item.quantity)")
-                        .font(.dmSans(normalize(14), weight: .medium))
+                        .font(.inter(normalize(15), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
                     
                     Text(item.description)
-                        .font(.dmSans(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
+                        .font(.inter(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
                         .lineLimit(1)
                 }
-                .padding(.leading, normalizeWidth(8))
                 
                 Spacer()
                 
                 HStack(spacing: normalizeHeight(2)) {
                     Text("\(formatToShortNumber(item.price)) " + "\(item.currency)")
-                        .font(.dmSans(normalize(14), weight: .medium))
+                        .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                 }
             }
-            .padding(.vertical, normalizeHeight(10))
-            .padding(.horizontal, normalizeWidth(14))
-            .background(Color.colorSurfaceDark)
-            .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
+            .padding(.vertical, normalizeHeight(14))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(Color(hex: "031D2B"))
+            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
             .overlay(alignment: .topLeading){
                 if ownerItem{
                     ZStack {
