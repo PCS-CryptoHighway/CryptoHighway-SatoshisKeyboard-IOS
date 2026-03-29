@@ -115,7 +115,7 @@ struct MainTabView: View {
 
                 // MARK: - PRO
                 NavigationStack(path: $router.proPath) {
-                    Text("Terminal PRO View")
+                    ProView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
