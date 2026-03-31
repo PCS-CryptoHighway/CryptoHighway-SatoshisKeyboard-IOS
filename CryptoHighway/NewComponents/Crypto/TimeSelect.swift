@@ -11,14 +11,10 @@ struct TimeSelect: View {
     @Binding var selectedTime: String
     @Binding var isLineChart: Bool
     @State private var selectedIntervals: Set<String> = [
-       "1s", "1m", "1h","4h","1W","1D"
+       "1s", "1m", "1h", "1D", "1W", "ALL"
     ]
     var body: some View {
-        HStack{
-            Text("Int.")
-                .font(.inter(normalize(11), weight: .regular))
-                .foregroundStyle(.colorTextDark)
-
+        HStack {
             TimeButtons(intervals: $selectedIntervals, selectedTime: $selectedTime)
 
             Spacer()
@@ -30,7 +26,6 @@ struct TimeSelect: View {
                     .resizable()
                     .frame(width: normalizeWidth(16), height: normalizeWidth(16))
             }
-
         }
     }
 }

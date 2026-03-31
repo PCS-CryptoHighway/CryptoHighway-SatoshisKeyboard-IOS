@@ -14,6 +14,7 @@ struct SideMenuView: View {
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
+    @State private var showAdminPanel = false
 
     var body: some View {
         ZStack(alignment: .leading){
@@ -91,10 +92,10 @@ struct SideMenuView: View {
                             title: "LFA",
                             isLocked: true,
                             action: {
-                                //MARK: LFA Açıldığında burası aktif edilecek.
-//                                handleAction(page: .lfa) {
-//                                    router.popToRoot()
-//                                }
+                                handleAction {
+                                    router.selectedBottomTab = .pro
+                                    router.activeTab = .pro
+                                }
                             }
                         )
                         .padding(.top, normalizeHeight(24))
@@ -118,14 +119,24 @@ struct SideMenuView: View {
                             icon: "flash-icon",
                             title: "Rift",
                             isLocked: true,
-                            action: {}
+                            action: {
+                                handleAction {
+                                    router.selectedBottomTab = .pro
+                                    router.activeTab = .pro
+                                }
+                            }
                         )
                         .padding(.top, normalizeHeight(24))
                         MenuRowButton(
                             icon: "chart-three-line",
                             title: "Fall",
                             isLocked: true,
-                            action: {}
+                            action: {
+                                handleAction {
+                                    router.selectedBottomTab = .pro
+                                    router.activeTab = .pro
+                                }
+                            }
                         )
                         .padding(.top, normalizeHeight(24))
                         // Inventory Section
@@ -145,9 +156,30 @@ struct SideMenuView: View {
                             icon: "flash-icon",
                             title: "NFTs",
                             isLocked: true,
-                            action: {}
+                            action: {
+                                handleAction {
+                                    router.selectedBottomTab = .pro
+                                    router.activeTab = .pro
+                                }
+                            }
                         )
                         .padding(.top, normalizeHeight(24))
+
+                        // Admin Section
+                        if authVM.user?.isAdmin == true {
+                            MenuSectionHeader(title: "Admin")
+                                .padding(.top, normalizeHeight(32))
+                            MenuRowButton(
+                                icon: "GearSix",
+                                title: "Admin Panel",
+                                action: {
+                                    handleAction {
+                                        showAdminPanel = true
+                                    }
+                                }
+                            )
+                            .padding(.top, normalizeHeight(12))
+                        }
                         
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
@@ -195,6 +227,9 @@ struct SideMenuView: View {
             .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0),
             value: isShowing
         )
+        .fullScreenCover(isPresented: $showAdminPanel) {
+            AdminPanelView()
+        }
     }
 
     /// Menüyü kapatır ve varsa router işlemi yapar.
@@ -344,7 +379,6 @@ struct MenuRowButton: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
-        .disabled(isLocked)
     }
 }
 

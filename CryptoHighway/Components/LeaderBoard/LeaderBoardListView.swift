@@ -41,6 +41,7 @@ struct LeaderBoardListView: View {
                         let rank = index + 1
                         RankUserScore(
                             rank: rank,
+                            name: row.name,
                             username: row.username,
                             avatarUrl: row.avatarUrl,
                             score: formatScore(row.score)

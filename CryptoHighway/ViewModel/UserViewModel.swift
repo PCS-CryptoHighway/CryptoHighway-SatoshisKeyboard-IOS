@@ -348,7 +348,41 @@ final class UserViewModel: ObservableObject {
         }
     }
 
-    // deinit'te artık güvenle çağırabilirsinizww
+    // MARK: - Strategy Mode
+
+    @Published var isTogglingStrategy: Bool = false
+
+    func updateStrategyMode(
+        _ mode: String,
+        onSuccess: (() -> Void)? = nil,
+        onFailure: (() -> Void)? = nil
+    ) {
+        isTogglingStrategy = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                WalletService.shared.updateStrategyMode(mode: mode, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isTogglingStrategy = false
+                switch completion {
+                case .finished:
+                    onSuccess?()
+                case .failure(let error):
+                    print("🔴 [Wallet] Strategy mode update failed: \(error)")
+                    onFailure?()
+                }
+            } receiveValue: { [weak self] response in
+                self?.wallet?.strategyMode = response.data.strategyMode
+            }
+            .store(in: &cancellables)
+    }
+
+    // deinit'te artık güvenle çağırabilirsiniz
     deinit {
         cancelAllRequests()
     }

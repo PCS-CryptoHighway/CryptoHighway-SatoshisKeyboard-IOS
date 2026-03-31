@@ -9,7 +9,12 @@ struct LongShortSheet: View {
     @Environment(OrderViewModel.self) var orderVM
     @Environment(\.dismiss) var dismiss
 
-    @State private var isLong: Bool = true
+    @State private var isLong: Bool
+
+    init(coinName: String, isLong: Bool = true) {
+        self.coinName = coinName
+        self._isLong = State(initialValue: isLong)
+    }
     @State private var selectedOrderType: OrderType = .market
     @State private var showOrderTypePicker: Bool = false
     @State private var showLeveragePicker: Bool = false
@@ -34,8 +39,9 @@ struct LongShortSheet: View {
 
             // MARK: Long / Short + Leverage
             HStack(spacing: normalizeWidth(6)) {
-                ForEach(["Long", "Short"], id: \.self) { side in
+                ForEach(["Short", "Long"], id: \.self) { side in
                     let selected = (side == "Long") == isLong
+                    let accentColor = side == "Long" ? Color.colorPrimary1 : Color.colorError
                     Button {
                         isLong = (side == "Long")
                     } label: {
@@ -43,7 +49,7 @@ struct LongShortSheet: View {
                             .font(.inter(normalize(15), weight: .bold))
                             .foregroundStyle(
                                 selected
-                                    ? Color.colorPrimary1
+                                    ? accentColor
                                     : Color.colorTextDark.opacity(0.4)
                             )
                             .padding(.horizontal, normalizeWidth(14))
@@ -52,8 +58,8 @@ struct LongShortSheet: View {
                                 Group {
                                     if selected {
                                         RoundedRectangle(cornerRadius: normalize(32))
-                                            .stroke(Color.colorPrimary1.opacity(0.1))
-                                            .fill(.colorPrimary1.opacity(0.05))
+                                            .stroke(accentColor.opacity(0.1))
+                                            .fill(accentColor.opacity(0.05))
                                     } else {
                                         RoundedRectangle(cornerRadius: normalize(32))
                                             .fill(.colorTextDark.opacity(0.05))
@@ -123,7 +129,7 @@ struct LongShortSheet: View {
             // MARK: Numpad
             TerminalNumpad(
                 input: (selectedOrderType == .limit && isLimitPriceActive) ? $limitPriceInput : $usdAmountInput,
-                maxValue: Int.max
+                maxValue: Int(userVM.wallet?.marketAvailableBalance ?? 0)
             )
             .padding(.top, normalizeHeight(16))
 
@@ -249,7 +255,7 @@ struct LongShortSheet: View {
                     .resizable()
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
-                Text("$\(formattedPrice(userVM.wallet?.usdBalance))")
+                Text("$\(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0))")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }

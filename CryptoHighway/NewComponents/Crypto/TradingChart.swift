@@ -35,7 +35,11 @@ struct TradingChart: UIViewRepresentable {
             verticalLines: LCGridLineOptions(color: "#1E2030"),
             horizontalLines: LCGridLineOptions(color: "#1E2030")
         )
-        options.rightPriceScale = LCPriceScaleOpts(borderVisible: false)
+        options.rightPriceScale = LCPriceScaleOpts(
+            autoScale: true,
+            mode: .logarithmic,
+            borderVisible: false
+        )
         options.timeScale = LCTimeScaleOpts(borderVisible: false, timeVisible: true)
 
         let chart = LightweightCharts(options: options)
@@ -44,12 +48,14 @@ struct TradingChart: UIViewRepresentable {
         chart.loadDelegate = context.coordinator
         context.coordinator.pendingCandles = candles
         context.coordinator.pendingIsLine = isLineChart
+        context.coordinator.currentInterval = interval
 
         return chart
     }
 
     func updateUIView(_ uiView: LightweightCharts, context: Context) {
         let coordinator = context.coordinator
+        coordinator.currentInterval = interval
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
@@ -81,7 +87,7 @@ struct TradingChart: UIViewRepresentable {
     class Coordinator: LightweightChartsDelegate {
         enum ActiveSeries {
             case candle(CandlestickSeries)
-            case line(LineSeries)
+            case area(AreaSeries)
         }
 
         var activeSeries: ActiveSeries?
@@ -93,9 +99,12 @@ struct TradingChart: UIViewRepresentable {
         var lastCandle: Candle?
         var lastSymbol: String = ""
         var lastInterval: String = ""
+        weak var chartRef: LightweightCharts?
+        var currentInterval: String = ""
 
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
+            chartRef = lightweightCharts
             addSeries(on: lightweightCharts, isLine: pendingIsLine)
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
@@ -104,11 +113,13 @@ struct TradingChart: UIViewRepresentable {
 
         func addSeries(on chart: LightweightCharts, isLine: Bool) {
             if isLine {
-                let series = chart.addLineSeries(options: LineSeriesOptions(
-                    color: "#00CD87",
+                let series = chart.addAreaSeries(options: AreaSeriesOptions(
+                    topColor: "rgba(51, 255, 235, 0.3)",
+                    bottomColor: "rgba(51, 255, 235, 0.0)",
+                    lineColor: "#33FFEB",
                     lineWidth: .two
                 ))
-                activeSeries = .line(series)
+                activeSeries = .area(series)
             } else {
                 let series = chart.addCandlestickSeries(options: CandlestickSeriesOptions(
                     upColor: "#4CAF50",
@@ -125,7 +136,7 @@ struct TradingChart: UIViewRepresentable {
         func switchSeries(on chart: LightweightCharts, isLine: Bool, candles: [Candle]) {
             switch activeSeries {
             case .candle(let s): chart.removeSeries(seriesApi: s)
-            case .line(let s):   chart.removeSeries(seriesApi: s)
+            case .area(let s):   chart.removeSeries(seriesApi: s)
             case nil: break
             }
             activeSeries = nil
@@ -141,11 +152,14 @@ struct TradingChart: UIViewRepresentable {
                 s.setData(data: candles.map {
                     CandlestickData(time: .utc(timestamp: $0.openTime + tzOffset), open: $0.open, high: $0.high, low: $0.low, close: $0.close)
                 })
-            case .line(let s):
+            case .area(let s):
                 s.setData(data: candles.map {
-                    LineData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
+                    AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
                 })
             case nil: break
+            }
+            if currentInterval == "ALL" {
+                chartRef?.timeScale().fitContent()
             }
         }
 
@@ -156,8 +170,8 @@ struct TradingChart: UIViewRepresentable {
                     time: .utc(timestamp: candle.openTime + tzOffset),
                     open: candle.open, high: candle.high, low: candle.low, close: candle.close
                 ))
-            case .line(let s):
-                s.update(bar: LineData(
+            case .area(let s):
+                s.update(bar: AreaData(
                     time: .utc(timestamp: candle.openTime + tzOffset),
                     value: candle.close
                 ))
