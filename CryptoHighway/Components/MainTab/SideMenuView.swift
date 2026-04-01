@@ -228,7 +228,7 @@ struct SideMenuView: View {
             value: isShowing
         )
         .fullScreenCover(isPresented: $showAdminPanel) {
-            AdminPanelView()
+//            AdminPanelView()
         }
     }
 
