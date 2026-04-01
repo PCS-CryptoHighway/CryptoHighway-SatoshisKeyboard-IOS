@@ -9,6 +9,7 @@ import Foundation
 
 struct LeaderBoardData: Codable, Identifiable {
     let id: String
+    let name: String?
     let username: String
     let avatarUrl: String
     let score: String

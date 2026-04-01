@@ -9,7 +9,7 @@ import SwiftUI
 
 struct RankUserScore: View {
     var rank: Int = 1
-    var name: String = "Mahmut"
+    var name: String? = nil
     var username: String = "The Reader"
     var avatarUrl: String = "human_1"
     var score: String = "120,2500"
@@ -40,12 +40,14 @@ struct RankUserScore: View {
                 .padding(.leading, normalizeWidth(20))
 
             VStack(alignment: .leading) {
-                Text(name)
+                Text(name ?? username)
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
+                    .lineLimit(1)
                 Text(username)
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .lineLimit(1)
             }
             .padding(.leading, normalizeWidth(12))
 

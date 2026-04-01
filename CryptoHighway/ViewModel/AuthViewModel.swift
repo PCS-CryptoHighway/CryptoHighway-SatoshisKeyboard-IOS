@@ -264,6 +264,7 @@ final class AuthViewModel: ObservableObject {
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
     ) {
+        print("🔵 [createAuthUser] Called with username: \(username), name: \(name), platform: \(platform)")
         isLoading = true
         errorMessage = nil
 
@@ -275,10 +276,12 @@ final class AuthViewModel: ObservableObject {
                     self.isLoading = false
                     let errorMsg = error.localizedDescription
                     self.errorMessage = errorMsg
+                    print("🔴 [createAuthUser] Token fetch FAILED: \(errorMsg)")
                     onError?(errorMsg)
                 }
             } receiveValue: { [weak self] token in
                 guard let self = self else { return }
+                print("🟢 [createAuthUser] Token fetched, calling POST /users...")
                 self.performCreateAuthUser(
                     platform: platform,
                     avatarUrl: avatarUrl,
@@ -425,16 +428,21 @@ final class AuthViewModel: ObservableObject {
             }
 
             let success = await signInWithGoogle()
+            print("🔵 [GoogleSignIn] signInWithGoogle result: \(success)")
+            print("🔵 [GoogleSignIn] Firebase currentUser uid: \(FirebaseAuthService.shared.currentUser?.uid ?? "nil")")
+            print("🔵 [GoogleSignIn] Firebase currentUser email: \(FirebaseAuthService.shared.currentUser?.email ?? "nil")")
 
             if success {
                 await MainActor.run {
-                    self.getAuthUser {
+                    self.getAuthUser(forceRefresh: true) {
                         // 1. Kullanıcı veritabanında var, giriş başarılı
+                        print("🟢 [GoogleSignIn] getAuthUser SUCCESS - user exists in backend")
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
                     } onError: { errorMsg in
                         // 2. Kullanıcı veritabanında yok (GetAuthUser başarısız), yani Yeni Kullanıcı
+                        print("🔴 [GoogleSignIn] getAuthUser FAILED: \(errorMsg)")
                         self.isLoading = false
 
                         // Firebase'den email ve ismi alıp View'a gönderelim
@@ -648,11 +656,14 @@ final class AuthViewModel: ObservableObject {
 
             if success {
                 await MainActor.run {
-                    self.getAuthUser {
+                    print("🔵 [AppleSignIn] Firebase uid: \(FirebaseAuthService.shared.currentUser?.uid ?? "nil")")
+                    self.getAuthUser(forceRefresh: true) {
+                        print("🟢 [AppleSignIn] getAuthUser SUCCESS")
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
                     } onError: { errorMsg in
+                        print("🔴 [AppleSignIn] getAuthUser FAILED: \(errorMsg)")
                         self.isLoading = false
 
                         if let user = FirebaseAuthService.shared.currentUser,

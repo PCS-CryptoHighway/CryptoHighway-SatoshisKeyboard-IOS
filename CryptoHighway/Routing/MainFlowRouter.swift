@@ -54,6 +54,7 @@ final class MainFlowRouter: ObservableObject {
         case privacyPolicy
         case termsOfUse
         case terminalCaravan
+        case adminPanel
     }
 
     // MARK: - Navigation Actions
@@ -158,6 +159,10 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.terminalCaravan)
     }
 
+    func pushAdminPanel() {
+        activePath.append(.adminPanel)
+    }
+
     func pop() {
         if !activePath.isEmpty {
             activePath.removeLast()
@@ -210,6 +215,7 @@ final class MainFlowRouter: ObservableObject {
             case .privacyPolicy: PrivacyPolicySheet()
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
+            case .adminPanel: AdminPanelView()
             }
         }
         .navigationBarBackButtonHidden()
