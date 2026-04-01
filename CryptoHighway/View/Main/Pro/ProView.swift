@@ -156,7 +156,15 @@ struct ProView: View {
                     ScrollView(showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
                             ForEach(filteredTickers, id: \.symbol) { ticker in
-                                CryptoTickerRow(ticker: ticker)
+                                let baseSymbol = ticker.symbol.hasSuffix("USDT")
+                                    ? String(ticker.symbol.dropLast(4))
+                                    : ticker.symbol
+                                Button {
+                                    router.pushCoinDetail(symbol: baseSymbol)
+                                } label: {
+                                    CryptoTickerRow(ticker: ticker)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.top, normalizeHeight(12))

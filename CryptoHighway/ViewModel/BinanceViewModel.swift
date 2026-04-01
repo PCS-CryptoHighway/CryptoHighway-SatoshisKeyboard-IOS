@@ -195,7 +195,8 @@ public final class BinanceViewModel: ObservableObject {
             close: Double(cStr) ?? 0,
             volume: Double(vStr) ?? 0,
             quoteVolume: Double(qStr) ?? 0,
-            closeTime: closeTimeMs / 1000.0
+            closeTime: closeTimeMs / 1000.0,
+            takerBuyQuoteVolume: 0
         )
 
         // Son kontrol - değiştirmeden önce

@@ -13,6 +13,7 @@ public struct Candle: Identifiable, Equatable {
     public let volume: Double
     public let quoteVolume: Double
     public let closeTime: TimeInterval
+    public let takerBuyQuoteVolume: Double   // index 10 — taker buy quote asset vol
     public var day: Date { Date(timeIntervalSince1970: openTime) }
 }
 
@@ -26,6 +27,7 @@ public struct Ticker24h: Decodable {
     public let lowPrice: String
     public let volume: String
     public let quoteVolume: String
+    public let count: Int           // 24h trade count (travers)
 }
 
 //MARK: Exchange Info
@@ -49,6 +51,7 @@ public final class BinanceService {
     private var klineTask: URLSessionWebSocketTask?
     private var miniTickerTask: URLSessionWebSocketTask?
     private var tickerTask: URLSessionWebSocketTask?
+    private var aggTradeTask: URLSessionWebSocketTask?
 
     // Tek URLSession yeterli
     private lazy var session: URLSession = {
@@ -59,6 +62,7 @@ public final class BinanceService {
     private var pingTimerKline: Timer?
     private var pingTimerMini: Timer?
     private var pingTimerTicker: Timer?
+    private var pingTimerAggTrade: Timer?
 
     public init() {}
 
@@ -123,6 +127,8 @@ public final class BinanceService {
                         let qVolStr = item[7] as? String
                     else { return nil }
 
+                    let takerBuyQVol = (item[10] as? String).flatMap(Double.init) ?? 0
+
                     return Candle(
                         openTime: openTimeMs / 1000.0,
                         open: Double(openStr) ?? 0,
@@ -131,7 +137,8 @@ public final class BinanceService {
                         close: Double(closeStr) ?? 0,
                         volume: Double(volStr) ?? 0,
                         quoteVolume: Double(qVolStr) ?? 0,
-                        closeTime: closeTimeMs / 1000.0
+                        closeTime: closeTimeMs / 1000.0,
+                        takerBuyQuoteVolume: takerBuyQVol
                     )
                 }
                 completion(.success(candles))
@@ -375,15 +382,53 @@ public final class BinanceService {
 
     // MARK: - Disconnect All
 
+    // MARK: - WebSocket: AggTrade
+
+    public func connectAggTrade(
+        symbol: String,
+        onUpdate: @escaping ([String: Any]) -> Void
+    ) {
+        disconnectAggTrade()
+        let url = URL(string: "\(streamBase)/ws/\(symbol.lowercased())@aggTrade")!
+        aggTradeTask = session.webSocketTask(with: url)
+        aggTradeTask?.resume()
+        startPingTimer(for: .aggTrade)
+        listenAggTrade(onUpdate: onUpdate)
+    }
+
+    private func listenAggTrade(onUpdate: @escaping ([String: Any]) -> Void) {
+        aggTradeTask?.receive { [weak self] result in
+            guard let self else { return }
+            switch result {
+            case .failure(let err):
+                if !Self.isBenignWS(err) { print("aggTrade ws receive error:", err) }
+            case .success(let message):
+                if let data = message.stringData,
+                   let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+                {
+                    onUpdate(json)
+                }
+                self.listenAggTrade(onUpdate: onUpdate)
+            }
+        }
+    }
+
+    public func disconnectAggTrade() {
+        stopPingTimer(.aggTrade)
+        aggTradeTask?.cancel(with: .goingAway, reason: nil)
+        aggTradeTask = nil
+    }
+
     public func disconnectAll() {
         disconnectKline()
         disconnectMiniTicker()
         disconnectTicker()
+        disconnectAggTrade()
     }
 
     // MARK: - Helpers
 
-    private enum PingKind { case kline, mini, ticker }
+    private enum PingKind { case kline, mini, ticker, aggTrade }
 
     private func startPingTimer(for kind: PingKind) {
         let timer = Timer.scheduledTimer(withTimeInterval: 60, repeats: true) {
@@ -402,12 +447,17 @@ public final class BinanceService {
                 self.tickerTask?.sendPing { err in
                     if let err, !Self.isBenignWS(err) { print("ticker ping error:", err) }
                 }
+            case .aggTrade:
+                self.aggTradeTask?.sendPing { err in
+                    if let err, !Self.isBenignWS(err) { print("aggTrade ping error:", err) }
+                }
             }
         }
         switch kind {
-        case .kline:  pingTimerKline = timer
-        case .mini:   pingTimerMini = timer
-        case .ticker: pingTimerTicker = timer
+        case .kline:    pingTimerKline = timer
+        case .mini:     pingTimerMini = timer
+        case .ticker:   pingTimerTicker = timer
+        case .aggTrade: pingTimerAggTrade = timer
         }
         RunLoop.main.add(timer, forMode: .common)
     }
@@ -423,6 +473,9 @@ public final class BinanceService {
         case .ticker:
             pingTimerTicker?.invalidate()
             pingTimerTicker = nil
+        case .aggTrade:
+            pingTimerAggTrade?.invalidate()
+            pingTimerAggTrade = nil
         }
     }
 

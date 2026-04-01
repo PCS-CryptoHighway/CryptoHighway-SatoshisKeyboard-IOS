@@ -1,0 +1,177 @@
+import SwiftUI
+
+struct CoinStatsCard: View {
+    let change5m: Double
+    let change1h: Double
+    let change6h: Double
+    let change24h: Double
+    let vol5m: Double
+    let netVol: Double
+    let buyRatio: Double   // 0.0 – 1.0
+    let travers24h: Int
+
+    private var sellRatio: Double { 1.0 - buyRatio }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            // MARK: Change row
+            HStack(spacing: normalizeWidth(32)) {
+                changeItem(label: "5m",  value: change5m)
+                changeItem(label: "1h",  value: change1h)
+                changeItem(label: "6h",  value: change6h)
+                changeItem(label: "24h", value: change24h)
+            }
+
+            // MARK: Vol row
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("5m Vol")
+                        .font(.inter(normalize(12), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    Text(formatShort(vol5m))
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(changeColor(vol5m))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading) {
+                    Text("Net Vol")
+                        .font(.inter(normalize(12), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    Text(formatShort(netVol))
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(changeColor(netVol))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                VStack(alignment: .leading) {
+                    Text("")
+                        .font(.inter(normalize(12), weight: .semibold))
+                    ratioBar(ratio: buyRatio, isBuy: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.top, normalizeHeight(12))
+
+            // MARK: Travers row
+            HStack {
+                VStack(alignment: .leading) {
+                    Text("24h Travers")
+                        .font(.inter(normalize(12), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    Text(formatCount(travers24h))
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+
+                // Boş alan – Net Buyers kaldırıldı, hizalama bozulmasın
+                Color.clear
+                    .frame(maxWidth: .infinity)
+
+                VStack(alignment: .leading) {
+                    
+                    ratioBar(ratio: sellRatio, isBuy: false)
+                    
+                    Text("")
+                        .font(.inter(normalize(12), weight: .semibold))
+                    
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .padding(.top, normalizeHeight(12))
+        }
+        .padding(.vertical, normalizeHeight(8))
+        .padding(.horizontal, normalizeWidth(16))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .foregroundStyle(.colorTextDark.opacity(0.05))
+        )
+    }
+
+    // MARK: - Helpers
+
+    @ViewBuilder
+    private func changeItem(label: String, value: Double) -> some View {
+        let color: Color = value >= 0 ? .colorPrimary1 : .colorError
+        let sign = value >= 0 ? "+" : ""
+        HStack(spacing: normalizeWidth(4)) {
+            Text(label)
+                .font(.inter(normalize(12), weight: .semibold))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+            Text("\(sign)\(String(format: "%.2f", value))%")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(color)
+        }
+    }
+
+    @ViewBuilder
+    private func ratioBar(ratio: Double, isBuy: Bool) -> some View {
+        let color: Color = isBuy ? .colorPrimary1 : .colorError
+        let pct = ratio * 100
+        let filled = normalizeWidth(50) * CGFloat(ratio)
+        let label = String(format: "%.1f%% %@", pct, isBuy ? "Buy" : "Sell")
+
+        HStack(spacing: normalizeWidth(4)) {
+            ZStack(alignment: .leading) {
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .foregroundStyle(color.opacity(0.3))
+                    .frame(width: normalizeWidth(50), height: normalizeHeight(4))
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .foregroundStyle(color)
+                    .frame(width: filled, height: normalizeHeight(4))
+            }
+            Text(label)
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(color)
+                .lineLimit(1)
+                .fixedSize()
+        }
+        .padding(.vertical, normalizeHeight(2))
+        .padding(.horizontal, normalizeWidth(8))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(24))
+                .foregroundStyle(color.opacity(0.05))
+        )
+    }
+
+    private func changeColor(_ value: Double) -> Color {
+        value >= 0 ? .colorPrimary1 : .colorError
+    }
+
+    private func formatShort(_ value: Double) -> String {
+        let abs = Swift.abs(value)
+        let sign = value < 0 ? "-" : ""
+        switch abs {
+        case 1_000_000_000...: return "\(sign)$\(String(format: "%.1f", abs / 1_000_000_000))B"
+        case 1_000_000...:     return "\(sign)$\(String(format: "%.1f", abs / 1_000_000))M"
+        case 1_000...:         return "\(sign)$\(String(format: "%.1f", abs / 1_000))K"
+        default:               return "\(sign)$\(String(format: "%.0f", abs))"
+        }
+    }
+
+    private func formatCount(_ value: Int) -> String {
+        switch value {
+        case 1_000_000...: return String(format: "%.1fM", Double(value) / 1_000_000)
+        case 1_000...:     return String(format: "%.2fK", Double(value) / 1_000)
+        default:           return "\(value)"
+        }
+    }
+}
+
+#Preview {
+    ZStack {
+        Color.colorTabBar.ignoresSafeArea()
+        CoinStatsCard(
+            change5m: 0.12,
+            change1h: -0.45,
+            change6h: 1.23,
+            change24h: -2.10,
+            vol5m: 12_400_000,
+            netVol: -3_200_000,
+            buyRatio: 0.508,
+            travers24h: 295_000
+        )
+        .padding(.horizontal, 16)
+    }
+}
