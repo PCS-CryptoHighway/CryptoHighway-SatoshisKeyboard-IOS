@@ -34,10 +34,6 @@ struct TerminalCaravanView: View {
     var body: some View {
         ZStack (alignment: .bottomTrailing) {
             VStack(spacing: 0){
-                Arrow_Header(title: "Caravan") {
-                    router.pop()
-                }
-
                 if !showSearch {
                     CaravanSection()
 

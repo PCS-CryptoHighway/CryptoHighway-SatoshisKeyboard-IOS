@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct RingChart: View {
-    let size = normalizeWidth(100.0)
-    let line = normalizeWidth(10.0)
+    let size = normalizeWidth(88.0)
+    let line = normalizeWidth(8.8)
     
     var rightProgress: CGFloat = 0.0 // yeşil (sağ)
     var leftProgress:  CGFloat = 0.0  // kırmızı (sol)

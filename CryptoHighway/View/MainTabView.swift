@@ -185,6 +185,8 @@ struct MainTabView: View {
         }
     }
 
+    // MARK: - TabView Variants
+
     // MARK: - Tab Bar Appearance
 
     private func configureTabBarAppearance() {

@@ -205,7 +205,7 @@ func formatToShortNumber(_ num: Double) -> String {
     
     // 4) YUVARLA (1 ondalık basamak)
     // JS: Math.round(short * 10) / 10
-    var rounded = round(shortVal * 10) / 10.0
+    var rounded = floor(shortVal * 10) / 10.0
     
     // 5) CLAMP: Eğer yuvarlama sonucu 1000'e ulaşıyorsa geriye çek (Tier atlamayı engelle)
     // JS kodunda sadece pozitif kontrolü vardı, burada her iki yönü de kontrol ediyoruz.

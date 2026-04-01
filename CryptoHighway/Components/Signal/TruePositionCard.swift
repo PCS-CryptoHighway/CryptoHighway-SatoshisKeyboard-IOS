@@ -17,6 +17,7 @@ struct TruePositionCard: View {
     var positionName: String
     var imageName: String
     var rows: [TruePositionRow]
+    var description: String
     var applySignal: () -> Void = {}
 
     var body: some View {
@@ -32,21 +33,27 @@ struct TruePositionCard: View {
                 Button {
                     applySignal()
                 } label: {
-                    Image("Play")
-                        .resizable()
-                        .frame(
-                            width: normalizeWidth(16),
-                            height: normalizeWidth(16)
-                        )
-                        .background {
-                            Circle()
-                                .frame(
-                                    width: normalizeWidth(32),
-                                    height: normalizeWidth(32)
-                                )
-                                .foregroundStyle(.brand)
-                        }
-                        .padding()
+                    HStack {
+                        
+                        Text("Execute")
+                            .font(.inter(normalize(16), weight: .medium))
+                            .foregroundStyle(.colorBlack)
+                        Image("Play")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                          
+                        
+                        
+                    }
+                    .padding(.vertical, normalizeHeight(12))
+                    .padding(.horizontal, normalizeWidth(12))
+                    .background {
+                        RoundedRectangle(cornerRadius: normalize(100))
+                            .foregroundStyle(.brand)
+                    }
                 }
             }
             
@@ -80,9 +87,10 @@ struct TruePositionCard: View {
                 Image("checkGreen")
                     .resizable()
                     .frame(width: normalizeWidth(16), height: normalizeWidth(16))
-                Text("You can implement signals freely today, since MTPI has moved up!")
+                Text(description)
                     .font(.inter(normalize(11), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
+                Spacer()
             }
         }
         .padding(.vertical, normalizeHeight(16))
@@ -105,7 +113,8 @@ struct TruePositionCard: View {
                 TruePositionRow(percentage: "%22", label: "Spot $BTC"),
                 TruePositionRow(percentage: "%18", label: "Spot $ETH"),
                 TruePositionRow(percentage: "%60", label: "Cash $")
-            ]
+            ],
+            description: "Signal Description"
         )
     }
 }

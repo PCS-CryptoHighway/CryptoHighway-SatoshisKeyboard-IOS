@@ -17,6 +17,7 @@ struct CryptoView: View {
     @State private var isLineChart: Bool = false
     @State private var orderPlacedSheet: Bool = false
     @State private var showLongSheet: Bool = false
+    @State private var showShortSheet: Bool = false
 
     private var symbol: String {
         switch selectedCoin {
@@ -165,7 +166,9 @@ struct CryptoView: View {
                             bgColor: Color(hex: "402027"),
                             textColor: Color(hex: "FF4F58"),
                             cornerRadius: 12
-                        ) {}
+                        ) {
+                            showShortSheet = true
+                        }
                     }
                     .padding(.top, normalizeHeight(12))
                     .padding(.bottom, normalizeHeight(16))
@@ -224,11 +227,17 @@ struct CryptoView: View {
                 }
                 .sheet(
                     isPresented: $showLongSheet,
-                    onDismiss: {
-                        handleRefresh(isForced: true)
-                    }
+                    onDismiss: { handleRefresh(isForced: true) }
                 ) {
-                    LongShortSheet(coinName: selectedCoin)
+                    LongShortSheet(coinName: selectedCoin, initialIsLong: true)
+                        .presentationDetents([.large])
+                        .presentationDragIndicator(.visible)
+                }
+                .sheet(
+                    isPresented: $showShortSheet,
+                    onDismiss: { handleRefresh(isForced: true) }
+                ) {
+                    LongShortSheet(coinName: selectedCoin, initialIsLong: false)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
                 }

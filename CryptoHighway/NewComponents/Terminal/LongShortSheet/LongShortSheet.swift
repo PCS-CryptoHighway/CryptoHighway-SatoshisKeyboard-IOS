@@ -3,6 +3,7 @@ import SwiftUI
 // MARK: - LongShortSheet
 struct LongShortSheet: View {
     let coinName: String
+    var initialIsLong: Bool = true
 
     @EnvironmentObject var binanceVM: BinanceViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -10,6 +11,12 @@ struct LongShortSheet: View {
     @Environment(\.dismiss) var dismiss
 
     @State private var isLong: Bool = true
+
+    init(coinName: String, initialIsLong: Bool = true) {
+        self.coinName = coinName
+        self.initialIsLong = initialIsLong
+        self._isLong = State(initialValue: initialIsLong)
+    }
     @State private var selectedOrderType: OrderType = .market
     @State private var showOrderTypePicker: Bool = false
     @State private var showLeveragePicker: Bool = false
@@ -123,7 +130,7 @@ struct LongShortSheet: View {
             // MARK: Numpad
             TerminalNumpad(
                 input: (selectedOrderType == .limit && isLimitPriceActive) ? $limitPriceInput : $usdAmountInput,
-                maxValue: Int.max
+                maxValue: Int(Double(userVM.wallet?.usdBalance ?? "0") ?? 0)
             )
             .padding(.top, normalizeHeight(16))
 

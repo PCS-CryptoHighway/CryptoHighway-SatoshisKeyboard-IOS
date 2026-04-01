@@ -8,14 +8,84 @@
 import SwiftUI
 
 struct Probabilities: View {
-    @EnvironmentObject var signalVM : SignalViewModel
+    @EnvironmentObject var signalVM: SignalViewModel
     var body: some View {
-        HStack{
-            VStack{
+        HStack {
+            VStack {
+                Text("Macro Environment")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .multilineTextAlignment(.center)
+                
+                Text("Moderately Positive")
+                    .font(.inter(normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .multilineTextAlignment(.center)
+
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                    .padding(.vertical, normalizeHeight(16))
+
+                ZStack {
+                    // Visual ring
+                    let mtpi = signalVM.signalData?.mtpiValue ?? 0
+                    let mtpiRight =
+                        mtpi > 0 ? map01ToRing(abs(mtpi)) : 0.0
+                    let mtpiLeft =
+                        mtpi < 0 ? map01ToRing(abs(mtpi)) : 0.0
+                    HStack {
+                        VStack(spacing: normalizeHeight(12)){
+                            Text("1.0")
+                                .font(.inter(normalize(9), weight: .bold))
+                            Text("0.5")
+                                .font(.inter(normalize(9), weight: .bold))
+                            Text("0")
+                                .font(.inter(normalize(9), weight: .bold))
+                            Text("-0.5")
+                                .font(.inter(normalize(9), weight: .bold))
+                            Text("-1.0")
+                                .font(.inter(normalize(9), weight: .bold))
+                        }
+                        
+                        Spacer()
+
+                        GeometryReader { geo in
+                            let h = geo.size.height
+                            let clamped = max(-1.0, min(1.0, mtpi))
+                            let fillH = max(CGFloat(abs(clamped)) * (h / 2), 0)
+                            let fillColor: Color = clamped >= 0 ? .colorPrimary1 : .colorError
+                            let yOffset: CGFloat = clamped >= 0 ? (h / 2 - fillH) : (h / 2)
+
+                            ZStack(alignment: .top) {
+                                RoundedRectangle(cornerRadius: normalize(3))
+                                    .fill(.colorTextDark.opacity(0.05))
+                                RoundedRectangle(cornerRadius: normalize(6))
+                                    .fill(fillColor)
+                                    .frame(height: fillH)
+                                    .padding(.horizontal, normalizeWidth(2))
+                                    .offset(y: yOffset)
+                            }
+                        }
+                        .frame(width: normalizeWidth(24))
+                        
+                        Spacer()
+                    }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .padding(.vertical, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
+            )
+            VStack {
                 Text("Medium")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                
+
                 Text("Trend Probability\nIndicator")
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -42,23 +112,30 @@ struct Probabilities: View {
                             .foregroundStyle(.colorTextDark)
                         Text("\(formattedPrice(mtpi))")
                             .font(.inter(normalize(9), weight: .bold))
-                            .foregroundStyle(mtpi > 0 ? .colorPrimary1 : mtpi < 0 ? .colorError : .colorTextDark.opacity(0.5))
+                            .foregroundStyle(
+                                mtpi > 0
+                                    ? .colorPrimary1
+                                    : mtpi < 0
+                                        ? .colorError
+                                        : .colorTextDark.opacity(0.5)
+                            )
                             .padding(.top, normalizeHeight(4))
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
                     .foregroundStyle(.colorBlack.opacity(0.2))
             )
-            
-            VStack{
+
+            VStack {
                 Text("Long")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                
+
                 Text("Trend Probability\nIndicator")
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -85,11 +162,18 @@ struct Probabilities: View {
                             .foregroundStyle(.colorTextDark)
                         Text("\(formattedPrice(ltpi))")
                             .font(.inter(normalize(9), weight: .bold))
-                            .foregroundStyle(ltpi > 0 ? .colorPrimary1 : ltpi < 0 ? .colorError : .colorTextDark.opacity(0.5))
+                            .foregroundStyle(
+                                ltpi > 0
+                                    ? .colorPrimary1
+                                    : ltpi < 0
+                                        ? .colorError
+                                        : .colorTextDark.opacity(0.5)
+                            )
                             .padding(.top, normalizeHeight(4))
                     }
                 }
             }
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
             .padding(.vertical, normalizeHeight(16))
             .padding(.horizontal, normalizeWidth(16))
             .background(
@@ -98,7 +182,7 @@ struct Probabilities: View {
             )
         }
     }
-    
+
     // 0...1  -->  0...0.4
     @inline(__always)
     func map01ToRing(_ v: Double, cap: Double = 0.4) -> CGFloat {
@@ -108,10 +192,10 @@ struct Probabilities: View {
 }
 
 #Preview {
-    ZStack{
+    ZStack {
         Color.colorTabBar
             .ignoresSafeArea()
-        VStack{
+        VStack {
             Probabilities()
         }
     }

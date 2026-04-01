@@ -3,8 +3,8 @@ import SwiftUI
 struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var userVM: UserViewModel
 
-    @State private var selectedTab: TerminalTab = .crypto
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -17,15 +17,15 @@ struct NewTerminalView: View {
                     isHidden: true
                 )
 
-                TerminalTabs(selectedTab: $selectedTab)
+                TerminalTabs(selectedTab: $router.selectedTerminalTab)
                     .padding(.top, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(16))
 
-                switch selectedTab {
+                switch router.selectedTerminalTab {
                 case .caravan:
-                    Color.clear
+                    TerminalCaravanView()
                 case .signal:
-                    Color.clear
+                    Signal(onOpenMarket: { router.selectedTerminalTab = .crypto })
                 case .item:
                     TerminalItemView()
                 case .crypto:
@@ -34,18 +34,12 @@ struct NewTerminalView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onChange(of: selectedTab) { _, tab in
-            if tab == .signal {
-                selectedTab = .crypto
-                router.pushSignal()
-            }else if tab == .caravan {
-                selectedTab = .crypto
-                router.pushTerminalCaravan()
-            }
+        .onAppear {
+            userVM.getUserWallet()
         }
         .onChange(of: router.terminalDeeplink) { _, deeplink in
             if let deeplink {
-                selectedTab = deeplink
+                router.selectedTerminalTab = deeplink
                 router.terminalDeeplink = nil
             }
         }
@@ -58,6 +52,7 @@ struct NewTerminalView: View {
             .environmentObject(UserViewModel())
             .environmentObject(RealTimeViewModel())
             .environmentObject(MarketPlaceViewModel())
+            .environmentObject(UserViewModel())
             .environmentObject(AuthViewModel())
     }
 }
