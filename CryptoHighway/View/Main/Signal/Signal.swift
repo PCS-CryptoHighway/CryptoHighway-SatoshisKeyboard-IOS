@@ -30,10 +30,6 @@ struct Signal: View {
 
                 VStack(spacing: 0) {
 
-                    Arrow_Header(title: "Signal") {
-                        router.pop()
-                    }
-
                     scrollContent(geo: geo)
 
                 }
@@ -94,6 +90,7 @@ extension Signal {
                     positionName: signal.truePositionLabel,
                     imageName: "Check",
                     rows: rows,
+                    description: signal.description,
                     applySignal: {
                         applySignalSheet = true
                     }

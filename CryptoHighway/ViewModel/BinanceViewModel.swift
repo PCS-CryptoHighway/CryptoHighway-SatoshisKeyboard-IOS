@@ -8,6 +8,9 @@ public final class BinanceViewModel: ObservableObject {
     @Published public private(set) var isLoading = false
     @Published public private(set) var lastError: String?
 
+    @Published public private(set) var allTickers: [Ticker24h] = []
+    @Published public private(set) var isLoadingTickers = false
+
     @Published public private(set) var lastPrice: Double = 0
     @Published public private(set) var dayChange: Double = 0
     @Published public private(set) var dayChangePct: Double = 0
@@ -90,6 +93,22 @@ public final class BinanceViewModel: ObservableObject {
             self.isStarted = false
             self.backfillTask?.cancel()
             self.backfillTask = nil
+        }
+    }
+
+    public func fetchAllTickers() {
+        guard !isLoadingTickers else { return }
+        isLoadingTickers = true
+        service.fetchAll24hTickers { [weak self] result in
+            Task { @MainActor [weak self] in
+                guard let self else { return }
+                self.isLoadingTickers = false
+                if case .success(let tickers) = result {
+                    self.allTickers = tickers
+                        .filter { $0.symbol.hasSuffix("USDT") }
+                        .sorted { (Double($0.quoteVolume) ?? 0) > (Double($1.quoteVolume) ?? 0) }
+                }
+            }
         }
     }
 

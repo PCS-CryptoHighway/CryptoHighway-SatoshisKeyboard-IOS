@@ -163,6 +163,73 @@ struct CaravanTabs: View {
     }
 }
 
+struct ProTabs: View {
+    @Binding var selectedTab: TerminalTab
+    @Namespace private var tabNamespace
+
+    private var tabItems: [TabItem<TerminalTab>] {
+        [
+            TabItem(tab: .caravan, title: "Caravan") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .caravan
+                }
+            },
+            TabItem(tab: .signal, title: "Signal") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .signal
+                }
+            },
+            TabItem(tab: .item, title: "Item") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .item
+                }
+            },
+            TabItem(tab: .crypto, title: "Crypto") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .crypto
+                }
+            }
+        ]
+    }
+
+    var body: some View {
+        HStack(spacing: 0) {
+            ForEach(tabItems, id: \.tab) { item in
+                Button {
+                    hapticFeedback()
+                    item.action()
+                } label: {
+                    HStack {
+                        Text(item.title)
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(textGradient(isSelected: selectedTab == item.tab))
+                    }
+                    .padding(.vertical, normalizeHeight(8))
+                    .frame(maxWidth: .infinity)
+                    .background {
+                        if selectedTab == item.tab {
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(Color(hex: "031822"))
+                                .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
+                        }
+                    }
+                }
+            }
+        }
+        .padding(.vertical, normalizeHeight(4))
+        .padding(.horizontal, normalizeWidth(4))
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(.colorBlack.opacity(0.2))
+        )
+    }
+
+    private func textGradient(isSelected: Bool) -> Color {
+        isSelected ? .brand : .colorTextDark.opacity(0.6)
+    }
+}
+
 #Preview {
     @Previewable @State var selectedTab: TerminalTab = .crypto
     ZStack {

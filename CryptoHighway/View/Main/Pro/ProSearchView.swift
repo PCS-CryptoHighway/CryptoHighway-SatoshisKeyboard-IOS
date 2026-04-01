@@ -1,0 +1,153 @@
+import SwiftUI
+
+struct ProSearchView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
+    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var gamesVM: GamesViewModel
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject var userVM: UserViewModel
+
+    @State private var searchText = ""
+    @State private var selectedItem: StoreItem? = nil
+    @State private var activeSheet: ActiveSheet? = nil
+    @State private var bidAskText: String = ""
+    @State private var note: String = ""
+
+    private var filteredPairs: [PairData] {
+        let sorted = marketplaceVM.pairs.sorted {
+            (Double($0.volume24h) ?? 0) > (Double($1.volume24h) ?? 0)
+        }
+        guard !searchText.isEmpty else { return sorted }
+        return sorted.filter {
+            $0.baseItemName.localizedCaseInsensitiveContains(searchText) ||
+            $0.quoteAsset.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var filteredTickers: [Ticker24h] {
+        guard !searchText.isEmpty else { return binanceVM.allTickers }
+        return binanceVM.allTickers.filter {
+            $0.symbol.localizedCaseInsensitiveContains(searchText)
+        }
+    }
+
+    private var prompt: String {
+        switch router.selectedTerminalTab {
+        case .item:    return "Search items..."
+        case .caravan: return "Search market..."
+        case .crypto:  return "Search coins..."
+        default:       return "Search..."
+        }
+    }
+
+    var body: some View {
+        ScrollView(showsIndicators: false) {
+            LazyVStack(spacing: normalizeHeight(8)) {
+                switch router.selectedTerminalTab {
+                case .item:
+                    ForEach(filteredPairs) { pair in
+                        PairRowItem(pair: pair)
+                    }
+                case .caravan:
+                    MerchantItems(
+                        games: gamesVM.games,
+                        selectedSearchIndex: .constant(0),
+                        searchText: $searchText,
+                        sort: .constant(""),
+                        selectedItem: $selectedItem
+                    )
+                    .onChange(of: selectedItem) { _, new in
+                        if let item = new { activeSheet = .itemDetail(item: item) }
+                    }
+                    .onReceive(storeItemsVM.$buyStoreError) { error in
+                        if error != nil, let item = selectedItem {
+                            activeSheet = .insufficientBalance(item: item)
+                        }
+                    }
+                    .onReceive(storeItemsVM.$bidStoreError) { error in
+                        if error != nil, let item = selectedItem {
+                            activeSheet = .insufficientBalance(item: item)
+                        }
+                    }
+                case .crypto:
+                    ForEach(filteredTickers, id: \.symbol) { ticker in
+                        CryptoTickerRow(ticker: ticker)
+                    }
+                default:
+                    EmptyView()
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(12))
+            .padding(.bottom, normalizeHeight(16))
+        }
+        .background(Color.colorTabBar.ignoresSafeArea())
+        .searchable(text: $searchText, placement: .automatic, prompt: prompt)
+        .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in
+            sheetContent(for: sheetType)
+        }
+    }
+
+    @ViewBuilder
+    private func sheetContent(for sheetType: ActiveSheet) -> some View {
+        switch sheetType {
+        case .itemDetail(let item):
+            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+                DeleteItemSheet(
+                    title: "Delete Listing?",
+                    description: "This will remove your listing from the market.\n You can't undo this action.",
+                    action: {
+                        storeItemsVM.deleteStoreItem(id: item.id) {
+                            activeSheet = nil
+                            storeItemsVM.loadFirstPage(forceRefresh: true)
+                            userVM.getUserItems(forceRefresh: true)
+                        }
+                    }
+                )
+            } else {
+                NavigationStack {
+                    BuyItemModal(
+                        itemId: item.itemId,
+                        bidAskText: $bidAskText,
+                        imageUrl: item.imageUrl,
+                        itemText: item.name,
+                        itemPrice: item.price,
+                        itemCurrency: item.currency,
+                        description: item.description,
+                        note: $note
+                    ) {
+                        if !bidAskText.isEmpty {
+                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                                activeSheet = nil
+                                selectedItem = nil
+                            }
+                        } else {
+                            storeItemsVM.buyStoreItem(id: item.id) {
+                                activeSheet = nil
+                                userVM.getUserWallet(forceRefresh: true)
+                            }
+                        }
+                    }
+                    .toolbar(.hidden, for: .navigationBar)
+                }
+            }
+        case .insufficientBalance(let item):
+            InsufficientBalanceSheet(
+                itemPrice: item.price,
+                yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
+                bidAskText: $bidAskText
+            ) {
+                if !bidAskText.isEmpty {
+                    storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                        activeSheet = nil
+                    }
+                }
+            }
+            .presentationDragIndicator(.visible)
+            .onAppear { userVM.getUserWallet() }
+        default:
+            EmptyView()
+        }
+    }
+}

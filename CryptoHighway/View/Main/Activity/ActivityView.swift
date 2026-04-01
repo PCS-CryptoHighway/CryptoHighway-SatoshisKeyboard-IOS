@@ -113,7 +113,6 @@ struct ActivityView: View {
             DispatchQueue.main.async {
                 userVM.getUserItems()
                 userVM.getUserWallet()
-        print("Activity View On Appear Refresh Position")
                 positionsVM.refreshPositions(forceRefresh: true)
                 pnlStatsVM.getPnlStats()
             }
@@ -122,7 +121,6 @@ struct ActivityView: View {
             DispatchQueue.main.async {
                 userVM.getUserItems()
                 userVM.getUserWallet()
-                print("Activity View On Disappear Refresh Position")
                 positionsVM.refreshPositions(forceRefresh: true)
                 pnlStatsVM.getPnlStats()
             }

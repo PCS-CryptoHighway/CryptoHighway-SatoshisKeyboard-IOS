@@ -10,6 +10,7 @@ final class MainFlowRouter: ObservableObject {
     @Published var activeTab: BottomTab = .main
     @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
+    @Published var selectedTerminalTab: TerminalTab = .crypto
 
     private var activePath: [Screen] {
         get {

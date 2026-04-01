@@ -69,6 +69,7 @@ final class SignalViewModel: ObservableObject {
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
                     self.applyError = appError.localizedMessage
+                    print("Apply Signal Error: \(appError)")
                 }
             } receiveValue: { _ in
                 //
