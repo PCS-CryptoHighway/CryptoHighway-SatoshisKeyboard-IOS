@@ -141,10 +141,10 @@ struct TerminalCaravanView: View {
             } label: {
                 Image(systemName: "xmark")
                     .resizable()
-                    .frame(width: normalizeWidth(22), height: normalizeWidth(22))
+                    .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.vertical, normalizeHeight(10))
-                    .padding(.horizontal, normalizeWidth(10))
+                    .padding(.vertical, normalizeHeight(14))
+                    .padding(.horizontal, normalizeWidth(14))
                     .background {
                         if #available(iOS 26.0, *) {
                             Circle()

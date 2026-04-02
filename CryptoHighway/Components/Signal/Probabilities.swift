@@ -12,10 +12,13 @@ struct Probabilities: View {
     var body: some View {
         HStack {
             VStack {
-                Text("Macro Environment")
+                Text("Macro\nEnvironment")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(2)
+                    
                 
                 Text("Moderately Positive")
                     .font(.inter(normalize(10), weight: .bold))
@@ -30,9 +33,9 @@ struct Probabilities: View {
                 ZStack {
                     // Visual ring
                     let mtpi = signalVM.signalData?.mtpiValue ?? 0
-                    let mtpiRight =
+                    let _ =
                         mtpi > 0 ? map01ToRing(abs(mtpi)) : 0.0
-                    let mtpiLeft =
+                    let _ =
                         mtpi < 0 ? map01ToRing(abs(mtpi)) : 0.0
                     HStack {
                         VStack(spacing: normalizeHeight(12)){

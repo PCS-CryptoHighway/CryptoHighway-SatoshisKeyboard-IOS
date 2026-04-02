@@ -4,22 +4,16 @@ struct ProView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var binanceVM: BinanceViewModel
-    @EnvironmentObject var gamesVM: GamesViewModel
-    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
 
     // Search
+    @State private var headerTab: Int = 0
     @State private var isSearchActive: Bool = false
     @FocusState private var searchFocused: Bool
 
-    // Caravan states
-    @State private var selectedSearchIndex: Int = 0
     @State private var searchText: String = ""
-    @State private var sort: String = ""
-    @State private var activeSheet: ActiveSheet? = nil
-    @State private var selectedItem: StoreItem? = nil
-    @State private var bidAskText: String = ""
-    @State private var note: String = ""
     @State private var sortAscending: Bool = false
 
     private var pairsSortedByVolume: [PairData] {
@@ -51,22 +45,20 @@ struct ProView: View {
 
     private var searchPrompt: String {
         switch router.selectedTerminalTab {
-        case .item:    return "Search items..."
-        case .caravan: return "Search market..."
-        case .crypto:  return "Search coins..."
-        default:       return ""
+        case .item:   return "Search items..."
+        case .crypto: return "Search coins..."
+        default:      return ""
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
-                Text("Pro")
-                    .font(.inter(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                Spacer()
-            }
-            .padding(.top, normalizeHeight(6))
+            HeaderView(
+                selectedTab: $headerTab,
+                avatarUrl: authVM.user?.avatarUrl ?? "",
+                isHidden: true,
+                showHistory: false
+            )
 
             HStack(alignment: .center) {
                 ProTabs(selectedTab: $router.selectedTerminalTab)
@@ -74,9 +66,6 @@ struct ProView: View {
                 if router.selectedTerminalTab != .signal {
                     Button {
                         sortAscending.toggle()
-                        if router.selectedTerminalTab == .caravan {
-                            sort = sortAscending ? "asc" : "desc"
-                        }
                     } label: {
                         Image(systemName: "arrow.up.arrow.down")
                             .font(.system(size: normalize(14), weight: .medium))
@@ -105,7 +94,8 @@ struct ProView: View {
                     }
                 }
             }
-            .padding(.top, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(8))
 
             if router.selectedTerminalTab == .item {
                 if marketplaceVM.isLoading {
@@ -116,36 +106,18 @@ struct ProView: View {
                     ScrollView(showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
                             ForEach(filteredPairs) { pair in
-                                PairRowItem(pair: pair)
+                                Button {
+                                    router.pushCoinDetail(symbol: pair.baseItemName, pairId: pair.id, itemId: pair.baseItemId)
+                                } label: {
+                                    PairRowItem(pair: pair)
+                                }
+                                .buttonStyle(.plain)
                             }
                         }
                         .padding(.top, normalizeHeight(12))
                         .padding(.bottom, normalizeHeight(16))
                     }
-                }
-            } else if router.selectedTerminalTab == .caravan {
-                MerchantItems(
-                    games: gamesVM.games,
-                    selectedSearchIndex: $selectedSearchIndex,
-                    searchText: $searchText,
-                    sort: $sort,
-                    selectedItem: $selectedItem
-                )
-                .onChange(of: selectedItem) { _, new in
-                    if let item = new { activeSheet = .itemDetail(item: item) }
-                }
-                .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in
-                    caravanSheetContent(for: sheetType)
-                }
-                .onReceive(storeItemsVM.$buyStoreError) { error in
-                    if error != nil, let item = selectedItem {
-                        activeSheet = .insufficientBalance(item: item)
-                    }
-                }
-                .onReceive(storeItemsVM.$bidStoreError) { error in
-                    if error != nil, let item = selectedItem {
-                        activeSheet = .insufficientBalance(item: item)
-                    }
+                    .padding(.horizontal, normalizeWidth(16))
                 }
             } else if router.selectedTerminalTab == .crypto {
                 if binanceVM.isLoadingTickers {
@@ -170,6 +142,7 @@ struct ProView: View {
                         .padding(.top, normalizeHeight(12))
                         .padding(.bottom, normalizeHeight(16))
                     }
+                    .padding(.horizontal, normalizeWidth(16))
                 }
             } else if router.selectedTerminalTab == .signal {
                 ZStack {
@@ -182,7 +155,6 @@ struct ProView: View {
                 Spacer()
             }
         }
-        .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.colorTabBar)
         .safeAreaInset(edge: .bottom) {
@@ -224,10 +196,10 @@ struct ProView: View {
                     } label: {
                         Image(systemName: "xmark")
                             .resizable()
-                            .frame(width: normalizeWidth(22), height: normalizeWidth(22))
+                            .frame(width: normalizeWidth(18), height: normalizeWidth(18))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
-                            .padding(.vertical, normalizeHeight(10))
-                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.vertical, normalizeHeight(14))
+                            .padding(.horizontal, normalizeWidth(14))
                             .background {
                                 if #available(iOS 26.0, *) {
                                     Circle()
@@ -250,7 +222,6 @@ struct ProView: View {
             isSearchActive = false
             searchFocused = false
             sortAscending = false
-            sort = ""
         }
         .onAppear {
             if marketplaceVM.pairs.isEmpty {
@@ -259,80 +230,6 @@ struct ProView: View {
             if binanceVM.allTickers.isEmpty {
                 binanceVM.fetchAllTickers()
             }
-            storeItemsVM.gameId = gameIdForCaravan()
-            storeItemsVM.loadFirstPage(forceRefresh: false)
-            gamesVM.loadFirstPage(forceRefresh: false)
-        }
-    }
-
-    private func gameIdForCaravan() -> String? {
-        switch selectedSearchIndex {
-        case 1: return "game-1"
-        case 2: return "game-2"
-        case 3: return "game-3"
-        default: return nil
-        }
-    }
-
-    @ViewBuilder
-    private func caravanSheetContent(for sheetType: ActiveSheet) -> some View {
-        switch sheetType {
-        case .itemDetail(let item):
-            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-                DeleteItemSheet(
-                    title: "Delete Listing?",
-                    description: "This will remove your listing from the market.\n You can't undo this action.",
-                    action: {
-                        storeItemsVM.deleteStoreItem(id: item.id) {
-                            activeSheet = nil
-                            storeItemsVM.loadFirstPage(forceRefresh: true)
-                            userVM.getUserItems(forceRefresh: true)
-                        }
-                    }
-                )
-            } else {
-                NavigationStack {
-                    BuyItemModal(
-                        itemId: item.itemId,
-                        bidAskText: $bidAskText,
-                        imageUrl: item.imageUrl,
-                        itemText: item.name,
-                        itemPrice: item.price,
-                        itemCurrency: item.currency,
-                        description: item.description,
-                        note: $note
-                    ) {
-                        if !bidAskText.isEmpty {
-                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
-                                activeSheet = nil
-                                selectedItem = nil
-                            }
-                        } else {
-                            storeItemsVM.buyStoreItem(id: item.id) {
-                                activeSheet = nil
-                                userVM.getUserWallet(forceRefresh: true)
-                            }
-                        }
-                    }
-                    .toolbar(.hidden, for: .navigationBar)
-                }
-            }
-        case .insufficientBalance(let item):
-            InsufficientBalanceSheet(
-                itemPrice: item.price,
-                yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
-                bidAskText: $bidAskText
-            ) {
-                if !bidAskText.isEmpty {
-                    storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
-                        activeSheet = nil
-                    }
-                }
-            }
-            .presentationDragIndicator(.visible)
-            .onAppear { userVM.getUserWallet() }
-        default:
-            EmptyView()
         }
     }
 }

@@ -16,6 +16,7 @@ struct HeaderView: View, Equatable {
 
     let avatarUrl: String
     var isHidden: Bool = false
+    var showHistory: Bool = true
     var onLineChartTap: () -> Void = {}
     var onCupTap: () -> Void = {}
     var onClockTap: () -> Void = {}
@@ -66,16 +67,18 @@ struct HeaderView: View, Equatable {
             Spacer()
 
             HStack {
-                CircularBlurButton(
-                    icon: "ClockClockwise",
-                    isTemplate: true,
-                    color: .colorTextDark,
-                    action: {
-                        hapticFeedback()
-                        router.pushHistoryView()
-                        onClockTap()
-                    }
-                )
+                if showHistory {
+                    CircularBlurButton(
+                        icon: "ClockClockwise",
+                        isTemplate: true,
+                        color: .colorTextDark,
+                        action: {
+                            hapticFeedback()
+                            router.pushHistoryView()
+                            onClockTap()
+                        }
+                    )
+                }
 
                 CircularBlurButton(
                     icon: "line_chart",
