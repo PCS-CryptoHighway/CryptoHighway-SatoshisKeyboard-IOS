@@ -130,7 +130,7 @@ struct LongShortSheet: View {
             // MARK: Numpad
             TerminalNumpad(
                 input: (selectedOrderType == .limit && isLimitPriceActive) ? $limitPriceInput : $usdAmountInput,
-                maxValue: Int(Double(userVM.wallet?.usdBalance ?? "0") ?? 0)
+                maxValue: Int(userVM.wallet?.marketAvailableBalance ?? 0)
             )
             .padding(.top, normalizeHeight(16))
 
