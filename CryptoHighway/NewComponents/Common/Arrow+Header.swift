@@ -9,25 +9,28 @@ import SwiftUI
 
 struct Arrow_Header: View {
     var title: String = ""
+    var buttonVisible: Bool = true
     var action: () -> Void = { }
-    
+
     
     var body: some View {
         HStack (spacing: normalizeWidth(16)) {
-            Button {
-                hapticFeedback()
-                action()
-            } label: {
-                Image("ArrowLeft")
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark)
-                    .frame(
-                        width: normalizeWidth(20),
-                        height: normalizeWidth(20)
-                    )
+            if buttonVisible {
+                Button {
+                    hapticFeedback()
+                    action()
+                } label: {
+                    Image("ArrowLeft")
+                        .resizable()
+                        .renderingMode(.template)
+                        .foregroundStyle(.colorTextDark)
+                        .frame(
+                            width: normalizeWidth(20),
+                            height: normalizeWidth(20)
+                        )
+                }
             }
-
+            
             Text(LocalizedStringKey(title))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)

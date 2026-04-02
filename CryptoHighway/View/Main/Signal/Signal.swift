@@ -41,14 +41,16 @@ struct Signal: View {
             }
             .onAppear(perform: setupView)
             .sheet(isPresented: $applySignalSheet) {
-                applySignalSheet = false
-            } content: {
-                DeleteItemSheet(
-                    title: "Apply Signal",
-                    description:
-                        "This action will affect open positions. Do you want to continue?",
-                    actionButtonName: "Apply",
-                    action: handleApplySignal
+                ApplySignalSheet(
+                    onExecute: {
+                        signalVM.applySignal {
+                            applySignalSheet = false
+                        }
+                        applySignalSheet = false
+                    },
+                    onCancel: {
+                        applySignalSheet = false
+                    }
                 )
             }
         }
@@ -103,6 +105,7 @@ extension Signal {
                     mode: "MARKET",
                     onTapPosition: { onOpenMarket() }
                 )
+                .padding(.horizontal, -normalizeWidth(16))
             } else {
                 Text("There is no Signal Position")
                     .font(.dmSans(normalize(20), weight: .bold))

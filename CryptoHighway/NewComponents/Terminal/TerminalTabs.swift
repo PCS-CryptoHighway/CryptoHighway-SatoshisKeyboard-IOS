@@ -169,16 +169,6 @@ struct ProTabs: View {
 
     private var tabItems: [TabItem<TerminalTab>] {
         [
-            TabItem(tab: .caravan, title: "Caravan") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .caravan
-                }
-            },
-            TabItem(tab: .signal, title: "Signal") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .signal
-                }
-            },
             TabItem(tab: .item, title: "Item") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .item
@@ -187,6 +177,11 @@ struct ProTabs: View {
             TabItem(tab: .crypto, title: "Crypto") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .crypto
+                }
+            },
+            TabItem(tab: .signal, title: "Signal") {
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                    selectedTab = .signal
                 }
             }
         ]

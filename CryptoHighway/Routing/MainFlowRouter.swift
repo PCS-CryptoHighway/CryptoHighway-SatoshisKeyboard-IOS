@@ -55,7 +55,7 @@ final class MainFlowRouter: ObservableObject {
         case termsOfUse
         case terminalCaravan
         case adminPanel
-        case coinDetail(symbol: String)
+        case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
     }
 
     // MARK: - Navigation Actions
@@ -164,8 +164,8 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.adminPanel)
     }
 
-    func pushCoinDetail(symbol: String) {
-        activePath.append(.coinDetail(symbol: symbol))
+    func pushCoinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil) {
+        activePath.append(.coinDetail(symbol: symbol, pairId: pairId, itemId: itemId))
     }
 
     func pop() {
@@ -221,7 +221,7 @@ final class MainFlowRouter: ObservableObject {
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
             case .adminPanel: TerminalCaravanView()
-            case .coinDetail(let symbol): CoinDetailView(symbol: symbol)
+            case .coinDetail(let symbol, let pairId, let itemId): CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
             }
         }
         .navigationBarBackButtonHidden()
