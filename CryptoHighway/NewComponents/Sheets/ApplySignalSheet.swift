@@ -58,16 +58,23 @@ struct ApplySignalSheet: View {
                 .padding(.vertical, normalizeHeight(10))
                 .padding(.horizontal)
 
-            CustomButton(
-                title: "Execute Now",
-                bgColor: .colorPrimary1,
-                textColor: .colorBlack,
-                cornerRadius: 12
-            ) {
-                onExecute()
+            if signalVM.isExecuteLoading {
+                ProgressView()
+                    .tint(.colorPrimary1)
+                    .scaleEffect(1.5)
+                    .padding(.top, normalizeHeight(163))
+            } else {
+                CustomButton(
+                    title: "Execute Now",
+                    bgColor: .colorPrimary1,
+                    textColor: .colorBlack,
+                    cornerRadius: 12
+                ) {
+                    onExecute()
+                }
+                .padding(.top, normalizeHeight(163))
+                .padding(.horizontal)
             }
-            .padding(.top, normalizeHeight(163))
-            .padding(.horizontal)
 
             HStack {
                 let mtpi = signalVM.signalData?.mtpiValue ?? 0

@@ -15,12 +15,50 @@ enum LFAComboPhase {
     case again
 }
 
+enum LFAGameMode: String, CaseIterable, Identifiable {
+    case mini = "Mini"
+    case classic = "Classic"
+    case laser = "Laser"
+
+    var id: String { rawValue }
+
+    var subtitle: String {
+        switch self {
+        case .mini: return "Quick tap session"
+        case .classic: return "Extended clicker mode"
+        case .laser: return "3.7s burst score"
+        }
+    }
+
+    var icon: String {
+        switch self {
+        case .mini: return "bolt.fill"
+        case .classic: return "flame.fill"
+        case .laser: return "scope"
+        }
+    }
+
+    var accentColor: Color {
+        switch self {
+        case .mini: return Color(hex: "2DD4A8")
+        case .classic: return Color(hex: "F59E0B")
+        case .laser: return Color(hex: "8B5CF6")
+        }
+    }
+
+    /// Mini & Classic use claim, Laser uses score
+    var usesClaim: Bool {
+        self != .laser
+    }
+}
+
 @MainActor
 class LFAStore: ObservableObject {
     // --- OYUN VERİLERİ ---
     @Published var combo: Int = 0
     @Published var cps: Double = 0
     @Published var items: [LFAGameItem] = []
+    @Published var gameMode: LFAGameMode = .mini
     
     // --- EFEKT STATELERİ ---
     @Published var isOnegetsuActive: Bool = false // Sağ butonu aktif eden mod
@@ -46,6 +84,20 @@ class LFAStore: ObservableObject {
     var lastInteractionTime: Date = Date()
     private let maxIdleTime: TimeInterval = 100
     private var accumulator: Double = 0
+
+    // --- EQUIPMENT STATS ---
+    var cpsMaxLimit: Double = 5          // CPS_MASTER: max CPS cap
+    var mugetsuMultiplier: Double = 2    // MUGETSU_MASTER: burst mode multiplier
+    var cpsPerTrigger: Double? = nil     // ITM_104: bonus CPS every 10 taps (nil = no effect)
+    var hasCPSMaster: Bool = false       // Whether CPS mechanic is enabled
+
+    /// Configure equipment stats before game starts (call once after fetching equipped items)
+    func configureEquipmentStats(cpsMaxLimit: Double, mugetsuMultiplier: Double, cpsPerTrigger: Double?, hasCPSMaster: Bool) {
+        self.cpsMaxLimit = cpsMaxLimit
+        self.mugetsuMultiplier = mugetsuMultiplier
+        self.cpsPerTrigger = cpsPerTrigger
+        self.hasCPSMaster = hasCPSMaster
+    }
     
     // MARK: - DISPLAY LINK TIMER
     func startTimer() {
@@ -153,7 +205,9 @@ class LFAStore: ObservableObject {
                 // Eğer hiç tıklanmadıysa istek atma
                 if self.sessionClickCount > 0 {
                     let calculatedMR = self.calculateMR(timestamps: self.sessionTimestamps)
-                    completion(self.sessionClickCount, calculatedMR)
+                    // Apply MUGETSU_MASTER multiplier to burst score
+                    let multipliedScore = Int(Double(self.sessionClickCount) * self.mugetsuMultiplier)
+                    completion(multipliedScore, calculatedMR)
                 }
             }
         }
@@ -174,10 +228,18 @@ class LFAStore: ObservableObject {
         }
         combo += 1
         manualClickCount += 1
-        if hasFireItem {
-            let stepCPS = manualClickCount / 10
-            self.cps = Double(stepCPS)
+
+        // CPS calculation: enabled by CPS_MASTER or legacy fire item
+        if hasCPSMaster || hasFireItem {
+            let rawCPS = Double(manualClickCount / 10)
+            self.cps = min(rawCPS, cpsMaxLimit) // Cap at CPS_MASTER stat
         }
+
+        // ITM_104: every 10 taps, add bonus CPS
+        if let trigger = cpsPerTrigger, manualClickCount > 0, manualClickCount % 10 == 0 {
+            self.cps = min(self.cps + trigger, cpsMaxLimit)
+        }
+
         lastInteractionTime = now
         slashTrigger += 1
         comboPhase = combo == 1 ? .firstTap : .again

@@ -13,11 +13,43 @@ final class SignalViewModel: ObservableObject {
     @Published var signalError: String?
     @Published var isSignalLoading: Bool = false
 
-    // Pagination yönetimi için private değişkenler
-    private var nextCursor: String? = nil
-    private let limit: Int = 20  // Sayfa başı eleman sayısı
+    // Signal Positions
+    @Published var signalPositions: [Position] = []
+    @Published var isPositionsLoading: Bool = false
+    @Published var positionsError: String?
 
-    //Apply Button States
+    // Pagination
+    private var nextCursor: String? = nil
+    private let limit: Int = 20
+
+    // Execute Button States
+    @Published var isExecuteLoading: Bool = false
+    @Published var executeError: String?
+    @Published var lastExecuteResult: ExecuteSignalData?
+
+    // Can Execute
+    @Published var canExecuteData: CanExecuteData?
+    @Published var isCanExecuteLoading: Bool = false
+
+    // Signal Progress (Streak, XP, Level)
+    @Published var signalProgress: SignalProgress?
+    @Published var isProgressLoading: Bool = false
+
+    // Reactions
+    @Published var reactions: [ReactionCount] = []
+
+    // Leaderboard
+    @Published var streakLeaderboard: SignalLeaderboardData?
+    @Published var executionsLeaderboard: SignalLeaderboardData?
+    @Published var isLeaderboardLoading: Bool = false
+
+    // Signal History Cards
+    @Published var signalCards: [SignalCard] = []
+    @Published var isCardsLoading: Bool = false
+    private var cardsCursor: String? = nil
+    private var hasMoreCards: Bool = true
+
+    // Legacy
     @Published var isApplyLoading: Bool = false
     @Published var applyError: String?
 
@@ -48,32 +80,286 @@ final class SignalViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func applySignal(onSuccess: (() -> Void)? = nil) {
-        isApplyLoading = true
-        applyError = nil
+    // MARK: - Signal Positions
+    func fetchSignalPositions(forceRefresh: Bool = false) {
+        guard !isPositionsLoading else { return }
+        isPositionsLoading = true
+        positionsError = nil
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                SignalService.shared.applySignal(bearerToken: token)
+                SignalService.shared.getSignalPositions(
+                    bearerToken: token,
+                    limit: 50,
+                    status: "OPEN"
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isPositionsLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.positionsError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] response in
+                self?.signalPositions = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func applyPnL(update: PnlUpdate) {
+        if let i = signalPositions.firstIndex(where: { $0.id == update.positionId }) {
+            var p = signalPositions[i]
+            p.pnlUsd = NSDecimalNumber(decimal: update.pnl).stringValue
+            signalPositions[i] = p
+        }
+    }
+
+    // MARK: - Execute Signal (V3)
+    func executeSignal(onSuccess: (() -> Void)? = nil) {
+        isExecuteLoading = true
+        executeError = nil
+        lastExecuteResult = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.executeSignal(bearerToken: token)
                     .mapError { $0 as Error }
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self else { return }
-                self.isApplyLoading = false
-                self.applyError = nil
+                self.isExecuteLoading = false
                 switch completion {
                 case .finished:
-                    onSuccess?()
+                    break
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
-                    self.applyError = appError.localizedMessage
-                    print("Apply Signal Error: \(appError)")
+                    self.executeError = appError.localizedMessage
                 }
-            } receiveValue: { _ in
-                //
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                self.lastExecuteResult = response.data
+                self.showExecuteToast(for: response.data)
+                onSuccess?()
             }
             .store(in: &cancellables)
+    }
+
+    // MARK: - Can Execute Check
+    func checkCanExecute() {
+        isCanExecuteLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.canExecute(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isCanExecuteLoading = false
+                if case .failure = completion {
+                    self?.canExecuteData = nil
+                }
+            } receiveValue: { [weak self] response in
+                self?.canExecuteData = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Signal Progress (Streak, XP, Level)
+    func fetchSignalProgress() {
+        isProgressLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.getSignalProgress(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isProgressLoading = false
+                if case .failure = completion {
+                    // Silent fail — progress is non-critical
+                }
+            } receiveValue: { [weak self] response in
+                self?.signalProgress = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Execute Toast Feedback
+    private func showExecuteToast(for result: ExecuteSignalData) {
+        let title: String
+        let message: String
+
+        switch result.action {
+        case "APPLIED_FIRST_TIME":
+            title = "Signals Applied"
+            message = result.message ?? "Signal positions opened successfully."
+        case "SCALED_WITH_NEW_BALANCE":
+            title = "Balance Added"
+            message = result.message ?? "Additional margin added to positions."
+        case "ROTATED_TO_NEW_SIGNAL":
+            title = "Signal Updated"
+            message = result.message ?? "Positions rotated to new signal."
+        case "REOPENED_AFTER_MANUAL_CLOSE":
+            title = "Positions Reopened"
+            message = result.message ?? "Signal positions have been reopened."
+        case "SOLD_ALL":
+            title = "Positions Closed"
+            message = result.message ?? "All signal positions have been closed."
+        case "NOOP_ALREADY_APPLIED":
+            title = "Already Following"
+            message = result.message ?? "You are already following this signal."
+        case "NOOP_FOLLOWING":
+            title = "Following"
+            message = result.message ?? "You are following the current signal."
+        default:
+            title = "Signal Execute"
+            message = result.message ?? "Signal action completed."
+        }
+
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: ["title": title, "message": message]
+        )
+    }
+
+    // MARK: - Reactions
+    func fetchReactions() {
+        guard let signalId = signalData?.id else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.getReactions(signalId: signalId, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] response in
+                self?.reactions = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func react(emoji: String) {
+        guard let signalId = signalData?.id else { return }
+
+        // Save snapshot before optimistic update
+        let rollbackReactions = reactions
+
+        // Optimistic update
+        if let idx = reactions.firstIndex(where: { $0.emoji == emoji }) {
+            let old = reactions[idx]
+            reactions[idx] = ReactionCount(emoji: emoji, count: old.count + 1)
+        } else {
+            reactions.append(ReactionCount(emoji: emoji, count: 1))
+        }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.sendReaction(signalId: signalId, emoji: emoji, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                if case .failure = completion {
+                    // Rollback on error
+                    self?.reactions = rollbackReactions
+                }
+            } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Leaderboard
+    func fetchStreakLeaderboard() {
+        isLeaderboardLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.getStreakLeaderboard(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isLeaderboardLoading = false
+                if case .failure = completion {
+                    self?.streakLeaderboard = nil
+                }
+            } receiveValue: { [weak self] response in
+                self?.streakLeaderboard = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func fetchExecutionsLeaderboard() {
+        isLeaderboardLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SignalService.shared.getExecutionsLeaderboard(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isLeaderboardLoading = false
+                if case .failure = completion {
+                    self?.executionsLeaderboard = nil
+                }
+            } receiveValue: { [weak self] response in
+                self?.executionsLeaderboard = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Signal History Cards
+    func fetchSignalCards(reset: Bool = false) {
+        if reset {
+            signalCards = []
+            cardsCursor = nil
+            hasMoreCards = true
+        }
+        guard !isCardsLoading, hasMoreCards else { return }
+        isCardsLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { [weak self] token in
+                SignalService.shared.getSignalCards(
+                    limit: 20,
+                    cursor: self?.cardsCursor,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isCardsLoading = false
+                if case .failure = completion {
+                    self?.hasMoreCards = false
+                }
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                self.signalCards.append(contentsOf: response.data)
+                self.cardsCursor = response.cursor
+                self.hasMoreCards = response.cursor != nil
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Legacy Apply (deprecated)
+    func applySignal(onSuccess: (() -> Void)? = nil) {
+        executeSignal(onSuccess: onSuccess)
     }
 }

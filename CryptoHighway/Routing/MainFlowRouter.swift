@@ -55,6 +55,7 @@ final class MainFlowRouter: ObservableObject {
         case termsOfUse
         case terminalCaravan
         case adminPanel
+        case lfaPlay
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
     }
 
@@ -118,6 +119,10 @@ final class MainFlowRouter: ObservableObject {
 
     func pushLFA() {
         activePath.append(.lfa)
+    }
+
+    func pushLFAPlay() {
+        activePath.append(.lfaPlay)
     }
 
     func pushOldTerminal() {
@@ -209,7 +214,8 @@ final class MainFlowRouter: ObservableObject {
                 }
             case .notifications: Notifications()
             case .signal: Signal(onOpenMarket: { self.navigateToTerminal(.crypto) })
-            case .lfa: LFAGame()
+            case .lfa: LFAModeSelectionView()
+            case .lfaPlay: LFAPlayView()
             case .oldTerminal: Terminal()
             case .history: HistoryView()
             case .historyDetail(let params): HistoryDetailView(params: params)
@@ -220,7 +226,7 @@ final class MainFlowRouter: ObservableObject {
             case .privacyPolicy: PrivacyPolicySheet()
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
-            case .adminPanel: TerminalCaravanView()
+            case .adminPanel: AdminPanelView()
             case .coinDetail(let symbol, let pairId, let itemId): CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
             }
         }

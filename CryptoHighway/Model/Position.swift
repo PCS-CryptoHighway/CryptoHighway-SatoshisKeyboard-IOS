@@ -9,7 +9,7 @@ import Foundation
 
 struct Position: Decodable, Identifiable {
     let id: String
-    let orderId: String
+    let orderId: String?
     let userId: String
     let symbol: String
     let side: String
@@ -20,7 +20,7 @@ struct Position: Decodable, Identifiable {
     let marginUsd: String
     var pnlUsd: String
     let status: String
-    let liquidationPrice: String
+    let liquidationPrice: String?
     let stopLossPrice: String?
     let takeProfitPrice: String?
     let closePrice: String?
@@ -29,5 +29,6 @@ struct Position: Decodable, Identifiable {
     let closedAt: String?
     let mode: String
     let source: String
+    let signalLocked: Bool?
     let actioned: Bool
 }

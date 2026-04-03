@@ -9,7 +9,9 @@ import Foundation
 
 struct SignalData: Decodable, Identifiable {
     let id: String
-    let truePositionLabel: String
+    let truePositionLabel: String?
+    let warningLabel: String?
+    let reasoning: String?
     let currentMarket: String
     let marketTrend: String
     let trendValue: Double
@@ -18,10 +20,13 @@ struct SignalData: Decodable, Identifiable {
     let longTermProbability: String
     let ltpiValue: Double
     let description: String
+    let executeAllowed: Bool?
+    let executeCount: Int?
+    let reactionCount: Int?
     let createdAt: String
     let updatedAt: String
     let assets: [SignalAsset]
-    
+
     struct SignalAsset: Decodable, Identifiable {
         let id: String
         let symbol: String

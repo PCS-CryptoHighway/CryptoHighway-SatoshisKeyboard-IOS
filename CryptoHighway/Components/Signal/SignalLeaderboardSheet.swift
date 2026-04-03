@@ -1,0 +1,249 @@
+//
+//  SignalLeaderboardSheet.swift
+//  CryptoHighway
+//
+
+import SwiftUI
+
+struct SignalLeaderboardSheet: View {
+    @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+    @Environment(\.dismiss) private var dismiss
+
+    @State private var selectedTab: LeaderboardTab = .streak
+
+    enum LeaderboardTab: String, CaseIterable {
+        case streak = "Streak"
+        case execute = "Executions"
+    }
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar
+                .ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Text("Signal Leaderboard")
+                        .font(.inter(normalize(18), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    Spacer()
+                    Button { dismiss() } label: {
+                        Image(systemName: "xmark.circle.fill")
+                            .font(.system(size: normalize(24)))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(20))
+                .padding(.top, normalizeHeight(20))
+                .padding(.bottom, normalizeHeight(12))
+
+                // Tab picker
+                tabPicker
+                    .padding(.horizontal, normalizeWidth(20))
+                    .padding(.bottom, normalizeHeight(8))
+
+                // Column headers
+                columnHeaders
+                    .padding(.horizontal, normalizeWidth(20))
+                    .padding(.bottom, normalizeHeight(4))
+
+                // List
+                listContent
+
+                // User rank pinned at bottom
+                userRankFooter
+            }
+        }
+        .onAppear {
+            signalVM.fetchStreakLeaderboard()
+            signalVM.fetchExecutionsLeaderboard()
+        }
+    }
+
+    // MARK: - Tab Picker
+    private var tabPicker: some View {
+        HStack(spacing: 0) {
+            ForEach(LeaderboardTab.allCases, id: \.self) { tab in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        selectedTab = tab
+                    }
+                } label: {
+                    Text(tab.rawValue)
+                        .font(.inter(normalize(14), weight: selectedTab == tab ? .bold : .medium))
+                        .foregroundStyle(selectedTab == tab ? .colorTextDark : .colorTextDark.opacity(0.4))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(10))
+                        .background(
+                            selectedTab == tab
+                                ? Capsule().fill(.colorTextDark.opacity(0.1))
+                                : Capsule().fill(.clear)
+                        )
+                }
+            }
+        }
+        .padding(normalizeWidth(4))
+        .background(
+            Capsule().fill(.colorBlack.opacity(0.2))
+        )
+    }
+
+    // MARK: - Column Headers
+    private var columnHeaders: some View {
+        HStack {
+            Text("Rank")
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+            Text("User")
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .padding(.leading, normalizeWidth(44))
+            Spacer()
+            Text(selectedTab == .streak ? "Days" : "Count")
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    // MARK: - List Content
+    private var listContent: some View {
+        Group {
+            if signalVM.isLeaderboardLoading {
+                Spacer()
+                ProgressView()
+                    .tint(.colorTextDark)
+                Spacer()
+            } else {
+                let entries = currentEntries
+                if entries.isEmpty {
+                    Spacer()
+                    Text("No data yet")
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    Spacer()
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(spacing: 0) {
+                            ForEach(entries) { entry in
+                                leaderboardRow(entry: entry)
+                            }
+                        }
+                    }
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .foregroundStyle(.colorBlack.opacity(0.2))
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+            }
+        }
+    }
+
+    // MARK: - Row
+    private func leaderboardRow(entry: LeaderboardEntry) -> some View {
+        let isCurrentUser = entry.userId == authVM.user?.id
+        return HStack {
+            // Rank
+            ZStack {
+                Image(rankImageName(for: entry.rank))
+                    .resizable()
+                    .frame(width: normalizeWidth(28), height: normalizeWidth(28))
+                if entry.rank > 3 {
+                    Text("\(entry.rank)")
+                        .font(.dmSans(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                }
+            }
+
+            // Avatar
+            Avatar(imageName: entry.avatarUrl ?? "", frame: 30, showBadge: false)
+                .padding(.leading, normalizeWidth(12))
+
+            // Username
+            Text(entry.username)
+                .font(.inter(normalize(14), weight: .semibold))
+                .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .padding(.leading, normalizeWidth(8))
+
+            Spacer()
+
+            // Value
+            Text("\(entry.value)")
+                .font(.inter(normalize(15), weight: .semibold))
+                .foregroundStyle(.brand)
+        }
+        .padding(.vertical, normalizeHeight(12))
+        .padding(.horizontal, normalizeWidth(16))
+        .background(
+            isCurrentUser
+                ? RoundedRectangle(cornerRadius: normalize(8)).fill(.brand.opacity(0.15))
+                : RoundedRectangle(cornerRadius: normalize(8)).fill(.clear)
+        )
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .frame(height: 1)
+                .foregroundStyle(.colorTextDark.opacity(0.06))
+                .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // MARK: - User Rank Footer
+    @ViewBuilder
+    private var userRankFooter: some View {
+        let leaderboard = selectedTab == .streak ? signalVM.streakLeaderboard : signalVM.executionsLeaderboard
+        if let userRank = leaderboard?.userRank {
+            let isInTop50 = leaderboard?.data.contains(where: { $0.userId == userRank.userId }) ?? false
+            if !isInTop50 {
+                VStack(spacing: 0) {
+                    Rectangle()
+                        .frame(height: 1)
+                        .foregroundStyle(.colorTextDark.opacity(0.1))
+
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text("You")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+
+                        Text("#\(userRank.rank)")
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.brand)
+                    }
+                    .padding(.top, normalizeHeight(4))
+
+                    leaderboardRow(entry: userRank)
+                }
+                .background(.colorTabBar)
+            }
+        }
+    }
+
+    // MARK: - Helpers
+    private var currentEntries: [LeaderboardEntry] {
+        switch selectedTab {
+        case .streak:
+            return signalVM.streakLeaderboard?.data ?? []
+        case .execute:
+            return signalVM.executionsLeaderboard?.data ?? []
+        }
+    }
+
+    private func rankImageName(for rank: Int) -> String {
+        switch rank {
+        case 1: return "gold_rank"
+        case 2: return "silver_rank"
+        case 3: return "bronz_rank"
+        default: return "default_rank"
+        }
+    }
+}
+
+#Preview {
+    SignalLeaderboardSheet()
+        .environmentObject(SignalViewModel())
+        .environmentObject(AuthViewModel())
+        .environmentObject(UserViewModel())
+}

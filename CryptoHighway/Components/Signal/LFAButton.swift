@@ -29,11 +29,35 @@ struct LFAButton: View {
                 lfaVM.getLfaItems {
                     lfaStore.setItems(lfaVM.items)
                 }
+
+                // Fetch equipped items for gameplay stats
+                lfaVM.fetchEquippedItems()
+                // Configure with current stats (may already be loaded from Activity)
+                syncEquipmentStats()
+            }
+            .onChange(of: lfaVM.equippedItems) { _, _ in
+                syncEquipmentStats()
             }
             .onDisappear {
                 lfaStore.stopTimer()
+                // Auto-claim combo when leaving if combo > 0 (Mini mode on Activity)
+                if lfaStore.combo > 0 {
+                    lfaVM.comboClaims(combo: lfaStore.combo) {
+                        userVM.getUserWallet(forceRefresh: true)
+                    }
+                    lfaStore.resetGame()
+                }
             }
             .safeAreaPadding(.bottom, normalizeHeight(82))
+    }
+
+    private func syncEquipmentStats() {
+        lfaStore.configureEquipmentStats(
+            cpsMaxLimit: lfaVM.cpsMaxLimit,
+            mugetsuMultiplier: lfaVM.mugetsuMultiplier,
+            cpsPerTrigger: lfaVM.cpsPerTrigger,
+            hasCPSMaster: lfaVM.hasCPSMaster
+        )
     }
 
     var buttonContent: some View {
@@ -65,43 +89,49 @@ struct LFAButton: View {
             }
 
             HStack {
+                // Left button: Claim combo
                 Button {
                     if lfaStore.combo <= 0 { return }
                     haptic.impactOccurred()
-                    lfaStore.activateOneGetsuMode()
+                    let finalCombo = lfaStore.combo
+                    lfaVM.comboClaims(combo: finalCombo) {
+                        userVM.getUserWallet(forceRefresh: true)
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: ["title": "Claimed!", "message": "\(finalCombo)x combo deposited"]
+                        )
+                    }
+                    lfaStore.resetGame()
                 } label: {
                     ZStack {
                         Image("electric")
-                        Text("\(lfaStore.combo)X")
-                            .font(.system(size: 12, weight: .bold))
-                            .foregroundStyle(.white)
+                        if lfaVM.comboClaimsLoading {
+                            ProgressView()
+                                .tint(.white)
+                                .scaleEffect(0.7)
+                        } else {
+                            Text("\(lfaStore.combo)X")
+                                .font(.system(size: 12, weight: .bold))
+                                .foregroundStyle(.white)
+                        }
                     }
                 }
                 .disabled(lfaVM.comboClaimsLoading || lfaStore.combo == 0)
 
                 Spacer()
 
+                // Right button: Open LFA modes
                 Button {
                     haptic.impactOccurred()
-                    // Store tetiklenir, overlay MainTabView üzerinden açılır.
-                    lfaStore.startOneGetsuGame { score, mr in
-                        // API Call
-                        lfaVM.sumbitScore(score: score, mr: mr)
-                    }
+                    // No longer Onegetsu from Activity — user opens LFA modes instead
                 } label: {
                     ZStack {
                         Image("lfa_circle")
-                            .opacity(lfaStore.isOnegetsuActive ? 1.0 : 0.4)
+                            .opacity(0.6)
                     }
                 }
-                .disabled(!lfaStore.isOnegetsuActive)
-                .background {
-                    RippleEffect(isActive: lfaStore.isOnegetsuActive)
-                }
-                .shakeRotation(
-                    isActive: lfaStore.isOnegetsuActive,
-                    intensity: 10
-                )
+                .disabled(true)
             }
             .padding(.horizontal, normalizeWidth(11))
         }

@@ -18,6 +18,8 @@ struct TruePositionCard: View {
     var imageName: String
     var rows: [TruePositionRow]
     var description: String
+    var isExecuteBlocked: Bool = false
+    var executeCount: Int = 0
     var applySignal: () -> Void = {}
 
     var body: some View {
@@ -31,29 +33,44 @@ struct TruePositionCard: View {
                 Spacer()
                 
                 Button {
-                    applySignal()
+                    if !isExecuteBlocked {
+                        applySignal()
+                    }
                 } label: {
-                    HStack {
-                        
+                    HStack(spacing: normalizeWidth(6)) {
+                        if isExecuteBlocked {
+                            Image(systemName: "lock.fill")
+                                .resizable()
+                                .frame(
+                                    width: normalizeWidth(12),
+                                    height: normalizeWidth(14)
+                                )
+                                .foregroundStyle(.colorBlack.opacity(0.5))
+                        }
                         Text("Execute")
                             .font(.inter(normalize(16), weight: .medium))
-                            .foregroundStyle(.colorBlack)
-                        Image("Play")
-                            .resizable()
-                            .frame(
-                                width: normalizeWidth(16),
-                                height: normalizeWidth(16)
-                            )
-                          
-                        
-                        
+                            .foregroundStyle(isExecuteBlocked ? .colorBlack.opacity(0.5) : .colorBlack)
+                        if !isExecuteBlocked {
+                            Image("Play")
+                                .resizable()
+                                .frame(
+                                    width: normalizeWidth(16),
+                                    height: normalizeWidth(16)
+                                )
+                        }
                     }
                     .padding(.vertical, normalizeHeight(12))
                     .padding(.horizontal, normalizeWidth(12))
                     .background {
                         RoundedRectangle(cornerRadius: normalize(100))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(isExecuteBlocked ? .brand.opacity(0.4) : .brand)
                     }
+                }
+
+                if executeCount > 0 {
+                    Text("\(executeCount)")
+                        .font(.inter(normalize(10), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
                 }
             }
             

@@ -77,4 +77,32 @@ final class LFAService {
         let endpoint = Endpoint(path: "/lfa/stats", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
+
+    // MARK: - Equipment
+    func getEquippedItems(userId: String, bearerToken: String) -> AnyPublisher<EquippedItemsResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equipped/lfa", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func getAvailableGameItems(userId: String, bearerToken: String) -> AnyPublisher<GameItemsResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/game/lfa", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func equipItem(userId: String, userItemId: String, slot: Int, bearerToken: String) -> AnyPublisher<EquipItemResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equip", method: .POST)
+        let body = EquipItemRequest(userItemId: userItemId, gameSlug: "lfa", slot: slot)
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func unequipItem(userId: String, slot: Int, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equip/lfa/\(slot)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    // MARK: - Badge
+    func getBadgeStatus(bearerToken: String) -> AnyPublisher<BadgeStatusResponse, APIError> {
+        let endpoint = Endpoint(path: "/lfa/badge", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
 }

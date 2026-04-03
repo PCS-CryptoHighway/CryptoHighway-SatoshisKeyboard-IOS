@@ -11,8 +11,10 @@ struct ActivityView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
+    @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
+    @EnvironmentObject var lfaVM: LFAViewModel
 
     @State private var selectedHeaderTab: Int = 0
 
@@ -43,10 +45,12 @@ struct ActivityView: View {
                     .font(.inter(normalize(40), weight: .semibold))
                     .padding(.top, normalizeHeight(8))
 
-                    ActivityItemsView(itemAction: {
-                        router.pushInventory()
-                    })
-                    .padding(.top, normalizeHeight(24))
+                    LFAEquipmentSection()
+                        .padding(.top, normalizeHeight(24))
+
+                    LFABadgeSection()
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(12))
 
                     ActivityPnl(
                         pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.percentage ?? 0,
@@ -60,15 +64,18 @@ struct ActivityView: View {
                         .padding(.horizontal, normalizeHeight(16))
                         .padding(.top, normalizeHeight(12))
 
-                    CustomTextButton(text: "Open LFA")
-                        .padding(.top, normalizeHeight(12))
+                    CustomTextButton(text: "Open LFA") {
+                        hapticFeedback()
+                        router.pushLFA()
+                    }
+                    .padding(.top, normalizeHeight(12))
 
                     ActivityCard(
                         title: "Implement Signals",
                         description:
                             "Rum tender fluke killick\nblack yard spirits blow.",
                         openString: "Open Signals",
-                        openValue: "\(positionsVM.openSignalPositions.count)",
+                        openValue: "\(signalVM.signalPositions.count)",
                         imageName: "2gold"
                     )
                     .padding(.horizontal, normalizeWidth(16))
@@ -115,6 +122,7 @@ struct ActivityView: View {
                 userVM.getUserWallet()
                 positionsVM.refreshPositions(forceRefresh: true)
                 pnlStatsVM.getPnlStats()
+                lfaVM.fetchEquippedItems()
             }
         }
         .refreshable {
@@ -123,6 +131,7 @@ struct ActivityView: View {
                 userVM.getUserWallet()
                 positionsVM.refreshPositions(forceRefresh: true)
                 pnlStatsVM.getPnlStats()
+                lfaVM.fetchEquippedItems()
             }
         }
     }

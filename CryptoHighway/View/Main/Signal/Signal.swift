@@ -22,6 +22,7 @@ struct Signal: View {
     }
 
     @State private var applySignalSheet: Bool = false
+    @State private var showLeaderboard: Bool = false
     var body: some View {
         GeometryReader { geo in
             ZStack {
@@ -43,15 +44,23 @@ struct Signal: View {
             .sheet(isPresented: $applySignalSheet) {
                 ApplySignalSheet(
                     onExecute: {
-                        signalVM.applySignal {
+                        signalVM.executeSignal {
                             applySignalSheet = false
+                            DispatchQueue.main.async {
+                                userVM.getUserWallet(forceRefresh: true)
+                                signalVM.fetchSignalPositions(forceRefresh: true)
+                                signalVM.checkCanExecute()
+                                signalVM.fetchSignalProgress()
+                            }
                         }
-                        applySignalSheet = false
                     },
                     onCancel: {
                         applySignalSheet = false
                     }
                 )
+            }
+            .sheet(isPresented: $showLeaderboard) {
+                SignalLeaderboardSheet()
             }
         }
     }
@@ -89,10 +98,12 @@ extension Signal {
                 }
 
                 TruePositionCard(
-                    positionName: signal.truePositionLabel,
+                    positionName: signal.truePositionLabel ?? "",
                     imageName: "Check",
                     rows: rows,
                     description: signal.description,
+                    isExecuteBlocked: isExecuteBlocked,
+                    executeCount: signal.executeCount ?? 0,
                     applySignal: {
                         applySignalSheet = true
                     }
@@ -100,13 +111,40 @@ extension Signal {
                 .padding(.top, normalizeHeight(16))
             }
 
-            if !positionsVM.openSignalPositions.isEmpty {
+            // Streak / Level / XP bar + Leaderboard button
+            if let progress = signalVM.signalProgress {
+                HStack(alignment: .center, spacing: normalizeWidth(8)) {
+                    SignalStreakBar(progress: progress)
+
+                    Button { showLeaderboard = true } label: {
+                        Text("🏆")
+                            .font(.system(size: normalize(20)))
+                            .frame(width: normalizeWidth(44), height: normalizeWidth(44))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .foregroundStyle(.colorBlack.opacity(0.2))
+                            )
+                    }
+                }
+                .padding(.top, normalizeHeight(12))
+            }
+
+            // Emoji Reactions
+            if signalVM.signalData != nil {
+                SignalReactionsBar()
+                    .padding(.top, normalizeHeight(8))
+            }
+
+            // Barbell Strategy Toggle
+            BarbellToggleCard()
+                .padding(.top, normalizeHeight(8))
+
+            if !signalVM.signalPositions.isEmpty {
                 SignalPositionsList(
-                    mode: "MARKET",
                     onTapPosition: { onOpenMarket() }
                 )
                 .padding(.horizontal, -normalizeWidth(16))
-            } else {
+            } else if !signalVM.isPositionsLoading {
                 Text("There is no Signal Position")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -148,30 +186,41 @@ extension Signal {
 
             Probabilities()
                 .padding(.top, normalizeHeight(16))
+
+            // Signal History Cards
+            SignalHistorySection()
+                .padding(.bottom, normalizeHeight(24))
         }
     }
 
     private func refreshView() {
         DispatchQueue.main.async {
             userVM.getUserWallet(forceRefresh: true)
-            signalVM.getCurrentSignal(forceRefresh: true)
-            positionsVM.refreshPositions(
-                targetStatus: "OPEN",
-                mode: "MARKET",
-                forceRefresh: true
-            )
+            signalVM.getCurrentSignal(forceRefresh: true) {
+                signalVM.fetchReactions()
+            }
+            signalVM.fetchSignalPositions(forceRefresh: true)
+            signalVM.fetchSignalProgress()
+            signalVM.fetchSignalCards(reset: true)
         }
     }
 
     private func setupView() {
         DispatchQueue.main.async {
-            signalVM.getCurrentSignal()
-            positionsVM.refreshPositions(
-                targetStatus: "OPEN",
-                mode: "MARKET",
-                forceRefresh: true
-            )
+            signalVM.getCurrentSignal {
+                signalVM.fetchReactions()
+            }
+            signalVM.fetchSignalPositions()
+            signalVM.checkCanExecute()
+            signalVM.fetchSignalProgress()
+            signalVM.fetchSignalCards()
         }
+    }
+
+    private var isExecuteBlocked: Bool {
+        if signalVM.signalData?.executeAllowed == false { return true }
+        if signalVM.canExecuteData?.canExecute == false { return true }
+        return false
     }
 
     private func handleApplySignal() {
@@ -179,10 +228,7 @@ extension Signal {
             applySignalSheet = false
             DispatchQueue.main.async {
                 userVM.getUserWallet(forceRefresh: true)
-                positionsVM.refreshPositions(
-                    targetStatus: "OPEN",
-                    forceRefresh: true
-                )
+                signalVM.fetchSignalPositions(forceRefresh: true)
             }
         }
     }
