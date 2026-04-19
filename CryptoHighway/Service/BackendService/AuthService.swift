@@ -36,6 +36,7 @@ struct CreateAuthUserRequest: Encodable {
     let avatarUrl: String
     let username: String
     let name: String
+    let birthDate: String
 }
 
 struct CreateAuthUserResponse: Decodable {
@@ -109,14 +110,17 @@ final class AuthService {
         avatarUrl: String,
         username: String,
         name: String,
+        birthDate: Date,
         bearerToken: String
     ) -> AnyPublisher<CreateAuthUserResponse, APIError> {
         let endpoint = Endpoint(path: "/users", method: .POST)
+        let formatter = ISO8601DateFormatter()
         let body = CreateAuthUserRequest(
             platform: platform,
             avatarUrl: avatarUrl,
             username: username,
-            name: name
+            name: name,
+            birthDate: formatter.string(from: birthDate)
         )
         return client.send(
             endpoint,
@@ -151,7 +155,7 @@ final class AuthService {
     }
     
     func updateAuthUser(avatarUrl: String, userId: String, bearerToken: String) -> AnyPublisher<GetAuthUserResponse, APIError>{
-        let endpoint = Endpoint(path: "users/\(userId)", method: .PUT)
+        let endpoint = Endpoint(path: "/users/\(userId)", method: .PUT)
         let body = UpdateAuthUserRequest(avatarUrl: avatarUrl)
         return client.send(
             endpoint,

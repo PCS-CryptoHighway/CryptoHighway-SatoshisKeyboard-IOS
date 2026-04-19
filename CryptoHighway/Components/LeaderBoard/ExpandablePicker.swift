@@ -124,19 +124,19 @@ struct ExpandablePicker: View {
             .init(
                 title: "Daily",
                 action: {
-                    print("Daily seçildi!")
+                    // Daily selected
                 }
             ),
             .init(
                 title: "Weekly",
                 action: {
-                    print("Weekly seçildi!")
+                    // Weekly selected
                 }
             ),
             .init(
                 title: "Monthly",
                 action: {
-                    print("Monthly seçildi!")
+                    // Monthly selected
                 }
             ),
         ]

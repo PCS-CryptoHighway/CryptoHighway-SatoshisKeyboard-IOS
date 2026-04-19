@@ -23,5 +23,10 @@ class ProfileViewModel: ObservableObject {
     let notificationsSection: ProfileItem.Section = .notifications
     @Published var notificationsExpanded: Bool = false
     
+    @Published var subscriptionExpanded: Bool = false
+    @Published var showcaseExpanded: Bool = false
+    @Published var statisticsExpanded: Bool = false
+    @Published var rewardsExpanded: Bool = false
+
     @Published var imageSelectionNumber: Int = 0
 }

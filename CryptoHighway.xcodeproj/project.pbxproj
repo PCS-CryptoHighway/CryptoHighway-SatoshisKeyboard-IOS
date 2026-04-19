@@ -18,6 +18,7 @@
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
 		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
+		3D41365A2F947A29002BB1E7 /* CryptoHighwaySynced.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 3D4136592F947A29002BB1E7 /* CryptoHighwaySynced.storekit */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -36,6 +37,7 @@
 /* Begin PBXFileReference section */
 		041E1E822F18C0A70000ADA6 /* StoreKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = StoreKit.framework; path = System/Library/Frameworks/StoreKit.framework; sourceTree = SDKROOT; };
 		04D2A61A2E5F1B1D005DC4EF /* CryptoHighway.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CryptoHighway.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		3D4136592F947A29002BB1E7 /* CryptoHighwaySynced.storekit */ = {isa = PBXFileReference; lastKnownFileType = text; name = CryptoHighwaySynced.storekit; path = CryptoHighway/CryptoHighwaySynced.storekit; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -85,6 +87,7 @@
 		04D2A6112E5F1B1D005DC4EF = {
 			isa = PBXGroup;
 			children = (
+				3D4136592F947A29002BB1E7 /* CryptoHighwaySynced.storekit */,
 				04D2A61C2E5F1B1D005DC4EF /* CryptoHighway */,
 				04D9DF6C2E9906F600D7210A /* Frameworks */,
 				04D2A61B2E5F1B1D005DC4EF /* Products */,
@@ -192,6 +195,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3D41365A2F947A29002BB1E7 /* CryptoHighwaySynced.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -10,12 +10,13 @@ import SwiftUI
 struct Market: View {
     @StateObject private var vm = MarketScreenViewModel()
     @EnvironmentObject private var router: MainFlowRouter
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @Environment(OrderViewModel.self) var orderVM
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var hasAppeared: Bool = false
     @FocusState private var isLimitFocused: Bool
@@ -33,6 +34,7 @@ struct Market: View {
     }
 
     var body: some View {
+        @Bindable var orderVM = orderVM
         GeometryReader { geo in
             ZStack {
                 Color.colorTabBar
@@ -52,8 +54,8 @@ struct Market: View {
 
                     MarketBottomControls(
                         selectedSymbol: vm.selectedSymbol,
-                        pnl: formattedPnl(binanceVM.dayChangePct),
-                        currentPrice: formattedPrice(binanceVM.lastPrice),
+                        pnl: formattedPnl(marketVM.dayChangePct),
+                        currentPrice: formattedPrice(marketVM.lastPrice),
                         value: $vm.value,
                         limitInput: $vm.limitInput,
                         selection: $vm.selection,
@@ -113,20 +115,20 @@ struct Market: View {
                 IntervalsSheet(selected: $vm.selectedIntervals)
                     .presentationDragIndicator(.visible)
             }
-//            .sheet(
-//                item: $orderVM.createError
-//            ) { error in
-//                let content = errorContent(for: error)
-//                DeleteItemSheet(
-//                    title: content.title,
-//                    description: content.description,
-//                    actionButtonName: content.buttonTitle,
-//                    action: {
-//                        orderVM.createError = nil
-//                        content.action()
-//                    }
-//                )
-//            }
+            .sheet(
+                item: $orderVM.createError
+            ) { error in
+                let content = errorContent(for: error)
+                DeleteItemSheet(
+                    title: content.title,
+                    description: content.description,
+                    actionButtonName: content.buttonTitle,
+                    action: {
+                        orderVM.createError = nil
+                        content.action()
+                    }
+                )
+            }
             .sheet(
                 isPresented: $vm.showHarvestInfo,
                 onDismiss: {
@@ -172,6 +174,15 @@ struct Market: View {
                 )
                 .padding(.bottom, normalizeHeight(0.5))
 
+                if !disclaimerVM.tradingFooterText.isEmpty {
+                    Text(disclaimerVM.tradingFooterText)
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.vertical, normalizeHeight(6))
+                }
+
                 Section(header: stickyHeader) {
                     listContent
                     Spacer()
@@ -215,8 +226,8 @@ struct Market: View {
                 items: ["Positions", "Orders", "Trades"]
             )
 
-            closeButton(side: "SHORT", text: "Close\n Bear")
-            closeButton(side: "LONG", text: "Close\n Bull")
+            closeButton(side: "REINFORCE", text: "Close\n Reinforce")
+            closeButton(side: "ATTACK", text: "Close\n Attack")
             closeButton(side: nil, text: "Close\n All")
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -252,15 +263,14 @@ struct Market: View {
             }
         } else {
             DeleteItemSheet(
-                title: "Harvest Profits",
+                title: "Harvest Gains",
                 description:
-                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(formatToShortNumber((positionsVM.harvestPreviewData?.totalProfitUsd ?? "0"))) profit. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
+                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(formatToShortNumber((positionsVM.harvestPreviewData?.totalProfitUsd ?? "0"))) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
                 actionButtonName: "Confirm"
             ) {
                 positionsVM.postHarvestProfits {
                     vm.showHarvestInfo = false
                     vm.timeMachineAnimation = false
-                    print("⚠️ Post Harvest Profits Refresh")
                     positionsVM.refreshPositions(forceRefresh: true)
                     userVM.getUserWallet(forceRefresh: true)
                 }
@@ -274,9 +284,8 @@ extension Market {
 
     // Action Button Logic - Short
     private func createShortOrder() {
-        vm.createOrder(side: "SHORT", orderVM: orderVM) {
+        vm.createOrder(side: "REINFORCE", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
-            print("⚠️ Create Short Order Refresh")
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
                 mode: "MARKET",
@@ -287,9 +296,8 @@ extension Market {
 
     // Action Button Logic - Long
     private func createLongOrder() {
-        vm.createOrder(side: "LONG", orderVM: orderVM) {
+        vm.createOrder(side: "ATTACK", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
-            print("⚠️ Create Long Order Refresh")
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
                 mode: "MARKET",
@@ -418,10 +426,22 @@ extension Market {
             return (
                 title: "Insufficient Funds",
                 description:
-                    "Insufficient USD balance to open this position. You have \(currentUSD) USD.",
-                buttonTitle: "Deposit USD",
+                    "Insufficient balance to open this position. You have $\(currentUSD).",
+                buttonTitle: "Top Up",
                 action: {
                     onOpenTerminal()
+                }
+            )
+
+        case .keyboardRequired:
+            return (
+                title: "Keyboard Required",
+                description:
+                    "You need to equip a Keyboard to the Crypto slot to open a trade.",
+                buttonTitle: "Go to Activity",
+                action: {
+                    router.selectedBottomTab = .activity
+                    router.activeTab = .activity
                 }
             )
 
@@ -441,7 +461,7 @@ extension Market {
     Market()
         .environmentObject(UserViewModel())
         .environment(OrderViewModel())
-        .environmentObject(BinanceViewModel())
+        .environmentObject(MarketViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())

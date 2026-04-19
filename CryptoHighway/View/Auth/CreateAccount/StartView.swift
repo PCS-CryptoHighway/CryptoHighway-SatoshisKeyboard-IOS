@@ -16,7 +16,8 @@ struct StartView: View {
     @State private var isFailed: Bool = false
     @State private var showTermsOfUse: Bool = false
     @State private var showPrivacyPolicy: Bool = false
-    
+    @State private var isOldEnough: Bool = true
+
     var body: some View {
         ZStack(alignment: .top){
             VStack(spacing: 0){
@@ -59,14 +60,45 @@ struct StartView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.8))
                     .padding(.top, normalizeHeight(16))
                     .multilineTextAlignment(.center)
-                
-                CustomButton(title: "Start", bgColor: .brand, textColor: .brandTunes950) {
+
+                // Age Gate — 17+ yaş doğrulaması
+                VStack(spacing: normalizeHeight(6)) {
+                    Text("Date of Birth")
+                        .font(.dmSans(normalize(12), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+
+                    DatePicker(
+                        "",
+                        selection: $router.birthDate,
+                        in: ...Date(),
+                        displayedComponents: .date
+                    )
+                    .datePickerStyle(.compact)
+                    .labelsHidden()
+                    .colorScheme(.dark)
+                    .onChange(of: router.birthDate) { _, newDate in
+                        let age = Calendar.current.dateComponents([.year], from: newDate, to: Date()).year ?? 0
+                        isOldEnough = age >= 17
+                    }
+
+                    if !isOldEnough {
+                        Text("You must be at least 17 years old to use this app.")
+                            .font(.dmSans(normalize(11), weight: .medium))
+                            .foregroundStyle(.red.opacity(0.8))
+                            .multilineTextAlignment(.center)
+                    }
+                }
+                .padding(.top, normalizeHeight(16))
+
+                CustomButton(title: "Start", bgColor: isOldEnough ? .brand : .gray, textColor: .brandTunes950) {
+                    guard isOldEnough else { return }
                     if router.isOAuthFlow {
                         authVM.createAuthUser(
                             platform: "IOS",
                             avatarUrl: router.selectedAvatarUrl,
                             username: router.createUsername,
-                            name: router.createName
+                            name: router.createName,
+                            birthDate: router.birthDate
                         ) {
                             let email = router.createEmail.lowercased()
                             SessionManager.shared.markEmailAsVerified(
@@ -75,7 +107,7 @@ struct StartView: View {
                             SessionManager.shared.completeSignupFlow()
                             requestNotificationPermissionThenRegisterDevice()
                         } onError: { msg in
-                            print("createAuthUserFailed: ", msg)
+                            // createAuthUser failed
                         }
                     } else {
                         authVM.signUp(
@@ -86,7 +118,8 @@ struct StartView: View {
                                 platform: "IOS",
                                 avatarUrl: router.selectedAvatarUrl,
                                 username: router.createUsername,
-                                name: router.createName
+                                name: router.createName,
+                                birthDate: router.birthDate
                             ) {
                                 let email = router.createEmail.lowercased()
                                 SessionManager.shared.markEmailAsVerified(
@@ -95,7 +128,7 @@ struct StartView: View {
                                 SessionManager.shared.completeSignupFlow()
                                 requestNotificationPermissionThenRegisterDevice()
                             } onError: { msg in
-                                print("createAuthUserFailed: ", msg)
+                                // createAuthUser failed
                             }
                         }
                     }
@@ -182,7 +215,7 @@ struct StartView: View {
                 granted,
                 error in
                 if let error = error {
-                    print("Notification permission error: \(error)")
+                    // Notification permission error
                 }
                 if granted {
                     DispatchQueue.main.async {

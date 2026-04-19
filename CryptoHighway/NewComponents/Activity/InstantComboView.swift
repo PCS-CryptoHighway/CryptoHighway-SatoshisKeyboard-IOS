@@ -39,6 +39,20 @@ struct InstantComboView: View {
                 .foregroundStyle(Color(hex: "00917D"))
                 .frame(maxHeight: normalizeHeight(104))
         )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            lfaStore.sendNormal()
+            hapticFeedback()
+            triggerPump()
+        }
+        .gesture(
+            DragGesture(minimumDistance: 30)
+                .onEnded { _ in
+                    lfaStore.sendDash()
+                    hapticFeedback()
+                    triggerPump()
+                }
+        )
         .onChange(of: lfaStore.slashTrigger) { _, _ in
             triggerPump()
         }
@@ -76,7 +90,7 @@ struct InstantComboView: View {
 
     private var comboCounter: some View {
         HStack(alignment: .bottom, spacing: normalize(3)) {
-            Text("\(lfaStore.combo)X")
+            Text("\(lfaStore.displayCombo)X")
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(.colorTextDark)
             Text("LFA")

@@ -1,0 +1,411 @@
+//
+//  RefinementViewModel.swift
+//  CryptoHighway
+//
+//  Quantum Forge state management
+//
+
+import Foundation
+import Combine
+
+@MainActor
+final class RefinementViewModel: ObservableObject {
+
+    // MARK: - Item Selection
+
+    @Published var refinableItems: [UserItem] = []
+    @Published var selectedItem: UserItem? = nil
+    @Published var preview: RefinementPreviewResponse? = nil
+
+    // MARK: - Sacrifice
+
+    @Published var sacrificeCandidates: [UserItem] = []
+    @Published var selectedSacrifice: UserItem? = nil
+    @Published var useCopyScroll: Bool = false
+
+    // MARK: - Scrolls
+
+    @Published var copyScrollCount: Int = 0
+    @Published var boostScrollCount: Int = 0
+    @Published var boostScrollsUsed: Int = 0
+
+    // MARK: - RefineMaster
+
+    @Published var hasRefineMaster: Bool = false
+    @Published var refineMasterLevel: Int = 0
+    @Published var refineMasterRequired: Int = 0
+    @Published var refineMasterSufficient: Bool = false
+
+    // MARK: - UI State
+
+    @Published var isLoading: Bool = false
+    @Published var isForging: Bool = false
+    @Published var forgeResult: RefinementResultResponse? = nil
+    @Published var errorMessage: String? = nil
+
+    // MARK: - Computed
+
+    var effectiveChance: Double {
+        guard let preview else { return 0 }
+        var chance = preview.baseChance
+        // Equal level bonus
+        if let sacrifice = selectedSacrifice, let item = selectedItem,
+           sacrifice.level == item.level {
+            chance += 50.0
+        }
+        // Boost scrolls
+        chance += Double(boostScrollsUsed) * 5.0
+        return min(chance, 100.0)
+    }
+
+    var hasEqualLevelBonus: Bool {
+        guard let sacrifice = selectedSacrifice, let item = selectedItem else { return false }
+        return sacrifice.level == item.level
+    }
+
+    var canForge: Bool {
+        guard preview != nil, !isForging else { return false }
+        // Need sacrifice or copy scroll
+        if useCopyScroll {
+            return copyScrollCount > 0
+        }
+        return selectedSacrifice != nil
+    }
+
+    var isCopyScrollAllowed: Bool {
+        preview?.copyScrollAllowed ?? false
+    }
+
+    var isRefineMasterExempt: Bool {
+        selectedItem?.itemCode == "REFINE_MASTER"
+    }
+
+    // MARK: - Private
+
+    private var cancellables = Set<AnyCancellable>()
+
+    // MARK: - Load Refinable Items
+
+    func loadRefinableItems() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        isLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<[UserItem], Error> in
+                // Try refinement endpoint first, fallback to user items
+                RefinementService.shared.getRefinableItems(userId: userId, bearerToken: token)
+                    .map { $0.data }
+                    .mapError { $0 as Error }
+                    .catch { _ -> AnyPublisher<[UserItem], Error> in
+                        // Fallback: load all user items
+                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                            .map { $0.data }
+                            .mapError { $0 as Error }
+                            .eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isLoading = false
+                if case .failure(let error) = completion {
+                    self?.errorMessage = ErrorMapper.toAppError(error).localizedMessage
+                }
+            } receiveValue: { [weak self] items in
+                self?.refinableItems = items
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Select Item & Load Preview
+
+    func selectItem(_ item: UserItem) {
+        selectedItem = item
+        selectedSacrifice = nil
+        useCopyScroll = false
+        boostScrollsUsed = 0
+        forgeResult = nil
+        errorMessage = nil
+        loadPreview(userItemId: item.id)
+        loadSacrificeCandidates(userItemId: item.id)
+        loadScrollInventory()
+    }
+
+    private func loadPreview(userItemId: String) {
+        isLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                RefinementService.shared.getPreview(userItemId: userItemId, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isLoading = false
+                if case .failure(let error) = completion {
+                    // Fallback: generate preview from backend formulas
+                    self?.generateLocalPreview()
+                }
+            } receiveValue: { [weak self] response in
+                self?.preview = response
+                self?.refineMasterRequired = response.refineFireRequired
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Generate a local preview using backend-matching formulas
+    private func generateLocalPreview() {
+        guard let item = selectedItem else { return }
+        let currentLevel = item.level
+        let nextLevel = currentLevel + 1
+        let currentInfo = TierDisplayInfo.from(internalLevel: currentLevel)
+        let nextInfo = TierDisplayInfo.from(internalLevel: nextLevel)
+        let targetLevel = nextLevel
+
+        // P1X Cost: targetLevel × 1,000,000,000
+        let p1xCost = Double(targetLevel) * 1_000_000_000
+
+        // GOLD Cost: targetLevel
+        let goldCost = targetLevel
+
+        // Base Chance (matches backend):
+        // Standard (0-9): 100% always success
+        // Level 10+: 99 - (distFromParagon - 1) × 0.0748
+        // Level 1000+: fixed 25%
+        let baseChance: Double = {
+            if currentLevel < TierConstants.standardMax {
+                return 100.0
+            }
+            let distFromParagon = currentLevel - TierConstants.standardMax + 1
+            if distFromParagon >= 1000 {
+                return 25.0
+            }
+            return max(99.0 - Double(distFromParagon - 1) * 0.0748, 25.0)
+        }()
+
+        // Sacrifice required from Paragon onwards
+        let requiresSacrifice = currentLevel >= TierConstants.standardMax
+        // Copy scroll only for Standard range
+        let copyScrollAllowed = currentLevel < TierConstants.standardMax
+        // RefineFire required from Ancient onwards
+        let refineFireRequired = currentLevel >= TierConstants.paragonMax ? targetLevel : 0
+
+        let preview = RefinementPreviewResponse(
+            currentLevel: currentLevel,
+            nextLevel: nextLevel,
+            currentTier: currentInfo.tier.rawValue,
+            nextTier: nextInfo.tier.rawValue,
+            currentDisplayLevel: currentInfo.displayLevel ?? 0,
+            nextDisplayLevel: nextInfo.displayLevel ?? 0,
+            baseChance: baseChance,
+            p1xCost: p1xCost,
+            goldCost: goldCost,
+            requiresSacrifice: requiresSacrifice,
+            copyScrollAllowed: copyScrollAllowed,
+            refineFireRequired: refineFireRequired,
+            minSacrificeLevel: currentLevel,
+            minSacrificeTier: currentInfo.tier.rawValue
+        )
+
+        self.preview = preview
+        self.refineMasterRequired = refineFireRequired
+    }
+
+    // MARK: - Load Sacrifice Candidates
+
+    private func loadSacrificeCandidates(userItemId: String) {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { [weak self] token -> AnyPublisher<[UserItem], Error> in
+                RefinementService.shared.getSacrificeCandidates(userItemId: userItemId, bearerToken: token)
+                    .map { $0.data }
+                    .mapError { $0 as Error }
+                    .catch { _ -> AnyPublisher<[UserItem], Error> in
+                        // Fallback: same-type non-consumable items excluding the selected one
+                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                            .map { response in
+                                let selectedCode = self?.selectedItem?.itemCode
+                                return response.data.filter { item in
+                                    !item.consumable && item.itemCode == selectedCode && item.id != userItemId
+                                }
+                            }
+                            .mapError { $0 as Error }
+                            .eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] items in
+                self?.sacrificeCandidates = items
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Load Scroll Inventory
+
+    private func loadScrollInventory() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<ScrollInventoryResponse, Error> in
+                RefinementService.shared.getScrollInventory(userId: userId, bearerToken: token)
+                    .mapError { $0 as Error }
+                    .catch { _ -> AnyPublisher<ScrollInventoryResponse, Error> in
+                        // Fallback: count scroll items from user inventory (flexible matching)
+                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                            .map { response in
+                                let copyCount = response.data.filter { item in
+                                    let code = item.itemCode.lowercased()
+                                    let name = item.name.lowercased()
+                                    return (code.contains("copy") || name.contains("copy")) &&
+                                           (code.contains("scroll") || name.contains("scroll"))
+                                }.map(\.availableQuantity).reduce(0, +)
+                                let boostCount = response.data.filter { item in
+                                    let code = item.itemCode.lowercased()
+                                    let name = item.name.lowercased()
+                                    return (code.contains("boost") || name.contains("boost")) &&
+                                           (code.contains("scroll") || name.contains("scroll"))
+                                }.map(\.availableQuantity).reduce(0, +)
+                                return ScrollInventoryResponse(copyScrolls: copyCount, boostScrolls: boostCount)
+                            }
+                            .mapError { $0 as Error }
+                            .eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] response in
+                self?.copyScrollCount = response.copyScrolls
+                self?.boostScrollCount = response.boostScrolls
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Toggle Copy Scroll
+
+    func toggleCopyScroll() {
+        guard isCopyScrollAllowed else { return }
+        useCopyScroll.toggle()
+        if useCopyScroll {
+            selectedSacrifice = nil
+        }
+    }
+
+    // MARK: - Boost Scrolls +/-
+
+    func incrementBoost() {
+        guard boostScrollsUsed < 5, boostScrollsUsed < boostScrollCount else { return }
+        boostScrollsUsed += 1
+    }
+
+    func decrementBoost() {
+        guard boostScrollsUsed > 0 else { return }
+        boostScrollsUsed -= 1
+    }
+
+    // MARK: - FORGE
+
+    func forge() {
+        guard let item = selectedItem, !isForging else { return }
+
+        let body = RefinementRequest(
+            userItemId: item.id,
+            sacrificeUserItemId: useCopyScroll ? nil : selectedSacrifice?.id,
+            useCopyScroll: useCopyScroll,
+            boostItemCount: boostScrollsUsed
+        )
+
+        isForging = true
+        forgeResult = nil
+        errorMessage = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                RefinementService.shared.refine(body: body, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                self.isForging = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = self.mapRefinementError(appError)
+                    // Trigger fail animation
+                    self.forgeResult = RefinementResultResponse(
+                        success: false,
+                        newLevel: self.selectedItem?.level ?? 0,
+                        tier: self.selectedItem?.tierInfo.tier.rawValue ?? "STANDARD",
+                        displayLevel: 0,
+                        costPaid: RefinementCost(p1xAmount: 0, goldAmount: 0),
+                        message: self.errorMessage ?? "Failed",
+                        boostItemsUsed: 0,
+                        effectiveChance: 0,
+                        equalLevelBonus: false
+                    )
+                }
+            } receiveValue: { [weak self] result in
+                self?.forgeResult = result
+                if result.success {
+                    // Refresh items after successful forge
+                    self?.loadRefinableItems()
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Reset after animation
+
+    func resetForgeState() {
+        if let result = forgeResult, result.success, let item = selectedItem {
+            // Update selected item to reflect new level
+            let updatedItem = refinableItems.first { $0.id == item.id }
+            if let updatedItem {
+                selectItem(updatedItem)
+            } else {
+                selectedItem = nil
+                preview = nil
+            }
+        }
+        forgeResult = nil
+        errorMessage = nil
+        selectedSacrifice = nil
+        useCopyScroll = false
+        boostScrollsUsed = 0
+    }
+
+    // MARK: - Error Mapping (FAZ 8)
+
+    private func mapRefinementError(_ error: AppError) -> String {
+        switch error.code {
+        case .insufficientGold:
+            return "Not enough Gold - Buy from SilkRoad"
+        default:
+            break
+        }
+
+        // Check raw key for backend-specific messages
+        let key = error.key.lowercased()
+        if key.contains("already_max_level") {
+            return "This item is already PRIMAL ANCIENT (Maximum level)"
+        } else if key.contains("refine_fire") || key.contains("refinemaster") {
+            return "RefineMaster level insufficient (+\(refineMasterRequired) required)"
+        } else if key.contains("insufficient_item") || key.contains("sacrifice") {
+            return "Sacrifice item insufficient"
+        } else if key.contains("copy_scroll") {
+            return "Copy Scroll only works for Standard (+0 to +9)"
+        } else if key.contains("boost_scroll") {
+            return "Not enough Boost Scrolls"
+        } else if key.contains("not_refineable") {
+            return "This item cannot be refined"
+        }
+
+        return error.localizedMessage
+    }
+}

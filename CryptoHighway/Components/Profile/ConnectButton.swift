@@ -15,7 +15,7 @@ struct ConnectButton: View {
            //coin action
             action()
         } label: {
-            Text("Connect")
+            Text("View")
                 .font(.dmSans(normalize(12), weight: .bold))
                 .foregroundStyle(.colorBackgroundDark)
                 .padding(.vertical, normalizeHeight(2.5))

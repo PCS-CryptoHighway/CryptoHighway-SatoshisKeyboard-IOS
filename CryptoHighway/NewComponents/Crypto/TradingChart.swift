@@ -21,7 +21,6 @@ struct TradingChart: UIViewRepresentable {
     let candles: [Candle]
     let symbol: String
     let interval: String
-    let isLineChart: Bool
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -47,7 +46,6 @@ struct TradingChart: UIViewRepresentable {
         chart.clearWebViewBackground()
         chart.loadDelegate = context.coordinator
         context.coordinator.pendingCandles = candles
-        context.coordinator.pendingIsLine = isLineChart
         context.coordinator.currentInterval = interval
 
         return chart
@@ -59,12 +57,6 @@ struct TradingChart: UIViewRepresentable {
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
-            coordinator.pendingIsLine = isLineChart
-            return
-        }
-
-        if isLineChart != coordinator.currentIsLine {
-            coordinator.switchSeries(on: uiView, isLine: isLineChart, candles: candles)
             return
         }
 
@@ -85,14 +77,7 @@ struct TradingChart: UIViewRepresentable {
     }
 
     class Coordinator: LightweightChartsDelegate {
-        enum ActiveSeries {
-            case candle(CandlestickSeries)
-            case area(AreaSeries)
-        }
-
-        var activeSeries: ActiveSeries?
-        var currentIsLine: Bool = false
-        var pendingIsLine: Bool = false
+        var series: AreaSeries?
         var isLoaded = false
         var pendingCandles: [Candle] = []
         var lastCount: Int = 0
@@ -105,82 +90,37 @@ struct TradingChart: UIViewRepresentable {
         func lightweightChartsDidLoad(_ lightweightCharts: LightweightCharts) {
             isLoaded = true
             chartRef = lightweightCharts
-            addSeries(on: lightweightCharts, isLine: pendingIsLine)
+
+            series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
+                topColor: "rgba(51, 255, 235, 0.3)",
+                bottomColor: "rgba(51, 255, 235, 0.0)",
+                lineColor: "#33FFEB",
+                lineWidth: .two
+            ))
+
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
             lastCandle = pendingCandles.last
         }
 
-        func addSeries(on chart: LightweightCharts, isLine: Bool) {
-            if isLine {
-                let series = chart.addAreaSeries(options: AreaSeriesOptions(
-                    topColor: "rgba(51, 255, 235, 0.3)",
-                    bottomColor: "rgba(51, 255, 235, 0.0)",
-                    lineColor: "#33FFEB",
-                    lineWidth: .two
-                ))
-                activeSeries = .area(series)
-            } else {
-                let series = chart.addCandlestickSeries(options: CandlestickSeriesOptions(
-                    upColor: "#4CAF50",
-                    downColor: "#F44336",
-                    borderVisible: false,
-                    wickUpColor: "#4CAF50",
-                    wickDownColor: "#F44336"
-                ))
-                activeSeries = .candle(series)
-            }
-            currentIsLine = isLine
-        }
-
-        func switchSeries(on chart: LightweightCharts, isLine: Bool, candles: [Candle]) {
-            switch activeSeries {
-            case .candle(let s): chart.removeSeries(seriesApi: s)
-            case .area(let s):   chart.removeSeries(seriesApi: s)
-            case nil: break
-            }
-            activeSeries = nil
-            addSeries(on: chart, isLine: isLine)
-            setData(candles: candles)
-            lastCount = candles.count
-            lastCandle = candles.last
-        }
-
         func setData(candles: [Candle]) {
-            switch activeSeries {
-            case .candle(let s):
-                s.setData(data: candles.map {
-                    CandlestickData(time: .utc(timestamp: $0.openTime + tzOffset), open: $0.open, high: $0.high, low: $0.low, close: $0.close)
-                })
-            case .area(let s):
-                s.setData(data: candles.map {
-                    AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
-                })
-            case nil: break
-            }
+            series?.setData(data: candles.map {
+                AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
+            })
             if currentInterval == "ALL" {
                 chartRef?.timeScale().fitContent()
             }
         }
 
         func updateLast(candle: Candle) {
-            switch activeSeries {
-            case .candle(let s):
-                s.update(bar: CandlestickData(
-                    time: .utc(timestamp: candle.openTime + tzOffset),
-                    open: candle.open, high: candle.high, low: candle.low, close: candle.close
-                ))
-            case .area(let s):
-                s.update(bar: AreaData(
-                    time: .utc(timestamp: candle.openTime + tzOffset),
-                    value: candle.close
-                ))
-            case nil: break
-            }
+            series?.update(bar: AreaData(
+                time: .utc(timestamp: candle.openTime + tzOffset),
+                value: candle.close
+            ))
         }
 
         func lightweightCharts(_ lightweightCharts: LightweightCharts, didFailLoadWithError error: Error) {
-            print("TradingChart load error: \(error)")
+            // TradingChart load error
         }
     }
 }

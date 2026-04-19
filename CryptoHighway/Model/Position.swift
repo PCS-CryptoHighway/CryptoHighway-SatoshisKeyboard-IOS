@@ -13,7 +13,7 @@ struct Position: Decodable, Identifiable {
     let userId: String
     let symbol: String
     let side: String
-    let leverage: Int
+    let leverage: Int?
     let fee: Int
     let entryPrice: String
     let sizeUsd: String

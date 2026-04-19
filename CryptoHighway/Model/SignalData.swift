@@ -31,6 +31,6 @@ struct SignalData: Decodable, Identifiable {
         let id: String
         let symbol: String
         let percentage: Double
-        let signalId: String
+        let missionId: String
     }
 }

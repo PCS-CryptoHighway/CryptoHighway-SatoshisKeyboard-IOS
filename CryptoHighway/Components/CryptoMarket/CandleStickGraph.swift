@@ -6,9 +6,8 @@ import SwiftUI
 struct PriceLineChart: View {
     let symbol: String
     let interval: String
-    let backfillLimit: Int
 
-    @EnvironmentObject private var binanceVM: BinanceViewModel
+    @EnvironmentObject private var marketVM: MarketViewModel
 
     // Domain kontrolü
     @State private var domainStart: Date = Date().addingTimeInterval(-15)
@@ -26,7 +25,7 @@ struct PriceLineChart: View {
 
     var body: some View {
         // -- Basit sabitler: type-check rahatlatır
-        let items: [Candle] = binanceVM.candles
+        let items: [Candle] = marketVM.candles
         let closes: [Double] = items.map(\.close)
         let yMin: Double = (closes.min() ?? 0)
         let yMax: Double = (closes.max() ?? 1)
@@ -109,7 +108,7 @@ struct PriceLineChart: View {
                         isLiveFollowing: $isLiveFollowing,
                         lastDragX: $lastDragX,
                         items: items,
-                        dataBounds: binanceVM.candlesBounds,
+                        dataBounds: marketVM.candlesBounds,
                         interval: interval,
                         onAnnotationPositionChange: { pos in self.annPos = pos }
                     )
@@ -131,7 +130,7 @@ struct PriceLineChart: View {
                     }
                 }
                 .frame(width: normalizeWidth(360), height: normalizeHeight(260))
-                .onChange(of: binanceVM.candles.count) { _, _ in
+                .onChange(of: marketVM.candles.count) { _, _ in
                     guard isLiveFollowing, let last = items.last?.day else {
                         return
                     }
@@ -140,22 +139,21 @@ struct PriceLineChart: View {
                         -defaultWindowSeconds(for: interval)
                     )
                 }
-                .task(id: "\(symbol)|\(interval)|\(backfillLimit)") {
+                .task(id: "\(symbol)|\(interval)") {
                     // reset
                     hoveredIndex = nil
                     isInspecting = false
                     isLiveFollowing = true
 
-                    binanceVM.start(
+                    marketVM.start(
                         symbol: symbol,
-                        interval: interval,
-                        backfillLimit: backfillLimit
+                        interval: interval
                     )
 
                     domainEnd = latest
                     domainStart = initialStart
                 }
-                //                .onDisappear { binanceVM.stop() }
+                //                .onDisappear { marketVM.stop() }
             }
         }
     }
@@ -522,20 +520,16 @@ private func fixedTicks(start: Date, end: Date, count: Int = 6) -> [Date] {
 
 private func defaultWindowSeconds(for interval: String) -> TimeInterval {
     switch interval {
-    case "1s": return 15
-    case "1m": return 30 * 60
-    case "3m": return 90 * 60
-    case "5m": return 150 * 60
-    case "30m": return 15 * 60 * 60
-    case "1h": return 2 * 24 * 60 * 60
-    case "2h": return 4 * 24 * 60 * 60
-    case "6h": return 12 * 24 * 60 * 60
-    case "8h": return 16 * 24 * 60 * 60
-    case "12h": return 24 * 24 * 60 * 60
-    case "3d": return 3 * 24 * 24 * 60 * 60
-    case "1w": return 4 * 24 * 24 * 60 * 60
-    case "1M": return 16 * 24 * 24 * 60 * 60
-    default: return 5 * 60
+    case "1s": return 10 * 60                   // 10 dakika
+    case "1m": return 2 * 60 * 60               // 2 saat
+    case "1h": return 7 * 24 * 60 * 60          // 7 gün
+    case "1D": return 24 * 60 * 60              // 1 gün
+    case "7D": return 7 * 24 * 60 * 60          // 7 gün
+    case "1M": return 30 * 24 * 60 * 60         // 30 gün
+    case "3M": return 90 * 24 * 60 * 60         // 90 gün
+    case "1Y": return 365 * 24 * 60 * 60        // 1 yıl
+    case "ALL": return 5 * 365 * 24 * 60 * 60   // 5 yıl
+    default: return 24 * 60 * 60
     }
 }
 
@@ -575,7 +569,7 @@ private func labelFormat(for interval: String) -> Date.FormatStyle {
     }
 }
 
-extension BinanceViewModel {
+extension MarketViewModel {
     fileprivate var candlesBounds: ClosedRange<Date>? {
         guard let f = candles.first?.day, let l = candles.last?.day, f <= l
         else { return nil }
@@ -586,7 +580,7 @@ extension BinanceViewModel {
 // MARK: - Preview
 
 #Preview {
-    PriceLineChart(symbol: "BTCUSDT", interval: "1h", backfillLimit: 100)
-        .environmentObject(BinanceViewModel())
+    PriceLineChart(symbol: "BTCUSDT", interval: "1D")
+        .environmentObject(MarketViewModel())
         .preferredColorScheme(.dark)
 }

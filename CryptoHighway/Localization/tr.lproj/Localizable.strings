@@ -131,9 +131,9 @@
 "Close\n All" = "Kapat\n Tümü";
 "Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
 "Action" = "Aksiyon";
-"Leveraged Trading Warning" = "Kaldıraçlı İşlem Uyarısı";
+"Leveraged Trading Warning" = "Güç Çarpanı Uyarısı";
 "You are acting outside the analysis on the Signal page" = "Signal sayfasındaki analizler dışında hareket ediyorsunuz";
-"This is a gaming experience, not the real stock market" = "Bu bir oyun deneyimidir, gerçek borsa değildir";
+"This is a gaming experience, not the real stock market" = "Bu bir oyun deneyimidir, simüle edilmiş marketler içerir";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 "Don't show again for 30 days" = "30 gün boyunca tekrar gösterme";
 
@@ -279,7 +279,7 @@
 
 //Onboarding View
 "Welcome to" = "Hoşgeldiniz";
-"Ready to explore the world of investing through simulation?" = "Simülasyon yoluyla yatırım dünyasını keşfetmeye hazır mısınız?";
+"Ready to test your strategy skills?" = "Strateji yeteneklerini test etmeye hazır mısın?";
 "Get Started" = "Başlayın";
 
 //Error Messages - Firebase Auth

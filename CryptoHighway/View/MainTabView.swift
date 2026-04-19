@@ -34,6 +34,7 @@ struct MainTabView: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var showSidebar = false
     @State private var showToast: Bool = false
@@ -64,14 +65,35 @@ struct MainTabView: View {
     }
 
     @State private var selectedTab: BottomTab = .main
+    @State private var lastTabTapTime: Date = .distantPast
+    @State private var lastTappedTab: BottomTab? = nil
 
     private var tabBinding: Binding<BottomTab> {
         Binding(
             get: { selectedTab },
             set: { newTab in
                 hapticFeedback()
+                let now = Date()
+                let isDoubleTap = (newTab == lastTappedTab) && (now.timeIntervalSince(lastTabTapTime) < 0.4)
+                lastTabTapTime = now
+                lastTappedTab = newTab
+
+                let isAtRoot: Bool = {
+                    switch newTab {
+                    case .activity: return router.activityPath.isEmpty
+                    case .main: return router.mainPath.isEmpty
+                    case .pro: return router.proPath.isEmpty
+                    }
+                }()
+
                 if newTab == selectedTab {
-                    router.popToRoot()
+                    if isDoubleTap || isAtRoot {
+                        // Double-tap or already at root+top → go to depth screen
+                        navigateToDepthScreen(for: newTab)
+                    } else {
+                        // Same tab, scroll to top + refresh
+                        router.popToRoot()
+                    }
                 } else {
                     selectedTab = newTab
                     router.activeTab = newTab
@@ -80,6 +102,18 @@ struct MainTabView: View {
                 }
             }
         )
+    }
+
+    /// Double-tap depth navigation
+    private func navigateToDepthScreen(for tab: BottomTab) {
+        switch tab {
+        case .activity:
+            router.pushLFA()
+        case .main:
+            router.selectedTerminalTab = .signal
+        case .pro:
+            break // Pro = CryptoMarket, already there
+        }
     }
 
     var body: some View {
@@ -113,9 +147,9 @@ struct MainTabView: View {
                 }
                 .tag(BottomTab.main)
 
-                // MARK: - PRO
+                // MARK: - PRO (CryptoMarket)
                 NavigationStack(path: $router.proPath) {
-                    ProView()
+                    CryptoView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
@@ -129,6 +163,44 @@ struct MainTabView: View {
             }
             .tint(.brandTunes400)
             .environment(\.openSidebar, { showSidebar = true })
+            .gesture(
+                DragGesture(minimumDistance: 50, coordinateSpace: .global)
+                    .onEnded { value in
+                        let horizontal = value.translation.width
+                        guard abs(horizontal) > abs(value.translation.height) else { return }
+
+                        if horizontal < -50 {
+                            // Swipe left → next tab
+                            switch selectedTab {
+                            case .activity:
+                                selectedTab = .main
+                                router.activeTab = .main
+                                router.selectedBottomTab = .main
+                            case .main:
+                                selectedTab = .pro
+                                router.activeTab = .pro
+                                router.selectedBottomTab = .pro
+                            case .pro:
+                                router.pushProfile(context: .cryptoMarket)
+                            }
+                        } else if horizontal > 50 {
+                            // Swipe right → previous tab
+                            switch selectedTab {
+                            case .pro:
+                                selectedTab = .main
+                                router.activeTab = .main
+                                router.selectedBottomTab = .main
+                            case .main:
+                                selectedTab = .activity
+                                router.activeTab = .activity
+                                router.selectedBottomTab = .activity
+                            case .activity:
+                                showSidebar = true
+                            }
+                        }
+                        hapticFeedback()
+                    }
+            )
 
             // MARK: - Side Menu
             SideMenuView(isShowing: $showSidebar)
@@ -175,6 +247,12 @@ struct MainTabView: View {
         .onAppear {
             configureTabBarAppearance()
             notificationsVM.requestPermissionAndRegister()
+        }
+        .overlay {
+            if disclaimerVM.showFirstLaunchModal {
+                DisclaimerModal()
+                    .transition(.opacity)
+            }
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)

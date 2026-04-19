@@ -13,33 +13,25 @@ struct InventoryPageItem: View {
     var quantity: Int
     var title: String
     var description: String
+    var tierInfo: TierDisplayInfo?
     var body: some View {
         HStack {
-            KFImage(URL(string: imageName))
-                .placeholder {
-                    ProgressView()
-                        .frame(
-                            width: normalizeWidth(30),
-                            height: normalizeWidth(30)
-                        )
-                }
-                .onFailure { _ in
-                    //
-                }
-                .cacheMemoryOnly()
-                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-                .resizable()
-                .scaledToFit()  // Resmin daireye tam oturması için
-                .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(4))
-                        .foregroundStyle(.colorSurfaceDark)
-                )
+            TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small) {
+                KFImage(URL(string: imageName))
+                    .placeholder {
+                        ProgressView()
+                    }
+                    .onFailure { _ in }
+                    .cacheMemoryOnly()
+                    .fade(duration: 0.25)
+                    .resizable()
+                    .scaledToFit()
+            }
 
             VStack(alignment: .leading) {
                 Text("\(title) x\(quantity)")
                     .font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(tierInfo?.tier.nameColor ?? .colorTextDark)
 
                 Text(description)
                     .font(.dmSans(normalize(12), weight: .regular))

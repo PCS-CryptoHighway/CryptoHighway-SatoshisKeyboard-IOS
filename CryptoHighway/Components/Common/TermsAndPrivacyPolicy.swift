@@ -58,11 +58,7 @@ struct TermsAndPrivacyPolicy: View {
 
 #Preview {
     TermsAndPrivacyPolicy(
-        termsAction: {
-            print("Terms tıklandı")
-        },
-        privacyAction: {
-            print("Privacy tıklandı")
-        }
+        termsAction: { },
+        privacyAction: { }
     )
 }

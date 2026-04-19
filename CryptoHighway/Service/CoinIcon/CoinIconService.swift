@@ -5,6 +5,7 @@
 
 import Foundation
 
+/// Icons are used for in-game display purposes only (game asset visuals).
 struct CoinIconService {
     private static let base = "https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons@master/32/color"
 

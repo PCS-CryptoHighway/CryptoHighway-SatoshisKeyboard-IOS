@@ -98,5 +98,13 @@ struct CaravanSection: View {
                 .scrollClipDisabled()
             }
         }
+
+        // IAP Disclaimer
+        Text("All purchases are for virtual content only and carry no real-world monetary value.")
+            .font(.dmSans(normalize(9), weight: .medium))
+            .foregroundStyle(.colorTextDark.opacity(0.3))
+            .multilineTextAlignment(.center)
+            .padding(.top, normalizeHeight(8))
+            .padding(.horizontal, normalizeWidth(16))
     }
 }

@@ -1,26 +1,33 @@
 import Foundation
+import Combine
 
 @MainActor
 final class CoinInfoViewModel: ObservableObject {
     @Published var description: String? = nil
     @Published var isLoading: Bool = false
 
-    private let service = CoinGeckoService()
+    private var cancellables = Set<AnyCancellable>()
 
     func load(symbol: String) {
         guard description == nil else { return }
         isLoading = true
-        service.fetchCoinId(symbol: symbol) { [weak self] coinId in
-            guard let coinId else {
-                Task { @MainActor in self?.isLoading = false }
-                return
+
+        let cleanSymbol = symbol
+            .replacingOccurrences(of: "USDT", with: "")
+            .replacingOccurrences(of: "USD", with: "")
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                MarketService.shared.getCoinInfo(symbol: cleanSymbol, bearerToken: token)
+                    .mapError { $0 as Error }
             }
-            self?.service.fetchDescription(coinId: coinId) { desc in
-                Task { @MainActor [weak self] in
-                    self?.description = desc
-                    self?.isLoading = false
-                }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isLoading = false
+            } receiveValue: { [weak self] response in
+                self?.description = response.data.description
             }
-        }
+            .store(in: &cancellables)
     }
 }

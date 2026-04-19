@@ -63,21 +63,20 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         didRegisterForRemoteNotificationsWithDeviceToken deviceToken: Data
     ) {
         Messaging.messaging().apnsToken = deviceToken
-        print("APNs token set on FirebaseMessaging")
     }
 
     func application(
         _ application: UIApplication,
         didFailToRegisterForRemoteNotificationsWithError error: Error
     ) {
-        print("Failed to register for remote notifications: \(error)")
+        // Failed to register for remote notifications
     }
 
     func messaging(
         _ messaging: Messaging,
         didReceiveRegistrationToken fcmToken: String?
     ) {
-        print("FCM Registration Token: \(fcmToken ?? "nil")")
+        // FCM token received
     }
 
     // Uygulama AÇIKKEN bildirim gelince burası çalışır
@@ -124,7 +123,7 @@ extension AppDelegate {
             do {
                 try Auth.auth().signOut()
             } catch {
-                print("First-launch signOut failed: \(error)")
+                // First-launch signOut failed
             }
         }
     }

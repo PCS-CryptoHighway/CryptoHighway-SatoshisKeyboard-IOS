@@ -20,7 +20,7 @@ final class OrdersRepository {
         static func make(status: String?, mode: String?) -> Self {
             OrdersCacheKey(
                 status: status ?? "ALL",
-                mode: mode ?? "CRYPTO_MARKET"
+                mode: mode ?? "MARKET"
             )
         }
     }
@@ -110,9 +110,9 @@ final class OrdersRepository {
 
     // Order oluşturulduğunda veya iptal edildiğinde cache'i invalidate et
     func invalidateOnMutation() {
-        invalidate(status: "PENDING", mode: "CRYPTO_MARKET")
-        invalidate(status: "FILLED", mode: "CRYPTO_MARKET")
-        invalidate(status: "CANCELLED", mode: "CRYPTO_MARKET")
+        invalidate(status: "PENDING", mode: "MARKET")
+        invalidate(status: "FILLED", mode: "MARKET")
+        invalidate(status: "CANCELLED", mode: "MARKET")
         invalidate(status: "PENDING", mode: "MARKET")
         invalidate(status: "FILLED", mode: "MARKET")
         invalidate(status: "CANCELLED", mode: "MARKET")

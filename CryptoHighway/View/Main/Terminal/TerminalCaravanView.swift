@@ -14,6 +14,7 @@ struct TerminalCaravanView: View {
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
 
     @State private var selectedSearchIndex: Int = 0
     @State private var searchText: String = ""
@@ -34,6 +35,8 @@ struct TerminalCaravanView: View {
     var body: some View {
         ZStack (alignment: .bottomTrailing) {
             VStack(spacing: 0){
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
                 if !showSearch {
                     CaravanSection()
 

@@ -10,7 +10,7 @@ final class MainFlowRouter: ObservableObject {
     @Published var activeTab: BottomTab = .main
     @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
-    @Published var selectedTerminalTab: TerminalTab = .crypto
+    @Published var selectedTerminalTab: TerminalTab = .store
 
     private var activePath: [Screen] {
         get {
@@ -39,7 +39,6 @@ final class MainFlowRouter: ObservableObject {
         case friends
         case settings
         case leaderBoard(context: PageContext)
-        case connectSolanaWallet
         case maintenance(title: String?, description: String?)
         case notifications
         case signal
@@ -54,9 +53,15 @@ final class MainFlowRouter: ObservableObject {
         case privacyPolicy
         case termsOfUse
         case terminalCaravan
-        case adminPanel
         case lfaPlay
+        case quantumForge
         case coinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil)
+        case purchase(tab: PurchaseTab = .subscriptions)
+        case lfaCoreSettings
+        case subscriptionStatus
+        case showcaseManagement
+        case userStats
+        case rewards
     }
 
     // MARK: - Navigation Actions
@@ -99,10 +104,6 @@ final class MainFlowRouter: ObservableObject {
 
     func pushLeaderBoard(context: PageContext) {
         activePath.append(.leaderBoard(context: context))
-    }
-
-    func pushConnectSolanaWallet() {
-        activePath.append(.connectSolanaWallet)
     }
 
     func pushMaintenance(title: String? = nil, description: String? = nil) {
@@ -165,8 +166,32 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.terminalCaravan)
     }
 
-    func pushAdminPanel() {
-        activePath.append(.adminPanel)
+    func pushQuantumForge() {
+        activePath.append(.quantumForge)
+    }
+
+    func pushPurchase(tab: PurchaseTab = .subscriptions) {
+        activePath.append(.purchase(tab: tab))
+    }
+
+    func pushLFACoreSettings() {
+        activePath.append(.lfaCoreSettings)
+    }
+
+    func pushSubscriptionStatus() {
+        activePath.append(.subscriptionStatus)
+    }
+
+    func pushShowcaseManagement() {
+        activePath.append(.showcaseManagement)
+    }
+
+    func pushUserStats() {
+        activePath.append(.userStats)
+    }
+
+    func pushRewards() {
+        activePath.append(.rewards)
     }
 
     func pushCoinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil) {
@@ -205,7 +230,6 @@ final class MainFlowRouter: ObservableObject {
             case .friends: Friends()
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
-            case .connectSolanaWallet: ConnectSolanaWallet()
             case .maintenance(let title, let description):
                 if let title, let description {
                     MaintenanceView(title: title, description: description)
@@ -213,8 +237,8 @@ final class MainFlowRouter: ObservableObject {
                     MaintenanceView()
                 }
             case .notifications: Notifications()
-            case .signal: Signal(onOpenMarket: { self.navigateToTerminal(.crypto) })
-            case .lfa: LFAModeSelectionView()
+            case .signal: Signal(onOpenMarket: {})
+            case .lfa: LFAPlayView()
             case .lfaPlay: LFAPlayView()
             case .oldTerminal: Terminal()
             case .history: HistoryView()
@@ -226,8 +250,14 @@ final class MainFlowRouter: ObservableObject {
             case .privacyPolicy: PrivacyPolicySheet()
             case .termsOfUse: TermsOfUseSheet()
             case .terminalCaravan: TerminalCaravanView()
-            case .adminPanel: AdminPanelView()
+            case .quantumForge: QuantumForgeView()
             case .coinDetail(let symbol, let pairId, let itemId): CoinDetailView(symbol: symbol, pairId: pairId, itemId: itemId)
+            case .purchase(let tab): PurchaseScreen(selectedTab: tab)
+            case .lfaCoreSettings: LFAGame()
+            case .subscriptionStatus: SubscriptionStatus()
+            case .showcaseManagement: ShowcaseManagement()
+            case .userStats: UserStats()
+            case .rewards: RewardsView()
             }
         }
         .navigationBarBackButtonHidden()

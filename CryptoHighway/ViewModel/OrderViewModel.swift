@@ -51,7 +51,6 @@ final class OrderViewModel {
         mode: String,
         marginUsd: String,
         price: String? = nil,
-        leverage: Int,
         onSuccess: (() -> Void)? = nil
     ) {
         createError = nil
@@ -65,9 +64,8 @@ final class OrderViewModel {
                     side: side,
                     type: type,
                     mode: mode,
-                    marginUsd: marginUsd,
+                    baseEnergy: marginUsd,
                     price: price,
-                    leverage: leverage,
                     bearerToken: token
                 )
                 .mapError { $0 as Error }
@@ -92,13 +90,12 @@ final class OrderViewModel {
     // MARK: - First Load / Refresh (with cache)
     func refreshOrders(
         targetStatus: String? = "PENDING",
-        mode: String? = "CRYPTO_MARKET",
+        mode: String? = "MARKET",
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
 
         guard !isRefreshing else {
-            print("⚠️ Orders zaten yenileniyor, spam engellendi.")
             return
         }
 
@@ -154,7 +151,7 @@ final class OrderViewModel {
     // MARK: - Pagination
     func loadMoreOrders(
         targetStatus: String? = "PENDING",
-        mode: String? = "CRYPTO_MARKET",
+        mode: String? = "MARKET",
         onSuccess: (() -> Void)? = nil
     ) {
         if isRefreshing { return }

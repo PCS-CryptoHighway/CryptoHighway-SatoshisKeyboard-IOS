@@ -159,7 +159,6 @@ final class APIClient {
             .mapError { error in
                 if let api = error as? APIError { return api }
                 if let dec = error as? DecodingError {
-                    print("🚨 Decoding Error: \(dec)")
                     return .decoding(dec)
                 }
                 return .unknown(error)

@@ -1,0 +1,234 @@
+{
+  "appPolicies" : {
+    "eula" : "",
+    "policies" : [
+      {
+        "locale" : "en_US",
+        "policyText" : "",
+        "policyURL" : ""
+      }
+    ]
+  },
+  "identifier" : "BB5AFE57",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084648",
+      "localizations" : [
+        {
+          "description" : "In LFA, you earn new CPS every 10 clicks.",
+          "displayName" : "Fire",
+          "locale" : "en_US"
+        },
+        {
+          "description" : "LFA'da her 10 tıklamada yeni CPS kazandırır.",
+          "displayName" : "Fire",
+          "locale" : "tr"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.fire",
+      "referenceName" : "Fire",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084333",
+      "localizations" : [
+        {
+          "description" : "Fire Master ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Speed Master",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Fire Master.",
+          "displayName" : "Fire Master",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.fire_master",
+      "referenceName" : "Fire Master",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758083931",
+      "localizations" : [
+        {
+          "description" : "Onegetsu ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Onegetsu",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Onegetsu.",
+          "displayName" : "Onegetsu",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.onegetsu",
+      "referenceName" : "Onegetsu",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "199.99",
+      "familyShareable" : false,
+      "internalID" : "6758084163",
+      "localizations" : [
+        {
+          "description" : "Speed Master ile MineRift'te USD'ye doyamayacaksınız.",
+          "displayName" : "Speed Master",
+          "locale" : "tr"
+        },
+        {
+          "description" : "You won't be able to get enough USD with Speed Master.",
+          "displayName" : "Speed Master",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.cryptohighway.item.speed_master",
+      "referenceName" : "Speed Master",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_applicationInternalID" : "6758083635",
+    "_askToBuyEnabled" : false,
+    "_billingGracePeriodEnabled" : false,
+    "_billingIssuesEnabled" : false,
+    "_developerTeamID" : "CB27R6K37R",
+    "_disableDialogs" : false,
+    "_failTransactionsEnabled" : false,
+    "_lastSynchronizedDate" : 798259837.01996398,
+    "_locale" : "en_US",
+    "_renewalBillingIssuesEnabled" : false,
+    "_storefront" : "USA",
+    "_storeKitErrors" : [
+
+    ],
+    "_timeRate" : 0
+  },
+  "subscriptionGroups" : [
+    {
+      "id" : "22040660",
+      "localizations" : [
+
+      ],
+      "name" : "CryptoHighway Premium",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "0.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6762536536",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+
+          ],
+          "productID" : "com.cryptohighway.sub.basic",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "BASIC - Battle Entry Pack",
+          "subscriptionGroupID" : "22040660",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "1.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6762536965",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+
+          ],
+          "productID" : "com.cryptohighway.sub.premium",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "PREMIUM - Commander's Legacy",
+          "subscriptionGroupID" : "22040660",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "8.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "6762536945",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+
+          ],
+          "productID" : "com.cryptohighway.sub.pro",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "PRO - Market Founder",
+          "subscriptionGroupID" : "22040660",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        },
+        {
+          "adHocOffers" : [
+
+          ],
+          "codeOffers" : [
+
+          ],
+          "displayPrice" : "44.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "6762536920",
+          "introductoryOffers" : [
+
+          ],
+          "localizations" : [
+
+          ],
+          "productID" : "com.cryptohighway.sub.ultimate",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "ULTIMATE - Satoshi's Sword",
+          "subscriptionGroupID" : "22040660",
+          "type" : "RecurringSubscription",
+          "winbackOffers" : [
+
+          ]
+        }
+      ]
+    }
+  ],
+  "version" : {
+    "major" : 5,
+    "minor" : 0
+  }
+}

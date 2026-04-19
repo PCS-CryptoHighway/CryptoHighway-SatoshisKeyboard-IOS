@@ -9,14 +9,13 @@ import SwiftUI
 
 struct ChooseLanguageView: View {
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
     var body: some View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
             VStack(spacing: 0) {
-                Arrow_Header(title: "Change Language") {
-                    router.pop()
-                }
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ScrollView(showsIndicators: false) {
                     ChooseLanguageItem(

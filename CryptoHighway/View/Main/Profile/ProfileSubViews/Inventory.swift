@@ -10,23 +10,14 @@ import SwiftUI
 struct Inventory: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     var body: some View {
         ZStack {
             Color.colorTabBar
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Header(pageName: "Inventory") {
-                    router.pop()
-                }
-
-                ScoreHeading()
-
-                ArrowLeft(action: {
-                    router.pop()
-                })
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(16))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 if userVM.isLoading {
                     ProgressView().tint(.colorPrimary2)
@@ -41,8 +32,9 @@ struct Inventory: View {
                                 InventoryPageItem(
                                     imageName: item.imageUrl,
                                     quantity: item.quantity,
-                                    title: item.name,
-                                    description: item.description
+                                    title: item.displayName,
+                                    description: item.description,
+                                    tierInfo: item.tierInfo
                                 )
                             }
                         }

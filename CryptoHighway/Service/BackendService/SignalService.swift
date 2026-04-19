@@ -31,7 +31,7 @@ final class SignalService {
     func getCurrentSignal(bearerToken: String) -> AnyPublisher<
         SignalResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/signals/current", method: .GET)
+        let endpoint = Endpoint(path: "/intel/current", method: .GET)
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
@@ -60,7 +60,7 @@ final class SignalService {
         }
 
         let endpoint = Endpoint(
-            path: "/signals/positions",
+            path: "/intel/positions",
             method: .GET,
             queryItems: queryItems
         )
@@ -74,7 +74,7 @@ final class SignalService {
     func applySignal(bearerToken: String) -> AnyPublisher<
         ApplySignalResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/signals/apply", method: .POST)
+        let endpoint = Endpoint(path: "/intel/apply", method: .POST)
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
@@ -86,7 +86,7 @@ final class SignalService {
     func executeSignal(bearerToken: String) -> AnyPublisher<
         ExecuteSignalResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/signals/execute", method: .POST)
+        let endpoint = Endpoint(path: "/intel/execute", method: .POST)
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
@@ -98,7 +98,7 @@ final class SignalService {
     func canExecute(bearerToken: String) -> AnyPublisher<
         CanExecuteResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/signals/can-execute", method: .GET)
+        let endpoint = Endpoint(path: "/intel/can-execute", method: .GET)
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
@@ -110,7 +110,7 @@ final class SignalService {
     func getSignalProgress(bearerToken: String) -> AnyPublisher<
         SignalProgressResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/signals/progress", method: .GET)
+        let endpoint = Endpoint(path: "/intel/progress", method: .GET)
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
@@ -123,7 +123,7 @@ final class SignalService {
         ReactionsResponse, APIError
     > {
         let endpoint = Endpoint(
-            path: "/signals/\(signalId)/reactions",
+            path: "/intel/\(signalId)/reactions",
             method: .GET
         )
         return client.send(
@@ -137,7 +137,7 @@ final class SignalService {
         ReactResponse, APIError
     > {
         let endpoint = Endpoint(
-            path: "/signals/\(signalId)/react",
+            path: "/intel/\(signalId)/react",
             method: .POST
         )
         return client.send(
@@ -152,7 +152,7 @@ final class SignalService {
         SignalLeaderboardResponse, APIError
     > {
         let endpoint = Endpoint(
-            path: "/signals/leaderboard/streak",
+            path: "/intel/leaderboard/streak",
             method: .GET,
             queryItems: [URLQueryItem(name: "limit", value: String(limit))]
         )
@@ -167,7 +167,7 @@ final class SignalService {
         SignalLeaderboardResponse, APIError
     > {
         let endpoint = Endpoint(
-            path: "/signals/leaderboard/executions",
+            path: "/intel/leaderboard/executions",
             method: .GET,
             queryItems: [URLQueryItem(name: "limit", value: String(limit))]
         )
@@ -193,7 +193,7 @@ final class SignalService {
             queryItems.append(URLQueryItem(name: "cursor", value: cursor))
         }
         let endpoint = Endpoint(
-            path: "/signals/cards",
+            path: "/intel/cards",
             method: .GET,
             queryItems: queryItems
         )

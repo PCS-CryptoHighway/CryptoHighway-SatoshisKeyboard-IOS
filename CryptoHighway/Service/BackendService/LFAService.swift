@@ -8,6 +8,10 @@
 import Foundation
 import Combine
 
+struct SelectPassiveRequest: Encodable {
+    let itemCode: String
+}
+
 struct LFAGameItem: Identifiable, Codable {
     let id: String
     let name: String
@@ -36,45 +40,13 @@ struct GetLFAItemsResponse: Decodable {
     let data: [LFAGameItem]
 }
 
-//MARK: Combo Claims Request
-struct ComboClaimsRequest: Encodable {
-    let combo: Int
-}
-
-//MARK: Sumbit Score Request
-struct SubmitScoreRequest: Encodable {
-    let score: Int
-    let mr: Double
-}
-
-struct GetUserStatsResponse: Decodable {
-    let data: LFAStats
-}
-
 final class LFAService {
     static let shared = LFAService()
     private let client = APIClient()
     private init (){}
-    
+
     func getLFAItems(userId: String, bearerToken: String)-> AnyPublisher<GetLFAItemsResponse, APIError> {
         let endpoint = Endpoint(path: "/users/\(userId)/items/game/lfa", method: .GET)
-        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
-    }
-    
-    func comboClaims(combo: Int, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError>{
-        let endpoint = Endpoint(path: "/lfa/claim", method: .POST)
-        let body = ComboClaimsRequest(combo: combo)
-        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
-    }
-    
-    func submitScore(score: Int, mr: Double, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError>{
-        let endpoint = Endpoint(path: "/lfa/score", method: .POST)
-        let body = SubmitScoreRequest(score: score, mr: mr)
-        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
-    }
-    
-    func getLfaUserStats(bearerToken: String) -> AnyPublisher<GetUserStatsResponse, APIError>{
-        let endpoint = Endpoint(path: "/lfa/stats", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 
@@ -100,9 +72,43 @@ final class LFAService {
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 
-    // MARK: - Badge
+    // MARK: - CryptoMarket Equipment
+    func getCryptoEquippedItems(userId: String, bearerToken: String) -> AnyPublisher<EquippedItemsResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equipped/crypto-market", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func getCryptoAvailableItems(userId: String, bearerToken: String) -> AnyPublisher<GameItemsResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/game/crypto-market", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func equipCryptoItem(userId: String, userItemId: String, slot: Int, bearerToken: String) -> AnyPublisher<EquipItemResponse, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equip", method: .POST)
+        let body = EquipItemRequest(userItemId: userItemId, gameSlug: "crypto-market", slot: slot)
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func unequipCryptoItem(userId: String, slot: Int, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError> {
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equip/crypto-market/\(slot)", method: .DELETE)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    // MARK: - Badge (Legacy)
     func getBadgeStatus(bearerToken: String) -> AnyPublisher<BadgeStatusResponse, APIError> {
         let endpoint = Endpoint(path: "/lfa/badge", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    // MARK: - V3 Badge Slots
+    func getAllBadgeSlots(bearerToken: String) -> AnyPublisher<AllBadgeSlotsResponse, APIError> {
+        let endpoint = Endpoint(path: "/v3/badges", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    func selectBadgePassive(slot: Int, itemCode: String, bearerToken: String) -> AnyPublisher<SingleBadgeSlotResponse, APIError> {
+        let endpoint = Endpoint(path: "/v3/badges/\(slot)/passive", method: .POST)
+        let body = SelectPassiveRequest(itemCode: itemCode)
+        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 }

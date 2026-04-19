@@ -5,7 +5,7 @@ struct LongShortSheet: View {
     let coinName: String
     var initialIsLong: Bool = true
 
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @Environment(OrderViewModel.self) var orderVM
     @Environment(\.dismiss) var dismiss
@@ -32,19 +32,19 @@ struct LongShortSheet: View {
 
     private var backendSymbol: String {
         let up = coinName.uppercased()
-        return up.hasSuffix("USDT") ? up : up + "USDT"
+        return up.hasSuffix("USD") ? up : up + "USD"
     }
 
     var body: some View {
         VStack(spacing: 0) {
 
-            // MARK: Long / Short + Leverage
+            // MARK: Attack / Reinforce + Leverage
             HStack(spacing: normalizeWidth(6)) {
-                ForEach(["Short", "Long"], id: \.self) { side in
-                    let selected = (side == "Long") == isLong
-                    let accentColor = side == "Long" ? Color.colorPrimary1 : Color.colorError
+                ForEach(["Reinforce", "Attack"], id: \.self) { side in
+                    let selected = (side == "Attack") == isLong
+                    let accentColor = side == "Attack" ? Color.colorPrimary1 : Color.colorError
                     Button {
-                        isLong = (side == "Long")
+                        isLong = (side == "Attack")
                     } label: {
                         Text(side)
                             .font(.inter(normalize(15), weight: .bold))
@@ -71,20 +71,6 @@ struct LongShortSheet: View {
                 }
 
                 Spacer()
-
-                Button {
-                    showLeveragePicker = true
-                } label: {
-                    Text("\(leverageValue)x")
-                        .font(.inter(normalize(15), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.vertical, normalizeHeight(9))
-                        .padding(.horizontal, normalizeWidth(12))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(6))
-                                .stroke(Color.colorTextDark.opacity(0.1))
-                        )
-                }
             }
             .padding(.top, normalizeHeight(24))
 
@@ -102,7 +88,7 @@ struct LongShortSheet: View {
 
             // MARK: Action Button
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isLong ? "LONG" : "SHORT"),
+                title: orderVM.isLoadingCreate ? "..." : (isLong ? "ATTACK" : "REINFORCE"),
                 bgColor: isLong ? .colorPrimary1 : .colorError,
                 textColor: .colorTextDark,
                 cornerRadius: 12
@@ -113,12 +99,11 @@ struct LongShortSheet: View {
                     : nil
                 orderVM.createOrder(
                     symbol: backendSymbol,
-                    side: isLong ? "LONG" : "SHORT",
+                    side: isLong ? "ATTACK" : "REINFORCE",
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
                     marginUsd: usdAmountInput,
-                    price: price,
-                    leverage: leverageValue
+                    price: price
                 ) {
                     dismiss()
                 }
@@ -167,7 +152,7 @@ struct LongShortSheet: View {
         .onChange(of: selectedOrderType) { _, newType in
             isLimitPriceActive = false
             if newType == .limit {
-                limitPriceInput = String(Int(binanceVM.lastPrice))
+                limitPriceInput = String(Int(marketVM.lastPrice))
             }
         }
         .sheet(isPresented: $showLeveragePicker) {
@@ -224,7 +209,7 @@ struct LongShortSheet: View {
                             isLimitPriceActive = true
                         }
                 } else {
-                    Text("$\(formattedPrice(binanceVM.lastPrice))")
+                    Text("$\(formattedPrice(marketVM.lastPrice))")
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                 }
@@ -240,7 +225,7 @@ struct LongShortSheet: View {
 
     private var usdAmountCard: some View {
         VStack(spacing: 0) {
-            Text("Pay in USD")
+            Text("Stake P1X")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -283,17 +268,17 @@ struct LongShortSheet: View {
     private var orderInfoPanel: some View {
         VStack {
             HStack {
-                Text("Entry Price")
+                Text("Entry")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Spacer()
-                Text("$\(formattedPrice(binanceVM.lastPrice))")
+                Text("$\(formattedPrice(marketVM.lastPrice))")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }
 
             HStack {
-                Text("Leverage Cost")
+                Text("Multiplier Cost")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Spacer()
@@ -360,7 +345,7 @@ struct LongShortSheet: View {
     ZStack {}
         .sheet(isPresented: .constant(true)) {
             LongShortSheet(coinName: "BTC")
-                .environmentObject(BinanceViewModel())
+                .environmentObject(MarketViewModel())
                 .environmentObject(UserViewModel())
                 .environment(OrderViewModel())
                 .presentationDragIndicator(.visible)

@@ -16,8 +16,6 @@ struct ActivityView: View {
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
 
-    @State private var selectedHeaderTab: Int = 0
-
     var body: some View {
 
         ZStack(alignment: .top) {
@@ -26,9 +24,8 @@ struct ActivityView: View {
             ActivityBackgroundImage()
 
             VStack(spacing: 0) {
-                ///Activity Header
+                /// Top-Navigator
                 HeaderView(
-                    selectedTab: $selectedHeaderTab,
                     avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
                 )
 //
@@ -64,11 +61,6 @@ struct ActivityView: View {
                         .padding(.horizontal, normalizeHeight(16))
                         .padding(.top, normalizeHeight(12))
 
-                    CustomTextButton(text: "Open LFA") {
-                        hapticFeedback()
-                        router.pushLFA()
-                    }
-                    .padding(.top, normalizeHeight(12))
 
                     ActivityCard(
                         title: "Implement Signals",
@@ -106,7 +98,8 @@ struct ActivityView: View {
                     CustomTextButton(
                         text: "Open Market",
                         action: {
-                            router.navigateToTerminal(.crypto)
+                            router.selectedBottomTab = .pro
+                            router.activeTab = .pro
                         }
                     )
                     .padding(.top, normalizeHeight(20))

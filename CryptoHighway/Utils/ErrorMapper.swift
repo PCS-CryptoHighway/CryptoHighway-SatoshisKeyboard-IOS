@@ -89,6 +89,9 @@ struct ErrorMapper {
             "INSUFFICIENT_USD": (
                 code: .insufficientUSD, key: "errors.backend.insufficientUSD"
             ),
+            "KEYBOARD_REQUIRED": (
+                code: .keyboardRequired, key: "errors.backend.keyboardRequired"
+            ),
         ]
 
     // MARK: - Fallback

@@ -22,7 +22,7 @@ struct TpSlSheet: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Text("TP/SL")
+                Text("Auto Rules")
                     .font(.dmSans(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -30,7 +30,7 @@ struct TpSlSheet: View {
 
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("Take Profit")
+                        Text("Auto-Collect")
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
@@ -47,7 +47,7 @@ struct TpSlSheet: View {
                     Spacer(minLength: normalizeWidth(40))
 
                     VStack(alignment: .leading) {
-                        Text("Stop Loss")
+                        Text("Safety Exit")
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 

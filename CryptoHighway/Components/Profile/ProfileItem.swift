@@ -11,7 +11,7 @@ struct ProfileItem: View {
     }
 
     var itemImageName: String = "Link"
-    var itemTitle: String = "Connect Wallet"
+    var itemTitle: String = ""
     var buttonVisible: Bool = true
     var color: Color = .colorPrimary1
     var onAttach: () -> Void = {}
@@ -125,11 +125,11 @@ struct ProfileItem: View {
     private var walletSection: some View {
         VStack {
             HStack {
-                Text("USD")
+                Text("Balance")
                     .font(.dmSans(normalize(16), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
-                Text("\(formatToShortNumber(userVM.wallet?.usdBalance ?? "0"))")
+                Text("$\(formatToShortNumber(userVM.wallet?.usdBalance ?? "0"))")
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }

@@ -7,7 +7,7 @@ struct LeverageSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text("Leverage")
+            Text("Power Multiplier")
                 .font(.inter(normalize(16), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(26))

@@ -10,6 +10,7 @@ import SwiftUI
 struct Notifications: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject private var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @State private var selectedTab: NotificationType = .all
 
     private var headerTitle: String {
@@ -33,11 +34,10 @@ struct Notifications: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                HStack {
-                    Arrow_Header(title: "Notifications") {
-                        router.pop()
-                    }
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                HStack {
+                    Spacer()
                     if userVM.isNotificationsLoading
                         || !userVM.notificationsItems.isEmpty
                     {
@@ -62,7 +62,7 @@ struct Notifications: View {
 
                         Button {
                             hapticFeedback()
-                            //MARK: Delete Notifications
+                            userVM.deleteAllNotifications()
                         } label: {
                             Image("delete")
                                 .resizable()

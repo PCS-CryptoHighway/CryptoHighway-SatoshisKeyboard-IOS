@@ -10,7 +10,7 @@ import SwiftUI
 struct OrdersCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
-    var side: String = "Bull"
+    var side: String = "Attack"
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "10000"
     var marginUsd: String = "100"
@@ -55,7 +55,7 @@ struct OrdersCard: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("Value")
+                    Text("P1X Amount")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -63,7 +63,7 @@ struct OrdersCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Limit Price")
+                    Text("Target Price")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -72,7 +72,7 @@ struct OrdersCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Size")
+                    Text("Quantity")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -95,7 +95,7 @@ struct OrdersCard: View {
                     hapticFeedback()
                     tpSl()
                 } label: {
-                    Text("Add TPSL")
+                    Text("Set Auto Rules")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(6))

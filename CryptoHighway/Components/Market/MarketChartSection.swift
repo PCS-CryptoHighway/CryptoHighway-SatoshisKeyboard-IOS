@@ -8,18 +8,19 @@
 import SwiftUI
 
 struct MarketChartSection: View {
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     let selectedSymbol: String
     let selectedTime: String
+
     var body: some View {
         Group {
-            if let error = binanceVM.lastError, binanceVM.candles.isEmpty {
+            if let error = marketVM.lastError, marketVM.candles.isEmpty {
                 ChartErrorView(
                     message: error,
                     onRetry: { startFetching() }
                 )
                 .frame(height: normalizeHeight(250))
-            } else if binanceVM.isLoading || binanceVM.candles.isEmpty {
+            } else if marketVM.isLoading || marketVM.candles.isEmpty {
                 ZStack {
                     Color.clear.frame(height: normalizeHeight(250))
                     ProgressView()
@@ -28,8 +29,7 @@ struct MarketChartSection: View {
             } else {
                 PriceLineChart(
                     symbol: "\(selectedSymbol)USDT",
-                    interval: selectedTime,
-                    backfillLimit: 100
+                    interval: selectedTime
                 )
                 .frame(height: normalizeHeight(250))
             }
@@ -42,13 +42,10 @@ struct MarketChartSection: View {
     }
 
     private func startFetching() {
-        // Eğer zaten doğru sembolü çekiyorsa durdurup tekrar başlatmak
-        // yerine VM içinde kontrol edebilirsin ama garanti olsun diye:
-        binanceVM.start(
+        marketVM.start(
             symbol: "\(selectedSymbol)USDT",
             interval: selectedTime,
-            backfillLimit: 100,
-            forceRefresh: true  // İlk açılışta temiz başlasın
+            forceRefresh: true
         )
     }
 }

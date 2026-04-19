@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct MarketBottomControls: View {
+    @EnvironmentObject var lfaVM: LFAViewModel
+
     let selectedSymbol: String
     let pnl: String
     let currentPrice: String
@@ -27,7 +29,7 @@ struct MarketBottomControls: View {
     let isLoading: Bool
 
     var onLeverageInteraction: () -> Void = {}
-    
+
     var body: some View {
         VStack(spacing: 0) {
             CoinAction(text: selectedSymbol, pnl: pnl)
@@ -39,7 +41,8 @@ struct MarketBottomControls: View {
                 action: onHarvestAction,
                 longAction: onCreateLong
             )
-            .disabled(isLoading)
+            .disabled(isLoading || !lfaVM.isKeyboardEquipped)
+            .opacity(!lfaVM.isKeyboardEquipped ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
 
             LeverageLimitMarket(

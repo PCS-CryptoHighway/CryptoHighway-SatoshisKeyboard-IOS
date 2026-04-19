@@ -10,7 +10,7 @@ import SwiftUI
 struct Onboarding: View {
     var firstTitle: String = "Welcome to"
     var secondTitle: String = "CryptoHighway"
-    var description: String = "Ready to explore the world of investing through simulation?"
+    var description: String = "Ready to test your strategy skills?"
     var buttonTitle: String = "Get Started"
     var onFinished: () -> Void = { }
     var body: some View {

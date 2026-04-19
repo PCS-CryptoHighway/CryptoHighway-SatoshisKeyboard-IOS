@@ -6,7 +6,7 @@ import Foundation
 /// Eşleşmezse son 4 harften böler: "XXXXYYYY" -> "XXXX / YYYY"
 func prettySymbol(_ raw: String) -> String {
     let s = raw.uppercased()
-    // Binance'te sık görülen quote'lar (gerektikçe ekleyebilirsin)
+    // Sık kullanılan quote asset'ler
     let quotes = [
         "USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI",
         "TRY", "EUR", "BRL", "UAH",

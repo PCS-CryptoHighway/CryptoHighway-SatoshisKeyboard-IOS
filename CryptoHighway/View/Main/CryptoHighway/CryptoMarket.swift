@@ -9,7 +9,7 @@ import SwiftUI
 
 struct CryptoMarket: View {
     @EnvironmentObject private var router: MainFlowRouter
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @Environment(OrderViewModel.self) var orderVM
     @EnvironmentObject var positionsVM: PositionsViewModel
@@ -43,7 +43,7 @@ struct CryptoMarket: View {
 
     var body: some View {
         VStack{
-            Text("CRYPTO_MARKET")
+            Text("MARKET")
         }
 //        GeometryReader { geo in
 //            ZStack {
@@ -113,9 +113,9 @@ struct CryptoMarket: View {
 //                                CoinAction(
 //                                    text: selectedSymbol,
 //                                    pnl: formattedPnl(
-//                                        binanceVM.dayChangePct
+//                                        marketVM.dayChangePct
 //                                    ),
-//                                    current: formattedPrice(binanceVM.lastPrice)
+//                                    current: formattedPrice(marketVM.lastPrice)
 //                                )
 //                                .padding(.top, normalizeHeight(16))
 //                                .padding(.horizontal, normalizeWidth(16))
@@ -337,7 +337,7 @@ struct CryptoMarket: View {
     CryptoMarket()
         .environmentObject(UserViewModel())
         .environment(OrderViewModel())
-        .environmentObject(BinanceViewModel())
+        .environmentObject(MarketViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())
         .environmentObject(SymbolSearchViewModel())

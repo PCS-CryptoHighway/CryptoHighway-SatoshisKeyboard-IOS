@@ -1,126 +1,121 @@
 //
-//  LFAEquipmentSection.swift
+//  LFAEquipmentSection.swift → Activity Badge Slots
 //  CryptoHighway
+//
+//  Activity sayfasındaki 3 rozet slot'u:
+//  Slot 1 (LFA) → tıkla → LFA hub sayfasına git
+//  Slot 2 (Prompt) → henüz aktif değil
+//  Slot 3 (CryptoHighway) → henüz aktif değil
 //
 
 import SwiftUI
-import Kingfisher
 
 struct LFAEquipmentSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
+    @EnvironmentObject var router: MainFlowRouter
 
-    @State private var selectedSlot: Int? = nil
-    @State private var showPickerSheet: Bool = false
-    @State private var showActionSheet: Bool = false
+    @State private var showCryptoEquipSheet: Bool = false
 
     var body: some View {
         HStack(spacing: normalizeWidth(12)) {
-            ForEach(1...3, id: \.self) { slot in
-                EquipmentSlotView(
-                    slot: slot,
-                    item: lfaVM.equippedItem(forSlot: slot),
-                    onEmptyTap: {
-                        selectedSlot = slot
-                        lfaVM.fetchAvailableItems()
-                        showPickerSheet = true
-                    },
-                    onFilledTap: {
-                        selectedSlot = slot
-                        showActionSheet = true
-                    }
-                )
-            }
-        }
-        .onAppear {
-            lfaVM.fetchEquippedItems()
-        }
-        .sheet(isPresented: $showPickerSheet) {
-            EquipmentPickerSheet(
-                slot: selectedSlot ?? 1,
-                items: lfaVM.availableItems,
-                isLoading: lfaVM.isEquipActionLoading,
-                onSelect: { item in
-                    guard let slot = selectedSlot else { return }
-                    lfaVM.equipItem(userItemId: item.id, slot: slot) {
-                        showPickerSheet = false
-                    }
+            // Slot 1: LFA — tıklanabilir
+            badgeSlotCard(
+                slot: 1,
+                name: "LFA",
+                icon: "scope",
+                badgeSlot: lfaVM.badgeSlot(forSlot: 1),
+                onTap: { router.pushLFACoreSettings() }
+            )
+
+            // Slot 2: Prompt — henüz aktif değil
+            badgeSlotCard(
+                slot: 2,
+                name: "Prompt",
+                icon: "keyboard",
+                badgeSlot: lfaVM.badgeSlot(forSlot: 2),
+                onTap: nil
+            )
+
+            // Slot 3: CryptoHighway — tıkla → equip sheet
+            badgeSlotCard(
+                slot: 3,
+                name: "CryptoHighway",
+                icon: "road.lanes",
+                badgeSlot: lfaVM.badgeSlot(forSlot: 3),
+                onTap: {
+                    showCryptoEquipSheet = true
                 }
             )
-            .presentationDetents([.medium])
-            .presentationDragIndicator(.visible)
-            .presentationBackground(Color.colorTabBar)
         }
-        .confirmationDialog(
-            "Slot \(selectedSlot ?? 1)",
-            isPresented: $showActionSheet,
-            titleVisibility: .visible
-        ) {
-            Button("Swap Item") {
-                lfaVM.fetchAvailableItems()
-                showPickerSheet = true
-            }
-            Button("Unequip", role: .destructive) {
-                guard let slot = selectedSlot else { return }
-                lfaVM.unequipItem(slot: slot)
-            }
-            Button("Cancel", role: .cancel) {}
+        .padding(.horizontal, normalizeWidth(16))
+        .onAppear {
+            lfaVM.fetchAllBadgeSlots()
+        }
+        .sheet(isPresented: $showCryptoEquipSheet) {
+            CryptoMarketEquipSection()
+                .environmentObject(lfaVM)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.colorTabBar)
         }
     }
-}
 
-// MARK: - Single Slot View
-struct EquipmentSlotView: View {
-    let slot: Int
-    let item: EquippedGameItem?
-    let onEmptyTap: () -> Void
-    let onFilledTap: () -> Void
+    // MARK: - Badge Slot Card
 
-    var body: some View {
+    @ViewBuilder
+    private func badgeSlotCard(
+        slot: Int,
+        name: String,
+        icon: String,
+        badgeSlot: BadgeSlot?,
+        onTap: (() -> Void)?
+    ) -> some View {
+        let isComplete = badgeSlot?.setComplete ?? false
+        let paragon = badgeSlot?.paragon ?? 0
+        let equippedCount = badgeSlot?.equippedItems.count ?? 0
+        let frameColor = badgeSlot?.frameColor ?? "808080"
+
         Button {
-            if item != nil { onFilledTap() } else { onEmptyTap() }
+            if let onTap {
+                hapticFeedback()
+                onTap()
+            }
         } label: {
             VStack(spacing: normalizeHeight(6)) {
-                if let item {
-                    // Filled slot
-                    KFImage(URL(string: item.imageUrl))
-                        .placeholder {
-                            ProgressView()
-                                .frame(width: normalizeWidth(40), height: normalizeWidth(40))
-                        }
-                        .cacheMemoryOnly()
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: normalizeWidth(40), height: normalizeWidth(40))
-                        .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
-
-                    Text(item.name)
-                        .font(.inter(normalize(10), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
-                        .lineLimit(1)
-
-                    // Stat label
-                    if let blueprint = ItemBlueprint.from(itemCode: item.itemCode) {
-                        let level = item.level ?? 1
-                        let stat = blueprint.computeStat(level: level)
-                        Text(String(format: "%.1f", stat))
-                            .font(.inter(normalize(9), weight: .bold))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
-                    }
-                } else {
-                    // Empty slot
+                // Icon
+                ZStack {
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
-                        .foregroundStyle(.colorTextDark.opacity(0.2))
+                        .fill(isComplete ? Color(hex: frameColor).opacity(0.12) : .white.opacity(0.05))
                         .frame(width: normalizeWidth(40), height: normalizeWidth(40))
                         .overlay(
-                            Image(systemName: "plus")
-                                .font(.system(size: normalize(16), weight: .medium))
-                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .stroke(
+                                    isComplete ? Color(hex: frameColor).opacity(0.5) : .clear,
+                                    lineWidth: 1.5
+                                )
                         )
 
-                    Text("Slot \(slot)")
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    Image(systemName: icon)
+                        .font(.system(size: normalize(18), weight: .semibold))
+                        .foregroundStyle(
+                            isComplete ? Color(hex: frameColor) : .colorTextDark.opacity(0.3)
+                        )
+                }
+
+                // Name
+                Text(name)
+                    .font(.inter(normalize(10), weight: .semibold))
+                    .foregroundStyle(isComplete ? .colorTextDark : .colorTextDark.opacity(0.4))
+
+                // Paragon or count
+                if isComplete {
+                    Text("P.\(paragon)")
+                        .font(.dmSans(normalize(9), weight: .bold))
+                        .foregroundStyle(Color(hex: frameColor))
+                } else {
+                    Text("\(equippedCount)/3")
+                        .font(.dmSans(normalize(9), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.3))
                 }
             }
             .frame(width: normalizeWidth(80))
@@ -134,108 +129,14 @@ struct EquipmentSlotView: View {
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .stroke(
-                        item != nil ? Color(hex: "2DD4A8").opacity(0.3) : .white.opacity(0.1),
+                        isComplete ? Color(hex: frameColor).opacity(0.3) : .white.opacity(0.1),
                         lineWidth: 1
                     )
             )
         }
         .buttonStyle(ScaleButtonStyle())
-    }
-}
-
-// MARK: - Picker Sheet
-struct EquipmentPickerSheet: View {
-    let slot: Int
-    let items: [UserGameItem]
-    let isLoading: Bool
-    let onSelect: (UserGameItem) -> Void
-
-    var body: some View {
-        VStack(spacing: 0) {
-            Text("Equip to Slot \(slot)")
-                .font(.inter(normalize(18), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-                .padding(.top, normalizeHeight(20))
-                .padding(.bottom, normalizeHeight(12))
-
-            if items.isEmpty {
-                Spacer()
-                Text("No items available")
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                Spacer()
-            } else {
-                ScrollView(showsIndicators: false) {
-                    LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(items) { item in
-                            pickerRow(item: item)
-                        }
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                }
-            }
-        }
-    }
-
-    private func pickerRow(item: UserGameItem) -> some View {
-        Button {
-            onSelect(item)
-        } label: {
-            HStack(spacing: normalizeWidth(12)) {
-                KFImage(URL(string: item.imageUrl))
-                    .placeholder {
-                        ProgressView()
-                            .frame(width: normalizeWidth(36), height: normalizeWidth(36))
-                    }
-                    .cacheMemoryOnly()
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: normalizeWidth(36), height: normalizeWidth(36))
-                    .clipShape(RoundedRectangle(cornerRadius: normalize(6)))
-
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(item.name)
-                        .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
-
-                    HStack(spacing: normalizeWidth(8)) {
-                        if let level = item.level {
-                            Text("Lv.\(level)")
-                                .font(.inter(normalize(11), weight: .bold))
-                                .foregroundStyle(Color(hex: "2DD4A8"))
-                        }
-                        Text("Qty: \(item.availableQuantity)")
-                            .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                    }
-                }
-
-                Spacer()
-
-                // Stat preview
-                if let blueprint = ItemBlueprint.from(itemCode: item.itemCode) {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        Text(blueprint.statName)
-                            .font(.inter(normalize(9), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                        Text(String(format: "%.1f", blueprint.computeStat(level: item.level ?? 1)))
-                            .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
-                    }
-                }
-
-                Image(systemName: "chevron.right")
-                    .font(.system(size: normalize(12)))
-                    .foregroundStyle(.colorTextDark.opacity(0.3))
-            }
-            .padding(normalizeWidth(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(10))
-                    .fill(.colorBlack.opacity(0.2))
-            )
-        }
-        .buttonStyle(.plain)
-        .disabled(isLoading)
+        .disabled(onTap == nil)
+        .opacity(onTap == nil ? 0.5 : 1)
     }
 }
 
@@ -244,6 +145,7 @@ struct EquipmentPickerSheet: View {
         Color.colorTabBar.ignoresSafeArea()
         LFAEquipmentSection()
             .environmentObject(LFAViewModel())
+            .environmentObject(MainFlowRouter())
             .padding()
     }
 }

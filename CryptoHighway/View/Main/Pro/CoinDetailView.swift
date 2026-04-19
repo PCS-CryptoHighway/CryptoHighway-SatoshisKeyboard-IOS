@@ -3,7 +3,8 @@ import SwiftUI
 struct CoinDetailView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
-    @StateObject private var binanceVM = BinanceViewModel()
+    @EnvironmentObject var authVM: AuthViewModel
+    @StateObject private var marketVM = MarketViewModel()
     @StateObject private var statsVM = CoinStatsViewModel()
     @StateObject private var liveFeedVM = LiveFeedViewModel()
     @StateObject private var coinInfoVM = CoinInfoViewModel()
@@ -13,8 +14,7 @@ struct CoinDetailView: View {
     var pairId: String? = nil
     var itemId: String? = nil
 
-    @State private var selectedInterval: String = "1m"
-    @State private var isLineChart: Bool = false
+    @State private var selectedInterval: String = "1D"
     @State private var selectedOption: String = "Terminal"
     @State private var isDescriptionExpanded: Bool = false
 
@@ -29,45 +29,13 @@ struct CoinDetailView: View {
     private var itemLow24:    Double { Double(marketplaceVM.pairSnapshot?.low24h         ?? "") ?? 0 }
     private var itemVol24:    Double { Double(marketplaceVM.pairSnapshot?.volume24h      ?? "") ?? 0 }
 
-    private var binanceInterval: String {
-        switch selectedInterval {
-        case "1D": return "1d"
-        case "1W": return "1w"
-        case "ALL": return "1w"
-        default: return selectedInterval
-        }
-    }
-
-    private var backfillLimit: Int {
-        switch selectedInterval {
-        case "1s": return 600
-        case "1m": return 480
-        case "3m": return 160
-        case "5m": return 100
-        case "15m": return 200
-        case "30m": return 200
-        case "1h": return 504
-        case "2h": return 252
-        case "4h": return 480
-        case "6h": return 320
-        case "12h": return 160
-        case "1D": return 500
-        case "1W": return 100
-        case "ALL": return 1000
-        default: return 200
-        }
-    }
 
     var body: some View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Arrow_Header(title: "\(symbol)/USDT", buttonVisible: false) {
-                    router.pop()
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(8))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ScrollViewReader { proxy in
                     ScrollView(showsIndicators: false) {
@@ -76,12 +44,12 @@ struct CoinDetailView: View {
                             Color.clear.frame(height: 1).id("top")
 
                             CoinValue(
-                                price:     isItemContext ? itemPrice  : binanceVM.lastPrice,
-                                change:    isItemContext ? itemChange  : binanceVM.dayChange,
-                                changePct: isItemContext ? 0           : binanceVM.dayChangePct,
-                                high24:    isItemContext ? itemHigh24  : binanceVM.day24High,
-                                low24:     isItemContext ? itemLow24   : binanceVM.day24Low,
-                                vol24:     isItemContext ? itemVol24   : binanceVM.day24Vol
+                                price:     isItemContext ? itemPrice  : marketVM.lastPrice,
+                                change:    isItemContext ? itemChange  : marketVM.dayChange,
+                                changePct: isItemContext ? 0           : marketVM.dayChangePct,
+                                high24:    isItemContext ? itemHigh24  : marketVM.day24High,
+                                low24:     isItemContext ? itemLow24   : marketVM.day24Low,
+                                vol24:     isItemContext ? itemVol24   : marketVM.day24Vol
                             )
                             .padding(.horizontal, normalizeWidth(16))
                             .padding(.top, normalizeHeight(20))
@@ -89,16 +57,14 @@ struct CoinDetailView: View {
 
                             if !isItemContext {
                                 TimeSelect(
-                                    selectedTime: $selectedInterval,
-                                    isLineChart: $isLineChart
+                                    selectedTime: $selectedInterval
                                 )
                                 .padding(.horizontal, normalizeWidth(16))
 
                                 TradingChart(
-                                    candles: binanceVM.candles,
+                                    candles: marketVM.candles,
                                     symbol: wsSymbol,
-                                    interval: binanceInterval,
-                                    isLineChart: isLineChart
+                                    interval: selectedInterval
                                 )
                                 .frame(height: normalizeHeight(260))
                                 .padding(.top, normalizeHeight(12))
@@ -198,7 +164,12 @@ struct CoinDetailView: View {
                 cornerRadius: 12
             ) {
                 router.popToRoot()
-                router.navigateToTerminal(isItemContext ? .item : .crypto)
+                if isItemContext {
+                    router.navigateToTerminal(.item)
+                } else {
+                    router.selectedBottomTab = .pro
+                    router.activeTab = .pro
+                }
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
@@ -207,19 +178,17 @@ struct CoinDetailView: View {
         }
         .onChange(of: selectedInterval) { _, _ in
             guard !isItemContext else { return }
-            binanceVM.start(
+            marketVM.start(
                 symbol: wsSymbol,
-                interval: binanceInterval,
-                backfillLimit: backfillLimit,
+                interval: selectedInterval,
                 forceRefresh: true
             )
         }
         .onAppear {
             if !isItemContext {
-                binanceVM.start(
+                marketVM.start(
                     symbol: wsSymbol,
-                    interval: binanceInterval,
-                    backfillLimit: backfillLimit
+                    interval: selectedInterval
                 )
                 statsVM.load(symbol: wsSymbol)
                 coinInfoVM.load(symbol: symbol)
@@ -233,7 +202,7 @@ struct CoinDetailView: View {
             }
         }
         .onDisappear {
-            if !isItemContext { binanceVM.stop() }
+            if !isItemContext { marketVM.stop() }
             liveFeedVM.stop()
         }
         .preference(key: TabBarHiddenKey.self, value: true)

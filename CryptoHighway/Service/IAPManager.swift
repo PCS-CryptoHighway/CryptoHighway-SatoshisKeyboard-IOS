@@ -5,8 +5,11 @@
 //  Created by Mahmut Özkan on 21.01.2026.
 //
 
+import os
 import StoreKit
 import SwiftUI
+
+private let iapLog = Logger(subsystem: Bundle.main.bundleIdentifier ?? "CryptoHighway", category: "IAP")
 
 @MainActor
 class IAPManager: ObservableObject {
@@ -39,12 +42,10 @@ class IAPManager: ObservableObject {
             // Gelen ürünleri fiyata göre sıralayalım (Düşükten yükseğe)
             self.products = storeProducts.sorted(by: { $0.price < $1.price })
 
-            print(
-                "✅ IAP Manager: \(self.products.count) ürün başarıyla yüklendi."
-            )
+            iapLog.info("Loaded \(self.products.count) products")
 
         } catch {
-            print("❌ IAP Manager - Ürünleri yükleme hatası: \(error)")
+            iapLog.error("Failed to load products: \(error.localizedDescription)")
         }
         isLoading = false
     }
@@ -61,17 +62,15 @@ class IAPManager: ObservableObject {
             // İşlemi hemen bitiriyoruz
             await transaction.finish()
             
-            print("✅ Satın alma başarılı ID: \(transaction.id)")
-            
-            // ARTIK TRANSACTION'I GERİ DÖNDÜRÜYORUZ 🚀
+            iapLog.info("Purchase succeeded, transaction ID: \(transaction.id)")
+
+            // ARTIK TRANSACTION'I GERİ DÖNDÜRÜYORUZ
             return transaction
-            
+
         case .userCancelled:
-            print("⚠️ Kullanıcı iptal etti.")
             return nil
-            
+
         case .pending:
-            print("⏳ İşlem beklemede.")
             return nil
             
         @unknown default:
@@ -101,7 +100,7 @@ class IAPManager: ObservableObject {
                     // Ancak işlem yarım kalırsa buraya düşebilir.
                     await transaction.finish()
                 } catch {
-                    print("❌ Transaction update hatası: \(error)")
+                    iapLog.error("Transaction update error: \(error.localizedDescription)")
                 }
             }
         }

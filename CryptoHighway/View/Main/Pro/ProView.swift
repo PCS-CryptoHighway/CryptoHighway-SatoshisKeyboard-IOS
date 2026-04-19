@@ -3,13 +3,12 @@ import SwiftUI
 struct ProView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
 
     // Search
-    @State private var headerTab: Int = 0
     @State private var isSearchActive: Bool = false
     @FocusState private var searchFocused: Bool
 
@@ -34,8 +33,8 @@ struct ProView: View {
 
     private var filteredTickers: [Ticker24h] {
         let base = searchText.isEmpty
-            ? binanceVM.allTickers
-            : binanceVM.allTickers.filter { $0.symbol.localizedCaseInsensitiveContains(searchText) }
+            ? marketVM.allTickers
+            : marketVM.allTickers.filter { $0.symbol.localizedCaseInsensitiveContains(searchText) }
         return base.sorted {
             let a = Double($0.quoteVolume) ?? 0
             let b = Double($1.quoteVolume) ?? 0
@@ -46,18 +45,15 @@ struct ProView: View {
     private var searchPrompt: String {
         switch router.selectedTerminalTab {
         case .item:   return "Search items..."
-        case .crypto: return "Search coins..."
-        default:      return ""
+        default:      return "Search coins..."
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
+            /// Top-Navigator
             HeaderView(
-                selectedTab: $headerTab,
-                avatarUrl: authVM.user?.avatarUrl ?? "",
-                isHidden: true,
-                showHistory: false
+                avatarUrl: authVM.user?.avatarUrl ?? ""
             )
 
             HStack(alignment: .center) {
@@ -119,8 +115,8 @@ struct ProView: View {
                     }
                     .padding(.horizontal, normalizeWidth(16))
                 }
-            } else if router.selectedTerminalTab == .crypto {
-                if binanceVM.isLoadingTickers {
+            } else if router.selectedTerminalTab == .signal {
+                if marketVM.isLoadingTickers {
                     Spacer()
                     ProgressView()
                     Spacer()
@@ -227,8 +223,8 @@ struct ProView: View {
             if marketplaceVM.pairs.isEmpty {
                 marketplaceVM.getPairs()
             }
-            if binanceVM.allTickers.isEmpty {
-                binanceVM.fetchAllTickers()
+            if marketVM.allTickers.isEmpty {
+                marketVM.fetchAllTickers()
             }
         }
     }

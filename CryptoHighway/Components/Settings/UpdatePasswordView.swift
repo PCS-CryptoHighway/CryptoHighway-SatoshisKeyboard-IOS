@@ -26,11 +26,7 @@ struct UpdatePasswordView: View {
             Color.colorTabBar.ignoresSafeArea()
             
             VStack(spacing: 0) {
-                Arrow_Header(title: "Change Your Password") {
-                    router.pop()
-                }
-                .padding(.top, normalizeHeight(12))
-                .padding(.horizontal, normalizeWidth(16))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
                 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {

@@ -99,7 +99,7 @@ struct ScoreHeading: View, Equatable {
                 .frame(width: normalizeWidth(1), height: normalizeHeight(30))
 
             WalletCoin(
-                coinName: "USD",
+                coinName: "$",
                 coinValue: userVM.wallet.map {
                     formatToShortNumber($0.usdBalance)
                 } ?? "-"

@@ -73,13 +73,10 @@ final class AuthViewModel: ObservableObject {
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
                     self.isCheckUsernameError = appError.localizedDescription
-                    print(error)
-                    print("❌ API Hatası: \(appError.localizedDescription)")
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
                 self.isUsernameAvailable = !resp.data.exists
-                print("API Başarılı username uygun✅")
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -166,10 +163,8 @@ final class AuthViewModel: ObservableObject {
                 if case .failure(let e) = completion {
                     let msg = e.errorDescription ?? e.localizedDescription
                     self.errorMessage = msg
-                    print("sendVerificationCode error -> ", msg)
                 }
             } receiveValue: { resp in
-                print("sendVerificationCode ok -> ", resp.message)
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -198,10 +193,8 @@ final class AuthViewModel: ObservableObject {
             if case .failure(let e) = completion {
                 let msg = e.errorDescription ?? e.localizedDescription
                 self.errorMessage = msg
-                print("confirmVerificationCode error -> ", msg)
             }
         } receiveValue: { resp in
-            print("confirmVerificationCode ok -> ", resp.message)
             self.verificationSucceeded = true
             self.resetToken = resp.resetToken
         }
@@ -261,10 +254,10 @@ final class AuthViewModel: ObservableObject {
         avatarUrl: String,
         username: String,
         name: String,
+        birthDate: Date,
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
     ) {
-        print("🔵 [createAuthUser] Called with username: \(username), name: \(name), platform: \(platform)")
         isLoading = true
         errorMessage = nil
 
@@ -276,17 +269,16 @@ final class AuthViewModel: ObservableObject {
                     self.isLoading = false
                     let errorMsg = error.localizedDescription
                     self.errorMessage = errorMsg
-                    print("🔴 [createAuthUser] Token fetch FAILED: \(errorMsg)")
                     onError?(errorMsg)
                 }
             } receiveValue: { [weak self] token in
                 guard let self = self else { return }
-                print("🟢 [createAuthUser] Token fetched, calling POST /users...")
                 self.performCreateAuthUser(
                     platform: platform,
                     avatarUrl: avatarUrl,
                     username: username,
                     name: name,
+                    birthDate: birthDate,
                     token: token,
                     onSuccess: onSuccess,
                     onError: onError
@@ -301,6 +293,7 @@ final class AuthViewModel: ObservableObject {
         avatarUrl: String,
         username: String,
         name: String,
+        birthDate: Date,
         token: String,
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
@@ -310,6 +303,7 @@ final class AuthViewModel: ObservableObject {
             avatarUrl: avatarUrl,
             username: username,
             name: name,
+            birthDate: birthDate,
             bearerToken: token
         )
         .receive(on: DispatchQueue.main)
@@ -321,12 +315,10 @@ final class AuthViewModel: ObservableObject {
                 let errorMsg =
                     error.errorDescription ?? error.localizedDescription
                 self.errorMessage = errorMsg
-                print("createAuthUser error ->", errorMsg)
                 onError?(errorMsg)
             }
         } receiveValue: { [weak self] response in
             guard let self = self else { return }
-            print("createAuthUser success ->", response.data.id)
             self.errorMessage = nil
             onSuccess()
         }
@@ -385,7 +377,6 @@ final class AuthViewModel: ObservableObject {
             let window = windowScene.windows.first,
             let rootViewController = window.rootViewController
         else {
-            print("There is no root view controller")
             return false
         }
 
@@ -403,13 +394,8 @@ final class AuthViewModel: ObservableObject {
                 accessToken: accessToken.tokenString
             )
             let result = try await Auth.auth().signIn(with: credential)
-            let firebaseUser = result.user
-            print(
-                "User \(firebaseUser.uid) signed in with email \(firebaseUser.email ?? "unknown")"
-            )
             return true
         } catch {
-            print(error.localizedDescription)
             errorMessage = error.localizedDescription
             return false
         }
@@ -428,21 +414,16 @@ final class AuthViewModel: ObservableObject {
             }
 
             let success = await signInWithGoogle()
-            print("🔵 [GoogleSignIn] signInWithGoogle result: \(success)")
-            print("🔵 [GoogleSignIn] Firebase currentUser uid: \(FirebaseAuthService.shared.currentUser?.uid ?? "nil")")
-            print("🔵 [GoogleSignIn] Firebase currentUser email: \(FirebaseAuthService.shared.currentUser?.email ?? "nil")")
 
             if success {
                 await MainActor.run {
                     self.getAuthUser(forceRefresh: true) {
                         // 1. Kullanıcı veritabanında var, giriş başarılı
-                        print("🟢 [GoogleSignIn] getAuthUser SUCCESS - user exists in backend")
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
                     } onError: { errorMsg in
                         // 2. Kullanıcı veritabanında yok (GetAuthUser başarısız), yani Yeni Kullanıcı
-                        print("🔴 [GoogleSignIn] getAuthUser FAILED: \(errorMsg)")
                         self.isLoading = false
 
                         // Firebase'den email ve ismi alıp View'a gönderelim
@@ -656,14 +637,11 @@ final class AuthViewModel: ObservableObject {
 
             if success {
                 await MainActor.run {
-                    print("🔵 [AppleSignIn] Firebase uid: \(FirebaseAuthService.shared.currentUser?.uid ?? "nil")")
                     self.getAuthUser(forceRefresh: true) {
-                        print("🟢 [AppleSignIn] getAuthUser SUCCESS")
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
                     } onError: { errorMsg in
-                        print("🔴 [AppleSignIn] getAuthUser FAILED: \(errorMsg)")
                         self.isLoading = false
 
                         if let user = FirebaseAuthService.shared.currentUser,

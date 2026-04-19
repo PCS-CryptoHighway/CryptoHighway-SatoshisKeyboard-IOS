@@ -48,7 +48,7 @@ class MarketScreenViewModel: ObservableObject {
     // MARK: - Computed Helpers
     var backendSymbol: String {
         let up = selectedSymbol.uppercased()
-        return up.hasSuffix("USDT") ? up : up + "USDT"
+        return up.hasSuffix("USD") ? up : up + "USD"
     }
 
     var isLimitOrder: Bool {
@@ -69,7 +69,7 @@ class MarketScreenViewModel: ObservableObject {
     /// Backend formatına çevirici (View içinde helper olarak vardı)
     func toBackend(_ s: String) -> String {
         let up = s.uppercased()
-        return up.hasSuffix("USDT") ? up : up + "USDT"
+        return up.hasSuffix("USD") ? up : up + "USD"
     }
 
     /// Tab değişimlerini yönetir (Debounce dahil)
@@ -131,18 +131,17 @@ class MarketScreenViewModel: ObservableObject {
         onSuccess: @escaping () -> Void
     ) {
         // UI State Hazırlığı
-        if side == "SHORT" {
+        if side == "REINFORCE" {
             attackType = .bear
         } else {
             attackType = .bull
         }
-        currentLeverage = Int(value)
+        currentLeverage = 1
         attackTriggerID = UUID()
 
         // Parametre Hazırlığı
         let symbol = backendSymbol
         let type = isLimitOrder ? "LIMIT" : "MARKET"
-        // Long için marginUsd int, Short için string geliyordu logicte, bunu koruduk:
         let margin = "\(Int(coinValue))"
         let price = isLimitOrder ? payloadString(from: limitInput) : nil
 
@@ -153,8 +152,7 @@ class MarketScreenViewModel: ObservableObject {
             type: type,
             mode: "MARKET",
             marginUsd: margin,
-            price: price,
-            leverage: Int(value)
+            price: price
         ) { [weak self] in
             // Başarılı olursa
             self?.handleOrderSuccess(

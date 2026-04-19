@@ -20,4 +20,12 @@ struct UserItem: Codable, Identifiable {
     let description: String
     let imageUrl: String
     let createdAt: String?
+
+    var displayName: String {
+        formatItemName(name, level: level)
+    }
+
+    var tierInfo: TierDisplayInfo {
+        TierDisplayInfo.from(internalLevel: level)
+    }
 }

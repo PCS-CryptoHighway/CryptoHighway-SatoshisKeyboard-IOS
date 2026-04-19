@@ -166,7 +166,6 @@ final class FriendsViewModel: ObservableObject {
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.acceptErrorMessage = appError.localizedMessage
-                    print("Accept error: ", err)
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
@@ -198,7 +197,6 @@ final class FriendsViewModel: ObservableObject {
                 if case .failure(let err) = completion {
                     let appError = ErrorMapper.toAppError(err)
                     self.rejectErrorMessage = appError.localizedMessage
-                    print("Reject error: ", err )
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }

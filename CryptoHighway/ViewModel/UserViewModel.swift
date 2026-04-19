@@ -83,7 +83,7 @@ final class UserViewModel: ObservableObject {
         UserRepository.shared.fetchUserItemsFirstPage(
             userId: userId,
             itemId: itemId,
-            limit: 20,
+            limit: 100,
             forceRefresh: forceRefresh
         )
         .receive(on: DispatchQueue.main)
@@ -101,6 +101,14 @@ final class UserViewModel: ObservableObject {
             }
         }
         .store(in: &cancellables)
+    }
+
+    func fetchGoldItem() {
+        if let gold = userItems.first(where: { $0.itemCode == "GOLD" }) {
+            goldItem = gold
+            return
+        }
+        getUserItems()
     }
 
     func fetchSingleItem(itemId: String) -> AnyPublisher<UserItem?, Never> {
@@ -165,8 +173,8 @@ final class UserViewModel: ObservableObject {
         UserRepository.shared.fetchUnreadNotificationCount(userId: userId)
             .receive(on: DispatchQueue.main)
             .sink { completion in
-                if case .failure(let error) = completion {
-                    print("Error fetching unread count: \(error)")
+                if case .failure = completion {
+                    // fetch unread count failed
                 }
             } receiveValue: { [weak self] count in
                 self?.unreadNotificationCount = count
@@ -209,8 +217,8 @@ final class UserViewModel: ObservableObject {
         )
         .receive(on: DispatchQueue.main)
         .sink { completion in
-            if case .failure(let error) = completion {
-                print("Error reading notification: \(error)")
+            if case .failure = completion {
+                // read notification failed
             }
         } receiveValue: { [weak self] success in
             if success {
@@ -218,6 +226,32 @@ final class UserViewModel: ObservableObject {
             }
         }
         .store(in: &cancellables)
+    }
+
+    // MARK: Delete All Notifications
+    func deleteAllNotifications() {
+        isNotificationsLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                NotificationDeliveryService.shared.deleteAllNotifications(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isNotificationsLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    self?.notificationsErrorMessage = appError.localizedDescription
+                }
+            } receiveValue: { [weak self] _ in
+                self?.notificationsItems = []
+                self?.unreadNotificationCount = 0
+                self?.getUserNotifications(forceRefresh: true)
+                self?.getUnreadNotificationCount()
+            }
+            .store(in: &cancellables)
     }
 
     //MARK: Delete Auth User
@@ -333,7 +367,7 @@ final class UserViewModel: ObservableObject {
                 case .failure(let error):
                     self.isDeleteAuthUserLoading = false
                     self.reauthError = "Şifre yanlış veya bir hata oluştu."
-                    print(error.localizedDescription)
+                    // error silently handled
                 }
             } receiveValue: { _ in
             }
@@ -373,7 +407,7 @@ final class UserViewModel: ObservableObject {
                 case .finished:
                     onSuccess?()
                 case .failure(let error):
-                    print("🔴 [Wallet] Strategy mode update failed: \(error)")
+                    // Strategy mode update failed
                     onFailure?()
                 }
             } receiveValue: { [weak self] response in

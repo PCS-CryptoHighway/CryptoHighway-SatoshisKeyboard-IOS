@@ -69,7 +69,6 @@ struct ForgotPasswordVerify: View {
 
     private func resendCode() {
         guard canResend, otpStatus != .success else { return }
-        // TODO: burada yeniden kod gönderme API çağrını yap
         vm.sendVerificationCode(email: router.forgotEmail)
         withAnimation {
             canResend = false

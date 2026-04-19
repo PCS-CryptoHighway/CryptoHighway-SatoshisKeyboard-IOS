@@ -8,16 +8,16 @@
 import SwiftUI
 
 struct CryptoView: View {
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var realTimeVM: RealTimeViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @Environment(OrderViewModel.self) var orderVM
     @State private var selectedCoin: String = "SOL"
-    @State private var selectedInterval: String = "1m"
+    @State private var selectedInterval: String = "1D"
     @State private var selectedOption: String = "Positions"
-    @State private var isLineChart: Bool = false
     @State private var orderPlacedSheet: Bool = false
     @State private var showTradeSheet: Bool = false
     @State private var tradeIsLong: Bool = true
@@ -32,37 +32,11 @@ struct CryptoView: View {
         }
     }
 
-    private var binanceInterval: String {
-        switch selectedInterval {
-        case "1D": return "1d"
-        case "1W": return "1w"
-        case "ALL": return "1w"
-        default: return selectedInterval
-        }
-    }
-
-    private var backfillLimit: Int {
-        switch selectedInterval {
-        case "1s": return 600
-        case "1m": return 480
-        case "3m": return 160
-        case "5m": return 100
-        case "15m": return 200
-        case "30m": return 200
-        case "1h": return 504
-        case "2h": return 252
-        case "4h": return 480
-        case "6h": return 320
-        case "12h": return 160
-        case "1D": return 500
-        case "1W": return 100
-        case "ALL": return 1000
-        default: return 200
-        }
-    }
 
     var body: some View {
         VStack(spacing: 0) {
+
+            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
             ///Coins (sabit)
             Coins(selectedCoin: $selectedCoin)
@@ -78,12 +52,12 @@ struct CryptoView: View {
 
                         ///Coin Value
                         CoinValue(
-                            price: binanceVM.lastPrice,
-                            change: binanceVM.dayChange,
-                            changePct: binanceVM.dayChangePct,
-                            high24: binanceVM.day24High,
-                            low24: binanceVM.day24Low,
-                            vol24: binanceVM.day24Vol
+                            price: marketVM.lastPrice,
+                            change: marketVM.dayChange,
+                            changePct: marketVM.dayChangePct,
+                            high24: marketVM.day24High,
+                            low24: marketVM.day24Low,
+                            vol24: marketVM.day24Vol
                         )
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -97,18 +71,16 @@ struct CryptoView: View {
 
                         ///Time Select
                         TimeSelect(
-                            selectedTime: $selectedInterval,
-                            isLineChart: $isLineChart
+                            selectedTime: $selectedInterval
                         )
                         .padding(.top, normalizeHeight(16))
                         .padding(.horizontal, normalizeWidth(16))
 
                         ///Chart
                         TradingChart(
-                            candles: binanceVM.candles,
+                            candles: marketVM.candles,
                             symbol: symbol,
-                            interval: binanceInterval,
-                            isLineChart: isLineChart
+                            interval: selectedInterval
                         )
                         .frame(height: normalizeHeight(260))
                         .padding(.top, normalizeHeight(12))
@@ -210,32 +182,29 @@ struct CryptoView: View {
                     handleRefresh(isForced: false)
                 }
                 .onChange(of: symbol) { _, _ in
-                    binanceVM.start(
+                    marketVM.start(
                         symbol: symbol,
-                        interval: binanceInterval,
-                        backfillLimit: backfillLimit,
+                        interval: selectedInterval,
                         forceRefresh: true
                     )
                 }
                 .onChange(of: selectedInterval) { _, _ in
-                    binanceVM.start(
+                    marketVM.start(
                         symbol: symbol,
-                        interval: binanceInterval,
-                        backfillLimit: backfillLimit,
+                        interval: selectedInterval,
                         forceRefresh: true
                     )
                 }
                 .onAppear {
 
-                    binanceVM.start(
+                    marketVM.start(
                         symbol: symbol,
-                        interval: binanceInterval,
-                        backfillLimit: backfillLimit
+                        interval: selectedInterval
                     )
                     handleRefresh(isForced: false)
                 }
                 .onDisappear {
-                    binanceVM.stop()
+                    marketVM.stop()
                 }
                 .sheet(
                     isPresented: $orderPlacedSheet,
@@ -258,6 +227,7 @@ struct CryptoView: View {
                     }
                 ) {
                     LongShortSheet(coinName: selectedCoin, isLong: tradeIsLong)
+                        .environment(orderVM)
                         .id(tradeIsLong)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
@@ -316,7 +286,7 @@ struct CryptoView: View {
         let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
 
         return HStack(spacing: normalizeWidth(8)) {
-            Text("uPNL")
+            Text("Unrealized P1X")
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 
@@ -378,7 +348,7 @@ struct CryptoView: View {
                 Divider().background(.colorTextDark.opacity(0.1))
 
                 HStack {
-                    Text("Unrealized PNL")
+                    Text("Unrealized P1X")
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
@@ -394,7 +364,7 @@ struct CryptoView: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current market prices. Your realized profit or loss will be reflected in your wallet balance.")
+            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current prices. Your P1X balance will be updated.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

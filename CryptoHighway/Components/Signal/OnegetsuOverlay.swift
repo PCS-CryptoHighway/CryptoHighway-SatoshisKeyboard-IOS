@@ -70,7 +70,7 @@ struct OnegetsuOverlay: View {
     }
     
     private func handleTap() {
-        store.recordOnegetsuTap()
+        store.recordOmegatsuTap()
         lightFeedback.impactOccurred()
         triggerSlash()
     }

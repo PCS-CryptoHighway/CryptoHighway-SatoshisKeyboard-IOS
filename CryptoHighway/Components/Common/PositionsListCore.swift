@@ -26,9 +26,9 @@ struct PositionsListCore: View {
 
                 PositionsCard(
                     coinName: position.symbol,
-                    leverage: position.leverage,
+                    leverage: position.leverage ?? 1,
                     side: position.side,
-                    sideColor: position.side == "LONG"
+                    sideColor: position.side == "ATTACK"
                         ? .colorPrimary1 : .colorError,
                     sizeUsd: position.sizeUsd,
                     marginUsd: position.marginUsd,

@@ -3,6 +3,7 @@ import UserNotifications
 
 struct NotificationsSettingsView: View {
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var notificationsPreferencesVM:
         NotificationsPreferencesViewModel
     @Environment(\.scenePhase) var scenePhase
@@ -103,14 +104,7 @@ extension NotificationsSettingsView {
     }
 
     private var headerView: some View {
-        Arrow_Header(
-            title: "Notification Settings",
-            action: {
-                saveSettingsToBackend()
-                router.pop()
-            }
-        )
-        .padding(.horizontal, normalizeWidth(16))
+        HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
     }
 
     private var masterToggleSection: some View {

@@ -78,7 +78,7 @@ struct PositionsCard: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("Value")
+                    Text("Staked P1X")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -86,7 +86,7 @@ struct PositionsCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Entry / Mark Price")
+                    Text("Entry / Current")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -95,7 +95,7 @@ struct PositionsCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Size")
+                    Text("Quantity")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -110,7 +110,7 @@ struct PositionsCard: View {
                 Spacer()
 
                 VStack(alignment: .trailing) {
-                    Text("PnL")
+                    Text("P1X Change")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -132,7 +132,7 @@ struct PositionsCard: View {
                             )
                     }
 
-                    Text("Liq. Price")
+                    Text("Safety Limit")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -159,7 +159,7 @@ struct PositionsCard: View {
                     hapticFeedback()
                     tpSl()
                 } label: {
-                    Text("Add TPSL")
+                    Text("Set Auto Rules")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(6))

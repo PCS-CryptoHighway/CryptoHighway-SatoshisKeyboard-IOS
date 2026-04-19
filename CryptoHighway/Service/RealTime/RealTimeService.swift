@@ -111,6 +111,105 @@ private struct EquityUpdatePayload: Decodable {
     }
 }
 
+// MARK: - LFA WebSocket Models
+
+public enum LFAAction: String, Encodable {
+    case normal = "Normal"
+    case dash = "Dash"
+    case onegetsu = "Onegetsu"
+    case ultimate = "Ultimate"
+    case omegatsu = "Omegatsu"
+    case passive = "Passive"
+}
+
+private struct LFAActionPayload: Encodable {
+    let action: LFAAction
+    let timestamp: Double
+}
+
+private struct LFAActionMessage: Encodable {
+    let type: String = "lfa:action"
+    let payload: LFAActionPayload
+}
+
+public struct LFAStateUpdate: Equatable {
+    public let rawCombo: String
+    public let displayCombo: String
+    public let rawScore: String
+    public let displayScore: String
+    public let isOmegatsuActive: Bool
+    public let isOmegatsuTriggered: Bool
+    public let p1xEarned: String
+    public let fireStacks: Int
+}
+
+private struct LFAStateUpdateEnvelope: Decodable {
+    let type: String
+    let payload: LFAStateUpdatePayload
+}
+
+private struct LFAStateUpdatePayload: Decodable {
+    let rawCombo: String
+    let displayCombo: String
+    let rawScore: String
+    let displayScore: String
+    let isOmegatsuActive: Bool
+    let isOmegatsuTriggered: Bool
+    let p1xEarned: String?
+    let fireStacks: Int?
+}
+
+public struct LFADropInfo: Equatable {
+    public let itemName: String
+    public let itemCode: String
+    public let imageUrl: String
+    public let level: Int
+    public let tierDisplay: String
+}
+
+public struct LFAOmegatsuResult: Equatable {
+    public let score: String
+    public let displayScore: String
+    public let peakAPS: String
+    public let dropTier: String
+    public let drop: LFADropInfo?
+}
+
+private struct LFAOmegatsuResultEnvelope: Decodable {
+    let type: String
+    let payload: LFAOmegatsuResultPayload
+}
+
+private struct LFAOmegatsuResultPayload: Decodable {
+    let score: String
+    let displayScore: String
+    let peakAPS: String
+    let dropTier: String
+    let drop: LFADropPayload?
+}
+
+private struct LFADropPayload: Decodable {
+    let itemName: String
+    let itemCode: String
+    let imageUrl: String
+    let level: Int
+    let tierDisplay: String
+}
+
+// Action rejection
+public struct LFAActionRejection: Equatable {
+    public let reason: String
+}
+
+private struct LFAActionRejectionEnvelope: Decodable {
+    let type: String
+    let payload: LFAActionRejectionPayload
+}
+
+private struct LFAActionRejectionPayload: Decodable {
+    let reason: String
+}
+
 // MARK: - Service
 
 public final class RealTimeService: NSObject {
@@ -135,6 +234,13 @@ public final class RealTimeService: NSObject {
         [String: Decimal], Never
     >([:])
     public let equityUpdates = PassthroughSubject<EquityUpdate, Never>()
+    public let lfaStateUpdates = PassthroughSubject<LFAStateUpdate, Never>()
+    public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
+    public let lfaActionRejections = PassthroughSubject<LFAActionRejection, Never>()
+    public let marketPriceUpdates = PassthroughSubject<[String: Double], Never>()
+    public let positionsReadyUpdates = PassthroughSubject<Void, Never>()
+    public let positionsDirtyUpdates = PassthroughSubject<Void, Never>()
+    public let notificationReceived = PassthroughSubject<(title: String, message: String), Never>()
 
     // MARK: Config
 
@@ -277,15 +383,31 @@ public final class RealTimeService: NSObject {
         }
     }
 
+    public func sendLFAAction(_ action: LFAAction) {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            guard self.task != nil, self.statePublisher.value == .connected else {
+                return
+            }
+            let msg = LFAActionMessage(
+                payload: LFAActionPayload(
+                    action: action,
+                    timestamp: Date().timeIntervalSince1970 * 1000
+                )
+            )
+            self.sendJSON(msg)
+        }
+    }
+
     // MARK: Connect/Close internals
 
     private func connectInternal() {
-        // İnternet yoksa bağlanmaya çalışma
         guard NetworkMonitor.shared.isConnected else {
-            print("[RealTimeService] No internet connection, skipping connect")
             return
         }
-        guard task == nil else { return }
+        guard task == nil else {
+            return
+        }
         statePublisher.send(.connecting)
 
         Task { [weak self] in
@@ -338,9 +460,9 @@ public final class RealTimeService: NSObject {
     // MARK: URL helper
 
     private static func makeURL(with token: String) -> URL? {
-        var comps = URLComponents()
-        comps.scheme = "wss"
-        comps.host = "api.cryptohighway.app"
+        var comps = URLComponents(url: APIConfig.baseURL, resolvingAgainstBaseURL: false)!
+        // http → ws, https → wss
+        comps.scheme = (comps.scheme == "https") ? "wss" : "ws"
         comps.queryItems = [URLQueryItem(name: "token", value: token)]
         return comps.url
     }
@@ -462,9 +584,74 @@ public final class RealTimeService: NSObject {
 
                     equityUpdates.send(domainModel)
                 } catch {
-                    // HATA KONSOLA BASILACAK
-                    print("❌ Equity Decoding Hatası: \(error)")
-                    print("❌ Gelen Hatalı Veri: \(text)")
+                    // Equity decoding failed silently
+                }
+
+            case "lfa:state_update":
+                do {
+                    let env = try decoder.decode(LFAStateUpdateEnvelope.self, from: data)
+                    let p = env.payload
+                    lfaStateUpdates.send(LFAStateUpdate(
+                        rawCombo: p.rawCombo,
+                        displayCombo: p.displayCombo,
+                        rawScore: p.rawScore,
+                        displayScore: p.displayScore,
+                        isOmegatsuActive: p.isOmegatsuActive,
+                        isOmegatsuTriggered: p.isOmegatsuTriggered,
+                        p1xEarned: p.p1xEarned ?? "0",
+                        fireStacks: p.fireStacks ?? 0
+                    ))
+                } catch {
+                    // lfa:state_update decode failed
+                }
+
+            case "lfa:omegatsu_result":
+                do {
+                    let env = try decoder.decode(LFAOmegatsuResultEnvelope.self, from: data)
+                    let p = env.payload
+                    let dropInfo: LFADropInfo? = p.drop.map {
+                        LFADropInfo(itemName: $0.itemName, itemCode: $0.itemCode, imageUrl: $0.imageUrl, level: $0.level, tierDisplay: $0.tierDisplay)
+                    }
+                    lfaOmegatsuResults.send(LFAOmegatsuResult(
+                        score: p.score,
+                        displayScore: p.displayScore,
+                        peakAPS: p.peakAPS,
+                        dropTier: p.dropTier,
+                        drop: dropInfo
+                    ))
+                } catch {
+                    // lfa:omegatsu_result decode failed
+                }
+
+            case "lfa:action_rejected":
+                if let env = try? decoder.decode(LFAActionRejectionEnvelope.self, from: data) {
+                    lfaActionRejections.send(LFAActionRejection(reason: env.payload.reason))
+                }
+
+            case "market:price_update":
+                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let payload = json["payload"] as? [String: Any],
+                   let prices = payload["prices"] as? [String: Double] {
+                    marketPriceUpdates.send(prices)
+                }
+
+            case "positionsReady":
+                positionsReadyUpdates.send()
+
+            case "positionsDirty":
+                positionsDirtyUpdates.send()
+
+            case "notificationReceived":
+                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let payload = json["payload"] as? [String: Any] {
+                    let title = payload["title"] as? String ?? "Notification"
+                    let message = payload["message"] as? String ?? payload["body"] as? String ?? ""
+                    notificationReceived.send((title: title, message: message))
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: ["title": title, "message": message]
+                    )
                 }
 
             default:
@@ -522,7 +709,6 @@ public final class RealTimeService: NSObject {
 
         // İnternet yoksa reconnect deneme
         guard NetworkMonitor.shared.isConnected else {
-            print("[RealTimeService] No internet, skipping reconnect")
             return
         }
 
@@ -533,17 +719,11 @@ public final class RealTimeService: NSObject {
 
         reconnectTask?.cancel()
         let delay = nextBackoff()
-        print(
-            "[RealTimeService] Scheduling reconnect in \(delay)s (attempt \(reconnectAttempt + 1))"
-        )
         reconnectTask = Task { [weak self] in
             guard let self else { return }
             try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
             // Reconnect öncesi tekrar internet kontrolü
             guard NetworkMonitor.shared.isConnected else {
-                print(
-                    "[RealTimeService] No internet after delay, cancelling reconnect"
-                )
                 return
             }
             self.connectInternal()
@@ -564,7 +744,6 @@ public final class RealTimeService: NSObject {
     private func handleFailure(_ error: Error) {
         // İnternet yoksa hata loglamayı minimize et
         if !NetworkMonitor.shared.isConnected {
-            print("[RealTimeService] Connection failed (no internet)")
             statePublisher.send(.disconnected)
             task = nil
             stopPing()
@@ -593,16 +772,12 @@ public final class RealTimeService: NSObject {
                 guard let self else { return }
                 if isConnected {
                     // İnternet geri geldi - reconnect dene
-                    print(
-                        "[RealTimeService] Internet restored, attempting reconnect"
-                    )
                     if self.wasConnectedBeforeNetworkLoss && self.task == nil {
                         self.reconnectAttempt = 0
                         self.connectInternal()
                     }
                 } else {
                     // İnternet kesildi - bağlantıyı kapat ve reconnect denemelerini iptal et
-                    print("[RealTimeService] Internet lost, pausing connection")
                     self.wasConnectedBeforeNetworkLoss = (self.task != nil)
                     self.reconnectTask?.cancel()
                     self.reconnectTask = nil
@@ -647,6 +822,9 @@ extension RealTimeService: URLSessionWebSocketDelegate {
         reason: Data?
     ) {
         let r = reason.flatMap { String(data: $0, encoding: .utf8) } ?? ""
+        task = nil
+        stopPing()
+        receiveTask?.cancel()
         if isUserInitiatedClose {
             statePublisher.send(.disconnected)
         } else {
@@ -687,6 +865,7 @@ public final class RealTimeCenter {
         service.subscribePnl(positionIds: positionIds)
     }
     public func subscribeEquity() { service.subscribeEquity() }
+    public func sendLFAAction(_ action: LFAAction) { service.sendLFAAction(action) }
 }
 
 // MARK: - FirebaseAuthService helper

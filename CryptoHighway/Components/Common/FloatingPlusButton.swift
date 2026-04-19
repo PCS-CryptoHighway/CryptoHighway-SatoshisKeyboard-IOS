@@ -181,6 +181,6 @@ struct FireButton: View {
 #Preview {
     ZStack {
         Color.black.ignoresSafeArea()
-        FireButton(action: { print("Yandı!") })
+        FireButton(action: { })
     }
 }

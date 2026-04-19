@@ -1,0 +1,312 @@
+//
+//  ForgeAnimationOverlay.swift
+//  CryptoHighway
+//
+//  Quantum Forge result animations — success, fail, tier upgrade
+//
+
+import SwiftUI
+
+struct ForgeAnimationOverlay: View {
+    let result: RefinementResultResponse
+    let itemName: String
+    let onDismiss: () -> Void
+
+    @State private var phase: AnimationPhase = .start
+    @State private var overlayOpacity: Double = 0
+    @State private var itemScale: CGFloat = 1.0
+    @State private var showText = false
+    @State private var showParticles = false
+    @State private var shakeOffset: CGFloat = 0
+
+    private var newTier: ItemTier { result.newItemTier }
+    private var displayName: String { formatItemName(itemName, level: result.newLevel) }
+    private var isTierUpgrade: Bool {
+        guard result.success else { return false }
+        let oldTier = TierDisplayInfo.from(internalLevel: result.newLevel - 1).tier
+        return oldTier != newTier
+    }
+
+    var body: some View {
+        ZStack {
+            // Dark overlay
+            Color.black.opacity(overlayOpacity)
+                .ignoresSafeArea()
+
+            if result.success {
+                successContent
+            } else {
+                failContent
+            }
+        }
+        .onAppear { startAnimation() }
+    }
+
+    // MARK: - Success Content
+
+    private var successContent: some View {
+        ZStack {
+            // Glow burst
+            if showParticles {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [newTier.nameColor.opacity(0.6), .clear],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 200
+                        )
+                    )
+                    .frame(width: 400, height: 400)
+                    .scaleEffect(showParticles ? 1.5 : 0.1)
+            }
+
+            // Particles
+            if showParticles {
+                ForgeParticles(color: newTier.nameColor, count: isTierUpgrade ? 30 : 12)
+            }
+
+            VStack(spacing: normalizeHeight(16)) {
+                // Item bounce
+                Image(systemName: "flame.fill")
+                    .font(.system(size: normalize(60)))
+                    .foregroundStyle(newTier.nameColor)
+                    .scaleEffect(itemScale)
+
+                if showText {
+                    if isTierUpgrade {
+                        tierUpgradeText
+                    } else {
+                        normalSuccessText
+                    }
+                }
+            }
+        }
+        .onTapGesture {
+            if phase == .result {
+                onDismiss()
+            }
+        }
+    }
+
+    private var normalSuccessText: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            Text("SUCCESS!")
+                .font(.inter(normalize(24), weight: .black))
+                .foregroundStyle(Color(hex: "2DD4A8"))
+
+            Text(displayName)
+                .font(.inter(normalize(18), weight: .bold))
+                .foregroundStyle(newTier.nameColor)
+        }
+        .transition(.scale.combined(with: .opacity))
+    }
+
+    private var tierUpgradeText: some View {
+        VStack(spacing: normalizeHeight(12)) {
+            // Tier-specific big text
+            switch newTier {
+            case .paragon:
+                Text("PARAGON \(itemName)!")
+                    .font(.inter(normalize(26), weight: .black))
+                    .foregroundStyle(Color(hex: "60A5FA"))
+            case .ancient:
+                Text("ANCIENT \(itemName)!")
+                    .font(.inter(normalize(26), weight: .black))
+                    .foregroundStyle(Color(hex: "FB923C"))
+            case .primalAncient:
+                Text("PRIMAL ANCIENT \(itemName)!")
+                    .font(.inter(normalize(28), weight: .black))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [Color(hex: "F87171"), Color(hex: "FB923C")],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+            default:
+                Text(displayName)
+                    .font(.inter(normalize(22), weight: .bold))
+                    .foregroundStyle(.white)
+            }
+
+            Text("TIER UPGRADE!")
+                .font(.inter(normalize(14), weight: .bold))
+                .foregroundStyle(.white.opacity(0.7))
+        }
+        .transition(.scale.combined(with: .opacity))
+    }
+
+    // MARK: - Fail Content
+
+    private var failContent: some View {
+        ZStack {
+            // Red flash
+            if showParticles {
+                Color.red.opacity(0.15)
+                    .ignoresSafeArea()
+            }
+
+            VStack(spacing: normalizeHeight(12)) {
+                Image(systemName: "xmark.circle.fill")
+                    .font(.system(size: normalize(50)))
+                    .foregroundStyle(Color(hex: "EF4444"))
+                    .offset(x: shakeOffset)
+
+                if showText {
+                    VStack(spacing: 4) {
+                        Text("FAILED")
+                            .font(.inter(normalize(22), weight: .black))
+                            .foregroundStyle(Color(hex: "EF4444"))
+
+                        Text("Materials consumed - Item preserved")
+                            .font(.inter(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                    }
+                    .transition(.opacity)
+                }
+            }
+        }
+        .onTapGesture {
+            if phase == .result {
+                onDismiss()
+            }
+        }
+    }
+
+    // MARK: - Animation Sequence
+
+    private func startAnimation() {
+        // t=0.0 overlay fade in
+        withAnimation(.easeIn(duration: 0.3)) {
+            overlayOpacity = result.success ? (isTierUpgrade ? 0.8 : 0.5) : 0.3
+        }
+
+        if result.success {
+            successSequence()
+        } else {
+            failSequence()
+        }
+    }
+
+    private func successSequence() {
+        // t=0.5 particle burst
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
+                showParticles = true
+                itemScale = 1.3
+            }
+            UIImpactFeedbackGenerator(style: isTierUpgrade ? .heavy : .medium).impactOccurred()
+        }
+
+        // t=1.0 item settles
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                itemScale = 1.0
+            }
+        }
+
+        // t=1.2 show text
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) {
+                showText = true
+                phase = .result
+            }
+            if isTierUpgrade {
+                UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+            }
+        }
+
+        // Primal Ancient extra haptics
+        if isTierUpgrade && newTier == .primalAncient {
+            for i in 1...5 {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.3) {
+                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+                }
+            }
+        }
+    }
+
+    private func failSequence() {
+        // t=0.3 shake
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            showParticles = true
+            shakeAnimation()
+            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        }
+
+        // t=0.8 show text
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                showText = true
+                phase = .result
+            }
+        }
+    }
+
+    private func shakeAnimation() {
+        let shakes = [CGFloat(8), -8, 6, -6, 4, -4, 2, 0]
+        for (i, offset) in shakes.enumerated() {
+            DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
+                withAnimation(.linear(duration: 0.04)) {
+                    shakeOffset = offset
+                }
+            }
+        }
+    }
+
+    enum AnimationPhase {
+        case start, forging, result
+    }
+}
+
+// MARK: - Particle System
+
+struct ForgeParticles: View {
+    let color: Color
+    let count: Int
+
+    @State private var particles: [ParticleData] = []
+
+    var body: some View {
+        ZStack {
+            ForEach(particles) { p in
+                Circle()
+                    .fill(p.color)
+                    .frame(width: p.size, height: p.size)
+                    .offset(x: p.x, y: p.y)
+                    .opacity(p.opacity)
+            }
+        }
+        .onAppear {
+            particles = (0..<count).map { _ in
+                ParticleData(
+                    color: color.opacity(Double.random(in: 0.4...1.0)),
+                    size: CGFloat.random(in: 3...8),
+                    x: 0, y: 0,
+                    opacity: 1.0
+                )
+            }
+            withAnimation(.easeOut(duration: 1.5)) {
+                particles = particles.map { p in
+                    var p = p
+                    let angle = Double.random(in: 0...(2 * .pi))
+                    let distance = CGFloat.random(in: 60...180)
+                    p.x = cos(angle) * distance
+                    p.y = sin(angle) * distance
+                    p.opacity = 0
+                    return p
+                }
+            }
+        }
+    }
+}
+
+struct ParticleData: Identifiable {
+    let id = UUID()
+    var color: Color
+    var size: CGFloat
+    var x: CGFloat
+    var y: CGFloat
+    var opacity: Double
+}

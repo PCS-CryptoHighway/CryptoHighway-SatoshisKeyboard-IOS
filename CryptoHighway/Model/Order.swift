@@ -18,7 +18,7 @@ struct Order: Decodable, Identifiable{
     let marginUsd: String
     let sizeUsd: String
     let fee: Int?
-    let leverage: Int
+    let leverage: Int?
     let createdAt: String
     let triggeredAt: String?
     let cancelledAt: String?

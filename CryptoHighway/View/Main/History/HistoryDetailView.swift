@@ -10,6 +10,7 @@ import SwiftUI
 
 struct HistoryDetailView: View {
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
     let params: HistoryDetailParams
 
     var body: some View {
@@ -17,11 +18,7 @@ struct HistoryDetailView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Arrow_Header(title: "Transaction Details") {
-                    router.pop()
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(8))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ZStack {
                     // 1. Quote Image (Altta kalan)

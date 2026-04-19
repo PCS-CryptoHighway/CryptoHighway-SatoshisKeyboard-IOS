@@ -14,11 +14,6 @@ struct AppUser: Decodable, Identifiable {
     let avatarUrl: String?
     let status: Status
     let isVerified: Bool
-    let roles: [String]?
-
-    var isAdmin: Bool {
-        roles?.contains(where: { $0 == "ADMIN" || $0 == "SUPER_ADMIN" }) ?? false
-    }
 
     enum Status: String, Decodable {
         case active = "ACTIVE"

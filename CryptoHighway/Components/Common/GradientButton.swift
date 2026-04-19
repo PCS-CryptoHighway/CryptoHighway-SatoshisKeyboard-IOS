@@ -38,7 +38,7 @@ struct GradientButton: View {
         title: "Get Started",
         gradientColors: [.colorPrimary1, .colorTextDark]
     ) {
-        print("Button tapped")
+        // tapped
     }
     .padding()
     .background(Color.black)

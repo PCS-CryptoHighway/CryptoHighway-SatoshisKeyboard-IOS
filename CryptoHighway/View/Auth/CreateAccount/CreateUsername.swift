@@ -95,9 +95,6 @@ struct CreateUsername: View {
 
                         authVM.checkUsername(username: username) {
                             if authVM.isUsernameAvailable == true {
-                                print(
-                                    "Kullanıcı adı uygun, sonraki adıma geçiliyor..."
-                                )
                                 router.createUsername = username
                                 if router.isOAuthFlow {
                                     router.pushAvatarSelection()
@@ -105,7 +102,7 @@ struct CreateUsername: View {
                                     router.pushCreatePassword()
                                 }
                             } else {
-                                print("Kullanıcı adı alınmış.")
+                                // Username taken
                             }
                         }
                     }

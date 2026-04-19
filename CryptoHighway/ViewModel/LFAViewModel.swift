@@ -14,19 +14,6 @@ final class LFAViewModel: ObservableObject {
     @Published var getLfaIsLoading: Bool = false
     @Published var getLfaItemsError: String? = nil
 
-    //MARK: Combo Claims States
-    @Published var comboClaimsLoading: Bool = false
-    @Published var comboClaimsError: String? = nil
-
-    //MARK: Submit Score States
-    @Published var submitScoreLoading: Bool = false
-    @Published var submitScoreError: String? = nil
-    
-    //MARK: Get LFA User Stats
-    @Published var lfaUserStatsLoading: Bool = false
-    @Published var lfaUserStatsError: String? = nil
-    @Published var lfaUserStats: LFAStats?
-
     //MARK: Equipment
     @Published var equippedItems: [EquippedGameItem] = []
     @Published var availableItems: [UserGameItem] = []
@@ -76,91 +63,6 @@ final class LFAViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func comboClaims(combo: Int, onSuccess: (() -> Void)? = nil) {
-        comboClaimsLoading = true
-        comboClaimsError = nil
-
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                LFAService.shared.comboClaims(combo: combo, bearerToken: token)
-                    .mapError { $0 as Error }
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.comboClaimsLoading = false
-                self.comboClaimsError = nil
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                case .failure(let error):
-                    let appError = ErrorMapper.toAppError(error)
-                    self.comboClaimsError = appError.localizedDescription
-                }
-            } receiveValue: { _ in
-                //
-            }
-            .store(in: &cancellables)
-    }
-    
-    func sumbitScore(score: Int, mr: Double, onSuccess: (()->Void)? = nil){
-        submitScoreLoading = true
-        submitScoreError = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                LFAService.shared.submitScore(score: score, mr: mr, bearerToken: token)
-                    .mapError { $0 as Error }
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.submitScoreLoading = false
-                self.submitScoreError = nil
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                case .failure(let error):
-                    let appError = ErrorMapper.toAppError(error)
-                    self.submitScoreError = appError.localizedDescription
-                }
-            } receiveValue: { _ in
-                //
-            }
-            .store(in: &cancellables)
-    }
-    
-    func getLFAUserStats(onSuccess: (()->Void)? = nil){
-        lfaUserStatsLoading = true
-        lfaUserStatsError = nil
-        
-        FirebaseAuthService.shared.getTokenAsync()
-            .mapError { $0 as Error }
-            .flatMap { token in
-                LFAService.shared.getLfaUserStats(bearerToken: token)
-                    .mapError { $0 as Error }
-            }
-            .receive(on: DispatchQueue.main)
-            .sink { [weak self] completion in
-                guard let self else { return }
-                self.lfaUserStatsLoading = false
-                self.lfaUserStatsError = nil
-                switch completion {
-                case .finished:
-                    onSuccess?()
-                case .failure(let error):
-                    let appError = ErrorMapper.toAppError(error)
-                    self.lfaUserStatsError = appError.localizedDescription
-                }
-            } receiveValue: { [weak self] resp in
-                guard let self else { return }
-                self.lfaUserStats = resp.data
-            }
-            .store(in: &cancellables)
-    }
-
     // MARK: - Equipment
 
     func fetchEquippedItems() {
@@ -169,16 +71,34 @@ final class LFAViewModel: ObservableObject {
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                LFAService.shared.getEquippedItems(userId: userId, bearerToken: token)
-                    .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<(EquippedItemsResponse, [UserItem]), Error> in
+                // Fetch equipped items AND user items in parallel to get levels
+                Publishers.Zip(
+                    LFAService.shared.getEquippedItems(userId: userId, bearerToken: token)
+                        .mapError { $0 as Error },
+                    UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                        .map { $0.data }
+                        .mapError { $0 as Error }
+                )
+                .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isEquipmentLoading = false
                 if case .failure = completion { /* silent */ }
-            } receiveValue: { [weak self] response in
-                self?.equippedItems = response.data
+            } receiveValue: { [weak self] equipped, userItems in
+                // Merge levels from user items into equipped items
+                let levelMap = Dictionary(userItems.map { ($0.id, $0.level) }, uniquingKeysWith: { first, _ in first })
+                self?.equippedItems = equipped.data.map { item in
+                    if item.level == nil || item.level == 0, let realLevel = levelMap[item.id] {
+                        return EquippedGameItem(
+                            id: item.id, name: item.name, imageUrl: item.imageUrl,
+                            itemCode: item.itemCode, equippedSlot: item.equippedSlot,
+                            availableQuantity: item.availableQuantity, level: realLevel
+                        )
+                    }
+                    return item
+                }
             }
             .store(in: &cancellables)
     }
@@ -188,13 +108,29 @@ final class LFAViewModel: ObservableObject {
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                LFAService.shared.getAvailableGameItems(userId: userId, bearerToken: token)
-                    .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<([UserGameItem], [UserItem]), Error> in
+                Publishers.Zip(
+                    LFAService.shared.getAvailableGameItems(userId: userId, bearerToken: token)
+                        .map { $0.data }
+                        .mapError { $0 as Error },
+                    UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                        .map { $0.data }
+                        .mapError { $0 as Error }
+                )
+                .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { _ in } receiveValue: { [weak self] response in
-                self?.availableItems = response.data
+            .sink { _ in } receiveValue: { [weak self] gameItems, userItems in
+                // Merge levels from user items into game items
+                let levelMap = Dictionary(userItems.map { ($0.id, $0.level) }, uniquingKeysWith: { first, _ in first })
+                self?.availableItems = gameItems.map { item in
+                    if item.level == nil || item.level == 0, let realLevel = levelMap[item.id] {
+                        return UserGameItem(id: item.id, name: item.name, imageUrl: item.imageUrl,
+                                           itemCode: item.itemCode, availableQuantity: item.availableQuantity,
+                                           level: realLevel)
+                    }
+                    return item
+                }
             }
             .store(in: &cancellables)
     }
@@ -221,9 +157,7 @@ final class LFAViewModel: ObservableObject {
                     )
                 }
             } receiveValue: { [weak self] _ in
-                self?.fetchEquippedItems()
-                self?.fetchAvailableItems()
-                self?.fetchBadgeStatus()
+                self?.refreshAfterEquipChange()
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -251,12 +185,18 @@ final class LFAViewModel: ObservableObject {
                     )
                 }
             } receiveValue: { [weak self] _ in
-                self?.fetchEquippedItems()
-                self?.fetchAvailableItems()
-                self?.fetchBadgeStatus()
+                self?.refreshAfterEquipChange()
                 onSuccess?()
             }
             .store(in: &cancellables)
+    }
+
+    /// Equip/unequip sonrası tüm ilgili verileri yenile
+    private func refreshAfterEquipChange() {
+        fetchEquippedItems()
+        fetchAvailableItems()
+        fetchBadgeStatus()
+        fetchAllBadgeSlots()
     }
 
     func equippedItem(forSlot slot: Int) -> EquippedGameItem? {
@@ -265,30 +205,30 @@ final class LFAViewModel: ObservableObject {
 
     // MARK: - Computed Equipment Stats for Gameplay
 
-    /// CPS_MASTER: max CPS cap (default 5 if not equipped)
+    /// APSMaster: APS bonus limit (default 0 if not equipped)
     var cpsMaxLimit: Double {
-        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.cpsMaster.rawValue }),
-              let level = item.level else { return 5 }
-        return ItemBlueprint.cpsMaster.computeStat(level: level)
+        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.apsMaster.rawValue }),
+              let level = item.level else { return 0 }
+        return ItemBlueprint.apsMaster.computeStat(level: level)
     }
 
-    /// MUGETSU_MASTER: burst mode multiplier (default 2x if not equipped)
+    /// OmegatsuMaster: Omegatsu multiplier (default 1 if not equipped)
     var mugetsuMultiplier: Double {
-        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.mugetsuMaster.rawValue }),
-              let level = item.level else { return 2 }
-        return ItemBlueprint.mugetsuMaster.computeStat(level: level)
+        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.omegatsuMaster.rawValue }),
+              let level = item.level else { return 1 }
+        return ItemBlueprint.omegatsuMaster.computeStat(level: level)
     }
 
-    /// ITM_104: bonus CPS per trigger (nil if not equipped = no effect)
+    /// FireMaster: fire stack limit (nil if not equipped)
     var cpsPerTrigger: Double? {
-        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.itm104.rawValue }),
+        guard let item = equippedItems.first(where: { $0.itemCode == ItemBlueprint.fireMaster.rawValue }),
               let level = item.level else { return nil }
-        return ItemBlueprint.itm104.computeStat(level: level)
+        return ItemBlueprint.fireMaster.computeStat(level: level)
     }
 
-    /// Whether CPS_MASTER is equipped (enables CPS mechanic)
+    /// Whether APSMaster is equipped
     var hasCPSMaster: Bool {
-        equippedItems.contains { $0.itemCode == ItemBlueprint.cpsMaster.rawValue }
+        equippedItems.contains { $0.itemCode == ItemBlueprint.apsMaster.rawValue }
     }
 
     // MARK: - Badge
@@ -309,5 +249,222 @@ final class LFAViewModel: ObservableObject {
                 self?.badgeStatus = response.data
             }
             .store(in: &cancellables)
+    }
+
+    // MARK: - V3 Badge Slots
+
+    @Published var badgeSlots: [BadgeSlot] = []
+    @Published var isBadgeSlotsLoading: Bool = false
+
+    func fetchAllBadgeSlots() {
+        isBadgeSlotsLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.getAllBadgeSlots(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isBadgeSlotsLoading = false
+                if case .failure = completion { /* silent */ }
+            } receiveValue: { [weak self] response in
+                self?.badgeSlots = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func selectPassive(slot: Int, itemCode: String, onSuccess: (() -> Void)? = nil) {
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.selectBadgePassive(slot: slot, itemCode: itemCode, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { completion in
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: ["title": "Passive Failed", "message": appError.localizedDescription]
+                    )
+                }
+            } receiveValue: { [weak self] response in
+                if let idx = self?.badgeSlots.firstIndex(where: { $0.slot == slot }) {
+                    self?.badgeSlots[idx] = response.data
+                }
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    func badgeSlot(forSlot slot: Int) -> BadgeSlot? {
+        badgeSlots.first { $0.slot == slot }
+    }
+
+    // MARK: - CryptoMarket Equipment
+
+    @Published var cryptoEquippedItems: [EquippedGameItem] = []
+    @Published var cryptoAvailableItems: [UserGameItem] = []
+    @Published var isCryptoEquipLoading: Bool = false
+
+    func fetchCryptoEquippedItems() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        isCryptoEquipLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<(EquippedItemsResponse, [UserItem]), Error> in
+                Publishers.Zip(
+                    LFAService.shared.getCryptoEquippedItems(userId: userId, bearerToken: token)
+                        .mapError { $0 as Error },
+                    UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                        .map { $0.data }
+                        .mapError { $0 as Error }
+                )
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isCryptoEquipLoading = false
+                if case .failure = completion { /* silent */ }
+            } receiveValue: { [weak self] equipped, userItems in
+                let levelMap = Dictionary(userItems.map { ($0.id, $0.level) }, uniquingKeysWith: { first, _ in first })
+                self?.cryptoEquippedItems = equipped.data.map { item in
+                    if item.level == nil || item.level == 0, let realLevel = levelMap[item.id] {
+                        return EquippedGameItem(
+                            id: item.id, name: item.name, imageUrl: item.imageUrl,
+                            itemCode: item.itemCode, equippedSlot: item.equippedSlot,
+                            availableQuantity: item.availableQuantity, level: realLevel
+                        )
+                    }
+                    return item
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    func fetchCryptoAvailableItems() {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<([UserGameItem], [UserItem]), Error> in
+                Publishers.Zip(
+                    LFAService.shared.getCryptoAvailableItems(userId: userId, bearerToken: token)
+                        .map { $0.data }
+                        .mapError { $0 as Error },
+                    UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                        .map { $0.data }
+                        .mapError { $0 as Error }
+                )
+                .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] gameItems, userItems in
+                let levelMap = Dictionary(userItems.map { ($0.id, $0.level) }, uniquingKeysWith: { first, _ in first })
+                self?.cryptoAvailableItems = gameItems.map { item in
+                    if item.level == nil || item.level == 0, let realLevel = levelMap[item.id] {
+                        return UserGameItem(id: item.id, name: item.name, imageUrl: item.imageUrl,
+                                           itemCode: item.itemCode, availableQuantity: item.availableQuantity,
+                                           level: realLevel)
+                    }
+                    return item
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    func equipCryptoItem(userItemId: String, slot: Int, onSuccess: (() -> Void)? = nil) {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        isEquipActionLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.equipCryptoItem(userId: userId, userItemId: userItemId, slot: slot, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isEquipActionLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription]
+                    )
+                }
+            } receiveValue: { [weak self] _ in
+                self?.fetchCryptoEquippedItems()
+                self?.fetchCryptoAvailableItems()
+                self?.fetchAllBadgeSlots()
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    func unequipCryptoItem(slot: Int, onSuccess: (() -> Void)? = nil) {
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
+        isEquipActionLoading = true
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                LFAService.shared.unequipCryptoItem(userId: userId, slot: slot, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                self?.isEquipActionLoading = false
+                if case .failure(let error) = completion {
+                    let appError = ErrorMapper.toAppError(error)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription]
+                    )
+                }
+            } receiveValue: { [weak self] _ in
+                self?.fetchCryptoEquippedItems()
+                self?.fetchCryptoAvailableItems()
+                self?.fetchAllBadgeSlots()
+                onSuccess?()
+            }
+            .store(in: &cancellables)
+    }
+
+    func cryptoEquippedItem(forSlot slot: Int) -> EquippedGameItem? {
+        cryptoEquippedItems.first { $0.equippedSlot == slot }
+    }
+
+    // MARK: - Crypto Keyboard Level (Slot 3)
+
+    /// Returns the keyboard level equipped in Crypto slot (slot 3).
+    /// Keyboard +0 → 1x, +1 → 2x, etc.
+    var cryptoKeyboardLevel: Int? {
+        guard let slot = badgeSlot(forSlot: 3) else { return nil }
+        // Find any equipped keyboard item in slot 3
+        return slot.equippedItems.first.map { $0.level }
+    }
+
+    /// Leverage multiplier derived from keyboard: level + 1
+    var keyboardLeverage: Int {
+        (cryptoKeyboardLevel ?? 0) + 1
+    }
+
+    /// Display string: e.g. "3x (Keyboard +2)"
+    var keyboardLeverageDisplay: String {
+        guard let level = cryptoKeyboardLevel else { return "1x" }
+        return "\(level + 1)x (Keyboard +\(level))"
+    }
+
+    /// Whether a keyboard is equipped in crypto slot
+    var isKeyboardEquipped: Bool {
+        cryptoKeyboardLevel != nil
     }
 }

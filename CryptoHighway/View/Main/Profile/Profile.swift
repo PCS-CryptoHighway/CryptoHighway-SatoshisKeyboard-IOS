@@ -24,6 +24,11 @@ struct Profile: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
+                /// Top-Navigator
+                HeaderView(
+                    avatarUrl: authVM.user?.avatarUrl ?? ""
+                )
+
                 ProfileHeader(username: authVM.user?.username ?? "Unknown") {
                     router.pushSettings()
                 }
@@ -124,6 +129,62 @@ extension Profile {
                     markPreviewNotificationsAsRead()
                 }
             }
+
+            //MARK: Subscription
+            ProfileItem(
+                itemImageName: "Cardholder",
+                itemTitle: "Subscription",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.subscriptionExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushSubscriptionStatus()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Showcase
+            ProfileItem(
+                itemImageName: "star",
+                itemTitle: "Showcase",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.showcaseExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushShowcaseManagement()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Statistics
+            ProfileItem(
+                itemImageName: "ChartBar",
+                itemTitle: "Statistics",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.statisticsExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushUserStats()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Rewards
+            ProfileItem(
+                itemImageName: "DiamondsFour",
+                itemTitle: "Rewards",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.rewardsExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushRewards()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
 
         }
     }

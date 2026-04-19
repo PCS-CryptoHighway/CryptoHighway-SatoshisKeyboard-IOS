@@ -1,0 +1,90 @@
+//
+//  MarketService.swift
+//  CryptoHighway
+//
+//  Market data proxy — tüm fiyat verisi backend üzerinden gelir (Dumb Client)
+//  iOS hiçbir dış API'ye direkt bağlanmaz.
+//
+
+import Foundation
+import Combine
+
+// MARK: - Response Models
+
+struct MarketPricesResponse: Decodable {
+    let data: [String: Double]
+}
+
+struct MarketChartResponse: Decodable {
+    let data: [[Double]] // [[timestamp, price], ...]
+}
+
+struct MarketTickersResponse: Decodable {
+    let data: [MarketTicker]
+}
+
+struct MarketTicker: Decodable, Identifiable {
+    var id: String { symbol }
+    let symbol: String
+    let name: String
+    let image: String?
+    let currentPrice: Double
+    let high24h: Double?
+    let low24h: Double?
+    let priceChange24h: Double?
+    let priceChangePercentage24h: Double?
+    let priceChangePercentage1h: Double?
+    let priceChangePercentage7d: Double?
+    let totalVolume: Double?
+    let marketCap: Double?
+}
+
+struct MarketCoinInfoResponse: Decodable {
+    let data: MarketCoinInfo
+}
+
+struct MarketCoinInfo: Decodable {
+    let symbol: String
+    let name: String
+    let description: String
+    let image: String
+}
+
+// MARK: - Service
+
+final class MarketService {
+    static let shared = MarketService()
+    private let client = APIClient()
+    private init() {}
+
+    /// Tüm coinlerin anlık fiyatları
+    func getPrices(bearerToken: String) -> AnyPublisher<MarketPricesResponse, APIError> {
+        let endpoint = Endpoint(path: "/market/prices", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    /// Fiyat grafiği
+    func getChart(symbol: String, interval: String = "1D", bearerToken: String) -> AnyPublisher<MarketChartResponse, APIError> {
+        let endpoint = Endpoint(
+            path: "/market/chart",
+            method: .GET,
+            queryItems: [
+                URLQueryItem(name: "symbol", value: symbol),
+                URLQueryItem(name: "interval", value: interval)
+            ]
+        )
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    /// 24h ticker stats
+    func getTickers(bearerToken: String) -> AnyPublisher<MarketTickersResponse, APIError> {
+        let endpoint = Endpoint(path: "/market/tickers", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+
+    /// Coin bilgisi/açıklaması
+    func getCoinInfo(symbol: String, bearerToken: String) -> AnyPublisher<MarketCoinInfoResponse, APIError> {
+        let endpoint = Endpoint(path: "/market/coins/\(symbol)", method: .GET)
+        return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+    }
+}

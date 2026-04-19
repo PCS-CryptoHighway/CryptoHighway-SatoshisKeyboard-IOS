@@ -530,7 +530,7 @@ struct PriceSheet: View {
         baseImageUrl: nil,
         quoteImageUrl: nil,
         onConfirm: { newPrice, expiresAt in
-            print("hello")
+            // confirmed
         }
     )
 }

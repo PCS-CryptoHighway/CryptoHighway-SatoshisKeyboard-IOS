@@ -16,8 +16,7 @@ final class AppCoordinator: Coordinator {
     private let realTimeVM = RealTimeViewModel()
     private let storeItemsVM = StoreItemsViewModel()
     private let friendsVM = FriendsViewModel()
-    private let walletVM = WalletViewModel()
-    private let binanceVM = BinanceViewModel()
+    private let marketVM = MarketViewModel()
     private let orderVM = OrderViewModel()
     private let signalVM = SignalViewModel()
     private let positionsVM = PositionsViewModel()
@@ -38,6 +37,7 @@ final class AppCoordinator: Coordinator {
     private let marketplaceVM = MarketPlaceViewModel()
     private let pnlStatsVM = PnlStatsViewModel()
     private let tradeVM = TradeViewModel()
+    private let disclaimerVM = DisclaimerViewModel()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -53,6 +53,7 @@ final class AppCoordinator: Coordinator {
 
     func start() {
         SessionManager.shared.start()
+        disclaimerVM.fetchDisclaimer()
         self.observePhaseAndRoute()
         self.observeNetworkStatus()
         // Splash'ı root olarak göster ve ardından mevcut oturum durumuna göre yönlendir
@@ -240,8 +241,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(realTimeVM)
             .environmentObject(storeItemsVM)
             .environmentObject(friendsVM)
-            .environmentObject(walletVM)
-            .environmentObject(binanceVM)
+            .environmentObject(marketVM)
             .environment(orderVM)
             .environmentObject(signalVM)
             .environmentObject(positionsVM)
@@ -262,6 +262,8 @@ final class AppCoordinator: Coordinator {
             .environmentObject(marketplaceVM)
             .environmentObject(pnlStatsVM)
             .environmentObject(tradeVM)
+            .environmentObject(disclaimerVM)
+            .environmentObject(IAPManager.shared)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
         let hosting = UIHostingController(rootView: mainTabView)

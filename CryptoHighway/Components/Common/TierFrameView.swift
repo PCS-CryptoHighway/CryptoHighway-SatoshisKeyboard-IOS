@@ -1,0 +1,281 @@
+//
+//  TierFrameView.swift
+//  CryptoHighway
+//
+//  Reusable tier frame — LoL ranked border inspired.
+//  Wraps any content with tier-appropriate border, glow, and ornaments.
+//
+
+import SwiftUI
+
+// MARK: - TierFrameView
+
+struct TierFrameView<Content: View>: View {
+    let tier: ItemTier
+    let size: TierFrameSize
+    let content: () -> Content
+
+    init(
+        tier: ItemTier,
+        size: TierFrameSize = .medium,
+        @ViewBuilder content: @escaping () -> Content
+    ) {
+        self.tier = tier
+        self.size = size
+        self.content = content
+    }
+
+    var body: some View {
+        ZStack {
+            // Glow layer (behind everything)
+            if tier != .standard {
+                RoundedRectangle(cornerRadius: size.cornerRadius + 2)
+                    .fill(tier.frameBorderColor.opacity(glowOpacity))
+                    .frame(width: size.dim + 6, height: size.dim + 6)
+                    .blur(radius: size.glowRadius)
+            }
+
+            // Background fill
+            RoundedRectangle(cornerRadius: size.cornerRadius)
+                .fill(tier.backgroundColor)
+                .frame(width: size.dim, height: size.dim)
+
+            // Content
+            content()
+                .frame(width: size.dim - borderW * 2, height: size.dim - borderW * 2)
+                .clipShape(RoundedRectangle(cornerRadius: max(0, size.cornerRadius - 2)))
+
+            // Border
+            borderLayer
+
+            // Corner gems (Paragon+)
+            if tier == .paragon || tier == .ancient {
+                cornerGems
+            }
+
+            // Primal: animated border + crown
+            if tier == .primalAncient {
+                PrimalBorderOverlay(size: size)
+                if size != .small {
+                    crownIcon
+                }
+            }
+        }
+        .frame(width: totalWidth, height: totalHeight)
+    }
+
+    // MARK: - Computed
+
+    private var borderW: CGFloat { tier.borderWidthForSize(size) }
+    private var glowOpacity: Double {
+        switch tier {
+        case .standard: return 0
+        case .paragon: return 0.35
+        case .ancient: return 0.45
+        case .primalAncient: return 0.55
+        }
+    }
+    private var totalWidth: CGFloat {
+        tier == .primalAncient ? size.dim + 8 : size.dim + (tier == .standard ? 0 : 4)
+    }
+    private var totalHeight: CGFloat {
+        if tier == .primalAncient && size != .small {
+            return size.dim + size.gemSize * 2 + 4
+        }
+        return totalWidth
+    }
+
+    // MARK: - Border
+
+    @ViewBuilder
+    private var borderLayer: some View {
+        if tier == .primalAncient {
+            EmptyView()  // PrimalBorderOverlay handles it
+        } else {
+            RoundedRectangle(cornerRadius: size.cornerRadius)
+                .stroke(tier.frameBorderColor, lineWidth: borderW)
+                .frame(width: size.dim, height: size.dim)
+        }
+    }
+
+    // MARK: - Corner Gems
+
+    private var cornerGems: some View {
+        let gemS = size.gemSize
+        let off = size.dim / 2
+        let color = tier == .paragon ? Color(hex: "60A5FA") : Color(hex: "FB923C")
+        return ZStack {
+            ForEach(0..<4, id: \.self) { i in
+                GemDiamond(color: color, gemSize: gemS)
+                    .offset(
+                        x: (i % 2 == 0 ? -1 : 1) * off,
+                        y: (i < 2 ? -1 : 1) * off
+                    )
+            }
+        }
+    }
+
+    // MARK: - Crown
+
+    private var crownIcon: some View {
+        Image(systemName: "crown.fill")
+            .font(.system(size: size.gemSize * 2))
+            .foregroundStyle(
+                LinearGradient(
+                    colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .offset(y: -(size.dim / 2 + size.gemSize * 0.5))
+    }
+}
+
+// MARK: - Primal Ancient Animated Border
+
+private struct PrimalBorderOverlay: View {
+    let size: TierFrameSize
+    @State private var rotation: Double = 0
+    @State private var pulse = false
+
+    var body: some View {
+        ZStack {
+            // Pulsating glow
+            RoundedRectangle(cornerRadius: size.cornerRadius + 2)
+                .fill(Color(hex: "EF4444").opacity(pulse ? 0.6 : 0.25))
+                .frame(width: size.dim + 6, height: size.dim + 6)
+                .blur(radius: size.glowRadius + 2)
+
+            // Rotating gradient border
+            RoundedRectangle(cornerRadius: size.cornerRadius)
+                .stroke(
+                    AngularGradient(
+                        colors: [
+                            Color(hex: "EF4444"),
+                            Color(hex: "F97316"),
+                            Color(hex: "FFD700"),
+                            Color(hex: "F97316"),
+                            Color(hex: "EF4444")
+                        ],
+                        center: .center,
+                        startAngle: .degrees(rotation),
+                        endAngle: .degrees(rotation + 360)
+                    ),
+                    lineWidth: 4
+                )
+                .frame(width: size.dim, height: size.dim)
+
+            // Corner ornaments
+            let gemS = size.gemSize
+            let off = size.dim / 2
+            ZStack {
+                GemDiamond(color: Color(hex: "EF4444"), gemSize: gemS)
+                    .offset(x: -off, y: -off)
+                GemDiamond(color: Color(hex: "FFD700"), gemSize: gemS)
+                    .offset(x: off, y: -off)
+                GemDiamond(color: Color(hex: "FFD700"), gemSize: gemS)
+                    .offset(x: -off, y: off)
+                GemDiamond(color: Color(hex: "EF4444"), gemSize: gemS)
+                    .offset(x: off, y: off)
+            }
+        }
+        .onAppear {
+            withAnimation(.linear(duration: 3).repeatForever(autoreverses: false)) {
+                rotation = 360
+            }
+            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) {
+                pulse = true
+            }
+        }
+    }
+}
+
+// MARK: - Gem Diamond
+
+private struct GemDiamond: View {
+    let color: Color
+    let gemSize: CGFloat
+
+    var body: some View {
+        Canvas { context, canvasSize in
+            let cx = canvasSize.width / 2
+            let cy = canvasSize.height / 2
+            var path = Path()
+            path.move(to: CGPoint(x: cx, y: 0))
+            path.addLine(to: CGPoint(x: canvasSize.width, y: cy))
+            path.addLine(to: CGPoint(x: cx, y: canvasSize.height))
+            path.addLine(to: CGPoint(x: 0, y: cy))
+            path.closeSubpath()
+
+            // Fill
+            context.fill(path, with: .color(color))
+
+            // Highlight
+            var highlight = Path()
+            highlight.move(to: CGPoint(x: cx, y: 0))
+            highlight.addLine(to: CGPoint(x: canvasSize.width, y: cy))
+            highlight.addLine(to: CGPoint(x: cx, y: cy))
+            highlight.closeSubpath()
+            context.fill(highlight, with: .color(.white.opacity(0.35)))
+        }
+        .frame(width: gemSize, height: gemSize)
+    }
+}
+
+// MARK: - Frame Sizes
+
+enum TierFrameSize: Equatable {
+    case small      // Slot card icon
+    case medium     // Picker list icon
+    case large      // Inventory / detail
+    case hero       // Forge main item
+
+    var dim: CGFloat {
+        switch self {
+        case .small:  return 40
+        case .medium: return 44
+        case .large:  return 60
+        case .hero:   return 100
+        }
+    }
+
+    var cornerRadius: CGFloat {
+        switch self {
+        case .small:  return 8
+        case .medium: return 8
+        case .large:  return 10
+        case .hero:   return 12
+        }
+    }
+
+    var glowRadius: CGFloat {
+        switch self {
+        case .small:  return 4
+        case .medium: return 6
+        case .large:  return 10
+        case .hero:   return 14
+        }
+    }
+
+    var gemSize: CGFloat {
+        switch self {
+        case .small:  return 6
+        case .medium: return 7
+        case .large:  return 9
+        case .hero:   return 11
+        }
+    }
+}
+
+// MARK: - ItemTier border width helper
+
+private extension ItemTier {
+    func borderWidthForSize(_ size: TierFrameSize) -> CGFloat {
+        switch self {
+        case .standard: return 2
+        case .paragon: return 2.5
+        case .ancient: return 3
+        case .primalAncient: return 4
+        }
+    }
+}

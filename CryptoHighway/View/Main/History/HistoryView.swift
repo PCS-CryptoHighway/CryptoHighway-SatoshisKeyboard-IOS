@@ -10,6 +10,7 @@ import SwiftUI
 struct HistoryView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var tradeVM: TradeViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
     @State private var selection: Int = 0
     let items = [
@@ -44,11 +45,7 @@ struct HistoryView: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
             VStack(spacing: 0) {
-                Arrow_Header(title: "History") {
-                    router.pop()
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(8))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 StrokeImageTextPicker(selection: $selection, items: items)
                     .padding(.top, normalizeHeight(22))

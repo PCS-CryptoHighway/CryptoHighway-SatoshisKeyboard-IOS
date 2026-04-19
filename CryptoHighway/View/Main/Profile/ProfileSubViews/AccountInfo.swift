@@ -25,11 +25,7 @@ struct AccountInfo: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                ArrowHeader(title: "Account Info") {
-                    showAccountSwitch = true
-                }
-
-                ScoreHeading()
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 VStack {
                     HStack {

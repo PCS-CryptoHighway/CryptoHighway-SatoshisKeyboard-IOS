@@ -47,7 +47,7 @@ struct TermsOfUseSheet: View {
                             termSection(
                                 number: "2.",
                                 title: "HİZMETİN TANIMI VE OYUN YAPISI",
-                                content: "CryptoHighway, kullanıcıların simüle edilmiş bir ortamda borsa ve kripto para ticari deneyimi yaşamalarını sağlayan, çeşitli mini oyunlar ve aktiviteler içeren bir mobil simülasyon oyunudur.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"USD\" (Sanal Dolar). Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içindeki kaldıraçlı borsa simülasyonunda işlem yapmak ve oyun içi öğeler (Itemler) satın almak için kullanılır."
+                                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
                             )
                             
                             termSection(
@@ -55,7 +55,7 @@ struct TermsOfUseSheet: View {
                                 title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
                                 content: """
                                 A. Gerçek Parasal Değeri Yoktur
-                                Uygulama içindeki "USD", "Gold" ve cüzdan bakiyesinde gösterilen herhangi bir kripto para birimi (Bitcoin/BTC, Ethereum/ETH vb. karşılıkları); tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı, yatırım değeri veya kripto para borsalarında bir geçerliliği YOKTUR.
+                                Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
 
                                 B. BTC/Kripto Gösterimi Hakkında Önemli Bildirim
                                 Uygulama içerisindeki cüzdanınızda, toplam varlığınızın Bitcoin (BTC) veya diğer kripto para birimleri cinsinden karşılığını görebilirsiniz. Bu gösterim sadece simülasyon ve görsel amaçlıdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını kabul eder.
@@ -73,14 +73,8 @@ struct TermsOfUseSheet: View {
                         Group {
                             termSection(
                                 number: "4.",
-                                title: "BORSA SİMÜLASYONU VE FİNANSAL UYARILAR",
-                                content: """
-                                A. Yatırım Tavsiyesi Değildir
-                                Uygulama içerisindeki grafikler, piyasa hareketleri, kaldıraçlı işlemler ve borsa simülasyonu sadece EĞLENCE amaçlıdır. Uygulama, herhangi bir yatırım danışmanlığı, finansal tavsiye veya aracılık hizmeti sunmamaktadır.
-
-                                B. Gerçek Risk Yoktur
-                                Simülasyon ortamında yapılan işlemler (kâr veya zarar), kullanıcının gerçek dünyadaki mali durumunu etkilemez. Buradaki başarı, gerçek borsalarda başarılı olunacağının garantisi değildir.
-                                """
+                                title: "OYUN MEKANİKLERİ VE SANAL EKONOMİ",
+                                content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
                             )
                             
                             termSection(

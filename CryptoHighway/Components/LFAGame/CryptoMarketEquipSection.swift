@@ -1,0 +1,194 @@
+//
+//  CryptoMarketEquipSection.swift
+//  CryptoHighway
+//
+//  CryptoMarket equipment slots — keyboard equip/unequip
+//
+
+import SwiftUI
+import Kingfisher
+
+struct CryptoMarketEquipSection: View {
+    @EnvironmentObject var lfaVM: LFAViewModel
+
+    @State private var selectedSlot: Int? = nil
+    @State private var showPickerSheet: Bool = false
+    @State private var showActionSheet: Bool = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            Text("CRYPTO EQUIPMENT")
+                .font(.dmSans(normalize(11), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .tracking(1.5)
+
+            HStack(spacing: normalizeWidth(12)) {
+                ForEach(1...3, id: \.self) { slot in
+                    equipSlotCard(
+                        slot: slot,
+                        item: lfaVM.cryptoEquippedItem(forSlot: slot)
+                    )
+                }
+            }
+        }
+        .onAppear {
+            lfaVM.fetchCryptoEquippedItems()
+        }
+        .sheet(isPresented: $showPickerSheet) {
+            itemPickerSheet
+                .presentationDetents([.medium, .large])
+                .presentationContentInteraction(.scrolls)
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.colorTabBar)
+        }
+        .confirmationDialog(
+            "Slot \(selectedSlot ?? 1)",
+            isPresented: $showActionSheet,
+            titleVisibility: .visible
+        ) {
+            Button("Swap Item") {
+                lfaVM.fetchCryptoAvailableItems()
+                showPickerSheet = true
+            }
+            Button("Unequip", role: .destructive) {
+                guard let slot = selectedSlot else { return }
+                lfaVM.unequipCryptoItem(slot: slot)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    // MARK: - Slot Card
+
+    private func equipSlotCard(slot: Int, item: EquippedGameItem?) -> some View {
+        Button {
+            selectedSlot = slot
+            if item != nil {
+                showActionSheet = true
+            } else {
+                lfaVM.fetchCryptoAvailableItems()
+                showPickerSheet = true
+            }
+        } label: {
+            VStack(spacing: normalizeHeight(6)) {
+                if let item {
+                    TierFrameView(tier: item.tierInfo.tier, size: .small) {
+                        KFImage(URL(string: item.imageUrl))
+                            .placeholder {
+                                ProgressView()
+                            }
+                            .cacheMemoryOnly()
+                            .resizable()
+                            .scaledToFit()
+                    }
+
+                    Text(item.displayName)
+                        .font(.inter(normalize(10), weight: .semibold))
+                        .foregroundStyle(item.tierInfo.tier.nameColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
+                        .foregroundStyle(.colorTextDark.opacity(0.2))
+                        .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+                        .overlay(
+                            Image(systemName: "plus")
+                                .font(.system(size: normalize(16), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.3))
+                        )
+
+                    Text("Slot \(slot)")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(10))
+            .background {
+                TransparentBlurView(removeAllFilters: true)
+                    .blur(radius: 4, opaque: true)
+                    .background(.white.opacity(0.05))
+            }
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .stroke(
+                        item != nil ? Color(hex: "2DD4A8").opacity(0.3) : .white.opacity(0.1),
+                        lineWidth: 1
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+
+    // MARK: - Picker Sheet
+
+    private var itemPickerSheet: some View {
+        VStack(spacing: 0) {
+            Text("Equip to Slot \(selectedSlot ?? 1)")
+                .font(.inter(normalize(18), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+                .padding(.top, normalizeHeight(20))
+                .padding(.bottom, normalizeHeight(12))
+
+            if lfaVM.cryptoAvailableItems.isEmpty {
+                Spacer()
+                Text("No items available")
+                    .font(.inter(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                Spacer()
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(lfaVM.cryptoAvailableItems) { item in
+                            Button {
+                                guard let slot = selectedSlot else { return }
+                                lfaVM.equipCryptoItem(userItemId: item.id, slot: slot) {
+                                    showPickerSheet = false
+                                }
+                            } label: {
+                                HStack(spacing: normalizeWidth(12)) {
+                                    TierFrameView(tier: item.tierInfo.tier, size: .medium) {
+                                        KFImage(URL(string: item.imageUrl))
+                                            .placeholder {
+                                                ProgressView()
+                                            }
+                                            .cacheMemoryOnly()
+                                            .resizable()
+                                            .scaledToFit()
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.displayName)
+                                            .font(.inter(normalize(14), weight: .semibold))
+                                            .foregroundStyle(item.tierInfo.tier.nameColor)
+
+                                        Text("Qty: \(item.availableQuantity)")
+                                            .font(.inter(normalize(11), weight: .medium))
+                                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                                    }
+
+                                    Spacer()
+
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: normalize(12)))
+                                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                                }
+                                .padding(normalizeWidth(12))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(10))
+                                        .fill(.colorBlack.opacity(0.2))
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(lfaVM.isEquipActionLoading)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+    }
+}

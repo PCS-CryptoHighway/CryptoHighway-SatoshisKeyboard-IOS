@@ -77,7 +77,7 @@ final class PositionsService {
         }
 
         let endpoint = Endpoint(
-            path: "/positions",
+            path: "/active-intel",
             method: .GET,
             queryItems: queryItems
         )
@@ -92,7 +92,7 @@ final class PositionsService {
     
     //MARK: Add Order
     func addOrder(id: String, takeProfitPrice: String?, stopLossPrice: String?, bearerToken: String)->AnyPublisher<AddOrderResponse, APIError>{
-        let endpoint = Endpoint(path: "/positions/\(id)", method: .PUT)
+        let endpoint = Endpoint(path: "/active-intel/\(id)", method: .PUT)
         let body = AddOrderRequest(takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice)
         
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
@@ -100,7 +100,7 @@ final class PositionsService {
     
     //MARK: Close Position
     func closePosition(id: String, bearerToken: String)->AnyPublisher<ClosePositionsResponse, APIError>{
-        let endpoint = Endpoint(path: "/positions/\(id)/close", method: .POST)
+        let endpoint = Endpoint(path: "/active-intel/\(id)/close", method: .POST)
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
@@ -113,20 +113,20 @@ final class PositionsService {
                 queryItems.append(URLQueryItem(name: "side", value: side))
             }
         
-        let endpoint = Endpoint(path: "/positions/close-all", method: .DELETE, queryItems: queryItems)
+        let endpoint = Endpoint(path: "/active-intel/close-all", method: .DELETE, queryItems: queryItems)
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
     
     func harvestProfitsPreview(bearerToken: String)->AnyPublisher<HarvestProfitsPreviewResponse, APIError>{
-        let endpoint = Endpoint(path: "/positions/harvest-profits/preview", method: .GET)
+        let endpoint = Endpoint(path: "/active-intel/harvest-profits/preview", method: .GET)
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
     
     //MARK: Harvest Profits
     func harvestProfits(bearerToken: String)->AnyPublisher<EmptyResponseBody, APIError>{
-        let endpoint = Endpoint(path: "/positions/harvest-profits", method: .POST)
+        let endpoint = Endpoint(path: "/active-intel/harvest-profits", method: .POST)
         
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }

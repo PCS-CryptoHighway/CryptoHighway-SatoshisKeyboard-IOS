@@ -39,7 +39,7 @@ final class NotificationsDevicesViewModel: ObservableObject {
                     self.registerCurrentDevice()  // ARTIK GÜVENLİ (Main thread içindeyiz)
 
                 case .denied:
-                    print("Kullanıcı bildirim iznini reddetmiş.")
+                    break
 
                 @unknown default:
                     break
@@ -58,13 +58,12 @@ final class NotificationsDevicesViewModel: ObservableObject {
                 guard let self = self else { return }
                 
                 if granted {
-                    print("İzin verildi!")
                     UIApplication.shared.registerForRemoteNotifications()
                     
                     // İzin verildikten hemen sonra backend kaydını başlat
                     self.registerCurrentDevice() // ARTIK GÜVENLİ
                 } else {
-                    print("İzin reddedildi: \(String(describing: error))")
+                    // Permission denied
                 }
             }
         }

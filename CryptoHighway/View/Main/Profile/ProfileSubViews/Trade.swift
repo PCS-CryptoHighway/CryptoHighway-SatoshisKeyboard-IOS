@@ -4,6 +4,7 @@ struct Trade: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @State private var selection: Int = 0
     @State private var selectedTrade: UserStoreItem?
     let items = ["Trades", "Requests", "Your Requests"]
@@ -16,27 +17,7 @@ struct Trade: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Header(pageName: "Trade") { router.pop() }
-
-                ScoreHeading()
-
-                Button {
-                    router.pop()
-                } label: {
-                    HStack {
-                        Image("ArrowLeft")
-                            .resizable()
-                            .renderingMode(.template)
-                            .frame(
-                                width: normalizeWidth(24),
-                                height: normalizeWidth(24)
-                            )
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(16))
-                }
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 UnderlineSegmentedPicker(
                     selection: $selection,

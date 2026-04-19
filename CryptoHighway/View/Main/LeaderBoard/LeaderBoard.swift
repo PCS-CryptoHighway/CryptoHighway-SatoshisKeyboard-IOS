@@ -4,6 +4,7 @@ struct LeaderBoard: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     let context: PageContext
 
     // UI state
@@ -40,11 +41,7 @@ struct LeaderBoard: View {
                 Color.colorTabBar.ignoresSafeArea()
                 
                 VStack(spacing: 0) {
-                    Header(pageName: "Leaderboard") {
-                        router.pushProfile(context: .terminal)
-                    }
-                    
-                    ScoreHeading(leaderBoardButton: true)
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
                     
                     ZStack(alignment: .top) {
                         // Liste

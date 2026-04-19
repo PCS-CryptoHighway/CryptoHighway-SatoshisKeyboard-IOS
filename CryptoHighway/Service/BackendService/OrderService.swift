@@ -14,9 +14,8 @@ struct CreateOrderRequest: Encodable {
     let side: String
     let type: String
     let mode: String
-    let marginUsd: String
+    let baseEnergy: String
     let price: String?
-    let leverage: Int
 }
 
 //MARK: Create Order Response
@@ -69,20 +68,18 @@ final class OrderService {
         side: String,
         type: String,
         mode: String,
-        marginUsd: String,
+        baseEnergy: String,
         price: String? = nil,
-        leverage: Int,
         bearerToken: String
     ) -> AnyPublisher<CreateOrderResponse, APIError> {
-        let endpoint = Endpoint(path: "/orders", method: .POST)
+        let endpoint = Endpoint(path: "/processing-queue", method: .POST)
         let body = CreateOrderRequest(
             symbol: symbol,
             side: side,
             type: type,
             mode: mode,
-            marginUsd: marginUsd,
-            price: price,
-            leverage: leverage
+            baseEnergy: baseEnergy,
+            price: price
         )
 
         return client.send(
@@ -117,7 +114,7 @@ final class OrderService {
         }
 
         let endpoint = Endpoint(
-            path: "/orders",
+            path: "/processing-queue",
             method: .GET,
             queryItems: queryItems
         )
@@ -132,7 +129,7 @@ final class OrderService {
     func cancelOrders(id: String, bearerToken: String) -> AnyPublisher<
         CancelOrderResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/orders/\(id)/close", method: .POST)
+        let endpoint = Endpoint(path: "/processing-queue/\(id)/close", method: .POST)
 
         return client.send(
             endpoint,
@@ -144,7 +141,7 @@ final class OrderService {
     
     //MARK: Edit Order
     func editOrder(id: String, takeProfitPrice: String?, stopLossPrice: String?, bearerToken: String)->AnyPublisher<EditOrderResponse, APIError>{
-        let endpoint = Endpoint(path: "/orders/\(id)", method: .PUT)
+        let endpoint = Endpoint(path: "/processing-queue/\(id)", method: .PUT)
         let body = EditOrderRequest(takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice)
         
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])

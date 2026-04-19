@@ -20,9 +20,7 @@ struct LFAButton: View {
         buttonContent
             .onAppear {
                 haptic.prepare()
-                lfaStore.startTimer()
 
-                // getLfaItems sadece bir kez çağrılır - tekrar onAppear tetiklenirse çalışmaz
                 guard !hasLoaded else { return }
                 hasLoaded = true
 
@@ -30,23 +28,14 @@ struct LFAButton: View {
                     lfaStore.setItems(lfaVM.items)
                 }
 
-                // Fetch equipped items for gameplay stats
                 lfaVM.fetchEquippedItems()
-                // Configure with current stats (may already be loaded from Activity)
                 syncEquipmentStats()
             }
             .onChange(of: lfaVM.equippedItems) { _, _ in
                 syncEquipmentStats()
             }
             .onDisappear {
-                lfaStore.stopTimer()
-                // Auto-claim combo when leaving if combo > 0 (Mini mode on Activity)
-                if lfaStore.combo > 0 {
-                    lfaVM.comboClaims(combo: lfaStore.combo) {
-                        userVM.getUserWallet(forceRefresh: true)
-                    }
-                    lfaStore.resetGame()
-                }
+                // resetGame() KALDIRILDI — LFA 7/24 aktif, combo sunucuda kalıcı
             }
             .safeAreaPadding(.bottom, normalizeHeight(82))
     }
@@ -61,13 +50,12 @@ struct LFAButton: View {
     }
 
     var buttonContent: some View {
-        // ... (Bu kısım tamamen aynı kalacak, kodlarını koru) ...
         ZStack {
             RoundedRectangle(cornerRadius: normalize(32))
                 .foregroundStyle(.colorTextDark.opacity(0.1))
 
             Button {
-                lfaStore.click()
+                lfaStore.sendNormal()
                 haptic.impactOccurred()
             } label: {
                 ZStack {
@@ -89,49 +77,31 @@ struct LFAButton: View {
             }
 
             HStack {
-                // Left button: Claim combo
+                // Left button: Ultimate
                 Button {
-                    if lfaStore.combo <= 0 { return }
+                    lfaStore.sendUltimate()
                     haptic.impactOccurred()
-                    let finalCombo = lfaStore.combo
-                    lfaVM.comboClaims(combo: finalCombo) {
-                        userVM.getUserWallet(forceRefresh: true)
-                        NotificationCenter.default.post(
-                            name: .showInAppToast,
-                            object: nil,
-                            userInfo: ["title": "Claimed!", "message": "\(finalCombo)x combo deposited"]
-                        )
-                    }
-                    lfaStore.resetGame()
                 } label: {
                     ZStack {
                         Image("electric")
-                        if lfaVM.comboClaimsLoading {
-                            ProgressView()
-                                .tint(.white)
-                                .scaleEffect(0.7)
-                        } else {
-                            Text("\(lfaStore.combo)X")
-                                .font(.system(size: 12, weight: .bold))
-                                .foregroundStyle(.white)
-                        }
+                        Text("\(lfaStore.displayCombo)X")
+                            .font(.system(size: 12, weight: .bold))
+                            .foregroundStyle(.white)
                     }
                 }
-                .disabled(lfaVM.comboClaimsLoading || lfaStore.combo == 0)
 
                 Spacer()
 
-                // Right button: Open LFA modes
+                // Right button: Onegetsu
                 Button {
+                    lfaStore.sendOnegetsu()
                     haptic.impactOccurred()
-                    // No longer Onegetsu from Activity — user opens LFA modes instead
                 } label: {
                     ZStack {
                         Image("lfa_circle")
                             .opacity(0.6)
                     }
                 }
-                .disabled(true)
             }
             .padding(.horizontal, normalizeWidth(11))
         }
@@ -224,28 +194,3 @@ extension View {
             .environmentObject(UserViewModel())
     }
 }
-
-/*
- export const calculateMR = (timestamps: number[]) => {
-   if (timestamps.length < 5) return 0;
-
-   let maxCPS = 0;
-   const K = 4;
-
-   for (let i = K; i < timestamps.length; i++) {
-     const timeStart = timestamps[i - K];
-     const timeEnd = timestamps[i];
-
-     const deltaT = timeEnd - timeStart;
-
-     if (deltaT > 0) {
-       const currentCPS = K / (deltaT / 1000);
-
-       if (currentCPS > maxCPS) {
-         maxCPS = currentCPS;
-       }
-     }
-   }
-   return parseFloat(maxCPS.toFixed(6));
- };
-*/

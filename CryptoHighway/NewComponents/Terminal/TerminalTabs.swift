@@ -8,10 +8,9 @@
 import SwiftUI
 
 enum TerminalTab: String, CaseIterable {
-    case caravan = "Caravan"
-    case signal = "Signal"
+    case store = "Store"
     case item = "Item"
-    case crypto = "Crypto"
+    case signal = "Streak"
 }
 
 enum CaravanTab: String, CaseIterable {
@@ -34,25 +33,19 @@ struct TerminalTabs: View {
 
     private var tabItems: [TabItem<TerminalTab>] {
         [
-            TabItem(tab: .caravan, title: "Caravan") {
+            TabItem(tab: .store, title: "Store") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .caravan
-                }
-            },
-            TabItem(tab: .signal, title: "Signal") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .signal
+                    selectedTab = .store
                 }
             },
             TabItem(tab: .item, title: "Item") {
-//                router.pushOldTerminal()
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .item
                 }
             },
-            TabItem(tab: .crypto, title: "Crypto") {
+            TabItem(tab: .signal, title: "Streak") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .crypto
+                    selectedTab = .signal
                 }
             }
         ]
@@ -174,12 +167,7 @@ struct ProTabs: View {
                     selectedTab = .item
                 }
             },
-            TabItem(tab: .crypto, title: "Crypto") {
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
-                    selectedTab = .crypto
-                }
-            },
-            TabItem(tab: .signal, title: "Signal") {
+            TabItem(tab: .signal, title: "Crypto") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .signal
                 }
@@ -226,7 +214,7 @@ struct ProTabs: View {
 }
 
 #Preview {
-    @Previewable @State var selectedTab: TerminalTab = .crypto
+    @Previewable @State var selectedTab: TerminalTab = .store
     ZStack {
         Color.colorTabBar
             .ignoresSafeArea()

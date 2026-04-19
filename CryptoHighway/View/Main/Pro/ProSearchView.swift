@@ -3,7 +3,7 @@ import SwiftUI
 struct ProSearchView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var gamesVM: GamesViewModel
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
@@ -26,8 +26,8 @@ struct ProSearchView: View {
     }
 
     private var filteredTickers: [Ticker24h] {
-        guard !searchText.isEmpty else { return binanceVM.allTickers }
-        return binanceVM.allTickers.filter {
+        guard !searchText.isEmpty else { return marketVM.allTickers }
+        return marketVM.allTickers.filter {
             $0.symbol.localizedCaseInsensitiveContains(searchText)
         }
     }
@@ -35,9 +35,8 @@ struct ProSearchView: View {
     private var prompt: String {
         switch router.selectedTerminalTab {
         case .item:    return "Search items..."
-        case .caravan: return "Search market..."
-        case .crypto:  return "Search coins..."
-        default:       return "Search..."
+        case .store:   return "Search market..."
+        case .signal:  return "Search coins..."
         }
     }
 
@@ -49,7 +48,7 @@ struct ProSearchView: View {
                     ForEach(filteredPairs) { pair in
                         PairRowItem(pair: pair)
                     }
-                case .caravan:
+                case .store:
                     MerchantItems(
                         games: gamesVM.games,
                         selectedSearchIndex: .constant(0),
@@ -70,12 +69,10 @@ struct ProSearchView: View {
                             activeSheet = .insufficientBalance(item: item)
                         }
                     }
-                case .crypto:
+                case .signal:
                     ForEach(filteredTickers, id: \.symbol) { ticker in
                         CryptoTickerRow(ticker: ticker)
                     }
-                default:
-                    EmptyView()
                 }
             }
             .padding(.horizontal, normalizeWidth(16))

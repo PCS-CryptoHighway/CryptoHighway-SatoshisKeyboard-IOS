@@ -11,7 +11,7 @@ import Kingfisher
 struct TradesCard: View {
     var coinName: String = "SOL"
     var leverage: Int = 1
-    var side: String = "LONG"
+    var side: String = "ATTACK"
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
@@ -120,11 +120,11 @@ struct TradesCard: View {
                             )
                     }
                     
-                    Text("Liq. Price")
+                    Text("Safety Limit")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
-                    
+
                     Text("$\(formattedPrice(liquidationPrice))")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color(hex: "FF8900"))

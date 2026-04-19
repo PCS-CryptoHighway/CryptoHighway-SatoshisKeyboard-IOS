@@ -44,77 +44,212 @@ struct LFAGame: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
+    @EnvironmentObject var authVM: AuthViewModel
 
     @AppStorage("lfaScreenPosition") private var selectedScreenPosition: ScreenPositionOption = .bottomCenter
     @AppStorage("lfaAppearanceMode") private var selectedAppearance: AppearanceOption = .signalOnly
 
     @State private var mrPulse: Bool = false
 
-    var body: some View {
-        let best = lfaVM.lfaUserStats?.best
-        let last = lfaVM.lfaUserStats?.last
+    @EnvironmentObject var router: MainFlowRouter
+    @State private var showInfoSheet = false
+    @State private var showPassiveSheet = false
 
+    var body: some View {
         ZStack {
             Color.colorTabBar
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
 
-                Header(pageName: "LFA")
+                // Header
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                // MARK: STATS Header
-                statsHeader
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: 0) {
 
-                // MARK: Score Cards
-                HStack {
-                    LFAScoreView(
-                        rank: best?.rank ?? "-",
-                        score: best?.score ?? "-"
-                    )
+                        // MARK: STATS
+                        statsHeader
 
-                    LFAScoreView(
-                        title: "Last Score",
-                        colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
-                        showSun: false,
-                        rank: last?.rank ?? "-",
-                        score: last?.score ?? "-"
-                    )
+                        HStack {
+                            LFAScoreView(
+                                rank: "-",
+                                score: lfaStore.displayScore
+                            )
 
-                    Spacer()
+                            LFAScoreView(
+                                title: "Last Score",
+                                colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
+                                showSun: false,
+                                rank: "-",
+                                score: lfaStore.displayCombo
+                            )
 
-                    // MARK: MR Box
-                    mrBox
+                            Spacer()
+                            mrBox
+                        }
+                        .padding(.top, normalizeHeight(16))
+                        .padding(.horizontal, normalizeWidth(16))
+
+                        // MARK: EQUIPMENT (3 item slots)
+                        LFAItemEquipSection()
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.top, normalizeHeight(20))
+
+                        // MARK: BADGE PASSIVE
+                        if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
+                            badgePassiveSection(badgeSlot)
+                                .padding(.horizontal, normalizeWidth(16))
+                                .padding(.top, normalizeHeight(12))
+                        }
+
+                        // MARK: APPEARANCE MODE
+                        LFASelectionCard(
+                            title: "APPEARANCE MODE",
+                            options: AppearanceOption.allCases,
+                            selection: $selectedAppearance
+                        ) { option in
+                            option.rawValue
+                        }
+                        .padding(.top, normalizeHeight(16))
+
+                        // MARK: SCREEN POSITION
+                        LFASelectionCard(
+                            title: "SCREEN POSITION",
+                            options: ScreenPositionOption.allCases,
+                            selection: $selectedScreenPosition
+                        ) { option in
+                            option.rawValue
+                        }
+
+                        Spacer(minLength: normalizeHeight(20))
+                    }
                 }
-                .padding(.top, normalizeHeight(16))
+
+                // MARK: PLAY Button (fixed at bottom)
+                Button {
+                    lfaStore.configureEquipmentStats(
+                        cpsMaxLimit: lfaVM.cpsMaxLimit,
+                        mugetsuMultiplier: lfaVM.mugetsuMultiplier,
+                        cpsPerTrigger: lfaVM.cpsPerTrigger,
+                        hasCPSMaster: lfaVM.hasCPSMaster
+                    )
+                    router.pushLFAPlay()
+                } label: {
+                    HStack(spacing: normalizeWidth(10)) {
+                        Image(systemName: "scope")
+                            .font(.system(size: normalize(20), weight: .bold))
+                        Text("PLAY")
+                            .font(.inter(normalize(18), weight: .black))
+                            .tracking(3)
+                    }
+                    .foregroundStyle(.colorBackgroundDark)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(16))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color(hex: "8B5CF6"), Color(hex: "6D28D9")],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                            .shadow(color: Color(hex: "8B5CF6").opacity(0.4), radius: 12)
+                    )
+                }
                 .padding(.horizontal, normalizeWidth(16))
-
-                // MARK: Settings
-                LFASelectionCard(
-                    title: "APPEARANCE MODE",
-                    options: AppearanceOption.allCases,
-                    selection: $selectedAppearance
-                ) { option in
-                    option.rawValue
-                }
-
-                LFASelectionCard(
-                    title: "SCREEN POSITION",
-                    options: ScreenPositionOption.allCases,
-                    selection: $selectedScreenPosition
-                ) { option in
-                    option.rawValue
-                }
-
-                Spacer()
+                .padding(.bottom, normalizeHeight(30))
             }
         }
         .onAppear {
-            lfaVM.getLFAUserStats()
+            lfaVM.fetchEquippedItems()
+            lfaVM.fetchAllBadgeSlots()
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                 mrPulse = true
             }
         }
         .listenToLiveEquity(using: userVM)
+        .sheet(isPresented: $showInfoSheet) {
+            LFATutorialView()
+        }
+        .confirmationDialog(
+            "Select Badge Passive",
+            isPresented: $showPassiveSheet,
+            titleVisibility: .visible
+        ) {
+            if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
+                ForEach(badgeSlot.availablePassives, id: \.self) { passive in
+                    Button(passive) {
+                        lfaVM.selectPassive(slot: 1, itemCode: passive) {
+                            lfaVM.fetchAllBadgeSlots()
+                        }
+                    }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    // MARK: - Badge Passive Section
+
+    private func badgePassiveSection(_ slot: BadgeSlot) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack {
+                Text("BADGE PASSIVE")
+                    .font(.dmSans(normalize(11), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .tracking(1.5)
+                Spacer()
+                if slot.setComplete {
+                    Text("P.\(slot.paragon)")
+                        .font(.dmSans(normalize(11), weight: .bold))
+                        .foregroundStyle(Color(hex: slot.frameColor))
+                }
+            }
+
+            Button { showPassiveSheet = true } label: {
+                HStack(spacing: normalizeWidth(10)) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: normalize(16), weight: .semibold))
+                        .foregroundStyle(Color(hex: slot.frameColor))
+
+                    if let passive = slot.selectedPassive {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(passive)
+                                .font(.inter(normalize(13), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            if let passives = slot.passives {
+                                let display = passives.map { "\($0.key): \(String(format: "%.0f", $0.value))" }.joined(separator: ", ")
+                                Text(display)
+                                    .font(.dmSans(normalize(10), weight: .medium))
+                                    .foregroundStyle(Color(hex: slot.frameColor).opacity(0.8))
+                            }
+                        }
+                    } else {
+                        Text(slot.setComplete ? "Tap to select passive" : "Equip 3 items to unlock")
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                    }
+
+                    Spacer()
+
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(12)))
+                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                }
+                .padding(normalizeWidth(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .fill(Color(hex: slot.frameColor).opacity(0.06))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(10))
+                                .strokeBorder(Color(hex: slot.frameColor).opacity(0.2), lineWidth: 1)
+                        )
+                )
+            }
+            .disabled(!slot.setComplete)
+        }
     }
 
     // MARK: - STATS Header
@@ -184,8 +319,7 @@ struct LFAGame: View {
                     .textCase(.uppercase)
             }
 
-            // MR value (CPS-based)
-            Text(formatMR(lfaStore.cps))
+            Text("—")
                 .font(.dmSans(normalize(18), weight: .bold))
                 .foregroundStyle(
                     LinearGradient(
@@ -218,14 +352,6 @@ struct LFAGame: View {
             radius: mrPulse ? 14 : 6
         )
     }
-
-    // MARK: - MR Format
-
-    private func formatMR(_ value: Double) -> String {
-        if value == 0 { return "—" }
-        if value >= 1000 { return "\(Int(value / 1000))K" }
-        return String(format: "%.1f", value)
-    }
 }
 
 #Preview {
@@ -234,5 +360,5 @@ struct LFAGame: View {
         .environmentObject(AuthViewModel())
         .environmentObject(UserViewModel())
         .environmentObject(LFAStore())
-        .environmentObject(SignalViewModel())
+        .environmentObject(MainFlowRouter())
 }

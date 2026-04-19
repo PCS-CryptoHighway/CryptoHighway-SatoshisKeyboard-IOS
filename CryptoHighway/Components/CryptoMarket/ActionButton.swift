@@ -23,7 +23,7 @@ struct ActionButton: View {
                 Button {
                     shortAction()
                 } label: {
-                    Text("S")
+                    Text("R")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 
@@ -38,7 +38,7 @@ struct ActionButton: View {
                 Button {
                     longAction()
                 } label: {
-                    Text("L")
+                    Text("A")
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }

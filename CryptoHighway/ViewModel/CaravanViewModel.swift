@@ -133,9 +133,7 @@ final class CaravanViewModel: ObservableObject {
                 // 1. Apple Satın Alımı
                 if let transaction = try await iapManager.purchase(product) {
 
-                    print(
-                        "🎉 Apple Onayladı! Backend'e gönderiliyor... ID: \(transaction.id)"
-                    )
+                    // Apple approved, sending to backend
 
                     // 2. Backend Doğrulama (Combine)
                     CaravanRepository.shared.verifyPurchase(
@@ -155,10 +153,6 @@ final class CaravanViewModel: ObservableObject {
 //                            print(self?.errorMessage)
                         }
                     } receiveValue: { [weak self] response in
-                        print(
-                            "✅ Backend Onayladı! Success: \(String(describing: response.success))"
-                        )
-
                         // Başarılı olursa listeyi yenile ki item alındı görünsün veya kaybolsun
                         self?.refresh()
                     }

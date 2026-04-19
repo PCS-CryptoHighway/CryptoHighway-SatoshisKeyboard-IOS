@@ -44,7 +44,14 @@ struct InsufficientBalanceSheet: View {
                 Text("Your Balance: \(yourBalance)")
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
-                
+
+                Text("All purchases are for virtual content only and carry no real-world monetary value.")
+                    .font(.dmSans(normalize(9), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                    .padding(.top, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(24))
+
                 Spacer()
             }
         }

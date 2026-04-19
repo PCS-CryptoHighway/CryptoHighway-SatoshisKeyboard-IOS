@@ -17,7 +17,7 @@ struct LeverageWarningSheet: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(24)) {
 
-                Text("Leveraged Trading Warning")
+                Text("Power Multiplier Warning")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -30,10 +30,10 @@ struct LeverageWarningSheet: View {
                     )
                     warningRow(
                         text:
-                            "This is a gaming experience, not the real stock market"
+                            "This is a gaming experience with simulated markets"
                     )
                     warningRow(
-                        text: "Statistics are pulled from Binance API"
+                        text: "Statistics are simulated for entertainment purposes"
                     )
                 }
                 .padding(.horizontal, normalizeWidth(8))

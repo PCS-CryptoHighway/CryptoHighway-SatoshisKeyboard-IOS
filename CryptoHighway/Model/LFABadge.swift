@@ -23,9 +23,11 @@ struct BadgeStatus: Decodable {
 
         var displayName: String {
             switch itemCode {
-            case "ITM_104": return "ITM-104"
-            case "CPS_MASTER": return "CPS Master"
-            case "MUGETSU_MASTER": return "Mugetsu Master"
+            case "FIRE_MASTER": return "FireMaster"
+            case "APS_MASTER": return "APSMaster"
+            case "OMEGATSU_MASTER": return "OmegatsuMaster"
+            case "ATACK_MASTER": return "AtackMaster"
+            case "ULTIMATE_MASTER": return "UltimateMaster"
             default: return itemCode
             }
         }
@@ -47,10 +49,11 @@ struct BadgeStatus: Decodable {
 
         var displayLabel: String {
             switch key {
-            case "usdMultiplier": return "USD Multiplier"
-            case "cpsMaxLimit": return "CPS Max Limit"
-            case "mugetsuMultiplier": return "Mugetsu Multiplier"
-            case "cpsPerTrigger": return "CPS per Trigger"
+            case "usdMultiplier": return "P1X Multiplier"
+            case "apsBonus": return "APS Bonus"
+            case "omegatsuMultiplier": return "Omegatsu Multiplier"
+            case "fireStackLimit": return "Fire Stack Limit"
+            case "comboDamageBonus": return "Combo Damage"
             default: return key
             }
         }

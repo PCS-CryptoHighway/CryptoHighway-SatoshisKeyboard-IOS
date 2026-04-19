@@ -1,5 +1,5 @@
 //
-//  ActivityHeader.swift
+//  HeaderView.swift (Top-Navigator)
 //  CryptoHighway
 //
 //  Created by Mahmut Özkan on 5.02.2026.
@@ -7,31 +7,33 @@
 
 import SwiftUI
 
-struct HeaderView: View, Equatable {
+struct HeaderView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var realTimeVM: RealTimeViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var signalVM: SignalViewModel
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
-    @Binding var selectedTab: Int
 
     let avatarUrl: String
-    var isHidden: Bool = false
-    var showHistory: Bool = true
-    var onLineChartTap: () -> Void = {}
-    var onCupTap: () -> Void = {}
-    var onClockTap: () -> Void = {}
 
-    static func == (lhs: HeaderView, rhs: HeaderView) -> Bool {
-        return lhs.selectedTab == rhs.selectedTab
-            && lhs.avatarUrl == rhs.avatarUrl
+    private var pnlColor: Color {
+        if realTimeVM.unrealizedPnl < 0 {
+            return .colorError
+        } else if realTimeVM.unrealizedPnl > 0 {
+            return .colorPrimary1
+        } else {
+            return .colorTextMutedDark2
+        }
     }
 
     var body: some View {
-        HStack {
+        HStack(spacing: 6) {
 
+            // 1. Profile-Icon
             Avatar(
                 imageName: avatarUrl,
-                frame: 36,
+                frame: 32,
                 showBadge: true
             )
             .onTapGesture {
@@ -39,98 +41,92 @@ struct HeaderView: View, Equatable {
                 openSidebar()
             }
 
-            if !isHidden {
-                HStack {
-                    TabVisual(icon: "inbox", index: 0)
-                    TabVisual(icon: "bank_card", index: 1)
-                }
-                .padding(.vertical, normalizeHeight(9))
-                .padding(.horizontal, normalizeWidth(9))
-                .background {
-                    Capsule()
-                        .fill(.clear)
-                        .background(
-                            TransparentBlurView(removeAllFilters: true)
-                                .blur(radius: 4, opaque: true)
-                                .background(.white.opacity(0.05))
-                        )
-                        .clipShape(Capsule())
-                }
-                .onTapGesture {
-                    hapticFeedback()
-                    withAnimation(.smooth(duration: 0.2)) {
-                        selectedTab = (selectedTab == 0 ? 1 : 0)
-                    }
-                }
+            // 2. Gold-Count
+            HeaderCoin(
+                label: "GOLD",
+                value: userVM.goldItem.map { formatToShortNumber($0.availableQuantity) } ?? "-",
+                valueColor: .colorPrimary2
+            )
+            .onTapGesture {
+                hapticFeedback()
+                router.pushPurchase(tab: .gold)
+            }
+
+            headerDivider
+
+            // 3. $-Count
+            HeaderCoin(
+                label: "$",
+                value: userVM.wallet.map { formatToShortNumber($0.usdBalance) } ?? "-",
+                valueColor: .colorTextDark
+            )
+            .onTapGesture {
+                hapticFeedback()
+                router.pushWallet()
             }
 
             Spacer()
 
-            HStack {
-                if showHistory {
-                    CircularBlurButton(
-                        icon: "ClockClockwise",
-                        isTemplate: true,
-                        color: .colorTextDark,
-                        action: {
-                            hapticFeedback()
-                            router.pushHistoryView()
-                            onClockTap()
-                        }
-                    )
-                }
+            // 4. Online-Count
+            HStack(spacing: 3) {
+                Circle()
+                    .fill(.brand)
+                    .frame(width: 6, height: 6)
+                Text("\(formatOnlineCount(realTimeVM.onlineCount))")
+                    .font(.dmSans(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+            .onTapGesture {
+                hapticFeedback()
+                router.pushLeaderBoard(context: activeContext)
+            }
 
-                CircularBlurButton(
-                    icon: "line_chart",
-                    action: {
-                        hapticFeedback()
-                        onLineChartTap()
-                    }
-                )
+            // 5. Streak(DailyQuest) — minimalist circle graph
+            StreakIndicator(
+                progress: signalVM.signalProgress
+            )
+            .onTapGesture {
+                hapticFeedback()
+                router.navigateToTerminal(.signal)
+            }
 
-                CircularBlurButton(
-                    icon: "cup",
-                    action: {
-                        hapticFeedback()
-                        router.pushLeaderBoard(context: activeContext)
-                    }
-                )
-                .overlay(alignment: .bottom) {
-                    Text("\(realTimeVM.onlineCount)")
-                        .foregroundStyle(.colorBackgroundDark)
-                        .font(.inter(8, weight: .semibold))
-                        .padding(.vertical, 2)
-                        .padding(.horizontal, 4)
-                        .background {
-                            RoundedRectangle(cornerRadius: 16)
-                                .foregroundStyle(.brand)
-                        }
-                        .fixedSize()
-                        .offset(y: 5)
-                }
+            // 6. History
+            CircularBlurButton(icon: "ClockClockwise", isTemplate: true, color: .colorTextMutedDark2) {
+                hapticFeedback()
+                router.pushHistoryView()
+            }
+
+            // 7. uPNL
+            HeaderCoin(
+                label: "uPNL",
+                value: realTimeVM.projectedUsd == "0"
+                    ? "?" : formatToShortNumber(realTimeVM.projectedUsd),
+                valueColor: pnlColor
+            )
+            .monospacedDigit()
+            .contentTransition(
+                .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
+            )
+            .animation(.default, value: realTimeVM.projectedUsd)
+            .onTapGesture {
+                hapticFeedback()
+                router.selectedBottomTab = .pro
+                router.activeTab = .pro
             }
         }
-        .padding(.leading, 19)
-        .padding(.trailing, 16)
+        .padding(.leading, 16)
+        .padding(.trailing, 12)
+        .onAppear {
+            if userVM.goldItem == nil {
+                userVM.fetchGoldItem()
+            }
+            if userVM.wallet == nil {
+                userVM.getUserWallet()
+            }
+        }
     }
 
-    @ViewBuilder
-    private func TabVisual(icon: String, index: Int) -> some View {
-        Image(icon)
-            .resizable()
-            .frame(width: 18, height: 18)
-            .background {
-                if selectedTab == index {
-                    Circle()
-                        .foregroundStyle(.white.opacity(0.2))
-                        .frame(
-                            width: 32,
-                            height: 32
-                        )
-                        .transition(.opacity)
-                }
-            }
-    }
+    // MARK: - Sub-Components
 
     @ViewBuilder
     private func CircularBlurButton(
@@ -144,8 +140,8 @@ struct HeaderView: View, Equatable {
                 .resizable()
                 .renderingMode(isTemplate ? .template : .original)
                 .foregroundStyle(color ?? .white)
-                .frame(width: 20, height: 20)
-                .frame(width: 36, height: 36)
+                .frame(width: 16, height: 16)
+                .frame(width: 30, height: 30)
                 .background(
                     TransparentBlurView(removeAllFilters: true)
                         .blur(radius: 4, opaque: true)
@@ -155,4 +151,81 @@ struct HeaderView: View, Equatable {
                 .clipShape(Circle())
         }
     }
+
+    private var headerDivider: some View {
+        Rectangle()
+            .fill(.colorTextMutedDark2.opacity(0.3))
+            .frame(width: 1, height: normalizeHeight(22))
+    }
+
+    private func formatOnlineCount(_ count: Int) -> String {
+        if count >= 1_000_000 { return "\(count / 1_000_000)M" }
+        if count >= 1_000 { return "\(count / 1_000)K" }
+        return "\(count)"
+    }
 }
+
+// MARK: - Header Coin (same layout as WalletCoin, game colors, transparent bg)
+
+struct HeaderCoin: View {
+    let label: String
+    let value: String
+    var valueColor: Color = .colorTextDark
+
+    var body: some View {
+        VStack(spacing: 1) {
+            Text(label)
+                .font(.dmSans(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+            Text(value)
+                .font(.dmSans(normalize(10), weight: .medium))
+                .foregroundStyle(valueColor)
+        }
+        .frame(width: normalizeWidth(40))
+    }
+}
+
+// MARK: - Streak Indicator (minimalist circle graph)
+
+struct StreakIndicator: View {
+    let progress: SignalProgress?
+
+    var body: some View {
+        let streak = progress?.currentStreak ?? 0
+        let fraction = streakFraction()
+
+        ZStack {
+            Circle()
+                .stroke(.white.opacity(0.1), lineWidth: 2)
+                .frame(width: 26, height: 26)
+            Circle()
+                .trim(from: 0, to: fraction)
+                .stroke(.brand, style: StrokeStyle(lineWidth: 2, lineCap: .round))
+                .frame(width: 26, height: 26)
+                .rotationEffect(.degrees(-90))
+            Text("\(streak)")
+                .font(.inter(8, weight: .bold))
+                .foregroundStyle(.white.opacity(0.8))
+        }
+        .frame(width: 30, height: 30)
+    }
+
+    private func streakFraction() -> CGFloat {
+        guard let progress else { return 0 }
+        let streak = progress.currentStreak
+        if streak <= 0 { return 0 }
+        // Normalize streak within current level (0-1 range)
+        let levels = [0, 7, 30, 90, 365]
+        var base = 0
+        var cap = 7
+        for i in 0..<levels.count - 1 {
+            if streak >= levels[i + 1] {
+                base = levels[i + 1]
+                cap = i + 2 < levels.count ? levels[i + 2] : levels[i + 1] * 2
+            }
+        }
+        let range = max(cap - base, 1)
+        return min(CGFloat(streak - base) / CGFloat(range), 1.0)
+    }
+}
+

@@ -11,10 +11,9 @@ struct NewTerminalView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
+                /// Top-Navigator
                 HeaderView(
-                    selectedTab: .constant(4),
-                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown",
-                    isHidden: true
+                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
                 )
 
                 TerminalTabs(selectedTab: $router.selectedTerminalTab)
@@ -22,14 +21,12 @@ struct NewTerminalView: View {
                     .padding(.horizontal, normalizeWidth(16))
 
                 switch router.selectedTerminalTab {
-                case .caravan:
+                case .store:
                     TerminalCaravanView()
-                case .signal:
-                    Signal(onOpenMarket: { router.selectedTerminalTab = .crypto })
                 case .item:
                     TerminalItemView()
-                case .crypto:
-                    CryptoView()
+                case .signal:
+                    Signal(onOpenMarket: {})
                 }
             }
         }

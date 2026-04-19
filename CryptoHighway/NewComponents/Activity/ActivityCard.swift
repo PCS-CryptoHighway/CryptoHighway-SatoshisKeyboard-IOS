@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct ActivityCard: View {
+    @EnvironmentObject private var router: MainFlowRouter
+
     var title: String = ""
     var description: String = ""
     var openString: String = ""
@@ -81,8 +83,7 @@ struct ActivityCard: View {
                         }
 
                         Button {
-                            // TODO: Premium akışı
-//MARK: Paywall Yönlendirmesi
+                            router.pushPurchase()
                         } label: {
                             Text("Premium'a Geç")
                                 .font(.inter(normalize(13), weight: .medium))
@@ -103,4 +104,5 @@ struct ActivityCard: View {
 
 #Preview {
     ActivityCard()
+        .environmentObject(MainFlowRouter())
 }

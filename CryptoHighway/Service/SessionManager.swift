@@ -57,7 +57,7 @@ final class SessionManager: ObservableObject {
     /// Oturum kapat
     func signOut() {
         do { try Auth.auth().signOut() } catch {
-            print("Sign out failed:", error)
+            // sign out failed silently
         }
         // addStateDidChangeListener zaten phase'i güncelleyecek
         phase = .signedOut
@@ -90,7 +90,7 @@ final class SessionManager: ObservableObject {
                 case .complete:
                     self.phase = .signedIn(user: user)
                 case .incomplete, .notFound:
-                    print("⚠️ Signup completed but backend user check failed: \(status)")
+                    // Signup completed but backend user check failed
                     self.phase = .signingUp
                 }
             }
@@ -199,15 +199,14 @@ final class SessionManager: ObservableObject {
         if forceReload {
             user.reload { error in
                 if let error = error {
-                    print("User reload failed:", error)
-                    // reload başarısızsa en azından mevcut bilgiyle karar ver
+                    // reload failed, sign out
                     do {
                         try Auth.auth().signOut()
                         if let email = user.email {
                             VerificationStore.shared.remove(email: email)
                         }
                     } catch {
-                        print("Sign out failed:", error)
+                        // sign out failed silently
                     }
                     self.phase = .signedOut
                     RealTimeCenter.shared.disconnect()
@@ -220,15 +219,14 @@ final class SessionManager: ObservableObject {
             // çünkü kullanıcı emaili az önce doğrulamış olabilir.
             user.reload { error in
                 if let error = error {
-                    print("User reload failed:", error)
-                    // reload başarısızsa en azından mevcut bilgiyle karar ver
+                    // reload failed, force sign out
                     do {
                         try Auth.auth().signOut()
                         if let email = user.email {
                             VerificationStore.shared.remove(email: email)
                         }
                     } catch {
-                        print("Force sign out failed:", error)
+                        // force sign out failed silently
                     }
                     self.phase = .signedOut
                     RealTimeCenter.shared.disconnect()

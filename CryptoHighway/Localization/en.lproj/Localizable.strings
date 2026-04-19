@@ -131,9 +131,9 @@
 "Close\n All" = "Close\n All";
 "Order Placed!\n You can view it in Open Orders" = "Order Placed!\n You can view it in Open Orders";
 "Action" = "Action";
-"Leveraged Trading Warning" = "Leveraged Trading Warning";
+"Leveraged Trading Warning" = "Power Multiplier Warning";
 "You are acting outside the analysis on the Signal page" = "You are acting outside the analysis on the Signal page";
-"This is a gaming experience, not the real stock market" = "This is a gaming experience, not the real stock market";
+"This is a gaming experience, not the real stock market" = "This is a gaming experience with simulated markets";
 "Statistics are pulled from Binance API" = "Statistics are pulled from Binance API";
 "Don't show again for 30 days" = "Don't show again for 30 days";
 
@@ -279,7 +279,7 @@
 
 //Onboarding View
 "Welcome to" = "Welcome to";
-"Ready to explore the world of investing through simulation?" = "Ready to explore the world of investing through simulation?";
+"Ready to test your strategy skills?" = "Ready to test your strategy skills?";
 "Get Started" = "Get Started";
 
 //Error Messages - Firebase Auth

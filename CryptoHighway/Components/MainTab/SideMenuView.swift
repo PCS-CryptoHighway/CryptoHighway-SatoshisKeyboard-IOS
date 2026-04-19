@@ -14,7 +14,6 @@ struct SideMenuView: View {
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
-    @State private var showAdminPanel = false
 
     var body: some View {
         ZStack(alignment: .leading){
@@ -39,147 +38,79 @@ struct SideMenuView: View {
                         // User Header Profile Section
                         headerSection
 
-                        // Account Section
-                        MenuSectionHeader(title: "Account")
-                            .padding(.top, normalizeHeight(40))
-                        MenuRowButton(
-                            icon: "side-wallet",
-                            title: "Wallet",
-                            action: {
-                                handleAction {
-                                    router.pushWallet()
+                        ScrollView(.vertical, showsIndicators: false) {
+                            VStack(alignment: .leading, spacing: 0) {
+                                // Account-Management
+                                MenuSectionHeader(title: "Account-Management")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "ClockClockwise", title: "History") {
+                                    handleAction { router.pushHistoryView() }
                                 }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(12))
-                        MenuRowButton(
-                            icon: "flash-icon",
-                            title: "Signals",
-                            action: {
-                                handleAction {
-                                    router.navigateToTerminal(.signal)
+                                .padding(.top, normalizeHeight(8))
+                                MenuRowButton(icon: "side-wallet", title: "Inventory") {
+                                    handleAction { router.pushInventory() }
                                 }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
-                        MenuRowButton(
-                            icon: "chart-three-line",
-                            title: "Activity",
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .activity
-                                    router.activeTab = .activity
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "cup", title: "Leaderboards") {
+                                    handleAction { router.pushLeaderBoard(context: .terminal) }
                                 }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "flash-icon", title: "Notifications") {
+                                    handleAction { router.pushNotificationsScreen() }
+                                }
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "side-wallet", title: "Wallet") {
+                                    handleAction { router.pushWallet() }
+                                }
+                                .padding(.top, normalizeHeight(14))
 
-                        // Train Section
-                        MenuSectionHeader(title: "Train")
-                            .padding(.top, normalizeHeight(32))
-                        MenuRowButton(
-                            icon: "swap-vertical",
-                            title: "CryptoMarket",
-                            action: {
-                                handleAction {
-                                    router.navigateToTerminal(.crypto)
+                                // Try-Train
+                                MenuSectionHeader(title: "Try-Train")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "chart-circle", title: "LFA") {
+                                    handleAction { router.pushLFA() }
                                 }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(12))
-                        MenuRowButton(
-                            icon: "chart-circle",
-                            title: "LFA",
-                            isLocked: true,
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .pro
-                                    router.activeTab = .pro
+                                .padding(.top, normalizeHeight(8))
+                                MenuRowButton(icon: "flash-icon", title: "Streak") {
+                                    handleAction { router.navigateToTerminal(.signal) }
                                 }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
-
-                        // Games Section
-                        MenuSectionHeader(title: "Games")
-                            .padding(.top, normalizeHeight(32))
-                        MenuRowButton(
-                            icon: "side-wallet",
-                            title: "Terminal",
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .main
-                                    router.activeTab = .main
-                                    router.popToRoot()
-                                }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(12))
-                        MenuRowButton(
-                            icon: "flash-icon",
-                            title: "Rift",
-                            isLocked: true,
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .pro
-                                    router.activeTab = .pro
-                                }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
-                        MenuRowButton(
-                            icon: "chart-three-line",
-                            title: "Fall",
-                            isLocked: true,
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .pro
-                                    router.activeTab = .pro
-                                }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
-                        // Inventory Section
-                        MenuSectionHeader(title: "Inventory")
-                            .padding(.top, normalizeHeight(32))
-                        MenuRowButton(
-                            icon: "side-wallet",
-                            title: "Items",
-                            action: {
-                                handleAction {
-                                    router.pushInventory()
-                                }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(12))
-                        MenuRowButton(
-                            icon: "flash-icon",
-                            title: "NFTs",
-                            isLocked: true,
-                            action: {
-                                handleAction {
-                                    router.selectedBottomTab = .pro
-                                    router.activeTab = .pro
-                                }
-                            }
-                        )
-                        .padding(.top, normalizeHeight(24))
-
-                        // Admin Section
-                        if authVM.user?.isAdmin == true {
-                            MenuSectionHeader(title: "Admin")
-                                .padding(.top, normalizeHeight(32))
-                            MenuRowButton(
-                                icon: "GearSix",
-                                title: "Admin Panel",
-                                action: {
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "swap-vertical", title: "Crypto") {
                                     handleAction {
-                                        showAdminPanel = true
+                                        router.selectedBottomTab = .pro
+                                        router.activeTab = .pro
                                     }
                                 }
-                            )
-                            .padding(.top, normalizeHeight(12))
+                                .padding(.top, normalizeHeight(14))
+
+                                // Trade-Forge
+                                MenuSectionHeader(title: "Trade-Forge")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
+                                    handleAction {
+                                        router.selectedBottomTab = .main
+                                        router.activeTab = .main
+                                        router.selectedTerminalTab = .item
+                                    }
+                                }
+                                .padding(.top, normalizeHeight(8))
+                                MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
+                                    handleAction { router.pushQuantumForge() }
+                                }
+                                .padding(.top, normalizeHeight(14))
+
+                                // Fun-Games
+                                MenuSectionHeader(title: "Fun-Games")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
+                                .padding(.top, normalizeHeight(8))
+                                MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
+                                .padding(.top, normalizeHeight(14))
+                            }
                         }
+
                         
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
@@ -227,9 +158,6 @@ struct SideMenuView: View {
             .spring(response: 0.4, dampingFraction: 0.8, blendDuration: 0),
             value: isShowing
         )
-        .fullScreenCover(isPresented: $showAdminPanel) {
-            AdminPanelView()
-        }
     }
 
     /// Menüyü kapatır ve varsa router işlemi yapar.
@@ -306,7 +234,9 @@ struct SideMenuView: View {
                 backgroundColor: .brand.opacity(0.1),
                 paddingEdge: .leading
             ) {
-                // Purchase Action
+                handleAction {
+                    router.pushPurchase()
+                }
             }
 
             Spacer()
@@ -353,7 +283,7 @@ struct MenuRowButton: View {
                 Image(icon)
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.2 : 0.5))
                     .frame(
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
@@ -361,7 +291,7 @@ struct MenuRowButton: View {
 
                 Text(title)
                     .font(.inter(normalize(20), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.3 : 1))
 
                 if isLocked {
                     Text("Coming Soon")
@@ -379,6 +309,7 @@ struct MenuRowButton: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .contentShape(Rectangle())
         }
+        .disabled(isLocked)
     }
 }
 

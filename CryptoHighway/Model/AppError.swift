@@ -34,6 +34,13 @@ enum AppErrorCode: String {
     case limitReached = "LIMIT_REACHED"
     case insufficientGold = "INSUFFICIENT_GOLD"
     case insufficientUSD = "INSUFFICIENT_USD"
+    case insufficientFunds = "INSUFFICIENT_FUNDS"
+    case keyboardRequired = "KEYBOARD_REQUIRED"
+    case slotLFAOnly = "SLOT_1_LFA_ONLY"
+    case alreadyMaxLevel = "ALREADY_MAX_LEVEL"
+    case positionNotFound = "POSITION_NOT_FOUND"
+    case positionStateChanged = "POSITION_STATE_CHANGED"
+    case signalPositionLocked = "SIGNAL_POSITION_LOCKED"
 
     // General
     case unknown = "UNKNOWN"

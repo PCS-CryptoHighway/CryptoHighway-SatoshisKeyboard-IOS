@@ -8,6 +8,7 @@ final class AuthFlowRouter: ObservableObject {
     @Published var createName: String = ""
     @Published var createUsername: String = ""
     @Published var createEmail: String = ""
+    @Published var birthDate: Date = Calendar.current.date(byAdding: .year, value: -18, to: Date()) ?? Date()
     @Published var password: String = ""
     @Published var selectedAvatarUrl: String = ""
     @Published var confirmType: String = ""

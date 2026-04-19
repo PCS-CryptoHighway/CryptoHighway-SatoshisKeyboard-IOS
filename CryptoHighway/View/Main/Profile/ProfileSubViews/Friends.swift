@@ -11,6 +11,7 @@ struct Friends: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var friendsVM: FriendsViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @State private var showDelete: Bool = false
     @State private var showDeleteSuccess: Bool = false
     @State private var selection: Int = 0
@@ -21,17 +22,7 @@ struct Friends: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Header(pageName: "Friends") {
-                    router.pop()
-                }
-
-                ScoreHeading()
-
-                ArrowLeft {
-                    router.pop()
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(16))
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 UnderlineSegmentedPicker(
                     selection: $selection,

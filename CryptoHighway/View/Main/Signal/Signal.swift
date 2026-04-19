@@ -13,6 +13,7 @@ struct Signal: View {
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var lfaStore: LFAStore
+    @EnvironmentObject var authVM: AuthViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
 
@@ -30,6 +31,8 @@ struct Signal: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
+
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                     scrollContent(geo: geo)
 

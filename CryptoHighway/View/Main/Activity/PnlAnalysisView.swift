@@ -10,6 +10,7 @@ import SwiftUI
 struct PnlAnalysisView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
+    @EnvironmentObject var authVM: AuthViewModel
     @State private var selectedPeriod: Int = 0
     var periodOptions = [("", "All Time"), ("", "24H"), ("", "7D"), ("", "1M")]
     @State private var selectedPositionOption: Int = 0
@@ -20,9 +21,7 @@ struct PnlAnalysisView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(alignment: .leading, spacing: 0) {
-                Arrow_Header(title: "PnL Analysis") {
-                    router.pop()
-                }
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 StrokeImageTextPicker(
                     selection: $selectedPeriod,
@@ -40,18 +39,18 @@ struct PnlAnalysisView: View {
                                 "\(formatToShortNumber(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
-                            title: "Total PnL",
+                            title: "Total Performance",
                             value: "\(formatToShortNumber(analysis.data.totalPnl.value))",
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))"
                         )
                         PnlInfoCard(
-                            title: "Unrealized PnL",
+                            title: "Open Games",
                             value: "\(formatToShortNumber(analysis.data.unrealizedPnl.value))",
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))"
                         )
                         PnlInfoCard(
-                            title: "Realized PnL",
+                            title: "Closed Games",
                             value: "\(formatToShortNumber(analysis.data.realizedPnl.value))",
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))"

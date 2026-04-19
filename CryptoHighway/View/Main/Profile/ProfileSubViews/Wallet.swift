@@ -13,6 +13,7 @@ struct Wallet: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
+    @EnvironmentObject var authVM: AuthViewModel
 
     @State private var isBarbellOn: Bool = false
     @State private var showBarbellConfirm: Bool = false
@@ -62,9 +63,7 @@ struct Wallet: View {
             ScrollView(showsIndicators: false) {
                 VStack(spacing: normalizeHeight(16)) {
                     // Header
-                    Header(pageName: "Wallet") {
-                        router.pop()
-                    }
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                     // Hero Balance Card
                     heroBalanceCard
@@ -106,6 +105,7 @@ struct Wallet: View {
         .onAppear {
             syncBarbell(userVM.wallet?.isBarbellActive ?? false)
             userVM.getUserWallet(forceRefresh: true)
+            userVM.getUserItems(forceRefresh: true)
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
                 mode: nil,
@@ -177,35 +177,28 @@ struct Wallet: View {
                 infoSection(
                     icon: "questionmark.circle.fill",
                     title: "What is Barbell Strategy?",
-                    body: "The Barbell Strategy is an investment approach popularized by Nassim Nicholas Taleb. The idea is simple: put most of your capital into extremely safe, low-risk assets, and allocate a small portion to high-risk, high-reward bets. You avoid the \"middle ground\" entirely — no mediocre, moderate-risk investments."
-                )
-
-                // Why in CryptoHighway?
-                infoSection(
-                    icon: "lightbulb.fill",
-                    title: "Why Does CryptoHighway Use It?",
-                    body: "CryptoHighway is designed to teach you real-world financial strategy through practice. The Barbell Strategy teaches you one of the most important lessons in finance: risk management. Instead of gambling everything on one bet, you learn to protect your capital while still having skin in the game for big opportunities."
+                    body: "The Barbell Strategy is a game mechanic that splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your P1X on a single move."
                 )
 
                 // How it works
                 infoSection(
                     icon: "gearshape.2.fill",
                     title: "How Does It Work?",
-                    body: "When Barbell Strategy is ON, you can open manual trading positions in the Crypto Market — but with a 10% risk cap. This means you can never risk more than 10% of your total balance on manual trades. The remaining 90% stays protected through signal-based and automated strategies.\n\nWhen it's OFF, manual trading is disabled entirely. Your portfolio follows signals only, and any open market positions are automatically closed."
+                    body: "When Barbell Strategy is ON, you can open positions in the Crypto Market using up to 10% of your total P1X. The remaining 90% stays protected. When it's OFF, the Crypto Market is disabled and your P1X follows Streak signals only."
                 )
 
-                // What it teaches
+                // Benefits
                 infoSection(
                     icon: "graduationcap.fill",
-                    title: "What Will You Learn?",
-                    body: "• Discipline — You can't over-trade or over-leverage.\n• Risk Management — Every position you open forces you to think about capital allocation.\n• Asymmetric Thinking — Small bets with huge upside, while your core stays safe.\n• Portfolio Strategy — You learn to balance safety and opportunity, just like professional fund managers."
+                    title: "Benefits",
+                    body: "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity"
                 )
 
-                // Real world
+                // Depth
                 infoSection(
-                    icon: "globe.americas.fill",
-                    title: "Real-World Application",
-                    body: "This isn't just a game mechanic. The Barbell Strategy is used by hedge funds, venture capitalists, and sophisticated investors worldwide. By practicing it here, you build intuition that applies to real crypto trading, stock markets, and even life decisions — always protect the downside, then swing for the fences with what you can afford to lose."
+                    icon: "lightbulb.fill",
+                    title: "Why It Matters",
+                    body: "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!"
                 )
 
                 Spacer()
@@ -629,7 +622,7 @@ struct Wallet: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current market prices. Your realized profit or loss will be reflected in your wallet balance.")
+            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current prices. Your P1X balance will be updated.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

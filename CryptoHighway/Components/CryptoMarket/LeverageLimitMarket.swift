@@ -8,9 +8,10 @@
 import SwiftUI
 
 struct LeverageLimitMarket: View {
-    @EnvironmentObject var binanceVM: BinanceViewModel
+    @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
-    
+    @EnvironmentObject var lfaVM: LFAViewModel
+
     @Binding var value: Double
     @Binding var limitInput: String
     @Binding var selection: Int
@@ -21,52 +22,36 @@ struct LeverageLimitMarket: View {
     @FocusState private var isCoinFocused: Bool
     
     var onSliderTouch: () -> Void = {}
-    
+
     var body: some View {
         VStack{
-            HStack {
-                Text("1x")
-                    .font(
-                        .dmSans(
-                            normalize(14),
-                            weight: .medium
-                        )
-                    )
-                    .foregroundStyle(.colorTextMutedDark2)
-
-                LinearDotsSlider(
-                    value: $value,
-                    tickCount: 5,
-                    trackHeight: 2,
-                    thumbSize: 8,
-                    dotSize: 6,
-                    onEditingChanged: { isEditing in
-                        if isEditing {
-                            onSliderTouch()
-                        }
-                    },
-                    valueLabel: { v in "\(Int(v))x" },
-                )
-                .padding(.horizontal)
-
-                Text("1000x")
-                    .font(
-                        .dmSans(
-                            normalize(14),
-                            weight: .medium
-                        )
-                    )
-                    .foregroundStyle(.colorTextMutedDark2)
+            HStack(spacing: normalizeWidth(6)) {
+                if lfaVM.isKeyboardEquipped {
+                    Image(systemName: "keyboard.fill")
+                        .font(.system(size: normalize(11)))
+                        .foregroundStyle(.colorPrimary1)
+                    Text(lfaVM.keyboardLeverageDisplay)
+                        .font(.dmSans(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                } else {
+                    Image(systemName: "keyboard")
+                        .font(.system(size: normalize(11)))
+                        .foregroundStyle(.colorError)
+                    Text("No Keyboard Equipped")
+                        .font(.dmSans(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorError.opacity(0.8))
+                }
+                Spacer()
             }
-            .padding(.horizontal)
-            .padding(.top, normalizeHeight(13))
-            
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(10))
+
             HStack(alignment: .top) {
                 VStack {
                     CustomRoundedTextField(
                         value: $limitInput,
                         placeholder:
-                            "\(formattedPrice(binanceVM.lastPrice))",
+                            "\(formattedPrice(marketVM.lastPrice))",
                         isFocused: $isLimitFocused
                     )
                     .disabled(selection == 0 ? false : true)
@@ -95,7 +80,7 @@ struct LeverageLimitMarket: View {
                         value: $marginUsdInput,
                         placeholder: "\(Int(coinValue))",
                         isFocused: $isCoinFocused,
-                        suffix: "USD"
+                        suffix: "$"
                     )
                     .onChange(of: marginUsdInput) {
                         _,

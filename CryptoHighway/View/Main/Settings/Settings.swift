@@ -58,9 +58,7 @@ extension Settings {
     private func settingsContent() -> some View {
         VStack(spacing: 0) {
 
-            Arrow_Header(title: "Settings") {
-                router.pop()
-            }
+            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
             
             UpgradeBadge()
             .padding(.top, normalizeHeight(16))

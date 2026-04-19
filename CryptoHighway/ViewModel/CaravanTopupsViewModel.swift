@@ -100,11 +100,9 @@ final class CaravanTopupsViewModel: ObservableObject {
         // Örn: item.appleProductId veya item.sku
         // Burayı senin modeline göre güncellemelisin:
 
-        let productIds = items.compactMap { $0.appleProductId }  // ⚠️ Burayı kontrol et
-        print("🚀 Backendden gelen id'ler: \(productIds)")
+        let productIds = items.compactMap { $0.appleProductId }
 
         guard !productIds.isEmpty else {
-            print("⚠️ HATA: Sorgulanacak Product ID listesi boş!")
             return
         }
 
@@ -146,7 +144,6 @@ final class CaravanTopupsViewModel: ObservableObject {
             do {
                 // 1. Apple Satın Alma
                 if let transaction = try await iapManager.purchase(product) {
-                    print("💰 Apple Onayladı! ID: \(transaction.id)")
 
                     // 2. Backend Doğrulama
                     CaravanTopupsRepository.shared.verifyPurchase(
@@ -159,14 +156,12 @@ final class CaravanTopupsViewModel: ObservableObject {
                         switch completion {
                         case .finished:
                             onSuccess?()
-                            print("Başarılı")
                         case .failure(let error):
                             let appError = ErrorMapper.toAppError(error)
                             self?.errorMessage = appError.localizedDescription
 //                            print(self?.errorMessage)
                         }
                     } receiveValue: { _ in
-                        print("✅ Backend Onayladı!")
                     }
                     .store(in: &cancellables)
 

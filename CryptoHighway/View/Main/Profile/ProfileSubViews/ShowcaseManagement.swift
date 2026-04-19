@@ -1,0 +1,209 @@
+//
+//  ShowcaseManagement.swift
+//  CryptoHighway
+//
+
+import SwiftUI
+
+struct ShowcaseManagement: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @StateObject private var showcaseVM = ShowcaseViewModel()
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar
+                .ignoresSafeArea()
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: normalizeHeight(16)) {
+                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                    // Title
+                    HStack {
+                        Text("Showcase")
+                            .font(.inter(normalize(22), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                        Spacer()
+                        Text("\(showcaseVM.selectedItemIds.count)/3")
+                            .font(.dmSans(normalize(14), weight: .bold))
+                            .foregroundStyle(.brand)
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+
+                    // Current showcase preview
+                    currentShowcasePreview
+                        .padding(.horizontal, normalizeWidth(16))
+
+                    // Inventory picker
+                    Text("Select items from your inventory")
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, normalizeWidth(16))
+
+                    if showcaseVM.isLoading {
+                        ProgressView()
+                            .tint(.brand)
+                            .padding(.top, normalizeHeight(20))
+                    } else {
+                        inventoryPicker
+                    }
+
+                    // Save button
+                    Button {
+                        showcaseVM.saveShowcase {
+                            NotificationCenter.default.post(
+                                name: .showInAppToast,
+                                object: nil,
+                                userInfo: ["title": "Showcase Updated", "message": "Your showcase has been saved."]
+                            )
+                        }
+                    } label: {
+                        if showcaseVM.isSaving {
+                            ProgressView()
+                                .tint(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, normalizeHeight(14))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(12))
+                                        .fill(Color.brand.opacity(0.6))
+                                )
+                        } else {
+                            Text("Save Showcase")
+                                .font(.inter(normalize(14), weight: .bold))
+                                .foregroundStyle(.white)
+                                .frame(maxWidth: .infinity)
+                                .padding(.vertical, normalizeHeight(14))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(12))
+                                        .fill(Color.brand)
+                                )
+                        }
+                    }
+                    .disabled(showcaseVM.isSaving)
+                    .padding(.horizontal, normalizeWidth(16))
+
+                    if let error = showcaseVM.errorMessage {
+                        Text(error)
+                            .font(.inter(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorError)
+                            .padding(.horizontal, normalizeWidth(16))
+                    }
+
+                    Spacer()
+                        .frame(height: normalizeHeight(32))
+                }
+            }
+        }
+        .onAppear {
+            showcaseVM.fetchShowcase()
+            userVM.getUserItems(forceRefresh: true)
+        }
+    }
+
+    // MARK: - Current Showcase Preview
+
+    private var currentShowcasePreview: some View {
+        HStack(spacing: normalizeWidth(12)) {
+            ForEach(0..<3, id: \.self) { index in
+                if index < showcaseVM.showcaseItems.count {
+                    let item = showcaseVM.showcaseItems[index]
+                    VStack(spacing: normalizeHeight(4)) {
+                        CustomAsyncImage(
+                            imageName: item.imageUrl,
+                            frame: 48
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
+
+                        Text(item.name)
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                            .lineLimit(1)
+                    }
+                    .frame(width: normalizeWidth(80))
+                } else {
+                    VStack(spacing: normalizeHeight(4)) {
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .fill(Color.colorTextDark.opacity(0.05))
+                            .frame(width: normalizeWidth(48), height: normalizeWidth(48))
+                            .overlay(
+                                Image(systemName: "plus")
+                                    .font(.system(size: normalize(16)))
+                                    .foregroundStyle(.colorTextDark.opacity(0.2))
+                            )
+
+                        Text("Empty")
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.3))
+                    }
+                    .frame(width: normalizeWidth(80))
+                }
+            }
+        }
+        .padding(normalizeWidth(16))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(Color.colorTextDark.opacity(0.05))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .stroke(Color.brand.opacity(0.15), lineWidth: 1)
+                )
+        )
+    }
+
+    // MARK: - Inventory Picker
+
+    private var inventoryPicker: some View {
+        LazyVStack(spacing: normalizeHeight(8)) {
+            ForEach(userVM.userItems) { item in
+                let isSelected = showcaseVM.selectedItemIds.contains(item.id)
+                let isFull = showcaseVM.selectedItemIds.count >= 3
+
+                Button {
+                    showcaseVM.toggleItem(item.id)
+                } label: {
+                    HStack(spacing: normalizeWidth(12)) {
+                        CustomAsyncImage(
+                            imageName: item.imageUrl,
+                            frame: 36
+                        )
+                        .clipShape(Circle())
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(item.displayName)
+                                .font(.inter(normalize(14), weight: .medium))
+                                .foregroundStyle(.colorTextDark)
+                            Text("x\(item.quantity)")
+                                .font(.dmSans(normalize(11), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                        }
+
+                        Spacer()
+
+                        Image(systemName: isSelected ? "checkmark.circle.fill" : "circle")
+                            .font(.system(size: normalize(20)))
+                            .foregroundStyle(isSelected ? .brand : .colorTextDark.opacity(0.3))
+                    }
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(10))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(isSelected ? Color.brand.opacity(0.08) : Color.colorTextDark.opacity(0.03))
+                    )
+                }
+                .disabled(!isSelected && isFull)
+                .opacity(!isSelected && isFull ? 0.4 : 1)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+}
+
+#Preview {
+    ShowcaseManagement()
+        .environmentObject(AuthViewModel())
+        .environmentObject(MainFlowRouter())
+        .environmentObject(UserViewModel())
+}

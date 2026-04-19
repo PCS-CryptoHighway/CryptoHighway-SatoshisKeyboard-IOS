@@ -50,6 +50,29 @@ final class PositionsViewModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
+    // MARK: - Init
+    init() {
+        subscribeToPositionUpdates()
+    }
+
+    private func subscribeToPositionUpdates() {
+        let service = RealTimeCenter.shared.service
+
+        service.positionsReadyUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
+            }
+            .store(in: &cancellables)
+
+        service.positionsDirtyUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] in
+                self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
+            }
+            .store(in: &cancellables)
+    }
+
     // MARK: - Public Accessors
     func positions(forStatus status: String) -> [Position] {
         switch status {
@@ -91,7 +114,6 @@ final class PositionsViewModel: ObservableObject {
 
         // Re-entrancy guard: zaten bu status için yükleme yapılıyorsa çık
         guard !isLoading(forStatus: status) else {
-            print("⚠️ Positions Refresh spam engelleniyor.")
             return
         }
 

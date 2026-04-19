@@ -15,12 +15,12 @@ final class PositionsRepository {
     // MARK: - Cache Structure
     private struct PositionsCacheKey: Hashable {
         let status: String  // "OPEN", "CLOSED"
-        let mode: String    // "CRYPTO_MARKET"
+        let mode: String    // "MARKET"
         
         static func make(status: String?, mode: String?) -> Self {
             PositionsCacheKey(
                 status: status ?? "ALL",
-                mode: mode ?? "CRYPTO_MARKET"
+                mode: mode ?? "MARKET"
             )
         }
     }
@@ -107,8 +107,8 @@ final class PositionsRepository {
     // Position kapatıldığında veya oluşturulduğunda cache'i invalidate et
     func invalidateOnMutation() {
         // OPEN ve CLOSED cache'lerini temizle
-        invalidate(status: "OPEN", mode: "CRYPTO_MARKET")
-        invalidate(status: "CLOSED", mode: "CRYPTO_MARKET")
+        invalidate(status: "OPEN", mode: "MARKET")
+        invalidate(status: "CLOSED", mode: "MARKET")
     }
 }
 

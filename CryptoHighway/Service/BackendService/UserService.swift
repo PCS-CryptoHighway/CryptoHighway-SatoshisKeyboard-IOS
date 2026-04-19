@@ -66,7 +66,7 @@ final class UserService {
     func getUserWallet(userId: String, bearerToken: String) -> AnyPublisher<
         GetUserWalletResponse, APIError
     > {
-        let endpoint = Endpoint(path: "/users/\(userId)/wallet", method: .GET)
+        let endpoint = Endpoint(path: "/users/\(userId)/memory-core", method: .GET)
         return client.send(
             endpoint,
             body: Optional<GetUserWalletRequest>.none,
