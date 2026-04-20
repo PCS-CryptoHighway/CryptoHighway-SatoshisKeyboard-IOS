@@ -20,7 +20,7 @@ final class SymbolSearchViewModel: ObservableObject {
     private var loaded = false
 
     // Desteklenen semboller (backend'deki SYMBOL_TO_COINGECKO ile uyumlu)
-    private let supportedSymbols = ["BTCUSDT", "ETHUSDT", "BNBUSDT", "SOLUSDT"]
+    private let supportedSymbols = ["BTCUSDT", "ETHUSDT", "SOLUSDT"]
 
     func loadIfNeeded() {
         guard !loaded else { return }

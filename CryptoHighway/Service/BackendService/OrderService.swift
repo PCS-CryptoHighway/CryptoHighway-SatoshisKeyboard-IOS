@@ -20,7 +20,14 @@ struct CreateOrderRequest: Encodable {
 
 //MARK: Create Order Response
 struct CreateOrderResponse: Decodable {
-    let data: Order
+    let data: AnyCodable
+
+    struct AnyCodable: Decodable {
+        init(from decoder: Decoder) throws {
+            // Accept any JSON structure
+            _ = try decoder.singleValueContainer()
+        }
+    }
 }
 
 //MARK: Get Order Response

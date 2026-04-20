@@ -22,6 +22,16 @@ final class SignalViewModel: ObservableObject {
     private var nextCursor: String? = nil
     private let limit: Int = 20
 
+    init() {
+        NotificationCenter.default.publisher(for: .gameActionPerformed)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.fetchSignalPositions(forceRefresh: true)
+                self?.checkCanExecute()
+            }
+            .store(in: &cancellables)
+    }
+
     // Execute Button States
     @Published var isExecuteLoading: Bool = false
     @Published var executeError: String?
@@ -229,7 +239,7 @@ final class SignalViewModel: ObservableObject {
         NotificationCenter.default.post(
             name: .showInAppToast,
             object: nil,
-            userInfo: ["title": title, "message": message]
+            userInfo: ["title": title, "message": message, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
         )
     }
 

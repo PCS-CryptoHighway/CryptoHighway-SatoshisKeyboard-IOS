@@ -130,7 +130,7 @@ struct LFAPlayView: View {
                 NotificationCenter.default.post(
                     name: .showInAppToast,
                     object: nil,
-                    userInfo: ["title": "Ultimate Reward", "message": "+\(earned) P1X"]
+                    userInfo: ["title": "Ultimate Reward", "message": "+\(earned) P1X", "icon": "bolt.circle.fill", "color": "2DD4A8"]
                 )
                 lfaStore.lastP1xEarned = "0"
             }

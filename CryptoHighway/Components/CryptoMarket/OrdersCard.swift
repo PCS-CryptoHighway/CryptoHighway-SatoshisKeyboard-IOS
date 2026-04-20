@@ -55,7 +55,7 @@ struct OrdersCard: View {
 
             HStack {
                 VStack(alignment: .leading) {
-                    Text("P1X Amount")
+                    Text("Value")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -63,7 +63,7 @@ struct OrdersCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Target Price")
+                    Text("Limit Price")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -72,7 +72,7 @@ struct OrdersCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Quantity")
+                    Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -95,7 +95,7 @@ struct OrdersCard: View {
                     hapticFeedback()
                     tpSl()
                 } label: {
-                    Text("Set Auto Rules")
+                    Text("Add TPSL")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(6))

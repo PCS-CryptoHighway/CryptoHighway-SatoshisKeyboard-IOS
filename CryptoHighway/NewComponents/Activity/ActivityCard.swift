@@ -76,7 +76,7 @@ struct ActivityCard: View {
                                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                                 .foregroundStyle(.white)
 
-                            Text("Implement Signals\nİçin Premium’a Geçin")
+                            Text("Implement Streak\nİçin Premium’a Geçin")
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.leading)

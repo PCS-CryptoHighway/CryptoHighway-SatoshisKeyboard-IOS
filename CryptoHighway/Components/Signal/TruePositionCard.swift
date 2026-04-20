@@ -131,7 +131,7 @@ struct TruePositionCard: View {
                 TruePositionRow(percentage: "%18", label: "Spot $ETH"),
                 TruePositionRow(percentage: "%60", label: "Cash $")
             ],
-            description: "Signal Description"
+            description: "Streak Description"
         )
     }
 }

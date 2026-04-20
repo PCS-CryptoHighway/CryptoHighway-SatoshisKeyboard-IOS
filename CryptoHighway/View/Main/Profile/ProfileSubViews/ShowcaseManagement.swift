@@ -57,7 +57,7 @@ struct ShowcaseManagement: View {
                             NotificationCenter.default.post(
                                 name: .showInAppToast,
                                 object: nil,
-                                userInfo: ["title": "Showcase Updated", "message": "Your showcase has been saved."]
+                                userInfo: ["title": "Showcase Updated", "message": "Your showcase has been saved.", "icon": "checkmark.circle.fill", "color": "2DD4A8"]
                             )
                         }
                     } label: {

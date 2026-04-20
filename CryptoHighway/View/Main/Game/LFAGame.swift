@@ -9,7 +9,7 @@ import SwiftUI
 
 enum AppearanceOption: String, CaseIterable {
     case everywhere = "🌐  Everywhere"
-    case signalOnly = "📡  Signal Only"
+    case signalOnly = "📡  Streak Only"
     case hidden = "🚫  Hidden"
 }
 

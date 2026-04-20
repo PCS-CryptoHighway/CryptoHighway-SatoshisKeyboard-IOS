@@ -12,7 +12,7 @@ struct Market: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @Environment(OrderViewModel.self) var orderVM
+    @StateObject private var orderVM = OrderViewModel()
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
@@ -34,7 +34,6 @@ struct Market: View {
     }
 
     var body: some View {
-        @Bindable var orderVM = orderVM
         GeometryReader { geo in
             ZStack {
                 Color.colorTabBar
@@ -460,7 +459,7 @@ extension Market {
 #Preview {
     Market()
         .environmentObject(UserViewModel())
-        .environment(OrderViewModel())
+        
         .environmentObject(MarketViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())

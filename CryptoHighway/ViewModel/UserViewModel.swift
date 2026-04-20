@@ -21,6 +21,15 @@ final class UserViewModel: ObservableObject {
 
     public var cancellables = Set<AnyCancellable>()
 
+    // MARK: - Refresh After Action
+    /// Call this after any user action that changes balance/positions.
+    /// Also posts a global notification so other ViewModels (positions, signals) can refresh.
+    func refreshAfterAction() {
+        getUserWallet(forceRefresh: true)
+        getUserItems(forceRefresh: true)
+        NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+    }
+
     ///State
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
@@ -405,9 +414,20 @@ final class UserViewModel: ObservableObject {
                 self.isTogglingStrategy = false
                 switch completion {
                 case .finished:
+                    // Refresh data
+                    self.getUserWallet(forceRefresh: true)
+                    self.getUserItems(forceRefresh: true)
+                    // Notify all listeners
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                    // Barbell-specific feedback
+                    let isActivated = mode == "BARBELL"
+                    NotificationCenter.default.post(
+                        name: .barbellToggled,
+                        object: nil,
+                        userInfo: ["activated": isActivated]
+                    )
                     onSuccess?()
-                case .failure(let error):
-                    // Strategy mode update failed
+                case .failure:
                     onFailure?()
                 }
             } receiveValue: { [weak self] response in

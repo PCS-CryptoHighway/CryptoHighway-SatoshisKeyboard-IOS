@@ -132,7 +132,7 @@
 "Order Placed!\n You can view it in Open Orders" = "Order Placed!\n You can view it in Open Orders";
 "Action" = "Action";
 "Leveraged Trading Warning" = "Power Multiplier Warning";
-"You are acting outside the analysis on the Signal page" = "You are acting outside the analysis on the Signal page";
+"You are acting outside the analysis on the Streak page" = "You are acting outside the analysis on the Streak page";
 "This is a gaming experience, not the real stock market" = "This is a gaming experience with simulated markets";
 "Statistics are pulled from Binance API" = "Statistics are pulled from Binance API";
 "Don't show again for 30 days" = "Don't show again for 30 days";
@@ -273,8 +273,8 @@
 "Open Merchant" = "Open Merchant";
 "Items" = "Items";
 
-//Signal View
-"Apply Signal" = "Apply Signal";
+//Streak View
+"Apply Streak" = "Apply Streak";
 "This action will affect open positions. Do you want to continue?" = "This action will affect open positions. Do you want to continue?";
 
 //Onboarding View

@@ -153,11 +153,12 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] _ in
                 self?.refreshAfterEquipChange()
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -181,11 +182,12 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] _ in
                 self?.refreshAfterEquipChange()
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -289,7 +291,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Passive Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Passive Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] response in
@@ -396,7 +398,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Equip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] _ in
@@ -426,7 +428,7 @@ final class LFAViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Unequip Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] _ in

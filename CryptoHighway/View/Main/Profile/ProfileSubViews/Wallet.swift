@@ -15,18 +15,12 @@ struct Wallet: View {
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
 
-    @State private var isBarbellOn: Bool = false
-    @State private var showBarbellConfirm: Bool = false
-    @State private var isProgrammaticChange: Bool = false
     @State private var showItems: Bool = false
     @State private var showRealizeSheet: Bool = false
     @State private var showBarbellInfo: Bool = false
 
-    /// Set toggle value programmatically without triggering API calls.
-    private func syncBarbell(_ value: Bool) {
-        guard isBarbellOn != value else { return }
-        isProgrammaticChange = true
-        isBarbellOn = value
+    private var isBarbellOn: Bool {
+        userVM.wallet?.strategyMode == "BARBELL"
     }
 
     // MARK: - Computed Values
@@ -70,7 +64,7 @@ struct Wallet: View {
                         .padding(.horizontal, normalizeWidth(16))
 
                     // Barbell Strategy Toggle
-                    barbellStrategyCard
+                    BarbellToggleCard()
                         .padding(.horizontal, normalizeWidth(16))
 
                     // Category Cards
@@ -103,7 +97,6 @@ struct Wallet: View {
         }
         .listenToLiveEquity(using: userVM)
         .onAppear {
-            syncBarbell(userVM.wallet?.isBarbellActive ?? false)
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
             positionsVM.refreshPositions(
@@ -112,9 +105,7 @@ struct Wallet: View {
                 forceRefresh: false
             )
         }
-        .onChange(of: userVM.wallet?.strategyMode) { _, newValue in
-            syncBarbell(newValue == "BARBELL")
-        }
+        // isBarbellOn is now a computed property — auto-updates when wallet changes
         .refreshable {
             userVM.getUserWallet(forceRefresh: true)
             positionsVM.refreshPositions(
@@ -123,23 +114,7 @@ struct Wallet: View {
                 forceRefresh: true
             )
         }
-        .alert(
-            "Barbell Strategy",
-            isPresented: $showBarbellConfirm
-        ) {
-            Button("Cancel", role: .cancel) {
-                syncBarbell(true)
-            }
-            Button("Continue", role: .destructive) {
-                userVM.updateStrategyMode("SIGNAL_FOLLOW") {
-                    // success - toggle stays OFF
-                } onFailure: {
-                    syncBarbell(true)
-                }
-            }
-        } message: {
-            Text("Barbell Strategy'yi kapatmak açık market pozisyonlarınızı otomatik kapatacaktır. Devam etmek istiyor musunuz?")
-        }
+        // Barbell alert handled by BarbellToggleCard component
         .sheet(isPresented: $showBarbellInfo) {
             barbellInfoSheet
         }
@@ -303,70 +278,7 @@ struct Wallet: View {
         .frame(height: normalizeHeight(220))
     }
 
-    // MARK: - Barbell Strategy Card
-
-    private var barbellStrategyCard: some View {
-        HStack {
-            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                HStack(spacing: normalizeWidth(6)) {
-                    Text("Barbell Strategy")
-                        .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-
-                    Image(systemName: "star.fill")
-                        .font(.system(size: normalize(12)))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
-                }
-
-                Text(isBarbellOn ? "Aktif" : "Pasif")
-                    .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
-            }
-
-            Spacer()
-
-            Button {
-                showBarbellInfo = true
-            } label: {
-                Image(systemName: "info.circle")
-                    .font(.system(size: normalize(20)))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.7))
-            }
-            .padding(.trailing, normalizeWidth(8))
-
-            if userVM.isTogglingStrategy {
-                ProgressView()
-                    .tint(Color(hex: "2DD4A8"))
-            } else {
-                Toggle("", isOn: $isBarbellOn)
-                    .toggleStyle(SwitchToggleStyle(tint: Color(hex: "2DD4A8")))
-                    .labelsHidden()
-                    .onChange(of: isBarbellOn) { oldValue, newValue in
-                        guard oldValue != newValue else { return }
-                        if isProgrammaticChange {
-                            isProgrammaticChange = false
-                            return
-                        }
-                        // User tapped the toggle
-                        if !newValue {
-                            showBarbellConfirm = true
-                        } else {
-                            userVM.updateStrategyMode("BARBELL") {
-                                // success - toggle stays ON
-                            } onFailure: {
-                                syncBarbell(false)
-                            }
-                        }
-                    }
-            }
-        }
-        .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(16))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(Color(hex: "0C1E27"))
-        )
-    }
+    // Barbell Strategy Card — uses shared BarbellToggleCard
 
     // MARK: - Category Card
 

@@ -17,7 +17,7 @@ final class AppCoordinator: Coordinator {
     private let storeItemsVM = StoreItemsViewModel()
     private let friendsVM = FriendsViewModel()
     private let marketVM = MarketViewModel()
-    private let orderVM = OrderViewModel()
+    // OrderViewModel now created locally in each view that needs it
     private let signalVM = SignalViewModel()
     private let positionsVM = PositionsViewModel()
     private let favoritesVM = FavoritesViewModel()
@@ -242,7 +242,6 @@ final class AppCoordinator: Coordinator {
             .environmentObject(storeItemsVM)
             .environmentObject(friendsVM)
             .environmentObject(marketVM)
-            .environment(orderVM)
             .environmentObject(signalVM)
             .environmentObject(positionsVM)
             .environmentObject(favoritesVM)

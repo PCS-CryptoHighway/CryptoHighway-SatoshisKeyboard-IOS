@@ -72,12 +72,13 @@ final class ShowcaseViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": "Showcase Failed", "message": appError.localizedDescription]
+                        userInfo: ["title": "Showcase Failed", "message": appError.localizedDescription, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
                     )
                 }
             } receiveValue: { [weak self] response in
                 self?.showcaseItems = response.items
                 self?.selectedItemIds = response.items.map { $0.id }
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
             }
             .store(in: &cancellables)

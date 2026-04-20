@@ -11,7 +11,7 @@ struct CryptoMarket: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @Environment(OrderViewModel.self) var orderVM
+    @StateObject private var orderVM = OrderViewModel()
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var favoritesVM: FavoritesViewModel
     @EnvironmentObject var symbolSearchVM: SymbolSearchViewModel
@@ -336,7 +336,7 @@ struct CryptoMarket: View {
 #Preview {
     CryptoMarket()
         .environmentObject(UserViewModel())
-        .environment(OrderViewModel())
+        
         .environmentObject(MarketViewModel())
         .environmentObject(PositionsViewModel())
         .environmentObject(FavoritesViewModel())

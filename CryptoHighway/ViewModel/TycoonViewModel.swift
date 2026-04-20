@@ -37,6 +37,7 @@ final class TycoonViewModel: ObservableObject {
                 self.harvestResult = response.result
                 if response.result.claimed {
                     self.showResult = true
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 }
             }
             .store(in: &cancellables)

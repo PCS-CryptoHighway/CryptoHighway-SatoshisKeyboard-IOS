@@ -69,5 +69,23 @@ final class RealTimeViewModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+
+        // 5. Client-side uPNL from PositionsViewModel
+        NotificationCenter.default.publisher(for: .uPnlUpdated)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] notification in
+                guard let self else { return }
+                if let totalPnl = notification.userInfo?["totalPnl"] as? Double {
+                    let pnlDecimal = Decimal(totalPnl)
+                    if self.unrealizedPnl != pnlDecimal {
+                        self.unrealizedPnl = pnlDecimal
+                    }
+                    let projected = String(format: "%.2f", totalPnl)
+                    if self.projectedUsd != projected {
+                        self.projectedUsd = projected
+                    }
+                }
+            }
+            .store(in: &cancellables)
     }
 }

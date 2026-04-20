@@ -120,7 +120,7 @@ struct TradesCard: View {
                             )
                     }
                     
-                    Text("Safety Limit")
+                    Text("Liq. Price")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))

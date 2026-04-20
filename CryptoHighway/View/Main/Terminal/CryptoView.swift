@@ -14,7 +14,7 @@ struct CryptoView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
-    @Environment(OrderViewModel.self) var orderVM
+    @StateObject private var orderVM = OrderViewModel()
     @State private var selectedCoin: String = "SOL"
     @State private var selectedInterval: String = "1D"
     @State private var selectedOption: String = "Positions"
@@ -227,7 +227,6 @@ struct CryptoView: View {
                     }
                 ) {
                     LongShortSheet(coinName: selectedCoin, isLong: tradeIsLong)
-                        .environment(orderVM)
                         .id(tradeIsLong)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
@@ -286,7 +285,7 @@ struct CryptoView: View {
         let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
 
         return HStack(spacing: normalizeWidth(8)) {
-            Text("Unrealized P1X")
+            Text("uPNL")
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 
@@ -348,7 +347,7 @@ struct CryptoView: View {
                 Divider().background(.colorTextDark.opacity(0.1))
 
                 HStack {
-                    Text("Unrealized P1X")
+                    Text("uPNL")
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()

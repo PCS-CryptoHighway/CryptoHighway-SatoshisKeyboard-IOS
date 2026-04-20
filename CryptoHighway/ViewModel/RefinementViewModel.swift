@@ -353,8 +353,8 @@ final class RefinementViewModel: ObservableObject {
             } receiveValue: { [weak self] result in
                 self?.forgeResult = result
                 if result.success {
-                    // Refresh items after successful forge
                     self?.loadRefinableItems()
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 }
             }
             .store(in: &cancellables)

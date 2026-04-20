@@ -120,7 +120,9 @@ class LFAStore: ObservableObject {
                         "title": "Action Rejected",
                         "message": rejection.reason == "INSUFFICIENT_P1X_FOR_ONEGETSU"
                             ? "Not enough P1X for Onegetsu (1M required)"
-                            : rejection.reason
+                            : rejection.reason,
+                        "icon": "xmark.circle.fill",
+                        "color": "FF6467"
                     ]
                 )
             }

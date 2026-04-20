@@ -100,7 +100,7 @@ struct HeaderView: View {
             HeaderCoin(
                 label: "uPNL",
                 value: realTimeVM.projectedUsd == "0"
-                    ? "?" : formatToShortNumber(realTimeVM.projectedUsd),
+                    ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
                 valueColor: pnlColor
             )
             .monospacedDigit()

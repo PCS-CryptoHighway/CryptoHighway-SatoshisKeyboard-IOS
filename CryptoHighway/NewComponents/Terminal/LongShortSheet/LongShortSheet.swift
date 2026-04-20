@@ -7,7 +7,7 @@ struct LongShortSheet: View {
 
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
-    @Environment(OrderViewModel.self) var orderVM
+    @StateObject private var orderVM = OrderViewModel()
     @Environment(\.dismiss) var dismiss
 
     @State private var isLong: Bool
@@ -41,10 +41,10 @@ struct LongShortSheet: View {
             // MARK: Attack / Reinforce + Leverage
             HStack(spacing: normalizeWidth(6)) {
                 ForEach(["Reinforce", "Attack"], id: \.self) { side in
-                    let selected = (side == "Attack") == isLong
-                    let accentColor = side == "Attack" ? Color.colorPrimary1 : Color.colorError
+                    let selected = (side == "Reinforce") == isLong
+                    let accentColor = side == "Attack" ? Color.colorError : Color.colorPrimary1
                     Button {
-                        isLong = (side == "Attack")
+                        isLong = (side == "Reinforce")
                     } label: {
                         Text(side)
                             .font(.inter(normalize(15), weight: .bold))
@@ -88,24 +88,34 @@ struct LongShortSheet: View {
 
             // MARK: Action Button
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isLong ? "ATTACK" : "REINFORCE"),
-                bgColor: isLong ? .colorPrimary1 : .colorError,
+                title: orderVM.isLoadingCreate ? "..." : (isLong ? "REINFORCE" : "ATTACK"),
+                bgColor: isLong ? .colorPrimary1 : .colorError,  // Reinforce=green, Attack=red
                 textColor: .colorTextDark,
                 cornerRadius: 12
             ) {
-                guard !orderVM.isLoadingCreate else { return }
+                print("🔴 ATTACK BUTTON TAPPED - amount: \(usdAmountInput) symbol: \(backendSymbol)")
+                guard !orderVM.isLoadingCreate else {
+                    print("🔴 BLOCKED: isLoadingCreate = true")
+                    return
+                }
                 let price = selectedOrderType == .limit
                     ? limitPriceInput.replacingOccurrences(of: ",", with: ".")
                     : nil
+                print("🔴 CALLING createOrder...")
                 orderVM.createOrder(
                     symbol: backendSymbol,
-                    side: isLong ? "ATTACK" : "REINFORCE",
+                    side: isLong ? "REINFORCE" : "ATTACK",
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
                     marginUsd: usdAmountInput,
                     price: price
                 ) {
-                    dismiss()
+                    hapticFeedback()
+                    userVM.refreshAfterAction()
+                    usdAmountInput = "0"
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                        dismiss()
+                    }
                 }
             }
             .padding(.top, normalizeHeight(14))
@@ -157,6 +167,14 @@ struct LongShortSheet: View {
         }
         .sheet(isPresented: $showLeveragePicker) {
             LeverageSheet(leverageValue: $leverageValue, isPresented: $showLeveragePicker)
+        }
+        .alert("Error", isPresented: Binding(
+            get: { orderVM.createError != nil },
+            set: { if !$0 { orderVM.createError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(orderVM.createError?.localizedMessage ?? "Unknown error")
         }
     }
 
@@ -225,7 +243,7 @@ struct LongShortSheet: View {
 
     private var usdAmountCard: some View {
         VStack(spacing: 0) {
-            Text("Stake P1X")
+            Text("Pay in USD")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
@@ -278,7 +296,7 @@ struct LongShortSheet: View {
             }
 
             HStack {
-                Text("Multiplier Cost")
+                Text("Leverage Cost")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Spacer()
@@ -347,7 +365,7 @@ struct LongShortSheet: View {
             LongShortSheet(coinName: "BTC")
                 .environmentObject(MarketViewModel())
                 .environmentObject(UserViewModel())
-                .environment(OrderViewModel())
+                
                 .presentationDragIndicator(.visible)
         }
 }

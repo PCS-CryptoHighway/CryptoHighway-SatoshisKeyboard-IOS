@@ -25,7 +25,7 @@ struct SignalLeaderboardSheet: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text("Signal Leaderboard")
+                    Text("Streak Leaderboard")
                         .font(.inter(normalize(18), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()

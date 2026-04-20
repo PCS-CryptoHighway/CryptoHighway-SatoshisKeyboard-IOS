@@ -53,24 +53,86 @@ final class PositionsViewModel: ObservableObject {
     // MARK: - Init
     init() {
         subscribeToPositionUpdates()
+        subscribeToMarketPrices()
     }
 
     private func subscribeToPositionUpdates() {
         let service = RealTimeCenter.shared.service
 
         service.positionsReadyUpdates
-            .receive(on: DispatchQueue.main)
+            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in
                 self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
             }
             .store(in: &cancellables)
 
         service.positionsDirtyUpdates
-            .receive(on: DispatchQueue.main)
+            .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in
                 self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
             }
             .store(in: &cancellables)
+
+        // Any game action (barbell toggle, order create, signal execute, etc.)
+        NotificationCenter.default.publisher(for: .gameActionPerformed)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.repository.invalidateAll()
+                self?.refreshPositions(targetStatus: "OPEN", mode: "MARKET", forceRefresh: true)
+                self?.refreshPositions(targetStatus: "CLOSED", mode: "MARKET", forceRefresh: true)
+            }
+            .store(in: &cancellables)
+    }
+
+    // MARK: - Client-Side PNL Calculation from Market Prices
+    private func subscribeToMarketPrices() {
+        RealTimeCenter.shared.service.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] prices in
+                self?.recalculatePnL(with: prices)
+            }
+            .store(in: &cancellables)
+    }
+
+    private func recalculatePnL(with prices: [String: Double]) {
+        guard !openPositions.isEmpty else { return }
+        var updated = false
+        for i in openPositions.indices {
+            let pos = openPositions[i]
+            // Symbol format: SOLUSD → SOL
+            let sym = pos.symbol.replacingOccurrences(of: "USD", with: "")
+            guard let currentPrice = prices[sym],
+                  let entryPrice = Double(pos.entryPrice),
+                  entryPrice > 0 else { continue }
+
+            let leverage = Double(pos.leverage ?? 1)
+            let margin = Double(pos.marginUsd) ?? 0
+
+            let priceDiff: Double
+            if pos.side == "REINFORCE" {
+                priceDiff = (currentPrice - entryPrice) / entryPrice
+            } else {
+                priceDiff = (entryPrice - currentPrice) / entryPrice
+            }
+
+            let pnl = priceDiff * margin * leverage
+            let newPnlStr = String(format: "%.2f", pnl)
+
+            if openPositions[i].pnlUsd != newPnlStr {
+                openPositions[i].pnlUsd = newPnlStr
+                updated = true
+            }
+        }
+        if updated {
+            objectWillChange.send()
+            // Broadcast total uPNL for Top-Navigator indicator
+            let totalPnl = openPositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
+            NotificationCenter.default.post(
+                name: .uPnlUpdated,
+                object: nil,
+                userInfo: ["totalPnl": totalPnl]
+            )
+        }
     }
 
     // MARK: - Public Accessors
@@ -168,6 +230,16 @@ final class PositionsViewModel: ObservableObject {
                 self.setPositions(uniquePositions, for: status)
                 self.setCursor(result.cursor, for: status)
                 self.setCanLoadMore(result.cursor != nil, for: status)
+
+                // Broadcast uPNL on initial load
+                if status == "OPEN" {
+                    let totalPnl = uniquePositions.reduce(0.0) { $0 + (Double($1.pnlUsd) ?? 0) }
+                    NotificationCenter.default.post(
+                        name: .uPnlUpdated,
+                        object: nil,
+                        userInfo: ["totalPnl": totalPnl]
+                    )
+                }
             }
             .store(in: &cancellables)
     }
@@ -263,6 +335,7 @@ final class PositionsViewModel: ObservableObject {
                 case .finished:
                     // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
                     self.openPositions.insert(removedPosition, at: index)
@@ -304,6 +377,7 @@ final class PositionsViewModel: ObservableObject {
                 case .finished:
                     // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)
@@ -339,6 +413,7 @@ final class PositionsViewModel: ObservableObject {
 
                     self.openPositions.removeAll()
 
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
 
                 case .failure(let error):
@@ -401,6 +476,7 @@ final class PositionsViewModel: ObservableObject {
                 self.postHarvestProfitError = nil
                 switch completion {
                 case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)

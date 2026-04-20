@@ -10,13 +10,11 @@ struct BarbellToggleCard: View {
 
     @State private var isBarbellOn: Bool = false
     @State private var showConfirm: Bool = false
-    @State private var isProgrammaticChange: Bool = false
-
-    private func syncBarbell(_ value: Bool) {
-        guard isBarbellOn != value else { return }
-        isProgrammaticChange = true
-        isBarbellOn = value
-    }
+    @State private var isUpdating: Bool = false
+    @State private var feedbackText: String? = nil
+    @State private var feedbackIcon: String = "checkmark.circle.fill"
+    @State private var feedbackColor: Color = .brand
+    @State private var showFeedback: Bool = false
 
     var body: some View {
         VStack(spacing: normalizeHeight(8)) {
@@ -26,36 +24,29 @@ struct BarbellToggleCard: View {
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text(isBarbellOn ? "Signals 90% · Manual 10%" : "Signals 100%")
+                    Text(isBarbellOn ? "You can risk 10% on CryptoMarket" : "You can't risk on CryptoMarket")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color(hex: "2DD4A8"))
                 }
 
                 Spacer()
 
-                if userVM.isTogglingStrategy {
+                if isUpdating {
                     ProgressView()
                         .tint(Color(hex: "2DD4A8"))
                 } else {
-                    Toggle("", isOn: $isBarbellOn)
-                        .toggleStyle(SwitchToggleStyle(tint: Color(hex: "2DD4A8")))
-                        .labelsHidden()
-                        .onChange(of: isBarbellOn) { oldValue, newValue in
-                            guard oldValue != newValue else { return }
-                            if isProgrammaticChange {
-                                isProgrammaticChange = false
-                                return
-                            }
-                            if !newValue {
-                                showConfirm = true
+                    Toggle("", isOn: Binding(
+                        get: { isBarbellOn },
+                        set: { newValue in
+                            if newValue {
+                                turnOn()
                             } else {
-                                userVM.updateStrategyMode("BARBELL") {
-                                    // success
-                                } onFailure: {
-                                    syncBarbell(false)
-                                }
+                                showConfirm = true
                             }
                         }
+                    ))
+                    .toggleStyle(SwitchToggleStyle(tint: Color(hex: "2DD4A8")))
+                    .labelsHidden()
                 }
             }
         }
@@ -65,25 +56,80 @@ struct BarbellToggleCard: View {
             RoundedRectangle(cornerRadius: normalize(12))
                 .foregroundStyle(.colorBlack.opacity(0.2))
         )
-        .onAppear {
-            syncBarbell(userVM.wallet?.isBarbellActive ?? false)
+        .overlay {
+            if showFeedback, let text = feedbackText {
+                VStack(spacing: normalizeHeight(6)) {
+                    Image(systemName: feedbackIcon)
+                        .font(.system(size: normalize(28), weight: .semibold))
+                        .foregroundStyle(feedbackColor)
+                    Text(text)
+                        .font(.inter(normalize(13), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.vertical, normalizeHeight(16))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .fill(Color.colorTabBar.opacity(0.95))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(16))
+                                .stroke(feedbackColor.opacity(0.3), lineWidth: 1)
+                        )
+                        .shadow(color: feedbackColor.opacity(0.2), radius: 12)
+                )
+                .transition(.scale.combined(with: .opacity))
+            }
         }
-        .onChange(of: userVM.wallet?.strategyMode) { _, newValue in
-            syncBarbell(newValue == "BARBELL")
+        .onAppear {
+            isBarbellOn = userVM.wallet?.strategyMode == "BARBELL"
         }
         .alert("Barbell Strategy", isPresented: $showConfirm) {
-            Button("Cancel", role: .cancel) {
-                syncBarbell(true)
-            }
+            Button("Cancel", role: .cancel) {}
             Button("Continue", role: .destructive) {
-                userVM.updateStrategyMode("SIGNAL_FOLLOW") {
-                    // success
-                } onFailure: {
-                    syncBarbell(true)
-                }
+                turnOff()
             }
         } message: {
-            Text("Turning off Barbell Strategy will automatically close all open market positions. Continue?")
+            Text("Turning off Barbell Strategy will automatically close all open positions. Continue?")
+        }
+    }
+
+    private func turnOn() {
+        isUpdating = true
+        userVM.updateStrategyMode("BARBELL") {
+            isBarbellOn = true
+            isUpdating = false
+            // Refresh + notification + feedback all handled centrally in updateStrategyMode
+        } onFailure: {
+            isBarbellOn = false
+            isUpdating = false
+        }
+    }
+
+    private func turnOff() {
+        isUpdating = true
+        userVM.updateStrategyMode("MISSION_FOLLOW") {
+            isBarbellOn = false
+            isUpdating = false
+            // Refresh + notification + feedback all handled centrally in updateStrategyMode
+        } onFailure: {
+            isBarbellOn = true
+            isUpdating = false
+        }
+    }
+
+    private func showFeedbackBanner(text: String, icon: String, color: Color) {
+        hapticFeedback()
+        feedbackText = text
+        feedbackIcon = icon
+        feedbackColor = color
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            showFeedback = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                showFeedback = false
+            }
         }
     }
 }

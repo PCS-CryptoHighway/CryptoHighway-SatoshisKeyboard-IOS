@@ -146,14 +146,13 @@ final class CaravanViewModel: ObservableObject {
                         self?.isPurchasing = false
                         switch completion {
                         case .finished:
+                            NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             onSuccess?()
                         case .failure(let error):
                             let appError = ErrorMapper.toAppError(error)
                             self?.errorMessage = appError.localizedDescription
-//                            print(self?.errorMessage)
                         }
                     } receiveValue: { [weak self] response in
-                        // Başarılı olursa listeyi yenile ki item alındı görünsün veya kaybolsun
                         self?.refresh()
                     }
                     .store(in: &cancellables)

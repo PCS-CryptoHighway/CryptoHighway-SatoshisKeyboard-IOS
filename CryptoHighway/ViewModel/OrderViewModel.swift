@@ -7,41 +7,39 @@
 
 import Combine
 import Foundation
-import Observation
 
 @MainActor
-@Observable
-final class OrderViewModel {
+final class OrderViewModel: ObservableObject {
 
     // MARK: - Dependencies
-    @ObservationIgnored private let repository = OrdersRepository.shared
+    private let repository = OrdersRepository.shared
 
     // MARK: - State
-     var orders: [Order] = []
-     var createError: AppError?
-     var isLoadingCreate = false
+    @Published var orders: [Order] = []
+    @Published var createError: AppError?
+    @Published var isLoadingCreate = false
 
-     var getOrderError: String?
-     var isRefreshing = false  // ilk yükleme / pull-to-refresh
-     var isLoadingMore = false  // sayfalama yüklemesi
-     var canLoadMore = true  // nextCursor geldikçe true
+    @Published var getOrderError: String?
+    @Published var isRefreshing = false
+    @Published var isLoadingMore = false
+    @Published var canLoadMore = true
 
     //MARK: Cancel Order
-     var cancelOrderError: String?
-     var isCancellingOrder: Bool = false
+    @Published var cancelOrderError: String?
+    @Published var isCancellingOrder: Bool = false
 
     //MARK: Edit Order
-     var editOrderError: String?
-     var isEditingOrder: Bool = false
+    @Published var editOrderError: String?
+    @Published var isEditingOrder: Bool = false
 
     // Sayfalama kontrolü
-    private(set) var nextCursor: String? = nil
+    @Published private(set) var nextCursor: String? = nil
     var pageSize: Int = 6
 
     // Duplicate koruması
-    @ObservationIgnored private var seenIds = Set<String>()
+    private var seenIds = Set<String>()
 
-    @ObservationIgnored private var cancellables = Set<AnyCancellable>()
+    private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Create Order
     func createOrder(
@@ -56,10 +54,12 @@ final class OrderViewModel {
         createError = nil
         isLoadingCreate = true
 
+        print("🟡 getTokenAsync starting...")
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
-                OrderService.shared.createOrder(
+                print("🟢 Token received, calling OrderService.createOrder...")
+                return OrderService.shared.createOrder(
                     symbol: symbol,
                     side: side,
                     type: type,
@@ -75,14 +75,16 @@ final class OrderViewModel {
                 guard let self else { return }
                 self.isLoadingCreate = false
                 if case .failure(let apiErr) = completion {
+                    print("🔴 createOrder FAILED: \(apiErr)")
                     let appError = ErrorMapper.toAppError(apiErr)
                     self.createError = appError
                 } else {
-                    // ✅ Cache'i invalidate et
+                    print("🟢 createOrder SUCCESS")
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 }
-            } receiveValue: { _ in
+            } receiveValue: { response in
+                print("🟢 createOrder response received")
             }
             .store(in: &cancellables)
     }
@@ -224,8 +226,8 @@ final class OrderViewModel {
                 self.isCancellingOrder = false
                 switch completion {
                 case .finished:
-                    // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
                     self.orders.insert(removedOrder, at: index)
@@ -264,8 +266,8 @@ final class OrderViewModel {
                 self.isEditingOrder = false
                 switch completion {
                 case .finished:
-                    // ✅ Cache'i invalidate et
                     self.repository.invalidateOnMutation()
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
                     let appError = ErrorMapper.toAppError(error)

@@ -39,18 +39,18 @@ struct PnlAnalysisView: View {
                                 "\(formatToShortNumber(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
-                            title: "Total Performance",
+                            title: "Total PnL",
                             value: "\(formatToShortNumber(analysis.data.totalPnl.value))",
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))"
                         )
                         PnlInfoCard(
-                            title: "Open Games",
+                            title: "Unrealized PnL",
                             value: "\(formatToShortNumber(analysis.data.unrealizedPnl.value))",
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))"
                         )
                         PnlInfoCard(
-                            title: "Closed Games",
+                            title: "Realized PnL",
                             value: "\(formatToShortNumber(analysis.data.realizedPnl.value))",
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))"

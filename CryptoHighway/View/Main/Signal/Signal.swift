@@ -54,6 +54,17 @@ struct Signal: View {
                                 signalVM.fetchSignalPositions(forceRefresh: true)
                                 signalVM.checkCanExecute()
                                 signalVM.fetchSignalProgress()
+                                NotificationCenter.default.post(
+                                    name: .showInAppToast,
+                                    object: nil,
+                                    userInfo: [
+                                        "title": "Streak Executed",
+                                        "message": "Positions opened from streak",
+                                        "icon": "bolt.fill",
+                                        "color": "2DD4A8"
+                                    ]
+                                )
+                                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             }
                         }
                     },

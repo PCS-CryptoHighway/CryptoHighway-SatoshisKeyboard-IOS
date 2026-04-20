@@ -448,6 +448,7 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 switch completion {
                 case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     // Cache invalidate + local optimizasyon
                     StoreItemsRepository.shared.didBuyStoreItem()
                     self.items.removeAll { $0.id == id }
@@ -475,6 +476,7 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 switch completion {
                 case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let err):
                     let appError = ErrorMapper.toAppError(err)
@@ -505,6 +507,7 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 switch completion {
                 case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     StoreItemsRepository.shared.didDeleteStoreItem(id: id)
                     self.items.removeAll { $0.id == id }
                     self.userStoreItems.removeAll { $0.id == id }
@@ -542,6 +545,7 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 switch completion {
                 case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let err):
                     let appError = ErrorMapper.toAppError(err)

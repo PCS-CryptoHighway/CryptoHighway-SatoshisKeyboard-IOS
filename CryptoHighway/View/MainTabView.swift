@@ -40,6 +40,14 @@ struct MainTabView: View {
     @State private var showToast: Bool = false
     @State private var toastTitle: String = ""
     @State private var toastMessage: String = ""
+    @State private var toastIcon: String = "info.circle.fill"
+    @State private var toastColor: Color = .brand
+
+    // Barbell feedback
+    @State private var showBarbellFeedback: Bool = false
+    @State private var barbellFeedbackText: String = ""
+    @State private var barbellFeedbackIcon: String = ""
+    @State private var barbellFeedbackColor: Color = .brand
 
     @AppStorage("userThemePreference") private var themePreference: String = "dark"
     var selectedColorScheme: ColorScheme? {
@@ -219,8 +227,8 @@ struct MainTabView: View {
         }
         .overlay(alignment: .top) {
             if showToast {
-                ToastMessageView(title: toastTitle, message: toastMessage)
-                    .transition(.move(edge: .top).combined(with: .opacity))
+                ToastMessageView(title: toastTitle, message: toastMessage, icon: toastIcon, accentColor: toastColor)
+                    .transition(.scale(scale: 0.9).combined(with: .opacity))
                     .onAppear {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
                             withAnimation { showToast = false }
@@ -240,13 +248,68 @@ struct MainTabView: View {
             {
                 self.toastTitle = title
                 self.toastMessage = message
-                withAnimation { self.showToast = true }
+                self.toastIcon = (userInfo["icon"] as? String) ?? "info.circle.fill"
+                if let colorHex = userInfo["color"] as? String {
+                    self.toastColor = Color(hex: colorHex)
+                } else {
+                    self.toastColor = .brand
+                }
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { self.showToast = true }
                 userVM.getUnreadNotificationCount()
+            }
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: .barbellToggled)
+        ) { notification in
+            if let activated = notification.userInfo?["activated"] as? Bool {
+                hapticFeedback()
+                barbellFeedbackText = activated
+                    ? "Barbell Activated"
+                    : "Barbell Deactivated\nAll Positions Closed"
+                barbellFeedbackIcon = activated
+                    ? "bolt.shield.fill"
+                    : "xmark.shield.fill"
+                barbellFeedbackColor = activated
+                    ? Color(hex: "2DD4A8")
+                    : .colorError
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                    showBarbellFeedback = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        showBarbellFeedback = false
+                    }
+                }
             }
         }
         .onAppear {
             configureTabBarAppearance()
             notificationsVM.requestPermissionAndRegister()
+        }
+        .overlay {
+            if showBarbellFeedback {
+                VStack(spacing: normalizeHeight(6)) {
+                    Image(systemName: barbellFeedbackIcon)
+                        .font(.system(size: normalize(28), weight: .semibold))
+                        .foregroundStyle(barbellFeedbackColor)
+                    Text(barbellFeedbackText)
+                        .font(.inter(normalize(13), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .multilineTextAlignment(.center)
+                }
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.vertical, normalizeHeight(16))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .fill(Color.colorTabBar.opacity(0.95))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(16))
+                                .stroke(barbellFeedbackColor.opacity(0.3), lineWidth: 1)
+                        )
+                        .shadow(color: barbellFeedbackColor.opacity(0.2), radius: 12)
+                )
+                .transition(.scale.combined(with: .opacity))
+            }
         }
         .overlay {
             if disclaimerVM.showFirstLaunchModal {

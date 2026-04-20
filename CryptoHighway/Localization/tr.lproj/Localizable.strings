@@ -132,7 +132,7 @@
 "Order Placed!\n You can view it in Open Orders" = "Sipariş Verildi!\n Açık Siparişlerde görüntüleyebilirsiniz";
 "Action" = "Aksiyon";
 "Leveraged Trading Warning" = "Güç Çarpanı Uyarısı";
-"You are acting outside the analysis on the Signal page" = "Signal sayfasındaki analizler dışında hareket ediyorsunuz";
+"You are acting outside the analysis on the Streak page" = "Streak sayfasındaki analizler dışında hareket ediyorsunuz";
 "This is a gaming experience, not the real stock market" = "Bu bir oyun deneyimidir, simüle edilmiş marketler içerir";
 "Statistics are pulled from Binance API" = "İstatistikler Binance API'den çekilmektedir";
 "Don't show again for 30 days" = "30 gün boyunca tekrar gösterme";
@@ -273,8 +273,8 @@
 "Open Merchant" = "Ticaret Aç";
 "Items" = "Ürünler";
 
-//Signal View
-"Apply Signal" = "Signal'i Uygula";
+//Streak View
+"Apply Streak" = "Streak'i Uygula";
 "This action will affect open positions. Do you want to continue?" = "Bu aksiyon açık pozisyonları etkileyecek. Devam etmek istiyor musun?";
 
 //Onboarding View

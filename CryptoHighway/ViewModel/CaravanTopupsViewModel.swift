@@ -155,6 +155,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                         self?.isPurchasing = false  // İşlem bitti
                         switch completion {
                         case .finished:
+                            NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             onSuccess?()
                         case .failure(let error):
                             let appError = ErrorMapper.toAppError(error)

@@ -30,8 +30,25 @@ final class MarketViewModel: ObservableObject {
     private var isStarted = false
     private var cancellables = Set<AnyCancellable>()
 
-    init() {}
-    init(service: Any? = nil) {} // backward compat
+    init() {
+        listenToLivePrices()
+    }
+    init(service: Any? = nil) {
+        listenToLivePrices()
+    }
+
+    /// WebSocket'ten gelen canlı fiyat güncellemelerini dinle
+    private func listenToLivePrices() {
+        RealTimeCenter.shared.service.marketPriceUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] prices in
+                guard let self, !self.symbol.isEmpty else { return }
+                if let price = prices[self.symbol] {
+                    self.lastPrice = price
+                }
+            }
+            .store(in: &cancellables)
+    }
 
     /// Backend'den chart verisi al
     func start(

@@ -74,23 +74,23 @@ final class LFAService {
 
     // MARK: - CryptoMarket Equipment
     func getCryptoEquippedItems(userId: String, bearerToken: String) -> AnyPublisher<EquippedItemsResponse, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/items/equipped/crypto-market", method: .GET)
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equipped/crypto", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 
     func getCryptoAvailableItems(userId: String, bearerToken: String) -> AnyPublisher<GameItemsResponse, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/items/game/crypto-market", method: .GET)
+        let endpoint = Endpoint(path: "/users/\(userId)/items/game/crypto", method: .GET)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 
     func equipCryptoItem(userId: String, userItemId: String, slot: Int, bearerToken: String) -> AnyPublisher<EquipItemResponse, APIError> {
         let endpoint = Endpoint(path: "/users/\(userId)/items/equip", method: .POST)
-        let body = EquipItemRequest(userItemId: userItemId, gameSlug: "crypto-market", slot: slot)
+        let body = EquipItemRequest(userItemId: userItemId, gameSlug: "crypto", slot: slot)
         return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 
     func unequipCryptoItem(userId: String, slot: Int, bearerToken: String) -> AnyPublisher<EmptyResponseBody, APIError> {
-        let endpoint = Endpoint(path: "/users/\(userId)/items/equip/crypto-market/\(slot)", method: .DELETE)
+        let endpoint = Endpoint(path: "/users/\(userId)/items/equip/crypto/\(slot)", method: .DELETE)
         return client.send(endpoint, body: Optional<EmptyRequestBody>.none, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
 

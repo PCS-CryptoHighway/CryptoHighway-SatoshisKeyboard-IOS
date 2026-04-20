@@ -17,7 +17,7 @@ struct LeverageWarningSheet: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(24)) {
 
-                Text("Power Multiplier Warning")
+                Text("Leveraged Trading Warning")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -26,7 +26,7 @@ struct LeverageWarningSheet: View {
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                     warningRow(
                         text:
-                            "You are acting outside the analysis on the Signal page"
+                            "You are acting outside the analysis on the Streak page"
                     )
                     warningRow(
                         text:

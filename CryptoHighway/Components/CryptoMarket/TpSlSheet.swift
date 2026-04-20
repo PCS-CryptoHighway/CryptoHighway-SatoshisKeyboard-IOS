@@ -8,7 +8,7 @@
 import SwiftUI
 
 struct TpSlSheet: View {
-    @Environment(OrderViewModel.self) var orderVM
+    @StateObject private var orderVM = OrderViewModel()
     @Binding var selectedOrder: Order?
     @Binding var takeProfit: String
     @FocusState private var takeProfitFocused: Bool
@@ -22,7 +22,7 @@ struct TpSlSheet: View {
                 .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Text("Auto Rules")
+                Text("TP/SL")
                     .font(.dmSans(normalize(14), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -30,7 +30,7 @@ struct TpSlSheet: View {
 
                 HStack {
                     VStack(alignment: .leading) {
-                        Text("Auto-Collect")
+                        Text("Take Profit")
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 
@@ -47,7 +47,7 @@ struct TpSlSheet: View {
                     Spacer(minLength: normalizeWidth(40))
 
                     VStack(alignment: .leading) {
-                        Text("Safety Exit")
+                        Text("Stop Loss")
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark)
 

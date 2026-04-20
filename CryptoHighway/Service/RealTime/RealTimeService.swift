@@ -15,9 +15,8 @@ import Network
 
 private enum Topic: String, Codable {
     case presence
-    case pnl
-    case positions
-    case equity
+    case pcs       // backend expects "pcs" for PNL + equity updates
+    case activeMissions // backend expects "activeMissions" for position updates
 }
 
 private struct SubscribePayload: Codable {
@@ -288,6 +287,7 @@ public final class RealTimeService: NSObject {
     private var receiveTask: Task<Void, Never>?
     private var pingTask: Task<Void, Never>?
     private var reconnectTask: Task<Void, Never>?
+    private var isConnecting: Bool = false
     private var reconnectAttempt: Int = 0
     private var isUserInitiatedClose = false
 
@@ -303,6 +303,7 @@ public final class RealTimeService: NSObject {
     // MARK: Public API
 
     public func connect() {
+        print("🔵 WS connect() called")
         workQueue.async { [weak self] in
             guard let self else { return }
             self.isUserInitiatedClose = false
@@ -353,7 +354,7 @@ public final class RealTimeService: NSObject {
             guard let self else { return }
             self.desiredPnlPositionIds = positionIds
             self.sendSubscribe(
-                topics: [.pnl, .positions],
+                topics: [.pcs, .activeMissions],
                 positionIds: positionIds
             )
         }
@@ -379,7 +380,7 @@ public final class RealTimeService: NSObject {
             guard let self else { return }
             self.desiredEquity = true
             // Position ID gerekmez, sadece topic gönderiyoruz
-            self.sendSubscribe(topics: [.equity], positionIds: nil)
+            self.sendSubscribe(topics: [.pcs], positionIds: nil)
         }
     }
 
@@ -405,9 +406,12 @@ public final class RealTimeService: NSObject {
         guard NetworkMonitor.shared.isConnected else {
             return
         }
-        guard task == nil else {
+        guard task == nil, !isConnecting else {
+            print("🔵 WS connectInternal SKIPPED - task:\(task != nil) isConnecting:\(isConnecting)")
             return
         }
+        isConnecting = true
+        print("🔵 WS connectInternal START - getting token...")
         statePublisher.send(.connecting)
 
         Task { [weak self] in
@@ -415,6 +419,7 @@ public final class RealTimeService: NSObject {
             do {
                 let token = try await tokenProvider()
                 guard let url = Self.makeURL(with: token) else {
+                    self.isConnecting = false
                     throw URLError(.badURL)
                 }
 
@@ -426,8 +431,10 @@ public final class RealTimeService: NSObject {
 
                 self.workQueue.async { [weak self] in
                     guard let self else { return }
+                    print("🟢 WS creating task for URL: \(request.url?.absoluteString ?? "nil")")
                     let t = self.session.webSocketTask(with: request)
                     self.task = t
+                    self.isConnecting = false
                     t.resume()
                     self.startReceiveLoop()
                     self.startPing()
@@ -435,6 +442,8 @@ public final class RealTimeService: NSObject {
                     self.subscribeDesired()
                 }
             } catch {
+                print("🔴 WS connectInternal FAILED: \(error)")
+                self.isConnecting = false
                 self.handleFailure(error)
             }
         }
@@ -474,17 +483,20 @@ public final class RealTimeService: NSObject {
             sendSubscribe(topics: [.presence], positionIds: nil)
         }
         if desiredEquity {
-            sendSubscribe(topics: [.equity], positionIds: nil)
+            sendSubscribe(topics: [.pcs], positionIds: nil)
         }
-        // pnl/positions için boş array’i de iletir (backend semantiğine göre)
         sendSubscribe(
-            topics: [.pnl, .positions],
+            topics: [.pcs, .activeMissions],
             positionIds: desiredPnlPositionIds
         )
     }
 
     private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
-        guard task != nil else { return }
+        guard task != nil else {
+            print("🔴 WS sendSubscribe SKIPPED (no task) topics: \(topics.map { $0.rawValue })")
+            return
+        }
+        print("🟢 WS sendSubscribe topics: \(topics.map { $0.rawValue })")
         let msg = SubscribeMessage(
             payload: .init(topics: topics, positionIds: positionIds)
         )
@@ -543,6 +555,7 @@ public final class RealTimeService: NSObject {
         let decoder = JSONDecoder()
 
         if let peek = try? JSONDecoder().decode(EnvelopePeek.self, from: data) {
+            print("🔵 WS received: \(peek.type)")
             switch peek.type {
             case "onlineCount":
                 if let env = try? JSONDecoder().decode(
@@ -575,16 +588,18 @@ public final class RealTimeService: NSObject {
 
             case "equityUpdate":
                 do {
-                    // try? yerine do-try-catch kullanıyoruz
                     let env = try decoder.decode(
                         EquityUpdateEnvelope.self,
                         from: data
                     )
                     let domainModel = env.payload.toDomain()
-
+                    print("🟢 WS equityUpdate received: projected=\(domainModel.projected) unrealizedPnl=\(domainModel.unrealizedPnl)")
                     equityUpdates.send(domainModel)
                 } catch {
-                    // Equity decoding failed silently
+                    print("🔴 WS equityUpdate DECODE FAILED: \(error)")
+                    if let text = String(data: data, encoding: .utf8) {
+                        print("🔴 WS equityUpdate raw: \(text.prefix(300))")
+                    }
                 }
 
             case "lfa:state_update":
@@ -650,7 +665,7 @@ public final class RealTimeService: NSObject {
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
-                        userInfo: ["title": title, "message": message]
+                        userInfo: ["title": title, "message": message, "icon": "bell.fill", "color": "00BFFF"]
                     )
                 }
 

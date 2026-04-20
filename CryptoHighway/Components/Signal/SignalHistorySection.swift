@@ -10,7 +10,7 @@ struct SignalHistorySection: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            Text("Signal History")
+            Text("Streak History")
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
@@ -103,7 +103,7 @@ private struct SignalHistoryCard: View {
             // PnL row
             HStack(spacing: normalizeWidth(20)) {
                 if let pnl = card.officialPnlDouble {
-                    pnlLabel(title: "Signal PnL", value: pnl)
+                    pnlLabel(title: "Streak PnL", value: pnl)
                 }
                 if let pnl = card.playerPnlDouble {
                     pnlLabel(title: "Your PnL", value: pnl)
