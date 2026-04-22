@@ -59,6 +59,12 @@ struct ExpandablePicker: View {
         .frame(maxWidth: normalizeWidth(170))
         .background(Color.colorTextDark.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+        .contentShape(Rectangle())
+        .onTapGesture {
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isExpanded.toggle()
+            }
+        }
         .shadow(
             color: .black.opacity(0.35),
             radius: isExpanded ? 4 : 0,

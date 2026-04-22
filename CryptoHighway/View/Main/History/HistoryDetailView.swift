@@ -54,8 +54,7 @@ struct HistoryDetailView: View {
                         )
                         .offset(x: normalizeWidth(24), y: normalizeWidth(24))
                 }
-
-                .padding(.top, normalizeHeight(125))
+                .padding(.top, normalizeHeight(20))
 
                 Text("\(params.quoteName) -> \(params.baseName)")
                     .foregroundStyle(.colorTextDark)

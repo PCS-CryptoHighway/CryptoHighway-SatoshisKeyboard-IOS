@@ -142,7 +142,7 @@ extension NotificationsSettingsView {
                     .foregroundStyle(.colorBlack.opacity(0.2))
             )
         }
-        .padding(.top, normalizeHeight(16))
+        .padding(.top, normalizeHeight(20))
         .padding(.horizontal, normalizeWidth(16))
     }
 

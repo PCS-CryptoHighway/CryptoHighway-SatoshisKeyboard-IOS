@@ -159,7 +159,7 @@ struct TradesCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
-                Color(hex: "001E2B")
+                Color(hex: "020E14")
             )
         )
         .padding(.top, normalizeHeight(12))

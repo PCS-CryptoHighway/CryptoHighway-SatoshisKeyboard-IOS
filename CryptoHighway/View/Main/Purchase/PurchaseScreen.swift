@@ -54,7 +54,7 @@ struct PurchaseScreen: View {
                 // Tab Bar
                 purchaseTabBar
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(8))
+                    .padding(.top, normalizeHeight(20))
 
                 // Content
                 ScrollView(showsIndicators: false) {
@@ -665,7 +665,7 @@ private struct LFADropRatesSection: View {
                     .fill(.white.opacity(0.03))
             )
         }
-        .padding(.top, normalizeHeight(8))
+        .padding(.top, normalizeHeight(20))
     }
 }
 

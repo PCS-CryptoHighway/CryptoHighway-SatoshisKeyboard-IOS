@@ -32,8 +32,6 @@ struct Signal: View {
 
                 VStack(spacing: 0) {
 
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-
                     scrollContent(geo: geo)
 
                 }

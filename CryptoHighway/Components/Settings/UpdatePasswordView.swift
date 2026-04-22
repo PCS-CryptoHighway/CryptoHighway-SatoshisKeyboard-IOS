@@ -27,7 +27,7 @@ struct UpdatePasswordView: View {
             
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                
+
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
                         HStack {
@@ -111,6 +111,7 @@ struct UpdatePasswordView: View {
                 }
                 .scrollDismissesKeyboard(.interactively)
                 .frame(maxWidth: .infinity)
+                .padding(.top, normalizeHeight(20))
             }
             .safeAreaInset(edge: .bottom, content: {
                 if isLoading {

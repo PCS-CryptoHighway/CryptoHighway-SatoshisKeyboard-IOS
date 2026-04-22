@@ -112,15 +112,19 @@ struct MainTabView: View {
         )
     }
 
-    /// Double-tap depth navigation
+    /// Same-tab tap actions
     private func navigateToDepthScreen(for tab: BottomTab) {
         switch tab {
         case .activity:
-            router.pushLFA()
+            showSidebar = true
         case .main:
-            router.selectedTerminalTab = .signal
+            switch router.selectedTerminalTab {
+            case .store: router.selectedTerminalTab = .item
+            case .item: router.selectedTerminalTab = .signal
+            case .signal: router.selectedTerminalTab = .store
+            }
         case .pro:
-            break // Pro = CryptoMarket, already there
+            router.pushLFA()
         }
     }
 

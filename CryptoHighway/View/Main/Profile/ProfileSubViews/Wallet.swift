@@ -62,6 +62,7 @@ struct Wallet: View {
                     // Hero Balance Card
                     heroBalanceCard
                         .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(20))
 
                     // Barbell Strategy Toggle
                     BarbellToggleCard()

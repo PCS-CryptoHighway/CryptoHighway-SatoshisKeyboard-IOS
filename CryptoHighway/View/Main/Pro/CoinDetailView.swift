@@ -154,6 +154,7 @@ struct CoinDetailView: View {
                         }
                     }
                 }
+                .padding(.top, normalizeHeight(20))
             }
         }
         .safeAreaInset(edge: .bottom) {

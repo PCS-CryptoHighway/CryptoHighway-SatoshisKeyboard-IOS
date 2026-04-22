@@ -29,7 +29,7 @@ struct Friends: View {
                     items: ["Friends", "Requests"]
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(8))
+                .padding(.top, normalizeHeight(20))
 
                 if selection == 0 {
                     if friendsVM.isLoadingFirstPage

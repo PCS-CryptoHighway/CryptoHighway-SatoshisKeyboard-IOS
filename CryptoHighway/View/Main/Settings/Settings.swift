@@ -61,7 +61,7 @@ extension Settings {
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
             
             UpgradeBadge()
-            .padding(.top, normalizeHeight(16))
+            .padding(.top, normalizeHeight(20))
             
             UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "Unknown", username: authVM.user?.username ?? "Unknown")
             .padding(.top, normalizeHeight(16))

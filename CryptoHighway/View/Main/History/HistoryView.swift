@@ -48,7 +48,7 @@ struct HistoryView: View {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 StrokeImageTextPicker(selection: $selection, items: items)
-                    .padding(.top, normalizeHeight(22))
+                    .padding(.top, normalizeHeight(20))
 
                 Rectangle()
                     .frame(height: 1)

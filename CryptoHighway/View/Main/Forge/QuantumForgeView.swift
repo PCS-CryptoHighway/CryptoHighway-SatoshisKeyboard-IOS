@@ -40,6 +40,7 @@ struct QuantumForgeView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.bottom, normalizeHeight(40))
                 }
+                .padding(.top, normalizeHeight(20))
             }
 
             // Forge animation overlay

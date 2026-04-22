@@ -35,10 +35,10 @@ struct TerminalCaravanView: View {
     var body: some View {
         ZStack (alignment: .bottomTrailing) {
             VStack(spacing: 0){
-                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 if !showSearch {
                     CaravanSection()
+                        .padding(.top, normalizeHeight(20))
 
                     Text("Merchant Zone")
                         .font(.inter(normalize(20), weight: .bold))

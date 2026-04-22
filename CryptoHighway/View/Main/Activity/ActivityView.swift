@@ -21,8 +21,6 @@ struct ActivityView: View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
 
-            ActivityBackgroundImage()
-
             VStack(spacing: 0) {
                 /// Top-Navigator
                 HeaderView(

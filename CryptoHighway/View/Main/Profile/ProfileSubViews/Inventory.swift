@@ -21,10 +21,12 @@ struct Inventory: View {
 
                 if userVM.isLoading {
                     ProgressView().tint(.colorPrimary2)
+                        .padding(.top, normalizeHeight(20))
                 } else if userVM.userItems.isEmpty {
                     Text("No Items Yet")
                         .font(.dmSans(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
+                        .padding(.top, normalizeHeight(20))
                 } else {
                     ScrollView {
                         LazyVStack(spacing: normalizeHeight(8)) {
@@ -39,7 +41,7 @@ struct Inventory: View {
                             }
                         }
                     }
-                    .padding(.top, normalizeHeight(16))
+                    .padding(.top, normalizeHeight(20))
                     .padding(.bottom, normalizeHeight(60))
                 }
 

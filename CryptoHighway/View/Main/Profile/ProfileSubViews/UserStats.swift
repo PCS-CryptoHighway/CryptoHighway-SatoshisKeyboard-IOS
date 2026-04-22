@@ -20,6 +20,7 @@ struct UserStats: View {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                     Text("Statistics")
+                        .padding(.top, normalizeHeight(20))
                         .font(.inter(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .frame(maxWidth: .infinity, alignment: .leading)

@@ -2,58 +2,59 @@
 //  Coins.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 13.03.2026.
-//
 
 import SwiftUI
-import Kingfisher
 
 struct Coins: View {
     @Binding var selectedCoin: String
+    @Namespace private var coinNamespace
 
     private let coins = ["SOL", "ETH", "BTC"]
 
     var body: some View {
-        HStack {
+        HStack(spacing: 0) {
             ForEach(coins, id: \.self) { coin in
                 Button {
-                    selectedCoin = coin
-                } label: {
-                    let isSelected = selectedCoin == coin
-                    HStack(spacing: normalizeWidth(6)) {
-                        CoinIconView(symbol: coin, size: normalizeWidth(20))
-                        Text(coin)
-                            .font(.inter(normalize(13), weight: .semibold))
-                            .foregroundStyle(
-                                isSelected ? .brand : .colorTextDark.opacity(0.3)
-                            )
+                    hapticFeedback()
+                    withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                        selectedCoin = coin
                     }
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(8))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(24))
-                            .fill(
-                                isSelected
-                                    ? .brand.opacity(0.1)
-                                    : .colorTextDark.opacity(0.05)
-                            )
-                            .overlay(
-                                RoundedRectangle(cornerRadius: normalize(24))
-                                    .stroke(
-                                        isSelected ? .brand.opacity(0.2) : .clear,
-                                        lineWidth: 1
-                                    )
-                            )
-                    )
+                } label: {
+                    Text(coin)
+                        .font(.inter(normalize(11), weight: .semibold))
+                        .foregroundStyle(textGradient(isSelected: selectedCoin == coin))
+                        .padding(.vertical, normalizeHeight(8))
+                        .frame(maxWidth: .infinity)
+                        .background {
+                            if selectedCoin == coin {
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .fill(Color(hex: "031822"))
+                                    .matchedGeometryEffect(id: "coinBackground", in: coinNamespace)
+                            }
+                        }
                 }
             }
         }
+        .padding(.vertical, normalizeHeight(4))
+        .padding(.horizontal, normalizeWidth(4))
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(.colorBlack.opacity(0.2))
+        )
+    }
+
+    private func textGradient(isSelected: Bool) -> LinearGradient {
+        isSelected
+            ? LinearGradient(colors: [.brand, Color(hex: "B5E3A3")], startPoint: .leading, endPoint: .trailing)
+            : LinearGradient(colors: [.colorTextDark.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
     }
 }
 
 #Preview {
-    ZStack{
+    ZStack {
         Color.colorTabBar.ignoresSafeArea()
         Coins(selectedCoin: .constant("SOL"))
+            .padding()
     }
 }

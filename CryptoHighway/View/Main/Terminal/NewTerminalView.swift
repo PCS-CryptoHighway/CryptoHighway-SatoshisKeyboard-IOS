@@ -17,7 +17,7 @@ struct NewTerminalView: View {
                 )
 
                 TerminalTabs(selectedTab: $router.selectedTerminalTab)
-                    .padding(.top, normalizeHeight(8))
+                    .padding(.top, normalizeHeight(20))
                     .padding(.horizontal, normalizeWidth(16))
 
                 switch router.selectedTerminalTab {

@@ -34,6 +34,9 @@ struct CryptoView: View {
 
 
     var body: some View {
+        ZStack(alignment: .top) {
+            Color.colorTabBar.ignoresSafeArea()
+
         VStack(spacing: 0) {
 
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
@@ -139,11 +142,11 @@ struct CryptoView: View {
                     }
                 }
                 .safeAreaInset(edge: .bottom) {
-                    HStack {
+                    HStack(spacing: normalizeWidth(12)) {
                         CustomButton(
-                            title: "S",
-                            bgColor: Color(hex: "402027"),
-                            textColor: Color(hex: "FF4F58"),
+                            title: "Attack",
+                            bgColor: .colorPrimary2,
+                            textColor: Color(hex: "020E14"),
                             cornerRadius: 12
                         ) {
                             if userVM.wallet?.isBarbellActive == true {
@@ -154,9 +157,9 @@ struct CryptoView: View {
                             }
                         }
                         CustomButton(
-                            title: "L",
-                            bgColor: Color(hex: "00433B"),
-                            textColor: Color(hex: "00CD87"),
+                            title: "Reinforce",
+                            bgColor: .brandTunes500,
+                            textColor: Color(hex: "020E14"),
                             cornerRadius: 12
                         ) {
                             if userVM.wallet?.isBarbellActive == true {
@@ -273,6 +276,7 @@ struct CryptoView: View {
             .frame(maxHeight: .infinity)
 
         }  // VStack
+        }  // ZStack
     }
 
     // MARK: - uPNL Bar
@@ -309,7 +313,7 @@ struct CryptoView: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(pnlColor.opacity(0.06))
+                .fill(Color(hex: "020E14"))
         )
     }
 
@@ -359,7 +363,7 @@ struct CryptoView: View {
             .padding(normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.white.opacity(0.05))
+                    .fill(Color(hex: "020E14"))
             )
             .padding(.horizontal, normalizeWidth(24))
 

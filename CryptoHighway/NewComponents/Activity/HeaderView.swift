@@ -67,7 +67,7 @@ struct HeaderView: View {
 
             Spacer()
 
-            // 4. Online-Count
+            // 4. Online-Count (centered at 393/2)
             HStack(spacing: 3) {
                 Circle()
                     .fill(.brand)
@@ -76,10 +76,13 @@ struct HeaderView: View {
                     .font(.dmSans(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
+            .frame(width: normalizeWidth(40))
             .onTapGesture {
                 hapticFeedback()
                 router.pushLeaderBoard(context: activeContext)
             }
+
+            Spacer()
 
             // 5. Streak(DailyQuest) — minimalist circle graph
             StreakIndicator(
@@ -141,7 +144,7 @@ struct HeaderView: View {
                 .renderingMode(isTemplate ? .template : .original)
                 .foregroundStyle(color ?? .white)
                 .frame(width: 16, height: 16)
-                .frame(width: 30, height: 30)
+                .frame(width: normalizeWidth(40), height: normalizeHeight(22))
                 .background(
                     TransparentBlurView(removeAllFilters: true)
                         .blur(radius: 4, opaque: true)
@@ -197,17 +200,17 @@ struct StreakIndicator: View {
         ZStack {
             Circle()
                 .stroke(.white.opacity(0.1), lineWidth: 2)
-                .frame(width: 26, height: 26)
+                .frame(width: 20, height: 20)
             Circle()
                 .trim(from: 0, to: fraction)
                 .stroke(.brand, style: StrokeStyle(lineWidth: 2, lineCap: .round))
-                .frame(width: 26, height: 26)
+                .frame(width: 20, height: 20)
                 .rotationEffect(.degrees(-90))
             Text("\(streak)")
                 .font(.inter(8, weight: .bold))
                 .foregroundStyle(.white.opacity(0.8))
         }
-        .frame(width: 30, height: 30)
+        .frame(width: normalizeWidth(40), height: normalizeHeight(22))
     }
 
     private func streakFraction() -> CGFloat {

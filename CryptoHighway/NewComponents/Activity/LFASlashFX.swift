@@ -18,6 +18,13 @@ enum LFASlashTheme: Equatable {
 
     var hasDarkFlash: Bool {
         switch self {
+        case .mugetsu: return false  // Laser-Focus-AGAIN: white flash, not dark
+        case .defaultTheme: return false
+        }
+    }
+
+    var hasWhiteFlash: Bool {
+        switch self {
         case .mugetsu: return true
         case .defaultTheme: return false
         }
@@ -52,7 +59,7 @@ struct LFASlashOverlay: View {
         GeometryReader { geo in
             ZStack {
                 if darkFlashOpacity > 0 {
-                    Color.black
+                    (theme.hasWhiteFlash ? Color.white : Color.black)
                         .opacity(darkFlashOpacity * 0.32)
                         .ignoresSafeArea()
                 }
@@ -72,7 +79,7 @@ struct LFASlashOverlay: View {
         let t = theme
         let colors: (line: Color, glow: Color)
         if t == .mugetsu {
-            colors = (.white, .black.opacity(0.8))
+            colors = (.black, .white.opacity(0.3))
         } else {
             colors = (LFASlashTheme.defaultLine, LFASlashTheme.defaultGlow)
         }
@@ -87,7 +94,7 @@ struct LFASlashOverlay: View {
         )
         particles.append(particle)
 
-        if t.hasDarkFlash {
+        if t.hasDarkFlash || t.hasWhiteFlash {
             withAnimation(.easeOut(duration: 0.05)) { darkFlashOpacity = 1 }
             withAnimation(.easeIn(duration: 0.25).delay(0.06)) { darkFlashOpacity = 0 }
         }

@@ -20,6 +20,7 @@ struct SubscriptionStatus: View {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                     Text("Subscription")
+                        .padding(.top, normalizeHeight(20))
                         .font(.inter(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .frame(maxWidth: .infinity, alignment: .leading)

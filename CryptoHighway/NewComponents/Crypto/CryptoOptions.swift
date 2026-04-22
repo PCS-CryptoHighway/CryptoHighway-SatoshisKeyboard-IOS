@@ -20,7 +20,7 @@ struct CryptoOptions: View {
                 } label: {
                     Text(opt)
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(isSelected ? .brand : Color(hex: "5B6C73"))
+                        .foregroundStyle(isSelected ? .brand : .colorTextDark.opacity(0.4))
                         .padding(.horizontal, normalizeWidth(10))
                         .padding(.vertical, normalizeHeight(8))
                         .background(

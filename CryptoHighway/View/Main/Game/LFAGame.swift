@@ -252,56 +252,21 @@ struct LFAGame: View {
         }
     }
 
-    // MARK: - STATS Header
+    // MARK: - STATS Header — Laser Focus Line
 
     private var statsHeader: some View {
         VStack(spacing: normalizeHeight(6)) {
-            HStack(spacing: normalize(6)) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(Color(hex: "FFD700"))
+            Text("STATS")
+                .font(.dmSans(normalize(11), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .tracking(4)
 
-                Text("STATS")
-                    .font(.dmSans(normalize(13), weight: .bold))
-                    .foregroundStyle(
-                        LinearGradient(
-                            colors: [
-                                Color(hex: "FFD700"),
-                                Color(hex: "10b981"),
-                                Color(hex: "FFD700"),
-                            ],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-
-                Image(systemName: "sparkles")
-                    .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(Color(hex: "10b981"))
-            }
-
-            // Gradient divider
-            Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [
-                            .clear,
-                            Color(hex: "FFD700").opacity(0.8),
-                            Color(hex: "10b981"),
-                            Color(hex: "FFD700").opacity(0.8),
-                            .clear,
-                        ],
-                        startPoint: .leading,
-                        endPoint: .trailing
-                    )
-                )
-                .frame(maxWidth: normalizeWidth(200))
-                .shadow(color: Color(hex: "FFD700").opacity(0.4), radius: 4)
+            // Laser Focus Line
+            LaserFocusLine(pulse: mrPulse)
+                .frame(maxWidth: normalizeWidth(220))
         }
         .padding(.top, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
-        .opacity(0.5)
     }
 
     // MARK: - MR Box
@@ -336,6 +301,12 @@ struct LFAGame: View {
             Text("LFA | Laser Focus!")
                 .font(.dmSans(normalize(6), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
+
+            // Mini laser accent
+            Rectangle()
+                .fill(Color.white.opacity(mrPulse ? 0.25 : 0.08))
+                .frame(width: normalizeWidth(40), height: 0.5)
+                .shadow(color: .white.opacity(mrPulse ? 0.2 : 0.05), radius: 2)
         }
         .padding(.vertical, normalizeHeight(10))
         .padding(.horizontal, normalizeWidth(12))

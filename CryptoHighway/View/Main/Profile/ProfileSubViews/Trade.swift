@@ -24,7 +24,7 @@ struct Trade: View {
                     items: items,
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(10))
+                .padding(.top, normalizeHeight(20))
 
                 if selection == 0 {
                     contentUserStoreItems

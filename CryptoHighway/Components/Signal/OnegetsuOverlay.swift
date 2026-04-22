@@ -2,92 +2,214 @@
 //  OnegetsuOverlay.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 17.12.2025.
+//  Laser-Focus-AGAIN — Omegatsu silence effect
 //
 
 import SwiftUI
 
 struct OnegetsuOverlay: View {
     @ObservedObject var store: LFAStore
-    
-    // Opaklık animasyonu için state
-    @State private var contentOpacity: Double = 1.0
-    
-    // Slash (Işık) Animasyonu
-    @State private var showSlash: Bool = false
-    @State private var slashOpacity: Double = 0.0
-    @State private var slashHeight: CGFloat = 0.0
-    
-    let heavyFeedback = UIImpactFeedbackGenerator(style: .heavy)
-    let lightFeedback = UIImpactFeedbackGenerator(style: .light)
-    
+
+    // Phase states
+    @State private var bgOpacity: Double = 1.0
+    @State private var laserScaleX: CGFloat = 0.0
+    @State private var laserOpacity: Double = 0.0
+    @State private var dustOpacity: Double = 0.0
+    @State private var pulseIntensity: Double = 0.0
+    @State private var particles: [LaserDustParticle] = []
+
+    private let heavyFeedback = UIImpactFeedbackGenerator(style: .heavy)
+    private let lightFeedback = UIImpactFeedbackGenerator(style: .light)
+
     var body: some View {
-        ZStack {
-            // 1. Siyah Arka Plan
-            Color.black
-                .opacity(contentOpacity) // Tüm görünümün opaklığını buradan yönetiyoruz
-                .ignoresSafeArea()
-            
-            // 2. Slash Efekti
-            if showSlash {
+        GeometryReader { geo in
+            let center = CGPoint(x: geo.size.width / 2, y: geo.size.height / 2)
+
+            ZStack {
+                // 1. Bembeyaz arka plan — silence everything
+                Color.white
+                    .opacity(bgOpacity)
+                    .ignoresSafeArea()
+
+                // 2. Laser system — black infinite line
                 ZStack {
-                    Capsule().fill(Color.white.opacity(0.03)).frame(width: 60, height: slashHeight)
-                    Capsule().fill(Color.white.opacity(0.08)).frame(width: 30, height: slashHeight)
-                    Capsule().fill(Color.white.opacity(0.25)).frame(width: 12, height: slashHeight)
-                        .shadow(color: .white.opacity(0.8), radius: 15)
-                    Capsule().fill(Color.white).frame(width: 3, height: slashHeight)
-                        .shadow(color: .white, radius: 8)
+                    // Outer dust shadow
+                    Capsule()
+                        .fill(Color.black.opacity(0.02))
+                        .frame(width: geo.size.width * 1.4, height: 80)
+                        .blur(radius: 35)
+                        .opacity(dustOpacity)
+
+                    // Mid glow
+                    Capsule()
+                        .fill(Color.black.opacity(0.06 + pulseIntensity * 0.04))
+                        .frame(width: geo.size.width * 1.4, height: 24)
+                        .blur(radius: 14)
+                        .opacity(dustOpacity)
+
+                    // Inner shadow
+                    Rectangle()
+                        .fill(Color.black.opacity(0.12 + pulseIntensity * 0.08))
+                        .frame(width: geo.size.width * 1.4, height: 4)
+                        .blur(radius: 3)
+                        .opacity(laserOpacity)
+
+                    // Core — single molecule black line
+                    Rectangle()
+                        .fill(Color.black)
+                        .frame(width: geo.size.width * 1.4, height: 1.5)
+                        .opacity(laserOpacity)
+                        .shadow(color: .black.opacity(0.5), radius: 1)
                 }
-                .opacity(slashOpacity)
+                .scaleEffect(x: laserScaleX, y: 1.0, anchor: .center)
+                .position(center)
+
+                // 3. Dust particles — drifting from laser line
+                ForEach(particles) { p in
+                    Circle()
+                        .fill(Color.black.opacity(p.opacity))
+                        .frame(width: p.size, height: p.size)
+                        .blur(radius: p.blur)
+                        .offset(x: p.x, y: p.y)
+                        .position(center)
+                }
             }
         }
-        // Full Screen Cover içinde olduğumuz için transparan arka plan gerekli
         .background(Color.clear)
         .contentShape(Rectangle())
-        .onTapGesture {
-            handleTap()
-        }
-        .onAppear {
-            // View açıldığında animasyonu başlat
-            startOpeningAnimation()
-        }
+        .onTapGesture { handleTap() }
+        .onAppear { startAnimation() }
     }
-    
-    private func startOpeningAnimation() {
-        // Haptic Feedback
+
+    // MARK: - Main Animation Sequence
+
+    private func startAnimation() {
         heavyFeedback.prepare()
         heavyFeedback.impactOccurred()
-        
-        // İlk slash'i çak
-        triggerSlash()
-        
-        // 3.7 Saniye boyunca yavaşça yok ol (Fade Out)
-        // fullScreenCover açıldığında opacity 1.0'dır (Simsiyah).
-        // Buradan 0'a doğru iner.
-        withAnimation(.linear(duration: 3.7)) {
-            contentOpacity = 0.0
+
+        spawnDust()
+
+        // t=0: Laser shoots across — instant
+        withAnimation(.easeOut(duration: 0.08)) {
+            laserScaleX = 1.0
+            laserOpacity = 1.0
+        }
+
+        // t=0.06: Dust cloud appears
+        withAnimation(.easeOut(duration: 0.4).delay(0.06)) {
+            dustOpacity = 1.0
+        }
+
+        // t=0.5: White background begins fade
+        withAnimation(.linear(duration: 3.2).delay(0.5)) {
+            bgOpacity = 0.0
+        }
+
+        // t=2.5: Laser and dust fade out
+        withAnimation(.easeIn(duration: 1.2).delay(2.5)) {
+            laserOpacity = 0.0
+            dustOpacity = 0.0
         }
     }
-    
+
+    // MARK: - Tap Pulse
+
     private func handleTap() {
         store.recordOmegatsuTap()
         lightFeedback.impactOccurred()
-        triggerSlash()
-    }
-    
-    private func triggerSlash() {
-        showSlash = true
-        slashHeight = UIScreen.main.bounds.height
-        slashOpacity = 0.0
-        
-        // Çok hızlı çizgi açılışı
-        withAnimation(.easeOut(duration: 0.1)) {
-            slashOpacity = 1.0
+
+        // Brief intensity pulse
+        withAnimation(.easeOut(duration: 0.05)) {
+            pulseIntensity = 1.0
         }
-        
-        // Çizginin sönmesi
-        withAnimation(.easeOut(duration: 0.3).delay(0.1)) {
-            slashOpacity = 0.0
+        withAnimation(.easeIn(duration: 0.2).delay(0.05)) {
+            pulseIntensity = 0.0
+        }
+
+        // Small tap dust burst
+        spawnTapDust()
+    }
+
+    // MARK: - Dust Particles
+
+    private func spawnDust() {
+        let count = 24
+        particles = (0..<count).map { _ in
+            LaserDustParticle(
+                size: CGFloat.random(in: 1.5...5),
+                x: CGFloat.random(in: -200...200),
+                y: 0,
+                opacity: 0,
+                blur: CGFloat.random(in: 0.5...2.5)
+            )
+        }
+
+        // Drift outward from laser line
+        withAnimation(.easeOut(duration: 1.2).delay(0.1)) {
+            particles = particles.map { p in
+                var np = p
+                np.y = CGFloat.random(in: -30...30)
+                np.opacity = Double.random(in: 0.08...0.25)
+                return np
+            }
+        }
+
+        // Fade out
+        withAnimation(.easeIn(duration: 1.5).delay(2.0)) {
+            particles = particles.map { p in
+                var np = p
+                np.opacity = 0
+                np.y = p.y * 2.5
+                return np
+            }
         }
     }
+
+    private func spawnTapDust() {
+        let tapParticles = (0..<6).map { _ in
+            LaserDustParticle(
+                size: CGFloat.random(in: 1...3),
+                x: CGFloat.random(in: -100...100),
+                y: CGFloat.random(in: -3...3),
+                opacity: Double.random(in: 0.1...0.3),
+                blur: CGFloat.random(in: 0.5...2)
+            )
+        }
+        let tapIDs = Set(tapParticles.map { $0.id })
+        particles.append(contentsOf: tapParticles)
+
+        // Animate outward
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.02) {
+            withAnimation(.easeOut(duration: 0.4)) {
+                for i in particles.indices where tapIDs.contains(particles[i].id) {
+                    particles[i].y = CGFloat.random(in: -25...25)
+                }
+            }
+        }
+
+        // Fade tap particles
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            withAnimation(.easeIn(duration: 0.3)) {
+                for i in particles.indices where tapIDs.contains(particles[i].id) {
+                    particles[i].opacity = 0
+                }
+            }
+        }
+
+        // Clean up
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+            particles.removeAll { tapIDs.contains($0.id) }
+        }
+    }
+}
+
+// MARK: - Dust Particle Model
+
+private struct LaserDustParticle: Identifiable {
+    let id = UUID()
+    var size: CGFloat
+    var x: CGFloat
+    var y: CGFloat
+    var opacity: Double
+    var blur: CGFloat
 }

@@ -27,7 +27,7 @@ struct PnlAnalysisView: View {
                     selection: $selectedPeriod,
                     items: periodOptions
                 )
-                .padding(.top, normalizeHeight(16))
+                .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(22))
 
                 if let analysis = pnlStatsVM.pnlAnalysis {

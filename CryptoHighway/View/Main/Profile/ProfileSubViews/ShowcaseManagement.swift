@@ -31,6 +31,7 @@ struct ShowcaseManagement: View {
                             .foregroundStyle(.brand)
                     }
                     .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(20))
 
                     // Current showcase preview
                     currentShowcasePreview

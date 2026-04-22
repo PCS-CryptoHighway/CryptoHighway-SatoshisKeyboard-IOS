@@ -83,6 +83,7 @@ struct Notifications: View {
                         }
                     }
                 }
+                .padding(.top, normalizeHeight(20))
 
                 if userVM.isNotificationsLoading
                     || !userVM.notificationsItems.isEmpty

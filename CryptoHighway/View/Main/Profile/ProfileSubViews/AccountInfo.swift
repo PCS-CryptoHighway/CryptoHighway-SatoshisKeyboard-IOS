@@ -52,7 +52,7 @@ struct AccountInfo: View {
                         .foregroundStyle(.colorSurfaceDark2)
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(16))
+                .padding(.top, normalizeHeight(20))
 
                 Spacer()
             }

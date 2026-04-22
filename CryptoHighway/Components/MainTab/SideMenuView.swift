@@ -279,34 +279,36 @@ struct MenuRowButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: normalizeWidth(13)) {
+            HStack(spacing: normalizeWidth(10)) {
                 Image(icon)
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.2 : 0.5))
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.15 : 0.4))
                     .frame(
-                        width: normalizeWidth(20),
-                        height: normalizeWidth(20)
+                        width: normalizeWidth(16),
+                        height: normalizeWidth(16)
                     )
 
                 Text(title)
-                    .font(.inter(normalize(20), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.3 : 1))
+                    .font(.inter(normalize(15), weight: .semibold))
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.25 : 0.9))
 
                 if isLocked {
-                    Text("Coming Soon")
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.brandTunes500)
-                        .padding(.vertical, normalizeHeight(4))
-                        .padding(.horizontal, normalizeWidth(8))
+                    Text("Soon")
+                        .font(.inter(normalize(9), weight: .medium))
+                        .foregroundStyle(.brandTunes500.opacity(0.7))
+                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(6))
                         .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.brand.opacity(0.2))
+                            RoundedRectangle(cornerRadius: normalize(6))
+                                .foregroundStyle(.brand.opacity(0.15))
                         )
                 }
+
+                Spacer()
             }
-            .padding(.horizontal, normalizeWidth(16))
-            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, normalizeHeight(6))
+            .padding(.horizontal, normalizeWidth(20))
             .contentShape(Rectangle())
         }
         .disabled(isLocked)

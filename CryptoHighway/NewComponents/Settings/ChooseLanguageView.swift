@@ -35,7 +35,7 @@ struct ChooseLanguageView: View {
                         LanguageManager.shared.setLanguage("en")
                     }
                 }
-                .padding(.top, normalizeHeight(24))
+                .padding(.top, normalizeHeight(20))
             }
             .padding(.horizontal, normalizeWidth(16))
         }
