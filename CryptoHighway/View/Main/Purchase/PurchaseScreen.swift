@@ -24,6 +24,16 @@ enum SubscriptionProductID: String, CaseIterable {
     case premium  = "com.cryptohighway.sub.premium"
     case pro      = "com.cryptohighway.sub.pro"
     case ultimate = "com.cryptohighway.sub.ultimate"
+
+    /// Backend `SubscriptionPlan.tierLevel` ile birebir eşleşmeli (seed: 1/2/3/4).
+    var tierLevel: Int {
+        switch self {
+        case .basic:    return 1
+        case .premium:  return 2
+        case .pro:      return 3
+        case .ultimate: return 4
+        }
+    }
 }
 
 let starterPackProductID = "com.cryptohighway.pack.starter"
@@ -166,10 +176,27 @@ struct PurchaseScreen: View {
 
 private struct SubscriptionsContent: View {
     @EnvironmentObject var iapManager: IAPManager
+    @EnvironmentObject var userVM: UserViewModel
+    @StateObject private var subscriptionVM = SubscriptionStatusViewModel()
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
     @State private var showSuccess = false
+
+    /// Kullanıcının aktif tier seviyesi — 0 = yok, 1 = basic, 2 = premium, 3 = pro, 4 = ultimate.
+    private var activeTierLevel: Int {
+        subscriptionVM.subscription?.tierLevel ?? 0
+    }
+
+    /// Early adopter Basic grant'ı mı — Basic tier badge'ini farklı göstermek için.
+    private var isBasicEarlyAdopter: Bool {
+        guard let sub = subscriptionVM.subscription, sub.tierLevel == 1 else { return false }
+        return sub.isEarlyAdopterGrant
+    }
+
+    private func isTierActive(_ productID: SubscriptionProductID) -> Bool {
+        productID.tierLevel <= activeTierLevel
+    }
 
     private func purchase(_ productID: SubscriptionProductID) {
         guard !isPurchasing else { return }
@@ -186,11 +213,20 @@ private struct SubscriptionsContent: View {
                     isPurchasing = false
                     return // User cancelled
                 }
-                // Notify backend about the subscription purchase
+                // Backend'e bildir — başarısız olursa transaction unfinished kalır
+                // ve StoreKit bir sonraki fırsatta Transaction.updates üzerinden retry eder.
                 try await PurchaseService.shared.purchaseSubscriptionAsync(
                     storeProductId: productID.rawValue,
                     transactionId: String(transaction.id)
                 )
+                // Backend onayı alındı — ANCAK ŞİMDİ Apple'a "teslim edildi" de.
+                await iapManager.finishTransaction(transaction)
+                // Backend first-purchase bonuslarını (P1X, Gold, items, scrolls) ekledi —
+                // wallet + items'ı zorla tazele ki kullanıcı header'da hemen görsün.
+                userVM.getUserWallet(forceRefresh: true)
+                userVM.getUserItems(forceRefresh: true)
+                // Tier bilgisi yenilensin — satın alınan tier kart "ACTIVE" gösterebilsin.
+                subscriptionVM.fetchActiveSubscription()
                 showSuccess = true
                 isPurchasing = false
             } catch {
@@ -211,15 +247,17 @@ private struct SubscriptionsContent: View {
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "$0.99",
                 description: "Everything a new Operator needs. 14 days of daily grinding — delivered instantly.",
                 firstPurchase: [
-                    "3,000 P1X + 30 Gold",
-                    "Every equipment in the game at +0 — 1x each",
+                    "1,000 Gold",
+                    "1 Equipment item ready to forge",
                     "3x Boost Scroll (+5% forge success)",
                     "3x Copy Scroll (protects sacrifice up to +8)"
                 ],
                 everyMonth: [
-                    "1,000 P1X + 10 Gold",
-                    "Every equipment at +0 — 1x each"
+                    "200 Gold",
+                    "2x Boost Scroll + 1x Copy Scroll"
                 ],
+                isActive: isTierActive(.basic),
+                isEarlyAdopter: isBasicEarlyAdopter,
                 onSubscribe: { purchase(.basic) }
             )
 
@@ -231,15 +269,17 @@ private struct SubscriptionsContent: View {
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "$1.99",
                 description: "378 days of unbroken streaks. Nearly a year of grinding — or one subscription.",
                 firstPurchase: [
-                    "30 P1X + 300M Gold",
-                    "Every Item at Paragon +0 — 1x each",
-                    "3x Boost Scroll + 1x Copy Scroll"
+                    "10,000 Gold",
+                    "Every base Item at +0 — 1x each",
+                    "APS Master at +0",
+                    "10x Boost Scroll + 5x Copy Scroll"
                 ],
                 everyMonth: [
-                    "500M P1X + 5M Gold",
-                    "Every Item at +0 — 1x each",
-                    "3x Boost Scroll + 1x Copy Scroll"
+                    "2,000 Gold",
+                    "Every base Item at +0 — 1x each",
+                    "5x Boost Scroll + 3x Copy Scroll"
                 ],
+                isActive: isTierActive(.premium),
                 onSubscribe: { purchase(.premium) }
             )
 
@@ -251,15 +291,18 @@ private struct SubscriptionsContent: View {
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "$8.99",
                 description: "840 days — almost 2 years. Every single Item at Paragon +1, including Market Capacity Pass.",
                 firstPurchase: [
-                    "Every Item at Paragon +1 — 1x each",
-                    "Market Capacity Pass at +1",
-                    "3x Boost Scroll + 3x Copy Scroll"
+                    "100,000 Gold",
+                    "Every Item at Paragon +0 — 1x each",
+                    "APS Master + Omegatsu Master at Paragon +0",
+                    "15x Boost Scroll + 8x Copy Scroll"
                 ],
                 everyMonth: [
-                    "25 P1X + 25M Gold",
-                    "Every Item at +1 — 1x each",
-                    "5x Boost Scroll + 4x Copy Scroll"
+                    "10,000 Gold",
+                    "Every base Item at +0 — 1x each",
+                    "APS Master at +0",
+                    "8x Boost Scroll + 5x Copy Scroll"
                 ],
+                isActive: isTierActive(.pro),
                 onSubscribe: { purchase(.pro) }
             )
 
@@ -271,26 +314,29 @@ private struct SubscriptionsContent: View {
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "$44.99",
                 description: "3.5 years of streaks. Every Item forged to Paragon 1000. Over a decade of grinding — exponential costs, 25% success rate. The endgame delivered.",
                 firstPurchase: [
-                    "Every Item at Paragon +500 — 1x each",
-                    "The absolute ceiling of power in the game",
-                    "10x Boost Scroll + 5x Pre-made Scrolls"
+                    "10,000,000 Gold",
+                    "Every Item at Paragon +0 — 1x each",
+                    "APS + Fire + Omegatsu + Ultimate Master at Paragon +0",
+                    "20x Boost Scroll + 10x Copy Scroll"
                 ],
                 everyMonth: [
-                    "100 P1X + 100M Gold",
-                    "Every Item at Paragon +500 — 1x each",
-                    "10x Boost Scroll + 1x Copy Scroll"
+                    "1,000,000 Gold",
+                    "Every Item at Paragon +0 — 1x each",
+                    "APS + Fire Master at Paragon +0",
+                    "15x Boost Scroll + 10x Copy Scroll"
                 ],
+                isActive: isTierActive(.ultimate),
                 onSubscribe: { purchase(.ultimate) }
             )
 
             // LFA Drop Rates
             LFADropRatesSection()
 
-            // Restore Purchases
+            // Restore Purchases — current entitlement'ları backend'e de bildirir.
             Button {
                 hapticFeedback()
                 Task {
-                    try? await AppStore.sync()
+                    await iapManager.restorePurchases()
                 }
             } label: {
                 Text("Restore Purchases")
@@ -306,6 +352,9 @@ private struct SubscriptionsContent: View {
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
+        .onAppear {
+            subscriptionVM.fetchActiveSubscription()
+        }
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -330,15 +379,30 @@ private struct SubscriptionTierCard: View {
     let description: String
     let firstPurchase: [String]
     let everyMonth: [String]
+    var isActive: Bool = false
+    var isEarlyAdopter: Bool = false
     var onSubscribe: () -> Void = {}
+
+    private var actionLabel: String {
+        if isActive && isEarlyAdopter { return "ACTIVE — Early Supporter" }
+        if isActive { return "ACTIVE" }
+        return price.isEmpty ? "Subscribe" : "Subscribe — \(price)/mo"
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             // Tier header
             HStack {
-                Text(tier)
-                    .font(.inter(normalize(18), weight: .black))
-                    .foregroundStyle(tierColor)
+                HStack(spacing: 6) {
+                    Text(tier)
+                        .font(.inter(normalize(18), weight: .black))
+                        .foregroundStyle(tierColor)
+                    if isActive {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: normalize(14), weight: .bold))
+                            .foregroundStyle(tierColor)
+                    }
+                }
 
                 Spacer()
 
@@ -374,21 +438,27 @@ private struct SubscriptionTierCard: View {
                 BulletRow(text: item, color: .orange)
             }
 
-            // Subscribe button
+            // Subscribe / Active button
             Button {
+                guard !isActive else { return }
                 hapticFeedback()
                 onSubscribe()
             } label: {
-                Text(price.isEmpty ? "Subscribe" : "Subscribe — \(price)/mo")
+                Text(actionLabel)
                     .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTabBar)
+                    .foregroundStyle(isActive ? tierColor : .colorTabBar)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(tierColor)
+                            .fill(isActive ? tierColor.opacity(0.15) : tierColor)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .stroke(isActive ? tierColor.opacity(0.6) : .clear, lineWidth: 1)
+                            )
                     )
             }
+            .disabled(isActive)
         }
         .padding(normalizeWidth(16))
         .background(
@@ -518,6 +588,7 @@ private struct GoldTierRow: View {
 
 private struct PacksContent: View {
     @EnvironmentObject var iapManager: IAPManager
+    @EnvironmentObject var userVM: UserViewModel
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
@@ -573,12 +644,17 @@ private struct PacksContent: View {
                                 isPurchasing = false
                                 return // User cancelled
                             }
-                            // Notify backend — send Apple product ID as caravanItemId;
-                            // backend resolves it via StoreProduct lookup
+                            // Backend'e bildir — fail olursa unfinished kalır, StoreKit retry yapar.
                             try await PurchaseService.shared.purchaseItemAsync(
                                 caravanItemId: starterPackProductID,
                                 transactionId: String(transaction.id)
                             )
+                            // Backend onayladı — şimdi Apple'a "teslim edildi" de.
+                            await iapManager.finishTransaction(transaction)
+                            // Wallet + items hemen taze görünsün — kullanıcı ödemeye karşılık
+                            // aldığı P1X/Gold/scroll'ları üst katmanda anında görür.
+                            userVM.getUserWallet(forceRefresh: true)
+                            userVM.getUserItems(forceRefresh: true)
                             showSuccess = true
                             isPurchasing = false
                         } catch {
@@ -645,7 +721,7 @@ private struct PackItem: View {
 private struct LFADropRatesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("LFA DROP RATES")
+            Text("LASER FOCUS AGAIN DROP RATES")
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white.opacity(0.6))
 
@@ -761,7 +837,7 @@ private struct StoreGuideModal: View {
                         guideSection(
                             title: "P1X (PRIMARY CURRENCY)",
                             items: [
-                                "P1X is earned ONLY through gameplay (LFA combos, missions)",
+                                "P1X is earned ONLY through gameplay (Laser Focus Again combos, missions)",
                                 "P1X CANNOT be purchased with real money",
                                 "Used for Forge enhancement costs, market deployments"
                             ]
@@ -772,7 +848,7 @@ private struct StoreGuideModal: View {
                             items: [
                                 "Gold can be purchased via Gold Packages",
                                 "Used for Forge refinement cost + P2P Marketplace currency",
-                                "Also drops from LFA sessions (common-daily)"
+                                "Also drops from Laser Focus Again sessions (common-daily)"
                             ]
                         )
 
@@ -799,7 +875,7 @@ private struct StoreGuideModal: View {
                             title: "QUANTUM FORGE",
                             items: [
                                 "Upgrade items through 4 tiers: Standard > Paragon > Ancient",
-                                "Requires Gold + P1X + sacrifice item + LFA Villain equipped",
+                                "Requires Gold + P1X + sacrifice item + Laser Focus Again Villain equipped",
                                 "Boost Scrolls add +5% success chance (x +25%)",
                                 "Copy Scrolls replace sacrifice items (sacrifice replacement)"
                             ]

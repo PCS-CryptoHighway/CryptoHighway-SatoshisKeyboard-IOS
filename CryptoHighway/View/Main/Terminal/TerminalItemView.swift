@@ -1,18 +1,29 @@
+//
+//  TerminalItemView.swift
+//  CryptoHighway
+//
+//  Plan §28 — Marketplace Buy Redesign — Market-Buy Only.
+//  Item-Tab is StoreItem-based. Quote currency is always GOLD.
+//
+//   • BUY  → Market-Buy: server fills cheapest available orders.
+//   • SELL → Sell-Order: user picks price-per-unit + quantity.
+//
+//  Decoupled from MarketPlaceViewModel/PairData (legacy /marketplace/* gated).
+//
+
+import Kingfisher
 import SwiftUI
 
 struct TerminalItemView: View {
-    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var authVM: AuthViewModel
 
     @StateObject private var vm = NewTerminalViewModel()
-    @State private var priceInfoSheet = false
 
     var body: some View {
         applySheetListeners(
-            to: applyDataListeners(
-                to: applyInteractionListeners(to: rootLayout)
-            )
+            to: applyDataListeners(to: rootLayout)
         )
         .onAppear {
             setupView()
@@ -21,7 +32,6 @@ struct TerminalItemView: View {
         .onDisappear {
             vm.stopTimer()
             vm.reset()
-            marketplaceVM.marketQuote = nil
         }
     }
 
@@ -30,11 +40,17 @@ struct TerminalItemView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
-                        contentSection
+                    VStack(spacing: normalizeHeight(12)) {
+                        modeToggle
+                        itemCard
+                        if !vm.isBuyMode { priceField }
+                        quantityRow
+                        if vm.isBuyMode { buyHint }
                     }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(12))
+                    .padding(.bottom, normalizeHeight(20))
                 }
                 .safeAreaInset(edge: .bottom) {
                     VStack(spacing: 0) {
@@ -43,10 +59,7 @@ struct TerminalItemView: View {
 
                         TerminalNumpad(
                             input: $vm.numpadValue,
-                            maxValue: vm.calculateMaxNumpadValue(
-                                snapshot: marketplaceVM.pairSnapshot,
-                                wallet: userVM.wallet
-                            )
+                            maxValue: vm.maxQty()
                         )
                         .padding(.horizontal, normalizeWidth(16))
                     }
@@ -59,72 +72,48 @@ struct TerminalItemView: View {
 
     // MARK: - Modifier Helpers
 
-    private func applyInteractionListeners<V: View>(to view: V) -> some View {
-        view
-            .onChange(of: vm.numpadValue) { _, _ in requestMarketQuote() }
-            .onChange(of: vm.isBuyMode) { _, _ in handleModeOrSnapshotChange() }
-    }
-
     private func applyDataListeners<V: View>(to view: V) -> some View {
         view
-            .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
-                handleModeOrSnapshotChange()
+            .onChange(of: vm.isBuyMode) { _, _ in
+                vm.numpadValue = "0"
+                vm.priceInput = ""
             }
-            .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
-                handleError(val)
-            }
-            .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
-                handleError(val)
-            }
-            .onChange(of: marketplaceVM.pairs) { _, pairs in
-                if !pairs.isEmpty, vm.selectedPair == nil {
-                    if let restored = vm.restoreLastSelectedPair(
-                        availablePairs: pairs
-                    ) {
-                        handlePairSelection(restored)
+            .onChange(of: userVM.userItems) { _, items in
+                if vm.selectedItem == nil, !items.isEmpty {
+                    if let restored = vm.restoreLastSelectedItem(availableItems: items) {
+                        vm.selectedItem = restored
                     }
                 }
+            }
+            .onChange(of: storeItemsVM.createStoreItemError) { _, val in
+                handleError(val)
+            }
+            .onChange(of: storeItemsVM.marketBuyError) { _, val in
+                handleError(val)
             }
     }
 
     private func applySheetListeners<V: View>(to view: V) -> some View {
         view
             .sheet(isPresented: $vm.showSelectPairSheet) {
-                SelectPairSheet { pair in handlePairSelection(pair) }
+                SelectPairSheet(isBuyMode: vm.isBuyMode) { item in
+                    vm.handleItemSelection(item)
+                }
             }
             .sheet(isPresented: $vm.showSuccessSheet) {
                 statusSheet(
                     image: "success-2",
-                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                    text: "Items bought!"
                 )
             }
             .sheet(isPresented: $vm.showOrderSuccessSheet) {
                 statusSheet(
                     image: "success-2",
-                    text: "Order created successfully!"
+                    text: "Sell order listed!"
                 )
             }
             .sheet(isPresented: $vm.showErrorSheet) {
                 statusSheet(image: "error", text: vm.errorText)
-            }
-            .sheet(
-                isPresented: $priceInfoSheet,
-                content: {
-                    let info = vm.calculatePriceInfo(
-                        pairSnapShot: marketplaceVM.pairSnapshot,
-                        marketQuote: marketplaceVM.marketQuote
-                    )
-                    PriceInfoSheet(
-                        rate: info.rate,
-                        priceImpact: info.impact,
-                        minReceived: info.minReceived
-                    ) {
-                        priceInfoSheet = false
-                    }
-                }
-            )
-            .fullScreenCover(isPresented: $vm.showPriceSheet) {
-                priceSheetContent
             }
     }
 }
@@ -132,124 +121,280 @@ struct TerminalItemView: View {
 // MARK: - Content Components
 extension TerminalItemView {
 
-    var contentSection: some View {
-        Group {
-            TerminalMerchantsCard(
-                pair: vm.selectedPair,
-                userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
-                isBuyMode: vm.isBuyMode,
-                action: {
-                    hapticFeedback()
-                    vm.showSelectPairSheet = true
-                }
-            )
-            .padding(.top, normalizeHeight(12))
-            .zIndex(0)
-
-            TerminalValueCard(
-                valueText: vm.numpadValue,
-                baseImageUrl: vm.selectedPair?.baseItemImageUrl,
-                estimatedText: estimatedTotalText,
-                quoteUnit: getQuoteUnit(),
-                isLoading: marketplaceVM.isGetMarketQuoteLoading
-            )
-            .padding(.top, 1)
-            .zIndex(1)
-
-            TerminalCashCard(
-                isBuyMode: $vm.isBuyMode,
-                pair: vm.selectedPair,
-                userItem: vm.isBuyMode ? vm.baseUserItem : vm.quoteUserItem,
-                valueText: vm.numpadValue,
-                estimatedText: estimatedTotalText,
-                isLoading: marketplaceVM.isGetMarketQuoteLoading
-            )
-            .padding(.top, normalizeHeight(4))
-            .zIndex(1)
-
-            TerminalCashCardInfo(
-                pair: vm.selectedPair,
-                snapshot: marketplaceVM.pairSnapshot,
-                overridePriceText: vm.limitPriceText,
-                onMarketTap: {
-                    priceInfoSheet = true
-                },
-                onMarketModeSelected: {
-                    vm.isLimitMode = false
-                },
-                onSetTap: {
-                    vm.isLimitMode = true
-                    vm.showPriceSheet = true
-                },
-                isLoading: marketplaceVM.isGetPairSnapshotLoading,
-                lastTimerTriggerDate: vm.lastTimerTriggerDate
-            )
-            .padding(.top, 1)
+    /// Buy/Sell segment toggle.
+    private var modeToggle: some View {
+        HStack(spacing: 0) {
+            modeButton(title: "Buy", isSelected: vm.isBuyMode) {
+                if !vm.isBuyMode { vm.isBuyMode = true }
+            }
+            modeButton(title: "Sell", isSelected: !vm.isBuyMode) {
+                if vm.isBuyMode { vm.isBuyMode = false }
+            }
         }
-        .padding(.horizontal, normalizeWidth(16))
+        .padding(normalize(4))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color(hex: "031822"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(Color.white.opacity(0.05), lineWidth: 0.5)
+                )
+        )
+    }
+
+    private func modeButton(title: String, isSelected: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: {
+            hapticFeedback()
+            action()
+        }) {
+            Text(title)
+                .font(.inter(normalize(14), weight: .semibold))
+                .foregroundStyle(isSelected ? Color(hex: "020E14") : .colorTextDark.opacity(0.7))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(10))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(9))
+                        .fill(isSelected ? Color(hex: "2DD4A8") : Color.clear)
+                )
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// Item picker card.
+    private var itemCard: some View {
+        Button {
+            hapticFeedback()
+            vm.showSelectPairSheet = true
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                if let item = vm.selectedItem {
+                    KFImage(URL(string: item.imageUrl))
+                        .placeholder {
+                            Circle()
+                                .fill(Color.gray.opacity(0.18))
+                                .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+                        }
+                        .resizable()
+                        .fade(duration: 0.25)
+                        .cacheOriginalImage()
+                        .aspectRatio(contentMode: .fill)
+                        .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+                        .clipShape(Circle())
+
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(item.displayName)
+                            .font(.inter(normalize(15), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .lineLimit(1)
+
+                        Text("Owned: \(item.availableQuantity)")
+                            .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                    }
+                } else {
+                    Circle()
+                        .fill(Color.white.opacity(0.05))
+                        .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+                        .overlay(
+                            Image(systemName: "shippingbox")
+                                .font(.system(size: normalize(16), weight: .light))
+                                .foregroundStyle(.colorTextDark.opacity(0.4))
+                        )
+
+                    Text("Select item")
+                        .font(.inter(normalize(15), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                }
+
+                Spacer(minLength: 0)
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(14), weight: .semibold))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+            }
+            .padding(.horizontal, normalize(14))
+            .padding(.vertical, normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(Color(hex: "031822"))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .strokeBorder(Color.white.opacity(0.05), lineWidth: 0.5)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    /// SELL-mode price input.
+    private var priceField: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text("PRICE PER UNIT")
+                .font(.dmSans(normalize(10), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(1.5)
+
+            HStack(spacing: normalizeWidth(8)) {
+                TextField(
+                    "",
+                    text: $vm.priceInput,
+                    prompt: Text("0").foregroundStyle(.colorTextDark.opacity(0.35))
+                )
+                .keyboardType(.decimalPad)
+                .font(.system(size: normalize(20), weight: .bold, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+
+                Text("GOLD")
+                    .font(.dmSans(normalize(11), weight: .bold))
+                    .foregroundStyle(Color(hex: "F59E0B"))
+                    .tracking(1.0)
+            }
+            .padding(.horizontal, normalize(14))
+            .padding(.vertical, normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(Color(hex: "031822"))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .strokeBorder(Color.white.opacity(0.05), lineWidth: 0.5)
+                    )
+            )
+        }
+    }
+
+    /// Quantity readout (current numpad value + max).
+    private var quantityRow: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("QUANTITY")
+                    .font(.dmSans(normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .tracking(1.5)
+
+                Text(vm.numpadValue)
+                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+            }
+
+            Spacer()
+
+            if !vm.isBuyMode, let item = vm.selectedItem {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("MAX")
+                        .font(.dmSans(normalize(10), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .tracking(1.5)
+                    Text("\(item.availableQuantity)")
+                        .font(.system(size: normalize(16), weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                }
+            } else if vm.isBuyMode, sellTotal != nil {
+                VStack(alignment: .trailing, spacing: 2) {
+                    Text("EST. COST")
+                        .font(.dmSans(normalize(10), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .tracking(1.5)
+                    HStack(spacing: 4) {
+                        Text("—")
+                            .font(.system(size: normalize(16), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Text("GOLD")
+                            .font(.dmSans(normalize(10), weight: .bold))
+                            .foregroundStyle(Color(hex: "F59E0B"))
+                    }
+                }
+            }
+        }
+        .padding(.horizontal, normalize(14))
+        .padding(.vertical, normalize(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color(hex: "031822"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(Color.white.opacity(0.05), lineWidth: 0.5)
+                )
+        )
+    }
+
+    /// Sell-side preview total (qty × priceInput).
+    private var sellTotal: String? {
+        guard !vm.isBuyMode,
+              let qty = Int(vm.numpadValue), qty > 0,
+              let price = Double(vm.priceInput), price > 0
+        else { return nil }
+        return String(format: "%.0f", Double(qty) * price)
+    }
+
+    /// Buy-mode info hint.
+    private var buyHint: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: "info.circle")
+                .font(.system(size: normalize(12), weight: .semibold))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+            Text("Market-buy fills the cheapest available orders.")
+                .font(.dmSans(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+            Spacer(minLength: 0)
+        }
+        .padding(.horizontal, normalize(12))
+        .padding(.vertical, normalize(10))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(Color.white.opacity(0.02))
+        )
     }
 
     var actionButtonSection: some View {
         NewActionButton(
-            name: vm.isBuyMode ? "Buy" : "Sell",
-            backgroundColor: vm.isBuyMode
-                ? .brandTunes500 : .colorPrimary2,
+            name: actionButtonTitle,
+            backgroundColor: vm.isBuyMode ? Color(hex: "2DD4A8") : .colorPrimary2,
             isLoading: vm.isTrading,
-            action: {
-                vm.validateAndExecuteTrade(
-                    marketplaceVM: marketplaceVM,
-                    userVM: userVM
-                ) {
-                    if let current = vm.selectedPair {
-                        handlePairSelection(current)
-                    }
-                    requestMarketQuote()
-                }
-            }
+            action: { performAction() }
         )
         .padding(.horizontal, normalizeWidth(16))
+        .opacity(isActionEnabled ? 1.0 : 0.45)
+        .disabled(!isActionEnabled || vm.isTrading)
     }
 
-    private var priceSheetContent: some View {
-        let rawBase = vm.getInitialPriceForLimit(
-            snapshot: marketplaceVM.pairSnapshot
-        )
-        let initial = rawBase.filter { $0.isNumber || $0 == "." || $0 == "," }
-
-        let triggerTitle = "Trigger when"
-
-        let baseImg =
-            vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
-        let quoteImg =
-            vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
-
-        return PriceSheet(
-            isBuyMode: vm.isBuyMode,
-            triggerTitle: triggerTitle,
-            quoteAssetName: getQuoteUnit(),
-            currentPrice: rawBase,
-            initialPrice: initial,
-            baseImageUrl: baseImg,
-            quoteImageUrl: quoteImg,
-            onConfirm: { newPrice, expiresAt in
-                vm.limitPriceText = newPrice
-                vm.limitExpiresAt = expiresAt
+    private var actionButtonTitle: String {
+        if vm.isBuyMode {
+            return "Market Buy"
+        } else {
+            if let total = sellTotal {
+                return "List for \(total) GOLD"
             }
-        )
+            return "List Sell Order"
+        }
     }
 
-    private func getQuoteUnit() -> String {
-        guard let pair = vm.selectedPair else { return "USD" }
-        return pair.quoteAsset == "USD"
-            ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+    private var isActionEnabled: Bool {
+        guard vm.selectedItem != nil else { return false }
+        guard let qty = Int(vm.numpadValue), qty > 0 else { return false }
+        if vm.isBuyMode { return true }
+        guard let price = Double(vm.priceInput), price > 0 else { return false }
+        guard let item = vm.selectedItem, qty <= item.availableQuantity else { return false }
+        return true
     }
 
-    private var estimatedTotalText: String? {
-        guard let qty = Int(vm.numpadValue), qty > 0 else { return nil }
-        guard let quote = marketplaceVM.marketQuote,
-            quote.tradePairId == vm.selectedPair?.id
-        else { return nil }
-        return quote.estimatedTotal
+    private func performAction() {
+        guard isActionEnabled else { return }
+        if vm.isBuyMode {
+            vm.submitMarketBuy(
+                storeItemsVM: storeItemsVM,
+                userVM: userVM
+            ) {
+                // Refresh listings post-fill.
+                storeItemsVM.refresh()
+            }
+        } else {
+            vm.submitSell(
+                storeItemsVM: storeItemsVM,
+                userVM: userVM
+            ) {
+                storeItemsVM.refresh()
+            }
+        }
     }
 
     private func statusSheet(image: String, text: String) -> some View {
@@ -258,11 +403,6 @@ extension TerminalItemView {
             .presentationDragIndicator(.visible)
             .onDisappear {
                 vm.numpadValue = "0"
-                marketplaceVM.marketQuote = nil
-                marketplaceVM.pairSnapshot = nil
-                if let pair = vm.selectedPair {
-                    marketplaceVM.getPairSnapshot(pairId: pair.id)
-                }
             }
     }
 }
@@ -272,92 +412,30 @@ extension TerminalItemView {
 
     private func setupView() {
         userVM.getUserWallet(forceRefresh: true) {
-            if marketplaceVM.pairs.isEmpty { marketplaceVM.getPairs() }
+            userVM.getUserItems(forceRefresh: true)
+        }
 
-            vm.onRefresh = {
-                if let pair = vm.selectedPair {
-                    marketplaceVM.getPairSnapshot(pairId: pair.id)
-                    requestMarketQuote()
-                }
+        // Marketplace listings (Buy mode availability inference / general state).
+        storeItemsVM.loadFirstPage()
+
+        // Restore previously selected item once items are present.
+        if vm.selectedItem == nil, !userVM.userItems.isEmpty {
+            if let restored = vm.restoreLastSelectedItem(availableItems: userVM.userItems) {
+                vm.selectedItem = restored
             }
         }
 
-        if let pair = vm.selectedPair {
-            userVM.fetchSingleItem(itemId: pair.baseItemId)
-                .receive(on: DispatchQueue.main)
-                .sink { vm.baseUserItem = $0 }
-                .store(in: &vm.cancellables)
-
-            if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
-                userVM.fetchSingleItem(itemId: quoteId)
-                    .receive(on: DispatchQueue.main)
-                    .sink { vm.quoteUserItem = $0 }
-                    .store(in: &vm.cancellables)
-            }
+        vm.onRefresh = {
+            storeItemsVM.refresh()
+            userVM.getUserItems(forceRefresh: false)
         }
-
-        if !marketplaceVM.pairs.isEmpty, vm.selectedPair == nil {
-            if let restored = vm.restoreLastSelectedPair(
-                availablePairs: marketplaceVM.pairs
-            ) {
-                handlePairSelection(restored)
-            }
-        }
-
-        if marketplaceVM.pairs.isEmpty {
-            marketplaceVM.getPairs()
-        }
-    }
-
-    private func handleModeOrSnapshotChange() {
-        vm.clampNumpad(
-            snapshot: marketplaceVM.pairSnapshot,
-            wallet: userVM.wallet
-        )
-        requestMarketQuote()
     }
 
     private func handleError(_ msg: String?) {
         vm.isTrading = false
-        if let msg = msg {
+        if let msg = msg, !msg.isEmpty {
             vm.errorText = msg
             vm.showErrorSheet = true
         }
-    }
-
-    private func handlePairSelection(_ pair: PairData) {
-        vm.handlePairSelection(pair)
-        marketplaceVM.marketQuote = nil
-        vm.cancellables.removeAll()
-
-        marketplaceVM.getPairSnapshot(pairId: pair.id)
-
-        userVM.fetchSingleItem(itemId: pair.baseItemId)
-            .receive(on: DispatchQueue.main)
-            .sink { vm.baseUserItem = $0 }
-            .store(in: &vm.cancellables)
-
-        if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
-            userVM.fetchSingleItem(itemId: quoteId)
-                .receive(on: DispatchQueue.main)
-                .sink { vm.quoteUserItem = $0 }
-                .store(in: &vm.cancellables)
-        }
-    }
-
-    private func requestMarketQuote() {
-        guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0
-        else {
-            if (Int(vm.numpadValue) ?? 0) <= 0 {
-                marketplaceVM.marketQuote = nil
-            }
-            return
-        }
-
-        marketplaceVM.getMarketQuote(
-            tradePairId: pair.id,
-            side: vm.isBuyMode ? "BUY" : "SELL",
-            quantity: String(qty)
-        )
     }
 }
