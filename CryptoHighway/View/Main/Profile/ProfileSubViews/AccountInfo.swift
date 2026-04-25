@@ -12,6 +12,7 @@ struct AccountInfo: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var avatarVM: AvatarViewModel
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var showAccountSwitch = false
     @State private var showDeleteAccountSheet = false
@@ -53,6 +54,47 @@ struct AccountInfo: View {
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))
+
+                // Plan §15.5 + §35.3 — Apple compliance: surface the
+                // first-launch disclaimer so users (and reviewers) can
+                // re-read the virtual-only / Quantum Forge / auto-renewal
+                // disclosure at any time, not just on first launch.
+                Button {
+                    disclaimerVM.presentDisclaimerAgain()
+                } label: {
+                    HStack(spacing: normalizeWidth(12)) {
+                        Image(systemName: "doc.text.fill")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .frame(width: normalizeWidth(28))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Disclaimer")
+                                .font(.dmSans(normalize(14), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            Text("Virtual-only currencies, no real money, deterministic Forge path")
+                                .font(.dmSans(normalize(11), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: normalize(12), weight: .semibold))
+                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                    }
+                    .padding(normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorSurfaceDark2)
+                    )
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
 
                 Spacer()
             }
