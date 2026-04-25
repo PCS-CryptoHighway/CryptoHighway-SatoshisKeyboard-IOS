@@ -12,6 +12,7 @@ struct Settings: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var appInfoVM: AppInfoViewModel
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
 
     @State private var showAppVersion: Bool = false
@@ -95,6 +96,14 @@ extension Settings {
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
+                    // Plan §15.5 + §35.3 — first-launch disclaimer should
+                    // also be reachable from Settings (Apple Guideline 3.2.2
+                    // transparency). Re-presents the modal regardless of
+                    // hasSeen flag.
+                    SettingsSectionRow(title: "Disclaimer") {
+                        disclaimerVM.presentDisclaimerAgain()
+                    }
+                    SettingsDivider()
                     SettingsSectionRow(title: "Privacy Policy") {
                         router.pushPrivacyPolicy()
                     }
@@ -138,7 +147,13 @@ extension Settings {
 
                     SettingsDivider()
                     SettingsSectionRow(title: "Check for Updates") {
-                        //App Store
+                        // Open the app's App Store page so users can update.
+                        // Pre-launch the bundle resolves to nothing; post-launch
+                        // it deep-links into the live listing automatically.
+                        let bundleId = Bundle.main.bundleIdentifier ?? "com.pcs.cryptohighway"
+                        if let url = URL(string: "itms-apps://itunes.apple.com/app/\(bundleId)") {
+                            UIApplication.shared.open(url)
+                        }
                     }
                 }
             }
