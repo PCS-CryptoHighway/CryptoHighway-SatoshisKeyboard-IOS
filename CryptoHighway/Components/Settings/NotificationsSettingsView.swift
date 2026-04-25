@@ -23,6 +23,10 @@ struct NotificationsSettingsView: View {
     @State private var topicMarketing: Bool = false
     @State private var topicSocial: Bool = false
 
+    // Plan §29.4 — local streak reminder (22 h "your streak is at risk").
+    // Backend topic değil, client-side LFAStreakReminderScheduler flag'i.
+    @AppStorage("lfaStreakRemindersEnabled") private var streakRemindersEnabled: Bool = true
+
     @State private var showSettingsAlert = false
 
     var action: () -> Void = {}
@@ -98,9 +102,60 @@ extension NotificationsSettingsView {
         VStack(spacing: 0) {
             headerView
             masterToggleSection
+            gameRemindersSection
             topicsHeaderView
             topicsScrollView
         }
+    }
+
+    /// Plan §29.4 — local-notification toggle for the 22 h streak reminder.
+    /// Distinct from backend FCM topics: this is delivered by iOS itself
+    /// from a UNTimeIntervalNotificationTrigger scheduled in
+    /// LFAStreakReminderScheduler. Toggling off cancels any pending
+    /// reminder immediately.
+    private var gameRemindersSection: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            Text("Game Reminders")
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+
+            HStack(alignment: .center) {
+                VStack(alignment: .leading) {
+                    Text("Streak Reminder")
+                        .font(.dmSans(normalize(16), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("22 h after each Omegatsu — \"your streak is at risk\"")
+                        .font(.dmSans(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark)
+                }
+
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { streakRemindersEnabled },
+                        set: { newValue in
+                            streakRemindersEnabled = newValue
+                            if !newValue {
+                                LFAStreakReminderScheduler.cancel()
+                            }
+                            // Toggling on does not re-schedule retroactively;
+                            // the next successful Omegatsu reschedules from
+                            // the LFAOmegatsuResultHost hook.
+                        }
+                    )
+                )
+                .tint(.brand)
+            }
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(24))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
+            )
+        }
+        .padding(.top, normalizeHeight(16))
+        .padding(.horizontal, normalizeWidth(16))
     }
 
     private var headerView: some View {

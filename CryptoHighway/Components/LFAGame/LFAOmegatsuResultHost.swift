@@ -93,8 +93,14 @@ struct LFAOmegatsuResultHost: View {
             // local notification on every chain that advances the streak.
             // Also persist the chain timestamp so MainTabView can show the
             // "!" badge on the Streak tab when today's chain is missing.
+            // Reminder gated by user toggle (NotificationsSettingsView →
+            // Game Reminders). Defaults to enabled when the flag is unset.
             if let streak = result.currentStreak, streak > 0 {
-                LFAStreakReminderScheduler.schedule()
+                let remindersEnabled =
+                    (UserDefaults.standard.object(forKey: "lfaStreakRemindersEnabled") as? Bool) ?? true
+                if remindersEnabled {
+                    LFAStreakReminderScheduler.schedule()
+                }
                 UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lfaLastChainTs")
                 UserDefaults.standard.set(streak, forKey: "lfaLastChainStreak")
             }
