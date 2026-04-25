@@ -15,6 +15,14 @@ struct SideMenuView: View {
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
 
+    // LFA-only launch: Crypto (Pro tab), Item-Terminal (redundant with
+    // Main-Navigator Terminal tab), and Fun-Games (post-launch v1.1+) stay
+    // hidden behind showExtraModules. Streak (Main-Navigator tab) and
+    // Quantum-Forge (launch-blocking forge UI per plan §35) are LIVE
+    // experiences and exposed unconditionally below.
+    // Post-launch re-enable için showExtraModules=true.
+    private let showExtraModules = false
+
     var body: some View {
         ZStack(alignment: .leading){
             // Background Dimming
@@ -40,6 +48,16 @@ struct SideMenuView: View {
 
                         ScrollView(.vertical, showsIndicators: false) {
                             VStack(alignment: .leading, spacing: 0) {
+                                // Activity-Hub — Side-Navigator'ın en tepesi.
+                                // Main-Navigator'dan çıkarıldı (3 tab: Streak/LFA/Terminal),
+                                // Activity buradan push ediliyor.
+                                MenuSectionHeader(title: "Activity-Hub")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "Logo", title: "Activity") {
+                                    handleAction { router.pushActivity() }
+                                }
+                                .padding(.top, normalizeHeight(8))
+
                                 // Account-Management
                                 MenuSectionHeader(title: "Account-Management")
                                     .padding(.top, normalizeHeight(20))
@@ -67,47 +85,60 @@ struct SideMenuView: View {
                                 // Try-Train
                                 MenuSectionHeader(title: "Try-Train")
                                     .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "chart-circle", title: "LFA") {
-                                    handleAction { router.pushLFA() }
+                                MenuRowButton(icon: "chart-circle", title: "Laser Focus Again") {
+                                    handleAction { router.pushLFACoreSettings() }
                                 }
                                 .padding(.top, normalizeHeight(8))
+                                // Streak — Main-Navigator'daki BottomTab.streak'e quick-jump.
+                                // Eski path navigateToTerminal(.signal) Signal-in-Terminal flow'u
+                                // (post-launch §16.3). Düzeltildi: Streak artık dedicated tab.
                                 MenuRowButton(icon: "flash-icon", title: "Streak") {
-                                    handleAction { router.navigateToTerminal(.signal) }
-                                }
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "swap-vertical", title: "Crypto") {
                                     handleAction {
-                                        router.selectedBottomTab = .pro
-                                        router.activeTab = .pro
+                                        router.selectedBottomTab = .streak
+                                        router.activeTab = .streak
                                     }
                                 }
                                 .padding(.top, normalizeHeight(14))
 
-                                // Trade-Forge
+                                if showExtraModules {
+                                    MenuRowButton(icon: "swap-vertical", title: "Crypto") {
+                                        handleAction {
+                                            router.selectedBottomTab = .pro
+                                            router.activeTab = .pro
+                                        }
+                                    }
+                                    .padding(.top, normalizeHeight(14))
+                                }
+
+                                // Trade-Forge — Quantum-Forge launch feature (plan §26 + §35).
+                                // Item-Terminal redundant with Main-Navigator Terminal tab; gated.
                                 MenuSectionHeader(title: "Trade-Forge")
                                     .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
-                                    handleAction {
-                                        router.selectedBottomTab = .main
-                                        router.activeTab = .main
-                                        router.selectedTerminalTab = .item
-                                    }
-                                }
-                                .padding(.top, normalizeHeight(8))
                                 MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
                                     handleAction { router.pushQuantumForge() }
                                 }
-                                .padding(.top, normalizeHeight(14))
-
-                                // Fun-Games
-                                MenuSectionHeader(title: "Fun-Games")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
                                 .padding(.top, normalizeHeight(8))
-                                MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
-                                .padding(.top, normalizeHeight(14))
+
+                                if showExtraModules {
+                                    MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
+                                        handleAction {
+                                            router.selectedBottomTab = .main
+                                            router.activeTab = .main
+                                            router.selectedTerminalTab = .item
+                                        }
+                                    }
+                                    .padding(.top, normalizeHeight(14))
+
+                                    // Fun-Games
+                                    MenuSectionHeader(title: "Fun-Games")
+                                        .padding(.top, normalizeHeight(20))
+                                    MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
+                                    .padding(.top, normalizeHeight(8))
+                                    MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
+                                    .padding(.top, normalizeHeight(14))
+                                    MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
+                                    .padding(.top, normalizeHeight(14))
+                                }
                             }
                         }
 
