@@ -59,20 +59,21 @@ extension Profile {
     private func scrollContent() -> some View {
         ScrollView(showsIndicators: false) {
 
-//            //MARK: Wallet
-//            ProfileItem(
-//                itemImageName: "Wallet",
-//                itemTitle:
-//                    "\(formattedPrice(userVM.wallet?.btcBalance ?? "0")) BTC",
-//                buttonVisible: false,
-//                isExpandable: true,
-//                isExpanded: $vm.walletExpanded,
-//                section: vm.walletSection,
-//                onTapAction: {
-//                    router.pushWallet()
-//                }
-//            )
-//            .padding(.top, normalizeHeight(12))
+            //MARK: Wallet — P1X balance + tap-to-Wallet (rebrand from BTC).
+            // Plan §15.4 — primary in-game currency is P1X; legacy BTC was
+            // commented out during the rebrand and never restored.
+            ProfileItem(
+                itemImageName: "Wallet",
+                itemTitle: "\(formatToShortNumber(userVM.wallet?.p1xBalance ?? "0")) P1X",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.walletExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushWallet()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
 
             //MARK: Trade / Ask
             ProfileItem(
