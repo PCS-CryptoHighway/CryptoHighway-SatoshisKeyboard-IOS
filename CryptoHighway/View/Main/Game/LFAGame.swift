@@ -7,47 +7,12 @@
 
 import SwiftUI
 
-enum AppearanceOption: String, CaseIterable {
-    case everywhere = "🌐  Everywhere"
-    case signalOnly = "📡  Streak Only"
-    case hidden = "🚫  Hidden"
-}
-
-enum ScreenPositionOption: String, CaseIterable {
-    case topCenter = "⬆️ Top Center"
-    case bottomCenter = "⬇️ Bottom Center"
-    case leftSide = "⬅️ Left Side"
-    case rightSide = "➡️ Right Side"
-
-    var alignment: Alignment {
-        switch self {
-        case .topCenter: return .top
-        case .bottomCenter: return .bottom
-        case .leftSide: return .leading
-        case .rightSide: return .trailing
-        }
-    }
-
-    var rotation: Angle {
-        switch self {
-        case .topCenter, .bottomCenter:
-            return .degrees(0)
-        case .leftSide:
-            return .degrees(-90)
-        case .rightSide:
-            return .degrees(90)
-        }
-    }
-}
-
 struct LFAGame: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var authVM: AuthViewModel
-
-    @AppStorage("lfaScreenPosition") private var selectedScreenPosition: ScreenPositionOption = .bottomCenter
-    @AppStorage("lfaAppearanceMode") private var selectedAppearance: AppearanceOption = .signalOnly
+    @EnvironmentObject var signalVM: SignalViewModel
 
     @State private var mrPulse: Bool = false
 
@@ -103,25 +68,6 @@ struct LFAGame: View {
                                 .padding(.top, normalizeHeight(12))
                         }
 
-                        // MARK: APPEARANCE MODE
-                        LFASelectionCard(
-                            title: "APPEARANCE MODE",
-                            options: AppearanceOption.allCases,
-                            selection: $selectedAppearance
-                        ) { option in
-                            option.rawValue
-                        }
-                        .padding(.top, normalizeHeight(16))
-
-                        // MARK: SCREEN POSITION
-                        LFASelectionCard(
-                            title: "SCREEN POSITION",
-                            options: ScreenPositionOption.allCases,
-                            selection: $selectedScreenPosition
-                        ) { option in
-                            option.rawValue
-                        }
-
                         Spacer(minLength: normalizeHeight(20))
                     }
                 }
@@ -165,6 +111,11 @@ struct LFAGame: View {
         .onAppear {
             lfaVM.fetchEquippedItems()
             lfaVM.fetchAllBadgeSlots()
+            // MR box reads signalVM.signalProgress.bestPeakAps — fetch
+            // if cache empty so the value populates on first entry.
+            if signalVM.signalProgress == nil {
+                signalVM.fetchSignalProgress()
+            }
             withAnimation(.easeInOut(duration: 2).repeatForever(autoreverses: true)) {
                 mrPulse = true
             }
@@ -252,24 +203,62 @@ struct LFAGame: View {
         }
     }
 
-    // MARK: - STATS Header — Laser Focus Line
+    // MARK: - STATS Header — Laser Focus Line + Tutorial entry
 
     private var statsHeader: some View {
-        VStack(spacing: normalizeHeight(6)) {
-            Text("STATS")
-                .font(.dmSans(normalize(11), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
-                .tracking(4)
+        ZStack {
+            VStack(spacing: normalizeHeight(6)) {
+                Text("STATS")
+                    .font(.dmSans(normalize(11), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .tracking(4)
 
-            // Laser Focus Line
-            LaserFocusLine(pulse: mrPulse)
-                .frame(maxWidth: normalizeWidth(220))
+                // Laser Focus Line
+                LaserFocusLine(pulse: mrPulse)
+                    .frame(maxWidth: normalizeWidth(220))
+            }
+
+            // Tutorial entry — info button on the trailing edge.
+            // The sheet was declared but never reachable in this view; users
+            // had to enter LFAPlayView and tap its info icon. Surfacing it
+            // here too lets the Side-Navigator → Laser Focus Again row open
+            // a populated stats screen + the in-game How to Play.
+            HStack {
+                Spacer()
+                Button {
+                    hapticFeedback()
+                    showInfoSheet = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .font(.system(size: normalize(15), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .frame(width: normalizeWidth(34), height: normalizeWidth(34))
+                        .background(
+                            Circle()
+                                .fill(Color(hex: "0A1128").opacity(0.5))
+                                .overlay(
+                                    Circle()
+                                        .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                                )
+                        )
+                }
+                .buttonStyle(.plain)
+            }
         }
         .padding(.top, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
     }
 
     // MARK: - MR Box
+
+    /// MR (Match Rating) — kullanıcının en yüksek peak APS değeri (effort metric).
+    /// signalVM.signalProgress.bestPeakAps WS sync ile güncel kalır; veri yoksa "—".
+    private var mrValue: String {
+        guard let best = signalVM.signalProgress?.bestPeakAps, best > 0 else {
+            return "—"
+        }
+        return "\(Int(best.rounded()))"
+    }
 
     private var mrBox: some View {
         VStack(spacing: normalizeHeight(4)) {
@@ -284,7 +273,7 @@ struct LFAGame: View {
                     .textCase(.uppercase)
             }
 
-            Text("—")
+            Text(mrValue)
                 .font(.dmSans(normalize(18), weight: .bold))
                 .foregroundStyle(
                     LinearGradient(
@@ -297,8 +286,9 @@ struct LFAGame: View {
                         endPoint: .trailing
                     )
                 )
+                .contentTransition(.numericText())
 
-            Text("LFA | Laser Focus!")
+            Text("Laser Focus Again")
                 .font(.dmSans(normalize(6), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
