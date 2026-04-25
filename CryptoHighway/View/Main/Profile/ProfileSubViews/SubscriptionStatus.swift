@@ -58,7 +58,8 @@ struct SubscriptionStatus: View {
     // MARK: - Active Subscription Card
 
     private func activeSubscriptionCard(_ sub: ActiveSubscription) -> some View {
-        VStack(spacing: normalizeHeight(16)) {
+        let isEarlyAdopter = sub.isEarlyAdopterGrant
+        return VStack(spacing: normalizeHeight(16)) {
             // Tier badge
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: "crown.fill")
@@ -70,7 +71,7 @@ struct SubscriptionStatus: View {
                         .font(.inter(normalize(18), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Active")
+                    Text(isEarlyAdopter ? "Active — Early Supporter" : "Active")
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.brand)
                 }
@@ -80,47 +81,67 @@ struct SubscriptionStatus: View {
 
             Divider().background(.colorTextDark.opacity(0.1))
 
-            // Expiry
-            if let expiryDate = sub.expiryDate {
+            if isEarlyAdopter {
+                // Early adopter grant has no Apple transaction, no expiry,
+                // and no auto-renew. Replace expiry/auto-renew rows with a
+                // clear lifetime explanation so the user (and Apple
+                // reviewer) does not get confused by an empty Manage path.
+                HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                    Image(systemName: "infinity")
+                        .font(.system(size: normalize(13), weight: .semibold))
+                        .foregroundStyle(.brand)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text("Lifetime gift from launch")
+                            .font(.inter(normalize(14), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                        Text("Granted to early supporters. Does not renew or expire — no Apple subscription is active.")
+                            .font(.inter(normalize(12), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            } else {
+                // Paid IAP subscription — show expiry + auto-renew + Apple
+                // subscription management deep-link.
+                if let expiryDate = sub.expiryDate {
+                    HStack {
+                        Text("Expires")
+                            .font(.inter(normalize(14), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Spacer()
+                        Text(expiryDate, style: .date)
+                            .font(.inter(normalize(14), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                }
+
                 HStack {
-                    Text("Expires")
+                    Text("Auto-Renew")
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
-                    Text(expiryDate, style: .date)
+                    Text(sub.isAutoRenewing ? "On" : "Off")
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(sub.isAutoRenewing ? .brand : .colorTextDark.opacity(0.5))
                 }
-            }
 
-            // Auto-Renew
-            HStack {
-                Text("Auto-Renew")
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-                Spacer()
-                Text(sub.isAutoRenewing ? "On" : "Off")
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(sub.isAutoRenewing ? .brand : .colorTextDark.opacity(0.5))
-            }
-
-            // Manage button
-            Button {
-                openSubscriptionManagement()
-            } label: {
-                HStack {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: normalize(14), weight: .medium))
-                    Text("Manage Subscription")
-                        .font(.inter(normalize(14), weight: .semibold))
+                Button {
+                    openSubscriptionManagement()
+                } label: {
+                    HStack {
+                        Image(systemName: "gearshape")
+                            .font(.system(size: normalize(14), weight: .medium))
+                        Text("Manage Subscription")
+                            .font(.inter(normalize(14), weight: .semibold))
+                    }
+                    .foregroundStyle(.colorTextDark)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(14))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Color.brand.opacity(0.15))
+                    )
                 }
-                .foregroundStyle(.colorTextDark)
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, normalizeHeight(14))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color.brand.opacity(0.15))
-                )
             }
         }
         .padding(normalizeWidth(16))
