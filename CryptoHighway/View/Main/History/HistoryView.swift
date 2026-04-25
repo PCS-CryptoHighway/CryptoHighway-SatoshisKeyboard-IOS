@@ -12,13 +12,11 @@ struct HistoryView: View {
     @EnvironmentObject var tradeVM: TradeViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
-    @State private var selection: Int = 0
-    let items = [
-        ("flash", "Swap"),
-        ("notification", "Limit"),
-        ("update_left", "Recurring"),
-        ("", "Transfers"),
-    ]
+
+    // Plan §15.4 — LFA-only launch'ta trading-pair concepts (Limit / Recurring /
+    // Transfers) gated. 4-tab picker'ı tek bir "Marketplace History" başlığına
+    // sadeleştirildi; post-launch trading açılınca picker geri eklenir.
+    // Eski items array dead-icon ("") + non-functional filter'larla bug'lı idi.
 
     var groupedTrades: [(dateString: String, trades: [TradeHistoryData])] {
         let grouped = Dictionary(grouping: tradeVM.trades) { trade -> Date in
@@ -47,15 +45,27 @@ struct HistoryView: View {
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                StrokeImageTextPicker(selection: $selection, items: items)
-                    .padding(.top, normalizeHeight(20))
+                HStack(spacing: normalizeWidth(8)) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: normalize(15), weight: .semibold))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    Text("Marketplace History")
+                        .font(.dmSans(normalize(18), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(20))
 
                 Rectangle()
                     .frame(height: 1)
                     .foregroundStyle(.colorTextDark.opacity(0.05))
                     .padding(.vertical, normalizeHeight(12))
 
-                ScrollView(showsIndicators: false) {
+                if tradeVM.trades.isEmpty {
+                    emptyState
+                } else {
+                    ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(16), pinnedViews: []) {
 
                         ForEach(groupedTrades, id: \.dateString) { section in
@@ -137,6 +147,7 @@ struct HistoryView: View {
                 .refreshable {
                     tradeVM.loadFirstPage()
                 }
+                }
 
                 Spacer()
             }
@@ -144,6 +155,55 @@ struct HistoryView: View {
         .onAppear {
             tradeVM.loadFirstPage()
         }
+    }
+
+    /// Plan §15.4 — LFA-only launch trade gated; History boş olur.
+    /// Reviewer ve user için friendly empty state + Marketplace CTA.
+    private var emptyState: some View {
+        VStack(spacing: normalizeHeight(14)) {
+            Spacer()
+
+            Image(systemName: "tray")
+                .font(.system(size: normalize(40), weight: .light))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+
+            Text("No marketplace activity yet")
+                .font(.inter(normalize(15), weight: .semibold))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+
+            Text("Trades you complete in the Terminal marketplace appear here.")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(40))
+
+            Button {
+                hapticFeedback()
+                router.selectedBottomTab = .main
+                router.activeTab = .main
+            } label: {
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .font(.system(size: normalize(13), weight: .semibold))
+                    Text("Open Marketplace")
+                        .font(.inter(normalize(13), weight: .black))
+                        .tracking(1)
+                }
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(18))
+                .padding(.vertical, normalizeHeight(10))
+                .background(
+                    Capsule()
+                        .fill(Color(hex: "2DD4A8"))
+                )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, normalizeHeight(4))
+
+            Spacer()
+            Spacer()
+        }
+        .frame(maxWidth: .infinity)
     }
 
     func formatTime(_ dateString: String) -> String {
