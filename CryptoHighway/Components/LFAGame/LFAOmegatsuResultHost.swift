@@ -91,8 +91,12 @@ struct LFAOmegatsuResultHost: View {
 
             // Plan §29.4 retention hook — reschedule the 22 h streak reminder
             // local notification on every chain that advances the streak.
+            // Also persist the chain timestamp so MainTabView can show the
+            // "!" badge on the Streak tab when today's chain is missing.
             if let streak = result.currentStreak, streak > 0 {
                 LFAStreakReminderScheduler.schedule()
+                UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lfaLastChainTs")
+                UserDefaults.standard.set(streak, forKey: "lfaLastChainStreak")
             }
 
             // Backend cache refresh — chain count + streak için

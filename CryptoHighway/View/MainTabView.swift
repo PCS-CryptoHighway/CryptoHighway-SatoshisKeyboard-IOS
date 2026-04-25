@@ -55,6 +55,19 @@ struct MainTabView: View {
     // Plan §29.2 — show the Early Supporter welcome toast once per device.
     @AppStorage("earlySupporterToastShown") private var earlySupporterToastShown: Bool = false
     @State private var earlySupporterCancellable: AnyCancellable? = nil
+    // Plan §29.4 — Streak tab "!" badge when today's chain is still pending.
+    // Source: LFAOmegatsuResultHost writes lfaLastChainTs after every chain.
+    // No signalVM observer needed (perf-safe: @AppStorage updates are rare).
+    @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
+    @AppStorage("lfaLastChainStreak") private var lastChainStreak: Int = 0
+
+    /// `true` when the user has an active streak but hasn't completed
+    /// today's Omegatsu yet — show "!" badge on the Streak tab.
+    private var streakAtRisk: Bool {
+        guard lastChainStreak > 0, lastChainTs > 0 else { return false }
+        let last = Date(timeIntervalSince1970: lastChainTs)
+        return !Calendar.current.isDateInToday(last)
+    }
     var selectedColorScheme: ColorScheme? {
         switch themePreference {
         case "dark": return .dark
@@ -156,6 +169,7 @@ struct MainTabView: View {
                         Image(uiImage: Self.tabSymbolImage("link"))
                         Text("Streak")
                     }
+                    .badge(streakAtRisk ? "!" : nil)
                     .tag(BottomTab.streak)
                 }
 
