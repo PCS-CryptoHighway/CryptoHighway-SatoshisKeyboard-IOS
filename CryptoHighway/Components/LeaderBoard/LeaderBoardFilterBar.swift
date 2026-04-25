@@ -54,40 +54,59 @@ struct LeaderBoardFilterBar: View {
         ]
     }
 
+    /// LFA-only launch'ta sadece doluyu olan leaderboard modülleri gösterilir.
+    /// Post-launch açılan trading-pair (market) ve fun-games (mineRift /
+    /// fightArena / mergeFall) modülleri plan §16 dönüşümünde geri döner.
+    private static let showLaunchOnlyModules = true
+
     private var silkroadModuleOptions: [PickerOption] {
-        [
-            .init(
-                title: LBModule.mineRift.rawValue,
-                action: {
-                    module = .mineRift
-                    silkroadIconVisibility = false
-                    onChanged()
-                }
-            ),
-            .init(
-                title: LBModule.fightArena.rawValue,
-                action: {
-                    module = .fightArena
-                    silkroadIconVisibility = false
-                    onChanged()
-                }
-            ),
-            .init(
-                title: LBModule.mergeFall.rawValue,
-                action: {
-                    module = .mergeFall
-                    silkroadIconVisibility = false
-                    onChanged()
-                }
-            ),
-            .init(
-                title: LBModule.market.rawValue,
-                action: {
-                    module = .market
-                    silkroadIconVisibility = false
-                    onChanged()
-                }
-            ),
+        var options: [PickerOption] = []
+
+        if !Self.showLaunchOnlyModules {
+            options.append(contentsOf: [
+                .init(
+                    title: LBModule.mineRift.rawValue,
+                    action: {
+                        module = .mineRift
+                        silkroadIconVisibility = false
+                        onChanged()
+                    }
+                ),
+                .init(
+                    title: LBModule.fightArena.rawValue,
+                    action: {
+                        module = .fightArena
+                        silkroadIconVisibility = false
+                        onChanged()
+                    }
+                ),
+                .init(
+                    title: LBModule.mergeFall.rawValue,
+                    action: {
+                        module = .mergeFall
+                        silkroadIconVisibility = false
+                        onChanged()
+                    }
+                ),
+                .init(
+                    title: LBModule.market.rawValue,
+                    action: {
+                        module = .market
+                        silkroadIconVisibility = false
+                        onChanged()
+                    }
+                ),
+            ])
+        }
+
+        // Launch-active modules: LFA leaderboard (canlı combo + chain rankings)
+        // + Wallet (P1X balance leaderboard).
+        options.append(contentsOf: [
+            .init(title: LBModule.lfa.rawValue, action: {
+                module = .lfa
+                silkroadIconVisibility = false
+                onChanged()
+            }),
             .init(
                 title: LBModule.wallet.rawValue,
                 action: {
@@ -96,12 +115,9 @@ struct LeaderBoardFilterBar: View {
                     onChanged()
                 }
             ),
-            .init(title: LBModule.lfa.rawValue, action: {
-                module = .lfa
-                silkroadIconVisibility = false
-                onChanged()
-            })
-        ]
+        ])
+
+        return options
     }
 
     var body: some View {

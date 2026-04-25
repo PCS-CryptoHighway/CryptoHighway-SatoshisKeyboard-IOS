@@ -70,7 +70,11 @@ struct SideMenuView: View {
                                 }
                                 .padding(.top, normalizeHeight(14))
                                 MenuRowButton(icon: "cup", title: "Leaderboards") {
-                                    handleAction { router.pushLeaderBoard(context: .terminal) }
+                                    // LFA-only launch: default `.terminal` context'te
+                                    // module = .market'a düşüyor — trading-pair leaderboard
+                                    // post-launch §16. `.lfa` context'i seç → LeaderBoard
+                                    // default modülü Laser Focus Again leaderboard'u.
+                                    handleAction { router.pushLeaderBoard(context: .lfa) }
                                 }
                                 .padding(.top, normalizeHeight(14))
                                 MenuRowButton(icon: "flash-icon", title: "Notifications") {

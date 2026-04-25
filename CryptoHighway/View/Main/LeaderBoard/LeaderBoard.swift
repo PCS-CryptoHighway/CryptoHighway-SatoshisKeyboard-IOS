@@ -25,12 +25,17 @@ struct LeaderBoard: View {
     
     private func setupInitialState() {
         if !didBootstrap {
-            if context == .cryptoMarket {
-                module = .market
-            } else {
-                module = .market
+            // Context'e göre default module pre-select.
+            // .lfa context: TopNavigatorBar tap (live sync bar) + Side-Navigator → Leaderboards.
+            // .cryptoMarket context: Pro tab post-launch.
+            // default: LFA-only launch'ta tek active leaderboard `.lfa` (plan §16);
+            // trading-pair `.market` post-launch açılınca buraya geri döner.
+            switch context {
+            case .lfa:           module = .lfa
+            case .cryptoMarket:  module = .market
+            default:             module = .lfa
             }
-            
+
             didBootstrap = true
             applyFilters()
         }
