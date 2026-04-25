@@ -63,6 +63,24 @@ struct LFATutorialView: View {
                 TutorialItem(icon: "star.diamond.fill", color: "8B5CF6", title: "Epic — Any Item at +3", description: "0.009% drop rate."),
                 TutorialItem(icon: "crown.fill", color: "EF4444", title: "Legendary — Ancient / Primal Ancient", description: "0.0009% drop rate.")
             ]
+        ),
+        TutorialSection(
+            title: "Quantum Forge",
+            subtitle: "Transparent upgrades — there is always a 100% path",
+            items: [
+                TutorialItem(icon: "percent", color: "2DD4A8", title: "Probability Shown First", description: "The Forge sheet shows the exact success rate before you commit. Costs are fixed per target level — you always know what you're spending."),
+                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: "Guaranteed Path", description: "Commit max resources — equal-level sacrifice + 5 Boost Scrolls — and the chance becomes 100%. The outcome is deterministic when these conditions are met."),
+                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: "Grinding Always Works", description: "Every upgrade is reachable through gameplay. Drops, scrolls, and Gold can all be earned by playing — no purchase is required to advance.")
+            ]
+        ),
+        TutorialSection(
+            title: "Virtual Only",
+            subtitle: "Nothing here converts to real money",
+            items: [
+                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "P1X is the primary in-game reward currency. It is earned only by playing (LFA combos, Omegatsu rewards). It cannot be purchased, traded, or exchanged."),
+                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: "Gold is Virtual Content", description: "Gold can be earned in-game or purchased as virtual content. Used for the Forge and the player marketplace."),
+                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: "No Real-World Value", description: "All currencies, items, and levels stay inside the game. None can be exchanged for real money, cryptocurrency, or any real asset.")
+            ]
         )
     ]
 
