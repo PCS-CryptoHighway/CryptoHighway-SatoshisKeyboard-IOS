@@ -259,6 +259,51 @@ struct QuantumForgeView: View {
 
                 // Chance bar
                 chanceProgressBar
+
+                // Effective total + GUARANTEED badge (Plan §35.2 — Apple
+                // gambling defense: player sees the deterministic 100% path
+                // before committing resources).
+                HStack(spacing: 6) {
+                    Text("Effective:")
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                    Text(String(format: "%.1f%%", vm.effectiveChance))
+                        .font(.inter(normalize(13), weight: .black))
+                        .foregroundStyle(.colorTextDark)
+
+                    if vm.effectiveChance >= 100 {
+                        Text("GUARANTEED")
+                            .font(.inter(normalize(10), weight: .black))
+                            .foregroundStyle(.colorBackgroundDark)
+                            .padding(.horizontal, normalizeWidth(8))
+                            .padding(.vertical, normalizeHeight(2))
+                            .background(
+                                Capsule().fill(Color(hex: "2DD4A8"))
+                            )
+                            .tracking(1.2)
+                    }
+
+                    Spacer()
+                }
+                .padding(.top, normalizeHeight(2))
+
+                // Hint when not yet guaranteed but reachable via more
+                // resources. Encourages informed-consent path.
+                if vm.effectiveChance < 100,
+                   preview.baseChance + 75 >= 100 {
+                    Text("Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(Color(hex: "2DD4A8").opacity(0.85))
+                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
+                Text("Outcome is deterministic when the 100% conditions are met.")
+                    .font(.inter(normalize(9), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, normalizeHeight(2))
             }
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
