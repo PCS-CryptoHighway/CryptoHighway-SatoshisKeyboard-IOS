@@ -1,0 +1,59 @@
+//
+//  LFAStreakReminderScheduler.swift
+//  CryptoHighway
+//
+//  Plan §29.4 — local notification reminder so the user comes back the
+//  next day and keeps the streak alive. Scheduled after every successful
+//  Omegatsu result that advances the streak; rescheduled (replaces the
+//  prior pending one) so the timer always counts from the latest chain.
+//
+//  Local notification only — no FCM, no backend cron. iOS handles delivery
+//  even if the app is killed. Silently noops when notification permission
+//  is not granted (the user already opted out elsewhere).
+//
+
+import Foundation
+import UserNotifications
+
+enum LFAStreakReminderScheduler {
+
+    private static let identifier = "lfa.streak.reminder"
+
+    /// Schedule a one-time reminder N seconds from now. Cancels the previous
+    /// pending reminder so the timer always tracks the latest chain.
+    /// Default: 22 hours — gives the user a 2-hour grace before the day flips.
+    static func schedule(afterSeconds seconds: TimeInterval = 22 * 60 * 60) {
+        let center = UNUserNotificationCenter.current()
+        center.getNotificationSettings { settings in
+            guard settings.authorizationStatus == .authorized
+                || settings.authorizationStatus == .provisional
+            else { return }
+
+            // Replace any prior pending reminder with the fresh schedule.
+            center.removePendingNotificationRequests(withIdentifiers: [identifier])
+
+            let content = UNMutableNotificationContent()
+            content.title = "Your streak is at risk"
+            content.body = "Complete one Omegatsu today to keep the streak alive."
+            content.sound = .default
+            content.threadIdentifier = "lfa.streak"
+
+            let trigger = UNTimeIntervalNotificationTrigger(
+                timeInterval: max(seconds, 60),
+                repeats: false
+            )
+            let request = UNNotificationRequest(
+                identifier: identifier,
+                content: content,
+                trigger: trigger
+            )
+            center.add(request) { _ in }
+        }
+    }
+
+    /// Cancel any pending streak reminder (used on logout).
+    static func cancel() {
+        UNUserNotificationCenter.current()
+            .removePendingNotificationRequests(withIdentifiers: [identifier])
+    }
+}

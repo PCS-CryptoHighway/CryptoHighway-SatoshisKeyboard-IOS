@@ -89,6 +89,12 @@ struct LFAOmegatsuResultHost: View {
                 }
             }
 
+            // Plan §29.4 retention hook — reschedule the 22 h streak reminder
+            // local notification on every chain that advances the streak.
+            if let streak = result.currentStreak, streak > 0 {
+                LFAStreakReminderScheduler.schedule()
+            }
+
             // Backend cache refresh — chain count + streak için
             signalVM.fetchSignalProgress()
 
