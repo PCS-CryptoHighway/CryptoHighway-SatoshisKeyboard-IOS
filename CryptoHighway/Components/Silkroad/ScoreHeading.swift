@@ -9,11 +9,9 @@ import SwiftUI
 
 struct ScoreHeading: View, Equatable {
     @EnvironmentObject private var router: MainFlowRouter
-    @Environment(\.pageContext) private var activeContext
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject private var realTimeVM: RealTimeViewModel
-    @EnvironmentObject private var signalVM: SignalViewModel
-    
+
     var leaderBoardButton = false
     var signalButton = false
     var walletButton = false
@@ -24,35 +22,18 @@ struct ScoreHeading: View, Equatable {
             && lhs.walletButton == rhs.walletButton
     }
 
-    private var pnlColor: Color {
-        if realTimeVM.unrealizedPnl < 0 {
-            return .colorError
-        } else if realTimeVM.unrealizedPnl > 0 {
-            return .colorPrimary1
-        } else {
-            return .colorTextMutedDark2
-        }
-    }
-
+    /// LFA-only launch'a uyumlu kompakt strip:
+    ///   - Online count (leaderboard'a tap → .lfa modülü, plan §16 ile
+    ///     post-launch trading/fun-games açılınca tekrar uygun module'a)
+    ///   - GOLD balance (purchase'a tap)
+    ///   - P1X balance (wallet'a tap)
+    ///
+    /// Plan §15.4 — USD balance launch'ta yok, P1X canonical currency.
+    /// Plan §16 — uPNL (Pro tab) ve MTPI/Signal score post-launch
+    /// dönüşümünde geri dönecek; o zaman bu view de §16.5'e göre remap
+    /// edilmeli (terminology "MTPI" → "Daily Challenge index" vb.).
     var body: some View {
         HStack(alignment: .top, spacing: 0) {
-            let mtpi = signalVM.signalData?.mtpiValue ?? 0
-            let textColor =
-                mtpi > 0 ? Color.colorPrimary1 : Color.colorError
-            Score(
-                iconName: "signals",
-                iconSize: 13,
-                number: "\(mtpi)",
-                color: textColor,
-                textColor: textColor
-            )
-            .padding(.top, normalizeHeight(3))
-            .padding(.leading, normalizeWidth(16))
-            .onTapGesture {
-                router.pushSignal()
-            }
-            .disabled(signalButton)
-
             Score(
                 iconName: "ellipse",
                 iconSize: 8,
@@ -60,9 +41,9 @@ struct ScoreHeading: View, Equatable {
                 color: .colorPrimary1
             )
             .padding(.top, normalizeHeight(3))
-            .padding(.leading, normalizeWidth(8))
+            .padding(.leading, normalizeWidth(16))
             .onTapGesture {
-                router.pushLeaderBoard(context: activeContext)
+                router.pushLeaderBoard(context: .lfa)
             }
             .disabled(leaderBoardButton)
 
@@ -75,23 +56,8 @@ struct ScoreHeading: View, Equatable {
                 } ?? "-",
                 color: .colorPrimary2
             )
-
-            Rectangle()
-                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
-
-            WalletCoin(
-                coinName: "uPNL",
-                coinValue: realTimeVM.projectedUsd == "0"
-                    ? "?" : formatToShortNumber(realTimeVM.projectedUsd),
-                color: pnlColor
-            )
-            .monospacedDigit()
-            .contentTransition(
-                .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
-            )
-            .animation(.default, value: realTimeVM.projectedUsd)
             .onTapGesture {
-                router.pushWallet()
+                router.pushPurchase(tab: .gold)
             }
             .disabled(walletButton)
 
@@ -99,10 +65,11 @@ struct ScoreHeading: View, Equatable {
                 .frame(width: normalizeWidth(1), height: normalizeHeight(30))
 
             WalletCoin(
-                coinName: "$",
+                coinName: "P1X",
                 coinValue: userVM.wallet.map {
-                    formatToShortNumber($0.usdBalance)
-                } ?? "-"
+                    formatToShortNumber($0.p1xBalance)
+                } ?? "-",
+                color: .colorTextDark
             )
             .onTapGesture {
                 router.pushWallet()
