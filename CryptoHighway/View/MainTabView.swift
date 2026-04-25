@@ -5,12 +5,15 @@
 //  Created by Mahmut Özkan on 3.09.2025.
 //
 
+import Combine
 import SwiftUI
 
 enum BottomTab: Equatable, Hashable {
     case activity
-    case main
+    case lfa     // Main-Navigator merkez tab — oyunun kalbi (LFAPlayView)
+    case main    // Terminal — en sağda
     case pro
+    case streak
 }
 
 enum PageContext: String, CaseIterable, Equatable {
@@ -29,10 +32,9 @@ enum PageContext: String, CaseIterable, Equatable {
 struct MainTabView: View {
     @EnvironmentObject private var router: MainFlowRouter
 
-    @State private var isTabBarHidden = false
-
     @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var lfaStore: LFAStore
+    // Not: lfaStore observation'ı LFAOnegetsuOverlayHost ve LFAOmegatsuResultHost leaf'lerine
+    // taşındı. MainTabView artık her LFA tap'inde re-render olmuyor (30 APS × kayıp).
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
@@ -50,6 +52,9 @@ struct MainTabView: View {
     @State private var barbellFeedbackColor: Color = .brand
 
     @AppStorage("userThemePreference") private var themePreference: String = "dark"
+    // Plan §29.2 — show the Early Supporter welcome toast once per device.
+    @AppStorage("earlySupporterToastShown") private var earlySupporterToastShown: Bool = false
+    @State private var earlySupporterCancellable: AnyCancellable? = nil
     var selectedColorScheme: ColorScheme? {
         switch themePreference {
         case "dark": return .dark
@@ -60,21 +65,16 @@ struct MainTabView: View {
 
     var tabBarStaticHeight: CGFloat { normalizeHeight(65) }
 
-    @AppStorage("lfaScreenPosition") private var lfaPosition: ScreenPositionOption = .bottomCenter
-    @AppStorage("lfaAppearanceMode") private var lfaAppearance: AppearanceOption = .signalOnly
-
-    private var shouldShowLFAButton: Bool {
-        if showSidebar { return false }
-        switch lfaAppearance {
-        case .hidden: return false
-        case .signalOnly: return router.mainPath.last == .signal
-        case .everywhere: return true
-        }
-    }
-
-    @State private var selectedTab: BottomTab = .main
+    /// Default LFA tab — Main-Navigator merkez "oyunun kalbi".
+    @State private var selectedTab: BottomTab = .lfa
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
+
+    // LFA-only launch: CryptoMarket (Pro) tab gizli. Post-launch re-enable için true yapılır.
+    private let showProTab = false
+
+    // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
+    private let showStreakTab = true
 
     private var tabBinding: Binding<BottomTab> {
         Binding(
@@ -89,8 +89,10 @@ struct MainTabView: View {
                 let isAtRoot: Bool = {
                     switch newTab {
                     case .activity: return router.activityPath.isEmpty
+                    case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty
                     case .pro: return router.proPath.isEmpty
+                    case .streak: return router.streakPath.isEmpty
                     }
                 }()
 
@@ -117,6 +119,9 @@ struct MainTabView: View {
         switch tab {
         case .activity:
             showSidebar = true
+        case .lfa:
+            // LFA tab zaten oyun — double-tap LFACore Settings (item equip + badges) açar.
+            router.pushLFACoreSettings()
         case .main:
             switch router.selectedTerminalTab {
             case .store: router.selectedTerminalTab = .item
@@ -125,53 +130,75 @@ struct MainTabView: View {
             }
         case .pro:
             router.pushLFA()
+        case .streak:
+            // Streak hub'da double-tap doğrudan oyuna gönderir (LFA tab'a switch).
+            selectedTab = .lfa
+            router.activeTab = .lfa
+            router.selectedBottomTab = .lfa
         }
     }
 
     var body: some View {
         ZStack {
+            // Main-Navigator 3 tab order: Streak (left) → LFA (center) → Terminal (right).
+            // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
+            // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
             TabView(selection: tabBinding) {
-                // MARK: - ACTIVITY
-                NavigationStack(path: $router.activityPath) {
-                    ActivityView()
+                // MARK: - STREAK (LEFT) — günlük chain alışkanlık panosu
+                if showStreakTab {
+                    NavigationStack(path: $router.streakPath) {
+                        StreakHubView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        Image(uiImage: Self.tabSymbolImage("link"))
+                        Text("Streak")
+                    }
+                    .tag(BottomTab.streak)
+                }
+
+                // MARK: - LFA (CENTER) — oyunun kalbi, dedicated tap sayfası
+                NavigationStack(path: $router.lfaPath) {
+                    LFAPlayView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
-                .animation(.default, value: isTabBarHidden)
+                .toolbar(.visible, for: .tabBar)
                 .tabItem {
-                    Image(uiImage: Self.tabAssetImage("Logo"))
-                    Text("Activity")
+                    Image(uiImage: Self.tabSymbolImage("scope"))
+                    Text("LFA")
                 }
-                .tag(BottomTab.activity)
+                .tag(BottomTab.lfa)
 
-                // MARK: - MAIN (Terminal)
+                // MARK: - PRO (CryptoMarket) — LFA-only launch: gizli (showProTab=false)
+                if showProTab {
+                    NavigationStack(path: $router.proPath) {
+                        CryptoView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
+                        Text("Pro")
+                    }
+                    .tag(BottomTab.pro)
+                }
+
+                // MARK: - TERMINAL (RIGHT) — marketplace, purchase, intel
                 NavigationStack(path: $router.mainPath) {
                     NewTerminalView()
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
-                .animation(.default, value: isTabBarHidden)
+                .toolbar(.visible, for: .tabBar)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
                     Text("Terminal")
                 }
                 .tag(BottomTab.main)
-
-                // MARK: - PRO (CryptoMarket)
-                NavigationStack(path: $router.proPath) {
-                    CryptoView()
-                        .withRouterDestinations(router: router)
-                        .enableFullSwipeBack()
-                }
-                .toolbar(isTabBarHidden ? .hidden : .visible, for: .tabBar)
-                .animation(.default, value: isTabBarHidden)
-                .tabItem {
-                    Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
-                    Text("Pro")
-                }
-                .tag(BottomTab.pro)
             }
             .tint(.brandTunes400)
             .environment(\.openSidebar, { showSidebar = true })
@@ -181,32 +208,36 @@ struct MainTabView: View {
                         let horizontal = value.translation.width
                         guard abs(horizontal) > abs(value.translation.height) else { return }
 
+                        // Visible tab ordering (left → right):
+                        //   .streak (if visible) → .lfa → .pro (if visible) → .main (Terminal)
+                        let order: [BottomTab] = {
+                            var arr: [BottomTab] = []
+                            if showStreakTab { arr.append(.streak) }
+                            arr.append(.lfa)
+                            if showProTab { arr.append(.pro) }
+                            arr.append(.main)
+                            return arr
+                        }()
+                        guard let currentIndex = order.firstIndex(of: selectedTab) else { return }
+
                         if horizontal < -50 {
-                            // Swipe left → next tab
-                            switch selectedTab {
-                            case .activity:
-                                selectedTab = .main
-                                router.activeTab = .main
-                                router.selectedBottomTab = .main
-                            case .main:
-                                selectedTab = .pro
-                                router.activeTab = .pro
-                                router.selectedBottomTab = .pro
-                            case .pro:
-                                router.pushProfile(context: .cryptoMarket)
+                            // Swipe left → next tab (or sidebar at end)
+                            if currentIndex + 1 < order.count {
+                                let nextTab = order[currentIndex + 1]
+                                selectedTab = nextTab
+                                router.activeTab = nextTab
+                                router.selectedBottomTab = nextTab
+                            } else {
+                                router.pushProfile(context: .terminal)
                             }
                         } else if horizontal > 50 {
-                            // Swipe right → previous tab
-                            switch selectedTab {
-                            case .pro:
-                                selectedTab = .main
-                                router.activeTab = .main
-                                router.selectedBottomTab = .main
-                            case .main:
-                                selectedTab = .activity
-                                router.activeTab = .activity
-                                router.selectedBottomTab = .activity
-                            case .activity:
+                            // Swipe right → previous tab (sidebar before activity)
+                            if currentIndex - 1 >= 0 {
+                                let prevTab = order[currentIndex - 1]
+                                selectedTab = prevTab
+                                router.activeTab = prevTab
+                                router.selectedBottomTab = prevTab
+                            } else {
                                 showSidebar = true
                             }
                         }
@@ -218,28 +249,41 @@ struct MainTabView: View {
             SideMenuView(isShowing: $showSidebar)
         }
         .ignoresSafeArea(.keyboard, edges: .bottom)
-        .onPreferenceChange(TabBarHiddenKey.self) { shouldHide in
-            self.isTabBarHidden = shouldHide
+        // Main-Navigator oyunun her yerinde aktif — TabBarHiddenKey artık ignore edilir.
+        // .preference(key: TabBarHiddenKey.self, value: true) çağırıları no-op olur,
+        // depth screen'lerde de tab bar kalır.
+        // LFA overlay'leri — lfaStore observation scoped host'lara taşındı.
+        // MainTabView tap başına re-render olmaz; host'lar yalnız ilgili @Published değiştiğinde tetiklenir.
+        .overlay(alignment: .center) {
+            GlobalLoadingOverlayHost()
+        }
+        .overlay(alignment: .top) {
+            // Ultimate basıldığında consumed_combo lock'lanır → dedicated banner.
+            DropMultiplierLockedOverlayHost()
         }
         .overlay(alignment: .center) {
-            if lfaStore.isOverlayVisible {
-                OnegetsuOverlay(store: lfaStore)
-                    .ignoresSafeArea()
-                    .transition(.opacity)
-                    .allowsHitTesting(true)
-            }
+            LFAOnegetsuOverlayHost()
+        }
+        .overlay(alignment: .center) {
+            LFAOmegatsuResultHost()
         }
         .overlay(alignment: .top) {
             if showToast {
                 ToastMessageView(title: toastTitle, message: toastMessage, icon: toastIcon, accentColor: toastColor)
-                    .transition(.scale(scale: 0.9).combined(with: .opacity))
+                    // Top'tan ince offset slide + opacity — Apple notification banner hissi
+                    .transition(
+                        .move(edge: .top)
+                            .combined(with: .opacity)
+                    )
                     .onAppear {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
-                            withAnimation { showToast = false }
+                        // Compact toast = daha kısa süre (3.0s yerine 3.0s, eski 4.0s'den kısa)
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                            withAnimation(.easeInOut(duration: 0.25)) { showToast = false }
                         }
                     }
                     .onTapGesture {
-                        withAnimation { showToast = false }
+                        SFXManager.shared.haptic(.light)
+                        withAnimation(.easeInOut(duration: 0.2)) { showToast = false }
                     }
             }
         }
@@ -252,13 +296,15 @@ struct MainTabView: View {
             {
                 self.toastTitle = title
                 self.toastMessage = message
-                self.toastIcon = (userInfo["icon"] as? String) ?? "info.circle.fill"
+                self.toastIcon = (userInfo["icon"] as? String) ?? "info.circle"
                 if let colorHex = userInfo["color"] as? String {
                     self.toastColor = Color(hex: colorHex)
                 } else {
                     self.toastColor = .brand
                 }
-                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) { self.showToast = true }
+                // Subtle SFX + selection haptic — bayağı değil
+                SFXManager.shared.play(.combo, haptic: .selectionChange)
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { self.showToast = true }
                 userVM.getUnreadNotificationCount()
             }
         }
@@ -289,6 +335,7 @@ struct MainTabView: View {
         .onAppear {
             configureTabBarAppearance()
             notificationsVM.requestPermissionAndRegister()
+            checkEarlySupporterWelcome()
         }
         .overlay {
             if showBarbellFeedback {
@@ -358,6 +405,44 @@ struct MainTabView: View {
         return UIGraphicsImageRenderer(size: target).image { _ in
             original.draw(in: CGRect(origin: .zero, size: target))
         }
+    }
+
+    /// Plan §29.2 — Early Supporter welcome toast. Fires once per device
+    /// when a user first lands in the main app and the backend confirms
+    /// an early-adopter (originalTransactionId == nil) Basic subscription.
+    /// Idempotent across app launches via @AppStorage flag.
+    private func checkEarlySupporterWelcome() {
+        guard !earlySupporterToastShown else { return }
+
+        earlySupporterCancellable = FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                SubscriptionStatusService.shared
+                    .getActiveSubscription(bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink(
+                receiveCompletion: { _ in },
+                receiveValue: { response in
+                    guard let sub = response.data,
+                          sub.isActive,
+                          sub.isEarlyAdopterGrant
+                    else { return }
+
+                    earlySupporterToastShown = true
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": "Welcome — Early Supporter",
+                            "message": "Basic subscription is yours. Open the Streak tab to begin.",
+                            "icon": "sparkles",
+                            "color": "2DD4A8",
+                        ]
+                    )
+                }
+            )
     }
 
 }
