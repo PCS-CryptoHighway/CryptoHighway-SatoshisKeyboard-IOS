@@ -677,11 +677,73 @@ struct QuantumForgeView: View {
                 .padding(.bottom, normalizeHeight(12))
 
             if vm.sacrificeCandidates.isEmpty {
-                Spacer()
-                Text("No sacrifice candidates available")
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                Spacer()
+                // Backend rules (refinement.service.ts step 3):
+                //   Standard target: same itemId, exact same level
+                //   Paragon+ target: same itemId, tier-floor (Paragon+0 /
+                //                    Ancient+0) OR same level
+                // Boş gözükmesi user'a NEDEN olduğunu açıkla + Copy Scroll
+                // alternatifi (Standard +0..+8 only) hint olarak göster.
+                let target = vm.selectedItem
+                let isStandardTransition = (target?.level ?? 0) < 9
+                VStack(spacing: normalizeHeight(12)) {
+                    Spacer()
+
+                    Image(systemName: "scribble.variable")
+                        .font(.system(size: normalize(36), weight: .light))
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+
+                    Text("No sacrifice candidates")
+                        .font(.inter(normalize(15), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.75))
+
+                    if let target {
+                        let info = TierDisplayInfo.from(internalLevel: target.level)
+                        let needText = target.tierInfo.tier == .standard
+                            ? "another \(target.displayName) at the same level (\(info.tier.rawValue.capitalized) +\(info.displayLevel ?? 0))"
+                            : "another \(target.displayName) at \(info.tier.rawValue.capitalized) +0 OR \(info.tier.rawValue.capitalized) +\(info.displayLevel ?? 0)"
+                        Text("Need \(needText) to burn as material.")
+                            .font(.inter(normalize(12), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, normalizeWidth(28))
+                    }
+
+                    if vm.isCopyScrollAllowed && vm.copyScrollCount > 0 && !vm.useCopyScroll {
+                        // Actionable alternative — single tap dismisses
+                        // picker and toggles Copy Scroll on the main page.
+                        Button {
+                            vm.toggleCopyScroll()
+                            showSacrificePicker = false
+                        } label: {
+                            HStack(spacing: normalizeWidth(8)) {
+                                Image(systemName: "scroll.fill")
+                                    .font(.system(size: normalize(13), weight: .semibold))
+                                Text("Use Copy Scroll instead (\(vm.copyScrollCount) available)")
+                                    .font(.inter(normalize(12), weight: .black))
+                                    .tracking(0.5)
+                            }
+                            .foregroundStyle(.colorBackgroundDark)
+                            .padding(.horizontal, normalizeWidth(14))
+                            .padding(.vertical, normalizeHeight(10))
+                            .background(
+                                Capsule()
+                                    .fill(Color(hex: "2DD4A8"))
+                            )
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, normalizeHeight(4))
+                    } else if vm.isCopyScrollAllowed && vm.copyScrollCount == 0 {
+                        Text("Copy Scroll alternative locked — earn Copy Scrolls from Omegatsu drops or subscription rewards.")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, normalizeWidth(28))
+                    }
+
+                    Spacer()
+                }
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
