@@ -65,7 +65,12 @@ final class RefinementViewModel: ObservableObject {
 
     var canForge: Bool {
         guard preview != nil, !isForging else { return false }
-        // Need sacrifice or copy scroll
+        // Need sacrifice OR copy scroll AND RefineMaster gate satisfied.
+        // Backend reject (RefineMaster eksik) önceden synthetic forgeResult
+        // ile fail-animation tetikliyordu (commit cb91815 öncesi); artık
+        // butonu disable edip user'a "RefineMaster +N required" hint'i UI
+        // tarafında veriyoruz.
+        guard refineMasterSufficient || isRefineMasterExempt else { return false }
         if useCopyScroll {
             return copyScrollCount > 0
         }
@@ -90,21 +95,17 @@ final class RefinementViewModel: ObservableObject {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
         isLoading = true
 
+        // Backend GET /refinement/refinable-items (commit cb91815 + this fix)
+        // ITEM_BLUEPRINTS'te olan ve quantity > 0 olan itemleri döner. Fallback
+        // (tüm user items) artık YOK — eski davranış Gold/Scroll/Master dahil
+        // tüm itemleri picker'a sokuyordu, user "refineable degil" deyip
+        // submit ediyordu.
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token -> AnyPublisher<[UserItem], Error> in
-                // Try refinement endpoint first, fallback to user items
+            .flatMap { token in
                 RefinementService.shared.getRefinableItems(userId: userId, bearerToken: token)
                     .map { $0.data }
                     .mapError { $0 as Error }
-                    .catch { _ -> AnyPublisher<[UserItem], Error> in
-                        // Fallback: load all user items
-                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
-                            .map { $0.data }
-                            .mapError { $0 as Error }
-                            .eraseToAnyPublisher()
-                    }
-                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -130,6 +131,7 @@ final class RefinementViewModel: ObservableObject {
         loadPreview(userItemId: item.id)
         loadSacrificeCandidates(userItemId: item.id)
         loadScrollInventory()
+        loadRefineMasterCheck(userItemId: item.id)
     }
 
     private func loadPreview(userItemId: String) {
@@ -216,27 +218,16 @@ final class RefinementViewModel: ObservableObject {
     // MARK: - Load Sacrifice Candidates
 
     private func loadSacrificeCandidates(userItemId: String) {
-        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
-
+        // Backend GET /refinement/sacrifice-candidates/:userItemId
+        // Standard exact level / Paragon+ tier-floor veya same level —
+        // backend kuralında filtreler. Fallback artık YOK (eski iOS .catch
+        // brittle string match'le yanlış level'da sacrifice gösteriyordu).
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { [weak self] token -> AnyPublisher<[UserItem], Error> in
+            .flatMap { token in
                 RefinementService.shared.getSacrificeCandidates(userItemId: userItemId, bearerToken: token)
                     .map { $0.data }
                     .mapError { $0 as Error }
-                    .catch { _ -> AnyPublisher<[UserItem], Error> in
-                        // Fallback: same-type non-consumable items excluding the selected one
-                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
-                            .map { response in
-                                let selectedCode = self?.selectedItem?.itemCode
-                                return response.data.filter { item in
-                                    !item.consumable && item.itemCode == selectedCode && item.id != userItemId
-                                }
-                            }
-                            .mapError { $0 as Error }
-                            .eraseToAnyPublisher()
-                    }
-                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { _ in } receiveValue: { [weak self] items in
@@ -250,38 +241,42 @@ final class RefinementViewModel: ObservableObject {
     private func loadScrollInventory() {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
 
+        // Backend GET /refinement/scrolls — exact REFINEMENT_COPY_SCROLL +
+        // REFINEMENT_BOOST_SCROLL itemCode lookup. Eski iOS fallback "boost"/
+        // "copy" string match'iyle (örn. fictional item ismi "Boost Cape"
+        // yanlış sayılır) brittle idi — kaldırıldı.
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token -> AnyPublisher<ScrollInventoryResponse, Error> in
+            .flatMap { token in
                 RefinementService.shared.getScrollInventory(userId: userId, bearerToken: token)
                     .mapError { $0 as Error }
-                    .catch { _ -> AnyPublisher<ScrollInventoryResponse, Error> in
-                        // Fallback: count scroll items from user inventory (flexible matching)
-                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
-                            .map { response in
-                                let copyCount = response.data.filter { item in
-                                    let code = item.itemCode.lowercased()
-                                    let name = item.name.lowercased()
-                                    return (code.contains("copy") || name.contains("copy")) &&
-                                           (code.contains("scroll") || name.contains("scroll"))
-                                }.map(\.availableQuantity).reduce(0, +)
-                                let boostCount = response.data.filter { item in
-                                    let code = item.itemCode.lowercased()
-                                    let name = item.name.lowercased()
-                                    return (code.contains("boost") || name.contains("boost")) &&
-                                           (code.contains("scroll") || name.contains("scroll"))
-                                }.map(\.availableQuantity).reduce(0, +)
-                                return ScrollInventoryResponse(copyScrolls: copyCount, boostScrolls: boostCount)
-                            }
-                            .mapError { $0 as Error }
-                            .eraseToAnyPublisher()
-                    }
-                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { _ in } receiveValue: { [weak self] response in
                 self?.copyScrollCount = response.copyScrolls
                 self?.boostScrollCount = response.boostScrolls
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Backend GET /refinement/refine-master-check/:userItemId
+    /// Pre-submit gate: user'ın RefineMaster level'ı target.level >=
+    /// olmalı. canForge bu check'e bağlı — Forge butonu eksiklik varsa
+    /// disable, "RefineMaster +N required" hint görünür.
+    private func loadRefineMasterCheck(userItemId: String) {
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                RefinementService.shared.getRefineMasterCheck(userItemId: userItemId, bearerToken: token)
+                    .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in } receiveValue: { [weak self] response in
+                guard let self else { return }
+                self.hasRefineMaster = response.hasRefineMaster
+                self.refineMasterLevel = response.refineMasterLevel
+                self.refineMasterRequired = response.requiredLevel
+                self.refineMasterSufficient = response.sufficient
             }
             .store(in: &cancellables)
     }
