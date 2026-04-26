@@ -17,13 +17,11 @@ final class StatisticsViewModel: ObservableObject {
     /// (mergefall / minerift / fightarena) re-enable'da `false` yapılır.
     private static let showLaunchOnlyTitles = true
 
-    let availableTitles: [String] = {
-        if Self.showLaunchOnlyTitles {
-            return ["lfa"]
-        } else {
-            return ["lfa", "mergefall", "minerift", "fightarena", "market"]
-        }
-    }()
+    /// Stored property initializer'da `Self.X` referans alamaz (covariant
+    /// Self error); type name explicit verilir.
+    let availableTitles: [String] = StatisticsViewModel.showLaunchOnlyTitles
+        ? ["lfa"]
+        : ["lfa", "mergefall", "minerift", "fightarena", "market"]
 
     private var cancellables = Set<AnyCancellable>()
 
