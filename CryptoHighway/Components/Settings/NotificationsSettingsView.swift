@@ -136,12 +136,25 @@ extension NotificationsSettingsView {
                         get: { streakRemindersEnabled },
                         set: { newValue in
                             streakRemindersEnabled = newValue
-                            if !newValue {
+                            if newValue {
+                                // Toggling ON: if the user has an active
+                                // streak from a recent chain (LFAOmegatsuResultHost
+                                // persists ts + streak in UserDefaults), schedule
+                                // for the REMAINING time so the user doesn't
+                                // have to wait for the next Omegatsu before the
+                                // reminder kicks in.
+                                let lastTs = UserDefaults.standard.double(forKey: "lfaLastChainTs")
+                                let lastStreak = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
+                                if lastTs > 0, lastStreak > 0 {
+                                    let elapsed = Date().timeIntervalSince1970 - lastTs
+                                    let remaining = 22.0 * 60 * 60 - elapsed
+                                    if remaining > 60 {
+                                        LFAStreakReminderScheduler.schedule(afterSeconds: remaining)
+                                    }
+                                }
+                            } else {
                                 LFAStreakReminderScheduler.cancel()
                             }
-                            // Toggling on does not re-schedule retroactively;
-                            // the next successful Omegatsu reschedules from
-                            // the LFAOmegatsuResultHost hook.
                         }
                     )
                 )
