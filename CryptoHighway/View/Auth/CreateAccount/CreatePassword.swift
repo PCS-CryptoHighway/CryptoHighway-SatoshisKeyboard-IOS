@@ -44,7 +44,7 @@ struct CreatePassword: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: "Şifrenizi belirleyin") {
+                Arrow_Header(title: NSLocalizedString("Set your password", comment: "")) {
                     router.pop()
                 }
 

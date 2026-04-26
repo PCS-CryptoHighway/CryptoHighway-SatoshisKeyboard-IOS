@@ -135,26 +135,26 @@ struct AccountInfo: View {
             )
             .environmentObject(avatarVM)
         }
-        // Email/şifre reauth alert'i
-        .alert("Güvenlik Doğrulaması", isPresented: Binding(
+        // Email/password reauth alert
+        .alert("Security Verification", isPresented: Binding(
             get: { userVM.showReauthAlert && userVM.reauthProviderIDs.contains("password") },
             set: { if !$0 { userVM.showReauthAlert = false } }
         )) {
-            SecureField("Şifrenizi giriniz", text: $reauthPassword)
+            SecureField("Enter your password", text: $reauthPassword)
 
-            Button("İptal", role: .cancel) {
+            Button("Cancel", role: .cancel) {
                 userVM.isDeleteAuthUserLoading = false
                 reauthPassword = ""
             }
 
-            Button("Onayla ve Sil", role: .destructive) {
+            Button("Confirm and Delete", role: .destructive) {
                 userVM.confirmReauthAndDelete(password: reauthPassword) {
                     SessionManager.shared.signOut()
                 }
                 reauthPassword = ""
             }
         } message: {
-            Text("Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.")
+            Text("To permanently delete your account, please re-authenticate by entering your password.")
         }
         // Apple / Google reauth sheet'i
         .sheet(isPresented: Binding(
@@ -177,13 +177,13 @@ struct AccountInfo: View {
             )
         }
         .alert(
-            "Hata",
+            "Error",
             isPresented: Binding<Bool>(
                 get: { userVM.reauthError != nil },
                 set: { _ in userVM.reauthError = nil }
             )
         ) {
-            Button("Tamam", role: .cancel) {}
+            Button("OK", role: .cancel) {}
         } message: {
             Text(userVM.reauthError ?? "")
         }

@@ -28,11 +28,11 @@ struct CreateAccount: View {
                     .ignoresSafeArea()
 
                 VStack(spacing: 0) {
-                    Arrow_Header(title: "Yeni hesap oluşturun"){
+                    Arrow_Header(title: NSLocalizedString("Create a new account", comment: "")){
                         router.pop()
                     }
-                    
-                    Text("CryptoHighway'de yeni hesabınızı oluşturun.")
+
+                    Text(LocalizedStringKey("Create your CryptoHighway account."))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(16))

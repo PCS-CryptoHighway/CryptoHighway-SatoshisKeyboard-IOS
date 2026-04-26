@@ -76,11 +76,11 @@ extension SignIn {
 
     @ViewBuilder
     private var titleSection: some View {
-        Arrow_Header(title: "Hesabınıza giriş yapın") {
+        Arrow_Header(title: NSLocalizedString("Sign in to your account", comment: "")) {
             router.pop()
         }
 
-        Text("CryptoHighway hesabınıza giriş yapın.")
+        Text(LocalizedStringKey("Sign in to your CryptoHighway account."))
             .foregroundStyle(.colorTextDark.opacity(0.4))
             .font(.inter(normalize(13), weight: .medium))
             .padding(.top, normalizeHeight(16))

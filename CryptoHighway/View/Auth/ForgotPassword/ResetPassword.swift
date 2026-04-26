@@ -37,7 +37,7 @@ struct ResetPassword: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: "Yeni şifrenizi belirleyin") {
+                Arrow_Header(title: NSLocalizedString("Set a new password", comment: "")) {
                     router.pop()
                 }
 
