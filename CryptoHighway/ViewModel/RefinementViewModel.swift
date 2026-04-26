@@ -335,19 +335,26 @@ final class RefinementViewModel: ObservableObject {
                 guard let self else { return }
                 self.isForging = false
                 if case .failure(let error) = completion {
+                    // Pre-flight reject (HTTP 4xx — insufficient gold,
+                    // RefineMaster missing, sacrifice not eligible, etc.).
+                    // ESKİ DAVRANIŞ: synthetic `forgeResult` with success=false
+                    // → user "GUARANTEED 100%" gördüğü halde fail animation
+                    // izliyordu (user complaint: "%100 yazdigi halde fail").
+                    // Yeni davranış: forgeResult'ı sentetik doldurMA → fail
+                    // animation tetiklenmez; errorMessage set + toast ile
+                    // pre-flight reject'in gerçek sebebi user'a iletilir.
                     let appError = ErrorMapper.toAppError(error)
-                    self.errorMessage = self.mapRefinementError(appError)
-                    // Trigger fail animation
-                    self.forgeResult = RefinementResultResponse(
-                        success: false,
-                        newLevel: self.selectedItem?.level ?? 0,
-                        tier: self.selectedItem?.tierInfo.tier.rawValue ?? "STANDARD",
-                        displayLevel: 0,
-                        costPaid: RefinementCost(p1xAmount: 0, goldAmount: 0),
-                        message: self.errorMessage ?? "Failed",
-                        boostItemsUsed: 0,
-                        effectiveChance: 0,
-                        equalLevelBonus: false
+                    let mapped = self.mapRefinementError(appError)
+                    self.errorMessage = mapped
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": "Forge Unavailable",
+                            "message": mapped,
+                            "icon": "exclamationmark.triangle.fill",
+                            "color": "FF6467",
+                        ]
                     )
                 }
             } receiveValue: { [weak self] result in

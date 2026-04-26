@@ -229,81 +229,75 @@ struct QuantumForgeView: View {
                     .fill(.colorBlack.opacity(0.3))
             )
 
-            // Chance card
-            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text("SUCCESS RATE")
-                    .font(.inter(normalize(10), weight: .bold))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(1)
+            // Chance card — compact 4-row layout (Plan §35.2 + §26):
+            //   1) header label + bonus chips inline (right-aligned)
+            //   2) big effective % (focal point) + GUARANTEED / base hint
+            //   3) progress bar
+            //   4) single contextual footer (reachability OR compliance)
+            // Eski 7-row stacked layout küçük ekranlarda dağınık + GUARANTEED
+            // capsule overflow oluşturuyordu (user: "olcekleri gorsel olarak
+            // iyi degil"). Aynı bilgiyi daha net, daha kompakt veriyor.
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("SUCCESS RATE")
+                        .font(.inter(normalize(10), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .tracking(1)
 
-                HStack(spacing: 6) {
-                    Text("Base:")
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                    Text(String(format: "%.1f%%", preview.baseChance))
-                        .font(.inter(normalize(13), weight: .bold))
+                    Spacer()
+
+                    if vm.hasEqualLevelBonus {
+                        bonusChip("+50% Equal", color: Color(hex: "FFD700"))
+                    }
+                    if vm.boostScrollsUsed > 0 {
+                        bonusChip("+\(vm.boostScrollsUsed * 5)% Boost", color: Color(hex: "60A5FA"))
+                    }
+                }
+
+                // Row 2 — big effective % + GUARANTEED inline (or "Base X%" hint)
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(8)) {
+                    Text(String(format: "%.0f%%", vm.effectiveChance))
+                        .font(.inter(normalize(28), weight: .black))
                         .foregroundStyle(.colorTextDark)
-                }
-
-                if vm.hasEqualLevelBonus {
-                    Text("+50% BONUS!")
-                        .font(.inter(normalize(11), weight: .black))
-                        .foregroundStyle(Color(hex: "FFD700"))
-                }
-
-                if vm.boostScrollsUsed > 0 {
-                    Text("Boost: +\(vm.boostScrollsUsed * 5)%")
-                        .font(.inter(normalize(11), weight: .bold))
-                        .foregroundStyle(Color(hex: "60A5FA"))
-                }
-
-                // Chance bar
-                chanceProgressBar
-
-                // Effective total + GUARANTEED badge (Plan §35.2 — Apple
-                // gambling defense: player sees the deterministic 100% path
-                // before committing resources).
-                HStack(spacing: 6) {
-                    Text("Effective:")
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                    Text(String(format: "%.1f%%", vm.effectiveChance))
-                        .font(.inter(normalize(13), weight: .black))
-                        .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
 
                     if vm.effectiveChance >= 100 {
-                        Text("GUARANTEED")
-                            .font(.inter(normalize(10), weight: .black))
-                            .foregroundStyle(.colorBackgroundDark)
-                            .padding(.horizontal, normalizeWidth(8))
-                            .padding(.vertical, normalizeHeight(2))
-                            .background(
-                                Capsule().fill(Color(hex: "2DD4A8"))
-                            )
-                            .tracking(1.2)
+                        HStack(spacing: 3) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: normalize(11), weight: .bold))
+                            Text("GUARANTEED")
+                                .font(.inter(normalize(10), weight: .black))
+                                .tracking(1)
+                        }
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    } else {
+                        Text(String(format: "Base %.0f%%", preview.baseChance))
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
                     }
 
                     Spacer()
                 }
-                .padding(.top, normalizeHeight(2))
 
-                // Hint when not yet guaranteed but reachable via more
-                // resources. Encourages informed-consent path.
+                // Row 3 — progress bar
+                chanceProgressBar
+
+                // Row 4 — single contextual footer.
+                // Not-yet-100% AND reachable: "add equal sac + 5 boost".
+                // Otherwise: compliance footnote (gambling defense).
                 if vm.effectiveChance < 100,
                    preview.baseChance + 75 >= 100 {
-                    Text("Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed")
+                    Text("Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color(hex: "2DD4A8").opacity(0.85))
-                        .multilineTextAlignment(.leading)
+                        .fixedSize(horizontal: false, vertical: true)
+                } else {
+                    Text("Outcome is deterministic when the 100% conditions are met.")
+                        .font(.inter(normalize(9), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
                         .fixedSize(horizontal: false, vertical: true)
                 }
-
-                Text("Outcome is deterministic when the 100% conditions are met.")
-                    .font(.inter(normalize(9), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .multilineTextAlignment(.leading)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .padding(.top, normalizeHeight(2))
             }
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -312,6 +306,21 @@ struct QuantumForgeView: View {
                     .fill(.colorBlack.opacity(0.3))
             )
         }
+    }
+
+    /// Inline rate-bonus chip — tracks the brand chip pattern used
+    /// elsewhere (LFA chain hints, App Store metadata "Best value" etc.).
+    private func bonusChip(_ text: String, color: Color) -> some View {
+        Text(text)
+            .font(.inter(normalize(9), weight: .black))
+            .foregroundStyle(color)
+            .padding(.horizontal, normalizeWidth(6))
+            .padding(.vertical, normalizeHeight(2))
+            .background(
+                Capsule()
+                    .fill(color.opacity(0.12))
+            )
+            .tracking(0.8)
     }
 
     private var chanceProgressBar: some View {
