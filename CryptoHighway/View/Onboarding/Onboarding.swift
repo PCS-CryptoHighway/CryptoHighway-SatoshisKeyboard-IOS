@@ -10,7 +10,11 @@ import SwiftUI
 struct Onboarding: View {
     var firstTitle: String = "Welcome to"
     var secondTitle: String = "CryptoHighway"
-    var description: String = "Ready to test your strategy skills?"
+    // Plan §32 — App Store positioning: "Train focus. Forge streaks."
+    // Eski varsayılan ("Ready to test your strategy skills?") trading
+    // brand'ine bağlıydı; LFA-only launch için focus-training tagline'ına
+    // çevrildi.
+    var description: String = "Train your focus. Build your streak."
     var buttonTitle: String = "Get Started"
     var onFinished: () -> Void = { }
     var body: some View {
