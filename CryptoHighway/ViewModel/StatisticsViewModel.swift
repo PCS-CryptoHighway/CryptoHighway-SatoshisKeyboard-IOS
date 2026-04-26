@@ -12,7 +12,18 @@ final class StatisticsViewModel: ObservableObject {
     @Published var errorMessage: String? = nil
     @Published var selectedTitle: String = "lfa"
 
-    let availableTitles = ["lfa", "mergefall", "minerift", "fightarena", "market"]
+    /// LFA-only launch'ta sadece dolu olan oyun-stat title'ları gösterilir.
+    /// Plan §16 post-launch açılan trading-pair (market) ve fun-games
+    /// (mergefall / minerift / fightarena) re-enable'da `false` yapılır.
+    private static let showLaunchOnlyTitles = true
+
+    let availableTitles: [String] = {
+        if Self.showLaunchOnlyTitles {
+            return ["lfa"]
+        } else {
+            return ["lfa", "mergefall", "minerift", "fightarena", "market"]
+        }
+    }()
 
     private var cancellables = Set<AnyCancellable>()
 
@@ -54,7 +65,7 @@ final class StatisticsViewModel: ObservableObject {
 
     func displayName(for title: String) -> String {
         switch title {
-        case "lfa": return "LFA"
+        case "lfa": return "Laser Focus Again"
         case "mergefall": return "MergeFall"
         case "minerift": return "MineRift"
         case "fightarena": return "Fight Arena"
