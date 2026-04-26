@@ -337,3 +337,19 @@
 "Account" = "Hesap";
 "Items" = "Eşyalar";
 "Purchase" = "Ödeme";
+
+//Auth Flow (commit e6d16b1)
+"Sign in to your account" = "Hesabınıza giriş yapın";
+"Sign in to your CryptoHighway account." = "CryptoHighway hesabınıza giriş yapın.";
+"Create your CryptoHighway account." = "CryptoHighway'de yeni hesabınızı oluşturun.";
+"Set your password" = "Şifrenizi belirleyin";
+"Set a new password" = "Yeni şifrenizi belirleyin";
+
+//Account Re-auth Alert
+"Security Verification" = "Güvenlik Doğrulaması";
+"Enter your password" = "Şifrenizi giriniz";
+"Confirm and Delete" = "Onayla ve Sil";
+"To permanently delete your account, please re-authenticate by entering your password." = "Hesabınızı kalıcı olarak silmek için lütfen şifrenizi tekrar girerek kimliğinizi doğrulayınız.";
+
+//Onboarding tagline (commit 4c6ea54)
+"Train your focus. Build your streak." = "Odağını eğit. Streak'ini bas.";
