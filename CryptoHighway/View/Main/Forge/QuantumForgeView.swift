@@ -615,11 +615,37 @@ struct QuantumForgeView: View {
                 .padding(.bottom, normalizeHeight(12))
 
             if vm.refinableItems.isEmpty && !vm.isLoading {
-                Spacer()
-                Text("No refinable items")
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                Spacer()
+                // Backend ITEM_BLUEPRINTS sadece master + utility item'larını
+                // refineable kabul ediyor (cosmetic ITM_xxx'ler refineable
+                // değil). User'a NEDEN boş gözüktüğünü ve nasıl reach
+                // edeceğini açıkla.
+                VStack(spacing: normalizeHeight(12)) {
+                    Spacer()
+
+                    Image(systemName: "wand.and.stars")
+                        .font(.system(size: normalize(36), weight: .light))
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+
+                    Text("No refinable items yet")
+                        .font(.inter(normalize(15), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.75))
+
+                    Text("Only Master items can be forged: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, normalizeWidth(28))
+
+                    Text("Earn them via Omegatsu drops or subscription rewards.")
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, normalizeWidth(32))
+
+                    Spacer()
+                }
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {

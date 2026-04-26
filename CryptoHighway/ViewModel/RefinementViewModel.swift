@@ -91,21 +91,48 @@ final class RefinementViewModel: ObservableObject {
 
     // MARK: - Load Refinable Items
 
+    /// Refineable item codes — mirrors backend ITEM_BLUEPRINTS keys
+    /// (`refinement.service.ts` step 1 reject if itemCode not here).
+    /// Hardcoded so the iOS client can filter correctly even when the
+    /// new `/refinement/refinable-items` backend endpoint is not yet
+    /// deployed (deploy lag fallback). Update both files together when
+    /// the blueprint set changes.
+    private static let refinableItemCodes: Set<String> = [
+        "ULTIMATE_MASTER",
+        "APS_MASTER",
+        "OMEGATSU_MASTER",
+        "FIRE_MASTER",
+        "ATACK_MASTER",
+        "REFINE_MASTER",
+        "KEYBOARD",
+    ]
+
     func loadRefinableItems() {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
         isLoading = true
 
-        // Backend GET /refinement/refinable-items (commit cb91815 + this fix)
-        // ITEM_BLUEPRINTS'te olan ve quantity > 0 olan itemleri döner. Fallback
-        // (tüm user items) artık YOK — eski davranış Gold/Scroll/Master dahil
-        // tüm itemleri picker'a sokuyordu, user "refineable degil" deyip
-        // submit ediyordu.
+        // Try backend GET /refinement/refinable-items; on any failure fall
+        // back to the user's full inventory filtered by the hardcoded
+        // refinableItemCodes set so the page works even before the new
+        // endpoint is deployed.
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
+            .flatMap { token -> AnyPublisher<[UserItem], Error> in
                 RefinementService.shared.getRefinableItems(userId: userId, bearerToken: token)
                     .map { $0.data }
                     .mapError { $0 as Error }
+                    .catch { _ -> AnyPublisher<[UserItem], Error> in
+                        UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
+                            .map { response in
+                                response.data.filter { item in
+                                    Self.refinableItemCodes.contains(item.itemCode)
+                                    && item.availableQuantity > 0
+                                }
+                            }
+                            .mapError { $0 as Error }
+                            .eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
