@@ -21,7 +21,7 @@ struct LFAEquipmentSection: View {
             // Slot 1: LFA — tıklanabilir
             badgeSlotCard(
                 slot: 1,
-                name: "LFA",
+                name: "Laser Focus Again",
                 icon: "scope",
                 badgeSlot: lfaVM.badgeSlot(forSlot: 1),
                 onTap: { router.pushLFACoreSettings() }
@@ -100,6 +100,23 @@ struct LFAEquipmentSection: View {
                         .foregroundStyle(
                             isComplete ? Color(hex: frameColor) : .colorTextDark.opacity(0.3)
                         )
+
+                    // Soon badge for disabled (post-launch) slots so users
+                    // understand why the slot isn't tappable instead of
+                    // facing a silent dead-end.
+                    if onTap == nil {
+                        Text("Soon")
+                            .font(.dmSans(normalize(7), weight: .black))
+                            .foregroundStyle(.colorBackgroundDark)
+                            .padding(.horizontal, normalizeWidth(4))
+                            .padding(.vertical, 1)
+                            .background(
+                                Capsule()
+                                    .fill(Color(hex: "2DD4A8").opacity(0.85))
+                            )
+                            .tracking(0.5)
+                            .offset(x: normalizeWidth(14), y: -normalizeHeight(14))
+                    }
                 }
 
                 // Name
