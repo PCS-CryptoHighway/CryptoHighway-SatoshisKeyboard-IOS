@@ -567,40 +567,82 @@ struct QuantumForgeView: View {
 
     // MARK: - Forge Button
 
-    private var forgeButton: some View {
-        Button {
-            vm.forge()
-        } label: {
-            HStack(spacing: normalizeWidth(8)) {
-                if vm.isForging {
-                    ProgressView()
-                        .tint(.white)
-                } else {
-                    Image(systemName: "flame.fill")
-                    Text("QUANTUM FORGE")
-                }
+    /// User-facing reason the Forge button is disabled. Returns nil when
+    /// the button is enabled (canForge=true) so we don't render a hint.
+    private var disabledReason: String? {
+        guard !vm.canForge else { return nil }
+        if vm.isForging { return nil }
+        guard vm.selectedItem != nil else { return "Select an item to forge" }
+        if !vm.refineMasterSufficient && !vm.isRefineMasterExempt {
+            if vm.hasRefineMaster {
+                return "RefineMaster +\(vm.refineMasterRequired) required (yours +\(vm.refineMasterLevel))"
+            } else {
+                return "RefineMaster +\(vm.refineMasterRequired) required — earn one from drops"
             }
-            .font(.inter(normalize(18), weight: .black))
-            .foregroundStyle(.white)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(16))
-            .background(
-                Group {
-                    if vm.canForge {
-                        LinearGradient(
-                            colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+        }
+        if vm.useCopyScroll {
+            return vm.copyScrollCount == 0
+                ? "Out of Copy Scrolls"
+                : "Copy Scroll ready — tap Forge"
+        }
+        if vm.selectedSacrifice == nil {
+            return "Pick a sacrifice item or toggle Copy Scroll"
+        }
+        return nil
+    }
+
+    private var forgeButton: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            Button {
+                vm.forge()
+            } label: {
+                HStack(spacing: normalizeWidth(8)) {
+                    if vm.isForging {
+                        ProgressView()
+                            .tint(.white)
                     } else {
-                        Color.gray.opacity(0.3)
+                        Image(systemName: "flame.fill")
+                        Text("QUANTUM FORGE")
                     }
                 }
-            )
-            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-            .shadow(color: vm.canForge ? Color(hex: "F97316").opacity(0.4) : .clear, radius: 12)
+                .font(.inter(normalize(18), weight: .black))
+                .foregroundStyle(.white)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(16))
+                .background(
+                    Group {
+                        if vm.canForge {
+                            LinearGradient(
+                                colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        } else {
+                            Color.gray.opacity(0.3)
+                        }
+                    }
+                )
+                .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+                .shadow(color: vm.canForge ? Color(hex: "F97316").opacity(0.4) : .clear, radius: 12)
+            }
+            .disabled(!vm.canForge)
+
+            // Disabled-reason hint — explains WHY the button is disabled
+            // so the player isn't left guessing (RefineMaster missing,
+            // sacrifice not picked, etc.).
+            if let reason = disabledReason {
+                HStack(spacing: 4) {
+                    Image(systemName: "exclamationmark.circle.fill")
+                        .font(.system(size: normalize(10), weight: .semibold))
+                    Text(reason)
+                        .font(.inter(normalize(11), weight: .semibold))
+                }
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .padding(.horizontal, normalizeWidth(10))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            }
         }
-        .disabled(!vm.canForge)
         .padding(.top, normalizeHeight(8))
     }
 
