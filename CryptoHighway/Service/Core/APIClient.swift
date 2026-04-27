@@ -137,7 +137,50 @@ final class APIClient {
             }
         }
 
-        return session.dataTaskPublisher(for: req)
+        // Plan §40 — Backend hıçkırığı (transient timeout / 5xx) durumunda
+        // tek defa otomatik retry. Sadece GET için (idempotent); mutating
+        // method'lar (POST/PUT/PATCH/DELETE) double-action yapmasın diye
+        // retry edilmez. 800ms gecikmeyle 1 retry — kullanıcı bekleme
+        // hissi kabul edilebilir, transient %5-10 timeout'u absorbe eder.
+        let isIdempotent = endpoint.method == .GET
+        let basePublisher = APIClient.execute(
+            session: self.session,
+            request: req,
+            responseType: ResponseBody.self,
+        )
+
+        let pipeline: AnyPublisher<ResponseBody, APIError> = isIdempotent
+            ? basePublisher
+                .catch { error -> AnyPublisher<ResponseBody, APIError> in
+                    guard APIClient.isRetriableTransient(error) else {
+                        return Fail(error: error).eraseToAnyPublisher()
+                    }
+                    return Just(())
+                        .setFailureType(to: APIError.self)
+                        .delay(for: .milliseconds(800), scheduler: DispatchQueue.global())
+                        .flatMap { _ in
+                            APIClient.execute(
+                                session: self.session,
+                                request: req,
+                                responseType: ResponseBody.self,
+                            )
+                        }
+                        .eraseToAnyPublisher()
+                }
+                .eraseToAnyPublisher()
+            : basePublisher
+
+        return pipeline
+    }
+
+    /// Tek bir HTTP request → response → decode pipeline. send() içinden
+    /// hem ilk attempt hem retry attempt için reuse edilir.
+    private static func execute<ResponseBody: Decodable>(
+        session: URLSession,
+        request: URLRequest,
+        responseType: ResponseBody.Type,
+    ) -> AnyPublisher<ResponseBody, APIError> {
+        session.dataTaskPublisher(for: request)
             .mapError { APIError.network($0) }
             .tryMap { output -> Data in
                 guard let http = output.response as? HTTPURLResponse else {
@@ -164,5 +207,21 @@ final class APIClient {
                 return .unknown(error)
             }
             .eraseToAnyPublisher()
+    }
+
+    /// Retriable transient: yalnız network timeout veya 5xx server hatası.
+    /// 4xx (auth, validation, not-found) retry edilmez — semantik hatadır.
+    /// Decoding hatası retry edilmez — payload deterministically bozuk.
+    private static func isRetriableTransient(_ error: APIError) -> Bool {
+        switch error {
+        case .network(let urlErr):
+            return urlErr.code == .timedOut
+                || urlErr.code == .networkConnectionLost
+                || urlErr.code == .cannotConnectToHost
+        case .server(let status, _):
+            return (500..<600).contains(status)
+        default:
+            return false
+        }
     }
 }

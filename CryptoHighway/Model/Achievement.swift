@@ -1,0 +1,58 @@
+//
+//  Achievement.swift
+//  CryptoHighway
+//
+//  Client-side achievement system. No backend migration required —
+//  computed from existing UserViewModel + SignalViewModel state. When a
+//  user crosses a threshold the badge unlocks; first-unlock toast fires
+//  via @AppStorage flag.
+//
+//  Plan §29 retention loop polish + user request: "achivements rozets
+//  cerceveler oyun animasyonlari".
+//
+
+import SwiftUI
+
+enum AchievementCategory: String, CaseIterable, Identifiable {
+    case combat   = "Combat"
+    case streak   = "Streak"
+    case forge    = "Forge"
+    case wealth   = "Wealth"
+    case collector = "Collector"
+
+    var id: String { rawValue }
+    var color: String {
+        switch self {
+        case .combat:    return "EF4444"
+        case .streak:    return "F97316"
+        case .forge:     return "FFD700"
+        case .wealth:    return "2DD4A8"
+        case .collector: return "8B5CF6"
+        }
+    }
+    var icon: String {
+        switch self {
+        case .combat:    return "scope"
+        case .streak:    return "flame.fill"
+        case .forge:     return "sparkles"
+        case .wealth:    return "diamond.fill"
+        case .collector: return "shippingbox.fill"
+        }
+    }
+}
+
+struct Achievement: Identifiable, Equatable {
+    let id: String
+    let title: String
+    let description: String
+    let category: AchievementCategory
+    let icon: String
+    let threshold: Int
+    let progress: Int
+    let unlocked: Bool
+
+    var progressPercentage: Double {
+        guard threshold > 0 else { return unlocked ? 1.0 : 0.0 }
+        return min(Double(progress) / Double(threshold), 1.0)
+    }
+}

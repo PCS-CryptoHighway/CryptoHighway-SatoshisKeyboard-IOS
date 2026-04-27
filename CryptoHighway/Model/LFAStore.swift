@@ -17,8 +17,8 @@ enum LFAComboPhase {
 @MainActor
 class LFAStore: ObservableObject {
     // --- BACKEND STATE (from WebSocket lfa:state_update) ---
+    // Hot path: tek @Published = tek willChange/tap. Combo türevleri computed.
     @Published var rawCombo: String = "0"
-    @Published var displayCombo: String = "0"
     @Published var rawScore: String = "0"
     @Published var displayScore: String = "0"
     @Published var isOmegatsuActive: Bool = false
@@ -36,11 +36,17 @@ class LFAStore: ObservableObject {
     // --- VISUAL STATES (client-only) ---
     @Published var items: [LFAGameItem] = []
     @Published var slashTrigger: Int = 0
-    @Published var comboPhase: LFAComboPhase = .idle
     @Published var isOverlayVisible: Bool = false
 
-    // --- OPTIMISTIC COMBO (client-side prediction) ---
-    private var localCombo: Int = 0
+    // --- COMPUTED (derived from rawCombo; tap başına 3 ek emission'ı kesen anahtar) ---
+    var localCombo: Int { Int(rawCombo) ?? 0 }
+    var displayCombo: String { formatCombo(localCombo) }
+    var comboPhase: LFAComboPhase {
+        let n = localCombo
+        return n == 0 ? .idle : (n == 1 ? .firstTap : .again)
+    }
+
+    // --- OPTIMISTIC TIMING (private, non-published) ---
     private var lastServerComboTime: Date = .distantPast
 
     // --- CHAIN STATE (1.9s windows for Ultimate → Omegatsu) ---
@@ -78,21 +84,16 @@ class LFAStore: ObservableObject {
                 let timeSinceLastServer = Date().timeIntervalSince(self.lastServerComboTime)
                 let isStale = serverCombo < self.localCombo && serverCombo > 0 && timeSinceLastServer < 0.5
 
-                if !isStale {
+                // Server-authoritative alanları sadece değişmişse yaz (no-op willChange'leri keser).
+                if !isStale && state.rawCombo != self.rawCombo {
                     self.rawCombo = state.rawCombo
-                    self.displayCombo = state.displayCombo
-                    self.localCombo = serverCombo
                     self.lastServerComboTime = Date()
                 }
 
-                // Score, omegatsu vs. her zaman güncelle
-                self.rawScore = state.rawScore
-                self.displayScore = state.displayScore
-                self.isOmegatsuActive = state.isOmegatsuActive
-                self.isOmegatsuTriggered = state.isOmegatsuTriggered
-
-                let comboForPhase = isStale ? self.localCombo : serverCombo
-                self.comboPhase = comboForPhase == 0 ? .idle : (comboForPhase == 1 ? .firstTap : .again)
+                if state.rawScore != self.rawScore { self.rawScore = state.rawScore }
+                if state.displayScore != self.displayScore { self.displayScore = state.displayScore }
+                if state.isOmegatsuActive != self.isOmegatsuActive { self.isOmegatsuActive = state.isOmegatsuActive }
+                if state.isOmegatsuTriggered != self.isOmegatsuTriggered { self.isOmegatsuTriggered = state.isOmegatsuTriggered }
 
                 if state.p1xEarned != "0" {
                     self.lastP1xEarned = state.p1xEarned
@@ -137,21 +138,16 @@ class LFAStore: ObservableObject {
     }
 
     /// Tap → Normal (+1 combo). Opens 1.9s Ultimate window.
+    /// Tek @Published yazımı — displayCombo/comboPhase/localCombo bu satırdan türüyor.
     func sendNormal() {
-        localCombo += 1
-        displayCombo = formatCombo(localCombo)
-        rawCombo = "\(localCombo)"
-        comboPhase = localCombo == 1 ? .firstTap : .again
+        rawCombo = "\(localCombo + 1)"
         sendRaw(.normal)
         openUltimateWindow()
     }
 
     /// Swipe → Dash (+3 combo). Opens 1.9s Ultimate window.
     func sendDash() {
-        localCombo += 3
-        displayCombo = formatCombo(localCombo)
-        rawCombo = "\(localCombo)"
-        comboPhase = .again
+        rawCombo = "\(localCombo + 3)"
         sendRaw(.dash)
         openUltimateWindow()
     }
@@ -200,8 +196,9 @@ class LFAStore: ObservableObject {
     // MARK: - Chain Windows (1.9s)
 
     private func openUltimateWindow() {
-        canUltimate = true
-        canOmegatsu = false
+        // Hızlı ardışık tap'te canUltimate zaten true; no-op willChange'i kes.
+        if !canUltimate { canUltimate = true }
+        if canOmegatsu { canOmegatsu = false }
         ultimateTimer?.cancel()
         omegatsuTimer?.cancel()
         let work = DispatchWorkItem { [weak self] in
@@ -212,7 +209,7 @@ class LFAStore: ObservableObject {
     }
 
     private func openOmegatsuWindow() {
-        canOmegatsu = true
+        if !canOmegatsu { canOmegatsu = true }
         omegatsuTimer?.cancel()
         let work = DispatchWorkItem { [weak self] in
             self?.canOmegatsu = false
@@ -226,9 +223,7 @@ class LFAStore: ObservableObject {
     /// Backend'den gelen fire stack sayısını güncelle (sadece görsel bilgi)
     /// Combo artırma backend'de yapılıyor (fire worker), client sadece gösteriyor
     private func updateFireStacks(_ stacks: Int) {
-        fireStacks = stacks
-        // Client combo artırmaz — Dumb Client prensibi
-        // Backend fire worker her 100ms'de combo artırıp lfa:state_update push ediyor
+        if stacks != fireStacks { fireStacks = stacks }
     }
 
     // MARK: - Equipment
@@ -251,15 +246,13 @@ class LFAStore: ObservableObject {
     // MARK: - Reset
 
     func resetGame() {
-        localCombo = 0
+        // rawCombo sıfırlanınca displayCombo/comboPhase/localCombo otomatik = 0/"0"/.idle
         rawCombo = "0"
-        displayCombo = "0"
         rawScore = "0"
         displayScore = "0"
         isOmegatsuActive = false
         isOmegatsuTriggered = false
         omegatsuResult = nil
-        comboPhase = .idle
         isOverlayVisible = false
         canUltimate = false
         canOmegatsu = false

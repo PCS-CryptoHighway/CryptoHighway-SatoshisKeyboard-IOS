@@ -25,6 +25,29 @@ struct BidStoreItemRequest: Encodable {
     let bid: String
 }
 
+//MARK: Market Buy
+/// İki giriş yolu (en az biri zorunlu):
+///   A) Direct — itemCode + level (örn. "Buy 15 Boost Scrolls" entry)
+///   B) Reference — referenceStoreItemId (per-order tap UX, server resolve eder)
+struct MarketBuyRequest: Encodable {
+    let itemCode: String?
+    let level: Int?
+    let referenceStoreItemId: String?
+    let quantity: Int
+}
+
+struct MarketBuyResult: Decodable {
+    let filledQuantity: Int
+    let totalGoldSpent: String      // Decimal string
+    let orderCount: Int
+    let avgPrice: String            // Decimal string
+    let partial: Bool
+}
+
+struct MarketBuyResponse: Decodable {
+    let data: MarketBuyResult
+}
+
 //MARK: Bid Store Item Response
 struct BidStoreItemResponse: Decodable {
     let data: BidStoreItem
@@ -137,6 +160,34 @@ final class StoreItemsService {
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// MARKET-BUY: cascading fill — kullanıcı specific order seçmez.
+    /// Direct path: itemCode + level + quantity (referenceStoreItemId nil).
+    /// Reference path: referenceStoreItemId + quantity (itemCode/level nil — server resolve eder).
+    func marketBuyStoreItem(
+        itemCode: String? = nil,
+        level: Int? = nil,
+        referenceStoreItemId: String? = nil,
+        quantity: Int,
+        bearerToken: String
+    ) -> AnyPublisher<MarketBuyResponse, APIError> {
+        let endpoint = Endpoint(
+            path: "/store/items/market-buy",
+            method: .POST
+        )
+        let body = MarketBuyRequest(
+            itemCode: itemCode,
+            level: level,
+            referenceStoreItemId: referenceStoreItemId,
+            quantity: quantity
+        )
+
+        return client.send(
+            endpoint,
+            body: body,
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
         )
     }

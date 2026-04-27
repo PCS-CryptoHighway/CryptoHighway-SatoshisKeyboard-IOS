@@ -96,6 +96,47 @@ struct AccountInfo: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
 
+                // Apple Guideline 5.1.1(v) — in-app account deletion
+                // ZORUNLU (account create eden app). SwitchAccountSheet
+                // hem Logout hem Delete Account içeriyor; bu satır
+                // entry-point yokluğunu kapatır (kritik launch blocker).
+                Button {
+                    showAccountSwitch = true
+                } label: {
+                    HStack(spacing: normalizeWidth(12)) {
+                        Image(systemName: "rectangle.portrait.and.arrow.right")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(Color(hex: "EF4444"))
+                            .frame(width: normalizeWidth(28))
+
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Sign out / Delete account")
+                                .font(.dmSans(normalize(14), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            Text("End your session or permanently delete your account.")
+                                .font(.dmSans(normalize(11), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .lineLimit(2)
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+
+                        Spacer()
+
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: normalize(12), weight: .semibold))
+                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                    }
+                    .padding(normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorSurfaceDark2)
+                    )
+                }
+                .buttonStyle(.plain)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+
                 Spacer()
             }
         }
@@ -154,7 +195,7 @@ struct AccountInfo: View {
                 reauthPassword = ""
             }
         } message: {
-            Text("To permanently delete your account, please re-authenticate by entering your password.")
+            Text("Re-authenticate with your password to delete your account.")
         }
         // Apple / Google reauth sheet'i
         .sheet(isPresented: Binding(
@@ -187,6 +228,7 @@ struct AccountInfo: View {
         } message: {
             Text(userVM.reauthError ?? "")
         }
+        .pageTitle("Account")
     }
 }
 

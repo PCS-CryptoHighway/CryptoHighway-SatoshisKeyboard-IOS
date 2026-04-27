@@ -88,24 +88,31 @@ private struct EquityUpdateEnvelope: Decodable {
 }
 
 private struct EquityUpdatePayload: Decodable {
+    // Backend 2026-04 itibarıyla USD semantic'ini P1X'e çevirdi (ban-proofing).
+    // Field eşleştirme — domain modeli stable tutuyor:
+    //   balanceUsd        → balanceP1x
+    //   reservedUsd       → reservedP1x
+    //   marginUsd         → baseEnergy        (crafting için ayrılmış rezerv)
+    //   unrealizedPnlUsd  → pendingCraftP1x   (realize olmayan crafting ödülü)
+    //   projectedUsd      → projectedP1x
     let userId: String
-    let balanceUsd: String
-    let reservedUsd: String
-    let marginUsd: String
-    let unrealizedPnlUsd: String
-    let projectedUsd: String
+    let balanceP1x: String
+    let reservedP1x: String
+    let baseEnergy: String
+    let pendingCraftP1x: String
+    let projectedP1x: String
 
-    // String -> Decimal Dönüştürücü Helper
+    // String -> Decimal dönüştürücü. Domain tarafında alan adları aynı kalıyor
+    // (HeaderUPNL, Wallet, ScoreHeading gibi consumer'lar kırılmasın).
     func toDomain() -> EquityUpdate {
         let locale = Locale(identifier: "en_US_POSIX")
         return EquityUpdate(
             userId: userId,
-            balance: Decimal(string: balanceUsd, locale: locale) ?? .zero,
-            reserved: Decimal(string: reservedUsd, locale: locale) ?? .zero,
-            margin: Decimal(string: marginUsd, locale: locale) ?? .zero,
-            unrealizedPnl: Decimal(string: unrealizedPnlUsd, locale: locale)
-                ?? .zero,
-            projected: Decimal(string: projectedUsd, locale: locale) ?? .zero
+            balance: Decimal(string: balanceP1x, locale: locale) ?? .zero,
+            reserved: Decimal(string: reservedP1x, locale: locale) ?? .zero,
+            margin: Decimal(string: baseEnergy, locale: locale) ?? .zero,
+            unrealizedPnl: Decimal(string: pendingCraftP1x, locale: locale) ?? .zero,
+            projected: Decimal(string: projectedP1x, locale: locale) ?? .zero
         )
     }
 }
@@ -172,6 +179,14 @@ public struct LFAOmegatsuResult: Equatable {
     public let peakAPS: String
     public let dropTier: String
     public let drop: LFADropInfo?
+    /// Chain Complete sonrası streak günü (flagged user için nil).
+    public let currentStreak: Int?
+    /// Aktif streak boyunca chain sayısı (this chain dahil).
+    public let currentChainCount: Int?
+    /// O günün ilk chain'inde verilen P1X bonusu (string Decimal). "0" = no bonus.
+    public let dailyP1xReward: String?
+    /// Bu chain o UTC günün ilki miydi?
+    public let isFirstChainOfDay: Bool
 }
 
 private struct LFAOmegatsuResultEnvelope: Decodable {
@@ -185,6 +200,10 @@ private struct LFAOmegatsuResultPayload: Decodable {
     let peakAPS: String
     let dropTier: String
     let drop: LFADropPayload?
+    let currentStreak: Int?
+    let currentChainCount: Int?
+    let dailyP1xReward: String?
+    let isFirstChainOfDay: Bool?
 }
 
 private struct LFADropPayload: Decodable {
@@ -303,6 +322,15 @@ public final class RealTimeService: NSObject {
     // MARK: Public API
 
     public func connect() {
+        // Plan §60 PASS 16 — idempotent: zaten connected/connecting ise no-op.
+        // RealTimeTrackingModifier .onAppear + .onReceive(statePublisher) saniyede
+        // 2-3 connect() spam üretiyordu (Pro tab açıldıktan sonra). connectInternal
+        // SKIPPED kontrolü var ama print log spam'i + workQueue dispatch overhead'i
+        // önlemek için early-return.
+        let currentState = statePublisher.value
+        if currentState == .connected || isConnecting {
+            return
+        }
         print("🔵 WS connect() called")
         workQueue.async { [weak self] in
             guard let self else { return }
@@ -352,6 +380,14 @@ public final class RealTimeService: NSObject {
     public func subscribePnl(positionIds: [String]) {
         workQueue.async { [weak self] in
             guard let self else { return }
+            // Plan §60 PASS 16 — idempotent guard: aynı positionIds ile
+            // re-subscribe etme. RealTimeTrackingModifier .onReceive(statePublisher)
+            // + .onChange(positionIds) + .onAppear üçlüsü loglarda saniyede 2-3
+            // sendSubscribe spam üretiyordu (Pro tab açıldıktan sonra). Backend
+            // overload + battery drain riski. Set comparison ile dedupe.
+            let newSet = Set(positionIds)
+            let oldSet = Set(self.desiredPnlPositionIds)
+            guard newSet != oldSet else { return }
             self.desiredPnlPositionIds = positionIds
             self.sendSubscribe(
                 topics: [.pcs, .activeMissions],
@@ -378,6 +414,8 @@ public final class RealTimeService: NSObject {
     public func subscribeEquity() {
         workQueue.async { [weak self] in
             guard let self else { return }
+            // Plan §60 PASS 16 — idempotent: tek seferde subscribe yeterli.
+            guard !self.desiredEquity else { return }
             self.desiredEquity = true
             // Position ID gerekmez, sadece topic gönderiyoruz
             self.sendSubscribe(topics: [.pcs], positionIds: nil)
@@ -485,10 +523,14 @@ public final class RealTimeService: NSObject {
         if desiredEquity {
             sendSubscribe(topics: [.pcs], positionIds: nil)
         }
-        sendSubscribe(
-            topics: [.pcs, .activeMissions],
-            positionIds: desiredPnlPositionIds
-        )
+        // PnL subscription'ı yalnız gerçekten izlenen positionId varsa yap.
+        // LFA-only modda hiçbir view subscribePnl çağırmaz → bu blok atlanır.
+        if !desiredPnlPositionIds.isEmpty {
+            sendSubscribe(
+                topics: [.pcs, .activeMissions],
+                positionIds: desiredPnlPositionIds
+            )
+        }
     }
 
     private func sendSubscribe(topics: [Topic], positionIds: [String]?) {
@@ -632,7 +674,11 @@ public final class RealTimeService: NSObject {
                         displayScore: p.displayScore,
                         peakAPS: p.peakAPS,
                         dropTier: p.dropTier,
-                        drop: dropInfo
+                        drop: dropInfo,
+                        currentStreak: p.currentStreak,
+                        currentChainCount: p.currentChainCount,
+                        dailyP1xReward: p.dailyP1xReward,
+                        isFirstChainOfDay: p.isFirstChainOfDay ?? false
                     ))
                 } catch {
                     // lfa:omegatsu_result decode failed

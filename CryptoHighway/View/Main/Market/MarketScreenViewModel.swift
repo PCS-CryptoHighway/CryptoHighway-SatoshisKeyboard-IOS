@@ -130,8 +130,8 @@ class MarketScreenViewModel: ObservableObject {
         orderVM: OrderViewModel,
         onSuccess: @escaping () -> Void
     ) {
-        // UI State Hazırlığı
-        if side == "REINFORCE" {
+        // Plan §57 PASS 2 ROLLBACK backward-compat — eski REINFORCE + yeni SHORT
+        if side == "SHORT" || side == "REINFORCE" {
             attackType = .bear
         } else {
             attackType = .bull

@@ -25,7 +25,7 @@ struct AvatarSelection: View {
             Color.colorTabBar.ignoresSafeArea()
             VStack(spacing: 0) {
                 HStack {
-                    Arrow_Header(title: "Bir avatar seç") {
+                    Arrow_Header(title: "Pick an avatar") {
                         router.pop()
                     }
                     Spacer()
@@ -33,7 +33,7 @@ struct AvatarSelection: View {
                     Button {
                         router.pop()
                     } label: {
-                        Text("Atla")
+                        Text("Skip")
                             .font(.inter(normalize(13), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                     }

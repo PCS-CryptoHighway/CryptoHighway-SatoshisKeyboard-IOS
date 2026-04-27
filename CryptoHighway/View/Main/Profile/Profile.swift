@@ -42,6 +42,7 @@ struct Profile: View {
         }
         .listenToLiveEquity(using: userVM)
         .onAppear(perform: setupView)
+        .pageTitle("Profile")
     }
 }
 
@@ -183,6 +184,29 @@ extension Profile {
                 section: .none,
                 onTapAction: {
                     router.pushRewards()
+                }
+            )
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Achievements — milestone progress teaser. Tap → grid.
+            // Plan §29 retention loop: progress bar + count visible at glance.
+            AchievementsTeaserCard {
+                router.pushAchievements()
+            }
+            .padding(.top, normalizeHeight(12))
+
+            //MARK: Tutorials — centralized help hub. Plan §29 onboarding
+            // gap: dual entry-point (Profile hub + Side-Navigator) so the
+            // player always finds guides in one tap.
+            ProfileItem(
+                itemImageName: "Logo",
+                itemTitle: "Tutorials",
+                buttonVisible: false,
+                isExpandable: false,
+                isExpanded: $vm.tutorialsExpanded,
+                section: .none,
+                onTapAction: {
+                    router.pushTutorials()
                 }
             )
             .padding(.top, normalizeHeight(12))

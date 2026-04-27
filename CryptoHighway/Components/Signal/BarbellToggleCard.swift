@@ -24,7 +24,7 @@ struct BarbellToggleCard: View {
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text(isBarbellOn ? "You can risk 10% on CryptoMarket" : "You can't risk on CryptoMarket")
+                    Text(isBarbellOn ? "10% market risk active" : "Market risk disabled")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color(hex: "2DD4A8"))
                 }
@@ -90,7 +90,7 @@ struct BarbellToggleCard: View {
                 turnOff()
             }
         } message: {
-            Text("Turning off Barbell Strategy will automatically close all open positions. Continue?")
+            Text("Turning off Barbell will close all open positions. Continue?")
         }
     }
 

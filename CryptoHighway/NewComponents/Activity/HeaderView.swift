@@ -1,33 +1,44 @@
 //
-//  HeaderView.swift (Top-Navigator)
+//  HeaderView.swift — Top-Navigator (LEGACY WRAPPER)
 //  CryptoHighway
 //
 //  Created by Mahmut Özkan on 5.02.2026.
+//
+//  ⚠️ Bu struct artık eski avatar/gold/p1x layout'unu RENDER ETMEZ.
+//  29 callsite'de imza korunsun diye `HeaderView(avatarUrl:)` API'si kalıyor —
+//  ama içeriği `TopNavigatorBar`'a delegate ediyor (transform, not delete).
+//  avatarUrl parametresi backward-compat için kabul edilir, ignore edilir.
 //
 
 import SwiftUI
 
 struct HeaderView: View {
     @EnvironmentObject var router: MainFlowRouter
-    @EnvironmentObject var realTimeVM: RealTimeViewModel
-    @EnvironmentObject var userVM: UserViewModel
-    @EnvironmentObject var signalVM: SignalViewModel
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
 
     let avatarUrl: String
 
-    private var pnlColor: Color {
-        if realTimeVM.unrealizedPnl < 0 {
-            return .colorError
-        } else if realTimeVM.unrealizedPnl > 0 {
-            return .colorPrimary1
-        } else {
-            return .colorTextMutedDark2
-        }
-    }
+    // LFA-only launch flag'leri — legacy layout aktif değil; korunuyor (transform).
+    private let showUPNL = false
+    private let showStreakIndicator = false
 
     var body: some View {
+        // Plan §60 — Cut-fix: HeaderView mount eden 24 sayfada
+        // `.toolbar(.hidden, for: .navigationBar)` modifier eksikti →
+        // NavigationStack push'lanan sayfada system nav bar HeaderView'ın
+        // ÜSTÜNDE render ediliyor + status bar altında ~44pt yer kaplıyor
+        // → page title görsel olarak cut görünüyordu. Merkezi fix:
+        // wrapper'a koy, 24 sayfa otomatik düzelir. Modifier child'dan
+        // parent NavigationStack'e propagate olur.
+        TopNavigatorBar()
+            .toolbar(.hidden, for: .navigationBar)
+    }
+
+    // MARK: - LEGACY layout (no longer rendered, kept as latent reference)
+
+    @ViewBuilder
+    private var legacyContent: some View {
         HStack(spacing: 6) {
 
             // 1. Profile-Icon
@@ -41,56 +52,32 @@ struct HeaderView: View {
                 openSidebar()
             }
 
-            // 2. Gold-Count
-            HeaderCoin(
-                label: "GOLD",
-                value: userVM.goldItem.map { formatToShortNumber($0.availableQuantity) } ?? "-",
-                valueColor: .colorPrimary2
-            )
-            .onTapGesture {
-                hapticFeedback()
-                router.pushPurchase(tab: .gold)
-            }
+            // 2. Gold-Count — scoped userVM observer
+            HeaderGoldCoin()
 
             headerDivider
 
-            // 3. $-Count
-            HeaderCoin(
-                label: "$",
-                value: userVM.wallet.map { formatToShortNumber($0.usdBalance) } ?? "-",
-                valueColor: .colorTextDark
-            )
-            .onTapGesture {
-                hapticFeedback()
-                router.pushWallet()
-            }
+            // 3. P1X-Count — scoped userVM observer
+            HeaderP1XCoin()
 
             Spacer()
 
-            // 4. Online-Count (centered at 393/2)
-            HStack(spacing: 3) {
-                Circle()
-                    .fill(.brand)
-                    .frame(width: 6, height: 6)
-                Text("\(formatOnlineCount(realTimeVM.onlineCount))")
-                    .font(.dmSans(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark2)
-            }
-            .frame(width: normalizeWidth(40))
-            .onTapGesture {
-                hapticFeedback()
-                router.pushLeaderBoard(context: activeContext)
-            }
+            // 4. Online-Count (centered at 393/2) — scoped observation
+            HeaderOnlineCount()
+                .onTapGesture {
+                    hapticFeedback()
+                    router.pushLeaderBoard(context: activeContext)
+                }
 
             Spacer()
 
-            // 5. Streak(DailyQuest) — minimalist circle graph
-            StreakIndicator(
-                progress: signalVM.signalProgress
-            )
-            .onTapGesture {
-                hapticFeedback()
-                router.navigateToTerminal(.signal)
+            // 5. Streak(DailyQuest) — LFA-only launch: gizli (showStreakIndicator=false). Re-enable için HeaderStreakBadge scoped.
+            if showStreakIndicator {
+                HeaderStreakBadge()
+                    .onTapGesture {
+                        hapticFeedback()
+                        router.navigateToTerminal(.signal)
+                    }
             }
 
             // 6. History
@@ -99,34 +86,19 @@ struct HeaderView: View {
                 router.pushHistoryView()
             }
 
-            // 7. uPNL
-            HeaderCoin(
-                label: "uPNL",
-                value: realTimeVM.projectedUsd == "0"
-                    ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
-                valueColor: pnlColor
-            )
-            .monospacedDigit()
-            .contentTransition(
-                .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
-            )
-            .animation(.default, value: realTimeVM.projectedUsd)
-            .onTapGesture {
-                hapticFeedback()
-                router.selectedBottomTab = .pro
-                router.activeTab = .pro
+            // 7. uPNL — LFA-only launch: gizli (showUPNL=false). Re-enable için HeaderUPNL scoped.
+            if showUPNL {
+                HeaderUPNL()
+                    .onTapGesture {
+                        hapticFeedback()
+                        router.selectedBottomTab = .pro
+                        router.activeTab = .pro
+                    }
             }
         }
         .padding(.leading, 16)
         .padding(.trailing, 12)
-        .onAppear {
-            if userVM.goldItem == nil {
-                userVM.fetchGoldItem()
-            }
-            if userVM.wallet == nil {
-                userVM.getUserWallet()
-            }
-        }
+        // Not: initial fetch'ler HeaderGoldCoin / HeaderP1XCoin leaf onAppear'larına taşındı.
     }
 
     // MARK: - Sub-Components
@@ -160,11 +132,117 @@ struct HeaderView: View {
             .fill(.colorTextMutedDark2.opacity(0.3))
             .frame(width: 1, height: normalizeHeight(22))
     }
+}
+
+// MARK: - Gold Coin (scoped UserViewModel observer)
+// HeaderView'in userVM publish'lerinde re-render olmasını engeller; sadece
+// gold balance değiştiğinde bu leaf re-render olur.
+
+struct HeaderGoldCoin: View {
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var router: MainFlowRouter
+
+    var body: some View {
+        HeaderCoin(
+            label: "GOLD",
+            value: userVM.goldItem.map { formatToShortNumber($0.availableQuantity) } ?? "-",
+            valueColor: .colorPrimary2
+        )
+        .onTapGesture {
+            hapticFeedback()
+            router.pushPurchase(tab: .gold)
+        }
+        .onAppear {
+            if userVM.goldItem == nil {
+                userVM.fetchGoldItem()
+            }
+        }
+    }
+}
+
+// MARK: - P1X Coin (scoped UserViewModel observer)
+
+struct HeaderP1XCoin: View {
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var router: MainFlowRouter
+
+    var body: some View {
+        HeaderCoin(
+            label: "P1X",
+            value: userVM.wallet.map { formatToShortNumber($0.p1xBalance) } ?? "-",
+            valueColor: .colorTextDark
+        )
+        .onTapGesture {
+            hapticFeedback()
+            router.pushWallet()
+        }
+        .onAppear {
+            if userVM.wallet == nil {
+                userVM.getUserWallet()
+            }
+        }
+    }
+}
+
+// MARK: - Online Count (scoped RealTimeViewModel observer)
+// HeaderView'in 300ms equity tick'inde re-render olmasını engeller; sadece
+// bu leaf görünür online sayısına duyarlıdır.
+
+struct HeaderOnlineCount: View {
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
+
+    var body: some View {
+        HStack(spacing: 3) {
+            Circle()
+                .fill(.brand)
+                .frame(width: 6, height: 6)
+            Text(formatOnlineCount(realTimeVM.onlineCount))
+                .font(.dmSans(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+        }
+        .frame(width: normalizeWidth(40))
+    }
 
     private func formatOnlineCount(_ count: Int) -> String {
         if count >= 1_000_000 { return "\(count / 1_000_000)M" }
         if count >= 1_000 { return "\(count / 1_000)K" }
         return "\(count)"
+    }
+}
+
+// MARK: - Streak Badge (scoped SignalViewModel observer, re-enable hazır)
+
+struct HeaderStreakBadge: View {
+    @EnvironmentObject var signalVM: SignalViewModel
+
+    var body: some View {
+        StreakIndicator(progress: signalVM.signalProgress)
+    }
+}
+
+// MARK: - uPNL Coin (scoped RealTimeViewModel observer, re-enable hazır)
+
+struct HeaderUPNL: View {
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
+
+    private var pnlColor: Color {
+        if realTimeVM.unrealizedPnl < 0 { return .colorError }
+        if realTimeVM.unrealizedPnl > 0 { return .colorPrimary1 }
+        return .colorTextMutedDark2
+    }
+
+    var body: some View {
+        HeaderCoin(
+            label: "uPNL",
+            value: realTimeVM.projectedUsd == "0"
+                ? "-" : formatToShortNumber(realTimeVM.projectedUsd),
+            valueColor: pnlColor
+        )
+        .monospacedDigit()
+        .contentTransition(
+            .numericText(countsDown: realTimeVM.unrealizedPnl < 0)
+        )
+        .animation(.default, value: realTimeVM.projectedUsd)
     }
 }
 

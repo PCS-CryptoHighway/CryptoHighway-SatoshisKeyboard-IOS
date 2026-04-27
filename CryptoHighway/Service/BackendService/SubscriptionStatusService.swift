@@ -18,16 +18,27 @@ struct ActiveSubscription: Codable, Identifiable {
     let startsAt: String?
     let expiresAt: String?
     let isAutoRenewing: Bool
+    let originalTransactionId: String?
     let subscriptionPlan: SubscriptionPlanInfo?
 
     struct SubscriptionPlanInfo: Codable {
         let id: String
         let name: String?
-        let tier: String?
+        let tierLevel: Int?
     }
 
     var tierName: String {
-        subscriptionPlan?.name ?? subscriptionPlan?.tier ?? "Premium"
+        subscriptionPlan?.name ?? "Premium"
+    }
+
+    /// Paid IAP yerine early adopter grant ise backend originalTransactionId'yi null bırakır.
+    var isEarlyAdopterGrant: Bool {
+        originalTransactionId == nil
+    }
+
+    /// Aktif tier seviyesi — 0=yok, 1=basic, 2=premium, 3=pro, 4=ultimate.
+    var tierLevel: Int {
+        subscriptionPlan?.tierLevel ?? 0
     }
 
     var expiryDate: Date? {

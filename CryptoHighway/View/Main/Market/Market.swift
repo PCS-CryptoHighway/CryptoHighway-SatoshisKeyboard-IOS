@@ -173,14 +173,8 @@ struct Market: View {
                 )
                 .padding(.bottom, normalizeHeight(0.5))
 
-                if !disclaimerVM.tradingFooterText.isEmpty {
-                    Text(disclaimerVM.tradingFooterText)
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.vertical, normalizeHeight(6))
-                }
+                // Plan §60 PASS 6 — Reusable inline disclaimer footer
+                TradingDisclaimerFooter()
 
                 Section(header: stickyHeader) {
                     listContent
@@ -225,8 +219,10 @@ struct Market: View {
                 items: ["Positions", "Orders", "Trades"]
             )
 
-            closeButton(side: "REINFORCE", text: "Close\n Reinforce")
-            closeButton(side: "ATTACK", text: "Close\n Attack")
+            // Plan §57 PASS 2 ROLLBACK — backend deploy olmadan request body
+            // legacy ATTACK/REINFORCE. UI text "Short/Long" Apple-safe görünür.
+            closeButton(side: "REINFORCE", text: "Close\n Short")
+            closeButton(side: "ATTACK", text: "Close\n Long")
             closeButton(side: nil, text: "Close\n All")
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -282,6 +278,9 @@ struct Market: View {
 extension Market {
 
     // Action Button Logic - Short
+    // Plan §57 PASS 2 ROLLBACK — request body legacy REINFORCE (backend deploy
+    // olmadan z.nativeEnum sadece eski enum kabul eder). UI label "Short"
+    // korunur. Backend deploy olunca preprocess SHORT→REINFORCE otomatik.
     private func createShortOrder() {
         vm.createOrder(side: "REINFORCE", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
@@ -294,6 +293,7 @@ extension Market {
     }
 
     // Action Button Logic - Long
+    // Plan §57 PASS 2 ROLLBACK — request body legacy ATTACK (yukardaki not)
     private func createLongOrder() {
         vm.createOrder(side: "ATTACK", orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)

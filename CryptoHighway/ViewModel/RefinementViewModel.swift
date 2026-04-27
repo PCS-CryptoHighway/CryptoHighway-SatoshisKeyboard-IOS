@@ -63,8 +63,18 @@ final class RefinementViewModel: ObservableObject {
         return sacrifice.level == item.level
     }
 
+    /// Primal Ancient (level 11010) is the MAX tier — backend rejects with
+    /// `ALREADY_MAX_LEVEL`. iOS guards UI side too so the player sees a
+    /// "MAX" badge instead of attempting an inevitable failure.
+    var isAtMaxLevel: Bool {
+        guard let item = selectedItem else { return false }
+        return item.level >= TierConstants.ancientMax
+    }
+
     var canForge: Bool {
         guard preview != nil, !isForging else { return false }
+        // Primal Ancient block — no further refinement possible.
+        if isAtMaxLevel { return false }
         // Need sacrifice OR copy scroll AND RefineMaster gate satisfied.
         // Backend reject (RefineMaster eksik) önceden synthetic forgeResult
         // ile fail-animation tetikliyordu (commit cb91815 öncesi); artık
@@ -244,14 +254,40 @@ final class RefinementViewModel: ObservableObject {
 
     // MARK: - Load Sacrifice Candidates
 
+    /// Backend rule mirror (refinement.service.ts getSacrificeCandidates):
+    ///   Standard target → only items at the EXACT same level
+    ///   Paragon/Ancient/Primal → items at tier-floor (+0) OR same level
+    /// Equal-level sacrifice grants a +50% bonus, tier-floor doesn't.
+    /// Eski fallback `level <= target.level` her şeyi gösteriyordu →
+    /// user Ancient +1 hedefliyorken Standard +4 / Paragon +0 / Standard
+    /// +0 picker'da çıkıyordu, hepsi backend reject olur, dead UX.
+    private static func tierFloorLevel(for level: Int) -> Int {
+        if level < TierConstants.standardMax { return level }              // Standard: same level
+        if level < TierConstants.paragonMax  { return TierConstants.standardMax }  // Paragon → 10
+        if level < TierConstants.ancientMax  { return TierConstants.paragonMax }   // Ancient → 1010
+        return TierConstants.ancientMax                                     // Primal → 11010
+    }
+
+    private static func acceptableSacrificeLevels(for targetLevel: Int) -> Set<Int> {
+        let floor = tierFloorLevel(for: targetLevel)
+        if targetLevel < TierConstants.standardMax {
+            return [targetLevel]                  // Standard: exact match only
+        }
+        if floor == targetLevel {
+            return [targetLevel]                  // Already on the floor (e.g. Paragon +0)
+        }
+        return [floor, targetLevel]               // Floor (no bonus) OR same level (+50%)
+    }
+
     private func loadSacrificeCandidates(userItemId: String) {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
 
         // Try backend GET /refinement/sacrifice-candidates/:userItemId
         // (correct rules: Standard exact level / Paragon+ tier-floor or
         // same level). On failure fall back to filtering user's inventory
-        // by matching itemCode + same/lower level — defensive client-side
-        // filter so the picker isn't silently empty during deploy gap.
+        // by matching itemCode + the SAME acceptable-level set the backend
+        // uses. Picker artık sadece backend'in kabul edeceği seviyeleri
+        // gösteriyor.
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { [weak self] token -> AnyPublisher<[UserItem], Error> in
@@ -263,12 +299,20 @@ final class RefinementViewModel: ObservableObject {
                         UserService.shared.getUserItems(userId: userId, bearerToken: token, limit: 100)
                             .map { response in
                                 guard let target else { return [] }
+                                let acceptable = Self.acceptableSacrificeLevels(for: target.level)
                                 return response.data.filter { item in
-                                    item.itemCode == target.itemCode
-                                    && item.id != userItemId
-                                    && item.availableQuantity > 0
-                                    && item.level <= target.level
+                                    guard item.itemCode == target.itemCode,
+                                          item.availableQuantity > 0,
+                                          acceptable.contains(item.level) else { return false }
+                                    // Same-stack only valid when quantity >= 2
+                                    // (one burns as sacrifice, one stays as target).
+                                    if item.id == userItemId {
+                                        return item.availableQuantity >= 2
+                                    }
+                                    return true
                                 }
+                                // Same level (equal-bonus) önce, sonra tier-floor
+                                .sorted { ($0.level == target.level ? 0 : 1) < ($1.level == target.level ? 0 : 1) }
                             }
                             .mapError { $0 as Error }
                             .eraseToAnyPublisher()
@@ -469,30 +513,67 @@ final class RefinementViewModel: ObservableObject {
         boostScrollsUsed = 0
     }
 
-    // MARK: - Error Mapping (FAZ 8)
+    // MARK: - Error Mapping (FAZ 8 + Plan §35 launch polish)
+    // Backend artık her HttpError için explicit code dönüyor
+    // (refinement.service.ts), iOS ErrorMapper backendErrorMap entries
+    // ile doğru AppErrorCode + i18n key map'liyor. Bu method launch için
+    // anlamlı, action-oriented copy üretir — generic "An unknown error
+    // occurred" toast'ı yerine spesifik yönlendirici mesaj.
 
     private func mapRefinementError(_ error: AppError) -> String {
         switch error.code {
         case .insufficientGold:
-            return "Not enough Gold - Buy from SilkRoad"
+            return "Not enough Gold — buy a Gold pack or earn more from drops."
+        case .insufficientUSD:
+            // Backend withDrawFunds uses INSUFFICIENT_USD; for refinement
+            // this is the P1X cost on the player's side.
+            return "Not enough P1X — earn more by playing Laser Focus Again."
+        case .alreadyMaxLevel:
+            return "This item is already at PRIMAL ANCIENT (maximum level)."
+        case .refineMasterInsufficient:
+            if hasRefineMaster {
+                return "RefineMaster +\(refineMasterRequired) required (yours +\(refineMasterLevel))."
+            } else {
+                return "RefineMaster +\(refineMasterRequired) required — earn one from drops."
+            }
+        case .sacrificeRequired:
+            return "Pick a sacrifice item or toggle Copy Scroll."
+        case .sacrificeNotFound:
+            return "Sacrifice item not found — pick another."
+        case .sacrificeTypeMismatch:
+            return "Sacrifice must be the same item type as the target."
+        case .sacrificeSameStack:
+            return "You can't sacrifice the same stack you're forging."
+        case .sacrificeLevelInvalid:
+            return "Sacrifice level doesn't match — pick a tier-floor or same-level item."
+        case .copyScrollNotAllowed:
+            return "Copy Scroll only works for Standard refinement (+0 to +9)."
+        case .copyScrollInsufficient:
+            return "Out of Copy Scrolls — pick a sacrifice item instead."
+        case .boostScrollInsufficient:
+            return "Not enough Boost Scrolls — lower the boost count."
+        case .insufficientItem:
+            return "Insufficient item quantity to forge."
+        case .notRefineable:
+            return "This item cannot be refined."
+        case .targetItemNotFound:
+            return "Item not found — refresh and try again."
         default:
             break
         }
 
-        // Check raw key for backend-specific messages
-        let key = error.key.lowercased()
-        if key.contains("already_max_level") {
-            return "This item is already PRIMAL ANCIENT (Maximum level)"
-        } else if key.contains("refine_fire") || key.contains("refinemaster") {
-            return "RefineMaster level insufficient (+\(refineMasterRequired) required)"
-        } else if key.contains("insufficient_item") || key.contains("sacrifice") {
-            return "Sacrifice item insufficient"
-        } else if key.contains("copy_scroll") {
-            return "Copy Scroll only works for Standard (+0 to +9)"
-        } else if key.contains("boost_scroll") {
-            return "Not enough Boost Scrolls"
-        } else if key.contains("not_refineable") {
-            return "This item cannot be refined"
+        // Defensive fallback — backend may add new codes that aren't yet
+        // mapped. Read raw response message if available; otherwise show
+        // the localized key. Never let a generic "Bad Request" reach the
+        // user for the Forge flow.
+        if let apiError = error.original as? APIError,
+           case let .server(_, serverMessage) = apiError,
+           let serverMessage = serverMessage,
+           let data = serverMessage.data(using: .utf8),
+           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+           let raw = json["message"] as? String,
+           !raw.isEmpty {
+            return raw
         }
 
         return error.localizedMessage

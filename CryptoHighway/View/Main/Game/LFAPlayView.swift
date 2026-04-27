@@ -29,6 +29,13 @@ struct LFAPlayView: View {
     @State private var showUltimateHint: Bool = false
     @State private var showOmegatsuHint: Bool = false
 
+    // Plan §55 — Window-gated pulse animasyonu LFAButton (Activity LFACore
+    // §46) ile aynı dil. Idle'da @State mutate olmaz → body re-eval YOK,
+    // iPhone Air 120fps korumalı. canUltimate / canOmegatsu open olunca
+    // pulse start, close olunca scale 1.0 ease-out.
+    @State private var ultimatePulse: CGFloat = 1.0
+    @State private var omegatsuPulse: CGFloat = 1.0
+
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -137,11 +144,25 @@ struct LFAPlayView: View {
                     lfaStore.setItems(lfaVM.items)
                 }
             }
+            // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
+            router.pageTitle = "LFA Play"
         }
         // Plan §29.2 — surface the chain windows with a one-time label
         // the very first time each opens. Disappears after 2 s and never
         // returns once flagged.
         .onChange(of: lfaStore.canUltimate) { _, can in
+            // Plan §55 + §58 PASS 2 — Pulse magnitude 1.10 → 1.06, duration
+            // 1.4 → 1.8s. Premium breathing, daha subtle. 120fps korumalı.
+            if can {
+                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
+                    ultimatePulse = 1.06
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    ultimatePulse = 1.0
+                }
+            }
+            // Plan §29.2 first-time hint
             guard can, !ultimateHintShown else { return }
             withAnimation(.easeIn(duration: 0.2)) { showUltimateHint = true }
             ultimateHintShown = true
@@ -150,6 +171,17 @@ struct LFAPlayView: View {
             }
         }
         .onChange(of: lfaStore.canOmegatsu) { _, can in
+            // Plan §55 + §58 PASS 2 — 1.12 → 1.08, 1.6 → 2.0s premium breathing.
+            if can {
+                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                    omegatsuPulse = 1.08
+                }
+            } else {
+                withAnimation(.easeOut(duration: 0.18)) {
+                    omegatsuPulse = 1.0
+                }
+            }
+            // Plan §29.2 first-time hint
             guard can, !omegatsuHintShown else { return }
             withAnimation(.easeIn(duration: 0.2)) { showOmegatsuHint = true }
             omegatsuHintShown = true
@@ -177,9 +209,13 @@ struct LFAPlayView: View {
             Spacer()
 
             if lfaStore.rawScore != "0" {
+                // Plan §48 — Score numericText transition (GPU-optimized smooth
+                // digit tween, body re-eval'de Text instance fresh ama animation
+                // SwiftUI compositor seviyesinde).
                 Text("Score: \(lfaStore.displayScore)")
                     .font(.dmSans(normalize(14), weight: .bold))
                     .foregroundStyle(Color(hex: "2DD4A8").opacity(0.8))
+                    .contentTransition(.numericText())
                     .padding(.bottom, normalizeHeight(8))
             }
         }
@@ -187,12 +223,21 @@ struct LFAPlayView: View {
 
     // MARK: - Combo Display
 
+    /// Plan §48 — Threshold-based color + glow scaling. Combo arttıkça text
+    /// rengi cyan → amber → red (tier-aligned: laser → focus heat → primal),
+    /// shadow radius linear scale (0 → 16). Body re-eval'de ternary ucuz;
+    /// shadow GPU compositor pass, main thread maliyet 0. iPhone Air 120fps.
     private var comboDisplay: some View {
-        VStack(spacing: normalizeHeight(8)) {
+        let comboValue = Int(lfaStore.rawCombo) ?? 0
+        let (textColor, glowColor, glowRadius) = comboTierStyle(comboValue)
+
+        return VStack(spacing: normalizeHeight(8)) {
             Text(lfaStore.displayCombo)
                 .font(.system(size: normalize(72), weight: .black, design: .rounded))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(textColor)
                 .contentTransition(.numericText())
+                .shadow(color: glowColor, radius: glowRadius)
+                .animation(.easeInOut(duration: 0.4), value: glowRadius)
                 // .animation spring kaldırıldı — contentTransition zaten digit tween yapıyor.
                 // Rapid-fire'da her tap'te spring zinciri CPU yakıyordu.
 
@@ -200,6 +245,24 @@ struct LFAPlayView: View {
                 .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(3)
+        }
+    }
+
+    /// Threshold-based combo tier styling.
+    /// - 0..<10:  default text + 0 glow (idle / low combo)
+    /// - 10..<100: subtle cyan glow (heating up)
+    /// - 100..<1000: amber text + amber glow (focus heat)
+    /// - 1000+: red text + red glow (primal — visceral)
+    private func comboTierStyle(_ value: Int) -> (Color, Color, CGFloat) {
+        switch value {
+        case 0..<10:
+            return (.colorTextDark, .clear, 0)
+        case 10..<100:
+            return (.colorTextDark, Color(hex: "2DD4A8").opacity(0.4), 6)
+        case 100..<1000:
+            return (Color(hex: "FBBF24"), Color(hex: "F59E0B").opacity(0.55), 10)
+        default: // 1000+
+            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.65), 14)
         }
     }
 
@@ -216,7 +279,9 @@ struct LFAPlayView: View {
     }
 
     // MARK: - Normal Button (center) — tap = Normal
-    // Refined: gradient fill, subtle border, no SFX (too frequent), light haptic.
+    // Plan §47 — shadow radius 14→8 (idle GPU yükü minimize), LFAPressStyle
+    // tactile cevap. Center button her zaman aktif olduğundan shadow kalır
+    // ama daha hafif. iPhone Air 120fps korumalı.
 
     private var normalButton: some View {
         Button {
@@ -238,7 +303,7 @@ struct LFAPlayView: View {
                         Circle()
                             .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
                     )
-                    .shadow(color: Color(hex: "2DD4A8").opacity(0.45), radius: 14, y: 2)
+                    .shadow(color: Color(hex: "2DD4A8").opacity(0.35), radius: 8, y: 1)
 
                 Image("cryptohighway2")
                     .resizable()
@@ -247,7 +312,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(.colorBackgroundDark)
             }
         }
-        .buttonStyle(ScaleButtonStyle())
+        .buttonStyle(LFAPressStyle())
     }
 
     // MARK: - Ultimate Button (left) — combo'yu burn, P1X yield
@@ -259,30 +324,61 @@ struct LFAPlayView: View {
             lfaStore.sendUltimate()
         } label: {
             ZStack {
-                Circle()
-                    .fill(
-                        lfaStore.canUltimate
-                            ? AnyShapeStyle(
-                                LinearGradient(
-                                    colors: [Color(hex: "FBBF24"), Color(hex: "F59E0B")],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
+                // Plan §55 — LFAButton (Activity LFACore §46) tasarım
+                // dilinin LFAPlayView'a parite uygulaması. RippleEffect
+                // (sustained main-thread pulse) kaldırıldı; yerine
+                // window-gated radial glow halo + pulse animation. Aynı
+                // refined Apple-grade visual hierarchy.
+
+                // Conditional glow halo — yalnız canUltimate açıkken render.
+                // Idle'da view tree'den çıkar (GPU compositor pass yok).
+                if lfaStore.canUltimate {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color(hex: "F59E0B").opacity(0.55),
+                                    Color(hex: "F59E0B").opacity(0.18),
+                                    .clear,
+                                ],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalizeWidth(48),
                             )
-                            : AnyShapeStyle(Color(hex: "F59E0B").opacity(0.08))
-                    )
-                    .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                    .overlay(
-                        Circle()
-                            .strokeBorder(
-                                Color(hex: "F59E0B").opacity(lfaStore.canUltimate ? 0.5 : 0.18),
-                                lineWidth: 0.5
+                        )
+                        .frame(width: normalizeWidth(96), height: normalizeWidth(96))
+                        .scaleEffect(ultimatePulse)
+                        .transition(.opacity)
+                }
+
+                // Conditional rendering: idle state'te shadow YOK,
+                // active state gradient + shadow + scale pulse.
+                if lfaStore.canUltimate {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "FBBF24"), Color(hex: "F59E0B")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
-                    )
-                    .shadow(
-                        color: Color(hex: "F59E0B").opacity(lfaStore.canUltimate ? 0.45 : 0),
-                        radius: 12, y: 2
-                    )
+                        )
+                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color(hex: "F59E0B").opacity(0.5), lineWidth: 0.5)
+                        )
+                        .shadow(color: Color(hex: "F59E0B").opacity(0.45), radius: 10, y: 2)
+                        .scaleEffect(ultimatePulse * 0.96)
+                        .transition(.opacity)
+                } else {
+                    Circle()
+                        .fill(Color(hex: "F59E0B").opacity(0.08))
+                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color(hex: "F59E0B").opacity(0.18), lineWidth: 0.5)
+                        )
+                }
 
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(22), weight: .semibold))
@@ -291,17 +387,12 @@ struct LFAPlayView: View {
                     )
             }
         }
-        .buttonStyle(ScaleButtonStyle())
+        .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
-        .background {
-            if lfaStore.canUltimate {
-                RippleEffect(isActive: true)
-            }
-        }
         .overlay(alignment: .top) {
             chainHintLabel(text: "Tap Ultimate!", color: Color(hex: "F59E0B"), visible: showUltimateHint)
         }
-        .animation(.easeInOut(duration: 0.3), value: lfaStore.canUltimate)
+        .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
     }
 
     // MARK: - Right Button — Onegetsu normally, Omegatsu after Ultimate
@@ -318,30 +409,56 @@ struct LFAPlayView: View {
             }
         } label: {
             ZStack {
-                Circle()
-                    .fill(
-                        lfaStore.canOmegatsu
-                            ? AnyShapeStyle(
-                                LinearGradient(
-                                    colors: [Color(hex: "A78BFA"), Color(hex: "8B5CF6")],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                )
+                // Plan §55 — LFAButton (Activity LFACore §46) tasarım dili
+                // parite. RippleEffect + shakeRotation kaldırıldı; yerine
+                // window-gated purple radial glow halo + pulse. Refined.
+
+                // Conditional glow halo — yalnız canOmegatsu açıkken render.
+                if lfaStore.canOmegatsu {
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color(hex: "8B5CF6").opacity(0.65),
+                                    Color(hex: "8B5CF6").opacity(0.20),
+                                    .clear,
+                                ],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalizeWidth(50),
                             )
-                            : AnyShapeStyle(Color(hex: "8B5CF6").opacity(0.08))
-                    )
-                    .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                    .overlay(
-                        Circle()
-                            .strokeBorder(
-                                Color(hex: "8B5CF6").opacity(lfaStore.canOmegatsu ? 0.5 : 0.18),
-                                lineWidth: 0.5
+                        )
+                        .frame(width: normalizeWidth(100), height: normalizeWidth(100))
+                        .scaleEffect(omegatsuPulse)
+                        .transition(.opacity)
+                }
+
+                if lfaStore.canOmegatsu {
+                    Circle()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "A78BFA"), Color(hex: "8B5CF6")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
                             )
-                    )
-                    .shadow(
-                        color: Color(hex: "8B5CF6").opacity(lfaStore.canOmegatsu ? 0.45 : 0),
-                        radius: 12, y: 2
-                    )
+                        )
+                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color(hex: "8B5CF6").opacity(0.5), lineWidth: 0.5)
+                        )
+                        .shadow(color: Color(hex: "8B5CF6").opacity(0.45), radius: 10, y: 2)
+                        .scaleEffect(omegatsuPulse * 0.96)
+                        .transition(.opacity)
+                } else {
+                    Circle()
+                        .fill(Color(hex: "8B5CF6").opacity(0.08))
+                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
+                        .overlay(
+                            Circle()
+                                .strokeBorder(Color(hex: "8B5CF6").opacity(0.18), lineWidth: 0.5)
+                        )
+                }
 
                 if lfaStore.canOmegatsu {
                     Image(systemName: "scope")
@@ -353,17 +470,11 @@ struct LFAPlayView: View {
                 }
             }
         }
-        .buttonStyle(ScaleButtonStyle())
-        .background {
-            if lfaStore.canOmegatsu {
-                RippleEffect(isActive: true)
-            }
-        }
+        .buttonStyle(LFAPressStyle())
         .overlay(alignment: .top) {
             chainHintLabel(text: "Tap Omegatsu!", color: Color(hex: "8B5CF6"), visible: showOmegatsuHint)
         }
-        .shakeRotation(isActive: lfaStore.canOmegatsu, intensity: 10)
-        .animation(.easeInOut(duration: 0.3), value: lfaStore.canOmegatsu)
+        .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
     }
 
     // Plan §29.2 — first-time chain hint capsule label (Ultimate / Omegatsu).

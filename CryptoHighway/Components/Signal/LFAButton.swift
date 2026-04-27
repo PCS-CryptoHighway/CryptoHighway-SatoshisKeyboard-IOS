@@ -2,11 +2,33 @@
 //  LFAButton.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 12.12.2025.
+//  Plan §46 (2026-04-27) — Visual polish + 120fps performance discipline.
+//
+//  iPhone Air baseline 120Hz ProMotion. Hedef: her saliseyi 120fps koru.
+//  Memory feedback_performance_budget.md: main thread 8.33ms bütçesi.
+//
+//  Performans kuralları (kritik):
+//   1. Sustained `repeatForever` animasyonu YALNIZ window açıkken
+//      başlatılır (canUltimate / canOmegatsu true). Idle'da @State
+//      mutate olmaz → body re-evaluation tetiklenmez.
+//   2. Glow halo render YALNIZ window açıkken (`if canUltimate`).
+//      Idle'da view tree'de yok → composit pass yok, GPU rahat.
+//   3. Blur YASAK — Apple HIG glow için RadialGradient yeterli.
+//      blur(radius:N) off-screen pass = GPU yükü, 120fps risk.
+//   4. Shadow minimize — sadece active state'te. Idle'da shadow YOK.
+//   5. ButtonStyle press feedback (LFAPressStyle) GPU-only scale,
+//      main thread maliyet sıfır.
+//
+//  Memory feedback_lfa_locked.md: LFA mekanikleri (combo/drop/tier/
+//  leaderboard/quantum/pasif) DONUK — bu dosyada YALNIZ UI polish.
 //
 
 import Combine
 import SwiftUI
+
+// LFAPressStyle Components/Common/LFAPressStyle.swift'e extract edildi
+// (Plan §47). Ortak press feedback — LFAButton + LFAPlayView 3 tuş aynı
+// tactile cevabı versin diye reuse.
 
 struct LFAButton: View {
     @EnvironmentObject var lfaVM: LFAViewModel
@@ -14,12 +36,22 @@ struct LFAButton: View {
     @EnvironmentObject var lfaStore: LFAStore
 
     @State private var hasLoaded = false
+    @State private var ultimatePulse: CGFloat = 1.0
+    @State private var omegatsuPulse: CGFloat = 1.0
+    @State private var centerRipple: Bool = false
+
     let haptic = UIImpactFeedbackGenerator(style: .medium)
+    let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
+
+    private let cyan = Color(hex: "2DD4A8")
+    private let amber = Color(hex: "F59E0B")
+    private let purple = Color(hex: "8B5CF6")
 
     var body: some View {
         buttonContent
             .onAppear {
                 haptic.prepare()
+                heavyHaptic.prepare()
 
                 guard !hasLoaded else { return }
                 hasLoaded = true
@@ -33,6 +65,35 @@ struct LFAButton: View {
             }
             .onChange(of: lfaVM.equippedItems) { _, _ in
                 syncEquipmentStats()
+            }
+            // Plan §46 — Window-gated pulse start. canUltimate true iken
+            // pulse animation başlatılır (1.4s autoreverses); false olduğunda
+            // pulse durdurulur (scale 1.0). Idle'da @State mutate olmaz →
+            // body re-evaluation tetiklenmez. iPhone Air 120fps korumalı.
+            .onChange(of: lfaStore.canUltimate) { _, newValue in
+                // Plan §58 PASS 2 — Pulse magnitude azaltıldı (1.12 → 1.06),
+                // duration uzatıldı (1.4 → 1.8s). Daha "premium breathing"
+                // (Apple Music/Stripe-grade subtle inhale). 120fps korumalı.
+                if newValue {
+                    withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
+                        ultimatePulse = 1.06
+                    }
+                } else {
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        ultimatePulse = 1.0
+                    }
+                }
+            }
+            .onChange(of: lfaStore.canOmegatsu) { _, newValue in
+                if newValue {
+                    withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                        omegatsuPulse = 1.08
+                    }
+                } else {
+                    withAnimation(.easeOut(duration: 0.18)) {
+                        omegatsuPulse = 1.0
+                    }
+                }
             }
             .onDisappear {
                 // resetGame() KALDIRILDI — LFA 7/24 aktif, combo sunucuda kalıcı
@@ -51,20 +112,44 @@ struct LFAButton: View {
 
     var buttonContent: some View {
         ZStack {
+            // Glassy capsule background — flat fill + thin border.
+            // Shadow YOK (idle GPU yükü minimize).
             RoundedRectangle(cornerRadius: normalize(32))
-                .foregroundStyle(.colorTextDark.opacity(0.1))
+                .fill(.colorTextDark.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(32))
+                        .strokeBorder(.colorTextDark.opacity(0.08), lineWidth: 0.5)
+                )
 
+            // CENTER — Normal tap. Tek-shot ripple halo on tap (sustained
+            // animation YOK). Idle'da hiç render maliyeti.
             Button {
                 lfaStore.sendNormal()
                 haptic.impactOccurred()
+                triggerCenterRipple()
             } label: {
                 ZStack {
+                    // Tek-shot ripple — sadece centerRipple=true iken render.
+                    // Idle'da view tree'de YOK. Conditional rendering = 0 cost.
+                    if centerRipple {
+                        Circle()
+                            .stroke(cyan.opacity(0.7), lineWidth: 1.5)
+                            .frame(
+                                width: normalizeWidth(42),
+                                height: normalizeWidth(42),
+                            )
+                            .scaleEffect(centerRipple ? 1.8 : 1.0)
+                            .opacity(centerRipple ? 0 : 1)
+                            .transition(.opacity)
+                    }
+
                     Circle()
                         .frame(
                             width: normalizeWidth(42),
                             height: normalizeWidth(42)
                         )
                         .foregroundStyle(.brand)
+
                     Image("cryptohighway2")
                         .resizable()
                         .renderingMode(.template)
@@ -75,52 +160,123 @@ struct LFAButton: View {
                         .foregroundStyle(.colorBackgroundDark)
                 }
             }
+            .buttonStyle(LFAPressStyle())
 
             HStack {
-                // Left button: Ultimate
+                // LEFT — Ultimate. Glow halo + image scale YALNIZ canUltimate
+                // window açıkken render edilir (conditional). Idle'da
+                // sadece flat Image, 0 sustained animation.
                 Button {
+                    heavyHaptic.impactOccurred()
                     lfaStore.sendUltimate()
-                    haptic.impactOccurred()
                 } label: {
                     ZStack {
+                        // Conditional glow — idle'da view tree'de YOK.
+                        // RadialGradient blur'sız (blur GPU pahalı, 120fps risk).
+                        if lfaStore.canUltimate {
+                            Circle()
+                                .fill(
+                                    RadialGradient(
+                                        colors: [
+                                            amber.opacity(0.55),
+                                            amber.opacity(0.15),
+                                            .clear,
+                                        ],
+                                        center: .center,
+                                        startRadius: 0,
+                                        endRadius: normalize(28),
+                                    )
+                                )
+                                .frame(width: normalize(56), height: normalize(56))
+                                .scaleEffect(ultimatePulse)
+                                .transition(.opacity)
+                        }
+
                         Image("electric")
+                            .opacity(lfaStore.canUltimate ? 1.0 : 0.45)
+                            .scaleEffect(lfaStore.canUltimate ? ultimatePulse * 0.95 : 1.0)
+
                         Text("\(lfaStore.displayCombo)X")
-                            .font(.system(size: 12, weight: .bold))
+                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .foregroundStyle(.white)
+                            .contentTransition(.numericText())
+                            .shadow(color: .black.opacity(0.5), radius: 1)
                     }
                 }
+                .buttonStyle(LFAPressStyle())
+                .disabled(!lfaStore.canUltimate)
+                .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
 
                 Spacer()
 
-                // Right button: Onegetsu
+                // RIGHT — Omegatsu (boss) when canOmegatsu, else Onegetsu (+10).
+                // Aynı conditional pattern: glow halo YALNIZ canOmegatsu açıkken.
                 Button {
-                    lfaStore.sendOnegetsu()
-                    haptic.impactOccurred()
+                    if lfaStore.canOmegatsu {
+                        heavyHaptic.impactOccurred()
+                        lfaStore.sendOmegatsu()
+                    } else {
+                        haptic.impactOccurred()
+                        lfaStore.sendOnegetsu()
+                    }
                 } label: {
                     ZStack {
+                        if lfaStore.canOmegatsu {
+                            Circle()
+                                .fill(
+                                    RadialGradient(
+                                        colors: [
+                                            purple.opacity(0.65),
+                                            purple.opacity(0.18),
+                                            .clear,
+                                        ],
+                                        center: .center,
+                                        startRadius: 0,
+                                        endRadius: normalize(30),
+                                    )
+                                )
+                                .frame(width: normalize(60), height: normalize(60))
+                                .scaleEffect(omegatsuPulse)
+                                .transition(.opacity)
+                        }
+
                         Image("lfa_circle")
-                            .opacity(0.6)
+                            .opacity(lfaStore.canOmegatsu ? 1.0 : 0.6)
+                            .scaleEffect(lfaStore.canOmegatsu ? omegatsuPulse * 0.96 : 1.0)
                     }
                 }
+                .buttonStyle(LFAPressStyle())
+                .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
             }
             .padding(.horizontal, normalizeWidth(11))
         }
         .frame(width: normalizeWidth(130), height: normalizeHeight(55))
         .contentShape(Rectangle())
     }
+
+    // MARK: - Center ripple trigger
+
+    /// Tek-shot ripple: 0.45s expand+fade, sonra state false → conditional
+    /// render view tree'den çıkar. iPhone Air 120fps korumalı.
+    private func triggerCenterRipple() {
+        withAnimation(.easeOut(duration: 0.45)) {
+            centerRipple = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.46) {
+            centerRipple = false
+        }
+    }
 }
 
-// MARK: - Yardımcı Animasyon Yapıları
+// MARK: - Yardımcı Animasyon Yapıları (mevcut, korunur)
 
 struct RippleEffect: View {
     var isActive: Bool
 
-    // Animasyon Süresi (Shake ile aynı olmalı)
     private let duration: Double = 0.6
 
     var body: some View {
         ZStack {
-            // Halka 1
             Circle()
                 .stroke(Color.colorPrimary2, lineWidth: 2)
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
@@ -132,7 +288,6 @@ struct RippleEffect: View {
                     value: isActive
                 )
 
-            // Halka 2
             Circle()
                 .stroke(Color.colorPrimary2.opacity(0.7), lineWidth: 2)
                 .frame(width: normalizeWidth(40), height: normalizeWidth(40))
@@ -150,7 +305,6 @@ struct RippleEffect: View {
     }
 }
 
-// MARK: - ROTATION SHAKE (Olduğu Yerde Titreme)
 struct ShakeRotationModifier: ViewModifier, Animatable {
     var intensity: Double
     var shakes: Double

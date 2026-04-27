@@ -3,8 +3,8 @@ import SwiftUI
 struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
-    @EnvironmentObject var userVM: UserViewModel
-
+    // userVM observation TerminalWalletPrefetch leaf'ine taşındı — wallet publish'lerinde
+    // NewTerminalView re-render olmaz, sadece prefetch leaf'i tetiklenir.
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -26,20 +26,37 @@ struct NewTerminalView: View {
                 case .item:
                     TerminalItemView()
                 case .signal:
-                    Signal(onOpenMarket: {})
+                    // LFA-only launch: Signal tab gizli. Saved state .signal ise store'a düş.
+                    TerminalCaravanView()
                 }
             }
+
+            // Görünmez leaf — sadece wallet prefetch için userVM'e abone.
+            TerminalWalletPrefetch()
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear {
-            userVM.getUserWallet()
-        }
         .onChange(of: router.terminalDeeplink) { _, deeplink in
             if let deeplink {
                 router.selectedTerminalTab = deeplink
                 router.terminalDeeplink = nil
             }
         }
+        .pageTitle("Terminal")
+    }
+}
+
+// MARK: - Wallet prefetch (scoped userVM observer)
+
+private struct TerminalWalletPrefetch: View {
+    @EnvironmentObject var userVM: UserViewModel
+
+    var body: some View {
+        Color.clear
+            .frame(width: 0, height: 0)
+            .allowsHitTesting(false)
+            .onAppear {
+                userVM.getUserWallet()
+            }
     }
 }
 

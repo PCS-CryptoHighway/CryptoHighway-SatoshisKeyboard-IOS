@@ -37,6 +37,9 @@ final class TycoonViewModel: ObservableObject {
                 self.harvestResult = response.result
                 if response.result.claimed {
                     self.showResult = true
+                    // Passive P1X claim — soft success chime + light haptic
+                    // for steady-yield satisfaction (vs rare for forge).
+                    SFXManager.shared.play(.success, haptic: .successPop)
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 }
             }

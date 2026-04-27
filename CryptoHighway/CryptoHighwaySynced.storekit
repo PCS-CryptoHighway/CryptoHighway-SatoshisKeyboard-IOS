@@ -20,12 +20,12 @@
       "internalID" : "6758084648",
       "localizations" : [
         {
-          "description" : "In LFA, you earn new CPS every 10 clicks.",
+          "description" : "In Laser Focus Again, you earn new CPS every 10 clicks.",
           "displayName" : "Fire",
           "locale" : "en_US"
         },
         {
-          "description" : "LFA'da her 10 tıklamada yeni CPS kazandırır.",
+          "description" : "Laser Focus Again'de her 10 tıklamada yeni CPS kazandırır.",
           "displayName" : "Fire",
           "locale" : "tr"
         }
@@ -40,12 +40,12 @@
       "internalID" : "6758084333",
       "localizations" : [
         {
-          "description" : "Fire Master ile MineRift'te USD'ye doyamayacaksınız.",
-          "displayName" : "Speed Master",
+          "description" : "Fire Master ile Laser Focus Again'de her 10 tıklamada P1X biriktirirsiniz.",
+          "displayName" : "Fire Master",
           "locale" : "tr"
         },
         {
-          "description" : "You won't be able to get enough USD with Fire Master.",
+          "description" : "Earn P1X every 10 taps in Laser Focus Again with Fire Master.",
           "displayName" : "Fire Master",
           "locale" : "en_US"
         }
@@ -60,12 +60,12 @@
       "internalID" : "6758083931",
       "localizations" : [
         {
-          "description" : "Onegetsu ile MineRift'te USD'ye doyamayacaksınız.",
+          "description" : "Onegetsu ile Laser Focus Again'de +10 combo boost ve P1X birikimi.",
           "displayName" : "Onegetsu",
           "locale" : "tr"
         },
         {
-          "description" : "You won't be able to get enough USD with Onegetsu.",
+          "description" : "Boost your combo and P1X flow with Onegetsu in Laser Focus Again.",
           "displayName" : "Onegetsu",
           "locale" : "en_US"
         }
@@ -80,12 +80,12 @@
       "internalID" : "6758084163",
       "localizations" : [
         {
-          "description" : "Speed Master ile MineRift'te USD'ye doyamayacaksınız.",
+          "description" : "Speed Master ile Laser Focus Again'de APS sınırını yükseltip P1X kazancını artırırsınız.",
           "displayName" : "Speed Master",
           "locale" : "tr"
         },
         {
-          "description" : "You won't be able to get enough USD with Speed Master.",
+          "description" : "Raise your APS ceiling and grow P1X earnings in Laser Focus Again with Speed Master.",
           "displayName" : "Speed Master",
           "locale" : "en_US"
         }

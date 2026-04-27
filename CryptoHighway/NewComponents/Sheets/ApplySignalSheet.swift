@@ -30,7 +30,7 @@ struct ApplySignalSheet: View {
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(24))
 
-            Text("Adjust allocations before executing. Total must equal 100%.")
+            Text("Adjust allocations. Total must equal 100%.")
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)

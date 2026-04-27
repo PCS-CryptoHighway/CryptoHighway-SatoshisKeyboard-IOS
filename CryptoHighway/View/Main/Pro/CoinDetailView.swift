@@ -158,23 +158,28 @@ struct CoinDetailView: View {
             }
         }
         .safeAreaInset(edge: .bottom) {
-            CustomButton(
-                title: "Trade",
-                bgColor: .brand,
-                textColor: .colorBlack,
-                cornerRadius: 12
-            ) {
-                router.popToRoot()
-                if isItemContext {
-                    router.navigateToTerminal(.item)
-                } else {
-                    router.selectedBottomTab = .pro
-                    router.activeTab = .pro
+            VStack(spacing: 0) {
+                // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
+                TradingDisclaimerFooter()
+
+                CustomButton(
+                    title: "Trade",
+                    bgColor: .brand,
+                    textColor: .colorBlack,
+                    cornerRadius: 12
+                ) {
+                    router.popToRoot()
+                    if isItemContext {
+                        router.navigateToTerminal(.item)
+                    } else {
+                        router.selectedBottomTab = .pro
+                        router.activeTab = .pro
+                    }
                 }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+                .padding(.bottom, normalizeHeight(16))
             }
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(12))
-            .padding(.bottom, normalizeHeight(16))
             .background(Color.colorTabBar)
         }
         .onChange(of: selectedInterval) { _, _ in
@@ -207,6 +212,8 @@ struct CoinDetailView: View {
             liveFeedVM.stop()
         }
         .preference(key: TabBarHiddenKey.self, value: true)
+        // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
+        .pageTitle(isItemContext ? "Item Detail" : "\(symbol) Detail")
     }
 
     // MARK: - Overview

@@ -19,6 +19,9 @@ struct Settings: View {
     @State private var showPrivacyPolicy: Bool = false
     @State private var showTerms: Bool = false
     @State private var emailCopied: Bool = false
+    // Audio + haptic toggles — bound to SFXManager preferences.
+    @AppStorage("sfxEnabled") private var sfxEnabled: Bool = true
+    @AppStorage("hapticEnabled") private var hapticEnabled: Bool = true
 
     var body: some View {
         ZStack {
@@ -43,6 +46,7 @@ struct Settings: View {
             AppVersionSheet()
         }
         .preference(key: TabBarHiddenKey.self, value: true)
+        .pageTitle("Settings")
     }
 }
 
@@ -83,6 +87,39 @@ extension Settings {
                     }
                 }
 
+                // Audio + Haptic — billionaire-app courtesy.
+                // Bound to SFXManager preferences via @AppStorage.
+                SettingsSectionTitle(title: "Feedback")
+                    .padding(.top, normalizeHeight(16))
+
+                SettingsSectionCard {
+                    HStack {
+                        Image(systemName: sfxEnabled ? "speaker.wave.2.fill" : "speaker.slash.fill")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(sfxEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .frame(width: normalize(20))
+                        Toggle(isOn: $sfxEnabled) {
+                            Text("Sound Effects")
+                                .font(.inter(normalize(15), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+                        }
+                        .tint(.brand)
+                    }
+                    SettingsDivider()
+                    HStack {
+                        Image(systemName: hapticEnabled ? "iphone.radiowaves.left.and.right" : "iphone.slash")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(hapticEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .frame(width: normalize(20))
+                        Toggle(isOn: $hapticEnabled) {
+                            Text("Haptic Feedback")
+                                .font(.inter(normalize(15), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+                        }
+                        .tint(.brand)
+                    }
+                }
+
                 SettingsSectionTitle(title: "Account & Security")
                     .padding(.top, normalizeHeight(16))
 
@@ -119,7 +156,7 @@ extension Settings {
                 SettingsSectionCard {
 
                     Button {
-                        UIPasteboard.general.string = "info@cryptohigway.com"
+                        UIPasteboard.general.string = "support@cryptohighway.app"
                         emailCopied = true
                         Task {
                             try? await Task.sleep(for: .seconds(2))
@@ -138,12 +175,14 @@ extension Settings {
                                     .font(.inter(normalize(13), weight: .regular))
                                     .foregroundStyle(.colorTextDark.opacity(0.6))
                             } else {
-                                Text(verbatim: "info@cryptohigway.com")
+                                Text(verbatim: "support@cryptohighway.app")
                                     .font(.inter(normalize(13), weight: .regular))
                                     .foregroundStyle(.colorTextDark.opacity(0.6))
                             }
                         }
                     }
+                    // Plan §54 — Settings inline Contact Us button tactile.
+                    .buttonStyle(LFAPressStyle())
 
                     SettingsDivider()
                     SettingsSectionRow(title: "Check for Updates") {
@@ -211,6 +250,9 @@ extension Settings {
 
                 }
             }
+            // Plan §54 — Settings row tactile feedback (component-level).
+            // Tüm Account / Notifications / Legal rows tek edit ile upgrade.
+            .buttonStyle(LFAPressStyle())
         }
     }
 

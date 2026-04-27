@@ -190,13 +190,21 @@ struct ForgeAnimationOverlay: View {
     }
 
     private func successSequence() {
+        // Forge SFX — tier-aware. Standard upgrade gets soft success
+        // chime, Paragon+ tier crossings get the "rare drop" payment
+        // success chime for higher dopamine. Plays on the burst frame.
+        let isRareTier = isTierUpgrade && (newTier == .ancient || newTier == .primalAncient)
+
         // t=0.5 particle burst
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             withAnimation(.spring(response: 0.4, dampingFraction: 0.5)) {
                 showParticles = true
                 itemScale = 1.3
             }
-            UIImpactFeedbackGenerator(style: isTierUpgrade ? .heavy : .medium).impactOccurred()
+            SFXManager.shared.play(
+                isRareTier ? .rare : .success,
+                haptic: isTierUpgrade ? .heavy : .medium,
+            )
         }
 
         // t=1.0 item settles
@@ -217,8 +225,12 @@ struct ForgeAnimationOverlay: View {
             }
         }
 
-        // Primal Ancient extra haptics
+        // Primal Ancient extra haptics + 2nd rare chime — the absolute
+        // peak forge moment in the game deserves crown treatment.
         if isTierUpgrade && newTier == .primalAncient {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                SFXManager.shared.play(.rare)
+            }
             for i in 1...5 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.3) {
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
@@ -228,11 +240,11 @@ struct ForgeAnimationOverlay: View {
     }
 
     private func failSequence() {
-        // t=0.3 shake
+        // t=0.3 shake — soft error chime + warning haptic
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
             showParticles = true
             shakeAnimation()
-            UINotificationFeedbackGenerator().notificationOccurred(.warning)
+            SFXManager.shared.play(.error, haptic: .warning)
         }
 
         // t=0.8 show text

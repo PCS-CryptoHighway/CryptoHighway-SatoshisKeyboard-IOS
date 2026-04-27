@@ -92,6 +92,60 @@ struct ErrorMapper {
             "KEYBOARD_REQUIRED": (
                 code: .keyboardRequired, key: "errors.backend.keyboardRequired"
             ),
+
+            // Refinement / Quantum Forge (Plan §35)
+            "ALREADY_MAX_LEVEL": (
+                code: .alreadyMaxLevel,
+                key: "errors.refinement.alreadyMaxLevel"
+            ),
+            "TARGET_ITEM_NOT_FOUND": (
+                code: .targetItemNotFound,
+                key: "errors.refinement.targetItemNotFound"
+            ),
+            "NOT_REFINEABLE": (
+                code: .notRefineable,
+                key: "errors.refinement.notRefineable"
+            ),
+            "REFINE_MASTER_INSUFFICIENT": (
+                code: .refineMasterInsufficient,
+                key: "errors.refinement.refineMasterInsufficient"
+            ),
+            "SACRIFICE_REQUIRED": (
+                code: .sacrificeRequired,
+                key: "errors.refinement.sacrificeRequired"
+            ),
+            "SACRIFICE_NOT_FOUND": (
+                code: .sacrificeNotFound,
+                key: "errors.refinement.sacrificeNotFound"
+            ),
+            "SACRIFICE_TYPE_MISMATCH": (
+                code: .sacrificeTypeMismatch,
+                key: "errors.refinement.sacrificeTypeMismatch"
+            ),
+            "SACRIFICE_SAME_STACK": (
+                code: .sacrificeSameStack,
+                key: "errors.refinement.sacrificeSameStack"
+            ),
+            "SACRIFICE_LEVEL_INVALID": (
+                code: .sacrificeLevelInvalid,
+                key: "errors.refinement.sacrificeLevelInvalid"
+            ),
+            "COPY_SCROLL_NOT_ALLOWED": (
+                code: .copyScrollNotAllowed,
+                key: "errors.refinement.copyScrollNotAllowed"
+            ),
+            "COPY_SCROLL_INSUFFICIENT": (
+                code: .copyScrollInsufficient,
+                key: "errors.refinement.copyScrollInsufficient"
+            ),
+            "BOOST_SCROLL_INSUFFICIENT": (
+                code: .boostScrollInsufficient,
+                key: "errors.refinement.boostScrollInsufficient"
+            ),
+            "INSUFFICIENT_ITEM": (
+                code: .insufficientItem,
+                key: "errors.refinement.insufficientItem"
+            ),
         ]
 
     // MARK: - Fallback

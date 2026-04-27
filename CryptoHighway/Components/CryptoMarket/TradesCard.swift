@@ -11,7 +11,7 @@ import Kingfisher
 struct TradesCard: View {
     var coinName: String = "SOL"
     var leverage: Int = 1
-    var side: String = "ATTACK"
+    var side: String = "LONG" // Plan §57 PASS 2 — Apple-safe terminology
     var sideColor: Color = Color.colorPrimary1
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"

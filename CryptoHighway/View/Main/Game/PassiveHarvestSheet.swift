@@ -21,7 +21,7 @@ struct PassiveHarvestSheet: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
 
-            Text("Earn P1X while you are offline. Up to 12 hours of passive income can be accumulated.")
+            Text("Earn P1X offline. Up to 12 hours accumulate.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)

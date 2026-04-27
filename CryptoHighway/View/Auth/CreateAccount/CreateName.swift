@@ -19,12 +19,12 @@ struct CreateName: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: "Yeni hesap oluşturun")
+                Arrow_Header(title: "Create new account")
 
                 TextField(
                     "",
                     text: $name,
-                    prompt: Text("Adınızı yazın").foregroundStyle(
+                    prompt: Text("Type your name").foregroundStyle(
                         .colorTextDark.opacity(0.2)
                     )
                 )

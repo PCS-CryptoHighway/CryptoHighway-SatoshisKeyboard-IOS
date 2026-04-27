@@ -129,7 +129,7 @@ struct ProfileItem: View {
                     .font(.dmSans(normalize(16), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                 Spacer()
-                Text("$\(formatToShortNumber(userVM.wallet?.usdBalance ?? "0"))")
+                Text("\(formatToShortNumber(userVM.wallet?.p1xBalance ?? "0")) P1X")
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }

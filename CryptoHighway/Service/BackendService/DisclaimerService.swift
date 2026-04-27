@@ -11,9 +11,21 @@ struct DisclaimerResponse: Decodable {
 }
 
 struct DisclaimerData: Decodable {
-    let firstLaunch: String
-    let tradingFooter: String
+    struct FirstLaunch: Decodable {
+        let title: String
+        let body: String
+        let acceptLabel: String
+    }
+
+    struct TradingFooter: Decodable {
+        let text: String
+    }
+
+    let firstLaunch: FirstLaunch
+    let tradingFooter: TradingFooter
+    let priceTag: String
     let currencySymbol: String
+    let currencyName: String
 }
 
 final class DisclaimerService {

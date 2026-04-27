@@ -23,10 +23,15 @@
 	</array>
 	<key>GIDClientID</key>
 	<string>970656611576-jmrqgji94ncku6g6pnmve7oqrmo23tbs.apps.googleusercontent.com</string>
+	<key>ITSAppUsesNonExemptEncryption</key>
+	<false/>
 	<key>NSAppTransportSecurity</key>
-	<dict/>
+	<dict>
+		<key>NSAllowsArbitraryLoads</key>
+		<false/>
+	</dict>
 	<key>NSUserNotificationsUsageDescription</key>
-	<string>We use notifications to inform you about price alerts, signals and important account events.</string>
+	<string>We send notifications about daily streaks, Laser Focus Again rewards, and important account events.</string>
 	<key>UIAppFonts</key>
 	<array>
 		<string>DMSans-Bold.ttf</string>

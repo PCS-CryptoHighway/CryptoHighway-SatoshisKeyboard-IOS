@@ -15,204 +15,84 @@
   ],
   "products" : [
     {
-      "displayPrice" : "1.0",
+      "displayPrice" : "0.99",
       "familyShareable" : false,
       "internalID" : "6758086064",
       "localizations" : [
         {
-          "description" : "Premium Eşya",
-          "displayName" : "10 GOLD",
+          "description" : "Sanal Gold paketi",
+          "displayName" : "1.000 Gold",
           "locale" : "tr"
         },
         {
-          "description" : "Premium Item",
-          "displayName" : "10 GOLD",
+          "description" : "Virtual Gold pack",
+          "displayName" : "1,000 Gold",
           "locale" : "en_US"
         }
       ],
       "productID" : "com.cryptohighway.gold_tier_1",
-      "referenceName" : "10 GOLD",
+      "referenceName" : "Gold 1,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "3.0",
-      "familyShareable" : false,
-      "internalID" : "6758086787",
-      "localizations" : [
-        {
-          "description" : "Premium Item",
-          "displayName" : "100 GOLD",
-          "locale" : "en_US"
-        },
-        {
-          "description" : "Premium Eşya",
-          "displayName" : "100 GOLD",
-          "locale" : "tr"
-        }
-      ],
-      "productID" : "com.cryptohighway.gold_tier3",
-      "referenceName" : "100 GOLD",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "0.99",
-      "familyShareable" : false,
-      "internalID" : "6758086963",
-      "localizations" : [
-        {
-          "description" : "Sanal USD",
-          "displayName" : "100K USD",
-          "locale" : "tr"
-        },
-        {
-          "description" : "Virtual USD",
-          "displayName" : "100K USD",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.cryptohighway.usd_tier2",
-      "referenceName" : "100K USD",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "0.99",
-      "familyShareable" : false,
-      "internalID" : "6758086936",
-      "localizations" : [
-        {
-          "description" : "Virtual USD",
-          "displayName" : "10K USD",
-          "locale" : "en_US"
-        },
-        {
-          "description" : "Sanal USD",
-          "displayName" : "10K USD",
-          "locale" : "tr"
-        }
-      ],
-      "productID" : "com.cryptohighway.usd_tier1",
-      "referenceName" : "10K USD",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "5.49",
-      "familyShareable" : false,
-      "internalID" : "6758087045",
-      "localizations" : [
-        {
-          "description" : "Virtual USD",
-          "displayName" : "300M USD",
-          "locale" : "en_US"
-        },
-        {
-          "description" : "Sanal USD",
-          "displayName" : "300M USD",
-          "locale" : "tr"
-        }
-      ],
-      "productID" : "com.cryptohighway.usd_tier3",
-      "referenceName" : "300M USD",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "3.0",
+      "displayPrice" : "4.99",
       "familyShareable" : false,
       "internalID" : "6758086862",
       "localizations" : [
         {
-          "description" : "Premium Eşya",
-          "displayName" : "50 GOLD",
+          "description" : "Sanal Gold paketi — Popüler",
+          "displayName" : "5.000 Gold",
           "locale" : "tr"
         },
         {
-          "description" : "Premium Item",
-          "displayName" : "50 GOLD",
+          "description" : "Virtual Gold pack — Popular",
+          "displayName" : "5,000 Gold",
           "locale" : "en_US"
         }
       ],
       "productID" : "com.cryptohighway.gold_tier2",
-      "referenceName" : "50 GOLD",
+      "referenceName" : "Gold 5,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "9.99",
       "familyShareable" : false,
-      "internalID" : "6758084648",
+      "internalID" : "6758086787",
       "localizations" : [
         {
-          "description" : "In LFA, you earn new CPS every 10 clicks.",
-          "displayName" : "Fire",
-          "locale" : "en_US"
+          "description" : "Sanal Gold paketi — En iyi değer (5x bonus)",
+          "displayName" : "25.000 Gold",
+          "locale" : "tr"
         },
         {
-          "description" : "LFA'da her 10 tıklamada yeni CPS kazandırır.",
-          "displayName" : "Fire",
-          "locale" : "tr"
+          "description" : "Virtual Gold pack — Best value (5x bonus)",
+          "displayName" : "25,000 Gold",
+          "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.fire",
-      "referenceName" : "Fire",
+      "productID" : "com.cryptohighway.gold_tier3",
+      "referenceName" : "Gold 25,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "4.99",
       "familyShareable" : false,
-      "internalID" : "6758084333",
+      "internalID" : "6758090001",
       "localizations" : [
         {
-          "description" : "Fire Master ile MineRift'te USD'ye doyamayacaksınız.",
-          "displayName" : "Speed Master",
+          "description" : "Tek seferlik başlangıç paketi: 100 Gold + 3 Boost Scroll + 3 Copy Scroll + ITM_001",
+          "displayName" : "Starter Pack",
           "locale" : "tr"
         },
         {
-          "description" : "You won't be able to get enough USD with Fire Master.",
-          "displayName" : "Fire Master",
+          "description" : "One-time starter bundle: 100 Gold + 3 Boost Scrolls + 3 Copy Scrolls + ITM_001",
+          "displayName" : "Starter Pack",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.fire_master",
-      "referenceName" : "Fire Master",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "199.99",
-      "familyShareable" : false,
-      "internalID" : "6758083931",
-      "localizations" : [
-        {
-          "description" : "Onegetsu ile MineRift'te USD'ye doyamayacaksınız.",
-          "displayName" : "Onegetsu",
-          "locale" : "tr"
-        },
-        {
-          "description" : "You won't be able to get enough USD with Onegetsu.",
-          "displayName" : "Onegetsu",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.cryptohighway.item.onegetsu",
-      "referenceName" : "Onegetsu",
-      "type" : "Consumable"
-    },
-    {
-      "displayPrice" : "199.99",
-      "familyShareable" : false,
-      "internalID" : "6758084163",
-      "localizations" : [
-        {
-          "description" : "Speed Master ile MineRift'te USD'ye doyamayacaksınız.",
-          "displayName" : "Speed Master",
-          "locale" : "tr"
-        },
-        {
-          "description" : "You won't be able to get enough USD with Speed Master.",
-          "displayName" : "Speed Master",
-          "locale" : "en_US"
-        }
-      ],
-      "productID" : "com.cryptohighway.item.speed_master",
-      "referenceName" : "Speed Master",
-      "type" : "Consumable"
+      "productID" : "com.cryptohighway.pack.starter",
+      "referenceName" : "Starter Pack",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {
@@ -233,7 +113,128 @@
     "_timeRate" : 0
   },
   "subscriptionGroups" : [
-
+    {
+      "id" : "21620042",
+      "localizations" : [
+        {
+          "description" : "LFA odak antrenmanı için sanal içerik abonelikleri",
+          "displayName" : "LFA Tiers",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Virtual content subscriptions for LFA focus training",
+          "displayName" : "LFA Tiers",
+          "locale" : "en_US"
+        }
+      ],
+      "name" : "LFA Tiers",
+      "subscriptions" : [
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "0.99",
+          "familyShareable" : false,
+          "groupNumber" : 1,
+          "internalID" : "6758090101",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "1.000 Gold + 3 Boost Scroll + 3 Copy Scroll + ITM_001 (sanal içerik)",
+              "displayName" : "LFA Basic",
+              "locale" : "tr"
+            },
+            {
+              "description" : "1,000 Gold + 3 Boost Scrolls + 3 Copy Scrolls + ITM_001 (virtual content)",
+              "displayName" : "LFA Basic",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.cryptohighway.sub.basic",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "LFA Basic Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "4.99",
+          "familyShareable" : false,
+          "groupNumber" : 2,
+          "internalID" : "6758090102",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "10.000 Gold + 13 ekipman + APS Master + scroll'lar (sanal içerik)",
+              "displayName" : "LFA Premium",
+              "locale" : "tr"
+            },
+            {
+              "description" : "10,000 Gold + 13 equipment + APS Master + scrolls (virtual content)",
+              "displayName" : "LFA Premium",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.cryptohighway.sub.premium",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "LFA Premium Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "14.99",
+          "familyShareable" : false,
+          "groupNumber" : 3,
+          "internalID" : "6758090103",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "100.000 Gold + tüm ekipman Paragon +0 + APS+Omegatsu Master (sanal içerik)",
+              "displayName" : "LFA Pro",
+              "locale" : "tr"
+            },
+            {
+              "description" : "100,000 Gold + all equipment Paragon +0 + APS+Omegatsu Masters (virtual content)",
+              "displayName" : "LFA Pro",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.cryptohighway.sub.pro",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "LFA Pro Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
+        },
+        {
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "44.99",
+          "familyShareable" : false,
+          "groupNumber" : 4,
+          "internalID" : "6758090104",
+          "introductoryOffer" : null,
+          "localizations" : [
+            {
+              "description" : "10M Gold + tüm ekipman Paragon +0 + 4 Master (APS+Fire+Omegatsu+Ultimate) — endgame (sanal içerik)",
+              "displayName" : "LFA Ultimate",
+              "locale" : "tr"
+            },
+            {
+              "description" : "10M Gold + all equipment Paragon +0 + 4 Masters (APS+Fire+Omegatsu+Ultimate) — endgame (virtual content)",
+              "displayName" : "LFA Ultimate",
+              "locale" : "en_US"
+            }
+          ],
+          "productID" : "com.cryptohighway.sub.ultimate",
+          "recurringSubscriptionPeriod" : "P1M",
+          "referenceName" : "LFA Ultimate Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
+        }
+      ]
+    }
   ],
   "version" : {
     "major" : 4,

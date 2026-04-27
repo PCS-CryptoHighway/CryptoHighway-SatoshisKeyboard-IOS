@@ -28,7 +28,7 @@ struct ChartErrorView: View {
                 .padding(.horizontal)
             
             Button(action: onRetry) {
-                Text("Tekrar Dene")
+                Text("Try Again")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .padding(.horizontal, 24)
                     .padding(.vertical, 8)

@@ -2,6 +2,7 @@ import SwiftUI
 
 struct LeaderBoardListView: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
+    @EnvironmentObject var router: MainFlowRouter
     let module: LBModule
 
     private func formatScore(_ scoreText: String) -> String {
@@ -32,29 +33,35 @@ struct LeaderBoardListView: View {
             .padding(.bottom, normalizeHeight(10))
             .padding(.horizontal, normalizeWidth(36))
 
-            ScrollView(showsIndicators: false) {
-                LazyVStack(spacing: 0) {
-                    ForEach(
-                        Array(leaderBoardVM.items.enumerated()),
-                        id: \.element.id
-                    ) { index, row in
-                        let rank = index + 1
-                        RankUserScore(
-                            rank: rank,
-                            name: row.name,
-                            username: row.username,
-                            avatarUrl: row.avatarUrl,
-                            score: formatScore(row.score)
-                        )
-                        .onAppear {
-                            if index == leaderBoardVM.items.count - 1 {
-                                leaderBoardVM.loadMore()
+            ZStack {
+                if leaderBoardVM.items.isEmpty && !leaderBoardVM.isLoadingMore {
+                    leaderboardEmptyState
+                } else {
+                    ScrollView(showsIndicators: false) {
+                        LazyVStack(spacing: 0) {
+                            ForEach(
+                                Array(leaderBoardVM.items.enumerated()),
+                                id: \.element.id
+                            ) { index, row in
+                                let rank = index + 1
+                                RankUserScore(
+                                    rank: rank,
+                                    name: row.name,
+                                    username: row.username,
+                                    avatarUrl: row.avatarUrl,
+                                    score: formatScore(row.score)
+                                )
+                                .onAppear {
+                                    if index == leaderBoardVM.items.count - 1 {
+                                        leaderBoardVM.loadMore()
+                                    }
+                                }
+                            }
+
+                            if leaderBoardVM.isLoadingMore {
+                                ProgressView().padding()
                             }
                         }
-                    }
-
-                    if leaderBoardVM.isLoadingMore {
-                        ProgressView().padding()
                     }
                 }
             }
@@ -64,6 +71,64 @@ struct LeaderBoardListView: View {
             )
             .padding(.bottom, normalizeHeight(35))
             .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // Plan §29 launch-day fresh-server scenario: leaderboard tablosu boş
+    // başlar (henüz hiç user oynamadı). Silent blank ScrollView yerine
+    // friendly açıklama + ana gameplay'e CTA. New user için non-dead-end.
+    private var leaderboardEmptyState: some View {
+        VStack(spacing: normalizeHeight(12)) {
+            Image(systemName: "chart.bar.xaxis")
+                .font(.system(size: normalize(36), weight: .light))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+
+            Text("No rankings yet")
+                .font(.inter(normalize(14), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+
+            Text(emptyStateMessage)
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+
+            Button {
+                hapticFeedback()
+                // Plan §51 — Plan §44 defect fix. BottomTab.lfa tab bar'dan
+                // kaldırıldı; LFAPlayView push destination olarak kayıtlı.
+                router.pushLFA()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "scope")
+                        .font(.system(size: normalize(11), weight: .semibold))
+                    Text("Play Laser Focus Again")
+                        .font(.inter(normalize(11), weight: .black))
+                        .tracking(1)
+                }
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(8))
+                .background(
+                    Capsule().fill(Color(hex: "2DD4A8"))
+                )
+            }
+            .buttonStyle(LFAPressStyle())
+            .padding(.top, normalizeHeight(2))
+        }
+        .padding(.vertical, normalizeHeight(40))
+        .frame(maxWidth: .infinity)
+    }
+
+    private var emptyStateMessage: String {
+        switch module {
+        case .lfa:
+            return "Be the first Operator on the board. One Omegatsu lands you here."
+        case .wallet:
+            return "Wealth rankings update once players accumulate balances."
+        default:
+            return "This board fills up as players engage with the system."
         }
     }
 

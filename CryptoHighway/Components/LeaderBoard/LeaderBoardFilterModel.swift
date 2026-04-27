@@ -22,7 +22,7 @@ enum LBModule: String, CaseIterable {
     case mergeFall = "Merge Fall"
     case market = "Market"
     case wallet = "Wallet"
-    case lfa = "LFA"
+    case lfa = "Laser Focus Again"
 
     /// Backend slug
     var slug: String {

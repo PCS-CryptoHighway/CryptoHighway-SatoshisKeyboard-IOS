@@ -8,8 +8,8 @@
 import SwiftUI
 
 struct InsufficientBalanceSheet: View {
-    var itemPrice: String = "5200 USD"
-    var yourBalance: String = "3800 USD"
+    var itemPrice: String = "5200 P1X"
+    var yourBalance: String = "3800 P1X"
     @Binding var bidAskText: String
     var action: () -> Void = {}
     var body: some View {
@@ -25,12 +25,12 @@ struct InsufficientBalanceSheet: View {
                     .foregroundStyle(.colorError)
                     .padding(.top, normalizeHeight(35))
                 
-                Text("Insuficient Balance")
+                Text("Insufficient Balance")
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(45))
                 
-                Text("You don't have enough balance to complete this purchase.")
+                Text("Not enough balance for this purchase.")
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
@@ -45,7 +45,7 @@ struct InsufficientBalanceSheet: View {
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
 
-                Text("All purchases are for virtual content only and carry no real-world monetary value.")
+                Text("Virtual content only — no real-world value.")
                     .font(.dmSans(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2.opacity(0.6))
                     .multilineTextAlignment(.center)

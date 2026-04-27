@@ -62,7 +62,7 @@
 //Sign In View
 "Email" = "Email";
 "Remember Me" = "Remember Me";
-"Forgot Password?" = "Forgot Password?";
+// "Forgot Password?" duplicate — Plan §60.14.4 cleanup; tek tanım //Forgot Password View bölümünde.
 "Sign In" = "Sign In";
 "Sign In With Google" = "Sign In With Google";
 "Sign In With Apple" = "Sign In With Apple";
@@ -166,7 +166,8 @@
 "No requests yet" = "No requests yet";
 "You will see your requests here once someone invites you." = "You will see your requests here once someone invites you.";
 "Remove friend?" = "Remove friend?";
-"You'll no longer see this player in your friends list." = "Yo'll no longer see this player in your friends list.";
+"You'll no longer see this player in your friends list." = "You'll no longer see this player in your friends list.";
+"You’ll no longer see this player in your friends list." = "You’ll no longer see this player in your friends list.";
 "Removed from your friends list." = "Removed from your friends list.";
 
 //Inventory View
@@ -193,8 +194,7 @@
 //Trade View
 "Your Requests" = "Your Requests";
 "Do you want to reject this request?" = "Do you want to reject this request?";
-"Delete Listing?" = "Delete Listing?";
-"This will remove your listing from the market.\n You can’t undo this action." = "This will remove your listing from the market.\n You can’t undo this action.";
+// "Delete Listing?" + listing-removed message duplicate — Plan §60.14.4 cleanup; tek tanım //Terminal View bölümünde.
 "No Trade Yet!" = "No Trade Yet!";
 "Loading more..." = "Loading more...";
 "Retry loading more" = "Retry loading more";
@@ -248,7 +248,7 @@
 "Update Password" = "Update Password";
 "Enter your current password and choose a new one to update your account security." = "Enter your current password and choose a new one to update your account security.";
 "App Information" = "App Information";
-"Version" = "Version";
+// "Version" duplicate — Plan §60.14.4 cleanup; tek tanım aşağıda //All Right Reserved + Version bölümünde.
 "Build Number" = "Build Number";
 "Change Your Password" = "Change Your Password";
 "Contact Us" = "Contact Us";
@@ -271,7 +271,7 @@
 "Total" = "Total";
 "List for Sale" = "List for Sale";
 "Open Merchant" = "Open Merchant";
-"Items" = "Items";
+// "Items" duplicate — Plan §60.14.4 cleanup; tek tanım //Side Menu View bölümünde.
 
 //Streak View
 "Apply Streak" = "Apply Streak";
@@ -307,6 +307,23 @@
 "errors.backend.expiredToken" = "Your session has expired. Please login again";
 "errors.backend.limitReached" = "You have reached the limit for this operation";
 "errors.backend.insufficientUSD" = "Your resources are insufficient for this operation!";
+"errors.backend.insufficientGold" = "Not enough Gold for this operation";
+"errors.backend.keyboardRequired" = "Equip a Keyboard to use this feature";
+
+//Error Messages - Refinement / Quantum Forge (Plan §35)
+"errors.refinement.alreadyMaxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
+"errors.refinement.targetItemNotFound" = "Item not found — refresh and try again.";
+"errors.refinement.notRefineable" = "This item cannot be refined.";
+"errors.refinement.refineMasterInsufficient" = "Your RefineMaster level is too low for this target.";
+"errors.refinement.sacrificeRequired" = "Pick a sacrifice item or toggle Copy Scroll.";
+"errors.refinement.sacrificeNotFound" = "Sacrifice item not found — pick another.";
+"errors.refinement.sacrificeTypeMismatch" = "Sacrifice must be the same item type as the target.";
+"errors.refinement.sacrificeSameStack" = "You can't sacrifice the same stack you're forging.";
+"errors.refinement.sacrificeLevelInvalid" = "Sacrifice level doesn't match — pick a tier-floor or same-level item.";
+"errors.refinement.copyScrollNotAllowed" = "Copy Scroll only works for Standard refinement (+0 to +9).";
+"errors.refinement.copyScrollInsufficient" = "Out of Copy Scrolls — pick a sacrifice item instead.";
+"errors.refinement.boostScrollInsufficient" = "Not enough Boost Scrolls — lower the boost count.";
+"errors.refinement.insufficientItem" = "Insufficient item quantity to forge.";
 
 //Error Messages - HTTP Status
 "errors.http.badRequest" = "Invalid request";
@@ -353,3 +370,472 @@
 
 //Onboarding tagline (commit 4c6ea54)
 "Train your focus. Build your streak." = "Train your focus. Build your streak.";
+
+//Plan §60 PASS 10 (2026-04-27) — Text polish (PASS 7+8+9) yeni metinlerin EN/TR sync.
+
+//ActivityView (PASS 7 lorem ipsum cleanup)
+"Daily Challenge" = "Daily Challenge";
+"Today's mental focus mission.\nEarn extra P1X." = "Today's mental focus mission.\nEarn extra P1X.";
+"Crypto Market" = "Crypto Market";
+"Simulated leverage market.\nVirtual positions only." = "Simulated leverage market.\nVirtual positions only.";
+"Open" = "Open";
+"Open Positions" = "Open Positions";
+"Open Market" = "Open Market";
+
+//StreakHubView howToCard
+"One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets.";
+
+//LFATutorialView (PASS 8 — sections + items)
+"The fundamentals" = "The fundamentals";
+"Tap" = "Tap";
+"Tap to attack. +1 combo." = "Tap to attack. +1 combo.";
+"Swipe" = "Swipe";
+"Swipe to dash. +3 combo." = "Swipe to dash. +3 combo.";
+"Build Combo" = "Build Combo";
+"Stack combo as high as you can." = "Stack combo as high as you can.";
+"Master the chain" = "Master the chain";
+"Ultimate" = "Ultimate";
+"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Left button glows 1.9 s. Tap to fire Ultimate — consumes combo.";
+"Omegatsu" = "Omegatsu";
+"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase.";
+"Timing" = "Timing";
+"Windows last 1.9 s. Miss it, restart the chain." = "Windows last 1.9 s. Miss it, restart the chain.";
+"Boost your score" = "Boost your score";
+"Onegetsu" = "Onegetsu";
+"Tap right button anytime — instant +10 combo." = "Tap right button anytime — instant +10 combo.";
+"Drops" = "Drops";
+"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu can drop rare items. Higher combo = better odds.";
+// "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
+"Combo + actions + timing." = "Combo + actions + timing.";
+"Put it together" = "Put it together";
+"Step 1 — Combo" = "Step 1 — Combo";
+"Tap and swipe to stack." = "Tap and swipe to stack.";
+"Step 2 — Ultimate" = "Step 2 — Ultimate";
+"Hit the glowing left button." = "Hit the glowing left button.";
+"Step 3 — Omegatsu" = "Step 3 — Omegatsu";
+"Right button glows. Tap fast." = "Right button glows. Tap fast.";
+"Step 4 — Collect" = "Step 4 — Collect";
+"Earn score, collect drops, repeat." = "Earn score, collect drops, repeat.";
+"Why each chain matters" = "Why each chain matters";
+"Each Chain = Attempt" = "Each Chain = Attempt";
+"Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates.";
+"Boosts Drop Rates" = "Boosts Drop Rates";
+"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak days × base rate = drop chance. 60 days = 60× rare drops.";
+"Multiplies Combos" = "Multiplies Combos";
+"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu tap gain × streak day count. ×60 at 60-day streak.";
+"Climbs Leaderboard" = "Climbs Leaderboard";
+"Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.";
+"Omegatsu reward odds" = "Omegatsu reward odds";
+"Common — Gold, Scrolls" = "Common — Gold, Scrolls";
+"Rare — Standard +0" = "Rare — Standard +0";
+"Epic — Any Item +3" = "Epic — Any Item +3";
+"Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
+"There is always a 100% path" = "There is always a 100% path";
+"Probability First" = "Probability First";
+"Forge shows the exact rate before you commit. Cost fixed per level." = "Forge shows the exact rate before you commit. Cost fixed per level.";
+"Guaranteed Path" = "Guaranteed Path";
+"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Equal-level sacrifice + 5 Boost Scrolls = 100%.";
+"Grinding Works" = "Grinding Works";
+"Every upgrade reachable through gameplay. No purchase required." = "Every upgrade reachable through gameplay. No purchase required.";
+"Nothing converts to real money" = "Nothing converts to real money";
+"P1X is Gameplay-Only" = "P1X is Gameplay-Only";
+"Earned only by playing. Cannot be purchased, traded, or exchanged." = "Earned only by playing. Cannot be purchased, traded, or exchanged.";
+"Gold is Virtual" = "Gold is Virtual";
+"Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Forge and marketplace.";
+"No Real-World Value" = "No Real-World Value";
+"All currencies and items stay inside the game." = "All currencies and items stay inside the game.";
+
+//PurchaseScreen polish
+"Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
+"New Operator essentials. 14 days of grinding — instant." = "New Operator essentials. 14 days of grinding — instant.";
+"378 days of streaks. Nearly a year — or one subscription." = "378 days of streaks. Nearly a year — or one subscription.";
+"840 days. Every Item at Paragon +1. Market Capacity included." = "840 days. Every Item at Paragon +1. Market Capacity included.";
+"3.5 years of streaks. Every Item at Paragon 1000. The endgame." = "3.5 years of streaks. Every Item at Paragon 1000. The endgame.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold.";
+"Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
+"Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
+
+//CaravanSection
+"Virtual content only — no real-world value." = "Virtual content only — no real-world value.";
+"Marketplace coming soon. Earn items through drops — free for all." = "Marketplace coming soon. Earn items through drops — free for all.";
+"P1X is earned by playing — never sold. Play daily to grow." = "P1X is earned by playing — never sold. Play daily to grow.";
+"Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed." = "Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.";
+
+//Sheet polish
+"Earn P1X offline. Up to 12 hours accumulate." = "Earn P1X offline. Up to 12 hours accumulate.";
+"One chain a day. Each day stacks your drop pool." = "One chain a day. Each day stacks your drop pool.";
+"Turning off Barbell will close all open positions. Continue?" = "Turning off Barbell will close all open positions. Continue?";
+"10% market risk active" = "10% market risk active";
+"Market risk disabled" = "Market risk disabled";
+"Activate Barbell in Wallet to start trading." = "Activate Barbell in Wallet to start trading.";
+
+//Profile polish
+"Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb." = "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.";
+"Complete an Omegatsu in LFA for your first drop. Higher combo = better odds." = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
+"Re-authenticate with your password to delete your account." = "Re-authenticate with your password to delete your account.";
+
+//Quantum Forge
+"Maximum tier reached. Cannot be refined further." = "Maximum tier reached. Cannot be refined further.";
+"Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard." = "Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"Copy Scroll locked. Earn from Omegatsu drops or subs." = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
+
+//Tutorials
+"Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone." = "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.";
+"Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays." = "Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays.";
+"No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay." = "No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay.";
+
+//Sheets polish
+"Market buy picks the cheapest orders. This price is reference only." = "Market buy picks the cheapest orders. This price is reference only.";
+"Adjust allocations. Total must equal 100%." = "Adjust allocations. Total must equal 100%.";
+"Not enough balance for this purchase." = "Not enough balance for this purchase.";
+"Check back later for new campaigns." = "Check back later for new campaigns.";
+
+//UpdatePassword + OAuthReauth
+"Password updated." = "Password updated.";
+"Couldn't update password" = "Couldn't update password";
+"OK" = "OK";
+"An error occurred. Try again." = "An error occurred. Try again.";
+"Re-authenticate" = "Re-authenticate";
+"Re-authenticate to permanently delete your account." = "Re-authenticate to permanently delete your account.";
+
+//Plan §60 PASS 11 (2026-04-27) — Onboarding missing Localizable keys
+"Laser Focus Again" = "Laser Focus Again";
+"The heart of the game." = "The heart of the game.";
+"Build Your Streak" = "Build Your Streak";
+"One Omegatsu a day." = "One Omegatsu a day.";
+"Quantum Forge" = "Quantum Forge";
+"Upgrade your gear." = "Upgrade your gear.";
+"Ready to Begin?" = "Ready to Begin?";
+"Your first Omegatsu is waiting." = "Your first Omegatsu is waiting.";
+"A simulated sci-fi focus-training game.\nNothing here is real money — just deep play." = "A simulated sci-fi focus-training game.\nNothing here is real money — just deep play.";
+
+//Plan §60.14.5 PASS 12 (2026-04-27) — Auth flow + Profile TR baked-in fix
+"Type your name" = "Type your name";
+"Choose your username" = "Choose your username";
+"Available" = "Available";
+"Username already taken" = "Username already taken";
+"Pick an avatar" = "Pick an avatar";
+"Skip" = "Skip";
+"Sign In Again" = "Sign In Again";
+"Verify Code" = "Verify Code";
+"No items yet" = "No items yet";
+"Unlock Streak\nwith Premium" = "Unlock Streak\nwith Premium";
+"Go Premium" = "Go Premium";
+// "Current Password"/"New Password"/"Confirm New Password" Localizable'da zaten tanımlı (line 247, 104, 105) — yeni duplicate'ler eklenmedi
+"Item description" = "Item description";
+
+//Pro tab + reachable error/empty states
+"Barbell Strategy Required" = "Barbell Strategy Required";
+"Couldn't load chart" = "Couldn't load chart";
+"Couldn't load today's challenge" = "Couldn't load today's challenge";
+"Insufficient Balance" = "Insufficient Balance";
+"No active positions" = "No active positions";
+"No signals yet" = "No signals yet";
+"Loading price information..." = "Loading price information...";
+"No refinable items yet" = "No refinable items yet";
+"Earn them via Omegatsu drops or subscription rewards." = "Earn them via Omegatsu drops or subscription rewards.";
+"Earned in Gameplay" = "Earned in Gameplay";
+"Coming Soon" = "Coming Soon";
+"Inventory Empty" = "Inventory Empty";
+"Add TPSL" = "Add TPSL";
+"Game Reminders" = "Game Reminders";
+"Haptic Feedback" = "Haptic Feedback";
+"Manage Subscription" = "Manage Subscription";
+"Lifetime gift from launch" = "Lifetime gift from launch";
+"Active Campaigns" = "Active Campaigns";
+"How to Play" = "How to Play";
+"Disclaimer" = "Disclaimer";
+"Choose Item" = "Choose Item";
+"Date of Birth" = "Date of Birth";
+"Description" = "Description";
+"Auto-Renew" = "Auto-Renew";
+"Expires" = "Expires";
+"Expiry" = "Expiry";
+"Balance" = "Balance";
+"Limit Price" = "Limit Price";
+"Liq. Price" = "Liq. Price";
+"Long" = "Long";
+"Short" = "Short";
+"Market Price" = "Market Price";
+"Leverage" = "Leverage";
+"Leverage Cost" = "Leverage Cost";
+"Entry" = "Entry";
+"Entry / Mark Price" = "Entry / Mark Price";
+"Execute" = "Execute";
+"Item Details" = "Item Details";
+"24h" = "24h";
+"24h High" = "24h High";
+"24h Low" = "24h Low";
+"24h Vol" = "24h Vol";
+"5m Vol" = "5m Vol";
+"7d" = "7d";
+"Intervals" = "Intervals";
+// "Cancel" line 13'te zaten tanımlı — duplicate kaldırıldı
+"Done" = "Done";
+"Dismiss" = "Dismiss";
+"Close" = "Close";
+"Create" = "Create";
+"Empty" = "Empty";
+"Game" = "Game";
+"GOLD" = "GOLD";
+"Gold" = "Gold";
+"LFA" = "LFA";
+"LFA Play" = "LFA Play";
+"LIVE" = "LIVE";
+"MARKET" = "MARKET";
+"GUARANTEED" = "GUARANTEED";
+"FAILED" = "FAILED";
+"FIRST STREAK!" = "FIRST STREAK!";
+"INVENTORY" = "INVENTORY";
+"EQUIPMENT" = "EQUIPMENT";
+"BADGE PASSIVE" = "BADGE PASSIVE";
+"BOOST SCROLLS" = "BOOST SCROLLS";
+"COST" = "COST";
+"DESCRIPTION" = "DESCRIPTION";
+"DROP LOCKED" = "DROP LOCKED";
+"AVAILABLE" = "AVAILABLE";
+"CHAIN COMPLETE" = "CHAIN COMPLETE";
+"CONTINUE" = "CONTINUE";
+"CRYPTO EQUIPMENT" = "CRYPTO EQUIPMENT";
+"CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
+"LASER FOCUS AGAIN" = "LASER FOCUS AGAIN";
+"LASER FOCUS AGAIN CORE" = "LASER FOCUS AGAIN CORE";
+"LASER FOCUS AGAIN DROP RATES" = "LASER FOCUS AGAIN DROP RATES";
+"MANAGE EQUIPMENT" = "MANAGE EQUIPMENT";
+"MATERIAL" = "MATERIAL";
+"MODIFIER" = "MODIFIER";
+
+//Plan §60.14.5 PASS 14 (2026-04-27) — Comprehensive deeper page sync (229 missing key)
+
+//LFA + Streak + Forge brand labels
+"AGAIN." = "AGAIN.";
+"Achievements" = "Achievements";
+"Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed." = "Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.";
+"Add players you meet to get matchmaking bonuses." = "Add players you meet to get matchmaking bonuses.";
+"Attach" = "Attach";
+"BUY FROM MARKET" = "BUY FROM MARKET";
+"Barbell Mode" = "Barbell Mode";
+"Barbell Strategy" = "Barbell Strategy";
+"CLAIM PASSIVE P1X" = "CLAIM PASSIVE P1X";
+"Career Best" = "Career Best";
+"Career Performance" = "Career Performance";
+"Choose your tempo" = "Choose your tempo";
+"Claim Passive P1X" = "Claim Passive P1X";
+"Compare tiers in Tutorials" = "Compare tiers in Tutorials";
+"Compare tiers in detail" = "Compare tiers in detail";
+"Complete set to unlock: Ultimate Master Badge" = "Complete set to unlock: Ultimate Master Badge";
+"Copy Scroll" = "Copy Scroll";
+"Copy Scroll (Standard +0 to +9 only)" = "Copy Scroll (Standard +0 to +9 only)";
+"Core" = "Core";
+"CryptoMarket Balance" = "CryptoMarket Balance";
+"DROP RATE × STREAK" = "DROP RATE × STREAK";
+"Daily USDT: 348/625" = "Daily USDT: 348/625";
+"Didn't get a code?" = "Didn't get a code?";
+"Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
+"Each scroll = +5% chance" = "Each scroll = +5% chance";
+"Each streak day multiplies tier drop rates. Cap 1M%." = "Each streak day multiplies tier drop rates. Cap 1M%.";
+"Earned only by playing — never sold." = "Earned only by playing — never sold.";
+"End your session or permanently delete your account." = "End your session or permanently delete your account.";
+"Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
+"Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
+"Every refineable item climbs the same ladder. Forge moves you one rung at a time." = "Every refineable item climbs the same ladder. Forge moves you one rung at a time.";
+"Everything you need to start forging and competing." = "Everything you need to start forging and competing.";
+"First-grant + monthly renewal breakdown · compliance notes" = "First-grant + monthly renewal breakdown · compliance notes";
+"Four tiers. One progression." = "Four tiers. One progression.";
+"Granted to early supporters. Does not renew or expire — no Apple subscription is active." = "Granted to early supporters. Does not renew or expire — no Apple subscription is active.";
+"HOW BILLING WORKS" = "HOW BILLING WORKS";
+"Harvest Profits" = "Harvest Profits";
+"How daily focus stacks" = "How daily focus stacks";
+"How it works" = "How it works";
+"Item" = "Item";
+"Join" = "Join";
+"LTPI" = "LTPI";
+"Laser Focus! &" = "Laser Focus! &";
+"Loading progress…" = "Loading progress…";
+"MTPI" = "MTPI";
+"Macro\nEnvironment" = "Macro\nEnvironment";
+"Marketplace History" = "Marketplace History";
+"Materials consumed - Item preserved" = "Materials consumed - Item preserved";
+"Max" = "Max";
+"Medium" = "Medium";
+"Merchant Zone" = "Merchant Zone";
+"MergeFall" = "MergeFall";
+"Min" = "Min";
+"Minimum Received" = "Minimum Received";
+"Moderately Positive" = "Moderately Positive";
+"Net Vol" = "Net Vol";
+"New to forging? Read the guide" = "New to forging? Read the guide";
+"No Active Rewards" = "No Active Rewards";
+"No Items Found" = "No Items Found";
+"No Keyboard Equipped" = "No Keyboard Equipped";
+"No active streak" = "No active streak";
+"No data yet" = "No data yet";
+"No items available" = "No items available";
+"No items in your\n inventory!" = "No items in your\n inventory!";
+"No items yet.\n Explore the market to start trading." = "No items yet.\n Explore the market to start trading.";
+"No marketplace activity yet" = "No marketplace activity yet";
+"No notifications yet" = "No notifications yet";
+"No offline earnings available yet. Come back later!" = "No offline earnings available yet. Come back later!";
+"No postitions found." = "No positions found.";
+"No profits available to harvest right now." = "No profits available to harvest right now.";
+"No rankings yet" = "No rankings yet";
+"No records yet" = "No records yet";
+"No sacrifice candidates" = "No sacrifice candidates";
+"No signal history yet" = "No signal history yet";
+"Notification preferences" = "Notification preferences";
+"Null" = "Null";
+"OFFLINE HOURS" = "OFFLINE HOURS";
+"ONE-TIME" = "ONE-TIME";
+"Offline Hours" = "Offline Hours";
+"Open Gold packs" = "Open Gold packs";
+"Open Laser Focus Again" = "Open Laser Focus Again";
+"Open Marketplace" = "Open Marketplace";
+"Open a trade position now!" = "Open a trade position now!";
+"Open plans" = "Open plans";
+"Order Summary" = "Order Summary";
+"Outcome is deterministic when the 100% conditions are met." = "Outcome is deterministic when the 100% conditions are met.";
+"P1X / USDT = 1 USDT" = "P1X / USDT = 1 USDT";
+"P1X EARNED" = "P1X EARNED";
+"P1X Earned" = "P1X Earned";
+"P1X WALLET" = "P1X WALLET";
+"P1X never sold" = "P1X never sold";
+"P1X never sold — only Gold, scrolls, and items." = "P1X never sold — only Gold, scrolls, and items.";
+"P1XUSDT" = "P1XUSDT";
+"PLAY" = "PLAY";
+"PLAY TO CONTINUE STREAK" = "PLAY TO CONTINUE STREAK";
+"PNL" = "PNL";
+"PRICE" = "PRICE";
+"PRIMAL ANCIENT" = "PRIMAL ANCIENT";
+"PROMOTION RULES" = "PROMOTION RULES";
+"PVPArena" = "PVPArena";
+"Party" = "Party";
+"Passive Earnings" = "Passive Earnings";
+"Passive Harvest" = "Passive Harvest";
+"Pay in USD" = "Pay in USD";
+"Platform" = "Platform";
+"Play Laser Focus Again" = "Play Laser Focus Again";
+"Play Today's Challenge" = "Play Today's Challenge";
+"PnL" = "PnL";
+"Premium" = "Premium";
+"Price Impact" = "Price Impact";
+"Price Info" = "Price Info";
+"Pro" = "Pro";
+"Profile" = "Profile";
+"QUANTUM FORGE" = "QUANTUM FORGE";
+"Quick guides for every gameplay system." = "Quick guides for every gameplay system.";
+"RANK" = "RANK";
+"REFINE FIRE (RefineMaster)" = "REFINE FIRE (RefineMaster)";
+"Rate" = "Rate";
+"Real-time WebSocket gameplay" = "Real-time WebSocket gameplay";
+"Realize All Positions" = "Realize All Positions";
+"RefineMaster is exempt from this check" = "RefineMaster is exempt from this check";
+"RefineMaster required" = "RefineMaster required";
+"Reset" = "Reset";
+"Reset to Signal Default" = "Reset to Signal Default";
+"Restore Purchases" = "Restore Purchases";
+"Review Signal" = "Review Signal";
+"SCORE" = "SCORE";
+"SELL" = "SELL";
+"SOL" = "SOL";
+"STARTER PACK" = "STARTER PACK";
+"STATS" = "STATS";
+"STREAK SYSTEM" = "STREAK SYSTEM";
+"SUCCESS RATE" = "SUCCESS RATE";
+"SUCCESS!" = "SUCCESS!";
+"Same Stack" = "Same Stack";
+"Save Showcase" = "Save Showcase";
+"Select Item to Forge" = "Select Item to Forge";
+"Select Pair" = "Select Pair";
+"Select Sacrifice" = "Select Sacrifice";
+"Select Sacrifice Item" = "Select Sacrifice Item";
+"Select an Item to Forge" = "Select an Item to Forge";
+"Select items from your inventory" = "Select items from your inventory";
+"Select preferred intervals" = "Select preferred intervals";
+"Set" = "Set";
+"Set Bonus" = "Set Bonus";
+"Show up tomorrow to keep it alive" = "Show up tomorrow to keep it alive";
+"Sign out / Delete account" = "Sign out / Delete account";
+"Size" = "Size";
+"Solo" = "Solo";
+"Soon" = "Soon";
+"Sound Effects" = "Sound Effects";
+"Speed up your progress with a subscription. Tap to view plans." = "Speed up your progress with a subscription. Tap to view plans.";
+"Speed up your progression" = "Speed up your progression";
+"Start your daily streak to unlock rewards." = "Start your daily streak to unlock rewards.";
+"Stop Loss" = "Stop Loss";
+"Streak Frames" = "Streak Frames";
+"Streak History" = "Streak History";
+"Streak Leaderboard" = "Streak Leaderboard";
+"Streak Reminder" = "Streak Reminder";
+"Subscription" = "Subscription";
+"Subscription activated successfully!" = "Subscription activated successfully!";
+"Subscriptions" = "Subscriptions";
+"Subscriptions Guide" = "Subscriptions Guide";
+"Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
+"Switch filter or earn items via Omegatsu drops + Forge." = "Switch filter or earn items via Omegatsu drops + Forge.";
+"System P1X:" = "System P1X:";
+"TARGET CHAIN" = "TARGET CHAIN";
+"THE LADDER" = "THE LADDER";
+"THIS ORDER" = "THIS ORDER";
+"TIER UPGRADE!" = "TIER UPGRADE!";
+"TRY AGAIN" = "TRY AGAIN";
+"Take Profit" = "Take Profit";
+"Tap to start your first combo" = "Tap to start your first combo";
+"Tap, combo, unleash Omegatsu" = "Tap, combo, unleash Omegatsu";
+"Try Again" = "Try Again";
+"Your Items" = "Your Items";
+"Terminal" = "Terminal";
+"The Reader on The Keyboard" = "The Reader on The Keyboard";
+"Tier Floor" = "Tier Floor";
+"Tier System" = "Tier System";
+"Time" = "Time";
+"Today's Modifier" = "Today's Modifier";
+"Today's PNL" = "Today's PNL";
+"Token Info" = "Token Info";
+"Tokens" = "Tokens";
+"Tomorrow's chain: " = "Tomorrow's chain: ";
+"Total PnL" = "Total PnL";
+"Total Shared: 40.000 USDT" = "Total Shared: 40.000 USDT";
+"Total:" = "Total:";
+"Trades you complete in the Terminal marketplace appear here." = "Trades you complete in the Terminal marketplace appear here.";
+"Trend Probability\nIndicator" = "Trend Probability\nIndicator";
+"Trigger Price" = "Trigger Price";
+"True Position" = "True Position";
+"UTC" = "UTC";
+"Unrealized PNL" = "Unrealized PNL";
+"Upgrade with confidence" = "Upgrade with confidence";
+"Use Market" = "Use Market";
+"User" = "User";
+"Value" = "Value";
+"View" = "View";
+"View Subscriptions" = "View Subscriptions";
+"Virtual-only currencies, no real money, deterministic Forge path" = "Virtual-only currencies, no real money, deterministic Forge path";
+"Volume" = "Volume";
+"WHAT IS GOLD?" = "WHAT IS GOLD?";
+"We've sent a verification code to" = "We've sent a verification code to";
+"You" = "You";
+"You must be at least 17 years old to use this app." = "You must be at least 17 years old to use this app.";
+"daily streak bonus" = "daily streak bonus";
+"day" = "day";
+"day streak" = "day streak";
+"earned" = "earned";
+"owner" = "owner";
+"stacked" = "stacked";
+"tap to activate" = "tap to activate";
+"uPNL" = "uPNL";
+"◇  ACHIEVEMENTS  ◇" = "◇  ACHIEVEMENTS  ◇";
+"◇  ALL-TIME" = "◇  ALL-TIME";
+"◇  DAILY OPERATION  ◇" = "◇  DAILY OPERATION  ◇";
+"◇  HALL OF FAME  ◇" = "◇  HALL OF FAME  ◇";
+"◇  HOW STREAKS WORK" = "◇  HOW STREAKS WORK";
+"◇  LFA LASER  ◇" = "◇  LFA LASER  ◇";
+"◇  PROTOCOL" = "◇  PROTOCOL";
+"◇  REWARDS  ◇" = "◇  REWARDS  ◇";
+"◇  SHOWCASE  ◇" = "◇  SHOWCASE  ◇";
+"◇  STATISTICS  ◇" = "◇  STATISTICS  ◇";
+"◇  STREAK PROTOCOL  ◇" = "◇  STREAK PROTOCOL  ◇";
+"◇  TIER UPGRADE  ◇" = "◇  TIER UPGRADE  ◇";
+"◇  TRY AGAIN  ◇" = "◇  TRY AGAIN  ◇";
+"◇  YOUR PROGRESS" = "◇  YOUR PROGRESS";
+"◇ NEXT ROTATION" = "◇ NEXT ROTATION";
+"✓ Unlocked" = "✓ Unlocked";

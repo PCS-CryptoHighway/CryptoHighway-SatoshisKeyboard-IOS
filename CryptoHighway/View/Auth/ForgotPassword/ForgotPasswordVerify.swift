@@ -175,7 +175,7 @@ extension ForgotPasswordVerify {
     private var continueButtonContent: some View {
         let isSuccess = otpStatus == .success
         CustomButton(
-            title: "Kodu Doğrula",
+            title: "Verify Code",
             bgColor: isSuccess ? .brandTunes500 : .brand.opacity(0.1),
             textColor: isSuccess ? .brandTunes950 : .colorTextDark.opacity(0.4)
         ) {

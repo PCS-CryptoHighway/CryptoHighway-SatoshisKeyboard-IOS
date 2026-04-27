@@ -16,14 +16,14 @@ struct LFAModeSelectionView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                Header(pageName: "LFA Core")
+                Header(pageName: "Laser Focus Again Core")
 
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(16)) {
 
                         // Title
                         VStack(spacing: normalizeHeight(6)) {
-                            Text("LFA CORE")
+                            Text("LASER FOCUS AGAIN CORE")
                                 .font(.dmSans(normalize(13), weight: .bold))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                                 .tracking(2)

@@ -271,10 +271,18 @@ extension TerminalItemView {
 extension TerminalItemView {
 
     private func setupView() {
+        // Proactive refresh on every tab entry (was: only when empty).
+        // User wants live data — backend pair listings can change while
+        // app is alive, sticky cache hides updates. Force fetch every
+        // time view appears.
         userVM.getUserWallet(forceRefresh: true) {
-            if marketplaceVM.pairs.isEmpty { marketplaceVM.getPairs() }
+            marketplaceVM.getPairs()
 
+            // Auto-refresh hook — 5s timer triggers this. Refresh BOTH
+            // the pair list AND the selected pair's snapshot so the user
+            // sees new pairs as they're added on backend, plus live price.
             vm.onRefresh = {
+                marketplaceVM.getPairs()
                 if let pair = vm.selectedPair {
                     marketplaceVM.getPairSnapshot(pairId: pair.id)
                     requestMarketQuote()
@@ -302,10 +310,6 @@ extension TerminalItemView {
             ) {
                 handlePairSelection(restored)
             }
-        }
-
-        if marketplaceVM.pairs.isEmpty {
-            marketplaceVM.getPairs()
         }
     }
 

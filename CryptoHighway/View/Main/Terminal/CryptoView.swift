@@ -20,7 +20,7 @@ struct CryptoView: View {
     @State private var selectedOption: String = "Positions"
     @State private var orderPlacedSheet: Bool = false
     @State private var showTradeSheet: Bool = false
-    @State private var tradeIsLong: Bool = true
+    @State private var tradeIsShort: Bool = true
     @State private var showBarbellWarning: Bool = false
     @State private var showRealizeSheet: Bool = false
 
@@ -144,26 +144,28 @@ struct CryptoView: View {
                 .safeAreaInset(edge: .bottom) {
                     HStack(spacing: normalizeWidth(12)) {
                         CustomButton(
-                            title: "Attack",
+                            // Plan §57 PASS 2 — Apple-safe terminology
+                            title: "Long",
                             bgColor: .colorPrimary2,
                             textColor: Color(hex: "020E14"),
                             cornerRadius: 12
                         ) {
                             if userVM.wallet?.isBarbellActive == true {
-                                tradeIsLong = false
+                                tradeIsShort = false
                                 showTradeSheet = true
                             } else {
                                 showBarbellWarning = true
                             }
                         }
                         CustomButton(
-                            title: "Reinforce",
+                            // Plan §57 PASS 2 — Apple-safe terminology
+                            title: "Short",
                             bgColor: .brandTunes500,
                             textColor: Color(hex: "020E14"),
                             cornerRadius: 12
                         ) {
                             if userVM.wallet?.isBarbellActive == true {
-                                tradeIsLong = true
+                                tradeIsShort = true
                                 showTradeSheet = true
                             } else {
                                 showBarbellWarning = true
@@ -229,8 +231,8 @@ struct CryptoView: View {
                         userVM.getUserWallet(forceRefresh: true)
                     }
                 ) {
-                    LongShortSheet(coinName: selectedCoin, isLong: tradeIsLong)
-                        .id(tradeIsLong)
+                    LongShortSheet(coinName: selectedCoin, isShort: tradeIsShort)
+                        .id(tradeIsShort)
                         .presentationDetents([.large])
                         .presentationDragIndicator(.visible)
                 }
@@ -244,7 +246,7 @@ struct CryptoView: View {
                             .font(.system(size: 18, weight: .bold))
                             .foregroundStyle(.white)
 
-                        Text("Activate Barbell Strategy in your Wallet to start trading positions manually.")
+                        Text("Activate Barbell in Wallet to start trading.")
                             .font(.system(size: 14))
                             .foregroundStyle(.gray)
                             .multilineTextAlignment(.center)
@@ -275,8 +277,13 @@ struct CryptoView: View {
             }  // ScrollViewReader
             .frame(maxHeight: .infinity)
 
+            // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
+            TradingDisclaimerFooter()
+
         }  // VStack
         }  // ZStack
+        // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
+        .pageTitle("Crypto Market")
     }
 
     // MARK: - uPNL Bar
@@ -367,7 +374,7 @@ struct CryptoView: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current prices. Your P1X balance will be updated.")
+            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

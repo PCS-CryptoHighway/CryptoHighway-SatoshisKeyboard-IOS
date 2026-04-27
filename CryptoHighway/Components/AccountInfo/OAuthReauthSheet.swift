@@ -19,12 +19,12 @@ struct OAuthReauthSheet: View {
 
     var body: some View {
         VStack(spacing: 24) {
-            Text("Kimlik Doğrulama")
+            Text("Re-authenticate")
                 .font(.dmSans(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(32))
 
-            Text("Hesabınızı kalıcı olarak silmek için kimliğinizi tekrar doğrulayın.")
+            Text("Re-authenticate to permanently delete your account.")
                 .font(.inter(normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .multilineTextAlignment(.center)
@@ -75,7 +75,7 @@ struct OAuthReauthSheet: View {
             .disabled(isLoading)
             .overlay { if isLoading { ProgressView() } }
 
-            Button("İptal", role: .cancel, action: onCancel)
+            Button("Cancel", role: .cancel, action: onCancel)
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .padding(.bottom, normalizeHeight(24))

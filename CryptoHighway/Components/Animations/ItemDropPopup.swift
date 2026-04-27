@@ -2,7 +2,16 @@
 //  ItemDropPopup.swift
 //  CryptoHighway
 //
-//  LFA item drop popup — tier-based animations (Basic → Primal Ancient)
+//  Item drop popup — minimalist refined (Apple/Stripe/Linear language).
+//  Tek tasarım dili tüm tier'lar için; rarity = tier rengi + glow yoğunluğu.
+//  Loud "PRIMAL ANCIENT!" reklam dili kaldırıldı; haptic spam yok.
+//
+//  Tier-by-tier gradation:
+//   • Basic   → toast-pill (top), SFX dismiss, light haptic
+//   • Normal  → compact card, success haptic + chime
+//   • Paragon → compact card + subtle particle (12), notification.success
+//   • Ancient → compact card + warm glow + medium particle (20), rare chime
+//   • Primal  → compact card + intense glow + particle (30), rare chime + 3 stage haptic
 //
 
 import SwiftUI
@@ -16,53 +25,85 @@ struct ItemDropPopup: View {
     @State private var showContent = false
     @State private var showParticles = false
     @State private var overlayOpacity: Double = 0
-    @State private var itemScale: CGFloat = 0.3
+    @State private var itemScale: CGFloat = 0.92
     @State private var textOpacity: Double = 0
+    @State private var glowOpacity: Double = 0
 
     var body: some View {
         ZStack {
-            // Overlay
-            Color.black.opacity(overlayOpacity)
-                .ignoresSafeArea()
-                .onTapGesture {
-                    if dropType != .primalAncient {
-                        onDismiss()
+            // Backdrop — dim only for non-basic
+            if dropType != .basic {
+                Color.black.opacity(overlayOpacity)
+                    .ignoresSafeArea()
+                    .onTapGesture {
+                        dismissNow()
                     }
-                }
+            }
 
             switch dropType {
             case .basic:
-                basicDrop
+                basicToast
             case .normal:
-                normalDrop
+                refinedCard(
+                    accent: Color(hex: "94A3B8"),
+                    label: "NORMAL",
+                    glowStrength: 0,
+                    particleCount: 0
+                )
             case .paragon:
-                paragonDrop
+                refinedCard(
+                    accent: Color(hex: "FBBF24"),
+                    label: "PARAGON",
+                    glowStrength: 0.18,
+                    particleCount: 12
+                )
             case .ancient:
-                ancientDrop
+                refinedCard(
+                    accent: Color(hex: "F97316"),
+                    label: "ANCIENT",
+                    glowStrength: 0.28,
+                    particleCount: 20
+                )
             case .primalAncient:
-                primalAncientDrop
+                refinedCard(
+                    accent: Color(hex: "EF4444"),
+                    label: "PRIMAL",
+                    glowStrength: 0.42,
+                    particleCount: 30,
+                    isPrimal: true
+                )
             }
         }
         .onAppear { startAnimation() }
     }
 
-    // MARK: - Basic Drop (toast)
+    // MARK: - Basic toast
 
-    private var basicDrop: some View {
+    private var basicToast: some View {
         VStack {
             if showContent {
-                HStack(spacing: 8) {
-                    Image(systemName: "gift.fill")
-                        .foregroundStyle(Color(hex: "FFD700"))
-                    Text("1x Gold earned!")
-                        .font(.inter(normalize(14), weight: .semibold))
+                HStack(spacing: normalizeWidth(8)) {
+                    Image(systemName: "gift")
+                        .font(.system(size: normalize(13), weight: .regular))
+                        .foregroundStyle(Color(hex: "FBBF24"))
+                    Text(itemName)
+                        .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                    Text("earned")
+                        .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.5))
                 }
-                .padding(.horizontal, 16)
-                .padding(.vertical, 10)
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(8))
                 .background(
-                    Capsule().fill(Color(hex: "1F2937"))
-                        .overlay(Capsule().stroke(Color(hex: "FFD700").opacity(0.3), lineWidth: 1))
+                    Capsule(style: .continuous)
+                        .fill(.ultraThinMaterial)
+                        .overlay(Capsule().fill(Color(hex: "0A1128").opacity(0.55)))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(Color(hex: "FBBF24").opacity(0.2), lineWidth: 0.5)
+                        )
+                        .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
                 )
                 .transition(.move(edge: .top).combined(with: .opacity))
             }
@@ -71,249 +112,161 @@ struct ItemDropPopup: View {
         .padding(.top, normalizeHeight(60))
     }
 
-    // MARK: - Normal Drop (medium popup)
+    // MARK: - Refined card (Normal / Paragon / Ancient / Primal)
 
-    private var normalDrop: some View {
-        VStack(spacing: normalizeHeight(16)) {
-            TierFrameView(tier: .standard, size: .large) {
-                Image(systemName: "sparkles")
-                    .font(.system(size: 28))
-                    .foregroundStyle(.white)
+    @ViewBuilder
+    private func refinedCard(
+        accent: Color,
+        label: String,
+        glowStrength: Double,
+        particleCount: Int,
+        isPrimal: Bool = false
+    ) -> some View {
+        ZStack {
+            // Radial glow — tier rarity'sine göre yoğunluk
+            if glowStrength > 0 {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [accent.opacity(glowStrength * glowOpacity), .clear],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: normalize(220)
+                        )
+                    )
+                    .frame(width: normalize(440), height: normalize(440))
+                    .allowsHitTesting(false)
             }
-            .scaleEffect(itemScale)
 
-            if textOpacity > 0 {
-                VStack(spacing: 4) {
-                    Text("Normal Drop")
-                        .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-                    Text(itemName)
-                        .font(.inter(normalize(18), weight: .bold))
-                        .foregroundStyle(.white)
+            // Particle burst — sadece showParticles=true iken
+            if showParticles && particleCount > 0 {
+                ForgeParticles(color: accent, count: particleCount)
+                    .allowsHitTesting(false)
+            }
+
+            VStack(spacing: normalizeHeight(18)) {
+                // Tier label hairline indicator (üst, küçük, refined)
+                HStack(spacing: normalizeWidth(6)) {
+                    Circle()
+                        .fill(accent)
+                        .frame(width: normalize(5), height: normalize(5))
+                    Text(label)
+                        .font(.inter(normalize(10), weight: .black))
+                        .foregroundStyle(accent)
+                        .tracking(2.5)
                 }
                 .opacity(textOpacity)
-            }
-        }
-    }
 
-    // MARK: - Paragon Drop
-
-    private var paragonDrop: some View {
-        ZStack {
-            if showParticles {
-                ForgeParticles(color: Color(hex: "60A5FA"), count: 20)
-            }
-
-            VStack(spacing: normalizeHeight(16)) {
-                TierFrameView(tier: .paragon, size: .hero) {
-                    Image(systemName: "sparkles")
-                        .font(.system(size: 40))
-                        .foregroundStyle(Color(hex: "60A5FA"))
+                // Item visual frame
+                TierFrameView(tier: tier, size: isPrimal ? .hero : .large) {
+                    Image(systemName: isPrimal ? "flame.fill" : "sparkle")
+                        .font(.system(size: normalize(isPrimal ? 36 : 26), weight: .regular))
+                        .foregroundStyle(accent)
                 }
                 .scaleEffect(itemScale)
 
+                // Item name — single line, bold but not screaming
                 if textOpacity > 0 {
-                    VStack(spacing: 6) {
-                        Text("PARAGON DROP!")
-                            .font(.inter(normalize(22), weight: .black))
-                            .foregroundStyle(Color(hex: "60A5FA"))
-                        Text(itemName)
-                            .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(Color(hex: "60A5FA"))
-                    }
-                    .opacity(textOpacity)
+                    Text(itemName)
+                        .font(.inter(normalize(15), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .multilineTextAlignment(.center)
+                        .lineLimit(2)
+                        .opacity(textOpacity)
+                        .padding(.horizontal, normalizeWidth(28))
                 }
             }
-        }
-    }
-
-    // MARK: - Ancient Drop
-
-    private var ancientDrop: some View {
-        ZStack {
-            // Orange flame background
-            if showParticles {
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color(hex: "F97316").opacity(0.4), .clear],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 200
-                        )
+            .padding(.vertical, normalizeHeight(28))
+            .padding(.horizontal, normalizeWidth(36))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(20))
+                    .fill(Color(hex: "0A1128"))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(20))
+                            .strokeBorder(accent.opacity(0.18), lineWidth: 0.5)
                     )
-                    .frame(width: 400, height: 400)
-
-                ForgeParticles(color: Color(hex: "FB923C"), count: 25)
-            }
-
-            VStack(spacing: normalizeHeight(16)) {
-                TierFrameView(tier: .ancient, size: .hero) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(Color(hex: "FB923C"))
-                }
-                .scaleEffect(itemScale)
-
-                if textOpacity > 0 {
-                    VStack(spacing: 6) {
-                        Text("ANCIENT DROP!")
-                            .font(.inter(normalize(24), weight: .black))
-                            .foregroundStyle(Color(hex: "FB923C"))
-                        Text(itemName)
-                            .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(Color(hex: "FB923C"))
-                    }
-                    .opacity(textOpacity)
-                }
-            }
+                    .shadow(color: accent.opacity(0.20), radius: 30, y: 6)
+                    .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
+            )
+            .frame(maxWidth: normalizeWidth(280))
         }
     }
 
-    // MARK: - Primal Ancient Drop (CINEMATIC - unskippable)
-
-    private var primalAncientDrop: some View {
-        ZStack {
-            if showParticles {
-                // Fire glow
-                Circle()
-                    .fill(
-                        RadialGradient(
-                            colors: [Color(hex: "EF4444").opacity(0.6), Color(hex: "F97316").opacity(0.2), .clear],
-                            center: .center,
-                            startRadius: 0,
-                            endRadius: 250
-                        )
-                    )
-                    .frame(width: 500, height: 500)
-
-                ForgeParticles(color: Color(hex: "EF4444"), count: 40)
-                ForgeParticles(color: Color(hex: "FFD700"), count: 20)
-            }
-
-            VStack(spacing: normalizeHeight(20)) {
-                // Crown
-                if showContent {
-                    Image(systemName: "crown.fill")
-                        .font(.system(size: normalize(40)))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                        .transition(.scale)
-                }
-
-                TierFrameView(tier: .primalAncient, size: .hero) {
-                    Image(systemName: "flame.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [Color(hex: "F87171"), Color(hex: "FB923C")],
-                                startPoint: .top,
-                                endPoint: .bottom
-                            )
-                        )
-                }
-                .scaleEffect(itemScale)
-
-                if textOpacity > 0 {
-                    VStack(spacing: 8) {
-                        Text("PRIMAL ANCIENT!")
-                            .font(.inter(normalize(30), weight: .black))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [Color(hex: "F87171"), Color(hex: "FB923C")],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-
-                        Text(itemName)
-                            .font(.inter(normalize(18), weight: .bold))
-                            .foregroundStyle(.white)
-
-                        Text("Only 1 in 11,010 players can obtain this")
-                            .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
-                            .padding(.top, 4)
-                    }
-                    .opacity(textOpacity)
-                }
-            }
-        }
-    }
-
-    // MARK: - Animation
+    // MARK: - Animation orchestrator
 
     private func startAnimation() {
         switch dropType {
         case .basic:
-            withAnimation(.spring(response: 0.4)) {
+            // Toast pop, short stay, slide out
+            SFXManager.shared.play(.combo, haptic: .selectionChange)
+            withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
                 showContent = true
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
-                withAnimation(.easeOut) { showContent = false }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                withAnimation(.easeOut(duration: 0.25)) { showContent = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onDismiss() }
             }
 
         case .normal:
-            withAnimation(.easeIn(duration: 0.2)) { overlayOpacity = 0.3 }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.6).delay(0.2)) {
-                itemScale = 1.0
-            }
-            withAnimation(.easeOut(duration: 0.3).delay(0.6)) { textOpacity = 1.0 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) { onDismiss() }
+            SFXManager.shared.play(.success, haptic: .successPop)
+            animateRefined(overlay: 0.45, autoDismiss: 2.8)
 
         case .paragon:
-            withAnimation(.easeIn(duration: 0.3)) { overlayOpacity = 0.5 }
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.5).delay(0.3)) {
-                itemScale = 1.0
-                showParticles = true
-            }
-            withAnimation(.easeOut(duration: 0.3).delay(0.8)) { textOpacity = 1.0 }
-            UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
+            SFXManager.shared.play(.success, haptic: .successPop)
+            animateRefined(overlay: 0.55, autoDismiss: 3.4)
 
         case .ancient:
-            withAnimation(.easeIn(duration: 0.3)) { overlayOpacity = 0.6 }
-            withAnimation(.spring(response: 0.6, dampingFraction: 0.5).delay(0.4)) {
-                itemScale = 1.0
-                showParticles = true
-            }
-            withAnimation(.easeOut(duration: 0.3).delay(1.0)) { textOpacity = 1.0 }
-            // Continuous haptics
-            for i in 0..<8 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4 + Double(i) * 0.2) {
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                }
+            SFXManager.shared.play(.rare, haptic: .heavy)
+            animateRefined(overlay: 0.68, autoDismiss: 4.0)
+            // Single heavy follow-up after reveal — no spam
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                SFXManager.shared.haptic(.successPop)
             }
 
         case .primalAncient:
-            // Cinematic sequence
-            withAnimation(.easeIn(duration: 0.5)) { overlayOpacity = 0.85 }
+            SFXManager.shared.play(.rare, haptic: .heavy)
+            animateRefined(overlay: 0.78, autoDismiss: 5.5)
+            // 3-stage refined haptic ladder (no 15x spam)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
+                SFXManager.shared.haptic(.heavy)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                SFXManager.shared.haptic(.successPop)
+            }
+        }
+    }
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
-                withAnimation(.spring(response: 0.8, dampingFraction: 0.4)) {
-                    itemScale = 1.0
-                    showParticles = true
-                }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
-                withAnimation(.spring) { showContent = true }
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
-                withAnimation(.easeOut(duration: 0.5)) { textOpacity = 1.0 }
-            }
-            // Heavy continuous haptics
-            for i in 0..<15 {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.25) {
-                    UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
-                }
-            }
-            // Auto dismiss after 10s
-            DispatchQueue.main.asyncAfter(deadline: .now() + 10.0) { onDismiss() }
+    /// Common timing for non-basic tiers — backdrop fade, item bring-in, glow pulse, text reveal.
+    private func animateRefined(overlay: Double, autoDismiss: TimeInterval) {
+        withAnimation(.easeIn(duration: 0.28)) {
+            overlayOpacity = overlay
+        }
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.18)) {
+            itemScale = 1.0
+            showParticles = true
+        }
+        withAnimation(.easeOut(duration: 0.6).delay(0.20)) {
+            glowOpacity = 1.0
+        }
+        withAnimation(.easeOut(duration: 0.35).delay(0.55)) {
+            textOpacity = 1.0
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + autoDismiss) {
+            dismissNow()
+        }
+    }
+
+    private func dismissNow() {
+        SFXManager.shared.haptic(.light)
+        withAnimation(.easeOut(duration: 0.25)) {
+            overlayOpacity = 0
+            itemScale = 0.96
+            textOpacity = 0
+            glowOpacity = 0
+            showContent = false
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+            onDismiss()
         }
     }
 }

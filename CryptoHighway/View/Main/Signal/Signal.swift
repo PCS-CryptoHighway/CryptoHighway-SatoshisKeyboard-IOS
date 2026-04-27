@@ -12,7 +12,7 @@ struct Signal: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var positionsVM: PositionsViewModel
-    @EnvironmentObject var lfaStore: LFAStore
+    // lfaStore observation kaldırıldı — Signal sayfası lfaStore okumuyor, ölü subscription'du.
     @EnvironmentObject var authVM: AuthViewModel
     var pageName: String = "Signal"
     let onOpenMarket: () -> Void
@@ -157,12 +157,12 @@ extension Signal {
                 )
                 .padding(.horizontal, -normalizeWidth(16))
             } else if !signalVM.isPositionsLoading {
-                Text("There is no Signal Position")
+                Text("No active streak")
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(16))
 
-                Text("There are no signal positions yet.")
+                Text("Start your daily streak to unlock rewards.")
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(16))

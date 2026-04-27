@@ -15,13 +15,13 @@ struct SideMenuView: View {
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
 
-    // LFA-only launch: Crypto (Pro tab), Item-Terminal (redundant with
-    // Main-Navigator Terminal tab), and Fun-Games (post-launch v1.1+) stay
-    // hidden behind showExtraModules. Streak (Main-Navigator tab) and
-    // Quantum-Forge (launch-blocking forge UI per plan §35) are LIVE
-    // experiences and exposed unconditionally below.
-    // Post-launch re-enable için showExtraModules=true.
-    private let showExtraModules = false
+    // Plan §16 — "Dönüştür, silme" prensibi.
+    // Crypto (§16.2), Item-Terminal (§16.5), Fun-Games (v1.1+) launch'ta
+    // tıklanmaz AMA kullanıcı modülleri GÖRÜR — locked state ("Coming
+    // Soon" badge). Silme/gizleme yok. Showcase, plan'daki post-launch
+    // dönüşüm yol haritasını user'a transparan iletmek için.
+    // Bu modüller post-launch transformation hazır olduğunda isLocked=false
+    // ile activate edilir.
 
     var body: some View {
         ZStack(alignment: .leading){
@@ -89,14 +89,40 @@ struct SideMenuView: View {
                                 // Try-Train
                                 MenuSectionHeader(title: "Try-Train")
                                     .padding(.top, normalizeHeight(20))
+                                // Plan §44 — Main-Navigator'dan LFA dedicated tap
+                                // tab kaldırıldıktan sonra, Side-Navigator'daki
+                                // "Laser Focus Again" entry default destination'ı
+                                // gameplay sayfasına (LFAPlayView) bağlandı. Eski
+                                // pushLFACoreSettings (Equipment management) Activity
+                                // tab içindeki LFAEquipmentSection üzerinden veya
+                                // LFA Play sayfası içinden erişilir.
                                 MenuRowButton(icon: "chart-circle", title: "Laser Focus Again") {
-                                    handleAction { router.pushLFACoreSettings() }
+                                    handleAction { router.pushLFA() }
                                 }
                                 .padding(.top, normalizeHeight(8))
-                                // Streak — Main-Navigator'daki BottomTab.streak'e quick-jump.
-                                // Eski path navigateToTerminal(.signal) Signal-in-Terminal flow'u
-                                // (post-launch §16.3). Düzeltildi: Streak artık dedicated tab.
-                                MenuRowButton(icon: "flash-icon", title: "Streak") {
+
+                                // Equipment management — LFACore item slots + badges.
+                                // Side-Navigator'dan ek erişim path (Activity tab
+                                // LFAEquipmentSection mevcut ana yol).
+                                MenuRowButton(icon: "side-wallet", title: "LFA Equipment") {
+                                    handleAction { router.pushLFACoreSettings() }
+                                }
+                                .padding(.top, normalizeHeight(14))
+
+                                // LFA Laser — passive earning hub (memory glossary_lfa.md).
+                                // LFACore (active 3-button gameplay in Activity tab) ile distinkt.
+                                // Backend: TycoonViewModel.claimPassiveHarvest existing flow.
+                                MenuRowButton(icon: "flash-icon", title: "LFA Laser") {
+                                    handleAction { router.pushLFALaser() }
+                                }
+                                .padding(.top, normalizeHeight(14))
+
+                                // Plan §45 brand consistency — Main-Navigator
+                                // tab label artık "LFA" (eski Streak). Side-Navigator'da
+                                // "Streak" entry'si tab switch yapıyordu ama destination
+                                // tab artık "LFA" → user'da "Streak'e basıyorum LFA
+                                // açılıyor" yanıltması. Label "LFA Hub" olarak hizalandı.
+                                MenuRowButton(icon: "flash-icon", title: "LFA Hub") {
                                     handleAction {
                                         router.selectedBottomTab = .streak
                                         router.activeTab = .streak
@@ -104,18 +130,22 @@ struct SideMenuView: View {
                                 }
                                 .padding(.top, normalizeHeight(14))
 
-                                if showExtraModules {
-                                    MenuRowButton(icon: "swap-vertical", title: "Crypto") {
-                                        handleAction {
-                                            router.selectedBottomTab = .pro
-                                            router.activeTab = .pro
-                                        }
+                                // Crypto (§16.2) — Pro tab quick-jump.
+                                // Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİF
+                                // (showProTab=true). Side-Navigator entry
+                                // unlock + tab switch. CryptoView destination'a
+                                // direkt yönlendirme; ATTACK→LONG terminology
+                                // SideFormatter ile UI'da unified, request body
+                                // backward-compat ATTACK/REINFORCE.
+                                MenuRowButton(icon: "swap-vertical", title: "Crypto") {
+                                    handleAction {
+                                        router.selectedBottomTab = .pro
+                                        router.activeTab = .pro
                                     }
-                                    .padding(.top, normalizeHeight(14))
                                 }
+                                .padding(.top, normalizeHeight(14))
 
                                 // Trade-Forge — Quantum-Forge launch feature (plan §26 + §35).
-                                // Item-Terminal redundant with Main-Navigator Terminal tab; gated.
                                 MenuSectionHeader(title: "Trade-Forge")
                                     .padding(.top, normalizeHeight(20))
                                 MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
@@ -123,26 +153,60 @@ struct SideMenuView: View {
                                 }
                                 .padding(.top, normalizeHeight(8))
 
-                                if showExtraModules {
-                                    MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
-                                        handleAction {
-                                            router.selectedBottomTab = .main
-                                            router.activeTab = .main
-                                            router.selectedTerminalTab = .item
-                                        }
-                                    }
-                                    .padding(.top, normalizeHeight(14))
-
-                                    // Fun-Games
-                                    MenuSectionHeader(title: "Fun-Games")
-                                        .padding(.top, normalizeHeight(20))
-                                    MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
-                                    .padding(.top, normalizeHeight(8))
-                                    MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
-                                    .padding(.top, normalizeHeight(14))
-                                    MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
-                                    .padding(.top, normalizeHeight(14))
+                                // Item-Terminal (§16.5 dönüşüm scope) — locked state visible.
+                                // Plan §56 — Item-Terminal aktivasyonu.
+                                // TerminalCaravanView destination var (StoreItem
+                                // marketplace, gold-currency P2P trading, Plan §15.4
+                                // launch'ta aktif). Lock defunct — Side-Navigator
+                                // entry quick-jump push'a bağlandı.
+                                MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
+                                    handleAction { router.pushTerminalCaravan() }
                                 }
+                                .padding(.top, normalizeHeight(14))
+
+                                // Fun-Games (v1.1+ roadmap) — locked rows visible so user
+                                // sees the planned game expansion. Plan §16 + post-launch.
+                                MenuSectionHeader(title: "Fun-Games")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
+                                .padding(.top, normalizeHeight(8))
+                                MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
+                                .padding(.top, normalizeHeight(14))
+                                MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
+                                .padding(.top, normalizeHeight(14))
+
+                                // Daily-Challenge (§16.3) — LIVE.
+                                // Backend: GET /daily-challenge/today.
+                                // iOS: DailyChallengeView dedicated page.
+                                MenuSectionHeader(title: "Daily")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "flash-icon", title: "Daily-Challenge") {
+                                    handleAction { router.pushDailyChallenge() }
+                                }
+                                .padding(.top, normalizeHeight(8))
+
+                                // Achievements — milestone wall, client-side computed.
+                                // No backend dependency; reflects existing user state.
+                                MenuRowButton(icon: "cup", title: "Achievements") {
+                                    handleAction { router.pushAchievements() }
+                                }
+                                .padding(.top, normalizeHeight(14))
+
+                                // Auction-House (§16.1) — high-tier item bidding.
+                                MenuSectionHeader(title: "Marketplace")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "cup", title: "Gold-Auction", isLocked: true) {}
+                                .padding(.top, normalizeHeight(8))
+
+                                // Help — centralized tutorial hub. Plan §29
+                                // onboarding gap: every gameplay system has
+                                // a guide reachable from one place.
+                                MenuSectionHeader(title: "Help")
+                                    .padding(.top, normalizeHeight(20))
+                                MenuRowButton(icon: "Logo", title: "Tutorials") {
+                                    handleAction { router.pushTutorials() }
+                                }
+                                .padding(.top, normalizeHeight(8))
                             }
                         }
 
@@ -346,6 +410,10 @@ struct MenuRowButton: View {
             .padding(.horizontal, normalizeWidth(20))
             .contentShape(Rectangle())
         }
+        // Plan §52 — Side-Navigator menu row tactile feedback. 9+ menu
+        // entry tek tactile language; user "Side-Navigator açtım, tap'liyorum"
+        // her seferinde aynı feel. iPhone Air 120fps GPU-only.
+        .buttonStyle(LFAPressStyle())
         .disabled(isLocked)
     }
 }
@@ -416,6 +484,8 @@ struct LargeActionButton: View {
                 }
             }
         }
+        // Plan §52 — Side-Navigator large action button tactile feedback.
+        .buttonStyle(LFAPressStyle())
         .padding(paddingEdge, normalizeWidth(16))
     }
 }

@@ -23,7 +23,7 @@ struct CreateUsername: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: "Kullanıcı adınızı belirleyin") {
+                Arrow_Header(title: "Choose your username") {
                     router.pop()
                 }
 
@@ -44,7 +44,7 @@ struct CreateUsername: View {
 
                 if authVM.isUsernameAvailable == true {
                     Label {
-                        Text("Kullanıma uygun")
+                        Text("Available")
                             .font(.inter(normalize(13), weight: .medium))
                             .foregroundStyle(.brandTunes500)
                     } icon: {
@@ -59,7 +59,7 @@ struct CreateUsername: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                 } else if authVM.isCheckUsernameError != nil {
                     Label {
-                        Text("Kullanıcı adı daha önce alınmış")
+                        Text("Username already taken")
                             .font(.inter(normalize(13), weight: .medium))
                             .foregroundStyle(.colorError)
                     } icon: {

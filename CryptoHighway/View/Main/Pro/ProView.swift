@@ -212,6 +212,9 @@ struct ProView: View {
                 .padding(.vertical, normalizeHeight(10))
                 .background(.clear)
             }
+
+            // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
+            TradingDisclaimerFooter()
         }
         .onChange(of: router.selectedTerminalTab) { _, _ in
             searchText = ""

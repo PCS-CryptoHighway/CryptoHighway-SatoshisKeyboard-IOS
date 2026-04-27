@@ -13,32 +13,38 @@ import Foundation
 /// Sayfa geçişlerinde subscription sorunlarını önler.
 @MainActor
 final class RealTimeViewModel: ObservableObject {
-    
+
+    // Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİF (showProTab=true).
+    // Equity (pcs) subscription + uPNL stream geri açıldı. WS .pcs topic
+    // subscribe edilir, decode çalışır, @Published churn aktif. uPNL bar
+    // CryptoView'da live veri gösterir.
+    private static let isTradingFeaturesEnabled = true
+
     // MARK: - Published Properties
-    
+
     @Published var onlineCount: Int = 0
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
-    
+
     // MARK: - Private Properties
-    
+
     private var cancellables = Set<AnyCancellable>()
     private var isListening = false
-    
+
     // MARK: - Public Methods
-    
+
     /// Uygulama başlatıldığında bir kere çağrılır.
     /// Socket bağlantısını kurar ve subscription'ları başlatır.
     func startListening() {
         guard !isListening else { return }
         isListening = true
-        
+
         // 1. Socket bağlantısını kur
         RealTimeCenter.shared.connect()
-        
+
         // 2. Presence subscription
         RealTimeCenter.shared.subscribePresence()
-        
+
         // 3. Online count dinle
         RealTimeCenter.shared.service.onlineCount
             .receive(on: DispatchQueue.main)
@@ -46,23 +52,27 @@ final class RealTimeViewModel: ObservableObject {
                 self?.onlineCount = count
             }
             .store(in: &cancellables)
-        
-        // 4. Equity subscription
+
+        // 4. Equity + uPNL streams — yalnız trading features açıksa bağlanır.
+        // LFA-only launch'ta WS (.pcs) topic subscribe edilmez, decode çalışmaz,
+        // @Published churn sıfırlanır.
+        guard Self.isTradingFeaturesEnabled else { return }
+
         RealTimeCenter.shared.subscribeEquity()
-        
+
         RealTimeCenter.shared.service.equityUpdates
             .throttle(for: .milliseconds(300), scheduler: RunLoop.main, latest: true)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] update in
                 guard let self = self else { return }
-                
+
                 let projectedValue = update.projected
                 let unrealizedPnlValue = update.unrealizedPnl
-                
+
                 if self.unrealizedPnl != unrealizedPnlValue {
                     self.unrealizedPnl = unrealizedPnlValue
                 }
-                
+
                 let newProjectedString = NSDecimalNumber(decimal: projectedValue).stringValue
                 if self.projectedUsd != newProjectedString {
                     self.projectedUsd = newProjectedString

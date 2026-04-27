@@ -8,78 +8,88 @@ import SwiftUI
 struct LFATutorialView: View {
     @Environment(\.dismiss) private var dismiss
 
-    // Asset names for the 4 tutorial screenshots — add these to Assets.xcassets
-    private let tutorialImages = [
-        "lfa_tutorial_1",
-        "lfa_tutorial_2",
-        "lfa_tutorial_3",
-        "lfa_tutorial_4"
-    ]
+    // tutorialImages array kaldırıldı — Assets.xcassets'te `lfa_tutorial_1..4`
+    // resimleri YOKTU; carousel her açılışta 4 boş frame + console'a "No image
+    // named lfa_tutorial_X" warn'u atıyordu. Tutorial zaten 7 sectionlu detaylı
+    // anlatımla yeterli; carousel placeholder'sız Apple/Stripe-grade minimalism.
 
+    // Plan §60 PASS 8 (2026-04-27) — Text polish: tüm description'lar
+    // kısaltıldı, tekrar/gereksiz uzunluk temizlendi. Tutorial netliği
+    // korunur; kelime sayısı yarıya iner. Brand: kısa, mono-friendly.
     private let sections: [TutorialSection] = [
         TutorialSection(
             title: "Basics",
-            subtitle: "Learn the fundamentals",
+            subtitle: "The fundamentals",
             items: [
-                TutorialItem(icon: "hand.tap.fill", color: "2DD4A8", title: "Tap", description: "Tap the screen or center button to perform a Normal attack. Each tap adds +1 to your combo."),
-                TutorialItem(icon: "hand.draw.fill", color: "3B82F6", title: "Swipe", description: "Swipe anywhere on the screen to perform a Dash attack. Each swipe adds +3 to your combo."),
-                TutorialItem(icon: "bolt.fill", color: "F59E0B", title: "Build Combo", description: "Keep tapping and swiping to build your combo multiplier as high as possible.")
+                TutorialItem(icon: "hand.tap.fill", color: "2DD4A8", title: "Tap", description: "Tap to attack. +1 combo."),
+                TutorialItem(icon: "hand.draw.fill", color: "3B82F6", title: "Swipe", description: "Swipe to dash. +3 combo."),
+                TutorialItem(icon: "bolt.fill", color: "F59E0B", title: "Build Combo", description: "Stack combo as high as you can.")
             ]
         ),
         TutorialSection(
             title: "Chain Attacks",
-            subtitle: "Master the attack chain for maximum damage",
+            subtitle: "Master the chain",
             items: [
-                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: "F59E0B", title: "Ultimate", description: "After a Normal or Dash, the left button glows for 1.9 seconds. Tap it to unleash an Ultimate attack that consumes your combo."),
-                TutorialItem(icon: "scope", color: "8B5CF6", title: "Omegatsu", description: "After an Ultimate, the right button glows for 1.9 seconds. Tap it to enter Omegatsu — a 3.7 second boss phase where every tap counts."),
-                TutorialItem(icon: "timer", color: "EF4444", title: "Timing is Key", description: "Chain windows last only 1.9 seconds. If you miss the window, you'll need to start the chain again.")
+                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: "F59E0B", title: "Ultimate", description: "Left button glows 1.9 s. Tap to fire Ultimate — consumes combo."),
+                TutorialItem(icon: "scope", color: "8B5CF6", title: "Omegatsu", description: "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase."),
+                TutorialItem(icon: "timer", color: "EF4444", title: "Timing", description: "Windows last 1.9 s. Miss it, restart the chain.")
             ]
         ),
         TutorialSection(
             title: "Special Moves",
-            subtitle: "Use special moves to boost your score",
+            subtitle: "Boost your score",
             items: [
-                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Tap the right button during normal play to perform Onegetsu, which adds +10 to your combo instantly."),
-                TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Completing an Omegatsu phase may reward you with rare drops. Higher combos increase your chances."),
-                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Your score is calculated based on your combo, actions, and timing. Aim for the highest score possible!")
+                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Tap right button anytime — instant +10 combo."),
+                TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Omegatsu can drop rare items. Higher combo = better odds."),
+                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing.")
             ]
         ),
         TutorialSection(
             title: "The Flow",
-            subtitle: "Put it all together",
+            subtitle: "Put it together",
             items: [
-                TutorialItem(icon: "1.circle.fill", color: "2DD4A8", title: "Step 1: Build Combo", description: "Tap and swipe to rack up your combo multiplier."),
-                TutorialItem(icon: "2.circle.fill", color: "F59E0B", title: "Step 2: Ultimate", description: "When the left button glows, hit it to unleash Ultimate."),
-                TutorialItem(icon: "3.circle.fill", color: "8B5CF6", title: "Step 3: Omegatsu", description: "When the right button glows, hit it to enter Omegatsu boss phase. Tap as fast as you can!"),
-                TutorialItem(icon: "4.circle.fill", color: "FFD700", title: "Step 4: Collect", description: "Earn your score and collect any drops. Then start again!")
+                TutorialItem(icon: "1.circle.fill", color: "2DD4A8", title: "Step 1 — Combo", description: "Tap and swipe to stack."),
+                TutorialItem(icon: "2.circle.fill", color: "F59E0B", title: "Step 2 — Ultimate", description: "Hit the glowing left button."),
+                TutorialItem(icon: "3.circle.fill", color: "8B5CF6", title: "Step 3 — Omegatsu", description: "Right button glows. Tap fast."),
+                TutorialItem(icon: "4.circle.fill", color: "FFD700", title: "Step 4 — Collect", description: "Earn score, collect drops, repeat.")
+            ]
+        ),
+        TutorialSection(
+            title: "Chain Mechanics",
+            subtitle: "Why each chain matters",
+            items: [
+                TutorialItem(icon: "link", color: "2DD4A8", title: "Each Chain = Attempt", description: "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates."),
+                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: "Boosts Drop Rates", description: "Streak days × base rate = drop chance. 60 days = 60× rare drops."),
+                TutorialItem(icon: "bolt.fill", color: "EF4444", title: "Multiplies Combos", description: "Omegatsu tap gain × streak day count. ×60 at 60-day streak."),
+                TutorialItem(icon: "trophy.fill", color: "FBBF24", title: "Climbs Leaderboard", description: "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.")
             ]
         ),
         TutorialSection(
             title: "Drop Rates",
-            subtitle: "Omegatsu completion reward probabilities",
+            subtitle: "Omegatsu reward odds",
             items: [
-                TutorialItem(icon: "circle.fill", color: "FFD700", title: "Common — Gold, Scrolls", description: "100% drop rate."),
-                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: "Rare — Standard +0 Item", description: "0.09% drop rate."),
-                TutorialItem(icon: "star.diamond.fill", color: "8B5CF6", title: "Epic — Any Item at +3", description: "0.009% drop rate."),
-                TutorialItem(icon: "crown.fill", color: "EF4444", title: "Legendary — Ancient / Primal Ancient", description: "0.0009% drop rate.")
+                TutorialItem(icon: "circle.fill", color: "FFD700", title: "Common — Gold, Scrolls", description: "100%."),
+                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: "Rare — Standard +0", description: "0.09%."),
+                TutorialItem(icon: "sparkles", color: "8B5CF6", title: "Epic — Any Item +3", description: "0.009%."),
+                TutorialItem(icon: "crown.fill", color: "EF4444", title: "Legendary — Ancient / Primal", description: "0.0009%.")
             ]
         ),
         TutorialSection(
             title: "Quantum Forge",
-            subtitle: "Transparent upgrades — there is always a 100% path",
+            subtitle: "There is always a 100% path",
             items: [
-                TutorialItem(icon: "percent", color: "2DD4A8", title: "Probability Shown First", description: "The Forge sheet shows the exact success rate before you commit. Costs are fixed per target level — you always know what you're spending."),
-                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: "Guaranteed Path", description: "Commit max resources — equal-level sacrifice + 5 Boost Scrolls — and the chance becomes 100%. The outcome is deterministic when these conditions are met."),
-                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: "Grinding Always Works", description: "Every upgrade is reachable through gameplay. Drops, scrolls, and Gold can all be earned by playing — no purchase is required to advance.")
+                TutorialItem(icon: "percent", color: "2DD4A8", title: "Probability First", description: "Forge shows the exact rate before you commit. Cost fixed per level."),
+                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: "Guaranteed Path", description: "Equal-level sacrifice + 5 Boost Scrolls = 100%."),
+                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: "Grinding Works", description: "Every upgrade reachable through gameplay. No purchase required.")
             ]
         ),
         TutorialSection(
             title: "Virtual Only",
-            subtitle: "Nothing here converts to real money",
+            subtitle: "Nothing converts to real money",
             items: [
-                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "P1X is the primary in-game reward currency. It is earned only by playing (LFA combos, Omegatsu rewards). It cannot be purchased, traded, or exchanged."),
-                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: "Gold is Virtual Content", description: "Gold can be earned in-game or purchased as virtual content. Used for the Forge and the player marketplace."),
-                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: "No Real-World Value", description: "All currencies, items, and levels stay inside the game. None can be exchanged for real money, cryptocurrency, or any real asset.")
+                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "Earned only by playing. Cannot be purchased, traded, or exchanged."),
+                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: "Gold is Virtual", description: "Earnable or purchasable. Used for Forge and marketplace."),
+                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: "No Real-World Value", description: "All currencies and items stay inside the game.")
             ]
         )
     ]
@@ -107,41 +117,18 @@ struct LFATutorialView: View {
                 .padding(.top, normalizeHeight(16))
                 .padding(.bottom, normalizeHeight(8))
 
-                // Single scrollable page
+                // Single scrollable page (carousel kaldırıldı — asset yoktu)
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(24)) {
-                        // Tutorial screenshots carousel
-                        tutorialImageCarousel
-
-                        // All sections
+                        // All sections — direct go to content, no broken hero
                         ForEach(sections, id: \.title) { section in
                             sectionView(section)
                         }
                     }
+                    .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(40))
                 }
             }
-        }
-    }
-
-    // MARK: - Image Carousel
-
-    private var tutorialImageCarousel: some View {
-        ScrollView(.horizontal, showsIndicators: false) {
-            HStack(spacing: normalizeWidth(12)) {
-                ForEach(tutorialImages, id: \.self) { imageName in
-                    Image(imageName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: normalizeWidth(260), height: normalizeHeight(460))
-                        .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
-                        .overlay(
-                            RoundedRectangle(cornerRadius: normalize(16))
-                                .strokeBorder(Color.colorTextDark.opacity(0.1), lineWidth: 1)
-                        )
-                }
-            }
-            .padding(.horizontal, normalizeWidth(16))
         }
     }
 

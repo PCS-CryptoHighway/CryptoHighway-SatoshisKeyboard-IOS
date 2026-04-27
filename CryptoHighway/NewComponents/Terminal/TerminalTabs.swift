@@ -31,8 +31,11 @@ struct TerminalTabs: View {
     @Binding var selectedTab: TerminalTab
     @Namespace private var tabNamespace
 
+    // LFA-only launch: Signal (Streak) tab gizli — mission content crypto symbol leak riski.
+    private let showSignalTab = false
+
     private var tabItems: [TabItem<TerminalTab>] {
-        [
+        var items: [TabItem<TerminalTab>] = [
             TabItem(tab: .store, title: "Store") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .store
@@ -42,13 +45,16 @@ struct TerminalTabs: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .item
                 }
-            },
-            TabItem(tab: .signal, title: "Streak") {
+            }
+        ]
+        if showSignalTab {
+            items.append(TabItem(tab: .signal, title: "Streak") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .signal
                 }
-            }
-        ]
+            })
+        }
+        return items
     }
 
     var body: some View {
@@ -105,7 +111,7 @@ struct CaravanTabs: View {
                     selectedTab = .gold
                 }
             },
-            TabItem(tab: .usd, title: "USD") {
+            TabItem(tab: .usd, title: "P1X") {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .usd
                 }

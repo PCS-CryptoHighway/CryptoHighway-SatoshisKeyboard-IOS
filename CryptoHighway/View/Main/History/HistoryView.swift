@@ -155,6 +155,7 @@ struct HistoryView: View {
         .onAppear {
             tradeVM.loadFirstPage()
         }
+        .pageTitle("History")
     }
 
     /// Plan §15.4 — LFA-only launch trade gated; History boş olur.

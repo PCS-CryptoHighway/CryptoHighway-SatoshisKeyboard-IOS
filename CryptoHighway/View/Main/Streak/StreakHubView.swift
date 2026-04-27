@@ -1,0 +1,640 @@
+//
+//  StreakHubView.swift
+//  CryptoHighway
+//
+//  Main-Navigator en sağ tab — günlük LFA alışkanlık panosu.
+//  Streak = günde en az 1 kez LFA Omegatsu tamamlamak.
+//  Backend: GET /intel/progress (SignalViewModel.fetchSignalProgress).
+//
+
+import SwiftUI
+
+// MARK: - Palet (LFACore ile uyumlu)
+
+private enum StreakPalette {
+    static let bgDeepStart = Color(hex: "0A1128")
+    static let bgDeepEnd   = Color(hex: "1A2345")
+    static let laserCyan   = Color(hex: "2DD4A8")
+    static let laserBlue   = Color(hex: "60A5FA")
+    static let focusHeat   = Color(hex: "F59E0B")     // amber — canlı streak
+    static let flameRed    = Color(hex: "EF4444")     // kırık / risk
+    static let flowPurple  = Color(hex: "8B5CF6")
+    static let textBright  = Color(hex: "E5E7EB")
+    static let textMuted   = Color(hex: "94A3B8")
+}
+
+struct StreakHubView: View {
+    @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var router: MainFlowRouter
+    // NOTE: LFAStore env-object kasten alınmıyor. WS lfa:state_update her
+    // saniye rawCombo'yu güncelliyor → bu sayfa ile birleşince AttributeGraph
+    // cycle + /intel/progress stampede oluyordu. Drop analysis artık sadece
+    // streak çarpanını gösterir; live combo Activity tab'ında zaten görünür.
+
+    /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
+    @State private var showTutorial: Bool = false
+
+    // 15s polling ve WS rawCombo onChange'i kaldırıldı: birlikte network
+    // stampede (/intel/progress 20+ paralel timeout) + AttributeGraph cycle
+    // üretiyorlardı. Re-sync artık event-driven (gameActionPerformed).
+    // syncPulse/lastSyncDate state'leri ile liveStatusFooter da bu refactor'da
+    // kaldırıldı (silent footer ekrana minimum eklenti yapıyordu).
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.colorTabBar.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                ScrollView(showsIndicators: false) {
+                    ZStack(alignment: .top) {
+                        // Sci-fi starfield backdrop — flame-orange accent
+                        // matching the streak fire identity.
+                        StarfieldBackdrop(
+                            starCount: 70,
+                            height: normalizeHeight(220),
+                            accent: StreakPalette.focusHeat
+                        )
+
+                        VStack(spacing: normalizeHeight(20)) {
+                            // Page header — HUD title + info button
+                            streakPageHeader
+                                .padding(.top, normalizeHeight(8))
+
+                            streakHero
+                                .padding(.top, normalizeHeight(8))
+
+                            chainsAndBonusRow
+
+                            dropAnalysisCard
+
+                            streakFramesShowcase
+
+                            statsRow
+
+                            howToCard
+
+                            playButton
+                                .padding(.top, normalizeHeight(8))
+
+                            Spacer(minLength: normalizeHeight(40))
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                    }
+                }
+                .refreshable {
+                    triggerSyncedRefresh()
+                }
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            triggerSyncedRefresh()
+            // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
+            router.pageTitle = "LFA"
+        }
+        // Event-driven re-sync — Omegatsu / streak claim sonrası tek fetch.
+        // 15s polling YOK, WS rawCombo dependency YOK (cycle + stampede risk).
+        .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
+            triggerSyncedRefresh()
+        }
+        .sheet(isPresented: $showTutorial) {
+            StreakTutorialSheet()
+        }
+    }
+
+    // MARK: - Page Header (title + info button)
+
+    private var streakPageHeader: some View {
+        HStack(alignment: .center, spacing: normalizeWidth(8)) {
+            Image(systemName: "flame.fill")
+                .font(.system(size: normalize(13), weight: .bold))
+                .foregroundStyle(StreakPalette.focusHeat)
+
+            Text("◇  STREAK PROTOCOL  ◇")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(StreakPalette.focusHeat)
+                .tracking(2.5)
+
+            Spacer()
+
+            Button {
+                hapticFeedback()
+                showTutorial = true
+            } label: {
+                Image(systemName: "info.circle")
+                    .font(.system(size: normalize(18), weight: .regular))
+                    .foregroundStyle(StreakPalette.textMuted)
+                    .frame(width: normalize(28), height: normalize(28))
+                    .background(
+                        Circle()
+                            .fill(StreakPalette.bgDeepEnd.opacity(0.5))
+                            .overlay(
+                                Circle()
+                                    .strokeBorder(StreakPalette.textMuted.opacity(0.15), lineWidth: 0.5)
+                            )
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+        }
+    }
+
+    /// SignalProgress fetch — onAppear + gameActionPerformed event'inde.
+    private func triggerSyncedRefresh() {
+        signalVM.fetchSignalProgress()
+    }
+
+    // MARK: - Hero: Current Streak
+
+    private var streakHero: some View {
+        let streak = signalVM.signalProgress?.currentStreak ?? 0
+        let color: Color = streak > 0 ? StreakPalette.focusHeat : StreakPalette.textMuted
+
+        return VStack(spacing: normalizeHeight(10)) {
+            Text("\(streak)")
+                .font(.system(size: normalize(80), weight: .black, design: .monospaced))
+                .foregroundStyle(StreakPalette.textBright)
+                .contentTransition(.numericText())
+                .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: 14)
+
+            Text("day streak")
+                .font(.inter(normalize(13), weight: .semibold))
+                .foregroundStyle(StreakPalette.textMuted)
+                .tracking(2)
+                .textCase(.uppercase)
+
+            activityStateLabel
+                .padding(.top, normalizeHeight(8))
+
+            // Tomorrow's reward preview — motivasyon. Backend formula:
+            //   firstChainOfDay → P1X grant = streak × 1000
+            // Yarın streak +1 olacağı için (streak + 1) × 1000.
+            tomorrowRewardPreview(currentStreak: streak)
+                .padding(.top, normalizeHeight(6))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(36))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(20))
+                .fill(StreakPalette.bgDeepEnd.opacity(0.55))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(20))
+                        .strokeBorder(color.opacity(0.28), lineWidth: 0.8)
+                )
+        )
+    }
+
+    // MARK: - Activity state label (today / yesterday / broken)
+
+    @ViewBuilder
+    private var activityStateLabel: some View {
+        let phase = computeActivityPhase()
+        HStack(spacing: normalizeWidth(6)) {
+            Circle()
+                .fill(phase.color)
+                .frame(width: 8, height: 8)
+            Text(phase.label)
+                .font(.inter(normalize(12), weight: .semibold))
+                .foregroundStyle(phase.color)
+        }
+    }
+
+    private struct ActivityPhase {
+        let label: String
+        let color: Color
+    }
+
+    @ViewBuilder
+    private func tomorrowRewardPreview(currentStreak: Int) -> some View {
+        let nextStreak = currentStreak + 1
+        let rewardK = nextStreak // streak × 1000 P1X → K cinsinden = streak
+        HStack(spacing: normalizeWidth(4)) {
+            Image(systemName: "sparkles")
+                .font(.system(size: normalize(10), weight: .bold))
+                .foregroundStyle(StreakPalette.laserCyan.opacity(0.7))
+            Text("Tomorrow's chain: ")
+                .font(.dmSans(normalize(11), weight: .medium))
+                .foregroundStyle(StreakPalette.textMuted)
+            Text("+\(rewardK)K P1X")
+                .font(.inter(normalize(11), weight: .bold))
+                .foregroundStyle(StreakPalette.laserCyan)
+        }
+    }
+
+    private func computeActivityPhase() -> ActivityPhase {
+        guard let dateString = signalVM.signalProgress?.lastActiveDate,
+              let lastActive = Self.iso8601Formatter.date(from: dateString)
+                  ?? Self.fallbackDateFormatter.date(from: dateString) else {
+            return ActivityPhase(label: "Never active", color: StreakPalette.textMuted)
+        }
+
+        let today = Self.gregorian.startOfDay(for: Date())
+        let activeDay = Self.gregorian.startOfDay(for: lastActive)
+        let days = Self.gregorian.dateComponents([.day], from: activeDay, to: today).day ?? 0
+
+        if days == 0 {
+            return ActivityPhase(label: "Active today", color: StreakPalette.laserCyan)
+        } else if days == 1 {
+            return ActivityPhase(label: "Play today to keep your streak", color: StreakPalette.focusHeat)
+        } else {
+            return ActivityPhase(label: "Streak broken — restart today", color: StreakPalette.flameRed)
+        }
+    }
+
+    // Render-per-evaluation'da yeni DateFormatter/Calendar alloc'u yapmamak için cache.
+    private static let gregorian = Calendar(identifier: .gregorian)
+    private static let iso8601Formatter = ISO8601DateFormatter()
+    private static let fallbackDateFormatter: DateFormatter = {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd'T'HH:mm:ss.SSSZ"
+        f.locale = Locale(identifier: "en_US_POSIX")
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f
+    }()
+
+    // MARK: - Chains + Bonus Drop Rate row (aktif streak boyunca)
+
+    private var chainsAndBonusRow: some View {
+        let chains = signalVM.signalProgress?.currentChainCount ?? 0
+        let longestChains = signalVM.signalProgress?.longestChainCount ?? 0
+        let bestPeakAps = signalVM.signalProgress?.bestPeakAps ?? 0
+
+        return HStack(spacing: normalizeWidth(10)) {
+            metricTile(
+                label: "CHAINS",
+                value: "\(chains)",
+                hint: longestChains > 0 ? "best \(longestChains)" : "—"
+            )
+            metricTile(
+                label: "EFFORT",
+                value: formatPeakAps(bestPeakAps),
+                hint: bestPeakAps > 0 ? "APS MR" : "—"
+            )
+        }
+    }
+
+    /// Single mono-cyan metric tile — minimalist sci-fi.
+    /// Tek renk paleti (cyan) — gökkuşağı gürültüsü yerine sessiz HUD görünümü.
+    private func metricTile(label: String, value: String, hint: String) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text(label)
+                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .foregroundStyle(StreakPalette.textMuted)
+                .tracking(2)
+            Text(value)
+                .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                .foregroundStyle(StreakPalette.textBright)
+                .contentTransition(.numericText())
+            Text(hint)
+                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
+                .tracking(1)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalizeWidth(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(StreakPalette.bgDeepEnd.opacity(0.45))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(StreakPalette.laserCyan.opacity(0.18), lineWidth: 0.5)
+                )
+        )
+    }
+
+    /// Peak APS formatı — int-stable display (örn. 47, 153). Anti-cheat cap = 35.
+    private func formatPeakAps(_ value: Double) -> String {
+        if value <= 0 { return "—" }
+        return "\(Int(value.rounded()))"
+    }
+
+    // MARK: - Stats Row (longest, total executions, level)
+
+    private var statsRow: some View {
+        HStack(spacing: normalizeWidth(10)) {
+            compactStatTile(label: "LONGEST",     value: "\(signalVM.signalProgress?.longestStreak ?? 0)")
+            compactStatTile(label: "TOTAL PLAYS", value: "\(signalVM.signalProgress?.totalExecutions ?? 0)")
+            compactStatTile(label: "LEVEL",       value: "\(signalVM.signalProgress?.signalLevel ?? 1)")
+        }
+    }
+
+    /// Mono-cyan compact stat tile — eski multi-color (cyan/blue/purple)
+    /// gökkuşağı yerine sessiz, tek-renk HUD strip.
+    private func compactStatTile(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            Text(label)
+                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .foregroundStyle(StreakPalette.textMuted)
+                .tracking(1.8)
+            Text(value)
+                .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                .foregroundStyle(StreakPalette.textBright)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(10))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(StreakPalette.bgDeepEnd.opacity(0.4))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(StreakPalette.laserCyan.opacity(0.14), lineWidth: 0.5)
+                )
+        )
+    }
+
+    // MARK: - Drop Rate Analysis (detaylı bonus drop tier breakdown)
+
+    /// Backend'deki LFAWaterfallService.BASE_DROP_RATES ile birebir.
+    /// Streak multiplier formula: 1 + currentStreak (her gün ×1 ek katkı, OmegatsuMaster pasif gibi).
+    private struct DropTierInfo {
+        let name: String
+        let baseRate: Double      // % cinsinden (0.00009 → 0.00009%)
+        let color: Color
+        let order: Int
+    }
+
+    private static let dropTiers: [DropTierInfo] = [
+        DropTierInfo(name: "Primal",  baseRate: 0.00009, color: Color(hex: "FF0000"), order: 0),
+        DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color(hex: "FF4500"), order: 1),
+        DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color(hex: "FFD700"), order: 2),
+        DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color(hex: "C0C0C0"), order: 3),
+        DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color(hex: "808080"), order: 4),
+    ]
+
+    private var dropAnalysisCard: some View {
+        let streak = signalVM.signalProgress?.currentStreak ?? 0
+        let streakMul = Double(max(1, streak))
+
+        return VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text("DROP RATE × STREAK")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(StreakPalette.laserCyan)
+                    .tracking(2)
+                Spacer()
+                Text("×\(formatMultiplier(streakMul))")
+                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                    .foregroundStyle(streakMul > 1 ? StreakPalette.textBright : StreakPalette.textMuted)
+                    .contentTransition(.numericText())
+            }
+
+            // Per-tier breakdown — base × streak. Idle Activity'den ayrı: bu
+            // sayfa "günlük yatırım kazancı" hissini izole tutar. Combo
+            // çarpanı LFA gameplay sırasında zaten Activity tab'ında görünür.
+            VStack(spacing: normalizeHeight(10)) {
+                ForEach(Self.dropTiers, id: \.order) { tier in
+                    dropTierRow(tier: tier, streakMultiplier: streakMul)
+                }
+            }
+
+            Text("Each streak day multiplies tier drop rates. Cap 1M%.")
+                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
+                .tracking(0.5)
+                .padding(.top, normalizeHeight(2))
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalizeWidth(16))
+        .holoFrame(accent: .cyan, label: "DROP × STREAK")
+    }
+
+    private func dropTierRow(tier: DropTierInfo, streakMultiplier: Double) -> some View {
+        let effective = min(tier.baseRate * streakMultiplier, 1_000_000.0)
+        // Progress bar 0-100 saturate; üstü zaten "guaranteed" demek.
+        let progress = min(effective / 100.0, 1.0)
+
+        return HStack(spacing: normalizeWidth(10)) {
+            // Tier dot — saturation düşürülmüş, "balon" hissi yerine sessiz nokta
+            Circle()
+                .fill(tier.color.opacity(0.85))
+                .frame(width: normalize(6), height: normalize(6))
+
+            Text(tier.name.uppercased())
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(tier.color.opacity(0.95))
+                .frame(width: normalizeWidth(60), alignment: .leading)
+                .tracking(1)
+
+            // Progress bar — GeometryReader cycle kaynağıydı; fixed-frame
+            // ZStack ile fraction-width Capsule. Animasyon sadece Capsule
+            // width transition (parent .animation(.snappy) zinciri yok).
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(StreakPalette.bgDeepStart.opacity(0.55))
+                    .frame(height: normalize(4))
+
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(tier.color.opacity(0.85))
+                        .frame(width: max(2, geo.size.width * progress), height: normalize(4))
+                }
+                .frame(height: normalize(4))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            Text(formatTierRate(effective))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(StreakPalette.textBright)
+                .frame(width: normalizeWidth(58), alignment: .trailing)
+        }
+    }
+
+    /// Multiplier formatı: ×1, ×42, ×1.2K, ×3.4M, ×1.2B
+    private func formatMultiplier(_ value: Double) -> String {
+        if value >= 1_000_000_000 {
+            return String(format: "%.1fB", value / 1_000_000_000)
+        }
+        if value >= 1_000_000 {
+            return String(format: "%.1fM", value / 1_000_000)
+        }
+        if value >= 1_000 {
+            return String(format: "%.1fK", value / 1_000)
+        }
+        return "\(Int(value))"
+    }
+
+    /// Tier rate formatı: 0.001% → 1.5K% → 1M%
+    /// Cap %1.000.000; 100 üstü değerler "guaranteed" anlamı taşır ama büyüklük gösterilir.
+    private func formatTierRate(_ value: Double) -> String {
+        if value >= 1_000_000 { return "1M%" }
+        if value >= 1_000 { return String(format: "%.1fK%%", value / 1_000) }
+        if value >= 100 { return String(format: "%.0f%%", value) }
+        if value >= 1 { return String(format: "%.1f%%", value) }
+        if value >= 0.01 { return String(format: "%.2f%%", value) }
+        if value >= 0.0001 { return String(format: "%.4f%%", value) }
+        return "<0.0001%"
+    }
+
+    // MARK: - Streak Frames Showcase
+
+    /// Streak level frame'leri — kullanıcı ilerlerken görsel kimlik kazanır.
+    /// Backend signalLevel threshold'larına göre: 1=Bronze, 2=Silver (≥316), 3=Gold (≥640).
+    /// + visionary tier "Diamond" — long-term aspiration (1000+).
+    private struct StreakFrame {
+        let level: Int
+        let name: String
+        let threshold: Int
+        let primary: Color
+        let secondary: Color
+        let icon: String
+    }
+
+    private static let streakFrames: [StreakFrame] = [
+        StreakFrame(level: 1, name: "Bronze",  threshold: 0,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
+        StreakFrame(level: 2, name: "Silver",  threshold: 316,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
+        StreakFrame(level: 3, name: "Gold",    threshold: 640,  primary: Color(hex: "FFD700"), secondary: Color(hex: "F59E0B"), icon: "bolt.fill"),
+        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color(hex: "60A5FA"), secondary: Color(hex: "2DD4A8"), icon: "sparkle"),
+    ]
+
+    private var streakFramesShowcase: some View {
+        let streak = signalVM.signalProgress?.currentStreak ?? 0
+        // Kullanıcının ulaştığı en yüksek frame = current. Diğerleri unlocked/locked.
+        let currentFrameLevel = Self.streakFrames
+            .last(where: { streak >= $0.threshold })?
+            .level ?? 1
+
+        return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "rectangle.3.group.fill")
+                    .font(.system(size: normalize(14), weight: .semibold))
+                    .foregroundStyle(StreakPalette.flowPurple)
+                Text("Streak Frames")
+                    .font(.inter(normalize(14), weight: .bold))
+                    .foregroundStyle(StreakPalette.textBright)
+            }
+
+            HStack(spacing: normalizeWidth(8)) {
+                ForEach(Self.streakFrames, id: \.level) { frame in
+                    frameCard(frame: frame, currentStreak: streak, currentFrameLevel: currentFrameLevel)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalizeWidth(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(StreakPalette.bgDeepEnd.opacity(0.55))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .strokeBorder(StreakPalette.flowPurple.opacity(0.18), lineWidth: 1)
+                )
+        )
+    }
+
+    private func frameCard(frame: StreakFrame, currentStreak: Int, currentFrameLevel: Int) -> some View {
+        let isUnlocked = currentStreak >= frame.threshold
+        let highlight = frame.level == currentFrameLevel
+
+        return VStack(spacing: normalizeHeight(6)) {
+            ZStack {
+                // Frame border — gradient on highlight, muted otherwise
+                RoundedRectangle(cornerRadius: normalize(10))
+                    .strokeBorder(
+                        // Plan §58 PASS 4 — 2-stop LinearGradient border +
+                        // 2-stop background gradient → tek-renk solid
+                        // (tier-aligned). Gradient overlap "balon" hissi
+                        // kalktı, pixel-art space-age clean. 120fps korumalı.
+                        highlight
+                            ? frame.primary
+                            : (isUnlocked
+                                ? frame.primary.opacity(0.5)
+                                : StreakPalette.textMuted.opacity(0.25)),
+                        lineWidth: highlight ? 2 : 1
+                    )
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(highlight ? frame.primary.opacity(0.14) : Color.clear)
+                    )
+
+                Image(systemName: frame.icon)
+                    .font(.system(size: normalize(20), weight: .semibold))
+                    .foregroundStyle(
+                        isUnlocked
+                            ? frame.primary
+                            : StreakPalette.textMuted.opacity(0.4)
+                    )
+                    .shadow(color: highlight ? frame.primary.opacity(0.5) : .clear, radius: 8)
+            }
+            .frame(height: normalizeHeight(54))
+
+            Text(frame.name)
+                .font(.inter(normalize(10), weight: .black))
+                .foregroundStyle(
+                    isUnlocked ? frame.primary : StreakPalette.textMuted.opacity(0.5)
+                )
+                .tracking(0.5)
+
+            Text(frame.threshold == 0 ? "Day 1+" : "Day \(frame.threshold)+")
+                .font(.dmSans(normalize(8), weight: .bold))
+                .foregroundStyle(StreakPalette.textMuted.opacity(0.7))
+        }
+        .frame(maxWidth: .infinity)
+    }
+
+    // MARK: - How-to Card
+
+    private var howToCard: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(16), weight: .semibold))
+                    .foregroundStyle(StreakPalette.laserCyan)
+                Text("◇  HOW STREAKS WORK")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(StreakPalette.laserCyan)
+                    .tracking(2)
+            }
+
+            // Plan §60 PASS 8 — text polish, kısa + net
+            Text("One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets.")
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(StreakPalette.textMuted)
+                .lineSpacing(3)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalizeWidth(14))
+        .holoFrame(accent: .cyan, label: "PROTOCOL")
+    }
+
+    // MARK: - Play Button → LFA
+
+    private var playButton: some View {
+        Button {
+            hapticFeedback()
+            router.pushLFA()
+        } label: {
+            HStack(spacing: normalizeWidth(10)) {
+                Text("PLAY TO CONTINUE STREAK")
+                    .font(.inter(normalize(15), weight: .black))
+                    .tracking(2)
+            }
+            .foregroundStyle(Color(hex: "0A1128"))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(
+                        LinearGradient(
+                            colors: [StreakPalette.laserCyan, StreakPalette.laserBlue],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .shadow(color: StreakPalette.laserCyan.opacity(0.45), radius: 14)
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+}
+
+#Preview {
+    StreakHubView()
+        .environmentObject(SignalViewModel())
+        .environmentObject(AuthViewModel())
+        .environmentObject(MainFlowRouter())
+        .environmentObject(RealTimeViewModel())
+        .environmentObject(UserViewModel())
+}

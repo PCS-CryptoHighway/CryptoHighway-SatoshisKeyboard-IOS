@@ -24,8 +24,9 @@ struct OrdersList: View {
                 OrdersCard(
                     coinName: prettySymbol(order.symbol),
                     leverage: order.leverage ?? 1,
-                    side: order.side,
-                    sideColor: order.side == "ATTACK"
+                    // Plan §60 — formatSide unified UI text
+                    side: formatSide(order.side),
+                    sideColor: isLongSide(order.side)
                     ? .colorPrimary1 : .colorError,
                     sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),

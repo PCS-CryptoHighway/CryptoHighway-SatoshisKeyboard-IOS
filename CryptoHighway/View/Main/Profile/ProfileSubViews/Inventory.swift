@@ -2,7 +2,9 @@
 //  Inventory.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 2.10.2025.
+//  Inventory hub with tier filtering + actionable empty state +
+//  tap-to-detail. The previous version showed plain text "No Items Yet"
+//  with no path forward — Plan §29 onboarding gap fix.
 //
 
 import SwiftUI
@@ -11,26 +13,165 @@ struct Inventory: View {
     @EnvironmentObject private var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
+
+    @State private var selectedFilter: TierFilter = .all
+    @State private var detailItem: UserItem? = nil
+
+    enum TierFilter: String, CaseIterable, Identifiable {
+        case all = "All"
+        case standard = "Standard"
+        case paragon = "Paragon"
+        case ancient = "Ancient"
+        case primal = "Primal"
+        case master = "Masters"
+
+        var id: String { rawValue }
+
+        var color: String {
+            switch self {
+            case .all:      return "94A3B8"
+            case .standard: return "94A3B8"
+            case .paragon:  return "60A5FA"
+            case .ancient:  return "FB923C"
+            case .primal:   return "F87171"
+            case .master:   return "FFD700"
+            }
+        }
+    }
+
+    private var filteredItems: [UserItem] {
+        let items = userVM.userItems.filter { $0.quantity > 0 }
+        switch selectedFilter {
+        case .all:
+            return items
+        case .standard:
+            return items.filter { $0.tierInfo.tier == .standard }
+        case .paragon:
+            return items.filter { $0.tierInfo.tier == .paragon }
+        case .ancient:
+            return items.filter { $0.tierInfo.tier == .ancient }
+        case .primal:
+            return items.filter { $0.tierInfo.tier == .primalAncient }
+        case .master:
+            return items.filter { $0.itemCode.hasSuffix("_MASTER") }
+        }
+    }
+
+    private var totalCount: Int {
+        userVM.userItems.reduce(0) { $0 + $1.quantity }
+    }
+
     var body: some View {
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                if userVM.isLoading {
+                if userVM.isLoading && userVM.userItems.isEmpty {
+                    Spacer()
                     ProgressView().tint(.colorPrimary2)
-                        .padding(.top, normalizeHeight(20))
+                    Spacer()
                 } else if userVM.userItems.isEmpty {
-                    Text("No Items Yet")
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.top, normalizeHeight(20))
+                    inventoryEmptyState
                 } else {
-                    ScrollView {
-                        LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(userVM.userItems) { item in
+                    summaryHeader
+                    filterChips
+                    itemList
+                }
+            }
+        }
+        .listenToLiveEquity(using: userVM)
+        .onAppear {
+            DispatchQueue.main.async { userVM.getUserItems() }
+        }
+        .sheet(item: $detailItem) { item in
+            InventoryItemDetail(item: item)
+                .presentationDetents([.medium, .large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.colorTabBar)
+        }
+        .pageTitle("Inventory")
+    }
+
+    // MARK: - Summary Header
+
+    private var summaryHeader: some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("INVENTORY")
+                    .font(.inter(normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .tracking(1.5)
+                Text("\(filteredItems.count) shown · \(totalCount) total")
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(16))
+        .padding(.bottom, normalizeHeight(8))
+    }
+
+    // MARK: - Filter Chips
+
+    private var filterChips: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: normalizeWidth(8)) {
+                ForEach(TierFilter.allCases) { filter in
+                    Button {
+                        withAnimation(.easeOut(duration: 0.18)) {
+                            selectedFilter = filter
+                        }
+                    } label: {
+                        let isSelected = selectedFilter == filter
+                        Text(filter.rawValue)
+                            .font(.inter(normalize(12), weight: isSelected ? .black : .semibold))
+                            .foregroundStyle(isSelected ? .colorBackgroundDark : Color(hex: filter.color))
+                            .padding(.horizontal, normalizeWidth(14))
+                            .padding(.vertical, normalizeHeight(8))
+                            .background(
+                                Capsule()
+                                    .fill(isSelected ? Color(hex: filter.color) : Color(hex: filter.color).opacity(0.12))
+                            )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .padding(.bottom, normalizeHeight(12))
+    }
+
+    // MARK: - Item List
+
+    private var itemList: some View {
+        Group {
+            if filteredItems.isEmpty {
+                VStack(spacing: normalizeHeight(8)) {
+                    Spacer()
+                    Image(systemName: "tray")
+                        .font(.system(size: normalize(32), weight: .light))
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                    Text("No \(selectedFilter.rawValue) items yet")
+                        .font(.inter(normalize(14), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                    Text("Switch filter or earn items via Omegatsu drops + Forge.")
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, normalizeWidth(28))
+                    Spacer()
+                }
+            } else {
+                ScrollView {
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(filteredItems) { item in
+                            Button {
+                                hapticFeedback()
+                                detailItem = item
+                            } label: {
                                 InventoryPageItem(
                                     imageName: item.imageUrl,
                                     quantity: item.quantity,
@@ -39,25 +180,165 @@ struct Inventory: View {
                                     tierInfo: item.tierInfo
                                 )
                             }
+                            .buttonStyle(.plain)
                         }
                     }
-                    .padding(.top, normalizeHeight(20))
+                    .padding(.top, normalizeHeight(4))
                     .padding(.bottom, normalizeHeight(60))
                 }
+            }
+        }
+    }
 
-                Spacer()
+    // MARK: - Empty State (no items at all)
+
+    private var inventoryEmptyState: some View {
+        VStack(spacing: normalizeHeight(14)) {
+            Spacer()
+            Image(systemName: "shippingbox.fill")
+                .font(.system(size: normalize(56), weight: .light))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [Color(hex: "60A5FA"), Color(hex: "94A3B8")],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+            Text("Inventory Empty")
+                .font(.inter(normalize(17), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Text("Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.")
+                .font(.inter(normalize(13), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(36))
+
+            Button {
+                // Plan §51 — Plan §44 defect fix. BottomTab.lfa tab bar'dan
+                // kaldırıldı; LFAPlayView push destination olarak kayıtlı.
+                router.pushLFA()
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "scope")
+                    Text("Open Laser Focus Again")
+                }
+                .font(.inter(normalize(13), weight: .black))
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(18))
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    Capsule().fill(Color(hex: "2DD4A8"))
+                )
+            }
+            .buttonStyle(LFAPressStyle())
+            .padding(.top, normalizeHeight(8))
+
+            Spacer()
+        }
+    }
+}
+
+// MARK: - Detail Sheet
+
+private struct InventoryItemDetail: View {
+    let item: UserItem
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: normalizeHeight(16)) {
+                // Tier-styled header
+                ZStack {
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .fill(item.tierInfo.tier.backgroundColor.opacity(0.6))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(16))
+                                .stroke(item.tierInfo.tier.frameBorderColor, lineWidth: 2)
+                        )
+                        .frame(height: normalizeHeight(140))
+
+                    VStack(spacing: normalizeHeight(8)) {
+                        Text(item.tierInfo.tier.rawValue.replacingOccurrences(of: "_", with: " ").capitalized)
+                            .font(.inter(normalize(11), weight: .black))
+                            .foregroundStyle(item.tierInfo.tier.nameColor)
+                            .tracking(1.5)
+                        Text(item.displayName)
+                            .font(.dmSans(normalize(20), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.horizontal, normalizeWidth(20))
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
+
+                // Quantity card
+                HStack {
+                    statBlock(label: "QUANTITY", value: "\(item.availableQuantity)")
+                    statBlock(label: "LEVEL", value: levelLabel(item.level))
+                    statBlock(label: "CODE", value: item.itemCode)
+                }
+                .padding(.horizontal, normalizeWidth(16))
+
+                // Description
+                if !item.description.isEmpty {
+                    VStack(alignment: .leading, spacing: 6) {
+                        Text("DESCRIPTION")
+                            .font(.inter(normalize(10), weight: .bold))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .tracking(1.5)
+                        Text(item.description)
+                            .font(.inter(normalize(13), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.75))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(normalize(14))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Color.colorBackgroundDark.opacity(0.4))
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+
+                Spacer().frame(height: normalizeHeight(20))
             }
         }
-        .listenToLiveEquity(using: userVM)
-        .onAppear {
-            DispatchQueue.main.async {
-                userVM.getUserItems()
-            }
+    }
+
+    private func statBlock(label: String, value: String) -> some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(label)
+                .font(.inter(normalize(9), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(1.2)
+            Text(value)
+                .font(.inter(normalize(13), weight: .black))
+                .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(normalize(10))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(Color.colorBackgroundDark.opacity(0.4))
+        )
+    }
+
+    private func levelLabel(_ level: Int) -> String {
+        let info = TierDisplayInfo.from(internalLevel: level)
+        if info.isPrimalAncient { return "MAX" }
+        let dl = info.displayLevel ?? 0
+        return "+\(dl)"
     }
 }
 
 #Preview {
     Inventory()
         .environmentObject(UserViewModel())
+        .environmentObject(MainFlowRouter())
 }

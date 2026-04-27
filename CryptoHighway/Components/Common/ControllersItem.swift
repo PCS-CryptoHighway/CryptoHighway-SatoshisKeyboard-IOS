@@ -84,12 +84,12 @@ struct ControllersItem: View {
 extension ControllersItem {
     static func controllersItems(onTap: @escaping (String) -> Void = { _ in }) -> [ControllersItem] {
         [
-            ControllersItem(imageName: "arrow2", title: "Controller 1", subtitle: "Ürün Açıklaması", onTap: onTap),
-            ControllersItem(imageName: "arrow3",           title: "Controller 2", subtitle: "Ürün Açıklaması", onTap: onTap),
-            ControllersItem(imageName: "buff1",          title: "Controller 3", subtitle: "Ürün Açıklaması", onTap: onTap),
-            ControllersItem(imageName: "buff2",         title: "Controller 4", subtitle: "Ürün Açıklaması", onTap: onTap),
-            ControllersItem(imageName: "controller-star",            title: "Controller 5", subtitle: "Ürün Açıklaması", onTap: onTap),
-            ControllersItem(imageName: "shield",           title: "Controller 6", subtitle: "Ürün Açıklaması", onTap: onTap),
+            ControllersItem(imageName: "arrow2", title: "Controller 1", subtitle: "Item description", onTap: onTap),
+            ControllersItem(imageName: "arrow3",           title: "Controller 2", subtitle: "Item description", onTap: onTap),
+            ControllersItem(imageName: "buff1",          title: "Controller 3", subtitle: "Item description", onTap: onTap),
+            ControllersItem(imageName: "buff2",         title: "Controller 4", subtitle: "Item description", onTap: onTap),
+            ControllersItem(imageName: "controller-star",            title: "Controller 5", subtitle: "Item description", onTap: onTap),
+            ControllersItem(imageName: "shield",           title: "Controller 6", subtitle: "Item description", onTap: onTap),
         ]
     }
 

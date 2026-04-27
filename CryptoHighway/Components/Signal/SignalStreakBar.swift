@@ -73,8 +73,6 @@ struct SignalStreakBar: View {
     // MARK: - Subviews
     private var streakPill: some View {
         HStack(spacing: normalizeWidth(4)) {
-            Text("🔥")
-                .font(.system(size: normalize(14)))
             Text("\(progress.currentStreak)")
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)

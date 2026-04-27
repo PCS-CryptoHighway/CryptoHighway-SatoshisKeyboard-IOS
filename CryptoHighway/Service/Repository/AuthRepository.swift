@@ -30,24 +30,27 @@ final class AuthRepository {
     )
 
     func fetchAuthUser(userId: String, forceRefresh: Bool = false)
-        -> AnyPublisher<AppUser, Error>
+        -> AnyPublisher<AppUser, APIError>
     {
         if !forceRefresh,
             let cached = queue.sync(execute: { userCache[userId] }),
             !cached.isExpired
         {
-            return Just(cached.value).setFailureType(to: Error.self)
+            return Just(cached.value).setFailureType(to: APIError.self)
                 .eraseToAnyPublisher()
         }
 
+        // APIError tipini koruyoruz — caller (AuthViewModel.getAuthUser)
+        // 401/404/timeout/5xx ayrımı yapabilsin diye. accessTokenPublisher
+        // Error döndürüyorsa unknown(...) ile sarıyoruz.
         return SessionManager.shared.accessTokenPublisher
+            .mapError { APIError.unknown($0) }
             .flatMap { token in
                 AuthService.shared.getAuthUser(
                     userId: userId,
                     bearerToken: token
                 )
                 .map(\.data)
-                .mapError { $0 as Error }
             }
             .handleEvents(receiveOutput: { [weak self] user in
                 guard let self else { return }

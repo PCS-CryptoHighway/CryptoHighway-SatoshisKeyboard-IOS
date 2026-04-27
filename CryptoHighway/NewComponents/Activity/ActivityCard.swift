@@ -76,7 +76,7 @@ struct ActivityCard: View {
                                 .frame(width: normalizeWidth(24), height: normalizeWidth(24))
                                 .foregroundStyle(.white)
 
-                            Text("Implement Streak\nİçin Premium’a Geçin")
+                            Text("Unlock Streak\nwith Premium")
                                 .font(.inter(normalize(13), weight: .bold))
                                 .foregroundStyle(.white)
                                 .multilineTextAlignment(.leading)
@@ -85,7 +85,7 @@ struct ActivityCard: View {
                         Button {
                             router.pushPurchase()
                         } label: {
-                            Text("Premium'a Geç")
+                            Text("Go Premium")
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.black)
                                 .padding(.horizontal, normalizeWidth(20))

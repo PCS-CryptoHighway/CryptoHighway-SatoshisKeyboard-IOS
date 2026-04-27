@@ -74,14 +74,14 @@ struct BodiesItem: View {
 extension BodiesItem {
     static func bodiesItems(onTap: @escaping (String) -> Void) -> [BodiesItem] {
         [
-            BodiesItem(imageName: "bodies-circle", title: "Item 1", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "fire", title: "Item 2", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "minus", title: "Item 3", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "nature", title: "Item 4", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "one", title: "Item 5", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "plus", title: "Item 6", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "bodies-star", title: "Item 7", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "water", title: "Item 8", subtitle: "Ürün Açıklaması", onTap: onTap)
+            BodiesItem(imageName: "bodies-circle", title: "Item 1", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "fire", title: "Item 2", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "minus", title: "Item 3", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "nature", title: "Item 4", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "one", title: "Item 5", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "plus", title: "Item 6", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "bodies-star", title: "Item 7", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "water", title: "Item 8", subtitle: "Item description", onTap: onTap)
         ]
     }
 
@@ -92,14 +92,14 @@ extension BodiesItem {
 extension BodiesItem {
     static func avatarItems(onTap: @escaping (String) -> Void) -> [BodiesItem] {
         [
-            BodiesItem(imageName: "chips-circle", title: "Item 1", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-fire", title: "Item 2", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-minus", title: "Item 3", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-nature", title: "Item 4", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-one", title: "Item 5", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-plus", title: "Item 6", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-star", title: "Item 7", subtitle: "Ürün Açıklaması", onTap: onTap),
-            BodiesItem(imageName: "chips-water", title: "Item 8", subtitle: "Ürün Açıklaması", onTap: onTap)
+            BodiesItem(imageName: "chips-circle", title: "Item 1", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-fire", title: "Item 2", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-minus", title: "Item 3", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-nature", title: "Item 4", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-one", title: "Item 5", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-plus", title: "Item 6", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-star", title: "Item 7", subtitle: "Item description", onTap: onTap),
+            BodiesItem(imageName: "chips-water", title: "Item 8", subtitle: "Item description", onTap: onTap)
         ]
     }
 

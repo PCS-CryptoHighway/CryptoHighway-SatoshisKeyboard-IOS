@@ -44,16 +44,41 @@ struct LeaderBoard: View {
     var body: some View {
             ZStack {
                 Color.colorTabBar.ignoresSafeArea()
-                
+
+                // Sci-fi starfield backdrop — subtle behind the leaderboard
+                // for "Hall of Fame" cosmic mood. Yellow/amber accent for
+                // the trophy theme.
+                VStack(spacing: 0) {
+                    StarfieldBackdrop(
+                        starCount: 50,
+                        height: normalizeHeight(180),
+                        accent: Color(hex: "FFD700")
+                    )
+                    Spacer()
+                }
+                .ignoresSafeArea()
+
                 VStack(spacing: 0) {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
-                    
+
+                    // HUD-style title strip
+                    HStack(spacing: 6) {
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: normalize(13), weight: .bold))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                        Text("◇  HALL OF FAME  ◇")
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                            .tracking(2.5)
+                    }
+                    .padding(.top, normalizeHeight(8))
+
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)
                             .padding(.top, normalizeHeight(60))
                             .padding(.bottom, normalizeHeight(72))
-                        
+
                         // Filtre bar
                         LeaderBoardFilterBar(
                             sourceIsCrypto: (context == .cryptoMarket),
@@ -64,7 +89,7 @@ struct LeaderBoard: View {
                             onChanged: { applyFilters() }
                         )
                     }
-                    
+
                     Spacer()
                 }
             }
@@ -73,7 +98,7 @@ struct LeaderBoard: View {
                 setupInitialState()
             }
             .listenToLiveEquity(using: userVM)
-           
+            .pageTitle("Leaderboard")
     }
 }
 

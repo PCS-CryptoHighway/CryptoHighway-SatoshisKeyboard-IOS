@@ -106,6 +106,8 @@ struct Trade: View {
             storeItemsVM.refreshUserBids()
             storeItemsVM.refreshUserStoreItemsBids()
         }
+        // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
+        .pageTitle("Trade")
     }
 
     // MARK: - User Bids Content
@@ -134,10 +136,11 @@ struct Trade: View {
             .padding(.top, normalizeHeight(24))
 
         } else if storeItemsVM.userStoreItems.isEmpty {
-            Text("No Sales Yet!")
-                .font(.dmSans(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
-                .padding(.top, normalizeHeight(24))
+            tradeEmptyState(
+                title: "No active listings",
+                message: "List items from your Inventory in the Marketplace to start selling.",
+                cta: "Open Marketplace"
+            )
 
         } else {
             ScrollView {
@@ -215,10 +218,11 @@ struct Trade: View {
             .padding(.top, normalizeHeight(24))
 
         } else if storeItemsVM.userStoreItemsBids.isEmpty {
-            Text("No Requests Yet!")
-                .font(.dmSans(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
-                .padding(.top, normalizeHeight(24))
+            tradeEmptyState(
+                title: "No buyer requests",
+                message: "When other Operators bid on your listings, requests appear here.",
+                cta: "Open Marketplace"
+            )
 
         } else {
             ScrollView {
@@ -300,10 +304,11 @@ struct Trade: View {
             .padding(.top, normalizeHeight(24))
 
         } else if storeItemsVM.userStoreBids.isEmpty {
-            Text("No Requests Yet!")
-                .font(.dmSans(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2)
-                .padding(.top, normalizeHeight(24))
+            tradeEmptyState(
+                title: "No outgoing bids",
+                message: "Place a bid in the Marketplace to negotiate prices with sellers.",
+                cta: "Open Marketplace"
+            )
 
         } else {
             ScrollView {
@@ -352,6 +357,53 @@ struct Trade: View {
                 .padding(.bottom, normalizeHeight(12))
             }
         }
+    }
+
+    // Plan §29 launch polish — shared empty state for all 3 Trade
+    // segments. Replaces silent "No X Yet!" plain text with branded
+    // card + actionable CTA → marketplace tab.
+    @ViewBuilder
+    private func tradeEmptyState(title: String, message: String, cta: String) -> some View {
+        VStack(spacing: normalizeHeight(12)) {
+            Image(systemName: "tray")
+                .font(.system(size: normalize(36), weight: .light))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+
+            Text(title)
+                .font(.inter(normalize(15), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+
+            Text(message)
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+
+            Button {
+                hapticFeedback()
+                router.selectedBottomTab = .main
+                router.activeTab = .main
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "arrow.right.circle.fill")
+                        .font(.system(size: normalize(11), weight: .semibold))
+                    Text(cta)
+                        .font(.inter(normalize(11), weight: .black))
+                        .tracking(1)
+                }
+                .foregroundStyle(.colorBackgroundDark)
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(9))
+                .background(
+                    Capsule().fill(Color(hex: "2DD4A8"))
+                )
+            }
+            .buttonStyle(.plain)
+            .padding(.top, normalizeHeight(2))
+        }
+        .padding(.top, normalizeHeight(40))
+        .frame(maxWidth: .infinity)
     }
 }
 

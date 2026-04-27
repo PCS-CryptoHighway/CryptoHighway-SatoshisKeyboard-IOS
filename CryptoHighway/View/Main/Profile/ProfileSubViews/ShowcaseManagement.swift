@@ -17,21 +17,45 @@ struct ShowcaseManagement: View {
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: normalizeHeight(16)) {
+                ZStack(alignment: .top) {
+                    StarfieldBackdrop(
+                        starCount: 50,
+                        height: normalizeHeight(180),
+                        accent: Color(hex: "FFD700")
+                    )
+
+                    VStack(spacing: normalizeHeight(16)) {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                    // Title
+                    HStack(spacing: 6) {
+                        Image(systemName: "star.fill")
+                            .font(.system(size: normalize(13), weight: .bold))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                        Text("◇  SHOWCASE  ◇")
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                            .tracking(2.5)
+                    }
+                    .padding(.top, normalizeHeight(12))
+
+                    // Title + slot counter
                     HStack {
-                        Text("Showcase")
-                            .font(.inter(normalize(22), weight: .bold))
+                        Text("3-Slot Display")
+                            .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
-                        Text("\(showcaseVM.selectedItemIds.count)/3")
-                            .font(.dmSans(normalize(14), weight: .bold))
-                            .foregroundStyle(.brand)
+                        Text("\(showcaseVM.selectedItemIds.count) / 3")
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.vertical, normalizeHeight(4))
+                            .background(
+                                Capsule()
+                                    .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
+                                    .background(Capsule().fill(Color(hex: "FFD700").opacity(0.08)))
+                            )
                     }
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(20))
 
                     // Current showcase preview
                     currentShowcasePreview
@@ -93,8 +117,9 @@ struct ShowcaseManagement: View {
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
-                    Spacer()
-                        .frame(height: normalizeHeight(32))
+                        Spacer()
+                            .frame(height: normalizeHeight(32))
+                    }
                 }
             }
         }
@@ -102,6 +127,7 @@ struct ShowcaseManagement: View {
             showcaseVM.fetchShowcase()
             userVM.getUserItems(forceRefresh: true)
         }
+        .pageTitle("Showcase")
     }
 
     // MARK: - Current Showcase Preview

@@ -14,56 +14,108 @@ struct RankUserScore: View {
     var avatarUrl: String = "human_1"
     var score: String = "120,2500"
 
-    private var rankImageName: String {
+    /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
+    /// 4-10 mid-tier subtle treatment. 11+ minimal.
+    private var rankAccent: String {
         switch rank {
-        case 1: return "gold_rank"
-        case 2: return "silver_rank"
-        case 3: return "bronz_rank"
-        default: return "default_rank"
+        case 1:  return "FFD700"  // gold
+        case 2:  return "C0C0C0"  // silver
+        case 3:  return "CD7F32"  // bronze
+        case 4...10: return "60A5FA"
+        default: return "94A3B8"
         }
     }
 
+    private var rankBadge: String {
+        switch rank {
+        case 1: return "crown.fill"
+        case 2: return "medal.fill"
+        case 3: return "rosette"
+        default: return ""
+        }
+    }
+
+    private var isPodium: Bool { rank <= 3 }
+
     var body: some View {
-        HStack {
+        HStack(spacing: normalizeWidth(12)) {
+            // Sci-fi rank badge
             ZStack {
-                Image(rankImageName)
-                    .resizable()
-                    .frame(width: normalizeWidth(28), height: normalizeWidth(28))
-                if rankImageName == "default_rank" {
+                if isPodium {
+                    // Outer glow ring for top 3
+                    Circle()
+                        .stroke(Color(hex: rankAccent).opacity(0.4), lineWidth: 1)
+                        .frame(width: normalize(38), height: normalize(38))
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(hex: rankAccent).opacity(0.3), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(20)
+                            )
+                        )
+                        .frame(width: normalize(36), height: normalize(36))
+                }
+                Circle()
+                    .fill(Color(hex: rankAccent).opacity(isPodium ? 0.18 : 0.08))
+                    .frame(width: normalize(28), height: normalize(28))
+                    .overlay(
+                        Circle()
+                            .stroke(Color(hex: rankAccent).opacity(isPodium ? 0.7 : 0.25), lineWidth: 1)
+                    )
+                if isPodium && !rankBadge.isEmpty {
+                    Image(systemName: rankBadge)
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color(hex: rankAccent))
+                        .shadow(color: Color(hex: rankAccent).opacity(0.5), radius: 3)
+                } else {
                     Text("\(rank)")
-                        .font(.dmSans(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: rankAccent))
                 }
             }
 
             Avatar(imageName: avatarUrl, frame: 30, showBadge: false)
-                .padding(.leading, normalizeWidth(20))
 
-            VStack(alignment: .leading) {
+            VStack(alignment: .leading, spacing: 2) {
                 Text(name ?? username)
-                    .font(.inter(normalize(14), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
                 Text(username)
                     .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
                     .lineLimit(1)
             }
-            .padding(.leading, normalizeWidth(12))
 
             Spacer()
 
+            // Score with mono numerics — sci-fi readout feel
             Text(score)
-                .font(.inter(normalize(15), weight: .semibold))
-                .foregroundStyle(.brand)
+                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                .foregroundStyle(isPodium ? Color(hex: rankAccent) : .brand)
+                .shadow(color: isPodium ? Color(hex: rankAccent).opacity(0.4) : .clear, radius: 3)
         }
-        .padding(.top, normalizeHeight(16))
+        .padding(.top, normalizeHeight(14))
         .padding(.horizontal, normalizeWidth(16))
         .padding(.bottom, normalizeHeight(12))
+        .background(
+            // Top-3 podium subtle gradient highlight
+            isPodium
+                ? AnyView(
+                    LinearGradient(
+                        colors: [Color(hex: rankAccent).opacity(0.08), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                : AnyView(Color.clear)
+        )
         .overlay(alignment: .bottom) {
             Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.1))
+                .frame(height: 0.5)
+                .foregroundStyle(Color(hex: rankAccent).opacity(0.15))
                 .padding(.horizontal, normalizeWidth(16))
         }
     }

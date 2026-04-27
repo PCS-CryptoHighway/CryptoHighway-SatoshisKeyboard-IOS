@@ -28,14 +28,56 @@ struct LFAOmegatsuResultHost: View {
     @State private var dropItem: LFADropInfo? = nil
     @State private var dropTier: ItemTier = .standard
 
+    // Plan §41 — tier-specific celebration intensity. Primal/Ancient drop
+    // sırasında full-screen tier-renkli flash overlay (~280ms ease-out).
+    // Paragon/Normal/Basic için flash YOK — celebration scaled to rarity.
+    @State private var tierFlashColor: Color = .clear
+    @State private var tierFlashOpacity: Double = 0
+
     // Plan §29.2 — first-ever streak celebration: extra pulse rendered
     // inside the result modal the very first time the player reaches
     // streak == 1. One-shot, persisted across launches.
     @AppStorage("firstStreakEverShown") private var firstStreakEverShown: Bool = false
     @State private var celebrateFirstStreak: Bool = false
 
+    // Plan §42 + §58 — Try Again brand celebration entegre Chain Complete'in
+    // İÇİNE. Plan §58'de sade rewrite: chain orbital ring + sustained glow
+    // pulse + multi-layer center badge KALDIRILDI ("çok karışık" feedback).
+    // Kalan @State: hero entry bouncy + counter reveal flicker + message.
+    @State private var tryAgainMessage: String = ""
+    @State private var tryAgainHeroScale: CGFloat = 0.6
+    @State private var tryAgainHeroOpacity: Double = 0
+    @State private var tryAgainCounterReveal: Bool = false
+
+    /// 10 motivational messages — sequential rotation. User brand metnindeki
+    /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
+    /// mesaj listesi modulo ile döner.
+    private static let tryAgainMessages: [String] = [
+        "Every attempt adds to the chain.",
+        "700 attempts. 701 wins. The chain remembers all of them.",
+        "617 days of trying transforms reality.",
+        "Accumulate effort. Collect the pain.",
+        "Lose or win — the answer is the same.",
+        "Pain is the essence of the universe — collect it like gold.",
+        "Mind set: try again, even if you win.",
+        "Laser Focus Again. Always again.",
+        "Never give up.",
+        "The chain knows.",
+    ]
+
     var body: some View {
         ZStack {
+            // Plan §41 — full-screen tier flash overlay. Sadece
+            // Primal/Ancient için tetiklenir (tierFlashOpacity > 0).
+            // Diğer tier'lar için tamamen invisible (zero render cost).
+            if tierFlashOpacity > 0 {
+                tierFlashColor
+                    .opacity(tierFlashOpacity)
+                    .ignoresSafeArea()
+                    .allowsHitTesting(false)
+                    .blendMode(.screen)
+            }
+
             if showOmegatsuResult, let result = lfaStore.omegatsuResult {
                 omegatsuResultOverlay(result)
                     .transition(
@@ -63,16 +105,38 @@ struct LFAOmegatsuResultHost: View {
         .onChange(of: lfaStore.omegatsuResult) { _, result in
             guard let result else { return }
 
-            // SFX + haptic — tier rare ise daha cömert geri bildirim
-            let isRare = ["Primal", "Ancient", "Paragon"].contains(result.dropTier)
-            SFXManager.shared.play(
-                isRare ? .rare : .success,
-                haptic: isRare ? .successPop : .medium
-            )
+            // Plan §41 — tier-specific celebration intensity. Eski binary
+            // (rare/normal) yerine 5 tier ayrı feedback. Primal/Ancient için
+            // ayrıca full-screen flash overlay tetiklenir.
+            playTierCelebration(tier: result.dropTier)
+
+            // Plan §42 — Try Again counter advance + message rotation.
+            // Counter UserDefaults'tan +1, mesaj sequential rotation.
+            // Chain Complete pop-up İÇİNDE Try Again katmanı render eder.
+            advanceTryAgainState()
+
+            // Plan §42 — Tier-Normal/Basic veya drop-yok için ek SFX katmanı.
+            // Rare drop'larda tier celebration zaten cinema-grade, Try Again
+            // ek burst yok (overkill önle). Normal/Basic'te yumuşak iki
+            // aşamalı: T+0.5 .combo+selection, T+0.85 .tap+light.
+            let isRareTier = ["Primal", "Ancient", "Paragon"].contains(result.dropTier)
+            if !isRareTier {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.50) {
+                    SFXManager.shared.play(.combo, haptic: .selectionChange)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                    SFXManager.shared.play(.tap, haptic: .light)
+                }
+            }
 
             withAnimation(.spring(response: 0.4, dampingFraction: 0.78)) {
                 showOmegatsuResult = true
             }
+
+            // Plan §42 — Try Again animation zinciri pop-up entry ile.
+            // Hero bouncy spring overshoot + counter reveal flicker + glow
+            // pulse sustained inhale/exhale. Chain ring infinite rotation.
+            startTryAgainAnimations()
 
             // Plan §29.2 first-streak celebration trigger: only fires when
             // the player's currentStreak == 1 AND we haven't celebrated
@@ -127,6 +191,10 @@ struct LFAOmegatsuResultHost: View {
                         }
                     }
                 }
+                // Plan §42 — Try Again katmanı Chain Complete pop-up'ının
+                // İÇİNE entegre, ayrı overlay yok. Counter + message
+                // rotation pop-up presentation onChange'ında advance ediyor
+                // (yukarı, present başlatma sırasında).
             }
         }
     }
@@ -167,13 +235,20 @@ struct LFAOmegatsuResultHost: View {
                         .foregroundStyle(.colorTextDark)
                         .tracking(1)
 
-                    if let chainCount = result.currentChainCount, chainCount > 0 {
-                        Text("#\(chainCount)")
-                            .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.colorTextDark.opacity(0.45))
-                    }
+                    // Chain count duplicate header'dan kaldırıldı — Try Again
+                    // band'da `chain #N` capsule olarak tek yerde gösterilir.
+                    // UI senkron tek source: resolvedChainCount() helper.
                 }
                 .padding(.top, normalizeHeight(20))
+
+                // Plan §42 — Try Again brand katmanı (Chain Complete'in
+                // İÇİNE entegre). 8 chain link orbital ring + sustained
+                // cyan glow pulse + bouncy "TRY AGAIN" hero + rotating
+                // motivational message + lifetime attempts counter +
+                // "LASER FOCUS AGAIN" tagline footer. Header'dan sonra,
+                // stats'tan önce — kart hiyerarşisinin ortasında.
+                tryAgainBand
+                    .padding(.top, normalizeHeight(2))
 
                 // Plan §29.2 — first-ever-streak celebration capsule.
                 // Renders only on the very first streak == 1 result on this
@@ -299,6 +374,14 @@ struct LFAOmegatsuResultHost: View {
                     .padding(.horizontal, normalizeWidth(16))
                 }
 
+                // Plan §42 — Brand tagline footer. Kartın en altında,
+                // mütevazı, brand identity vurgusu.
+                Text("LASER FOCUS AGAIN")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .tracking(3)
+                    .padding(.top, normalizeHeight(8))
+
                 Color.clear.frame(height: normalizeHeight(4))
             }
             .padding(.bottom, normalizeHeight(20))
@@ -315,6 +398,77 @@ struct LFAOmegatsuResultHost: View {
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
         .padding(.horizontal, normalizeWidth(28))
+    }
+
+    // MARK: - Plan §58 — Try Again Band (sadeleştirilmiş, pixel-art space-age)
+
+    /// Plan §58 — User feedback: "çok karışık, minimalist ol, milyarder
+    /// şirketleri örnek al, uzay çağında pixel-art". Mevcut chain orbital
+    /// ring (8 link rotation 10s) + sustained glow pulse + 4-layer center
+    /// badge KALDIRILDI — pop-up'ı boğuyordu. Yerine sade pixel-art
+    /// hierarchy: hero + mantra + counter + 1px hairline divider.
+    private var tryAgainBand: some View {
+        let cyan = Color(hex: "2DD4A8")
+
+        return VStack(spacing: normalizeHeight(10)) {
+            // Pixel-art hairline divider — sharp 1px cyan line, geometrik
+            // dikdörtgen. Space-age CRT/HUD kimliği.
+            Rectangle()
+                .fill(cyan.opacity(0.55))
+                .frame(width: normalizeWidth(40), height: 1)
+
+            // "◇ TRY AGAIN ◇" header — kompakt mono caps
+            Text("◇  TRY AGAIN  ◇")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(cyan)
+                .tracking(3)
+
+            // Hero "TRY AGAIN" — 24pt mono (28→24 sadeleştirme), tek shadow
+            Text("TRY AGAIN")
+                .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+                .tracking(3)
+                .shadow(color: cyan.opacity(0.45), radius: 6)
+                .scaleEffect(tryAgainHeroScale)
+                .opacity(tryAgainHeroOpacity)
+
+            // Rotating motivational message
+            Text(tryAgainMessage.isEmpty
+                 ? "Every attempt adds to the chain."
+                 : tryAgainMessage)
+                .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .lineSpacing(2)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+                .opacity(tryAgainHeroOpacity)
+
+            // Chain count counter — UI tek source of truth (Plan §42.11).
+            // Pixel-art compact capsule, sharp border 1px.
+            HStack(spacing: normalizeWidth(5)) {
+                Image(systemName: "link")
+                    .font(.system(size: normalize(9), weight: .bold))
+                    .foregroundStyle(cyan.opacity(0.75))
+                Text("chain #\(resolvedChainCount())")
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(cyan)
+                    .tracking(1)
+                    .contentTransition(.numericText())
+            }
+            .padding(.horizontal, normalizeWidth(10))
+            .padding(.vertical, normalizeHeight(4))
+            .background(
+                Capsule()
+                    .fill(cyan.opacity(0.10))
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(cyan.opacity(0.4), lineWidth: 0.5)
+                    )
+            )
+            .scaleEffect(tryAgainCounterReveal ? 1.0 : 0.85)
+            .opacity(tryAgainCounterReveal ? 1.0 : 0.0)
+        }
     }
 
     // MARK: - Stat column (reusable)
@@ -361,6 +515,103 @@ struct LFAOmegatsuResultHost: View {
         case "Normal":  return Color(hex: "94A3B8")  // refined silver
         case "Basic":   return Color(hex: "64748B")  // muted slate
         default:        return Color(hex: "8B5CF6")  // purple fallback
+        }
+    }
+
+    // MARK: - Plan §41 — Tier-Specific Celebration
+
+    /// Tier'a göre 5 ayrı SFX + haptic + flash kompozisyonu. Primal'da
+    /// triple-burst haptic ve cinema-grade red flash; Basic'te sadece
+    /// soft tap. Player rarity'yi sayı görmeden önce hisseder.
+    private func playTierCelebration(tier: String) {
+        switch tier {
+        case "Primal":
+            // Cinema-grade — triple haptic burst + .rare SFX + red flash
+            SFXManager.shared.play(.rare, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.08) {
+                SFXManager.shared.haptic(.heavy)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                SFXManager.shared.haptic(.successPop)
+            }
+            triggerTierFlash(color: Color(hex: "EF4444"), peak: 0.42)
+
+        case "Ancient":
+            // Heavy + late successPop + orange flash
+            SFXManager.shared.play(.rare, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+                SFXManager.shared.haptic(.successPop)
+            }
+            triggerTierFlash(color: Color(hex: "F97316"), peak: 0.32)
+
+        case "Paragon":
+            // .rare SFX + clean successPop (önceki davranışa yakın)
+            SFXManager.shared.play(.rare, haptic: .successPop)
+
+        case "Normal":
+            SFXManager.shared.play(.success, haptic: .medium)
+
+        default:  // "Basic" veya bilinmeyen
+            SFXManager.shared.play(.success, haptic: .light)
+        }
+    }
+
+    /// Full-screen tier-renkli flash. ~80ms ease-in peak, ~320ms ease-out
+    /// fade. Total 400ms — modal entry'sini ezmez (ki o 400ms spring).
+    private func triggerTierFlash(color: Color, peak: Double) {
+        tierFlashColor = color
+        withAnimation(.easeIn(duration: 0.08)) {
+            tierFlashOpacity = peak
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+            withAnimation(.easeOut(duration: 0.32)) {
+                tierFlashOpacity = 0
+            }
+        }
+    }
+
+    // MARK: - Plan §42 — Try Again State Advance + Animation
+
+    /// Mesaj rotation pointer +1, sequential dolaş. Lifetime attempt
+    /// counter kavramı KALDIRILDI — kullanıcı UI'ın her yerinde aynı
+    /// chain count görsün diye (TopNavigatorBar + StreakHub + pop-up
+    /// tek source of truth). Pop-up counter chain count'a aligned.
+    private func advanceTryAgainState() {
+        let indexKey = "lfaTryAgainMessageIndex"
+        let nextIndex = UserDefaults.standard.integer(forKey: indexKey) + 1
+        UserDefaults.standard.set(nextIndex, forKey: indexKey)
+        tryAgainMessage = Self.tryAgainMessages[nextIndex % Self.tryAgainMessages.count]
+    }
+
+    /// Chain count single source of truth. Önce WS payload'tan
+    /// (`result.currentChainCount`) dener (anti-cheat flagged user için
+    /// nil olabilir); fallback: backend HTTP cache `signalVM.signalProgress`.
+    /// Bu pop-up + TopNavigatorBar + StreakHub aynı sayıyı gösterir.
+    private func resolvedChainCount() -> Int {
+        if let result = lfaStore.omegatsuResult,
+           let chain = result.currentChainCount, chain > 0 {
+            return chain
+        }
+        return signalVM.signalProgress?.currentChainCount ?? 0
+    }
+
+    /// Plan §58 — Sade rewrite: sustained pulse + chain ring rotation
+    /// kaldırıldı. Sadece hero bouncy spring + counter reveal flicker.
+    /// 120fps korumalı (sustained `repeatForever` animation kalmadı).
+    private func startTryAgainAnimations() {
+        // Reset (önceki pop-up state'i taşmasın)
+        tryAgainHeroScale = 0.6
+        tryAgainHeroOpacity = 0
+        tryAgainCounterReveal = false
+
+        // Stage 1 (T+0.30): Hero bouncy spring entry — overshoot
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.55).delay(0.30)) {
+            tryAgainHeroScale = 1.0
+            tryAgainHeroOpacity = 1.0
+        }
+        // Stage 2 (T+0.55): Counter +1 reveal flicker
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.55)) {
+            tryAgainCounterReveal = true
         }
     }
 }

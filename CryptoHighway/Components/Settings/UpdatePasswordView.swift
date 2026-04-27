@@ -31,7 +31,7 @@ struct UpdatePasswordView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: 0) {
                         HStack {
-                            Text("Mevcut Şifreniz")
+                            Text("Current Password")
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
                             Spacer()
@@ -45,7 +45,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(12))
                         
                         HStack {
-                            Text("Yeni Şifreniz")
+                            Text("New Password")
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
                             Spacer()
@@ -60,7 +60,7 @@ struct UpdatePasswordView: View {
                         .padding(.top, normalizeHeight(12))
                         
                         HStack {
-                            Text("Yeni Şifreniz (Tekrar)")
+                            Text("Confirm New Password")
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.6))
                             Spacer()
@@ -138,14 +138,14 @@ struct UpdatePasswordView: View {
                     router.pop()
                 }
             } message: {
-                Text("Your password has been successfully updated.")
+                Text("Password updated.")
             }
-            .alert("Şifre Değiştirilemedi", isPresented: $showErrorAlert) {
-                Button("Tamam", role: .cancel) {
+            .alert("Couldn't update password", isPresented: $showErrorAlert) {
+                Button("OK", role: .cancel) {
                     router.pop()
                 }
             } message: {
-                Text(apiErrorMessage ?? "Bir hata oluştu. Lütfen tekrar deneyin.")
+                Text(apiErrorMessage ?? "An error occurred. Try again.")
             }
             .onTapGesture {
                 hideKeyboard()
@@ -154,6 +154,7 @@ struct UpdatePasswordView: View {
             .onChange(of: confirmPassword) { _, _ in validate() }
         }
         .preference(key: TabBarHiddenKey.self, value: true)
+        .pageTitle("Update Password")
     }
 
     private var isButtonDisabled: Bool {

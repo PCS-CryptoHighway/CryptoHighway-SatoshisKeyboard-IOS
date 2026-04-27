@@ -114,8 +114,13 @@ struct PnlAnalysisView: View {
             .onAppear {
                 pnlStatsVM.getPnlAnalysis()
             }
+
+            // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
+            TradingDisclaimerFooter()
         }
         .preference(key: TabBarHiddenKey.self, value: true)
+        // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
+        .pageTitle("PnL Analysis")
     }
 }
 

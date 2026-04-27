@@ -10,7 +10,7 @@ import SwiftUI
 struct OrdersCard: View {
     var coinName: String = "PEPEUSDT"
     var leverage: Int = 100
-    var side: String = "Attack"
+    var side: String = "Long" // Plan §60 — Apple-safe terminology
     var sideColor: Color = .colorPrimary1
     var sizeUsd: String = "10000"
     var marginUsd: String = "100"

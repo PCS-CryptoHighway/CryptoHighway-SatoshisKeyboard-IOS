@@ -1,0 +1,191 @@
+//
+//  TutorialHubView.swift
+//  CryptoHighway
+//
+//  Centralized tutorial hub. Reachable from Side-Navigator → Help.
+//  Lists every gameplay system with a 1-tap entry to its full guide.
+//
+//  Plan §29 — onboarding/first-run experience polish. Goal: any time
+//  a player needs help mid-game, they have ONE place to find every
+//  explanation instead of digging through info buttons scattered
+//  across the app.
+//
+
+import SwiftUI
+
+struct TutorialHubView: View {
+    @Environment(\.dismiss) private var dismiss
+
+    // Each entry is one tutorial category. Keeping the data declarative
+    // so adding/reordering tutorials never requires view restructure.
+    private let entries: [TutorialEntry] = [
+        TutorialEntry(
+            icon: "scope",
+            color: "2DD4A8",
+            title: "Laser Focus Again",
+            subtitle: "Tap, swipe, chain into Omegatsu",
+            destination: .lfa
+        ),
+        TutorialEntry(
+            icon: "flame.fill",
+            color: "F97316",
+            title: "Streak System",
+            subtitle: "Daily habit — keep the flame alive",
+            destination: .streak
+        ),
+        TutorialEntry(
+            icon: "sparkles",
+            color: "FFD700",
+            title: "Quantum Forge",
+            subtitle: "Probability shown first, 100% path always",
+            destination: .forge
+        ),
+        TutorialEntry(
+            icon: "shield.lefthalf.filled",
+            color: "60A5FA",
+            title: "Tier System",
+            subtitle: "Standard → Paragon → Ancient → Primal",
+            destination: .tier
+        ),
+        TutorialEntry(
+            icon: "crown.fill",
+            color: "EF4444",
+            title: "Subscription Tiers",
+            subtitle: "What Premium / Pro / Ultimate unlock",
+            destination: .subscription
+        ),
+    ]
+
+    @State private var selectedDestination: TutorialDestination? = nil
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                // Header
+                HStack {
+                    Text("How to Play")
+                        .font(.dmSans(normalize(22), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
+
+                Text("Quick guides for every gameplay system.")
+                    .font(.inter(normalize(13), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(2))
+
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(10)) {
+                        ForEach(entries) { entry in
+                            Button {
+                                selectedDestination = entry.destination
+                            } label: {
+                                entryRow(entry)
+                            }
+                            .buttonStyle(.plain)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(16))
+                    .padding(.bottom, normalizeHeight(40))
+                }
+            }
+        }
+        .navigationTitle("Tutorials")
+        .navigationBarTitleDisplayMode(.inline)
+        .sheet(item: $selectedDestination) { destination in
+            destinationView(for: destination)
+        }
+    }
+
+    // MARK: - Row
+
+    private func entryRow(_ entry: TutorialEntry) -> some View {
+        HStack(spacing: normalizeWidth(14)) {
+            ZStack {
+                Circle()
+                    .fill(Color(hex: entry.color).opacity(0.15))
+                    .frame(width: normalize(46), height: normalize(46))
+                Image(systemName: entry.icon)
+                    .font(.system(size: normalize(20), weight: .semibold))
+                    .foregroundStyle(Color(hex: entry.color))
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(entry.title)
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Text(entry.subtitle)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+
+            Image(systemName: "chevron.right")
+                .font(.system(size: normalize(12), weight: .semibold))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+        }
+        .padding(normalize(14))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(Color.colorBackgroundDark.opacity(0.4))
+        )
+    }
+
+    // MARK: - Destination
+
+    @ViewBuilder
+    private func destinationView(for dest: TutorialDestination) -> some View {
+        switch dest {
+        case .lfa:
+            LFATutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        case .streak:
+            StreakTutorialSheet()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        case .forge:
+            ForgeTutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        case .tier:
+            TierSystemTutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        case .subscription:
+            SubscriptionTutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+        }
+    }
+}
+
+// MARK: - Models
+
+private struct TutorialEntry: Identifiable {
+    let id = UUID()
+    let icon: String
+    let color: String
+    let title: String
+    let subtitle: String
+    let destination: TutorialDestination
+}
+
+enum TutorialDestination: String, Identifiable {
+    case lfa, streak, forge, tier, subscription
+    var id: String { rawValue }
+}
+
+#Preview {
+    NavigationStack { TutorialHubView() }
+}

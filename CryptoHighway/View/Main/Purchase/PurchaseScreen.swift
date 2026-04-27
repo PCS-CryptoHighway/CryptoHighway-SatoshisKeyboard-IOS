@@ -80,7 +80,8 @@ struct PurchaseScreen: View {
                 .padding(.horizontal, normalizeWidth(16))
 
                 // Footer disclaimer
-                Text("Subscriptions auto-renew monthly. Cancel anytime in Settings. Virtual items have no real-world value.")
+                // Plan §60 PASS 8 — text polish
+                Text("Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
                     .font(.inter(normalize(10), weight: .regular))
                     .foregroundStyle(.white.opacity(0.3))
                     .multilineTextAlignment(.center)
@@ -227,6 +228,12 @@ private struct SubscriptionsContent: View {
                 userVM.getUserItems(forceRefresh: true)
                 // Tier bilgisi yenilensin — satın alınan tier kart "ACTIVE" gösterebilsin.
                 subscriptionVM.fetchActiveSubscription()
+                // MONEY IN — peak dopamine moment. Rare chime + heavy
+                // success haptic. Plus broadcast gameActionPerformed so
+                // AchievementWatcher recomputes (subscription may unlock
+                // milestones).
+                SFXManager.shared.play(.rare, haptic: .successPop)
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 showSuccess = true
                 isPurchasing = false
             } catch {
@@ -245,7 +252,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "14-Day Streak",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "$0.99",
-                description: "Everything a new Operator needs. 14 days of daily grinding — delivered instantly.",
+                description: "New Operator essentials. 14 days of grinding — instant.",
                 firstPurchase: [
                     "1,000 Gold",
                     "1 Equipment item ready to forge",
@@ -267,7 +274,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "378-Day Streak",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "$1.99",
-                description: "378 days of unbroken streaks. Nearly a year of grinding — or one subscription.",
+                description: "378 days of streaks. Nearly a year — or one subscription.",
                 firstPurchase: [
                     "10,000 Gold",
                     "Every base Item at +0 — 1x each",
@@ -289,7 +296,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "840-Day Streak",
                 title: "Market Founder",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "$8.99",
-                description: "840 days — almost 2 years. Every single Item at Paragon +1, including Market Capacity Pass.",
+                description: "840 days. Every Item at Paragon +1. Market Capacity included.",
                 firstPurchase: [
                     "100,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -312,7 +319,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "1260-Day Streak",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "$44.99",
-                description: "3.5 years of streaks. Every Item forged to Paragon 1000. Over a decade of grinding — exponential costs, 25% success rate. The endgame delivered.",
+                description: "3.5 years of streaks. Every Item at Paragon 1000. The endgame.",
                 firstPurchase: [
                     "10,000,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -332,7 +339,13 @@ private struct SubscriptionsContent: View {
             // LFA Drop Rates
             LFADropRatesSection()
 
+            // Compare tiers in Tutorial Hub — deep dive on each tier's
+            // first-grant + monthly-renewal mechanics. Plan §29 cross-link.
+            CompareTiersTutorialLink()
+
             // Restore Purchases — current entitlement'ları backend'e de bildirir.
+            // Plan §50.2 — Apple Guideline 3.1.1 zorunlu IAP buton; LFAPressStyle
+            // ile tactile feedback (PurchaseScreen üçüncü critical IAP path).
             Button {
                 hapticFeedback()
                 Task {
@@ -349,12 +362,14 @@ private struct SubscriptionsContent: View {
                             .stroke(.brand.opacity(0.3), lineWidth: 1)
                     )
             }
+            .buttonStyle(LFAPressStyle())
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
+        .pageTitle("Subscribe")
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -365,6 +380,51 @@ private struct SubscriptionsContent: View {
         } message: {
             Text("Subscription activated successfully!")
         }
+    }
+}
+
+// MARK: - Compare Tiers Link
+//
+// PurchaseScreen tier kartlarında her tier'ın first/monthly grant'ı
+// kısaca listeleniyor. Daha detaylı karşılaştırma + compliance bilgisi
+// (P1X never sold, auto-renew etc) için TutorialHub'daki SubscriptionTutorial
+// link verir. Plan §29 cross-link.
+
+private struct CompareTiersTutorialLink: View {
+    @EnvironmentObject var router: MainFlowRouter
+
+    var body: some View {
+        Button {
+            hapticFeedback()
+            router.pushTutorials()
+        } label: {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "book.closed.fill")
+                    .font(.system(size: normalize(14), weight: .semibold))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("Compare tiers in detail")
+                        .font(.inter(normalize(13), weight: .bold))
+                    Text("First-grant + monthly renewal breakdown · compliance notes")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(11), weight: .semibold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+            }
+            .foregroundStyle(.brand)
+            .padding(normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(.brand.opacity(0.08))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .stroke(.brand.opacity(0.25), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(.plain)
     }
 }
 
@@ -439,6 +499,9 @@ private struct SubscriptionTierCard: View {
             }
 
             // Subscribe / Active button
+            // Plan §50 — LFAPressStyle ortak press feedback (IAP conversion
+            // noktası). Touch-down 0.92 scale + 0.82 opacity, release spring
+            // 0.7 damping. iPhone Air 120fps GPU-only modifier.
             Button {
                 guard !isActive else { return }
                 hapticFeedback()
@@ -458,6 +521,7 @@ private struct SubscriptionTierCard: View {
                             )
                     )
             }
+            .buttonStyle(LFAPressStyle())
             .disabled(isActive)
         }
         .padding(normalizeWidth(16))
@@ -490,6 +554,10 @@ private struct GoldContent: View {
                     caravanTopupsVM.buyItem(caravanTopupsVM.gold[index]) {
                         userVM.getUserWallet(forceRefresh: true)
                         userVM.getUserItems(forceRefresh: true)
+                        // MONEY IN — Gold pack purchase. Rare chime
+                        // amplifies the buy moment.
+                        SFXManager.shared.play(.rare, haptic: .successPop)
+                        NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     }
                 }
             }
@@ -505,7 +573,7 @@ private struct GoldContent: View {
                         .foregroundStyle(.white.opacity(0.6))
                 }
 
-                Text("Gold is the secondary currency. Used as Forge refinement cost and as the currency for buying/selling items in the P2P Marketplace. P1X cannot be purchased — it is earned only through gameplay.")
+                Text("Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold.")
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.white.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
@@ -557,6 +625,8 @@ private struct GoldTierRow: View {
 
             Spacer()
 
+            // Plan §50.2 — Gold tier Buy button LFAPressStyle reuse.
+            // IAP conversion noktası, milyarder grade tactile feedback.
             Button(action: {
                 hapticFeedback()
                 action()
@@ -571,6 +641,7 @@ private struct GoldTierRow: View {
                             .fill(.yellow)
                     )
             }
+            .buttonStyle(LFAPressStyle())
         }
         .padding(normalizeWidth(16))
         .background(
@@ -655,6 +726,9 @@ private struct PacksContent: View {
                             // aldığı P1X/Gold/scroll'ları üst katmanda anında görür.
                             userVM.getUserWallet(forceRefresh: true)
                             userVM.getUserItems(forceRefresh: true)
+                            // MONEY IN — Starter Pack purchase dopamine.
+                            SFXManager.shared.play(.rare, haptic: .successPop)
+                            NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             showSuccess = true
                             isPurchasing = false
                         } catch {
@@ -674,6 +748,10 @@ private struct PacksContent: View {
                                 .fill(.orange)
                         )
                 }
+                // Plan §50.2 — Starter Pack price button LFAPressStyle.
+                // IAP conversion noktası, tactile cevap milyarder grade.
+                .buttonStyle(LFAPressStyle())
+                .disabled(isPurchasing)
             }
             .padding(normalizeWidth(16))
             .background(
@@ -695,7 +773,7 @@ private struct PacksContent: View {
         .alert("Success", isPresented: $showSuccess) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text("Starter Pack purchased successfully! Items have been added to your inventory.")
+            Text("Starter Pack delivered. Items added to inventory.")
         }
     }
 }
@@ -725,7 +803,7 @@ private struct LFADropRatesSection: View {
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white.opacity(0.6))
 
-            Text("After every 3.7s Omegatsu sessions, items can drop:")
+            Text("Each 3.7s Omegatsu can drop:")
                 .font(.inter(normalize(11), weight: .regular))
                 .foregroundStyle(.white.opacity(0.4))
 

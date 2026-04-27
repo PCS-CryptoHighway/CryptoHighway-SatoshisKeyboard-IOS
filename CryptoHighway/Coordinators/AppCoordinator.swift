@@ -164,6 +164,12 @@ final class AppCoordinator: Coordinator {
         )
     }
 
+    // Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİF (showProTab=true).
+    // Cold-boot prefetch storeItems firstPage + currentSignal aktif; Pro tab
+    // (CryptoView, Market) açıldığında ilk render'da empty state yerine
+    // pre-fetched veri görünür.
+    private static let isTradingFeaturesEnabled = true
+
     private func startPrefetchingData() {
         Task {
 
@@ -172,11 +178,14 @@ final class AppCoordinator: Coordinator {
                     await self.caravanVM.getCurrentCaravanRotation()
                 }
                 group.addTask { await self.caravanTopupsVM.load() }
-                group.addTask {
-                    await self.storeItemsVM.loadFirstPage(forceRefresh: true)
-                }
                 group.addTask { await self.authVM.getAuthUser() }
-                group.addTask { await self.signalVM.getCurrentSignal() }
+
+                if Self.isTradingFeaturesEnabled {
+                    group.addTask {
+                        await self.storeItemsVM.loadFirstPage(forceRefresh: true)
+                    }
+                    group.addTask { await self.signalVM.getCurrentSignal() }
+                }
             }
 
             self.handleDataFinished()

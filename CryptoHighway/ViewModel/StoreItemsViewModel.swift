@@ -34,6 +34,8 @@ final class StoreItemsViewModel: ObservableObject {
     // MARK: - Mutations error states
     @Published var buyStoreError: String? = nil
     @Published var bidStoreError: String? = nil
+    @Published var marketBuyError: String? = nil
+    @Published var lastMarketBuyResult: MarketBuyResult? = nil
     @Published var createStoreItemError: String? = nil
     @Published var deleteStoreItemError: String? = nil
     
@@ -449,6 +451,8 @@ final class StoreItemsViewModel: ObservableObject {
                 switch completion {
                 case .finished:
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                    // Store item buy success — soft chime + light haptic.
+                    SFXManager.shared.play(.success, haptic: .medium)
                     // Cache invalidate + local optimizasyon
                     StoreItemsRepository.shared.didBuyStoreItem()
                     self.items.removeAll { $0.id == id }
@@ -456,8 +460,54 @@ final class StoreItemsViewModel: ObservableObject {
                 case .failure(let err):
                     let appError = ErrorMapper.toAppError(err)
                     self.buyStoreError = appError.localizedMessage
+                    SFXManager.shared.play(.error, haptic: .warning)
                 }
             } receiveValue: { _ in }
+            .store(in: &cancellables)
+    }
+
+    /// MARKET BUY — cascading fill (en ucuz active order'lardan başlar).
+    /// İki giriş yolu: itemCode+level direkt veya referenceStoreItemId (per-order tap UX).
+    /// Backend MarketBuyResult döner (filledQuantity, totalGoldSpent, orderCount, avgPrice, partial).
+    func marketBuy(
+        itemCode: String? = nil,
+        level: Int? = nil,
+        referenceStoreItemId: String? = nil,
+        quantity: Int,
+        onSuccess: ((MarketBuyResult) -> Void)? = nil
+    ) {
+        marketBuyError = nil
+
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token in
+                StoreItemsService.shared.marketBuyStoreItem(
+                    itemCode: itemCode,
+                    level: level,
+                    referenceStoreItemId: referenceStoreItemId,
+                    quantity: quantity,
+                    bearerToken: token
+                )
+                .mapError { $0 as Error }
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] completion in
+                guard let self else { return }
+                switch completion {
+                case .finished:
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                    StoreItemsRepository.shared.didBuyStoreItem()
+                case .failure(let err):
+                    let appError = ErrorMapper.toAppError(err)
+                    self.marketBuyError = appError.localizedMessage
+                }
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                self.lastMarketBuyResult = response.data
+                onSuccess?(response.data)
+                // Listede SOLD olan order'ları temizle (backend cascading fill etti)
+                self.refresh()
+            }
             .store(in: &cancellables)
     }
 

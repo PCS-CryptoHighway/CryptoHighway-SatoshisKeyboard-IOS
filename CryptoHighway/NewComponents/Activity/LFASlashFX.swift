@@ -37,11 +37,16 @@ private struct SlashParticle: Identifiable {
     let id = UUID()
     let xRatio: CGFloat
     let yRatio: CGFloat
+    let lengthRatio: CGFloat  // Bir kez hesaplanır; re-layout tetiklemez.
     let isForwardSlash: Bool  // true = /, false = \
     let lineColor: Color
     let glowColor: Color
     let hasDarkFlash: Bool
 }
+
+/// Maksimum aynı anda görünen slash partikülü.
+/// Sınır üstünde en eskisi düşürülür — O(1) FIFO + FPS koruması.
+private let MAX_SLASH_PARTICLES = 6
 
 // MARK: - Overlay View
 
@@ -87,11 +92,17 @@ struct LFASlashOverlay: View {
         let particle = SlashParticle(
             xRatio: CGFloat.random(in: 0.15...0.85),
             yRatio: CGFloat.random(in: 0.22...0.75),
+            lengthRatio: CGFloat.random(in: 0.10...0.30),
             isForwardSlash: lfaStore.slashTrigger % 2 == 0,
             lineColor: colors.line,
             glowColor: colors.glow,
             hasDarkFlash: t.hasDarkFlash
         )
+
+        // Cap: en eski partikülü FIFO düşür (hızlı tap burst'ünde GPU yükünü sabit tutar).
+        if particles.count >= MAX_SLASH_PARTICLES {
+            particles.removeFirst()
+        }
         particles.append(particle)
 
         if t.hasDarkFlash || t.hasWhiteFlash {
@@ -99,8 +110,11 @@ struct LFASlashOverlay: View {
             withAnimation(.easeIn(duration: 0.25).delay(0.06)) { darkFlashOpacity = 0 }
         }
 
+        // Ömür sonu temizliği — cap erken düşürmediyse 0.55s sonra kaldır.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-            particles.removeAll { $0.id == particle.id }
+            if let idx = particles.firstIndex(where: { $0.id == particle.id }) {
+                particles.remove(at: idx)
+            }
         }
     }
 }
@@ -114,7 +128,8 @@ private struct SlashLineView: View {
     @State private var appear = false
 
     private var angle: Double { particle.isForwardSlash ? -50 : 50 }
-    private var length: CGFloat { containerSize.height * CGFloat.random(in: 0.10...0.30) }
+    // Stored ratio ile tek seferlik hesap — re-render'da random yok, re-layout tetiklenmiyor.
+    private var length: CGFloat { containerSize.height * particle.lengthRatio }
     private var x: CGFloat { containerSize.width * particle.xRatio }
     private var y: CGFloat { containerSize.height * particle.yRatio }
 
@@ -133,8 +148,8 @@ private struct SlashLineView: View {
                 )
             )
             .frame(width: 1.5, height: length)
-            .shadow(color: particle.glowColor, radius: 6)
-            .shadow(color: particle.glowColor, radius: 14)
+            // Tek shadow — GPU yükü yarıya iner; görsel fark minimum.
+            .shadow(color: particle.glowColor, radius: 10)
             .rotationEffect(.degrees(angle))
             .scaleEffect(x: 1, y: appear ? 1 : 0)
             .opacity(appear ? 1 : 0)

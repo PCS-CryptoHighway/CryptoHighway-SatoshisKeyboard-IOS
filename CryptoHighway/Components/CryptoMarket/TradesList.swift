@@ -18,8 +18,9 @@ struct TradesList: View {
                     TradesCard(
                         coinName: position.symbol,
                         leverage: position.leverage ?? 1,
-                        side: position.side,
-                        sideColor: position.side == "ATTACK"
+                        // Plan §60 — formatSide unified UI text
+                        side: formatSide(position.side),
+                        sideColor: isLongSide(position.side)
                             ? .colorPrimary1 : .colorError,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,

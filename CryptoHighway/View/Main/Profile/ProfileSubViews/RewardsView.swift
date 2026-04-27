@@ -16,15 +16,30 @@ struct RewardsView: View {
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: normalizeHeight(16)) {
-                    HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                ZStack(alignment: .top) {
+                    StarfieldBackdrop(
+                        starCount: 50,
+                        height: normalizeHeight(180),
+                        accent: Color(hex: "8B5CF6")
+                    )
 
-                    Text("Rewards")
-                        .padding(.top, normalizeHeight(20))
-                        .font(.inter(normalize(22), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, normalizeWidth(16))
+                    VStack(spacing: normalizeHeight(16)) {
+                        HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                        HStack(spacing: 6) {
+                            Image(systemName: "gift.fill")
+                                .font(.system(size: normalize(13), weight: .bold))
+                                .foregroundStyle(Color(hex: "8B5CF6"))
+                            Text("◇  REWARDS  ◇")
+                                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color(hex: "8B5CF6"))
+                                .tracking(2.5)
+                        }
+                        .padding(.top, normalizeHeight(12))
+
+                        Text("Active Campaigns")
+                            .font(.dmSans(normalize(20), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
 
                     if rewardVM.isLoading {
                         ProgressView()
@@ -43,14 +58,16 @@ struct RewardsView: View {
                             .padding(.horizontal, normalizeWidth(16))
                     }
 
-                    Spacer()
-                        .frame(height: normalizeHeight(32))
+                        Spacer()
+                            .frame(height: normalizeHeight(32))
+                    }
                 }
             }
         }
         .onAppear {
             rewardVM.fetchCampaigns()
         }
+        .pageTitle("Rewards")
     }
 
     // MARK: - Empty State
@@ -65,7 +82,7 @@ struct RewardsView: View {
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Check back later for new reward campaigns and daily challenges.")
+            Text("Check back later for new campaigns.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -89,65 +106,73 @@ struct RewardsView: View {
 
     private func campaignCard(_ campaign: RewardCampaign) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            // Header row
+            // Header row — sci-fi icon badge + status pill
             HStack {
-                HStack(spacing: normalizeWidth(8)) {
-                    Image(systemName: campaignIcon(campaign.type))
-                        .font(.system(size: normalize(18)))
-                        .foregroundStyle(campaign.isActive ? .brand : .colorTextDark.opacity(0.3))
+                HStack(spacing: normalizeWidth(10)) {
+                    ZStack {
+                        Circle()
+                            .stroke(
+                                Color(hex: campaign.isActive ? "8B5CF6" : "94A3B8").opacity(0.45),
+                                lineWidth: 1
+                            )
+                            .frame(width: normalize(34), height: normalize(34))
+                        Image(systemName: campaignIcon(campaign.type))
+                            .font(.system(size: normalize(15), weight: .bold))
+                            .foregroundStyle(
+                                campaign.isActive
+                                    ? Color(hex: "8B5CF6")
+                                    : .colorTextDark.opacity(0.3)
+                            )
+                    }
 
-                    Text(campaign.name)
-                        .font(.inter(normalize(15), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(campaign.isActive ? "◇ ACTIVE" : "◇ ENDED")
+                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .foregroundStyle(
+                                campaign.isActive
+                                    ? Color(hex: "8B5CF6")
+                                    : .colorTextDark.opacity(0.4)
+                            )
+                            .tracking(2)
+                        Text(campaign.name)
+                            .font(.dmSans(normalize(15), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                    }
                 }
 
                 Spacer()
-
-                Text(campaign.isActive ? "Active" : "Ended")
-                    .font(.dmSans(normalize(11), weight: .bold))
-                    .foregroundStyle(campaign.isActive ? .brand : .colorTextDark.opacity(0.4))
-                    .padding(.horizontal, normalizeWidth(8))
-                    .padding(.vertical, normalizeHeight(4))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(6))
-                            .fill(campaign.isActive ? Color.brand.opacity(0.12) : Color.colorTextDark.opacity(0.05))
-                    )
             }
 
             // Description
             if let description = campaign.description, !description.isEmpty {
                 Text(description)
-                    .font(.inter(normalize(13), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .font(.inter(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.65))
                     .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
 
-            Divider().background(.colorTextDark.opacity(0.1))
-
-            // Info row
+            // Info row — mono numerics for sci-fi readout feel
             HStack {
                 if let duration = campaign.durationDays {
-                    infoChip(label: "Duration", value: "\(duration) days")
+                    infoChip(label: "DURATION", value: "\(duration)d")
                 }
 
                 Spacer()
 
-                infoChip(label: "Reward", value: campaign.formattedReward)
+                infoChip(label: "REWARD", value: campaign.formattedReward)
 
                 if !campaign.participantProgress.isEmpty {
                     Spacer()
-                    infoChip(label: "Participants", value: campaign.participantProgress)
+                    infoChip(label: "PLAYERS", value: campaign.participantProgress)
                 }
             }
+            .padding(.top, normalizeHeight(2))
         }
-        .padding(normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(14))
-                .fill(Color.colorTextDark.opacity(0.05))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(14))
-                        .stroke(campaign.isActive ? Color.brand.opacity(0.15) : Color.colorTextDark.opacity(0.08), lineWidth: 1)
-                )
+        .padding(normalizeWidth(14))
+        .holoFrame(
+            accent: campaign.isActive ? .purple : .cyan,
+            label: campaign.isActive ? "OP" : nil
         )
     }
 
@@ -156,10 +181,11 @@ struct RewardsView: View {
     private func infoChip(label: String, value: String) -> some View {
         VStack(spacing: 2) {
             Text(label)
-                .font(.dmSans(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(1.5)
             Text(value)
-                .font(.inter(normalize(12), weight: .bold))
+                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
         }
     }

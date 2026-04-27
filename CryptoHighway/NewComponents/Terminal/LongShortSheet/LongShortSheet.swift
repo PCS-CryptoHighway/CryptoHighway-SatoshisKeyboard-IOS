@@ -1,20 +1,27 @@
 import SwiftUI
 
 // MARK: - LongShortSheet
+//
+// Plan §60 PASS 5 (2026-04-27) — Flag semantic clarification.
+// Eski `isLong` flag adı yanıltıcıydı: aslında SHORT-semantik taşıyordu
+// (Plan §57 PASS 2 not'u: "isLong → previously REINFORCE → now SHORT").
+// Rename `isLong` → `isShort`, semantik açık:
+//   isShort=true  → SHORT pozisyon → backend "REINFORCE" (legacy enum)
+//   isShort=false → LONG pozisyon  → backend "ATTACK"    (legacy enum)
+// CryptoView call site `tradeIsLong` → `tradeIsShort` parite ile rename.
 struct LongShortSheet: View {
     let coinName: String
-    var initialIsLong: Bool = true
 
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @StateObject private var orderVM = OrderViewModel()
     @Environment(\.dismiss) var dismiss
 
-    @State private var isLong: Bool
+    @State private var isShort: Bool
 
-    init(coinName: String, isLong: Bool = true) {
+    init(coinName: String, isShort: Bool = false) {
         self.coinName = coinName
-        self._isLong = State(initialValue: isLong)
+        self._isShort = State(initialValue: isShort)
     }
     @State private var selectedOrderType: OrderType = .market
     @State private var showOrderTypePicker: Bool = false
@@ -38,13 +45,16 @@ struct LongShortSheet: View {
     var body: some View {
         VStack(spacing: 0) {
 
-            // MARK: Attack / Reinforce + Leverage
+            // MARK: Long / Short + Leverage
+            // Plan §60 PASS 5 (2026-04-27) — Apple-safe terminology toggle.
+            // Long (green) sol = isShort=false; Short (red) sağ = isShort=true.
+            // Backend request body backward-compat ATTACK/REINFORCE.
             HStack(spacing: normalizeWidth(6)) {
-                ForEach(["Reinforce", "Attack"], id: \.self) { side in
-                    let selected = (side == "Reinforce") == isLong
-                    let accentColor = side == "Attack" ? Color.colorError : Color.colorPrimary1
+                ForEach(["Long", "Short"], id: \.self) { side in
+                    let selected = (side == "Short") == isShort
+                    let accentColor = side == "Short" ? Color.colorError : Color.colorPrimary1
                     Button {
-                        isLong = (side == "Reinforce")
+                        isShort = (side == "Short")
                     } label: {
                         Text(side)
                             .font(.inter(normalize(15), weight: .bold))
@@ -87,24 +97,27 @@ struct LongShortSheet: View {
                 .padding(.top, normalizeHeight(20))
 
             // MARK: Action Button
+            // Plan §60 PASS 5 — Trading-standard color: Long=green, Short=red.
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isLong ? "REINFORCE" : "ATTACK"),
-                bgColor: isLong ? .colorPrimary1 : .colorError,  // Reinforce=green, Attack=red
+                title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
+                bgColor: isShort ? .colorError : .colorPrimary1,
                 textColor: .colorTextDark,
                 cornerRadius: 12
             ) {
-                print("🔴 ATTACK BUTTON TAPPED - amount: \(usdAmountInput) symbol: \(backendSymbol)")
                 guard !orderVM.isLoadingCreate else {
-                    print("🔴 BLOCKED: isLoadingCreate = true")
                     return
                 }
                 let price = selectedOrderType == .limit
                     ? limitPriceInput.replacingOccurrences(of: ",", with: ".")
                     : nil
-                print("🔴 CALLING createOrder...")
                 orderVM.createOrder(
                     symbol: backendSymbol,
-                    side: isLong ? "REINFORCE" : "ATTACK",
+                    // Plan §60 PASS 5 — Backward-compat: ATTACK/REINFORCE legacy
+                    // enum hem legacy backend (z.nativeEnum) hem yeni backend
+                    // (z.preprocess) tarafından kabul edilir. Display "Long"/
+                    // "Short" SideFormatter ile unified — backend response form
+                    // bağımsız. Semantik: isShort=true → SHORT → REINFORCE.
+                    side: isShort ? "REINFORCE" : "ATTACK",
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
                     marginUsd: usdAmountInput,

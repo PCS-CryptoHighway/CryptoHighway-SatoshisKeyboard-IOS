@@ -53,6 +53,7 @@ struct SubscriptionStatus: View {
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
+        .pageTitle("Subscription")
     }
 
     // MARK: - Active Subscription Card
@@ -158,36 +159,108 @@ struct SubscriptionStatus: View {
     // MARK: - No Subscription Card
 
     private var noSubscriptionCard: some View {
-        VStack(spacing: normalizeHeight(16)) {
-            Image(systemName: "star.slash")
-                .font(.system(size: normalize(40)))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
+        VStack(spacing: normalizeHeight(20)) {
+            // Hero — sci-fi crown with orbital rings
+            VStack(spacing: normalizeHeight(8)) {
+                ZStack {
+                    Circle()
+                        .stroke(Color(hex: "F97316").opacity(0.18), lineWidth: 0.8)
+                        .frame(width: normalize(120), height: normalize(120))
+                    Circle()
+                        .stroke(Color(hex: "F97316").opacity(0.3), lineWidth: 1)
+                        .frame(width: normalize(86), height: normalize(86))
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [Color(hex: "F97316").opacity(0.4), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(40)
+                            )
+                        )
+                        .frame(width: normalize(80), height: normalize(80))
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: normalize(36), weight: .light))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .shadow(color: Color(hex: "F97316").opacity(0.6), radius: 8)
+                }
 
-            Text("No Active Subscription")
-                .font(.inter(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                Text("◇  TIER UPGRADE  ◇")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "F97316"))
+                    .tracking(2.5)
 
-            Text("Subscribe to unlock premium features and boost your experience.")
-                .font(.inter(normalize(13), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(16))
+                Text("Speed up your progression")
+                    .font(.inter(normalize(17), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
 
-            Button {
-                router.pushPurchase(tab: .subscriptions)
-            } label: {
-                Text("Subscribe Now")
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.white)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(14))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(12))
-                            .fill(Color.brand)
-                    )
+                Text("Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.")
+                    .font(.inter(normalize(12), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, normalizeWidth(8))
+            }
+
+            // Tier preview row
+            HStack(spacing: normalizeWidth(8)) {
+                tierPreview(name: "Basic", color: "94A3B8")
+                tierPreview(name: "Premium", color: "60A5FA")
+                tierPreview(name: "Pro", color: "F97316")
+                tierPreview(name: "Ultimate", color: "EF4444")
+            }
+
+            // Compliance footnote — Apple review transparency
+            HStack(spacing: 6) {
+                Image(systemName: "checkmark.shield.fill")
+                    .font(.system(size: normalize(11)))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                Text("P1X never sold — only Gold, scrolls, and items.")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+            }
+
+            VStack(spacing: normalizeHeight(8)) {
+                Button {
+                    router.pushPurchase(tab: .subscriptions)
+                } label: {
+                    Text("View Subscriptions")
+                        .font(.inter(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorBackgroundDark)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(13))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color(hex: "F97316"), Color(hex: "FFD700")],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                        )
+                }
+
+                Button {
+                    router.pushTutorials()
+                } label: {
+                    HStack(spacing: 6) {
+                        Image(systemName: "book.closed.fill")
+                            .font(.system(size: normalize(11), weight: .semibold))
+                        Text("Compare tiers in Tutorials")
+                            .font(.inter(normalize(12), weight: .semibold))
+                    }
+                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                }
             }
         }
-        .padding(normalizeWidth(20))
+        .padding(normalizeWidth(18))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .fill(Color.colorTextDark.opacity(0.05))
@@ -196,6 +269,24 @@ struct SubscriptionStatus: View {
                         .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
                 )
         )
+    }
+
+    private func tierPreview(name: String, color: String) -> some View {
+        VStack(spacing: 4) {
+            Circle()
+                .fill(Color(hex: color).opacity(0.2))
+                .frame(width: normalize(28), height: normalize(28))
+                .overlay(
+                    Text(name.prefix(1))
+                        .font(.dmSans(normalize(13), weight: .black))
+                        .foregroundStyle(Color(hex: color))
+                )
+            Text(name)
+                .font(.inter(normalize(9), weight: .bold))
+                .foregroundStyle(Color(hex: color))
+                .tracking(0.5)
+        }
+        .frame(maxWidth: .infinity)
     }
 
     // MARK: - Helpers

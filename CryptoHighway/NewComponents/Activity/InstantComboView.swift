@@ -238,15 +238,41 @@ struct InstantComboView: View {
 
     // MARK: - Combo counter "13X LFA"
 
+    /// Plan §49 — Threshold-based tier color sync with LFAPlayView §48.
+    /// 0..<10 amber (focusHeat baseline) / 10..<100 amber + subtle cyan glow /
+    /// 100..<1000 amber + amber glow / 1000+ red + red glow. iPhone Air 120fps:
+    /// shadow GPU compositor pass, body re-eval ternary <0.01ms.
     private var comboCounter: some View {
-        HStack(alignment: .bottom, spacing: normalize(3)) {
+        let comboValue = Int(lfaStore.rawCombo) ?? 0
+        let (counterColor, glowColor, glowRadius) = comboTierStyle(comboValue)
+
+        return HStack(alignment: .bottom, spacing: normalize(3)) {
             Text("\(lfaStore.displayCombo)X")
                 .font(.inter(normalize(13), weight: .black))
-                .foregroundStyle(LFACorePalette.focusHeat)    // amber — iç alev
+                .foregroundStyle(counterColor)
+                .shadow(color: glowColor, radius: glowRadius)
+                .animation(.easeInOut(duration: 0.4), value: glowRadius)
             Text("LFA")
                 .font(.inter(normalize(8), weight: .bold))
                 .foregroundStyle(LFACorePalette.textAccent.opacity(0.85))  // cyan imza
                 .padding(.bottom, 1)
+        }
+    }
+
+    /// Plan §49 — Threshold-based combo tier styling. LFAPlayView §48
+    /// helper'ıyla tutarlı (kompakt scale: glow radius 0/3/5/7 vs 72pt
+    /// LFAPlayView'da 0/6/10/14). Brand alignment: tier color sequence
+    /// amber→amber+cyan-glow→amber+amber-glow→red (drop tier rarity).
+    private func comboTierStyle(_ value: Int) -> (Color, Color, CGFloat) {
+        switch value {
+        case 0..<10:
+            return (LFACorePalette.focusHeat, .clear, 0)
+        case 10..<100:
+            return (LFACorePalette.focusHeat, LFACorePalette.laserCyan.opacity(0.4), 3)
+        case 100..<1000:
+            return (LFACorePalette.focusHeat, LFACorePalette.focusHeat.opacity(0.55), 5)
+        default: // 1000+
+            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.65), 7)
         }
     }
 

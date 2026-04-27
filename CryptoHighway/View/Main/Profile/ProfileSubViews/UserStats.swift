@@ -16,15 +16,30 @@ struct UserStats: View {
                 .ignoresSafeArea()
 
             ScrollView(showsIndicators: false) {
-                VStack(spacing: normalizeHeight(16)) {
+                ZStack(alignment: .top) {
+                    StarfieldBackdrop(
+                        starCount: 50,
+                        height: normalizeHeight(180),
+                        accent: Color(hex: "FFD700")
+                    )
+
+                    VStack(spacing: normalizeHeight(16)) {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                    Text("Statistics")
-                        .padding(.top, normalizeHeight(20))
-                        .font(.inter(normalize(22), weight: .bold))
+                    HStack(spacing: 6) {
+                        Image(systemName: "chart.bar.xaxis")
+                            .font(.system(size: normalize(13), weight: .bold))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                        Text("◇  STATISTICS  ◇")
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: "FFD700"))
+                            .tracking(2.5)
+                    }
+                    .padding(.top, normalizeHeight(12))
+
+                    Text("Career Performance")
+                        .font(.dmSans(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.horizontal, normalizeWidth(16))
 
                     // Game picker
                     gamePicker
@@ -45,12 +60,14 @@ struct UserStats: View {
 
                     Spacer()
                         .frame(height: normalizeHeight(32))
+                    }
                 }
             }
         }
         .onAppear {
             statsVM.fetchStatistics()
         }
+        .pageTitle("Statistics")
     }
 
     // MARK: - Game Picker
@@ -98,90 +115,107 @@ struct UserStats: View {
         }
     }
 
-    // MARK: - All-time Card
+    // MARK: - All-time Card (HoloFrame wrapped)
 
     private func allTimeCard(_ info: AllTimeRankInfo) -> some View {
-        VStack(spacing: normalizeHeight(8)) {
+        VStack(spacing: normalizeHeight(10)) {
             HStack(spacing: normalizeWidth(8)) {
-                Image(systemName: "trophy.fill")
-                    .font(.system(size: normalize(20)))
-                    .foregroundStyle(Color(hex: "FFD700"))
+                ZStack {
+                    Circle()
+                        .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
+                        .frame(width: normalize(36), height: normalize(36))
+                    Image(systemName: "trophy.fill")
+                        .font(.system(size: normalize(16), weight: .bold))
+                        .foregroundStyle(Color(hex: "FFD700"))
+                        .shadow(color: Color(hex: "FFD700").opacity(0.5), radius: 4)
+                }
 
-                Text("All-Time")
-                    .font(.inter(normalize(16), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("◇  ALL-TIME")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "FFD700"))
+                        .tracking(2)
+                    Text("Career Best")
+                        .font(.dmSans(normalize(15), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                }
                 Spacer()
             }
 
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Rank")
-                        .font(.dmSans(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
-                    Text(info.rank != nil ? "#\(info.rank!)" : "-")
-                        .font(.inter(normalize(24), weight: .bold))
+                    Text("RANK")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .tracking(1.5)
+                    Text(info.rank != nil ? "#\(info.rank!)" : "—")
+                        .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
                 }
 
                 Spacer()
 
                 VStack(alignment: .trailing, spacing: 2) {
-                    Text("Score")
-                        .font(.dmSans(normalize(11), weight: .medium))
-                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                    Text("SCORE")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .tracking(1.5)
                     Text(info.formattedScore)
-                        .font(.inter(normalize(24), weight: .bold))
-                        .foregroundStyle(.brand)
+                        .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "FFD700"))
+                        .shadow(color: Color(hex: "FFD700").opacity(0.4), radius: 4)
                 }
             }
         }
         .padding(normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(
-                    LinearGradient(
-                        colors: [Color(hex: "0A2A1F"), Color(hex: "0D3B2E")],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(Color(hex: "2DD4A8").opacity(0.2), lineWidth: 1)
-                )
-        )
+        .holoFrame(accent: .orange, label: "CAREER")
     }
 
-    // MARK: - Period Card
+    // MARK: - Period Card (HoloFrame wrapped)
 
     private func periodCard(title: String, period: PeriodBestRanks) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text(title)
-                .font(.inter(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+            HStack(spacing: 6) {
+                Image(systemName: periodIcon(title))
+                    .font(.system(size: normalize(13), weight: .bold))
+                    .foregroundStyle(Color(hex: "60A5FA"))
+                Text(title.uppercased())
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .tracking(2)
+                Spacer()
+            }
 
             if period.bestRanks.isEmpty {
                 Text("No records yet")
-                    .font(.inter(normalize(13), weight: .regular))
+                    .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .padding(.vertical, normalizeHeight(8))
             } else {
                 ForEach(period.bestRanks) { entry in
                     HStack {
-                        Text("#\(entry.rank)")
-                            .font(.inter(normalize(16), weight: .bold))
-                            .foregroundStyle(rankColor(entry.rank))
-                            .frame(width: normalizeWidth(48), alignment: .leading)
+                        ZStack {
+                            Circle()
+                                .fill(rankColor(entry.rank).opacity(0.15))
+                                .frame(width: normalize(32), height: normalize(32))
+                                .overlay(
+                                    Circle()
+                                        .stroke(rankColor(entry.rank).opacity(0.5), lineWidth: 0.8)
+                                )
+                            Text("#\(entry.rank)")
+                                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                                .foregroundStyle(rankColor(entry.rank))
+                        }
 
                         VStack(alignment: .leading, spacing: 1) {
                             Text(entry.formattedPeriod)
-                                .font(.dmSans(normalize(11), weight: .medium))
+                                .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                            Text("Score: \(entry.formattedScore)")
-                                .font(.inter(normalize(13), weight: .semibold))
+                            Text(entry.formattedScore)
+                                .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                                 .foregroundStyle(.colorTextDark)
                         }
+                        .padding(.leading, normalizeWidth(4))
 
                         Spacer()
                     }
@@ -189,15 +223,15 @@ struct UserStats: View {
                 }
             }
         }
-        .padding(normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color.colorTextDark.opacity(0.05))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(Color.colorTextDark.opacity(0.08), lineWidth: 1)
-                )
-        )
+        .padding(normalizeWidth(14))
+        .holoFrame(accent: .cyan, label: title.uppercased().prefix(6) == "DAILY " ? "DAY" : "PERIOD")
+    }
+
+    private func periodIcon(_ title: String) -> String {
+        if title.contains("Daily") { return "sun.max.fill" }
+        if title.contains("Weekly") { return "calendar" }
+        if title.contains("Monthly") { return "calendar.badge.clock" }
+        return "clock.fill"
     }
 
     private func rankColor(_ rank: Int) -> Color {

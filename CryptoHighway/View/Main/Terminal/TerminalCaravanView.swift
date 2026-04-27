@@ -23,6 +23,11 @@ struct TerminalCaravanView: View {
     @State private var activeSheet: ActiveSheet? = nil
     @State private var selectedItem: StoreItem? = nil
 
+    // Proactive auto-refresh — store listings change as other Operators
+    // add/remove items. Without this the Store tab serves stale data
+    // until manual pull-to-refresh.
+    private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
+
     //Form Inputs
     @State private var price: String = ""
     @State private var quantity: String = "1"
@@ -75,6 +80,12 @@ struct TerminalCaravanView: View {
             }
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
+            .onReceive(refreshTimer) { _ in
+                // Skip refresh during search to avoid flicker; resume after.
+                guard !showSearch else { return }
+                storeItemsVM.gameId = gameIdForCurrentIndex()
+                storeItemsVM.loadFirstPage(forceRefresh: true)
+            }
             .onChange(of: showSearch) { _, new in
                 if new {
                     searchFocused = true
@@ -91,6 +102,13 @@ struct TerminalCaravanView: View {
                 }
             }
             .onReceive(storeItemsVM.$bidStoreError) { error in
+                if error != nil, let lastSelectedItem = selectedItem {
+                    activeSheet = .insufficientBalance(item: lastSelectedItem)
+                }
+            }
+            .onReceive(storeItemsVM.$marketBuyError) { error in
+                // Market-buy hatası — inline resultMessage StoreItemMarketBuyModal'da gösterilir,
+                // ayrıca insufficient balance sheet burada tetiklenebilir.
                 if error != nil, let lastSelectedItem = selectedItem {
                     activeSheet = .insufficientBalance(item: lastSelectedItem)
                 }
@@ -245,21 +263,14 @@ struct TerminalCaravanView: View {
                     }
                 )
             } else {
-                NavigationStack {
-                    BuyItemModal(
-                        itemId: item.itemId,
-                        bidAskText: $bidAskText,
-                        imageUrl: item.imageUrl,
-                        itemText: item.name,
-                        itemPrice: item.price,
-                        itemCurrency: item.currency,
-                        description: item.description,
-                        note: $note
-                    ) {
-                        handleBuyOrBid(for: item)
-                    }
-                    .toolbar(.hidden, for: .navigationBar)
+                // Per-order tap UX (plan §28 dönüşümü):
+                // Direct buy + bid yerine info-only + market-buy quantity input.
+                // Buy aksiyonu cascading fill'e yönlenir (referenceStoreItemId ile).
+                StoreItemMarketBuyModal(item: item) {
+                    activeSheet = nil
+                    selectedItem = nil
                 }
+                .presentationDragIndicator(.visible)
             }
 
         case .success:

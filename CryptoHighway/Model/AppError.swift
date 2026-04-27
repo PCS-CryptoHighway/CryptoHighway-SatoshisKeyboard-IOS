@@ -42,6 +42,20 @@ enum AppErrorCode: String {
     case positionStateChanged = "POSITION_STATE_CHANGED"
     case signalPositionLocked = "SIGNAL_POSITION_LOCKED"
 
+    // Refinement / Quantum Forge specific (Plan §35)
+    case targetItemNotFound = "TARGET_ITEM_NOT_FOUND"
+    case notRefineable = "NOT_REFINEABLE"
+    case refineMasterInsufficient = "REFINE_MASTER_INSUFFICIENT"
+    case sacrificeRequired = "SACRIFICE_REQUIRED"
+    case sacrificeNotFound = "SACRIFICE_NOT_FOUND"
+    case sacrificeTypeMismatch = "SACRIFICE_TYPE_MISMATCH"
+    case sacrificeSameStack = "SACRIFICE_SAME_STACK"
+    case sacrificeLevelInvalid = "SACRIFICE_LEVEL_INVALID"
+    case copyScrollNotAllowed = "COPY_SCROLL_NOT_ALLOWED"
+    case copyScrollInsufficient = "COPY_SCROLL_INSUFFICIENT"
+    case boostScrollInsufficient = "BOOST_SCROLL_INSUFFICIENT"
+    case insufficientItem = "INSUFFICIENT_ITEM"
+
     // General
     case unknown = "UNKNOWN"
 }

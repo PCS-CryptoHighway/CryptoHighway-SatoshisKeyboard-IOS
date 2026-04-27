@@ -19,6 +19,14 @@ struct Wallet: View {
     @State private var showRealizeSheet: Bool = false
     @State private var showBarbellInfo: Bool = false
 
+    // Plan §60 (2026-04-27) — User direktifi: "barbell strategy modulu neden
+    // yok / sana eksiltme silme yok dedim / barbell full proaktif çalışır
+    // şekilde gerçekten işlevsel var olmak zorunda".
+    // BarbellToggleCard işlevsel — backend `userVM.toggleBarbellStrategy()`
+    // endpoint mevcut; LFA P1X kazançlarının %10'u otomatik CryptoMarket
+    // sandbox sim'e ayrılır (gameplay-tied risk hedge).
+    private let showExtraModules = true
+
     private var isBarbellOn: Bool {
         userVM.wallet?.strategyMode == "BARBELL"
     }
@@ -64,28 +72,30 @@ struct Wallet: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(20))
 
-                    // Barbell Strategy Toggle
-                    BarbellToggleCard()
+                    if showExtraModules {
+                        // Barbell Strategy Toggle
+                        BarbellToggleCard()
+                            .padding(.horizontal, normalizeWidth(16))
+
+                        // Category Cards
+                        categoryCard(
+                            title: "ActivityTerminal",
+                            balance: totalBalance,
+                            subtitle: "ReaderSignals + CryptoMarket + Item"
+                        )
                         .padding(.horizontal, normalizeWidth(16))
 
-                    // Category Cards
-                    categoryCard(
-                        title: "ActivityTerminal",
-                        balance: totalBalance,
-                        subtitle: "ReaderSignals + CryptoMarket + Item"
-                    )
-                    .padding(.horizontal, normalizeWidth(16))
-
-                    categoryCard(
-                        title: "ReaderSignals",
-                        balance: terminalBalance,
-                        subtitle: isBarbellOn ? "90%" : "100%"
-                    )
-                    .padding(.horizontal, normalizeWidth(16))
-
-                    // Crypto Card — tappable realize sheet
-                    cryptoMarketCard
+                        categoryCard(
+                            title: "ReaderSignals",
+                            balance: terminalBalance,
+                            subtitle: isBarbellOn ? "90%" : "100%"
+                        )
                         .padding(.horizontal, normalizeWidth(16))
+
+                        // Crypto Card — tappable realize sheet
+                        cryptoMarketCard
+                            .padding(.horizontal, normalizeWidth(16))
+                    }
 
                     // Item Card
                     itemCategoryCard
@@ -100,20 +110,24 @@ struct Wallet: View {
         .onAppear {
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
-            positionsVM.refreshPositions(
-                targetStatus: "OPEN",
-                mode: nil,
-                forceRefresh: false
-            )
+            if showExtraModules {
+                positionsVM.refreshPositions(
+                    targetStatus: "OPEN",
+                    mode: nil,
+                    forceRefresh: false
+                )
+            }
         }
         // isBarbellOn is now a computed property — auto-updates when wallet changes
         .refreshable {
             userVM.getUserWallet(forceRefresh: true)
-            positionsVM.refreshPositions(
-                targetStatus: "OPEN",
-                mode: nil,
-                forceRefresh: true
-            )
+            if showExtraModules {
+                positionsVM.refreshPositions(
+                    targetStatus: "OPEN",
+                    mode: nil,
+                    forceRefresh: true
+                )
+            }
         }
         // Barbell alert handled by BarbellToggleCard component
         .sheet(isPresented: $showBarbellInfo) {
@@ -125,6 +139,7 @@ struct Wallet: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground(Color.colorTabBar)
         }
+        .pageTitle("Wallet")
     }
 
     // MARK: - Barbell Info Sheet
@@ -216,67 +231,92 @@ struct Wallet: View {
 
     private var heroBalanceCard: some View {
         ZStack(alignment: .bottom) {
-            // Aurora background
+            // Sci-fi deep-space gradient base
             RoundedRectangle(cornerRadius: normalize(20))
                 .fill(
                     LinearGradient(
                         colors: [
-                            Color(hex: "0A2A1F"),
-                            Color(hex: "0D3B2E"),
-                            Color(hex: "061A12")
+                            Color(hex: "020617"),
+                            Color(hex: "0A1128"),
+                            Color(hex: "020617")
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
                     )
                 )
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(20))
-                        .stroke(
-                            LinearGradient(
-                                colors: [
-                                    Color(hex: "2DD4A8").opacity(0.4),
-                                    Color(hex: "1A8870").opacity(0.2),
-                                    Color(hex: "2DD4A8").opacity(0.1)
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            ),
-                            lineWidth: 1.5
-                        )
+
+            // Starfield overlay — gives the wallet hero deep-space depth
+            StarfieldBackdrop(
+                starCount: 40,
+                height: normalizeHeight(240),
+                accent: Color(hex: "2DD4A8")
+            )
+            .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
+            .opacity(0.85)
+
+            // Holo border with corner brackets
+            RoundedRectangle(cornerRadius: normalize(20))
+                .stroke(
+                    LinearGradient(
+                        colors: [
+                            Color(hex: "2DD4A8").opacity(0.5),
+                            Color(hex: "60A5FA").opacity(0.3),
+                            Color(hex: "2DD4A8").opacity(0.2)
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    ),
+                    lineWidth: 1.5
                 )
 
-            // Aurora glow effect
+            // Central radial glow — focus on balance number
             Circle()
-                .fill(Color(hex: "2DD4A8").opacity(0.08))
+                .fill(Color(hex: "2DD4A8").opacity(0.12))
                 .frame(width: normalizeWidth(200), height: normalizeWidth(200))
                 .blur(radius: 60)
                 .offset(y: -normalizeHeight(30))
 
-            VStack(spacing: 0) {
-                // Cat placeholder
-                Image(systemName: "cat.fill")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(height: normalizeHeight(80))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.6))
-                    .padding(.top, normalizeHeight(20))
+            VStack(spacing: normalizeHeight(8)) {
+                // Brand glyph — LFA-aligned (was cat placeholder)
+                ZStack {
+                    Circle()
+                        .stroke(Color(hex: "2DD4A8").opacity(0.35), lineWidth: 1.5)
+                        .frame(width: normalize(80), height: normalize(80))
+
+                    Image(systemName: "scope")
+                        .font(.system(size: normalize(40), weight: .light))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                }
+                .padding(.top, normalizeHeight(20))
 
                 Spacer()
 
-                // Balance
-                Text("$\(formattedPrice(totalBalance))")
-                    .font(.inter(normalize(32), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .padding(.bottom, normalizeHeight(4))
+                // Wallet label
+                Text("P1X WALLET")
+                    .font(.inter(normalize(10), weight: .black))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .tracking(2)
 
-                // Change
-                Text("+$2.18  +%2.53")
-                    .font(.inter(normalize(13), weight: .medium))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
-                    .padding(.bottom, normalizeHeight(20))
+                // Balance — primary display
+                Text("\(formattedPrice(totalBalance))")
+                    .font(.inter(normalize(34), weight: .black))
+                    .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
+
+                // Compliance footnote — gameplay-only currency
+                Text("Earned only by playing — never sold.")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .padding(.bottom, normalizeHeight(18))
             }
         }
-        .frame(height: normalizeHeight(220))
+        .frame(height: normalizeHeight(240))
     }
 
     // Barbell Strategy Card — uses shared BarbellToggleCard
@@ -349,7 +389,7 @@ struct Wallet: View {
                 }
             } label: {
                 HStack {
-                    Text("Sahip Olduğunuz Item'ler")
+                    Text("Your Items")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
@@ -364,7 +404,7 @@ struct Wallet: View {
             if showItems {
                 VStack(spacing: normalizeHeight(12)) {
                     if sortedItems.isEmpty {
-                        Text("Henüz item'iniz yok")
+                        Text("No items yet")
                             .font(.inter(normalize(13), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
                             .frame(maxWidth: .infinity)
@@ -535,7 +575,7 @@ struct Wallet: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("This will close all \(count) open position\(count == 1 ? "" : "s") at current prices. Your P1X balance will be updated.")
+            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

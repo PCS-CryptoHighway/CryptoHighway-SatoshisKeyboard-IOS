@@ -2,46 +2,145 @@
 //  DisclaimerModal.swift
 //  CryptoHighway
 //
+//  First-launch disclaimer — Apple reviewer'ın göreceği ilk ekran + brand-defining
+//  "first impression". Refined minimalist (Apple onboarding hissi):
+//   • Brand mark üstte (subtle dot + "CRYPTOHIGHWAY" mono caps)
+//   • Title büyük, kalın
+//   • Body monospaced, sayılar/listeler okunaklı
+//   • Tek primary CTA: solid teal, hairline + subtle glow
+//   • Backdrop: deep navy gradient + dim — material değil (modal gravity)
+//   • Non-dismissible: tap-outside engellenir, sadece CTA accept
+//
 
 import SwiftUI
 
 struct DisclaimerModal: View {
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
-    private let welcomeBody = "CryptoHighway is a game. All currencies (P1X, Gold), items, and mechanics are entirely virtual with no real-world value. Market data is used for educational entertainment only."
+    @State private var contentVisible: Bool = false
 
     var body: some View {
         ZStack {
-            Color.black.opacity(0.85)
-                .ignoresSafeArea()
+            // Backdrop — derin gradient, opaque (non-dismissible mood)
+            LinearGradient(
+                colors: [Color(hex: "020610"), Color(hex: "0A1128")],
+                startPoint: .top,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
 
-            VStack(spacing: normalizeHeight(24)) {
-                Text("Welcome to CryptoHighway")
-                    .font(.inter(normalize(22), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .multilineTextAlignment(.center)
+            VStack(spacing: 0) {
+                Spacer(minLength: normalizeHeight(8))
 
-                Text(welcomeBody)
-                    .font(.inter(normalize(14), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark)
-                    .multilineTextAlignment(.center)
+                card
+                    .opacity(contentVisible ? 1 : 0)
+                    .scaleEffect(contentVisible ? 1.0 : 0.96)
+                    .animation(.spring(response: 0.55, dampingFraction: 0.82), value: contentVisible)
+
+                Spacer(minLength: normalizeHeight(8))
+            }
+            .padding(.horizontal, normalizeWidth(20))
+        }
+        .onAppear {
+            withAnimation { contentVisible = true }
+            SFXManager.shared.haptic(.light)
+        }
+    }
+
+    private var card: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            // MARK: Brand mark (refined)
+            HStack(spacing: normalizeWidth(6)) {
+                Circle()
+                    .fill(Color(hex: "2DD4A8"))
+                    .frame(width: normalize(6), height: normalize(6))
+                Text("CRYPTOHIGHWAY")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .tracking(2.5)
+            }
+            .padding(.top, normalizeHeight(28))
+            .padding(.horizontal, normalizeWidth(28))
+
+            // MARK: Title
+            Text(disclaimerVM.firstLaunchTitle)
+                .font(.inter(normalize(22), weight: .black))
+                .foregroundStyle(.colorTextDark)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.top, normalizeHeight(14))
+                .padding(.horizontal, normalizeWidth(28))
+
+            // MARK: Hairline divider
+            Rectangle()
+                .fill(.colorTextDark.opacity(0.08))
+                .frame(height: 0.5)
+                .padding(.horizontal, normalizeWidth(28))
+                .padding(.top, normalizeHeight(20))
+
+            // MARK: Body — monospaced for legal-grade readability
+            ScrollView(showsIndicators: false) {
+                Text(disclaimerVM.firstLaunchBody)
+                    .font(.system(size: normalize(12), weight: .regular, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.78))
+                    .multilineTextAlignment(.leading)
                     .fixedSize(horizontal: false, vertical: true)
+                    .lineSpacing(4)
+                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.vertical, normalizeHeight(18))
+            }
+            .frame(maxHeight: normalizeHeight(420))
 
-                CustomButton(
-                    title: "I Understand",
-                    bgColor: .colorPrimary1,
-                    textColor: .colorTextDark,
-                    cornerRadius: 12
-                ) {
+            // MARK: Hairline divider
+            Rectangle()
+                .fill(.colorTextDark.opacity(0.08))
+                .frame(height: 0.5)
+                .padding(.horizontal, normalizeWidth(28))
+
+            // MARK: Primary CTA
+            Button {
+                SFXManager.shared.play(.success, haptic: .successPop)
+                withAnimation(.easeOut(duration: 0.22)) { contentVisible = false }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
                     disclaimerVM.dismissFirstLaunch()
                 }
+            } label: {
+                HStack(spacing: normalizeWidth(8)) {
+                    Text(disclaimerVM.firstLaunchAcceptLabel.uppercased())
+                        .font(.inter(normalize(13), weight: .black))
+                        .tracking(2)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: normalize(11), weight: .bold))
+                }
+                .foregroundStyle(Color(hex: "0A1128"))
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(16))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color(hex: "2DD4A8"), Color(hex: "10B981")],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                        .shadow(color: Color(hex: "2DD4A8").opacity(0.4), radius: 18, y: 4)
+                )
             }
-            .padding(normalizeWidth(24))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(20))
-                    .fill(Color.colorSurfaceDark)
-            )
-            .padding(.horizontal, normalizeWidth(24))
+            .buttonStyle(ScaleButtonStyle())
+            .padding(.horizontal, normalizeWidth(20))
+            .padding(.top, normalizeHeight(20))
+            .padding(.bottom, normalizeHeight(24))
         }
+        .background(
+            RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
+                .fill(Color(hex: "0F1A2E"))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
+                        .strokeBorder(Color(hex: "2DD4A8").opacity(0.10), lineWidth: 0.5)
+                )
+                .shadow(color: Color(hex: "2DD4A8").opacity(0.15), radius: 50, y: 0)
+                .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
+        )
     }
 }

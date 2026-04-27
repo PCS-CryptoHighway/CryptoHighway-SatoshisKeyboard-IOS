@@ -109,7 +109,11 @@ final class PositionsViewModel: ObservableObject {
             let margin = Double(pos.marginUsd) ?? 0
 
             let priceDiff: Double
-            if pos.side == "REINFORCE" {
+            // Plan §57 PASS 2 ROLLBACK — backward-compat. Backend deploy
+            // edilmediği sürece eski "REINFORCE" string'i de gelir; her iki
+            // form da aynı SHORT semantic'i taşır. iOS hem yeni hem eski
+            // backend response ile uyumlu çalışır.
+            if pos.side == "SHORT" || pos.side == "REINFORCE" {
                 priceDiff = (currentPrice - entryPrice) / entryPrice
             } else {
                 priceDiff = (entryPrice - currentPrice) / entryPrice

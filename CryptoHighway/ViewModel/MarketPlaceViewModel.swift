@@ -161,7 +161,13 @@ class MarketPlaceViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.isBuyAnItemError = appError.localizedMessage
+                    SFXManager.shared.play(.error, haptic: .warning)
                 } else {
+                    // Marketplace BUY success — soft chime + haptic +
+                    // gameActionPerformed broadcast for AchievementWatcher
+                    // (e.g. "Hoarder" 100-item milestone).
+                    SFXManager.shared.play(.success, haptic: .successPop)
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 }
             } receiveValue: { _ in
@@ -195,7 +201,13 @@ class MarketPlaceViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.isSellAnItemError = appError.localizedMessage
+                    SFXManager.shared.play(.error, haptic: .warning)
                 } else {
+                    // Marketplace SELL success — P1X comes back to the
+                    // wallet, satisfying yield. `.rare` chime since selling
+                    // is the cash-flow side of the loop (MONEY IN sign).
+                    SFXManager.shared.play(.rare, haptic: .successPop)
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 }
             } receiveValue: { _ in

@@ -121,6 +121,7 @@ struct LFAGame: View {
             }
         }
         .listenToLiveEquity(using: userVM)
+        .pageTitle("LFA Equipment")
         .sheet(isPresented: $showInfoSheet) {
             LFATutorialView()
         }

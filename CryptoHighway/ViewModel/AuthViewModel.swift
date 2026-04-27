@@ -325,11 +325,58 @@ final class AuthViewModel: ObservableObject {
         .store(in: &cancellables)
     }
 
+    /// Error category for `getAuthUser` failures. Caller (handleGoogleSignIn,
+    /// handleAppleSignIn) bunu kullanarak yanlış akış kararı vermez:
+    ///   - `.notFound` → backend'de user kaydı yok, signup akışına geç (yeni user)
+    ///   - `.timeout` / `.server` → backend yavaş/down — MEVCUT user, retry göster
+    ///   - `.unauthorized` → token geçersiz, sign-out
+    ///   - `.other` → bilinmeyen, generic error mesajı
+    enum AuthErrorKind {
+        case notFound
+        case timeout
+        case server
+        case unauthorized
+        case other
+    }
+
+    /// APIError → AuthErrorKind. URLError.timedOut + HTTP status code
+    /// classification. AuthRepository APIError-strict olduğu için cast
+    /// güvenle yapılır; defansif fallback NSError üzerinden timeout yakalar.
+    static func classifyAuthError(_ error: Error) -> AuthErrorKind {
+        if let api = error as? APIError {
+            switch api {
+            case .network(let urlErr):
+                return urlErr.code == .timedOut ? .timeout : .other
+            case .server(let status, _):
+                switch status {
+                case 401, 403: return .unauthorized
+                case 404: return .notFound
+                case 500..<600: return .server
+                default: return .other
+                }
+            case .unknown(let inner):
+                let ns = inner as NSError
+                if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorTimedOut {
+                    return .timeout
+                }
+                return .other
+            default:
+                return .other
+            }
+        }
+        let ns = error as NSError
+        if ns.domain == NSURLErrorDomain && ns.code == NSURLErrorTimedOut {
+            return .timeout
+        }
+        return .other
+    }
+
     //MARK: Get Auth User
     func getAuthUser(
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil,
-        onError: ((String) -> Void)? = nil
+        onError: ((String) -> Void)? = nil,
+        onErrorKind: ((AuthErrorKind, String) -> Void)? = nil
     ) {
         getAuthUserError = nil
 
@@ -352,8 +399,11 @@ final class AuthViewModel: ObservableObject {
             case .finished:
                 onSuccess?()
             case .failure(let error):
-                self.getAuthUserError = error.localizedDescription
-                onError?(error.localizedDescription)
+                let msg = error.localizedDescription
+                let kind = AuthViewModel.classifyAuthError(error)
+                self.getAuthUserError = msg
+                onError?(msg)
+                onErrorKind?(kind, msg)
             }
         } receiveValue: { [weak self] user in
             guard let self else { return }
@@ -417,30 +467,60 @@ final class AuthViewModel: ObservableObject {
 
             if success {
                 await MainActor.run {
-                    self.getAuthUser(forceRefresh: true) {
-                        // 1. Kullanıcı veritabanında var, giriş başarılı
+                    // ÖNEMLİ: error → CreateAccount yönlendirmesi YALNIZ 404
+                    // (notFound) için. Timeout/5xx/401 durumunda mevcut user
+                    // hesabı kaybolmuş gibi davranmıyoruz; retry alert.
+                    // Bug raporu: "uzayzihin@gmail.com hesabıma giriş yapılmıyor"
+                    // — backend yavaşlığında /users/me timeout veriyordu, kod
+                    // 404 sanıp signup ekranına itmişti.
+                    self.getAuthUser(forceRefresh: true, onSuccess: {
+                        // Backend'de user var → giriş başarılı
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
-                    } onError: { errorMsg in
-                        // 2. Kullanıcı veritabanında yok (GetAuthUser başarısız), yani Yeni Kullanıcı
+                    }, onErrorKind: { kind, errorMsg in
                         self.isLoading = false
 
-                        // Firebase'den email ve ismi alıp View'a gönderelim
-                        if let user = FirebaseAuthService.shared.currentUser,
-                            let email = user.email
-                        {
-                            SessionManager.shared.markEmailAsVerified(
-                                email: email
-                            )
-                            let name = user.displayName ?? ""
-                            onNewUser(email, name)
-                        } else {
-                            onError(
-                                "Google Sign In failed: No user details found."
-                            )
+                        // Alert pipeline: SignIn.swift `vm.errorMessage`
+                        // onChange'ında alert tetikliyor. errorMessage set
+                        // edilmezse user hata mesajını GÖRMEZ → "hesabıma
+                        // giriş yapılmıyor" hissi (silent failure).
+                        let dispatch: (String) -> Void = { msg in
+                            self.errorMessage = msg
+                            onError(msg)
                         }
-                    }
+
+                        switch kind {
+                        case .notFound:
+                            // Backend'de user kaydı yok → yeni kullanıcı akışı
+                            if let user = FirebaseAuthService.shared.currentUser,
+                                let email = user.email
+                            {
+                                SessionManager.shared.markEmailAsVerified(
+                                    email: email
+                                )
+                                let name = user.displayName ?? ""
+                                onNewUser(email, name)
+                            } else {
+                                dispatch("Google Sign In failed: No user details found.")
+                            }
+                        case .timeout:
+                            // Mevcut user'ın hesabını "yok saymıyoruz" — retry hatası
+                            SessionManager.shared.refresh()
+                            dispatch("Could not reach the server. Please check your connection and try again.")
+                        case .server:
+                            SessionManager.shared.refresh()
+                            dispatch("The server is temporarily having trouble. Please try again shortly.")
+                        case .unauthorized:
+                            // Token reddedildi — yeniden sign-in
+                            SessionManager.shared.refresh()
+                            try? Auth.auth().signOut()
+                            dispatch("Authentication expired. Please sign in again.")
+                        case .other:
+                            SessionManager.shared.refresh()
+                            dispatch(errorMsg)
+                        }
+                    })
                 }
             } else {
                 await MainActor.run {
@@ -637,27 +717,49 @@ final class AuthViewModel: ObservableObject {
 
             if success {
                 await MainActor.run {
-                    self.getAuthUser(forceRefresh: true) {
+                    // Aynı bug Apple Sign-In'da da var: backend timeout/5xx'te
+                    // mevcut user CreateAccount'a yönlendirilmemeli. Sadece
+                    // 404 (notFound) → yeni user akışı.
+                    self.getAuthUser(forceRefresh: true, onSuccess: {
                         self.isLoading = false
                         SessionManager.shared.completeSignupFlow()
                         onSuccess()
-                    } onError: { errorMsg in
+                    }, onErrorKind: { kind, errorMsg in
                         self.isLoading = false
 
-                        if let user = FirebaseAuthService.shared.currentUser,
-                            let email = user.email
-                        {
-                            SessionManager.shared.markEmailAsVerified(
-                                email: email
-                            )
-                            let name = user.displayName ?? ""
-                            onNewUser(email, name)
-                        } else {
-                            onError(
-                                "Apple Sign In failed: No user details found."
-                            )
+                        let dispatch: (String) -> Void = { msg in
+                            self.errorMessage = msg
+                            onError(msg)
                         }
-                    }
+
+                        switch kind {
+                        case .notFound:
+                            if let user = FirebaseAuthService.shared.currentUser,
+                                let email = user.email
+                            {
+                                SessionManager.shared.markEmailAsVerified(
+                                    email: email
+                                )
+                                let name = user.displayName ?? ""
+                                onNewUser(email, name)
+                            } else {
+                                dispatch("Apple Sign In failed: No user details found.")
+                            }
+                        case .timeout:
+                            SessionManager.shared.refresh()
+                            dispatch("Could not reach the server. Please check your connection and try again.")
+                        case .server:
+                            SessionManager.shared.refresh()
+                            dispatch("The server is temporarily having trouble. Please try again shortly.")
+                        case .unauthorized:
+                            SessionManager.shared.refresh()
+                            try? Auth.auth().signOut()
+                            dispatch("Authentication expired. Please sign in again.")
+                        case .other:
+                            SessionManager.shared.refresh()
+                            dispatch(errorMsg)
+                        }
+                    })
                 }
             } else {
                 await MainActor.run {

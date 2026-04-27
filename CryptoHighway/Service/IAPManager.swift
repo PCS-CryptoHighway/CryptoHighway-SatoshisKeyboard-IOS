@@ -4,6 +4,11 @@
 //
 //  Created by Mahmut Özkan on 21.01.2026.
 //
+//  Atomik purchase flow: transaction.finish() YALNIZ backend doğruladıktan sonra.
+//  Transaction.updates (auto-renew, offline-pending) ve Transaction.unfinished
+//  (app killed mid-purchase) backend'e dispatch eder, başarısız olursa unfinished
+//  bırakır — Apple StoreKit otomatik retry yapar.
+//
 
 import os
 import StoreKit
@@ -25,6 +30,12 @@ class IAPManager: ObservableObject {
 
     private init() {
         updates = newTransactionListenerTask()
+
+        // App açılışında askıda kalan transaction'ları temizle — purchase sonrası
+        // crash ya da network fail olduğunda burası retry başlatır.
+        Task {
+            await processUnfinishedTransactions()
+        }
     }
 
     deinit {
@@ -51,32 +62,38 @@ class IAPManager: ObservableObject {
     }
 
     //MARK: -2. Satın Alma
+    /// Apple StoreKit ile ödeme alır. Transaction'ı finish ETMEZ — caller
+    /// backend'i doğruladıktan sonra `finishTransaction(_:)` çağırmalıdır.
+    /// Bu kural paranın alınıp ürünün teslim edilememesi riskini ortadan kaldırır.
     func purchase(_ product: Product) async throws -> StoreKit.Transaction? {
         let result = try await product.purchase()
-        
+
         switch result {
         case .success(let verification):
-            // Transaction'ı doğruluyoruz
             let transaction = try checkVerified(verification)
-            
-            // İşlemi hemen bitiriyoruz
-            await transaction.finish()
-            
-            iapLog.info("Purchase succeeded, transaction ID: \(transaction.id)")
-
-            // ARTIK TRANSACTION'I GERİ DÖNDÜRÜYORUZ
+            iapLog.info("Purchase succeeded (unfinished), transaction ID: \(transaction.id)")
+            // finish YOK — caller backend doğrulaması sonrası finishTransaction çağırır.
             return transaction
 
         case .userCancelled:
             return nil
 
         case .pending:
+            // Ask onayı veya SCA sonrası Transaction.updates üzerinden gelecek.
             return nil
-            
+
         @unknown default:
             return nil
         }
     }
+
+    /// Backend doğrulaması başarılı olduktan sonra çağrılır — Apple'a "teslim edildi" der.
+    func finishTransaction(_ transaction: StoreKit.Transaction) async {
+        await transaction.finish()
+        purchasedProductsID.insert(transaction.productID)
+        iapLog.info("Transaction finished after backend confirm: \(transaction.id)")
+    }
+
     // MARK: - 3. Transaction Doğrulama
     func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
         // Apple'ın imzasını kontrol et (JWS)
@@ -89,20 +106,69 @@ class IAPManager: ObservableObject {
     }
 
     // MARK: - 4. Transaction Listener (Dinleyici)
-    // Uygulama açıkken dışarıdan gelen (örn: Abonelik yenileme, askıdaki işlemin onaylanması) olayları dinler.
+    // Auto-renewal, ask-to-buy onayı, offline-pending onayı → buradan gelir.
+    // Backend başarısız olursa finish etmiyoruz; StoreKit tekrar dener.
     private func newTransactionListenerTask() -> Task<Void, Never> {
-        Task(priority: .background) {
-            for await verification in Transaction.updates {
-                do {
-                    let transaction = try checkVerified(verification)
-
-                    // Consumable ürünler için burası çok kritik değil çünkü purchase anında finish() ediyoruz.
-                    // Ancak işlem yarım kalırsa buraya düşebilir.
-                    await transaction.finish()
-                } catch {
-                    iapLog.error("Transaction update error: \(error.localizedDescription)")
-                }
+        Task.detached(priority: .background) {
+            for await verification in StoreKit.Transaction.updates {
+                await self.handleIncoming(verification)
             }
+        }
+    }
+
+    /// App başlangıcında askıda kalan transaction'ları işler.
+    /// Purchase sonrası crash/network-fail senaryolarının doğal retry noktası.
+    func processUnfinishedTransactions() async {
+        for await verification in StoreKit.Transaction.unfinished {
+            await handleIncoming(verification)
+        }
+    }
+
+    /// Restore Purchases — current entitlement'ları backend'e yansıtır.
+    /// Kullanıcı "Restore" butonuna basınca çağrılır.
+    func restorePurchases() async {
+        do {
+            try await AppStore.sync()
+        } catch {
+            iapLog.error("AppStore.sync failed: \(error.localizedDescription)")
+        }
+
+        for await verification in StoreKit.Transaction.currentEntitlements {
+            await handleIncoming(verification)
+        }
+    }
+
+    /// Tek bir verification'ı işler: doğrula → backend'e gönder → finish.
+    /// Backend fail → finish ETMEZ, Apple otomatik retry yapar.
+    private func handleIncoming(_ verification: VerificationResult<StoreKit.Transaction>) async {
+        do {
+            let transaction = try checkVerified(verification)
+            try await notifyBackend(transaction)
+            await transaction.finish()
+            purchasedProductsID.insert(transaction.productID)
+            iapLog.info("Transaction processed + finished: \(transaction.id) productID: \(transaction.productID)")
+        } catch {
+            iapLog.error("Transaction dispatch failed: \(error.localizedDescription) — left unfinished for retry")
+        }
+    }
+
+    /// ProductID prefix'ine göre doğru backend endpoint'ine yönlendirir.
+    /// Backend (provider, transactionId) üzerinden idempotent — aynı transaction
+    /// birden fazla kez POST edilirse ENTITY_ALREADY_EXISTS döner, sorun yaratmaz.
+    private func notifyBackend(_ transaction: StoreKit.Transaction) async throws {
+        let productID = transaction.productID
+        let transactionId = String(transaction.id)
+
+        if productID.hasPrefix("com.cryptohighway.sub.") {
+            try await PurchaseService.shared.purchaseSubscriptionAsync(
+                storeProductId: productID,
+                transactionId: transactionId
+            )
+        } else {
+            try await PurchaseService.shared.purchaseItemAsync(
+                caravanItemId: productID,
+                transactionId: transactionId
+            )
         }
     }
 }

@@ -15,6 +15,7 @@ struct QuantumForgeView: View {
     @State private var showItemPicker = false
     @State private var showSacrificePicker = false
     @State private var showForgeAnimation = false
+    @State private var showForgeTutorial = false
 
     var body: some View {
         ZStack {
@@ -23,15 +24,51 @@ struct QuantumForgeView: View {
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                // Title row + tutorial entry — first-time players need a
+                // path to the dedicated Forge guide. Plan §29 onboarding
+                // gap fix.
+                HStack {
+                    Text("Quantum Forge")
+                        .font(.dmSans(normalize(18), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                    Spacer()
+                    Button { showForgeTutorial = true } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "info.circle")
+                                .font(.system(size: normalize(13), weight: .semibold))
+                            Text("How it works")
+                                .font(.inter(normalize(11), weight: .bold))
+                        }
+                        .foregroundStyle(Color(hex: "F97316"))
+                        .padding(.horizontal, normalizeWidth(10))
+                        .padding(.vertical, normalizeHeight(6))
+                        .background(
+                            Capsule().fill(Color(hex: "F97316").opacity(0.12))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(20)) {
                         // Item Selection / Preview
                         if let item = vm.selectedItem, let preview = vm.preview {
                             targetItemSection(item: item, preview: preview)
-                            costAndChanceSection(preview: preview)
-                            sacrificeSection(preview: preview)
-                            boostScrollSection
-                            refineFireSection(preview: preview)
+                            // Primal Ancient (level >= 11010) → backend
+                            // ALREADY_MAX_LEVEL. Hide cost/chance/sacrifice
+                            // sections, show MAX state instead so the player
+                            // doesn't see absurd "$11T cost" numbers for an
+                            // un-refineable item.
+                            if vm.isAtMaxLevel {
+                                primalMaxSection
+                            } else {
+                                costAndChanceSection(preview: preview)
+                                sacrificeSection(preview: preview)
+                                boostScrollSection
+                                refineFireSection(preview: preview)
+                            }
                             forgeButton
                         } else {
                             emptyState
@@ -60,6 +97,7 @@ struct QuantumForgeView: View {
         .onAppear {
             vm.loadRefinableItems()
         }
+        .pageTitle("Quantum Forge")
         .sheet(isPresented: $showItemPicker) {
             itemPickerSheet
                 .presentationDetents([.medium, .large])
@@ -78,6 +116,11 @@ struct QuantumForgeView: View {
             if result != nil {
                 showForgeAnimation = true
             }
+        }
+        .sheet(isPresented: $showForgeTutorial) {
+            ForgeTutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
         }
     }
 
@@ -125,6 +168,25 @@ struct QuantumForgeView: View {
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             }
+            // Plan §53 — Forge empty-state CTA tactile feedback (Choose Item)
+            .buttonStyle(LFAPressStyle())
+
+            // First-time Forge user education — empty state has the
+            // "Choose Item" CTA but new players also benefit from the
+            // dedicated tutorial. Plan §29 onboarding gap fix.
+            Button {
+                showForgeTutorial = true
+            } label: {
+                HStack(spacing: 6) {
+                    Image(systemName: "book.closed.fill")
+                        .font(.system(size: normalize(11), weight: .semibold))
+                    Text("New to forging? Read the guide")
+                        .font(.inter(normalize(12), weight: .semibold))
+                }
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .padding(.top, normalizeHeight(4))
+            }
+            .buttonStyle(.plain)
         }
     }
 
@@ -191,6 +253,42 @@ struct QuantumForgeView: View {
             )
         }
         .padding(.top, normalizeHeight(8))
+    }
+
+    // MARK: - Primal Ancient MAX Section
+    // Shown in place of cost/chance/sacrifice when target is at the
+    // absolute cap (level >= ancientMax = 11010). Apple compliance: clear
+    // visual closure of the upgrade path; no resource sink possible.
+
+    private var primalMaxSection: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "crown.fill")
+                    .font(.system(size: normalize(18), weight: .bold))
+                    .foregroundStyle(Color(hex: "EF4444"))
+                Text("PRIMAL ANCIENT")
+                    .font(.inter(normalize(15), weight: .black))
+                    .foregroundStyle(Color(hex: "EF4444"))
+                    .tracking(1.2)
+            }
+
+            Text("Maximum tier reached. Cannot be refined further.")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(20))
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(20))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color(hex: "EF4444").opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(Color(hex: "EF4444").opacity(0.3), lineWidth: 1)
+                )
+        )
     }
 
     // MARK: - Cost & Chance Section
@@ -573,6 +671,11 @@ struct QuantumForgeView: View {
         guard !vm.canForge else { return nil }
         if vm.isForging { return nil }
         guard vm.selectedItem != nil else { return "Select an item to forge" }
+        // Primal Ancient guard — explain the cap before the user spends
+        // resources trying to refine an already-max item.
+        if vm.isAtMaxLevel {
+            return "PRIMAL ANCIENT — already at the maximum level"
+        }
         if !vm.refineMasterSufficient && !vm.isRefineMasterExempt {
             if vm.hasRefineMaster {
                 return "RefineMaster +\(vm.refineMasterRequired) required (yours +\(vm.refineMasterLevel))"
@@ -625,6 +728,10 @@ struct QuantumForgeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
                 .shadow(color: vm.canForge ? Color(hex: "F97316").opacity(0.4) : .clear, radius: 12)
             }
+            // Plan §53 — Quantum Forge primary CTA tactile feedback. Forge
+            // cost Gold + P1X (IAP-adjacent), kullanıcı için kritik decision
+            // moment; LFAPressStyle ortak tactile dilinden geçer.
+            .buttonStyle(LFAPressStyle())
             .disabled(!vm.canForge)
 
             // Disabled-reason hint — explains WHY the button is disabled
@@ -672,7 +779,7 @@ struct QuantumForgeView: View {
                         .font(.inter(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
-                    Text("Only Master items can be forged: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.")
+                    Text("Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .multilineTextAlignment(.center)
@@ -719,14 +826,15 @@ struct QuantumForgeView: View {
                 .padding(.bottom, normalizeHeight(12))
 
             if vm.sacrificeCandidates.isEmpty {
-                // Backend rules (refinement.service.ts step 3):
-                //   Standard target: same itemId, exact same level
-                //   Paragon+ target: same itemId, tier-floor (Paragon+0 /
-                //                    Ancient+0) OR same level
-                // Boş gözükmesi user'a NEDEN olduğunu açıkla + Copy Scroll
-                // alternatifi (Standard +0..+8 only) hint olarak göster.
-                let target = vm.selectedItem
-                let isStandardTransition = (target?.level ?? 0) < 9
+                // Backend rules (refinement.service.ts getSacrificeCandidates):
+                //   Standard target:    same itemId, EXACT same level
+                //   Paragon/Ancient/Primal target at tier-floor (e.g. Paragon
+                //                       +0, Ancient +0): only same level
+                //                       (floor == current → single option)
+                //   Paragon/Ancient/Primal target above floor: tier-floor
+                //                       (no bonus) OR same level (+50%)
+                // Boş gözükmesi user'a NEDEN olduğunu net açıklasın — copy
+                // duplication ("Ancient +0 OR Ancient +0") yok.
                 VStack(spacing: normalizeHeight(12)) {
                     Spacer()
 
@@ -738,12 +846,8 @@ struct QuantumForgeView: View {
                         .font(.inter(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
-                    if let target {
-                        let info = TierDisplayInfo.from(internalLevel: target.level)
-                        let needText = target.tierInfo.tier == .standard
-                            ? "another \(target.displayName) at the same level (\(info.tier.rawValue.capitalized) +\(info.displayLevel ?? 0))"
-                            : "another \(target.displayName) at \(info.tier.rawValue.capitalized) +0 OR \(info.tier.rawValue.capitalized) +\(info.displayLevel ?? 0)"
-                        Text("Need \(needText) to burn as material.")
+                    if let target = vm.selectedItem {
+                        Text(sacrificeNeedCopy(for: target))
                             .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                             .multilineTextAlignment(.center)
@@ -776,7 +880,7 @@ struct QuantumForgeView: View {
                         .buttonStyle(.plain)
                         .padding(.top, normalizeHeight(4))
                     } else if vm.isCopyScrollAllowed && vm.copyScrollCount == 0 {
-                        Text("Copy Scroll alternative locked — earn Copy Scrolls from Omegatsu drops or subscription rewards.")
+                        Text("Copy Scroll locked. Earn from Omegatsu drops or subs.")
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                             .multilineTextAlignment(.center)
@@ -791,6 +895,7 @@ struct QuantumForgeView: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(vm.sacrificeCandidates) { candidate in
                             let isEqualLevel = candidate.level == vm.selectedItem?.level
+                            let isSameStack = candidate.id == vm.selectedItem?.id
                             Button {
                                 vm.selectedSacrifice = candidate
                                 showSacrificePicker = false
@@ -798,13 +903,38 @@ struct QuantumForgeView: View {
                                 HStack(spacing: normalizeWidth(12)) {
                                     itemRow(item: candidate)
 
-                                    if isEqualLevel {
-                                        Text("+50%")
-                                            .font(.inter(normalize(10), weight: .black))
-                                            .foregroundStyle(Color(hex: "FFD700"))
-                                            .padding(.horizontal, 6)
-                                            .padding(.vertical, 3)
-                                            .background(Capsule().fill(Color(hex: "FFD700").opacity(0.15)))
+                                    VStack(alignment: .trailing, spacing: 3) {
+                                        if isEqualLevel {
+                                            // Equal-level → +50% bonus chip
+                                            Text("+50%")
+                                                .font(.inter(normalize(10), weight: .black))
+                                                .foregroundStyle(Color(hex: "FFD700"))
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 3)
+                                                .background(Capsule().fill(Color(hex: "FFD700").opacity(0.15)))
+                                        } else {
+                                            // Tier-floor → no bonus, but valid.
+                                            Text("Tier Floor")
+                                                .font(.inter(normalize(9), weight: .black))
+                                                .foregroundStyle(Color(hex: "94A3B8"))
+                                                .tracking(0.5)
+                                                .padding(.horizontal, 6)
+                                                .padding(.vertical, 3)
+                                                .background(Capsule().fill(Color(hex: "94A3B8").opacity(0.12)))
+                                        }
+
+                                        if isSameStack {
+                                            // Same-stack candidate (qty >= 2):
+                                            // user'a "ayrı item değil, aynı
+                                            // stack'ten 1 adet" iletmek için.
+                                            Text("Same Stack")
+                                                .font(.inter(normalize(8), weight: .black))
+                                                .foregroundStyle(Color(hex: "F97316"))
+                                                .tracking(0.5)
+                                                .padding(.horizontal, 5)
+                                                .padding(.vertical, 2)
+                                                .background(Capsule().fill(Color(hex: "F97316").opacity(0.12)))
+                                        }
                                     }
                                 }
                             }
@@ -816,6 +946,34 @@ struct QuantumForgeView: View {
                 .scrollBounceBehavior(.basedOnSize)
             }
         }
+    }
+
+    // MARK: - Sacrifice Need Copy
+    // Backend `acceptableSacrificeLevels` mantığını mirror'la → empty
+    // state user'a NEDEN boş gözüktüğünü "Ancient +0 OR Ancient +0" gibi
+    // duplicate copy olmadan açıklasın. Floor-target durumunda tek seçenek
+    // gösterilir, normal Paragon+ durumunda iki seçenek "OR" ile gösterilir.
+
+    private func sacrificeNeedCopy(for target: UserItem) -> String {
+        let info = TierDisplayInfo.from(internalLevel: target.level)
+        let displayLvl = info.displayLevel ?? 0
+        let tierName = info.prefix.isEmpty ? "Standard" : info.prefix
+        let baseName = target.name
+
+        // Standard: only same level (display name has no prefix at +0)
+        if info.tier == .standard {
+            let levelTag = displayLvl == 0 ? "Standard +0" : "Standard +\(displayLvl)"
+            return "Need another \(baseName) at \(levelTag) to burn as material."
+        }
+
+        // Tier-floor target (Paragon +0, Ancient +0, Primal): single option
+        if displayLvl == 0 {
+            return "Need another \(baseName) at \(tierName) +0 to burn as material."
+        }
+
+        // Above tier-floor: two options (floor without bonus / same level +50%)
+        return "Need another \(baseName) at \(tierName) +0 (Tier Floor) " +
+               "or \(tierName) +\(displayLvl) (+50% bonus) to burn as material."
     }
 
     // MARK: - Shared Item Row

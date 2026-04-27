@@ -4,138 +4,73 @@
 //
 //  Created by Mahmut Özkan on 23.01.2026.
 //
+//  Plan §60.14.1 (2026-04-27) — Apple Guideline 4.5 mixed-language fix.
+//  Sheet artık @AppStorage("app_language") flag'iyle EN/TR content render eder.
+//  TR-only state Apple ban-blocker idi; bilingual switch ile mitigated.
+//
 
 import SwiftUI
 
 struct TermsOfUseSheet: View {
     @Environment(\.dismiss) var dismiss
+    @AppStorage("app_language") private var currentLanguage: String = "en"
+
+    private var isTurkish: Bool { currentLanguage == "tr" }
+
+    private var headerTitle: String {
+        isTurkish ? "Kullanım Şartları ve Koşulları" : "Terms of Use"
+    }
+
+    private var lastUpdatedLabel: String {
+        isTurkish ? "Son Güncelleme: 23.01.2026" : "Last Updated: 2026-01-23"
+    }
+
+    private struct TermSection {
+        let number: String
+        let title: String
+        let content: String
+    }
+
+    private var sections: [TermSection] {
+        isTurkish ? trSections : enSections
+    }
+
     var body: some View {
         ZStack {
             Color.colorTabBar
                 .ignoresSafeArea()
-            
+
             VStack(spacing: 0){
                 Arrow_Header(title: "") {
                     dismiss()
                 }
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: normalizeHeight(16)) {
-                        
+
                         // MARK: - Header Section
                         Group {
-                            Text("Kullanım Şartları ve Koşulları")
+                            Text(headerTitle)
                                 .font(.inter(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
-                            
-                            Text("Son Güncelleme: 23.01.2026")
+
+                            Text(lastUpdatedLabel)
                                 .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark2)
                                 .padding(.bottom, normalize(8))
-                            
+
                             Divider()
                                 .overlay(.colorTextMutedDark2.opacity(0.2))
                         }
-                        
-                        // MARK: - Sections 1-3
-                        Group {
-                            termSection(
-                                number: "1.",
-                                title: "GİRİŞ VE TARAFLAR",
-                                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz."
-                            )
-                            
-                            termSection(
-                                number: "2.",
-                                title: "HİZMETİN TANIMI VE OYUN YAPISI",
-                                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
-                            )
-                            
-                            termSection(
-                                number: "3.",
-                                title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
-                                content: """
-                                A. Gerçek Parasal Değeri Yoktur
-                                Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
 
-                                B. BTC/Kripto Gösterimi Hakkında Önemli Bildirim
-                                Uygulama içerisindeki cüzdanınızda, toplam varlığınızın Bitcoin (BTC) veya diğer kripto para birimleri cinsinden karşılığını görebilirsiniz. Bu gösterim sadece simülasyon ve görsel amaçlıdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını kabul eder.
-
-                                C. Nakde Çevrilemez (No Cash-Out)
-                                Uygulama içerisinde kazanılan veya satın alınan hiçbir Sanal Para veya Sanal Eşya; gerçek paraya, gerçek kripto paraya veya herhangi bir menkul kıymete dönüştürülemez. Uygulama dışına transfer edilemez, iade edilemez ve satılamaz.
-
-                                D. Lisans Hakkı
-                                Kullanıcının gerçek parayla yaptığı uygulama içi satın alımlar, kullanıcıya yalnızca ilgili sanal içerikleri Uygulama dahilinde kullanması için sınırlı, geri alınabilir ve devredilemez bir lisans hakkı sağlar. Mülkiyet hakları daima Şirket'e aittir.
-                                """
-                            )
+                        // MARK: - Sections (dynamic EN/TR)
+                        ForEach(sections, id: \.number) { sec in
+                            termSection(number: sec.number, title: sec.title, content: sec.content)
                         }
-                        
-                        // MARK: - Sections 4-6
-                        Group {
-                            termSection(
-                                number: "4.",
-                                title: "OYUN MEKANİKLERİ VE SANAL EKONOMİ",
-                                content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
-                            )
-                            
-                            termSection(
-                                number: "5.",
-                                title: "KULLANICI HESABI VE YASAKLI FAALİYETLER",
-                                content: """
-                                A. Hesap Güvenliği
-                                Kullanıcı, hesap bilgilerinin güvenliğinden ve hesabı üzerinden gerçekleşen tüm işlemlerden bizzat sorumludur.
 
-                                B. Yasaklı Eylemler
-                                Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
-                                • Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
-                                • Uygulama içi sanal birimleri (Gold/USD) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
-                                • Sistemi manipüle ederek simülasyon verilerini değiştirmeye çalışmak.
-                                """
-                            )
-                            
-                            termSection(
-                                number: "6.",
-                                title: "GARANTİDEN FERAGAT VE SORUMLULUK SINIRI",
-                                content: "Uygulama \"olduğu gibi\" sunulmaktadır. Şirket; teknik hatalar, sunucu kesintileri veya veri kayıpları (sanal bakiye hataları dahil) konusunda kusursuzluk garantisi vermez. Hukukun izin verdiği ölçüde Şirket, oyun içi sanal varlıkların kaybından doğabilecek hiçbir zarardan sorumlu tutulamaz."
-                            )
-                        }
-                        
-                        // MARK: - Sections 7-10
-                        Group {
-                            termSection(
-                                number: "7.",
-                                title: "UYGULAMA İÇİ SATIN ALIMLAR VE İADELER",
-                                content: "Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz."
-                            )
-                            
-                            termSection(
-                                number: "8.",
-                                title: "DEĞİŞİKLİKLER VE FESİH",
-                                content: "Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket önceden bildirimde bulunmaksızın kullanıcının hesabını askıya alma, silme ve sanal varlıklarına el koyma hakkına sahiptir."
-                            )
-                            
-                            termSection(
-                                number: "9.",
-                                title: "YETKİLİ MAHKEME",
-                                content: "Bu Şartlardan doğabilecek her türlü ihtilafın çözümünde, Türkiye Cumhuriyeti Kanunları geçerli olup, İstanbul Mahkemeleri ve İcra Daireleri yetkilidir."
-                            )
-                            
-                            termSection(
-                                number: "10.",
-                                title: "İLETİŞİM",
-                                content: """
-                                Uygulama ile ilgili destek, öneri ve şikayetleriniz için:
-                                
-                                Şirket Ünvanı: PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ
-                                E-posta: info@cryptohighway.app
-                                Adres: HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO: 53 KÜÇÜKÇEKMECE / İSTANBUL
-                                """
-                            )
-                        }
-                        
                         // Alt boşluk (Padding bottom)
                         Spacer()
                             .frame(height: normalize(40))
-                        
+
                     }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.top, normalize(24))
@@ -146,28 +81,195 @@ struct TermsOfUseSheet: View {
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
     }
-    
+
     // MARK: - Helper View Builder
-    // Tekrar eden kodları önlemek için yardımcı fonksiyon
     func termSection(number: String, title: String, content: String) -> some View {
         VStack(alignment: .leading, spacing: normalize(8)) {
             HStack(alignment: .top, spacing: normalizeWidth(8)) {
                 Text(number)
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                
+
                 Text(title)
                     .font(.inter(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
-            
+
             Text(content)
                 .font(.inter(normalize(14), weight: .regular))
-                .foregroundStyle(.colorTextMutedDark2) // Okunabilirlik için MutedDark2 veya TextDark tercih edilebilir
-                .lineSpacing(4) // Satır aralığı
-                .fixedSize(horizontal: false, vertical: true) // Metnin tam görünmesini sağlar
+                .foregroundStyle(.colorTextMutedDark2)
+                .lineSpacing(4)
+                .fixedSize(horizontal: false, vertical: true)
         }
         .padding(.bottom, normalize(12))
+    }
+
+    // MARK: - English content (default storefront language)
+
+    private var enSections: [TermSection] {
+        [
+            TermSection(
+                number: "1.",
+                title: "INTRODUCTION AND PARTIES",
+                content: "These Terms of Use (\"Terms\") govern the use of the CryptoHighway mobile app (\"App\" or \"Service\") developed and operated by PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Company\").\n\nBy downloading the App, creating an account, or using it, you confirm that you have read, understood, and accepted these Terms and our Privacy Policy."
+            ),
+            TermSection(
+                number: "2.",
+                title: "SERVICE DESCRIPTION AND GAME STRUCTURE",
+                content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: \"Gold\" and \"P1X\". Users can earn these units through in-game activities or acquire them via in-app purchases. These units are used for in-game mechanics and to spend on in-game items."
+            ),
+            TermSection(
+                number: "3.",
+                title: "VIRTUAL ASSETS, VIRTUAL CURRENCY AND OWNERSHIP",
+                content: """
+                A. No Real-World Monetary Value
+                All "P1X", "Gold" and wallet balances inside the app are entirely fictional, in-game virtual values. These units have NO monetary equivalent or validity in the real world.
+
+                B. Crypto Market Data Display
+                Some sections of the app may display market data for Bitcoin (BTC) or other cryptocurrencies fetched from public APIs (e.g. CoinGecko). This data is for simulation and visual purposes only. The user acknowledges that this display does not give them ownership of any real Bitcoin or cryptocurrency, that the Company holds no real cryptocurrency on the user's behalf, and that no real trading occurs inside the app.
+
+                C. No Cash-Out
+                None of the Virtual Currency or Virtual Items earned or purchased inside the app can be converted into real money, real cryptocurrency, or any security. They cannot be transferred outside the app, refunded, or sold.
+
+                D. License Right
+                In-app purchases made by the user with real money grant the user only a limited, revocable, non-transferable license to use the relevant virtual content within the App. Ownership rights remain with the Company at all times.
+                """
+            ),
+            TermSection(
+                number: "4.",
+                title: "GAME MECHANICS AND VIRTUAL ECONOMY",
+                content: "This app is a fully virtual gameplay experience. In-game currencies (P1X, Gold) and items hold no real-world value. In-game buy-and-sell mechanics are entirely part of the gameplay experience and are unrelated to real financial transactions."
+            ),
+            TermSection(
+                number: "5.",
+                title: "USER ACCOUNT AND PROHIBITED ACTIVITIES",
+                content: """
+                A. Account Security
+                The user is solely responsible for the security of their account information and for all transactions made through their account.
+
+                B. Prohibited Actions
+                Detection of the following actions may result in permanent account closure:
+                • Using app exploits, cheats, bots, or automation to gain unfair advantages.
+                • Attempting to sell in-app virtual units (Gold/P1X) to third parties for real money (Real World Trading).
+                • Manipulating the system to alter simulation data.
+                """
+            ),
+            TermSection(
+                number: "6.",
+                title: "WARRANTY DISCLAIMER AND LIABILITY LIMIT",
+                content: "The app is provided \"as-is\". The Company does not warrant flawlessness regarding technical errors, server outages, or data losses (including virtual balance errors). To the extent permitted by law, the Company is not liable for any damages arising from the loss of in-game virtual assets."
+            ),
+            TermSection(
+                number: "7.",
+                title: "IN-APP PURCHASES AND REFUNDS",
+                content: "In-app purchases are made through Apple App Store and Google Play Store payment systems. Refund requests are subject to the refund policy of the relevant store. The Company does not issue direct cash refunds at its own initiative."
+            ),
+            TermSection(
+                number: "8.",
+                title: "CHANGES AND TERMINATION",
+                content: "The Company reserves the right to update these Terms at any time. If the user violates these Terms, the Company has the right to suspend or delete the user's account and seize their virtual assets without prior notice."
+            ),
+            TermSection(
+                number: "9.",
+                title: "GOVERNING JURISDICTION",
+                content: "In the resolution of any disputes arising from these Terms, the laws of the Republic of Türkiye apply, and the courts and execution offices of Istanbul are competent."
+            ),
+            TermSection(
+                number: "10.",
+                title: "CONTACT",
+                content: """
+                For app-related support, suggestions, and complaints:
+
+                Company: PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ
+                Email: support@cryptohighway.app
+                Address: HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO: 53 KÜÇÜKÇEKMECE / İSTANBUL
+                """
+            )
+        ]
+    }
+
+    // MARK: - Turkish content (preserved verbatim)
+
+    private var trSections: [TermSection] {
+        [
+            TermSection(
+                number: "1.",
+                title: "GİRİŞ VE TARAFLAR",
+                content: "Bu Kullanım Şartları ve Koşulları (\"Şartlar\"), PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (\"Şirket\") tarafından geliştirilen ve işletilen CryptoHighway mobil uygulamasının (\"Uygulama\" veya \"Hizmet\") kullanımını düzenler.\n\nUygulamayı indirerek, hesap oluşturarak veya kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz."
+            ),
+            TermSection(
+                number: "2.",
+                title: "HİZMETİN TANIMI VE OYUN YAPISI",
+                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
+            ),
+            TermSection(
+                number: "3.",
+                title: "SANAL VARLIKLAR, SANAL PARA VE MÜLKİYET",
+                content: """
+                A. Gerçek Parasal Değeri Yoktur
+                Uygulama içindeki "P1X", "Gold" ve cüzdan bakiyesinde gösterilen tüm birimler tamamen kurgusal, oyun içi sanal değerlerdir. Bu birimlerin gerçek dünyada bir nakdi karşılığı veya herhangi bir geçerliliği YOKTUR.
+
+                B. Kripto Piyasa Verisi Gösterimi
+                Uygulamanın bazı bölümlerinde Bitcoin (BTC) veya diğer kripto para birimlerine ait kamuya açık API'lerden alınan piyasa verileri (CoinGecko gibi) gösterilebilir. Bu veriler yalnızca simülasyon ve görsel amaçlıdır. Kullanıcı, bu gösterimin kendisine gerçek bir Bitcoin veya kripto para mülkiyeti kazandırmadığını, Şirket'in kullanıcı adına herhangi bir gerçek kripto para saklamadığını ve Uygulama içinde gerçek bir trade işlemi yapılmadığını kabul eder.
+
+                C. Nakde Çevrilemez (No Cash-Out)
+                Uygulama içerisinde kazanılan veya satın alınan hiçbir Sanal Para veya Sanal Eşya; gerçek paraya, gerçek kripto paraya veya herhangi bir menkul kıymete dönüştürülemez. Uygulama dışına transfer edilemez, iade edilemez ve satılamaz.
+
+                D. Lisans Hakkı
+                Kullanıcının gerçek parayla yaptığı uygulama içi satın alımlar, kullanıcıya yalnızca ilgili sanal içerikleri Uygulama dahilinde kullanması için sınırlı, geri alınabilir ve devredilemez bir lisans hakkı sağlar. Mülkiyet hakları daima Şirket'e aittir.
+                """
+            ),
+            TermSection(
+                number: "4.",
+                title: "OYUN MEKANİKLERİ VE SANAL EKONOMİ",
+                content: "Bu uygulama tamamen sanal bir oyun deneyimidir. Oyun içi para birimleri (P1X, Gold) ve item'lar gerçek dünyada herhangi bir değer taşımaz. Oyun içi alım-satım mekanikleri tamamen oyun deneyiminin bir parçasıdır ve gerçek finansal işlemlerle ilişkisi yoktur."
+            ),
+            TermSection(
+                number: "5.",
+                title: "KULLANICI HESABI VE YASAKLI FAALİYETLER",
+                content: """
+                A. Hesap Güvenliği
+                Kullanıcı, hesap bilgilerinin güvenliğinden ve hesabı üzerinden gerçekleşen tüm işlemlerden bizzat sorumludur.
+
+                B. Yasaklı Eylemler
+                Aşağıdaki eylemlerin tespiti halinde hesap kalıcı olarak kapatılabilir:
+                • Uygulama açıkları, hile (cheat), bot veya otomasyon yazılımları kullanarak haksız kazanç sağlamak.
+                • Uygulama içi sanal birimleri (Gold/P1X) gerçek para karşılığında üçüncü şahıslara satmaya çalışmak (Real World Trading).
+                • Sistemi manipüle ederek simülasyon verilerini değiştirmeye çalışmak.
+                """
+            ),
+            TermSection(
+                number: "6.",
+                title: "GARANTİDEN FERAGAT VE SORUMLULUK SINIRI",
+                content: "Uygulama \"olduğu gibi\" sunulmaktadır. Şirket; teknik hatalar, sunucu kesintileri veya veri kayıpları (sanal bakiye hataları dahil) konusunda kusursuzluk garantisi vermez. Hukukun izin verdiği ölçüde Şirket, oyun içi sanal varlıkların kaybından doğabilecek hiçbir zarardan sorumlu tutulamaz."
+            ),
+            TermSection(
+                number: "7.",
+                title: "UYGULAMA İÇİ SATIN ALIMLAR VE İADELER",
+                content: "Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz."
+            ),
+            TermSection(
+                number: "8.",
+                title: "DEĞİŞİKLİKLER VE FESİH",
+                content: "Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket önceden bildirimde bulunmaksızın kullanıcının hesabını askıya alma, silme ve sanal varlıklarına el koyma hakkına sahiptir."
+            ),
+            TermSection(
+                number: "9.",
+                title: "YETKİLİ MAHKEME",
+                content: "Bu Şartlardan doğabilecek her türlü ihtilafın çözümünde, Türkiye Cumhuriyeti Kanunları geçerli olup, İstanbul Mahkemeleri ve İcra Daireleri yetkilidir."
+            ),
+            TermSection(
+                number: "10.",
+                title: "İLETİŞİM",
+                content: """
+                Uygulama ile ilgili destek, öneri ve şikayetleriniz için:
+
+                Şirket Ünvanı: PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ
+                E-posta: support@cryptohighway.app
+                Adres: HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO: 53 KÜÇÜKÇEKMECE / İSTANBUL
+                """
+            )
+        ]
     }
 }
 

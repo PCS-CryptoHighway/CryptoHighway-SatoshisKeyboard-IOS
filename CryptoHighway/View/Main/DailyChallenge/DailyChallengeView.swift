@@ -1,0 +1,466 @@
+//
+//  DailyChallengeView.swift
+//  CryptoHighway
+//
+//  Plan §16.3 — Daily LFA Challenge dedicated page.
+//
+//  Each UTC day a different modifier rotates through the LFA
+//  experience. Reachable from Side-Navigator → Daily → Daily-Challenge.
+//
+//  Phase 1 (this commit): READ-ONLY. Shows today's modifier, countdown
+//  to next reset, and a "Play Today's Challenge" CTA → navigates to
+//  the LFA Play screen. Completion tracking + reward grant comes in
+//  Phase 2 (post-launch).
+//
+
+import SwiftUI
+
+struct DailyChallengeView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @StateObject private var vm = DailyChallengeViewModel()
+
+    @State private var countdownTick: String = ""
+    private let countdownTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                ScrollView(showsIndicators: false) {
+                    ZStack(alignment: .top) {
+                        // Sci-fi starfield backdrop behind the hero
+                        StarfieldBackdrop(
+                            starCount: 70,
+                            height: normalizeHeight(220),
+                            accent: Color(hex: "F59E0B"),
+                        )
+
+                        VStack(spacing: normalizeHeight(20)) {
+                            heroSection
+                                .padding(.top, normalizeHeight(8))
+                            if let challenge = vm.challenge {
+                                modifierCard(challenge.modifier)
+                                progressCard
+                                countdownCard
+                                rulesCard
+                                playButton
+                            } else if vm.isLoading {
+                                ProgressView().tint(.brand)
+                                    .padding(.top, normalizeHeight(40))
+                            } else if let error = vm.errorMessage {
+                                errorCard(error)
+                            }
+                            Spacer().frame(height: normalizeHeight(40))
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(16))
+                    }
+                }
+            }
+        }
+        .onAppear {
+            vm.fetchToday()
+            vm.fetchStatus()
+            countdownTick = vm.resetCountdown ?? "—"
+            // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
+            router.pageTitle = "Daily Challenge"
+        }
+        .onReceive(countdownTimer) { _ in
+            countdownTick = vm.resetCountdown ?? "—"
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
+            vm.fetchStatus()
+        }
+        .navigationTitle("Daily Challenge")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    // MARK: - Hero — Sci-fi mission briefing aesthetic
+
+    private var heroSection: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            // Plan §58 sade rewrite — 5 katman (3 ring + 8 rotating ticks +
+            // satellite dot + sustained 12s rotation) → 2 katman (single
+            // hairline ring + central glyph). Pixel-art space-age, sustained
+            // animation 0. iPhone Air 120fps korumalı.
+            ZStack {
+                // Single hairline ring — pixel-art sharp 1px amber stroke
+                Circle()
+                    .stroke(Color(hex: "F59E0B").opacity(0.45), lineWidth: 1)
+                    .frame(width: normalize(110), height: normalize(110))
+
+                // Inner radial glow — subtle, opacity azaltıldı 0.45 → 0.30
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color(hex: "F59E0B").opacity(0.30), .clear],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: normalize(45),
+                        )
+                    )
+                    .frame(width: normalize(90), height: normalize(90))
+
+                // Central glyph
+                Image(systemName: "calendar.badge.clock")
+                    .font(.system(size: normalize(40), weight: .light))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                            startPoint: .top,
+                            endPoint: .bottom,
+                        )
+                    )
+                    .shadow(color: Color(hex: "F59E0B").opacity(0.6), radius: 8)
+            }
+            .frame(height: normalize(120))
+
+            // HUD-style header
+            Text("◇  DAILY OPERATION  ◇")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(Color(hex: "F59E0B"))
+                .tracking(3)
+
+            Text("Today's Modifier")
+                .font(.dmSans(normalize(22), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Text("Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+        }
+        .padding(.top, normalizeHeight(8))
+    }
+
+    // MARK: - Modifier Card (HoloFrame wrapped)
+
+    private func modifierCard(_ modifier: DailyChallengeModifier) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            HStack(spacing: normalizeWidth(10)) {
+                ZStack {
+                    Circle()
+                        .stroke(Color(hex: "F59E0B").opacity(0.4), lineWidth: 1)
+                        .frame(width: normalize(40), height: normalize(40))
+                    Image(systemName: iconForModifier(modifier.id))
+                        .font(.system(size: normalize(18), weight: .bold))
+                        .foregroundStyle(Color(hex: "F59E0B"))
+                }
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("MODIFIER")
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "F59E0B").opacity(0.7))
+                        .tracking(2)
+                    Text(modifier.title)
+                        .font(.dmSans(normalize(20), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                }
+                Spacer()
+                Text("+\(Int(modifier.bonusMultiplier * 100))%")
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "FFD700"))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.vertical, normalizeHeight(4))
+                    .background(
+                        Capsule()
+                            .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
+                            .background(Capsule().fill(Color(hex: "FFD700").opacity(0.1)))
+                    )
+            }
+
+            Text(modifier.description)
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: 6) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(11), weight: .bold))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                Text("TARGET CHAIN")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .tracking(1.5)
+                Text("\(modifier.targetScore)")
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+            }
+            .padding(.top, normalizeHeight(2))
+        }
+        .padding(normalize(14))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .holoFrame(accent: .orange, label: "OP-\(modifier.id.prefix(4))")
+    }
+
+    // MARK: - Progress + Claim Card (Phase 2)
+    //
+    // Backend `/daily-challenge/status` döner: currentChain, targetChain,
+    // hasMet, claimed, rewardP1x. UI 3 farklı state gösterir:
+    //   - threshold not met → progress bar + "X / Y chains" hint
+    //   - met but not claimed → big "CLAIM REWARD" button
+    //   - claimed → "Reward claimed today" success state
+
+    private var progressCard: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(14), weight: .bold))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                Text("◇  YOUR PROGRESS")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .tracking(2)
+                Spacer()
+                if let s = vm.status {
+                    Text("\(s.currentChain) / \(s.targetChain)")
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                }
+            }
+
+            // Progress bar — GeometryReader inner-only ZStack (Streak'te
+            // §39 cycle-source pattern'inin proactive uygulaması). Parent
+            // animation/onChange zincirinden izole.
+            if let s = vm.status {
+                let fraction = progressFraction(s)
+                ZStack(alignment: .leading) {
+                    Capsule()
+                        .fill(Color.white.opacity(0.06))
+                        .frame(height: normalize(8))
+
+                    GeometryReader { geo in
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: s.hasMet
+                                        ? [Color(hex: "FFD700"), Color(hex: "F97316")]
+                                        : [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                                    startPoint: .leading,
+                                    endPoint: .trailing,
+                                )
+                            )
+                            .frame(width: max(2, geo.size.width * fraction), height: normalize(8))
+                    }
+                    .frame(height: normalize(8))
+                }
+
+                // State-specific footer
+                if s.claimed {
+                    claimedFooter(rewardP1x: s.rewardP1x)
+                } else if s.hasMet {
+                    claimButton(rewardP1x: s.rewardP1x)
+                } else {
+                    Text("Reach \(s.targetChain) chains today to unlock the bonus drop.")
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            } else {
+                Text("Loading progress…")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+            }
+        }
+        .padding(normalize(14))
+        .holoFrame(accent: .cyan, label: "PROGRESS")
+    }
+
+    private func progressFraction(_ s: DailyChallengeStatus) -> Double {
+        guard s.targetChain > 0 else { return 0 }
+        return min(1.0, Double(s.currentChain) / Double(s.targetChain))
+    }
+
+    private func claimButton(rewardP1x: Int) -> some View {
+        Button {
+            vm.claim()
+        } label: {
+            HStack(spacing: 8) {
+                if vm.isClaiming {
+                    ProgressView().tint(.colorBackgroundDark)
+                } else {
+                    Image(systemName: "gift.fill")
+                    Text("CLAIM \(rewardP1x) P1X")
+                        .tracking(1.5)
+                }
+            }
+            .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+            .foregroundStyle(.colorBackgroundDark)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                LinearGradient(
+                    colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                    startPoint: .leading,
+                    endPoint: .trailing,
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
+            .shadow(color: Color(hex: "FFD700").opacity(0.4), radius: 8)
+        }
+        .disabled(vm.isClaiming)
+        .padding(.top, normalizeHeight(4))
+    }
+
+    private func claimedFooter(rewardP1x: Int) -> some View {
+        HStack(spacing: 6) {
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: normalize(13), weight: .bold))
+                .foregroundStyle(Color(hex: "2DD4A8"))
+            Text("Reward claimed — +\(rewardP1x) P1X added")
+                .font(.inter(normalize(12), weight: .bold))
+                .foregroundStyle(Color(hex: "2DD4A8"))
+            Spacer()
+        }
+        .padding(.top, normalizeHeight(4))
+    }
+
+    // MARK: - Countdown Card (HoloFrame wrapped)
+
+    private var countdownCard: some View {
+        HStack(spacing: normalizeWidth(14)) {
+            ZStack {
+                Circle()
+                    .stroke(Color(hex: "60A5FA").opacity(0.4), lineWidth: 1)
+                    .frame(width: normalize(36), height: normalize(36))
+                Image(systemName: "timer")
+                    .font(.system(size: normalize(16), weight: .bold))
+                    .foregroundStyle(Color(hex: "60A5FA"))
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("◇ NEXT ROTATION")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "60A5FA").opacity(0.8))
+                    .tracking(2)
+                Text(countdownTick)
+                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("UTC")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .tracking(1)
+                Text("00:00")
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+            }
+        }
+        .padding(normalize(14))
+        .holoFrame(accent: .cyan, label: "TIMER")
+    }
+
+    // MARK: - Rules
+
+    private var rulesCard: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            Text("◇  PROTOCOL")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(Color(hex: "2DD4A8"))
+                .tracking(2)
+            ruleRow(icon: "globe", text: "Same modifier worldwide each UTC day.")
+            ruleRow(icon: "scope", text: "Play LFA — your normal session counts.")
+            ruleRow(icon: "trophy.fill", text: "Hit the target chain to unlock the bonus drop multiplier.")
+            ruleRow(icon: "arrow.clockwise", text: "Resets at UTC midnight — fresh modifier rolls in.")
+        }
+        .padding(normalize(14))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .holoFrame(accent: .cyan, label: "RULES")
+    }
+
+    private func ruleRow(icon: String, text: String) -> some View {
+        HStack(spacing: normalizeWidth(10)) {
+            Image(systemName: icon)
+                .font(.system(size: normalize(13), weight: .semibold))
+                .foregroundStyle(Color(hex: "2DD4A8"))
+                .frame(width: normalize(20))
+            Text(text)
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.75))
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: - Play Button
+
+    private var playButton: some View {
+        Button {
+            // Plan §44 — BottomTab.lfa tab bar'dan kaldırıldı (showLfaTab=false).
+            // Eski `selectedBottomTab = .lfa` defunct'tu. LFAPlayView push
+            // destination olarak kayıtlı; `router.pushLFA()` ile gameplay
+            // sayfasına direct navigate.
+            router.pushLFA()
+        } label: {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "play.fill")
+                Text("Play Today's Challenge")
+                    .tracking(1)
+            }
+            .font(.inter(normalize(15), weight: .black))
+            .foregroundStyle(.colorBackgroundDark)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(14))
+            .background(
+                LinearGradient(
+                    colors: [Color(hex: "F59E0B"), Color(hex: "FFD700")],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            .shadow(color: Color(hex: "F59E0B").opacity(0.3), radius: 12, y: 2)
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+
+    // MARK: - Error
+
+    private func errorCard(_ msg: String) -> some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: normalize(28)))
+                .foregroundStyle(.colorError)
+            Text("Couldn't load today's challenge")
+                .font(.inter(normalize(14), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Text(msg)
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .multilineTextAlignment(.center)
+            Button {
+                vm.fetchToday()
+            } label: {
+                Text("Retry")
+                    .font(.inter(normalize(13), weight: .bold))
+                    .foregroundStyle(.brand)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.vertical, normalizeHeight(8))
+                    .background(Capsule().stroke(.brand, lineWidth: 1))
+            }
+        }
+        .padding(.top, normalizeHeight(40))
+    }
+
+    // MARK: - Modifier Icon Map
+
+    private func iconForModifier(_ id: String) -> String {
+        switch id {
+        case "FIRE_ONLY":     return "flame.fill"
+        case "NO_DASH":       return "hand.tap.fill"
+        case "BOSS_RUSH":     return "scope"
+        case "DOUBLE_SPEED":  return "bolt.fill"
+        case "TIMED_FRENZY":  return "stopwatch.fill"
+        case "PRECISION":     return "target"
+        case "STREAK_DAY":    return "calendar.badge.checkmark"
+        default:              return "sparkles"
+        }
+    }
+}

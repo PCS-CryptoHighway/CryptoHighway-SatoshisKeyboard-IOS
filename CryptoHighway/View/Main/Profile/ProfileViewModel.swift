@@ -27,6 +27,8 @@ class ProfileViewModel: ObservableObject {
     @Published var showcaseExpanded: Bool = false
     @Published var statisticsExpanded: Bool = false
     @Published var rewardsExpanded: Bool = false
+    @Published var tutorialsExpanded: Bool = false
+    @Published var achievementsExpanded: Bool = false
 
     @Published var imageSelectionNumber: Int = 0
 }

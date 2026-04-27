@@ -149,7 +149,7 @@ struct Notifications: View {
                         .padding(.top, normalizeHeight(12))
                 } else if userVM.notificationsItems.isEmpty {
                     Spacer()
-                    VStack {
+                    VStack(spacing: normalizeHeight(10)) {
                         Image("notification-fill")
                             .resizable()
                             .renderingMode(.template)
@@ -161,34 +161,43 @@ struct Notifications: View {
                             .padding(normalize(12))
                             .background(
                                 Circle()
-                                    .foregroundStyle(
-                                        .brand.opacity(0.2)
-                                    )
+                                    .foregroundStyle(.brand.opacity(0.2))
                             )
 
-                        Text("You Have No Notifications Yet")
+                        Text("No notifications yet")
                             .font(.inter(normalize(17), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
-                            .padding(.top, normalizeHeight(24))
+                            .padding(.top, normalizeHeight(14))
 
                         Text(
-                            "You will see notifications here when they are any"
+                            "Streak reminders, leaderboard wins, and system updates will appear here."
                         )
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
-                        .padding(.top, normalizeHeight(1))
-                        .padding(.bottom, normalizeHeight(24))
-                        .overlay(
-                            alignment: .bottom,
-                            content: {
-                                Rectangle()
-                                    .frame(height: 1)
-                                    .foregroundStyle(
-                                        .colorTextDark.opacity(0.1)
-                                    )
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, normalizeWidth(28))
+
+                        Button {
+                            hapticFeedback()
+                            router.pushNotificationsSettings()
+                        } label: {
+                            HStack(spacing: 6) {
+                                Image(systemName: "gear")
+                                Text("Notification preferences")
                             }
-                        )
+                            .font(.inter(normalize(12), weight: .bold))
+                            .foregroundStyle(.brand)
+                            .padding(.horizontal, normalizeWidth(14))
+                            .padding(.vertical, normalizeHeight(9))
+                            .background(
+                                Capsule().fill(.brand.opacity(0.12))
+                            )
+                        }
+                        .padding(.top, normalizeHeight(8))
                     }
+                    .padding(.bottom, normalizeHeight(24))
+                    Spacer()
                 } else {
                     ScrollView(showsIndicators: false) {
                         LazyVStack(spacing: normalizeHeight(8)) {
@@ -230,10 +239,33 @@ struct Notifications: View {
                 userVM.getUnreadNotificationCount()
             }
         }
+        .pageTitle("Notifications")
     }
 
     private func handleNotificationTap(_ item: NotificationsData) {
+        // Mark as read locally + backend.
         userVM.readNotification(id: item.id)
+
+        // Deep-link based on topic. Plan §29 retention loop:
+        // tap → land on the relevant surface so the notification is
+        // actionable, not just informational.
+        let topic = item.topic.uppercased()
+        switch topic {
+        case "MARKETPLACE":
+            router.selectedBottomTab = .main
+            router.activeTab = .main
+        case "TRADE":
+            router.pushHistoryView()
+        case "SOCIAL":
+            // Friends/social activity — open profile hub.
+            router.pushProfile(context: .terminal)
+        case "SYSTEM", "MARKETING":
+            // Keep user where they are — system messages typically
+            // don't have a single deep target.
+            break
+        default:
+            break
+        }
     }
 }
 

@@ -1,0 +1,239 @@
+//
+//  AchievementCelebrationOverlay.swift
+//  CryptoHighway
+//
+//  Fires globally when user crosses an achievement threshold for the
+//  FIRST time. Sci-fi badge unlock animation + SFX + haptic.
+//
+//  Pattern (memory project_reader_keyboard_loading.md): scoped
+//  observer host mounted in MainTabView; only fires on @Published
+//  state change, no per-tap re-render risk.
+//
+
+import SwiftUI
+
+extension Notification.Name {
+    static let achievementUnlocked = Notification.Name("achievementUnlocked")
+}
+
+struct AchievementUnlockPayload {
+    let id: String
+    let title: String
+    let description: String
+    let categoryColor: String
+    let icon: String
+    /// Optional HUD header above title — default "◇  ACHIEVEMENT UNLOCKED  ◇".
+    /// Daily Challenge claim, Streak milestones gibi farklı kategoriler aynı
+    /// overlay infra'sını reuse ediyor; sadece header label değişir.
+    let headerLabel: String
+
+    init(
+        id: String,
+        title: String,
+        description: String,
+        categoryColor: String,
+        icon: String,
+        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
+    ) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.categoryColor = categoryColor
+        self.icon = icon
+        self.headerLabel = headerLabel
+    }
+}
+
+// MARK: - Host
+
+struct AchievementCelebrationHost: View {
+    @State private var current: AchievementUnlockPayload? = nil
+    @State private var dismissTask: Task<Void, Never>? = nil
+
+    var body: some View {
+        ZStack {
+            if let payload = current {
+                AchievementCelebrationOverlay(payload: payload) {
+                    dismissCurrent()
+                }
+                .transition(.opacity.combined(with: .scale(scale: 0.92)))
+                .zIndex(999)
+            }
+        }
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: current?.id)
+        .onReceive(NotificationCenter.default.publisher(for: .achievementUnlocked)) { note in
+            guard let payload = note.object as? AchievementUnlockPayload else { return }
+            present(payload)
+        }
+    }
+
+    private func present(_ payload: AchievementUnlockPayload) {
+        current = payload
+        SFXManager.shared.play(.rare, haptic: .successPop)
+        dismissTask?.cancel()
+        dismissTask = Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            guard !Task.isCancelled else { return }
+            dismissCurrent()
+        }
+    }
+
+    private func dismissCurrent() {
+        dismissTask?.cancel()
+        dismissTask = nil
+        current = nil
+    }
+}
+
+// MARK: - Overlay
+
+private struct AchievementCelebrationOverlay: View {
+    let payload: AchievementUnlockPayload
+    let onDismiss: () -> Void
+
+    @State private var glowScale: CGFloat = 0.4
+    @State private var badgeScale: CGFloat = 0.6
+    @State private var ringRotation: Double = 0
+    @State private var showText: Bool = false
+
+    /// Plan §45 — Brand consistency: "Try Again" mantrası tüm celebration'lara
+    /// imza atar. Achievement unlock'ta milestone bir final değil, attempt
+    /// zincirinin başka bir halkası. Her overlay açılışında randomElement
+    /// seçilir — back-to-back unlock'larda farklı mantra görünür.
+    private static let tryAgainTaglines: [String] = [
+        "The chain continues.",
+        "One more attempt. Always.",
+        "Try again — even now.",
+        "Every milestone is the next chain link.",
+        "Accumulate. Continue.",
+        "Laser Focus Again.",
+    ]
+    private let selectedTagline = tryAgainTaglines.randomElement() ?? "The chain continues."
+
+    var body: some View {
+        ZStack {
+            // Dim the world behind
+            Color.black.opacity(0.55)
+                .ignoresSafeArea()
+                .onTapGesture { onDismiss() }
+
+            VStack(spacing: normalizeHeight(20)) {
+                // Badge with orbital rings + radial glow
+                ZStack {
+                    // Outer rotating ring with tick marks
+                    Circle()
+                        .stroke(Color(hex: payload.categoryColor).opacity(0.4), lineWidth: 1)
+                        .frame(width: normalize(180), height: normalize(180))
+                        .overlay(
+                            ForEach(0..<12, id: \.self) { i in
+                                Rectangle()
+                                    .fill(Color(hex: payload.categoryColor).opacity(0.7))
+                                    .frame(width: 1.5, height: 8)
+                                    .offset(y: -normalize(90))
+                                    .rotationEffect(.degrees(Double(i) * 30 + ringRotation))
+                            }
+                        )
+                        .rotationEffect(.degrees(ringRotation * 0.4))
+
+                    // Mid ring
+                    Circle()
+                        .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 0.8)
+                        .frame(width: normalize(140), height: normalize(140))
+
+                    // Radial glow
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [
+                                    Color(hex: payload.categoryColor).opacity(0.7),
+                                    Color(hex: payload.categoryColor).opacity(0.2),
+                                    .clear,
+                                ],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(80),
+                            )
+                        )
+                        .frame(width: normalize(150), height: normalize(150))
+                        .scaleEffect(glowScale)
+
+                    // Inner badge frame
+                    RoundedRectangle(cornerRadius: normalize(20))
+                        .fill(Color(hex: payload.categoryColor).opacity(0.18))
+                        .frame(width: normalize(96), height: normalize(96))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(20))
+                                .stroke(Color(hex: payload.categoryColor), lineWidth: 2)
+                        )
+                        .scaleEffect(badgeScale)
+                        .shadow(color: Color(hex: payload.categoryColor).opacity(0.6), radius: 16)
+
+                    // Central icon
+                    Image(systemName: payload.icon)
+                        .font(.system(size: normalize(42), weight: .bold))
+                        .foregroundStyle(Color(hex: payload.categoryColor))
+                        .shadow(color: Color(hex: payload.categoryColor), radius: 12)
+                        .scaleEffect(badgeScale)
+                }
+                .frame(height: normalize(200))
+
+                if showText {
+                    VStack(spacing: normalizeHeight(6)) {
+                        Text(payload.headerLabel)
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: payload.categoryColor))
+                            .tracking(3)
+                        Text(payload.title)
+                            .font(.dmSans(normalize(26), weight: .black))
+                            .foregroundStyle(.white)
+                        Text(payload.description)
+                            .font(.inter(normalize(13), weight: .medium))
+                            .foregroundStyle(.white.opacity(0.7))
+                            .multilineTextAlignment(.center)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, normalizeWidth(40))
+                    }
+                    .transition(.opacity.combined(with: .offset(y: 12)))
+                }
+
+                Spacer().frame(height: normalizeHeight(20))
+
+                Button(action: onDismiss) {
+                    Text("CONTINUE")
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color(hex: payload.categoryColor))
+                        .padding(.horizontal, normalizeWidth(28))
+                        .padding(.vertical, normalizeHeight(10))
+                        .background(
+                            Capsule()
+                                .stroke(Color(hex: payload.categoryColor).opacity(0.6), lineWidth: 1)
+                        )
+                }
+                .opacity(showText ? 1 : 0)
+
+                // Plan §45 — Brand consistency micro-tagline. Try Again
+                // mantrası her achievement unlock'ta imza atar; milestone
+                // bir final değil, attempt zincirinin başka bir halkası.
+                Text(selectedTagline)
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.35))
+                    .tracking(2)
+                    .padding(.top, normalizeHeight(8))
+                    .opacity(showText ? 1 : 0)
+            }
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
+                glowScale = 1.2
+                badgeScale = 1.0
+            }
+            withAnimation(.linear(duration: 8.0).repeatForever(autoreverses: false)) {
+                ringRotation = 360
+            }
+            withAnimation(.easeOut(duration: 0.3).delay(0.35)) {
+                showText = true
+            }
+        }
+    }
+}
