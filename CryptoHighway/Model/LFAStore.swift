@@ -168,8 +168,13 @@ class LFAStore: ObservableObject {
         openOmegatsuWindow()
     }
 
-    /// Right button → Onegetsu (+10 combo)
+    /// Right button → Onegetsu (+10 combo).
+    /// Plan §60 PASS 18 — optimistic +10 (Normal/Dash pattern ile align).
+    /// Server'ın Omegatsu fazı authoritative response'u (+100 × streakMul)
+    /// stale guard 500ms window'da accept edilir (serverCombo > localCombo).
+    /// User feedback: "tek tap atıyorum az algılıyor gibi" → görsel feedback eksikti.
     func sendOnegetsu() {
+        rawCombo = "\(localCombo + 10)"
         sendRaw(.onegetsu)
     }
 
