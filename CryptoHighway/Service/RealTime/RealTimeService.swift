@@ -309,6 +309,9 @@ public final class RealTimeService: NSObject {
     private var isConnecting: Bool = false
     private var reconnectAttempt: Int = 0
     private var isUserInitiatedClose = false
+    /// Server bizi başka bir session ile replace ettiğinde true olur.
+    /// Bu durumda close(4000) gelince reconnect tetiklenmez — intentional replacement.
+    private var isSessionReplaced = false
 
     /// İnternet bağlantısı durumu için Combine subscription
     private var networkCancellable: AnyCancellable?
@@ -449,6 +452,7 @@ public final class RealTimeService: NSObject {
             return
         }
         isConnecting = true
+        isSessionReplaced = false   // Yeni bağlantıda flag'i sıfırla
         print("🔵 WS connectInternal START - getting token...")
         statePublisher.send(.connecting)
 
@@ -659,7 +663,10 @@ public final class RealTimeService: NSObject {
                         fireStacks: p.fireStacks ?? 0
                     ))
                 } catch {
-                    // lfa:state_update decode failed
+                    print("🔴 WS lfa:state_update DECODE FAILED: \(error)")
+                    if let text = String(data: data, encoding: .utf8) {
+                        print("🔴 WS lfa:state_update raw: \(text.prefix(300))")
+                    }
                 }
 
             case "lfa:omegatsu_result":
@@ -681,12 +688,61 @@ public final class RealTimeService: NSObject {
                         isFirstChainOfDay: p.isFirstChainOfDay ?? false
                     ))
                 } catch {
-                    // lfa:omegatsu_result decode failed
+                    print("🔴 WS lfa:omegatsu_result DECODE FAILED: \(error)")
+                    if let text = String(data: data, encoding: .utf8) {
+                        print("🔴 WS lfa:omegatsu_result raw: \(text.prefix(300))")
+                    }
                 }
 
             case "lfa:action_rejected":
-                if let env = try? decoder.decode(LFAActionRejectionEnvelope.self, from: data) {
+                do {
+                    let env = try decoder.decode(LFAActionRejectionEnvelope.self, from: data)
                     lfaActionRejections.send(LFAActionRejection(reason: env.payload.reason))
+                } catch {
+                    print("🔴 WS lfa:action_rejected DECODE FAILED: \(error)")
+                    if let text = String(data: data, encoding: .utf8) {
+                        print("🔴 WS lfa:action_rejected raw: \(text.prefix(300))")
+                    }
+                }
+
+            case "sessionReplaced":
+                // Server bizi yeni bir session ile replace etti (aynı kullanıcı yeni bağlantı açtı).
+                // Bu close() intentional — reconnect loop'u tetiklememeli.
+                // isUserInitiatedClose ile aynı etkiyi yaratıyoruz ama semantik ayrı tutuyoruz.
+                print("🟡 WS sessionReplaced — suppressing reconnect")
+                self.workQueue.async { [weak self] in
+                    guard let self else { return }
+                    self.isSessionReplaced = true
+                    self.isUserInitiatedClose = true   // scheduleReconnect guard'ını tetikler
+                    self.closeInternal(
+                        code: .normalClosure,
+                        reason: "session-replaced",
+                        userInitiated: true
+                    )
+                }
+
+            case "reauthRequired":
+                // Server token'ın expire olmak üzere olduğunu bildiriyor.
+                // Yeni WS AÇMA — bu replacement loop'unu tetikler.
+                // Mevcut connection üzerinden token'ı yenile ve refreshAuth gönder.
+                print("🟡 WS reauthRequired — refreshing token inline")
+                Task { [weak self] in
+                    guard let self else { return }
+                    do {
+                        let freshToken = try await self.tokenProvider()
+                        struct RefreshAuthMsg: Encodable {
+                            let type: String = "refreshAuth"
+                            let payload: Payload
+                            struct Payload: Encodable { let token: String }
+                        }
+                        self.workQueue.async { [weak self] in
+                            guard let self else { return }
+                            self.sendJSON(RefreshAuthMsg(payload: .init(token: freshToken)))
+                            print("🟢 WS refreshAuth sent inline")
+                        }
+                    } catch {
+                        print("🔴 WS reauthRequired token refresh failed: \(error)")
+                    }
                 }
 
             case "market:price_update":
@@ -887,6 +943,12 @@ extension RealTimeService: URLSessionWebSocketDelegate {
         stopPing()
         receiveTask?.cancel()
         if isUserInitiatedClose {
+            statePublisher.send(.disconnected)
+        } else if isSessionReplaced {
+            // Server bizi intentionally replace etti — reconnect istemiyoruz.
+            // Flag'i sıfırla ki bir sonraki manual connect() normal çalışsın.
+            isSessionReplaced = false
+            isUserInitiatedClose = false
             statePublisher.send(.disconnected)
         } else {
             statePublisher.send(.failed("closed: \(closeCode.rawValue) \(r)"))
