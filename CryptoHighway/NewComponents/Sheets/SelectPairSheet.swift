@@ -10,19 +10,35 @@ import SwiftUI
 
 struct SelectPairSheet: View {
     @EnvironmentObject var marketPlaceVM: MarketPlaceViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    
+    var isBuyMode: Bool = true
     var onSelect: (PairData) -> Void
+    
     @State private var selectedTab: Int = 0
     @State private var searchText: String = ""
-    private let tabs = ["All", "USD", "ITEM"]
+    private let tabs = ["Owned", "All", "USD", "ITEM"]
+    
+    init(isBuyMode: Bool = true, onSelect: @escaping (PairData) -> Void) {
+        self.isBuyMode = isBuyMode
+        self.onSelect = onSelect
+        // Buy -> All (index 1), Sell -> Owned (index 0)
+        self._selectedTab = State(initialValue: isBuyMode ? 1 : 0)
+    }
 
     var filteredPairs: [PairData] {
         let tabFilteredList: [PairData]
         switch selectedTab {
+        case 0:
+            let ownedBaseItemIds = Set(userVM.userItems.filter { $0.availableQuantity > 0 }.map { $0.itemId })
+            tabFilteredList = marketPlaceVM.pairs.filter { ownedBaseItemIds.contains($0.baseItemId) }
         case 1:
+            tabFilteredList = marketPlaceVM.pairs
+        case 2:
             tabFilteredList = marketPlaceVM.pairs.filter {
                 $0.quoteAsset.contains("USD")
             }
-        case 2:
+        case 3:
             tabFilteredList = marketPlaceVM.pairs.filter {
                 $0.quoteAsset.contains("ITEM")
             }
@@ -76,6 +92,7 @@ struct SelectPairSheet: View {
                         LazyVStack(spacing: normalizeHeight(16)) {
                             ForEach(filteredPairs) { pair in
                                 Button {
+                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                                     onSelect(pair)
                                 } label: {
                                     PairRowItem(pair: pair)

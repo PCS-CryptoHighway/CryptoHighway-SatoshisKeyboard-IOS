@@ -90,7 +90,7 @@ struct TerminalItemView: View {
     private func applySheetListeners<V: View>(to view: V) -> some View {
         view
             .sheet(isPresented: $vm.showSelectPairSheet) {
-                SelectPairSheet { pair in handlePairSelection(pair) }
+                SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in handlePairSelection(pair) }
             }
             .sheet(isPresented: $vm.showSuccessSheet) {
                 statusSheet(

@@ -14,7 +14,13 @@ struct NewActionButton: View {
     var action: () -> Void = {}
 
     var body: some View {
-        Button(action: { if !isLoading { action() } }) {
+        Button(action: { 
+            if !isLoading { 
+                let generator = UIImpactFeedbackGenerator(style: .medium)
+                generator.impactOccurred()
+                action() 
+            } 
+        }) {
             ZStack {
                 if isLoading {
                     ProgressView()
