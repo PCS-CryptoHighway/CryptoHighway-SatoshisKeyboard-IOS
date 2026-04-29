@@ -194,15 +194,22 @@ class LFAStore: ObservableObject {
 
     /// Tap during Omegatsu overlay → Normal action (+1 APS, +10 combo phase'de).
     /// Spec NOTE: phase'de sadece Normal/Dash atılabilir (Onegetsu yasak).
+    ///
+    /// Plan §60 PASS 30 — Optimistic +10 combo (phase amplification yansıtır).
+    /// Server-authoritative state_update gelirse override eder; gelmezse user
+    /// gerçek tap sayısını görmeye devam eder (state_update reliability fail-safe).
+    /// Tap loss visual mitigation.
     func recordOmegatsuTap() {
+        rawCombo = "\(localCombo + 10)"
         sendRaw(.normal)
         slashTrigger += 1
     }
 
     /// Swipe during Omegatsu overlay → Dash action (+3 APS, +30 combo phase'de).
     /// Plan §60 PASS 28 — multi-touch overlay support için Dash detection.
-    /// Spec der phase'de Dash da kullanılabilir; ham input adaleti için ayrı action.
+    /// Plan §60 PASS 30 — Optimistic +30 combo (phase Dash amplification).
     func recordOmegatsuSwipe() {
+        rawCombo = "\(localCombo + 30)"
         sendRaw(.dash)
         slashTrigger += 1
     }
