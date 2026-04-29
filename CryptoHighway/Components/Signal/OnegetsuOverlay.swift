@@ -73,11 +73,22 @@ struct OnegetsuOverlay: View {
                         .offset(x: p.x, y: p.y)
                         .position(center)
                 }
+
+                // Plan §60 PASS 28 — Multi-touch surface (4 simultaneous fingers).
+                // Eski `.onTapGesture` SwiftUI single-touch'tu — 4 parmakla atan
+                // user'ın 3 tap'i kayıp oluyordu (boss phase score eksik). Şimdi:
+                //   tap → recordOmegatsuTap (Normal +1 APS)
+                //   swipe → recordOmegatsuSwipe (Dash +3 APS)
+                // Cytus II / Phigros pattern'i — biological input adaleti garantili.
+                MultiTouchTapView(
+                    maxTouches: 4,
+                    swipeThresholdPt: 30,
+                    onTap: { handleTap() },
+                    onSwipe: { handleSwipe() }
+                )
             }
         }
         .background(Color.clear)
-        .contentShape(Rectangle())
-        .onTapGesture { handleTap() }
         .onAppear { startAnimation() }
     }
 
@@ -112,7 +123,7 @@ struct OnegetsuOverlay: View {
         }
     }
 
-    // MARK: - Tap Pulse
+    // MARK: - Tap / Swipe Handlers (Plan §60 PASS 28 multi-touch)
 
     private func handleTap() {
         store.recordOmegatsuTap()
@@ -127,6 +138,23 @@ struct OnegetsuOverlay: View {
         }
 
         // Small tap dust burst
+        spawnTapDust()
+    }
+
+    /// Plan §60 PASS 28 — phase'de swipe Dash action olarak gönderilir.
+    /// User'ın "biyolojik APS adaleti" niyeti: tap +1 APS, swipe +3 APS.
+    private func handleSwipe() {
+        store.recordOmegatsuSwipe()
+        heavyFeedback.impactOccurred()
+
+        // Heavier intensity pulse for Dash
+        withAnimation(.easeOut(duration: 0.05)) {
+            pulseIntensity = 1.0
+        }
+        withAnimation(.easeIn(duration: 0.25).delay(0.05)) {
+            pulseIntensity = 0.0
+        }
+
         spawnTapDust()
     }
 

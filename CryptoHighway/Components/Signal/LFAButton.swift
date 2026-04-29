@@ -161,6 +161,7 @@ struct LFAButton: View {
                 }
             }
             .buttonStyle(LFAPressStyle())
+            .allowsHitTesting(false)
 
             HStack {
                 // LEFT — Ultimate. Glow halo + image scale YALNIZ canUltimate
@@ -206,6 +207,7 @@ struct LFAButton: View {
                 .buttonStyle(LFAPressStyle())
                 .disabled(!lfaStore.canUltimate)
                 .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
+                .allowsHitTesting(false)
 
                 Spacer()
 
@@ -247,11 +249,70 @@ struct LFAButton: View {
                 }
                 .buttonStyle(LFAPressStyle())
                 .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
+                .allowsHitTesting(false)
             }
             .padding(.horizontal, normalizeWidth(11))
+
+            // Plan §60 PASS 28 — Multi-touch surface (top layer, raw input).
+            // SwiftUI Button'lar yukarıda .allowsHitTesting(false) ile pasif;
+            // tüm tap detection bu surface'ten geliyor. 4 parmak aynı anda →
+            // 4 ayrı `touchesBegan(Set<UITouch>)` callback → 4 ayrı action.
+            // Cytus II / Phigros / Arcaea pattern'i.
+            LFAMultiTouchSurface(
+                onTap: handleSurfaceTap,
+                onSwipe: handleSurfaceSwipe
+            )
         }
         .frame(width: normalizeWidth(130), height: normalizeHeight(55))
         .contentShape(Rectangle())
+    }
+
+    // MARK: - Multi-Touch Surface Handlers (Plan §60 PASS 28)
+
+    /// Surface tap → location → zone → action. Multi-touch: aynı anda 4 parmak
+    /// 4 ayrı `handleSurfaceTap` çağrısı tetikler.
+    private func handleSurfaceTap(_ location: CGPoint, _ size: CGSize) {
+        let zone = classifyTap(location, in: size)
+        switch zone {
+        case .left:
+            if lfaStore.canUltimate {
+                heavyHaptic.impactOccurred()
+                lfaStore.sendUltimate()
+            }
+        case .right:
+            if lfaStore.canOmegatsu {
+                heavyHaptic.impactOccurred()
+                lfaStore.sendOmegatsu()
+            } else {
+                haptic.impactOccurred()
+                lfaStore.sendOnegetsu()
+            }
+        case .center:
+            haptic.impactOccurred()
+            lfaStore.sendNormal()
+            triggerCenterRipple()
+        }
+    }
+
+    /// Surface swipe (>30pt movement) → Dash. Her parmağın bağımsız swipe'ı
+    /// ayrı action olarak tetiklenir (multi-touch).
+    private func handleSurfaceSwipe(_ start: CGPoint, _ delta: CGSize, _ size: CGSize) {
+        haptic.impactOccurred()
+        lfaStore.sendDash()
+    }
+
+    /// Tap location'a göre Left/Center/Right zone classification.
+    /// 130×55 frame: 0..30%=Left, 70..100%=Right, kalan=Center.
+    private func classifyTap(_ location: CGPoint, in size: CGSize) -> LFATapZone {
+        let leftBoundary = size.width * 0.30
+        let rightBoundary = size.width * 0.70
+        if location.x < leftBoundary { return .left }
+        if location.x > rightBoundary { return .right }
+        return .center
+    }
+
+    private enum LFATapZone {
+        case left, center, right
     }
 
     // MARK: - Center ripple trigger
