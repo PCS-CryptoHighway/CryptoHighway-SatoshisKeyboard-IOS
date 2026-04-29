@@ -108,7 +108,7 @@ struct PurchaseScreen: View {
             } label: {
                 HStack(spacing: 4) {
                     Image(systemName: "chevron.left")
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.system(size: normalize(16), weight: .semibold))
                     Text("Subscriptions")
                         .font(.inter(normalize(18), weight: .bold))
                 }
@@ -123,7 +123,7 @@ struct PurchaseScreen: View {
                     router.pushSettings()
                 } label: {
                     Image(systemName: "gearshape")
-                        .font(.system(size: 18))
+                        .font(.system(size: normalize(18)))
                         .foregroundStyle(.white.opacity(0.6))
                 }
 
@@ -132,7 +132,7 @@ struct PurchaseScreen: View {
                     showStoreGuide = true
                 } label: {
                     Image(systemName: "info.circle")
-                        .font(.system(size: 18))
+                        .font(.system(size: normalize(18)))
                         .foregroundStyle(.brand)
                 }
             }
@@ -166,7 +166,7 @@ struct PurchaseScreen: View {
                 }
             }
         }
-        .padding(4)
+        .padding(normalize(4))
         .background(
             Capsule().fill(.white.opacity(0.06))
         )
@@ -566,7 +566,7 @@ private struct GoldContent: View {
             VStack(alignment: .leading, spacing: 8) {
                 HStack(spacing: 6) {
                     Image(systemName: "info.circle")
-                        .font(.system(size: 14))
+                        .font(.system(size: normalize(14)))
                         .foregroundStyle(.brand)
                     Text("WHAT IS GOLD?")
                         .font(.inter(normalize(12), weight: .bold))
@@ -857,7 +857,7 @@ private struct SectionLabel: View {
     var body: some View {
         HStack(spacing: 4) {
             Text(icon)
-                .font(.system(size: 12))
+                .font(.system(size: normalize(12)))
             Text(text)
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.white.opacity(0.5))
@@ -976,7 +976,7 @@ private struct StoreGuideModal: View {
             ForEach(items, id: \.self) { item in
                 HStack(alignment: .top, spacing: 8) {
                     Text("▸")
-                        .font(.system(size: 12))
+                        .font(.system(size: normalize(12)))
                         .foregroundStyle(.brand)
                     Text(item)
                         .font(.inter(normalize(12), weight: .regular))

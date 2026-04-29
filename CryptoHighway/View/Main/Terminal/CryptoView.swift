@@ -239,15 +239,15 @@ struct CryptoView: View {
                 .sheet(isPresented: $showBarbellWarning) {
                     VStack(spacing: normalizeHeight(20)) {
                         Image(systemName: "exclamationmark.shield.fill")
-                            .font(.system(size: 48))
+                            .font(.system(size: normalize(48)))
                             .foregroundStyle(Color.orange)
 
                         Text("Barbell Strategy Required")
-                            .font(.system(size: 18, weight: .bold))
+                            .font(.system(size: normalize(18), weight: .bold))
                             .foregroundStyle(.white)
 
                         Text("Activate Barbell in Wallet to start trading.")
-                            .font(.system(size: 14))
+                            .font(.system(size: normalize(14)))
                             .foregroundStyle(.gray)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
@@ -336,7 +336,7 @@ struct CryptoView: View {
 
         return VStack(spacing: normalizeHeight(20)) {
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: 52))
+                .font(.system(size: normalize(52)))
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 

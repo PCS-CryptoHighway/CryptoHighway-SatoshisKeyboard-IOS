@@ -153,7 +153,7 @@ struct Wallet: View {
                     Spacer()
                     VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "scalemass.fill")
-                            .font(.system(size: 44))
+                            .font(.system(size: normalize(44)))
                             .foregroundStyle(Color(hex: "2DD4A8"))
 
                         Text("Barbell Strategy")
@@ -525,7 +525,7 @@ struct Wallet: View {
 
         return VStack(spacing: normalizeHeight(20)) {
             Image(systemName: "arrow.triangle.2.circlepath.circle.fill")
-                .font(.system(size: 52))
+                .font(.system(size: normalize(52)))
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 

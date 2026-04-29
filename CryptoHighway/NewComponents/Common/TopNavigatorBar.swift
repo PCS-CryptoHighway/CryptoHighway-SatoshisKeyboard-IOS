@@ -115,13 +115,14 @@ struct TopNavigatorBar: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(10))
             .frame(maxWidth: .infinity, alignment: .leading)
+            // Plan §60 PASS 32 — TopNavigator transparency.
+            // User: "sayfa isimlerinin altında saydam olmalı". Mevcut dark overlay
+            // (0A1128 opacity 0.55) opaque blok yapıyordu; kaldırıldı. UltraThinMaterial
+            // blur korunur (frosted glass), border + shadow ayrımı sürer. Scroll
+            // content metric strip'in arkasından yarı saydam akar (iOS Music app stili).
             .background(
                 RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                     .fill(.ultraThinMaterial)
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
-                            .fill(Color(hex: "0A1128").opacity(0.55))
-                    )
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                             .strokeBorder(Color(hex: "2DD4A8").opacity(0.12), lineWidth: 0.5)

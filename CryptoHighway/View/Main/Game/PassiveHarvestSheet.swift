@@ -13,7 +13,7 @@ struct PassiveHarvestSheet: View {
         VStack(spacing: normalizeHeight(20)) {
             // Header
             Image(systemName: "leaf.fill")
-                .font(.system(size: 48))
+                .font(.system(size: normalize(48)))
                 .foregroundStyle(Color(hex: "2DD4A8"))
                 .padding(.top, normalizeHeight(8))
 
