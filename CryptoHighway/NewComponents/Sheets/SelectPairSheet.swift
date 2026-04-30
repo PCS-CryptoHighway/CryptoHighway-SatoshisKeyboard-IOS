@@ -135,7 +135,7 @@ struct PairRowItem: View {
                 .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("\(pair.baseItemName)/\(pair.quoteAsset)")
+                Text("\(pair.baseItemName)/\(pair.quoteItemName ?? pair.quoteAsset)")
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.white)
                 Text("Vol: \(formatToShortNumber(pair.volume24h))")
