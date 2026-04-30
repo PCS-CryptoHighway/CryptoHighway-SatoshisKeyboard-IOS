@@ -33,7 +33,6 @@ struct TerminalCaravanView: View {
     @State private var quantity: String = "1"
     @State private var total: String = ""
     @State private var note: String = ""
-    @State private var bidAskText: String = ""
 
     @FocusState private var searchFocused: Bool
 
@@ -96,23 +95,6 @@ struct TerminalCaravanView: View {
             }
             .onChange(of: selectedSearchIndex, handleSearchChange)
             .onChange(of: selectedItem, handleItemSelection)
-            .onReceive(storeItemsVM.$buyStoreError) { error in
-                if error != nil, let lastSelectedItem = selectedItem {
-                    activeSheet = .insufficientBalance(item: lastSelectedItem)
-                }
-            }
-            .onReceive(storeItemsVM.$bidStoreError) { error in
-                if error != nil, let lastSelectedItem = selectedItem {
-                    activeSheet = .insufficientBalance(item: lastSelectedItem)
-                }
-            }
-            .onReceive(storeItemsVM.$marketBuyError) { error in
-                // Market-buy hatası — inline resultMessage StoreItemMarketBuyModal'da gösterilir,
-                // ayrıca insufficient balance sheet burada tetiklenebilir.
-                if error != nil, let lastSelectedItem = selectedItem {
-                    activeSheet = .insufficientBalance(item: lastSelectedItem)
-                }
-            }
             .scrollDismissesKeyboard(.immediately)
             .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in
                 sheetContent(for: sheetType)
@@ -209,7 +191,15 @@ struct TerminalCaravanView: View {
 
     private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {
         if let item = new {
-            activeSheet = .itemDetail(item: item)
+            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+                activeSheet = .itemDetail(item: item)
+            } else {
+                // Ignore taps on other sellers' items to comply with Apple anti-fraud.
+                // Store list is ONLY for market analysis.
+                DispatchQueue.main.async {
+                    selectedItem = nil
+                }
+            }
         }
     }
 
@@ -249,29 +239,18 @@ struct TerminalCaravanView: View {
             .presentationDragIndicator(.visible)
 
         case .itemDetail(let item):
-            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-                DeleteItemSheet(
-                    title: "Delete Listing?",
-                    description:
-                        "This will remove your listing from the market.\n You can't undo this action.",
-                    action: {
-                        storeItemsVM.deleteStoreItem(id: item.id) {
-                            activeSheet = nil
-                            storeItemsVM.loadFirstPage(forceRefresh: true)
-                            userVM.getUserItems(forceRefresh: true)
-                        }
+            DeleteItemSheet(
+                title: "Delete Listing?",
+                description:
+                    "This will remove your listing from the market.\n You can't undo this action.",
+                action: {
+                    storeItemsVM.deleteStoreItem(id: item.id) {
+                        activeSheet = nil
+                        storeItemsVM.loadFirstPage(forceRefresh: true)
+                        userVM.getUserItems(forceRefresh: true)
                     }
-                )
-            } else {
-                // Per-order tap UX (plan §28 dönüşümü):
-                // Direct buy + bid yerine info-only + market-buy quantity input.
-                // Buy aksiyonu cascading fill'e yönlenir (referenceStoreItemId ile).
-                StoreItemMarketBuyModal(item: item) {
-                    activeSheet = nil
-                    selectedItem = nil
                 }
-                .presentationDragIndicator(.visible)
-            }
+            )
 
         case .success:
             Image_TextSheet(
@@ -280,41 +259,9 @@ struct TerminalCaravanView: View {
             )
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
-
-        case .insufficientBalance(let item):
-            InsufficientBalanceSheet(
-                itemPrice: item.price,
-                yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
-                bidAskText: $bidAskText
-            ) {
-                handleBidFromBalanceSheet(for: item)
-            }
-            .presentationDragIndicator(.visible)
-            .onAppear { userVM.getUserWallet() }
-        }
-    }
-
-    private func handleBuyOrBid(for item: StoreItem) {
-        if !bidAskText.isEmpty {
-            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
-                activeSheet = nil
-                selectedItem = nil
-            }
-        } else {
-            storeItemsVM.buyStoreItem(id: item.id) {
-                activeSheet = nil
-                userVM.getUserWallet(forceRefresh: true)
-            }
-        }
-    }
-
-    private func handleBidFromBalanceSheet(for item: StoreItem) {
-        if !bidAskText.isEmpty {
-            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
-                activeSheet = nil
-            }
-        } else {
-            // Add Funds logic
+            
+        case .insufficientBalance:
+            EmptyView()
         }
     }
 }

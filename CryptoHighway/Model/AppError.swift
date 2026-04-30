@@ -66,22 +66,28 @@ struct AppError: Error, Equatable, Identifiable {
     let code: AppErrorCode
     /// i18n key (e.g., "errors.auth.emailAlreadyInUse")
     let key: String
+    /// Dynamic message from backend
+    let dynamicMessage: String?
     /// Original error for debugging
     let original: Error?
 
-    init(code: AppErrorCode, key: String, original: Error? = nil) {
+    init(code: AppErrorCode, key: String, dynamicMessage: String? = nil, original: Error? = nil) {
         self.code = code
         self.key = key
+        self.dynamicMessage = dynamicMessage
         self.original = original
     }
 
     /// Localized message from key
     var localizedMessage: String {
+        if let dynamicMessage = dynamicMessage, !dynamicMessage.isEmpty {
+            return dynamicMessage
+        }
         return NSLocalizedString(key, comment: "")
     }
 
     static func == (lhs: AppError, rhs: AppError) -> Bool {
-        return lhs.code == rhs.code && lhs.key == rhs.key
+        return lhs.code == rhs.code && lhs.key == rhs.key && lhs.dynamicMessage == rhs.dynamicMessage
     }
 }
 

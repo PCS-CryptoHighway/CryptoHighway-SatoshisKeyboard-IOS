@@ -103,6 +103,16 @@ struct CreateAccount: View {
                 })
                 .padding(.horizontal, normalizeWidth(20))
             }
+            .alert(isPresented: Binding<Bool>(
+                get: { authVM.errorMessage != nil },
+                set: { if !$0 { authVM.errorMessage = nil } }
+            )) {
+                Alert(
+                    title: Text("Error"),
+                    message: Text(authVM.errorMessage ?? ""),
+                    dismissButton: .default(Text("OK"))
+                )
+            }
             .onTapGesture {
                 hideKeyboard()
             }

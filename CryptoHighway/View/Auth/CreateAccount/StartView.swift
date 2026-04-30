@@ -17,6 +17,7 @@ struct StartView: View {
     @State private var showTermsOfUse: Bool = false
     @State private var showPrivacyPolicy: Bool = false
     @State private var isOldEnough: Bool = true
+    @State private var errorMessage: String? = nil
 
     var body: some View {
         ZStack(alignment: .top){
@@ -107,7 +108,7 @@ struct StartView: View {
                             SessionManager.shared.completeSignupFlow()
                             requestNotificationPermissionThenRegisterDevice()
                         } onError: { msg in
-                            // createAuthUser failed
+                            self.errorMessage = msg
                         }
                     } else {
                         authVM.signUp(
@@ -128,7 +129,7 @@ struct StartView: View {
                                 SessionManager.shared.completeSignupFlow()
                                 requestNotificationPermissionThenRegisterDevice()
                             } onError: { msg in
-                                // createAuthUser failed
+                                self.errorMessage = msg
                             }
                         }
                     }
@@ -154,6 +155,16 @@ struct StartView: View {
                     })
             }
             .padding(.horizontal, normalizeWidth(20))
+        }
+        .alert(isPresented: Binding<Bool>(
+            get: { errorMessage != nil },
+            set: { if !$0 { errorMessage = nil } }
+        )) {
+            Alert(
+                title: Text("Error"),
+                message: Text(errorMessage ?? "An unknown error occurred."),
+                dismissButton: .default(Text("OK"))
+            )
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(alignment: .top) {

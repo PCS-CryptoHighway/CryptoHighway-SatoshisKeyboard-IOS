@@ -349,8 +349,8 @@ final class AuthViewModel: ObservableObject {
                 return urlErr.code == .timedOut ? .timeout : .other
             case .server(let status, _):
                 switch status {
-                case 401, 403: return .unauthorized
-                case 404: return .notFound
+                case 401: return .unauthorized
+                case 403, 404: return .notFound
                 case 500..<600: return .server
                 default: return .other
                 }

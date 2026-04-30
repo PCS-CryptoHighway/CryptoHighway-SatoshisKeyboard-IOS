@@ -203,19 +203,26 @@ struct ErrorMapper {
             )
 
         case .server(let status, let message):
+            var extractedMessage: String? = nil
+            
             // Try to extract backend error code from server message
             if let message = message,
                 let data = message.data(using: .utf8),
                 let json = try? JSONSerialization.jsonObject(with: data)
-                    as? [String: Any],
-                let errorCode = json["code"] as? String,
-                let mapped = backendErrorMap[errorCode]
+                    as? [String: Any]
             {
-                return AppError(
-                    code: mapped.code,
-                    key: mapped.key,
-                    original: apiError
-                )
+                extractedMessage = json["message"] as? String
+                
+                if let errorCode = json["code"] as? String,
+                   let mapped = backendErrorMap[errorCode]
+                {
+                    return AppError(
+                        code: mapped.code,
+                        key: mapped.key,
+                        dynamicMessage: extractedMessage,
+                        original: apiError
+                    )
+                }
             }
 
             // Handle by status code
@@ -223,6 +230,7 @@ struct ErrorMapper {
             return AppError(
                 code: statusError.code,
                 key: statusError.key,
+                dynamicMessage: extractedMessage ?? message,
                 original: apiError
             )
 
