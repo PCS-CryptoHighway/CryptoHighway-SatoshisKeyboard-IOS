@@ -30,7 +30,7 @@ struct SelectPairSheet: View {
         let tabFilteredList: [PairData]
         switch selectedTab {
         case 0:
-            let ownedBaseItemIds = Set(userVM.userItems.filter { $0.availableQuantity > 0 }.map { $0.itemId })
+            let ownedBaseItemIds = Set(userVM.userItems.map { $0.itemId })
             tabFilteredList = marketPlaceVM.pairs.filter { ownedBaseItemIds.contains($0.baseItemId) }
         case 1:
             tabFilteredList = marketPlaceVM.pairs
@@ -90,18 +90,33 @@ struct SelectPairSheet: View {
                 } else {
                     ScrollView {
                         LazyVStack(spacing: normalizeHeight(16)) {
-                            ForEach(filteredPairs) { pair in
-                                Button {
-                                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-                                    onSelect(pair)
-                                } label: {
-                                    PairRowItem(pair: pair)
+                            if filteredPairs.isEmpty {
+                                VStack(spacing: 8) {
+                                    Text("No items found.")
+                                        .font(.inter(14, weight: .semibold))
+                                        .foregroundStyle(.colorTextDark)
+                                    Text("Debug: User Items = \(userVM.userItems.count)")
+                                        .font(.inter(12, weight: .regular))
+                                        .foregroundStyle(.gray)
+                                    Text("Debug: Market Pairs = \(marketPlaceVM.pairs.count)")
+                                        .font(.inter(12, weight: .regular))
+                                        .foregroundStyle(.gray)
+                                }
+                                .padding(.top, 40)
+                            } else {
+                                ForEach(filteredPairs) { pair in
+                                    Button {
+                                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                        onSelect(pair)
+                                    } label: {
+                                        PairRowItem(pair: pair)
+                                    }
                                 }
                             }
                         }
                         .padding(.top, normalizeHeight(16))
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.bottom, normalizeHeight(40))  // Alt boşluk
+                        .padding(.bottom, normalizeHeight(40))
                     }
                     .scrollDismissesKeyboard(.immediately)
                 }

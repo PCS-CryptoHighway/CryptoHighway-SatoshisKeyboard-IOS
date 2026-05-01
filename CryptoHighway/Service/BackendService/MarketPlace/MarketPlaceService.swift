@@ -21,7 +21,7 @@ struct GetMarketQuoteResponse: Decodable {
 }
 
 struct BuyAnItemRequest: Encodable {
-    let tradePairId: String
+    let techNetworkId: String
     let quantity: Int
 }
 
@@ -30,7 +30,7 @@ struct BuyAnItemResponse: Decodable {
 }
 
 struct MarketPlaceCreateOrderRequest: Encodable {
-    let tradePairId: String
+    let techNetworkId: String
     let side: String
     let type: String
     let price: String
@@ -67,7 +67,7 @@ final class MarketPlaceService {
 
     func getMarketQuote(bearerToken: String, tradePairId: String, side: String, quantity: String) -> AnyPublisher<GetMarketQuoteResponse, APIError> {
         let queryItems = [
-            URLQueryItem(name: "tradePairId", value: tradePairId),
+            URLQueryItem(name: "techNetworkId", value: tradePairId),
             URLQueryItem(name: "side", value: side),
             URLQueryItem(name: "quantity", value: quantity)
         ]
@@ -81,7 +81,7 @@ final class MarketPlaceService {
 
     func buyAnItem(bearerToken: String, tradePairId: String, quantity: Int) -> AnyPublisher<BuyAnItemResponse, APIError> {
         let endpoint = Endpoint(path: "/marketplace/market/buy", method: .POST)
-        let requestBody = BuyAnItemRequest(tradePairId: tradePairId, quantity: quantity)
+        let requestBody = BuyAnItemRequest(techNetworkId: tradePairId, quantity: quantity)
         
         return client.send(
             endpoint,
@@ -92,15 +92,15 @@ final class MarketPlaceService {
     
     func sellAnItem(bearerToken: String, tradePairId: String, quantity: Int) -> AnyPublisher<BuyAnItemResponse, APIError> {
         let endpoint = Endpoint(path: "/marketplace/market/sell", method: .POST)
-        let requestBody = BuyAnItemRequest(tradePairId: tradePairId, quantity: quantity)
+        let requestBody = BuyAnItemRequest(techNetworkId: tradePairId, quantity: quantity)
         
         return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }
     
     //MARK: ORDERS
     func createOrder(bearerToken: String, tradePairId: String, side: String, type: String, price: String, quantity: Int, expiresAt: String) -> AnyPublisher<MarketPlaceCreateOrderResponse, APIError> {
-        let endpoint = Endpoint(path: "/marketplace/orders", method: .POST)
-        let requestBody = MarketPlaceCreateOrderRequest(tradePairId: tradePairId, side: side, type: type, price: price, quantity: quantity, expiresAt: expiresAt)
+        let endpoint = Endpoint(path: "/marketplace/deployments", method: .POST)
+        let requestBody = MarketPlaceCreateOrderRequest(techNetworkId: tradePairId, side: side, type: type, price: price, quantity: quantity, expiresAt: expiresAt)
         
         return client.send(endpoint, body: requestBody, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
     }

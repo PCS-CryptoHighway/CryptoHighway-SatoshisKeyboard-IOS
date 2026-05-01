@@ -15,6 +15,16 @@ struct MarketQuoteData: Decodable {
     let estimatedTotal: String
     let availableQuantity: Int
     let fills: [FillMarketQuote]?
+
+    enum CodingKeys: String, CodingKey {
+        case tradePairId = "techNetworkId"
+        case side
+        case quantity
+        case estimatedPrice
+        case estimatedTotal
+        case availableQuantity
+        case fills
+    }
 }
 
 struct FillMarketQuote: Decodable {

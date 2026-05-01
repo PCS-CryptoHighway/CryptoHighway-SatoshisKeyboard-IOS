@@ -21,4 +21,20 @@ struct MarketPlaceOrderData: Decodable, Identifiable {
     let createdAt: String
     let filledAt: String?
     let cancelledAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userId
+        case tradePairId = "techNetworkId"
+        case side
+        case type
+        case status
+        case price
+        case quantity
+        case filledQuantity
+        case remainingQty
+        case createdAt
+        case filledAt
+        case cancelledAt
+    }
 }

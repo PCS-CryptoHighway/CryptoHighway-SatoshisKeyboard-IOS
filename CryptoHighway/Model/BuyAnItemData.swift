@@ -14,11 +14,27 @@ struct BuyAnItemData: Decodable, Identifiable {
     let side: String
     let type: String
     let status: String
-    let price: Int?
+    let price: String?
     let quantity: Int
     let filledQuantity: Int
     let remainingQty: Int
     let createdAt: String?
     let filledAt: String?
     let cancelledAt: String?
+
+    enum CodingKeys: String, CodingKey {
+        case id
+        case userId
+        case tradePairId = "techNetworkId"
+        case side
+        case type
+        case status
+        case price
+        case quantity
+        case filledQuantity
+        case remainingQty
+        case createdAt
+        case filledAt
+        case cancelledAt
+    }
 }

@@ -22,6 +22,23 @@ struct PairSnapshotData: Decodable {
     let asks: [PairSnapshotBids]?
     let availableForSale: Int
     let availableForBuy: Int
+
+    enum CodingKeys: String, CodingKey {
+        case tradePairId = "techNetworkId"
+        case baseItemName
+        case quoteAsset
+        case lastPrice
+        case volume24h
+        case priceChange24h
+        case high24h
+        case low24h
+        case bestBid
+        case bestAsk
+        case bids
+        case asks
+        case availableForSale
+        case availableForBuy
+    }
 }
 struct PairSnapshotBids: Decodable {
     let price: String
