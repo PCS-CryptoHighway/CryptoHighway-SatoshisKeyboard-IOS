@@ -99,14 +99,36 @@ struct NewTerminalView: View {
                         router.terminalDeeplink = nil
                     }
                     .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
-                        // Terminal'deyken Terminal tab tekrar tap → BUY/SELL
-                        // toggle. Spring animation ile UI yumuşak değişir.
+                        // 2026-05-02 — Terminal re-tap iki aşamalı:
+                        //  1) En üstte değilse → en üste scroll
+                        //  2) Zaten en üstteyse → BUY/SELL toggle
+                        // scrollOffset 20pt threshold (numpadVisible eşiği ile
+                        // aynı) — küçük scroll'lar (header bounce) toggle'ı
+                        // kaçırmaz, anlamlı scroll geri çağrı yapar.
                         HapticManager.fire(.selectionChanged)
-                        withAnimation(
-                            .spring(response: 0.32, dampingFraction: 0.78)
-                        ) {
-                            vm.isBuyMode.toggle()
+                        if scrollOffset > 20 {
+                            withAnimation(
+                                .spring(response: 0.45, dampingFraction: 0.78)
+                            ) {
+                                proxy.scrollTo("itemSection", anchor: .top)
+                            }
+                        } else {
+                            withAnimation(
+                                .spring(response: 0.32, dampingFraction: 0.78)
+                            ) {
+                                vm.isBuyMode.toggle()
+                            }
                         }
+                    }
+                    .onAppear {
+                        // 2026-05-03 — Initial sync: Main-Navigator Terminal
+                        // tab tint'i mevcut moda göre renk alabilsin.
+                        router.terminalIsBuyMode = vm.isBuyMode
+                    }
+                    .onChange(of: vm.isBuyMode) { _, new in
+                        // BUY/SELL toggle her değişiminde Main-Navigator
+                        // Terminal tab'ı tint güncellesin.
+                        router.terminalIsBuyMode = new
                     }
                 }
             }

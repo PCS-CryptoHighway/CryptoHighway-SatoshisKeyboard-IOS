@@ -24,6 +24,18 @@ final class MainFlowRouter: ObservableObject {
     /// her artışında bir sonraki coin'e geçer.
     @Published var proCoinCycleCounter: Int = 0
 
+    /// 2026-05-03 — Pro tab seçili iken Main-Navigator Pro tuşunun rengi
+    /// aktif coin'e göre değişir (BTC=orange, ETH=blue, SOL=purple).
+    /// CryptoView selectedCoin'i bu state'e yazar; MainTabView .tint()
+    /// computed property'si activeTab == .pro iken bu değere bakar.
+    @Published var proSelectedCoin: String = "BTC"
+
+    /// 2026-05-03 — Terminal tab seçili iken Main-Navigator Terminal tuşunun
+    /// rengi BUY/SELL moduna göre değişir (BUY=yeşil, SELL=kırmızı).
+    /// NewTerminalView vm.isBuyMode'u bu state'e yazar; MainTabView
+    /// .tint() activeTab == .main iken bu değere bakar.
+    @Published var terminalIsBuyMode: Bool = true
+
     /// Plan §59 — Page title (sol-üst, Top-Navigator'un YUKARISINDA gösterilir).
     /// Her sayfa onAppear'da `router.pageTitle = "X"` set eder; navigation
     /// pop'unda yeni sayfa override eder. Boş ise TopNavigatorBar render etmez.

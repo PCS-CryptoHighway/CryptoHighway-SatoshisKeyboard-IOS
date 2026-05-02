@@ -102,6 +102,47 @@ struct CryptoView: View {
                         .frame(height: normalizeHeight(260))
                         .padding(.top, 1)
 
+                        // 2026-05-02 — LONG/SHORT inline, Terminal BUY ile aynı
+                        // konum: ScrollView içinde chart sonrası (Terminal'de
+                        // ItemSection sonrası BUY ile mirror). Scroll'la birlikte
+                        // hareket eder, açılışta ekranın orta kısmında görünür.
+                        // Padding: top 8pt + bottom 10pt + horizontal 16pt
+                        // (Terminal `TerminalActionPanel.padding(.bottom, 10)` +
+                        // outer VStack `.padding(.top, 8)` ile birebir).
+                        HStack(spacing: normalizeWidth(12)) {
+                            NewActionButton(
+                                name: "Long",
+                                backgroundColor: .colorPrimary2,
+                                emitDefaultHaptic: false,
+                                action: {
+                                    HapticManager.fire(.heavy)
+                                    if userVM.wallet?.isBarbellActive == true {
+                                        tradeIsShort = false
+                                        showTradeSheet = true
+                                    } else {
+                                        showBarbellWarning = true
+                                    }
+                                }
+                            )
+                            NewActionButton(
+                                name: "Short",
+                                backgroundColor: .brandTunes500,
+                                emitDefaultHaptic: false,
+                                action: {
+                                    HapticManager.fire(.heavy)
+                                    if userVM.wallet?.isBarbellActive == true {
+                                        tradeIsShort = true
+                                        showTradeSheet = true
+                                    } else {
+                                        showBarbellWarning = true
+                                    }
+                                }
+                            )
+                        }
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(8))
+                        .padding(.bottom, normalizeHeight(10))
+
                         Color.clear.frame(height: 0).id("listAnchor")
 
                         ///Sticky section
@@ -155,42 +196,9 @@ struct CryptoView: View {
                         }
                     }
                 }
-                .safeAreaInset(edge: .bottom) {
-                    HStack(spacing: normalizeWidth(12)) {
-                        CustomButton(
-                            // Plan §57 PASS 2 — Apple-safe terminology
-                            title: "Long",
-                            bgColor: .colorPrimary2,
-                            textColor: Color(hex: "020E14"),
-                            cornerRadius: 12
-                        ) {
-                            if userVM.wallet?.isBarbellActive == true {
-                                tradeIsShort = false
-                                showTradeSheet = true
-                            } else {
-                                showBarbellWarning = true
-                            }
-                        }
-                        CustomButton(
-                            // Plan §57 PASS 2 — Apple-safe terminology
-                            title: "Short",
-                            bgColor: .brandTunes500,
-                            textColor: Color(hex: "020E14"),
-                            cornerRadius: 12
-                        ) {
-                            if userVM.wallet?.isBarbellActive == true {
-                                tradeIsShort = true
-                                showTradeSheet = true
-                            } else {
-                                showBarbellWarning = true
-                            }
-                        }
-                    }
-                    .padding(.top, normalizeHeight(12))
-                    .padding(.bottom, normalizeHeight(16))
-                    .padding(.horizontal, normalizeWidth(16))
-                    .background(Color.colorTabBar)
-                }
+                // 2026-05-02 — Eski safeAreaInset(.bottom) LONG/SHORT bloğu
+                // kaldırıldı. Buton'lar ScrollView içinde TradingChart
+                // sonrası inline'a taşındı (Terminal BUY pattern mirror).
                 .refreshable {
                     handleRefresh(isForced: true)
                 }
@@ -221,9 +229,18 @@ struct CryptoView: View {
                         interval: selectedInterval
                     )
                     handleRefresh(isForced: false)
+                    // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
+                    // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
+                    router.proSelectedCoin = selectedCoin
                 }
                 .onDisappear {
                     marketVM.stop()
+                }
+                .onChange(of: selectedCoin) { _, new in
+                    // 2026-05-03 — selectedCoin değişimi router'a yazılır;
+                    // MainTabView .tint() observer Pro tab rengini coin'e
+                    // göre günceller (BTC=orange, ETH=blue, SOL=purple).
+                    router.proSelectedCoin = new
                 }
                 .onChange(of: router.proCoinCycleCounter) { _, _ in
                     // Plan §66 — Pro tab re-tap → coin cycle (BTC → ETH → SOL).

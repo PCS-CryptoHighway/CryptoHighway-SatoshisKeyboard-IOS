@@ -753,10 +753,28 @@ public final class RealTimeService: NSObject {
                 }
 
             case "market:price_update":
+                // 2026-05-03 — Tolerant parse: backend `prices: {BTC: 78500}`
+                // bazı durumlarda Int olarak serialize ediyor; eski cast
+                // `as? [String: Double]` Int değerlerde fail edip frame'i
+                // sessizce drop ediyordu. Şimdi `[String: Any]` üzerinden
+                // her bir değer ya Double ya da Int → Double dönüşümle
+                // güvenli okunur. Hatalı değerler atlanır, geri kalan publish.
                 if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let payload = json["payload"] as? [String: Any],
-                   let prices = payload["prices"] as? [String: Double] {
-                    marketPriceUpdates.send(prices)
+                   let rawPrices = payload["prices"] as? [String: Any] {
+                    var prices: [String: Double] = [:]
+                    for (key, value) in rawPrices {
+                        if let d = value as? Double {
+                            prices[key] = d
+                        } else if let i = value as? Int {
+                            prices[key] = Double(i)
+                        } else if let n = value as? NSNumber {
+                            prices[key] = n.doubleValue
+                        }
+                    }
+                    if !prices.isEmpty {
+                        marketPriceUpdates.send(prices)
+                    }
                 }
 
             case "positionsReady":

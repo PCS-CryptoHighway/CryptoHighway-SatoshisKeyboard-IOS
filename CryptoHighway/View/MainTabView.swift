@@ -102,13 +102,39 @@ struct MainTabView: View {
     /// erişim korunur. Tab bar 2 tab gözükür: [LFA (eski Streak) | Terminal].
     /// Pro post-launch v1.1 açılınca 3. tab olarak sağa girer.
     private let showLfaTab = false
-    /// 2026-05-02 — User direktifi: "Main-Navigator'un soluna basınca
-    /// Activity sayfası açılacak." Sol-en-sol tab Activity. Side-Navigator
-    /// destination olarak da erişilebilir kalır.
-    private let showActivityTab = true
+    /// 2026-05-02 — Önceden Activity sol-en-sol tab'dı; user direktifi
+    /// (yeni): "EN SOLDA LFA gelecek; LFA'dayken LFA'ya tıklayınca Activity
+    /// ekranı açılacak." Activity tab'ı bar'dan kalkar, LFA (showStreakTab)
+    /// sol-en-sol kalır, double-tap → pushActivity. Activity hala
+    /// Side-Navigator destination ve LFA double-tap üzerinden erişilebilir.
+    private let showActivityTab = false
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
+
+    /// 2026-05-03 — Main-Navigator dinamik tint, aktif tab + ilgili state'e
+    /// göre renk alır (TabView .tint() animated geçer):
+    ///   • Pro tab + coin → BTC orange / ETH blue / SOL purple
+    ///   • Terminal tab + mode → BUY yeşil / SELL kırmızı (TerminalActionPanel
+    ///     button rengiyle bire bir; tab + button tek görsel sinyal)
+    ///   • Diğer tab'larda → brand cyan
+    private var currentTabTint: Color {
+        switch router.activeTab {
+        case .pro:
+            switch router.proSelectedCoin {
+            case "BTC": return Color(hex: "F7931A")  // Bitcoin orange
+            case "ETH": return Color(hex: "627EEA")  // Ethereum lavender blue
+            case "SOL": return Color(hex: "9945FF")  // Solana purple
+            default:    return .brandTunes400
+            }
+        case .main:
+            return router.terminalIsBuyMode
+                ? Color(hex: "10B981")    // Buy green
+                : Color(hex: "EF4444")    // Sell red
+        default:
+            return .brandTunes400
+        }
+    }
 
     private var tabBinding: Binding<BottomTab> {
         Binding(
@@ -169,13 +195,12 @@ struct MainTabView: View {
             // root'tan başka yere push yok).
             router.proCoinCycleCounter += 1
         case .streak:
-            // Plan §65 (2026-05-02) user direktifi: "LFA tab açıkken LFA
-            // butonuna basınca Streak sayfası açılsın." LFA tab tek-tap
-            // LFAPlayView (gameplay), tab içindeyken tekrar tap → StreakHub
-            // (Streak Protocol + drop analiz + frames + how-to). Eski
-            // pushLFA() (LFAPlayView'a push) zaten tab içeriği olduğu
-            // için anlamsızdı.
-            router.pushStreakHub()
+            // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
+            // Activity ekranı açılacak." LFA tab artık sol-en-sol; tek-tap
+            // LFAPlayView (gameplay), tab içindeyken tekrar tap → Activity
+            // (oyuncunun "bana ait" hub sayfası). StreakHub erişimi
+            // Side-Navigator > "LFA Hub" üzerinden korunur.
+            router.pushActivity()
         }
     }
 
@@ -277,7 +302,7 @@ struct MainTabView: View {
                     .tag(BottomTab.pro)
                 }
             }
-            .tint(.brandTunes400)
+            .tint(currentTabTint)
             .environment(\.openSidebar, { showSidebar = true })
             .gesture(
                 DragGesture(minimumDistance: 50, coordinateSpace: .global)

@@ -30,10 +30,14 @@ final class MarketViewModel: ObservableObject {
     private var isStarted = false
     private var cancellables = Set<AnyCancellable>()
 
+    /// 2026-05-03 — KRİTİK BUG FIX: önceden iki init vardı, default `init()`
+    /// SADECE listenToLivePrices çağırıyordu, listenToPriceStore ÇAĞRILMIYORDU.
+    /// AppCoordinator `MarketViewModel()` default init kullandığı için PriceStore
+    /// observer hiç kurulmuyordu → backend fiyat publishi PriceStore'a inse
+    /// bile chart/lastPrice GÜNCELLENMİYORDU. Tek init'e merge edildi:
+    /// hem WS direkt observer'ı (listenToLivePrices) hem PriceStore observer'ı
+    /// (listenToPriceStore) her instance'da çağrılır.
     init() {
-        listenToLivePrices()
-    }
-    init(service: Any? = nil) {
         listenToLivePrices()
         listenToPriceStore()
     }
@@ -47,7 +51,6 @@ final class MarketViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] tickers in
                 guard let self, !self.symbol.isEmpty else { return }
-                // PriceStore "BTC" key'i ile tutuluyor; symbol "BTC" formatı.
                 guard let data = tickers[self.symbol] else { return }
                 let price = data.price
                 guard price > 0, price != self.lastPrice else { return }

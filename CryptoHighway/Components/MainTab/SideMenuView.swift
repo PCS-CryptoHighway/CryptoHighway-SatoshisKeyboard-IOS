@@ -47,171 +47,92 @@ struct SideMenuView: View {
                         headerSection
 
                         ScrollView(.vertical, showsIndicators: false) {
+                            // 2026-05-02 — Kullanıcı direktifi: kategori
+                            // tıklayınca alt itemler açılır (accordion).
+                            // İsimler aynen korunur, minimalist görsel akış.
+                            // Default: hepsi collapsed → tek bakışta tüm
+                            // kategoriler görünür, kalabalık yok.
                             VStack(alignment: .leading, spacing: 0) {
-                                // Activity-Hub — Side-Navigator'ın en tepesi.
-                                // Main-Navigator'dan çıkarıldı (3 tab: Streak/LFA/Terminal),
-                                // Activity buradan push ediliyor.
-                                MenuSectionHeader(title: "Activity-Hub")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "Logo", title: "Activity") {
-                                    handleAction { router.pushActivity() }
-                                }
-                                .padding(.top, normalizeHeight(8))
-
-                                // Account-Management
-                                MenuSectionHeader(title: "Account-Management")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "ClockClockwise", title: "History") {
-                                    handleAction { router.pushHistoryView() }
-                                }
-                                .padding(.top, normalizeHeight(8))
-                                MenuRowButton(icon: "side-wallet", title: "Inventory") {
-                                    handleAction { router.pushInventory() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "cup", title: "Leaderboards") {
-                                    // LFA-only launch: default `.terminal` context'te
-                                    // module = .market'a düşüyor — trading-pair leaderboard
-                                    // post-launch §16. `.lfa` context'i seç → LeaderBoard
-                                    // default modülü Laser Focus Again leaderboard'u.
-                                    handleAction { router.pushLeaderBoard(context: .lfa) }
-                                }
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "flash-icon", title: "Notifications") {
-                                    handleAction { router.pushNotificationsScreen() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "side-wallet", title: "Wallet") {
-                                    handleAction { router.pushWallet() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-
-                                // Try-Train
-                                MenuSectionHeader(title: "Try-Train")
-                                    .padding(.top, normalizeHeight(20))
-                                // Plan §44 — Main-Navigator'dan LFA dedicated tap
-                                // tab kaldırıldıktan sonra, Side-Navigator'daki
-                                // "Laser Focus Again" entry default destination'ı
-                                // gameplay sayfasına (LFAPlayView) bağlandı. Eski
-                                // pushLFACoreSettings (Equipment management) Activity
-                                // tab içindeki LFAEquipmentSection üzerinden veya
-                                // LFA Play sayfası içinden erişilir.
-                                MenuRowButton(icon: "chart-circle", title: "Laser Focus Again") {
-                                    handleAction { router.pushLFA() }
-                                }
-                                .padding(.top, normalizeHeight(8))
-
-                                // Equipment management — LFACore item slots + badges.
-                                // Side-Navigator'dan ek erişim path (Activity tab
-                                // LFAEquipmentSection mevcut ana yol).
-                                MenuRowButton(icon: "side-wallet", title: "LFA Equipment") {
-                                    handleAction { router.pushLFACoreSettings() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-
-                                // LFA Laser — passive earning hub (memory glossary_lfa.md).
-                                // LFACore (active 3-button gameplay in Activity tab) ile distinkt.
-                                // Backend: TycoonViewModel.claimPassiveHarvest existing flow.
-                                MenuRowButton(icon: "flash-icon", title: "LFA Laser") {
-                                    handleAction { router.pushLFALaser() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-
-                                // Plan §45 brand consistency — Main-Navigator
-                                // tab label artık "LFA" (eski Streak). Side-Navigator'da
-                                // "Streak" entry'si tab switch yapıyordu ama destination
-                                // tab artık "LFA" → user'da "Streak'e basıyorum LFA
-                                // açılıyor" yanıltması. Label "LFA Hub" olarak hizalandı.
-                                // Plan §63 (2026-05-02) — LFA tab artık LFAGame
-                                // (LFACore Equipment) render ediyor. StreakHubView
-                                // (Streak Protocol + drop analiz + tomorrow's chain
-                                // + frames + how-it-works) Side-Navigator'dan push
-                                // edilir. Eski tab-switch action'ı LFAGame açıyordu;
-                                // şimdi doğrudan StreakHubView destination push.
-                                MenuRowButton(icon: "flash-icon", title: "LFA Hub") {
-                                    handleAction { router.pushStreakHub() }
-                                }
-                                .padding(.top, normalizeHeight(14))
-
-                                // Crypto (§16.2) — Pro tab quick-jump.
-                                // Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİF
-                                // (showProTab=true). Side-Navigator entry
-                                // unlock + tab switch. CryptoView destination'a
-                                // direkt yönlendirme; ATTACK→LONG terminology
-                                // SideFormatter ile UI'da unified, request body
-                                // backward-compat ATTACK/REINFORCE.
-                                MenuRowButton(icon: "swap-vertical", title: "Crypto") {
-                                    handleAction {
-                                        router.selectedBottomTab = .pro
-                                        router.activeTab = .pro
+                                CollapsibleMenuSection(title: "Activity-Hub") {
+                                    MenuRowButton(icon: "Logo", title: "Activity") {
+                                        handleAction { router.pushActivity() }
                                     }
                                 }
-                                .padding(.top, normalizeHeight(14))
 
-                                // Trade-Forge — Quantum-Forge launch feature (plan §26 + §35).
-                                MenuSectionHeader(title: "Trade-Forge")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
-                                    handleAction { router.pushQuantumForge() }
+                                CollapsibleMenuSection(title: "Account-Management") {
+                                    MenuRowButton(icon: "ClockClockwise", title: "History") {
+                                        handleAction { router.pushHistoryView() }
+                                    }
+                                    MenuRowButton(icon: "side-wallet", title: "Inventory") {
+                                        handleAction { router.pushInventory() }
+                                    }
+                                    MenuRowButton(icon: "cup", title: "Leaderboards") {
+                                        handleAction { router.pushLeaderBoard(context: .lfa) }
+                                    }
+                                    MenuRowButton(icon: "flash-icon", title: "Notifications") {
+                                        handleAction { router.pushNotificationsScreen() }
+                                    }
+                                    MenuRowButton(icon: "side-wallet", title: "Wallet") {
+                                        handleAction { router.pushWallet() }
+                                    }
                                 }
-                                .padding(.top, normalizeHeight(8))
 
-                                // Item-Terminal — Side-Navigator entry quick-jump.
-                                // Main-Navigator merkez Terminal sayfasını açar (.item alt-tab
-                                // seçili). NewTerminalView yukarısına TerminalItemView
-                                // (BUY/Numpad orderbook trade), aşağısına TerminalCaravanView
-                                // (Store: IAP top-up + marketplace) render eder. İki giriş
-                                // (bottom tab vs Side-Navigator) aynı view'i farklı UX ile
-                                // açar; backend'de aynı endpoint'lere bağlı.
-                                MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
-                                    handleAction { router.navigateToTerminal(.item) }
+                                CollapsibleMenuSection(title: "Try-Train") {
+                                    MenuRowButton(icon: "chart-circle", title: "Laser Focus Again") {
+                                        handleAction { router.pushLFA() }
+                                    }
+                                    MenuRowButton(icon: "side-wallet", title: "LFA Equipment") {
+                                        handleAction { router.pushLFACoreSettings() }
+                                    }
+                                    MenuRowButton(icon: "flash-icon", title: "LFA Laser") {
+                                        handleAction { router.pushLFALaser() }
+                                    }
+                                    MenuRowButton(icon: "flash-icon", title: "LFA Hub") {
+                                        handleAction { router.pushStreakHub() }
+                                    }
+                                    MenuRowButton(icon: "swap-vertical", title: "Crypto") {
+                                        handleAction {
+                                            router.selectedBottomTab = .pro
+                                            router.activeTab = .pro
+                                        }
+                                    }
                                 }
-                                .padding(.top, normalizeHeight(14))
 
-                                // Fun-Games (v1.1+ roadmap) — locked rows visible so user
-                                // sees the planned game expansion. Plan §16 + post-launch.
-                                MenuSectionHeader(title: "Fun-Games")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
-                                .padding(.top, normalizeHeight(8))
-                                MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
-                                .padding(.top, normalizeHeight(14))
-                                MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
-                                .padding(.top, normalizeHeight(14))
-
-                                // Daily-Challenge (§16.3) — LIVE.
-                                // Backend: GET /daily-challenge/today.
-                                // iOS: DailyChallengeView dedicated page.
-                                MenuSectionHeader(title: "Daily")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "flash-icon", title: "Daily-Challenge") {
-                                    handleAction { router.pushDailyChallenge() }
+                                CollapsibleMenuSection(title: "Trade-Forge") {
+                                    MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
+                                        handleAction { router.pushQuantumForge() }
+                                    }
+                                    MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
+                                        handleAction { router.navigateToTerminal(.item) }
+                                    }
                                 }
-                                .padding(.top, normalizeHeight(8))
 
-                                // Achievements — milestone wall, client-side computed.
-                                // No backend dependency; reflects existing user state.
-                                MenuRowButton(icon: "cup", title: "Achievements") {
-                                    handleAction { router.pushAchievements() }
+                                CollapsibleMenuSection(title: "Fun-Games") {
+                                    MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
+                                    MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
+                                    MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
                                 }
-                                .padding(.top, normalizeHeight(14))
 
-                                // Auction-House (§16.1) — high-tier item bidding.
-                                MenuSectionHeader(title: "Marketplace")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "cup", title: "Gold-Auction", isLocked: true) {}
-                                .padding(.top, normalizeHeight(8))
-
-                                // Help — centralized tutorial hub. Plan §29
-                                // onboarding gap: every gameplay system has
-                                // a guide reachable from one place.
-                                MenuSectionHeader(title: "Help")
-                                    .padding(.top, normalizeHeight(20))
-                                MenuRowButton(icon: "Logo", title: "Tutorials") {
-                                    handleAction { router.pushTutorials() }
+                                CollapsibleMenuSection(title: "Daily") {
+                                    MenuRowButton(icon: "flash-icon", title: "Daily-Challenge") {
+                                        handleAction { router.pushDailyChallenge() }
+                                    }
+                                    MenuRowButton(icon: "cup", title: "Achievements") {
+                                        handleAction { router.pushAchievements() }
+                                    }
                                 }
-                                .padding(.top, normalizeHeight(8))
+
+                                CollapsibleMenuSection(title: "Marketplace") {
+                                    MenuRowButton(icon: "cup", title: "Gold-Auction", isLocked: true) {}
+                                }
+
+                                CollapsibleMenuSection(title: "Help") {
+                                    MenuRowButton(icon: "Logo", title: "Tutorials") {
+                                        handleAction { router.pushTutorials() }
+                                    }
+                                }
                             }
+                            .padding(.top, normalizeHeight(12))
                         }
 
                         
@@ -221,7 +142,24 @@ struct SideMenuView: View {
                         bottomActionButtons
                     })
                     .frame(width: normalizeWidth(314))
-                    .background(Color(hex: "031822"))
+                    // 2026-05-02 — App'in geri kalanıyla görsel dil
+                    // tutarlılığı: LFALaser bgDeep gradient (Activity, LFA
+                    // Hub, Quantum Forge, Equipment slotları aynı palette).
+                    // Sağ kenarda ince accent çizgisi sayfayı arkadaki
+                    // overlay'den ayırır — minimalist depth cue.
+                    .background(
+                        LinearGradient(
+                            colors: [Color(hex: "0A1128"), Color(hex: "1A2345")],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(alignment: .trailing) {
+                        Rectangle()
+                            .fill(Color(hex: "2DD4A8").opacity(0.18))
+                            .frame(width: 0.5)
+                            .ignoresSafeArea()
+                    }
                     .offset(x: dragOffset)
                     .simultaneousGesture(
                         DragGesture()
@@ -371,6 +309,62 @@ struct MenuSectionHeader: View {
             .font(.inter(normalize(11), weight: .medium))
             .foregroundStyle(Color(hex: "6D7E82"))
             .padding(.horizontal, normalizeWidth(16))
+    }
+}
+
+/// 2026-05-02 — Side-Navigator collapsible kategori (accordion).
+/// LFALaser görsel diliyle tutarlı: kapanıkken muted, açıkken cyan accent
+/// title + chevron + sol-kenar 1pt accent çizgisi (visual hierarchy).
+/// Default: collapsed. Minimalist = nefesli ve okunaklı, küçük değil.
+struct CollapsibleMenuSection<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: Content
+    @State private var isExpanded: Bool = false
+
+    private let accent = Color(hex: "2DD4A8")
+    private let mutedTitle = Color(hex: "6D7E82")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Button {
+                hapticFeedback()
+                withAnimation(.easeInOut(duration: 0.25)) {
+                    isExpanded.toggle()
+                }
+            } label: {
+                HStack(spacing: normalizeWidth(8)) {
+                    Text(title)
+                        .font(.inter(normalize(11), weight: .medium))
+                        .foregroundStyle(isExpanded ? accent : mutedTitle)
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(11), weight: .semibold))
+                        .foregroundStyle(isExpanded ? accent : mutedTitle)
+                        .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.vertical, normalizeHeight(16))
+                .contentShape(Rectangle())
+            }
+            .buttonStyle(LFAPressStyle())
+
+            if isExpanded {
+                HStack(spacing: 0) {
+                    Rectangle()
+                        .fill(accent.opacity(0.25))
+                        .frame(width: 1)
+                        .padding(.leading, normalizeWidth(16))
+
+                    VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                        content
+                    }
+                    .padding(.leading, normalizeWidth(8))
+                }
+                .padding(.top, normalizeHeight(4))
+                .padding(.bottom, normalizeHeight(16))
+                .transition(.opacity.combined(with: .move(edge: .top)))
+            }
+        }
     }
 }
 
