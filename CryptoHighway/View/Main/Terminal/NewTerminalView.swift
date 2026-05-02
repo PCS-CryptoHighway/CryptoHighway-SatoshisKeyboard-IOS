@@ -1,47 +1,394 @@
 import SwiftUI
+import Combine
 
 struct NewTerminalView: View {
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
-    // userVM observation TerminalWalletPrefetch leaf'ine taşındı — wallet publish'lerinde
-    // NewTerminalView re-render olmaz, sadece prefetch leaf'i tetiklenir.
+
+    @StateObject private var vm = NewTerminalViewModel()
+
+    @State private var priceInfoSheet = false
+    /// ScrollView'in y-offset'i. 0 = en üstte. Aşağı kaydırılınca artar.
+    /// Threshold geçilince numpad fade-out + frame collapse → IAP cards
+    /// yukarı çekilir, terminale yer açılır. Scroll yukarı geri gelince
+    /// numpad re-appear.
+    @State private var scrollOffset: CGFloat = 0
 
     var body: some View {
+        applySheetListeners(
+            to: applyDataListeners(
+                to: applyInteractionListeners(to: rootLayout)
+            )
+        )
+        .onAppear {
+            HapticManager.prepare()
+            setupView()
+            vm.startTimer()
+        }
+        .onDisappear {
+            vm.stopTimer()
+            vm.reset()
+            marketplaceVM.marketQuote = nil
+        }
+    }
+
+    // MARK: - Layout
+
+    private var rootLayout: some View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                /// Top-Navigator
-                HeaderView(
-                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
-                )
+                // Yeni Top-Navigator — minimalist tek satır (HeaderView
+                // default compact=true). Activity sayfası dışında her yerde
+                // bu kompakt format aktif.
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "Unknown")
 
-                TerminalTabs(selectedTab: $router.selectedTerminalTab)
-                    .padding(.top, normalizeHeight(20))
-                    .padding(.horizontal, normalizeWidth(16))
+                ScrollViewReader { proxy in
+                    ScrollView(showsIndicators: false) {
+                        VStack(spacing: 0) {
+                            // 1) Item swap (4 card) — selectedPair UI
+                            ItemSectionContent(
+                                vm: vm,
+                                priceInfoSheet: $priceInfoSheet
+                            )
+                            .id("itemSection")
 
-                switch router.selectedTerminalTab {
-                case .store:
-                    TerminalCaravanView()
-                case .item:
-                    TerminalItemView()
-                case .signal:
-                    // LFA-only launch: Signal tab gizli. Saved state .signal ise store'a düş.
-                    TerminalCaravanView()
+                            // 2) Numpad eski yerinde — kayar kaymaz fade-out.
+                            // scrollOffset > 20pt: numpad opacity 0 + height 0,
+                            // IAP cards yukarı çekilir.
+                            TerminalActionPanel(
+                                vm: vm,
+                                onTradeSuccess: handleTradeSuccess
+                            )
+                            .id("actionPanel")
+                            .padding(.top, normalizeHeight(8))
+                            .opacity(numpadVisible ? 1.0 : 0.0)
+                            .frame(height: numpadVisible ? nil : 0, alignment: .top)
+                            .clipped()
+                            .allowsHitTesting(numpadVisible)
+                            .animation(
+                                .spring(response: 0.28, dampingFraction: 0.82),
+                                value: numpadVisible
+                            )
+
+                            // 3) Store — IAP CTA + marketplace listesi
+                            TerminalCaravanView(
+                                onItemTap: { item in
+                                    handleStoreItemTap(item, proxy: proxy)
+                                }
+                            )
+                            .id("storeSection")
+                            .padding(.top, normalizeHeight(16))
+
+                            // Garantili scroll alanı — marketplace boşsa
+                            // bile scroll'un çalıştığından emin ol.
+                            Color.clear.frame(height: 600)
+                        }
+                    }
+                    .modifier(ScrollOffsetTracker(scrollOffset: $scrollOffset))
+                    .onChange(of: router.terminalDeeplink) { _, dl in
+                        guard dl != nil else { return }
+                        withAnimation(
+                            .spring(response: 0.45, dampingFraction: 0.78)
+                        ) {
+                            proxy.scrollTo("itemSection", anchor: .top)
+                        }
+                        router.terminalDeeplink = nil
+                    }
+                    .onChange(of: router.terminalToggleTradeModeCounter) { _, _ in
+                        // Terminal'deyken Terminal tab tekrar tap → BUY/SELL
+                        // toggle. Spring animation ile UI yumuşak değişir.
+                        HapticManager.fire(.selectionChanged)
+                        withAnimation(
+                            .spring(response: 0.32, dampingFraction: 0.78)
+                        ) {
+                            vm.isBuyMode.toggle()
+                        }
+                    }
                 }
             }
 
-            // Görünmez leaf — sadece wallet prefetch için userVM'e abone.
             TerminalWalletPrefetch()
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onChange(of: router.terminalDeeplink) { _, deeplink in
-            if let deeplink {
-                router.selectedTerminalTab = deeplink
-                router.terminalDeeplink = nil
+        .pageTitle("Terminal")
+    }
+
+    /// scrollOffset 20pt'den fazla olunca numpad fade-out → IAP cards
+    /// yukarı çekilir. Yukarı geri scroll edilirse numpad re-appear.
+    private var numpadVisible: Bool {
+        scrollOffset < 20
+    }
+
+    // MARK: - Modifier Helpers (TerminalItemView'den taşındı)
+
+    private func applyInteractionListeners<V: View>(to view: V) -> some View {
+        view
+            .onChange(of: vm.numpadValue) { _, _ in requestMarketQuote() }
+            .onChange(of: vm.isBuyMode) { _, _ in handleModeOrSnapshotChange() }
+    }
+
+    private func applyDataListeners<V: View>(to view: V) -> some View {
+        view
+            .onChange(of: marketplaceVM.pairSnapshot?.tradePairId) { _, _ in
+                handleModeOrSnapshotChange()
+            }
+            .onChange(of: marketplaceVM.isBuyAnItemError) { _, val in
+                handleError(val)
+            }
+            .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
+                handleError(val)
+            }
+            .onChange(of: marketplaceVM.pairs) { _, pairs in
+                if !pairs.isEmpty, vm.selectedPair == nil {
+                    if let restored = vm.restoreLastSelectedPair(
+                        availablePairs: pairs
+                    ) {
+                        handlePairSelection(restored)
+                    } else if let first = pairs.first {
+                        // İlk açılış: kullanıcının kayıtlı pair'i yok →
+                        // listenin ilk pair'ini otomatik seç ki numpad/snapshot
+                        // hemen aktif olsun (maxValue 0 kalmasın).
+                        handlePairSelection(first)
+                    }
+                }
+            }
+    }
+
+    private func applySheetListeners<V: View>(to view: V) -> some View {
+        view
+            .sheet(isPresented: $vm.showSelectPairSheet) {
+                SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
+                    handlePairSelection(pair)
+                }
+            }
+            .sheet(isPresented: $vm.showSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                )
+            }
+            .sheet(isPresented: $vm.showOrderSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: "Order created successfully!"
+                )
+            }
+            .sheet(isPresented: $vm.showErrorSheet) {
+                statusSheet(image: "error", text: vm.errorText)
+            }
+            .sheet(
+                isPresented: $priceInfoSheet,
+                content: {
+                    let info = vm.calculatePriceInfo(
+                        pairSnapShot: marketplaceVM.pairSnapshot,
+                        marketQuote: marketplaceVM.marketQuote
+                    )
+                    PriceInfoSheet(
+                        rate: info.rate,
+                        priceImpact: info.impact,
+                        minReceived: info.minReceived
+                    ) {
+                        priceInfoSheet = false
+                    }
+                }
+            )
+            .fullScreenCover(isPresented: $vm.showPriceSheet) {
+                priceSheetContent
+            }
+    }
+
+    // MARK: - Logic
+
+    private func setupView() {
+        // Wallet ve pairs bağımsız — paralel çağrı. Eski nested completion
+        // pattern'i wallet endpoint'i yavaş/hata olursa pairs hiç fetch
+        // edilmemesine, dolayısıyla numpad maxValue=0 donmasına yol açıyordu.
+        userVM.getUserWallet(forceRefresh: true)
+        marketplaceVM.getPairs()
+
+        vm.onRefresh = {
+            marketplaceVM.getPairs()
+            if let pair = vm.selectedPair {
+                marketplaceVM.getPairSnapshot(pairId: pair.id)
+                requestMarketQuote()
             }
         }
-        .pageTitle("Terminal")
+
+        if let pair = vm.selectedPair {
+            userVM.fetchSingleItem(itemId: pair.baseItemId)
+                .receive(on: DispatchQueue.main)
+                .sink { vm.baseUserItem = $0 }
+                .store(in: &vm.cancellables)
+
+            if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
+                userVM.fetchSingleItem(itemId: quoteId)
+                    .receive(on: DispatchQueue.main)
+                    .sink { vm.quoteUserItem = $0 }
+                    .store(in: &vm.cancellables)
+            }
+        }
+
+        if !marketplaceVM.pairs.isEmpty, vm.selectedPair == nil {
+            if let restored = vm.restoreLastSelectedPair(
+                availablePairs: marketplaceVM.pairs
+            ) {
+                handlePairSelection(restored)
+            } else if let first = marketplaceVM.pairs.first {
+                handlePairSelection(first)
+            }
+        }
+    }
+
+    private func handleModeOrSnapshotChange() {
+        vm.clampNumpad(
+            snapshot: marketplaceVM.pairSnapshot,
+            wallet: userVM.wallet
+        )
+        requestMarketQuote()
+    }
+
+    private func handleError(_ msg: String?) {
+        vm.isTrading = false
+        if let msg = msg {
+            HapticManager.fire(.error)
+            vm.errorText = msg
+            vm.showErrorSheet = true
+        }
+    }
+
+    private func handlePairSelection(_ pair: PairData) {
+        vm.handlePairSelection(pair)
+        marketplaceVM.marketQuote = nil
+        vm.cancellables.removeAll()
+
+        marketplaceVM.getPairSnapshot(pairId: pair.id)
+
+        userVM.fetchSingleItem(itemId: pair.baseItemId)
+            .receive(on: DispatchQueue.main)
+            .sink { vm.baseUserItem = $0 }
+            .store(in: &vm.cancellables)
+
+        if pair.quoteAsset != "USD", let quoteId = pair.quoteItemId {
+            userVM.fetchSingleItem(itemId: quoteId)
+                .receive(on: DispatchQueue.main)
+                .sink { vm.quoteUserItem = $0 }
+                .store(in: &vm.cancellables)
+        }
+    }
+
+    private func requestMarketQuote() {
+        guard let pair = vm.selectedPair, let qty = Int(vm.numpadValue), qty > 0
+        else {
+            if (Int(vm.numpadValue) ?? 0) <= 0 {
+                marketplaceVM.marketQuote = nil
+            }
+            return
+        }
+
+        marketplaceVM.getMarketQuote(
+            tradePairId: pair.id,
+            side: vm.isBuyMode ? "BUY" : "SELL",
+            quantity: String(qty)
+        )
+    }
+
+    private func handleTradeSuccess() {
+        if let current = vm.selectedPair {
+            handlePairSelection(current)
+        }
+        requestMarketQuote()
+    }
+
+    /// Marketplace item tap → StoreItem.itemId üzerinden TradePair (USD market)
+    /// bul → pair seç + scroll Item bölgesine.
+    private func handleStoreItemTap(_ item: StoreItem, proxy: ScrollViewProxy) {
+        guard let pair = marketplaceVM.pairs.first(where: {
+            $0.baseItemId == item.itemId && $0.quoteAsset == "USD"
+        }) else {
+            HapticManager.fire(.warning)
+            return
+        }
+        HapticManager.fire(.rigid)
+        handlePairSelection(pair)
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) {
+            proxy.scrollTo("itemSection", anchor: .top)
+        }
+    }
+
+    // MARK: - Sheet Content (TerminalItemView'den taşındı)
+
+    private var priceSheetContent: some View {
+        let rawBase = vm.getInitialPriceForLimit(
+            snapshot: marketplaceVM.pairSnapshot
+        )
+        let initial = rawBase.filter { $0.isNumber || $0 == "." || $0 == "," }
+
+        let triggerTitle = "Trigger when"
+
+        let baseImg =
+            vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
+        let quoteImg =
+            vm.quoteUserItem?.imageUrl ?? vm.selectedPair?.quoteItemImageUrl
+
+        return PriceSheet(
+            isBuyMode: vm.isBuyMode,
+            triggerTitle: triggerTitle,
+            quoteAssetName: getQuoteUnit(),
+            currentPrice: rawBase,
+            initialPrice: initial,
+            baseImageUrl: baseImg,
+            quoteImageUrl: quoteImg,
+            onConfirm: { newPrice, expiresAt in
+                vm.limitPriceText = newPrice
+                vm.limitExpiresAt = expiresAt
+            }
+        )
+    }
+
+    private func getQuoteUnit() -> String {
+        guard let pair = vm.selectedPair else { return "USD" }
+        return pair.quoteAsset == "USD"
+            ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+    }
+
+    private func statusSheet(image: String, text: String) -> some View {
+        Image_TextSheet(imageName: image, text: text)
+            .presentationDetents([.height(200)])
+            .presentationDragIndicator(.visible)
+            .onDisappear {
+                vm.numpadValue = "0"
+                marketplaceVM.marketQuote = nil
+                marketplaceVM.pairSnapshot = nil
+                if let pair = vm.selectedPair {
+                    marketplaceVM.getPairSnapshot(pairId: pair.id)
+                }
+            }
+    }
+}
+
+// MARK: - Scroll Offset Tracker
+// iOS 18+ onScrollGeometryChange resmi API'si scroll için PreferenceKey
+// pattern'inden çok daha güvenilir. Eski cihazlarda (iOS 17.x) tracking
+// disabled — numpad her zaman görünür.
+
+private struct ScrollOffsetTracker: ViewModifier {
+    @Binding var scrollOffset: CGFloat
+
+    func body(content: Content) -> some View {
+        if #available(iOS 18.0, *) {
+            content.onScrollGeometryChange(
+                for: CGFloat.self,
+                of: { $0.contentOffset.y }
+            ) { _, newValue in
+                scrollOffset = max(0, newValue)
+            }
+        } else {
+            content
+        }
     }
 }
 

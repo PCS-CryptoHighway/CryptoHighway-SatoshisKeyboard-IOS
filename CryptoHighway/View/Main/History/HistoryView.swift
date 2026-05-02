@@ -42,25 +42,38 @@ struct HistoryView: View {
     var body: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
+
+            // 2026-05-02 — LFALaser görsel diliyle hizalandı: starfield
+            // backdrop + monospaced HUD title strip.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(220),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                HStack(spacing: normalizeWidth(8)) {
+                // HUD title strip (LFALaser dilinde)
+                HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "clock.arrow.circlepath")
-                        .font(.system(size: normalize(15), weight: .semibold))
+                        .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color(hex: "2DD4A8"))
-                    Text("Marketplace History")
-                        .font(.dmSans(normalize(18), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                    Text("◇  MARKETPLACE HISTORY  ◇")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .tracking(2.5)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(20))
-
-                Rectangle()
-                    .frame(height: 1)
-                    .foregroundStyle(.colorTextDark.opacity(0.05))
-                    .padding(.vertical, normalizeHeight(12))
+                .padding(.top, normalizeHeight(12))
+                .padding(.bottom, normalizeHeight(8))
 
                 if tradeVM.trades.isEmpty {
                     emptyState

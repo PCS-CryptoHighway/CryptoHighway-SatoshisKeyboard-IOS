@@ -17,7 +17,10 @@ struct MerchantItems: View {
     var ownerItem: Bool = false
 
     var body: some View {
-        ScrollView {
+        // Outer ScrollView yok — parent (NewTerminalView veya legacy
+        // TerminalCaravanView) zaten kendi scroll context'ini sağlıyor.
+        // İç ScrollView gesture conflict + virtualization bozulmasına yol açıyordu.
+        Group {
             if storeItemsVM.isLoadingFirstPage && storeItemsVM.items.isEmpty {
                 ProgressView()
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -47,6 +50,7 @@ struct MerchantItems: View {
                 LazyVStack(spacing: normalizeHeight(8)) {
                     ForEach(storeItemsVM.items) { item in
                         Button {
+                            HapticManager.fire(.soft)
                             selectedItem = item
                         } label: {
                             ItemView(
@@ -55,6 +59,7 @@ struct MerchantItems: View {
                                     .currentUser?.uid == item.sellerId
                             )
                         }
+                        .buttonStyle(.organic)
                         .onAppear {
                             DispatchQueue.main.async {
                                 if item.id
@@ -80,9 +85,6 @@ struct MerchantItems: View {
                 }
                 .padding(.top, normalizeHeight(16))
             }
-        }
-        .refreshable {
-            updateFilterAndLoad(force: true)
         }
         .onAppear {
             DispatchQueue.main.async {

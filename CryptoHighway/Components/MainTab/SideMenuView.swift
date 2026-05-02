@@ -122,11 +122,14 @@ struct SideMenuView: View {
                                 // "Streak" entry'si tab switch yapıyordu ama destination
                                 // tab artık "LFA" → user'da "Streak'e basıyorum LFA
                                 // açılıyor" yanıltması. Label "LFA Hub" olarak hizalandı.
+                                // Plan §63 (2026-05-02) — LFA tab artık LFAGame
+                                // (LFACore Equipment) render ediyor. StreakHubView
+                                // (Streak Protocol + drop analiz + tomorrow's chain
+                                // + frames + how-it-works) Side-Navigator'dan push
+                                // edilir. Eski tab-switch action'ı LFAGame açıyordu;
+                                // şimdi doğrudan StreakHubView destination push.
                                 MenuRowButton(icon: "flash-icon", title: "LFA Hub") {
-                                    handleAction {
-                                        router.selectedBottomTab = .streak
-                                        router.activeTab = .streak
-                                    }
+                                    handleAction { router.pushStreakHub() }
                                 }
                                 .padding(.top, normalizeHeight(14))
 
@@ -153,14 +156,15 @@ struct SideMenuView: View {
                                 }
                                 .padding(.top, normalizeHeight(8))
 
-                                // Item-Terminal (§16.5 dönüşüm scope) — locked state visible.
-                                // Plan §56 — Item-Terminal aktivasyonu.
-                                // TerminalCaravanView destination var (StoreItem
-                                // marketplace, gold-currency P2P trading, Plan §15.4
-                                // launch'ta aktif). Lock defunct — Side-Navigator
-                                // entry quick-jump push'a bağlandı.
+                                // Item-Terminal — Side-Navigator entry quick-jump.
+                                // Main-Navigator merkez Terminal sayfasını açar (.item alt-tab
+                                // seçili). NewTerminalView yukarısına TerminalItemView
+                                // (BUY/Numpad orderbook trade), aşağısına TerminalCaravanView
+                                // (Store: IAP top-up + marketplace) render eder. İki giriş
+                                // (bottom tab vs Side-Navigator) aynı view'i farklı UX ile
+                                // açar; backend'de aynı endpoint'lere bağlı.
                                 MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
-                                    handleAction { router.pushTerminalCaravan() }
+                                    handleAction { router.navigateToTerminal(.item) }
                                 }
                                 .padding(.top, normalizeHeight(14))
 

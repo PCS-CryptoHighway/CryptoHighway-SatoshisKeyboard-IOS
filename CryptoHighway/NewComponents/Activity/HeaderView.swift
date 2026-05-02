@@ -14,25 +14,61 @@ import SwiftUI
 
 struct HeaderView: View {
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var realTimeVM: RealTimeViewModel
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
 
     let avatarUrl: String
+    /// 2026-05-02 (kullanıcı direktifi): Activity dışındaki tüm sayfalarda
+    /// minimalist tek satır kompakt nav default. Activity'de eski büyük
+    /// `TopNavigatorBar` (page title + sync + 4 metric) korunur — explicit
+    /// `compact: false` geçilir.
+    var compact: Bool = true
 
     // LFA-only launch flag'leri — legacy layout aktif değil; korunuyor (transform).
     private let showUPNL = false
     private let showStreakIndicator = false
 
     var body: some View {
-        // Plan §60 — Cut-fix: HeaderView mount eden 24 sayfada
-        // `.toolbar(.hidden, for: .navigationBar)` modifier eksikti →
-        // NavigationStack push'lanan sayfada system nav bar HeaderView'ın
-        // ÜSTÜNDE render ediliyor + status bar altında ~44pt yer kaplıyor
-        // → page title görsel olarak cut görünüyordu. Merkezi fix:
-        // wrapper'a koy, 24 sayfa otomatik düzelir. Modifier child'dan
-        // parent NavigationStack'e propagate olur.
-        TopNavigatorBar()
-            .toolbar(.hidden, for: .navigationBar)
+        Group {
+            if compact {
+                compactBody
+            } else {
+                TopNavigatorBar()
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+    }
+
+    /// Kompakt tek satır nav — eski TopNavigatorBar'ın aynı içeriği
+    /// (page title + online + chains + streak + effort), monospaced
+    /// 10pt, DEBUG satırının görsel diliyle. Tap → leaderboard + sidebar.
+    private var compactBody: some View {
+        let p = signalVM.signalProgress
+        let chains = p?.currentChainCount ?? 0
+        let streak = p?.currentStreak ?? 0
+        let effort = Int((p?.bestPeakAps ?? 0).rounded())
+        let online = realTimeVM.onlineCount
+        let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
+
+        return Button {
+            hapticFeedback()
+            router.pushLeaderBoard(context: activeContext)
+            router.dismissNavLoading()
+            openSidebar()
+        } label: {
+            Text("\(title) · \(online) ONLINE · CHAINS \(chains) · STREAK \(streak)d · EFFORT \(effort) APS")
+                .font(.system(size: 10, weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.65))
+                .tracking(0.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.vertical, normalizeHeight(6))
+                .padding(.horizontal, normalizeWidth(12))
+        }
+        .buttonStyle(.plain)
     }
 
     // MARK: - LEGACY layout (no longer rendered, kept as latent reference)

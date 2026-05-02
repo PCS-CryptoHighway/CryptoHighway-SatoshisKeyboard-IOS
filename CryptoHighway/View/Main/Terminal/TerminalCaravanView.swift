@@ -1,8 +1,14 @@
 //
-//  ItemView.swift
+//  TerminalCaravanView.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 13.03.2026.
+//  Tek-akış Terminal'de Store bölgesinin görsel kısmı (CaravanSection IAP CTA
+//  bloğu + Merchant Zone başlığı + arama/filtre + marketplace listesi).
+//  Item bölgesinin altında, parent NewTerminalView'in scroll'una embed edilir.
+//
+//  Marketplace item tap'i NewTerminalView'a delege edilir (`onItemTap`):
+//  parent pair lookup + scrollTo("itemSection") yapar. Owner item'lar için
+//  delete sheet hâlâ default davranış olarak korunur (callback yoksa).
 //
 
 import SwiftUI
@@ -16,6 +22,11 @@ struct TerminalCaravanView: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
 
+    /// Marketplace item tap delegate. nil ise legacy davranış (kendi item ise
+    /// delete sheet) çalışır. Tek-akış'ta NewTerminalView bu callback'i set
+    /// edip pair seçimi + scroll yönlendirmesini üstlenir.
+    var onItemTap: ((StoreItem) -> Void)? = nil
+
     @State private var selectedSearchIndex: Int = 0
     @State private var searchText: String = ""
     @State private var showSearch: Bool = false
@@ -23,12 +34,8 @@ struct TerminalCaravanView: View {
     @State private var activeSheet: ActiveSheet? = nil
     @State private var selectedItem: StoreItem? = nil
 
-    // Proactive auto-refresh — store listings change as other Operators
-    // add/remove items. Without this the Store tab serves stale data
-    // until manual pull-to-refresh.
     private let refreshTimer = Timer.publish(every: 8, on: .main, in: .common).autoconnect()
 
-    //Form Inputs
     @State private var price: String = ""
     @State private var quantity: String = "1"
     @State private var total: String = ""
@@ -37,9 +44,8 @@ struct TerminalCaravanView: View {
     @FocusState private var searchFocused: Bool
 
     var body: some View {
-        ZStack (alignment: .bottomTrailing) {
-            VStack(spacing: 0){
-
+        ZStack(alignment: .bottomTrailing) {
+            VStack(spacing: 0) {
                 if !showSearch {
                     CaravanSection()
                         .padding(.top, normalizeHeight(20))
@@ -67,20 +73,21 @@ struct TerminalCaravanView: View {
                     sort: $sort,
                     selectedItem: $selectedItem
                 )
-
             }
             .padding(.horizontal, normalizeWidth(16))
-            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            .frame(maxWidth: .infinity, alignment: .top)
             .background(Color.colorTabBar)
             .safeAreaInset(edge: .bottom) {
-                if showSearch {
+                if showSearch && onItemTap == nil {
+                    // Legacy mode: search bar safeArea'da. Tek-akış'ta parent
+                    // NewTerminalView search'i kendi seviyesinde yönetir
+                    // (numpad fade-out ile çakışmaması için).
                     searchBar
                 }
             }
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
             .onReceive(refreshTimer) { _ in
-                // Skip refresh during search to avoid flicker; resume after.
                 guard !showSearch else { return }
                 storeItemsVM.gameId = gameIdForCurrentIndex()
                 storeItemsVM.loadFirstPage(forceRefresh: true)
@@ -100,8 +107,9 @@ struct TerminalCaravanView: View {
                 sheetContent(for: sheetType)
             }
 
-            if !showSearch {
+            if !showSearch && onItemTap == nil {
                 FloatingPlusButton(color: .brand) {
+                    HapticManager.fire(.tap)
                     activeSheet = .inventory
                 }
                 .padding()
@@ -140,7 +148,10 @@ struct TerminalCaravanView: View {
             }
 
             Button {
-                withAnimation(.easeInOut(duration: 0.2)) { showSearch = false }
+                HapticManager.fire(.tap)
+                withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                    showSearch = false
+                }
             } label: {
                 Image(systemName: "xmark")
                     .resizable()
@@ -190,16 +201,21 @@ struct TerminalCaravanView: View {
     }
 
     private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {
-        if let item = new {
-            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-                activeSheet = .itemDetail(item: item)
-            } else {
-                // Ignore taps on other sellers' items to comply with Apple anti-fraud.
-                // Store list is ONLY for market analysis.
-                DispatchQueue.main.async {
-                    selectedItem = nil
-                }
-            }
+        guard let item = new else { return }
+
+        // Tek-akış mode: parent (NewTerminalView) tap'i alır → pair seç + scroll.
+        if let onItemTap {
+            DispatchQueue.main.async { selectedItem = nil }
+            onItemTap(item)
+            return
+        }
+
+        // Legacy mode (destination push'tan açılınca): kendi item'ım ise
+        // delete sheet, başkasının pasif (Apple anti-fraud).
+        if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+            activeSheet = .itemDetail(item: item)
+        } else {
+            DispatchQueue.main.async { selectedItem = nil }
         }
     }
 
@@ -231,6 +247,7 @@ struct TerminalCaravanView: View {
                         activeSheet = nil
                         storeItemsVM.refresh()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            HapticManager.fire(.success)
                             activeSheet = .success
                         }
                     }
@@ -244,6 +261,7 @@ struct TerminalCaravanView: View {
                 description:
                     "This will remove your listing from the market.\n You can't undo this action.",
                 action: {
+                    HapticManager.fire(.heavy)
                     storeItemsVM.deleteStoreItem(id: item.id) {
                         activeSheet = nil
                         storeItemsVM.loadFirstPage(forceRefresh: true)
@@ -259,7 +277,7 @@ struct TerminalCaravanView: View {
             )
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
-            
+
         case .insufficientBalance:
             EmptyView()
         }

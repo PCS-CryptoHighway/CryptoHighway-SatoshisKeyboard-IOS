@@ -79,7 +79,9 @@ struct MainTabView: View {
     var tabBarStaticHeight: CGFloat { normalizeHeight(65) }
 
     /// Default LFA tab — Main-Navigator merkez "oyunun kalbi".
-    @State private var selectedTab: BottomTab = .lfa
+    /// 2026-05-02 — Activity tab eklendi (sol-en-sol). Default landing
+    /// Terminal (.main) — kullanıcı "oyunun merkezi terminal" dedi.
+    @State private var selectedTab: BottomTab = .main
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
@@ -100,6 +102,10 @@ struct MainTabView: View {
     /// erişim korunur. Tab bar 2 tab gözükür: [LFA (eski Streak) | Terminal].
     /// Pro post-launch v1.1 açılınca 3. tab olarak sağa girer.
     private let showLfaTab = false
+    /// 2026-05-02 — User direktifi: "Main-Navigator'un soluna basınca
+    /// Activity sayfası açılacak." Sol-en-sol tab Activity. Side-Navigator
+    /// destination olarak da erişilebilir kalır.
+    private let showActivityTab = true
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
@@ -151,24 +157,25 @@ struct MainTabView: View {
             // LFA tab zaten oyun — double-tap LFACore Settings (item equip + badges) açar.
             router.pushLFACoreSettings()
         case .main:
-            // Plan §60 PASS 11 — Signal tab gated (showSignalTab=false in TerminalTabs).
-            // Cycle Signal'ı atla: .store ↔ .item. Signal post-launch §16.3 açılınca
-            // 3-state cycle restore edilebilir (.store → .item → .signal → .store).
-            switch router.selectedTerminalTab {
-            case .store: router.selectedTerminalTab = .item
-            case .item: router.selectedTerminalTab = .store
-            case .signal: router.selectedTerminalTab = .store
-            }
+            // Plan §62 (2026-05-02) — Terminal'deyken tekrar tap → BUY/SELL
+            // toggle. Her tap'te sürekli toggle. NewTerminalView observer
+            // bu counter'ı izler ve `vm.isBuyMode.toggle()` çağırır.
+            router.terminalToggleTradeModeCounter += 1
         case .pro:
-            // Plan §60 PASS 11 — Pro tab double-tap → root'a dön
-            // (PASS 5 öncesi defunct'tu showProTab=false; şimdi reachable.
-            //  Eski `pushLFA()` davranışı yanlış — LFA Play sayfasına gönderiyordu)
-            router.popToRoot()
+            // Plan §66 (2026-05-02) — Pro'dayken tekrar tap → selectedCoin
+            // cycle (BTC → ETH → SOL → BTC). CryptoView observer counter'ı
+            // izler; her artış bir sonraki coin'e geçer + chart yeniden
+            // fetch olur. Eski popToRoot() davranışı kaldırıldı (zaten
+            // root'tan başka yere push yok).
+            router.proCoinCycleCounter += 1
         case .streak:
-            // Plan §44 — LFA tab kaldırıldı, Streak hub artık "LFA" anchor.
-            // Double-tap LFAPlayView'a push eder (eski tab switch davranışı
-            // imkansız). Side-Navigator pushLFA() pattern'i ile aynı.
-            router.pushLFA()
+            // Plan §65 (2026-05-02) user direktifi: "LFA tab açıkken LFA
+            // butonuna basınca Streak sayfası açılsın." LFA tab tek-tap
+            // LFAPlayView (gameplay), tab içindeyken tekrar tap → StreakHub
+            // (Streak Protocol + drop analiz + frames + how-to). Eski
+            // pushLFA() (LFAPlayView'a push) zaten tab içeriği olduğu
+            // için anlamsızdı.
+            router.pushStreakHub()
         }
     }
 
@@ -178,14 +185,36 @@ struct MainTabView: View {
             // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
             // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
             TabView(selection: tabBinding) {
-                // MARK: - LFA (LEFT) — eski Streak tab. Plan §44 (2026-04-27)
-                // user direktifi: "Streak solda kalsin ama ismini LFA olarak
-                // degistir". Anchor LFA experience: chain count + streak day +
-                // drop analysis + Play CTA. LFAPlayView'a push erişim
-                // StreakHubView içindeki "PLAY TO CONTINUE STREAK" butonuyla.
+                // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
+                // direktifi: "Main-Navigator'un soluna basınca Activity
+                // sayfası açılacak." Oyuncunun "bana ait" hub sayfası
+                // (P1X balance + LFAEquipment + LFABadge + uPNL).
+                // Side-Navigator destination olarak da erişilebilir kalır
+                // (MainFlowRouter `.activity` case korunur — backward-compat).
+                if showActivityTab {
+                    NavigationStack(path: $router.activityPath) {
+                        ActivityView()
+                            .withRouterDestinations(router: router)
+                            .enableFullSwipeBack()
+                    }
+                    .toolbar(.visible, for: .tabBar)
+                    .tabItem {
+                        // CryptoHighway logosu (Assets.xcassets/Icons/Logo).
+                        // tabAssetImage asset'i 20pt'a sığdırır, SF Symbol değil.
+                        Image(uiImage: Self.tabAssetImage("Logo"))
+                        Text("Activity")
+                    }
+                    .tag(BottomTab.activity)
+                }
+
+                // MARK: - LFA — Plan §64 (2026-05-02) user direktifi:
+                // "Main-Navigator deki LFA ya basınca LFA sayfası açılsın."
+                // LFA = oyun (Laser Focus Again). Tab tap → LFAPlayView.
+                // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
+                // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
                 if showStreakTab {
                     NavigationStack(path: $router.streakPath) {
-                        StreakHubView()
+                        LFAPlayView()
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
@@ -257,9 +286,10 @@ struct MainTabView: View {
                         guard abs(horizontal) > abs(value.translation.height) else { return }
 
                         // Visible tab ordering (left → right):
-                        //   .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
+                        //   .activity (if visible) → .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
                         let order: [BottomTab] = {
                             var arr: [BottomTab] = []
+                            if showActivityTab { arr.append(.activity) }
                             if showStreakTab { arr.append(.streak) }
                             if showLfaTab { arr.append(.lfa) }
                             arr.append(.main)
@@ -398,6 +428,14 @@ struct MainTabView: View {
             configureTabBarAppearance()
             notificationsVM.requestPermissionAndRegister()
             checkEarlySupporterWelcome()
+            // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
+            // hemen bildir; sonraki tab değişimleri .onChange handler'da.
+            PriceTickService.shared.setProTabVisible(router.activeTab == .pro)
+        }
+        .onChange(of: router.activeTab) { _, newTab in
+            // Saliesine fiyat polling — Pro tab visible iken çalışır,
+            // diğer tab'larda kapalı (battery saving).
+            PriceTickService.shared.setProTabVisible(newTab == .pro)
         }
         .overlay {
             if showBarbellFeedback {

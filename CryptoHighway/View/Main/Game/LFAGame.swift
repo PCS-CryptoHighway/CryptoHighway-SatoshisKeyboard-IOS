@@ -20,6 +20,14 @@ struct LFAGame: View {
     @State private var showInfoSheet = false
     @State private var showPassiveSheet = false
 
+    // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı:
+    // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
+    // monospaced HUD typography + accent solid PLAY button.
+    private static let accent = Color(hex: "2DD4A8")
+    private static let textBright = Color(hex: "E5E7EB")
+    private static let textMuted = Color(hex: "94A3B8")
+    private static let bgEnd = Color(hex: "1A2345")
+
     var body: some View {
         ZStack {
             Color.colorTabBar
@@ -27,52 +35,65 @@ struct LFAGame: View {
 
             VStack(spacing: 0) {
 
-                // Header
+                // Header — minimalist top-nav (compact mode default)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: 0) {
+                    ZStack(alignment: .top) {
+                        // LFALaser ile aynı subtle starfield arka plan.
+                        StarfieldBackdrop(
+                            starCount: 36,
+                            height: normalizeHeight(280),
+                            accent: Self.accent
+                        )
 
-                        // MARK: STATS
-                        statsHeader
+                        VStack(spacing: normalizeHeight(36)) {
+                            // Hero — concentric rings + scope icon + monospaced title
+                            heroSection
+                                .padding(.top, normalizeHeight(20))
 
-                        HStack {
-                            LFAScoreView(
-                                rank: "-",
-                                score: lfaStore.displayScore
-                            )
+                            // STATS card
+                            cardWrap {
+                                VStack(spacing: normalizeHeight(16)) {
+                                    statsHeader
+                                    HStack {
+                                        LFAScoreView(
+                                            rank: "-",
+                                            score: lfaStore.displayScore
+                                        )
+                                        LFAScoreView(
+                                            title: "Last Score",
+                                            colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
+                                            showSun: false,
+                                            rank: "-",
+                                            score: lfaStore.displayCombo
+                                        )
+                                        Spacer()
+                                        mrBox
+                                    }
+                                }
+                            }
 
-                            LFAScoreView(
-                                title: "Last Score",
-                                colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
-                                showSun: false,
-                                rank: "-",
-                                score: lfaStore.displayCombo
-                            )
+                            // EQUIPMENT card (3 item slots)
+                            cardWrap {
+                                LFAItemEquipSection()
+                            }
 
-                            Spacer()
-                            mrBox
+                            // BADGE PASSIVE card
+                            if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
+                                cardWrap {
+                                    badgePassiveSection(badgeSlot)
+                                }
+                            }
+
+                            Spacer().frame(height: normalizeHeight(40))
                         }
-                        .padding(.top, normalizeHeight(16))
-                        .padding(.horizontal, normalizeWidth(16))
-
-                        // MARK: EQUIPMENT (3 item slots)
-                        LFAItemEquipSection()
-                            .padding(.horizontal, normalizeWidth(16))
-                            .padding(.top, normalizeHeight(20))
-
-                        // MARK: BADGE PASSIVE
-                        if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
-                            badgePassiveSection(badgeSlot)
-                                .padding(.horizontal, normalizeWidth(16))
-                                .padding(.top, normalizeHeight(12))
-                        }
-
-                        Spacer(minLength: normalizeHeight(20))
+                        .padding(.horizontal, normalizeWidth(20))
                     }
                 }
 
-                // MARK: PLAY Button (fixed at bottom)
+                // PLAY Button — LFALaser harvest button stili: accent solid,
+                // monospaced, foregroundStyle bgEnd-dark. Gradient kaldırıldı.
                 Button {
                     lfaStore.configureEquipmentStats(
                         cpsMaxLimit: lfaVM.cpsMaxLimit,
@@ -82,29 +103,22 @@ struct LFAGame: View {
                     )
                     router.pushLFAPlay()
                 } label: {
-                    HStack(spacing: normalizeWidth(10)) {
+                    HStack(spacing: 8) {
                         Image(systemName: "scope")
-                            .font(.system(size: normalize(20), weight: .bold))
+                            .font(.system(size: normalize(13), weight: .bold))
                         Text("PLAY")
-                            .font(.inter(normalize(18), weight: .black))
-                            .tracking(3)
+                            .tracking(2)
                     }
-                    .foregroundStyle(.colorBackgroundDark)
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "0A1128"))
                     .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(16))
+                    .padding(.vertical, normalizeHeight(15))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(14))
-                            .fill(
-                                LinearGradient(
-                                    colors: [Color(hex: "8B5CF6"), Color(hex: "6D28D9")],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .shadow(color: Color(hex: "8B5CF6").opacity(0.4), radius: 12)
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Self.accent)
                     )
                 }
-                .padding(.horizontal, normalizeWidth(16))
+                .padding(.horizontal, normalizeWidth(20))
                 .padding(.bottom, normalizeHeight(30))
             }
         }
@@ -141,6 +155,65 @@ struct LFAGame: View {
             }
             Button("Cancel", role: .cancel) {}
         }
+    }
+
+    // MARK: - Hero Section (LFALaserView mirror)
+
+    private var heroSection: some View {
+        VStack(spacing: normalizeHeight(20)) {
+            ZStack {
+                Circle()
+                    .stroke(Self.accent.opacity(0.18), lineWidth: 1)
+                    .frame(width: normalize(140), height: normalize(140))
+
+                Circle()
+                    .stroke(Self.accent.opacity(0.45), lineWidth: 1)
+                    .frame(width: normalize(96), height: normalize(96))
+
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(36), weight: .semibold))
+                    .foregroundStyle(Self.accent)
+            }
+
+            VStack(spacing: normalizeHeight(8)) {
+                Text("◇  LFA EQUIPMENT  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.accent)
+                    .tracking(3)
+
+                Text("Loadout & Stats")
+                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.textBright)
+                    .tracking(0.5)
+
+                Text("Equip Masters and Badge Passive to amplify chain count, drop rate, and CPS triggers.")
+                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .foregroundStyle(Self.textMuted.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.top, normalizeHeight(4))
+            }
+        }
+    }
+
+    // MARK: - Card Wrapper (LFALaserView card pattern)
+
+    @ViewBuilder
+    private func cardWrap<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                    .fill(Self.bgEnd.opacity(0.5))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                            .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
+                    )
+            )
     }
 
     // MARK: - Badge Passive Section

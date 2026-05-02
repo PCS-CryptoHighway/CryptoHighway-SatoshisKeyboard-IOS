@@ -11,7 +11,26 @@ final class LeaderBoardViewModel: ObservableObject {
     private var title: String = "market"  // Default
     private var queries: [String]? = nil
     private var cancellables = Set<AnyCancellable>()
-    
+
+    init() {
+        subscribeToGameActions()
+    }
+
+    /// 2026-05-02 — Position close/realize sonrası leaderboard cache 5dk TTL
+    /// içinde bayat kalıyordu (sıralama eski). `gameActionPerformed`
+    /// notification'ı her game action'da yayınlanır (PositionsViewModel
+    /// closePosition, harvest, vb.) → cache invalidate + refresh.
+    private func subscribeToGameActions() {
+        NotificationCenter.default.publisher(for: .gameActionPerformed)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                guard let self else { return }
+                LeaderBoardRepository.shared.invalidate(title: self.title, queries: self.queries)
+                self.loadFirstPage(forceRefresh: true)
+            }
+            .store(in: &cancellables)
+    }
+
     // MARK: - Public API
     
     /// Filtreleri dışarıdan ver; otomatik yeniler

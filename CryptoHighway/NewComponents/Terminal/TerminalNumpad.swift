@@ -232,8 +232,10 @@ struct TerminalNumpad: View {
     }
 
     private func setValue(_ value: Int) {
-        let clamped = min(max(value, 0), max(maxValue, 0))
-        input = String(clamped)
+        // Clamp kaldırıldı — kullanıcı yazdığı her sayıyı görür. Trade submit
+        // anında final validation NewTerminalViewModel.executeInstantTrade'da
+        // yapılır (yetersiz bakiye / market kapasitesi vs).
+        input = String(max(value, 0))
     }
 
     private func clampToMax() {

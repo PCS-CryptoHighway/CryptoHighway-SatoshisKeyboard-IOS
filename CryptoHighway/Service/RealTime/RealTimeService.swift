@@ -480,8 +480,11 @@ public final class RealTimeService: NSObject {
                     t.resume()
                     self.startReceiveLoop()
                     self.startPing()
-                    self.reconnectAttempt = 0
-                    self.subscribeDesired()
+                    // subscribeDesired() artık YALNIZCA urlSession didOpen delegate'inde —
+                    // burada da çağırırsak presence/pcs topic'leri 2x gönderiliyor ve
+                    // server duplicate subscribe nedeniyle connection'ı reset ediyordu.
+                    // reconnectAttempt sıfırlaması da ilk "subscribed" ack'ine taşındı
+                    // (handleText case "subscribed") — handshake ≠ alive.
                 }
             } catch {
                 print("🔴 WS connectInternal FAILED: \(error)")
@@ -628,9 +631,13 @@ public final class RealTimeService: NSObject {
                 }
 
             case "subscribed":
-                // İstersenizde burada ack’i işleyebilirsiniz:
-                // let ack = try? JSONDecoder().decode(SubscribedEnvelope.self, from: data)
-                break
+                // Server bizi gerçekten kabul etti — connection alive.
+                // Backoff sayacını burada sıfırla (didOpen'da değil), aksi halde
+                // "didOpen + hemen close" döngüsü backoff'u her seferinde
+                // 1s'ye çekiyor ve reconnect fırtınası oluşuyor.
+                workQueue.async { [weak self] in
+                    self?.reconnectAttempt = 0
+                }
 
             case "equityUpdate":
                 do {
@@ -928,7 +935,10 @@ extension RealTimeService: URLSessionWebSocketDelegate {
         didOpenWithProtocol `protocol`: String?
     ) {
         statePublisher.send(.connected)
-        reconnectAttempt = 0
+        // reconnectAttempt sıfırlaması ilk "subscribed" ack'ine taşındı — TCP/TLS
+        // handshake "alive" demek değil. Server yarım saniye sonra connection'ı
+        // reset ediyorsa backoff sıfırlanmamalı, aksi halde 1s → reset → 1s
+        // fırtınası başlıyor.
         subscribeDesired()
     }
 

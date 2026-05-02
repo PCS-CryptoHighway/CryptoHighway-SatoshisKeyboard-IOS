@@ -1,0 +1,291 @@
+//
+//  CryptoEquipmentView.swift
+//  CryptoHighway
+//
+//  Activity > CryptoHighway slot tap → push edilen Crypto Equipment sayfası.
+//  2026-05-02: Eski sheet (`CryptoMarketEquipSection`) yerine bağımsız sayfa.
+//  Görsel deneyim: LFAGame (LFA Equipment) ile birebir hizalı —
+//  StarfieldBackdrop + concentric-rings hero + bgEnd card pattern + monospaced
+//  HUD typography + accent solid CTA.
+//
+
+import SwiftUI
+import Kingfisher
+
+struct CryptoEquipmentView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var lfaVM: LFAViewModel
+
+    @State private var selectedSlot: Int? = nil
+    @State private var showPickerSheet: Bool = false
+    @State private var showActionSheet: Bool = false
+
+    // LFALaserView / LFAGame ile birebir.
+    private static let accent = Color(hex: "2DD4A8")
+    private static let textBright = Color(hex: "E5E7EB")
+    private static let textMuted = Color(hex: "94A3B8")
+    private static let bgEnd = Color(hex: "1A2345")
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                ScrollView(showsIndicators: false) {
+                    ZStack(alignment: .top) {
+                        StarfieldBackdrop(
+                            starCount: 36,
+                            height: normalizeHeight(280),
+                            accent: Self.accent
+                        )
+
+                        VStack(spacing: normalizeHeight(36)) {
+                            heroSection
+                                .padding(.top, normalizeHeight(20))
+
+                            // EQUIPMENT SLOTS card
+                            cardWrap {
+                                VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+                                    Text("◇  EQUIPMENT SLOTS")
+                                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                                        .foregroundStyle(Self.accent)
+                                        .tracking(2)
+
+                                    HStack(spacing: normalizeWidth(12)) {
+                                        ForEach(1...3, id: \.self) { slot in
+                                            equipSlotCard(
+                                                slot: slot,
+                                                item: lfaVM.cryptoEquippedItem(forSlot: slot)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer().frame(height: normalizeHeight(40))
+                        }
+                        .padding(.horizontal, normalizeWidth(20))
+                    }
+                }
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .pageTitle("Crypto Equipment")
+        .onAppear {
+            lfaVM.fetchCryptoEquippedItems()
+        }
+        .sheet(isPresented: $showPickerSheet) {
+            itemPickerSheet
+                .presentationDetents([.medium, .large])
+                .presentationContentInteraction(.scrolls)
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.colorTabBar)
+        }
+        .confirmationDialog(
+            "Slot \(selectedSlot ?? 1)",
+            isPresented: $showActionSheet,
+            titleVisibility: .visible
+        ) {
+            Button("Swap Item") {
+                lfaVM.fetchCryptoAvailableItems()
+                showPickerSheet = true
+            }
+            Button("Unequip", role: .destructive) {
+                guard let slot = selectedSlot else { return }
+                lfaVM.unequipCryptoItem(slot: slot)
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+    }
+
+    // MARK: - Hero Section
+
+    private var heroSection: some View {
+        VStack(spacing: normalizeHeight(20)) {
+            ZStack {
+                Circle()
+                    .stroke(Self.accent.opacity(0.18), lineWidth: 1)
+                    .frame(width: normalize(140), height: normalize(140))
+
+                Circle()
+                    .stroke(Self.accent.opacity(0.45), lineWidth: 1)
+                    .frame(width: normalize(96), height: normalize(96))
+
+                Image(systemName: "keyboard")
+                    .font(.system(size: normalize(36), weight: .semibold))
+                    .foregroundStyle(Self.accent)
+            }
+
+            VStack(spacing: normalizeHeight(8)) {
+                Text("◇  CRYPTO EQUIPMENT  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.accent)
+                    .tracking(3)
+
+                Text("Loadout")
+                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.textBright)
+                    .tracking(0.5)
+
+                Text("Equip CryptoMarket items to amplify Pro trading edge. Tier color and refinement level set the strength.")
+                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .foregroundStyle(Self.textMuted.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.top, normalizeHeight(4))
+            }
+        }
+    }
+
+    // MARK: - Card Wrapper
+
+    @ViewBuilder
+    private func cardWrap<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        content()
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                    .fill(Self.bgEnd.opacity(0.5))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
+                            .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
+                    )
+            )
+    }
+
+    // MARK: - Slot Card
+
+    private func equipSlotCard(slot: Int, item: EquippedGameItem?) -> some View {
+        Button {
+            hapticFeedback()
+            selectedSlot = slot
+            if item != nil {
+                showActionSheet = true
+            } else {
+                lfaVM.fetchCryptoAvailableItems()
+                showPickerSheet = true
+            }
+        } label: {
+            VStack(spacing: normalizeHeight(6)) {
+                if let item {
+                    TierFrameView(tier: item.tierInfo.tier, size: .small) {
+                        KFImage(URL(string: item.imageUrl))
+                            .placeholder { ProgressView() }
+                            .cacheMemoryOnly()
+                            .resizable()
+                            .scaledToFit()
+                    }
+
+                    Text(item.displayName)
+                        .font(.inter(normalize(10), weight: .semibold))
+                        .foregroundStyle(item.tierInfo.tier.nameColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                } else {
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .strokeBorder(style: StrokeStyle(lineWidth: 1.5, dash: [6]))
+                        .foregroundStyle(Self.textMuted.opacity(0.3))
+                        .frame(width: normalizeWidth(40), height: normalizeWidth(40))
+                        .overlay(
+                            Image(systemName: "plus")
+                                .font(.system(size: normalize(16), weight: .medium))
+                                .foregroundStyle(Self.textMuted.opacity(0.5))
+                        )
+
+                    Text("Slot \(slot)")
+                        .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                        .foregroundStyle(Self.textMuted.opacity(0.6))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(10))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(Color.black.opacity(0.25))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .strokeBorder(
+                                item != nil ? Self.accent.opacity(0.35) : Self.textMuted.opacity(0.15),
+                                lineWidth: 1
+                            )
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+
+    // MARK: - Picker Sheet
+
+    private var itemPickerSheet: some View {
+        VStack(spacing: 0) {
+            Text("Equip to Slot \(selectedSlot ?? 1)")
+                .font(.inter(normalize(18), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+                .padding(.top, normalizeHeight(20))
+                .padding(.bottom, normalizeHeight(12))
+
+            if lfaVM.cryptoAvailableItems.isEmpty {
+                Spacer()
+                Text("No items available")
+                    .font(.inter(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                Spacer()
+            } else {
+                ScrollView(showsIndicators: false) {
+                    LazyVStack(spacing: normalizeHeight(8)) {
+                        ForEach(lfaVM.cryptoAvailableItems) { item in
+                            Button {
+                                guard let slot = selectedSlot else { return }
+                                lfaVM.equipCryptoItem(userItemId: item.id, slot: slot) {
+                                    showPickerSheet = false
+                                }
+                            } label: {
+                                HStack(spacing: normalizeWidth(12)) {
+                                    TierFrameView(tier: item.tierInfo.tier, size: .medium) {
+                                        KFImage(URL(string: item.imageUrl))
+                                            .placeholder { ProgressView() }
+                                            .cacheMemoryOnly()
+                                            .resizable()
+                                            .scaledToFit()
+                                    }
+
+                                    VStack(alignment: .leading, spacing: 2) {
+                                        Text(item.displayName)
+                                            .font(.inter(normalize(14), weight: .semibold))
+                                            .foregroundStyle(item.tierInfo.tier.nameColor)
+
+                                        Text("Qty: \(item.availableQuantity)")
+                                            .font(.inter(normalize(11), weight: .medium))
+                                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                                    }
+
+                                    Spacer()
+
+                                    Image(systemName: "chevron.right")
+                                        .font(.system(size: normalize(12)))
+                                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                                }
+                                .padding(normalizeWidth(12))
+                                .background(
+                                    RoundedRectangle(cornerRadius: normalize(10))
+                                        .fill(.colorBlack.opacity(0.2))
+                                )
+                            }
+                            .buttonStyle(.plain)
+                            .disabled(lfaVM.isEquipActionLoading)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+                .scrollBounceBehavior(.basedOnSize)
+            }
+        }
+    }
+}

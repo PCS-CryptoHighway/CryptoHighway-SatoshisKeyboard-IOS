@@ -54,6 +54,22 @@ final class PositionsViewModel: ObservableObject {
     init() {
         subscribeToPositionUpdates()
         subscribeToMarketPrices()
+        subscribeOpenPositionsToPriceTick()
+    }
+
+    /// 2026-05-02 — Saliesine fiyat akışı için PriceTickService driver.
+    /// Open position varsa AND Pro tab visible iken 500ms polling çalışır.
+    /// `openPositions.isEmpty` değiştiğinde PriceTickService bilgilendirilir;
+    /// gereksiz polling olmaz, şarj minimum.
+    private func subscribeOpenPositionsToPriceTick() {
+        $openPositions
+            .map { !$0.isEmpty }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { hasPositions in
+                PriceTickService.shared.setHasOpenPositions(hasPositions)
+            }
+            .store(in: &cancellables)
     }
 
     private func subscribeToPositionUpdates() {
@@ -86,9 +102,30 @@ final class PositionsViewModel: ObservableObject {
 
     // MARK: - Client-Side PNL Calculation from Market Prices
     private func subscribeToMarketPrices() {
+        // Path 1: WS market:price_update (backend push). Bazı backend
+        // konfigürasyonlarında bu event hiç fire etmiyor — log'larda
+        // görünmüyordu. Path 2 fallback olarak çalışır.
         RealTimeCenter.shared.service.marketPriceUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prices in
+                self?.recalculatePnL(with: prices)
+            }
+            .store(in: &cancellables)
+
+        // Path 2: PriceStore.shared.tickers — CryptoView periodic polling
+        // (3sn) marketVM.start → PriceStore.manualUpdate ile fiyat saklar.
+        // Bu observer poll-driven update'i PnL hesabına bağlar; kullanıcı
+        // fiyat değişiyor ama PnL statik kalıyor şikayetini çözer.
+        PriceStore.shared.$tickers
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tickers in
+                var prices: [String: Double] = [:]
+                for (sym, data) in tickers {
+                    let clean = sym
+                        .replacingOccurrences(of: "USDT", with: "")
+                        .replacingOccurrences(of: "USD", with: "")
+                    prices[clean] = data.price
+                }
                 self?.recalculatePnL(with: prices)
             }
             .store(in: &cancellables)

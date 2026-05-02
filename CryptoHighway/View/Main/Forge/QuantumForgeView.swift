@@ -17,6 +17,12 @@ struct QuantumForgeView: View {
     @State private var showForgeAnimation = false
     @State private var showForgeTutorial = false
 
+    // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
+    private static let accent = Color(hex: "2DD4A8")
+    private static let textBright = Color(hex: "E5E7EB")
+    private static let textMuted = Color(hex: "94A3B8")
+    private static let bgEnd = Color(hex: "1A2345")
+
     var body: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
@@ -24,60 +30,55 @@ struct QuantumForgeView: View {
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                // Title row + tutorial entry — first-time players need a
-                // path to the dedicated Forge guide. Plan §29 onboarding
-                // gap fix.
-                HStack {
-                    Text("Quantum Forge")
-                        .font(.dmSans(normalize(18), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                    Spacer()
-                    Button { showForgeTutorial = true } label: {
-                        HStack(spacing: 4) {
-                            Image(systemName: "info.circle")
-                                .font(.system(size: normalize(13), weight: .semibold))
-                            Text("How it works")
-                                .font(.inter(normalize(11), weight: .bold))
-                        }
-                        .foregroundStyle(Color(hex: "F97316"))
-                        .padding(.horizontal, normalizeWidth(10))
-                        .padding(.vertical, normalizeHeight(6))
-                        .background(
-                            Capsule().fill(Color(hex: "F97316").opacity(0.12))
-                        )
-                    }
-                    .buttonStyle(.plain)
-                }
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(12))
-
                 ScrollView(showsIndicators: false) {
-                    VStack(spacing: normalizeHeight(20)) {
-                        // Item Selection / Preview
-                        if let item = vm.selectedItem, let preview = vm.preview {
-                            targetItemSection(item: item, preview: preview)
-                            // Primal Ancient (level >= 11010) → backend
-                            // ALREADY_MAX_LEVEL. Hide cost/chance/sacrifice
-                            // sections, show MAX state instead so the player
-                            // doesn't see absurd "$11T cost" numbers for an
-                            // un-refineable item.
-                            if vm.isAtMaxLevel {
-                                primalMaxSection
-                            } else {
-                                costAndChanceSection(preview: preview)
-                                sacrificeSection(preview: preview)
-                                boostScrollSection
-                                refineFireSection(preview: preview)
+                    ZStack(alignment: .top) {
+                        // LFALaser ile aynı starfield arka plan.
+                        StarfieldBackdrop(
+                            starCount: 36,
+                            height: normalizeHeight(280),
+                            accent: Self.accent
+                        )
+
+                        VStack(spacing: normalizeHeight(28)) {
+                            // Hero — concentric rings + flame icon + monospaced title.
+                            heroSection
+                                .padding(.top, normalizeHeight(20))
+
+                            // Tutorial CTA — minimalist text-link.
+                            Button { showForgeTutorial = true } label: {
+                                HStack(spacing: 6) {
+                                    Image(systemName: "info.circle")
+                                        .font(.system(size: normalize(12), weight: .semibold))
+                                    Text("How it works")
+                                        .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                                        .tracking(1.5)
+                                }
+                                .foregroundStyle(Self.accent.opacity(0.85))
                             }
-                            forgeButton
-                        } else {
-                            emptyState
+                            .buttonStyle(.plain)
+
+                            // Item Selection / Preview — mevcut sub-section'lar bgEnd
+                            // card pattern'i içine taşınır.
+                            if let item = vm.selectedItem, let preview = vm.preview {
+                                targetItemSection(item: item, preview: preview)
+                                if vm.isAtMaxLevel {
+                                    primalMaxSection
+                                } else {
+                                    costAndChanceSection(preview: preview)
+                                    sacrificeSection(preview: preview)
+                                    boostScrollSection
+                                    refineFireSection(preview: preview)
+                                }
+                                forgeButton
+                            } else {
+                                emptyState
+                            }
+
+                            Spacer().frame(height: normalizeHeight(40))
                         }
+                        .padding(.horizontal, normalizeWidth(20))
                     }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.bottom, normalizeHeight(40))
                 }
-                .padding(.top, normalizeHeight(20))
             }
 
             // Forge animation overlay
@@ -121,6 +122,47 @@ struct QuantumForgeView: View {
             ForgeTutorialView()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+        }
+    }
+
+    // MARK: - Hero Section (LFALaserView mirror)
+
+    private var heroSection: some View {
+        VStack(spacing: normalizeHeight(20)) {
+            ZStack {
+                Circle()
+                    .stroke(Self.accent.opacity(0.18), lineWidth: 1)
+                    .frame(width: normalize(140), height: normalize(140))
+
+                Circle()
+                    .stroke(Self.accent.opacity(0.45), lineWidth: 1)
+                    .frame(width: normalize(96), height: normalize(96))
+
+                Image(systemName: "flame.fill")
+                    .font(.system(size: normalize(36), weight: .semibold))
+                    .foregroundStyle(Self.accent)
+            }
+
+            VStack(spacing: normalizeHeight(8)) {
+                Text("◇  QUANTUM FORGE  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.accent)
+                    .tracking(3)
+
+                Text("Item Refinement")
+                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .foregroundStyle(Self.textBright)
+                    .tracking(0.5)
+
+                Text("Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.")
+                    .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
+                    .foregroundStyle(Self.textMuted.opacity(0.85))
+                    .multilineTextAlignment(.center)
+                    .lineSpacing(3)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.top, normalizeHeight(4))
+            }
         }
     }
 

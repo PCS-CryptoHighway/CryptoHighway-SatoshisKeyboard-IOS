@@ -9,13 +9,20 @@ final class MainFlowRouter: ObservableObject {
     @Published var mainPath: [Screen] = []
     @Published var proPath: [Screen] = []
     @Published var streakPath: [Screen] = []
-    /// Plan §44 — Default Streak hub (label "LFA"). LFA dedicated tap tab
-    /// kaldırıldı; LFAPlayView push destination olarak kalır (Side-Navigator
-    /// + StreakHubView "Play to continue streak" CTA'dan).
-    @Published var activeTab: BottomTab = .streak
-    @Published var selectedBottomTab: BottomTab = .streak
+    /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
+    /// landing Terminal (.main) — "oyunun merkezi terminal". Önceki default
+    /// `.streak` (LFA hub) ikinci tab olarak kalmaya devam.
+    @Published var activeTab: BottomTab = .main
+    @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
     @Published var selectedTerminalTab: TerminalTab = .store
+    /// Plan §62 (2026-05-02) — Terminal'deyken Terminal tab'a tekrar tap →
+    /// vm.isBuyMode toggle. Counter pattern (her artış bir toggle tetikler).
+    @Published var terminalToggleTradeModeCounter: Int = 0
+    /// Plan §66 (2026-05-02) — Pro'dayken Pro tab'a tekrar tap → selectedCoin
+    /// cycle (BTC → ETH → SOL → BTC). CryptoView onChange handler counter
+    /// her artışında bir sonraki coin'e geçer.
+    @Published var proCoinCycleCounter: Int = 0
 
     /// Plan §59 — Page title (sol-üst, Top-Navigator'un YUKARISINDA gösterilir).
     /// Her sayfa onAppear'da `router.pageTitle = "X"` set eder; navigation
@@ -26,6 +33,9 @@ final class MainFlowRouter: ObservableObject {
     /// GlobalLoadingOverlayHost bu flag'i observe eder → ReaderLoadingView render eder.
     @Published var isLoadingDestination: Bool = false
     private var loadingDismissTask: Task<Void, Never>?
+    /// Her trigger için artan session id; safety-net dispatch'in eski session'a
+    /// ait dismiss'i yeni push'un üstüne bindirmesini engeller.
+    private var loadingSession: Int = 0
 
     private var activePath: [Screen] {
         get {
@@ -78,6 +88,8 @@ final class MainFlowRouter: ObservableObject {
         case purchase(tab: PurchaseTab = .subscriptions)
         case lfaCoreSettings
         case lfaLaser   // Side-Navigator → Try-Train → passive income hub (memory glossary_lfa.md)
+        case cryptoEquipment   // Activity > CryptoHighway slot → push (eski sheet `CryptoMarketEquipSection` yerine)
+        case streakHub   // Plan §63 (2026-05-02) — LFA tab artık LFAGame; StreakHubView'a erişim Side-Navigator push'tan
         case tutorials  // Side-Navigator → Help → centralized tutorial hub
         case dailyChallenge   // Side-Navigator → Daily → Plan §16.3 modifier rotator
         case achievements     // Side-Navigator + Profile → milestone wall (client-side computed)
@@ -94,6 +106,8 @@ final class MainFlowRouter: ObservableObject {
     /// Async data bekleyen destination'lar `extendLoading(durationMs:)` ile uzatabilir.
     func triggerNavLoading(durationMs: Int = 450) {
         loadingDismissTask?.cancel()
+        loadingSession += 1
+        let mySession = loadingSession
         isLoadingDestination = true
         // Soft navigation SFX + light haptic — every push feels "alive"
         // (billionaire-app polish). Apple system tap sound is muted by
@@ -103,6 +117,15 @@ final class MainFlowRouter: ObservableObject {
             try? await Task.sleep(nanoseconds: UInt64(durationMs) * 1_000_000)
             guard !Task.isCancelled else { return }
             isLoadingDestination = false
+        }
+        // Safety net — Task scheduler MainActor bloke olduğunda dismiss kuyruğa
+        // alınamayabilir. Bağımsız main-queue dispatch ile en geç hard-cap'te
+        // overlay zorla kapanır. mySession check'i, bu arada yeni bir push
+        // başlamışsa onun overlay'ine dokunmamayı garanti eder.
+        let capMs = max(durationMs + 1000, 1500)
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(capMs)) { [weak self] in
+            guard let self, self.loadingSession == mySession else { return }
+            self.isLoadingDestination = false
         }
     }
 
@@ -264,6 +287,16 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.lfaLaser)
     }
 
+    func pushCryptoEquipment() {
+        triggerNavLoading()
+        activePath.append(.cryptoEquipment)
+    }
+
+    func pushStreakHub() {
+        triggerNavLoading()
+        activePath.append(.streakHub)
+    }
+
     func pushTutorials() {
         triggerNavLoading()
         activePath.append(.tutorials)
@@ -361,6 +394,8 @@ final class MainFlowRouter: ObservableObject {
             case .purchase(let tab): PurchaseScreen(selectedTab: tab)
             case .lfaCoreSettings: LFAGame()
             case .lfaLaser: LFALaserView()
+            case .cryptoEquipment: CryptoEquipmentView()
+            case .streakHub: StreakHubView()
             case .tutorials: TutorialHubView()
             case .dailyChallenge: DailyChallengeView()
             case .achievements: AchievementsView()

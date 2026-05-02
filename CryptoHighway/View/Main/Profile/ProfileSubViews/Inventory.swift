@@ -65,8 +65,36 @@ struct Inventory: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser scaffolding.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(220),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                // HUD title strip
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "shippingbox.fill")
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    Text("◇  INVENTORY  ◇")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .tracking(2.5)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
+                .padding(.bottom, normalizeHeight(4))
 
                 if userVM.isLoading && userVM.userItems.isEmpty {
                     Spacer()

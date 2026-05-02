@@ -28,6 +28,19 @@ struct Settings: View {
             Color.colorTabBar
                 .ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser scaffolding.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(220),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             settingsContent()
         }
         .safeAreaInset(

@@ -102,6 +102,22 @@ struct ActivityPnl: View, Equatable {
 
     }
 
+    // MARK: - PnL Short Format
+    private func formatPnlShort(_ v: Double) -> String {
+        let abs = Swift.abs(v)
+        let sign = v < 0 ? "-" : ""
+        if abs >= 1_000_000_000 {
+            return "\(sign)\(String(format: "%.1fB", abs / 1_000_000_000))"
+        }
+        if abs >= 1_000_000 {
+            return "\(sign)\(String(format: "%.1fM", abs / 1_000_000))"
+        }
+        if abs >= 1_000 {
+            return "\(sign)\(String(format: "%.1fK", abs / 1_000))"
+        }
+        return String(format: "%.2f", v)
+    }
+
     // MARK: - Helper View (Değer veya Loading Gösterir)
     @ViewBuilder
     func PnlValueView(value: Double) -> some View {
@@ -116,10 +132,11 @@ struct ActivityPnl: View, Equatable {
                 value < 0
                 ? .colorError
                 : (value > 0 ? .colorPrimary1 : .colorTextMutedDark2)
-            // Data State
-            Text(String(format: "%.2f", value))
+            // 2026-05-02 — Number short format (1128421.27 → 1.1M).
+            // Eski %.2f format taşan büyük sayıları olduğu gibi gösteriyordu.
+            Text(formatPnlShort(value))
                 .foregroundStyle(color)
-                .font(.inter(normalize(12), weight: .medium))
+                .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
                 .contentTransition(
                     .numericText(countsDown: value < 0)

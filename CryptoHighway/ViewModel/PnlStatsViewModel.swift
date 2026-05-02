@@ -18,7 +18,25 @@ final class PnlStatsViewModel: ObservableObject {
     @Published var errorMessagePnlAnalysis: String?
     
     private var cancellables = Set<AnyCancellable>()
-    
+
+    init() {
+        subscribeToGameActions()
+    }
+
+    /// 2026-05-02 — Position close/realize sonrası PnL stats (24h/7d
+    /// percentage + analysis) eski kalıyordu; sadece view mount'ta refresh
+    /// oluyordu. `gameActionPerformed` notification'ına abone — her game
+    /// action sonrası stats + analysis fresh çekilir.
+    private func subscribeToGameActions() {
+        NotificationCenter.default.publisher(for: .gameActionPerformed)
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.getPnlStats()
+                self?.getPnlAnalysis()
+            }
+            .store(in: &cancellables)
+    }
+
     func getPnlStats(onSuccess: (()->Void)? = nil) {
         isLoading = true
         errorMessage = nil

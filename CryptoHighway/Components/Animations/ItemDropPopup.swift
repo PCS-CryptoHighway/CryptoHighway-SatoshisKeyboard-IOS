@@ -123,7 +123,10 @@ struct ItemDropPopup: View {
         isPrimal: Bool = false
     ) -> some View {
         ZStack {
-            // Radial glow — tier rarity'sine göre yoğunluk
+            // 2026-05-02 — Performance fix (iPhone Air 120fps bütçesi).
+            // Eski 440×440 glow circle ekran genişliğini (~393pt) aşıyordu →
+            // popup ekran boyu uzayor + GPU pulse compositor pass'i çok
+            // pahalıydı. 200×200'e küçültüldü; minimal aesthetic + compact.
             if glowStrength > 0 {
                 Circle()
                     .fill(
@@ -131,16 +134,18 @@ struct ItemDropPopup: View {
                             colors: [accent.opacity(glowStrength * glowOpacity), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: normalize(220)
+                            endRadius: normalize(100)
                         )
                     )
-                    .frame(width: normalize(440), height: normalize(440))
+                    .frame(width: normalize(200), height: normalize(200))
                     .allowsHitTesting(false)
             }
 
-            // Particle burst — sadece showParticles=true iken
+            // Particle burst — sadece showParticles=true iken. Count azaltıldı:
+            // Primal 30→8, Ancient 20→5, Paragon 12→3. Particle ForEach + her
+            // tick @State mutate main thread bütçesinde sıkışıklık yaratıyordu.
             if showParticles && particleCount > 0 {
-                ForgeParticles(color: accent, count: particleCount)
+                ForgeParticles(color: accent, count: min(particleCount, 8))
                     .allowsHitTesting(false)
             }
 
@@ -185,10 +190,12 @@ struct ItemDropPopup: View {
                         RoundedRectangle(cornerRadius: normalize(20))
                             .strokeBorder(accent.opacity(0.18), lineWidth: 0.5)
                     )
-                    .shadow(color: accent.opacity(0.20), radius: 30, y: 6)
-                    .shadow(color: .black.opacity(0.5), radius: 12, y: 4)
+                    // Shadow blur radius 30→12 ve 12→4 — eski values
+                    // off-screen GPU compositor pass yüksekti, 120fps bütçe
+                    // riski. Tek aksiyon shadow + minimal blur.
+                    .shadow(color: accent.opacity(0.20), radius: 12, y: 4)
             )
-            .frame(maxWidth: normalizeWidth(280))
+            .frame(maxWidth: normalizeWidth(260))
         }
     }
 

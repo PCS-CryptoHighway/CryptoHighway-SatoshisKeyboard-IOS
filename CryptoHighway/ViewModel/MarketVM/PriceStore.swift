@@ -42,14 +42,25 @@ final class PriceStore: ObservableObject {
         listenToBackendPrices()
     }
 
-    /// Backend WebSocket'ten gelen market:price_update mesajlarını dinle
+    /// Backend WebSocket'ten gelen market:price_update mesajlarını dinle.
+    /// 2026-05-02 — Hem `BTC` hem `BTCUSDT` formuna yaz: PositionsViewModel
+    /// "BTC" lookup yapar, MarketViewModel.listenToPriceStore self.symbol
+    /// "BTC" formatında, eski USDT-formatted leaf'ler "BTCUSDT" formatında
+    /// — her iki path da match eder.
     private func listenToBackendPrices() {
         RealTimeCenter.shared.service.marketPriceUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prices in
                 guard let self else { return }
                 for (symbol, price) in prices {
-                    self.updatePrice(symbol: symbol + "USDT", price: price, pct: 0)
+                    let upper = symbol.uppercased()
+                    let base = upper
+                        .replacingOccurrences(of: "USDT", with: "")
+                        .replacingOccurrences(of: "USD", with: "")
+                    guard !base.isEmpty, price > 0 else { continue }
+                    let pct = self.tickers[base]?.changePercent ?? 0
+                    self.updatePrice(symbol: base, price: price, pct: pct)
+                    self.updatePrice(symbol: base + "USDT", price: price, pct: pct)
                 }
             }
             .store(in: &cancellables)

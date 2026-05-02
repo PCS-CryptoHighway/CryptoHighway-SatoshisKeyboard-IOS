@@ -57,14 +57,42 @@ struct PurchaseScreen: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser scaffolding (IAP sayfası — MONEY IN'e
+            // yakın, kullanıcı sıkça görür).
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 50,
+                    height: normalizeHeight(280),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 // Header
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                // HUD title strip
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "sparkles")
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    Text("◇  PREMIUM  ◇")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .tracking(2.5)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
+
                 // Tab Bar
                 purchaseTabBar
                     .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(20))
+                    .padding(.top, normalizeHeight(12))
 
                 // Content
                 ScrollView(showsIndicators: false) {

@@ -33,10 +33,30 @@ struct Notifications: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser scaffolding.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(220),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                HStack {
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "bell.fill")
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    Text("◇  NOTIFICATIONS  ◇")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .tracking(2.5)
                     Spacer()
                     if userVM.isNotificationsLoading
                         || !userVM.notificationsItems.isEmpty

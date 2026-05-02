@@ -64,14 +64,28 @@ struct InstantComboView: View {
         )
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
+        // 2026-05-02 — Tap bug fix: `.onTapGesture` + `.gesture(DragGesture)`
+        // birlikte uygulandığında SwiftUI gesture priority'sinde çakışma
+        // oluyor; tap event swallow ediliyordu. Çözüm: DragGesture'ı
+        // `.simultaneousGesture` ile geç → tap ve drag bağımsız recognize
+        // edilir, sendNormal her tap'te fire eder. Ayrıca Ultimate/Omegatsu
+        // window-aware fallback ile parent kart'a basıldığında da fire eder.
         .contentShape(Rectangle())
         .onTapGesture {
             dismissFirstTapHint()
-            lfaStore.sendNormal()
-            hapticFeedback()
+            if lfaStore.canOmegatsu {
+                lfaStore.sendOmegatsu()
+                hapticFeedback(style: .heavy)
+            } else if lfaStore.canUltimate {
+                lfaStore.sendUltimate()
+                hapticFeedback(style: .heavy)
+            } else {
+                lfaStore.sendNormal()
+                hapticFeedback()
+            }
             triggerPump()
         }
-        .gesture(
+        .simultaneousGesture(
             DragGesture(minimumDistance: 30)
                 .onEnded { _ in
                     dismissFirstTapHint()

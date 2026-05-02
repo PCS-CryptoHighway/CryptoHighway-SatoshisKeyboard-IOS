@@ -24,9 +24,12 @@ struct ActivityView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
-                /// Top-Navigator
+                /// Top-Navigator — Activity sayfasında eski büyük versiyon
+                /// (page title + sync strip + 4 metric). Diğer sayfalar
+                /// compact (single-line) HeaderView'ı kullanır.
                 HeaderView(
-                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown"
+                    avatarUrl: authVM.user?.avatarUrl ?? "Unknown",
+                    compact: false
                 )
 //
                 ScrollView(showsIndicators: false) {

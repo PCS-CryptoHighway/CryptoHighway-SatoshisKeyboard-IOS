@@ -2,230 +2,158 @@ import SwiftUI
 
 struct ProView: View {
     @EnvironmentObject var router: MainFlowRouter
-    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var marketVM: MarketViewModel
-    @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
-    @EnvironmentObject var realTimeVM: RealTimeViewModel
 
-    // Search
-    @State private var isSearchActive: Bool = false
-    @FocusState private var searchFocused: Bool
+    /// Default coin — kullanıcı sembol değiştirmek için tap'lar (CoinSelectSheet).
+    /// "BTC" first-paint'te lokal state, REST fetch ondan sonra gerçek price set eder.
+    @State private var selectedSymbol: String = "BTC"
+    @State private var selectedInterval: String = "1D"
+    @State private var showCoinSelectSheet: Bool = false
 
+    private var wsSymbol: String { selectedSymbol + "USDT" }
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+            ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
+                    // 1) Selected coin card — Terminal'in TerminalMerchantsCard
+                    // hizasında (sol üst, .padding.top 12, horizontal 16).
+                    ProCoinCard(
+                        symbol: selectedSymbol,
+                        price: marketVM.lastPrice,
+                        dayChangePct: marketVM.dayChangePct,
+                        action: {
+                            hapticFeedback()
+                            showCoinSelectSheet = true
+                        }
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(12))
+
+                    // 2) Time interval seçici
+                    TimeSelect(selectedTime: $selectedInterval)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(12))
+
+                    // 3) Çizgi grafik — Terminal'deki TerminalValueCard pozisyonunda.
+                    TradingChart(
+                        candles: marketVM.candles,
+                        symbol: wsSymbol,
+                        interval: selectedInterval
+                    )
+                    .frame(height: normalizeHeight(280))
+                    .padding(.top, normalizeHeight(8))
+
+                    Spacer(minLength: normalizeHeight(40))
+                }
+            }
+
+            // Disclaimer — Apple-safe inline footer korunur
+            TradingDisclaimerFooter()
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(.colorTabBar)
+        .sheet(isPresented: $showCoinSelectSheet) {
+            CoinSelectSheet(selectedSymbol: $selectedSymbol)
+        }
+        .onAppear {
+            loadChart()
+            if marketVM.allTickers.isEmpty {
+                marketVM.fetchAllTickers()
+            }
+        }
+        .onChange(of: selectedSymbol) { _, _ in
+            loadChart()
+        }
+        .onChange(of: selectedInterval) { _, _ in
+            loadChart()
+        }
+    }
+
+    private func loadChart() {
+        marketVM.start(
+            symbol: wsSymbol,
+            interval: selectedInterval,
+            forceRefresh: true
+        )
+    }
+}
+
+// MARK: - Coin Select Sheet
+
+private struct CoinSelectSheet: View {
+    @EnvironmentObject var marketVM: MarketViewModel
+    @Binding var selectedSymbol: String
+    @Environment(\.dismiss) private var dismiss
     @State private var searchText: String = ""
-    @State private var sortAscending: Bool = false
 
-    private var pairsSortedByVolume: [PairData] {
-        marketplaceVM.pairs.sorted {
-            let a = Double($0.volume24h) ?? 0
-            let b = Double($1.volume24h) ?? 0
-            return sortAscending ? a < b : a > b
-        }
-    }
-
-    private var filteredPairs: [PairData] {
-        guard !searchText.isEmpty else { return pairsSortedByVolume }
-        return pairsSortedByVolume.filter {
-            $0.baseItemName.localizedCaseInsensitiveContains(searchText) ||
-            $0.quoteAsset.localizedCaseInsensitiveContains(searchText)
-        }
-    }
-
-    private var filteredTickers: [Ticker24h] {
+    private var filtered: [Ticker24h] {
         let base = searchText.isEmpty
             ? marketVM.allTickers
             : marketVM.allTickers.filter { $0.symbol.localizedCaseInsensitiveContains(searchText) }
         return base.sorted {
-            let a = Double($0.quoteVolume) ?? 0
-            let b = Double($1.quoteVolume) ?? 0
-            return sortAscending ? a < b : a > b
-        }
-    }
-
-    private var searchPrompt: String {
-        switch router.selectedTerminalTab {
-        case .item:   return "Search items..."
-        default:      return "Search coins..."
+            (Double($0.quoteVolume) ?? 0) > (Double($1.quoteVolume) ?? 0)
         }
     }
 
     var body: some View {
         VStack(spacing: 0) {
-            /// Top-Navigator
-            HeaderView(
-                avatarUrl: authVM.user?.avatarUrl ?? ""
-            )
-
-            HStack(alignment: .center) {
-                ProTabs(selectedTab: $router.selectedTerminalTab)
-
-                if router.selectedTerminalTab != .signal {
-                    Button {
-                        sortAscending.toggle()
-                    } label: {
-                        Image(systemName: "arrow.up.arrow.down")
-                            .font(.system(size: normalize(14), weight: .medium))
-                            .foregroundStyle(sortAscending ? .brand : .colorTextDark)
-                            .padding(.horizontal, normalizeWidth(8))
-                            .padding(.vertical, normalizeHeight(8))
-                            .background(
-                                RoundedRectangle(cornerRadius: normalize(10))
-                                    .foregroundStyle(.colorBlack.opacity(0.2))
-                            )
-                    }
-
-                    Button {
-                        isSearchActive = true
-                        searchFocused = true
-                    } label: {
-                        Image(systemName: "magnifyingglass")
-                            .font(.system(size: normalize(14), weight: .medium))
-                            .foregroundStyle(.colorTextDark)
-                            .padding(.horizontal, normalizeWidth(8))
-                            .padding(.vertical, normalizeHeight(8))
-                            .background(
-                                RoundedRectangle(cornerRadius: normalize(10))
-                                    .foregroundStyle(.colorBlack.opacity(0.2))
-                            )
-                    }
+            HStack {
+                Text("Select Coin")
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                Spacer()
+                Button {
+                    dismiss()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: normalize(14), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark)
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(8))
+            .padding(.top, normalizeHeight(16))
+            .padding(.bottom, normalizeHeight(8))
 
-            if router.selectedTerminalTab == .item {
-                if marketplaceVM.isLoading {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                } else {
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(filteredPairs) { pair in
-                                Button {
-                                    router.pushCoinDetail(symbol: pair.baseItemName, pairId: pair.id, itemId: pair.baseItemId)
-                                } label: {
-                                    PairRowItem(pair: pair)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.top, normalizeHeight(12))
-                        .padding(.bottom, normalizeHeight(16))
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                }
-            } else if router.selectedTerminalTab == .signal {
-                if marketVM.isLoadingTickers {
-                    Spacer()
-                    ProgressView()
-                    Spacer()
-                } else {
-                    ScrollView(showsIndicators: false) {
-                        LazyVStack(spacing: normalizeHeight(8)) {
-                            ForEach(filteredTickers, id: \.symbol) { ticker in
-                                let baseSymbol = ticker.symbol.hasSuffix("USDT")
-                                    ? String(ticker.symbol.dropLast(4))
-                                    : ticker.symbol
-                                Button {
-                                    router.pushCoinDetail(symbol: baseSymbol)
-                                } label: {
-                                    CryptoTickerRow(ticker: ticker)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                        }
-                        .padding(.top, normalizeHeight(12))
-                        .padding(.bottom, normalizeHeight(16))
-                    }
-                    .padding(.horizontal, normalizeWidth(16))
-                }
-            } else if router.selectedTerminalTab == .signal {
-                ZStack {
-                    MatrixRainView()
-                        .ignoresSafeArea()
-                    TypewriterTextView()
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity)
-            } else {
-                Spacer()
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "magnifyingglass")
+                    .foregroundStyle(.secondary)
+                TextField("Search coins…", text: $searchText)
             }
-        }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.colorTabBar)
-        .safeAreaInset(edge: .bottom) {
-            if isSearchActive {
-                HStack(spacing: normalizeWidth(8)) {
-                    HStack(spacing: normalizeWidth(8)) {
-                        Image(systemName: "magnifyingglass")
-                            .foregroundStyle(.secondary)
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                RoundedRectangle(cornerRadius: 100)
+                    .fill(Color(UIColor.secondarySystemBackground))
+            )
+            .padding(.horizontal, normalizeWidth(16))
 
-                        TextField(searchPrompt, text: $searchText)
-                            .focused($searchFocused)
-
-                        if !searchText.isEmpty {
-                            Button { searchText = "" } label: {
-                                Image(systemName: "xmark.circle.fill")
-                                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                            }
-                            .buttonStyle(.plain)
+            ScrollView(showsIndicators: false) {
+                LazyVStack(spacing: normalizeHeight(8)) {
+                    ForEach(filtered, id: \.symbol) { ticker in
+                        let baseSymbol = ticker.symbol.hasSuffix("USDT")
+                            ? String(ticker.symbol.dropLast(4))
+                            : ticker.symbol
+                        Button {
+                            hapticFeedback()
+                            selectedSymbol = baseSymbol
+                            dismiss()
+                        } label: {
+                            CryptoTickerRow(ticker: ticker)
                         }
+                        .buttonStyle(.plain)
                     }
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.vertical, normalizeHeight(12))
-                    .background {
-                        if #available(iOS 26.0, *) {
-                            RoundedRectangle(cornerRadius: 100)
-                                .glassEffect()
-                        } else {
-                            RoundedRectangle(cornerRadius: 100)
-                                .fill(Color(UIColor.secondarySystemBackground))
-                        }
-                    }
-
-                    Button {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            searchText = ""
-                            isSearchActive = false
-                            searchFocused = false
-                        }
-                    } label: {
-                        Image(systemName: "xmark")
-                            .resizable()
-                            .frame(width: normalizeWidth(18), height: normalizeWidth(18))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                            .padding(.vertical, normalizeHeight(14))
-                            .padding(.horizontal, normalizeWidth(14))
-                            .background {
-                                if #available(iOS 26.0, *) {
-                                    Circle()
-                                        .glassEffect()
-                                } else {
-                                    Circle()
-                                        .fill(Color(UIColor.secondarySystemBackground))
-                                }
-                            }
-                    }
-                    .buttonStyle(.plain)
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(10))
-                .background(.clear)
+                .padding(.top, normalizeHeight(12))
+                .padding(.bottom, normalizeHeight(16))
             }
-
-            // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
-            TradingDisclaimerFooter()
         }
-        .onChange(of: router.selectedTerminalTab) { _, _ in
-            searchText = ""
-            isSearchActive = false
-            searchFocused = false
-            sortAscending = false
-        }
+        .background(.colorTabBar)
         .onAppear {
-            if marketplaceVM.pairs.isEmpty {
-                marketplaceVM.getPairs()
-            }
             if marketVM.allTickers.isEmpty {
                 marketVM.fetchAllTickers()
             }

@@ -62,15 +62,44 @@ struct Wallet: View {
             Color.colorTabBar
                 .ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser görsel diliyle hizalandı: starfield
+            // backdrop heroBalanceCard'ın arkasında. Mevcut içerik
+            // (BarbellToggle, category cards, item card) korunur.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(280),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             ScrollView(showsIndicators: false) {
                 VStack(spacing: normalizeHeight(16)) {
                     // Header
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                    // HUD title strip (LFALaser dilinde)
+                    HStack(spacing: normalizeWidth(6)) {
+                        Image(systemName: "creditcard.fill")
+                            .font(.system(size: normalize(13), weight: .bold))
+                            .foregroundStyle(Color(hex: "2DD4A8"))
+                        Text("◇  WALLET  ◇")
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .tracking(2.5)
+                        Spacer()
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(8))
+
                     // Hero Balance Card
                     heroBalanceCard
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(20))
+                        .padding(.top, normalizeHeight(4))
 
                     if showExtraModules {
                         // Barbell Strategy Toggle

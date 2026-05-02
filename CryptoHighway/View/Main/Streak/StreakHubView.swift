@@ -606,24 +606,19 @@ struct StreakHubView: View {
             hapticFeedback()
             router.pushLFA()
         } label: {
-            HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: 8) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(13), weight: .bold))
                 Text("PLAY TO CONTINUE STREAK")
-                    .font(.inter(normalize(15), weight: .black))
                     .tracking(2)
             }
+            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
             .foregroundStyle(Color(hex: "0A1128"))
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(16))
+            .padding(.vertical, normalizeHeight(15))
             .background(
-                RoundedRectangle(cornerRadius: normalize(14))
-                    .fill(
-                        LinearGradient(
-                            colors: [StreakPalette.laserCyan, StreakPalette.laserBlue],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
-                    .shadow(color: StreakPalette.laserCyan.opacity(0.45), radius: 14)
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(StreakPalette.laserCyan)
             )
         }
         .buttonStyle(LFAPressStyle())

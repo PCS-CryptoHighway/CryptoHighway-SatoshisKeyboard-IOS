@@ -35,16 +35,73 @@ final class MarketViewModel: ObservableObject {
     }
     init(service: Any? = nil) {
         listenToLivePrices()
+        listenToPriceStore()
     }
 
-    /// WebSocket'ten gelen canlı fiyat güncellemelerini dinle
+    /// 2026-05-02 — PriceStore.$tickers observer. PriceTickService 500ms
+    /// polling ile PriceStore güncellenir; bu observer son candle'ı PriceStore
+    /// fiyatından besler. WS reliable çalışmadığında bile chart canlı kalır.
+    /// Çift kayıt önleme: aynı `lastPrice`'a ikinci kez yazma yapılmaz.
+    private func listenToPriceStore() {
+        PriceStore.shared.$tickers
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] tickers in
+                guard let self, !self.symbol.isEmpty else { return }
+                // PriceStore "BTC" key'i ile tutuluyor; symbol "BTC" formatı.
+                guard let data = tickers[self.symbol] else { return }
+                let price = data.price
+                guard price > 0, price != self.lastPrice else { return }
+
+                self.lastPrice = price
+
+                if let lastIndex = self.candles.indices.last {
+                    let c = self.candles[lastIndex]
+                    self.candles[lastIndex] = Candle(
+                        openTime: c.openTime,
+                        open: c.open,
+                        high: max(c.high, price),
+                        low: c.low > 0 ? min(c.low, price) : price,
+                        close: price,
+                        volume: c.volume,
+                        quoteVolume: c.quoteVolume,
+                        closeTime: c.closeTime,
+                        takerBuyQuoteVolume: c.takerBuyQuoteVolume
+                    )
+                }
+            }
+            .store(in: &cancellables)
+    }
+
+    /// WebSocket'ten gelen canlı fiyat güncellemelerini dinle.
+    /// 2026-05-02 — Anlık chart güncellemesi için son candle'ın close/high/low
+    /// alanları da WS fiyatıyla yenilenir. TradingChart.updateLast(candle:)
+    /// `candles.last != coordinator.lastCandle` farkını yakalayıp incremental
+    /// render eder → kullanıcı saniyelik tick'leri grafikte görür.
+    /// Backend `marketPriceUpdates` payload'u ~ saniyelik frekansta geliyor.
     private func listenToLivePrices() {
         RealTimeCenter.shared.service.marketPriceUpdates
             .receive(on: DispatchQueue.main)
             .sink { [weak self] prices in
                 guard let self, !self.symbol.isEmpty else { return }
-                if let price = prices[self.symbol] {
-                    self.lastPrice = price
+                guard let price = prices[self.symbol] else { return }
+
+                self.lastPrice = price
+
+                // Son candle'ı tick'le güncelle. open/openTime sabit; high/low
+                // tick aralığında genişler; close anlık fiyat olur.
+                if let lastIndex = self.candles.indices.last {
+                    let c = self.candles[lastIndex]
+                    self.candles[lastIndex] = Candle(
+                        openTime: c.openTime,
+                        open: c.open,
+                        high: max(c.high, price),
+                        low: c.low > 0 ? min(c.low, price) : price,
+                        close: price,
+                        volume: c.volume,
+                        quoteVolume: c.quoteVolume,
+                        closeTime: c.closeTime,
+                        takerBuyQuoteVolume: c.takerBuyQuoteVolume
+                    )
                 }
             }
             .store(in: &cancellables)

@@ -35,6 +35,13 @@ struct LFAButton: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaStore: LFAStore
 
+    /// 2026-05-02 — frame parametreleştirildi. Activity'de geniş tap area
+    /// gerekli (kullanıcı LEFT/RIGHT zone'unu küçük 130pt'lik alanda
+    /// hedefleyemiyor → Ultimate/Omegatsu fire etmiyordu).
+    /// Default 130x55 (legacy). Activity InstantComboView 240x70 verir.
+    var widthOverride: CGFloat? = nil
+    var heightOverride: CGFloat? = nil
+
     @State private var hasLoaded = false
     @State private var ultimatePulse: CGFloat = 1.0
     @State private var omegatsuPulse: CGFloat = 1.0
@@ -113,13 +120,18 @@ struct LFAButton: View {
     var buttonContent: some View {
         ZStack {
             // Glassy capsule background — flat fill + thin border.
-            // Shadow YOK (idle GPU yükü minimize).
+            // 2026-05-02 — Bug fix: bu RoundedRectangle parent (InstantComboView)
+            // overlay alanına yayılıp `.onTapGesture`'ı yutuyordu → kullanıcı
+            // LFACore card'a basınca sendNormal fire etmiyordu. allowsHitTesting
+            // false ile sadece görsel layer; tap parent'a geçer, içerideki
+            // LEFT/RIGHT Button'lar kendi frame'lerinde hit-test alır.
             RoundedRectangle(cornerRadius: normalize(32))
                 .fill(.colorTextDark.opacity(0.08))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(32))
                         .strokeBorder(.colorTextDark.opacity(0.08), lineWidth: 0.5)
                 )
+                .allowsHitTesting(false)
 
             // CENTER — Normal tap. Tek-shot ripple halo on tap (sustained
             // animation YOK). Idle'da hiç render maliyeti.
@@ -263,7 +275,10 @@ struct LFAButton: View {
                 onSwipe: handleSurfaceSwipe
             )
         }
-        .frame(width: normalizeWidth(130), height: normalizeHeight(55))
+        .frame(
+            width: widthOverride ?? normalizeWidth(130),
+            height: heightOverride ?? normalizeHeight(55)
+        )
         .contentShape(Rectangle())
     }
 

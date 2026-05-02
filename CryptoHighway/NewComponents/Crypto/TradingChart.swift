@@ -107,9 +107,11 @@ struct TradingChart: UIViewRepresentable {
             series?.setData(data: candles.map {
                 AreaData(time: .utc(timestamp: $0.openTime + tzOffset), value: $0.close)
             })
-            if currentInterval == "ALL" {
-                chartRef?.timeScale().fitContent()
-            }
+            // Interval değişince yeni candle aralığı eski zoom'a sığmıyordu;
+            // sadece "ALL"da fitContent yapılıyordu. Her setData çağrısında
+            // zoom yeni veriye uyarlanır → kullanıcı interval seçer seçmez
+            // chart anlık görsel olarak yenilenir.
+            chartRef?.timeScale().fitContent()
         }
 
         func updateLast(candle: Candle) {

@@ -60,8 +60,13 @@ final class RealTimeViewModel: ObservableObject {
 
         RealTimeCenter.shared.subscribeEquity()
 
+        // 2026-05-02 — Throttle 300ms → 100ms. Saliesine PnL hissi için
+        // equity tick'ler daha sık geçmeli. PriceTickService 500ms'de fiyat
+        // çekiyor, equityUpdate WS de 100ms-1sn arası gelir; 100ms throttle
+        // back-pressure korur ama @Published churn'i kabul edilir seviyede
+        // tutar (iPhone Air 120fps — 8.33ms main thread bütçesinde rahat).
         RealTimeCenter.shared.service.equityUpdates
-            .throttle(for: .milliseconds(300), scheduler: RunLoop.main, latest: true)
+            .throttle(for: .milliseconds(100), scheduler: RunLoop.main, latest: true)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] update in
                 guard let self = self else { return }

@@ -43,6 +43,22 @@ struct LFAPlayView: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-05-02 — LFALaserView görsel diliyle hizalandı: starfield
+            // backdrop sci-fi tutarlılık için. Gameplay etkilenmez (statik
+            // dekoratif arka plan, allowsHitTesting false ile multi-touch'a
+            // engel olmaz).
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 60,
+                    height: normalizeHeight(420),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 // Top-Navigator (multi-touch HARIÇ — header tıklamaları kendi davranışı)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
@@ -209,14 +225,29 @@ struct LFAPlayView: View {
             Spacer()
 
             if lfaStore.rawScore != "0" {
-                // Plan §48 — Score numericText transition (GPU-optimized smooth
-                // digit tween, body re-eval'de Text instance fresh ama animation
-                // SwiftUI compositor seviyesinde).
-                Text("Score: \(lfaStore.displayScore)")
-                    .font(.dmSans(normalize(14), weight: .bold))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.8))
-                    .contentTransition(.numericText())
-                    .padding(.bottom, normalizeHeight(8))
+                // 2026-05-02 — LFALaser monospaced HUD: SCORE label + digit
+                // tween. bgEnd capsule ile readout chip görünümü.
+                HStack(spacing: normalizeWidth(8)) {
+                    Text("SCORE")
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color(hex: "94A3B8"))
+                        .tracking(2)
+                    Text(lfaStore.displayScore)
+                        .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .contentTransition(.numericText())
+                }
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.vertical, normalizeHeight(8))
+                .background(
+                    Capsule()
+                        .fill(Color(hex: "1A2345").opacity(0.5))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                        )
+                )
+                .padding(.bottom, normalizeHeight(8))
             }
         }
     }
@@ -232,18 +263,18 @@ struct LFAPlayView: View {
         let (textColor, glowColor, glowRadius) = comboTierStyle(comboValue)
 
         return VStack(spacing: normalizeHeight(8)) {
+            // 2026-05-02 — LFALaserView monospaced HUD diliyle uyumlu.
+            // Rounded → monospaced (digit tween + sci-fi readout).
             Text(lfaStore.displayCombo)
-                .font(.system(size: normalize(72), weight: .black, design: .rounded))
+                .font(.system(size: normalize(72), weight: .black, design: .monospaced))
                 .foregroundStyle(textColor)
                 .contentTransition(.numericText())
                 .shadow(color: glowColor, radius: glowRadius)
                 .animation(.easeInOut(duration: 0.4), value: glowRadius)
-                // .animation spring kaldırıldı — contentTransition zaten digit tween yapıyor.
-                // Rapid-fire'da her tap'te spring zinciri CPU yakıyordu.
 
-            Text(lfaStore.rawCombo == "0" ? "TAP TO START" : "COMBO")
-                .font(.dmSans(normalize(14), weight: .bold))
-                .foregroundStyle(.colorTextDark.opacity(0.4))
+            Text(lfaStore.rawCombo == "0" ? "◇  TAP TO START  ◇" : "◇  COMBO  ◇")
+                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .foregroundStyle(Color(hex: "2DD4A8").opacity(0.65))
                 .tracking(3)
         }
     }

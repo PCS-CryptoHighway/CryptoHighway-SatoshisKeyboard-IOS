@@ -16,15 +16,41 @@ struct Trade: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-05-02 — LFALaser scaffolding.
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(
+                    starCount: 36,
+                    height: normalizeHeight(220),
+                    accent: Color(hex: "2DD4A8")
+                )
+                .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "arrow.left.arrow.right")
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                    Text("◇  TRADE  ◇")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .tracking(2.5)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
 
                 UnderlineSegmentedPicker(
                     selection: $selection,
                     items: items,
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(20))
+                .padding(.top, normalizeHeight(12))
 
                 if selection == 0 {
                     contentUserStoreItems

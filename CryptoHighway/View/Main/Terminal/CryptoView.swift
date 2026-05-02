@@ -15,7 +15,12 @@ struct CryptoView: View {
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var orderVM = OrderViewModel()
-    @State private var selectedCoin: String = "SOL"
+    // 2026-05-02 — Eski 3sn `priceTimer` kaldırıldı. Saliesine fiyat akışı
+    // artık `PriceTickService` (500ms /market/prices polling, MainTabView
+    // tarafından activeTab + PositionsViewModel openPositions driver'larıyla
+    // kontrol edilir). Chart son-candle PriceStore.$tickers observer'ı
+    // üzerinden MarketViewModel.listenToPriceStore'da senkronize.
+    @State private var selectedCoin: String = "BTC"
     @State private var selectedInterval: String = "1D"
     @State private var selectedOption: String = "Positions"
     @State private var orderPlacedSheet: Bool = false
@@ -23,14 +28,9 @@ struct CryptoView: View {
     @State private var tradeIsShort: Bool = true
     @State private var showBarbellWarning: Bool = false
     @State private var showRealizeSheet: Bool = false
+    @State private var showCoinSelectSheet: Bool = false
 
-    private var symbol: String {
-        switch selectedCoin {
-        case "ETH": return "ETHUSDT"
-        case "BTC": return "BTCUSDT"
-        default: return "SOLUSDT"
-        }
-    }
+    private var symbol: String { selectedCoin + "USDT" }
 
 
     var body: some View {
@@ -41,11 +41,20 @@ struct CryptoView: View {
 
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-            ///Coins (sabit)
-            Coins(selectedCoin: $selectedCoin)
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.bottom, normalizeHeight(20))
-                .padding(.top, normalizeHeight(20))
+            /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
+            /// ile birebir aynı geometri: `.padding(.top, 12)` +
+            /// `.padding(.horizontal, 16)`. Sonraki elemanla 1pt gap.
+            ProCoinCard(
+                symbol: selectedCoin,
+                price: marketVM.lastPrice,
+                dayChangePct: marketVM.dayChangePct,
+                action: {
+                    hapticFeedback()
+                    showCoinSelectSheet = true
+                }
+            )
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(12))
 
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
@@ -53,7 +62,8 @@ struct CryptoView: View {
 
                         Color.clear.frame(height: 1).id("top")
 
-                        ///Coin Value
+                        /// Coin Value — Terminal'deki `TerminalValueCard` ile
+                        /// hizalı: `.padding(.top, 1)` + `.padding(.horizontal, 16)`.
                         CoinValue(
                             price: marketVM.lastPrice,
                             change: marketVM.dayChange,
@@ -63,30 +73,34 @@ struct CryptoView: View {
                             vol24: marketVM.day24Vol
                         )
                         .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, 1)
 
-                        /// uPNL Bar — only when there are open positions
+                        /// uPNL Bar — Terminal'deki `TerminalCashCard` hizası:
+                        /// `.padding(.top, 4)`. Sadece açık pozisyon varken.
                         if !positionsVM.openPositions.isEmpty {
                             uPnlBar
                                 .onTapGesture { showRealizeSheet = true }
                                 .padding(.horizontal, normalizeWidth(16))
-                                .padding(.top, normalizeHeight(8))
+                                .padding(.top, normalizeHeight(4))
                         }
 
-                        ///Time Select
+                        /// Time Select — Terminal'deki `TerminalCashCardInfo`
+                        /// hizası: `.padding(.top, 1)`.
                         TimeSelect(
                             selectedTime: $selectedInterval
                         )
-                        .padding(.top, normalizeHeight(16))
+                        .padding(.top, 1)
                         .padding(.horizontal, normalizeWidth(16))
 
-                        ///Chart
+                        /// Chart — entry-girilen-yer; TerminalNumpad pozisyonu
+                        /// gibi bir blok. Üstündeki bilgilerle 1pt gap.
                         TradingChart(
                             candles: marketVM.candles,
                             symbol: symbol,
                             interval: selectedInterval
                         )
                         .frame(height: normalizeHeight(260))
-                        .padding(.top, normalizeHeight(12))
+                        .padding(.top, 1)
 
                         Color.clear.frame(height: 0).id("listAnchor")
 
@@ -211,6 +225,17 @@ struct CryptoView: View {
                 .onDisappear {
                     marketVM.stop()
                 }
+                .onChange(of: router.proCoinCycleCounter) { _, _ in
+                    // Plan §66 — Pro tab re-tap → coin cycle (BTC → ETH → SOL).
+                    // Spring animation + selectionChanged haptic.
+                    HapticManager.fire(.selectionChanged)
+                    let coins = ["BTC", "ETH", "SOL"]
+                    let idx = coins.firstIndex(of: selectedCoin) ?? 0
+                    let next = coins[(idx + 1) % coins.count]
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
+                        selectedCoin = next
+                    }
+                }
                 .sheet(
                     isPresented: $orderPlacedSheet,
                     onDismiss: {
@@ -270,6 +295,12 @@ struct CryptoView: View {
                 }
                 .sheet(isPresented: $showRealizeSheet) {
                     realizeSheet
+                        .presentationDetents([.medium])
+                        .presentationDragIndicator(.visible)
+                        .presentationBackground(Color.colorTabBar)
+                }
+                .sheet(isPresented: $showCoinSelectSheet) {
+                    CryptoCoinSelectSheet(selectedCoin: $selectedCoin)
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
                         .presentationBackground(Color.colorTabBar)
@@ -423,4 +454,71 @@ struct CryptoView: View {
 
 #Preview {
     CryptoView()
+}
+
+// MARK: - Coin Select Sheet
+// 3 coin tab (SOL/ETH/BTC) yerine pair-select kart pattern'i (Terminal sayfası
+// gibi). Aynı 3 coin'i sheet'te listeler. İleride daha fazla coin desteği
+// eklenirse marketVM.allTickers'a genişletilebilir.
+
+private struct CryptoCoinSelectSheet: View {
+    @Binding var selectedCoin: String
+    @Environment(\.dismiss) private var dismiss
+
+    private let coins: [(symbol: String, name: String)] = [
+        ("BTC", "Bitcoin"),
+        ("ETH", "Ethereum"),
+        ("SOL", "Solana"),
+    ]
+
+    var body: some View {
+        VStack(spacing: 0) {
+            HStack {
+                Text("Select Coin")
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                Spacer()
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(16))
+            .padding(.bottom, normalizeHeight(12))
+
+            VStack(spacing: normalizeHeight(8)) {
+                ForEach(coins, id: \.symbol) { coin in
+                    Button {
+                        hapticFeedback()
+                        selectedCoin = coin.symbol
+                        dismiss()
+                    } label: {
+                        HStack {
+                            Text(coin.symbol)
+                                .font(.inter(normalize(15), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+
+                            Text(coin.name)
+                                .font(.inter(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark)
+
+                            Spacer()
+
+                            if selectedCoin == coin.symbol {
+                                Image(systemName: "checkmark")
+                                    .font(.system(size: normalize(14), weight: .semibold))
+                                    .foregroundStyle(Color(hex: "2DD4A8"))
+                            }
+                        }
+                        .padding(normalizeWidth(14))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(.colorBlack.opacity(selectedCoin == coin.symbol ? 0.4 : 0.2))
+                        )
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+
+            Spacer()
+        }
+    }
 }
