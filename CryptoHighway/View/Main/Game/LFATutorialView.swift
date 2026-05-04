@@ -7,6 +7,52 @@ import SwiftUI
 
 struct LFATutorialView: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var router: MainFlowRouter
+
+    // 2026-05-03 — LFA evrenine açılan sayfalar (info butonu sheet'inin
+    // başında nav grid'i olarak gösterilir). Tap → sheet dismiss + delayed
+    // push (Sidebar pattern: 0.3s gecikme dismiss animation'ı tamamlasın
+    // sonra navigation push).
+    private struct LFAPageEntry {
+        let title: String
+        let subtitle: String
+        let icon: String
+        let accentHex: String
+        let push: (MainFlowRouter) -> Void
+    }
+
+    private var lfaPages: [LFAPageEntry] {
+        [
+            LFAPageEntry(
+                title: "LFA Hub",
+                subtitle: "Streak Protocol & drop analysis",
+                icon: "flame.fill",
+                accentHex: "F59E0B",
+                push: { $0.pushStreakHub() }
+            ),
+            LFAPageEntry(
+                title: "LFA Equipment",
+                subtitle: "Badge slots & loadout",
+                icon: "scope",
+                accentHex: "2DD4A8",
+                push: { $0.pushLFACoreSettings() }
+            ),
+            LFAPageEntry(
+                title: "LFA Laser",
+                subtitle: "Passive earning hub",
+                icon: "bolt.fill",
+                accentHex: "60A5FA",
+                push: { $0.pushLFALaser() }
+            ),
+            LFAPageEntry(
+                title: "Quantum Forge",
+                subtitle: "Item upgrade & forge",
+                icon: "sparkles",
+                accentHex: "8B5CF6",
+                push: { $0.pushQuantumForge() }
+            )
+        ]
+    }
 
     // tutorialImages array kaldırıldı — Assets.xcassets'te `lfa_tutorial_1..4`
     // resimleri YOKTU; carousel her açılışta 4 boş frame + console'a "No image
@@ -120,6 +166,10 @@ struct LFATutorialView: View {
                 // Single scrollable page (carousel kaldırıldı — asset yoktu)
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(24)) {
+                        // 2026-05-03 — LFA universe nav grid (info butonu
+                        // sheet'i artık tutorial + tüm LFA sayfalarına shortcut).
+                        lfaPagesSection
+
                         // All sections — direct go to content, no broken hero
                         ForEach(sections, id: \.title) { section in
                             sectionView(section)
@@ -130,6 +180,92 @@ struct LFATutorialView: View {
                 }
             }
         }
+    }
+
+    // MARK: - LFA Universe Pages Section
+
+    /// LFA evrenindeki sayfalara shortcut sunan üst grid. 2x2 layout, her
+    /// tile LFALaser dilinde (deep navy gradient + cyan stroke + accent
+    /// icon). Tap → sheet dismiss + 0.3s gecikmeyle ilgili push.
+    private var lfaPagesSection: some View {
+        let accent = Color(hex: "2DD4A8")
+        return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Text("◇  LFA UNIVERSE  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+                    .tracking(2.5)
+                Spacer()
+            }
+
+            LazyVGrid(
+                columns: [
+                    GridItem(.flexible(), spacing: normalizeWidth(10)),
+                    GridItem(.flexible(), spacing: normalizeWidth(10))
+                ],
+                spacing: normalizeHeight(10)
+            ) {
+                ForEach(lfaPages.indices, id: \.self) { idx in
+                    pageTile(lfaPages[idx])
+                }
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    @ViewBuilder
+    private func pageTile(_ entry: LFAPageEntry) -> some View {
+        let accent = Color(hex: entry.accentHex)
+        Button {
+            hapticFeedback()
+            dismiss()
+            // 0.3s — sheet dismiss animation tamamlansın, sonra navigation
+            // push (Sidebar handleAction pattern'i ile birebir).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                entry.push(router)
+            }
+        } label: {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                ZStack {
+                    Circle()
+                        .strokeBorder(accent.opacity(0.35), lineWidth: 0.5)
+                        .frame(width: normalize(38), height: normalize(38))
+                    Image(systemName: entry.icon)
+                        .font(.system(size: normalize(16), weight: .semibold))
+                        .foregroundStyle(accent)
+                        .shadow(color: accent.opacity(0.5), radius: 2)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(entry.title)
+                        .font(.inter(normalize(13), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .lineLimit(1)
+                    Text(entry.subtitle)
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .lineLimit(2)
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(normalize(14))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: "0A1128"), Color(hex: "1A2345")],
+                            startPoint: .bottomLeading,
+                            endPoint: .topTrailing
+                        )
+                    )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+                    .strokeBorder(accent.opacity(0.22), lineWidth: 0.5)
+            )
+        }
+        .buttonStyle(LFAPressStyle())
     }
 
     // MARK: - Section View
@@ -201,4 +337,5 @@ private struct TutorialItem {
 
 #Preview {
     LFATutorialView()
+        .environmentObject(MainFlowRouter())
 }

@@ -10,10 +10,12 @@ struct TerminalCashCardInfo: View {
     var onSetTap: (() -> Void)
     var isLoading: Bool = false
     var lastTimerTriggerDate: Date
-    /// Plan §28 dönüşümü:
-    ///   BUY mode  → sadece **Market** seçeneği (en ucuz cascading fill)
-    ///   SELL mode → sadece **Limit** seçeneği (kullanıcı kendi fiyatını koyar)
-    /// Diğer order tipleri silinmedi — UI'dan gizlendi (transform).
+    /// 2026-05-03 — User direktifi: order type kilit mantığı.
+    ///   BUY action  → sadece Market buy (active ✓), Limit kilitli (🔒)
+    ///   SELL action → sadece Limit sell (active ✓), Market kilitli (🔒)
+    /// Plan §28 semantic korunur (BUY=Market, SELL=Limit). Yeni: iki satır
+    /// birden görünür — biri tik biri kilit; kullanıcı her iki seçeneği
+    /// görür ama hangisinin geçerli olduğu net.
     var isBuyMode: Bool = true
 
     // MARK: - Derived Values
@@ -50,19 +52,39 @@ struct TerminalCashCardInfo: View {
 
     @ViewBuilder
     private var content: some View {
-        VStack {
-            // BUY mode → sadece Market satırı (Limit gizli, "transform" prensibi)
+        VStack(spacing: normalizeHeight(8)) {
+            // 2026-05-03 — Aktif satır + kilitli satır:
+            //   BUY  → Market (active ✓), Limit (locked 🔒)  — sadece market buy
+            //   SELL → Limit  (active ✓), Market (locked 🔒) — sadece limit sell
             if isBuyMode {
                 marketRow
+                lockedRow(label: "Limit Price")
             } else {
-                // SELL mode → sadece Limit satırı (Market gizli)
                 limitRow
+                lockedRow(label: "Market Price")
             }
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.vertical, normalizeHeight(10))
         .frame(maxWidth: .infinity)
         .background(backgroundView)
+    }
+
+    /// Kilitli order-type satırı — BUY'da Market, SELL'de Limit. Tap no-op,
+    /// lock.fill icon + 0.3 opacity grayed out (görünür ama tıklanamaz).
+    private func lockedRow(label: String) -> some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: normalize(12), weight: .semibold))
+                .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+
+            Text(label)
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+
+            Spacer()
+        }
     }
 
     /// BUY mode için Market Price satırı — tek seçenek olarak.

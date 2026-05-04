@@ -444,6 +444,21 @@ final class LFAViewModel: ObservableObject {
         cryptoEquippedItems.first { $0.equippedSlot == slot }
     }
 
+    /// 2026-05-03 — Pozisyon kartında "Long/Short" yerine kullanıcının
+    /// equipped CryptoMarket item'ları arasından **en yüksek level'lı** olanın
+    /// adı görünür. `EquippedGameItem.displayName` zaten `formatItemName`
+    /// üretiyor:
+    ///   • Standard +0   → "Keyboard"
+    ///   • Paragon  +5   → "Paragon +5 Keyboard"
+    ///   • Ancient  +9000 → "Ancient +8990 Keyboard"
+    ///   • Primal Ancient → "Primal Ancient Keyboard"
+    /// Hiçbir item equipped değilse nil → caller fallback (örn. "Long").
+    var highestTierEquippedCryptoLabel: String? {
+        cryptoEquippedItems
+            .max(by: { ($0.level ?? 0) < ($1.level ?? 0) })?
+            .displayName
+    }
+
     // MARK: - Crypto Keyboard Level (Slot 3)
 
     /// Returns the keyboard level equipped in Crypto slot (slot 3).

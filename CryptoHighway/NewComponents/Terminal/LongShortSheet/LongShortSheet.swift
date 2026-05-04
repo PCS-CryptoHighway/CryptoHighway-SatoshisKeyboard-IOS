@@ -23,11 +23,8 @@ struct LongShortSheet: View {
         self.coinName = coinName
         self._isShort = State(initialValue: isShort)
     }
-    @State private var selectedOrderType: OrderType = .market
-    @State private var showOrderTypePicker: Bool = false
     @State private var showLeveragePicker: Bool = false
     @State private var leverageValue: Int = 1
-    @State private var orderTypePickerY: CGFloat = 0
     @State private var usdAmountInput: String = "0"
     @State private var limitPriceInput: String = "0"
     @State private var isLimitPriceActive: Bool = false
@@ -35,6 +32,15 @@ struct LongShortSheet: View {
     enum OrderType: String, CaseIterable {
         case market = "Market"
         case limit  = "Limit"
+    }
+
+    /// 2026-05-03 — Plan §28 kilit semantiği LongShortSheet'e taşındı.
+    /// Order type kullanıcı seçimine kapalı; side'a göre türetilir:
+    ///   isShort=false (Reinforce/Long/Buy)  → MARKET
+    ///   isShort=true  (Attack/Short/Sell)    → LIMIT
+    /// Bu, backend'e (LIMIT, BUY) veya (MARKET, SELL) gitmesini garanti eder.
+    private var selectedOrderType: OrderType {
+        isShort ? .limit : .market
     }
 
     private var backendSymbol: String {
@@ -45,18 +51,26 @@ struct LongShortSheet: View {
     var body: some View {
         VStack(spacing: 0) {
 
-            // MARK: Long / Short + Leverage
-            // Plan §60 PASS 5 (2026-04-27) — Apple-safe terminology toggle.
-            // Long (green) sol = isShort=false; Short (red) sağ = isShort=true.
-            // Backend request body backward-compat ATTACK/REINFORCE.
+            // MARK: Reinforce / Attack toggle
+            // 2026-05-03 — User direktifi: UI label "Long" → "Reinforce",
+            // "Short" → "Attack" (Pro sayfası ProActionPanel A/R nomenklatür
+            // uyumu). Internal state (isShort) ve backend payload (ATTACK /
+            // REINFORCE legacy enum) AYNEN korunur — sadece display rename.
+            // Reinforce (green) sol = isShort=false; Attack (red) sağ = isShort=true.
             HStack(spacing: normalizeWidth(6)) {
-                ForEach(["Long", "Short"], id: \.self) { side in
-                    let selected = (side == "Short") == isShort
-                    let accentColor = side == "Short" ? Color.colorError : Color.colorPrimary1
+                ForEach(
+                    [
+                        (label: "Reinforce", sideIsShort: false),
+                        (label: "Attack",    sideIsShort: true)
+                    ],
+                    id: \.label
+                ) { entry in
+                    let selected = entry.sideIsShort == isShort
+                    let accentColor = entry.sideIsShort ? Color.colorError : Color.colorPrimary1
                     Button {
-                        isShort = (side == "Short")
+                        isShort = entry.sideIsShort
                     } label: {
-                        Text(side)
+                        Text(entry.label)
                             .font(.inter(normalize(15), weight: .bold))
                             .foregroundStyle(
                                 selected
@@ -97,9 +111,10 @@ struct LongShortSheet: View {
                 .padding(.top, normalizeHeight(20))
 
             // MARK: Action Button
-            // Plan §60 PASS 5 — Trading-standard color: Long=green, Short=red.
+            // 2026-05-03 — Display rename: "LONG"→"REINFORCE", "SHORT"→"ATTACK".
+            // Trading-standard color preserved: Reinforce (green) / Attack (red).
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
+                title: orderVM.isLoadingCreate ? "..." : (isShort ? "ATTACK" : "REINFORCE"),
                 bgColor: isShort ? .colorError : .colorPrimary1,
                 textColor: .colorTextDark,
                 cornerRadius: 12
@@ -144,37 +159,17 @@ struct LongShortSheet: View {
 
             Spacer()
         }
-        .coordinateSpace(name: "sheetCoord")
         .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.colorTabBar.ignoresSafeArea())
-        .overlay {
-            if showOrderTypePicker {
-                Color.clear
-                    .contentShape(Rectangle())
-                    .onTapGesture {
-                        withAnimation(.easeInOut(duration: 0.2)) {
-                            showOrderTypePicker = false
-                        }
-                    }
-                    .ignoresSafeArea()
+        .onAppear {
+            if isShort {
+                limitPriceInput = String(Int(marketVM.lastPrice))
             }
         }
-        .overlay(alignment: .topLeading) {
-            if showOrderTypePicker {
-                orderTypePickerView
-                    .padding(.top, orderTypePickerY + 4)
-                    .padding(.leading, normalizeWidth(16))
-                    .transition(
-                        .opacity.combined(
-                            with: .scale(scale: 0.95, anchor: .topLeading)
-                        )
-                    )
-            }
-        }
-        .onChange(of: selectedOrderType) { _, newType in
+        .onChange(of: isShort) { _, newIsShort in
             isLimitPriceActive = false
-            if newType == .limit {
+            if newIsShort {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
         }
@@ -195,37 +190,24 @@ struct LongShortSheet: View {
 
     private var orderTypeCoinRow: some View {
         HStack {
-            Button {
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    showOrderTypePicker.toggle()
-                }
-            } label: {
-                HStack(spacing: normalizeWidth(4)) {
-                    Text(selectedOrderType.rawValue)
-                        .font(.inter(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
+            // 2026-05-03 — Order type display: non-interactive, side'a bağlı
+            // türetilir. Lock icon + label TerminalCashCardInfo lockedRow
+            // pattern'iyle birebir hizalı.
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: normalize(11), weight: .semibold))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
 
-                    Image("CaretDown")
-                        .resizable()
-                        .renderingMode(.template)
-                        .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                        .foregroundStyle(.colorTextDark)
-                        .rotationEffect(.degrees(showOrderTypePicker ? 180 : 0))
-                }
-                .padding(.vertical, normalizeHeight(10))
-                .padding(.horizontal, normalizeWidth(10))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(6))
-                        .foregroundStyle(.colorBlack.opacity(0.3))
-                )
-                .background(
-                    GeometryReader { geo in
-                        Color.clear.onAppear {
-                            orderTypePickerY = geo.frame(in: .named("sheetCoord")).maxY
-                        }
-                    }
-                )
+                Text(selectedOrderType.rawValue)
+                    .font(.inter(normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextDark)
             }
+            .padding(.vertical, normalizeHeight(10))
+            .padding(.horizontal, normalizeWidth(10))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(6))
+                    .foregroundStyle(.colorBlack.opacity(0.3))
+            )
 
             HStack {
                 CoinIconView(symbol: coinName, size: normalizeWidth(20))
@@ -336,40 +318,6 @@ struct LongShortSheet: View {
         )
     }
 
-    @ViewBuilder
-    private var orderTypePickerView: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            ForEach(Array(OrderType.allCases.enumerated()), id: \.element) { index, option in
-                Button {
-                    withAnimation(.easeInOut(duration: 0.2)) {
-                        selectedOrderType = option
-                        showOrderTypePicker = false
-                    }
-                } label: {
-                    Text(option.rawValue)
-                        .font(.inter(normalize(15), weight: .medium))
-                        .foregroundStyle(
-                            selectedOrderType == option
-                                ? Color.brand
-                                : Color.colorTextDark
-                        )
-                        .padding(.vertical, normalizeHeight(12))
-                        .padding(.horizontal, normalizeWidth(16))
-                }
-
-                if index < OrderType.allCases.count - 1 {
-                    Rectangle()
-                        .frame(height: 1)
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                }
-            }
-        }
-        .fixedSize()
-        .background(
-            RoundedRectangle(cornerRadius: normalize(20))
-                .foregroundStyle(Color(hex: "#072736"))
-        )
-    }
 }
 
 #Preview {

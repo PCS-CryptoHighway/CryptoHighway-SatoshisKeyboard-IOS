@@ -56,21 +56,7 @@ final class MarketViewModel: ObservableObject {
                 guard price > 0, price != self.lastPrice else { return }
 
                 self.lastPrice = price
-
-                if let lastIndex = self.candles.indices.last {
-                    let c = self.candles[lastIndex]
-                    self.candles[lastIndex] = Candle(
-                        openTime: c.openTime,
-                        open: c.open,
-                        high: max(c.high, price),
-                        low: c.low > 0 ? min(c.low, price) : price,
-                        close: price,
-                        volume: c.volume,
-                        quoteVolume: c.quoteVolume,
-                        closeTime: c.closeTime,
-                        takerBuyQuoteVolume: c.takerBuyQuoteVolume
-                    )
-                }
+                self.applyTickToCandles(price: price)
             }
             .store(in: &cancellables)
     }
@@ -87,27 +73,74 @@ final class MarketViewModel: ObservableObject {
             .sink { [weak self] prices in
                 guard let self, !self.symbol.isEmpty else { return }
                 guard let price = prices[self.symbol] else { return }
+                guard price > 0, price != self.lastPrice else { return }
 
                 self.lastPrice = price
-
-                // Son candle'ı tick'le güncelle. open/openTime sabit; high/low
-                // tick aralığında genişler; close anlık fiyat olur.
-                if let lastIndex = self.candles.indices.last {
-                    let c = self.candles[lastIndex]
-                    self.candles[lastIndex] = Candle(
-                        openTime: c.openTime,
-                        open: c.open,
-                        high: max(c.high, price),
-                        low: c.low > 0 ? min(c.low, price) : price,
-                        close: price,
-                        volume: c.volume,
-                        quoteVolume: c.quoteVolume,
-                        closeTime: c.closeTime,
-                        takerBuyQuoteVolume: c.takerBuyQuoteVolume
-                    )
-                }
+                self.applyTickToCandles(price: price)
             }
             .store(in: &cancellables)
+    }
+
+    /// 2026-05-03 — Boundary-aware tick uygula.
+    /// • Aynı interval slot içinde → son candle'ın close/high/low'unu güncelle
+    /// • Yeni slot'a geçildiyse (örn. dakika başı) → yeni candle append
+    /// Server (binance.service / coingecko.proxy.job) bu pattern'i Redis tarafında
+    /// uyguluyor; iOS'un da WS tick geldiğinde aynı mantığı çalıştırması gerekir
+    /// — yoksa chart son candle'da donar (yeni dakika nokta açılmaz).
+    private func applyTickToCandles(price: Double) {
+        let now = Date().timeIntervalSince1970
+        let slotSize = self.slotSizeSeconds(for: self.interval)
+
+        // CoinGecko interval'ları (1D / 7D / 1M / ALL) için yeni candle
+        // mantığı yok — server statik chart döner, sadece son candle update.
+        let candleAware = slotSize > 0
+
+        guard let lastIndex = self.candles.indices.last else {
+            // Chart hiç fetch edilmediyse no-op (initial load henüz tamam değil).
+            return
+        }
+        let last = self.candles[lastIndex]
+
+        if candleAware {
+            let currentSlot = floor(now / slotSize)
+            let lastSlot = floor(last.openTime / slotSize)
+
+            if currentSlot != lastSlot {
+                // Yeni slot → yeni candle append. openTime slot başlangıcına hizalı.
+                let newOpenTime = currentSlot * slotSize
+                let newCandle = Candle(
+                    openTime: newOpenTime,
+                    open: price, high: price, low: price, close: price,
+                    volume: 0, quoteVolume: 0,
+                    closeTime: newOpenTime, takerBuyQuoteVolume: 0
+                )
+                self.candles.append(newCandle)
+                return
+            }
+        }
+
+        // Aynı slot (veya CoinGecko) → son candle update.
+        self.candles[lastIndex] = Candle(
+            openTime: last.openTime,
+            open: last.open,
+            high: max(last.high, price),
+            low: last.low > 0 ? min(last.low, price) : price,
+            close: price,
+            volume: last.volume,
+            quoteVolume: last.quoteVolume,
+            closeTime: last.closeTime,
+            takerBuyQuoteVolume: last.takerBuyQuoteVolume
+        )
+    }
+
+    /// Interval'a göre slot boyutu (saniye). 0 → boundary mantığı yok.
+    private func slotSizeSeconds(for interval: String) -> TimeInterval {
+        switch interval {
+        case "1s": return 30      // server 30s/500ms cadence — 30s slot anlamlı
+        case "1m": return 60
+        case "1h": return 3600
+        default:   return 0       // 1D / 7D / 1M / ALL — CoinGecko statik
+        }
     }
 
     /// Backend'den chart verisi al
@@ -127,6 +160,12 @@ final class MarketViewModel: ObservableObject {
         self.isStarted = true
         self.isLoading = true
         self.lastError = nil
+        // 2026-05-03 — Symbol değiştiğinde candles'ı ANINDA temizle.
+        // Aksi halde önceki coin'in candles'ı yeni response gelene kadar
+        // chart'ta kalıyor, WS price tick'i son candle close'unu yeni
+        // coin fiyatıyla overwrite ediyor (BTC 78000 → ETH 2324 → chart
+        // Y-eksen 50–200000 logarithmic flicker).
+        self.candles = []
 
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -142,6 +181,11 @@ final class MarketViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
+                // 2026-05-03 — Stale-response guard: kullanıcı hızlı coin
+                // değiştirirse önceki request'in response'u sonra dönebilir.
+                // Yanlış symbol'e ait candles array atanmasın diye self.symbol
+                // değişti mi kontrol et.
+                guard self.symbol == cleanSymbol else { return }
                 // [[timestamp, price], ...] → Candle array
                 self.candles = response.data.map { point in
                     let ts = point[0] / 1000.0
@@ -214,6 +258,10 @@ final class MarketViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { _ in } receiveValue: { [weak self] response in
                 guard let self else { return }
+                // 2026-05-03 — Stale-response guard (start() ile aynı pattern):
+                // hızlı coin değişiminde önceki ticker fetch eski coin'e ait
+                // 24h stats'i yeni coin'in alanlarına yazmasın.
+                guard self.symbol == symbol else { return }
                 if let ticker = response.data.first(where: { $0.symbol == symbol }) {
                     self.lastPrice = ticker.currentPrice
                     self.dayChange = ticker.priceChange24h ?? 0

@@ -13,6 +13,11 @@ struct PositionsCard: View {
     var leverage: Int = 1
     var side: String = "Long"
     var sideColor: Color = .colorPrimary1
+    /// 2026-05-03 — User direktifi: pozisyon kartında "Long/Short" yerine
+    /// kullanıcının equipped en yüksek tier'lı CryptoMarket item adı
+    /// gösterilir ("Ancient +9000 Keyboard" / "Primal Ancient Keyboard").
+    /// Equipped item yoksa nil → fallback `side`.
+    var keyboardLabel: String? = nil
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
@@ -51,9 +56,11 @@ struct PositionsCard: View {
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("\(leverage)x \(side)")
+                Text(keyboardLabel ?? "\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .padding(.vertical, normalizeHeight(3.5))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(

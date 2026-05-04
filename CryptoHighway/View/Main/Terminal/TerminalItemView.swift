@@ -69,7 +69,14 @@ struct ItemSectionContent: View {
                     vm.showPriceSheet = true
                 },
                 isLoading: marketplaceVM.isGetPairSnapshotLoading,
-                lastTimerTriggerDate: vm.lastTimerTriggerDate
+                lastTimerTriggerDate: vm.lastTimerTriggerDate,
+                // 2026-05-03 — KRİTİK eksik bağ. isBuyMode geçilmediğinden
+                // default `true` kullanılıyor → Sell mode'da bile UI Market'i
+                // aktif/Limit'i kilitli gösteriyordu (yasak Market Sell
+                // kombinasyonu). Plan §28 kilit semantiği:
+                //   BUY  → Market ✓, Limit 🔒
+                //   SELL → Limit ✓, Market 🔒
+                isBuyMode: vm.isBuyMode
             )
             .padding(.top, 1)
         }

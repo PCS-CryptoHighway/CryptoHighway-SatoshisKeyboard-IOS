@@ -11,6 +11,11 @@ import SwiftUI
 @MainActor
 class NewTerminalViewModel: ObservableObject {
     // MARK: - UI States
+    /// 2026-05-03 — User direktifi: BUY action sırasında Limit kilitli olur,
+    /// Market zorunlu; SELL action sırasında Market kilitli olur, Limit zorunlu.
+    /// (Plan §28 semantic korunur: BUY=Market, SELL=Limit. Yeni: kilit visual
+    /// + auto-sync — kullanıcı manuel order-type değiştiremez.)
+    /// Default: BUY=true → Market=true (isLimitMode=false).
     @Published var isLimitMode: Bool = false
     @Published var numpadValue: String = "0"
     @Published var limitPriceText: String? = nil
@@ -26,7 +31,13 @@ class NewTerminalViewModel: ObservableObject {
     @Published var errorText: String = ""
 
     // Logic States
-    @Published var isBuyMode: Bool = true
+    @Published var isBuyMode: Bool = true {
+        didSet {
+            // Order type kilit mantığı: BUY → Market, SELL → Limit.
+            // (sadece market buy + sadece limit sell — Plan §28 semantic.)
+            isLimitMode = !isBuyMode
+        }
+    }
     @Published var selectedPair: PairData?
     @Published var quoteUserItem: UserItem?
     @Published var baseUserItem: UserItem?

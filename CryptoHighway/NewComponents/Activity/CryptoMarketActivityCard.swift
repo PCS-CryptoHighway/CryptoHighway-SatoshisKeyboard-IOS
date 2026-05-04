@@ -1,0 +1,205 @@
+//
+//  CryptoMarketActivityCard.swift
+//  CryptoHighway
+//
+//  Activity sayfasındaki Crypto Market kartı — Daily Challenge kartının
+//  görsel diliyle (HoloFrame, hero glyph, monospace HUD tracker, gradient
+//  CTA) hizalı, ama farklı accent (cyan brand) ve gameplay-only compliance
+//  vurgusu. Apple Guideline 2.1 + simulated-trading guidance:
+//
+//   • "GAMEPLAY ONLY" chip (sağ üst, amber warning capsule) — anında
+//     görünür, kullanıcı kartı görür görmez "bu gerçek değil" anlar.
+//   • Description: "Simulated leverage. Virtual coins. No real money."
+//   • Disclaimer footer: "● Simulated environment — gameplay only."
+//
+//  Footer pill: live "X OPEN" position count (PositionsViewModel'den).
+//  CTA: "OPEN MARKET →" cyan gradient — Pro tab'a navigate.
+//
+//  Performans: HoloFrame uyarısı uyarınca hiç repeatForever yok, sadece
+//  position count `.contentTransition(.numericText())`.
+//
+
+import SwiftUI
+
+struct CryptoMarketActivityCard: View {
+    @EnvironmentObject var positionsVM: PositionsViewModel
+
+    private let cyan  = Color(hex: "2DD4A8")
+    private let blue  = Color(hex: "60A5FA")
+    private let amber = Color(hex: "F59E0B")
+    private let gold  = Color(hex: "FFD700")
+    private let dark  = Color(hex: "020E14")
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            topRow
+            footerRow
+            disclaimerLine
+        }
+        .padding(normalize(14))
+        .holoFrame(accent: .cyan, label: "MARKET OPS")
+        .contentShape(Rectangle())
+    }
+
+    // MARK: - Top: hero + content + GAMEPLAY ONLY chip
+
+    private var topRow: some View {
+        HStack(alignment: .top, spacing: normalizeWidth(14)) {
+            heroGlyph
+
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                Text("◇  MARKET OPERATIONS  ◇")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(cyan)
+                    .tracking(2.5)
+
+                Text("Pro Trading Sim")
+                    .font(.dmSans(normalize(18), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                Text("Simulated leverage. Virtual coins.\nNo real money, no real exchanges.")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            Spacer(minLength: 0)
+
+            gameplayOnlyChip
+        }
+    }
+
+    // MARK: - Footer: positions pill + OPEN MARKET CTA
+
+    private var footerRow: some View {
+        HStack(spacing: normalizeWidth(10)) {
+            openPositionsPill
+            Spacer()
+            openMarketCTA
+        }
+    }
+
+    // MARK: - Disclaimer line (Apple Guideline 2.1 reinforcement)
+
+    private var disclaimerLine: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Image(systemName: "info.circle.fill")
+                .font(.system(size: normalize(10), weight: .semibold))
+                .foregroundStyle(amber.opacity(0.7))
+            Text("Simulated environment — gameplay only.")
+                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .tracking(0.5)
+            Spacer(minLength: 0)
+        }
+    }
+
+    // MARK: - Hero glyph (Daily Challenge mirror, cyan accent)
+
+    private var heroGlyph: some View {
+        ZStack {
+            Circle()
+                .stroke(cyan.opacity(0.45), lineWidth: 1)
+                .frame(width: normalize(54), height: normalize(54))
+
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [cyan.opacity(0.30), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: normalize(24)
+                    )
+                )
+                .frame(width: normalize(46), height: normalize(46))
+
+            Image(systemName: "chart.line.uptrend.xyaxis")
+                .font(.system(size: normalize(20), weight: .semibold))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [cyan, blue],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+                .shadow(color: cyan.opacity(0.6), radius: 6)
+        }
+        .frame(width: normalize(58), height: normalize(58))
+    }
+
+    // MARK: - GAMEPLAY ONLY chip (Apple compliance)
+
+    private var gameplayOnlyChip: some View {
+        HStack(spacing: normalizeWidth(4)) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: normalize(8), weight: .black))
+                .foregroundStyle(amber)
+            Text("GAMEPLAY ONLY")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(amber)
+                .tracking(1)
+        }
+        .padding(.horizontal, normalizeWidth(7))
+        .padding(.vertical, normalizeHeight(4))
+        .background(
+            Capsule()
+                .stroke(amber.opacity(0.55), lineWidth: 1)
+                .background(Capsule().fill(amber.opacity(0.1)))
+        )
+    }
+
+    // MARK: - Open positions pill
+
+    private var openPositionsPill: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Image(systemName: "chart.bar.fill")
+                .font(.system(size: normalize(11), weight: .bold))
+                .foregroundStyle(cyan)
+            Text("\(positionsVM.openPositions.count)")
+                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
+            Text("OPEN")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .tracking(1)
+        }
+        .padding(.horizontal, normalizeWidth(10))
+        .padding(.vertical, normalizeHeight(6))
+        .background(
+            Capsule()
+                .stroke(cyan.opacity(0.3), lineWidth: 1)
+                .background(Capsule().fill(cyan.opacity(0.06)))
+        )
+    }
+
+    // MARK: - OPEN MARKET CTA
+
+    private var openMarketCTA: some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Text("OPEN MARKET")
+                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .foregroundStyle(dark)
+                .tracking(1.2)
+            Image(systemName: "arrow.right")
+                .font(.system(size: normalize(11), weight: .black))
+                .foregroundStyle(dark)
+        }
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(7))
+        .background(
+            Capsule()
+                .fill(
+                    LinearGradient(
+                        colors: [cyan, blue],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+        )
+        .shadow(color: cyan.opacity(0.4), radius: 6)
+    }
+}

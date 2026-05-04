@@ -21,6 +21,22 @@ struct TradingChart: UIViewRepresentable {
     let candles: [Candle]
     let symbol: String
     let interval: String
+    /// 2026-05-03 — Coin-specific tint. Pro tab tint'iyle uyumlu:
+    /// BTC #F7931A (orange), ETH #627EEA (blue), SOL #9945FF (purple).
+    /// Default brand teal — coin atanmamışsa eski renk korunur.
+    var tintHex: String = "#33FFEB"
+
+    /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
+    static func rgba(hex: String, alpha: Double) -> String {
+        let h = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
+        guard h.count == 6,
+              let r = UInt8(h.prefix(2), radix: 16),
+              let g = UInt8(h.dropFirst(2).prefix(2), radix: 16),
+              let b = UInt8(h.suffix(2), radix: 16) else {
+            return "rgba(51, 255, 235, \(alpha))"
+        }
+        return "rgba(\(r), \(g), \(b), \(alpha))"
+    }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -47,6 +63,7 @@ struct TradingChart: UIViewRepresentable {
         chart.loadDelegate = context.coordinator
         context.coordinator.pendingCandles = candles
         context.coordinator.currentInterval = interval
+        context.coordinator.pendingTint = tintHex
 
         return chart
     }
@@ -57,14 +74,29 @@ struct TradingChart: UIViewRepresentable {
 
         guard coordinator.isLoaded else {
             coordinator.pendingCandles = candles
+            coordinator.pendingTint = tintHex
             return
+        }
+
+        // 2026-05-03 — Tint diff: coin değişince series rengi de değişsin
+        // (Pro tab tint'iyle uyumlu). applyOptions runtime'da renkleri günceller.
+        if tintHex != coordinator.lastTint {
+            coordinator.applyTint(tintHex)
+            coordinator.lastTint = tintHex
         }
 
         let keyChanged = symbol != coordinator.lastSymbol || interval != coordinator.lastInterval
         if keyChanged {
-            coordinator.lastCount = 0
+            // 2026-05-03 — Symbol/interval değişince setData her zaman tetiklensin.
+            // Eski lastCount=0 + yeni candles.count=0 (response henüz gelmedi)
+            // diff'i false dönüyor → setData skip → Lightweight Charts eski
+            // coin'in Y-axis'ini koruyor (SOL $84 fiyatı, chart 2300 seviyesi).
+            coordinator.setData(candles: candles)
+            coordinator.lastCount = candles.count
+            coordinator.lastCandle = candles.last
             coordinator.lastSymbol = symbol
             coordinator.lastInterval = interval
+            return
         }
 
         if candles.count != coordinator.lastCount {
@@ -80,10 +112,12 @@ struct TradingChart: UIViewRepresentable {
         var series: AreaSeries?
         var isLoaded = false
         var pendingCandles: [Candle] = []
+        var pendingTint: String = "#33FFEB"
         var lastCount: Int = 0
         var lastCandle: Candle?
         var lastSymbol: String = ""
         var lastInterval: String = ""
+        var lastTint: String = ""
         weak var chartRef: LightweightCharts?
         var currentInterval: String = ""
 
@@ -92,15 +126,24 @@ struct TradingChart: UIViewRepresentable {
             chartRef = lightweightCharts
 
             series = lightweightCharts.addAreaSeries(options: AreaSeriesOptions(
-                topColor: "rgba(51, 255, 235, 0.3)",
-                bottomColor: "rgba(51, 255, 235, 0.0)",
-                lineColor: "#33FFEB",
+                topColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.3)),
+                bottomColor: ChartColor(rawValue: TradingChart.rgba(hex: pendingTint, alpha: 0.0)),
+                lineColor: ChartColor(rawValue: pendingTint),
                 lineWidth: .two
             ))
+            lastTint = pendingTint
 
             setData(candles: pendingCandles)
             lastCount = pendingCandles.count
             lastCandle = pendingCandles.last
+        }
+
+        func applyTint(_ hex: String) {
+            var opts = AreaSeriesOptions()
+            opts.topColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.3))
+            opts.bottomColor = ChartColor(rawValue: TradingChart.rgba(hex: hex, alpha: 0.0))
+            opts.lineColor = ChartColor(rawValue: hex)
+            series?.applyOptions(options: opts)
         }
 
         func setData(candles: [Candle]) {

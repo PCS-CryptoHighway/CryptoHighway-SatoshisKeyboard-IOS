@@ -53,9 +53,7 @@ struct TopNavigatorBar: View {
 
     private var content: some View {
         let p = signalVM.signalProgress
-        let chains = p?.currentChainCount ?? 0
         let streak = p?.currentStreak ?? 0
-        let effort = p?.bestPeakAps ?? 0
         let online = realTimeVM.onlineCount
 
         return VStack(alignment: .leading, spacing: normalizeHeight(10)) {
@@ -98,13 +96,13 @@ struct TopNavigatorBar: View {
                 // Plan §59 — Metric strip horizontal scrollable. Daha çok
                 // metric eklenirse (bestPeakAps, daily challenge progress vs.)
                 // kaydırma ile sığar. Snap behavior viewAligned.
+                // 2026-05-03 — User direktifi: chains ve effort metric'leri
+                // kaldırıldı. Sadece streak ve online metric'leri kaldı —
+                // minimalist görsel akış. Horizontal scroll kalkmadı, ileride
+                // metric eklenirse kayar.
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 0) {
-                        metricCol(label: "chains", value: "\(chains)")
-                        divider
                         metricCol(label: "streak", value: "\(streak)d")
-                        divider
-                        metricCol(label: "effort", value: effort > 0 ? "\(Int(effort.rounded())) APS" : "—")
                         divider
                         metricCol(label: "online", value: "\(online)")
                     }

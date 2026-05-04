@@ -15,11 +15,6 @@ struct ProCoinCard: View {
     let dayChangePct: Double
     var action: () -> Void = {}
 
-    private var iconAssetName: String {
-        // Crypto symbol → asset adı; eksik olanlar fallback Image yer.
-        symbol.uppercased()
-    }
-
     private var changeColor: Color {
         if dayChangePct > 0 { return Color(hex: "2DD4A8") }
         if dayChangePct < 0 { return Color.red.opacity(0.85) }
@@ -45,14 +40,11 @@ struct ProCoinCard: View {
     var body: some View {
         Button(action: action) {
             HStack {
-                // Symbol icon — fallback gri daire (asset yoksa)
-                Image(iconAssetName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fit)
-                    .frame(
-                        width: normalizeWidth(32),
-                        height: normalizeWidth(32)
-                    )
+                // 2026-05-03 — Local asset yerine CoinIconView (Kingfisher CDN).
+                // Lokal Assets.xcassets'te BTC/ETH/SOL imageset yoktu → runtime
+                // "No image named 'BTC' found" warning'leri. CoinIconService
+                // remote URL ile aynı kalitede icon, asset bundle şişmiyor.
+                CoinIconView(symbol: symbol, size: normalizeWidth(32))
                     .clipShape(Circle())
                     .background(
                         Circle()

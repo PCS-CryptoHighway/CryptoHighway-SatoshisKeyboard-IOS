@@ -41,14 +41,12 @@ struct HeaderView: View {
         .toolbar(.hidden, for: .navigationBar)
     }
 
-    /// Kompakt tek satır nav — eski TopNavigatorBar'ın aynı içeriği
-    /// (page title + online + chains + streak + effort), monospaced
-    /// 10pt, DEBUG satırının görsel diliyle. Tap → leaderboard + sidebar.
+    /// Kompakt tek satır nav — page title + online + streak. 2026-05-03
+    /// kullanıcı direktifi: CHAINS ve EFFORT metric'leri kaldırıldı,
+    /// minimalist okunabilirlik için sadece üç bilgi kalır.
     private var compactBody: some View {
         let p = signalVM.signalProgress
-        let chains = p?.currentChainCount ?? 0
         let streak = p?.currentStreak ?? 0
-        let effort = Int((p?.bestPeakAps ?? 0).rounded())
         let online = realTimeVM.onlineCount
         let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
 
@@ -58,7 +56,7 @@ struct HeaderView: View {
             router.dismissNavLoading()
             openSidebar()
         } label: {
-            Text("\(title) · \(online) ONLINE · CHAINS \(chains) · STREAK \(streak)d · EFFORT \(effort) APS")
+            Text("\(title) · \(online) ONLINE · STREAK \(streak)d")
                 .font(.system(size: 10, weight: .medium, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.65))
                 .tracking(0.5)

@@ -32,6 +32,17 @@ struct CryptoView: View {
 
     private var symbol: String { selectedCoin + "USDT" }
 
+    /// 2026-05-03 — Chart tint, Pro tab tint mapping'iyle birebir aynı:
+    /// MainTabView.swift:124-128 ile senkron tutulmalı.
+    private var chartTintHex: String {
+        switch selectedCoin {
+        case "BTC": return "#F7931A"   // Bitcoin orange
+        case "ETH": return "#627EEA"   // Ethereum blue
+        case "SOL": return "#9945FF"   // Solana purple
+        default:    return "#33FFEB"   // brand teal fallback
+        }
+    }
+
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -97,48 +108,44 @@ struct CryptoView: View {
                         TradingChart(
                             candles: marketVM.candles,
                             symbol: symbol,
-                            interval: selectedInterval
+                            interval: selectedInterval,
+                            tintHex: chartTintHex
                         )
                         .frame(height: normalizeHeight(260))
                         .padding(.top, 1)
 
-                        // 2026-05-02 — LONG/SHORT inline, Terminal BUY ile aynı
-                        // konum: ScrollView içinde chart sonrası (Terminal'de
-                        // ItemSection sonrası BUY ile mirror). Scroll'la birlikte
-                        // hareket eder, açılışta ekranın orta kısmında görünür.
-                        // Padding: top 8pt + bottom 10pt + horizontal 16pt
-                        // (Terminal `TerminalActionPanel.padding(.bottom, 10)` +
-                        // outer VStack `.padding(.top, 8)` ile birebir).
-                        HStack(spacing: normalizeWidth(12)) {
-                            NewActionButton(
-                                name: "Long",
-                                backgroundColor: .colorPrimary2,
-                                emitDefaultHaptic: false,
-                                action: {
-                                    HapticManager.fire(.heavy)
-                                    if userVM.wallet?.isBarbellActive == true {
-                                        tradeIsShort = false
-                                        showTradeSheet = true
-                                    } else {
-                                        showBarbellWarning = true
-                                    }
+                        // 2026-05-03 — 3-zone ProActionPanel:
+                        //  Sol  A    → Short (attack, red)
+                        //  Mid  Action → Harvest (realize PnL, cyan)
+                        //  Sağ  R    → Long (reinforce, green)
+                        // Terminal BUY (NewActionButton) ile aynı ebat:
+                        // 14pt vertical padding, 12pt corner radius, 16pt
+                        // semibold font. Padding mirror: top 8 / bottom 10 /
+                        // horizontal 16.
+                        ProActionPanel(
+                            onAttack: {
+                                HapticManager.fire(.heavy)
+                                if userVM.wallet?.isBarbellActive == true {
+                                    tradeIsShort = true
+                                    showTradeSheet = true
+                                } else {
+                                    showBarbellWarning = true
                                 }
-                            )
-                            NewActionButton(
-                                name: "Short",
-                                backgroundColor: .brandTunes500,
-                                emitDefaultHaptic: false,
-                                action: {
-                                    HapticManager.fire(.heavy)
-                                    if userVM.wallet?.isBarbellActive == true {
-                                        tradeIsShort = true
-                                        showTradeSheet = true
-                                    } else {
-                                        showBarbellWarning = true
-                                    }
+                            },
+                            onAction: {
+                                HapticManager.fire(.rigid)
+                                showRealizeSheet = true
+                            },
+                            onReinforce: {
+                                HapticManager.fire(.heavy)
+                                if userVM.wallet?.isBarbellActive == true {
+                                    tradeIsShort = false
+                                    showTradeSheet = true
+                                } else {
+                                    showBarbellWarning = true
                                 }
-                            )
-                        }
+                            }
+                        )
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(10))
@@ -498,6 +505,24 @@ private struct CryptoCoinSelectSheet: View {
             }
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(16))
+            .padding(.bottom, normalizeHeight(6))
+
+            // 2026-05-03 — Navigation hint: kullanıcılar shortcut'ı keşfetsin.
+            // Sheet açmaya gerek kalmadan Pro tab'a tekrar tıklayarak coin
+            // cycle yapılabilir (proCoinCycleCounter pattern). Tek satır,
+            // muted accent, hand.tap icon — minimalist + faydalı.
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "hand.tap.fill")
+                    .font(.system(size: normalize(11), weight: .semibold))
+                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.8))
+                Text("Tip: tap Pro tab again to cycle BTC · ETH · SOL")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.85)
+                Spacer()
+            }
+            .padding(.horizontal, normalizeWidth(16))
             .padding(.bottom, normalizeHeight(12))
 
             VStack(spacing: normalizeHeight(8)) {

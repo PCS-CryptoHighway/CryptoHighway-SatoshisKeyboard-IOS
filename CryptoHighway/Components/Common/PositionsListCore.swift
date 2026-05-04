@@ -8,6 +8,8 @@
 import SwiftUI
 
 struct PositionsListCore: View {
+    @EnvironmentObject var lfaVM: LFAViewModel
+
     let items: [Position]
     let isLoading: Bool
     let isLoadingMore: Bool
@@ -31,6 +33,7 @@ struct PositionsListCore: View {
                     side: formatSide(position.side),
                     sideColor: isLongSide(position.side)
                         ? .colorPrimary1 : .colorError,
+                    keyboardLabel: lfaVM.highestTierEquippedCryptoLabel,
                     sizeUsd: position.sizeUsd,
                     marginUsd: position.marginUsd,
                     pnlUsd: position.pnlUsd,
@@ -65,6 +68,15 @@ struct PositionsListCore: View {
             if isLoading {
                 ProgressView()
                     .padding(.top, normalizeHeight(20))
+            }
+        }
+        .onAppear {
+            // 2026-05-03 — Pozisyon kartında klavye label'ı için equipped
+            // items gerekiyor. CryptoMarketEquipSection açılmadan önce de
+            // dolu olmalı diye defansif fetch (idempotent — ikinci çağrı
+            // overwrite eder, kayıp yok).
+            if lfaVM.cryptoEquippedItems.isEmpty {
+                lfaVM.fetchCryptoEquippedItems()
             }
         }
     }

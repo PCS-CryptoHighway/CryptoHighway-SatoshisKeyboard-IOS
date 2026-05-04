@@ -123,24 +123,19 @@ private struct ActivityExtrasNavSection: View {
 
     var body: some View {
         Group {
-            // Plan §60 PASS 7 (2026-04-27) — lorem ipsum placeholder
-            // (Apple Guideline 2.1 violation) replaced with real copy.
-            // "Implement Signals" → Plan §16.3 Daily Challenge transformation
-            // (Signal post-launch ayrı tab değil; LFA daily mission yapısı).
-            ActivityCard(
-                title: "Daily Challenge",
-                description:
-                    "Today's mental focus mission.\nEarn extra P1X.",
-                openString: "Open",
-                openValue: "→",
-                imageName: "2gold"
-            )
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(20))
-            .onTapGesture {
-                hapticFeedback()
-                router.pushDailyChallenge()
-            }
+            // 2026-05-03 — Sıralama: Daily Challenge → Crypto Market → LFA.
+            // Üçü de aynı HUD anatomisinde (HoloFrame + hero glyph + monospace
+            // tracker + gradient CTA), accent'ler farklı:
+            //   • Daily Challenge — .orange (DAILY OP)
+            //   • Crypto Market   — .cyan   (MARKET OPS, GAMEPLAY ONLY chip)
+            //   • LFA             — .purple (FOCUS LOOP, ultimate flow)
+            DailyChallengeActivityCard()
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(20))
+                .onTapGesture {
+                    hapticFeedback()
+                    router.pushDailyChallenge()
+                }
 
             Rectangle()
                 .frame(height: 1)
@@ -148,28 +143,26 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.top, normalizeHeight(12))
                 .padding(.horizontal, normalizeWidth(16))
 
-            // Plan §60 PASS 7 — lorem ipsum placeholder replaced with
-            // brand-aligned + Apple-compliance hint copy ("Simulated").
-            ActivityCard(
-                title: "Crypto Market",
-                description:
-                    "Simulated leverage market.\nVirtual positions only.",
-                openString: "Open Positions",
-                openValue: "\(positionsVM.openPositions.count)",
-                imageName: "crypto_market",
-                bgColor: Color(hex: "330909")
-            )
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(12))
-
-            CustomTextButton(
-                text: "Open Market",
-                action: {
+            CryptoMarketActivityCard()
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+                .onTapGesture {
+                    hapticFeedback()
                     router.selectedBottomTab = .pro
                     router.activeTab = .pro
                 }
+
+            Rectangle()
+                .frame(height: 1)
+                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .padding(.top, normalizeHeight(12))
+                .padding(.horizontal, normalizeWidth(16))
+
+            LFAActivityCard(
+                onEnter: { router.pushLFA() }
             )
-            .padding(.top, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(12))
             .padding(.bottom, normalizeHeight(28))
         }
         .onAppear {
