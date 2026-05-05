@@ -33,7 +33,7 @@ struct TopNavigatorBar: View {
         Button(action: handleTap) {
             content
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .onAppear {
             triggerSync()
         }
@@ -141,6 +141,7 @@ struct TopNavigatorBar: View {
             Text(value)
                 .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
     }

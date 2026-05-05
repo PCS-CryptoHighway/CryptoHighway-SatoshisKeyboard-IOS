@@ -45,21 +45,17 @@ struct LeaderBoard: View {
             ZStack {
                 Color.colorTabBar.ignoresSafeArea()
 
-                // Sci-fi starfield backdrop — subtle behind the leaderboard
-                // for "Hall of Fame" cosmic mood. Yellow/amber accent for
-                // the trophy theme.
-                VStack(spacing: 0) {
-                    StarfieldBackdrop(
-                        starCount: 50,
-                        height: normalizeHeight(180),
-                        accent: Color(hex: "FFD700")
-                    )
-                    Spacer()
-                }
-                .ignoresSafeArea()
+                // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop kaldırıldı.
 
                 VStack(spacing: 0) {
                     HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                    // 2026-05-04 — LFA pages cross-page sticky pair-card.
+                    // Sadece LFA context'inde göster (cryptoMarket leaderboard
+                    // farklı bir modül; LFA ailesi dışında).
+                    if context == .lfa {
+                        LFAModeStickyHeader(currentMode: .rank)
+                    }
 
                     // HUD-style title strip
                     HStack(spacing: 6) {

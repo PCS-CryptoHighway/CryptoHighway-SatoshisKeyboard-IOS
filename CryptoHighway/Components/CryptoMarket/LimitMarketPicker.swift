@@ -17,6 +17,7 @@ struct LimitMarketPicker: View {
                 let isSelected = (i == selection)
                 Button {
                     if selection != i {
+                        hapticFeedback()
                         selection = i
                     }
                 } label: {
@@ -30,7 +31,7 @@ struct LimitMarketPicker: View {
                                 .fill(isSelected ? Color.colorSurfaceDark4  : Color.clear)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
                 .animation(.spring(response: 0.22, dampingFraction: 0.9), value: selection)
             }
         }

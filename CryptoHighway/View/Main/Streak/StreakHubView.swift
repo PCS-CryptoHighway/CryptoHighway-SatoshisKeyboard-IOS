@@ -34,6 +34,7 @@ struct StreakHubView: View {
 
     /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
     @State private var showTutorial: Bool = false
+    @State private var streakPulse: Bool = false
 
     // 15s polling ve WS rawCombo onChange'i kaldırıldı: birlikte network
     // stampede (/intel/progress 20+ paralel timeout) + AttributeGraph cycle
@@ -48,41 +49,36 @@ struct StreakHubView: View {
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                // 2026-05-04 — LFA pages cross-page sticky pair-card.
+                LFAModeStickyHeader(currentMode: .hub)
+
+                // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
+                // sarmalayan ZStack(.top) kaldırıldı.
                 ScrollView(showsIndicators: false) {
-                    ZStack(alignment: .top) {
-                        // Sci-fi starfield backdrop — flame-orange accent
-                        // matching the streak fire identity.
-                        StarfieldBackdrop(
-                            starCount: 70,
-                            height: normalizeHeight(220),
-                            accent: StreakPalette.focusHeat
-                        )
+                    VStack(spacing: normalizeHeight(20)) {
+                        // Page header — HUD title + info button
+                        streakPageHeader
+                            .padding(.top, normalizeHeight(8))
 
-                        VStack(spacing: normalizeHeight(20)) {
-                            // Page header — HUD title + info button
-                            streakPageHeader
-                                .padding(.top, normalizeHeight(8))
+                        streakHero
+                            .padding(.top, normalizeHeight(8))
 
-                            streakHero
-                                .padding(.top, normalizeHeight(8))
+                        chainsAndBonusRow
 
-                            chainsAndBonusRow
+                        dropAnalysisCard
 
-                            dropAnalysisCard
+                        streakFramesShowcase
 
-                            streakFramesShowcase
+                        statsRow
 
-                            statsRow
+                        howToCard
 
-                            howToCard
+                        playButton
+                            .padding(.top, normalizeHeight(8))
 
-                            playButton
-                                .padding(.top, normalizeHeight(8))
-
-                            Spacer(minLength: normalizeHeight(40))
-                        }
-                        .padding(.horizontal, normalizeWidth(16))
+                        Spacer(minLength: normalizeHeight(40))
                     }
+                    .padding(.horizontal, normalizeWidth(16))
                 }
                 .refreshable {
                     triggerSyncedRefresh()
@@ -99,6 +95,18 @@ struct StreakHubView: View {
         // 15s polling YOK, WS rawCombo dependency YOK (cycle + stampede risk).
         .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
             triggerSyncedRefresh()
+        }
+        .onChange(of: signalVM.signalProgress?.currentStreak) { old, new in
+            guard let new, new > 0, old != new else { return }
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
+                streakPulse = true
+            }
+            SFXManager.shared.haptic(.medium)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                    streakPulse = false
+                }
+            }
         }
         .sheet(isPresented: $showTutorial) {
             StreakTutorialSheet()
@@ -157,7 +165,12 @@ struct StreakHubView: View {
                 .font(.system(size: normalize(80), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
                 .contentTransition(.numericText())
-                .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: 14)
+                .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: streakPulse ? 28 : 14)
+                .scaleEffect(streakPulse ? 1.08 : 1.0)
+
+            // 2026-05-05 — Streak tier badge: 1d→T7 entry, 76d+→T1 legendary.
+            // Hero page'de büyük (48pt) + halo, achievement signature.
+            StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
 
             Text("day streak")
                 .font(.inter(normalize(13), weight: .semibold))
@@ -175,15 +188,7 @@ struct StreakHubView: View {
                 .padding(.top, normalizeHeight(6))
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(36))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(20))
-                .fill(StreakPalette.bgDeepEnd.opacity(0.55))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(20))
-                        .strokeBorder(color.opacity(0.28), lineWidth: 0.8)
-                )
-        )
+        .authenticCard()
     }
 
     // MARK: - Activity state label (today / yesterday / broken)
@@ -293,15 +298,7 @@ struct StreakHubView: View {
                 .tracking(1)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalizeWidth(14))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(12))
-                .fill(StreakPalette.bgDeepEnd.opacity(0.45))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(12))
-                        .strokeBorder(StreakPalette.laserCyan.opacity(0.18), lineWidth: 0.5)
-                )
-        )
+        .authenticCard()
     }
 
     /// Peak APS formatı — int-stable display (örn. 47, 153). Anti-cheat cap = 35.
@@ -333,16 +330,7 @@ struct StreakHubView: View {
                 .foregroundStyle(StreakPalette.textBright)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, normalizeWidth(12))
-        .padding(.vertical, normalizeHeight(10))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(10))
-                .fill(StreakPalette.bgDeepEnd.opacity(0.4))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
-                        .strokeBorder(StreakPalette.laserCyan.opacity(0.14), lineWidth: 0.5)
-                )
-        )
+        .authenticCard()
     }
 
     // MARK: - Drop Rate Analysis (detaylı bonus drop tier breakdown)
@@ -397,8 +385,7 @@ struct StreakHubView: View {
                 .padding(.top, normalizeHeight(2))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalizeWidth(16))
-        .holoFrame(accent: .cyan, label: "DROP × STREAK")
+        .authenticCard()
     }
 
     private func dropTierRow(tier: DropTierInfo, streakMultiplier: Double) -> some View {
@@ -513,15 +500,7 @@ struct StreakHubView: View {
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalizeWidth(14))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16))
-                .fill(StreakPalette.bgDeepEnd.opacity(0.55))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(16))
-                        .strokeBorder(StreakPalette.flowPurple.opacity(0.18), lineWidth: 1)
-                )
-        )
+        .authenticCard()
     }
 
     private func frameCard(frame: StreakFrame, currentStreak: Int, currentFrameLevel: Int) -> some View {
@@ -595,8 +574,7 @@ struct StreakHubView: View {
                 .lineSpacing(3)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(normalizeWidth(14))
-        .holoFrame(accent: .cyan, label: "PROTOCOL")
+        .authenticCard()
     }
 
     // MARK: - Play Button → LFA

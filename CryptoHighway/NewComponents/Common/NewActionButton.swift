@@ -46,6 +46,7 @@ struct NewActionButton: View {
                     )
             )
         }
+        .buttonStyle(LFAPressStyle())
         .disabled(isLoading)
     }
 }

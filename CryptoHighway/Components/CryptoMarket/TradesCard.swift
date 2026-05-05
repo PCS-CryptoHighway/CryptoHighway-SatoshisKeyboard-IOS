@@ -75,6 +75,7 @@ struct TradesCard: View {
                     Text("$\(formattedPrice(marginUsd))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
 
                     Text("Entry / Mark Price")
                         .font(.inter(normalize(10), weight: .regular))
@@ -84,6 +85,7 @@ struct TradesCard: View {
                     Text("$\(formattedPrice(entryPrice))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
 
                     Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
@@ -93,6 +95,7 @@ struct TradesCard: View {
                     Text("$\(formattedPrice(sizeUsd))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
                 }
 
                 Spacer()
@@ -106,10 +109,12 @@ struct TradesCard: View {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(pnlPercentColor)
+                            .contentTransition(.numericText())
 
                         Text("\(pnlPercentText)")
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(pnlPercentColor)
+                            .contentTransition(.numericText())
                             .padding(.vertical, normalizeHeight(1.5))
                             .padding(.horizontal, normalizeWidth(4))
                             .background(
@@ -128,6 +133,7 @@ struct TradesCard: View {
                     Text("$\(formattedPrice(liquidationPrice))")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color(hex: "FF8900"))
+                        .contentTransition(.numericText())
                     
                     Text("")
                         .font(.inter(normalize(10), weight: .regular))

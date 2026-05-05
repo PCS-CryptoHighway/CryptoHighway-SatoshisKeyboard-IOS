@@ -68,6 +68,7 @@ struct Probabilities: View {
                                     .frame(height: fillH)
                                     .padding(.horizontal, normalizeWidth(2))
                                     .offset(y: yOffset)
+                                    .animation(.easeInOut(duration: 0.5), value: fillH)
                             }
                         }
                         .frame(width: normalizeWidth(24))
@@ -122,6 +123,8 @@ struct Probabilities: View {
                                         ? .colorError
                                         : .colorTextDark.opacity(0.5)
                             )
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: mtpi)
                             .padding(.top, normalizeHeight(4))
                     }
                 }
@@ -172,6 +175,8 @@ struct Probabilities: View {
                                         ? .colorError
                                         : .colorTextDark.opacity(0.5)
                             )
+                            .contentTransition(.numericText())
+                            .animation(.snappy, value: ltpi)
                             .padding(.top, normalizeHeight(4))
                     }
                 }

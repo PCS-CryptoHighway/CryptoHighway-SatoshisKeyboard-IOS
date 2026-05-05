@@ -87,6 +87,7 @@ struct Avatar: View {
                 .font(.inter(frame * 0.2, weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .minimumScaleFactor(0.5)
+                .contentTransition(.numericText())
         }
         .frame(
             width: badgeSize,

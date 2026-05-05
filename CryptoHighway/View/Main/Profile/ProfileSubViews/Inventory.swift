@@ -164,7 +164,7 @@ struct Inventory: View {
                                     .fill(isSelected ? Color(hex: filter.color) : Color(hex: filter.color).opacity(0.12))
                             )
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LFAPressStyle())
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -208,7 +208,7 @@ struct Inventory: View {
                                     tierInfo: item.tierInfo
                                 )
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LFAPressStyle())
                         }
                     }
                     .padding(.top, normalizeHeight(4))

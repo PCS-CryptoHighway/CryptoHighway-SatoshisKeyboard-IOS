@@ -193,6 +193,10 @@ struct MainTabView: View {
             // izler; her artış bir sonraki coin'e geçer + chart yeniden
             // fetch olur. Eski popToRoot() davranışı kaldırıldı (zaten
             // root'tan başka yere push yok).
+            // 2026-05-04 — User: "ayni islevini korurken uzerine bir de
+            // eger sayfanin yukarisinda degilse sayfayi yukari alsin".
+            // Cycle korunur, ek olarak scroll-to-top fire edilir.
+            router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
         case .streak:
             // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
@@ -374,6 +378,9 @@ struct MainTabView: View {
             // Achievement unlock celebration — sci-fi badge + SFX + haptic.
             // Fires on first-crossing of any milestone.
             AchievementCelebrationHost()
+        }
+        .overlay(alignment: .center) {
+            PnLCelebrationHost()
         }
         // Plan §42 PASS 1 ayrı overlay yanlış spec'ti — Try Again katmanı
         // mevcut Chain Complete pop-up'ının İÇİNE entegre edildi

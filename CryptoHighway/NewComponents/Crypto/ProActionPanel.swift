@@ -23,43 +23,41 @@ struct ProActionPanel: View {
     private let reinforceGreen = Color(hex: "10B981") // Long / Buy
 
     var body: some View {
+        // 2026-05-04 — 3 solid block (red / cyan / green) yan yana keskin
+        // renk kesişimi yaratıyordu. Tek LinearGradient (red → cyan → green)
+        // arka plana koyulup butonlar transparent yapıldı → renkler akıcı
+        // geçer, 3 zone tap area aynen çalışır.
         HStack(spacing: 0) {
-            zoneButton(
-                label: "A",
-                background: attackRed,
-                action: onAttack
-            )
-
-            zoneButton(
-                label: "Action",
-                background: actionCyan,
-                action: onAction
-            )
-
-            zoneButton(
-                label: "R",
-                background: reinforceGreen,
-                action: onReinforce
-            )
+            zoneButton(label: "A",      action: onAttack)
+            zoneButton(label: "Action", action: onAction)
+            zoneButton(label: "R",      action: onReinforce)
         }
+        .background(
+            LinearGradient(
+                colors: [attackRed, actionCyan, reinforceGreen],
+                startPoint: .leading,
+                endPoint: .trailing
+            )
+        )
         .clipShape(RoundedRectangle(cornerRadius: 12))
     }
 
     @ViewBuilder
     private func zoneButton(
         label: String,
-        background: Color,
         action: @escaping () -> Void
     ) -> some View {
-        Button(action: action) {
+        Button(action: {
+            hapticFeedback()
+            action()
+        }) {
             Text(label)
                 .font(.inter(16, weight: .semibold))
                 .foregroundStyle(Color(hex: "020E14"))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(14))
-                .background(background)
                 .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 }

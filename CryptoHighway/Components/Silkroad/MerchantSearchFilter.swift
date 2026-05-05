@@ -22,6 +22,7 @@ struct MerchantSearchFilter: View {
                 HStack(spacing: normalizeWidth(0)) {
                     ForEach(0..<(games.count + 1), id: \.self) { i in
                         Button(action: {
+                            hapticFeedback()
                             selectedSearchIndex = i
                         }) {
                             Text(i == 0 ? "All" : games[i - 1].name)
@@ -43,7 +44,7 @@ struct MerchantSearchFilter: View {
                                         )
                                 )
                         }
-                        .buttonStyle(PlainButtonStyle())
+                        .buttonStyle(LFAPressStyle())
                     }
                 }
                 .padding(.vertical, normalizeHeight(2))

@@ -77,7 +77,7 @@ struct LeverageWarningSheet: View {
                             .foregroundStyle(Color.colorTextMutedDark)
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
 
                 Button(action: {
                     handleConfirm()

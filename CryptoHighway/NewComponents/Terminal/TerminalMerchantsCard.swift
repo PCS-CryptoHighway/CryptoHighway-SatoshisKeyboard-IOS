@@ -59,7 +59,7 @@ struct TerminalMerchantsCard: View {
                     )
                     .clipShape(Circle())
 
-                VStack(alignment: .leading) {
+                VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {
                         Text(displayAsset ?? "Select Pair")
                             .font(.inter(normalize(13), weight: .semibold))
@@ -119,27 +119,17 @@ struct TerminalMerchantsCard: View {
                 }
                 Spacer()
             }
-            .padding(.vertical, normalizeHeight(12))
-            .padding(.horizontal, normalizeWidth(16))
+            // 2026-05-04 — Pro/LFA pair-card pattern parite.
+            // 12pt all-side padding, full 12pt corner, semi-transparent
+            // colorBlack.opacity(0.2) bg. Stack'taki diğer 3 kart (Value,
+            // Cash, CashInfo) da aynı stile çekildi → 4 standalone kart,
+            // aralarında gap.
+            .padding(normalizeWidth(12))
             .background(
-                ZStack {
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: 12,
-                        bottomLeadingRadius: 0,
-                        bottomTrailingRadius: 0,
-                        topTrailingRadius: 12
-                    )
-                    .fill(Color(hex: "020E14"))
-
-                    UnevenRoundedRectangle(
-                        topLeadingRadius: 12,
-                        bottomLeadingRadius: 0,
-                        bottomTrailingRadius: 0,
-                        topTrailingRadius: 12
-                    )
-                    .fill(Color(hex: "020E14"))
-                }
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(.colorBlack.opacity(0.2))
             )
         }
+        .buttonStyle(LFAPressStyle())
     }
 }

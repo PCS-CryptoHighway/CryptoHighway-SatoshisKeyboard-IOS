@@ -38,58 +38,59 @@ struct LFAGame: View {
                 // Header — minimalist top-nav (compact mode default)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
+                // 2026-05-04 — LFA pages cross-page sticky pair-card.
+                LFAModeStickyHeader(currentMode: .equipment)
+
                 ScrollView(showsIndicators: false) {
-                    ZStack(alignment: .top) {
-                        // LFALaser ile aynı subtle starfield arka plan.
-                        StarfieldBackdrop(
-                            starCount: 36,
-                            height: normalizeHeight(280),
-                            accent: Self.accent
-                        )
+                    // 2026-05-04 — StarfieldBackdrop kaldırıldı. Backdrop'un
+                    // 280pt LinearGradient (#020617→#0A1128→#020617) bg'si
+                    // sayfanın `colorTabBar` zeminiyle tonal kontrast yapıp
+                    // Top-Navigator altında "fazladan plate" hissi veriyordu.
+                    // Sarmalayan ZStack(.top) de gereksiz kalktı; VStack
+                    // doğrudan ScrollView'ın çocuğu. (DailyChallengeView'daki
+                    // backdrop kullanımı korunur — sadece LFA sayfası temizlendi.)
+                    VStack(spacing: normalizeHeight(36)) {
+                        // Hero — concentric rings + scope icon + monospaced title
+                        heroSection
+                            .padding(.top, normalizeHeight(20))
 
-                        VStack(spacing: normalizeHeight(36)) {
-                            // Hero — concentric rings + scope icon + monospaced title
-                            heroSection
-                                .padding(.top, normalizeHeight(20))
-
-                            // STATS card
-                            cardWrap {
-                                VStack(spacing: normalizeHeight(16)) {
-                                    statsHeader
-                                    HStack {
-                                        LFAScoreView(
-                                            rank: "-",
-                                            score: lfaStore.displayScore
-                                        )
-                                        LFAScoreView(
-                                            title: "Last Score",
-                                            colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
-                                            showSun: false,
-                                            rank: "-",
-                                            score: lfaStore.displayCombo
-                                        )
-                                        Spacer()
-                                        mrBox
-                                    }
+                        // STATS card
+                        cardWrap {
+                            VStack(spacing: normalizeHeight(16)) {
+                                statsHeader
+                                HStack {
+                                    LFAScoreView(
+                                        rank: "-",
+                                        score: lfaStore.displayScore
+                                    )
+                                    LFAScoreView(
+                                        title: "Last Score",
+                                        colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
+                                        showSun: false,
+                                        rank: "-",
+                                        score: lfaStore.displayCombo
+                                    )
+                                    Spacer()
+                                    mrBox
                                 }
                             }
-
-                            // EQUIPMENT card (3 item slots)
-                            cardWrap {
-                                LFAItemEquipSection()
-                            }
-
-                            // BADGE PASSIVE card
-                            if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
-                                cardWrap {
-                                    badgePassiveSection(badgeSlot)
-                                }
-                            }
-
-                            Spacer().frame(height: normalizeHeight(40))
                         }
-                        .padding(.horizontal, normalizeWidth(20))
+
+                        // EQUIPMENT card (3 item slots)
+                        cardWrap {
+                            LFAItemEquipSection()
+                        }
+
+                        // BADGE PASSIVE card
+                        if let badgeSlot = lfaVM.badgeSlot(forSlot: 1) {
+                            cardWrap {
+                                badgePassiveSection(badgeSlot)
+                            }
+                        }
+
+                        Spacer().frame(height: normalizeHeight(40))
                     }
+                    .padding(.horizontal, normalizeWidth(20))
                 }
 
                 // PLAY Button — LFALaser harvest button stili: accent solid,
@@ -198,21 +199,20 @@ struct LFAGame: View {
         }
     }
 
-    // MARK: - Card Wrapper (LFALaserView card pattern)
-
+    // MARK: - Card Wrapper (Terminal pair-card pattern parite)
+    //
+    // 2026-05-04 — Terminal master pattern: 12pt full corner +
+    // .colorBlack.opacity(0.2) bg + 12pt all padding. Eski 18pt corner +
+    // bgEnd.opacity(0.5) + accent border yapısı Terminal/Pro/LFA pair-card
+    // diliyle çelişiyordu; uniform "authentic" görünüm için Terminal-eşit.
     @ViewBuilder
     private func cardWrap<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
         content()
             .frame(maxWidth: .infinity)
-            .padding(.vertical, normalizeHeight(20))
-            .padding(.horizontal, normalizeWidth(16))
+            .padding(normalizeWidth(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
-                    .fill(Self.bgEnd.opacity(0.5))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
-                            .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
-                    )
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(.colorBlack.opacity(0.2))
             )
     }
 
@@ -316,7 +316,7 @@ struct LFAGame: View {
                                 )
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
             }
         }
         .padding(.top, normalizeHeight(16))
@@ -374,18 +374,10 @@ struct LFAGame: View {
         }
         .padding(.vertical, normalizeHeight(10))
         .padding(.horizontal, normalizeWidth(12))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(10))
-                .fill(Color.white.opacity(mrPulse ? 0.12 : 0.07))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(10))
-                        .strokeBorder(Color.white.opacity(mrPulse ? 0.25 : 0.12), lineWidth: 1)
-                )
-        )
-        .shadow(
-            color: Color.white.opacity(mrPulse ? 0.18 : 0.06),
-            radius: mrPulse ? 14 : 6
-        )
+        // 2026-05-04 — User feedback: "Laser Focus Again" yazısının altındaki
+        // beyaz translucent rounded-rect zemin (background + border + shadow)
+        // istenmiyordu. mrBox content (MR header + value + caption + accent
+        // line) artık flat — sayfa zemini üzerinde sade gözükür.
     }
 }
 

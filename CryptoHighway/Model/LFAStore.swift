@@ -219,14 +219,18 @@ class LFAStore: ObservableObject {
     private func openUltimateWindow() {
         // Hızlı ardışık tap'te canUltimate zaten true; no-op willChange'i kes.
         if !canUltimate { canUltimate = true }
-        if canOmegatsu { canOmegatsu = false }
         ultimateTimer?.cancel()
-        omegatsuTimer?.cancel()
         let work = DispatchWorkItem { [weak self] in
             self?.canUltimate = false
         }
         ultimateTimer = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.9, execute: work)
+        // 2026-05-05 — Spec audit fix: Normal/Dash artık canOmegatsu'yu
+        // ÖLDÜRMEZ. User raporu: "Ultimate → tap → Right Omegatsu" zincirini
+        // ara tap'ler kıryordu. Eski kod canOmegatsu=false set ediyordu →
+        // chain coppurdu. Spec ("Omegatsu: Ultimate -> Rgt + 3.7s") sadece
+        // Ultimate sonrası Right press gerektiriyor; ara Normal/Dash zinciri
+        // kırmamalı. canOmegatsu kendi 1.9s timer'ında bağımsız expire eder.
     }
 
     private func openOmegatsuWindow() {

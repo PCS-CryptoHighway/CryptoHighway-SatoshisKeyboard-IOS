@@ -17,15 +17,34 @@ struct InventoryPageItem: View {
     var body: some View {
         HStack {
             TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small) {
-                KFImage(URL(string: imageName))
-                    .placeholder {
-                        ProgressView()
+                if title.lowercased().contains("gold") || imageName.isEmpty {
+                    if title.lowercased().contains("gold") {
+                        Image("gold_icon")
+                            .resizable()
+                            .scaledToFit()
+                            .padding(normalize(4))
+                    } else {
+                        Image(systemName: "cube.box.fill")
+                            .resizable()
+                            .scaledToFit()
+                            .padding(normalize(8))
+                            .foregroundStyle(.gray.opacity(0.5))
                     }
-                    .onFailure { _ in }
-                    .cacheMemoryOnly()
-                    .fade(duration: 0.25)
-                    .resizable()
-                    .scaledToFit()
+                } else {
+                    KFImage(URL(string: imageName))
+                        .placeholder {
+                            Image(systemName: "cube.box.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .padding(normalize(8))
+                                .foregroundStyle(.gray.opacity(0.3))
+                        }
+                        .onFailure { _ in }
+                        .cacheMemoryOnly()
+                        .fade(duration: 0.25)
+                        .resizable()
+                        .scaledToFit()
+                }
             }
 
             VStack(alignment: .leading) {

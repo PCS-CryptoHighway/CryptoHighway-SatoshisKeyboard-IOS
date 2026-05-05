@@ -425,7 +425,7 @@ struct Trade: View {
                     Capsule().fill(Color(hex: "2DD4A8"))
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LFAPressStyle())
             .padding(.top, normalizeHeight(2))
         }
         .padding(.top, normalizeHeight(40))

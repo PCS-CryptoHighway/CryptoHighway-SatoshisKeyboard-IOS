@@ -173,7 +173,7 @@ struct ScrollableUnderlinePicker: View {
                             }
                         }
                     }
-                    .buttonStyle(.plain)
+                    .buttonStyle(LFAPressStyle())
                 }
             }
             .padding(.leading, normalizeWidth(16))

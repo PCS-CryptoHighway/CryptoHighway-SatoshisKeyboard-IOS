@@ -56,7 +56,7 @@ struct ControllersItem: View {
                                 .frame(width: normalizeWidth(10), height: normalizeWidth(10))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(LFAPressStyle())
                     } else {
                         Image(infoIconName)
                             .resizable()
@@ -75,7 +75,7 @@ struct ControllersItem: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .padding(.horizontal, normalizeWidth(16))
     }
 }

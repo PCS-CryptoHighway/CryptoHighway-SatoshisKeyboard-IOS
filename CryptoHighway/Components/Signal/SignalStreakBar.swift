@@ -76,6 +76,7 @@ struct SignalStreakBar: View {
             Text("\(progress.currentStreak)")
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
             Text("day")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -96,6 +97,7 @@ struct SignalStreakBar: View {
             Text("Lv.\(progress.signalLevel)")
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(levelColor)
+                .contentTransition(.numericText())
             Text(levelName)
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -116,6 +118,7 @@ struct SignalStreakBar: View {
             Text("\(progress.signalXp) XP")
                 .font(.inter(normalize(11), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
+                .contentTransition(.numericText())
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.vertical, normalizeHeight(6))

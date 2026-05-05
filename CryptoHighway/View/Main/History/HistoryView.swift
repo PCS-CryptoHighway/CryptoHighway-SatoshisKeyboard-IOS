@@ -211,7 +211,7 @@ struct HistoryView: View {
                         .fill(Color(hex: "2DD4A8"))
                 )
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LFAPressStyle())
             .padding(.top, normalizeHeight(4))
 
             Spacer()

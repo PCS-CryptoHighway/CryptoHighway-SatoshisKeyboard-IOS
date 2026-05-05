@@ -57,7 +57,10 @@ struct ProfileItem: View {
             Spacer()
 
             if buttonVisible {
-                Button(action: onAttach) {
+                Button {
+                    hapticFeedback()
+                    onAttach()
+                } label: {
                     Text("Attach")
                         .font(.dmSans(normalize(12), weight: .bold))
                         .foregroundStyle(.colorBackgroundDark)
@@ -68,7 +71,7 @@ struct ProfileItem: View {
                                 .foregroundStyle(color)
                         )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
             }
 
             if badgeCount > 0 {
@@ -82,6 +85,7 @@ struct ProfileItem: View {
 
             if isExpandable {
                 Button {
+                    hapticFeedback()
                     withAnimation(.bouncy) {
                         isExpanded.toggle()
                     }
@@ -96,7 +100,7 @@ struct ProfileItem: View {
                         .foregroundStyle(.colorTextMutedDark2)
                         .rotationEffect(.degrees(isExpanded ? -180 : 0))
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
             }
 
         }
@@ -132,6 +136,7 @@ struct ProfileItem: View {
                 Text("\(formatToShortNumber(userVM.wallet?.p1xBalance ?? "0")) P1X")
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(16))
 
@@ -145,6 +150,7 @@ struct ProfileItem: View {
                 )
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(16))
         }

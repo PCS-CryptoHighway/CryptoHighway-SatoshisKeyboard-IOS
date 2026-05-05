@@ -7,11 +7,9 @@ struct LeaderBoardListView: View {
 
     private func formatScore(_ scoreText: String) -> String {
         switch module {
-        case .market, .cryptoMarket:
+        case .market:
             return formatMarketScore(scoreText)
-        case .mineRift:
-            return formatMineriftScore(scoreText)
-        default:
+        case .lfa, .streak, .dailyChallenge, .achievements, .wallet:
             return formatToShortNumber(scoreText)
         }
     }
@@ -125,10 +123,16 @@ struct LeaderBoardListView: View {
         switch module {
         case .lfa:
             return "Be the first Operator on the board. One Omegatsu lands you here."
+        case .market:
+            return "Trading rankings update once players close positions."
+        case .streak:
+            return "Streak rankings unlock as players keep daily activity going."
+        case .dailyChallenge:
+            return "Daily Challenge rankings appear after players complete missions."
+        case .achievements:
+            return "Achievement rankings build up as players unlock milestones."
         case .wallet:
             return "Wealth rankings update once players accumulate balances."
-        default:
-            return "This board fills up as players engage with the system."
         }
     }
 

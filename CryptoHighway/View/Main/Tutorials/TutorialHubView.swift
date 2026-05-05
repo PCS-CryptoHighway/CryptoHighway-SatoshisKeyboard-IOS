@@ -63,6 +63,9 @@ struct TutorialHubView: View {
             Color.colorTabBar.ignoresSafeArea()
 
             VStack(spacing: 0) {
+                // 2026-05-04 — LFA pages cross-page sticky pair-card.
+                LFAModeStickyHeader(currentMode: .information)
+
                 // Header
                 HStack {
                     Text("How to Play")
@@ -84,11 +87,12 @@ struct TutorialHubView: View {
                     LazyVStack(spacing: normalizeHeight(10)) {
                         ForEach(entries) { entry in
                             Button {
+                                hapticFeedback()
                                 selectedDestination = entry.destination
                             } label: {
                                 entryRow(entry)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LFAPressStyle())
                         }
                     }
                     .padding(.horizontal, normalizeWidth(16))

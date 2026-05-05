@@ -36,12 +36,25 @@ struct TerminalCashCard: View {
 
             KFImage(URL(string: imageUrl))
                 .placeholder {
-                    Circle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(
-                            width: normalizeWidth(32),
-                            height: normalizeWidth(32)
-                        )
+                    ZStack {
+                        Circle()
+                            .fill(Color.gray.opacity(0.1))
+                            .frame(width: normalizeWidth(32), height: normalizeWidth(32))
+
+                        let isGold = (isBuyMode ? pair?.baseItemName : (pair?.quoteItemName ?? pair?.quoteAsset))?.lowercased() == "gold" || imageUrl.isEmpty
+                        if isGold && (isBuyMode ? pair?.baseItemName : (pair?.quoteItemName ?? pair?.quoteAsset))?.lowercased() == "gold" {
+                            Image("gold_icon")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
+                        } else {
+                            Image(systemName: "cube.box.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .frame(width: normalizeWidth(20), height: normalizeWidth(20))
+                                .foregroundStyle(.gray.opacity(0.5))
+                        }
+                    }
                 }
                 .resizable()
                 .fade(duration: 0.25)
@@ -80,14 +93,12 @@ struct TerminalCashCard: View {
                             : (pair.quoteItemName ?? pair.quoteAsset)
 
                         if assetToShow == "USD" {
-                            // USD ise Wallet'tan gelen string'i göster
                             Text(
                                 formattedPrice(userVM.wallet?.usdBalance ?? "-")
                             )
                             .font(.inter(11, weight: .regular))
                             .foregroundStyle(.colorTextDark)
                         } else {
-                            // Item ise UserItem'dan gelen adedi göster
                             Text("\(userItem?.availableQuantity ?? 0)")
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(.colorTextDark)
@@ -103,12 +114,11 @@ struct TerminalCashCard: View {
             Spacer()
 
             VStack {
-                // Üstte numpadden girilen değer
                 Text(valueText)
                     .font(.inter(13, weight: .semibold))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
 
-                // Altta market quote'dan gelen estimated total
                 if isLoading
                     || (estimatedText != nil && !estimatedText!.isEmpty)
                 {
@@ -132,25 +142,12 @@ struct TerminalCashCard: View {
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
         .background(
-            ZStack {
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 12,
-                    bottomLeadingRadius: 0,
-                    bottomTrailingRadius: 0,
-                    topTrailingRadius: 12
-                )
-                .fill(Color(hex: "020E14"))
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 12,
-                    bottomLeadingRadius: 0,
-                    bottomTrailingRadius: 0,
-                    topTrailingRadius: 12
-                )
-                .fill(Color(hex: "020E14"))
-            }
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.colorBlack.opacity(0.2))
         )
         .overlay(alignment: .top) {
             Button(action: {
+                hapticFeedback()
                 withAnimation {
                     isBuyMode.toggle()
                 }
@@ -188,6 +185,7 @@ struct TerminalCashCard: View {
                 }
                 .offset(y: -normalizeHeight(25))
             }
+            .buttonStyle(LFAPressStyle())
         }
     }
 }

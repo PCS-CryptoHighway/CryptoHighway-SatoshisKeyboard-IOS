@@ -158,7 +158,7 @@ struct OpenMerchant: View {
     private var actionBar: some View {
         HStack {
             Button {
-                // Cancel action
+                hapticFeedback()
                 cancelAction()
             } label: {
                 Text("Cancel")
@@ -173,7 +173,7 @@ struct OpenMerchant: View {
             Spacer().frame(width: normalizeWidth(12))
 
             Button {
-                // List for Sale action
+                hapticFeedback()
                 listForSaleAction()
             } label: {
                 Text("List for Sale")

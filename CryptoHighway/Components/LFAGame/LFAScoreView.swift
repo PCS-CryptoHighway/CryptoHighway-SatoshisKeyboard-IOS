@@ -51,10 +51,12 @@ struct LFAScoreView: View {
                     Text("#\(rank)")
                         .font(.dmSans(normalize(12), weight: .bold))
                         .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
-                    
+                        .contentTransition(.numericText())
+
                     Text("\(formatToShortNumber(score))")
                         .font(.dmSans(normalize(12), weight: .bold))
                         .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
+                        .contentTransition(.numericText())
                 }
       
             }

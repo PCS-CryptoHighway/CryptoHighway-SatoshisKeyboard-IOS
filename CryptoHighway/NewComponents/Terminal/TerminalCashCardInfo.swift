@@ -180,22 +180,9 @@ struct TerminalCashCardInfo: View {
     }
 
     private var backgroundView: some View {
-        ZStack {
-            UnevenRoundedRectangle(
-                topLeadingRadius: 0,
-                bottomLeadingRadius: 12,
-                bottomTrailingRadius: 12,
-                topTrailingRadius: 0
-            )
-            .fill(Color(hex: "020E14"))
-            UnevenRoundedRectangle(
-                topLeadingRadius: 0,
-                bottomLeadingRadius: 12,
-                bottomTrailingRadius: 12,
-                topTrailingRadius: 0
-            )
-            .fill(Color(hex: "020E14"))
-        }
+        // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
+        RoundedRectangle(cornerRadius: 12)
+            .fill(.colorBlack.opacity(0.2))
     }
 
     // MARK: - Body

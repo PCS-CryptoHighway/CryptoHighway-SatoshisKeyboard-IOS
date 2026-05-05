@@ -12,6 +12,10 @@ struct CaravanSection: View {
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
+    // 2026-05-04 — Premium aktifse Terminal'deki promo CTA yerine "Premium
+    // Active" muhteşem kart gösterilir. SubscriptionStatusVM Profile + Purchase
+    // ekranlarında local @StateObject pattern kullanıyor; burada da aynı.
+    @StateObject private var subscriptionVM = SubscriptionStatusViewModel()
 
     // Premium default tab. Gold tab = satılık (PurchaseScreen'e yönlendirir).
     // P1X tab = "earned in gameplay only" açıklayıcı (satılmaz).
@@ -25,13 +29,22 @@ struct CaravanSection: View {
         Group {
             switch selectedTab {
             case .premium:
-                premiumCTA
+                if subscriptionVM.hasActiveSubscription {
+                    premiumActiveCard
+                } else {
+                    premiumCTA
+                }
             case .gold:
                 goldCTA
             case .usd:
                 p1xEarnedOnlyPlaceholder
             case .items:
                 comingSoonPlaceholder
+            }
+        }
+        .onAppear {
+            if subscriptionVM.subscription == nil {
+                subscriptionVM.fetchActiveSubscription()
             }
         }
 
@@ -156,6 +169,211 @@ struct CaravanSection: View {
             .padding(.top, normalizeHeight(16))
         }
         .buttonStyle(ScaleButtonStyle())
+    }
+
+    // MARK: - Premium ACTIVE — "ele geçirme" deneyimi
+    //
+    // 2026-05-04 — User talebi: "premium aktifken muhteşem görsel deneyim,
+    // Terminal'i ele geçirmeli". Multi-tier (Basic / Premium / Pro / Ultimate)
+    // aktif subscription için zengin readout: tier-specific renk, crown icon
+    // + radial glow, expiry countdown, auto-renew status, manage CTA.
+    // Performans: hiç repeatForever animation YOK — static gradient + glow
+    // (HoloFrame docstring uyarısı uyarınca AttributeGraph cycle riski sıfır).
+    private var premiumActiveCard: some View {
+        let sub = subscriptionVM.subscription
+        let tierLevel = sub?.tierLevel ?? 0
+        let tierName = sub?.tierName ?? "Premium"
+        let isAutoRenew = sub?.isAutoRenewing ?? false
+        let isGrant = sub?.isEarlyAdopterGrant ?? false
+
+        // Tier renkleri — backend tierLevel'a göre cosmic accent.
+        let (primary, secondary): (Color, Color) = {
+            switch tierLevel {
+            case 4:  return (Color(hex: "F59E0B"), Color(hex: "FBBF24"))   // Ultimate — gold/amber
+            case 3:  return (Color(hex: "8B5CF6"), Color(hex: "C084FC"))   // Pro — purple
+            case 2:  return (Color(hex: "2DD4A8"), Color(hex: "60A5FA"))   // Premium — teal/blue
+            default: return (Color(hex: "94A3B8"), Color(hex: "CBD5E1"))   // Basic / fallback — silver
+            }
+        }()
+
+        return Button {
+            hapticFeedback()
+            router.pushSubscriptionStatus()
+        } label: {
+            VStack(spacing: normalizeHeight(14)) {
+                // Hero glyph — büyük crown + concentric ring + radial glow
+                ZStack {
+                    Circle()
+                        .stroke(primary.opacity(0.45), lineWidth: 1)
+                        .frame(width: normalize(96), height: normalize(96))
+
+                    Circle()
+                        .fill(
+                            RadialGradient(
+                                colors: [primary.opacity(0.35), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(48)
+                            )
+                        )
+                        .frame(width: normalize(80), height: normalize(80))
+
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: normalize(40), weight: .black))
+                        .foregroundStyle(
+                            LinearGradient(
+                                colors: [secondary, primary],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
+                        .shadow(color: primary.opacity(0.6), radius: 10)
+                }
+                .frame(height: normalize(100))
+
+                // HUD wordmark
+                Text("◇  PREMIUM ACTIVE  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(primary)
+                    .tracking(3)
+
+                // Tier name — büyük HUD title
+                Text(tierName.uppercased())
+                    .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [secondary, primary],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .tracking(2)
+
+                // Status row: expiry / auto-renew / grant
+                HStack(spacing: normalizeWidth(8)) {
+                    if let expiryDate = sub?.expiryDate {
+                        statusChip(
+                            icon: "calendar",
+                            text: formattedExpiry(expiryDate),
+                            tint: primary
+                        )
+                    }
+                    if isGrant {
+                        statusChip(
+                            icon: "gift.fill",
+                            text: "Early Adopter",
+                            tint: secondary
+                        )
+                    } else {
+                        statusChip(
+                            icon: isAutoRenew ? "arrow.triangle.2.circlepath" : "exclamationmark.circle",
+                            text: isAutoRenew ? "Auto-renew On" : "Auto-renew Off",
+                            tint: isAutoRenew ? primary : Color(hex: "F59E0B")
+                        )
+                    }
+                }
+                .padding(.top, normalizeHeight(2))
+
+                // Manage CTA
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "slider.horizontal.3")
+                        .font(.system(size: normalize(11), weight: .bold))
+                    Text("MANAGE SUBSCRIPTION")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .tracking(1.5)
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: normalize(10), weight: .bold))
+                }
+                .foregroundStyle(Color(hex: "020E14"))
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.vertical, normalizeHeight(10))
+                .background(
+                    Capsule()
+                        .fill(
+                            LinearGradient(
+                                colors: [secondary, primary],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                )
+                .shadow(color: primary.opacity(0.4), radius: 8)
+                .padding(.top, normalizeHeight(6))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(28))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                ZStack {
+                    // Deep gradient bg — tier'a özel cosmic readout
+                    LinearGradient(
+                        colors: [
+                            primary.opacity(0.18),
+                            Color(hex: "020E14").opacity(0.85),
+                            primary.opacity(0.10),
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+
+                    // Radial accent glow
+                    RadialGradient(
+                        colors: [primary.opacity(0.20), .clear],
+                        center: .center,
+                        startRadius: 0,
+                        endRadius: normalize(180)
+                    )
+                }
+            )
+            .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [primary.opacity(0.6), secondary.opacity(0.4)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.5
+                    )
+            )
+            .shadow(color: primary.opacity(0.25), radius: 18, y: 4)
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+
+    /// Premium-active status chip — ikon + label, tier-tinted capsule.
+    private func statusChip(icon: String, text: String, tint: Color) -> some View {
+        HStack(spacing: normalizeWidth(4)) {
+            Image(systemName: icon)
+                .font(.system(size: normalize(9), weight: .bold))
+            Text(text)
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .tracking(0.8)
+        }
+        .foregroundStyle(tint)
+        .padding(.horizontal, normalizeWidth(8))
+        .padding(.vertical, normalizeHeight(4))
+        .background(
+            Capsule()
+                .stroke(tint.opacity(0.45), lineWidth: 1)
+                .background(Capsule().fill(tint.opacity(0.10)))
+        )
+    }
+
+    /// "expiry → '3 days left' / '21 Mart' okuma.
+    private func formattedExpiry(_ date: Date) -> String {
+        let interval = date.timeIntervalSinceNow
+        let days = Int(interval / 86400)
+        if days <= 0 {
+            return "Expires today"
+        } else if days <= 30 {
+            return "\(days) day\(days == 1 ? "" : "s") left"
+        } else {
+            let formatter = DateFormatter()
+            formatter.dateFormat = "MMM d"
+            return "Until \(formatter.string(from: date))"
+        }
     }
 
     // MARK: - Premium CTA

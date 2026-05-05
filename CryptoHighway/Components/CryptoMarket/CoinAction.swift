@@ -21,6 +21,7 @@ struct CoinAction: View {
                 Text(pnl)
                     .font(.dmSans(normalize(10), weight: .regular))
                     .foregroundStyle(pnl.hasPrefix("-") ? .colorError : .colorPrimary1)
+                    .contentTransition(.numericText())
                     .padding(.vertical, normalizeHeight(2))
                     .padding(.horizontal, normalizeWidth(3))
                     .background(

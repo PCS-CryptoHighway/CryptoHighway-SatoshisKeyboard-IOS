@@ -125,10 +125,12 @@ struct PositionsCard: View {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(pnlPercentColor)
+                            .contentTransition(.numericText())
 
                         Text("\(pnlPercentText)")
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(pnlPercentColor)
+                            .contentTransition(.numericText())
                             .padding(.vertical, normalizeHeight(1.5))
                             .padding(.horizontal, normalizeWidth(4))
                             .background(
@@ -147,6 +149,7 @@ struct PositionsCard: View {
                     Text("\(formattedPrice(liquidationPrice))")
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(Color(hex: "FF8900"))
+                        .contentTransition(.numericText())
 
                     Text("")
                         .font(.inter(normalize(10), weight: .regular))
@@ -176,6 +179,7 @@ struct PositionsCard: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.1))
                         )
                 }
+                .buttonStyle(LFAPressStyle())
 
                 Button {
                     hapticFeedback()
@@ -191,6 +195,7 @@ struct PositionsCard: View {
                                 .foregroundStyle(.brand.opacity(0.1))
                         )
                 }
+                .buttonStyle(LFAPressStyle())
             }
             .padding(.top, normalizeHeight(16))
         }

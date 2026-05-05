@@ -375,6 +375,7 @@ struct Wallet: View {
             Text("\(formattedPrice(balance))$")
                 .font(.inter(normalize(28), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(16))
@@ -408,11 +409,13 @@ struct Wallet: View {
                 Text("\(totalItemCount) Items")
                     .font(.inter(normalize(28), weight: .bold))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
             }
             .padding(.bottom, normalizeHeight(12))
 
             // Expandable Items Section
             Button {
+                hapticFeedback()
                 withAnimation(.easeInOut(duration: 0.2)) {
                     showItems.toggle()
                 }
@@ -504,6 +507,7 @@ struct Wallet: View {
             Text("\(formattedPrice(cryptoBalance))$")
                 .font(.inter(normalize(28), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
 
             // uPNL mini bar if positions exist
             if hasPositions {
@@ -616,6 +620,11 @@ struct Wallet: View {
                 textColor: .white,
                 cornerRadius: 12
             ) {
+                let totalPnl = NSDecimalNumber(decimal: realTimeVM.unrealizedPnl).doubleValue
+                let totalMargin = positionsVM.openPositions
+                    .compactMap { Double($0.marginUsd) }
+                    .reduce(0, +)
+                let walletPct = totalMargin > 0 ? (totalPnl / totalMargin) * 100 : 0
                 positionsVM.closeAllPositions {
                     showRealizeSheet = false
                     userVM.getUserWallet(forceRefresh: true)
@@ -623,6 +632,15 @@ struct Wallet: View {
                         targetStatus: "OPEN",
                         mode: nil,
                         forceRefresh: true
+                    )
+                    NotificationCenter.default.post(
+                        name: .positionClosed,
+                        object: PnLClosePayload(
+                            pnlUsd: totalPnl,
+                            pnlPercent: walletPct,
+                            symbol: "ALL",
+                            side: "REALIZE"
+                        )
                     )
                 }
             }
@@ -645,7 +663,8 @@ struct Wallet: View {
         HStack(spacing: normalizeWidth(12)) {
             CustomAsyncImage(
                 imageName: imageUrl,
-                frame: 36
+                frame: 36,
+                itemName: name
             )
             .clipShape(Circle())
 

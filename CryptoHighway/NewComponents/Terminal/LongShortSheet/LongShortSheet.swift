@@ -14,6 +14,7 @@ struct LongShortSheet: View {
 
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var lfaVM: LFAViewModel
     @StateObject private var orderVM = OrderViewModel()
     @Environment(\.dismiss) var dismiss
 
@@ -23,24 +24,22 @@ struct LongShortSheet: View {
         self.coinName = coinName
         self._isShort = State(initialValue: isShort)
     }
-    @State private var showLeveragePicker: Bool = false
-    @State private var leverageValue: Int = 1
     @State private var usdAmountInput: String = "0"
     @State private var limitPriceInput: String = "0"
     @State private var isLimitPriceActive: Bool = false
+    /// 2026-05-04 — Pro pozisyon açarken oyuncu Market/Limit serbest seçer
+    /// (Terminal'den farklı; orada side ↔ orderType kilit). Default Market.
+    @State private var selectedOrderType: OrderType = .market
 
     enum OrderType: String, CaseIterable {
         case market = "Market"
         case limit  = "Limit"
     }
 
-    /// 2026-05-03 — Plan §28 kilit semantiği LongShortSheet'e taşındı.
-    /// Order type kullanıcı seçimine kapalı; side'a göre türetilir:
-    ///   isShort=false (Reinforce/Long/Buy)  → MARKET
-    ///   isShort=true  (Attack/Short/Sell)    → LIMIT
-    /// Bu, backend'e (LIMIT, BUY) veya (MARKET, SELL) gitmesini garanti eder.
-    private var selectedOrderType: OrderType {
-        isShort ? .limit : .market
+    /// 2026-05-04 — Leverage = equipped en yüksek level'lı CryptoMarket
+    /// item'ın level + 1. Display only — kullanıcı manipüle edemez.
+    private var leverageMultiplier: Int {
+        lfaVM.highestEquippedCryptoLeverage
     }
 
     private var backendSymbol: String {
@@ -102,9 +101,22 @@ struct LongShortSheet: View {
             orderTypeCoinRow
                 .padding(.top, normalizeHeight(20))
 
-            // MARK: USD Amount
-            usdAmountCard
-                .padding(.top, normalizeHeight(24))
+            // MARK: USD Amount + Limit Price (yan yana, Limit modda)
+            // 2026-05-04 — Limit modu seçildiğinde ayrı bir "Limit Price"
+            // card görünür (usdAmountCard mirror, büyük puntoyla input).
+            // Tap → isLimitPriceActive=true, numpad o değeri edit eder.
+            HStack(spacing: normalizeWidth(8)) {
+                usdAmountCard
+                    .frame(maxWidth: .infinity)
+
+                if selectedOrderType == .limit {
+                    limitPriceCard
+                        .frame(maxWidth: .infinity)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .animation(.spring(response: 0.32, dampingFraction: 0.78), value: selectedOrderType)
+            .padding(.top, normalizeHeight(24))
 
             // MARK: Order Info
             orderInfoPanel
@@ -140,9 +152,19 @@ struct LongShortSheet: View {
                 ) {
                     hapticFeedback()
                     userVM.refreshAfterAction()
+                    let payload = TradeExecutedPayload(
+                        isShort: isShort,
+                        leverage: leverageMultiplier
+                    )
                     usdAmountInput = "0"
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                         dismiss()
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                        NotificationCenter.default.post(
+                            name: .tradeExecuted,
+                            object: payload
+                        )
                     }
                 }
             }
@@ -151,9 +173,16 @@ struct LongShortSheet: View {
             .opacity(usdAmountInput == "0" ? 0.5 : 1)
 
             // MARK: Numpad
+            // 2026-05-04 — Input + MAX referansı dinamik:
+            //   • isLimitPriceActive → input limitPriceInput, MAX = market price
+            //     (MAX/%75/%50 butonları current market price'ın oranı; Limit
+            //     için bakiye irrelevant — kullanıcı coin fiyatı giriyor)
+            //   • değilse → input usdAmountInput, MAX = cüzdan bakiyesi
             TerminalNumpad(
-                input: (selectedOrderType == .limit && isLimitPriceActive) ? $limitPriceInput : $usdAmountInput,
-                maxValue: Int(userVM.wallet?.marketAvailableBalance ?? 0)
+                input: isLimitPriceActive ? $limitPriceInput : $usdAmountInput,
+                maxValue: isLimitPriceActive
+                    ? Int(marketVM.lastPrice)
+                    : Int(userVM.wallet?.marketAvailableBalance ?? 0)
             )
             .padding(.top, normalizeHeight(16))
 
@@ -163,18 +192,20 @@ struct LongShortSheet: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.colorTabBar.ignoresSafeArea())
         .onAppear {
-            if isShort {
+            // 2026-05-04 — Leverage hesabı equipped items'a bağlı; sheet
+            // ilk açıldığında refresh garanti et.
+            if lfaVM.cryptoEquippedItems.isEmpty {
+                lfaVM.fetchCryptoEquippedItems()
+            }
+            if selectedOrderType == .limit {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
         }
-        .onChange(of: isShort) { _, newIsShort in
+        .onChange(of: selectedOrderType) { _, newType in
             isLimitPriceActive = false
-            if newIsShort {
+            if newType == .limit {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
-        }
-        .sheet(isPresented: $showLeveragePicker) {
-            LeverageSheet(leverageValue: $leverageValue, isPresented: $showLeveragePicker)
         }
         .alert("Error", isPresented: Binding(
             get: { orderVM.createError != nil },
@@ -190,42 +221,52 @@ struct LongShortSheet: View {
 
     private var orderTypeCoinRow: some View {
         HStack {
-            // 2026-05-03 — Order type display: non-interactive, side'a bağlı
-            // türetilir. Lock icon + label TerminalCashCardInfo lockedRow
-            // pattern'iyle birebir hizalı.
-            HStack(spacing: normalizeWidth(6)) {
-                Image(systemName: "lock.fill")
-                    .font(.system(size: normalize(11), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-
-                Text(selectedOrderType.rawValue)
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark)
+            // 2026-05-04 — Pro pozisyon: Market/Limit free choice (Terminal
+            // farklı, orada side ↔ orderType kilit). SwiftUI Menu ile native
+            // dropdown — tap label, list açılır, seçim yapılır.
+            Menu {
+                ForEach(OrderType.allCases, id: \.self) { option in
+                    Button {
+                        hapticFeedback()
+                        selectedOrderType = option
+                    } label: {
+                        HStack {
+                            Text(option.rawValue)
+                            if selectedOrderType == option {
+                                Image(systemName: "checkmark")
+                            }
+                        }
+                    }
+                }
+            } label: {
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(selectedOrderType.rawValue)
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(.colorTextDark)
+                    Image("CaretDown")
+                        .resizable()
+                        .renderingMode(.template)
+                        .frame(width: normalizeWidth(12), height: normalizeWidth(12))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                }
+                .padding(.vertical, normalizeHeight(10))
+                .padding(.horizontal, normalizeWidth(10))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(6))
+                        .foregroundStyle(.colorBlack.opacity(0.3))
+                )
             }
-            .padding(.vertical, normalizeHeight(10))
-            .padding(.horizontal, normalizeWidth(10))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(6))
-                    .foregroundStyle(.colorBlack.opacity(0.3))
-            )
 
             HStack {
                 CoinIconView(symbol: coinName, size: normalizeWidth(20))
 
                 Spacer()
 
-                if selectedOrderType == .limit {
-                    Text("$\(formattedPrice(Double(limitPriceInput) ?? 0))")
-                        .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(isLimitPriceActive ? .colorTextDark : .colorTextDark.opacity(0.4))
-                        .onTapGesture {
-                            isLimitPriceActive = true
-                        }
-                } else {
-                    Text("$\(formattedPrice(marketVM.lastPrice))")
-                        .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                }
+                // 2026-05-04 — Coin info row her zaman market price gösterir
+                // (referans). Limit fiyat girişi ayrı bir card'da (limitPriceCard).
+                Text("$\(formattedPrice(marketVM.lastPrice))")
+                    .font(.inter(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
             }
             .padding(.vertical, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(10))
@@ -244,7 +285,7 @@ struct LongShortSheet: View {
 
             Text("$\(formattedPrice(Double(usdAmountInput) ?? 0))")
                 .font(.inter(normalize(30), weight: .bold))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(isLimitPriceActive ? .colorTextDark.opacity(0.4) : .colorTextDark)
                 .padding(.top, normalizeHeight(8))
 
             Spacer()
@@ -274,7 +315,61 @@ struct LongShortSheet: View {
         )
         .contentShape(Rectangle())
         .onTapGesture {
-            if selectedOrderType == .limit { isLimitPriceActive = false }
+            // Tap → numpad'i USD amount'a yönlendir.
+            isLimitPriceActive = false
+        }
+    }
+
+    /// 2026-05-04 — Sadece Limit modda görünür. Tap → isLimitPriceActive=true,
+    /// numpad limitPriceInput'u edit eder. Active durumda tam opaque text +
+    /// brand-tinted border ile vurgulu.
+    private var limitPriceCard: some View {
+        VStack(spacing: 0) {
+            Text("Limit Price")
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+
+            Text("$\(formattedPrice(Double(limitPriceInput) ?? 0))")
+                .font(.inter(normalize(30), weight: .bold))
+                .foregroundStyle(isLimitPriceActive ? .colorTextDark : .colorTextDark.opacity(0.4))
+                .padding(.top, normalizeHeight(8))
+
+            Spacer()
+
+            HStack(spacing: normalizeWidth(4)) {
+                Image(systemName: "pencil")
+                    .resizable()
+                    .frame(width: normalizeWidth(10), height: normalizeWidth(10))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+
+                Text(isLimitPriceActive ? "Editing" : "Tap to edit")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+            }
+            .padding(.vertical, normalizeHeight(4))
+            .padding(.horizontal, normalizeWidth(8))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(40))
+                    .foregroundStyle(.colorTextDark.opacity(0.1))
+            )
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(24))
+        .padding(.horizontal, normalizeWidth(24))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .foregroundStyle(.colorBlack.opacity(0.2))
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .strokeBorder(
+                    isLimitPriceActive ? Color.brand : Color.clear,
+                    lineWidth: 1
+                )
+        )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            isLimitPriceActive = true
         }
     }
 
@@ -291,11 +386,13 @@ struct LongShortSheet: View {
             }
 
             HStack {
-                Text("Leverage Cost")
+                Text("Leverage")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Spacer()
-                Text("\(leverageValue / 100) Gold")
+                // 2026-05-04 — Leverage equipped en yüksek level'lı klavyeden
+                // otomatik. User input yok (LFA equipment ekranında değişir).
+                Text("\(leverageMultiplier)x")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }

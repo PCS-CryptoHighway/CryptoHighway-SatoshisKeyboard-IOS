@@ -36,37 +36,158 @@ struct LFAPlayView: View {
     @State private var ultimatePulse: CGFloat = 1.0
     @State private var omegatsuPulse: CGFloat = 1.0
 
+    // 2026-05-04 — User: "minimalist olarak görsellerini, animasyonlarını,
+    // kımıldayacak her şeyi dünyanın en güzel yeri yap." Hedef: gerçek zihin
+    // eğitimi deneyimi — Apple Mindfulness restraint + Omegatsu-grade HUD
+    // reactivity. Focus chamber 4 katmandan oluşur: deep navy gradient →
+    // breathing center glow → phase-reactive laser ring → 4 corner brackets.
+    // Her şey opacity-only Core Animation → main thread 0ms, GPU compositor.
+    /// Idle iken laser ring opacity'si nefes alır gibi 0.18 ↔ 0.32 dolaşır.
+    @State private var chamberBreath: Double = 0.18
+    /// Center radial accent glow yavaşça nefes alır (0.10 ↔ 0.22).
+    @State private var glowBreath: Double = 0.10
+    /// Combo == 0 iken alt başlık ("TAP TO START") nefes ile davet eder.
+    @State private var idleSubtitleBreath: Double = 0.45
+    /// Her tap'te border kısa süreli parlar — chamber "acknowledge" sinyali.
+    @State private var chamberFlash: Double = 0.0
+
+    // 2026-05-04 — Mind Coach. User vision (TME): "odaklanmak sürekli olarak
+    // aynı şeyi tekrar tekrar sormaktır / sorma mücadelesi içerir / rahat
+    // etmek isteyen kaybetmeye programlanır." Chamber'ın içinden konuşan iç
+    // ses: oyuncuyu rahat bırakmaz, tekrar sor, tekrar lock in. Idle/active/
+    // hard intensity'lerde dönen prompt havuzu; chain window'larda + chain
+    // consume'da explicit trigger. Plain typography (no chrome) — Apple
+    // Mindfulness restraint × HUD discipline.
+    @State private var coachText: String = ""
+    @State private var coachIntensity: CoachIntensity = .soft
+    @State private var coachVisible: Bool = false
+    @State private var coachLastShown: Date = .distantPast
+    @State private var coachTapCounter: Int = 0
+    @State private var coachLastComboPositive: Bool = false
+
+    fileprivate enum CoachIntensity { case soft, medium, hard }
+
+    /// Idle prompts (combo == 0): davet, sakin sorgu.
+    /// 2026-05-05 — User thesis (quitter gratitude) entegre: gerçek zihin
+    /// eğitimi felsefesi → "bırakma, sor; bırakanlara teşekkür et, ama
+    /// onlardan değilsin." Apple tone-safe (gratitude + self-direction).
+    private let coachIdlePrompts: [String] = [
+        "hey. nereye?",
+        "ask. how?",
+        "lock in.",
+        "sor. nasıl?",
+        "back in. how?",
+        "odaklan.",
+        "where?",
+        "i do not quit.",
+        "different. ask.",
+        "bırakma.",
+    ]
+
+    /// Active prompts (combo > 0, periodik): tekrar sor, devam et.
+    private let coachActivePrompts: [String] = [
+        "keep asking.",
+        "tekrar sor.",
+        "again. how?",
+        "ask once more.",
+        "+ + +",
+        "don't stop. ask.",
+        "yine. yeniden.",
+        "they quit. you don't.",
+        "thank them. keep asking.",
+        "different. ask again.",
+        "bırakanlara teşekkür et.",
+    ]
+
+    /// Hard prompts (random ~%18): rahat reddi, rule 1, quitter thesis.
+    private let coachHardPrompts: [String] = [
+        "RAHAT = KAYBETMEK.",
+        "IT WILL HURT MORE.",
+        "RULE 1: IT HURTS MORE.",
+        "BENİ DİNLE.",
+        "COMFORT = LOSS.",
+        "YOU HAVE TO LOCK IN AGAIN.",
+        "ASK. HOW?",
+        "DO NOT QUIT.",
+        "I AM DIFFERENT.",
+        "QUITTERS BUILT YOUR PATH.",
+        "THANK THEM. ASK AGAIN.",
+        "BIRAKMAYANLAR KAZANIR.",
+        "THEY QUIT. YOU ASK.",
+        "SAY THANK YOU. KEEP GOING.",
+    ]
+
+    /// canUltimate açıldığı an — burn imperative.
+    private let coachUltimatePrompts: [String] = [
+        "LOCK IN. HOW?",
+        "BURN. ASK AGAIN.",
+        "AGAIN. NOW.",
+        "BURN. DO NOT QUIT.",
+        "ONE MORE. ASK.",
+    ]
+
+    /// canOmegatsu açıldığı an — chain demand.
+    private let coachOmegatsuPrompts: [String] = [
+        "+ + +",
+        "ASK. NOW.",
+        "CHAIN. ASK.",
+        "DO NOT QUIT. CHAIN.",
+    ]
+
+    /// canOmegatsu false'a düştü — chain consume veya miss.
+    private let coachOmegatsuConsumedPrompts: [String] = [
+        "Chain completed. so how about you?",
+        "hey. you. ?",
+        "again. how?",
+        "rahat? loss.",
+        "they quit here. did you?",
+        "thank them. ask once more.",
+        "different. one more chain.",
+    ]
+
+    /// 2026-05-05 — Live APS HUD. User feedback: "limit hissediyorum, gerçek
+    /// performans yansımıyor." 1s sliding window; her tap (Normal/Dash/Ultimate/
+    /// Onegetsu/Omegatsu) timestamp push eder. 5Hz refresh → liveAPS canlı sayar.
+    /// Memory stable: trim-on-insert + trim-on-tick.
+    @State private var apsTaps: [Date] = []
+    @State private var liveAPS: Int = 0
+
+    /// 2026-05-05 — Omegatsu phase progress (3.7s). isOmegatsuTriggered=true
+    /// gelince Date() set, isOmegatsuActive=false olunca clear. TimelineView
+    /// ile soldan boşalan hairline strip.
+    @State private var omegatsuStartedAt: Date? = nil
+
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
+
+    /// LFA Omegatsu phase server-config sabit (lfa.config.ts OMEGATSU_PHASE_MS = 3700).
+    private let omegatsuPhaseSeconds: Double = 3.7
 
     var body: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
-            // 2026-05-02 — LFALaserView görsel diliyle hizalandı: starfield
-            // backdrop sci-fi tutarlılık için. Gameplay etkilenmez (statik
-            // dekoratif arka plan, allowsHitTesting false ile multi-touch'a
-            // engel olmaz).
-            VStack(spacing: 0) {
-                Spacer().frame(height: normalizeHeight(60))
-                StarfieldBackdrop(
-                    starCount: 60,
-                    height: normalizeHeight(420),
-                    accent: Color(hex: "2DD4A8")
-                )
-                .allowsHitTesting(false)
-                Spacer()
-            }
-            .ignoresSafeArea(edges: .horizontal)
+            // 2026-05-04 — StarfieldBackdrop kaldırıldı. 420pt deep-space
+            // LinearGradient (#020617→#0A1128→#020617) bg'si LASER FOCUS
+            // AGAIN sub-header'ın altında "fazladan plate" hissi veriyordu.
+            // Sayfa tek tonlu `colorTabBar` zemin üzerinde gameplay yürür.
+            // (LFAGame'de de aynı temizleme uygulanmıştı.)
 
             VStack(spacing: 0) {
                 // Top-Navigator (multi-touch HARIÇ — header tıklamaları kendi davranışı)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                // Top-Navigator ile main-navigator arasındaki TÜM alan tap/dash atılabilir.
-                // Multi-touch (max 4) arka plana yerleşir; sub-header butonları (leaf/info/gear),
-                // gameArea Spacer'ları, action buttons (Ultimate/Normal/Right) Z-order önde
-                // olduğundan kendi tap'lerini yakalar; aralarındaki boş bölgeler arka plana düşer.
+                // 2026-05-04 — Sticky LFA mode select header. LFA-ilişkili 6
+                // sayfada (Core/Hub/Laser/Equipment/Rank/Information) aynı
+                // konum, sticky, Pro/Terminal pair-card pattern.
+                LFAModeStickyHeader(currentMode: .core)
+
+                // 2026-05-04 — Tıklama alanı (multi-touch tap + sub-header +
+                // gameArea) Terminal/Pro pair-card altı kart pattern'iyle
+                // sarmalandı: 12pt full corner + .colorBlack.opacity(0.2) bg
+                // + padding. Action buttons kart DIŞINDA (alt taraf, kendi
+                // padding'iyle). Kart pair'in 4pt altında — Terminal stack
+                // pattern'iyle birebir.
                 ZStack {
                     MultiTouchTapView(
                         maxTouches: 4,
@@ -75,58 +196,45 @@ struct LFAPlayView: View {
                             lfaStore.sendNormal()
                             haptic.impactOccurred()
                             triggerPump()
+                            recordTap()
                         },
                         onSwipe: {
                             lfaStore.sendDash()
                             heavyHaptic.impactOccurred()
                             triggerPump()
+                            recordTap()
                         }
                     )
 
-                    VStack(spacing: 0) {
-                        // LFA sub-header — refined hairline brand mark + 3 tooled icon buttons
-                        HStack(spacing: normalizeWidth(10)) {
-                            // Brand mark: refined dot + monospaced caps (TopNavigatorBar dili)
-                            HStack(spacing: normalizeWidth(6)) {
-                                Circle()
-                                    .fill(Color(hex: "2DD4A8"))
-                                    .frame(width: normalize(5), height: normalize(5))
-                                Text("LASER FOCUS AGAIN")
-                                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                    .foregroundStyle(.colorTextDark)
-                                    .tracking(2)
-                            }
-                            .allowsHitTesting(false)
-
-                            Spacer()
-
-                            HStack(spacing: normalizeWidth(8)) {
-                                subHeaderIcon(systemName: "leaf", accent: Color(hex: "2DD4A8")) {
-                                    SFXManager.shared.haptic(.light)
-                                    showHarvestSheet = true
-                                }
-                                subHeaderIcon(systemName: "info.circle") {
-                                    SFXManager.shared.haptic(.light)
-                                    showTutorial = true
-                                }
-                                subHeaderIcon(systemName: "gearshape") {
-                                    SFXManager.shared.haptic(.light)
-                                    router.pushLFACoreSettings()
-                                }
-                            }
-                        }
-                        .padding(.horizontal, normalizeWidth(14))
-                        .padding(.vertical, normalizeHeight(10))
-
-                        // Game area — comboDisplay merkezde, etrafındaki Spacer'lar tap'i geçirir
-                        gameArea
-                            .allowsHitTesting(false) // text/score tap'i bloklamasın
-
-                        // Action buttons — kendi tap'lerini yakalarlar (Z-order'da MultiTouch'ın önünde)
-                        actionButtons
-                            .padding(.bottom, normalizeHeight(40))
-                    }
+                    // 2026-05-04 — Sub-header 3 ikon (leaf / info / gear)
+                    // kaldırıldı. Kart sadece tap area + combo display içerir.
+                    // (harvest, tutorial, settings action'ları başka yerden
+                    // erişilebilir kalır — sheet binding'ler hâlâ mevcut.)
+                    gameArea
+                        .allowsHitTesting(false) // text/score tap'i bloklamasın
                 }
+                // 2026-05-04 — Kart fixed kare (1:1 aspect ratio). Width
+                // parent'tan gelir (ekran − 32pt horizontal padding); height
+                // width'e eşitlenir → her ekranda kare. Combo / pulse / sheet
+                // relayout cascade kart boyutunu değiştiremez.
+                .aspectRatio(1, contentMode: .fit)
+                .background(focusChamberBg)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(4))
+
+                // 2026-05-04 — Score balonu kart dışında, kartın hemen altında.
+                scoreBubble
+                    .padding(.top, normalizeHeight(8))
+
+                // Spacer kart+score ↔ actionButtons arasını doldurur — her iki
+                // uçtaki elementler yerinden oynamaz.
+                Spacer(minLength: 0)
+
+                // Action buttons — kart dışında, alt kısımda.
+                actionButtons
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(8))
+                    .padding(.bottom, normalizeHeight(40))
             }
 
             // Slash FX overlay
@@ -162,10 +270,54 @@ struct LFAPlayView: View {
             }
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
             router.pageTitle = "LFA Play"
+
+            // Focus chamber breaths — opacity-only, GPU compositor, main
+            // thread cost ≈ 0. iPhone Air 120Hz ProMotion bütçesinde.
+            withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
+                chamberBreath = 0.32
+            }
+            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
+                glowBreath = 0.22
+            }
+            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
+                idleSubtitleBreath = 0.85
+            }
+
+            // Coach welcome — sayfa açılır açılmaz davet.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                showCoachPrompt("ask. how?", intensity: .medium, holdSec: 3.0)
+            }
+        }
+        .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
+            // Coach tick — idle/active rotasyon + %18 hard. Chain window
+            // event'leri onChange handler'larında explicit fire.
+            coachTick()
+
+            // Active → idle düşüşü (combo loss): "where?" tipi soru.
+            let nowPositive = lfaStore.rawCombo != "0"
+            if coachLastComboPositive && !nowPositive {
+                showCoachPrompt("where?", intensity: .hard, holdSec: 2.5)
+            }
+            coachLastComboPositive = nowPositive
         }
         // Plan §29.2 — surface the chain windows with a one-time label
         // the very first time each opens. Disappears after 2 s and never
         // returns once flagged.
+        // 2026-05-05 — APS HUD 5Hz refresh. Sliding 1s window decay'i için
+        // periyodik tick gerek; recordTap insert anında trim yapar ama tap
+        // dururken liveAPS'i 0'a indirecek event olmaz → bu Timer onu yapar.
+        .onReceive(Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()) { _ in
+            refreshAPS()
+        }
+        // 2026-05-05 — Omegatsu phase progress strip start time. Server
+        // isOmegatsuTriggered=true gönderince start; isOmegatsuActive=false
+        // dönünce clear (3.7s sonra).
+        .onChange(of: lfaStore.isOmegatsuTriggered) { _, triggered in
+            if triggered { omegatsuStartedAt = Date() }
+        }
+        .onChange(of: lfaStore.isOmegatsuActive) { _, active in
+            if !active { omegatsuStartedAt = nil }
+        }
         .onChange(of: lfaStore.canUltimate) { _, can in
             // Plan §55 + §58 PASS 2 — Pulse magnitude 1.10 → 1.06, duration
             // 1.4 → 1.8s. Premium breathing, daha subtle. 120fps korumalı.
@@ -173,6 +325,9 @@ struct LFAPlayView: View {
                 withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
                     ultimatePulse = 1.06
                 }
+                // Coach: ultimate window açıldı — burn imperative.
+                let p = coachUltimatePrompts.randomElement() ?? "LOCK IN. HOW?"
+                showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
             } else {
                 withAnimation(.easeOut(duration: 0.18)) {
                     ultimatePulse = 1.0
@@ -186,15 +341,25 @@ struct LFAPlayView: View {
                 withAnimation(.easeOut(duration: 0.25)) { showUltimateHint = false }
             }
         }
-        .onChange(of: lfaStore.canOmegatsu) { _, can in
+        .onChange(of: lfaStore.canOmegatsu) { old, can in
             // Plan §55 + §58 PASS 2 — 1.12 → 1.08, 1.6 → 2.0s premium breathing.
             if can {
                 withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
                     omegatsuPulse = 1.08
                 }
+                // Coach: omegatsu window açıldı — chain demand.
+                let p = coachOmegatsuPrompts.randomElement() ?? "+ + +"
+                showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
             } else {
                 withAnimation(.easeOut(duration: 0.18)) {
                     omegatsuPulse = 1.0
+                }
+                // Coach: omegatsu window kapandı (consume veya miss) —
+                // "Chain completed. so how about you?" tipi sorgu.
+                if old {
+                    let p = coachOmegatsuConsumedPrompts.randomElement()
+                        ?? "Chain completed. so how about you?"
+                    showCoachPrompt(p, intensity: .hard, holdSec: 3.4)
                 }
             }
             // Plan §29.2 first-time hint
@@ -215,7 +380,13 @@ struct LFAPlayView: View {
     // MARK: - Game Area
 
     private var gameArea: some View {
-        VStack {
+        VStack(spacing: 0) {
+            // Mind Coach voice — chamber'dan konuşan iç ses. Üst kısımda,
+            // combo'nun üstünde belirir, fade in/out. Idle/active/hard
+            // intensity → typography + color.
+            coachPrompt
+                .padding(.top, normalizeHeight(22))
+
             Spacer()
 
             comboDisplay
@@ -223,32 +394,101 @@ struct LFAPlayView: View {
                 .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
 
             Spacer()
+        }
+        .overlay(alignment: .top) { omegatsuPhaseStrip }
+        .overlay(alignment: .topTrailing) { apsReadout }
+    }
 
-            if lfaStore.rawScore != "0" {
-                // 2026-05-02 — LFALaser monospaced HUD: SCORE label + digit
-                // tween. bgEnd capsule ile readout chip görünümü.
-                HStack(spacing: normalizeWidth(8)) {
-                    Text("SCORE")
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(Color(hex: "94A3B8"))
-                        .tracking(2)
-                    Text(lfaStore.displayScore)
-                        .font(.system(size: normalize(14), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
-                        .contentTransition(.numericText())
-                }
-                .padding(.horizontal, normalizeWidth(14))
-                .padding(.vertical, normalizeHeight(8))
-                .background(
-                    Capsule()
-                        .fill(Color(hex: "1A2345").opacity(0.5))
-                        .overlay(
-                            Capsule()
-                                .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+    // MARK: - Live APS HUD (maximinimalist)
+
+    /// Hairline mono HUD: "[12] APS" — chamber'ın sağ üst köşesinde. Idle'da
+    /// fade (opacity 0.25), aktif tap'lerde full color. Anlık feedback proof:
+    /// "tap kayıp" perception'ı kapanır.
+    private var apsReadout: some View {
+        HStack(spacing: normalizeWidth(4)) {
+            Text("\(liveAPS)")
+                .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                .foregroundStyle(apsAccent)
+                .contentTransition(.numericText())
+            Text("APS")
+                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .foregroundStyle(Color(hex: "94A3B8"))
+                .tracking(2)
+        }
+        .opacity(liveAPS == 0 ? 0.25 : 1.0)
+        .animation(.easeInOut(duration: 0.3), value: liveAPS == 0)
+        .padding(.top, normalizeHeight(14))
+        .padding(.trailing, normalizeWidth(20))
+        .allowsHitTesting(false)
+    }
+
+    /// APS rengi tier-aligned: idle slate → cyan (1-15) → amber (16-25) → red (26+).
+    private var apsAccent: Color {
+        switch liveAPS {
+        case 0:        return Color(hex: "94A3B8")
+        case 1..<16:   return Color(hex: "2DD4A8")
+        case 16..<26:  return Color(hex: "FBBF24")
+        default:       return Color(hex: "EF4444")
+        }
+    }
+
+    // MARK: - Omegatsu Phase Progress Strip
+
+    /// 1.5pt cyan→purple hairline, 3.7s phase boyunca soldan boşalır. TimelineView
+    /// 60Hz refresh → 120Hz cihazda smooth. Idle'da render olmaz (Color.clear stub).
+    private var omegatsuPhaseStrip: some View {
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { ctx in
+            if let start = omegatsuStartedAt, lfaStore.isOmegatsuActive {
+                let elapsed = ctx.date.timeIntervalSince(start)
+                let progress = max(0.0, min(1.0, 1.0 - elapsed / omegatsuPhaseSeconds))
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color(hex: "2DD4A8"), Color(hex: "8B5CF6")],
+                            startPoint: .leading,
+                            endPoint: .trailing
                         )
-                )
-                .padding(.bottom, normalizeHeight(8))
+                    )
+                    .frame(height: 1.5)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .scaleEffect(x: progress, y: 1, anchor: .leading)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.top, normalizeHeight(2))
+                    .allowsHitTesting(false)
+            } else {
+                Color.clear.frame(height: 1.5)
             }
+        }
+    }
+
+    // MARK: - Score Bubble (kart dışında, kartın altında)
+    //
+    // 2026-05-04 — Eski konumu gameArea içindeydi (kart alt kısmında, Spacer
+    // sonrası). User talebi: "tıklama alanının altında" — ayrı element olarak
+    // kart dışına çıkarıldı, görsel hiyerarşide gameplay'den bağımsız readout.
+    @ViewBuilder
+    private var scoreBubble: some View {
+        if lfaStore.rawScore != "0" {
+            HStack(spacing: normalizeWidth(8)) {
+                Text("SCORE")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: "94A3B8"))
+                    .tracking(2)
+                Text(lfaStore.displayScore)
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .contentTransition(.numericText())
+            }
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(8))
+            .background(
+                Capsule()
+                    .fill(Color(hex: "1A2345").opacity(0.5))
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                    )
+            )
         }
     }
 
@@ -263,18 +503,27 @@ struct LFAPlayView: View {
         let (textColor, glowColor, glowRadius) = comboTierStyle(comboValue)
 
         return VStack(spacing: normalizeHeight(8)) {
-            // 2026-05-02 — LFALaserView monospaced HUD diliyle uyumlu.
-            // Rounded → monospaced (digit tween + sci-fi readout).
-            Text(lfaStore.displayCombo)
+            // 2026-05-05 — User: "comboyu kisaltma. Full goster." rawCombo → ham
+            // server-authoritative integer. minimumScaleFactor + lineLimit
+            // ile 10-digit numbers ekrana sığar (font autoshrink). monospaced
+            // HUD digit tween korunur.
+            Text(lfaStore.rawCombo)
                 .font(.system(size: normalize(72), weight: .black, design: .monospaced))
                 .foregroundStyle(textColor)
+                .lineLimit(1)
+                .minimumScaleFactor(0.35)
+                .allowsTightening(true)
                 .contentTransition(.numericText())
                 .shadow(color: glowColor, radius: glowRadius)
                 .animation(.easeInOut(duration: 0.4), value: glowRadius)
+                .padding(.horizontal, normalizeWidth(20))
 
             Text(lfaStore.rawCombo == "0" ? "◇  TAP TO START  ◇" : "◇  COMBO  ◇")
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "2DD4A8").opacity(0.65))
+                .foregroundStyle(
+                    Color(hex: "2DD4A8")
+                        .opacity(lfaStore.rawCombo == "0" ? idleSubtitleBreath : 0.65)
+                )
                 .tracking(3)
         }
     }
@@ -319,6 +568,7 @@ struct LFAPlayView: View {
             lfaStore.sendNormal()
             SFXManager.shared.haptic(.medium)
             triggerPump()
+            recordTap()
         } label: {
             ZStack {
                 Circle()
@@ -353,6 +603,7 @@ struct LFAPlayView: View {
         Button {
             SFXManager.shared.play(.combo, haptic: .heavy)
             lfaStore.sendUltimate()
+            recordTap()
         } label: {
             ZStack {
                 // Plan §55 — LFAButton (Activity LFACore §46) tasarım
@@ -431,6 +682,13 @@ struct LFAPlayView: View {
 
     private var rightButton: some View {
         Button {
+            // 2026-05-05 — Spec audit fix: Omegatsu phase'de bu buton no-op.
+            // Spec NOTE: "Omegatsu'da 3.7 saniye boyunca sadece Normal veya
+            // Dash ile action alınabilir." Onegetsu yasak. OnegetsuOverlay
+            // normalde tap'leri yakalar; race anında bu kalkan defansif.
+            // Phase'de Onegetsu fire eder + 1M P1X çekerdi → P1X kayıp bug.
+            if lfaStore.isOmegatsuActive { return }
+
             if lfaStore.canOmegatsu {
                 SFXManager.shared.play(.success, haptic: .successPop)
                 lfaStore.sendOmegatsu()
@@ -438,6 +696,7 @@ struct LFAPlayView: View {
                 SFXManager.shared.play(.combo, haptic: .heavy)
                 lfaStore.sendOnegetsu()
             }
+            recordTap()
         } label: {
             ZStack {
                 // Plan §55 — LFAButton (Activity LFACore §46) tasarım dili
@@ -502,6 +761,7 @@ struct LFAPlayView: View {
             }
         }
         .buttonStyle(LFAPressStyle())
+        .disabled(lfaStore.isOmegatsuActive)
         .overlay(alignment: .top) {
             chainHintLabel(text: "Tap Omegatsu!", color: Color(hex: "8B5CF6"), visible: showOmegatsuHint)
         }
@@ -581,6 +841,249 @@ struct LFAPlayView: View {
         }
         pumpWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: workItem)
+
+        // Chamber acknowledges every tap — border briefly intensifies (~0.5s).
+        // GPU compositor only; main thread cost ≈ 0.
+        withAnimation(.easeOut(duration: 0.16)) {
+            chamberFlash = 1.0
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+            withAnimation(.easeOut(duration: 0.4)) {
+                chamberFlash = 0.0
+            }
+        }
+
+        // Coach: her ~28 tap'te aktif combo sırasında "keep asking" hatırlatması.
+        coachTapCounter += 1
+        if coachTapCounter % 28 == 0 && lfaStore.rawCombo != "0" {
+            let p = coachActivePrompts.randomElement() ?? "keep asking."
+            showCoachPrompt(p, intensity: .medium)
+        }
+    }
+
+    // MARK: - Focus Chamber Background
+    //
+    // Omegatsu'dan ilham alan multi-layer chamber. Apple Mindfulness restraint
+    // × HUD discipline. 4 katman:
+    //   1. Deep navy linear gradient — meditation chamber depth.
+    //   2. Center radial accent glow — opacity nefes alır (2.6s easeInOut).
+    //   3. Phase-reactive ambient ring — idle nefes, active locked,
+    //      canUltimate→amber, canOmegatsu→purple (Omegatsu animasyonuna
+    //      DOKUNMAZ, sadece chamber'ın ona reaksiyonu).
+    //   4. 4 corner brackets (HUD framing) — hairline, static, 14pt arms.
+
+    /// Chamber accent rengi — chain window state'ine göre.
+    private var chamberAccent: Color {
+        if lfaStore.canOmegatsu { return Color(hex: "8B5CF6") }  // purple — flow
+        if lfaStore.canUltimate { return Color(hex: "F59E0B") }  // amber — heat
+        return Color(hex: "2DD4A8")                              // cyan — calm
+    }
+
+    /// Phase-reactive border opacity. Idle iken chamberBreath; aktif iken
+    /// locked moderate. canUltimate / canOmegatsu peak. Tap flash eklenir.
+    private var chamberBorderOpacity: Double {
+        let isIdle = lfaStore.rawCombo == "0"
+        let base: Double = {
+            if lfaStore.canOmegatsu { return 0.78 }
+            if lfaStore.canUltimate { return 0.62 }
+            if !isIdle              { return 0.42 }
+            return chamberBreath
+        }()
+        return min(1.0, base + chamberFlash * 0.30)
+    }
+
+    private var focusChamberBg: some View {
+        let cornerRad = normalize(12)
+        return ZStack {
+            // 1. Deep navy gradient — meditation chamber depth.
+            LinearGradient(
+                colors: [
+                    Color(hex: "020617"),
+                    Color(hex: "081532").opacity(0.85),
+                    Color(hex: "020617"),
+                ],
+                startPoint: .topLeading,
+                endPoint: .bottomTrailing
+            )
+
+            // 2. Center radial focus glow — accent breathes 2.6s.
+            RadialGradient(
+                colors: [chamberAccent.opacity(glowBreath), .clear],
+                center: .center,
+                startRadius: 0,
+                endRadius: normalize(180)
+            )
+
+            // 3. Phase-reactive ambient ring.
+            RoundedRectangle(cornerRadius: cornerRad)
+                .strokeBorder(
+                    chamberAccent.opacity(chamberBorderOpacity),
+                    lineWidth: 1
+                )
+        }
+        .clipShape(RoundedRectangle(cornerRadius: cornerRad))
+        // 4. HUD corner brackets — hairline accents framing the chamber.
+        .overlay(alignment: .topLeading)     { bracketTL().offset(x: 10, y: 10) }
+        .overlay(alignment: .topTrailing)    { bracketTR().offset(x: -10, y: 10) }
+        .overlay(alignment: .bottomLeading)  { bracketBL().offset(x: 10, y: -10) }
+        .overlay(alignment: .bottomTrailing) { bracketBR().offset(x: -10, y: -10) }
+    }
+
+    private func bracketTL() -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: 0, y: 14))
+            p.addLine(to: CGPoint(x: 0, y: 0))
+            p.addLine(to: CGPoint(x: 14, y: 0))
+        }
+        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
+        .frame(width: 14, height: 14)
+    }
+
+    private func bracketTR() -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: 0, y: 0))
+            p.addLine(to: CGPoint(x: 14, y: 0))
+            p.addLine(to: CGPoint(x: 14, y: 14))
+        }
+        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
+        .frame(width: 14, height: 14)
+    }
+
+    private func bracketBL() -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: 0, y: 0))
+            p.addLine(to: CGPoint(x: 0, y: 14))
+            p.addLine(to: CGPoint(x: 14, y: 14))
+        }
+        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
+        .frame(width: 14, height: 14)
+    }
+
+    private func bracketBR() -> some View {
+        Path { p in
+            p.move(to: CGPoint(x: 0, y: 14))
+            p.addLine(to: CGPoint(x: 14, y: 14))
+            p.addLine(to: CGPoint(x: 14, y: 0))
+        }
+        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
+        .frame(width: 14, height: 14)
+    }
+
+    // MARK: - Mind Coach
+    //
+    // User vision (TME): "odaklanmak sürekli olarak aynı şeyi tekrar tekrar
+    // sormaktır / sorma mücadelesi içerir / rahat etmek isteyen kaybetmeye
+    // programlanır." Chamber içinden konuşan iç ses — oyuncuyu rahat
+    // bırakmaz, sormaya, lock-in olmaya çağırır. Plain text typography
+    // (no chrome) — Apple Mindfulness × HUD restraint.
+
+    private var coachPrompt: some View {
+        // ZStack + fixed height → text fade in/out causes ZERO layout jitter.
+        // Combo position altında sabit kalır; coach voice gelir geçer.
+        ZStack {
+            Color.clear
+            if coachVisible && !coachText.isEmpty {
+                Text(coachText)
+                    .font(coachFont)
+                    .foregroundStyle(coachColor)
+                    .tracking(coachTracking)
+                    .multilineTextAlignment(.center)
+                    .shadow(
+                        color: coachColor.opacity(coachIntensity == .hard ? 0.55 : 0.0),
+                        radius: coachIntensity == .hard ? 8 : 0
+                    )
+                    .padding(.horizontal, normalizeWidth(20))
+                    .transition(.opacity.combined(with: .offset(y: -6)))
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .frame(height: normalizeHeight(28))
+    }
+
+    private var coachFont: Font {
+        switch coachIntensity {
+        case .soft:   return .system(size: normalize(11), weight: .bold, design: .monospaced)
+        case .medium: return .system(size: normalize(12), weight: .black, design: .monospaced)
+        case .hard:   return .system(size: normalize(13), weight: .black, design: .monospaced)
+        }
+    }
+
+    private var coachColor: Color {
+        switch coachIntensity {
+        case .soft:   return Color(hex: "94A3B8")          // muted slate — invitation
+        case .medium: return Color(hex: "2DD4A8")          // cyan — keep asking
+        case .hard:   return Color(hex: "F59E0B")          // amber — rule 1
+        }
+    }
+
+    private var coachTracking: CGFloat {
+        switch coachIntensity {
+        case .soft:   return 2.0
+        case .medium: return 2.5
+        case .hard:   return 1.5
+        }
+    }
+
+    /// Coach prompt'u görünür kılar; cooldown içerirken görmezden gelir.
+    private func showCoachPrompt(
+        _ text: String,
+        intensity: CoachIntensity,
+        holdSec: Double = 2.6
+    ) {
+        guard !coachVisible else { return }
+        coachText = text
+        coachIntensity = intensity
+        coachLastShown = Date()
+        withAnimation(.easeIn(duration: 0.30)) {
+            coachVisible = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + holdSec) {
+            withAnimation(.easeOut(duration: 0.45)) {
+                coachVisible = false
+            }
+        }
+    }
+
+    // MARK: - APS Tracking
+
+    /// Her tap girişinde (Normal/Dash/Ultimate/Onegetsu/Omegatsu) çağrılır.
+    /// Sliding 1s window; insert-time trim memory'i sabit tutar.
+    private func recordTap() {
+        let now = Date()
+        let cutoff = now.addingTimeInterval(-1.0)
+        apsTaps.removeAll { $0 < cutoff }
+        apsTaps.append(now)
+    }
+
+    /// 5Hz refresh — Timer.publish her 0.2s liveAPS'i günceller. No-op write
+    /// guard ile @State willChange spam'i kesilir (idle'da 0 kalır).
+    private func refreshAPS() {
+        let cutoff = Date().addingTimeInterval(-1.0)
+        apsTaps.removeAll { $0 < cutoff }
+        let count = apsTaps.count
+        if count != liveAPS { liveAPS = count }
+    }
+
+    /// Periodic tick (1s). Cooldown 4.5s, %18 hard prompt chance, idle/active
+    /// state'e göre rotasyon. Chain window event'leri ayrı onChange handler.
+    private func coachTick() {
+        guard !coachVisible else { return }
+        guard Date().timeIntervalSince(coachLastShown) >= 4.5 else { return }
+
+        if Double.random(in: 0...1) < 0.18 {
+            let p = coachHardPrompts.randomElement() ?? "ASK. HOW?"
+            showCoachPrompt(p, intensity: .hard, holdSec: 2.8)
+            return
+        }
+
+        let isIdle = lfaStore.rawCombo == "0"
+        if isIdle {
+            let p = coachIdlePrompts.randomElement() ?? "ask. how?"
+            showCoachPrompt(p, intensity: .soft)
+        } else {
+            let p = coachActivePrompts.randomElement() ?? "keep asking."
+            showCoachPrompt(p, intensity: .medium)
+        }
     }
 }
 
@@ -590,3 +1093,4 @@ struct LFAPlayView: View {
         .environmentObject(LFAViewModel())
         .environmentObject(UserViewModel())
 }
+

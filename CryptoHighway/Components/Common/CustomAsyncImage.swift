@@ -11,20 +11,34 @@ import SwiftUI
 struct CustomAsyncImage: View {
     var imageName: String
     var frame: CGFloat = 30
+    var itemName: String? = nil
     @State private var isFailed: Bool = false
     var body: some View {
-        if isFailed {
-            Image("human_1")
-                .resizable()
-                .scaledToFill() 
-                .frame(
-                    width: normalizeWidth(frame),
-                    height: normalizeHeight(frame)
-                )
-                .background {
-                    RoundedRectangle(cornerRadius: normalize(4))
-                        .foregroundStyle(.colorSurfaceDark)
-                }
+        if isFailed || imageName.isEmpty {
+            if itemName?.lowercased().contains("gold") == true {
+                Image("gold_icon")
+                    .resizable()
+                    .scaledToFit()
+                    .padding(normalize(2))
+                    .frame(
+                        width: normalizeWidth(frame),
+                        height: normalizeHeight(frame)
+                    )
+            } else {
+                Image(systemName: "cube.box.fill")
+                    .resizable()
+                    .scaledToFit()
+                    .foregroundStyle(.gray.opacity(0.3))
+                    .padding(normalize(6))
+                    .frame(
+                        width: normalizeWidth(frame),
+                        height: normalizeHeight(frame)
+                    )
+                    .background {
+                        RoundedRectangle(cornerRadius: normalize(4))
+                            .foregroundStyle(.colorSurfaceDark)
+                    }
+            }
         } else {
             KFImage(URL(string: imageName))
                 .placeholder {

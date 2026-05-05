@@ -234,12 +234,33 @@ struct Market: View {
     private func closeButton(side: String?, text: String) -> some View {
         CloseBearBullButton(
             action: {
+                let positions = side != nil
+                    ? positionsVM.openPositions.filter { $0.side == side }
+                    : positionsVM.openPositions
+                let totalPnl = positions.compactMap { Double($0.pnlUsd) }.reduce(0, +)
+                let totalMargin = positions.compactMap { Double($0.marginUsd) }.reduce(0, +)
+                let pct = totalMargin > 0 ? (totalPnl / totalMargin) * 100 : 0
+                let postPnl = {
+                    NotificationCenter.default.post(
+                        name: .positionClosed,
+                        object: PnLClosePayload(
+                            pnlUsd: totalPnl,
+                            pnlPercent: pct,
+                            symbol: "ALL",
+                            side: side ?? "REALIZE"
+                        )
+                    )
+                }
                 if let side = side {
                     positionsVM.closeAllPositions(side: side) {
                         handleCloseAllButton()
+                        postPnl()
                     }
                 } else {
-                    positionsVM.closeAllPositions { handleCloseAllButton() }
+                    positionsVM.closeAllPositions {
+                        handleCloseAllButton()
+                        postPnl()
+                    }
                 }
             },
             text: text

@@ -35,7 +35,7 @@ struct DeleteItemSheet: View {
 
                 HStack {
                     Button {
-                        //MARK: Cancel
+                        hapticFeedback()
                         if let cancelAction {
                             cancelAction()
                         } else {
@@ -62,7 +62,7 @@ struct DeleteItemSheet: View {
                     Spacer()
 
                     Button {
-                        //MARK: Delete
+                        hapticFeedback()
                         action()
                     } label: {
                         Text(LocalizedStringKey(actionButtonName))

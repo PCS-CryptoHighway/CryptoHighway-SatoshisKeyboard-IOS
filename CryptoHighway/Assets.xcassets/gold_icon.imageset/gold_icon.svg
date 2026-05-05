@@ -1,0 +1,26 @@
+<svg width="120" height="120" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+  <!-- Thick dark outline for chunky look -->
+  <circle cx="60" cy="60" r="54" fill="#1A1A1D" />
+  
+  <!-- Outer Gold Rim -->
+  <circle cx="60" cy="60" r="48" fill="#F59E0B" />
+  
+  <!-- Inner Gold Face -->
+  <circle cx="60" cy="60" r="38" fill="#FBBF24" />
+  
+  <!-- Highlight on top edge -->
+  <path d="M 22 60 A 38 38 0 0 1 98 60 A 38 38 0 0 0 22 60" fill="#FDE68A" />
+  
+  <!-- Shadow on bottom edge -->
+  <path d="M 22 60 A 38 38 0 0 0 98 60 A 38 38 0 0 1 22 60" fill="#D97706" />
+
+  <!-- Inner border ring -->
+  <circle cx="60" cy="60" r="30" fill="none" stroke="#D97706" stroke-width="4" stroke-dasharray="8 4"/>
+
+  <!-- Center Star/Diamond -->
+  <polygon points="60,38 68,52 82,60 68,68 60,82 52,68 38,60 52,52" fill="#FFFBEB" />
+  
+  <!-- Little Sparkles -->
+  <path d="M 85 25 L 87 20 L 89 25 L 94 27 L 89 29 L 87 34 L 85 29 L 80 27 Z" fill="#FFFFFF" opacity="0.8"/>
+  <path d="M 25 35 L 27 30 L 29 35 L 34 37 L 29 39 L 27 44 L 25 39 L 20 37 Z" fill="#FFFFFF" opacity="0.6"/>
+</svg>

@@ -62,6 +62,7 @@ struct OrdersCard: View {
                     Text("$\(formattedPrice(marginUsd))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
 
                     Text("Limit Price")
                         .font(.inter(normalize(10), weight: .regular))
@@ -71,6 +72,7 @@ struct OrdersCard: View {
                     Text("$\(formattedPrice(limitPrice))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
 
                     Text("Size")
                         .font(.inter(normalize(10), weight: .regular))
@@ -80,6 +82,7 @@ struct OrdersCard: View {
                     Text("$\(formattedPrice(sizeUsd))")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .contentTransition(.numericText())
 
                 }
                 .padding(.top, normalizeHeight(16))
@@ -105,6 +108,7 @@ struct OrdersCard: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.1))
                         )
                 }
+                .buttonStyle(LFAPressStyle())
 
                 Button {
                     hapticFeedback()
@@ -120,6 +124,7 @@ struct OrdersCard: View {
                                 .foregroundStyle(.brand.opacity(0.1))
                         )
                 }
+                .buttonStyle(LFAPressStyle())
             }
             .padding(.top, normalizeHeight(16))
         }

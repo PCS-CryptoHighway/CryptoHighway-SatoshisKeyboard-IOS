@@ -26,8 +26,8 @@ struct AcceptOrRejectSheet: View {
                 
                 HStack{
                     Button {
-                        //Cancel Action
-                       cancelAction()
+                        hapticFeedback()
+                        cancelAction()
                     } label: {
                         ZStack {
                             RoundedRectangle(cornerRadius: normalize(16))
@@ -44,7 +44,7 @@ struct AcceptOrRejectSheet: View {
                     }
                     Spacer()
                     Button {
-                        //Accept Action
+                        hapticFeedback()
                         mainAction()
                     } label: {
                         ZStack {

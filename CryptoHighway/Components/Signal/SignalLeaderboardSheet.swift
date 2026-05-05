@@ -67,6 +67,7 @@ struct SignalLeaderboardSheet: View {
         HStack(spacing: 0) {
             ForEach(LeaderboardTab.allCases, id: \.self) { tab in
                 Button {
+                    hapticFeedback()
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedTab = tab
                     }
@@ -175,6 +176,7 @@ struct SignalLeaderboardSheet: View {
             Text("\(entry.value)")
                 .font(.inter(normalize(15), weight: .semibold))
                 .foregroundStyle(.brand)
+                .contentTransition(.numericText())
         }
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
@@ -211,6 +213,7 @@ struct SignalLeaderboardSheet: View {
                         Text("#\(userRank.rank)")
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(.brand)
+                            .contentTransition(.numericText())
                     }
                     .padding(.top, normalizeHeight(4))
 

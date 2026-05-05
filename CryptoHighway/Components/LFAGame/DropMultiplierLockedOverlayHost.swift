@@ -16,15 +16,20 @@ struct DropMultiplierLockedOverlayHost: View {
     @EnvironmentObject var signalVM: SignalViewModel
 
     @State private var snapshot: LockedSnapshot? = nil
+    /// 2026-05-05 — User: "drop locked pop-up'u 'drop chain completed' yazısı
+    /// çıkana kadar ekranda kalsın ama süre boyunca fade olsun."
+    /// Banner artık 1.8s'de snap-dismiss değil; Ultimate→Omegatsu→Chain
+    /// Complete zincirinin tüm süresini boyunca yavaşça soluyor.
+    /// Tipik zincir süresi: canOmegatsu 1.9s + phase 3.7s + result delivery
+    /// ~0.5s ≈ 6.1s. Linear fade duration 6.0s ile parite.
+    @State private var bannerOpacity: Double = 0.0
 
     var body: some View {
         ZStack(alignment: .top) {
             if let snap = snapshot {
                 bannerView(snap)
-                    .transition(
-                        .move(edge: .top)
-                            .combined(with: .opacity)
-                    )
+                    .opacity(bannerOpacity)
+                    .transition(.move(edge: .top))
                     .padding(.top, normalizeHeight(72))
                     .padding(.horizontal, normalizeWidth(16))
             }
@@ -51,17 +56,41 @@ struct DropMultiplierLockedOverlayHost: View {
 
             SFXManager.shared.play(.combo, haptic: .selectionChange)
 
+            // Banner'ı tam opaklıkta göster — entry transition spring ile slide.
+            bannerOpacity = 1.0
             withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
                 snapshot = snap
             }
             // tükettik — toast trigger'ı kapat
             lfaStore.lastP1xEarned = "0"
 
-            // 1.8s sonra auto-dismiss
-            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
-                withAnimation(.easeOut(duration: 0.28)) {
+            // Slow linear fade — Ultimate'tan Chain Complete'e kadar yumuşak söner.
+            // Entry spring ~0.4s; fade'i hafif gecikmeyle başlat ki giriş okunsun.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                withAnimation(.linear(duration: 6.0)) {
+                    bannerOpacity = 0.0
+                }
+            }
+
+            // Fallback dismiss — eğer Chain Complete hiç gelmezse (Omegatsu
+            // window kullanılmadıysa) banner DOM'dan temizlensin. Snapshot
+            // identity check ile yeni Ultimate'ın banner'ını ezmez.
+            let snapId = snap
+            DispatchQueue.main.asyncAfter(deadline: .now() + 6.8) { [snapId] in
+                if snapshot == snapId {
                     snapshot = nil
                 }
+            }
+        }
+        .onChange(of: lfaStore.omegatsuResult) { _, result in
+            // "Chain Completed" pop-up'ı geldi → Drop Locked banner'ını
+            // hızlıca kapat. Kullanıcı odak'ı yeni overlay'e kayar.
+            guard result != nil, snapshot != nil else { return }
+            withAnimation(.easeOut(duration: 0.35)) {
+                bannerOpacity = 0.0
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                snapshot = nil
             }
         }
     }

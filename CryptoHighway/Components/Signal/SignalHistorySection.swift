@@ -150,6 +150,7 @@ private struct SignalHistoryCard: View {
             Text(String(format: "%+.2f%%", value))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(value >= 0 ? .colorPrimary1 : .colorError)
+                .contentTransition(.numericText())
         }
     }
 

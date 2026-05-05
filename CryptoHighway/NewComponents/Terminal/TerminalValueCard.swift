@@ -20,13 +20,22 @@ struct TerminalValueCard: View {
             Group {
                 if let baseImageUrl, !baseImageUrl.isEmpty {
                     KFImage(URL(string: baseImageUrl))
+                        .placeholder {
+                            Image(systemName: "cube.box.fill")
+                                .resizable()
+                                .scaledToFit()
+                                .foregroundStyle(.gray.opacity(0.3))
+                                .padding(normalize(16))
+                        }
                         .resizable()
                         .fade(duration: 0.25)
                         .cacheOriginalImage()
                         .scaledToFit()
-
                 } else {
-                    Color.clear
+                    Image("gold_icon")
+                        .resizable()
+                        .scaledToFit()
+                        .padding(normalize(16))
                 }
             }
             .frame(width: normalizeWidth(136), height: normalizeWidth(136))
@@ -37,6 +46,7 @@ struct TerminalValueCard: View {
                 Text(valueText)
                     .font(.inter(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
                 
                 if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
                     let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText))\(quoteUnit)"
@@ -51,24 +61,10 @@ struct TerminalValueCard: View {
             .padding(.vertical, normalizeHeight(40))
         }
         .frame(maxWidth: .infinity)
+        // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
         .background(
-            ZStack {
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: 12,
-                    bottomTrailingRadius: 12,
-                    topTrailingRadius: 0
-                )
-                .fill(Color(hex: "020E14"))
-
-                UnevenRoundedRectangle(
-                    topLeadingRadius: 0,
-                    bottomLeadingRadius: 12,
-                    bottomTrailingRadius: 12,
-                    topTrailingRadius: 0
-                )
-                .fill(Color(hex: "020E14"))
-            }
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.colorBlack.opacity(0.2))
         )
     }
     }

@@ -15,25 +15,27 @@ enum LBPeriod: String, CaseIterable {
 }
 
 enum LBModule: String, CaseIterable {
-    // UI başlıkları
-    case cryptoMarket = "CryptoMarket"
-    case mineRift = "MineRift"
-    case fightArena = "FightArena"
-    case mergeFall = "Merge Fall"
-    case market = "Market"
-    case wallet = "Wallet"
-    case lfa = "Laser Focus Again"
+    // 2026-05-04 — User talebi: 6 leaderboard modülü dropdown'da görünür.
+    // Backend tarafında market + lfa gerçek score logic ile çalışır;
+    // streak / dailyChallenge / achievements / wallet **stub** (boş response)
+    // — Apple Guideline 2.1 OK (400 hatası yok, empty state gösterir).
+    // Gerçek score logic post-launch eklenir.
+    case lfa            = "Laser Focus Again"
+    case market         = "Crypto Market"
+    case streak         = "Streak"
+    case dailyChallenge = "Daily Challenge"
+    case achievements   = "Achievements"
+    case wallet         = "Wallet"
 
-    /// Backend slug
+    /// Backend slug — `/leaderboards/{slug}` endpoint path parametre.
     var slug: String {
         switch self {
-        case .cryptoMarket: return "crypto-market"
-        case .mineRift: return "minerift"
-        case .fightArena: return "fightarena"
-        case .mergeFall: return "mergefall"
-        case .market: return "market"
-        case .wallet: return "wallet"
-        case .lfa: return "lfa"
+        case .lfa:            return "lfa"
+        case .market:         return "market"
+        case .streak:         return "streak"
+        case .dailyChallenge: return "dailychallenge"
+        case .achievements:   return "achievements"
+        case .wallet:         return "wallet"
         }
     }
 }

@@ -452,7 +452,7 @@ private struct CompareTiersTutorialLink: View {
                     )
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 }
 

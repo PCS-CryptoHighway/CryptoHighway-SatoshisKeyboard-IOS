@@ -13,11 +13,14 @@ struct LFAOnegetsuOverlayHost: View {
     @EnvironmentObject var lfaStore: LFAStore
 
     var body: some View {
-        if lfaStore.isOverlayVisible {
-            OnegetsuOverlay(store: lfaStore)
-                .ignoresSafeArea()
-                .transition(.opacity)
-                .allowsHitTesting(true)
+        ZStack {
+            if lfaStore.isOverlayVisible {
+                OnegetsuOverlay(store: lfaStore)
+                    .ignoresSafeArea()
+                    .transition(.opacity)
+                    .allowsHitTesting(true)
+            }
         }
+        .animation(.easeOut(duration: 0.15), value: lfaStore.isOverlayVisible)
     }
 }

@@ -604,7 +604,16 @@ public final class RealTimeService: NSObject {
         let decoder = JSONDecoder()
 
         if let peek = try? JSONDecoder().decode(EnvelopePeek.self, from: data) {
-            print("🔵 WS received: \(peek.type)")
+            // 2026-05-05 — LFA hot-path frame'leri (state_update, action_rejected,
+            // pnlUpdate gibi yüksek frekanslılar) her tap'te print → main-thread
+            // contention + iOSConsole I/O lock. Sustain 120Hz için sessiz.
+            // Düşük-frekanslı diagnostic event'ler hâlâ log'lanır.
+            switch peek.type {
+            case "lfa:state_update", "lfa:action_rejected", "pnlUpdate", "equityUpdate", "market:price_update":
+                break
+            default:
+                print("🔵 WS received: \(peek.type)")
+            }
             switch peek.type {
             case "onlineCount":
                 if let env = try? JSONDecoder().decode(
@@ -646,7 +655,6 @@ public final class RealTimeService: NSObject {
                         from: data
                     )
                     let domainModel = env.payload.toDomain()
-                    print("🟢 WS equityUpdate received: projected=\(domainModel.projected) unrealizedPnl=\(domainModel.unrealizedPnl)")
                     equityUpdates.send(domainModel)
                 } catch {
                     print("🔴 WS equityUpdate DECODE FAILED: \(error)")

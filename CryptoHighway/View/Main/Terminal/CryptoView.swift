@@ -30,6 +30,10 @@ struct CryptoView: View {
     @State private var showRealizeSheet: Bool = false
     @State private var showCoinSelectSheet: Bool = false
 
+    @State private var attackTriggerID: UUID? = nil
+    @State private var attackType: AttackType = .bull
+    @State private var attackLeverage: Int = 1
+
     private var symbol: String { selectedCoin + "USDT" }
 
     /// 2026-05-03 — Chart tint, Pro tab tint mapping'iyle birebir aynı:
@@ -73,46 +77,45 @@ struct CryptoView: View {
 
                         Color.clear.frame(height: 1).id("top")
 
-                        /// Coin Value — Terminal'deki `TerminalValueCard` ile
-                        /// hizalı: `.padding(.top, 1)` + `.padding(.horizontal, 16)`.
-                        CoinValue(
-                            price: marketVM.lastPrice,
-                            change: marketVM.dayChange,
-                            changePct: marketVM.dayChangePct,
-                            high24: marketVM.day24High,
-                            low24: marketVM.day24Low,
-                            vol24: marketVM.day24Vol
-                        )
-                        .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, 1)
+                        // 2026-05-04 — Terminal value-card pattern parite.
+                        // CoinValue + uPnlBar + TimeSelect + TradingChart
+                        // tek bir kart içinde (full 12pt corner + semi-
+                        // transparent bg + 12pt padding). TerminalValueCard
+                        // ve diğer 4-card stack ile aynı görsel dilde.
+                        VStack(spacing: normalizeHeight(8)) {
+                            CoinValue(
+                                price: marketVM.lastPrice,
+                                change: marketVM.dayChange,
+                                changePct: marketVM.dayChangePct,
+                                high24: marketVM.day24High,
+                                low24: marketVM.day24Low,
+                                vol24: marketVM.day24Vol
+                            )
 
-                        /// uPNL Bar — Terminal'deki `TerminalCashCard` hizası:
-                        /// `.padding(.top, 4)`. Sadece açık pozisyon varken.
-                        if !positionsVM.openPositions.isEmpty {
-                            uPnlBar
-                                .onTapGesture { showRealizeSheet = true }
-                                .padding(.horizontal, normalizeWidth(16))
-                                .padding(.top, normalizeHeight(4))
+                            if !positionsVM.openPositions.isEmpty {
+                                uPnlBar
+                                    .onTapGesture { showRealizeSheet = true }
+                            }
+
+                            TimeSelect(
+                                selectedTime: $selectedInterval
+                            )
+
+                            TradingChart(
+                                candles: marketVM.candles,
+                                symbol: symbol,
+                                interval: selectedInterval,
+                                tintHex: chartTintHex
+                            )
+                            .frame(height: normalizeHeight(260))
                         }
-
-                        /// Time Select — Terminal'deki `TerminalCashCardInfo`
-                        /// hizası: `.padding(.top, 1)`.
-                        TimeSelect(
-                            selectedTime: $selectedInterval
+                        .padding(normalizeWidth(12))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .fill(.colorBlack.opacity(0.2))
                         )
-                        .padding(.top, 1)
                         .padding(.horizontal, normalizeWidth(16))
-
-                        /// Chart — entry-girilen-yer; TerminalNumpad pozisyonu
-                        /// gibi bir blok. Üstündeki bilgilerle 1pt gap.
-                        TradingChart(
-                            candles: marketVM.candles,
-                            symbol: symbol,
-                            interval: selectedInterval,
-                            tintHex: chartTintHex
-                        )
-                        .frame(height: normalizeHeight(260))
-                        .padding(.top, 1)
+                        .padding(.top, normalizeHeight(4))
 
                         // 2026-05-03 — 3-zone ProActionPanel:
                         //  Sol  A    → Short (attack, red)
@@ -239,6 +242,16 @@ struct CryptoView: View {
                     // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
                     // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
                     router.proSelectedCoin = selectedCoin
+
+                    // 2026-05-05 — DailyChallenge tap'i bizden ÖNCE armed
+                    // edilmişse (router.proPendingMarketOffer set edildi sonra
+                    // tab switch oldu — bu sırada onChange hâlâ subscribe
+                    // değildi), defansif olarak burada consume edelim.
+                    if let offer = router.proPendingMarketOffer {
+                        DispatchQueue.main.async {
+                            consumeMarketOffer(offer)
+                        }
+                    }
                 }
                 .onDisappear {
                     marketVM.stop()
@@ -259,6 +272,23 @@ struct CryptoView: View {
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.78)) {
                         selectedCoin = next
                     }
+                }
+                .onChange(of: router.proScrollToTopCounter) { _, _ in
+                    // 2026-05-04 — Pro tab tap'inde sayfa yukarıda değilse
+                    // "top" anchor'a scroll. Zaten en üstteyse SwiftUI no-op.
+                    withAnimation(.easeInOut(duration: 0.28)) {
+                        proxy.scrollTo("top", anchor: .top)
+                    }
+                }
+                .onChange(of: router.proPendingMarketOffer) { _, offer in
+                    // 2026-05-05 — DailyChallenge "Take Today's Position"
+                    // tuşundan armed offer geldiyse: coin'i seç, side'ı set'le
+                    // (ATTACK→short, REINFORCE→long), barbell aktifse mevcut
+                    // LongShortSheet'i otomatik aç. Kullanıcı orada size /
+                    // leverage / side hepsini özgürce edit eder. Barbell
+                    // aktif değilse mevcut showBarbellWarning fallback.
+                    guard let offer else { return }
+                    consumeMarketOffer(offer)
                 }
                 .sheet(
                     isPresented: $orderPlacedSheet,
@@ -337,6 +367,19 @@ struct CryptoView: View {
 
         }  // VStack
         }  // ZStack
+        .overlay {
+            MarketAttackOverlay(
+                triggerID: attackTriggerID,
+                type: attackType,
+                leverage: attackLeverage
+            )
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .tradeExecuted)) { note in
+            guard let payload = note.object as? TradeExecutedPayload else { return }
+            attackType = payload.isShort ? .bear : .bull
+            attackLeverage = payload.leverage
+            attackTriggerID = UUID()
+        }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle("Crypto Market")
     }
@@ -441,10 +484,24 @@ struct CryptoView: View {
                 textColor: .white,
                 cornerRadius: 12
             ) {
+                let totalPnl = NSDecimalNumber(decimal: realTimeVM.unrealizedPnl).doubleValue
+                let totalMargin = positionsVM.openPositions
+                    .compactMap { Double($0.marginUsd) }
+                    .reduce(0, +)
+                let pct = totalMargin > 0 ? (totalPnl / totalMargin) * 100 : 0
                 positionsVM.closeAllPositions {
                     showRealizeSheet = false
                     handleRefresh(isForced: true)
                     userVM.getUserWallet(forceRefresh: true)
+                    NotificationCenter.default.post(
+                        name: .positionClosed,
+                        object: PnLClosePayload(
+                            pnlUsd: totalPnl,
+                            pnlPercent: pct,
+                            symbol: "ALL",
+                            side: "REALIZE"
+                        )
+                    )
                 }
             }
             .disabled(positionsVM.isClosingAllPositions)
@@ -474,6 +531,28 @@ struct CryptoView: View {
         )
     }
 
+    /// 2026-05-05 — DailyChallenge'dan gelen armed market offer'ı consume eder.
+    /// Coin'i seç, side'ı pre-fill, LongShortSheet'i otomatik aç (barbell
+    /// aktifse). Daha sonra router.proPendingMarketOffer'ı nil'e döndür ki
+    /// aynı offer iki kez açmasın. User mevcut LongShortSheet UI'da
+    /// size/leverage/side hepsini özgürce edit edebilir.
+    private func consumeMarketOffer(_ offer: MarketOffer) {
+        // Coin seç (chart ve marketVM ona göre re-fetch).
+        if selectedCoin != offer.coin {
+            selectedCoin = offer.coin
+        }
+        // Side pre-fill: ATTACK = short, REINFORCE = long.
+        tradeIsShort = (offer.side == .attack)
+
+        // Barbell strategy gate (existing Pro flow ile aynı kontrol).
+        if userVM.wallet?.isBarbellActive == true {
+            showTradeSheet = true
+        } else {
+            showBarbellWarning = true
+        }
+        // Consume — aynı offer tekrar fire etmesin.
+        router.proPendingMarketOffer = nil
+    }
 }
 
 #Preview {

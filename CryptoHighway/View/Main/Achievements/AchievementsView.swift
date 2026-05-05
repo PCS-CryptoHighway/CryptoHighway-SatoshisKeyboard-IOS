@@ -122,6 +122,7 @@ struct AchievementsView: View {
 
     private var allChip: some View {
         Button {
+            hapticFeedback()
             withAnimation(.easeOut(duration: 0.18)) { selectedCategory = nil }
         } label: {
             let isActive = selectedCategory == nil
@@ -135,11 +136,12 @@ struct AchievementsView: View {
                         .fill(isActive ? Color(hex: "8B5CF6") : Color(hex: "8B5CF6").opacity(0.12))
                 )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 
     private func categoryChip(_ cat: AchievementCategory) -> some View {
         Button {
+            hapticFeedback()
             withAnimation(.easeOut(duration: 0.18)) { selectedCategory = cat }
         } label: {
             let isActive = selectedCategory == cat
@@ -157,7 +159,7 @@ struct AchievementsView: View {
                     .fill(isActive ? Color(hex: cat.color) : Color(hex: cat.color).opacity(0.12))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 
     // MARK: - Grid

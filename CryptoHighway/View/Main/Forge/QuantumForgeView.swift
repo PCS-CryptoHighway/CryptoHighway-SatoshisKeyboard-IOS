@@ -45,7 +45,10 @@ struct QuantumForgeView: View {
                                 .padding(.top, normalizeHeight(20))
 
                             // Tutorial CTA — minimalist text-link.
-                            Button { showForgeTutorial = true } label: {
+                            Button {
+                                hapticFeedback()
+                                showForgeTutorial = true
+                            } label: {
                                 HStack(spacing: 6) {
                                     Image(systemName: "info.circle")
                                         .font(.system(size: normalize(12), weight: .semibold))
@@ -55,7 +58,7 @@ struct QuantumForgeView: View {
                                 }
                                 .foregroundStyle(Self.accent.opacity(0.85))
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LFAPressStyle())
 
                             // Item Selection / Preview — mevcut sub-section'lar bgEnd
                             // card pattern'i içine taşınır.
@@ -217,6 +220,7 @@ struct QuantumForgeView: View {
             // "Choose Item" CTA but new players also benefit from the
             // dedicated tutorial. Plan §29 onboarding gap fix.
             Button {
+                hapticFeedback()
                 showForgeTutorial = true
             } label: {
                 HStack(spacing: 6) {
@@ -228,7 +232,7 @@ struct QuantumForgeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .padding(.top, normalizeHeight(4))
             }
-            .buttonStyle(.plain)
+            .buttonStyle(LFAPressStyle())
         }
     }
 
@@ -842,12 +846,13 @@ struct QuantumForgeView: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(vm.refinableItems) { item in
                             Button {
+                                hapticFeedback()
                                 vm.selectItem(item)
                                 showItemPicker = false
                             } label: {
                                 itemRow(item: item)
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LFAPressStyle())
                         }
                     }
                     .padding(.horizontal, normalizeWidth(16))
@@ -919,7 +924,7 @@ struct QuantumForgeView: View {
                                     .fill(Color(hex: "2DD4A8"))
                             )
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(LFAPressStyle())
                         .padding(.top, normalizeHeight(4))
                     } else if vm.isCopyScrollAllowed && vm.copyScrollCount == 0 {
                         Text("Copy Scroll locked. Earn from Omegatsu drops or subs.")
@@ -939,6 +944,7 @@ struct QuantumForgeView: View {
                             let isEqualLevel = candidate.level == vm.selectedItem?.level
                             let isSameStack = candidate.id == vm.selectedItem?.id
                             Button {
+                                hapticFeedback()
                                 vm.selectedSacrifice = candidate
                                 showSacrificePicker = false
                             } label: {
@@ -980,7 +986,7 @@ struct QuantumForgeView: View {
                                     }
                                 }
                             }
-                            .buttonStyle(.plain)
+                            .buttonStyle(LFAPressStyle())
                         }
                     }
                     .padding(.horizontal, normalizeWidth(16))

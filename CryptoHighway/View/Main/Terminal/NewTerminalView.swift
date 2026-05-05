@@ -46,6 +46,22 @@ struct NewTerminalView: View {
                 // bu kompakt format aktif.
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "Unknown")
 
+                // 2026-05-04 — Sticky pair card (Pro/CryptoView ProCoinCard
+                // pattern'i). ScrollView'ın DIŞINDA → kullanıcı sayfayı
+                // kaydırsa da seçili item kart üstte kalır. Tap → pair
+                // seçim sheet açılır.
+                TerminalMerchantsCard(
+                    pair: vm.selectedPair,
+                    userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
+                    isBuyMode: vm.isBuyMode,
+                    action: {
+                        HapticManager.fire(.tap)
+                        vm.showSelectPairSheet = true
+                    }
+                )
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(12))
+
                 ScrollViewReader { proxy in
                     ScrollView(showsIndicators: false) {
                         VStack(spacing: 0) {

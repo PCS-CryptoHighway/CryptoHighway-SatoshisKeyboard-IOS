@@ -31,6 +31,7 @@ struct ExpandablePicker: View {
             Spacer(minLength: 0)
 
             Button {
+                hapticFeedback()
                 withAnimation(.easeInOut(duration: 0.2)) {
                     isExpanded.toggle()
                 }
@@ -61,6 +62,7 @@ struct ExpandablePicker: View {
         .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
         .contentShape(Rectangle())
         .onTapGesture {
+            hapticFeedback()
             withAnimation(.easeInOut(duration: 0.2)) {
                 isExpanded.toggle()
             }
@@ -92,6 +94,7 @@ struct ExpandablePicker: View {
                 index,
                 option in
                 Button {
+                    hapticFeedback()
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedOptionId = option.id
                         option.action()

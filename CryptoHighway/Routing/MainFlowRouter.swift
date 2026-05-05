@@ -24,6 +24,21 @@ final class MainFlowRouter: ObservableObject {
     /// her artışında bir sonraki coin'e geçer.
     @Published var proCoinCycleCounter: Int = 0
 
+    /// 2026-05-04 — Pro tab tap'inde "sayfanın yukarısında değilse yukarı al"
+    /// davranışı. Mevcut cycle (proCoinCycleCounter) işlevi korunur; bu
+    /// counter ek olarak fire eder ve CryptoView ScrollViewReader proxy
+    /// ile "top" anchor'a scroll yapar. Zaten en üstteyse no-op.
+    @Published var proScrollToTopCounter: Int = 0
+
+    /// 2026-05-05 — DailyChallenge'da "Take Today's Position" tuşuna basınca
+    /// bu field set edilip Pro tab'a navigate edilir. CryptoView observe
+    /// ediyor: set olduğunda selectedCoin offer.coin'e atanır, LongShortSheet
+    /// otomatik açılır (side preset = ATTACK→short, REINFORCE→long), sonra
+    /// field nil'e döner. User mevcut LongShortSheet UI'da pozisyonu özgürce
+    /// edit edebilir (size / leverage / side hepsi değiştirilebilir).
+    /// Barbell strategy aktif değilse showBarbellWarning tetiklenir.
+    @Published var proPendingMarketOffer: MarketOffer? = nil
+
     /// 2026-05-03 — Pro tab seçili iken Main-Navigator Pro tuşunun rengi
     /// aktif coin'e göre değişir (BTC=orange, ETH=blue, SOL=purple).
     /// CryptoView selectedCoin'i bu state'e yazar; MainTabView .tint()

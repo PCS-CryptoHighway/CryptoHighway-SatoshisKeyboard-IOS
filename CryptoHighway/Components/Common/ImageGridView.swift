@@ -76,7 +76,7 @@ struct ImageGridView: View {
                         }
                     }
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
             }
         }
     }

@@ -48,7 +48,7 @@ struct MenuOptionRow: View {
                     .fill(selected ? Color.white.opacity(0.1) : Color.clear)
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 }
 

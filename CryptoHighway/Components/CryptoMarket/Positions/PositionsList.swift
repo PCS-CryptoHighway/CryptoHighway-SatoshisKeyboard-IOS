@@ -31,8 +31,19 @@ struct PositionsList: View {
                 positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)
             },
             onClosePosition: { position in
+                let pnl = Double(position.pnlUsd) ?? 0
+                let pct = pnlPercent(pnlUsd: position.pnlUsd, marginUsd: position.marginUsd)
                 positionsVM.closePosition(id: position.id) {
                     userVM.getUserWallet(forceRefresh: true)
+                    NotificationCenter.default.post(
+                        name: .positionClosed,
+                        object: PnLClosePayload(
+                            pnlUsd: pnl,
+                            pnlPercent: pct,
+                            symbol: position.symbol,
+                            side: position.side
+                        )
+                    )
                 }
             },
             onTpSl: { position in

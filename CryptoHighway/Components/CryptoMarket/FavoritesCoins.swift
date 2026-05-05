@@ -45,7 +45,12 @@ struct FavoritesRow<PriceContent: View>: View {
                 .foregroundStyle(
                     isFavorite ? .colorPrimary2 : .colorTextMutedDark
                 )
-                .onTapGesture { onToggleFavorite() }
+                .onTapGesture {
+                    hapticFeedback()
+                    withAnimation(.spring(response: 0.25, dampingFraction: 0.6)) {
+                        onToggleFavorite()
+                    }
+                }
 
             VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                 (Text(shortSymbol)
@@ -69,6 +74,7 @@ struct FavoritesRow<PriceContent: View>: View {
                         .foregroundStyle(
                             pnl.hasPrefix("-") ? .colorError : .colorPrimary1
                         )
+                        .contentTransition(.numericText())
                 }
             }
         }

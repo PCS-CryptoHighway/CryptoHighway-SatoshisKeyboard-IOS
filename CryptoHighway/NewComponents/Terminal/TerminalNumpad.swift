@@ -99,6 +99,7 @@ struct TerminalNumpad: View {
                         }
                     }
                 }
+                .buttonStyle(LFAPressStyle())
                 .disabled(isDisabled(item))
                 .opacity(isDisabled(item) ? 0.35 : 1)
             }

@@ -43,6 +43,7 @@ private struct ReactionButton: View {
 
     var body: some View {
         Button {
+            hapticFeedback()
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                 isBouncing = true
             }
@@ -57,6 +58,7 @@ private struct ReactionButton: View {
                 Text("\(count)")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(8))
@@ -65,7 +67,7 @@ private struct ReactionButton: View {
                     .foregroundStyle(.colorTextDark.opacity(0.08))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .scaleEffect(isBouncing ? 1.2 : 1.0)
     }
 }

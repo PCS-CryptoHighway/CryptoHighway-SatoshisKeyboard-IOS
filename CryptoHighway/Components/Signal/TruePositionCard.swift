@@ -34,6 +34,7 @@ struct TruePositionCard: View {
                 
                 Button {
                     if !isExecuteBlocked {
+                        hapticFeedback()
                         applySignal()
                     }
                 } label: {
@@ -71,6 +72,7 @@ struct TruePositionCard: View {
                     Text("\(executeCount)")
                         .font(.inter(normalize(10), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .contentTransition(.numericText())
                 }
             }
             

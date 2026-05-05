@@ -1,5 +1,14 @@
 import SwiftUI
 
+extension Notification.Name {
+    static let tradeExecuted = Notification.Name("tradeExecuted")
+}
+
+struct TradeExecutedPayload {
+    let isShort: Bool
+    let leverage: Int
+}
+
 enum AttackType {
     case bull  // Long
     case bear  // Short
@@ -28,7 +37,7 @@ struct MarketAttackOverlay: View {
         ZStack {
             // 1. Arka Plan (Karanlık)
             // Hit Testing false olduğu için buraya dokunulsa bile arkaya geçer
-            Color.black.opacity(flashOpacity * 0.9)
+            Color.black.opacity(flashOpacity * 0.65)
                 .edgesIgnoringSafeArea(.all)
             
             // 2. Shake Container
@@ -38,7 +47,7 @@ struct MarketAttackOverlay: View {
                     gradient: Gradient(colors: [themeColor.opacity(flashOpacity), .clear]),
                     center: .center, startRadius: 0, endRadius: 200
                 )
-                .opacity(flashOpacity)
+                .opacity(flashOpacity * 0.75)
                 .blur(radius: 30)
                 
                 // B. Slashes
@@ -54,7 +63,7 @@ struct MarketAttackOverlay: View {
                     Text("\(leverage)X")
                         .font(.dmSans(normalize(46), weight: .bold))
                         .foregroundColor(.colorTextDark)
-                        .shadow(color: themeColor, radius: 20)
+                        .shadow(color: themeColor.opacity(0.75), radius: 16)
                         .scaleEffect(textScale)
                         .opacity(textOpacity)
                     Spacer().frame(height: 40)
@@ -150,10 +159,10 @@ struct BullSlashes: View {
                     path.move(to: startPoint)
                     path.addLine(to: endPoint)
                 }
-                .trim(from: 0, to: progress) // Çizilme efekti
-                .stroke(color, style: StrokeStyle(lineWidth: 19, lineCap: .round))
-                .shadow(color: color, radius: 10)
-                .opacity(1.0 - progress) // Sona doğru kaybol
+                .trim(from: 0, to: progress)
+                .stroke(color.opacity(0.75), style: StrokeStyle(lineWidth: 16, lineCap: .round))
+                .shadow(color: color.opacity(0.6), radius: 8)
+                .opacity(0.75 * (1.0 - progress))
             }
         }
     }
@@ -180,11 +189,11 @@ struct BearClaws: View {
                 }
                 .trim(from: 0, to: progress)
                 .stroke(
-                    color,
-                    style: StrokeStyle(lineWidth: 15, lineCap: .round)
+                    color.opacity(0.75),
+                    style: StrokeStyle(lineWidth: 12, lineCap: .round)
                 )
-                .shadow(color: color, radius: 8)
-                .opacity(1.0 - progress)
+                .shadow(color: color.opacity(0.6), radius: 6)
+                .opacity(0.75 * (1.0 - progress))
             }
         }
     }

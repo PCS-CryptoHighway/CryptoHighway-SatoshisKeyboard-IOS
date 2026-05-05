@@ -154,7 +154,7 @@ struct BuyItemModal: View {
                     Spacer()
 
                     Button {
-                        //MARK: BUY Button
+                        hapticFeedback()
                         action()
                     } label: {
                         ZStack {

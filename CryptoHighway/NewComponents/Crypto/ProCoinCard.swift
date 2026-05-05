@@ -92,6 +92,6 @@ struct ProCoinCard: View {
                     .fill(.colorBlack.opacity(0.2))
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 }

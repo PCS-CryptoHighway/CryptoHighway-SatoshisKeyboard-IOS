@@ -47,7 +47,7 @@ struct BodiesItem: View {
                                 .frame(width: normalizeWidth(10), height: normalizeWidth(10))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(LFAPressStyle())
                     } else {
                         Image(infoIconName)
                             .resizable()
@@ -65,7 +65,7 @@ struct BodiesItem: View {
             )
             .contentShape(RoundedRectangle(cornerRadius: cornerRadius))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .padding(.horizontal, normalizeWidth(16))
     }
 }

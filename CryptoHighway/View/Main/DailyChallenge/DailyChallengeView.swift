@@ -47,7 +47,15 @@ struct DailyChallengeView: View {
                                 progressCard
                                 countdownCard
                                 rulesCard
-                                playButton
+                                // marketOffer present iken Take Today's Position
+                                // primary CTA + LFA play secondary text-link.
+                                // Diğer durumda eski Play Today's Challenge butonu.
+                                if challenge.marketOffer != nil {
+                                    takePositionButton
+                                    playSecondaryLink
+                                } else {
+                                    playButton
+                                }
                             } else if vm.isLoading {
                                 ProgressView().tint(.brand)
                                     .padding(.top, normalizeHeight(40))
@@ -165,6 +173,7 @@ struct DailyChallengeView: View {
                 Text("+\(Int(modifier.bonusMultiplier * 100))%")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(Color(hex: "FFD700"))
+                    .contentTransition(.numericText())
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(4))
                     .background(
@@ -190,6 +199,7 @@ struct DailyChallengeView: View {
                 Text("\(modifier.targetScore)")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
             }
             .padding(.top, normalizeHeight(2))
         }
@@ -221,6 +231,7 @@ struct DailyChallengeView: View {
                     Text("\(s.currentChain) / \(s.targetChain)")
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
                 }
             }
 
@@ -278,6 +289,7 @@ struct DailyChallengeView: View {
 
     private func claimButton(rewardP1x: Int) -> some View {
         Button {
+            hapticFeedback()
             vm.claim()
         } label: {
             HStack(spacing: 8) {
@@ -463,4 +475,67 @@ struct DailyChallengeView: View {
         default:              return "sparkles"
         }
     }
+
+    // MARK: - Take Today's Position — Pro tab navigate
+    //
+    // 2026-05-05 — User spec (revize): "direkt olarak gercekte var olan
+    // CryptoMarket in kendi pozisyon yerine hair girili pozisyonla navige
+    // olmasi ve ozgurce edit yapabilmesi cunku gercekte zaten olan yerin
+    // oraya navige olmaliyiz." Custom sheet YOK; mevcut Pro/CryptoMarket
+    // sayfasının LongShortSheet'i pre-armed olarak otomatik açılır,
+    // user oradan size/leverage/side hepsini özgürce edit eder.
+
+    private var takePositionButton: some View {
+        Button {
+            guard let offer = vm.challenge?.marketOffer else { return }
+            hapticFeedback()
+            // Router state arm et — Pro tab'a switch yapınca CryptoView
+            // observe ediyor, LongShortSheet otomatik açılıyor.
+            router.proSelectedCoin = offer.coin
+            router.proPendingMarketOffer = offer
+            router.selectedBottomTab = .pro
+            router.activeTab = .pro
+        } label: {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "chart.line.uptrend.xyaxis")
+                Text("Take Today's Position")
+                    .tracking(1)
+            }
+            .font(.inter(normalize(15), weight: .black))
+            .foregroundStyle(.colorBackgroundDark)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(14))
+            .background(
+                LinearGradient(
+                    colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                    startPoint: .leading,
+                    endPoint: .trailing
+                )
+            )
+            .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            .shadow(color: Color(hex: "2DD4A8").opacity(0.3), radius: 12, y: 2)
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+
+    /// LFA gameplay'i tercih edenler için secondary text-link.
+    private var playSecondaryLink: some View {
+        Button {
+            hapticFeedback()
+            router.pushLFA()
+        } label: {
+            HStack(spacing: 6) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(11), weight: .bold))
+                Text("Or play today's LFA challenge")
+                    .font(.inter(normalize(12), weight: .bold))
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(10), weight: .bold))
+            }
+            .foregroundStyle(Color(hex: "F59E0B").opacity(0.85))
+            .padding(.vertical, normalizeHeight(8))
+        }
+        .buttonStyle(LFAPressStyle())
+    }
 }
+

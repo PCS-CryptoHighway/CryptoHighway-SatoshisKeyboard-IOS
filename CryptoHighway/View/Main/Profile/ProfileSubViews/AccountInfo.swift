@@ -92,7 +92,7 @@ struct AccountInfo: View {
                             .foregroundStyle(.colorSurfaceDark2)
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
 
@@ -133,7 +133,7 @@ struct AccountInfo: View {
                             .foregroundStyle(.colorSurfaceDark2)
                     )
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(LFAPressStyle())
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
 

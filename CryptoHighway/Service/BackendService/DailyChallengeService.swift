@@ -22,6 +22,38 @@ struct DailyChallengeData: Decodable, Equatable {
     let modifier: DailyChallengeModifier
     let resetsAt: String
     let serverTime: String
+    /// 2026-05-05 — Daily server-issued market position offer. Backend her gün
+    /// servis ediyor. iOS "Take Today's Position" CTA'sını bu alana göre
+    /// gösterir; nil ise fallback "Play Today's Challenge" CTA'sı.
+    let marketOffer: MarketOffer?
+}
+
+/// Daily market position offer. Admin panel post-launch DB'den okuyacak;
+/// şimdilik backend deterministik üretiyor (BTC/ETH/SOL daily rotation,
+/// ATTACK↔REINFORCE alternat). Sheet'te oyuncu side flip edebilir.
+struct MarketOffer: Decodable, Equatable {
+    enum Side: String, Decodable {
+        case attack = "ATTACK"
+        case reinforce = "REINFORCE"
+
+        var displayName: String {
+            switch self {
+            case .attack:    return "ATTACK"
+            case .reinforce: return "REINFORCE"
+            }
+        }
+
+        /// Karşı side — sheet'te toggle butonu için.
+        var flipped: Side {
+            self == .attack ? .reinforce : .attack
+        }
+    }
+
+    let coin: String       // "BTC" | "ETH" | "SOL"
+    let side: Side
+    let sizeP1x: Double
+    let leverage: Int
+    let note: String?
 }
 
 private struct DailyChallengeWrapper: Decodable {

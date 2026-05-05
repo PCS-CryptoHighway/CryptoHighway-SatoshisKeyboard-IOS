@@ -66,7 +66,7 @@ struct HeaderView: View {
                 .padding(.vertical, normalizeHeight(6))
                 .padding(.horizontal, normalizeWidth(12))
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
     }
 
     // MARK: - LEGACY layout (no longer rendered, kept as latent reference)
@@ -233,6 +233,7 @@ struct HeaderOnlineCount: View {
             Text(formatOnlineCount(realTimeVM.onlineCount))
                 .font(.dmSans(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
+                .contentTransition(.numericText())
         }
         .frame(width: normalizeWidth(40))
     }
@@ -295,6 +296,7 @@ struct HeaderCoin: View {
             Text(value)
                 .font(.dmSans(normalize(10), weight: .medium))
                 .foregroundStyle(valueColor)
+                .contentTransition(.numericText())
         }
         .frame(width: normalizeWidth(40))
     }

@@ -18,18 +18,12 @@ struct ItemSectionContent: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            TerminalMerchantsCard(
-                pair: vm.selectedPair,
-                userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
-                isBuyMode: vm.isBuyMode,
-                action: {
-                    HapticManager.fire(.tap)
-                    vm.showSelectPairSheet = true
-                }
-            )
-            .padding(.top, normalizeHeight(12))
-            .zIndex(0)
-
+            // 2026-05-04 — Pro/LFA pair-card pattern parite (4 standalone
+            // kart). Eski "Merchants↔Value yapışık + Cash↔CashInfo yapışık"
+            // (UnevenRoundedRectangle) yapısı yerine 4 ayrı RoundedRectangle
+            // 12pt corner + .colorBlack.opacity(0.2) bg, aralarda 4pt gap.
+            // Buy/Sell ↑↓ toggle (TerminalCashCard top overlay) Cash kartının
+            // üstünde durmaya devam eder — gap içine taşar (visual continuity).
             TerminalValueCard(
                 valueText: vm.numpadValue,
                 baseImageUrl: vm.selectedPair?.baseItemImageUrl,
@@ -37,7 +31,7 @@ struct ItemSectionContent: View {
                 quoteUnit: getQuoteUnit(),
                 isLoading: marketplaceVM.isGetMarketQuoteLoading
             )
-            .padding(.top, 1)
+            .padding(.top, normalizeHeight(4))
             .zIndex(1)
 
             TerminalCashCard(
@@ -70,15 +64,9 @@ struct ItemSectionContent: View {
                 },
                 isLoading: marketplaceVM.isGetPairSnapshotLoading,
                 lastTimerTriggerDate: vm.lastTimerTriggerDate,
-                // 2026-05-03 — KRİTİK eksik bağ. isBuyMode geçilmediğinden
-                // default `true` kullanılıyor → Sell mode'da bile UI Market'i
-                // aktif/Limit'i kilitli gösteriyordu (yasak Market Sell
-                // kombinasyonu). Plan §28 kilit semantiği:
-                //   BUY  → Market ✓, Limit 🔒
-                //   SELL → Limit ✓, Market 🔒
                 isBuyMode: vm.isBuyMode
             )
-            .padding(.top, 1)
+            .padding(.top, normalizeHeight(4))
         }
         .padding(.horizontal, normalizeWidth(16))
         // Numpad scroll-içi olduğu için Item bölgesinin minHeight'ı yok;

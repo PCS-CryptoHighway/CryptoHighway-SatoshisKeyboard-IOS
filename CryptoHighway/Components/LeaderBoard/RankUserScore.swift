@@ -73,6 +73,7 @@ struct RankUserScore: View {
                     Text("\(rank)")
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .foregroundStyle(Color(hex: rankAccent))
+                        .contentTransition(.numericText())
                 }
             }
 
@@ -96,6 +97,7 @@ struct RankUserScore: View {
                 .font(.system(size: normalize(15), weight: .black, design: .monospaced))
                 .foregroundStyle(isPodium ? Color(hex: rankAccent) : .brand)
                 .shadow(color: isPodium ? Color(hex: rankAccent).opacity(0.4) : .clear, radius: 3)
+                .contentTransition(.numericText())
         }
         .padding(.top, normalizeHeight(14))
         .padding(.horizontal, normalizeWidth(16))

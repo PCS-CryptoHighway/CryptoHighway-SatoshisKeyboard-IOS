@@ -31,16 +31,14 @@ struct LFALaserView: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
-            // Tek subtle starfield, bol negative space — yıldızlar arka plan
-            // gürültüsü değil, kasıtlı sci-fi ima.
-            ScrollView(showsIndicators: false) {
-                ZStack(alignment: .top) {
-                    StarfieldBackdrop(
-                        starCount: 36,
-                        height: normalizeHeight(280),
-                        accent: Self.accent
-                    )
+            VStack(spacing: 0) {
+                // 2026-05-04 — LFA pages cross-page sticky pair-card.
+                LFAModeStickyHeader(currentMode: .laser)
 
+                // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
+                // sarmalayan ZStack(.top) kaldırıldı. Sayfa tek tonlu
+                // colorTabBar zemin + sticky pair + ScrollView { content }.
+                ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(48)) {
                         heroSection
                             .padding(.top, normalizeHeight(40))
@@ -53,7 +51,7 @@ struct LFALaserView: View {
                     }
                     .padding(.horizontal, normalizeWidth(28))
                 }
-            }
+            } // VStack
         }
         .navigationBarBackButtonHidden(false)
         .navigationTitle("LFA Laser")
@@ -130,15 +128,12 @@ struct LFALaserView: View {
             }
         }
         .frame(maxWidth: .infinity)
-        .padding(.vertical, normalizeHeight(28))
-        .padding(.horizontal, normalizeWidth(20))
+        // 2026-05-04 — Terminal pair-card pattern parite (12pt corner +
+        // .colorBlack.opacity(0.2) + 12pt all padding).
+        .padding(normalizeWidth(12))
         .background(
-            RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
-                .fill(Self.bgEnd.opacity(0.5))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(18), style: .continuous)
-                        .strokeBorder(Self.accent.opacity(0.18), lineWidth: 0.5)
-                )
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(.colorBlack.opacity(0.2))
         )
     }
 

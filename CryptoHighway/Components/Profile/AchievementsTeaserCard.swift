@@ -54,6 +54,7 @@ struct AchievementsTeaserCard: View {
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color(hex: "8B5CF6"))
                             .tracking(1)
+                            .contentTransition(.numericText())
                     }
 
                     // Progress bar
@@ -111,7 +112,7 @@ struct AchievementsTeaserCard: View {
                     )
             )
         }
-        .buttonStyle(.plain)
+        .buttonStyle(LFAPressStyle())
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
         }
