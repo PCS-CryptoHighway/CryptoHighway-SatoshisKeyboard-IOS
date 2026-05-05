@@ -40,12 +40,16 @@ struct DropMultiplierLockedOverlayHost: View {
             guard earned != "0" else { return }
             let combo = Double(earned) ?? 0
             let comboMul = computeComboMul(combo)
-            let streakMul = Double(max(1, signalVM.signalProgress?.currentStreak ?? 0))
-            let stacked = comboMul * streakMul
+            // 2026-05-05 — Faz 1.2: streak factor banner'dan kaldırıldı.
+            // Backend `LFAWaterfallService.calculateDrop(consumedCombo)` SADECE
+            // consumed_combo'ya bakıyor — streak çarpanı backend formülünde YOK.
+            // Eski "stacked = comboMul × streakMul" UI yalan söylüyordu.
+            // Şimdi banner gerçeği gösterir: sadece comboMul.
+            let stacked = comboMul
 
             let snap = LockedSnapshot(
                 comboMul: comboMul,
-                streakMul: streakMul,
+                streakMul: 1,
                 stacked: stacked,
                 primal:  min(0.00009 * stacked, 1_000_000),
                 ancient: min(0.0009  * stacked, 1_000_000),
@@ -116,7 +120,7 @@ struct DropMultiplierLockedOverlayHost: View {
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
 
-                Text("stacked")
+                Text("combo")
                     .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .tracking(1)

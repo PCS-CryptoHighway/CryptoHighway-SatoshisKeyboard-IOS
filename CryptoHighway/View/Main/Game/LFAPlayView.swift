@@ -832,10 +832,18 @@ struct LFAPlayView: View {
     }
 
     private func triggerPump() {
-        // Rapid fire: zaten 1.12 ise redundant @State willSet tetiklenmesin.
-        // Reset closure'ı her zaman yenile ki peak süresi uzasın.
-        if pumpScale != 1.12 { pumpScale = 1.12 }
+        // 2026-05-05 — Faz 1.1: high-APS freeze fix. Eski guard
+        // (`if pumpScale != 1.12`) 8+ APS'te bounce'u kilitliyordu — pumpScale
+        // zaten 1.12'deyse yeni tap @State'i tetiklemiyor, scale 1.0'a ulaşana
+        // kadar görsel feedback donuyordu. Guard kaldırıldı: her tap kendi
+        // bounce cycle'ını alır. willSet emisyonu rapid burst'te biraz daha
+        // costly ama 120Hz'de fark hissedilmiyor; user-perceptible "fast tap
+        // tepki vermiyor" sorunu temizleniyor.
         pumpWorkItem?.cancel()
+        pumpScale = 1.0    // önce reset (animation transition garanti)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
+            pumpScale = 1.12
+        }
         let workItem = DispatchWorkItem {
             pumpScale = 1.0
         }
