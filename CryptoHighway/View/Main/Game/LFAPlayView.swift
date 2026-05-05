@@ -163,6 +163,13 @@ struct LFAPlayView: View {
     @State private var comboTierPulse: CGFloat = 1.0
     @State private var lastComboTier: ComboTier = .idle
 
+    /// 2026-05-05 — D3 Floating Combat Text pool. Her combo delta için bir
+    /// burst spawn edilir; 8 max simultane burst, sonra FIFO drop. Lifetime
+    /// 950ms (DamageBurstView kendi onAppear animasyonunu yönetir).
+    @State private var damageBursts: [DamageBurst] = []
+    @State private var lastComboValue: Int = 0
+    private let maxBursts: Int = 8
+
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -269,6 +276,12 @@ struct LFAPlayView: View {
             // resetGame() KALDIRILDI — LFA 7/24 aktif, combo sunucuda kalıcı.
             // Sayfa açıldığında combo sıfırlanmamalı.
 
+            // 2026-05-05 — D3 burst spawn baseline. Sayfa açılışında mevcut
+            // combo değerini lastComboValue'a kayıt et ki ilk state_update'te
+            // false-positive massive burst tetiklenmesin.
+            lastComboValue = Int(lfaStore.rawCombo) ?? 0
+            lastComboTier = ComboTier.forCombo(lastComboValue)
+
             if lfaStore.items.isEmpty {
                 lfaVM.getLfaItems {
                     lfaStore.setItems(lfaVM.items)
@@ -324,11 +337,15 @@ struct LFAPlayView: View {
         .onChange(of: lfaStore.isOmegatsuActive) { _, active in
             if !active { omegatsuStartedAt = nil }
         }
-        // 2026-05-05 — D3-style combo tier crossing pulse. rawCombo değişimi
-        // her tier sınırını geçtiğinde scale pop tetikler.
+        // 2026-05-05 — D3-style combo tier crossing + Floating Combat Text spawn.
+        // Her rawCombo değişiminde delta hesaplanır; delta > 0 ise burst spawn.
+        // Tier crossing pulse'u ayrıca tetiklenir (milestone celebration).
         .onChange(of: lfaStore.rawCombo) { _, newValue in
             let v = Int(newValue) ?? 0
+            let delta = v - lastComboValue
+            lastComboValue = v
             handleComboTierChange(newTier: ComboTier.forCombo(v))
+            if delta > 0 { spawnDamageBurst(amount: delta) }
         }
         .onChange(of: lfaStore.canUltimate) { _, can in
             // Plan §55 + §58 PASS 2 — Pulse magnitude 1.10 → 1.06, duration
@@ -515,36 +532,34 @@ struct LFAPlayView: View {
         let tier = ComboTier.forCombo(comboValue)
 
         return VStack(spacing: normalizeHeight(6)) {
-            // 2026-05-05 — Diablo 3-style damage display.
-            // Tier-based color + outline + glow halo + scale pop on threshold.
-            // Combo full digits (allowsTightening + minimumScaleFactor) korunur.
+            // 2026-05-05 — Diablo 3-authentic damage display.
+            // Persistent counter sade + pixel-perfect outline (NO blur, NO offset
+            // shadow flicker). Floating combat text (DamageBurstView) ZStack
+            // overlay'inde delta'yı dopamin pop'u olarak gösterir.
             ZStack {
-                // Outline shadow stack — D3 readability pattern
+                // Persistent cumulative combo — sakin, minimal, sadece tier rengi.
+                // 4-direction pixel outline; rapid digit change'te ghost frame YOK.
                 Text(lfaStore.rawCombo)
-                    .font(.system(size: normalize(76), weight: .black, design: .monospaced))
-                    .foregroundStyle(.black.opacity(0.85))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.35)
-                    .allowsTightening(true)
-                    .padding(.horizontal, normalizeWidth(20))
-                    .offset(x: 1.5, y: 1.5)
-
-                // Main text with tier color + halo
-                Text(lfaStore.rawCombo)
-                    .font(.system(size: normalize(76), weight: .black, design: .monospaced))
-                    .foregroundStyle(tier.fillGradient)
+                    .font(.system(size: normalize(72), weight: .black, design: .monospaced))
+                    .foregroundStyle(tier.glow)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
                     .contentTransition(.numericText())
-                    .shadow(color: tier.glow.opacity(0.85), radius: tier.glowRadius)
-                    .shadow(color: tier.glow.opacity(0.4), radius: tier.glowRadius * 2)
+                    .shadow(color: .black, radius: 0, x: 1, y: 0)
+                    .shadow(color: .black, radius: 0, x: -1, y: 0)
+                    .shadow(color: .black, radius: 0, x: 0, y: 1)
+                    .shadow(color: .black, radius: 0, x: 0, y: -1)
                     .padding(.horizontal, normalizeWidth(20))
+
+                // D3 floating combat text — her tap delta'yı yukarı float-up + fade.
+                ForEach(damageBursts) { burst in
+                    DamageBurstView(burst: burst)
+                        .id(burst.id)
+                }
             }
-            .scaleEffect(tier.scale * comboTierPulse)
-            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: tier.scale)
-            .animation(.easeOut(duration: 0.18), value: comboTierPulse)
-            .animation(.easeInOut(duration: 0.4), value: tier.glowRadius)
+            .frame(maxWidth: .infinity)
+            .animation(.easeInOut(duration: 0.3), value: tier)
 
             // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern
             Text(tier.label)
@@ -1128,6 +1143,23 @@ struct LFAPlayView: View {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
                 comboTierPulse = 1.0
             }
+        }
+    }
+
+    // MARK: - D3 Floating Combat Text Spawn
+
+    /// 2026-05-05 — Combo delta (her tap'in eklediği combo) için ephemeral
+    /// floating damage number spawn eder. Pool max 8; oldest FIFO drop.
+    /// Lifetime 950ms — sonra silinir (DamageBurstView onAppear animasyonu
+    /// kendi içinde 900ms float-up + 270ms fade).
+    fileprivate func spawnDamageBurst(amount: Int) {
+        let burst = DamageBurst.make(amount: amount)
+        damageBursts.append(burst)
+        if damageBursts.count > maxBursts {
+            damageBursts.removeFirst()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+            damageBursts.removeAll { $0.id == burst.id }
         }
     }
 }

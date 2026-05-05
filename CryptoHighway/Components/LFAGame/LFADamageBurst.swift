@@ -1,0 +1,109 @@
+//
+//  LFADamageBurst.swift
+//  CryptoHighway
+//
+//  Diablo 3-style Floating Combat Text (FCT) for LFA Core combo gains.
+//
+//  Design (D3 deep research):
+//    - Each tap spawns an EPHEMERAL floating number = the combo delta
+//    - Spawn pop: scale 0 → 1.0 with overshoot spring (~180ms)
+//    - Float up: yOffset 0 → -110px easeOut over 900ms
+//    - Fade out: opacity 1 → 0 in last 30% of lifetime
+//    - Lifetime ~950ms total
+//    - Pixel-perfect 4-direction black outline (NO blur, NO drop shadow flicker)
+//    - Color tiers by delta magnitude (D3 critical color rules)
+//    - Crit (1M+) = larger font + bright gold
+//    - Random x-offset spread (-25..25) so rapid taps fan out
+//
+
+import SwiftUI
+
+struct DamageBurst: Identifiable, Equatable {
+    let id = UUID()
+    let amount: Int
+    let xOffset: CGFloat
+    let isCrit: Bool
+
+    static func make(amount: Int) -> DamageBurst {
+        DamageBurst(
+            amount: amount,
+            xOffset: .random(in: -25...25),
+            isCrit: amount >= 1_000_000
+        )
+    }
+}
+
+struct DamageBurstView: View {
+    let burst: DamageBurst
+
+    @State private var scale: CGFloat = 0
+    @State private var opacity: Double = 1
+    @State private var yOffset: CGFloat = 0
+
+    var body: some View {
+        Text("+\(formatBurst(burst.amount))")
+            .font(.system(
+                size: burst.isCrit ? 36 : 22,
+                weight: .black,
+                design: .monospaced
+            ))
+            .foregroundStyle(tierColor(burst.amount))
+            // Pixel-perfect 4-direction black outline — radius=0, NO blur, NO ghost frame
+            .shadow(color: .black, radius: 0, x: 1, y: 0)
+            .shadow(color: .black, radius: 0, x: -1, y: 0)
+            .shadow(color: .black, radius: 0, x: 0, y: 1)
+            .shadow(color: .black, radius: 0, x: 0, y: -1)
+            .scaleEffect(scale)
+            .opacity(opacity)
+            .offset(x: burst.xOffset, y: yOffset)
+            .onAppear {
+                // D3 spawn-pop: scale 0 → 1.0 spring overshoot
+                withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) {
+                    scale = 1.0
+                }
+                // Float up + fade — last 30% fades
+                withAnimation(.easeOut(duration: 0.9)) {
+                    yOffset = -110
+                }
+                withAnimation(.easeIn(duration: 0.27).delay(0.63)) {
+                    opacity = 0
+                }
+            }
+    }
+
+    /// D3 tier color by delta magnitude.
+    /// 1-99: white (normal), 100-999: gold (critical), 1K-9K: orange,
+    /// 10K-99K: red (massive), 100K-999K: magenta (legendary),
+    /// 1M+: bright gold (MASSIVE CRIT), 10M+: pure white (transcendent).
+    private func tierColor(_ amount: Int) -> Color {
+        switch amount {
+        case ..<100:                  return .white
+        case 100..<1_000:             return Color(hex: "FCD34D")  // gold
+        case 1_000..<10_000:          return Color(hex: "F97316")  // orange
+        case 10_000..<100_000:        return Color(hex: "EF4444")  // red
+        case 100_000..<1_000_000:     return Color(hex: "EC4899")  // magenta
+        case 1_000_000..<10_000_000:  return Color(hex: "FCD34D")  // bright gold
+        default:                       return .white                // transcendent
+        }
+    }
+
+    /// Burst sayı formatı — pixel-art kısaltma (+13.2M), persistent counter ise full digits.
+    private func formatBurst(_ value: Int) -> String {
+        if value >= 1_000_000_000 { return String(format: "%.1fB", Double(value) / 1e9) }
+        if value >= 1_000_000     { return String(format: "%.1fM", Double(value) / 1e6) }
+        if value >= 1_000         { return String(format: "%.1fK", Double(value) / 1e3) }
+        return "\(value)"
+    }
+}
+
+#Preview {
+    ZStack {
+        Color.black.ignoresSafeArea()
+        VStack(spacing: 60) {
+            DamageBurstView(burst: DamageBurst.make(amount: 1))
+            DamageBurstView(burst: DamageBurst.make(amount: 250))
+            DamageBurstView(burst: DamageBurst.make(amount: 13_200))
+            DamageBurstView(burst: DamageBurst.make(amount: 1_500_000))
+        }
+    }
+}
