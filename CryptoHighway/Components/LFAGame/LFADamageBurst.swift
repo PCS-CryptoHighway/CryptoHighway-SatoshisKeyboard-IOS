@@ -71,28 +71,33 @@ struct DamageBurstView: View {
             }
     }
 
-    /// D3 tier color by delta magnitude.
-    /// 1-99: white (normal), 100-999: gold (critical), 1K-9K: orange,
-    /// 10K-99K: red (massive), 100K-999K: magenta (legendary),
-    /// 1M+: bright gold (MASSIVE CRIT), 10M+: pure white (transcendent).
+    /// D3 tier color by delta magnitude — no-repeat continuous warmth ramp.
+    /// 2026-05-05: User "1M+ gold güzel görünmüyor" — gold sadece 100-999'da
+    /// kalır, 1M+ tier'ları magenta → violet → deep purple → pure white şeklinde
+    /// ilerler. Crescendo etkisi: küçük taps cool/sade, büyük hits sıcak ve nadir.
     private func tierColor(_ amount: Int) -> Color {
         switch amount {
-        case ..<100:                  return .white
-        case 100..<1_000:             return Color(hex: "FCD34D")  // gold
-        case 1_000..<10_000:          return Color(hex: "F97316")  // orange
-        case 10_000..<100_000:        return Color(hex: "EF4444")  // red
-        case 100_000..<1_000_000:     return Color(hex: "EC4899")  // magenta
-        case 1_000_000..<10_000_000:  return Color(hex: "FCD34D")  // bright gold
-        default:                       return .white                // transcendent
+        case ..<100:                       return .white                            // normal
+        case 100..<1_000:                  return Color(hex: "2DD4A8")             // cyan (warming)
+        case 1_000..<10_000:               return Color(hex: "FBBF24")             // amber (focus heat)
+        case 10_000..<100_000:             return Color(hex: "F97316")             // orange (fury)
+        case 100_000..<1_000_000:          return Color(hex: "EF4444")             // red (massive)
+        case 1_000_000..<10_000_000:       return Color(hex: "EC4899")             // hot pink (legendary)
+        case 10_000_000..<100_000_000:     return Color(hex: "A78BFA")             // violet (mythic)
+        case 100_000_000..<1_000_000_000:  return Color(hex: "7C3AED")             // deep purple (godlike)
+        default:                            return .white                           // transcendent
         }
     }
 
-    /// Burst sayı formatı — pixel-art kısaltma (+13.2M), persistent counter ise full digits.
+    /// Burst sayı formatı — pixel-art kısaltma + "$" crypto/dollar suffix.
+    /// Persistent counter (LFAPlayView) ise full digit kalır.
     private func formatBurst(_ value: Int) -> String {
-        if value >= 1_000_000_000 { return String(format: "%.1fB", Double(value) / 1e9) }
-        if value >= 1_000_000     { return String(format: "%.1fM", Double(value) / 1e6) }
-        if value >= 1_000         { return String(format: "%.1fK", Double(value) / 1e3) }
-        return "\(value)"
+        let body: String
+        if value >= 1_000_000_000      { body = String(format: "%.1fB", Double(value) / 1e9) }
+        else if value >= 1_000_000     { body = String(format: "%.1fM", Double(value) / 1e6) }
+        else if value >= 1_000         { body = String(format: "%.1fK", Double(value) / 1e3) }
+        else                            { body = "\(value)" }
+        return body + "$"
     }
 }
 
