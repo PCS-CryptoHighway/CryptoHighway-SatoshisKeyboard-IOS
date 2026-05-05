@@ -1065,10 +1065,15 @@ struct LFAPlayView: View {
 
     /// 5Hz refresh — Timer.publish her 0.2s liveAPS'i günceller. No-op write
     /// guard ile @State willChange spam'i kesilir (idle'da 0 kalır).
+    ///
+    /// 2026-05-05 — Faz 3.3: AttributeGraph cycle isolation. Eski versiyon
+    /// `apsTaps.removeAll` her tick'te @State mutate ediyordu → body re-eval
+    /// → Timer.publish.autoconnect() yeni publisher → onReceive resubscribe
+    /// → cycle warning. Şimdi refresh sadece OKUR (lazy filter), liveAPS
+    /// değiştiyse yazar. apsTaps trim sadece insert anında (recordTap) yapılır.
     private func refreshAPS() {
         let cutoff = Date().addingTimeInterval(-1.0)
-        apsTaps.removeAll { $0 < cutoff }
-        let count = apsTaps.count
+        let count = apsTaps.lazy.filter { $0 > cutoff }.count
         if count != liveAPS { liveAPS = count }
     }
 

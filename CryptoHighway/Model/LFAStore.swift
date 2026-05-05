@@ -192,11 +192,14 @@ class LFAStore: ObservableObject {
     }
 
     /// Right button → Onegetsu (+10 combo).
-    /// Plan §60 PASS 18 — optimistic +10 (Normal/Dash pattern ile align).
-    /// Server'ın Omegatsu fazı authoritative response'u (+100 × streakMul)
-    /// stale guard 500ms window'da accept edilir (serverCombo > localCombo).
-    /// User feedback: "tek tap atıyorum az algılıyor gibi" → görsel feedback eksikti.
+    /// 2026-05-05 — Faz 3.2: pre-action phase consistency check.
+    /// Phase tam bitiyor sırada Onegetsu race'inde server "yasak" der reject eder;
+    /// optimistic +10 yazılmış olur. forceAcceptNextServer (Faz 2.3) sonra rollback
+    /// yapar AMA arada 200-500ms görsel yalan görünür. Burada local check ekleniyor:
+    /// isOmegatsuActive true ise Onegetsu HİÇ gönderilmez (UI'da rightButton zaten
+    /// disabled ama race-anında bu fonksiyon doğrudan çağrılabilir).
     func sendOnegetsu() {
+        guard !isOmegatsuActive else { return }
         rawCombo = "\(localCombo + 10)"
         sendRaw(.onegetsu)
     }
