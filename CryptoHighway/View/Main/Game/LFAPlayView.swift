@@ -157,6 +157,12 @@ struct LFAPlayView: View {
     /// ile soldan boşalan hairline strip.
     @State private var omegatsuStartedAt: Date? = nil
 
+    /// 2026-05-05 — Diablo 3-style combo display. Tier crossings'te brief
+    /// scale pop (1.0 → 1.18 → 1.0) trigger eder. Threshold geçişi büyük
+    /// dopamin kaynağı; kullanıcı milestone hissi alır.
+    @State private var comboTierPulse: CGFloat = 1.0
+    @State private var lastComboTier: ComboTier = .idle
+
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -317,6 +323,12 @@ struct LFAPlayView: View {
         }
         .onChange(of: lfaStore.isOmegatsuActive) { _, active in
             if !active { omegatsuStartedAt = nil }
+        }
+        // 2026-05-05 — D3-style combo tier crossing pulse. rawCombo değişimi
+        // her tier sınırını geçtiğinde scale pop tetikler.
+        .onChange(of: lfaStore.rawCombo) { _, newValue in
+            let v = Int(newValue) ?? 0
+            handleComboTierChange(newTier: ComboTier.forCombo(v))
         }
         .onChange(of: lfaStore.canUltimate) { _, can in
             // Plan §55 + §58 PASS 2 — Pulse magnitude 1.10 → 1.06, duration
@@ -500,49 +512,49 @@ struct LFAPlayView: View {
     /// shadow GPU compositor pass, main thread maliyet 0. iPhone Air 120fps.
     private var comboDisplay: some View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
-        let (textColor, glowColor, glowRadius) = comboTierStyle(comboValue)
+        let tier = ComboTier.forCombo(comboValue)
 
-        return VStack(spacing: normalizeHeight(8)) {
-            // 2026-05-05 — User: "comboyu kisaltma. Full goster." rawCombo → ham
-            // server-authoritative integer. minimumScaleFactor + lineLimit
-            // ile 10-digit numbers ekrana sığar (font autoshrink). monospaced
-            // HUD digit tween korunur.
-            Text(lfaStore.rawCombo)
-                .font(.system(size: normalize(72), weight: .black, design: .monospaced))
-                .foregroundStyle(textColor)
-                .lineLimit(1)
-                .minimumScaleFactor(0.35)
-                .allowsTightening(true)
-                .contentTransition(.numericText())
-                .shadow(color: glowColor, radius: glowRadius)
-                .animation(.easeInOut(duration: 0.4), value: glowRadius)
-                .padding(.horizontal, normalizeWidth(20))
+        return VStack(spacing: normalizeHeight(6)) {
+            // 2026-05-05 — Diablo 3-style damage display.
+            // Tier-based color + outline + glow halo + scale pop on threshold.
+            // Combo full digits (allowsTightening + minimumScaleFactor) korunur.
+            ZStack {
+                // Outline shadow stack — D3 readability pattern
+                Text(lfaStore.rawCombo)
+                    .font(.system(size: normalize(76), weight: .black, design: .monospaced))
+                    .foregroundStyle(.black.opacity(0.85))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.35)
+                    .allowsTightening(true)
+                    .padding(.horizontal, normalizeWidth(20))
+                    .offset(x: 1.5, y: 1.5)
 
-            Text(lfaStore.rawCombo == "0" ? "◇  TAP TO START  ◇" : "◇  COMBO  ◇")
+                // Main text with tier color + halo
+                Text(lfaStore.rawCombo)
+                    .font(.system(size: normalize(76), weight: .black, design: .monospaced))
+                    .foregroundStyle(tier.fillGradient)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.35)
+                    .allowsTightening(true)
+                    .contentTransition(.numericText())
+                    .shadow(color: tier.glow.opacity(0.85), radius: tier.glowRadius)
+                    .shadow(color: tier.glow.opacity(0.4), radius: tier.glowRadius * 2)
+                    .padding(.horizontal, normalizeWidth(20))
+            }
+            .scaleEffect(tier.scale * comboTierPulse)
+            .animation(.spring(response: 0.28, dampingFraction: 0.55), value: tier.scale)
+            .animation(.easeOut(duration: 0.18), value: comboTierPulse)
+            .animation(.easeInOut(duration: 0.4), value: tier.glowRadius)
+
+            // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern
+            Text(tier.label)
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .foregroundStyle(
-                    Color(hex: "2DD4A8")
-                        .opacity(lfaStore.rawCombo == "0" ? idleSubtitleBreath : 0.65)
-                )
-                .tracking(3)
-        }
-    }
-
-    /// Threshold-based combo tier styling.
-    /// - 0..<10:  default text + 0 glow (idle / low combo)
-    /// - 10..<100: subtle cyan glow (heating up)
-    /// - 100..<1000: amber text + amber glow (focus heat)
-    /// - 1000+: red text + red glow (primal — visceral)
-    private func comboTierStyle(_ value: Int) -> (Color, Color, CGFloat) {
-        switch value {
-        case 0..<10:
-            return (.colorTextDark, .clear, 0)
-        case 10..<100:
-            return (.colorTextDark, Color(hex: "2DD4A8").opacity(0.4), 6)
-        case 100..<1000:
-            return (Color(hex: "FBBF24"), Color(hex: "F59E0B").opacity(0.55), 10)
-        default: // 1000+
-            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.65), 14)
+                .foregroundStyle(tier.glow.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
+                .tracking(tier.tracking)
+                .contentTransition(.opacity)
+                .id(tier.rawValue)   // force fade on tier change
+                .transition(.opacity.combined(with: .scale(scale: 1.05)))
+                .animation(.easeInOut(duration: 0.3), value: tier)
         }
     }
 
@@ -1096,6 +1108,184 @@ struct LFAPlayView: View {
         } else {
             let p = coachActivePrompts.randomElement() ?? "keep asking."
             showCoachPrompt(p, intensity: .medium)
+        }
+    }
+
+    // MARK: - Combo Tier Crossing Pulse
+
+    /// 2026-05-05 — Diablo 3-style tier crossing pulse. Combo bir threshold
+    /// geçince (örn. 999 → 1000), comboTierPulse 1.0 → 1.18 → 1.0 spring
+    /// animasyonuyla pop yapar. iOS 120Hz GPU compositor pass; main thread 0.
+    /// Body içinde onChange handler bu fonksiyonu çağırır.
+    fileprivate func handleComboTierChange(newTier: ComboTier) {
+        guard newTier != lastComboTier else { return }
+        lastComboTier = newTier
+        // Rapid spring pop — milestone celebration
+        withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
+            comboTierPulse = 1.18
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+            withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
+                comboTierPulse = 1.0
+            }
+        }
+    }
+}
+
+// MARK: - ComboTier (D3-style ladder)
+
+/// Diablo 3 damage display'inden ilham alan tier ladder. Combo büyüdükçe
+/// renk/glow/scale ölçeği yükselir; her tier'ın kendi label'ı var (idle →
+/// COMBO → MASSIVE → LEGENDARY → PRIMAL → MYTHIC → GODLIKE → TRANSCENDENT
+/// → ABSOLUTE). Each tier crossing scale pulse trigger eder (handleComboTierChange).
+fileprivate enum ComboTier: Int, Equatable {
+    case idle           // 0
+    case spark          // 1-9
+    case combo          // 10-99
+    case high           // 100-999
+    case massive        // 1K-9.9K
+    case legendary      // 10K-99.9K
+    case primal         // 100K-999.9K
+    case mythic         // 1M-9.9M
+    case godlike        // 10M-99.9M
+    case transcendent   // 100M-999.9M
+    case absolute       // 1B+
+
+    static func forCombo(_ value: Int) -> ComboTier {
+        switch value {
+        case ..<1:           return .idle
+        case 1..<10:         return .spark
+        case 10..<100:       return .combo
+        case 100..<1_000:    return .high
+        case 1_000..<10_000: return .massive
+        case 10_000..<100_000:    return .legendary
+        case 100_000..<1_000_000: return .primal
+        case 1_000_000..<10_000_000:   return .mythic
+        case 10_000_000..<100_000_000: return .godlike
+        case 100_000_000..<1_000_000_000: return .transcendent
+        default:             return .absolute
+        }
+    }
+
+    var label: String {
+        switch self {
+        case .idle:         return "◇  TAP TO START  ◇"
+        case .spark:        return "◇  COMBO  ◇"
+        case .combo:        return "◇  COMBO  ◇"
+        case .high:         return "◇  HIGH COMBO  ◇"
+        case .massive:      return "◇  MASSIVE  ◇"
+        case .legendary:    return "◇  LEGENDARY  ◇"
+        case .primal:       return "◇  PRIMAL  ◇"
+        case .mythic:       return "◇  MYTHIC  ◇"
+        case .godlike:      return "◇  GODLIKE  ◇"
+        case .transcendent: return "✦  TRANSCENDENT  ✦"
+        case .absolute:     return "✦  ABSOLUTE  ✦"
+        }
+    }
+
+    /// Tier'ın signature glow color — text shadow'u + label fill bu rengi alır.
+    var glow: Color {
+        switch self {
+        case .idle:         return Color(hex: "94A3B8")      // slate
+        case .spark:        return Color(hex: "94A3B8")      // slate (light pulse)
+        case .combo:        return Color(hex: "2DD4A8")      // cyan (warming)
+        case .high:         return Color(hex: "FBBF24")      // amber (heat)
+        case .massive:      return Color(hex: "F97316")      // orange (fury)
+        case .legendary:    return Color(hex: "EF4444")      // red (intense)
+        case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
+        case .mythic:       return Color(hex: "A78BFA")      // violet (mythic)
+        case .godlike:      return Color(hex: "8B5CF6")      // deep purple
+        case .transcendent: return Color(hex: "FCD34D")      // gold shimmer
+        case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)
+        }
+    }
+
+    /// LinearGradient fill — tier'ın "presence"ini text fill'inde de hissettirir.
+    /// Idle ve düşük tier'larda flat color, yüksek tier'larda gradient.
+    var fillGradient: AnyShapeStyle {
+        switch self {
+        case .idle, .spark:
+            return AnyShapeStyle(Color(hex: "E2E8F0"))
+        case .combo:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "5EEAD4"), Color(hex: "2DD4A8")],
+                startPoint: .top, endPoint: .bottom))
+        case .high:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "FDE68A"), Color(hex: "F59E0B")],
+                startPoint: .top, endPoint: .bottom))
+        case .massive:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "FED7AA"), Color(hex: "EA580C")],
+                startPoint: .top, endPoint: .bottom))
+        case .legendary:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "FCA5A5"), Color(hex: "DC2626")],
+                startPoint: .top, endPoint: .bottom))
+        case .primal:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "F9A8D4"), Color(hex: "BE185D")],
+                startPoint: .top, endPoint: .bottom))
+        case .mythic:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "DDD6FE"), Color(hex: "7C3AED")],
+                startPoint: .top, endPoint: .bottom))
+        case .godlike:
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "C4B5FD"), Color(hex: "5B21B6")],
+                startPoint: .top, endPoint: .bottom))
+        case .transcendent:
+            // Gold shimmer — D3 set item kalitesi
+            return AnyShapeStyle(LinearGradient(
+                colors: [Color(hex: "FEF3C7"), Color(hex: "FBBF24"), Color(hex: "B45309")],
+                startPoint: .top, endPoint: .bottom))
+        case .absolute:
+            // Beyazdan altın'a — uppermost tier
+            return AnyShapeStyle(LinearGradient(
+                colors: [.white, Color(hex: "FCD34D"), Color(hex: "F59E0B")],
+                startPoint: .top, endPoint: .bottom))
+        }
+    }
+
+    /// Glow shadow radius — tier yükseldikçe halo büyür.
+    var glowRadius: CGFloat {
+        switch self {
+        case .idle:         return 0
+        case .spark:        return 2
+        case .combo:        return 6
+        case .high:         return 10
+        case .massive:      return 14
+        case .legendary:    return 18
+        case .primal:       return 22
+        case .mythic:       return 26
+        case .godlike:      return 30
+        case .transcendent: return 34
+        case .absolute:     return 40
+        }
+    }
+
+    /// Static base scale — yüksek tier'lar slightly büyük gösterilir.
+    var scale: CGFloat {
+        switch self {
+        case .idle, .spark, .combo, .high: return 1.0
+        case .massive:      return 1.02
+        case .legendary:    return 1.04
+        case .primal:       return 1.06
+        case .mythic:       return 1.08
+        case .godlike:      return 1.10
+        case .transcendent: return 1.12
+        case .absolute:     return 1.15
+        }
+    }
+
+    /// Label tracking (letter-spacing) — yüksek tier'larda daha geniş, premium.
+    var tracking: CGFloat {
+        switch self {
+        case .idle, .spark, .combo: return 3
+        case .high, .massive:       return 3.5
+        case .legendary, .primal:   return 4
+        case .mythic, .godlike:     return 4.5
+        case .transcendent, .absolute: return 5
         }
     }
 }
