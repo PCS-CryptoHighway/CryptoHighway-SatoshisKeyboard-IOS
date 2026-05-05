@@ -56,6 +56,15 @@ struct MultiTouchTapView: UIViewRepresentable {
 
         override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
             super.touchesBegan(touches, with: event)
+            // 2026-05-05 — Faz 2.4: 5+ parmak silently drop ediliyordu.
+            // Şimdi DEBUG'da log atılır, production'da etkisiz. Telemetri /
+            // diagnostic için audit trail.
+            #if DEBUG
+            if touches.count + touchStartLocations.count > maxTouches {
+                let dropped = (touches.count + touchStartLocations.count) - maxTouches
+                print("⚠️ MultiTouchTapView: \(dropped) finger(s) dropped (cap \(maxTouches))")
+            }
+            #endif
             for touch in touches {
                 if touchStartLocations.count >= maxTouches { break }
                 touchStartLocations[ObjectIdentifier(touch)] = touch.location(in: self)

@@ -48,6 +48,10 @@ class LFAStore: ObservableObject {
 
     // --- OPTIMISTIC TIMING (private, non-published) ---
     private var lastServerComboTime: Date = .distantPast
+    /// 2026-05-05 — Faz 2.3: server reject geldiğinde true, bir sonraki
+    /// state_update stale-guard'ı bypass eder. Onegetsu phase-boundary
+    /// race'inde optimistic +10 combo rollback'ini düzeltir.
+    private var forceAcceptNextServer: Bool = false
 
     // --- CHAIN STATE (1.9s windows for Ultimate → Omegatsu) ---
     @Published var canUltimate: Bool = false    // true after Normal/Dash
@@ -78,16 +82,27 @@ class LFAStore: ObservableObject {
 
                 let serverCombo = Int(state.rawCombo) ?? 0
 
-                // Sunucu değeri lokal combo'dan büyükse veya eşitse → kabul et (authoritative)
-                // Sunucu 0 gönderiyorsa → gerçek reset (decay veya overload)
-                // Sunucu değeri lokal combo'dan küçükse VE son 500ms içinde tıklama yapıldıysa → atla (gecikmeli mesaj)
+                // 2026-05-05 — Faz 2.2: stale-guard smoothing.
+                // Sunucu değeri lokal combo'dan büyükse veya eşitse → kabul et (authoritative).
+                // Sunucu 0 gönderiyorsa → gerçek reset (decay veya overload).
+                // Sunucu değeri lokal combo'dan küçük + son 750ms içinde tıklama yapıldıysa → atla
+                // (eski 500ms boundary'de rapid 4+ tap → 600ms idle → server overtake → display flicker).
+                // 750ms WAN jitter buffer'ı için yeterli; user-perceptible monotonicity korunur.
+                //
+                // Faz 2.3 partial: forceAcceptNextServer flag — reject geldiğinde set edilir,
+                // bir sonraki state_update isStale guard'ını bypass eder (optimistic +10/+30
+                // rollback otomatik gerçekleşir).
                 let timeSinceLastServer = Date().timeIntervalSince(self.lastServerComboTime)
-                let isStale = serverCombo < self.localCombo && serverCombo > 0 && timeSinceLastServer < 0.5
+                let isStale = serverCombo < self.localCombo && serverCombo > 0 && timeSinceLastServer < 0.75
+                let shouldForce = self.forceAcceptNextServer
 
                 // Server-authoritative alanları sadece değişmişse yaz (no-op willChange'leri keser).
-                if !isStale && state.rawCombo != self.rawCombo {
+                if (shouldForce || !isStale) && state.rawCombo != self.rawCombo {
                     self.rawCombo = state.rawCombo
                     self.lastServerComboTime = Date()
+                    if shouldForce {
+                        self.forceAcceptNextServer = false
+                    }
                 }
 
                 if state.rawScore != self.rawScore { self.rawScore = state.rawScore }
@@ -113,7 +128,15 @@ class LFAStore: ObservableObject {
 
         RealTimeCenter.shared.service.lfaActionRejections
             .receive(on: DispatchQueue.main)
-            .sink { rejection in
+            .sink { [weak self] rejection in
+                // 2026-05-05 — Faz 2.3: server reject geldiğinde optimistic
+                // local combo (sendOnegetsu/recordOmegatsuTap +10, recordOmegatsuSwipe
+                // +30) artık ekrana yazılmış olabilir. forceAcceptNextServer
+                // flag'i bir sonraki state_update'i stale-guard'sız geçirir →
+                // server-truth combo otomatik yerleşir; kullanıcı yalan
+                // sayı görmez.
+                self?.forceAcceptNextServer = true
+
                 NotificationCenter.default.post(
                     name: .showInAppToast,
                     object: nil,
