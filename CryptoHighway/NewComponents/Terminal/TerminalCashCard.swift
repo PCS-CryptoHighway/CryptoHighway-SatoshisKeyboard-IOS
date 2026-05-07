@@ -141,10 +141,8 @@ struct TerminalCashCard: View {
         }
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
-        .background(
-            RoundedRectangle(cornerRadius: 12)
-                .fill(.colorBlack.opacity(0.2))
-        )
+        // 2026-05-07 — Liquid Glass.
+        .liquidGlassCard(cornerRadius: 12)
         .overlay(alignment: .top) {
             Button(action: {
                 hapticFeedback()

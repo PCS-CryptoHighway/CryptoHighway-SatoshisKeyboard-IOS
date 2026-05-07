@@ -63,19 +63,21 @@ struct CustomRoundedTextField: View {
         .padding(.vertical, normalizeHeight(2))
         .padding(.horizontal, normalizeWidth(8))
         .frame(width: normalizeWidth(width), height: normalizeHeight(height))
-        .background(
-            // Frame-mog: focus-aware stroke. Idle muted hairline, focused
-            // cyan accent (1pt). 0.18s easeInOut geçişi.
-            RoundedRectangle(cornerRadius: normalize(4))
-                .foregroundStyle(.colorSurfaceDark4)
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(4))
-                        .strokeBorder(
-                            isFocused
-                                ? Color(hex: "2DD4A8").opacity(0.55)
-                                : .colorTextDark.opacity(0.10),
-                            lineWidth: isFocused ? 1 : 0.5
-                        )
+        // 2026-05-07 — Liquid Glass: solid colorSurfaceDark4 → ultraThinMaterial
+        // (continuous corner). Focus-aware stroke aşağıdaki overlay'da, glass
+        // dilinin üstünde animatif geçiş yapar.
+        .liquidGlassCard(
+            cornerRadius: normalize(4),
+            rimOpacity: 0,  // focus stroke aşağıda
+            showHighlight: false  // textfield için top highlight gereksiz
+        )
+        .overlay(
+            RoundedRectangle(cornerRadius: normalize(4), style: .continuous)
+                .strokeBorder(
+                    isFocused
+                        ? Color(hex: "2DD4A8").opacity(0.55)
+                        : .colorTextDark.opacity(0.10),
+                    lineWidth: isFocused ? 1 : 0.5
                 )
                 .animation(.easeInOut(duration: 0.18), value: isFocused)
         )

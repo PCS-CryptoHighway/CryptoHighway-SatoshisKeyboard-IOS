@@ -87,10 +87,7 @@ struct ProCoinCard: View {
                 Spacer()
             }
             .padding(normalizeWidth(12))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(.colorBlack.opacity(0.2))
-            )
+            .liquidGlassCard(cornerRadius: normalize(12))
         }
         .buttonStyle(LFAPressStyle())
     }

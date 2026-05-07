@@ -40,25 +40,30 @@ struct ReaderLoadingView: View {
             }
             .padding(.horizontal, normalizeWidth(32))
             .padding(.vertical, normalizeHeight(24))
-            .background(
-                RoundedRectangle(cornerRadius: normalize(20))
-                    .fill(Color(hex: "0A1128").opacity(0.92))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(20))
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color(hex: "2DD4A8").opacity(0.4),
-                                        Color(hex: "60A5FA").opacity(0.25),
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.2
-                            )
-                    )
-                    .shadow(color: Color(hex: "2DD4A8").opacity(0.2), radius: 24)
+            // 2026-05-07 — Liquid Glass: solid 0A1128.opacity(0.92) →
+            // ultraThinMaterial + cyan tint. Cyan/blue gradient stroke
+            // korundu (brand kimliği).
+            .liquidGlassCard(
+                cornerRadius: normalize(20),
+                tint: Color(hex: "0A1128"),
+                tintOpacity: 0.55,
+                rimOpacity: 0  // gradient stroke aşağıda — rim YOK
             )
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [
+                                Color(hex: "2DD4A8").opacity(0.4),
+                                Color(hex: "60A5FA").opacity(0.25),
+                            ],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        ),
+                        lineWidth: 1.2
+                    )
+            )
+            .shadow(color: Color(hex: "2DD4A8").opacity(0.2), radius: 24)
         }
         .transition(.opacity)
     }

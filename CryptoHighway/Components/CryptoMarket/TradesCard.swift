@@ -163,11 +163,8 @@ struct TradesCard: View {
         }
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(12))
-        .background(
-            RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
-                Color(hex: "020E14")
-            )
-        )
+        // 2026-05-07 — Liquid Glass.
+        .liquidGlassCard(cornerRadius: normalize(16))
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
     }
