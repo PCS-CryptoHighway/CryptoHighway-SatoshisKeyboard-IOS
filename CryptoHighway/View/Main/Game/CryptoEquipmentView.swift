@@ -224,14 +224,21 @@ struct CryptoEquipmentView: View {
     // MARK: - Picker Sheet
 
     private var itemPickerSheet: some View {
-        VStack(spacing: 0) {
+        // Sadece SEÇİLİ slot'a takılı item gizlenir; başka slot'lardaki
+        // equipped item'ler picker'da kalır (swap akışı için zorunlu).
+        // User raporu: "inventorymde daha iyi klavyeler var, listede
+        // gözükmüyorlar" — eski global filter (tüm slot'lar) çok agresifti.
+        let currentSlotItemId = selectedSlot.flatMap { lfaVM.cryptoEquippedItem(forSlot: $0)?.id }
+        let pickerItems = lfaVM.cryptoAvailableItems.filter { $0.id != currentSlotItemId }
+
+        return VStack(spacing: 0) {
             Text("Equip to Slot \(selectedSlot ?? 1)")
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
-            if lfaVM.cryptoAvailableItems.isEmpty {
+            if pickerItems.isEmpty {
                 Spacer()
                 Text("No items available")
                     .font(.inter(normalize(14), weight: .medium))
@@ -240,7 +247,7 @@ struct CryptoEquipmentView: View {
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(lfaVM.cryptoAvailableItems) { item in
+                        ForEach(pickerItems) { item in
                             Button {
                                 guard let slot = selectedSlot else { return }
                                 lfaVM.equipCryptoItem(userItemId: item.id, slot: slot) {

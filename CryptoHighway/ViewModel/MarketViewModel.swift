@@ -28,15 +28,15 @@ final class MarketViewModel: ObservableObject {
     private var symbol: String = "BTC"
     private var interval: String = "1D"
     private var isStarted = false
+    /// 2026-05-07 — KRİTİK BUG FIX: önceden tek `cancellables` seti vardı;
+    /// `stop()` `removeAll()` ile listener'ları (WS + PriceStore) da
+    /// siliyordu. Singleton MarketViewModel ikinci kez init olmadığı için
+    /// view geri açıldığında fiyat tazelenmiyordu. İki set ayrımı:
+    ///   • `listenerCancellables` — init'te kurulan WS + PriceStore subscription'ları, ÖMÜR BOYU.
+    ///   • `cancellables` — start()'taki HTTP fetch ve transient request'ler; stop() temizler.
     private var cancellables = Set<AnyCancellable>()
+    private var listenerCancellables = Set<AnyCancellable>()
 
-    /// 2026-05-03 — KRİTİK BUG FIX: önceden iki init vardı, default `init()`
-    /// SADECE listenToLivePrices çağırıyordu, listenToPriceStore ÇAĞRILMIYORDU.
-    /// AppCoordinator `MarketViewModel()` default init kullandığı için PriceStore
-    /// observer hiç kurulmuyordu → backend fiyat publishi PriceStore'a inse
-    /// bile chart/lastPrice GÜNCELLENMİYORDU. Tek init'e merge edildi:
-    /// hem WS direkt observer'ı (listenToLivePrices) hem PriceStore observer'ı
-    /// (listenToPriceStore) her instance'da çağrılır.
     init() {
         listenToLivePrices()
         listenToPriceStore()
@@ -58,7 +58,7 @@ final class MarketViewModel: ObservableObject {
                 self.lastPrice = price
                 self.applyTickToCandles(price: price)
             }
-            .store(in: &cancellables)
+            .store(in: &listenerCancellables)
     }
 
     /// WebSocket'ten gelen canlı fiyat güncellemelerini dinle.
@@ -78,7 +78,7 @@ final class MarketViewModel: ObservableObject {
                 self.lastPrice = price
                 self.applyTickToCandles(price: price)
             }
-            .store(in: &cancellables)
+            .store(in: &listenerCancellables)
     }
 
     /// 2026-05-03 — Boundary-aware tick uygula.

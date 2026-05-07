@@ -125,14 +125,22 @@ struct LFAItemEquipSection: View {
     // MARK: - Picker Sheet
 
     private var itemPickerSheet: some View {
-        VStack(spacing: 0) {
+        // Slot-spesifik filter — sadece SEÇİLİ slot'taki item gizlenir;
+        // başka slot'lardaki equipped item'ler swap için picker'da kalır.
+        // Eski global filter (tüm equipped) inventory'deki item'leri
+        // tamamen gizliyordu — user raporu: "daha iyi item'lerim var ama
+        // listede gözükmüyor".
+        let currentSlotItemId = selectedSlot.flatMap { lfaVM.equippedItem(forSlot: $0)?.id }
+        let pickerItems = lfaVM.availableItems.filter { $0.id != currentSlotItemId }
+
+        return VStack(spacing: 0) {
             Text("Equip to Slot \(selectedSlot ?? 1)")
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
                 .padding(.bottom, normalizeHeight(12))
 
-            if lfaVM.availableItems.isEmpty {
+            if pickerItems.isEmpty {
                 Spacer()
                 Text("No items available")
                     .font(.inter(normalize(14), weight: .medium))
@@ -141,7 +149,7 @@ struct LFAItemEquipSection: View {
             } else {
                 ScrollView(showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
-                        ForEach(lfaVM.availableItems) { item in
+                        ForEach(pickerItems) { item in
                             Button {
                                 guard let slot = selectedSlot else { return }
                                 lfaVM.equipItem(userItemId: item.id, slot: slot) {

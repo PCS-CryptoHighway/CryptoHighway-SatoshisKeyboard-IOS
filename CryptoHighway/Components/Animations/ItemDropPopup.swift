@@ -29,15 +29,22 @@ struct ItemDropPopup: View {
     @State private var textOpacity: Double = 0
     @State private var glowOpacity: Double = 0
 
+    // Frame-mogging entry choreography (refined card only). One-shot,
+    // layered on the existing scale + glow + text reveal.
+    @State private var strokeTrim: CGFloat = 0
+    @State private var topStripScaleX: CGFloat = 0
+    @State private var cornerGemOpacity: Double = 0
+
     var body: some View {
         ZStack {
-            // Backdrop — dim only for non-basic
+            // Backdrop — dim only for non-basic. Tap-to-dismiss KALDIRILDI
+            // (user: "tıklama alanına erişim asla kapanmamalı"). Drop window
+            // 2.8-5.5s; backdrop tap'leri yutuyordu → user yeni chain
+            // başlatamıyordu. Görsel dim korundu, auto-dismiss zaten var.
             if dropType != .basic {
                 Color.black.opacity(overlayOpacity)
                     .ignoresSafeArea()
-                    .onTapGesture {
-                        dismissNow()
-                    }
+                    .allowsHitTesting(false)
             }
 
             switch dropType {
@@ -150,6 +157,19 @@ struct ItemDropPopup: View {
             }
 
             VStack(spacing: normalizeHeight(18)) {
+                // Frame-mog top hairline — center-out scan-sweep.
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [accent.opacity(0.0), accent, accent.opacity(0.0)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(height: 1.5)
+                    .frame(maxWidth: normalizeWidth(120))
+                    .scaleEffect(x: topStripScaleX, y: 1, anchor: .center)
+
                 // Tier label hairline indicator (üst, küçük, refined)
                 HStack(spacing: normalizeWidth(6)) {
                     Circle()
@@ -187,8 +207,27 @@ struct ItemDropPopup: View {
                 RoundedRectangle(cornerRadius: normalize(20))
                     .fill(Color(hex: "0A1128"))
                     .overlay(
+                        // Frame-mog: tier-color vertical gradient stroke,
+                        // saat yönünde çizilir. Eski düz hairline opacity
+                        // 0.18 yerine gradient kendi falloff'unu yapar.
                         RoundedRectangle(cornerRadius: normalize(20))
-                            .strokeBorder(accent.opacity(0.18), lineWidth: 0.5)
+                            .trim(from: 0, to: strokeTrim)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        accent.opacity(0.55),
+                                        accent.opacity(0.10)
+                                    ],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                ),
+                                lineWidth: 0.7
+                            )
+                    )
+                    .overlay(
+                        // Corner gem signature — Paragon/Ancient/Primal'da
+                        // görünür (gemTargetOpacity > 0). Normal sade kalır.
+                        cornerGems(accent: accent)
                     )
                     // Shadow blur radius 30→12 ve 12→4 — eski values
                     // off-screen GPU compositor pass yüksekti, 120fps bütçe
@@ -197,6 +236,31 @@ struct ItemDropPopup: View {
             )
             .frame(maxWidth: normalizeWidth(260))
         }
+    }
+
+    /// 4 corner diamond gems — fade in last as a ceremonial stamp.
+    /// Static after appear; opacity controlled by `cornerGemOpacity`
+    /// which animateRefined sets per-tier (Normal: 0, Paragon: 0.85,
+    /// Ancient: 0.90, Primal: 0.95).
+    private func cornerGems(accent: Color) -> some View {
+        let gem: CGFloat = normalize(5)
+        let inset: CGFloat = normalize(7)
+        return VStack {
+            HStack {
+                FrameMogCornerGem(color: accent, size: gem)
+                Spacer()
+                FrameMogCornerGem(color: accent, size: gem)
+            }
+            Spacer()
+            HStack {
+                FrameMogCornerGem(color: accent, size: gem)
+                Spacer()
+                FrameMogCornerGem(color: accent, size: gem)
+            }
+        }
+        .padding(inset)
+        .opacity(cornerGemOpacity)
+        .allowsHitTesting(false)
     }
 
     // MARK: - Animation orchestrator
@@ -216,15 +280,15 @@ struct ItemDropPopup: View {
 
         case .normal:
             SFXManager.shared.play(.success, haptic: .successPop)
-            animateRefined(overlay: 0.45, autoDismiss: 2.8)
+            animateRefined(overlay: 0.45, autoDismiss: 2.8, gemTargetOpacity: 0)
 
         case .paragon:
             SFXManager.shared.play(.success, haptic: .successPop)
-            animateRefined(overlay: 0.55, autoDismiss: 3.4)
+            animateRefined(overlay: 0.55, autoDismiss: 3.4, gemTargetOpacity: 0.85)
 
         case .ancient:
             SFXManager.shared.play(.rare, haptic: .heavy)
-            animateRefined(overlay: 0.68, autoDismiss: 4.0)
+            animateRefined(overlay: 0.68, autoDismiss: 4.0, gemTargetOpacity: 0.90)
             // Single heavy follow-up after reveal — no spam
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 SFXManager.shared.haptic(.successPop)
@@ -232,7 +296,7 @@ struct ItemDropPopup: View {
 
         case .primalAncient:
             SFXManager.shared.play(.rare, haptic: .heavy)
-            animateRefined(overlay: 0.78, autoDismiss: 5.5)
+            animateRefined(overlay: 0.78, autoDismiss: 5.5, gemTargetOpacity: 0.95)
             // 3-stage refined haptic ladder (no 15x spam)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.7) {
                 SFXManager.shared.haptic(.heavy)
@@ -243,10 +307,29 @@ struct ItemDropPopup: View {
         }
     }
 
-    /// Common timing for non-basic tiers — backdrop fade, item bring-in, glow pulse, text reveal.
-    private func animateRefined(overlay: Double, autoDismiss: TimeInterval) {
+    /// Common timing for non-basic tiers — backdrop fade, item bring-in,
+    /// glow pulse, text reveal, plus frame-mog stages (top hairline scan,
+    /// stroke draw-in, corner gem signature). One-shot, no repeatForever.
+    private func animateRefined(
+        overlay: Double,
+        autoDismiss: TimeInterval,
+        gemTargetOpacity: Double
+    ) {
+        // Reset frame-mog state (in case popup re-shows mid-session)
+        strokeTrim = 0
+        topStripScaleX = 0
+        cornerGemOpacity = 0
+
         withAnimation(.easeIn(duration: 0.28)) {
             overlayOpacity = overlay
+        }
+        // T+0.05: top hairline scan-sweep
+        withAnimation(.easeOut(duration: 0.45).delay(0.05)) {
+            topStripScaleX = 1
+        }
+        // T+0.10: outer stroke draws clockwise
+        withAnimation(.easeOut(duration: 0.85).delay(0.10)) {
+            strokeTrim = 1
         }
         withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.18)) {
             itemScale = 1.0
@@ -257,6 +340,12 @@ struct ItemDropPopup: View {
         }
         withAnimation(.easeOut(duration: 0.35).delay(0.55)) {
             textOpacity = 1.0
+        }
+        // T+1.10: corner gems land last (Paragon+ only)
+        if gemTargetOpacity > 0 {
+            withAnimation(.easeOut(duration: 0.35).delay(1.10)) {
+                cornerGemOpacity = gemTargetOpacity
+            }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + autoDismiss) {
             dismissNow()

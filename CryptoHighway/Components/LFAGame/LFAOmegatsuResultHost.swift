@@ -22,6 +22,7 @@ struct LFAOmegatsuResultHost: View {
     @EnvironmentObject var lfaStore: LFAStore
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
 
     @State private var showOmegatsuResult: Bool = false
     @State private var showItemDrop: Bool = false
@@ -48,6 +49,16 @@ struct LFAOmegatsuResultHost: View {
     @State private var tryAgainHeroScale: CGFloat = 0.6
     @State private var tryAgainHeroOpacity: Double = 0
     @State private var tryAgainCounterReveal: Bool = false
+
+    // Frame-mogging entry choreography. Hepsi one-shot — sustained motion
+    // YOK (Plan §58 dersi). Stroke saat yönünde top-center'dan çizilir,
+    // top hairline merkez-dışa açılır, corner gem'ler en son düşer
+    // (signature). Score/APS sayılar sayma efektiyle doldurulur.
+    @State private var strokeTrim: CGFloat = 0
+    @State private var topStripScaleX: CGFloat = 0
+    @State private var cornerGemOpacity: Double = 0
+    @State private var scoreDisplay: Double = 0
+    @State private var apsDisplay: Double = 0
 
     /// 10 motivational messages — sequential rotation. User brand metnindeki
     /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
@@ -136,7 +147,7 @@ struct LFAOmegatsuResultHost: View {
             // Plan §42 — Try Again animation zinciri pop-up entry ile.
             // Hero bouncy spring overshoot + counter reveal flicker + glow
             // pulse sustained inhale/exhale. Chain ring infinite rotation.
-            startTryAgainAnimations()
+            startTryAgainAnimations(result)
 
             // Plan §29.2 first-streak celebration trigger: only fires when
             // the player's currentStreak == 1 AND we haven't celebrated
@@ -177,8 +188,14 @@ struct LFAOmegatsuResultHost: View {
                     showOmegatsuResult = false
                 }
                 lfaStore.omegatsuResult = nil
-                userVM.getUserWallet(forceRefresh: true)
+                // Drop'un terminal'de Owned olarak görünmesi + GOLD karşılığı
+                // satılabilmesi için inventory + pair cache'i tazele.
+                // refreshAfterAction wallet + userItems + global notification
+                // yapıyor; marketplaceVM.getPairs sunucu tarafında drop için
+                // yeni auto-create edilen TradePair'i çekiyor.
+                userVM.refreshAfterAction()
                 signalVM.fetchSignalProgress()
+                marketplaceVM.getPairs()
 
                 if let drop = result.drop {
                     let tier = TierDisplayInfo.from(internalLevel: drop.level).tier
@@ -203,9 +220,12 @@ struct LFAOmegatsuResultHost: View {
 
     private func omegatsuResultOverlay(_ result: LFAOmegatsuResult) -> some View {
         let tierAccent = tierColor(result.dropTier)
+        let intensity = frameIntensity(result.dropTier)
 
         return VStack(spacing: 0) {
-            // MARK: Tier indicator strip — single hairline at top
+            // MARK: Tier indicator strip — single hairline at top.
+            // Frame-mog: scan-sweep entry (scaleX 0→1 from center). One-shot,
+            // 0.55s easeOut at T+0.05. Static after.
             Rectangle()
                 .fill(
                     LinearGradient(
@@ -216,6 +236,7 @@ struct LFAOmegatsuResultHost: View {
                 )
                 .frame(height: 1.5)
                 .frame(maxWidth: normalizeWidth(180))
+                .scaleEffect(x: topStripScaleX, y: 1, anchor: .center)
 
             VStack(spacing: normalizeHeight(20)) {
                 // MARK: Tier label + chain # (compact header)
@@ -280,19 +301,42 @@ struct LFAOmegatsuResultHost: View {
                     .transition(.scale.combined(with: .opacity))
                 }
 
-                // MARK: Stats row — monospaced, generous spacing
+                // MARK: Stats row — monospaced, generous spacing.
+                // SCORE & PEAK APS are driven by Animatable count-up (0→final
+                // over 0.7s easeOut at T+0.35). STREAK is a day count, not a
+                // running tally — count-up metaphor would read as life rolling
+                // away, so it stays static. If a backend value can't be parsed
+                // numerically we fall back to verbatim string (no animation).
                 HStack(spacing: 0) {
-                    statColumn(
-                        label: "SCORE",
-                        value: result.displayScore,
-                        accent: .colorTextDark
-                    )
+                    if parsedStatNumber(result.displayScore) != nil {
+                        animatedStatColumn(
+                            label: "SCORE",
+                            value: scoreDisplay,
+                            formatter: formatScoreNumber,
+                            accent: .colorTextDark
+                        )
+                    } else {
+                        statColumn(
+                            label: "SCORE",
+                            value: result.displayScore,
+                            accent: .colorTextDark
+                        )
+                    }
                     statDivider
-                    statColumn(
-                        label: "PEAK APS",
-                        value: result.peakAPS,
-                        accent: Color(hex: "F97316")
-                    )
+                    if parsedStatNumber(result.peakAPS) != nil {
+                        animatedStatColumn(
+                            label: "PEAK APS",
+                            value: apsDisplay,
+                            formatter: formatAPSNumber,
+                            accent: Color(hex: "F97316")
+                        )
+                    } else {
+                        statColumn(
+                            label: "PEAK APS",
+                            value: result.peakAPS,
+                            accent: Color(hex: "F97316")
+                        )
+                    }
                     if let streak = result.currentStreak, streak > 0 {
                         statDivider
                         statColumn(
@@ -329,16 +373,16 @@ struct LFAOmegatsuResultHost: View {
                     )
                 }
 
-                // MARK: Item drop card — hairline accent, compact
+                // MARK: Item drop card — hairline accent, compact.
+                // Accent strip moved from inside the HStack to a background
+                // `.overlay(alignment: .leading)` so the HStack snaps to its
+                // natural intrinsic height. The previous `.frame(maxHeight:
+                // .infinity)` on a sibling Rectangle was propagating up and
+                // ballooning the card vertically (visible as a tall empty
+                // rounded area behind the drop in screenshots).
                 if let drop = result.drop {
                     let itemTier = TierDisplayInfo.from(internalLevel: drop.level).tier
                     HStack(spacing: normalizeWidth(12)) {
-                        // Sol accent strip
-                        Rectangle()
-                            .fill(itemTier.nameColor)
-                            .frame(width: 2)
-                            .frame(maxHeight: .infinity)
-
                         TierFrameView(tier: itemTier, size: .small) {
                             AsyncImage(url: URL(string: drop.imageUrl)) { image in
                                 image.resizable().scaledToFit()
@@ -361,15 +405,22 @@ struct LFAOmegatsuResultHost: View {
                         Spacer(minLength: 0)
                     }
                     .padding(.vertical, normalizeHeight(10))
+                    .padding(.leading, normalizeWidth(14))
                     .padding(.trailing, normalizeWidth(14))
                     .frame(maxWidth: .infinity)
                     .background(
                         RoundedRectangle(cornerRadius: normalize(10))
                             .fill(Color.white.opacity(0.02))
+                            .overlay(alignment: .leading) {
+                                Rectangle()
+                                    .fill(itemTier.nameColor)
+                                    .frame(width: 2)
+                            }
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(10))
                                     .strokeBorder(itemTier.nameColor.opacity(0.18), lineWidth: 0.5)
                             )
+                            .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
                     )
                     .padding(.horizontal, normalizeWidth(16))
                 }
@@ -391,13 +442,68 @@ struct LFAOmegatsuResultHost: View {
             RoundedRectangle(cornerRadius: normalize(18))
                 .fill(Color(hex: "0A1128"))
                 .overlay(
+                    // Frame-mog: tier-color vertical gradient stroke that
+                    // draws itself in clockwise from the top-left corner
+                    // over 1s. `lineWidth: 0.7` is a hair thicker than the
+                    // previous 0.5 — the gradient handles falloff so flat
+                    // opacity restraint is no longer needed.
                     RoundedRectangle(cornerRadius: normalize(18))
-                        .strokeBorder(tierAccent.opacity(0.15), lineWidth: 0.5)
+                        .trim(from: 0, to: strokeTrim)
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    tierAccent.opacity(intensity.strokeTop),
+                                    tierAccent.opacity(0.08)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 0.7
+                        )
+                )
+                .overlay(
+                    cornerGems(accent: tierAccent, show: intensity.showsGems)
                 )
                 .shadow(color: tierAccent.opacity(0.18), radius: 40, y: 8)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
         .padding(.horizontal, normalizeWidth(28))
+        // User: "tıklama alanına erişim asla kapanmamalı". Modal 320pt
+        // ekran ortasında 3.2s görünür; bu süre içinde altındaki LFA
+        // tap zone'a tap'ler kart tarafından yutuluyordu. Tüm modal
+        // pass-through; auto-dismiss zaten var, manuel dismiss kaybı
+        // kabul (tap erişimi > manuel dismiss).
+        .allowsHitTesting(false)
+    }
+
+    /// Outer-card corner signature — 4 small diamond gems, 7pt inset from
+    /// each corner, fades in last (T+1.10) as a ceremonial stamp. Only
+    /// renders for Paragon/Ancient/Primal (TierFrameView'ın gem dilini
+    /// birebir takip — sade tier'lar restraint). Static after appear.
+    @ViewBuilder
+    private func cornerGems(accent: Color, show: Bool) -> some View {
+        if show {
+            let gem: CGFloat = normalize(5)
+            let inset: CGFloat = normalize(7)
+            ZStack {
+                VStack {
+                    HStack {
+                        FrameMogCornerGem(color: accent, size: gem)
+                        Spacer()
+                        FrameMogCornerGem(color: accent, size: gem)
+                    }
+                    Spacer()
+                    HStack {
+                        FrameMogCornerGem(color: accent, size: gem)
+                        Spacer()
+                        FrameMogCornerGem(color: accent, size: gem)
+                    }
+                }
+                .padding(inset)
+            }
+            .opacity(cornerGemOpacity)
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: - Plan §58 — Try Again Band (sadeleştirilmiş, pixel-art space-age)
@@ -494,6 +600,30 @@ struct LFAOmegatsuResultHost: View {
             .frame(width: 0.5, height: normalize(28))
     }
 
+    /// Stat column with continuous count-up. Driven by an Animatable
+    /// `CountingText` so the displayed number interpolates frame-by-frame
+    /// during the entry animation, not just at start/end.
+    private func animatedStatColumn(
+        label: String,
+        value: Double,
+        formatter: @escaping (Double) -> String,
+        accent: Color
+    ) -> some View {
+        VStack(spacing: 4) {
+            Text(label)
+                .font(.inter(normalize(9), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .tracking(1.5)
+            CountingText(
+                value: value,
+                formatter: formatter,
+                font: .system(size: normalize(20), weight: .black, design: .monospaced),
+                color: accent
+            )
+        }
+        .frame(maxWidth: .infinity)
+    }
+
     // MARK: - Helpers
 
     /// Daily streak P1X bonus için kompakt format (1.5K, 12K, 1.2M).
@@ -516,6 +646,47 @@ struct LFAOmegatsuResultHost: View {
         case "Basic":   return Color(hex: "64748B")  // muted slate
         default:        return Color(hex: "8B5CF6")  // purple fallback
         }
+    }
+
+    /// Frame-mogging tier intensity. Stroke gradient top opacity + corner
+    /// gem opacity scale with rarity. Bottom-of-stroke opacity stays 0.08
+    /// across all tiers — restraint anchor. Normal/Basic get NO corner
+    /// gems (showsGems=false) — TierFrameView dilini birebir takip ediyoruz.
+    private func frameIntensity(_ tier: String) -> (strokeTop: Double, gemOpacity: Double, showsGems: Bool) {
+        switch tier {
+        case "Primal":  return (0.70, 0.95, true)
+        case "Ancient": return (0.60, 0.90, true)
+        case "Paragon": return (0.55, 0.85, true)
+        case "Normal":  return (0.40, 0.0, false)
+        case "Basic":   return (0.30, 0.0, false)
+        default:        return (0.40, 0.0, false)
+        }
+    }
+
+    /// Parses a backend-formatted stat string ("1,234", "13", "42.5") into a
+    /// Double. Returns nil if the result has no digits — caller falls back
+    /// to verbatim string display in that case.
+    private func parsedStatNumber(_ s: String) -> Double? {
+        let cleaned = s.filter { $0.isNumber || $0 == "." }
+        guard !cleaned.isEmpty else { return nil }
+        return Double(cleaned)
+    }
+
+    /// SCORE format — thousand separator, no decimals. Locale fixed to
+    /// en_US_POSIX so the comma separator is consistent regardless of
+    /// device locale (rest of the modal copy is English).
+    private func formatScoreNumber(_ v: Double) -> String {
+        let n = Int(v.rounded())
+        let nf = NumberFormatter()
+        nf.numberStyle = .decimal
+        nf.locale = Locale(identifier: "en_US_POSIX")
+        return nf.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
+    /// PEAK APS format — plain integer. Backend sends small values (single
+    /// or double digit), no grouping needed.
+    private func formatAPSNumber(_ v: Double) -> String {
+        return "\(Int(v.rounded()))"
     }
 
     // MARK: - Plan §41 — Tier-Specific Celebration
@@ -598,20 +769,56 @@ struct LFAOmegatsuResultHost: View {
     /// Plan §58 — Sade rewrite: sustained pulse + chain ring rotation
     /// kaldırıldı. Sadece hero bouncy spring + counter reveal flicker.
     /// 120fps korumalı (sustained `repeatForever` animation kalmadı).
-    private func startTryAgainAnimations() {
+    ///
+    /// Frame-mogging extend: top hairline scan-sweep, outer stroke draw-in,
+    /// score/APS count-up, corner gem signature. Hepsi one-shot, delay
+    /// chain'i pop-up'ın spring entry'sinin üstüne katmanlanır.
+    private func startTryAgainAnimations(_ result: LFAOmegatsuResult) {
         // Reset (önceki pop-up state'i taşmasın)
         tryAgainHeroScale = 0.6
         tryAgainHeroOpacity = 0
         tryAgainCounterReveal = false
+        strokeTrim = 0
+        topStripScaleX = 0
+        cornerGemOpacity = 0
+        scoreDisplay = 0
+        apsDisplay = 0
 
-        // Stage 1 (T+0.30): Hero bouncy spring entry — overshoot
+        // T+0.05: top hairline scaleX 0→1 (merkez-dışa)
+        withAnimation(.easeOut(duration: 0.55).delay(0.05)) {
+            topStripScaleX = 1
+        }
+        // T+0.10: outer stroke trim 0→1 (saat yönünde top-center'dan)
+        withAnimation(.easeOut(duration: 1.0).delay(0.10)) {
+            strokeTrim = 1
+        }
+        // T+0.30: Hero bouncy spring entry — overshoot
         withAnimation(.spring(response: 0.42, dampingFraction: 0.55).delay(0.30)) {
             tryAgainHeroScale = 1.0
             tryAgainHeroOpacity = 1.0
         }
-        // Stage 2 (T+0.55): Counter +1 reveal flicker
+        // T+0.35: SCORE / PEAK APS count-up — Animatable Double interpolasyonu
+        let scoreFinal = parsedStatNumber(result.displayScore) ?? 0
+        let apsFinal = parsedStatNumber(result.peakAPS) ?? 0
+        withAnimation(.easeOut(duration: 0.7).delay(0.35)) {
+            scoreDisplay = scoreFinal
+            apsDisplay = apsFinal
+        }
+        // T+0.55: chain #N counter reveal flicker
         withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.55)) {
             tryAgainCounterReveal = true
         }
+        // T+1.10: corner gem signature lands last (Paragon+ only)
+        let intensity = frameIntensity(result.dropTier)
+        if intensity.showsGems {
+            withAnimation(.easeOut(duration: 0.35).delay(1.10)) {
+                cornerGemOpacity = intensity.gemOpacity
+            }
+        }
     }
 }
+
+// CountingText + FrameMogCornerGem moved to
+// Components/Common/FrameMogPrimitives.swift — shared across all LFA
+// "frame mogged" pop-ups (drop locked banner, item drop refined card,
+// achievement celebration). Same visual language, single source.

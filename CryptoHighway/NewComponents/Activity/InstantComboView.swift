@@ -57,7 +57,6 @@ struct InstantComboView: View {
                 .padding(.trailing, normalizeHeight(20))
         }
         .background(cardBackground)
-        .overlay(cardBorder)
         .shadow(
             color: chainGlowColor.opacity(chainGlowOpacity),
             radius: chainGlowRadius
@@ -114,6 +113,10 @@ struct InstantComboView: View {
     @ViewBuilder
     private var firstTapHintOverlay: some View {
         if showFirstTapHint && !firstTapShown {
+            // Hint çerçevesi kaldırıldı (user: "hepsini minimalize et").
+            // Capsule background + cyan strokeBorder yerine icon + text
+            // serbest duruyor; LFACore tap zone'unun yanında "frame algısı"
+            // bırakmıyor. allowsHitTesting(false) korundu (zaten passif).
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: normalize(11), weight: .semibold))
@@ -122,16 +125,6 @@ struct InstantComboView: View {
                     .font(.inter(normalize(11), weight: .semibold))
                     .foregroundStyle(LFACorePalette.textBright)
             }
-            .padding(.horizontal, normalizeWidth(10))
-            .padding(.vertical, normalizeHeight(6))
-            .background(
-                Capsule()
-                    .fill(LFACorePalette.bgDeepStart.opacity(0.85))
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(LFACorePalette.laserCyan.opacity(0.4), lineWidth: 0.5)
-                    )
-            )
             .padding(normalizeWidth(12))
             .transition(.opacity.combined(with: .move(edge: .bottom)))
             .allowsHitTesting(false)
@@ -174,31 +167,6 @@ struct InstantComboView: View {
                 )
             )
             .frame(maxHeight: normalizeHeight(104))
-    }
-
-    // MARK: - Card Border (laser gradient — chain window'da parlak)
-
-    private var cardBorder: some View {
-        RoundedRectangle(cornerRadius: normalize(14))
-            .strokeBorder(
-                LinearGradient(
-                    colors: [
-                        LFACorePalette.laserCyan.opacity(borderOpacity),
-                        LFACorePalette.laserBlue.opacity(borderOpacity),
-                    ],
-                    startPoint: .leading,
-                    endPoint: .trailing
-                ),
-                lineWidth: 1.2
-            )
-            .frame(maxHeight: normalizeHeight(104))
-    }
-
-    private var borderOpacity: Double {
-        if lfaStore.canOmegatsu { return 0.9 }   // flow window
-        if lfaStore.canUltimate { return 0.7 }   // reward window
-        if lfaStore.comboPhase != .idle { return 0.5 } // active
-        return 0.25                                    // idle
     }
 
     // MARK: - Chain glow (outer shadow, chain window'a göre renk + yoğunluk)

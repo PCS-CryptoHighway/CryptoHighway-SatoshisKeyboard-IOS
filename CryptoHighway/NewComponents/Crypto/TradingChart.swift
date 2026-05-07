@@ -87,10 +87,17 @@ struct TradingChart: UIViewRepresentable {
 
         let keyChanged = symbol != coordinator.lastSymbol || interval != coordinator.lastInterval
         if keyChanged {
-            // 2026-05-03 — Symbol/interval değişince setData her zaman tetiklensin.
-            // Eski lastCount=0 + yeni candles.count=0 (response henüz gelmedi)
-            // diff'i false dönüyor → setData skip → Lightweight Charts eski
-            // coin'in Y-axis'ini koruyor (SOL $84 fiyatı, chart 2300 seviyesi).
+            // 2026-05-07 — Coin geçişinde candles henüz fetch edilmediyse
+            // (boş array) Lightweight Charts setData([]) çağrısında price
+            // scale'i RESET ETMİYOR; eski coin'in Y-axis range'i korunuyor
+            // (ETH $2300 axis BTC sayfasında görünüyor). Çözüm: candles
+            // boşken lastSymbol/Interval'ı GÜNCELLEMEYIP setData skip et —
+            // bir sonraki render'da (candles dolduğunda) keyChanged hâlâ
+            // true olur, setData tetiklenir, autoScale yeni coin range'ine
+            // snap eder.
+            guard !candles.isEmpty else {
+                return
+            }
             coordinator.setData(candles: candles)
             coordinator.lastCount = candles.count
             coordinator.lastCandle = candles.last

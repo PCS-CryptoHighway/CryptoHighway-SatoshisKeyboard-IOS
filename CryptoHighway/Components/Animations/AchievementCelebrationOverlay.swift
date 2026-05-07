@@ -93,7 +93,7 @@ private struct AchievementCelebrationOverlay: View {
 
     @State private var glowScale: CGFloat = 0.4
     @State private var badgeScale: CGFloat = 0.6
-    @State private var ringRotation: Double = 0
+    @State private var outerRingTrim: CGFloat = 0
     @State private var showText: Bool = false
 
     /// Plan §45 — Brand consistency: "Try Again" mantrası tüm celebration'lara
@@ -112,16 +112,24 @@ private struct AchievementCelebrationOverlay: View {
 
     var body: some View {
         ZStack {
-            // Dim the world behind
+            // Dim the world behind — tap pass-through. LFACore tap zone
+            // erişimi achievement'la kapanmaz: dim'e basılan tap LFA
+            // butonuna düşer, modal auto-dismiss ile kapanır. Manuel
+            // dismiss için aşağıdaki badge alanı tap-to-dismiss tutuyor.
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
-                .onTapGesture { onDismiss() }
+                .allowsHitTesting(false)
 
             VStack(spacing: normalizeHeight(20)) {
                 // Badge with orbital rings + radial glow
                 ZStack {
-                    // Outer rotating ring with tick marks
+                    // Frame-mog: outer ring with tick marks. Eski sustained
+                    // ringRotation `.repeatForever` (8s linear) KALDIRILDI
+                    // (Plan §58 + 120Hz performans bütçesi). Yerine one-shot
+                    // trim draw-in: ring saat yönünde çizilir, tick'ler
+                    // çizimle birlikte fade-in olur, sonra static kalır.
                     Circle()
+                        .trim(from: 0, to: outerRingTrim)
                         .stroke(Color(hex: payload.categoryColor).opacity(0.4), lineWidth: 1)
                         .frame(width: normalize(180), height: normalize(180))
                         .overlay(
@@ -130,10 +138,10 @@ private struct AchievementCelebrationOverlay: View {
                                     .fill(Color(hex: payload.categoryColor).opacity(0.7))
                                     .frame(width: 1.5, height: 8)
                                     .offset(y: -normalize(90))
-                                    .rotationEffect(.degrees(Double(i) * 30 + ringRotation))
+                                    .rotationEffect(.degrees(Double(i) * 30))
+                                    .opacity(outerRingTrim)
                             }
                         )
-                        .rotationEffect(.degrees(ringRotation * 0.4))
 
                     // Mid ring
                     Circle()
@@ -223,13 +231,16 @@ private struct AchievementCelebrationOverlay: View {
                     .opacity(showText ? 1 : 0)
             }
         }
+        .allowsHitTesting(false)
         .onAppear {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
                 glowScale = 1.2
                 badgeScale = 1.0
             }
-            withAnimation(.linear(duration: 8.0).repeatForever(autoreverses: false)) {
-                ringRotation = 360
+            // T+0.10: outer ring saat yönünde çizilir + tick'ler fade-in.
+            // One-shot, 0.85s easeOut. Sustained rotation YOK.
+            withAnimation(.easeOut(duration: 0.85).delay(0.10)) {
+                outerRingTrim = 1
             }
             withAnimation(.easeOut(duration: 0.3).delay(0.35)) {
                 showText = true

@@ -30,8 +30,26 @@ struct CustomRoundedTextField: View {
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(textAlignment)
-                    .keyboardType(.numberPad)
+                    // .decimalPad — fiyat ve amount girişleri için doğru tip;
+                    // numberPad'de nokta tuşu yoktu, "118.500" girilemiyordu.
+                    .keyboardType(.decimalPad)
                     .focused($isFocused)
+                    .toolbar {
+                        // Done button — numberPad/decimalPad'de iOS'ta
+                        // Return tuşu yok; toolbar olmadan kullanıcı klavyeyi
+                        // dışına dokunmadan kapatamıyordu.
+                        ToolbarItemGroup(placement: .keyboard) {
+                            Spacer()
+                            Button {
+                                isFocused = false
+                            } label: {
+                                Text("DONE")
+                                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                                    .foregroundStyle(Color(hex: "2DD4A8"))
+                                    .tracking(2)
+                            }
+                        }
+                    }
 
                 if let suffix {
                     Text(suffix)
@@ -46,8 +64,20 @@ struct CustomRoundedTextField: View {
         .padding(.horizontal, normalizeWidth(8))
         .frame(width: normalizeWidth(width), height: normalizeHeight(height))
         .background(
+            // Frame-mog: focus-aware stroke. Idle muted hairline, focused
+            // cyan accent (1pt). 0.18s easeInOut geçişi.
             RoundedRectangle(cornerRadius: normalize(4))
                 .foregroundStyle(.colorSurfaceDark4)
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(4))
+                        .strokeBorder(
+                            isFocused
+                                ? Color(hex: "2DD4A8").opacity(0.55)
+                                : .colorTextDark.opacity(0.10),
+                            lineWidth: isFocused ? 1 : 0.5
+                        )
+                )
+                .animation(.easeInOut(duration: 0.18), value: isFocused)
         )
     }
 }

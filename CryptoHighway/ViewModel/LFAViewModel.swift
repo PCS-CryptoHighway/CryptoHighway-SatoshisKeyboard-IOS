@@ -474,17 +474,11 @@ final class LFAViewModel: ObservableObject {
         (cryptoKeyboardLevel ?? 0) + 1
     }
 
-    /// 2026-05-04 — Pro pozisyon açma sheet'inde leverage display'i için
-    /// equipped CryptoMarket item'ları arasından **en yüksek level'lı**
-    /// olanın level + 1 değeri. Hiç equipped item yoksa 1x default.
-    /// `highestTierEquippedCryptoLabel`'in level karşılığı; ikisi paralel
-    /// kullanılır (label kart subtitle, leverage Pro pozisyon hesabı).
-    var highestEquippedCryptoLeverage: Int {
-        let maxLevel = cryptoEquippedItems
-            .compactMap { $0.level }
-            .max() ?? 0
-        return maxLevel + 1
-    }
+    /// `highestEquippedCryptoLeverage` KALDIRILDI (2026-05-07). Eskiden
+    /// "tüm crypto equipment'ların max level + 1" dönüyordu; ama
+    /// CryptoMarket UI klavye slot 3 level + 1 gösteriyordu → iki kaynak
+    /// arasında uyumsuzluk vardı (UI yalan söylüyordu). Tek source-of-truth
+    /// olarak `keyboardLeverage` kullanılıyor (LongShortSheet + display).
 
     /// Display string: e.g. "3x (Keyboard +2)"
     var keyboardLeverageDisplay: String {

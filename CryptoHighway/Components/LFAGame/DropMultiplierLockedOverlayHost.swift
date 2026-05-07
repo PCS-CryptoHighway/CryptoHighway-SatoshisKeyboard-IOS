@@ -24,6 +24,13 @@ struct DropMultiplierLockedOverlayHost: View {
     /// ~0.5s ≈ 6.1s. Linear fade duration 6.0s ile parite.
     @State private var bannerOpacity: Double = 0.0
 
+    // Frame-mogging entry choreography. One-shot, layered on the
+    // existing spring slide-from-top. Stroke draws clockwise, top hairline
+    // opens center-out, ×combo counts up from 1 to stacked.
+    @State private var strokeTrim: CGFloat = 0
+    @State private var topStripScaleX: CGFloat = 0
+    @State private var comboDisplay: Double = 1
+
     var body: some View {
         ZStack(alignment: .top) {
             if let snap = snapshot {
@@ -62,8 +69,24 @@ struct DropMultiplierLockedOverlayHost: View {
 
             // Banner'ı tam opaklıkta göster — entry transition spring ile slide.
             bannerOpacity = 1.0
+            // Frame-mog reset: yeni banner her tetiklendiğinde sıfırdan başla.
+            strokeTrim = 0
+            topStripScaleX = 0
+            comboDisplay = 1
             withAnimation(.spring(response: 0.5, dampingFraction: 0.78)) {
                 snapshot = snap
+            }
+            // T+0.05: top hairline merkez-dışa açılır
+            withAnimation(.easeOut(duration: 0.45).delay(0.05)) {
+                topStripScaleX = 1
+            }
+            // T+0.10: outer stroke saat yönünde çizilir
+            withAnimation(.easeOut(duration: 0.70).delay(0.10)) {
+                strokeTrim = 1
+            }
+            // T+0.20: ×combo 1'den stacked'e count-up
+            withAnimation(.easeOut(duration: 0.55).delay(0.20)) {
+                comboDisplay = stacked
             }
             // tükettik — toast trigger'ı kapat
             lfaStore.lastP1xEarned = "0"
@@ -102,23 +125,41 @@ struct DropMultiplierLockedOverlayHost: View {
     // MARK: - Banner
 
     private func bannerView(_ snap: LockedSnapshot) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+        let cyan = Color(hex: "2DD4A8")
+        return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            // Frame-mog top hairline — banner'ın tepesinde dar bir cyan
+            // çizgi, merkezden dışa scan-sweep ile açılır. One-shot, 0.45s.
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [cyan.opacity(0.0), cyan, cyan.opacity(0.0)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 1)
+                .frame(maxWidth: normalizeWidth(80))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .scaleEffect(x: topStripScaleX, y: 1, anchor: .center)
+
             // Header strip
             HStack(spacing: normalizeWidth(8)) {
                 Circle()
-                    .fill(Color(hex: "2DD4A8"))
+                    .fill(cyan)
                     .frame(width: normalize(5), height: normalize(5))
                 Text("DROP LOCKED")
                     .font(.inter(normalize(10), weight: .black))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(cyan)
                     .tracking(2.5)
 
                 Spacer()
 
-                Text("×\(formatMul(snap.stacked))")
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+                CountingText(
+                    value: comboDisplay,
+                    formatter: { "×\(formatMul($0))" },
+                    font: .system(size: normalize(20), weight: .black, design: .monospaced),
+                    color: .colorTextDark
+                )
 
                 Text("combo")
                     .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
@@ -150,10 +191,24 @@ struct DropMultiplierLockedOverlayHost: View {
                         .fill(Color(hex: "0A1128").opacity(0.65))
                 )
                 .overlay(
+                    // Frame-mog: cyan vertical-gradient stroke, saat yönünde
+                    // çizilir (trim 0→1, 0.7s). Eski düz hairline opacity 0.18
+                    // gradient'le sönümleniyor; restraint anchor bottom 0.10.
                     RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
-                        .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                        .trim(from: 0, to: strokeTrim)
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    cyan.opacity(0.55),
+                                    cyan.opacity(0.10)
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            ),
+                            lineWidth: 0.7
+                        )
                 )
-                .shadow(color: Color(hex: "2DD4A8").opacity(0.15), radius: 18, y: 4)
+                .shadow(color: cyan.opacity(0.15), radius: 18, y: 4)
                 .shadow(color: .black.opacity(0.4), radius: 10, y: 2)
         )
     }

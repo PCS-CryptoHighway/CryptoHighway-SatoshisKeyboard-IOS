@@ -33,41 +33,10 @@ struct ActivityView: View {
                 )
 //
                 ScrollView(showsIndicators: false) {
-                    // 2026-05-04 — User: "Activity sayfasini gorsel olarak
-                    // LFACore select sayfalarina yaptigimiz authentic teknikle
-                    // uygula." Identity readout (username + P1X) ve Equipment
-                    // HStack şimdi LFA pages'in 12pt corner + .colorBlack
-                    // .opacity(0.2) authentic frame'inde sunulur. Diğer
-                    // section component'leri (LFABadgeSection / ActivityPnl /
-                    // InstantComboView / nav holoFrame'ler) kendi rich
-                    // chrome'unu korur — onların identity'si zaten card-like.
-
-                    // MARK: Identity & Wallet card
-                    VStack(spacing: normalizeHeight(8)) {
-                        Text(authVM.user?.username ?? "")
-                            .font(.inter(normalize(14), weight: .semibold))
-                            .foregroundStyle(.colorTextDark.opacity(0.8))
-
-                        // Animated balance — numericText transition makes
-                        // every P1X earn/spend feel responsive. Mono digits
-                        // for sci-fi readout consistency.
-                        HStack(spacing: 6) {
-                            Text(formatToShortNumber(userVM.wallet?.p1xBalance ?? ""))
-                                .font(.system(size: normalize(40), weight: .semibold, design: .monospaced))
-                                .foregroundStyle(.colorTextDark)
-                                .contentTransition(.numericText())
-                                .animation(.spring(response: 0.4, dampingFraction: 0.7), value: userVM.wallet?.p1xBalance ?? "")
-                            Text("P1X")
-                                .font(.inter(normalize(20), weight: .black))
-                                .foregroundStyle(Color(hex: "2DD4A8"))
-                                .tracking(2)
-                        }
-                    }
-                    .frame(maxWidth: .infinity)
-                    .authenticCard()
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(16))
-
+                    // Activity başlangıç hero'su artık StreakHeroCard'ın
+                    // içine yedirildi: tek hairline halka, içinde @username
+                    // + P1X (count-up) + streak günü. Önceki ayrı identity
+                    // card silindi (user: "maxi minimalist, hepsini yedir").
                     StreakHeroCard()
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))

@@ -36,10 +36,11 @@ struct LongShortSheet: View {
         case limit  = "Limit"
     }
 
-    /// 2026-05-04 — Leverage = equipped en yüksek level'lı CryptoMarket
-    /// item'ın level + 1. Display only — kullanıcı manipüle edemez.
+    /// Leverage = klavye slot 3'teki equipped Keyboard item'ın level + 1.
+    /// Tek source-of-truth: CryptoMarket sayfası ile aynı kaynak. Klavye
+    /// takılı değilse 1x default. Display only — kullanıcı manipüle edemez.
     private var leverageMultiplier: Int {
-        lfaVM.highestEquippedCryptoLeverage
+        lfaVM.keyboardLeverage
     }
 
     private var backendSymbol: String {

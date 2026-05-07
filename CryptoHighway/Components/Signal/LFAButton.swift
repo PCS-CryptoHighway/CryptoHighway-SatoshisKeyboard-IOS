@@ -119,19 +119,13 @@ struct LFAButton: View {
 
     var buttonContent: some View {
         ZStack {
-            // Glassy capsule background — flat fill + thin border.
-            // 2026-05-02 — Bug fix: bu RoundedRectangle parent (InstantComboView)
-            // overlay alanına yayılıp `.onTapGesture`'ı yutuyordu → kullanıcı
-            // LFACore card'a basınca sendNormal fire etmiyordu. allowsHitTesting
-            // false ile sadece görsel layer; tap parent'a geçer, içerideki
-            // LEFT/RIGHT Button'lar kendi frame'lerinde hit-test alır.
-            RoundedRectangle(cornerRadius: normalize(32))
-                .fill(.colorTextDark.opacity(0.08))
-                .overlay(
-                    RoundedRectangle(cornerRadius: normalize(32))
-                        .strokeBorder(.colorTextDark.opacity(0.08), lineWidth: 0.5)
-                )
-                .allowsHitTesting(false)
+            // Çerçeve KALDIRILDI (user: "hepsini minimalize et"). Önceki
+            // glassy capsule (fill 8% + strokeBorder 0.5pt) idle butonların
+            // etrafında görünür bir çerçeve oluşturuyordu — user'ın "çerçeve
+            // hâlâ duruyor" şikayetinin asıl kaynağıydı. Hit-test sınırı
+            // .contentShape(Rectangle()) ile aşağıda korunuyor; Ultimate
+            // amber + Omegatsu purple radial halo'lar chain window'unda
+            // functional cue veriyor (idle'da görünmez).
 
             // CENTER — Normal tap. Tek-shot ripple halo on tap (sustained
             // animation YOK). Idle'da hiç render maliyeti.
