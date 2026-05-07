@@ -27,8 +27,14 @@ struct DamageBurst: Identifiable, Equatable {
     static func make(amount: Int) -> DamageBurst {
         DamageBurst(
             amount: amount,
-            xOffset: .random(in: -25...25),
-            isCrit: amount >= 1_000_000
+            // 2026-05-07 — DI Rift micro-tweak: xOffset variance -25→-45.
+            // Rakamlar tek noktadan değil, "auradan" çıkar (rapid tap fan-out).
+            // Activity LFACore card 80pt ortasında, ±45 sınır içi (taşma yok).
+            xOffset: .random(in: -45...45),
+            // Crit threshold 1M → 100K. Casual oyuncu daha sık crit görür
+            // (dopamin), 1M+ ekstra "legendary" rengiyle (color tier ladder)
+            // ayrıca öne çıkar.
+            isCrit: amount >= 100_000
         )
     }
 }
@@ -57,15 +63,28 @@ struct DamageBurstView: View {
             .opacity(opacity)
             .offset(x: burst.xOffset, y: yOffset)
             .onAppear {
-                // D3 spawn-pop: scale 0 → 1.0 spring overshoot
-                withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) {
-                    scale = 1.0
+                // 2026-05-07 — DI Rift micro-tweak: crit'te "pop+settle".
+                // Normal: spring 0→1.0 (D3 davranışı korundu).
+                // Crit: bouncy spring 0→1.15 sonra easeOut ile 1.0'a oturur
+                // (DI'da crit numbers ekstra "savor" hissi verir).
+                if burst.isCrit {
+                    withAnimation(.spring(response: 0.16, dampingFraction: 0.42)) {
+                        scale = 1.15
+                    }
+                    withAnimation(.easeOut(duration: 0.18).delay(0.18)) {
+                        scale = 1.0
+                    }
+                } else {
+                    withAnimation(.spring(response: 0.18, dampingFraction: 0.5)) {
+                        scale = 1.0
+                    }
                 }
-                // Float up + fade — last 30% fades
-                withAnimation(.easeOut(duration: 0.9)) {
-                    yOffset = -110
+                // Float up + fade — lifetime 950ms → 1100ms (daha leisurely
+                // drift, daha "savor"). Fade timing korundu (last 30%).
+                withAnimation(.easeOut(duration: 1.0)) {
+                    yOffset = -130
                 }
-                withAnimation(.easeIn(duration: 0.27).delay(0.63)) {
+                withAnimation(.easeIn(duration: 0.27).delay(0.73)) {
                     opacity = 0
                 }
             }

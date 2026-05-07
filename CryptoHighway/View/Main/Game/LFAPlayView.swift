@@ -36,6 +36,22 @@ struct LFAPlayView: View {
     @State private var ultimatePulse: CGFloat = 1.0
     @State private var omegatsuPulse: CGFloat = 1.0
 
+    // 2026-05-07 — iPhone glass sheen sweep: window açılışında bir kez geçen
+    // ışık şeridi (Liquid Glass "wakes up"). One-shot 1.0s easeInOut.
+    @State private var ultimateSheen: CGFloat = -1.0
+    @State private var omegatsuSheen: CGFloat = -1.0
+
+    // 2026-05-07 — Main-navigator dilinde selected indicator slide.
+    // Window state'ine göre 3 slot arası kayar (canUltimate=left, idle=center,
+    // canOmegatsu=right). Native iOS tab bar selected indicator pattern'i.
+    @Namespace private var lfaNavSpace
+    private enum LFAActionSlot: Hashable { case left, center, right }
+    private var activeActionSlot: LFAActionSlot {
+        if lfaStore.canOmegatsu { return .right }
+        if lfaStore.canUltimate { return .left }
+        return .center
+    }
+
     // 2026-05-04 — User: "minimalist olarak görsellerini, animasyonlarını,
     // kımıldayacak her şeyi dünyanın en güzel yeri yap." Hedef: gerçek zihin
     // eğitimi deneyimi — Apple Mindfulness restraint + Omegatsu-grade HUD
@@ -348,19 +364,21 @@ struct LFAPlayView: View {
             if delta > 0 { spawnDamageBurst(amount: delta) }
         }
         .onChange(of: lfaStore.canUltimate) { _, can in
-            // Plan §55 + §58 PASS 2 — Pulse magnitude 1.10 → 1.06, duration
-            // 1.4 → 1.8s. Premium breathing, daha subtle. 120fps korumalı.
+            // 2026-05-07 — Sustained `repeatForever` pulse Plan §58 + Liquid
+            // Glass dilinde kaldırıldı. Yerine iPhone glass sheen sweep —
+            // sol dışından sağ dışına bir kez geçen ışık şeridi (one-shot).
+            withAnimation(.easeOut(duration: 0.22)) {
+                ultimatePulse = 1.0
+            }
             if can {
-                withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
-                    ultimatePulse = 1.06
+                ultimateSheen = -1.0
+                withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                    ultimateSheen = 1.0
                 }
-                // Coach: ultimate window açıldı — burn imperative.
                 let p = coachUltimatePrompts.randomElement() ?? "LOCK IN. HOW?"
                 showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
             } else {
-                withAnimation(.easeOut(duration: 0.18)) {
-                    ultimatePulse = 1.0
-                }
+                ultimateSheen = -1.0
             }
             // Plan §29.2 first-time hint
             guard can, !ultimateHintShown else { return }
@@ -371,18 +389,19 @@ struct LFAPlayView: View {
             }
         }
         .onChange(of: lfaStore.canOmegatsu) { old, can in
-            // Plan §55 + §58 PASS 2 — 1.12 → 1.08, 1.6 → 2.0s premium breathing.
+            // 2026-05-07 — Sustained pulse kaldırıldı; yerine sheen sweep.
+            withAnimation(.easeOut(duration: 0.22)) {
+                omegatsuPulse = 1.0
+            }
             if can {
-                withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
-                    omegatsuPulse = 1.08
+                omegatsuSheen = -1.0
+                withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                    omegatsuSheen = 1.0
                 }
-                // Coach: omegatsu window açıldı — chain demand.
                 let p = coachOmegatsuPrompts.randomElement() ?? "+ + +"
                 showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
             } else {
-                withAnimation(.easeOut(duration: 0.18)) {
-                    omegatsuPulse = 1.0
-                }
+                omegatsuSheen = -1.0
                 // Coach: omegatsu window kapandı (consume veya miss) —
                 // "Chain completed. so how about you?" tipi sorgu.
                 if old {
@@ -583,6 +602,9 @@ struct LFAPlayView: View {
             rightButton
         }
         .padding(.horizontal, normalizeWidth(24))
+        // 2026-05-07 — Main-navigator selected indicator slide. Slot
+        // değişimi spring smooth (Apple Music tab bar dili).
+        .animation(.spring(response: 0.42, dampingFraction: 0.78), value: activeActionSlot)
     }
 
     // MARK: - Normal Button (center) — tap = Normal
@@ -591,34 +613,41 @@ struct LFAPlayView: View {
     // ama daha hafif. iPhone Air 120fps korumalı.
 
     private var normalButton: some View {
-        Button {
+        let isActive = activeActionSlot == .center
+        return Button {
             lfaStore.sendNormal()
             SFXManager.shared.haptic(.medium)
             triggerPump()
             recordTap()
         } label: {
-            ZStack {
-                Circle()
-                    .fill(
-                        LinearGradient(
-                            colors: [Color(hex: "2DD4A8"), Color(hex: "10B981")],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .frame(width: normalizeWidth(72), height: normalizeWidth(72))
-                    .overlay(
-                        Circle()
-                            .strokeBorder(Color.white.opacity(0.18), lineWidth: 0.5)
-                    )
-                    .shadow(color: Color(hex: "2DD4A8").opacity(0.35), radius: 8, y: 1)
-
+            VStack(spacing: normalizeHeight(2)) {
                 Image("cryptohighway2")
                     .resizable()
                     .renderingMode(.template)
-                    .frame(width: normalizeWidth(36), height: normalizeWidth(36))
-                    .foregroundStyle(.colorBackgroundDark)
+                    .frame(width: normalizeWidth(26), height: normalizeWidth(26))
+                    .foregroundStyle(isActive ? .white : .white.opacity(0.55))
+                Text("TAP")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(isActive ? .white.opacity(0.95) : .white.opacity(0.45))
+                    .tracking(1.5)
             }
+            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .background(
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+                    if isActive {
+                        // Main-navigator selected indicator — slide via
+                        // matchedGeometryEffect (Apple Music tab bar dili).
+                        Capsule()
+                            .fill(Color(hex: "2DD4A8").opacity(0.30))
+                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
+                        Capsule().stroke(Color(hex: "2DD4A8").opacity(0.55), lineWidth: 0.6)
+                    } else {
+                        Capsule().stroke(.white.opacity(0.10), lineWidth: 0.5)
+                    }
+                }
+            )
+            .shadow(color: isActive ? Color(hex: "2DD4A8").opacity(0.28) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -632,69 +661,53 @@ struct LFAPlayView: View {
             lfaStore.sendUltimate()
             recordTap()
         } label: {
-            ZStack {
-                // Plan §55 — LFAButton (Activity LFACore §46) tasarım
-                // dilinin LFAPlayView'a parite uygulaması. RippleEffect
-                // (sustained main-thread pulse) kaldırıldı; yerine
-                // window-gated radial glow halo + pulse animation. Aynı
-                // refined Apple-grade visual hierarchy.
-
-                // Conditional glow halo — yalnız canUltimate açıkken render.
-                // Idle'da view tree'den çıkar (GPU compositor pass yok).
-                if lfaStore.canUltimate {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color(hex: "F59E0B").opacity(0.55),
-                                    Color(hex: "F59E0B").opacity(0.18),
-                                    .clear,
-                                ],
-                                center: .center,
-                                startRadius: 0,
-                                endRadius: normalizeWidth(48),
-                            )
-                        )
-                        .frame(width: normalizeWidth(96), height: normalizeWidth(96))
-                        .scaleEffect(ultimatePulse)
-                        .transition(.opacity)
-                }
-
-                // Conditional rendering: idle state'te shadow YOK,
-                // active state gradient + shadow + scale pulse.
-                if lfaStore.canUltimate {
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(hex: "FBBF24"), Color(hex: "F59E0B")],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color(hex: "F59E0B").opacity(0.5), lineWidth: 0.5)
-                        )
-                        .shadow(color: Color(hex: "F59E0B").opacity(0.45), radius: 10, y: 2)
-                        .scaleEffect(ultimatePulse * 0.96)
-                        .transition(.opacity)
-                } else {
-                    Circle()
-                        .fill(Color(hex: "F59E0B").opacity(0.08))
-                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color(hex: "F59E0B").opacity(0.18), lineWidth: 0.5)
-                        )
-                }
-
+            // 2026-05-07 — Bottom tab bar layout + main-navigator selected
+            // indicator slide. canUltimate açıldığında matchedGeometry ile
+            // capsule fill sol pill'e kayar; SF Symbol .bounce on activate.
+            VStack(spacing: normalizeHeight(2)) {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(22), weight: .semibold))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? .colorBackgroundDark : Color(hex: "F59E0B").opacity(0.3)
+                        lfaStore.canUltimate ? .white : Color(hex: "F59E0B").opacity(0.4)
                     )
+                    .symbolEffect(.bounce, value: lfaStore.canUltimate)
+                Text("ULTI")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(
+                        lfaStore.canUltimate ? .white.opacity(0.95) : Color(hex: "F59E0B").opacity(0.4)
+                    )
+                    .tracking(1.5)
             }
+            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .background(
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+
+                    if activeActionSlot == .left {
+                        // Selected indicator slide (matchedGeometry).
+                        Capsule()
+                            .fill(Color(hex: "F59E0B").opacity(0.30))
+                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
+                        Capsule().stroke(Color(hex: "F59E0B").opacity(0.50), lineWidth: 0.6)
+
+                        // iPhone glass sheen sweep — Capsule mask'lı.
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.clear, .white.opacity(0.55), .clear],
+                                    startPoint: UnitPoint(x: ultimateSheen - 0.3, y: 0),
+                                    endPoint: UnitPoint(x: ultimateSheen + 0.3, y: 1)
+                                )
+                            )
+                            .blendMode(.plusLighter)
+                            .allowsHitTesting(false)
+                    } else {
+                        Capsule().fill(Color(hex: "F59E0B").opacity(0.06))
+                        Capsule().stroke(Color(hex: "F59E0B").opacity(0.14), lineWidth: 0.5)
+                    }
+                }
+            )
+            .shadow(color: lfaStore.canUltimate ? Color(hex: "F59E0B").opacity(0.30) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
@@ -725,67 +738,54 @@ struct LFAPlayView: View {
             }
             recordTap()
         } label: {
-            ZStack {
-                // Plan §55 — LFAButton (Activity LFACore §46) tasarım dili
-                // parite. RippleEffect + shakeRotation kaldırıldı; yerine
-                // window-gated purple radial glow halo + pulse. Refined.
-
-                // Conditional glow halo — yalnız canOmegatsu açıkken render.
-                if lfaStore.canOmegatsu {
-                    Circle()
-                        .fill(
-                            RadialGradient(
-                                colors: [
-                                    Color(hex: "8B5CF6").opacity(0.65),
-                                    Color(hex: "8B5CF6").opacity(0.20),
-                                    .clear,
-                                ],
-                                center: .center,
-                                startRadius: 0,
-                                endRadius: normalizeWidth(50),
-                            )
-                        )
-                        .frame(width: normalizeWidth(100), height: normalizeWidth(100))
-                        .scaleEffect(omegatsuPulse)
-                        .transition(.opacity)
-                }
-
-                if lfaStore.canOmegatsu {
-                    Circle()
-                        .fill(
-                            LinearGradient(
-                                colors: [Color(hex: "A78BFA"), Color(hex: "8B5CF6")],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color(hex: "8B5CF6").opacity(0.5), lineWidth: 0.5)
-                        )
-                        .shadow(color: Color(hex: "8B5CF6").opacity(0.45), radius: 10, y: 2)
-                        .scaleEffect(omegatsuPulse * 0.96)
-                        .transition(.opacity)
-                } else {
-                    Circle()
-                        .fill(Color(hex: "8B5CF6").opacity(0.08))
-                        .frame(width: normalizeWidth(56), height: normalizeWidth(56))
-                        .overlay(
-                            Circle()
-                                .strokeBorder(Color(hex: "8B5CF6").opacity(0.18), lineWidth: 0.5)
-                        )
-                }
-
-                if lfaStore.canOmegatsu {
-                    Image(systemName: "scope")
-                        .font(.system(size: normalize(24), weight: .semibold))
-                        .foregroundStyle(.colorBackgroundDark)
-                } else {
-                    Image("electric")
-                        .opacity(lfaStore.rawCombo != "0" ? 1 : 0.4)
-                }
+            // 2026-05-07 — Bottom tab bar layout + main-navigator selected
+            // indicator slide. canOmegatsu açıldığında matchedGeometry ile
+            // capsule fill sağ pill'e kayar; SF Symbol .bounce on activate.
+            VStack(spacing: normalizeHeight(2)) {
+                Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
+                    .font(.system(size: normalize(22), weight: .semibold))
+                    .foregroundStyle(
+                        lfaStore.canOmegatsu ? .white : Color(hex: "8B5CF6").opacity(0.45)
+                    )
+                    .symbolEffect(.bounce, value: lfaStore.canOmegatsu)
+                Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(
+                        lfaStore.canOmegatsu ? .white.opacity(0.95) : Color(hex: "8B5CF6").opacity(0.5)
+                    )
+                    .tracking(1.5)
+                    .contentTransition(.identity)
             }
+            .frame(width: normalizeWidth(80), height: normalizeWidth(56))
+            .background(
+                ZStack {
+                    Capsule().fill(.ultraThinMaterial)
+
+                    if activeActionSlot == .right {
+                        // Selected indicator slide (matchedGeometry).
+                        Capsule()
+                            .fill(Color(hex: "8B5CF6").opacity(0.32))
+                            .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
+                        Capsule().stroke(Color(hex: "8B5CF6").opacity(0.55), lineWidth: 0.6)
+
+                        // iPhone glass sheen sweep
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.clear, .white.opacity(0.55), .clear],
+                                    startPoint: UnitPoint(x: omegatsuSheen - 0.3, y: 0),
+                                    endPoint: UnitPoint(x: omegatsuSheen + 0.3, y: 1)
+                                )
+                            )
+                            .blendMode(.plusLighter)
+                            .allowsHitTesting(false)
+                    } else {
+                        Capsule().fill(Color(hex: "8B5CF6").opacity(0.08))
+                        Capsule().stroke(Color(hex: "8B5CF6").opacity(0.18), lineWidth: 0.5)
+                    }
+                }
+            )
+            .shadow(color: lfaStore.canOmegatsu ? Color(hex: "8B5CF6").opacity(0.32) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(lfaStore.isOmegatsuActive)

@@ -34,17 +34,34 @@ struct InstantComboView: View {
     @State private var showFirstTapHint: Bool = false
     @State private var firstTapHintWorkItem: DispatchWorkItem? = nil
 
+    // 2026-05-07 — Diablo Immortal Rift hissi: her combo delta için ephemeral
+    // floating damage number (LFADamageBurst). LFAPlayView'daki pattern
+    // Activity LFACore'a taşındı. Pool 10 burst (lifetime 1.1s rapid-tap
+    // overlap için), FIFO drop. allowsHitTesting(false) — tap zone bloklanmaz.
+    @State private var damageBursts: [DamageBurst] = []
+    @State private var lastComboValue: Int = 0
+    private let maxBursts: Int = 10
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text(lfaStore.comboPhase == .idle ? "Instant Click." : "Laser Focus &")
-                    .foregroundStyle(LFACorePalette.textBright)
-                    .font(.inter(normalize(16), weight: .bold))
+                    .foregroundStyle(LFACorePalette.textBright.opacity(0.75))
+                    .font(.inter(normalize(16), weight: .semibold))
                     .animation(.none, value: lfaStore.comboPhase)
 
-                comboContent
-                    .scaleEffect(pumpScale, anchor: .leading)
-                    .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
+                ZStack(alignment: .leading) {
+                    comboContent
+                        .scaleEffect(pumpScale, anchor: .leading)
+                        .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
+
+                    // Diablo Immortal Rift hissi — combo delta'ları rakam
+                    // olarak combo display'in üstünden drift edip kaybolur.
+                    ForEach(damageBursts) { burst in
+                        DamageBurstView(burst: burst)
+                    }
+                    .allowsHitTesting(false)
+                }
             }
 
             Spacer()
@@ -96,6 +113,14 @@ struct InstantComboView: View {
         // onChange: LFAButton overlay içindeki Ultimate/Onegetsu button tap'lerini de yakalar.
         .onChange(of: lfaStore.slashTrigger) { _, _ in
             triggerPump()
+        }
+        // Diablo Immortal Rift damage spawn — her combo delta için bir burst.
+        // LFAPlayView'daki ile aynı pattern: delta hesabı + FIFO pool spawn.
+        .onChange(of: lfaStore.rawCombo) { _, newValue in
+            let v = Int(newValue) ?? 0
+            let delta = v - lastComboValue
+            lastComboValue = v
+            if delta > 0 { spawnDamageBurst(amount: delta) }
         }
         .overlay(alignment: .bottomLeading) {
             firstTapHintOverlay
@@ -155,18 +180,58 @@ struct InstantComboView: View {
         }
     }
 
-    // MARK: - Card Background (deep navy gradient)
+    // MARK: - Card Background (Liquid Glass — iOS 17.6 fallback, glassEffect iOS 26+ ileride)
 
+    /// 2026-05-07 — Deep navy gradient kaldırıldı, yerini iOS Liquid Glass
+    /// dili aldı. `.ultraThinMaterial` system blur + tier-aware subtle tint
+    /// (chain state'iyle uyumlu) + wet-glass top-edge inner highlight + ince
+    /// rim hairline. iOS 26'da `.glassEffect()` modifier'ı tek satıra düşer
+    /// (deployment target henüz 17.6 — fallback).
     private var cardBackground: some View {
-        RoundedRectangle(cornerRadius: normalize(14))
-            .fill(
-                LinearGradient(
-                    colors: [LFACorePalette.bgDeepStart, LFACorePalette.bgDeepEnd],
-                    startPoint: .bottomLeading,
-                    endPoint: .topTrailing
+        let shape = RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+        return shape
+            .fill(.ultraThinMaterial)
+            .overlay(
+                // Tier-aware subtle tint — chain state'iyle harmonik. Idle
+                // cyan, Ultimate amber, Omegatsu purple. Düşük opacity (~5%)
+                // glass'ı renklendirip içeriği tinted-glass içinde gösterir.
+                shape.fill(chainGlassTint.opacity(chainGlassTintOpacity))
+            )
+            .overlay(
+                // Wet-glass top-edge inner highlight — ışık üst kenardan
+                // gelir hissi (Apple Liquid Glass). 0.18 → 0 gradient.
+                shape.stroke(
+                    LinearGradient(
+                        colors: [
+                            .white.opacity(0.18),
+                            .white.opacity(0.04),
+                            .clear
+                        ],
+                        startPoint: .top,
+                        endPoint: .center
+                    ),
+                    lineWidth: 0.8
                 )
             )
+            .overlay(
+                // Çok ince rim — glass kenarının okunaklılığı için hairline.
+                shape.stroke(.white.opacity(0.06), lineWidth: 0.5)
+            )
             .frame(maxHeight: normalizeHeight(104))
+    }
+
+    /// Tier color mapping — chainGlowColor ile aynı dil, ama glass tint için.
+    private var chainGlassTint: Color {
+        if lfaStore.canOmegatsu { return LFACorePalette.flowPurple }
+        if lfaStore.canUltimate { return LFACorePalette.focusHeat }
+        return LFACorePalette.laserCyan
+    }
+
+    private var chainGlassTintOpacity: Double {
+        if lfaStore.canOmegatsu { return 0.10 }
+        if lfaStore.canUltimate { return 0.08 }
+        if lfaStore.comboPhase != .idle { return 0.05 }
+        return 0.03  // idle — neredeyse şeffaf, sadece tab bar'ı tinted gösterir
     }
 
     // MARK: - Chain glow (outer shadow, chain window'a göre renk + yoğunluk)
@@ -177,17 +242,21 @@ struct InstantComboView: View {
         return LFACorePalette.laserCyan
     }
 
+    /// 2026-05-07 — Glass card üstünde eski opacity ramp (0.08-0.45) çok
+    /// parlaktı; minimalist Liquid Glass dilinde halo daha "fısıltı". Yeni
+    /// ramp: idle 0.04, comboPhase 0.10, Ultimate 0.22, Omegatsu 0.30.
     private var chainGlowOpacity: Double {
-        if lfaStore.canOmegatsu { return 0.45 }
-        if lfaStore.canUltimate { return 0.35 }
-        if lfaStore.comboPhase != .idle { return 0.18 }
-        return 0.08
+        if lfaStore.canOmegatsu { return 0.30 }
+        if lfaStore.canUltimate { return 0.22 }
+        if lfaStore.comboPhase != .idle { return 0.10 }
+        return 0.04
     }
 
+    /// Radius da düşürüldü — glass'ta yumuşak tek-katmanlı halo.
     private var chainGlowRadius: CGFloat {
-        if lfaStore.canOmegatsu { return 18 }
-        if lfaStore.canUltimate { return 14 }
-        return 10
+        if lfaStore.canOmegatsu { return 14 }
+        if lfaStore.canUltimate { return 11 }
+        return 8
     }
 
     // MARK: - Combo phase content
@@ -241,35 +310,51 @@ struct InstantComboView: View {
         }
     }
 
-    /// Plan §49 — Threshold-based combo tier styling. LFAPlayView §48
-    /// helper'ıyla tutarlı (kompakt scale: glow radius 0/3/5/7 vs 72pt
-    /// LFAPlayView'da 0/6/10/14). Brand alignment: tier color sequence
-    /// amber→amber+cyan-glow→amber+amber-glow→red (drop tier rarity).
+    /// 2026-05-07 — Liquid Glass uyumu için glow radius hairline'a çekildi
+    /// (3/5/7 → 1/2/3). Glass üstünde kalın halo aşırı parlardı; minimalist
+    /// dilinde tier sinyali RENK ile, halo subtle hint.
     private func comboTierStyle(_ value: Int) -> (Color, Color, CGFloat) {
         switch value {
         case 0..<10:
             return (LFACorePalette.focusHeat, .clear, 0)
         case 10..<100:
-            return (LFACorePalette.focusHeat, LFACorePalette.laserCyan.opacity(0.4), 3)
+            return (LFACorePalette.focusHeat, LFACorePalette.laserCyan.opacity(0.30), 1)
         case 100..<1000:
-            return (LFACorePalette.focusHeat, LFACorePalette.focusHeat.opacity(0.55), 5)
+            return (LFACorePalette.focusHeat, LFACorePalette.focusHeat.opacity(0.40), 2)
         default: // 1000+
-            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.65), 7)
+            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.45), 3)
         }
     }
 
     // MARK: - Pump animation
 
     private func triggerPump() {
-        // Rapid fire: zaten 1.18 ise redundant @State willSet tetiklenmesin.
-        // Reset closure'ı her zaman yenile ki peak süresi uzasın.
-        if pumpScale != 1.18 { pumpScale = 1.18 }
+        // 2026-05-07 — Glass dilinde subtle "weighty" hissi: 1.18 → 1.10.
+        // Rapid fire: zaten 1.10 ise redundant @State willSet tetiklenmesin.
+        if pumpScale != 1.10 { pumpScale = 1.10 }
         pumpWorkItem?.cancel()
         let workItem = DispatchWorkItem {
             pumpScale = 1.0
         }
         pumpWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: workItem)
+    }
+
+    // MARK: - Damage Burst spawn (DI Rift)
+
+    /// Combo delta'sı için ephemeral floating number spawn eder. Pool max 10
+    /// (DamageBurstView lifetime 1.1s — rapid tap'te ~10 burst overlap olabilir).
+    /// Oldest FIFO drop. Auto-cleanup 1.1s sonra (DamageBurstView animasyon
+    /// süresi: spawn pop + float 1.0s + fade 0.27s — total 1.1s civarı).
+    private func spawnDamageBurst(amount: Int) {
+        let burst = DamageBurst.make(amount: amount)
+        damageBursts.append(burst)
+        if damageBursts.count > maxBursts {
+            damageBursts.removeFirst()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+            damageBursts.removeAll { $0.id == burst.id }
+        }
     }
 }
 

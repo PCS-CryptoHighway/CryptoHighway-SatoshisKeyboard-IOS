@@ -47,6 +47,12 @@ struct LFAButton: View {
     @State private var omegatsuPulse: CGFloat = 1.0
     @State private var centerRipple: Bool = false
 
+    // 2026-05-07 — iPhone glass sheen sweep. Window açıldığında butonun
+    // üstünden bir kez geçen ışık şeridi (Liquid Glass "wakes up"). One-shot,
+    // 1.0s easeInOut. Sustained motion YOK; sadece chain window cue.
+    @State private var ultimateSheen: CGFloat = -1.0
+    @State private var omegatsuSheen: CGFloat = -1.0
+
     let haptic = UIImpactFeedbackGenerator(style: .medium)
     let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -73,33 +79,38 @@ struct LFAButton: View {
             .onChange(of: lfaVM.equippedItems) { _, _ in
                 syncEquipmentStats()
             }
-            // Plan §46 — Window-gated pulse start. canUltimate true iken
-            // pulse animation başlatılır (1.4s autoreverses); false olduğunda
-            // pulse durdurulur (scale 1.0). Idle'da @State mutate olmaz →
-            // body re-evaluation tetiklenmez. iPhone Air 120fps korumalı.
+            // 2026-05-07 — Sustained `repeatForever` pulse'lar Plan §58 dersi
+            // ve Liquid Glass minimalist dilinde çıkarıldı. Window-gated halo
+            // statik kalır (sadece opacity), tek-shot fade-in (0.22s easeOut)
+            // window açıldığında. Window cue glass tint + tier-color halo'dan
+            // okunaklı; sürekli nefes alan animasyon dikkat dağıtıyordu.
             .onChange(of: lfaStore.canUltimate) { _, newValue in
-                // Plan §58 PASS 2 — Pulse magnitude azaltıldı (1.12 → 1.06),
-                // duration uzatıldı (1.4 → 1.8s). Daha "premium breathing"
-                // (Apple Music/Stripe-grade subtle inhale). 120fps korumalı.
+                withAnimation(.easeOut(duration: 0.22)) {
+                    ultimatePulse = newValue ? 1.0 : 1.0
+                }
                 if newValue {
-                    withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
-                        ultimatePulse = 1.06
+                    // iPhone glass sheen sweep — sol dışından sağ dışına bir
+                    // kez geçer (1.0s easeInOut). Window açıldığını "live"
+                    // hissettirir. Sustained motion yok; one-shot.
+                    ultimateSheen = -1.0
+                    withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                        ultimateSheen = 1.0
                     }
                 } else {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        ultimatePulse = 1.0
-                    }
+                    ultimateSheen = -1.0
                 }
             }
             .onChange(of: lfaStore.canOmegatsu) { _, newValue in
+                withAnimation(.easeOut(duration: 0.22)) {
+                    omegatsuPulse = newValue ? 1.0 : 1.0
+                }
                 if newValue {
-                    withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
-                        omegatsuPulse = 1.08
+                    omegatsuSheen = -1.0
+                    withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
+                        omegatsuSheen = 1.0
                     }
                 } else {
-                    withAnimation(.easeOut(duration: 0.18)) {
-                        omegatsuPulse = 1.0
-                    }
+                    omegatsuSheen = -1.0
                 }
             }
             .onDisappear {
@@ -138,8 +149,11 @@ struct LFAButton: View {
                     // Tek-shot ripple — sadece centerRipple=true iken render.
                     // Idle'da view tree'de YOK. Conditional rendering = 0 cost.
                     if centerRipple {
+                        // 2026-05-07 — Glass dilinde ripple stroke %70 → %42,
+                        // 1.5pt → 1.0pt. Tap'in vurma cue'su korunur ama
+                        // Liquid Glass dokusunu domine etmez.
                         Circle()
-                            .stroke(cyan.opacity(0.7), lineWidth: 1.5)
+                            .stroke(cyan.opacity(0.42), lineWidth: 1.0)
                             .frame(
                                 width: normalizeWidth(42),
                                 height: normalizeWidth(42),
@@ -149,12 +163,20 @@ struct LFAButton: View {
                             .transition(.opacity)
                     }
 
+                    // 2026-05-07 — Center button glass dili: .brand solid
+                    // yerine ultraThinMaterial + cyan tint + ince rim hairline.
+                    // iPhone Liquid Glass tarzı — system blur arkasında brand
+                    // tint, icon hâlâ keskin.
                     Circle()
+                        .fill(.ultraThinMaterial)
+                        .overlay(Circle().fill(cyan.opacity(0.18)))
+                        .overlay(
+                            Circle().stroke(.white.opacity(0.18), lineWidth: 0.6)
+                        )
                         .frame(
                             width: normalizeWidth(42),
                             height: normalizeWidth(42)
                         )
-                        .foregroundStyle(.brand)
 
                     Image("cryptohighway2")
                         .resizable()
@@ -163,7 +185,7 @@ struct LFAButton: View {
                             width: normalizeWidth(25),
                             height: normalizeWidth(25)
                         )
-                        .foregroundStyle(.colorBackgroundDark)
+                        .foregroundStyle(.white.opacity(0.95))
                 }
             }
             .buttonStyle(LFAPressStyle())
@@ -178,25 +200,38 @@ struct LFAButton: View {
                     lfaStore.sendUltimate()
                 } label: {
                     ZStack {
-                        // Conditional glow — idle'da view tree'de YOK.
-                        // RadialGradient blur'sız (blur GPU pahalı, 120fps risk).
+                        // Conditional glass tint — idle'da view tree'de YOK.
+                        // canUltimate açılınca ultraThinMaterial + amber tint
+                        // (iPhone Liquid Glass dili).
                         if lfaStore.canUltimate {
                             Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [
-                                            amber.opacity(0.55),
-                                            amber.opacity(0.15),
-                                            .clear,
-                                        ],
-                                        center: .center,
-                                        startRadius: 0,
-                                        endRadius: normalize(28),
-                                    )
+                                .fill(.ultraThinMaterial)
+                                .overlay(Circle().fill(amber.opacity(0.22)))
+                                .overlay(
+                                    Circle().stroke(amber.opacity(0.35), lineWidth: 0.6)
                                 )
                                 .frame(width: normalize(56), height: normalize(56))
                                 .scaleEffect(ultimatePulse)
                                 .transition(.opacity)
+
+                            // iPhone glass sheen sweep — diagonal ışık şeridi
+                            // window açıldığında bir kez geçer. UnitPoint
+                            // hareketi ile pure GPU compositor pass.
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            .clear,
+                                            .white.opacity(0.55),
+                                            .clear
+                                        ],
+                                        startPoint: UnitPoint(x: ultimateSheen - 0.3, y: 0),
+                                        endPoint: UnitPoint(x: ultimateSheen + 0.3, y: 1)
+                                    )
+                                )
+                                .frame(width: normalize(56), height: normalize(56))
+                                .blendMode(.plusLighter)
+                                .allowsHitTesting(false)
                         }
 
                         Image("electric")
@@ -230,22 +265,33 @@ struct LFAButton: View {
                 } label: {
                     ZStack {
                         if lfaStore.canOmegatsu {
+                            // Glass disk + purple tint + hairline.
                             Circle()
-                                .fill(
-                                    RadialGradient(
-                                        colors: [
-                                            purple.opacity(0.65),
-                                            purple.opacity(0.18),
-                                            .clear,
-                                        ],
-                                        center: .center,
-                                        startRadius: 0,
-                                        endRadius: normalize(30),
-                                    )
+                                .fill(.ultraThinMaterial)
+                                .overlay(Circle().fill(purple.opacity(0.24)))
+                                .overlay(
+                                    Circle().stroke(purple.opacity(0.40), lineWidth: 0.6)
                                 )
                                 .frame(width: normalize(60), height: normalize(60))
                                 .scaleEffect(omegatsuPulse)
                                 .transition(.opacity)
+
+                            // iPhone glass sheen sweep — same as Ultimate.
+                            Circle()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [
+                                            .clear,
+                                            .white.opacity(0.55),
+                                            .clear
+                                        ],
+                                        startPoint: UnitPoint(x: omegatsuSheen - 0.3, y: 0),
+                                        endPoint: UnitPoint(x: omegatsuSheen + 0.3, y: 1)
+                                    )
+                                )
+                                .frame(width: normalize(60), height: normalize(60))
+                                .blendMode(.plusLighter)
+                                .allowsHitTesting(false)
                         }
 
                         Image("lfa_circle")

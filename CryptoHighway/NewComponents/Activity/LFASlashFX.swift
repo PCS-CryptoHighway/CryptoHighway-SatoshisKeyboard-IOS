@@ -64,8 +64,11 @@ struct LFASlashOverlay: View {
         GeometryReader { geo in
             ZStack {
                 if darkFlashOpacity > 0 {
+                    // 2026-05-07 — Glass dilinde flash %32 saldırgandı; %15'e
+                    // düşürüldü. Tap'in vurma hissini hala verir, ama Liquid
+                    // Glass card'ın subtle dokusunu bozmaz.
                     (theme.hasWhiteFlash ? Color.white : Color.black)
-                        .opacity(darkFlashOpacity * 0.32)
+                        .opacity(darkFlashOpacity * 0.15)
                         .ignoresSafeArea()
                 }
 
