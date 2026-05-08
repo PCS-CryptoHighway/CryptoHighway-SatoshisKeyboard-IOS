@@ -35,6 +35,21 @@ struct InstantComboView: View {
     @State private var cardPumpScale: CGFloat = 1.0
     @State private var cardPumpWorkItem: DispatchWorkItem? = nil
 
+    // 2026-05-08 — Tap zone (kart container) iPhone-native polish (refinement).
+    // - pressDepress: parmak değdiği an kart sıkışır (0.985), kalkınca spring
+    //   back. App Store kart press dili. cardPumpScale ile çarpılır
+    //   (compound transform).
+    // - cardSheen: tap'te kartın oval clip'i içinden geçen diagonal ışık
+    //   şeridi. Buton sheen'inden bağımsız, kart yüzeyinde. iOS 26 Liquid
+    //   Glass refraction. -1.2 → 1.2 easeInOut 0.65s, sonra durur.
+    // - ripples: parmağın değdiği lokasyonda RadialGradient expand+fade.
+    //   SpatialTapGesture (iOS 16.4+) location verir. Pool max 4 (rapid 4-
+    //   parmak overlap için), 0.5s sonra auto-cleanup.
+    @State private var pressDepress: CGFloat = 1.0
+    @State private var cardSheen: CGFloat = -1.2
+    @State private var ripples: [TapRipple] = []
+    private let maxRipples: Int = 4
+
     // Plan §29.2 — first-launch onboarding hint. Shows once, after 5 s of
     // idle, then disappears forever after the first tap.
     @AppStorage("lfaCoreFirstTapShown") private var firstTapShown: Bool = false
@@ -141,8 +156,41 @@ struct InstantComboView: View {
         // Player POV: outer card pump (anchor center). Mevcut iç pumpScale
         // combo content'in leading anchor pump'ından bağımsız — kart bütünü
         // dokunuşa subtle nefesle cevap verir. One-shot 0.13s, sustained YOK.
-        .scaleEffect(cardPumpScale)
+        // 2026-05-08 — pressDepress ile compound: parmak değdiği an kart hafif
+        // sıkışır (0.985), kalkınca cardPumpScale (1.02) genişleme spring back.
+        // App Store kart press dili. Çarpım: idle 1.0 × 1.0 = 1.0; press-down
+        // 1.0 × 0.985 = 0.985; release 1.02 × 1.0 = 1.02 → 1.0.
+        .scaleEffect(cardPumpScale * pressDepress)
         .animation(.spring(response: 0.25, dampingFraction: 0.65), value: cardPumpScale)
+        .onLongPressGesture(
+            minimumDuration: 0,
+            maximumDistance: .infinity,
+            perform: {},
+            onPressingChanged: { pressing in
+                withAnimation(.spring(response: 0.18, dampingFraction: 0.65)) {
+                    pressDepress = pressing ? 0.985 : 1.0
+                }
+            }
+        )
+        // 2026-05-08 — SpatialTapGesture simultaneous: mevcut .onTapGesture
+        // tap action'ını korur, paralel olarak tap location'ı yakalayıp
+        // ripple spawn eder. Tek dokunuşta hem normal action hem ripple fire.
+        .simultaneousGesture(
+            SpatialTapGesture(coordinateSpace: .local)
+                .onEnded { event in
+                    spawnRipple(at: event.location)
+                }
+        )
+        // Tap-point ripple overlay — ripples pool ForEach. allowsHitTesting
+        // false: tap yolunu blokmaz, sadece görsel.
+        .overlay {
+            ZStack {
+                ForEach(ripples) { ripple in
+                    CardTapRipple(location: ripple.location)
+                }
+            }
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: - First-tap onboarding hint (Plan §29.2)
@@ -231,6 +279,25 @@ struct InstantComboView: View {
             .overlay(
                 // Çok ince rim — glass kenarının okunaklılığı için hairline.
                 shape.stroke(.white.opacity(0.06), lineWidth: 0.5)
+            )
+            .overlay(
+                // 2026-05-08 — Card-wide diagonal sheen sweep. Tap'te kartın
+                // oval clip'i içinden bir kez geçen ışık şeridi. iOS 26 Liquid
+                // Glass refraction dili. cardSheen -1.2 → 1.2 easeInOut 0.65s
+                // (triggerPump fires). blendMode .plusLighter glass üstünde
+                // doygun parlamayı verir. clipShape oval içinde kalır.
+                LinearGradient(
+                    colors: [
+                        .clear,
+                        .white.opacity(0.16),
+                        .clear
+                    ],
+                    startPoint: UnitPoint(x: cardSheen - 0.35, y: -0.2),
+                    endPoint: UnitPoint(x: cardSheen + 0.35, y: 1.2)
+                )
+                .blendMode(.plusLighter)
+                .clipShape(shape)
+                .allowsHitTesting(false)
             )
             .frame(maxHeight: normalizeHeight(104))
     }
@@ -363,6 +430,14 @@ struct InstantComboView: View {
         }
         cardPumpWorkItem = cardWork
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: cardWork)
+
+        // 2026-05-08 — Card-wide diagonal sheen sweep. Tap'te kartın yüzeyinden
+        // ışık şeridi geçer (-1.2 → 1.2 easeInOut 0.65s). One-shot, idle'da
+        // -1.2'de durur (görünmez, clip dışında).
+        cardSheen = -1.2
+        withAnimation(.easeInOut(duration: 0.65)) {
+            cardSheen = 1.2
+        }
     }
 
     // MARK: - Damage Burst spawn (DI Rift)
@@ -380,6 +455,65 @@ struct InstantComboView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
             damageBursts.removeAll { $0.id == burst.id }
         }
+    }
+
+    // MARK: - Tap-point ripple spawn (Player POV polish, 2026-05-08)
+
+    /// SpatialTapGesture location'ında radyal beyaz halo expand+fade.
+    /// Pool max 4 — rapid 4-parmak tap için. 0.5s sonra auto-cleanup.
+    private func spawnRipple(at location: CGPoint) {
+        if ripples.count >= maxRipples {
+            ripples.removeFirst()
+        }
+        let r = TapRipple(location: location)
+        ripples.append(r)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            ripples.removeAll { $0.id == r.id }
+        }
+    }
+}
+
+// MARK: - Tap Ripple model + view (Player POV polish, 2026-05-08)
+
+/// Identifiable so SwiftUI ForEach pool drop'larını izleyebilsin.
+private struct TapRipple: Identifiable {
+    let id = UUID()
+    let location: CGPoint
+}
+
+/// 0.45s expand+fade radyal halo. iOS keyboard / Apple TV remote tap
+/// feedback dili. allowsHitTesting(false) — tap yolunu blokmaz.
+private struct CardTapRipple: View {
+    let location: CGPoint
+
+    @State private var expand: CGFloat = 0.2
+    @State private var opacity: Double = 0.55
+
+    var body: some View {
+        Circle()
+            .fill(
+                RadialGradient(
+                    colors: [
+                        .white.opacity(0.55),
+                        .white.opacity(0.18),
+                        .clear
+                    ],
+                    center: .center,
+                    startRadius: 0,
+                    endRadius: 60
+                )
+            )
+            .frame(width: 120, height: 120)
+            .scaleEffect(expand)
+            .opacity(opacity)
+            .position(location)
+            .allowsHitTesting(false)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.45)) {
+                    expand = 1.6
+                    opacity = 0
+                }
+            }
     }
 }
 
