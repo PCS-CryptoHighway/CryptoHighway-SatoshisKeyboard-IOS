@@ -61,22 +61,19 @@ struct LFABadgeSection: View {
             }
         }
         .padding(normalizeWidth(14))
-        // 2026-05-07 — Liquid Glass: solid colorBlack.opacity(0.2) →
-        // ultraThinMaterial + (set complete'te) gold tint overlay.
-        .liquidGlassCard(
-            cornerRadius: normalize(14),
-            tint: badge.setComplete ? Color(hex: "FFD700") : .clear,
-            tintOpacity: badge.setComplete ? 0.10 : 0
-        )
-        .overlay(
-            badge.setComplete
-                ? RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
-                    .stroke(
-                        Color(hex: "FFD700").opacity(glowPhase ? 0.5 : 0.15),
-                        lineWidth: 1.5
-                    )
-                    .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: glowPhase)
-                : nil
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(.colorBlack.opacity(0.2))
+                .overlay(
+                    badge.setComplete
+                        ? RoundedRectangle(cornerRadius: normalize(14))
+                            .stroke(
+                                Color(hex: "FFD700").opacity(glowPhase ? 0.5 : 0.15),
+                                lineWidth: 1.5
+                            )
+                            .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: glowPhase)
+                        : nil
+                )
         )
         .onAppear {
             if badge.setComplete { glowPhase = true }

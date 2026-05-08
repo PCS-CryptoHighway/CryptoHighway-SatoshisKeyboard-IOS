@@ -125,8 +125,10 @@ struct TerminalMerchantsCard: View {
             // Cash, CashInfo) da aynı stile çekildi → 4 standalone kart,
             // aralarında gap.
             .padding(normalizeWidth(12))
-            // 2026-05-07 — Liquid Glass.
-            .liquidGlassCard(cornerRadius: normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(.colorBlack.opacity(0.2))
+            )
         }
         .buttonStyle(LFAPressStyle())
     }

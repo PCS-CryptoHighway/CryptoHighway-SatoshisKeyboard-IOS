@@ -61,8 +61,11 @@ struct TerminalValueCard: View {
             .padding(.vertical, normalizeHeight(40))
         }
         .frame(maxWidth: .infinity)
-        // 2026-05-07 — Liquid Glass (önceden colorBlack.opacity 0.2).
-        .liquidGlassCard(cornerRadius: 12)
+        // 2026-05-04 — Pro/LFA pair-card pattern parite (4 kart standalone).
+        .background(
+            RoundedRectangle(cornerRadius: 12)
+                .fill(.colorBlack.opacity(0.2))
+        )
     }
     }
 

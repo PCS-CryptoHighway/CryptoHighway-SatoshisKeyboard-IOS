@@ -151,11 +151,11 @@ struct HeaderView: View {
                 .foregroundStyle(color ?? .white)
                 .frame(width: 16, height: 16)
                 .frame(width: normalizeWidth(40), height: normalizeHeight(22))
-                // 2026-05-07 — Liquid Glass: custom blur → sistem material.
                 .background(
-                    Circle()
-                        .fill(.ultraThinMaterial)
-                        .overlay(Circle().stroke(.white.opacity(0.08), lineWidth: 0.5))
+                    TransparentBlurView(removeAllFilters: true)
+                        .blur(radius: 4, opaque: true)
+                        .background(.white.opacity(0.05))
+                        .clipShape(Circle())
                 )
                 .clipShape(Circle())
         }

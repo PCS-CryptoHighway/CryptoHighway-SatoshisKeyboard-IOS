@@ -74,10 +74,12 @@ struct ActivityPnl: View, Equatable {
             }
             .padding(.vertical, normalizeHeight(14))
             .padding(.horizontal, normalizeHeight(16))
-            // 2026-05-07 — Liquid Glass: custom TransparentBlurView →
-            // sistem `.ultraThinMaterial` (Apple-optimized blur). Continuous
-            // corner radius standardize.
-            .liquidGlassCard(cornerRadius: normalize(16))
+            .background(
+                TransparentBlurView(removeAllFilters: true)
+                    .blur(radius: 4, opaque: true)
+                    .background(.white.opacity(0.05))
+            )
+            .clipShape(.rect(cornerRadius: normalize(16)))
             .onAppear {
                 // Skeleton animasyonunu başlat
                 withAnimation(

@@ -44,12 +44,9 @@ struct ActivityCard: View {
 
         }
         .padding(.vertical, normalizeHeight(20))
-        // 2026-05-07 — Liquid Glass: solid bgColor → ultraThinMaterial +
-        // bgColor tint overlay. Continuous corner radius (Apple oval dili).
-        .liquidGlassCard(
-            cornerRadius: normalize(14),
-            tint: bgColor,
-            tintOpacity: 0.45
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .foregroundStyle(bgColor)
         )
         .overlay(alignment: .top) {
             Rectangle()

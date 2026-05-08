@@ -158,18 +158,21 @@ struct LFAEquipmentSection: View {
             }
             .frame(width: normalizeWidth(80))
             .padding(.vertical, normalizeHeight(10))
-            // 2026-05-07 — Liquid Glass: solid navy gradient → ultraThinMaterial
-            // + cyan tint. Continuous corner radius. Pulsing cyan stroke
-            // overlay korundu (window-gated functional cue).
-            .liquidGlassCard(
-                cornerRadius: normalize(12),
-                tint: accent,
-                tintOpacity: 0.05,
-                rimOpacity: 0  // pulsing stroke aşağıda — rim YOK (çift hairline çatışmasın)
-            )
+            .background {
+                // Deep navy gradient — LFALaser bgDeep palette.
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(
+                        LinearGradient(
+                            colors: [bgStart, bgEnd],
+                            startPoint: .bottomLeading,
+                            endPoint: .topTrailing
+                        )
+                    )
+            }
+            .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(
-                // Cyan laser stroke — pulsing opacity (mevcut, korundu).
-                RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                // Cyan laser stroke — pulsing opacity.
+                RoundedRectangle(cornerRadius: normalize(12))
                     .stroke(
                         LinearGradient(
                             colors: [
