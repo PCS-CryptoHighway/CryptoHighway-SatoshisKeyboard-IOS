@@ -28,6 +28,13 @@ struct InstantComboView: View {
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
 
+    // 2026-05-08 — Player POV outer card pump. Mevcut `pumpScale` combo
+    // content'in iç anchor leading pump'ı; bu @State kart bütününün dış
+    // anchor center subtle nefesi. Tap'te 1.0 → 1.02 → 1.0 spring,
+    // dokunuşa "tüm kart cevap veriyor" hissi. One-shot, sustained motion YOK.
+    @State private var cardPumpScale: CGFloat = 1.0
+    @State private var cardPumpWorkItem: DispatchWorkItem? = nil
+
     // Plan §29.2 — first-launch onboarding hint. Shows once, after 5 s of
     // idle, then disappears forever after the first tap.
     @AppStorage("lfaCoreFirstTapShown") private var firstTapShown: Bool = false
@@ -131,6 +138,11 @@ struct InstantComboView: View {
         .onDisappear {
             firstTapHintWorkItem?.cancel()
         }
+        // Player POV: outer card pump (anchor center). Mevcut iç pumpScale
+        // combo content'in leading anchor pump'ından bağımsız — kart bütünü
+        // dokunuşa subtle nefesle cevap verir. One-shot 0.13s, sustained YOK.
+        .scaleEffect(cardPumpScale)
+        .animation(.spring(response: 0.25, dampingFraction: 0.65), value: cardPumpScale)
     }
 
     // MARK: - First-tap onboarding hint (Plan §29.2)
@@ -188,7 +200,10 @@ struct InstantComboView: View {
     /// rim hairline. iOS 26'da `.glassEffect()` modifier'ı tek satıra düşer
     /// (deployment target henüz 17.6 — fallback).
     private var cardBackground: some View {
-        let shape = RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
+        // 2026-05-08 — User direktifi: tap zone kart oval olsun. Apple iOS 26
+        // sheet/pill dili: cornerRadius 14 → 28 continuous. Daha yumuşak oval
+        // ama tam Capsule değil (içerik padding'i şekli kaybetmez).
+        let shape = RoundedRectangle(cornerRadius: normalize(28), style: .continuous)
         return shape
             .fill(.ultraThinMaterial)
             .overlay(
@@ -338,6 +353,16 @@ struct InstantComboView: View {
         }
         pumpWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: workItem)
+
+        // 2026-05-08 — Outer card pump (anchor center). Iç pumpScale combo
+        // sayısının leading anchor pump'ı; bu kart bütününün cevabı.
+        if cardPumpScale != 1.02 { cardPumpScale = 1.02 }
+        cardPumpWorkItem?.cancel()
+        let cardWork = DispatchWorkItem {
+            cardPumpScale = 1.0
+        }
+        cardPumpWorkItem = cardWork
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: cardWork)
     }
 
     // MARK: - Damage Burst spawn (DI Rift)

@@ -53,6 +53,15 @@ struct LFAButton: View {
     @State private var ultimateSheen: CGFloat = -1.0
     @State private var omegatsuSheen: CGFloat = -1.0
 
+    // 2026-05-08 — Player POV polish katmanları (plan onayı).
+    // - ultimateGlow / omegatsuGlow: window açılışında pill arkasında radyal
+    //   glow halo expand+fade (0.30s easeOut). Discord notification dili.
+    // - Settle bounce: mevcut ultimatePulse/omegatsuPulse state'leri 1.05 →
+    //   1.0 spring "settle" için kullanılıyor (Apple iOS 26 bouncing tab).
+    // Hepsi GPU-only, sustained motion YOK.
+    @State private var ultimateGlow: Double = 0
+    @State private var omegatsuGlow: Double = 0
+
     let haptic = UIImpactFeedbackGenerator(style: .medium)
     let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -85,32 +94,55 @@ struct LFAButton: View {
             // window açıldığında. Window cue glass tint + tier-color halo'dan
             // okunaklı; sürekli nefes alan animasyon dikkat dağıtıyordu.
             .onChange(of: lfaStore.canUltimate) { _, newValue in
-                withAnimation(.easeOut(duration: 0.22)) {
-                    ultimatePulse = newValue ? 1.0 : 1.0
-                }
                 if newValue {
+                    // Player POV: settle bounce (1.05 → 1.0 spring overshoot).
+                    // Apple iOS 26 bouncing tab pattern. One-shot.
+                    ultimatePulse = 1.05
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) {
+                        ultimatePulse = 1.0
+                    }
                     // iPhone glass sheen sweep — sol dışından sağ dışına bir
-                    // kez geçer (1.0s easeInOut). Window açıldığını "live"
-                    // hissettirir. Sustained motion yok; one-shot.
+                    // kez geçer. Window "wakes up" hissi.
                     ultimateSheen = -1.0
                     withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
                         ultimateSheen = 1.0
                     }
+                    // Player POV: radyal glow halo expand+fade (Discord
+                    // notification dili). One-shot, 0.30s.
+                    ultimateGlow = 1.0
+                    withAnimation(.easeOut(duration: 0.30).delay(0.05)) {
+                        ultimateGlow = 0
+                    }
                 } else {
+                    withAnimation(.easeOut(duration: 0.22)) {
+                        ultimatePulse = 1.0
+                    }
                     ultimateSheen = -1.0
+                    ultimateGlow = 0
                 }
             }
             .onChange(of: lfaStore.canOmegatsu) { _, newValue in
-                withAnimation(.easeOut(duration: 0.22)) {
-                    omegatsuPulse = newValue ? 1.0 : 1.0
-                }
                 if newValue {
+                    // Settle bounce.
+                    omegatsuPulse = 1.05
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.55)) {
+                        omegatsuPulse = 1.0
+                    }
                     omegatsuSheen = -1.0
                     withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
                         omegatsuSheen = 1.0
                     }
+                    // Player POV: glow halo (purple).
+                    omegatsuGlow = 1.0
+                    withAnimation(.easeOut(duration: 0.30).delay(0.05)) {
+                        omegatsuGlow = 0
+                    }
                 } else {
+                    withAnimation(.easeOut(duration: 0.22)) {
+                        omegatsuPulse = 1.0
+                    }
                     omegatsuSheen = -1.0
+                    omegatsuGlow = 0
                 }
             }
             .onDisappear {
@@ -204,6 +236,29 @@ struct LFAButton: View {
                         // canUltimate açılınca ultraThinMaterial + amber tint
                         // (iPhone Liquid Glass dili).
                         if lfaStore.canUltimate {
+                            // Player POV: radyal glow halo expand+fade (Discord
+                            // notification dili). One-shot, ultimateGlow ramp 0→0
+                            // 0.30s easeOut. Idle'da view tree'de YOK.
+                            if ultimateGlow > 0 {
+                                Circle()
+                                    .fill(
+                                        RadialGradient(
+                                            colors: [
+                                                amber.opacity(0.55),
+                                                amber.opacity(0.15),
+                                                .clear
+                                            ],
+                                            center: .center,
+                                            startRadius: 0,
+                                            endRadius: normalize(40)
+                                        )
+                                    )
+                                    .scaleEffect(0.6 + ultimateGlow * 0.6)
+                                    .opacity(ultimateGlow)
+                                    .frame(width: normalize(80), height: normalize(80))
+                                    .allowsHitTesting(false)
+                            }
+
                             Circle()
                                 .fill(.ultraThinMaterial)
                                 .overlay(Circle().fill(amber.opacity(0.22)))
@@ -265,6 +320,27 @@ struct LFAButton: View {
                 } label: {
                     ZStack {
                         if lfaStore.canOmegatsu {
+                            // Player POV: radyal glow halo (purple ton).
+                            if omegatsuGlow > 0 {
+                                Circle()
+                                    .fill(
+                                        RadialGradient(
+                                            colors: [
+                                                purple.opacity(0.60),
+                                                purple.opacity(0.18),
+                                                .clear
+                                            ],
+                                            center: .center,
+                                            startRadius: 0,
+                                            endRadius: normalize(44)
+                                        )
+                                    )
+                                    .scaleEffect(0.6 + omegatsuGlow * 0.6)
+                                    .opacity(omegatsuGlow)
+                                    .frame(width: normalize(86), height: normalize(86))
+                                    .allowsHitTesting(false)
+                            }
+
                             // Glass disk + purple tint + hairline.
                             Circle()
                                 .fill(.ultraThinMaterial)
