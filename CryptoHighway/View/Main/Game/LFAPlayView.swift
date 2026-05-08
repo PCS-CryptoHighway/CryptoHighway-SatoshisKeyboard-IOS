@@ -455,7 +455,7 @@ struct LFAPlayView: View {
     private var apsReadout: some View {
         HStack(spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
-                .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(18), weight: .heavy, design: .monospaced))
                 .foregroundStyle(apsAccent)
                 .contentTransition(.numericText())
             Text("APS")
@@ -523,7 +523,7 @@ struct LFAPlayView: View {
                     .foregroundStyle(Color(hex: "94A3B8"))
                     .tracking(2)
                 Text(lfaStore.displayScore)
-                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
                     .foregroundStyle(Color(hex: "2DD4A8"))
                     .contentTransition(.numericText())
             }
@@ -555,16 +555,26 @@ struct LFAPlayView: View {
             // Persistent counter sade + pixel-perfect outline (NO blur, NO offset
             // shadow flicker). Floating combat text (DamageBurstView) ZStack
             // overlay'inde delta'yı dopamin pop'u olarak gösterir.
+            // 2026-05-08 — User: "Diablo Immortal/3'te rakamlar daha güzel".
+            // Counter persistent kalır (rapid digit ghost frame önlenmiş)
+            // ama Diablo dilinde tier-color outer GLOW SHADOW eklendi —
+            // 4-dir outline'ın ALTINDA stack'lenir, blur radius 14 → tier
+            // rengiyle "ışıyor" hissi. Weight .black → .heavy (gereksiz
+            // kalın değil, hâlâ vurgulu).
             ZStack {
-                // Persistent cumulative combo — sakin, minimal, sadece tier rengi.
-                // 4-direction pixel outline; rapid digit change'te ghost frame YOK.
+                // Persistent cumulative combo — Diablo Immortal damage tarzı:
+                // tier-color glow + 4-direction pixel outline kombi.
                 Text(lfaStore.rawCombo)
-                    .font(.system(size: normalize(72), weight: .black, design: .monospaced))
+                    .font(.system(size: normalize(72), weight: .heavy, design: .monospaced))
                     .foregroundStyle(tier.glow)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
                     .contentTransition(.numericText())
+                    // Diablo outer glow — tier rengiyle yumuşak halo (radius 14).
+                    // 4-dir outline'dan ÖNCE → outline rakamı keskin tutar,
+                    // glow arka plan halosu olur.
+                    .shadow(color: tier.glow.opacity(0.55), radius: 14)
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
                     .shadow(color: .black, radius: 0, x: -1, y: 0)
                     .shadow(color: .black, radius: 0, x: 0, y: 1)
