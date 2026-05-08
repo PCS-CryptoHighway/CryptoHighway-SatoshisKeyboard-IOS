@@ -27,12 +27,21 @@ struct MultiTouchTapView: UIViewRepresentable {
     var swipeThresholdPt: CGFloat = 30
     var onTap: () -> Void
     var onSwipe: () -> Void
+    /// 2026-05-08 — Press-down/press-up bridge (opt-in). iPhone-native press
+    /// feedback için tap-DOWN anında scale depress, tap-UP'ta spring back.
+    /// Default nil → mevcut callsite'lar etkilenmez. State değişimi UIView'da
+    /// `Set<UITouch>` count > 0 olduğunda fire eder; tek parmak first-down,
+    /// son parmak last-up için tetiklenir (multi-finger overlap'ta toggle yok).
+    var onTouchDown: (() -> Void)? = nil
+    var onTouchUp: (() -> Void)? = nil
 
     final class TouchView: UIView {
         var maxTouches: Int = 4
         var swipeThresholdPt: CGFloat = 30
         var onTap: (() -> Void)?
         var onSwipe: (() -> Void)?
+        var onTouchDown: (() -> Void)?
+        var onTouchUp: (() -> Void)?
 
         /// Her aktif touch'ın başlangıç pozisyonu — touchesEnded'da swipe/tap ayrımı için.
         private var touchStartLocations: [ObjectIdentifier: CGPoint] = [:]
@@ -65,9 +74,16 @@ struct MultiTouchTapView: UIViewRepresentable {
                 print("⚠️ MultiTouchTapView: \(dropped) finger(s) dropped (cap \(maxTouches))")
             }
             #endif
+            // 2026-05-08 — Press-down: ilk parmak değdiği an fire (overlap
+            // sırasında 2-3-4. parmak için tekrar fire YOK). State çoklu tap'te
+            // tek toggle → animation thrash YOK.
+            let wasEmpty = touchStartLocations.isEmpty
             for touch in touches {
                 if touchStartLocations.count >= maxTouches { break }
                 touchStartLocations[ObjectIdentifier(touch)] = touch.location(in: self)
+            }
+            if wasEmpty && !touchStartLocations.isEmpty {
+                onTouchDown?()
             }
         }
 
@@ -88,12 +104,21 @@ struct MultiTouchTapView: UIViewRepresentable {
                     onTap?()
                 }
             }
+            // 2026-05-08 — Press-up: tüm parmaklar kalktığında fire. Multi-
+            // finger arasında toggle YOK; sadece son parmak kalktığında.
+            if touchStartLocations.isEmpty {
+                onTouchUp?()
+            }
         }
 
         override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
             super.touchesCancelled(touches, with: event)
             for touch in touches {
                 touchStartLocations.removeValue(forKey: ObjectIdentifier(touch))
+            }
+            // Cancel'da da press-up fire et — kart depress'te kalmasın.
+            if touchStartLocations.isEmpty {
+                onTouchUp?()
             }
         }
     }
@@ -104,6 +129,8 @@ struct MultiTouchTapView: UIViewRepresentable {
         view.swipeThresholdPt = swipeThresholdPt
         view.onTap = onTap
         view.onSwipe = onSwipe
+        view.onTouchDown = onTouchDown
+        view.onTouchUp = onTouchUp
         return view
     }
 
@@ -112,5 +139,7 @@ struct MultiTouchTapView: UIViewRepresentable {
         uiView.swipeThresholdPt = swipeThresholdPt
         uiView.onTap = onTap
         uiView.onSwipe = onSwipe
+        uiView.onTouchDown = onTouchDown
+        uiView.onTouchUp = onTouchUp
     }
 }
