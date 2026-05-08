@@ -50,13 +50,13 @@ struct LFAOmegatsuResultHost: View {
     @State private var tryAgainHeroOpacity: Double = 0
     @State private var tryAgainCounterReveal: Bool = false
 
-    // Frame-mogging entry choreography. Hepsi one-shot — sustained motion
-    // YOK (Plan §58 dersi). Stroke saat yönünde top-center'dan çizilir,
-    // top hairline merkez-dışa açılır, corner gem'ler en son düşer
-    // (signature). Score/APS sayılar sayma efektiyle doldurulur.
-    @State private var strokeTrim: CGFloat = 0
-    @State private var topStripScaleX: CGFloat = 0
-    @State private var cornerGemOpacity: Double = 0
+    // 2026-05-08 — User: "chain completed minimalistleştir, iPhone gibi".
+    // Frame-mogging katmanları sadeleştirildi:
+    //   - Stroke draw-in (1.0s clockwise trim) → SİLİNDİ. Statik full stroke.
+    //   - Top hairline scan-sweep (scaleX 0→1) → SİLİNDİ. Statik 1.
+    //   - Corner gem signature (4 köşe diamond fade-in) → SİLİNDİ.
+    // Kalan: hero bouncy (damping softened), score/APS count-up, counter
+    // reveal flicker, tier flash (peak softened).
     @State private var scoreDisplay: Double = 0
     @State private var apsDisplay: Double = 0
 
@@ -224,8 +224,8 @@ struct LFAOmegatsuResultHost: View {
 
         return VStack(spacing: 0) {
             // MARK: Tier indicator strip — single hairline at top.
-            // Frame-mog: scan-sweep entry (scaleX 0→1 from center). One-shot,
-            // 0.55s easeOut at T+0.05. Static after.
+            // 2026-05-08 — Scan-sweep scaleX entry kaldırıldı, statik
+            // (iPhone-native minimalist).
             Rectangle()
                 .fill(
                     LinearGradient(
@@ -236,7 +236,6 @@ struct LFAOmegatsuResultHost: View {
                 )
                 .frame(height: 1.5)
                 .frame(maxWidth: normalizeWidth(180))
-                .scaleEffect(x: topStripScaleX, y: 1, anchor: .center)
 
             VStack(spacing: normalizeHeight(20)) {
                 // MARK: Tier label + chain # (compact header)
@@ -442,13 +441,12 @@ struct LFAOmegatsuResultHost: View {
             RoundedRectangle(cornerRadius: normalize(18))
                 .fill(Color(hex: "0A1128"))
                 .overlay(
-                    // Frame-mog: tier-color vertical gradient stroke that
-                    // draws itself in clockwise from the top-left corner
-                    // over 1s. `lineWidth: 0.7` is a hair thicker than the
-                    // previous 0.5 — the gradient handles falloff so flat
-                    // opacity restraint is no longer needed.
+                    // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
+                    // ve corner gem signature (4 köşe diamond fade-in)
+                    // kaldırıldı, "iPhone gibi minimalist" user direktifi.
+                    // Statik full stroke; tier-color vertical gradient,
+                    // intensity tier'a göre top-opacity.
                     RoundedRectangle(cornerRadius: normalize(18))
-                        .trim(from: 0, to: strokeTrim)
                         .stroke(
                             LinearGradient(
                                 colors: [
@@ -461,9 +459,6 @@ struct LFAOmegatsuResultHost: View {
                             lineWidth: 0.7
                         )
                 )
-                .overlay(
-                    cornerGems(accent: tierAccent, show: intensity.showsGems)
-                )
                 .shadow(color: tierAccent.opacity(0.18), radius: 40, y: 8)
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
@@ -474,36 +469,6 @@ struct LFAOmegatsuResultHost: View {
         // pass-through; auto-dismiss zaten var, manuel dismiss kaybı
         // kabul (tap erişimi > manuel dismiss).
         .allowsHitTesting(false)
-    }
-
-    /// Outer-card corner signature — 4 small diamond gems, 7pt inset from
-    /// each corner, fades in last (T+1.10) as a ceremonial stamp. Only
-    /// renders for Paragon/Ancient/Primal (TierFrameView'ın gem dilini
-    /// birebir takip — sade tier'lar restraint). Static after appear.
-    @ViewBuilder
-    private func cornerGems(accent: Color, show: Bool) -> some View {
-        if show {
-            let gem: CGFloat = normalize(5)
-            let inset: CGFloat = normalize(7)
-            ZStack {
-                VStack {
-                    HStack {
-                        FrameMogCornerGem(color: accent, size: gem)
-                        Spacer()
-                        FrameMogCornerGem(color: accent, size: gem)
-                    }
-                    Spacer()
-                    HStack {
-                        FrameMogCornerGem(color: accent, size: gem)
-                        Spacer()
-                        FrameMogCornerGem(color: accent, size: gem)
-                    }
-                }
-                .padding(inset)
-            }
-            .opacity(cornerGemOpacity)
-            .allowsHitTesting(false)
-        }
     }
 
     // MARK: - Plan §58 — Try Again Band (sadeleştirilmiş, pixel-art space-age)
@@ -705,7 +670,8 @@ struct LFAOmegatsuResultHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
                 SFXManager.shared.haptic(.successPop)
             }
-            triggerTierFlash(color: Color(hex: "EF4444"), peak: 0.42)
+            // 2026-05-08 — peak 0.42 → 0.28 softened (minimalist iPhone dili).
+            triggerTierFlash(color: Color(hex: "EF4444"), peak: 0.28)
 
         case "Ancient":
             // Heavy + late successPop + orange flash
@@ -713,7 +679,8 @@ struct LFAOmegatsuResultHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
                 SFXManager.shared.haptic(.successPop)
             }
-            triggerTierFlash(color: Color(hex: "F97316"), peak: 0.32)
+            // 2026-05-08 — peak 0.32 → 0.22 softened.
+            triggerTierFlash(color: Color(hex: "F97316"), peak: 0.22)
 
         case "Paragon":
             // .rare SFX + clean successPop (önceki davranışa yakın)
@@ -766,54 +733,34 @@ struct LFAOmegatsuResultHost: View {
         return signalVM.signalProgress?.currentChainCount ?? 0
     }
 
-    /// Plan §58 — Sade rewrite: sustained pulse + chain ring rotation
-    /// kaldırıldı. Sadece hero bouncy spring + counter reveal flicker.
-    /// 120fps korumalı (sustained `repeatForever` animation kalmadı).
-    ///
-    /// Frame-mogging extend: top hairline scan-sweep, outer stroke draw-in,
-    /// score/APS count-up, corner gem signature. Hepsi one-shot, delay
-    /// chain'i pop-up'ın spring entry'sinin üstüne katmanlanır.
+    /// 2026-05-08 — User direktifi "chain completed minimalistleştir, iPhone
+    /// gibi". Frame-mog katmanları (stroke clockwise draw-in, top hairline
+    /// scan-sweep, corner gem signature) kaldırıldı. Hero spring damping
+    /// softlandı (0.55 → 0.72) — daha az overshoot, iOS-native restraint.
+    /// Kalan: hero entry, score/APS count-up, counter reveal flicker.
     private func startTryAgainAnimations(_ result: LFAOmegatsuResult) {
         // Reset (önceki pop-up state'i taşmasın)
         tryAgainHeroScale = 0.6
         tryAgainHeroOpacity = 0
         tryAgainCounterReveal = false
-        strokeTrim = 0
-        topStripScaleX = 0
-        cornerGemOpacity = 0
         scoreDisplay = 0
         apsDisplay = 0
 
-        // T+0.05: top hairline scaleX 0→1 (merkez-dışa)
-        withAnimation(.easeOut(duration: 0.55).delay(0.05)) {
-            topStripScaleX = 1
-        }
-        // T+0.10: outer stroke trim 0→1 (saat yönünde top-center'dan)
-        withAnimation(.easeOut(duration: 1.0).delay(0.10)) {
-            strokeTrim = 1
-        }
-        // T+0.30: Hero bouncy spring entry — overshoot
-        withAnimation(.spring(response: 0.42, dampingFraction: 0.55).delay(0.30)) {
+        // T+0.20: Hero entry — softer spring (iOS-native restraint).
+        withAnimation(.spring(response: 0.42, dampingFraction: 0.72).delay(0.20)) {
             tryAgainHeroScale = 1.0
             tryAgainHeroOpacity = 1.0
         }
-        // T+0.35: SCORE / PEAK APS count-up — Animatable Double interpolasyonu
+        // T+0.25: SCORE / PEAK APS count-up — Animatable Double interpolasyonu.
         let scoreFinal = parsedStatNumber(result.displayScore) ?? 0
         let apsFinal = parsedStatNumber(result.peakAPS) ?? 0
-        withAnimation(.easeOut(duration: 0.7).delay(0.35)) {
+        withAnimation(.easeOut(duration: 0.7).delay(0.25)) {
             scoreDisplay = scoreFinal
             apsDisplay = apsFinal
         }
-        // T+0.55: chain #N counter reveal flicker
-        withAnimation(.spring(response: 0.4, dampingFraction: 0.6).delay(0.55)) {
+        // T+0.45: chain #N counter reveal — soft spring (less bounce).
+        withAnimation(.spring(response: 0.40, dampingFraction: 0.78).delay(0.45)) {
             tryAgainCounterReveal = true
-        }
-        // T+1.10: corner gem signature lands last (Paragon+ only)
-        let intensity = frameIntensity(result.dropTier)
-        if intensity.showsGems {
-            withAnimation(.easeOut(duration: 0.35).delay(1.10)) {
-                cornerGemOpacity = intensity.gemOpacity
-            }
         }
     }
 }

@@ -67,18 +67,6 @@ struct LFAPlayView: View {
     /// Her tap'te border kısa süreli parlar — chamber "acknowledge" sinyali.
     @State private var chamberFlash: Double = 0.0
 
-    // 2026-05-08 — iPhone-native press feedback (Main-Navigator dili).
-    // - tapDown: parmak değdiği an kart hafif sıkışır (0.985 spring), kalkınca
-    //   spring back. App Store kart press dili. MultiTouchTapView UIView
-    //   onTouchDown/onTouchUp bridge'i ile yönetilir — SwiftUI gesture stack
-    //   eklenmez (önceki Activity gesture stack lag dersi).
-    // - cardSheen: tap'te kartın 12pt corner clip'i içinden geçen diagonal
-    //   ışık şeridi (-1.2 → 1.2 easeInOut 0.65s). iOS 26 Liquid Glass
-    //   refraction. triggerPump() içinden tetiklenir, idle'da -1.2'de durur
-    //   (clip dışı, görünmez). Sustained motion YOK.
-    @State private var tapDown: Bool = false
-    @State private var cardSheen: CGFloat = -1.2
-
     // 2026-05-04 — Mind Coach. User vision (TME): "odaklanmak sürekli olarak
     // aynı şeyi tekrar tekrar sormaktır / sorma mücadelesi içerir / rahat
     // etmek isteyen kaybetmeye programlanır." Chamber'ın içinden konuşan iç
@@ -244,24 +232,6 @@ struct LFAPlayView: View {
                             heavyHaptic.impactOccurred()
                             triggerPump()
                             recordTap()
-                        },
-                        onTouchDown: {
-                            // 2026-05-08 — iPhone-native press depress.
-                            // Parmak değer değmez kart 0.985 sıkışır;
-                            // touchesBegan anında fire eder, tap action'dan
-                            // ÖNCE — instant feedback (chamberFlash 0.16s
-                            // gecikmeli geliyordu, anlık değildi).
-                            withAnimation(.spring(response: 0.18, dampingFraction: 0.65)) {
-                                tapDown = true
-                            }
-                        },
-                        onTouchUp: {
-                            // Press release: spring back. Slightly bouncier
-                            // damping (0.55) → ufak overshoot, App Store
-                            // kart press release hissi.
-                            withAnimation(.spring(response: 0.22, dampingFraction: 0.55)) {
-                                tapDown = false
-                            }
                         }
                     )
 
@@ -278,10 +248,6 @@ struct LFAPlayView: View {
                 // relayout cascade kart boyutunu değiştiremez.
                 .aspectRatio(1, contentMode: .fit)
                 .background(focusChamberBg)
-                // 2026-05-08 — Press depress (App Store kart press dili). Anchor
-                // center, MultiTouchTapView UIView callback ile yönetilir.
-                // Sustained motion YOK; spring-only state toggle.
-                .scaleEffect(tapDown ? 0.985 : 1.0)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(4))
 
@@ -922,15 +888,6 @@ struct LFAPlayView: View {
             }
         }
 
-        // 2026-05-08 — Card-wide diagonal sheen sweep on tap (iOS 26 Liquid
-        // Glass dili). cardSheen -1.2 → 1.2 easeInOut 0.65s. One-shot, idle'da
-        // -1.2'de durur (clip dışı). LinearGradient compositor pass — main
-        // thread cost ≈ 0.
-        cardSheen = -1.2
-        withAnimation(.easeInOut(duration: 0.65)) {
-            cardSheen = 1.2
-        }
-
         // Coach: her ~28 tap'te aktif combo sırasında "keep asking" hatırlatması.
         coachTapCounter += 1
         if coachTapCounter % 28 == 0 && lfaStore.rawCombo != "0" {
@@ -941,14 +898,14 @@ struct LFAPlayView: View {
 
     // MARK: - Focus Chamber Background
     //
-    // Omegatsu'dan ilham alan multi-layer chamber. Apple Mindfulness restraint
-    // × HUD discipline. 4 katman:
+    // Omegatsu'dan ilham alan multi-layer chamber. Apple Mindfulness restraint.
+    // 3 katman (2026-05-08 — HUD corner brackets kaldırıldı, "iPhone gibi
+    // minimalist" user direktifi):
     //   1. Deep navy linear gradient — meditation chamber depth.
     //   2. Center radial accent glow — opacity nefes alır (2.6s easeInOut).
     //   3. Phase-reactive ambient ring — idle nefes, active locked,
     //      canUltimate→amber, canOmegatsu→purple (Omegatsu animasyonuna
     //      DOKUNMAZ, sadece chamber'ın ona reaksiyonu).
-    //   4. 4 corner brackets (HUD framing) — hairline, static, 14pt arms.
 
     /// Chamber accent rengi — chain window state'ine göre.
     private var chamberAccent: Color {
@@ -998,70 +955,8 @@ struct LFAPlayView: View {
                     chamberAccent.opacity(chamberBorderOpacity),
                     lineWidth: 1
                 )
-
-            // 4. 2026-05-08 — Card-wide diagonal sheen sweep (iOS 26 Liquid
-            // Glass refraction dili). triggerPump fires; cardSheen UnitPoint
-            // -1.2 → 1.2 easeInOut 0.65s. blendMode .plusLighter glass üstünde
-            // doygun parlamayı verir. Idle'da -1.2 → tamamen clip dışı,
-            // görünmez (sustained 0).
-            LinearGradient(
-                colors: [
-                    .clear,
-                    .white.opacity(0.18),
-                    .clear
-                ],
-                startPoint: UnitPoint(x: cardSheen - 0.35, y: -0.2),
-                endPoint: UnitPoint(x: cardSheen + 0.35, y: 1.2)
-            )
-            .blendMode(.plusLighter)
-            .allowsHitTesting(false)
         }
         .clipShape(RoundedRectangle(cornerRadius: cornerRad))
-        // 4. HUD corner brackets — hairline accents framing the chamber.
-        .overlay(alignment: .topLeading)     { bracketTL().offset(x: 10, y: 10) }
-        .overlay(alignment: .topTrailing)    { bracketTR().offset(x: -10, y: 10) }
-        .overlay(alignment: .bottomLeading)  { bracketBL().offset(x: 10, y: -10) }
-        .overlay(alignment: .bottomTrailing) { bracketBR().offset(x: -10, y: -10) }
-    }
-
-    private func bracketTL() -> some View {
-        Path { p in
-            p.move(to: CGPoint(x: 0, y: 14))
-            p.addLine(to: CGPoint(x: 0, y: 0))
-            p.addLine(to: CGPoint(x: 14, y: 0))
-        }
-        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
-        .frame(width: 14, height: 14)
-    }
-
-    private func bracketTR() -> some View {
-        Path { p in
-            p.move(to: CGPoint(x: 0, y: 0))
-            p.addLine(to: CGPoint(x: 14, y: 0))
-            p.addLine(to: CGPoint(x: 14, y: 14))
-        }
-        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
-        .frame(width: 14, height: 14)
-    }
-
-    private func bracketBL() -> some View {
-        Path { p in
-            p.move(to: CGPoint(x: 0, y: 0))
-            p.addLine(to: CGPoint(x: 0, y: 14))
-            p.addLine(to: CGPoint(x: 14, y: 14))
-        }
-        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
-        .frame(width: 14, height: 14)
-    }
-
-    private func bracketBR() -> some View {
-        Path { p in
-            p.move(to: CGPoint(x: 0, y: 14))
-            p.addLine(to: CGPoint(x: 14, y: 14))
-            p.addLine(to: CGPoint(x: 14, y: 0))
-        }
-        .stroke(chamberAccent.opacity(0.55), lineWidth: 1.2)
-        .frame(width: 14, height: 14)
     }
 
     // MARK: - Mind Coach
