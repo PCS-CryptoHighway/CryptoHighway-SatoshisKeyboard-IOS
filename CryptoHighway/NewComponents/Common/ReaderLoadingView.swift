@@ -11,6 +11,12 @@
 import SwiftUI
 
 struct ReaderLoadingView: View {
+    // Maximinimalist subtle dopamine: kart bir kez nefes alır (border shimmer
+    // sweep), text altında bir caret blink. Tek seferlik, repeat-forever yok —
+    // 450ms loading view süresi içinde minimal prestige hissi.
+    @State private var shimmerProgress: CGFloat = -0.3
+    @State private var caretOpacity: Double = 0
+
     var body: some View {
         ZStack {
             // Matrix Rain backdrop — "The Reader" kod akışını okuyor metaforu.
@@ -35,10 +41,20 @@ struct ReaderLoadingView: View {
                         )
                 }
 
-                Text("The Reader on The Keyboard")
-                    .font(.inter(normalize(10.5), weight: .regular))
-                    .tracking(3.5)
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.65))
+                VStack(spacing: normalizeHeight(6)) {
+                    Text("The Reader on The Keyboard")
+                        .font(.inter(normalize(10.5), weight: .regular))
+                        .tracking(3.5)
+                        .foregroundStyle(Color(hex: "2DD4A8").opacity(0.65))
+
+                    // Maximinimalist caret blink: 8pt × 1pt çizgi, ekran
+                    // açılışında tek bir kez yumuşak yanıp söner. Typing
+                    // cursor metaforu, 1px width.
+                    Rectangle()
+                        .fill(Color(hex: "2DD4A8"))
+                        .frame(width: 8, height: 1)
+                        .opacity(caretOpacity * 0.65)
+                }
             }
             .padding(.horizontal, normalizeWidth(32))
             .padding(.vertical, normalizeHeight(24))
@@ -46,15 +62,48 @@ struct ReaderLoadingView: View {
                 RoundedRectangle(cornerRadius: normalize(20))
                     .fill(Color(hex: "0A1128").opacity(0.92))
                     .overlay(
+                        // Statik hairline (mevcut) — kartın temel kenarı
                         RoundedRectangle(cornerRadius: normalize(20))
                             .strokeBorder(
                                 Color(hex: "2DD4A8").opacity(0.35),
                                 lineWidth: 1
                             )
                     )
+                    .overlay(
+                        // Maximinimalist shimmer sweep — entrance'la tek bir
+                        // kez kart kenarı boyunca soldan sağa cyan dalga
+                        // geçer. Repeat yok, 0.5s linear.
+                        RoundedRectangle(cornerRadius: normalize(20))
+                            .strokeBorder(
+                                LinearGradient(
+                                    stops: [
+                                        .init(color: .clear, location: max(0, shimmerProgress - 0.18)),
+                                        .init(color: Color(hex: "2DD4A8").opacity(0.55), location: shimmerProgress),
+                                        .init(color: .clear, location: min(1, shimmerProgress + 0.18))
+                                    ],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                lineWidth: 1.2
+                            )
+                            .allowsHitTesting(false)
+                    )
             )
         }
         .transition(.opacity)
+        .onAppear {
+            // Tek seferlik shimmer sweep (entrance senkronlu)
+            withAnimation(.linear(duration: 0.5)) {
+                shimmerProgress = 1.3
+            }
+            // Caret blink — entrance sonrası kısa fade in/out
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                withAnimation(.easeInOut(duration: 0.35)) { caretOpacity = 1 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                    withAnimation(.easeInOut(duration: 0.35)) { caretOpacity = 0 }
+                }
+            }
+        }
     }
 }
 
