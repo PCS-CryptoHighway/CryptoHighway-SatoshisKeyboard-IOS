@@ -85,14 +85,6 @@ struct MainTabView: View {
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
-    // Maximinimalist double-tap pulse counter — tab altı hairline sweep
-    // tetikleyici. tabBinding setter'da double-tap detect edilince ilgili
-    // counter arttırılır; NewCustomTabBar TabBarItem onChange ile sweep
-    // animasyonunu çalar.
-    @State private var lfaDoubleTapPulse: Int = 0
-    @State private var terminalDoubleTapPulse: Int = 0
-    @State private var proDoubleTapPulse: Int = 0
-
     // CryptoMarket (Pro) tab visibility flag.
     /// Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİVASYON. User direktifi:
     /// "aktiflestir". LongShortSheet `createOrder` request body'si
@@ -161,13 +153,6 @@ struct MainTabView: View {
                 // olarak ayırt eder; visual değişim native bar'da yapılamaz.
                 if isDoubleTap {
                     SFXManager.shared.play(.combo, haptic: .medium)
-                    // Custom bar hairline sweep tetikleyici per-tab counter
-                    switch newTab {
-                    case .streak: lfaDoubleTapPulse += 1
-                    case .main:   terminalDoubleTapPulse += 1
-                    case .pro:    proDoubleTapPulse += 1
-                    default:      break
-                    }
                 } else {
                     SFXManager.shared.haptic(.selectionChange)
                 }
@@ -235,13 +220,10 @@ struct MainTabView: View {
     }
 
     var body: some View {
-        ZStack(alignment: .bottom) {
-            // Main-Navigator 3 tab order: LFA (left) → Terminal (center) → Pro (right).
-            // 2026-05-10: Native TabView'in tab bar'ı `.toolbar(.hidden, for:
-            // .tabBar)` ile gizlendi. NewCustomTabBar (Maximinimalist) bu
-            // ZStack'in bottom'unda overlay olarak yerleşir — A+B+badge
-            // visual dopamine native bar'da yapılamadığı için custom çözüm.
-            // SideMenuView z-order olarak en üstte kalır (fullscreen overlay).
+        ZStack {
+            // Main-Navigator 3 tab order: Streak (left) → LFA (center) → Terminal (right).
+            // Activity Side-Navigator'ın en üstünde (push destination); Pro post-launch açılır.
+            // Tab bar oyunun her yerinde aktif kalır (`.toolbar(.visible, for: .tabBar)`).
             TabView(selection: tabBinding) {
                 // MARK: - ACTIVITY (LEFT-MOST) — Plan §61 (2026-05-02) user
                 // direktifi: "Main-Navigator'un soluna basınca Activity
@@ -255,7 +237,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.hidden, for: .tabBar)
+                    .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         // CryptoHighway logosu (Assets.xcassets/Icons/Logo).
                         // tabAssetImage asset'i 20pt'a sığdırır, SF Symbol değil.
@@ -276,7 +258,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.hidden, for: .tabBar)
+                    .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA")
@@ -296,7 +278,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.hidden, for: .tabBar)
+                    .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA Play")
@@ -310,7 +292,7 @@ struct MainTabView: View {
                         .withRouterDestinations(router: router)
                         .enableFullSwipeBack()
                 }
-                .toolbar(.hidden, for: .tabBar)
+                .toolbar(.visible, for: .tabBar)
                 .tabItem {
                     Image(uiImage: Self.tabSymbolImage("arrow.up.arrow.down"))
                     Text("Terminal")
@@ -327,7 +309,7 @@ struct MainTabView: View {
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
-                    .toolbar(.hidden, for: .tabBar)
+                    .toolbar(.visible, for: .tabBar)
                     .tabItem {
                         Image(uiImage: Self.tabSymbolImage("chart.line.uptrend.xyaxis"))
                         Text("Pro")
@@ -379,29 +361,6 @@ struct MainTabView: View {
                         }
                         hapticFeedback()
                     }
-            )
-
-            // MARK: - Maximinimalist Main-Navigator Bar
-            // Native TabView bar gizlendi; bu custom bar A+B+badge visual
-            // dopamine'i taşır. Per-tab dynamic accent (Pro coin / Terminal
-            // mode / brand cyan), streakAtRisk badge, double-tap hairline
-            // sweep, Pro coin sub-label.
-            NewCustomTabBar(
-                selectedTab: $selectedTab,
-                accentColor: currentTabTint,
-                lfaBadge: streakAtRisk ? "!" : nil,
-                proCoinLabel: selectedTab == .pro ? router.proSelectedCoin : "",
-                showStreakTab: showStreakTab,
-                showProTab: showProTab,
-                onTap: { tab in
-                    // tabBinding setter mevcut tüm logic'i yürütür: haptic,
-                    // double-tap detection, navigateToDepthScreen, pulse
-                    // counters. Custom bar burada sadece signal sağlar.
-                    tabBinding.wrappedValue = tab
-                },
-                lfaDoubleTapPulse: lfaDoubleTapPulse,
-                terminalDoubleTapPulse: terminalDoubleTapPulse,
-                proDoubleTapPulse: proDoubleTapPulse
             )
 
             // MARK: - Side Menu
