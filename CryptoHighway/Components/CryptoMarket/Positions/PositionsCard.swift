@@ -28,6 +28,12 @@ struct PositionsCard: View {
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
 
+    // Maximinimalist real-time PnL tick — her değişimde hairline yanıp söner.
+    // Yön bilgisi taşır: artarsa cyan, azalırsa red. Tek 1pt çizgi, glow yok.
+    @State private var pnlFlashOpacity: Double = 0
+    @State private var pnlFlashColor: Color = .clear
+    @State private var lastPnlUsd: String = ""
+
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
     }
@@ -140,6 +146,16 @@ struct PositionsCard: View {
                                     )
                             )
                     }
+                    .overlay(alignment: .bottom) {
+                        // Maximinimalist real-time tick: 1pt hairline, value
+                        // değiştiğinde quickFade ile yanıp söner. Yön bilgisi
+                        // rengiyle taşınır (cyan = artış, red = düşüş).
+                        Rectangle()
+                            .fill(pnlFlashColor)
+                            .frame(height: 1)
+                            .opacity(pnlFlashOpacity)
+                            .offset(y: 2)
+                    }
 
                     Text("Liq. Price")
                         .font(.inter(normalize(10), weight: .regular))
@@ -207,6 +223,30 @@ struct PositionsCard: View {
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
+        .onChange(of: pnlUsd) { _, newValue in
+            // Maximinimalist real-time PnL tick. İlk render'da (lastPnlUsd
+            // boş) tetiklenmez — sadece gerçek ardışık değişimlerde flash.
+            guard !lastPnlUsd.isEmpty, lastPnlUsd != newValue else {
+                lastPnlUsd = newValue
+                return
+            }
+            let isIncrease = directionIsIncrease(prev: lastPnlUsd, next: newValue)
+            pnlFlashColor = isIncrease ? Color(hex: "2DD4A8") : .colorError
+            withAnimation(Anim.quickFade) { pnlFlashOpacity = 0.45 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+                withAnimation(Anim.quickFade) { pnlFlashOpacity = 0 }
+            }
+            lastPnlUsd = newValue
+        }
+        .onAppear { lastPnlUsd = pnlUsd }
+    }
+
+    /// Decimal-comparison ile yön belirleme — string parse fail olursa false
+    /// döner (red flash güvenli default).
+    private func directionIsIncrease(prev: String, next: String) -> Bool {
+        let prevNum = Double(prev.replacingOccurrences(of: ",", with: ".")) ?? 0
+        let nextNum = Double(next.replacingOccurrences(of: ",", with: ".")) ?? 0
+        return nextNum > prevNum
     }
 
 }
