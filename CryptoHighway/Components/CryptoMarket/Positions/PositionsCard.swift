@@ -34,6 +34,13 @@ struct PositionsCard: View {
     @State private var pnlFlashColor: Color = .clear
     @State private var lastPnlUsd: String = ""
 
+    // Maximinimalist open success — kart ilk göründüğünde border tek seferlik
+    // 0pt → 2pt → 0pt nefesi alır + medGlow 0.4s fade. List reload'larda
+    // tekrar tetiklenir (hasPlayedPulse flag yok); her görünme "kart yaşıyor"
+    // hissini verir. Repeat-forever yok, tek seferlik nefes.
+    @State private var openPulseStrokeWidth: CGFloat = 0
+    @State private var openPulseGlow: Double = 0
+
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
     }
@@ -220,9 +227,38 @@ struct PositionsCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "020E14"))
+                .overlay(
+                    // Maximinimalist open pulse border — yeni mount'ta cyan
+                    // strokeBorder 0 → 2pt → 0 spring nefes alır, sonra
+                    // sessizleşir. Repeat yok.
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .strokeBorder(
+                            Color(hex: "2DD4A8"),
+                            lineWidth: openPulseStrokeWidth
+                        )
+                )
+                .shadow(
+                    color: Color(hex: "2DD4A8").opacity(openPulseGlow),
+                    radius: 12
+                )
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
+        .onAppear {
+            // Maximinimalist open pulse — popSpring ile 2pt zirvesine, sonra
+            // medExit ile geri 0'a. Aynı anda medGlow shadow fade.
+            lastPnlUsd = pnlUsd
+            withAnimation(Anim.popSpring) {
+                openPulseStrokeWidth = 2
+                openPulseGlow = 0.5
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                withAnimation(Anim.medExit) {
+                    openPulseStrokeWidth = 0
+                    openPulseGlow = 0
+                }
+            }
+        }
         .onChange(of: pnlUsd) { _, newValue in
             // Maximinimalist real-time PnL tick. İlk render'da (lastPnlUsd
             // boş) tetiklenmez — sadece gerçek ardışık değişimlerde flash.
@@ -238,7 +274,6 @@ struct PositionsCard: View {
             }
             lastPnlUsd = newValue
         }
-        .onAppear { lastPnlUsd = pnlUsd }
     }
 
     /// Decimal-comparison ile yön belirleme — string parse fail olursa false

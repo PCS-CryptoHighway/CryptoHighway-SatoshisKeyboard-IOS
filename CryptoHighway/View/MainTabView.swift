@@ -140,11 +140,22 @@ struct MainTabView: View {
         Binding(
             get: { selectedTab },
             set: { newTab in
-                hapticFeedback()
                 let now = Date()
                 let isDoubleTap = (newTab == lastTappedTab) && (now.timeIntervalSince(lastTabTapTime) < 0.4)
                 lastTabTapTime = now
                 lastTappedTab = newTab
+
+                // Maximinimalist FeedbackLevel — Apple HIG uyumlu, native
+                // TabView içinde gerçekleşen tek dopamine kanalı:
+                //   .acknowledge (single tap) → selectionChange haptic, SFX yok
+                //   .medium (double tap)      → medium haptic + .combo SFX
+                // Tactile + auditory farklılık çift tık'ı bilinçli aksiyon
+                // olarak ayırt eder; visual değişim native bar'da yapılamaz.
+                if isDoubleTap {
+                    SFXManager.shared.play(.combo, haptic: .medium)
+                } else {
+                    SFXManager.shared.haptic(.selectionChange)
+                }
 
                 let isAtRoot: Bool = {
                     switch newTab {
