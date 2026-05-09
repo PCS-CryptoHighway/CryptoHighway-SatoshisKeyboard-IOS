@@ -69,38 +69,53 @@ struct TabBarItem: View {
     let onTap: () -> Void
 
     @State private var bounceCounter = 0
+    @State private var iconScale: CGFloat = 1.0
 
     var body: some View {
         Button(action: {
-            hapticFeedback()
+            // Maximinimalist FeedbackLevel.acknowledge: selectionChanged haptic.
+            // Mevcut light .impact yerine — daha rezonant, eşit dozda.
+            UISelectionFeedbackGenerator().selectionChanged()
             onTap()
         }) {
             VStack(spacing: normalizeHeight(8)) {
-                if isSystemImage {
-                    Image(systemName: icon)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(
-                            width: normalizeWidth(20),
-                            height: normalizeWidth(20)
-                        )
-                        .symbolEffect(.bounce, value: bounceCounter)
-                        .foregroundStyle(
-                            isSelected ? tabSelectedColor : .colorTextDark
-                        )
-                } else {
-                    Image(icon)
-                        .renderingMode(.template)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(
-                            width: normalizeWidth(20),
-                            height: normalizeWidth(20)
-                        )
-                        .foregroundStyle(
-                            isSelected ? tabSelectedColor : .colorTextDark
-                        )
+                ZStack {
+                    // Maximinimalist micro glow halo — sadece selected'da görünür,
+                    // quickFade ile yumuşakça açılır/kapanır. Yeni element değil:
+                    // ikonun nefesi.
+                    Circle()
+                        .fill(tabSelectedColor)
+                        .frame(width: normalizeWidth(28), height: normalizeWidth(28))
+                        .blur(radius: 6)
+                        .opacity(isSelected ? Glow.micro.opacity : 0)
+
+                    if isSystemImage {
+                        Image(systemName: icon)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(
+                                width: normalizeWidth(20),
+                                height: normalizeWidth(20)
+                            )
+                            .symbolEffect(.bounce, value: bounceCounter)
+                            .foregroundStyle(
+                                isSelected ? tabSelectedColor : .colorTextDark
+                            )
+                    } else {
+                        Image(icon)
+                            .renderingMode(.template)
+                            .resizable()
+                            .scaledToFit()
+                            .frame(
+                                width: normalizeWidth(20),
+                                height: normalizeWidth(20)
+                            )
+                            .foregroundStyle(
+                                isSelected ? tabSelectedColor : .colorTextDark
+                            )
+                    }
                 }
+                .scaleEffect(iconScale)
 
                 Text(title)
                     .font(.inter(11, weight: .medium))
@@ -109,9 +124,21 @@ struct TabBarItem: View {
                     )
             }
             .frame(maxWidth: .infinity)
+            // Maximinimalist quickFade: instant color flip yerine 0.18s yumuşak
+            // akış. Glow halo da aynı animasyonu paylaşır (opacity transition).
+            .animation(Anim.quickFade, value: isSelected)
         }
         .onChange(of: isSelected) { _, newValue in
-            if newValue { bounceCounter += 1 }
+            if newValue {
+                bounceCounter += 1
+                // Maximinimalist scale-pop: SF Symbol bounce'in üstüne ek katman.
+                // microPop ile 1.0 → 1.10 → 1.0; bounce ile çakışmaz, üst üste
+                // binerek satisfying hissi yaratır.
+                withAnimation(Anim.microPop) { iconScale = 1.10 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                    withAnimation(Anim.microPop) { iconScale = 1.0 }
+                }
+            }
         }
     }
 }
