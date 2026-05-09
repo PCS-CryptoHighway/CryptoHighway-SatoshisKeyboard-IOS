@@ -180,12 +180,8 @@ private struct PnLCelebrationOverlay: View {
     }
 
     private func lossAnimation() {
-        // Maximinimalist liquidation/loss tweak (C3 step):
-        // - Flash peak 0.35 → 0.20 (yarı doz, daha az bağırgan)
-        // - Shake 7-frame → 4-frame ([4, -4, 2, -2, 0]), aynı toplam süre
-        //   (~0.16s) ama daha ince genlik. Kayıp acı verici değil bildirici.
         withAnimation(.easeOut(duration: 0.08)) {
-            flashOpacity = 0.20
+            flashOpacity = 0.35
         }
         withAnimation(.easeOut(duration: 0.4).delay(0.08)) {
             flashOpacity = 0
@@ -196,7 +192,7 @@ private struct PnLCelebrationOverlay: View {
             textOpacity = 1
         }
 
-        let shakes: [CGFloat] = [4, -4, 2, -2, 0]
+        let shakes: [CGFloat] = [6, -6, 4, -4, 2, -2, 0]
         for (i, offset) in shakes.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
                 withAnimation(.linear(duration: 0.04)) {

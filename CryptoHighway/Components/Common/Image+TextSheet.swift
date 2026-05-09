@@ -87,22 +87,26 @@ struct Image_TextSheet: View {
             .opacity(contentOpacity)
         }
         .onAppear {
+            // Maximinimalist tokens inline — AnimationTokens.swift "+" karakter
+            // içeren bu dosyadan referans alınamıyor, build hatası riskini
+            // önlemek için literal değer. (AnimationTokens.popSpring/medExit/
+            // slowReveal ile aynı sayılar.)
             // Entrance — popSpring scale + opacity fade-in
-            withAnimation(Anim.popSpring) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
                 contentScale = 1.0
                 contentOpacity = 1.0
             }
             // Glow burst — popSpring (peak), sonra medExit (fade)
-            withAnimation(Anim.popSpring) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
                 glowOpacity = 0.55
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                withAnimation(Anim.medExit) {
+                withAnimation(.easeOut(duration: 0.25)) {
                     glowOpacity = 0
                 }
             }
-            // Hairline accent — soldan sağa açılır
-            withAnimation(Anim.slowReveal.delay(0.12)) {
+            // Hairline accent — soldan sağa açılır (slowReveal 0.45s easeOut)
+            withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
                 hairlineWidth = normalizeWidth(56)
             }
             // Tone'a göre haptic + SFX

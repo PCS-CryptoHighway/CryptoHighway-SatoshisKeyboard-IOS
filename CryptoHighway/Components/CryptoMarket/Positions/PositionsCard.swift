@@ -28,19 +28,6 @@ struct PositionsCard: View {
     var tpSl: () -> Void = {}
     var closePosition: () -> Void = {}
 
-    // Maximinimalist real-time PnL tick — her değişimde hairline yanıp söner.
-    // Yön bilgisi taşır: artarsa cyan, azalırsa red. Tek 1pt çizgi, glow yok.
-    @State private var pnlFlashOpacity: Double = 0
-    @State private var pnlFlashColor: Color = .clear
-    @State private var lastPnlUsd: String = ""
-
-    // Maximinimalist open success — kart ilk göründüğünde border tek seferlik
-    // 0pt → 2pt → 0pt nefesi alır + medGlow 0.4s fade. List reload'larda
-    // tekrar tetiklenir (hasPlayedPulse flag yok); her görünme "kart yaşıyor"
-    // hissini verir. Repeat-forever yok, tek seferlik nefes.
-    @State private var openPulseStrokeWidth: CGFloat = 0
-    @State private var openPulseGlow: Double = 0
-
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
     }
@@ -153,16 +140,6 @@ struct PositionsCard: View {
                                     )
                             )
                     }
-                    .overlay(alignment: .bottom) {
-                        // Maximinimalist real-time tick: 1pt hairline, value
-                        // değiştiğinde quickFade ile yanıp söner. Yön bilgisi
-                        // rengiyle taşınır (cyan = artış, red = düşüş).
-                        Rectangle()
-                            .fill(pnlFlashColor)
-                            .frame(height: 1)
-                            .opacity(pnlFlashOpacity)
-                            .offset(y: 2)
-                    }
 
                     Text("Liq. Price")
                         .font(.inter(normalize(10), weight: .regular))
@@ -227,61 +204,9 @@ struct PositionsCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "020E14"))
-                .overlay(
-                    // Maximinimalist open pulse border — yeni mount'ta cyan
-                    // strokeBorder 0 → 2pt → 0 spring nefes alır, sonra
-                    // sessizleşir. Repeat yok.
-                    RoundedRectangle(cornerRadius: normalize(16))
-                        .strokeBorder(
-                            Color(hex: "2DD4A8"),
-                            lineWidth: openPulseStrokeWidth
-                        )
-                )
-                .shadow(
-                    color: Color(hex: "2DD4A8").opacity(openPulseGlow),
-                    radius: 12
-                )
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
-        .onAppear {
-            // Maximinimalist open pulse — popSpring ile 2pt zirvesine, sonra
-            // medExit ile geri 0'a. Aynı anda medGlow shadow fade.
-            lastPnlUsd = pnlUsd
-            withAnimation(Anim.popSpring) {
-                openPulseStrokeWidth = 2
-                openPulseGlow = 0.5
-            }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                withAnimation(Anim.medExit) {
-                    openPulseStrokeWidth = 0
-                    openPulseGlow = 0
-                }
-            }
-        }
-        .onChange(of: pnlUsd) { _, newValue in
-            // Maximinimalist real-time PnL tick. İlk render'da (lastPnlUsd
-            // boş) tetiklenmez — sadece gerçek ardışık değişimlerde flash.
-            guard !lastPnlUsd.isEmpty, lastPnlUsd != newValue else {
-                lastPnlUsd = newValue
-                return
-            }
-            let isIncrease = directionIsIncrease(prev: lastPnlUsd, next: newValue)
-            pnlFlashColor = isIncrease ? Color(hex: "2DD4A8") : .colorError
-            withAnimation(Anim.quickFade) { pnlFlashOpacity = 0.45 }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                withAnimation(Anim.quickFade) { pnlFlashOpacity = 0 }
-            }
-            lastPnlUsd = newValue
-        }
-    }
-
-    /// Decimal-comparison ile yön belirleme — string parse fail olursa false
-    /// döner (red flash güvenli default).
-    private func directionIsIncrease(prev: String, next: String) -> Bool {
-        let prevNum = Double(prev.replacingOccurrences(of: ",", with: ".")) ?? 0
-        let nextNum = Double(next.replacingOccurrences(of: ",", with: ".")) ?? 0
-        return nextNum > prevNum
     }
 
 }

@@ -11,24 +11,16 @@
 import SwiftUI
 
 struct ReaderLoadingView: View {
-    // Maximinimalist subtle dopamine: kart bir kez nefes alır (border shimmer
-    // sweep), text altında bir caret blink. Tek seferlik, repeat-forever yok —
-    // 450ms loading view süresi içinde minimal prestige hissi.
-    @State private var shimmerProgress: CGFloat = -0.3
-    @State private var caretOpacity: Double = 0
-
     var body: some View {
         ZStack {
             // Matrix Rain backdrop — "The Reader" kod akışını okuyor metaforu.
-            // Soft minimalism: brandTunes400 + binary glyph (0/1), 30fps bütçe,
-            // ~16 sütun, opacity 0.08–0.30 — sakin code-stream hissi.
+            // MatrixRainView aynı brand paleti (brandTunes400 + katakana) ve 30fps bütçe.
             MatrixRainView()
                 .ignoresSafeArea()
                 .opacity(0.85)
 
-            // Reader card'ı okunur tutmak için dim layer (matrix sakinleştiği
-            // için 0.55 → 0.40, daha az kompansasyon yetiyor)
-            Color.black.opacity(0.40)
+            // Reader card'ı okunur tutmak için dim layer
+            Color.black.opacity(0.55)
                 .ignoresSafeArea()
 
             VStack(spacing: normalizeHeight(16)) {
@@ -41,20 +33,10 @@ struct ReaderLoadingView: View {
                         )
                 }
 
-                VStack(spacing: normalizeHeight(6)) {
-                    Text("The Reader on The Keyboard")
-                        .font(.inter(normalize(10.5), weight: .regular))
-                        .tracking(3.5)
-                        .foregroundStyle(Color(hex: "2DD4A8").opacity(0.65))
-
-                    // Maximinimalist caret blink: 8pt × 1pt çizgi, ekran
-                    // açılışında tek bir kez yumuşak yanıp söner. Typing
-                    // cursor metaforu, 1px width.
-                    Rectangle()
-                        .fill(Color(hex: "2DD4A8"))
-                        .frame(width: 8, height: 1)
-                        .opacity(caretOpacity * 0.65)
-                }
+                Text("The Reader on The Keyboard")
+                    .font(.inter(normalize(11), weight: .bold))
+                    .tracking(2)
+                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.85))
             }
             .padding(.horizontal, normalizeWidth(32))
             .padding(.vertical, normalizeHeight(24))
@@ -62,54 +44,29 @@ struct ReaderLoadingView: View {
                 RoundedRectangle(cornerRadius: normalize(20))
                     .fill(Color(hex: "0A1128").opacity(0.92))
                     .overlay(
-                        // Statik hairline (mevcut) — kartın temel kenarı
-                        RoundedRectangle(cornerRadius: normalize(20))
-                            .strokeBorder(
-                                Color(hex: "2DD4A8").opacity(0.35),
-                                lineWidth: 1
-                            )
-                    )
-                    .overlay(
-                        // Maximinimalist shimmer sweep — entrance'la tek bir
-                        // kez kart kenarı boyunca soldan sağa cyan dalga
-                        // geçer. Repeat yok, 0.5s linear.
                         RoundedRectangle(cornerRadius: normalize(20))
                             .strokeBorder(
                                 LinearGradient(
-                                    stops: [
-                                        .init(color: .clear, location: max(0, shimmerProgress - 0.18)),
-                                        .init(color: Color(hex: "2DD4A8").opacity(0.55), location: shimmerProgress),
-                                        .init(color: .clear, location: min(1, shimmerProgress + 0.18))
+                                    colors: [
+                                        Color(hex: "2DD4A8").opacity(0.4),
+                                        Color(hex: "60A5FA").opacity(0.25),
                                     ],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
                                 ),
                                 lineWidth: 1.2
                             )
-                            .allowsHitTesting(false)
                     )
+                    .shadow(color: Color(hex: "2DD4A8").opacity(0.2), radius: 24)
             )
         }
         .transition(.opacity)
-        .onAppear {
-            // Tek seferlik shimmer sweep (entrance senkronlu)
-            withAnimation(.linear(duration: 0.5)) {
-                shimmerProgress = 1.3
-            }
-            // Caret blink — entrance sonrası kısa fade in/out
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
-                withAnimation(.easeInOut(duration: 0.35)) { caretOpacity = 1 }
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                    withAnimation(.easeInOut(duration: 0.35)) { caretOpacity = 0 }
-                }
-            }
-        }
     }
 }
 
 // MARK: - Canvas
 
-/// Reader silüeti + statik klavye + sakin breathing.
+/// Reader silüeti + klavye + typing wave.
 /// Tek Canvas draw → SwiftUI diff cost'u sıfır, GPU layer.
 private struct ReaderCanvas: View {
     let time: TimeInterval
@@ -125,19 +82,20 @@ private struct ReaderCanvas: View {
             let keyboardLeftX = w * 0.10
             let keyboardRightX = w * 0.90
 
-            // MARK: Breathing scale (tek kalan motion — head bob kaldırıldı,
-            // identity'nin nefesi olarak sadece bu kalır)
+            // MARK: Breathing scale
             let breathe = 1.0 + 0.02 * sin(time * 2.0)
+            let headBob = sin(time * 2.5) * 2.0
 
             // MARK: Reader silhouette
             drawReader(
                 context: context,
                 centerX: w * 0.5,
-                baseY: keyboardTopY,
-                scale: breathe
+                baseY: keyboardTopY + CGFloat(headBob),
+                scale: breathe,
+                time: time
             )
 
-            // MARK: Keyboard frame (typing wave kaldırıldı, statik render)
+            // MARK: Keyboard frame
             let keyboardRect = CGRect(
                 x: keyboardLeftX,
                 y: keyboardTopY,
@@ -146,7 +104,8 @@ private struct ReaderCanvas: View {
             )
             drawKeyboard(
                 context: context,
-                rect: keyboardRect
+                rect: keyboardRect,
+                time: time
             )
         }
     }
@@ -157,7 +116,8 @@ private struct ReaderCanvas: View {
         context: GraphicsContext,
         centerX: CGFloat,
         baseY: CGFloat,
-        scale: Double
+        scale: Double,
+        time: TimeInterval
     ) {
         // Head — circle
         let headRadius: CGFloat = 14 * scale
@@ -215,8 +175,8 @@ private struct ReaderCanvas: View {
             )
         )
 
-        // Reading beam — statik dim glow (pulse kaldırıldı, sakin focus metaforu)
-        let beamAlpha = 0.18
+        // Reading beam — dim beam from head to keyboard (focus metaphor)
+        let beamAlpha = 0.15 + 0.1 * (0.5 + 0.5 * sin(time * 3.0))
         var beam = Path()
         beam.move(to: CGPoint(x: centerX - 4, y: headCenter.y + headRadius * 0.7))
         beam.addLine(to: CGPoint(x: centerX + 4, y: headCenter.y + headRadius * 0.7))
@@ -230,13 +190,19 @@ private struct ReaderCanvas: View {
 
     private func drawKeyboard(
         context: GraphicsContext,
-        rect: CGRect
+        rect: CGRect,
+        time: TimeInterval
     ) {
         let rows = 3
         let keysPerRow = 10
         let rowHeight = rect.height / CGFloat(rows + 1) // son satır space bar
         let keyWidth = rect.width / CGFloat(keysPerRow) - 2
         let keyHeight = rowHeight * 0.75
+
+        // Typing wave parametresi: her saniye 1 tam tur
+        let wavePhase = time.truncatingRemainder(dividingBy: 1.5) / 1.5
+        let waveX = CGFloat(wavePhase) * rect.width + rect.minX
+        let waveWidth: CGFloat = 32
 
         // Klavye arka plan
         let backing = Path(
@@ -250,8 +216,7 @@ private struct ReaderCanvas: View {
             lineWidth: 0.8
         )
 
-        // Tuş satırları — statik render (typing wave kaldırıldı)
-        let keyBrightness: Double = 0.22
+        // Tuş satırları
         for row in 0..<rows {
             let offsetX = CGFloat(row) * 3.0 // stagger
             for col in 0..<keysPerRow {
@@ -259,14 +224,29 @@ private struct ReaderCanvas: View {
                 let y = rect.minY + CGFloat(row) * rowHeight + 4
                 let keyRect = CGRect(x: x, y: y, width: keyWidth, height: keyHeight)
                 let keyPath = Path(roundedRect: keyRect, cornerRadius: 2)
+
+                // Wave aktivasyonu: mesafeye göre parlaklık
+                let keyCenterX = keyRect.midX
+                let distance = abs(keyCenterX - waveX)
+                let waveActivation = max(0, 1.0 - Double(distance / waveWidth))
+                let brightness = 0.15 + 0.7 * waveActivation
+
                 context.fill(
                     keyPath,
-                    with: .color(Color(hex: "2DD4A8").opacity(keyBrightness))
+                    with: .color(Color(hex: "2DD4A8").opacity(brightness))
                 )
+
+                if waveActivation > 0.3 {
+                    context.stroke(
+                        keyPath,
+                        with: .color(Color.white.opacity(waveActivation * 0.5)),
+                        lineWidth: 0.5
+                    )
+                }
             }
         }
 
-        // Space bar — statik
+        // Space bar
         let spaceY = rect.minY + CGFloat(rows) * rowHeight + 4
         let spaceRect = CGRect(
             x: rect.minX + rect.width * 0.20,
@@ -275,9 +255,13 @@ private struct ReaderCanvas: View {
             height: keyHeight * 0.6
         )
         let spacePath = Path(roundedRect: spaceRect, cornerRadius: 2)
+
+        let spaceDistance = abs(spaceRect.midX - waveX)
+        let spaceActivation = max(0, 1.0 - Double(spaceDistance / (waveWidth * 1.5)))
+        let spaceBrightness = 0.18 + 0.5 * spaceActivation
         context.fill(
             spacePath,
-            with: .color(Color(hex: "60A5FA").opacity(0.22))
+            with: .color(Color(hex: "60A5FA").opacity(spaceBrightness))
         )
     }
 }
