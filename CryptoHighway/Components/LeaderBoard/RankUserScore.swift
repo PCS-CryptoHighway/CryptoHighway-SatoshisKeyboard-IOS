@@ -14,6 +14,14 @@ struct RankUserScore: View {
     var avatarUrl: String = "human_1"
     var score: String = "120,2500"
 
+    // Maximinimalist rank-up dopamine (C4 step):
+    // Rank DÜŞÜŞÜ = pozisyon İYİLEŞMESİ. Rakam küçüldüğünde badge scale-pop
+    // 1.0 → 1.10 → 1.0 (microPop) + microGlow burst (opacity 0 → 0.55 → 0).
+    // Sadece pozitif yön tetiklenir; rank yükselmesi (kötüleşme) sessiz.
+    @State private var rankPopScale: CGFloat = 1.0
+    @State private var rankBurstOpacity: Double = 0
+    @State private var lastRank: Int = -1
+
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
     /// 4-10 mid-tier subtle treatment. 11+ minimal.
     private var rankAccent: String {
@@ -41,6 +49,14 @@ struct RankUserScore: View {
         HStack(spacing: normalizeWidth(12)) {
             // Sci-fi rank badge
             ZStack {
+                // Maximinimalist rank-up burst — pozisyon iyileştiğinde
+                // arkada cyan microGlow patlar, popSpring ile fade.
+                Circle()
+                    .fill(Color(hex: rankAccent))
+                    .frame(width: normalize(44), height: normalize(44))
+                    .blur(radius: 10)
+                    .opacity(rankBurstOpacity)
+
                 if isPodium {
                     // Outer glow ring for top 3
                     Circle()
@@ -76,6 +92,7 @@ struct RankUserScore: View {
                         .contentTransition(.numericText())
                 }
             }
+            .scaleEffect(rankPopScale)
 
             Avatar(imageName: avatarUrl, frame: 30, showBadge: false)
 
@@ -119,6 +136,28 @@ struct RankUserScore: View {
                 .frame(height: 0.5)
                 .foregroundStyle(Color(hex: rankAccent).opacity(0.15))
                 .padding(.horizontal, normalizeWidth(16))
+        }
+        .onAppear { lastRank = rank }
+        .onChange(of: rank) { _, newRank in
+            // Maximinimalist rank-up: yalnızca pozitif yön (rank küçülüyor)
+            // tetiklenir. Düşüş sessiz — kayıp dopamin ile karşılanmaz.
+            guard lastRank > 0, newRank < lastRank else {
+                lastRank = newRank
+                return
+            }
+            // Scale-pop microPop ile, sonra geri normale
+            withAnimation(Anim.microPop) { rankPopScale = 1.10 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.16) {
+                withAnimation(Anim.microPop) { rankPopScale = 1.0 }
+            }
+            // microGlow burst, sonra fade
+            withAnimation(Anim.popSpring) { rankBurstOpacity = 0.55 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                withAnimation(Anim.medExit) { rankBurstOpacity = 0 }
+            }
+            // FeedbackLevel.medium — bilinçli aksiyon dozunda
+            SFXManager.shared.play(.combo, haptic: .selectionChange)
+            lastRank = newRank
         }
     }
 }
