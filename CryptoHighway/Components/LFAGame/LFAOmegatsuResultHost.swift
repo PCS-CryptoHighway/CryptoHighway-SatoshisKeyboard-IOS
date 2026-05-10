@@ -99,14 +99,16 @@ struct LFAOmegatsuResultHost: View {
 
             if showOmegatsuResult, let result = lfaStore.omegatsuResult {
                 // RDL §Image+TextSheet parity — modal arkasında tek katman
-                // tier-color glow halo. blur(32) ile yumuşak aura, modal'ın
-                // etrafından taşan tier "kayda alındı" hissi. Modal'dan önce
-                // render → Z-axis'te arkada. allowsHitTesting yasak (modal
-                // pass-through invariant'ı korunur).
+                // tier-color glow halo. Modal genişliği ~320pt; halo
+                // 420pt + blur(40) ile modal kabuğunun dışına taşan tier
+                // aura oluşturur (220pt + blur 32 modal opaque bg'sinin
+                // içinde gizli kalıyordu). Modal'dan önce render → Z-axis'te
+                // arkada. allowsHitTesting yasak (tap pass-through invariant
+                // korunur).
                 Circle()
                     .fill(tierColor(result.dropTier))
-                    .frame(width: normalize(220), height: normalize(220))
-                    .blur(radius: 32)
+                    .frame(width: normalize(420), height: normalize(420))
+                    .blur(radius: 40)
                     .opacity(haloOpacity)
                     .allowsHitTesting(false)
 
@@ -165,17 +167,20 @@ struct LFAOmegatsuResultHost: View {
             }
 
             // RDL §Image+TextSheet parity — modal entry ile glow halo +
-            // hairline accent tetikle. Halo: popSpring peak (0.55) → 0.35s
-            // sonra medExit fade (0). Hairline: 0.12s delay + slowReveal
-            // 0.45s easeOut. Inline literal (AnimationTokens dosyası yok).
+            // hairline accent tetikle. Halo: popSpring peak (0.70) → 0.35s
+            // sonra sustained baseline (0.22), modal görünür olduğu sürece
+            // tier-color aura nefes alır (Image+TextSheet brief burst değil
+            // çünkü bu modal 3.2s — sustained "kayda alındı" daha tutarlı).
+            // Hairline: 0.12s delay + slowReveal 0.45s easeOut. Inline
+            // literal (AnimationTokens dosyası yok).
             haloOpacity = 0
             hairlineWidth = 0
             withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
-                haloOpacity = 0.55
+                haloOpacity = 0.70
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
-                withAnimation(.easeOut(duration: 0.45)) {
-                    haloOpacity = 0
+                withAnimation(.easeOut(duration: 0.55)) {
+                    haloOpacity = 0.22
                 }
             }
             withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
