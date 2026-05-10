@@ -87,3 +87,45 @@ extension Color {
     /// Very subtle decorative overlay. 0.04 opacity.
     func ghost() -> Color { opacity(0.04) }
 }
+
+// MARK: - Maximinimalist card / surface modifiers
+//
+// Audit (2026-05-10) ile mevcut 15+ tekrarlı pattern saptandı:
+//   RoundedRectangle(cornerRadius: N).fill(surface)
+//     .overlay(RoundedRectangle(cornerRadius: N).stroke(accent.opacity(0.18)))
+//
+// `cardStyle` modifier bu kalıbı tek satıra indirger. Aynı dilden tüm card'lar
+// nefes alır — accent rengi, corner radius, fill ayarlanabilir; default'lar
+// Maximinimalist palette ile.
+
+extension View {
+    /// Standart Maximinimalist card kabuğu — RoundedRectangle background +
+    /// hairline accent border (accentBorder = 0.18 opacity).
+    /// Default fill: `colorSurfaceDark`. Default accent: `brandCyan`.
+    /// Default cornerRadius: 12 (audit'te en sık kullanılan).
+    func cardStyle(
+        cornerRadius: CGFloat = 12,
+        accent: Color = .brandCyan,
+        fill: Color = .colorSurfaceDark
+    ) -> some View {
+        self.background(
+            RoundedRectangle(cornerRadius: cornerRadius)
+                .fill(fill)
+                .overlay(
+                    RoundedRectangle(cornerRadius: cornerRadius)
+                        .stroke(accent.accentBorder(), lineWidth: 0.5)
+                )
+        )
+    }
+
+    /// Hairline horizontal divider — accent border opacity (0.18).
+    /// Tüm app'te 0.5pt ince çizgi tutarlı; Color.swift token'ı tek dil.
+    func hairlineDivider(accent: Color = .colorTextDark) -> some View {
+        overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(accent.accentBorder())
+                .frame(height: 0.5)
+        }
+    }
+}
+
