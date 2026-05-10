@@ -60,6 +60,14 @@ struct LFAOmegatsuResultHost: View {
     @State private var scoreDisplay: Double = 0
     @State private var apsDisplay: Double = 0
 
+    // RDL §Image+TextSheet parity (2026-05-10) — Chain Complete pop-up'a tek
+    // katman tier-color glow halo + soldan sağa açılan hairline accent.
+    // Image+TextSheet'teki dilden birebir taşındı: blur(32)'lik Circle aura
+    // (popSpring peak + medExit fade) + 1pt Rectangle slowReveal.
+    // Maximinimalist: tek katman, particle yok, repeat-forever yok.
+    @State private var haloOpacity: Double = 0
+    @State private var hairlineWidth: CGFloat = 0
+
     /// 10 motivational messages — sequential rotation. User brand metnindeki
     /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
     /// mesaj listesi modulo ile döner.
@@ -90,6 +98,18 @@ struct LFAOmegatsuResultHost: View {
             }
 
             if showOmegatsuResult, let result = lfaStore.omegatsuResult {
+                // RDL §Image+TextSheet parity — modal arkasında tek katman
+                // tier-color glow halo. blur(32) ile yumuşak aura, modal'ın
+                // etrafından taşan tier "kayda alındı" hissi. Modal'dan önce
+                // render → Z-axis'te arkada. allowsHitTesting yasak (modal
+                // pass-through invariant'ı korunur).
+                Circle()
+                    .fill(tierColor(result.dropTier))
+                    .frame(width: normalize(220), height: normalize(220))
+                    .blur(radius: 32)
+                    .opacity(haloOpacity)
+                    .allowsHitTesting(false)
+
                 omegatsuResultOverlay(result)
                     .transition(
                         .scale(scale: 0.94)
@@ -144,6 +164,24 @@ struct LFAOmegatsuResultHost: View {
                 showOmegatsuResult = true
             }
 
+            // RDL §Image+TextSheet parity — modal entry ile glow halo +
+            // hairline accent tetikle. Halo: popSpring peak (0.55) → 0.35s
+            // sonra medExit fade (0). Hairline: 0.12s delay + slowReveal
+            // 0.45s easeOut. Inline literal (AnimationTokens dosyası yok).
+            haloOpacity = 0
+            hairlineWidth = 0
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
+                haloOpacity = 0.55
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                withAnimation(.easeOut(duration: 0.45)) {
+                    haloOpacity = 0
+                }
+            }
+            withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
+                hairlineWidth = normalizeWidth(56)
+            }
+
             // Plan §42 — Try Again animation zinciri pop-up entry ile.
             // Hero bouncy spring overshoot + counter reveal flicker + glow
             // pulse sustained inhale/exhale. Chain ring infinite rotation.
@@ -187,6 +225,11 @@ struct LFAOmegatsuResultHost: View {
                 withAnimation(.easeOut(duration: 0.22)) {
                     showOmegatsuResult = false
                 }
+                // RDL — modal dismiss'te hairline state'i sıfırla; halo
+                // zaten 0.35s sonra fade etmiş durumda. Sonraki chain temiz
+                // başlangıçtan animate olur.
+                hairlineWidth = 0
+                haloOpacity = 0
                 lfaStore.omegatsuResult = nil
                 // Drop'un terminal'de Owned olarak görünmesi + GOLD karşılığı
                 // satılabilmesi için inventory + pair cache'i tazele.
@@ -254,6 +297,14 @@ struct LFAOmegatsuResultHost: View {
                         .font(.inter(normalize(22), weight: .black))
                         .foregroundStyle(.colorTextDark)
                         .tracking(1)
+
+                    // RDL §Image+TextSheet parity — soldan sağa açılan 1pt
+                    // tier-color hairline. slowReveal (easeOut 0.45s, 0.12s
+                    // delay), opacity 0.55. Bir kez açılır, repeat yok.
+                    Rectangle()
+                        .fill(tierAccent)
+                        .frame(width: hairlineWidth, height: 1)
+                        .opacity(0.55)
 
                     // Chain count duplicate header'dan kaldırıldı — Try Again
                     // band'da `chain #N` capsule olarak tek yerde gösterilir.
