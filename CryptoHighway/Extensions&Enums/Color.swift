@@ -1,3 +1,22 @@
+//
+//  Color.swift
+//  CryptoHighway
+//
+//  Reader Design Language (RDL) — kanonik renk paleti
+//  ===================================================
+//  RDL = CryptoHighway iOS'un resmi tasarım dili (2026-05-10).
+//  Felsefe: Maximinimalist (max dopamin + minimal noise).
+//
+//  Bu dosya **RDL'nin renk + opacity + card/divider modifier merkezi**dir.
+//  Yeni feature/element eklenirken hardcoded `Color(hex:)` YASAK; aşağıdaki
+//  semantic token'lardan birini kullan (`.brandCyan`, `.brandRed`, `.coinBTC`,
+//  `.tierAncient` vb.). Opacity için literal yerine `.glowShadow()`,
+//  `.accentBorder()` semantic helper'ları.
+//
+//  Trigger: "RDL'de aç", "RDL'ye uygun" → bu dosyaya başvur.
+//  Memory referansı: glossary_rdl.md
+//
+
 import SwiftUI
 
 extension Color {
