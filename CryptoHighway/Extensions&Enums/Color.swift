@@ -1,5 +1,8 @@
 import SwiftUI
+
 extension Color {
+    // MARK: - Hex initializer
+
     init(hex: String) {
         let scanner = Scanner(string: hex)
         _ = scanner.scanString("#")
@@ -13,4 +16,74 @@ extension Color {
 
         self.init(red: red, green: green, blue: blue)
     }
+
+    // MARK: - Maximinimalist brand palette
+    //
+    // Tek dil: dominant hardcoded hex değerleri burada token olarak tanımlı.
+    // Mevcut 149 adet `Color(hex: "2DD4A8")` çağrısı (ve diğer top hex'ler)
+    // yavaş yavaş bu tokenlere migrate edilebilir. Yeni kod doğrudan token
+    // kullanmalı; eski kod refactor turu opsiyonel.
+    //
+    // Dominant kullanım sıklığına göre seçildi (audit 2026-05-10):
+    //   #2DD4A8 (149) → brandCyan
+    //   #FFD700 ( 49) → brandGold
+    //   #EF4444 ( 40) → brandRed
+    //   #F59E0B ( 39) → brandAmber
+    //   #8B5CF6 ( 35) → brandPurple
+    //   #F97316 ( 33) → tierAncient
+    //   #60A5FA ( 29) → brandBlue
+    //   #0A1128 ( 23) → deepNavy
+    //   #94A3B8 ( 19) → brandMuted
+    //
+    // Buy/Sell semantic (terminal):
+    //   #10B981 → brandGreen (long/buy)
+    //   #EF4444 → brandRed   (short/sell, brandRed ile aynı)
+
+    // Brand
+    static let brandCyan   = Color(hex: "2DD4A8")
+    static let brandBlue   = Color(hex: "60A5FA")
+    static let brandPurple = Color(hex: "8B5CF6")
+    static let brandAmber  = Color(hex: "F59E0B")
+    static let brandGold   = Color(hex: "FFD700")
+    static let brandMuted  = Color(hex: "94A3B8")
+    static let deepNavy    = Color(hex: "0A1128")
+
+    // Semantic (trading)
+    static let brandGreen  = Color(hex: "10B981")  // buy / long / profit
+    static let brandRed    = Color(hex: "EF4444")  // sell / short / loss
+
+    // Tier (item rarity ladder)
+    static let tierParagon = Color(hex: "3B82F6")
+    static let tierAncient = Color(hex: "F97316")
+    static let tierPrimal  = Color(hex: "EF4444")  // brandRed ile aynı
+
+    // Crypto coin (per-coin tint)
+    static let coinBTC = Color(hex: "F7931A")
+    static let coinETH = Color(hex: "627EEA")
+    static let coinSOL = Color(hex: "9945FF")
+
+    // MARK: - Maximinimalist opacity helpers
+    //
+    // En sık tekrarlanan opacity pattern'leri token'a indirir. Audit'e göre
+    // top 5 opacity: 0.4 (179), 0.6 (146), 0.2 (98), 0.5 (92), 0.3 (83).
+    //
+    // Kullanım: `Color.brandCyan.accentFill()` → opacity 0.10
+    //          `Color.brandCyan.accentBorder()` → opacity 0.18
+    //          `Color.brandCyan.glowShadow()` → opacity 0.40
+    //          `Color.brandCyan.dimmed()` → opacity 0.60
+
+    /// Subtle background fill (highlight, badge bg). 0.10 opacity.
+    func accentFill() -> Color { opacity(0.10) }
+
+    /// Hairline stroke / accent border. 0.18 opacity.
+    func accentBorder() -> Color { opacity(0.18) }
+
+    /// Shadow / glow halo radius. 0.40 opacity.
+    func glowShadow() -> Color { opacity(0.40) }
+
+    /// Secondary text / muted state. 0.60 opacity.
+    func dimmed() -> Color { opacity(0.60) }
+
+    /// Very subtle decorative overlay. 0.04 opacity.
+    func ghost() -> Color { opacity(0.04) }
 }
