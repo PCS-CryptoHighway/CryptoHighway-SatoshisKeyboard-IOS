@@ -280,7 +280,11 @@ struct LongShortSheet: View {
 
     private var usdAmountCard: some View {
         VStack(spacing: 0) {
-            Text("Pay in USD")
+            // RDL §compliance (2026-05-10) — Apple Guideline 3.1.2
+            // simulation/gambling alignment: "USD" label'ı virtual olduğunu
+            // belirten "(virtual)" suffix ile birlikte. Hiçbir gerçek para
+            // değişmez; in-game P1X→virtual USD trade pair.
+            Text("Pay in USD (virtual)")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
