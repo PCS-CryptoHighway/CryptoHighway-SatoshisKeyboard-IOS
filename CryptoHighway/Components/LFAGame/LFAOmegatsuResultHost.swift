@@ -181,23 +181,21 @@ struct LFAOmegatsuResultHost: View {
             }
 
             // RDL §Image+TextSheet parity — modal entry ile glow halo +
-            // hairline accent tetikle. Halo: popSpring peak (0.70) → 0.35s
-            // sonra sustained baseline (0.22), modal görünür olduğu sürece
-            // tier-color aura nefes alır (Image+TextSheet brief burst değil
-            // çünkü bu modal 3.2s — sustained "kayda alındı" daha tutarlı).
-            // Hairline: 0.12s delay + slowReveal 0.45s easeOut. Inline
-            // literal (AnimationTokens dosyası yok).
+            // hairline accent tetikle. Halo: 0.18s delay (tier flash bitsin
+            // ilk, sonra halo açılsın → sequential layering, audit faz 1.4)
+            // → popSpring peak (0.70) → 0.55s sonra sustained baseline (0.22).
+            // Hairline: 0.30s delay + slowReveal 0.45s easeOut.
             haloOpacity = 0
             hairlineWidth = 0
-            withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.70).delay(0.18)) {
                 haloOpacity = 0.70
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
                 withAnimation(.easeOut(duration: 0.55)) {
                     haloOpacity = 0.22
                 }
             }
-            withAnimation(.easeOut(duration: 0.45).delay(0.12)) {
+            withAnimation(.easeOut(duration: 0.45).delay(0.30)) {
                 hairlineWidth = normalizeWidth(56)
             }
 
@@ -743,7 +741,12 @@ struct LFAOmegatsuResultHost: View {
                 SFXManager.shared.haptic(.successPop)
             }
             // 2026-05-08 — peak 0.42 → 0.28 softened (minimalist iPhone dili).
-            triggerTierFlash(color: Color.brandRed, peak: 0.28)
+            // 2026-05-10 RDL — peak 0.28 → 0.15 softened. Audit'te Primal'da
+            // backdrop dim 0.45 + halo 0.70 + flash 0.28 + modal scale + tier
+            // stroke aynı frame'de 5 layer compete → brightness flicker
+            // ("screen overwhelm" dopamine killer). Sequential layering için
+            // halo entry'sine de delay 0.18s eklendi.
+            triggerTierFlash(color: Color.brandRed, peak: 0.15)
 
         case "Ancient":
             // Heavy + late successPop + orange flash
@@ -752,7 +755,9 @@ struct LFAOmegatsuResultHost: View {
                 SFXManager.shared.haptic(.successPop)
             }
             // 2026-05-08 — peak 0.32 → 0.22 softened.
-            triggerTierFlash(color: Color.tierAncient, peak: 0.22)
+            // 2026-05-10 RDL — peak 0.22 → 0.13 softened. Aynı sebep (sequential
+            // layering, audit faz 1.4).
+            triggerTierFlash(color: Color.tierAncient, peak: 0.13)
 
         case "Paragon":
             // .rare SFX + clean successPop (önceki davranışa yakın)
