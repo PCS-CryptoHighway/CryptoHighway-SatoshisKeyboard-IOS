@@ -21,6 +21,57 @@ final class UserViewModel: ObservableObject {
 
     public var cancellables = Set<AnyCancellable>()
 
+    // MARK: - Wallet refresh debounce + switch-latest
+    //
+    // RDL §wallet integrity (2026-05-10) — Hızlı ardışık `refreshAfterAction()`
+    // çağrıları (NotificationCenter.gameActionPerformed, manual tap, vs.)
+    // paralel HTTP istek doğuruyordu. Packet reorder durumunda eski response
+    // sonradan dönüp wallet'ı stale değerle overwrite edebiliyordu.
+    //
+    // Fix: PassthroughSubject + debounce(300ms) + switchToLatest. Window
+    // içinde gelen istekler birleştirilir, en son emit kazanır, eski
+    // request publisher'ları cancel edilir. onSuccess callback son emit'in
+    // tamamlanma anında tetiklenir.
+    private struct WalletRefreshRequest {
+        let forceRefresh: Bool
+        let onSuccess: (() -> Void)?
+    }
+    private let walletRefreshSubject = PassthroughSubject<WalletRefreshRequest, Never>()
+    private var walletRefreshCancellable: AnyCancellable?
+
+    init() {
+        walletRefreshCancellable = walletRefreshSubject
+            .debounce(for: .milliseconds(300), scheduler: DispatchQueue.main)
+            .map { [weak self] request -> AnyPublisher<(UserWallet?, (() -> Void)?), Never> in
+                guard let self = self,
+                      let userId = FirebaseAuthService.shared.currentUser?.uid
+                else {
+                    return Just((nil, request.onSuccess)).eraseToAnyPublisher()
+                }
+                self.isLoading = true
+                self.errorMessage = nil
+                return UserRepository.shared
+                    .fetchUserWallet(userId: userId, forceRefresh: request.forceRefresh)
+                    .map { wallet -> (UserWallet?, (() -> Void)?) in (wallet, request.onSuccess) }
+                    .catch { [weak self] error -> AnyPublisher<(UserWallet?, (() -> Void)?), Never> in
+                        let appError = ErrorMapper.toAppError(error)
+                        DispatchQueue.main.async { self?.errorMessage = appError.localizedMessage }
+                        return Just((nil, request.onSuccess)).eraseToAnyPublisher()
+                    }
+                    .eraseToAnyPublisher()
+            }
+            .switchToLatest()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] (wallet, onSuccess) in
+                guard let self = self else { return }
+                self.isLoading = false
+                if let wallet = wallet {
+                    self.wallet = wallet
+                    onSuccess?()
+                }
+            }
+    }
+
     // MARK: - Refresh After Action
     /// Call this after any user action that changes balance/positions.
     /// Also posts a global notification so other ViewModels (positions, signals) can refresh.
@@ -45,38 +96,22 @@ final class UserViewModel: ObservableObject {
     /// View bu listeye bakarak hangi reauth UI'ını göstereceğine karar verir.
     @Published var reauthProviderIDs: [String] = []
 
+    /// Wallet refresh — debounce 300ms + switchToLatest pattern (init'de
+    /// kurulmuş subject pipeline). Hızlı ardışık çağrılar tek HTTP isteğe
+    /// yoğunlaşır; eski response sonradan dönerse cancel edilir, stale
+    /// overwrite imkânsız. onSuccess en son tamamlanan emit'te tetiklenir.
     func getUserWallet(
         forceRefresh: Bool = false,
         onSuccess: (() -> Void)? = nil
     ) {
-        isLoading = true
-        errorMessage = nil
-
-        guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
+        guard FirebaseAuthService.shared.currentUser?.uid != nil else {
             self.errorMessage = "User not logged in"
             self.isLoading = false
             return
         }
-
-        UserRepository.shared.fetchUserWallet(
-            userId: userId,
-            forceRefresh: forceRefresh
+        walletRefreshSubject.send(
+            WalletRefreshRequest(forceRefresh: forceRefresh, onSuccess: onSuccess)
         )
-        .receive(on: DispatchQueue.main)
-        .sink { [weak self] completion in
-            guard let self = self else { return }
-            self.isLoading = false
-            if case .failure(let error) = completion {
-                let appError = ErrorMapper.toAppError(error)
-                self.errorMessage = appError.localizedMessage
-            } else {
-                onSuccess?()
-            }
-        } receiveValue: { [weak self] wallet in
-            self?.wallet = wallet
-        }
-        .store(in: &cancellables)
-
     }
 
     func getUserItems(itemId: String? = nil, forceRefresh: Bool = false) {
