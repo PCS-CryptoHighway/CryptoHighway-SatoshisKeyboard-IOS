@@ -23,7 +23,12 @@ struct PnLClosePayload {
 // MARK: - Host
 
 struct PnLCelebrationHost: View {
+    @EnvironmentObject var lfaStore: LFAStore
     @State private var payload: PnLClosePayload? = nil
+    /// Omegatsu modal aktifken gelen PnL close payload'ları burada bekler.
+    /// Modal dismiss'inden sonra (omegatsuResult nil) onChange'de present.
+    /// Maximinimalist: tek seferde tek sinyal.
+    @State private var pendingPayload: PnLClosePayload? = nil
 
     var body: some View {
         ZStack {
@@ -36,9 +41,23 @@ struct PnLCelebrationHost: View {
             guard let p = note.object as? PnLClosePayload else { return }
             present(p)
         }
+        .onChange(of: lfaStore.omegatsuResult) { _, newValue in
+            if newValue == nil, let queued = pendingPayload {
+                pendingPayload = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                    present(queued)
+                }
+            }
+        }
     }
 
     private func present(_ p: PnLClosePayload) {
+        // RDL §overlay exclusion — Omegatsu açıkken PnL flash (green/red)
+        // chain complete'in tier renkleriyle çakışır. Pending'e at.
+        guard lfaStore.omegatsuResult == nil else {
+            pendingPayload = p
+            return
+        }
         payload = p
         let duration: TimeInterval = p.pnlUsd >= 0 ? 1.4 : 1.2
         Task { @MainActor in

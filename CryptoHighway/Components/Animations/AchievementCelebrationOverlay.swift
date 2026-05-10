@@ -47,8 +47,13 @@ struct AchievementUnlockPayload {
 // MARK: - Host
 
 struct AchievementCelebrationHost: View {
+    @EnvironmentObject var lfaStore: LFAStore
     @State private var current: AchievementUnlockPayload? = nil
     @State private var dismissTask: Task<Void, Never>? = nil
+    /// Omegatsu modal aktifken gelen achievement notification'lar burada
+    /// bekler. Modal dismiss'inden sonra (`omegatsuResult` nil olunca)
+    /// onChange'de present çağrılır. Maximinimalist: tek seferde tek sinyal.
+    @State private var pendingPayload: AchievementUnlockPayload? = nil
 
     var body: some View {
         ZStack {
@@ -65,9 +70,28 @@ struct AchievementCelebrationHost: View {
             guard let payload = note.object as? AchievementUnlockPayload else { return }
             present(payload)
         }
+        .onChange(of: lfaStore.omegatsuResult) { _, newValue in
+            // Omegatsu kapandığında bekleyen achievement varsa present et.
+            // Kuyruğu birden fazla payload tutmuyoruz — sadece en son raporlananı
+            // sakla, eskisi düşer (tek sinyal felsefesi).
+            if newValue == nil, let queued = pendingPayload {
+                pendingPayload = nil
+                // Modal dismiss transition (~0.22s) bittikten sonra present
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                    present(queued)
+                }
+            }
+        }
     }
 
     private func present(_ payload: AchievementUnlockPayload) {
+        // RDL §overlay exclusion — Omegatsu chain complete açıkken renk
+        // çakışması olur (red flash + badge glow). Pending'e at, modal
+        // kapandığında onChange present'i tetikler.
+        guard lfaStore.omegatsuResult == nil else {
+            pendingPayload = payload
+            return
+        }
         current = payload
         SFXManager.shared.play(.rare, haptic: .successPop)
         dismissTask?.cancel()
