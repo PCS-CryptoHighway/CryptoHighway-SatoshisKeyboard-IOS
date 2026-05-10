@@ -29,7 +29,7 @@ struct StreakHeroCard: View {
         Double(p1xRaw.filter { $0.isNumber || $0 == "." }) ?? 0
     }
 
-    private let accent = Color(hex: "2DD4A8")
+    private let accent = Color.brandCyan
 
     var body: some View {
         HStack(spacing: normalizeWidth(16)) {

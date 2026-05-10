@@ -13,13 +13,13 @@ import SwiftUI
 private enum LFACorePalette {
     static let bgDeepStart = Color(hex: "0A1128")      // derin navy (taban)
     static let bgDeepEnd   = Color(hex: "1A2345")      // hafif açık navy (üst)
-    static let laserCyan   = Color(hex: "2DD4A8")      // brand — laser kaynağı
+    static let laserCyan   = Color.brandCyan      // brand — laser kaynağı
     static let laserBlue   = Color(hex: "60A5FA")      // derin maviye geçiş
     static let focusHeat   = Color(hex: "F59E0B")      // amber — combo heat (iç alev)
     static let flowPurple  = Color(hex: "8B5CF6")      // Omegatsu window pulse
     static let textBright  = Color(hex: "E5E7EB")      // phase text — soft white
     static let textMuted   = Color(hex: "94A3B8")      // idle muted
-    static let textAccent  = Color(hex: "2DD4A8")      // "LFA" imzası
+    static let textAccent  = Color.brandCyan      // "LFA" imzası
 }
 
 struct InstantComboView: View {

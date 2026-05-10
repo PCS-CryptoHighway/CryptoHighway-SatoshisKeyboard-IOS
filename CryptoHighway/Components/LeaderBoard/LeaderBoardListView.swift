@@ -109,7 +109,7 @@ struct LeaderBoardListView: View {
                 .padding(.horizontal, normalizeWidth(14))
                 .padding(.vertical, normalizeHeight(8))
                 .background(
-                    Capsule().fill(Color(hex: "2DD4A8"))
+                    Capsule().fill(Color.brandCyan)
                 )
             }
             .buttonStyle(LFAPressStyle())

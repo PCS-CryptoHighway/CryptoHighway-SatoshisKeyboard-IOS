@@ -22,7 +22,7 @@ struct Trade: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -35,10 +35,10 @@ struct Trade: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text("◇  TRADE  ◇")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
@@ -422,7 +422,7 @@ struct Trade: View {
                 .padding(.horizontal, normalizeWidth(14))
                 .padding(.vertical, normalizeHeight(9))
                 .background(
-                    Capsule().fill(Color(hex: "2DD4A8"))
+                    Capsule().fill(Color.brandCyan)
                 )
             }
             .buttonStyle(LFAPressStyle())

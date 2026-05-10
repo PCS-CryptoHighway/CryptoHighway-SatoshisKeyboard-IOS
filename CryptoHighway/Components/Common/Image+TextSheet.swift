@@ -42,7 +42,7 @@ struct Image_TextSheet: View {
 
     private var accentColor: Color {
         switch tone {
-        case .success: return Color(hex: "2DD4A8")  // brand cyan
+        case .success: return Color.brandCyan  // brand cyan
         case .error:   return Color(hex: "EF4444")  // colorError
         case .info:    return Color(hex: "60A5FA")  // accent blue
         }

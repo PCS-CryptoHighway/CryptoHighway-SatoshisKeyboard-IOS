@@ -114,7 +114,7 @@ struct LFAItemEquipSection: View {
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .stroke(
-                        item != nil ? Color(hex: "2DD4A8").opacity(0.3) : .white.opacity(0.1),
+                        item != nil ? Color.brandCyan.opacity(0.3) : .white.opacity(0.1),
                         lineWidth: 1
                     )
             )

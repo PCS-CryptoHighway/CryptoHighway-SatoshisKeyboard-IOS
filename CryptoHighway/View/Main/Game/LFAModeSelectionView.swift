@@ -41,12 +41,12 @@ struct LFAModeSelectionView: View {
                             HStack(spacing: normalizeWidth(16)) {
                                 ZStack {
                                     Circle()
-                                        .fill(Color(hex: "2DD4A8").opacity(0.15))
+                                        .fill(Color.brandCyan.opacity(0.15))
                                         .frame(width: normalizeWidth(52), height: normalizeWidth(52))
 
                                     Image(systemName: "bolt.fill")
                                         .font(.system(size: normalize(22), weight: .semibold))
-                                        .foregroundStyle(Color(hex: "2DD4A8"))
+                                        .foregroundStyle(Color.brandCyan)
                                 }
 
                                 VStack(alignment: .leading, spacing: normalizeHeight(4)) {
@@ -72,7 +72,7 @@ struct LFAModeSelectionView: View {
                                     .fill(Color.white.opacity(0.06))
                                     .overlay(
                                         RoundedRectangle(cornerRadius: normalize(14))
-                                            .strokeBorder(Color(hex: "2DD4A8").opacity(0.15), lineWidth: 1)
+                                            .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)
                                     )
                             )
                         }

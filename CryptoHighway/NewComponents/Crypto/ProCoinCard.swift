@@ -16,7 +16,7 @@ struct ProCoinCard: View {
     var action: () -> Void = {}
 
     private var changeColor: Color {
-        if dayChangePct > 0 { return Color(hex: "2DD4A8") }
+        if dayChangePct > 0 { return Color.brandCyan }
         if dayChangePct < 0 { return Color.red.opacity(0.85) }
         return .colorTextMutedDark
     }

@@ -65,7 +65,7 @@ struct AccountInfo: View {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "doc.text.fill")
                             .font(.system(size: normalize(15), weight: .semibold))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
                             .frame(width: normalizeWidth(28))
 
                         VStack(alignment: .leading, spacing: 2) {

@@ -75,7 +75,7 @@ struct TopNavigatorBar: View {
                 // Live sync header strip — Plan §59: online count başa
                 HStack(spacing: normalizeWidth(6)) {
                     Circle()
-                        .fill(Color(hex: "2DD4A8"))
+                        .fill(Color.brandCyan)
                         .frame(width: normalize(6), height: normalize(6))
                         .scaleEffect(syncPulse ? 1.5 : 1.0)
                         .opacity(syncPulse ? 1.0 : 0.7)
@@ -123,7 +123,7 @@ struct TopNavigatorBar: View {
                     .fill(.ultraThinMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
-                            .strokeBorder(Color(hex: "2DD4A8").opacity(0.12), lineWidth: 0.5)
+                            .strokeBorder(Color.brandCyan.opacity(0.12), lineWidth: 0.5)
                     )
                     .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
             )

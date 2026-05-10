@@ -125,20 +125,20 @@ struct LFAActivityCard: View {
     private var readyBadge: some View {
         HStack(spacing: normalizeWidth(4)) {
             Circle()
-                .fill(Color(hex: "2DD4A8"))
+                .fill(Color.brandCyan)
                 .frame(width: normalize(6), height: normalize(6))
-                .shadow(color: Color(hex: "2DD4A8"), radius: 3)
+                .shadow(color: Color.brandCyan, radius: 3)
             Text("READY")
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
                 .tracking(1)
         }
         .padding(.horizontal, normalizeWidth(7))
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
-                .stroke(Color(hex: "2DD4A8").opacity(0.55), lineWidth: 1)
-                .background(Capsule().fill(Color(hex: "2DD4A8").opacity(0.1)))
+                .stroke(Color.brandCyan.opacity(0.55), lineWidth: 1)
+                .background(Capsule().fill(Color.brandCyan.opacity(0.1)))
         )
     }
 

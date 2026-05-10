@@ -188,7 +188,7 @@ struct LFATutorialView: View {
     /// tile LFALaser dilinde (deep navy gradient + cyan stroke + accent
     /// icon). Tap → sheet dismiss + 0.3s gecikmeyle ilgili push.
     private var lfaPagesSection: some View {
-        let accent = Color(hex: "2DD4A8")
+        let accent = Color.brandCyan
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
                 Text("◇  LFA UNIVERSE  ◇")

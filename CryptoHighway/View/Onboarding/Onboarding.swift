@@ -127,7 +127,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "2DD4A8"), Color(hex: "3B82F6")],
+                        colors: [Color.brandCyan, Color(hex: "3B82F6")],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -244,7 +244,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                        colors: [Color.brandCyan, Color(hex: "60A5FA")],
                         startPoint: .top,
                         endPoint: .bottom
                     )

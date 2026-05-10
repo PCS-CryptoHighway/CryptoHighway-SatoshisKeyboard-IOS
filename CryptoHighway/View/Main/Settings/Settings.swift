@@ -34,7 +34,7 @@ struct Settings: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()

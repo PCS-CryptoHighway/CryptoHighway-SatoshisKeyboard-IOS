@@ -70,7 +70,7 @@ struct Wallet: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(280),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -86,10 +86,10 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
                         Text("◇  WALLET  ◇")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
                             .tracking(2.5)
                         Spacer()
                     }
@@ -183,7 +183,7 @@ struct Wallet: View {
                     VStack(spacing: normalizeHeight(8)) {
                         Image(systemName: "scalemass.fill")
                             .font(.system(size: normalize(44)))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
 
                         Text("Barbell Strategy")
                             .font(.inter(normalize(22), weight: .bold))
@@ -237,7 +237,7 @@ struct Wallet: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: icon)
                     .font(.system(size: normalize(16)))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
 
                 Text(title)
                     .font(.inter(normalize(16), weight: .bold))
@@ -278,7 +278,7 @@ struct Wallet: View {
             StarfieldBackdrop(
                 starCount: 40,
                 height: normalizeHeight(240),
-                accent: Color(hex: "2DD4A8")
+                accent: Color.brandCyan
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
             .opacity(0.85)
@@ -288,9 +288,9 @@ struct Wallet: View {
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color(hex: "2DD4A8").opacity(0.5),
+                            Color.brandCyan.opacity(0.5),
                             Color(hex: "60A5FA").opacity(0.3),
-                            Color(hex: "2DD4A8").opacity(0.2)
+                            Color.brandCyan.opacity(0.2)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -300,7 +300,7 @@ struct Wallet: View {
 
             // Central radial glow — focus on balance number
             Circle()
-                .fill(Color(hex: "2DD4A8").opacity(0.12))
+                .fill(Color.brandCyan.opacity(0.12))
                 .frame(width: normalizeWidth(200), height: normalizeWidth(200))
                 .blur(radius: 60)
                 .offset(y: -normalizeHeight(30))
@@ -309,14 +309,14 @@ struct Wallet: View {
                 // Brand glyph — LFA-aligned (was cat placeholder)
                 ZStack {
                     Circle()
-                        .stroke(Color(hex: "2DD4A8").opacity(0.35), lineWidth: 1.5)
+                        .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1.5)
                         .frame(width: normalize(80), height: normalize(80))
 
                     Image(systemName: "scope")
                         .font(.system(size: normalize(40), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                                colors: [Color.brandCyan, Color(hex: "60A5FA")],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -360,7 +360,7 @@ struct Wallet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Circle()
-                    .fill(Color(hex: "2DD4A8"))
+                    .fill(Color.brandCyan)
                     .frame(width: normalize(8), height: normalize(8))
 
                 Text(title)
@@ -369,7 +369,7 @@ struct Wallet: View {
 
                 Text(subtitle)
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.6))
+                    .foregroundStyle(Color.brandCyan.opacity(0.6))
             }
 
             Text("\(formattedPrice(balance))$")
@@ -398,7 +398,7 @@ struct Wallet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Circle()
-                        .fill(Color(hex: "2DD4A8"))
+                        .fill(Color.brandCyan)
                         .frame(width: normalize(8), height: normalize(8))
 
                     Text("Item")
@@ -429,7 +429,7 @@ struct Wallet: View {
 
                     Text(showItems ? "Gizle" : "Göster")
                         .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                 }
             }
 
@@ -478,7 +478,7 @@ struct Wallet: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Circle()
-                    .fill(Color(hex: "2DD4A8"))
+                    .fill(Color.brandCyan)
                     .frame(width: normalize(8), height: normalize(8))
 
                 Text("CryptoMarket")
@@ -487,7 +487,7 @@ struct Wallet: View {
 
                 Text(isBarbellOn ? "10%" : "0%")
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.6))
+                    .foregroundStyle(Color.brandCyan.opacity(0.6))
 
                 Spacer()
 

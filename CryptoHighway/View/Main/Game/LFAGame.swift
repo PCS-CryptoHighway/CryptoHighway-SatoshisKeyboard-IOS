@@ -23,7 +23,7 @@ struct LFAGame: View {
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı:
     // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
     // monospaced HUD typography + accent solid PLAY button.
-    private static let accent = Color(hex: "2DD4A8")
+    private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color(hex: "94A3B8")
     private static let bgEnd = Color(hex: "1A2345")
@@ -312,7 +312,7 @@ struct LFAGame: View {
                                 .fill(Color(hex: "0A1128").opacity(0.5))
                                 .overlay(
                                     Circle()
-                                        .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                                        .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 0.5)
                                 )
                         )
                 }

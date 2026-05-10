@@ -50,7 +50,7 @@ struct HistoryView: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -64,10 +64,10 @@ struct HistoryView: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text("◇  MARKETPLACE HISTORY  ◇")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
@@ -208,7 +208,7 @@ struct HistoryView: View {
                 .padding(.vertical, normalizeHeight(10))
                 .background(
                     Capsule()
-                        .fill(Color(hex: "2DD4A8"))
+                        .fill(Color.brandCyan)
                 )
             }
             .buttonStyle(LFAPressStyle())

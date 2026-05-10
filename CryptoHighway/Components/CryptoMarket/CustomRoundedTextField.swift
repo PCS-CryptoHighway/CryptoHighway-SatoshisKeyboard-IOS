@@ -45,7 +45,7 @@ struct CustomRoundedTextField: View {
                             } label: {
                                 Text("DONE")
                                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                                    .foregroundStyle(Color(hex: "2DD4A8"))
+                                    .foregroundStyle(Color.brandCyan)
                                     .tracking(2)
                             }
                         }
@@ -72,7 +72,7 @@ struct CustomRoundedTextField: View {
                     RoundedRectangle(cornerRadius: normalize(4))
                         .strokeBorder(
                             isFocused
-                                ? Color(hex: "2DD4A8").opacity(0.55)
+                                ? Color.brandCyan.opacity(0.55)
                                 : .colorTextDark.opacity(0.10),
                             lineWidth: isFocused ? 1 : 0.5
                         )

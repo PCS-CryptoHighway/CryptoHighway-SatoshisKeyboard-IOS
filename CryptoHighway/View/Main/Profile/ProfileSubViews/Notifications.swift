@@ -39,7 +39,7 @@ struct Notifications: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -52,10 +52,10 @@ struct Notifications: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "bell.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text("◇  NOTIFICATIONS  ◇")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                     if userVM.isNotificationsLoading

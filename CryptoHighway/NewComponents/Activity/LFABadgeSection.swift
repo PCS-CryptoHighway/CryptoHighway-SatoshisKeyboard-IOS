@@ -94,7 +94,7 @@ struct LFABadgeSection: View {
                     .fill(
                         count == 3
                             ? LinearGradient(colors: [Color(hex: "FFD700"), Color(hex: "FFA500")], startPoint: .leading, endPoint: .trailing)
-                            : LinearGradient(colors: [Color(hex: "2DD4A8"), Color(hex: "2DD4A8")], startPoint: .leading, endPoint: .trailing)
+                            : LinearGradient(colors: [Color.brandCyan, Color.brandCyan], startPoint: .leading, endPoint: .trailing)
                     )
                     .frame(width: fillWidth)
             }
@@ -107,7 +107,7 @@ struct LFABadgeSection: View {
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: item.equipped ? "checkmark.circle.fill" : "xmark.circle")
                 .font(.system(size: normalize(12)))
-                .foregroundStyle(item.equipped ? Color(hex: "2DD4A8") : .colorTextDark.opacity(0.3))
+                .foregroundStyle(item.equipped ? Color.brandCyan : .colorTextDark.opacity(0.3))
 
             Text(item.displayName)
                 .font(.inter(normalize(10), weight: .semibold))

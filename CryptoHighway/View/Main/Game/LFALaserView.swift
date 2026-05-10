@@ -22,7 +22,7 @@ struct LFALaserView: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    private static let accent = Color(hex: "2DD4A8")
+    private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color(hex: "94A3B8")
     private static let bgEnd = Color(hex: "1A2345")

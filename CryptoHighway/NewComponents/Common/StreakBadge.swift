@@ -41,7 +41,7 @@ enum StreakTier: Int, CaseIterable {
         case .t3: return Color(hex: "A78BFA")  // violet — rare
         case .t4: return Color(hex: "8B5CF6")  // purple
         case .t5: return Color(hex: "60A5FA")  // sky — uncommon
-        case .t6: return Color(hex: "2DD4A8")  // cyan — common
+        case .t6: return Color.brandCyan  // cyan — common
         case .t7: return Color(hex: "94A3B8")  // slate — entry
         }
     }

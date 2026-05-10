@@ -156,7 +156,7 @@ struct SideMenuView: View {
                     )
                     .overlay(alignment: .trailing) {
                         Rectangle()
-                            .fill(Color(hex: "2DD4A8").opacity(0.18))
+                            .fill(Color.brandCyan.opacity(0.18))
                             .frame(width: 0.5)
                             .ignoresSafeArea()
                     }
@@ -321,7 +321,7 @@ struct CollapsibleMenuSection<Content: View>: View {
     @ViewBuilder let content: Content
     @State private var isExpanded: Bool = false
 
-    private let accent = Color(hex: "2DD4A8")
+    private let accent = Color.brandCyan
     private let mutedTitle = Color(hex: "6D7E82")
 
     var body: some View {

@@ -93,7 +93,7 @@ struct ForgeAnimationOverlay: View {
         VStack(spacing: normalizeHeight(8)) {
             Text("SUCCESS!")
                 .font(.inter(normalize(24), weight: .black))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
 
             Text(displayName)
                 .font(.inter(normalize(18), weight: .bold))

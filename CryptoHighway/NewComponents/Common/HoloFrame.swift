@@ -27,7 +27,7 @@ enum HoloAccent {
 
     var color: Color {
         switch self {
-        case .cyan:   return Color(hex: "2DD4A8")
+        case .cyan:   return Color.brandCyan
         case .orange: return Color(hex: "F59E0B")
         case .purple: return Color(hex: "8B5CF6")
         case .red:    return Color(hex: "EF4444")

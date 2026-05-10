@@ -121,7 +121,7 @@ struct SubscriptionTutorialView: View {
         HStack(spacing: normalizeWidth(10)) {
             Image(systemName: "checkmark.shield.fill")
                 .font(.system(size: normalize(18), weight: .semibold))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
             VStack(alignment: .leading, spacing: 2) {
                 Text("P1X never sold")
                     .font(.inter(normalize(13), weight: .bold))
@@ -136,10 +136,10 @@ struct SubscriptionTutorialView: View {
         .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color(hex: "2DD4A8").opacity(0.08))
+                .fill(Color.brandCyan.opacity(0.08))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(Color(hex: "2DD4A8").opacity(0.3), lineWidth: 1)
+                        .stroke(Color.brandCyan.opacity(0.3), lineWidth: 1)
                 )
         )
         .padding(.horizontal, normalizeWidth(16))

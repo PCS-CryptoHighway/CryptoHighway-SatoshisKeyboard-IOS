@@ -71,7 +71,7 @@ struct Inventory: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -85,10 +85,10 @@ struct Inventory: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "shippingbox.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text("◇  INVENTORY  ◇")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
@@ -258,7 +258,7 @@ struct Inventory: View {
                 .padding(.horizontal, normalizeWidth(18))
                 .padding(.vertical, normalizeHeight(12))
                 .background(
-                    Capsule().fill(Color(hex: "2DD4A8"))
+                    Capsule().fill(Color.brandCyan)
                 )
             }
             .buttonStyle(LFAPressStyle())

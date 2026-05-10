@@ -220,7 +220,7 @@ struct SubscriptionStatus: View {
             HStack(spacing: 6) {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: normalize(11)))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                 Text("P1X never sold — only Gold, scrolls, and items.")
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))

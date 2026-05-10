@@ -125,7 +125,7 @@ struct DropMultiplierLockedOverlayHost: View {
     // MARK: - Banner
 
     private func bannerView(_ snap: LockedSnapshot) -> some View {
-        let cyan = Color(hex: "2DD4A8")
+        let cyan = Color.brandCyan
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             // Frame-mog top hairline — banner'ın tepesinde dar bir cyan
             // çizgi, merkezden dışa scan-sweep ile açılır. One-shot, 0.45s.

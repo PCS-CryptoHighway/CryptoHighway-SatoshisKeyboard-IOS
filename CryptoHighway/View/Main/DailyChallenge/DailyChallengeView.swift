@@ -191,7 +191,7 @@ struct DailyChallengeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                 Text("TARGET CHAIN")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -221,10 +221,10 @@ struct DailyChallengeView: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .bold))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                 Text("◇  YOUR PROGRESS")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                     .tracking(2)
                 Spacer()
                 if let s = vm.status {
@@ -251,7 +251,7 @@ struct DailyChallengeView: View {
                                 LinearGradient(
                                     colors: s.hasMet
                                         ? [Color(hex: "FFD700"), Color(hex: "F97316")]
-                                        : [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                                        : [Color.brandCyan, Color(hex: "60A5FA")],
                                     startPoint: .leading,
                                     endPoint: .trailing,
                                 )
@@ -323,10 +323,10 @@ struct DailyChallengeView: View {
         HStack(spacing: 6) {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: normalize(13), weight: .bold))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
             Text("Reward claimed — +\(rewardP1x) P1X added")
                 .font(.inter(normalize(12), weight: .bold))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
             Spacer()
         }
         .padding(.top, normalizeHeight(4))
@@ -375,7 +375,7 @@ struct DailyChallengeView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("◇  PROTOCOL")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
                 .tracking(2)
             ruleRow(icon: "globe", text: "Same modifier worldwide each UTC day.")
             ruleRow(icon: "scope", text: "Play LFA — your normal session counts.")
@@ -391,7 +391,7 @@ struct DailyChallengeView: View {
         HStack(spacing: normalizeWidth(10)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(13), weight: .semibold))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
                 .frame(width: normalize(20))
             Text(text)
                 .font(.inter(normalize(12), weight: .medium))
@@ -507,13 +507,13 @@ struct DailyChallengeView: View {
             .padding(.vertical, normalizeHeight(14))
             .background(
                 LinearGradient(
-                    colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                    colors: [Color.brandCyan, Color(hex: "60A5FA")],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-            .shadow(color: Color(hex: "2DD4A8").opacity(0.3), radius: 12, y: 2)
+            .shadow(color: Color.brandCyan.opacity(0.3), radius: 12, y: 2)
         }
         .buttonStyle(LFAPressStyle())
     }

@@ -64,7 +64,7 @@ struct PurchaseScreen: View {
                 StarfieldBackdrop(
                     starCount: 50,
                     height: normalizeHeight(280),
-                    accent: Color(hex: "2DD4A8")
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -79,10 +79,10 @@ struct PurchaseScreen: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text("◇  PREMIUM  ◇")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }

@@ -36,7 +36,7 @@ struct ReaderLoadingView: View {
                 Text("The Reader on The Keyboard")
                     .font(.inter(normalize(11), weight: .bold))
                     .tracking(2)
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.85))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
             }
             .padding(.horizontal, normalizeWidth(32))
             .padding(.vertical, normalizeHeight(24))
@@ -48,7 +48,7 @@ struct ReaderLoadingView: View {
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [
-                                        Color(hex: "2DD4A8").opacity(0.4),
+                                        Color.brandCyan.opacity(0.4),
                                         Color(hex: "60A5FA").opacity(0.25),
                                     ],
                                     startPoint: .topLeading,
@@ -57,7 +57,7 @@ struct ReaderLoadingView: View {
                                 lineWidth: 1.2
                             )
                     )
-                    .shadow(color: Color(hex: "2DD4A8").opacity(0.2), radius: 24)
+                    .shadow(color: Color.brandCyan.opacity(0.2), radius: 24)
             )
         }
         .transition(.opacity)
@@ -134,7 +134,7 @@ private struct ReaderCanvas: View {
 
         let headGradient = GraphicsContext.Shading.radialGradient(
             Gradient(colors: [
-                Color(hex: "2DD4A8").opacity(0.9),
+                Color.brandCyan.opacity(0.9),
                 Color(hex: "0F4D3E").opacity(0.6),
             ]),
             center: headCenter,
@@ -167,7 +167,7 @@ private struct ReaderCanvas: View {
             shoulders,
             with: .linearGradient(
                 Gradient(colors: [
-                    Color(hex: "2DD4A8").opacity(0.6),
+                    Color.brandCyan.opacity(0.6),
                     Color(hex: "0F4D3E").opacity(0.4),
                 ]),
                 startPoint: CGPoint(x: centerX, y: shoulderTop),
@@ -212,7 +212,7 @@ private struct ReaderCanvas: View {
         context.fill(backing, with: .color(Color(hex: "0F1D3A").opacity(0.8)))
         context.stroke(
             backing,
-            with: .color(Color(hex: "2DD4A8").opacity(0.3)),
+            with: .color(Color.brandCyan.opacity(0.3)),
             lineWidth: 0.8
         )
 
@@ -233,7 +233,7 @@ private struct ReaderCanvas: View {
 
                 context.fill(
                     keyPath,
-                    with: .color(Color(hex: "2DD4A8").opacity(brightness))
+                    with: .color(Color.brandCyan.opacity(brightness))
                 )
 
                 if waveActivation > 0.3 {

@@ -72,7 +72,7 @@ struct LFAPairSelectCard: View {
     let mode: LFAMode
     var action: () -> Void = {}
 
-    private let accent = Color(hex: "2DD4A8")
+    private let accent = Color.brandCyan
 
     var body: some View {
         Button(action: action) {
@@ -210,7 +210,7 @@ struct LFAModeSelectSheet: View {
     let onSelect: @MainActor (LFAMode) -> Void
     @Environment(\.dismiss) private var dismiss
 
-    private let accent = Color(hex: "2DD4A8")
+    private let accent = Color.brandCyan
 
     var body: some View {
         VStack(spacing: 0) {

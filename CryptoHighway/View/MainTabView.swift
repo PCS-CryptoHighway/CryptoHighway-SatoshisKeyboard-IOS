@@ -444,7 +444,7 @@ struct MainTabView: View {
                     ? "bolt.shield.fill"
                     : "xmark.shield.fill"
                 barbellFeedbackColor = activated
-                    ? Color(hex: "2DD4A8")
+                    ? Color.brandCyan
                     : .colorError
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                     showBarbellFeedback = true

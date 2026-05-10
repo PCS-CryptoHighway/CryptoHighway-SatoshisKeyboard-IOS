@@ -24,7 +24,7 @@ import SwiftUI
 struct CryptoMarketActivityCard: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
 
-    private let cyan  = Color(hex: "2DD4A8")
+    private let cyan  = Color.brandCyan
     private let blue  = Color(hex: "60A5FA")
     private let amber = Color(hex: "F59E0B")
     private let gold  = Color(hex: "FFD700")

@@ -97,7 +97,7 @@ struct DamageBurstView: View {
     private func tierColor(_ amount: Int) -> Color {
         switch amount {
         case ..<100:                       return .white                            // normal
-        case 100..<1_000:                  return Color(hex: "2DD4A8")             // cyan (warming)
+        case 100..<1_000:                  return Color.brandCyan             // cyan (warming)
         case 1_000..<10_000:               return Color(hex: "FBBF24")             // amber (focus heat)
         case 10_000..<100_000:             return Color(hex: "F97316")             // orange (fury)
         case 100_000..<1_000_000:          return Color(hex: "EF4444")             // red (massive)

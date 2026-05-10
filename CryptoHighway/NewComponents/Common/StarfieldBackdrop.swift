@@ -20,7 +20,7 @@ struct StarfieldBackdrop: View {
     var height: CGFloat = 180
     /// Cosmic accent — cyan for default ops, orange for daily challenge,
     /// purple for forge, etc. Drives the radial glow tint.
-    var accent: Color = Color(hex: "2DD4A8")
+    var accent: Color = Color.brandCyan
 
     /// Pre-computed star geometry — stable across renders, no per-frame
     /// state. Seeded once via `init`, never mutates.
@@ -29,7 +29,7 @@ struct StarfieldBackdrop: View {
     init(
         starCount: Int = 60,
         height: CGFloat = 180,
-        accent: Color = Color(hex: "2DD4A8"),
+        accent: Color = Color.brandCyan,
     ) {
         self.starCount = starCount
         self.height = height

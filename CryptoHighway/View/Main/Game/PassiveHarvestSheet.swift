@@ -14,7 +14,7 @@ struct PassiveHarvestSheet: View {
             // Header
             Image(systemName: "leaf.fill")
                 .font(.system(size: normalize(48)))
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(8))
 
             Text("Passive Harvest")
@@ -50,7 +50,7 @@ struct PassiveHarvestSheet: View {
                             Spacer()
                             Text("+\(result.formattedAmount)")
                                 .font(.inter(normalize(14), weight: .bold))
-                                .foregroundStyle(Color(hex: "2DD4A8"))
+                                .foregroundStyle(Color.brandCyan)
                         }
                     }
                     .padding(normalizeWidth(16))
@@ -70,7 +70,7 @@ struct PassiveHarvestSheet: View {
                             .padding(.vertical, normalizeHeight(14))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color(hex: "2DD4A8"))
+                                    .fill(Color.brandCyan)
                             )
                     }
                     .padding(.horizontal, normalizeWidth(32))
@@ -93,7 +93,7 @@ struct PassiveHarvestSheet: View {
                             .padding(.vertical, normalizeHeight(14))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color(hex: "2DD4A8").opacity(0.6))
+                                    .fill(Color.brandCyan.opacity(0.6))
                             )
                     } else {
                         Text("Claim Passive P1X")
@@ -103,7 +103,7 @@ struct PassiveHarvestSheet: View {
                             .padding(.vertical, normalizeHeight(14))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))
-                                    .fill(Color(hex: "2DD4A8"))
+                                    .fill(Color.brandCyan)
                             )
                     }
                 }

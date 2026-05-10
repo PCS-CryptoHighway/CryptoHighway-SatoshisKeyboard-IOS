@@ -355,20 +355,20 @@ struct LFAOmegatsuResultHost: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Image(systemName: "sparkle")
                             .font(.system(size: normalize(10), weight: .semibold))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
                         Text("daily streak bonus")
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.55))
                             .tracking(0.5)
                         Text("+\(formatP1xReward(rewardNum)) P1X")
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color(hex: "2DD4A8"))
+                            .foregroundStyle(Color.brandCyan)
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
                     .background(
                         Capsule()
-                            .fill(Color(hex: "2DD4A8").opacity(0.10))
+                            .fill(Color.brandCyan.opacity(0.10))
                     )
                 }
 
@@ -479,7 +479,7 @@ struct LFAOmegatsuResultHost: View {
     /// badge KALDIRILDI — pop-up'ı boğuyordu. Yerine sade pixel-art
     /// hierarchy: hero + mantra + counter + 1px hairline divider.
     private var tryAgainBand: some View {
-        let cyan = Color(hex: "2DD4A8")
+        let cyan = Color.brandCyan
 
         return VStack(spacing: normalizeHeight(10)) {
             // Pixel-art hairline divider — sharp 1px cyan line, geometrik

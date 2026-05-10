@@ -52,11 +52,11 @@ struct DisclaimerModal: View {
             // MARK: Brand mark (refined)
             HStack(spacing: normalizeWidth(6)) {
                 Circle()
-                    .fill(Color(hex: "2DD4A8"))
+                    .fill(Color.brandCyan)
                     .frame(width: normalize(6), height: normalize(6))
                 Text("CRYPTOHIGHWAY")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                     .tracking(2.5)
             }
             .padding(.top, normalizeHeight(28))
@@ -119,12 +119,12 @@ struct DisclaimerModal: View {
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color(hex: "2DD4A8"), Color(hex: "10B981")],
+                                colors: [Color.brandCyan, Color(hex: "10B981")],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .shadow(color: Color(hex: "2DD4A8").opacity(0.4), radius: 18, y: 4)
+                        .shadow(color: Color.brandCyan.opacity(0.4), radius: 18, y: 4)
                 )
             }
             .buttonStyle(ScaleButtonStyle())
@@ -137,9 +137,9 @@ struct DisclaimerModal: View {
                 .fill(Color(hex: "0F1A2E"))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(20), style: .continuous)
-                        .strokeBorder(Color(hex: "2DD4A8").opacity(0.10), lineWidth: 0.5)
+                        .strokeBorder(Color.brandCyan.opacity(0.10), lineWidth: 0.5)
                 )
-                .shadow(color: Color(hex: "2DD4A8").opacity(0.15), radius: 50, y: 0)
+                .shadow(color: Color.brandCyan.opacity(0.15), radius: 50, y: 0)
                 .shadow(color: .black.opacity(0.6), radius: 24, y: 8)
         )
     }

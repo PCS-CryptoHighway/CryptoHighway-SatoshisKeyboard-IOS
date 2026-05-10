@@ -26,14 +26,14 @@ struct BarbellToggleCard: View {
 
                     Text(isBarbellOn ? "10% market risk active" : "Market risk disabled")
                         .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                 }
 
                 Spacer()
 
                 if isUpdating {
                     ProgressView()
-                        .tint(Color(hex: "2DD4A8"))
+                        .tint(Color.brandCyan)
                 } else {
                     Toggle("", isOn: Binding(
                         get: { isBarbellOn },
@@ -45,7 +45,7 @@ struct BarbellToggleCard: View {
                             }
                         }
                     ))
-                    .toggleStyle(SwitchToggleStyle(tint: Color(hex: "2DD4A8")))
+                    .toggleStyle(SwitchToggleStyle(tint: Color.brandCyan))
                     .labelsHidden()
                 }
             }

@@ -18,7 +18,7 @@ struct QuantumForgeView: View {
     @State private var showForgeTutorial = false
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
-    private static let accent = Color(hex: "2DD4A8")
+    private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color(hex: "94A3B8")
     private static let bgEnd = Color(hex: "1A2345")
@@ -351,7 +351,7 @@ struct QuantumForgeView: View {
                 HStack(spacing: 6) {
                     Text("$")
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     Text(preview.formattedP1xCost.replacingOccurrences(of: "$", with: ""))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorTextDark)
@@ -414,7 +414,7 @@ struct QuantumForgeView: View {
                                 .font(.inter(normalize(10), weight: .black))
                                 .tracking(1)
                         }
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                     } else {
                         Text(String(format: "Base %.0f%%", preview.baseChance))
                             .font(.inter(normalize(11), weight: .medium))
@@ -434,7 +434,7 @@ struct QuantumForgeView: View {
                    preview.baseChance + 75 >= 100 {
                     Text("Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.")
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color(hex: "2DD4A8").opacity(0.85))
+                        .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .fixedSize(horizontal: false, vertical: true)
                 } else {
                     Text("Outcome is deterministic when the 100% conditions are met.")
@@ -489,7 +489,7 @@ struct QuantumForgeView: View {
 
     private var chanceBarColors: [Color] {
         if vm.effectiveChance >= 90 {
-            return [Color(hex: "22C55E"), Color(hex: "2DD4A8")]
+            return [Color(hex: "22C55E"), Color.brandCyan]
         } else if vm.effectiveChance >= 50 {
             return [Color(hex: "F97316"), Color(hex: "FFD700")]
         } else {
@@ -568,7 +568,7 @@ struct QuantumForgeView: View {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: vm.useCopyScroll ? "checkmark.circle.fill" : "circle")
                             .font(.system(size: normalize(20)))
-                            .foregroundStyle(vm.useCopyScroll ? Color(hex: "2DD4A8") : .colorTextDark.opacity(0.3))
+                            .foregroundStyle(vm.useCopyScroll ? Color.brandCyan : .colorTextDark.opacity(0.3))
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text("Copy Scroll")
@@ -593,7 +593,7 @@ struct QuantumForgeView: View {
                             .overlay(
                                 RoundedRectangle(cornerRadius: normalize(10))
                                     .stroke(
-                                        vm.useCopyScroll ? Color(hex: "2DD4A8").opacity(0.4) : .clear,
+                                        vm.useCopyScroll ? Color.brandCyan.opacity(0.4) : .clear,
                                         lineWidth: 1
                                     )
                             )
@@ -681,16 +681,16 @@ struct QuantumForgeView: View {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: vm.isRefineMasterExempt ? "checkmark.circle.fill" : (vm.refineMasterSufficient ? "checkmark.circle.fill" : "xmark.circle.fill"))
                     .font(.system(size: normalize(20)))
-                    .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color(hex: "2DD4A8") : Color(hex: "EF4444"))
+                    .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color.brandCyan : Color(hex: "EF4444"))
 
                 if vm.isRefineMasterExempt {
                     Text("RefineMaster is exempt from this check")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                 } else if vm.refineMasterSufficient {
                     Text("RefineMaster +\(vm.refineMasterLevel) (sufficient)")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "2DD4A8"))
+                        .foregroundStyle(Color.brandCyan)
                 } else if vm.hasRefineMaster {
                     Text("RefineMaster insufficient (+\(preview.refineFireRequired) required)")
                         .font(.inter(normalize(12), weight: .medium))
@@ -921,7 +921,7 @@ struct QuantumForgeView: View {
                             .padding(.vertical, normalizeHeight(10))
                             .background(
                                 Capsule()
-                                    .fill(Color(hex: "2DD4A8"))
+                                    .fill(Color.brandCyan)
                             )
                         }
                         .buttonStyle(LFAPressStyle())

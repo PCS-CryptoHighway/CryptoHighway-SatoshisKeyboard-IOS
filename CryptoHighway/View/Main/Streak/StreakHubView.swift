@@ -14,7 +14,7 @@ import SwiftUI
 private enum StreakPalette {
     static let bgDeepStart = Color(hex: "0A1128")
     static let bgDeepEnd   = Color(hex: "1A2345")
-    static let laserCyan   = Color(hex: "2DD4A8")
+    static let laserCyan   = Color.brandCyan
     static let laserBlue   = Color(hex: "60A5FA")
     static let focusHeat   = Color(hex: "F59E0B")     // amber — canlı streak
     static let flameRed    = Color(hex: "EF4444")     // kırık / risk
@@ -473,7 +473,7 @@ struct StreakHubView: View {
         StreakFrame(level: 1, name: "Bronze",  threshold: 0,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
         StreakFrame(level: 2, name: "Silver",  threshold: 316,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
         StreakFrame(level: 3, name: "Gold",    threshold: 640,  primary: Color(hex: "FFD700"), secondary: Color(hex: "F59E0B"), icon: "bolt.fill"),
-        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color(hex: "60A5FA"), secondary: Color(hex: "2DD4A8"), icon: "sparkle"),
+        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color(hex: "60A5FA"), secondary: Color.brandCyan, icon: "sparkle"),
     ]
 
     private var streakFramesShowcase: some View {

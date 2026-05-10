@@ -76,13 +76,13 @@ struct ToastMessageView: View {
                 title: "Drop Multiplier Locked",
                 message: "×15.0K stacked  •  streak ×3",
                 icon: "scope",
-                accentColor: Color(hex: "2DD4A8")
+                accentColor: Color.brandCyan
             )
             ToastMessageView(
                 title: "Daily Streak Bonus",
                 message: "+1K P1X claimed",
                 icon: "sparkle",
-                accentColor: Color(hex: "2DD4A8")
+                accentColor: Color.brandCyan
             )
             ToastMessageView(
                 title: "Action Rejected",

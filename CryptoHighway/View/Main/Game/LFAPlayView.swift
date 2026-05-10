@@ -474,7 +474,7 @@ struct LFAPlayView: View {
     private var apsAccent: Color {
         switch liveAPS {
         case 0:        return Color(hex: "94A3B8")
-        case 1..<16:   return Color(hex: "2DD4A8")
+        case 1..<16:   return Color.brandCyan
         case 16..<26:  return Color(hex: "FBBF24")
         default:       return Color(hex: "EF4444")
         }
@@ -492,7 +492,7 @@ struct LFAPlayView: View {
                 Rectangle()
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: "2DD4A8"), Color(hex: "8B5CF6")],
+                            colors: [Color.brandCyan, Color(hex: "8B5CF6")],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -524,7 +524,7 @@ struct LFAPlayView: View {
                     .tracking(2)
                 Text(lfaStore.displayScore)
                     .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                     .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(14))
@@ -534,7 +534,7 @@ struct LFAPlayView: View {
                     .fill(Color(hex: "1A2345").opacity(0.5))
                     .overlay(
                         Capsule()
-                            .strokeBorder(Color(hex: "2DD4A8").opacity(0.18), lineWidth: 0.5)
+                            .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 0.5)
                     )
             )
         }
@@ -649,15 +649,15 @@ struct LFAPlayView: View {
                         // Main-navigator selected indicator — slide via
                         // matchedGeometryEffect (Apple Music tab bar dili).
                         Capsule()
-                            .fill(Color(hex: "2DD4A8").opacity(0.30))
+                            .fill(Color.brandCyan.opacity(0.30))
                             .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
-                        Capsule().stroke(Color(hex: "2DD4A8").opacity(0.55), lineWidth: 0.6)
+                        Capsule().stroke(Color.brandCyan.opacity(0.55), lineWidth: 0.6)
                     } else {
                         Capsule().stroke(.white.opacity(0.10), lineWidth: 0.5)
                     }
                 }
             )
-            .shadow(color: isActive ? Color(hex: "2DD4A8").opacity(0.28) : .clear, radius: 8, y: 2)
+            .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -921,7 +921,7 @@ struct LFAPlayView: View {
     private var chamberAccent: Color {
         if lfaStore.canOmegatsu { return Color(hex: "8B5CF6") }  // purple — flow
         if lfaStore.canUltimate { return Color(hex: "F59E0B") }  // amber — heat
-        return Color(hex: "2DD4A8")                              // cyan — calm
+        return Color.brandCyan                              // cyan — calm
     }
 
     /// Phase-reactive border opacity. Idle iken chamberBreath; aktif iken
@@ -1011,7 +1011,7 @@ struct LFAPlayView: View {
     private var coachColor: Color {
         switch coachIntensity {
         case .soft:   return Color(hex: "94A3B8")          // muted slate — invitation
-        case .medium: return Color(hex: "2DD4A8")          // cyan — keep asking
+        case .medium: return Color.brandCyan          // cyan — keep asking
         case .hard:   return Color(hex: "F59E0B")          // amber — rule 1
         }
     }
@@ -1185,7 +1185,7 @@ fileprivate enum ComboTier: Int, Equatable {
         switch self {
         case .idle:         return Color(hex: "94A3B8")      // slate
         case .spark:        return Color(hex: "94A3B8")      // slate (light pulse)
-        case .combo:        return Color(hex: "2DD4A8")      // cyan (warming)
+        case .combo:        return Color.brandCyan      // cyan (warming)
         case .high:         return Color(hex: "FBBF24")      // amber (heat)
         case .massive:      return Color(hex: "F97316")      // orange (fury)
         case .legendary:    return Color(hex: "EF4444")      // red (intense)
@@ -1205,7 +1205,7 @@ fileprivate enum ComboTier: Int, Equatable {
             return AnyShapeStyle(Color(hex: "E2E8F0"))
         case .combo:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "5EEAD4"), Color(hex: "2DD4A8")],
+                colors: [Color(hex: "5EEAD4"), Color.brandCyan],
                 startPoint: .top, endPoint: .bottom))
         case .high:
             return AnyShapeStyle(LinearGradient(

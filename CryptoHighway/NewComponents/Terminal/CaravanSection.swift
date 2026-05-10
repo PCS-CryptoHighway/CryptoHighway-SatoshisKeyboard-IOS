@@ -62,7 +62,7 @@ struct CaravanSection: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(40), weight: .semibold))
-                .foregroundStyle(Color(hex: "2DD4A8").opacity(0.7))
+                .foregroundStyle(Color.brandCyan.opacity(0.7))
 
             Text("Coming Soon")
                 .font(.inter(normalize(18), weight: .bold))
@@ -86,7 +86,7 @@ struct CaravanSection: View {
         VStack(spacing: normalizeHeight(12)) {
             Image(systemName: "bolt.circle")
                 .font(.system(size: normalize(40), weight: .semibold))
-                .foregroundStyle(Color(hex: "2DD4A8").opacity(0.7))
+                .foregroundStyle(Color.brandCyan.opacity(0.7))
 
             Text("Earned in Gameplay")
                 .font(.inter(normalize(18), weight: .bold))
@@ -191,7 +191,7 @@ struct CaravanSection: View {
             switch tierLevel {
             case 4:  return (Color(hex: "F59E0B"), Color(hex: "FBBF24"))   // Ultimate — gold/amber
             case 3:  return (Color(hex: "8B5CF6"), Color(hex: "C084FC"))   // Pro — purple
-            case 2:  return (Color(hex: "2DD4A8"), Color(hex: "60A5FA"))   // Premium — teal/blue
+            case 2:  return (Color.brandCyan, Color(hex: "60A5FA"))   // Premium — teal/blue
             default: return (Color(hex: "94A3B8"), Color(hex: "CBD5E1"))   // Basic / fallback — silver
             }
         }()
@@ -388,7 +388,7 @@ struct CaravanSection: View {
                     .font(.system(size: normalize(36), weight: .semibold))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "2DD4A8"), Color(hex: "60A5FA")],
+                            colors: [Color.brandCyan, Color(hex: "60A5FA")],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -412,7 +412,7 @@ struct CaravanSection: View {
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12), weight: .bold))
                 }
-                .foregroundStyle(Color(hex: "2DD4A8"))
+                .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(4))
             }
             .frame(maxWidth: .infinity)
@@ -426,7 +426,7 @@ struct CaravanSection: View {
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [
-                                        Color(hex: "2DD4A8").opacity(0.4),
+                                        Color.brandCyan.opacity(0.4),
                                         Color(hex: "60A5FA").opacity(0.3),
                                     ],
                                     startPoint: .leading,

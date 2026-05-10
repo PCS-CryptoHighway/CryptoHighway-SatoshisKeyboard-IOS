@@ -593,7 +593,7 @@ private struct CryptoCoinSelectSheet: View {
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: normalize(11), weight: .semibold))
-                    .foregroundStyle(Color(hex: "2DD4A8").opacity(0.8))
+                    .foregroundStyle(Color.brandCyan.opacity(0.8))
                 Text("Tip: tap Pro tab again to cycle BTC · ETH · SOL")
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
@@ -625,7 +625,7 @@ private struct CryptoCoinSelectSheet: View {
                             if selectedCoin == coin.symbol {
                                 Image(systemName: "checkmark")
                                     .font(.system(size: normalize(14), weight: .semibold))
-                                    .foregroundStyle(Color(hex: "2DD4A8"))
+                                    .foregroundStyle(Color.brandCyan)
                             }
                         }
                         .padding(normalizeWidth(14))

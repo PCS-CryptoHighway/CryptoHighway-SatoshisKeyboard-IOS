@@ -120,11 +120,11 @@ struct StreakTutorialSheet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
                 Circle()
-                    .fill(Color(hex: "2DD4A8"))
+                    .fill(Color.brandCyan)
                     .frame(width: normalize(6), height: normalize(6))
                 Text("STREAK SYSTEM")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "2DD4A8"))
+                    .foregroundStyle(Color.brandCyan)
                     .tracking(2.5)
             }
 
@@ -156,7 +156,7 @@ struct StreakTutorialSheet: View {
                     HStack(alignment: .top, spacing: normalizeWidth(10)) {
                         Text(marker)
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                            .foregroundStyle(Color(hex: "2DD4A8").opacity(0.7))
+                            .foregroundStyle(Color.brandCyan.opacity(0.7))
                             .frame(width: normalize(14), alignment: .leading)
                         Text(text)
                             .font(.inter(normalize(12), weight: .regular))
