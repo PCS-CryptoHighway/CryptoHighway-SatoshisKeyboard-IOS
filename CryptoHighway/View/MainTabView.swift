@@ -372,15 +372,22 @@ struct MainTabView: View {
             LFAOnegetsuOverlayHost()
         }
         .overlay(alignment: .center) {
-            LFAOmegatsuResultHost()
-        }
-        .overlay(alignment: .center) {
             // Achievement unlock celebration — sci-fi badge + SFX + haptic.
             // Fires on first-crossing of any milestone.
             AchievementCelebrationHost()
         }
         .overlay(alignment: .center) {
             PnLCelebrationHost()
+        }
+        // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
+        // alttaki TabView içeriği + tab bar + diğer celebration host'lar
+        // opacity 0.30'a fade. Modal kendisi BU MODIFIER'IN ALTINDA olduğu
+        // için (chain'in en sonu), opacity'den etkilenmez ve 1.0'da kalır.
+        // ViewModifier wrapper ile lfaStore observation MainTabView'in
+        // kendisine eklenmedi (tap-frequency re-render invariant'ı korunur).
+        .modifier(OmegatsuTransparencyModifier())
+        .overlay(alignment: .center) {
+            LFAOmegatsuResultHost()
         }
         // Plan §42 PASS 1 ayrı overlay yanlış spec'ti — Try Again katmanı
         // mevcut Chain Complete pop-up'ının İÇİNE entegre edildi
@@ -623,6 +630,28 @@ extension EnvironmentValues {
     var openSidebar: () -> Void {
         get { self[OpenSidebarKey.self] }
         set { self[OpenSidebarKey.self] = newValue }
+    }
+}
+
+// MARK: - Omegatsu Transparency Modifier
+//
+// RDL §priority focus (2026-05-10). Omegatsu chain complete modal aktifken
+// (`lfaStore.omegatsuResult != nil`) alttaki UI zincirini opacity 0.30'a
+// fade eder. Modifier wrapper kullanım sebebi: lfaStore observation'ı
+// MainTabView'in kendisine koymamak — tap başına re-render invariant'ı
+// (line 363) korunur. Modifier kendi @EnvironmentObject'unu okur, sadece
+// modifier body re-evaluate olur.
+//
+// easeInOut 0.30s — modal entry spring(0.4, 0.78) ile uyumlu. Modal modifier
+// chain'inden SONRA eklendiği için opacity'den etkilenmez, 1.0'da kalır.
+
+private struct OmegatsuTransparencyModifier: ViewModifier {
+    @EnvironmentObject var lfaStore: LFAStore
+
+    func body(content: Content) -> some View {
+        content
+            .opacity(lfaStore.omegatsuResult != nil ? 0.30 : 1.0)
+            .animation(.easeInOut(duration: 0.30), value: lfaStore.omegatsuResult != nil)
     }
 }
 
