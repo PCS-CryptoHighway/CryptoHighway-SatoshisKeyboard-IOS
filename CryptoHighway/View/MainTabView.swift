@@ -650,7 +650,7 @@ private struct OmegatsuTransparencyModifier: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .opacity(lfaStore.omegatsuResult != nil ? 0.30 : 1.0)
+            .opacity(lfaStore.omegatsuResult != nil ? 0.08 : 1.0)
             .animation(.easeInOut(duration: 0.30), value: lfaStore.omegatsuResult != nil)
     }
 }
