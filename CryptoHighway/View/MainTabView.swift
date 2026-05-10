@@ -44,6 +44,11 @@ struct MainTabView: View {
     @State private var toastMessage: String = ""
     @State private var toastIcon: String = "info.circle.fill"
     @State private var toastColor: Color = .brand
+    /// FIFO queue — Toast aktifken Barbell, Barbell aktifken Toast bu pending
+    /// slot'larda bekler. Aktif notification dismiss'inden sonra sıradakini
+    /// present eder. Maximinimalist: tek seferde tek sinyal.
+    @State private var pendingToast: PendingToast? = nil
+    @State private var pendingBarbell: PendingBarbell? = nil
 
     // Barbell feedback
     @State private var showBarbellFeedback: Bool = false
@@ -410,11 +415,18 @@ struct MainTabView: View {
                         // Compact toast = daha kısa süre (3.0s yerine 3.0s, eski 4.0s'den kısa)
                         DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
                             withAnimation(.easeInOut(duration: 0.25)) { showToast = false }
+                            // RDL §FIFO — toast dismiss sonrası bekleyen barbell varsa present
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                                drainPendingNotificationsAfterToast()
+                            }
                         }
                     }
                     .onTapGesture {
                         SFXManager.shared.haptic(.light)
                         withAnimation(.easeInOut(duration: 0.2)) { showToast = false }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                            drainPendingNotificationsAfterToast()
+                        }
                     }
             }
         }
@@ -425,14 +437,23 @@ struct MainTabView: View {
                let title = userInfo["title"] as? String,
                let message = userInfo["message"] as? String
             {
+                let icon = (userInfo["icon"] as? String) ?? "info.circle"
+                let color: Color
+                if let colorHex = userInfo["color"] as? String {
+                    color = Color(hex: colorHex)
+                } else {
+                    color = .brand
+                }
+                // RDL §FIFO — Barbell aktifse toast'ı pending'e yaz, dismiss
+                // sonra present. Tek sinyal, tek seferde.
+                if showBarbellFeedback {
+                    pendingToast = PendingToast(title: title, message: message, icon: icon, color: color)
+                    return
+                }
                 self.toastTitle = title
                 self.toastMessage = message
-                self.toastIcon = (userInfo["icon"] as? String) ?? "info.circle"
-                if let colorHex = userInfo["color"] as? String {
-                    self.toastColor = Color(hex: colorHex)
-                } else {
-                    self.toastColor = .brand
-                }
+                self.toastIcon = icon
+                self.toastColor = color
                 // Subtle SFX + selection haptic — bayağı değil
                 SFXManager.shared.play(.combo, haptic: .selectionChange)
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { self.showToast = true }
@@ -443,22 +464,32 @@ struct MainTabView: View {
             NotificationCenter.default.publisher(for: .barbellToggled)
         ) { notification in
             if let activated = notification.userInfo?["activated"] as? Bool {
-                hapticFeedback()
-                barbellFeedbackText = activated
+                let text = activated
                     ? "Barbell Activated"
                     : "Barbell Deactivated\nAll Positions Closed"
-                barbellFeedbackIcon = activated
+                let icon = activated
                     ? "bolt.shield.fill"
                     : "xmark.shield.fill"
-                barbellFeedbackColor = activated
-                    ? Color.brandCyan
-                    : .colorError
+                let color: Color = activated ? Color.brandCyan : .colorError
+                // RDL §FIFO — Toast aktifse barbell'i pending'e yaz.
+                if showToast {
+                    pendingBarbell = PendingBarbell(text: text, icon: icon, color: color)
+                    return
+                }
+                hapticFeedback()
+                barbellFeedbackText = text
+                barbellFeedbackIcon = icon
+                barbellFeedbackColor = color
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                     showBarbellFeedback = true
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                     withAnimation(.easeOut(duration: 0.3)) {
                         showBarbellFeedback = false
+                    }
+                    // RDL §FIFO — barbell dismiss sonrası bekleyen toast varsa present
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        drainPendingNotificationsAfterBarbell()
                     }
                 }
             }
@@ -584,6 +615,42 @@ struct MainTabView: View {
             )
     }
 
+    // MARK: - In-App Notification FIFO Drain
+    //
+    // RDL §FIFO queue helpers. Toast/Barbell biri dismiss olduğunda
+    // pending slot'larda bekleyen diğer notification'ı present eder.
+    // İki helper, yön belirsizliğini engellemek için ayrı (toast bittiğinde
+    // sadece barbell drain, barbell bittiğinde sadece toast drain).
+
+    private func drainPendingNotificationsAfterToast() {
+        guard let pending = pendingBarbell else { return }
+        pendingBarbell = nil
+        hapticFeedback()
+        barbellFeedbackText = pending.text
+        barbellFeedbackIcon = pending.icon
+        barbellFeedbackColor = pending.color
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+            showBarbellFeedback = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+            withAnimation(.easeOut(duration: 0.3)) {
+                showBarbellFeedback = false
+            }
+        }
+    }
+
+    private func drainPendingNotificationsAfterBarbell() {
+        guard let pending = pendingToast else { return }
+        pendingToast = nil
+        toastTitle = pending.title
+        toastMessage = pending.message
+        toastIcon = pending.icon
+        toastColor = pending.color
+        SFXManager.shared.play(.combo, haptic: .selectionChange)
+        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { showToast = true }
+        userVM.getUnreadNotificationCount()
+    }
+
 }
 
 // MARK: - Helper Extension
@@ -631,6 +698,26 @@ extension EnvironmentValues {
         get { self[OpenSidebarKey.self] }
         set { self[OpenSidebarKey.self] = newValue }
     }
+}
+
+// MARK: - In-App Notification Pending Payloads (FIFO queue)
+//
+// RDL §FIFO queue (2026-05-10) — Toast ve Barbell feedback aynı anda
+// tetiklenirse görsel çakışma (top banner + center scale-pop). Bunlar
+// presentation öncesi diğeri aktifse pending slot'a yazılır; aktif
+// notification dismiss'inden sonra .now() + 0.30s'de present edilir.
+
+struct PendingToast {
+    let title: String
+    let message: String
+    let icon: String
+    let color: Color
+}
+
+struct PendingBarbell {
+    let text: String
+    let icon: String
+    let color: Color
 }
 
 // MARK: - Omegatsu Transparency Modifier
