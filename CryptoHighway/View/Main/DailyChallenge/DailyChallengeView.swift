@@ -179,7 +179,7 @@ struct DailyChallengeView: View {
                     .background(
                         Capsule()
                             .stroke(Color.brandGold.opacity(0.5), lineWidth: 1)
-                            .background(Capsule().fill(Color.brandGold.opacity(0.1)))
+                            .background(Capsule().fill(Color.brandGold.accentFill()))
                     )
             }
 
@@ -313,7 +313,7 @@ struct DailyChallengeView: View {
                 )
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
-            .shadow(color: Color.brandGold.opacity(0.4), radius: 8)
+            .shadow(color: Color.brandGold.glowShadow(), radius: 8)
         }
         .disabled(vm.isClaiming)
         .padding(.top, normalizeHeight(4))

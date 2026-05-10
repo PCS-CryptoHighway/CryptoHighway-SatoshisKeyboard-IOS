@@ -138,7 +138,7 @@ struct LFAActivityCard: View {
         .background(
             Capsule()
                 .stroke(Color.brandCyan.opacity(0.55), lineWidth: 1)
-                .background(Capsule().fill(Color.brandCyan.opacity(0.1)))
+                .background(Capsule().fill(Color.brandCyan.accentFill()))
         )
     }
 

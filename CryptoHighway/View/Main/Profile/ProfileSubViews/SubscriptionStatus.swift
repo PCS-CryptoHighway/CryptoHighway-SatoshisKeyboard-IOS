@@ -164,7 +164,7 @@ struct SubscriptionStatus: View {
             VStack(spacing: normalizeHeight(8)) {
                 ZStack {
                     Circle()
-                        .stroke(Color.tierAncient.opacity(0.18), lineWidth: 0.8)
+                        .stroke(Color.tierAncient.accentBorder(), lineWidth: 0.8)
                         .frame(width: normalize(120), height: normalize(120))
                     Circle()
                         .stroke(Color.tierAncient.opacity(0.3), lineWidth: 1)

@@ -124,7 +124,7 @@ struct DisclaimerModal: View {
                                 endPoint: .bottomTrailing
                             )
                         )
-                        .shadow(color: Color.brandCyan.opacity(0.4), radius: 18, y: 4)
+                        .shadow(color: Color.brandCyan.glowShadow(), radius: 18, y: 4)
                 )
             }
             .buttonStyle(ScaleButtonStyle())

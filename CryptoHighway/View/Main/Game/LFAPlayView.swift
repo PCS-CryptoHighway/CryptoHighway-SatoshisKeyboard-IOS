@@ -534,7 +534,7 @@ struct LFAPlayView: View {
                     .fill(Color(hex: "1A2345").opacity(0.5))
                     .overlay(
                         Capsule()
-                            .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 0.5)
+                            .strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)
                     )
             )
         }
@@ -791,7 +791,7 @@ struct LFAPlayView: View {
                             .allowsHitTesting(false)
                     } else {
                         Capsule().fill(Color.brandPurple.opacity(0.08))
-                        Capsule().stroke(Color.brandPurple.opacity(0.18), lineWidth: 0.5)
+                        Capsule().stroke(Color.brandPurple.accentBorder(), lineWidth: 0.5)
                     }
                 }
             )

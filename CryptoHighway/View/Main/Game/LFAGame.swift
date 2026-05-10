@@ -312,7 +312,7 @@ struct LFAGame: View {
                                 .fill(Color.deepNavy.opacity(0.5))
                                 .overlay(
                                     Circle()
-                                        .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 0.5)
+                                        .strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)
                                 )
                         )
                 }

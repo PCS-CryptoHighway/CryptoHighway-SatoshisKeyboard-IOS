@@ -368,7 +368,7 @@ struct LFAOmegatsuResultHost: View {
                     .padding(.vertical, normalizeHeight(6))
                     .background(
                         Capsule()
-                            .fill(Color.brandCyan.opacity(0.10))
+                            .fill(Color.brandCyan.accentFill())
                     )
                 }
 

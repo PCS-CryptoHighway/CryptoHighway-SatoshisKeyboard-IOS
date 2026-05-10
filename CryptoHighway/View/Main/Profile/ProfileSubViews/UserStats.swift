@@ -163,7 +163,7 @@ struct UserStats: View {
                     Text(info.formattedScore)
                         .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
-                        .shadow(color: Color.brandGold.opacity(0.4), radius: 4)
+                        .shadow(color: Color.brandGold.glowShadow(), radius: 4)
                 }
             }
         }

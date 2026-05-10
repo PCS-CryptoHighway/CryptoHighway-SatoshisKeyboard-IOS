@@ -772,7 +772,7 @@ struct QuantumForgeView: View {
                     }
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-                .shadow(color: vm.canForge ? Color.tierAncient.opacity(0.4) : .clear, radius: 12)
+                .shadow(color: vm.canForge ? Color.tierAncient.glowShadow() : .clear, radius: 12)
             }
             // Plan §53 — Quantum Forge primary CTA tactile feedback. Forge
             // cost Gold + P1X (IAP-adjacent), kullanıcı için kritik decision

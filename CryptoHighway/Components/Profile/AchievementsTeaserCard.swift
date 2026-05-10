@@ -108,7 +108,7 @@ struct AchievementsTeaserCard: View {
                     .fill(Color.colorBackgroundDark.opacity(0.55))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(14))
-                            .stroke(Color.brandPurple.opacity(0.18), lineWidth: 0.5)
+                            .stroke(Color.brandPurple.accentBorder(), lineWidth: 0.5)
                     )
             )
         }
