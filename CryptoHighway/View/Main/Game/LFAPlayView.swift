@@ -323,6 +323,20 @@ struct LFAPlayView: View {
                 showCoachPrompt("ask. how?", intensity: .medium, holdSec: 3.0)
             }
         }
+        .onDisappear {
+            // RDL §animation lifecycle (2026-05-10) — Performance bütçesi
+            // koruma: 3 `repeatForever` breath animation view kaybolduğunda
+            // baseline'a snap (no-animation transaction). Yoksa SwiftUI loop
+            // state'i view ağacında survive ediyor, hızlı tab geçişlerinde
+            // ghost loop'lar birikip 120Hz ProMotion bütçesini düşürüyor.
+            var snap = Transaction()
+            snap.disablesAnimations = true
+            withTransaction(snap) {
+                chamberBreath = 0.18
+                glowBreath = 0.10
+                idleSubtitleBreath = 0.45
+            }
+        }
         .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
             // Coach tick — idle/active rotasyon + %18 hard. Chain window
             // event'leri onChange handler'larında explicit fire.
