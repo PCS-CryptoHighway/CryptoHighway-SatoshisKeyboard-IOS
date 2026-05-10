@@ -86,6 +86,20 @@ struct LFAOmegatsuResultHost: View {
 
     var body: some View {
         ZStack {
+            // RDL §backdrop dim (2026-05-10) — modal "her şeyin üzerinde"
+            // hissi: chain complete açıkken tab bar + activity bg dahil
+            // tüm ekran karartılır, modal tek "aydınlık" eleman olur.
+            // ignoresSafeArea: TabView tab bar'ını da kapsar. allowsHitTesting
+            // kapalı: tap pass-through invariant korunur (modal allows
+            // hit-testing yasağı line 471 ile aynı dilden).
+            // Opacity-bound (showOmegatsuResult ? 0.45 : 0) — body'deki
+            // withAnimation(.spring) entry + withAnimation(.easeOut) dismiss
+            // ikisinde de yumuşak fade.
+            Color.black
+                .opacity(showOmegatsuResult ? 0.45 : 0)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+
             // Plan §41 — full-screen tier flash overlay. Sadece
             // Primal/Ancient için tetiklenir (tierFlashOpacity > 0).
             // Diğer tier'lar için tamamen invisible (zero render cost).
