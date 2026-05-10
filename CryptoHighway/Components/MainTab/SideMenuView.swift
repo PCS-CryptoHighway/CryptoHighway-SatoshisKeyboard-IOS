@@ -149,7 +149,7 @@ struct SideMenuView: View {
                     // overlay'den ayırır — minimalist depth cue.
                     .background(
                         LinearGradient(
-                            colors: [Color(hex: "0A1128"), Color(hex: "1A2345")],
+                            colors: [Color.deepNavy, Color(hex: "1A2345")],
                             startPoint: .topLeading,
                             endPoint: .bottomTrailing
                         )

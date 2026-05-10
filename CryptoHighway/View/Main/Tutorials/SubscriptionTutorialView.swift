@@ -98,7 +98,7 @@ struct SubscriptionTutorialView: View {
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                        colors: [Color.tierAncient, Color.brandRed],
                         startPoint: .top, endPoint: .bottom
                     )
                 )

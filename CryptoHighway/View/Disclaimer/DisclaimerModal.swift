@@ -23,7 +23,7 @@ struct DisclaimerModal: View {
         ZStack {
             // Backdrop — derin gradient, opaque (non-dismissible mood)
             LinearGradient(
-                colors: [Color(hex: "020610"), Color(hex: "0A1128")],
+                colors: [Color(hex: "020610"), Color.deepNavy],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -112,14 +112,14 @@ struct DisclaimerModal: View {
                     Image(systemName: "arrow.right")
                         .font(.system(size: normalize(11), weight: .bold))
                 }
-                .foregroundStyle(Color(hex: "0A1128"))
+                .foregroundStyle(Color.deepNavy)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(16))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
                         .fill(
                             LinearGradient(
-                                colors: [Color.brandCyan, Color(hex: "10B981")],
+                                colors: [Color.brandCyan, Color.brandGreen],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             )

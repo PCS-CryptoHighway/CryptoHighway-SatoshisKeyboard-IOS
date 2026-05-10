@@ -174,9 +174,9 @@ struct DropMultiplierLockedOverlayHost: View {
 
             // Per-tier preview (top 3 — Primal/Ancient/Paragon)
             HStack(spacing: 0) {
-                tierCol(label: "PRIMAL",  value: snap.primal,  color: Color(hex: "EF4444"))
+                tierCol(label: "PRIMAL",  value: snap.primal,  color: Color.brandRed)
                 tierDivider
-                tierCol(label: "ANCIENT", value: snap.ancient, color: Color(hex: "F97316"))
+                tierCol(label: "ANCIENT", value: snap.ancient, color: Color.tierAncient)
                 tierDivider
                 tierCol(label: "PARAGON", value: snap.paragon, color: Color(hex: "FBBF24"))
             }
@@ -188,7 +188,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
-                        .fill(Color(hex: "0A1128").opacity(0.65))
+                        .fill(Color.deepNavy.opacity(0.65))
                 )
                 .overlay(
                     // Frame-mog: cyan vertical-gradient stroke, saat yönünde

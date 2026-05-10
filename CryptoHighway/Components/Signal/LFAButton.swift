@@ -66,8 +66,8 @@ struct LFAButton: View {
     let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
     private let cyan = Color.brandCyan
-    private let amber = Color(hex: "F59E0B")
-    private let purple = Color(hex: "8B5CF6")
+    private let amber = Color.brandAmber
+    private let purple = Color.brandPurple
 
     var body: some View {
         buttonContent

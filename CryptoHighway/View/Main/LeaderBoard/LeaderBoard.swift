@@ -61,10 +61,10 @@ struct LeaderBoard: View {
                     HStack(spacing: 6) {
                         Image(systemName: "trophy.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                         Text("◇  HALL OF FAME  ◇")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                             .tracking(2.5)
                     }
                     .padding(.top, normalizeHeight(8))

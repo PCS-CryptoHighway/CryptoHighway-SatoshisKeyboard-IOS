@@ -266,7 +266,7 @@ struct Wallet: View {
                     LinearGradient(
                         colors: [
                             Color(hex: "020617"),
-                            Color(hex: "0A1128"),
+                            Color.deepNavy,
                             Color(hex: "020617")
                         ],
                         startPoint: .topLeading,
@@ -289,7 +289,7 @@ struct Wallet: View {
                     LinearGradient(
                         colors: [
                             Color.brandCyan.opacity(0.5),
-                            Color(hex: "60A5FA").opacity(0.3),
+                            Color.brandBlue.opacity(0.3),
                             Color.brandCyan.opacity(0.2)
                         ],
                         startPoint: .topLeading,
@@ -316,7 +316,7 @@ struct Wallet: View {
                         .font(.system(size: normalize(40), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.brandCyan, Color(hex: "60A5FA")],
+                                colors: [Color.brandCyan, Color.brandBlue],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )

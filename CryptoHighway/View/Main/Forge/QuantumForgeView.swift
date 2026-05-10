@@ -20,7 +20,7 @@ struct QuantumForgeView: View {
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
-    private static let textMuted = Color(hex: "94A3B8")
+    private static let textMuted = Color.brandMuted
     private static let bgEnd = Color(hex: "1A2345")
 
     var body: some View {
@@ -179,7 +179,7 @@ struct QuantumForgeView: View {
                 .font(.system(size: normalize(60)))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                        colors: [Color.tierAncient, Color.brandRed],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -206,7 +206,7 @@ struct QuantumForgeView: View {
                 .padding(.vertical, normalizeHeight(14))
                 .background(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                        colors: [Color.tierAncient, Color.brandRed],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
@@ -262,7 +262,7 @@ struct QuantumForgeView: View {
             // Arrow down
             Image(systemName: "arrow.down")
                 .font(.system(size: normalize(20), weight: .bold))
-                .foregroundStyle(Color(hex: "F97316").opacity(0.6))
+                .foregroundStyle(Color.tierAncient.opacity(0.6))
 
             // Next level preview
             VStack(spacing: 4) {
@@ -279,7 +279,7 @@ struct QuantumForgeView: View {
                         .padding(.vertical, normalizeHeight(4))
                         .background(
                             LinearGradient(
-                                colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                                colors: [Color.tierAncient, Color.brandRed],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -294,7 +294,7 @@ struct QuantumForgeView: View {
                     .fill(.colorBlack.opacity(0.3))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(10))
-                            .stroke(Color(hex: "F97316").opacity(0.3), lineWidth: 1)
+                            .stroke(Color.tierAncient.opacity(0.3), lineWidth: 1)
                     )
             )
         }
@@ -311,10 +311,10 @@ struct QuantumForgeView: View {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(18), weight: .bold))
-                    .foregroundStyle(Color(hex: "EF4444"))
+                    .foregroundStyle(Color.brandRed)
                 Text("PRIMAL ANCIENT")
                     .font(.inter(normalize(15), weight: .black))
-                    .foregroundStyle(Color(hex: "EF4444"))
+                    .foregroundStyle(Color.brandRed)
                     .tracking(1.2)
             }
 
@@ -329,10 +329,10 @@ struct QuantumForgeView: View {
         .padding(.vertical, normalizeHeight(20))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color(hex: "EF4444").opacity(0.08))
+                .fill(Color.brandRed.opacity(0.08))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(Color(hex: "EF4444").opacity(0.3), lineWidth: 1)
+                        .stroke(Color.brandRed.opacity(0.3), lineWidth: 1)
                 )
         )
     }
@@ -360,10 +360,10 @@ struct QuantumForgeView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "circle.fill")
                         .font(.system(size: 8))
-                        .foregroundStyle(Color(hex: "FFD700"))
+                        .foregroundStyle(Color.brandGold)
                     Text(preview.formattedGoldCost)
                         .font(.inter(normalize(12), weight: .bold))
-                        .foregroundStyle(Color(hex: "FFD700"))
+                        .foregroundStyle(Color.brandGold)
                 }
             }
             .padding(normalizeWidth(12))
@@ -392,10 +392,10 @@ struct QuantumForgeView: View {
                     Spacer()
 
                     if vm.hasEqualLevelBonus {
-                        bonusChip("+50% Equal", color: Color(hex: "FFD700"))
+                        bonusChip("+50% Equal", color: Color.brandGold)
                     }
                     if vm.boostScrollsUsed > 0 {
-                        bonusChip("+\(vm.boostScrollsUsed * 5)% Boost", color: Color(hex: "60A5FA"))
+                        bonusChip("+\(vm.boostScrollsUsed * 5)% Boost", color: Color.brandBlue)
                     }
                 }
 
@@ -491,9 +491,9 @@ struct QuantumForgeView: View {
         if vm.effectiveChance >= 90 {
             return [Color(hex: "22C55E"), Color.brandCyan]
         } else if vm.effectiveChance >= 50 {
-            return [Color(hex: "F97316"), Color(hex: "FFD700")]
+            return [Color.tierAncient, Color.brandGold]
         } else {
-            return [Color(hex: "EF4444"), Color(hex: "F97316")]
+            return [Color.brandRed, Color.tierAncient]
         }
     }
 
@@ -529,18 +529,18 @@ struct QuantumForgeView: View {
                                 if vm.hasEqualLevelBonus {
                                     Text("+50% BONUS!")
                                         .font(.inter(normalize(10), weight: .black))
-                                        .foregroundStyle(Color(hex: "FFD700"))
+                                        .foregroundStyle(Color.brandGold)
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(
-                                            Capsule().fill(Color(hex: "FFD700").opacity(0.15))
+                                            Capsule().fill(Color.brandGold.opacity(0.15))
                                         )
                                 }
                             }
                         } else {
                             Image(systemName: "plus.circle")
                                 .font(.system(size: normalize(24)))
-                                .foregroundStyle(Color(hex: "F97316"))
+                                .foregroundStyle(Color.tierAncient)
                             Text("Select Sacrifice Item")
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -632,7 +632,7 @@ struct QuantumForgeView: View {
                 } label: {
                     Image(systemName: "minus.circle.fill")
                         .font(.system(size: normalize(28)))
-                        .foregroundStyle(vm.boostScrollsUsed > 0 ? Color(hex: "60A5FA") : .colorTextDark.opacity(0.2))
+                        .foregroundStyle(vm.boostScrollsUsed > 0 ? Color.brandBlue : .colorTextDark.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed == 0)
 
@@ -657,7 +657,7 @@ struct QuantumForgeView: View {
                 } label: {
                     Image(systemName: "plus.circle.fill")
                         .font(.system(size: normalize(28)))
-                        .foregroundStyle(vm.boostScrollsUsed < 5 && vm.boostScrollsUsed < vm.boostScrollCount ? Color(hex: "60A5FA") : .colorTextDark.opacity(0.2))
+                        .foregroundStyle(vm.boostScrollsUsed < 5 && vm.boostScrollsUsed < vm.boostScrollCount ? Color.brandBlue : .colorTextDark.opacity(0.2))
                 }
                 .disabled(vm.boostScrollsUsed >= 5 || vm.boostScrollsUsed >= vm.boostScrollCount)
             }
@@ -681,7 +681,7 @@ struct QuantumForgeView: View {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: vm.isRefineMasterExempt ? "checkmark.circle.fill" : (vm.refineMasterSufficient ? "checkmark.circle.fill" : "xmark.circle.fill"))
                     .font(.system(size: normalize(20)))
-                    .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color.brandCyan : Color(hex: "EF4444"))
+                    .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color.brandCyan : Color.brandRed)
 
                 if vm.isRefineMasterExempt {
                     Text("RefineMaster is exempt from this check")
@@ -694,11 +694,11 @@ struct QuantumForgeView: View {
                 } else if vm.hasRefineMaster {
                     Text("RefineMaster insufficient (+\(preview.refineFireRequired) required)")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "EF4444"))
+                        .foregroundStyle(Color.brandRed)
                 } else {
                     Text("RefineMaster required")
                         .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(Color(hex: "EF4444"))
+                        .foregroundStyle(Color.brandRed)
                 }
             }
             .padding(normalizeWidth(12))
@@ -762,7 +762,7 @@ struct QuantumForgeView: View {
                     Group {
                         if vm.canForge {
                             LinearGradient(
-                                colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                                colors: [Color.tierAncient, Color.brandRed],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
@@ -772,7 +772,7 @@ struct QuantumForgeView: View {
                     }
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-                .shadow(color: vm.canForge ? Color(hex: "F97316").opacity(0.4) : .clear, radius: 12)
+                .shadow(color: vm.canForge ? Color.tierAncient.opacity(0.4) : .clear, radius: 12)
             }
             // Plan §53 — Quantum Forge primary CTA tactile feedback. Forge
             // cost Gold + P1X (IAP-adjacent), kullanıcı için kritik decision
@@ -956,19 +956,19 @@ struct QuantumForgeView: View {
                                             // Equal-level → +50% bonus chip
                                             Text("+50%")
                                                 .font(.inter(normalize(10), weight: .black))
-                                                .foregroundStyle(Color(hex: "FFD700"))
+                                                .foregroundStyle(Color.brandGold)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
-                                                .background(Capsule().fill(Color(hex: "FFD700").opacity(0.15)))
+                                                .background(Capsule().fill(Color.brandGold.opacity(0.15)))
                                         } else {
                                             // Tier-floor → no bonus, but valid.
                                             Text("Tier Floor")
                                                 .font(.inter(normalize(9), weight: .black))
-                                                .foregroundStyle(Color(hex: "94A3B8"))
+                                                .foregroundStyle(Color.brandMuted)
                                                 .tracking(0.5)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
-                                                .background(Capsule().fill(Color(hex: "94A3B8").opacity(0.12)))
+                                                .background(Capsule().fill(Color.brandMuted.opacity(0.12)))
                                         }
 
                                         if isSameStack {
@@ -977,11 +977,11 @@ struct QuantumForgeView: View {
                                             // stack'ten 1 adet" iletmek için.
                                             Text("Same Stack")
                                                 .font(.inter(normalize(8), weight: .black))
-                                                .foregroundStyle(Color(hex: "F97316"))
+                                                .foregroundStyle(Color.tierAncient)
                                                 .tracking(0.5)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 2)
-                                                .background(Capsule().fill(Color(hex: "F97316").opacity(0.12)))
+                                                .background(Capsule().fill(Color.tierAncient.opacity(0.12)))
                                         }
                                     }
                                 }

@@ -36,13 +36,13 @@ enum StreakTier: Int, CaseIterable {
     /// Tier akışkan rengini accent için döndürür — text/glow uyumu için.
     var accentColor: Color {
         switch self {
-        case .t1: return Color(hex: "F59E0B")  // amber/gold — legendary
+        case .t1: return Color.brandAmber  // amber/gold — legendary
         case .t2: return Color(hex: "FBBF24")  // bright amber
         case .t3: return Color(hex: "A78BFA")  // violet — rare
-        case .t4: return Color(hex: "8B5CF6")  // purple
-        case .t5: return Color(hex: "60A5FA")  // sky — uncommon
+        case .t4: return Color.brandPurple  // purple
+        case .t5: return Color.brandBlue  // sky — uncommon
         case .t6: return Color.brandCyan  // cyan — common
-        case .t7: return Color(hex: "94A3B8")  // slate — entry
+        case .t7: return Color.brandMuted  // slate — entry
         }
     }
 

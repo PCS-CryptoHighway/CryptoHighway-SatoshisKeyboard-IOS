@@ -20,7 +20,7 @@ struct RewardsView: View {
                     StarfieldBackdrop(
                         starCount: 50,
                         height: normalizeHeight(180),
-                        accent: Color(hex: "8B5CF6")
+                        accent: Color.brandPurple
                     )
 
                     VStack(spacing: normalizeHeight(16)) {
@@ -29,10 +29,10 @@ struct RewardsView: View {
                         HStack(spacing: 6) {
                             Image(systemName: "gift.fill")
                                 .font(.system(size: normalize(13), weight: .bold))
-                                .foregroundStyle(Color(hex: "8B5CF6"))
+                                .foregroundStyle(Color.brandPurple)
                             Text("◇  REWARDS  ◇")
                                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                                .foregroundStyle(Color(hex: "8B5CF6"))
+                                .foregroundStyle(Color.brandPurple)
                                 .tracking(2.5)
                         }
                         .padding(.top, normalizeHeight(12))
@@ -120,7 +120,7 @@ struct RewardsView: View {
                             .font(.system(size: normalize(15), weight: .bold))
                             .foregroundStyle(
                                 campaign.isActive
-                                    ? Color(hex: "8B5CF6")
+                                    ? Color.brandPurple
                                     : .colorTextDark.opacity(0.3)
                             )
                     }
@@ -130,7 +130,7 @@ struct RewardsView: View {
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(
                                 campaign.isActive
-                                    ? Color(hex: "8B5CF6")
+                                    ? Color.brandPurple
                                     : .colorTextDark.opacity(0.4)
                             )
                             .tracking(2)

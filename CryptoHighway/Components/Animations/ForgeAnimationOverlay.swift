@@ -109,7 +109,7 @@ struct ForgeAnimationOverlay: View {
             case .paragon:
                 Text("PARAGON \(itemName)!")
                     .font(.inter(normalize(26), weight: .black))
-                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .foregroundStyle(Color.brandBlue)
             case .ancient:
                 Text("ANCIENT \(itemName)!")
                     .font(.inter(normalize(26), weight: .black))
@@ -150,14 +150,14 @@ struct ForgeAnimationOverlay: View {
             VStack(spacing: normalizeHeight(12)) {
                 Image(systemName: "xmark.circle.fill")
                     .font(.system(size: normalize(50)))
-                    .foregroundStyle(Color(hex: "EF4444"))
+                    .foregroundStyle(Color.brandRed)
                     .offset(x: shakeOffset)
 
                 if showText {
                     VStack(spacing: 4) {
                         Text("FAILED")
                             .font(.inter(normalize(22), weight: .black))
-                            .foregroundStyle(Color(hex: "EF4444"))
+                            .foregroundStyle(Color.brandRed)
 
                         Text("Materials consumed - Item preserved")
                             .font(.inter(normalize(12), weight: .medium))

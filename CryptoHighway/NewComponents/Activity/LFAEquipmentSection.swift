@@ -75,7 +75,7 @@ struct LFAEquipmentSection: View {
         let frameColor = badgeSlot?.frameColor ?? "808080"
         let isDisabled = onTap == nil
         let accent = Color.brandCyan
-        let bgStart = Color(hex: "0A1128")  // deep navy
+        let bgStart = Color.deepNavy  // deep navy
         let bgEnd = Color(hex: "1A2345")    // lighter navy
 
         Button {

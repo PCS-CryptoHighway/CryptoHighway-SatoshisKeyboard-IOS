@@ -20,7 +20,7 @@ struct UserStats: View {
                     StarfieldBackdrop(
                         starCount: 50,
                         height: normalizeHeight(180),
-                        accent: Color(hex: "FFD700")
+                        accent: Color.brandGold
                     )
 
                     VStack(spacing: normalizeHeight(16)) {
@@ -29,10 +29,10 @@ struct UserStats: View {
                     HStack(spacing: 6) {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                         Text("◇  STATISTICS  ◇")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                             .tracking(2.5)
                     }
                     .padding(.top, normalizeHeight(12))
@@ -122,18 +122,18 @@ struct UserStats: View {
             HStack(spacing: normalizeWidth(8)) {
                 ZStack {
                     Circle()
-                        .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
+                        .stroke(Color.brandGold.opacity(0.5), lineWidth: 1)
                         .frame(width: normalize(36), height: normalize(36))
                     Image(systemName: "trophy.fill")
                         .font(.system(size: normalize(16), weight: .bold))
-                        .foregroundStyle(Color(hex: "FFD700"))
-                        .shadow(color: Color(hex: "FFD700").opacity(0.5), radius: 4)
+                        .foregroundStyle(Color.brandGold)
+                        .shadow(color: Color.brandGold.opacity(0.5), radius: 4)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("◇  ALL-TIME")
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "FFD700"))
+                        .foregroundStyle(Color.brandGold)
                         .tracking(2)
                     Text("Career Best")
                         .font(.dmSans(normalize(15), weight: .bold))
@@ -162,8 +162,8 @@ struct UserStats: View {
                         .tracking(1.5)
                     Text(info.formattedScore)
                         .font(.system(size: normalize(28), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "FFD700"))
-                        .shadow(color: Color(hex: "FFD700").opacity(0.4), radius: 4)
+                        .foregroundStyle(Color.brandGold)
+                        .shadow(color: Color.brandGold.opacity(0.4), radius: 4)
                 }
             }
         }
@@ -178,10 +178,10 @@ struct UserStats: View {
             HStack(spacing: 6) {
                 Image(systemName: periodIcon(title))
                     .font(.system(size: normalize(13), weight: .bold))
-                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .foregroundStyle(Color.brandBlue)
                 Text(title.uppercased())
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .foregroundStyle(Color.brandBlue)
                     .tracking(2)
                 Spacer()
             }
@@ -236,7 +236,7 @@ struct UserStats: View {
 
     private func rankColor(_ rank: Int) -> Color {
         switch rank {
-        case 1: return Color(hex: "FFD700")
+        case 1: return Color.brandGold
         case 2: return Color(hex: "C0C0C0")
         case 3: return Color(hex: "CD7F32")
         default: return .colorTextDark

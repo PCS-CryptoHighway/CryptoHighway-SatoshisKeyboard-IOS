@@ -11,14 +11,14 @@ import SwiftUI
 // MARK: - Palet (LFACore)
 
 private enum LFACorePalette {
-    static let bgDeepStart = Color(hex: "0A1128")      // derin navy (taban)
+    static let bgDeepStart = Color.deepNavy      // derin navy (taban)
     static let bgDeepEnd   = Color(hex: "1A2345")      // hafif açık navy (üst)
     static let laserCyan   = Color.brandCyan      // brand — laser kaynağı
-    static let laserBlue   = Color(hex: "60A5FA")      // derin maviye geçiş
-    static let focusHeat   = Color(hex: "F59E0B")      // amber — combo heat (iç alev)
-    static let flowPurple  = Color(hex: "8B5CF6")      // Omegatsu window pulse
+    static let laserBlue   = Color.brandBlue      // derin maviye geçiş
+    static let focusHeat   = Color.brandAmber      // amber — combo heat (iç alev)
+    static let flowPurple  = Color.brandPurple      // Omegatsu window pulse
     static let textBright  = Color(hex: "E5E7EB")      // phase text — soft white
-    static let textMuted   = Color(hex: "94A3B8")      // idle muted
+    static let textMuted   = Color.brandMuted      // idle muted
     static let textAccent  = Color.brandCyan      // "LFA" imzası
 }
 
@@ -337,7 +337,7 @@ struct InstantComboView: View {
         case 100..<1000:
             return (LFACorePalette.focusHeat, LFACorePalette.focusHeat.opacity(0.40), 2)
         default: // 1000+
-            return (Color(hex: "EF4444"), Color(hex: "EF4444").opacity(0.45), 3)
+            return (Color.brandRed, Color.brandRed.opacity(0.45), 3)
         }
     }
 

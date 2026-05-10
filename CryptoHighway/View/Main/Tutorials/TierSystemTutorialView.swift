@@ -92,7 +92,7 @@ struct TierSystemTutorialView: View {
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "60A5FA"), Color(hex: "F87171")],
+                        colors: [Color.brandBlue, Color(hex: "F87171")],
                         startPoint: .top, endPoint: .bottom
                     )
                 )

@@ -47,7 +47,7 @@ struct StarfieldBackdrop: View {
                 LinearGradient(
                     colors: [
                         Color(hex: "020617"),
-                        Color(hex: "0A1128"),
+                        Color.deepNavy,
                         Color(hex: "020617"),
                     ],
                     startPoint: .top,

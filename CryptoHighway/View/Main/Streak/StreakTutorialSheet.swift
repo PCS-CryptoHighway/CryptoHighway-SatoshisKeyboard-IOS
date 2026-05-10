@@ -109,7 +109,7 @@ struct StreakTutorialSheet: View {
             .padding(.horizontal, normalizeWidth(24))
             .padding(.top, normalizeHeight(8))
         }
-        .background(Color(hex: "0A1128").ignoresSafeArea())
+        .background(Color.deepNavy.ignoresSafeArea())
         .presentationDragIndicator(.visible)
         .presentationDetents([.large])
     }

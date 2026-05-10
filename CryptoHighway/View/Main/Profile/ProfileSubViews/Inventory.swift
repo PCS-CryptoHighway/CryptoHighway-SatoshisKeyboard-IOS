@@ -227,7 +227,7 @@ struct Inventory: View {
                 .font(.system(size: normalize(56), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "60A5FA"), Color(hex: "94A3B8")],
+                        colors: [Color.brandBlue, Color.brandMuted],
                         startPoint: .top,
                         endPoint: .bottom
                     )

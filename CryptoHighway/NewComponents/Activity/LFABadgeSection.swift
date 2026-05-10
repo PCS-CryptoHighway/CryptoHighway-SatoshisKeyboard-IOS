@@ -39,7 +39,7 @@ struct LFABadgeSection: View {
 
                 Text("\(badge.equippedCount)/3")
                     .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(badge.setComplete ? Color(hex: "FFD700") : .colorTextDark.opacity(0.5))
+                    .foregroundStyle(badge.setComplete ? Color.brandGold : .colorTextDark.opacity(0.5))
             }
 
             // Progress bar
@@ -68,7 +68,7 @@ struct LFABadgeSection: View {
                     badge.setComplete
                         ? RoundedRectangle(cornerRadius: normalize(14))
                             .stroke(
-                                Color(hex: "FFD700").opacity(glowPhase ? 0.5 : 0.15),
+                                Color.brandGold.opacity(glowPhase ? 0.5 : 0.15),
                                 lineWidth: 1.5
                             )
                             .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: glowPhase)
@@ -93,7 +93,7 @@ struct LFABadgeSection: View {
                 RoundedRectangle(cornerRadius: normalize(4))
                     .fill(
                         count == 3
-                            ? LinearGradient(colors: [Color(hex: "FFD700"), Color(hex: "FFA500")], startPoint: .leading, endPoint: .trailing)
+                            ? LinearGradient(colors: [Color.brandGold, Color(hex: "FFA500")], startPoint: .leading, endPoint: .trailing)
                             : LinearGradient(colors: [Color.brandCyan, Color.brandCyan], startPoint: .leading, endPoint: .trailing)
                     )
                     .frame(width: fillWidth)
@@ -125,7 +125,7 @@ struct LFABadgeSection: View {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(active.displayName)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(Color(hex: "FFD700"))
+                        .foregroundStyle(Color.brandGold)
 
                     if let desc = active.description {
                         Text(desc)
@@ -141,7 +141,7 @@ struct LFABadgeSection: View {
                     ForEach(passives) { passive in
                         HStack(spacing: normalizeWidth(6)) {
                             Circle()
-                                .fill(Color(hex: "FFD700"))
+                                .fill(Color.brandGold)
                                 .frame(width: normalize(5), height: normalize(5))
 
                             Text(passive.displayLabel)
@@ -152,14 +152,14 @@ struct LFABadgeSection: View {
 
                             Text(formatPassiveValue(passive.value))
                                 .font(.inter(normalize(12), weight: .bold))
-                                .foregroundStyle(Color(hex: "FFD700"))
+                                .foregroundStyle(Color.brandGold)
                         }
                     }
                 }
                 .padding(normalizeWidth(10))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color(hex: "FFD700").opacity(0.06))
+                        .fill(Color.brandGold.opacity(0.06))
                 )
             }
         }

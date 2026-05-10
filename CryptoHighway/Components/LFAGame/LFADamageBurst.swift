@@ -99,8 +99,8 @@ struct DamageBurstView: View {
         case ..<100:                       return .white                            // normal
         case 100..<1_000:                  return Color.brandCyan             // cyan (warming)
         case 1_000..<10_000:               return Color(hex: "FBBF24")             // amber (focus heat)
-        case 10_000..<100_000:             return Color(hex: "F97316")             // orange (fury)
-        case 100_000..<1_000_000:          return Color(hex: "EF4444")             // red (massive)
+        case 10_000..<100_000:             return Color.tierAncient             // orange (fury)
+        case 100_000..<1_000_000:          return Color.brandRed             // red (massive)
         case 1_000_000..<10_000_000:       return Color(hex: "EC4899")             // hot pink (legendary)
         case 10_000_000..<100_000_000:     return Color(hex: "A78BFA")             // violet (mythic)
         case 100_000_000..<1_000_000_000:  return Color(hex: "7C3AED")             // deep purple (godlike)

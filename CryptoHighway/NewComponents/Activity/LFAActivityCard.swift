@@ -26,7 +26,7 @@
 import SwiftUI
 
 struct LFAActivityCard: View {
-    private let purple = Color(hex: "8B5CF6")
+    private let purple = Color.brandPurple
     private let lavender = Color(hex: "C4B5FD")
     private let dark = Color(hex: "020E14")
 

@@ -24,7 +24,7 @@ struct LFALaserView: View {
 
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
-    private static let textMuted = Color(hex: "94A3B8")
+    private static let textMuted = Color.brandMuted
     private static let bgEnd = Color(hex: "1A2345")
 
     var body: some View {
@@ -124,7 +124,7 @@ struct LFALaserView: View {
                     Text(error)
                         .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
                 }
-                .foregroundStyle(Color(hex: "EF4444"))
+                .foregroundStyle(Color.brandRed)
             }
         }
         .frame(maxWidth: .infinity)
@@ -184,7 +184,7 @@ struct LFALaserView: View {
         } label: {
             HStack(spacing: 8) {
                 if tycoonVM.isLoading {
-                    ProgressView().tint(Color(hex: "0A1128"))
+                    ProgressView().tint(Color.deepNavy)
                 } else {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: normalize(13), weight: .bold))
@@ -193,7 +193,7 @@ struct LFALaserView: View {
                 }
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-            .foregroundStyle(Color(hex: "0A1128"))
+            .foregroundStyle(Color.deepNavy)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(15))
             .background(

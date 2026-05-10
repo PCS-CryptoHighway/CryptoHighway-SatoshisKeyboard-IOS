@@ -65,7 +65,7 @@ struct SubscriptionStatus: View {
             HStack(spacing: normalizeWidth(10)) {
                 Image(systemName: "crown.fill")
                     .font(.system(size: normalize(24)))
-                    .foregroundStyle(Color(hex: "FFD700"))
+                    .foregroundStyle(Color.brandGold)
 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text(sub.tierName)
@@ -164,15 +164,15 @@ struct SubscriptionStatus: View {
             VStack(spacing: normalizeHeight(8)) {
                 ZStack {
                     Circle()
-                        .stroke(Color(hex: "F97316").opacity(0.18), lineWidth: 0.8)
+                        .stroke(Color.tierAncient.opacity(0.18), lineWidth: 0.8)
                         .frame(width: normalize(120), height: normalize(120))
                     Circle()
-                        .stroke(Color(hex: "F97316").opacity(0.3), lineWidth: 1)
+                        .stroke(Color.tierAncient.opacity(0.3), lineWidth: 1)
                         .frame(width: normalize(86), height: normalize(86))
                     Circle()
                         .fill(
                             RadialGradient(
-                                colors: [Color(hex: "F97316").opacity(0.4), .clear],
+                                colors: [Color.tierAncient.opacity(0.4), .clear],
                                 center: .center,
                                 startRadius: 0,
                                 endRadius: normalize(40)
@@ -183,17 +183,17 @@ struct SubscriptionStatus: View {
                         .font(.system(size: normalize(36), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                                colors: [Color.brandGold, Color.tierAncient],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
                         )
-                        .shadow(color: Color(hex: "F97316").opacity(0.6), radius: 8)
+                        .shadow(color: Color.tierAncient.opacity(0.6), radius: 8)
                 }
 
                 Text("◇  TIER UPGRADE  ◇")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "F97316"))
+                    .foregroundStyle(Color.tierAncient)
                     .tracking(2.5)
 
                 Text("Speed up your progression")
@@ -239,7 +239,7 @@ struct SubscriptionStatus: View {
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color(hex: "F97316"), Color(hex: "FFD700")],
+                                        colors: [Color.tierAncient, Color.brandGold],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )

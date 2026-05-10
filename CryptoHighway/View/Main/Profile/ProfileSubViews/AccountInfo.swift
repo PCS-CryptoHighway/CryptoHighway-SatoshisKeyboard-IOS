@@ -106,7 +106,7 @@ struct AccountInfo: View {
                     HStack(spacing: normalizeWidth(12)) {
                         Image(systemName: "rectangle.portrait.and.arrow.right")
                             .font(.system(size: normalize(15), weight: .semibold))
-                            .foregroundStyle(Color(hex: "EF4444"))
+                            .foregroundStyle(Color.brandRed)
                             .frame(width: normalizeWidth(28))
 
                         VStack(alignment: .leading, spacing: 2) {

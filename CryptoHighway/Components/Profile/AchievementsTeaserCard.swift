@@ -26,12 +26,12 @@ struct AchievementsTeaserCard: View {
                 // Sci-fi badge slot — purple ring + rosette glyph
                 ZStack {
                     Circle()
-                        .stroke(Color(hex: "8B5CF6").opacity(0.4), lineWidth: 1)
+                        .stroke(Color.brandPurple.opacity(0.4), lineWidth: 1)
                         .frame(width: normalize(46), height: normalize(46))
                     Circle()
                         .fill(
                             RadialGradient(
-                                colors: [Color(hex: "8B5CF6").opacity(0.3), .clear],
+                                colors: [Color.brandPurple.opacity(0.3), .clear],
                                 center: .center,
                                 startRadius: 0,
                                 endRadius: normalize(22),
@@ -52,7 +52,7 @@ struct AchievementsTeaserCard: View {
                         Spacer()
                         Text("\(vm.totalUnlocked) / \(vm.totalCount)")
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "8B5CF6"))
+                            .foregroundStyle(Color.brandPurple)
                             .tracking(1)
                             .contentTransition(.numericText())
                     }
@@ -65,7 +65,7 @@ struct AchievementsTeaserCard: View {
                             Capsule()
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color(hex: "8B5CF6"), Color(hex: "60A5FA")],
+                                        colors: [Color.brandPurple, Color.brandBlue],
                                         startPoint: .leading, endPoint: .trailing,
                                     )
                                 )
@@ -108,7 +108,7 @@ struct AchievementsTeaserCard: View {
                     .fill(Color.colorBackgroundDark.opacity(0.55))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(14))
-                            .stroke(Color(hex: "8B5CF6").opacity(0.18), lineWidth: 0.5)
+                            .stroke(Color.brandPurple.opacity(0.18), lineWidth: 0.5)
                     )
             )
         }

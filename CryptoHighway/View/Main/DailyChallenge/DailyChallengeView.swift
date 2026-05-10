@@ -36,7 +36,7 @@ struct DailyChallengeView: View {
                         StarfieldBackdrop(
                             starCount: 70,
                             height: normalizeHeight(220),
-                            accent: Color(hex: "F59E0B"),
+                            accent: Color.brandAmber,
                         )
 
                         VStack(spacing: normalizeHeight(20)) {
@@ -98,14 +98,14 @@ struct DailyChallengeView: View {
             ZStack {
                 // Single hairline ring — pixel-art sharp 1px amber stroke
                 Circle()
-                    .stroke(Color(hex: "F59E0B").opacity(0.45), lineWidth: 1)
+                    .stroke(Color.brandAmber.opacity(0.45), lineWidth: 1)
                     .frame(width: normalize(110), height: normalize(110))
 
                 // Inner radial glow — subtle, opacity azaltıldı 0.45 → 0.30
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color(hex: "F59E0B").opacity(0.30), .clear],
+                            colors: [Color.brandAmber.opacity(0.30), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: normalize(45),
@@ -118,19 +118,19 @@ struct DailyChallengeView: View {
                     .font(.system(size: normalize(40), weight: .light))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                            colors: [Color.brandGold, Color.tierAncient],
                             startPoint: .top,
                             endPoint: .bottom,
                         )
                     )
-                    .shadow(color: Color(hex: "F59E0B").opacity(0.6), radius: 8)
+                    .shadow(color: Color.brandAmber.opacity(0.6), radius: 8)
             }
             .frame(height: normalize(120))
 
             // HUD-style header
             Text("◇  DAILY OPERATION  ◇")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "F59E0B"))
+                .foregroundStyle(Color.brandAmber)
                 .tracking(3)
 
             Text("Today's Modifier")
@@ -154,16 +154,16 @@ struct DailyChallengeView: View {
             HStack(spacing: normalizeWidth(10)) {
                 ZStack {
                     Circle()
-                        .stroke(Color(hex: "F59E0B").opacity(0.4), lineWidth: 1)
+                        .stroke(Color.brandAmber.opacity(0.4), lineWidth: 1)
                         .frame(width: normalize(40), height: normalize(40))
                     Image(systemName: iconForModifier(modifier.id))
                         .font(.system(size: normalize(18), weight: .bold))
-                        .foregroundStyle(Color(hex: "F59E0B"))
+                        .foregroundStyle(Color.brandAmber)
                 }
                 VStack(alignment: .leading, spacing: 2) {
                     Text("MODIFIER")
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "F59E0B").opacity(0.7))
+                        .foregroundStyle(Color.brandAmber.opacity(0.7))
                         .tracking(2)
                     Text(modifier.title)
                         .font(.dmSans(normalize(20), weight: .bold))
@@ -172,14 +172,14 @@ struct DailyChallengeView: View {
                 Spacer()
                 Text("+\(Int(modifier.bonusMultiplier * 100))%")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "FFD700"))
+                    .foregroundStyle(Color.brandGold)
                     .contentTransition(.numericText())
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(4))
                     .background(
                         Capsule()
-                            .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
-                            .background(Capsule().fill(Color(hex: "FFD700").opacity(0.1)))
+                            .stroke(Color.brandGold.opacity(0.5), lineWidth: 1)
+                            .background(Capsule().fill(Color.brandGold.opacity(0.1)))
                     )
             }
 
@@ -250,8 +250,8 @@ struct DailyChallengeView: View {
                             .fill(
                                 LinearGradient(
                                     colors: s.hasMet
-                                        ? [Color(hex: "FFD700"), Color(hex: "F97316")]
-                                        : [Color.brandCyan, Color(hex: "60A5FA")],
+                                        ? [Color.brandGold, Color.tierAncient]
+                                        : [Color.brandCyan, Color.brandBlue],
                                     startPoint: .leading,
                                     endPoint: .trailing,
                                 )
@@ -307,13 +307,13 @@ struct DailyChallengeView: View {
             .padding(.vertical, normalizeHeight(12))
             .background(
                 LinearGradient(
-                    colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                    colors: [Color.brandGold, Color.tierAncient],
                     startPoint: .leading,
                     endPoint: .trailing,
                 )
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
-            .shadow(color: Color(hex: "FFD700").opacity(0.4), radius: 8)
+            .shadow(color: Color.brandGold.opacity(0.4), radius: 8)
         }
         .disabled(vm.isClaiming)
         .padding(.top, normalizeHeight(4))
@@ -338,16 +338,16 @@ struct DailyChallengeView: View {
         HStack(spacing: normalizeWidth(14)) {
             ZStack {
                 Circle()
-                    .stroke(Color(hex: "60A5FA").opacity(0.4), lineWidth: 1)
+                    .stroke(Color.brandBlue.opacity(0.4), lineWidth: 1)
                     .frame(width: normalize(36), height: normalize(36))
                 Image(systemName: "timer")
                     .font(.system(size: normalize(16), weight: .bold))
-                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .foregroundStyle(Color.brandBlue)
             }
             VStack(alignment: .leading, spacing: 2) {
                 Text("◇ NEXT ROTATION")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "60A5FA").opacity(0.8))
+                    .foregroundStyle(Color.brandBlue.opacity(0.8))
                     .tracking(2)
                 Text(countdownTick)
                     .font(.system(size: normalize(22), weight: .black, design: .monospaced))
@@ -358,7 +358,7 @@ struct DailyChallengeView: View {
             VStack(alignment: .trailing, spacing: 2) {
                 Text("UTC")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "60A5FA"))
+                    .foregroundStyle(Color.brandBlue)
                     .tracking(1)
                 Text("00:00")
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
@@ -422,13 +422,13 @@ struct DailyChallengeView: View {
             .padding(.vertical, normalizeHeight(14))
             .background(
                 LinearGradient(
-                    colors: [Color(hex: "F59E0B"), Color(hex: "FFD700")],
+                    colors: [Color.brandAmber, Color.brandGold],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-            .shadow(color: Color(hex: "F59E0B").opacity(0.3), radius: 12, y: 2)
+            .shadow(color: Color.brandAmber.opacity(0.3), radius: 12, y: 2)
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -507,7 +507,7 @@ struct DailyChallengeView: View {
             .padding(.vertical, normalizeHeight(14))
             .background(
                 LinearGradient(
-                    colors: [Color.brandCyan, Color(hex: "60A5FA")],
+                    colors: [Color.brandCyan, Color.brandBlue],
                     startPoint: .leading,
                     endPoint: .trailing
                 )
@@ -532,7 +532,7 @@ struct DailyChallengeView: View {
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(10), weight: .bold))
             }
-            .foregroundStyle(Color(hex: "F59E0B").opacity(0.85))
+            .foregroundStyle(Color.brandAmber.opacity(0.85))
             .padding(.vertical, normalizeHeight(8))
         }
         .buttonStyle(LFAPressStyle())

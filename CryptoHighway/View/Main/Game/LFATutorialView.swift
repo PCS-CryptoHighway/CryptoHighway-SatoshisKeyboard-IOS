@@ -254,7 +254,7 @@ struct LFATutorialView: View {
                 RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: "0A1128"), Color(hex: "1A2345")],
+                            colors: [Color.deepNavy, Color(hex: "1A2345")],
                             startPoint: .bottomLeading,
                             endPoint: .topTrailing
                         )

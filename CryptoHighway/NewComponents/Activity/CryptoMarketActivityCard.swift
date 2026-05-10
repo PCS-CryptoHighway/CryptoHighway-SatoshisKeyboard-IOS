@@ -25,9 +25,9 @@ struct CryptoMarketActivityCard: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
 
     private let cyan  = Color.brandCyan
-    private let blue  = Color(hex: "60A5FA")
-    private let amber = Color(hex: "F59E0B")
-    private let gold  = Color(hex: "FFD700")
+    private let blue  = Color.brandBlue
+    private let amber = Color.brandAmber
+    private let gold  = Color.brandGold
     private let dark  = Color(hex: "020E14")
 
     var body: some View {

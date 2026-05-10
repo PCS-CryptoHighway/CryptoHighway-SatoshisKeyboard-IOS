@@ -24,7 +24,7 @@ struct CryptoEquipmentView: View {
     // LFALaserView / LFAGame ile birebir.
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
-    private static let textMuted = Color(hex: "94A3B8")
+    private static let textMuted = Color.brandMuted
     private static let bgEnd = Color(hex: "1A2345")
 
     var body: some View {

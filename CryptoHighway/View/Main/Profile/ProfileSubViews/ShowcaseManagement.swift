@@ -21,7 +21,7 @@ struct ShowcaseManagement: View {
                     StarfieldBackdrop(
                         starCount: 50,
                         height: normalizeHeight(180),
-                        accent: Color(hex: "FFD700")
+                        accent: Color.brandGold
                     )
 
                     VStack(spacing: normalizeHeight(16)) {
@@ -30,10 +30,10 @@ struct ShowcaseManagement: View {
                     HStack(spacing: 6) {
                         Image(systemName: "star.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                         Text("◇  SHOWCASE  ◇")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                             .tracking(2.5)
                     }
                     .padding(.top, normalizeHeight(12))
@@ -46,13 +46,13 @@ struct ShowcaseManagement: View {
                         Spacer()
                         Text("\(showcaseVM.selectedItemIds.count) / 3")
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color(hex: "FFD700"))
+                            .foregroundStyle(Color.brandGold)
                             .padding(.horizontal, normalizeWidth(10))
                             .padding(.vertical, normalizeHeight(4))
                             .background(
                                 Capsule()
-                                    .stroke(Color(hex: "FFD700").opacity(0.5), lineWidth: 1)
-                                    .background(Capsule().fill(Color(hex: "FFD700").opacity(0.08)))
+                                    .stroke(Color.brandGold.opacity(0.5), lineWidth: 1)
+                                    .background(Capsule().fill(Color.brandGold.opacity(0.08)))
                             )
                     }
                     .padding(.horizontal, normalizeWidth(16))

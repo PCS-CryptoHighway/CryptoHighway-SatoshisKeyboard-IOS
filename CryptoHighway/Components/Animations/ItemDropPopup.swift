@@ -52,7 +52,7 @@ struct ItemDropPopup: View {
                 basicToast
             case .normal:
                 refinedCard(
-                    accent: Color(hex: "94A3B8"),
+                    accent: Color.brandMuted,
                     label: "NORMAL",
                     glowStrength: 0,
                     particleCount: 0
@@ -66,14 +66,14 @@ struct ItemDropPopup: View {
                 )
             case .ancient:
                 refinedCard(
-                    accent: Color(hex: "F97316"),
+                    accent: Color.tierAncient,
                     label: "ANCIENT",
                     glowStrength: 0.28,
                     particleCount: 20
                 )
             case .primalAncient:
                 refinedCard(
-                    accent: Color(hex: "EF4444"),
+                    accent: Color.brandRed,
                     label: "PRIMAL",
                     glowStrength: 0.42,
                     particleCount: 30,
@@ -105,7 +105,7 @@ struct ItemDropPopup: View {
                 .background(
                     Capsule(style: .continuous)
                         .fill(.ultraThinMaterial)
-                        .overlay(Capsule().fill(Color(hex: "0A1128").opacity(0.55)))
+                        .overlay(Capsule().fill(Color.deepNavy.opacity(0.55)))
                         .overlay(
                             Capsule()
                                 .strokeBorder(Color(hex: "FBBF24").opacity(0.2), lineWidth: 0.5)
@@ -205,7 +205,7 @@ struct ItemDropPopup: View {
             .padding(.horizontal, normalizeWidth(36))
             .background(
                 RoundedRectangle(cornerRadius: normalize(20))
-                    .fill(Color(hex: "0A1128"))
+                    .fill(Color.deepNavy)
                     .overlay(
                         // Frame-mog: tier-color vertical gradient stroke,
                         // saat yönünde çizilir. Eski düz hairline opacity

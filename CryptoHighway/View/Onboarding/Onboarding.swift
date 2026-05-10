@@ -127,7 +127,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.brandCyan, Color(hex: "3B82F6")],
+                        colors: [Color.brandCyan, Color.tierParagon],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -166,7 +166,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "EF4444")],
+                        colors: [Color.tierAncient, Color.brandRed],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -179,7 +179,7 @@ struct Onboarding: View {
 
                 Text("One Omegatsu a day.")
                     .font(.dmSans(15, weight: .medium))
-                    .foregroundStyle(Color(hex: "F97316"))
+                    .foregroundStyle(Color.tierAncient)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
@@ -205,7 +205,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "FFD700")],
+                        colors: [Color.tierAncient, Color.brandGold],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -218,7 +218,7 @@ struct Onboarding: View {
 
                 Text("Upgrade your gear.")
                     .font(.dmSans(15, weight: .medium))
-                    .foregroundStyle(Color(hex: "F97316"))
+                    .foregroundStyle(Color.tierAncient)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
@@ -244,7 +244,7 @@ struct Onboarding: View {
                 .font(.system(size: normalize(80), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.brandCyan, Color(hex: "60A5FA")],
+                        colors: [Color.brandCyan, Color.brandBlue],
                         startPoint: .top,
                         endPoint: .bottom
                     )

@@ -75,7 +75,7 @@ struct ForgeTutorialView: View {
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color(hex: "F97316"), Color(hex: "FFD700")],
+                        colors: [Color.tierAncient, Color.brandGold],
                         startPoint: .top, endPoint: .bottom
                     )
                 )

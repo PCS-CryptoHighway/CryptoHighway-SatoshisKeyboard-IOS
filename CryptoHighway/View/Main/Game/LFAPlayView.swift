@@ -460,7 +460,7 @@ struct LFAPlayView: View {
                 .contentTransition(.numericText())
             Text("APS")
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                .foregroundStyle(Color(hex: "94A3B8"))
+                .foregroundStyle(Color.brandMuted)
                 .tracking(2)
         }
         .opacity(liveAPS == 0 ? 0.25 : 1.0)
@@ -473,10 +473,10 @@ struct LFAPlayView: View {
     /// APS rengi tier-aligned: idle slate → cyan (1-15) → amber (16-25) → red (26+).
     private var apsAccent: Color {
         switch liveAPS {
-        case 0:        return Color(hex: "94A3B8")
+        case 0:        return Color.brandMuted
         case 1..<16:   return Color.brandCyan
         case 16..<26:  return Color(hex: "FBBF24")
-        default:       return Color(hex: "EF4444")
+        default:       return Color.brandRed
         }
     }
 
@@ -492,7 +492,7 @@ struct LFAPlayView: View {
                 Rectangle()
                     .fill(
                         LinearGradient(
-                            colors: [Color.brandCyan, Color(hex: "8B5CF6")],
+                            colors: [Color.brandCyan, Color.brandPurple],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -520,7 +520,7 @@ struct LFAPlayView: View {
             HStack(spacing: normalizeWidth(8)) {
                 Text("SCORE")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color(hex: "94A3B8"))
+                    .foregroundStyle(Color.brandMuted)
                     .tracking(2)
                 Text(lfaStore.displayScore)
                     .font(.system(size: normalize(14), weight: .heavy, design: .monospaced))
@@ -678,13 +678,13 @@ struct LFAPlayView: View {
                 Image(systemName: "bolt.trianglebadge.exclamationmark.fill")
                     .font(.system(size: normalize(22), weight: .semibold))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? .white : Color(hex: "F59E0B").opacity(0.4)
+                        lfaStore.canUltimate ? .white : Color.brandAmber.opacity(0.4)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canUltimate)
                 Text("ULTI")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canUltimate ? .white.opacity(0.95) : Color(hex: "F59E0B").opacity(0.4)
+                        lfaStore.canUltimate ? .white.opacity(0.95) : Color.brandAmber.opacity(0.4)
                     )
                     .tracking(1.5)
             }
@@ -696,9 +696,9 @@ struct LFAPlayView: View {
                     if activeActionSlot == .left {
                         // Selected indicator slide (matchedGeometry).
                         Capsule()
-                            .fill(Color(hex: "F59E0B").opacity(0.30))
+                            .fill(Color.brandAmber.opacity(0.30))
                             .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
-                        Capsule().stroke(Color(hex: "F59E0B").opacity(0.50), lineWidth: 0.6)
+                        Capsule().stroke(Color.brandAmber.opacity(0.50), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep — Capsule mask'lı.
                         Capsule()
@@ -712,17 +712,17 @@ struct LFAPlayView: View {
                             .blendMode(.plusLighter)
                             .allowsHitTesting(false)
                     } else {
-                        Capsule().fill(Color(hex: "F59E0B").opacity(0.06))
-                        Capsule().stroke(Color(hex: "F59E0B").opacity(0.14), lineWidth: 0.5)
+                        Capsule().fill(Color.brandAmber.opacity(0.06))
+                        Capsule().stroke(Color.brandAmber.opacity(0.14), lineWidth: 0.5)
                     }
                 }
             )
-            .shadow(color: lfaStore.canUltimate ? Color(hex: "F59E0B").opacity(0.30) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canUltimate ? Color.brandAmber.opacity(0.30) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
         .overlay(alignment: .top) {
-            chainHintLabel(text: "Tap Ultimate!", color: Color(hex: "F59E0B"), visible: showUltimateHint)
+            chainHintLabel(text: "Tap Ultimate!", color: Color.brandAmber, visible: showUltimateHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
     }
@@ -755,13 +755,13 @@ struct LFAPlayView: View {
                 Image(systemName: lfaStore.canOmegatsu ? "scope" : "circle.dashed")
                     .font(.system(size: normalize(22), weight: .semibold))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? .white : Color(hex: "8B5CF6").opacity(0.45)
+                        lfaStore.canOmegatsu ? .white : Color.brandPurple.opacity(0.45)
                     )
                     .symbolEffect(.bounce, value: lfaStore.canOmegatsu)
                 Text(lfaStore.canOmegatsu ? "OMEG" : "ONE")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(
-                        lfaStore.canOmegatsu ? .white.opacity(0.95) : Color(hex: "8B5CF6").opacity(0.5)
+                        lfaStore.canOmegatsu ? .white.opacity(0.95) : Color.brandPurple.opacity(0.5)
                     )
                     .tracking(1.5)
                     .contentTransition(.identity)
@@ -774,9 +774,9 @@ struct LFAPlayView: View {
                     if activeActionSlot == .right {
                         // Selected indicator slide (matchedGeometry).
                         Capsule()
-                            .fill(Color(hex: "8B5CF6").opacity(0.32))
+                            .fill(Color.brandPurple.opacity(0.32))
                             .matchedGeometryEffect(id: "lfaNavIndicator", in: lfaNavSpace)
-                        Capsule().stroke(Color(hex: "8B5CF6").opacity(0.55), lineWidth: 0.6)
+                        Capsule().stroke(Color.brandPurple.opacity(0.55), lineWidth: 0.6)
 
                         // iPhone glass sheen sweep
                         Capsule()
@@ -790,17 +790,17 @@ struct LFAPlayView: View {
                             .blendMode(.plusLighter)
                             .allowsHitTesting(false)
                     } else {
-                        Capsule().fill(Color(hex: "8B5CF6").opacity(0.08))
-                        Capsule().stroke(Color(hex: "8B5CF6").opacity(0.18), lineWidth: 0.5)
+                        Capsule().fill(Color.brandPurple.opacity(0.08))
+                        Capsule().stroke(Color.brandPurple.opacity(0.18), lineWidth: 0.5)
                     }
                 }
             )
-            .shadow(color: lfaStore.canOmegatsu ? Color(hex: "8B5CF6").opacity(0.32) : .clear, radius: 8, y: 2)
+            .shadow(color: lfaStore.canOmegatsu ? Color.brandPurple.opacity(0.32) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
         .disabled(lfaStore.isOmegatsuActive)
         .overlay(alignment: .top) {
-            chainHintLabel(text: "Tap Omegatsu!", color: Color(hex: "8B5CF6"), visible: showOmegatsuHint)
+            chainHintLabel(text: "Tap Omegatsu!", color: Color.brandPurple, visible: showOmegatsuHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
     }
@@ -831,7 +831,7 @@ struct LFAPlayView: View {
     /// Sub-header icon button — hairline circular bg, accent foreground.
     private func subHeaderIcon(
         systemName: String,
-        accent: Color = Color(hex: "94A3B8"),
+        accent: Color = Color.brandMuted,
         action: @escaping () -> Void
     ) -> some View {
         Button(action: action) {
@@ -841,7 +841,7 @@ struct LFAPlayView: View {
                 .frame(width: normalize(30), height: normalize(30))
                 .background(
                     Circle()
-                        .fill(Color(hex: "0A1128").opacity(0.5))
+                        .fill(Color.deepNavy.opacity(0.5))
                         .overlay(
                             Circle()
                                 .strokeBorder(accent.opacity(0.18), lineWidth: 0.5)
@@ -919,8 +919,8 @@ struct LFAPlayView: View {
 
     /// Chamber accent rengi — chain window state'ine göre.
     private var chamberAccent: Color {
-        if lfaStore.canOmegatsu { return Color(hex: "8B5CF6") }  // purple — flow
-        if lfaStore.canUltimate { return Color(hex: "F59E0B") }  // amber — heat
+        if lfaStore.canOmegatsu { return Color.brandPurple }  // purple — flow
+        if lfaStore.canUltimate { return Color.brandAmber }  // amber — heat
         return Color.brandCyan                              // cyan — calm
     }
 
@@ -1010,9 +1010,9 @@ struct LFAPlayView: View {
 
     private var coachColor: Color {
         switch coachIntensity {
-        case .soft:   return Color(hex: "94A3B8")          // muted slate — invitation
+        case .soft:   return Color.brandMuted          // muted slate — invitation
         case .medium: return Color.brandCyan          // cyan — keep asking
-        case .hard:   return Color(hex: "F59E0B")          // amber — rule 1
+        case .hard:   return Color.brandAmber          // amber — rule 1
         }
     }
 
@@ -1183,15 +1183,15 @@ fileprivate enum ComboTier: Int, Equatable {
     /// Tier'ın signature glow color — text shadow'u + label fill bu rengi alır.
     var glow: Color {
         switch self {
-        case .idle:         return Color(hex: "94A3B8")      // slate
-        case .spark:        return Color(hex: "94A3B8")      // slate (light pulse)
+        case .idle:         return Color.brandMuted      // slate
+        case .spark:        return Color.brandMuted      // slate (light pulse)
         case .combo:        return Color.brandCyan      // cyan (warming)
         case .high:         return Color(hex: "FBBF24")      // amber (heat)
-        case .massive:      return Color(hex: "F97316")      // orange (fury)
-        case .legendary:    return Color(hex: "EF4444")      // red (intense)
+        case .massive:      return Color.tierAncient      // orange (fury)
+        case .legendary:    return Color.brandRed      // red (intense)
         case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
         case .mythic:       return Color(hex: "A78BFA")      // violet (mythic)
-        case .godlike:      return Color(hex: "8B5CF6")      // deep purple
+        case .godlike:      return Color.brandPurple      // deep purple
         case .transcendent: return Color(hex: "FCD34D")      // gold shimmer
         case .absolute:     return Color(hex: "FFFFFF")      // pure white (transcend)
         }
@@ -1209,7 +1209,7 @@ fileprivate enum ComboTier: Int, Equatable {
                 startPoint: .top, endPoint: .bottom))
         case .high:
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FDE68A"), Color(hex: "F59E0B")],
+                colors: [Color(hex: "FDE68A"), Color.brandAmber],
                 startPoint: .top, endPoint: .bottom))
         case .massive:
             return AnyShapeStyle(LinearGradient(
@@ -1239,7 +1239,7 @@ fileprivate enum ComboTier: Int, Equatable {
         case .absolute:
             // Beyazdan altın'a — uppermost tier
             return AnyShapeStyle(LinearGradient(
-                colors: [.white, Color(hex: "FCD34D"), Color(hex: "F59E0B")],
+                colors: [.white, Color(hex: "FCD34D"), Color.brandAmber],
                 startPoint: .top, endPoint: .bottom))
         }
     }

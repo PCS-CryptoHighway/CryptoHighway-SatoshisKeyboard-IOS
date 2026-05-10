@@ -277,8 +277,8 @@ struct LFAOmegatsuResultHost: View {
                     HStack(spacing: normalizeWidth(8)) {
                         Image(systemName: "flame.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color(hex: "F59E0B"))
-                            .shadow(color: Color(hex: "F59E0B").opacity(0.6), radius: 8)
+                            .foregroundStyle(Color.brandAmber)
+                            .shadow(color: Color.brandAmber.opacity(0.6), radius: 8)
                         Text("FIRST STREAK!")
                             .font(.inter(normalize(11), weight: .black))
                             .foregroundStyle(.colorTextDark)
@@ -291,10 +291,10 @@ struct LFAOmegatsuResultHost: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         Capsule()
-                            .fill(Color(hex: "F59E0B").opacity(0.12))
+                            .fill(Color.brandAmber.opacity(0.12))
                             .overlay(
                                 Capsule()
-                                    .strokeBorder(Color(hex: "F59E0B").opacity(0.4), lineWidth: 0.5)
+                                    .strokeBorder(Color.brandAmber.opacity(0.4), lineWidth: 0.5)
                             )
                     )
                     .transition(.scale.combined(with: .opacity))
@@ -327,13 +327,13 @@ struct LFAOmegatsuResultHost: View {
                             label: "PEAK APS",
                             value: apsDisplay,
                             formatter: formatAPSNumber,
-                            accent: Color(hex: "F97316")
+                            accent: Color.tierAncient
                         )
                     } else {
                         statColumn(
                             label: "PEAK APS",
                             value: result.peakAPS,
-                            accent: Color(hex: "F97316")
+                            accent: Color.tierAncient
                         )
                     }
                     if let streak = result.currentStreak, streak > 0 {
@@ -341,7 +341,7 @@ struct LFAOmegatsuResultHost: View {
                         statColumn(
                             label: "STREAK",
                             value: "\(streak)d",
-                            accent: Color(hex: "F59E0B")
+                            accent: Color.brandAmber
                         )
                     }
                 }
@@ -439,7 +439,7 @@ struct LFAOmegatsuResultHost: View {
         .frame(maxWidth: normalizeWidth(320))
         .background(
             RoundedRectangle(cornerRadius: normalize(18))
-                .fill(Color(hex: "0A1128"))
+                .fill(Color.deepNavy)
                 .overlay(
                     // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
                     // ve corner gem signature (4 köşe diamond fade-in)
@@ -606,12 +606,12 @@ struct LFAOmegatsuResultHost: View {
 
     private func tierColor(_ tier: String) -> Color {
         switch tier {
-        case "Primal":  return Color(hex: "EF4444")  // refined red
-        case "Ancient": return Color(hex: "F97316")  // refined orange
+        case "Primal":  return Color.brandRed  // refined red
+        case "Ancient": return Color.tierAncient  // refined orange
         case "Paragon": return Color(hex: "FBBF24")  // refined gold
-        case "Normal":  return Color(hex: "94A3B8")  // refined silver
+        case "Normal":  return Color.brandMuted  // refined silver
         case "Basic":   return Color(hex: "64748B")  // muted slate
-        default:        return Color(hex: "8B5CF6")  // purple fallback
+        default:        return Color.brandPurple  // purple fallback
         }
     }
 
@@ -673,7 +673,7 @@ struct LFAOmegatsuResultHost: View {
                 SFXManager.shared.haptic(.successPop)
             }
             // 2026-05-08 — peak 0.42 → 0.28 softened (minimalist iPhone dili).
-            triggerTierFlash(color: Color(hex: "EF4444"), peak: 0.28)
+            triggerTierFlash(color: Color.brandRed, peak: 0.28)
 
         case "Ancient":
             // Heavy + late successPop + orange flash
@@ -682,7 +682,7 @@ struct LFAOmegatsuResultHost: View {
                 SFXManager.shared.haptic(.successPop)
             }
             // 2026-05-08 — peak 0.32 → 0.22 softened.
-            triggerTierFlash(color: Color(hex: "F97316"), peak: 0.22)
+            triggerTierFlash(color: Color.tierAncient, peak: 0.22)
 
         case "Paragon":
             // .rare SFX + clean successPop (önceki davranışa yakın)

@@ -28,8 +28,8 @@ struct DailyChallengeActivityCard: View {
     @State private var countdown: String = "—"
     private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
-    private let amber = Color(hex: "F59E0B")
-    private let gold  = Color(hex: "FFD700")
+    private let amber = Color.brandAmber
+    private let gold  = Color.brandGold
     private let dark  = Color(hex: "020E14")
 
     var body: some View {
@@ -116,7 +116,7 @@ struct DailyChallengeActivityCard: View {
                 .font(.system(size: normalize(22), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [gold, Color(hex: "F97316")],
+                        colors: [gold, Color.tierAncient],
                         startPoint: .top,
                         endPoint: .bottom
                     )

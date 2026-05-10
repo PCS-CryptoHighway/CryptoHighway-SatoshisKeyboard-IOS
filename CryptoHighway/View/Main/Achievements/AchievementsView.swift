@@ -38,7 +38,7 @@ struct AchievementsView: View {
                         StarfieldBackdrop(
                             starCount: 60,
                             height: normalizeHeight(200),
-                            accent: Color(hex: "8B5CF6")
+                            accent: Color.brandPurple
                         )
 
                         VStack(spacing: normalizeHeight(20)) {
@@ -67,12 +67,12 @@ struct AchievementsView: View {
         VStack(spacing: normalizeHeight(8)) {
             ZStack {
                 Circle()
-                    .stroke(Color(hex: "8B5CF6").opacity(0.4), lineWidth: 1)
+                    .stroke(Color.brandPurple.opacity(0.4), lineWidth: 1)
                     .frame(width: normalize(110), height: normalize(110))
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color(hex: "8B5CF6").opacity(0.4), .clear],
+                            colors: [Color.brandPurple.opacity(0.4), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: normalize(45)
@@ -83,16 +83,16 @@ struct AchievementsView: View {
                     .font(.system(size: normalize(40), weight: .light))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "8B5CF6"), Color(hex: "60A5FA")],
+                            colors: [Color.brandPurple, Color.brandBlue],
                             startPoint: .top, endPoint: .bottom
                         )
                     )
-                    .shadow(color: Color(hex: "8B5CF6").opacity(0.6), radius: 8)
+                    .shadow(color: Color.brandPurple.opacity(0.6), radius: 8)
             }
 
             Text("◇  ACHIEVEMENTS  ◇")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "8B5CF6"))
+                .foregroundStyle(Color.brandPurple)
                 .tracking(2.5)
 
             Text("\(vm.totalUnlocked) / \(vm.totalCount) unlocked")
@@ -100,7 +100,7 @@ struct AchievementsView: View {
                 .foregroundStyle(.colorTextDark)
 
             ProgressView(value: vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
-                .tint(Color(hex: "8B5CF6"))
+                .tint(Color.brandPurple)
                 .frame(maxWidth: normalizeWidth(220))
                 .padding(.top, normalizeHeight(4))
         }
@@ -128,12 +128,12 @@ struct AchievementsView: View {
             let isActive = selectedCategory == nil
             Text("All  ·  \(vm.totalUnlocked)/\(vm.totalCount)")
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
-                .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: "8B5CF6"))
+                .foregroundStyle(isActive ? .colorBackgroundDark : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
                 .padding(.vertical, normalizeHeight(7))
                 .background(
                     Capsule()
-                        .fill(isActive ? Color(hex: "8B5CF6") : Color(hex: "8B5CF6").opacity(0.12))
+                        .fill(isActive ? Color.brandPurple : Color.brandPurple.opacity(0.12))
                 )
         }
         .buttonStyle(LFAPressStyle())

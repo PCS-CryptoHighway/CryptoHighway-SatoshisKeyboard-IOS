@@ -838,7 +838,7 @@ private struct LFADropRatesSection: View {
             VStack(spacing: 4) {
                 DropRateRow(tier: "Common", subtitle: "Gold, Scrolls", chance: "100%", color: .gray)
                 DropRateRow(tier: "Rare", subtitle: "Standard +0 Item", chance: "0.09%", color: Color(hex: "C0C0C0"))
-                DropRateRow(tier: "Epic", subtitle: "Any Item at +3 base", chance: "0.009%", color: Color(hex: "FFD700"))
+                DropRateRow(tier: "Epic", subtitle: "Any Item at +3 base", chance: "0.009%", color: Color.brandGold)
                 DropRateRow(tier: "Legendary", subtitle: "Ancient / Primal Ancient", chance: "0.0009%", color: Color(hex: "FF4500"))
             }
             .padding(normalizeWidth(12))

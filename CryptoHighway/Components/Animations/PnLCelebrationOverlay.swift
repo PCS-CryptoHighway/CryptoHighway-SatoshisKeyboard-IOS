@@ -61,7 +61,7 @@ private struct PnLCelebrationOverlay: View {
 
     private var isProfit: Bool { payload.pnlUsd >= 0 }
     private var accentColor: Color {
-        isProfit ? Color.brandCyan : Color(hex: "EF4444")
+        isProfit ? Color.brandCyan : Color.brandRed
     }
 
     private var pnlText: String {

@@ -53,8 +53,8 @@ struct TierDisplayInfo {
                 tier: .paragon,
                 prefix: "Paragon",
                 displayLevel: dl == 0 ? nil : dl,
-                color: Color(hex: "3B82F6"),
-                glowColor: Color(hex: "3B82F6").opacity(0.4),
+                color: Color.tierParagon,
+                glowColor: Color.tierParagon.opacity(0.4),
                 borderWidth: 3
             )
         } else if level < TierConstants.ancientMax {
@@ -63,8 +63,8 @@ struct TierDisplayInfo {
                 tier: .ancient,
                 prefix: "Ancient",
                 displayLevel: dl == 0 ? nil : dl,
-                color: Color(hex: "F97316"),
-                glowColor: Color(hex: "F97316").opacity(0.5),
+                color: Color.tierAncient,
+                glowColor: Color.tierAncient.opacity(0.5),
                 borderWidth: 3
             )
         } else {
@@ -72,8 +72,8 @@ struct TierDisplayInfo {
                 tier: .primalAncient,
                 prefix: "Primal Ancient",
                 displayLevel: nil,
-                color: Color(hex: "EF4444"),
-                glowColor: Color(hex: "EF4444").opacity(0.6),
+                color: Color.brandRed,
+                glowColor: Color.brandRed.opacity(0.6),
                 borderWidth: 4
             )
         }
@@ -86,7 +86,7 @@ extension ItemTier {
     var nameColor: Color {
         switch self {
         case .standard:      return .white
-        case .paragon:       return Color(hex: "60A5FA")
+        case .paragon:       return Color.brandBlue
         case .ancient:       return Color(hex: "FB923C")
         case .primalAncient: return Color(hex: "F87171")
         }
@@ -95,9 +95,9 @@ extension ItemTier {
     var frameBorderColor: Color {
         switch self {
         case .standard:      return Color(hex: "6B7280")
-        case .paragon:       return Color(hex: "3B82F6")
-        case .ancient:       return Color(hex: "F97316")
-        case .primalAncient: return Color(hex: "EF4444")
+        case .paragon:       return Color.tierParagon
+        case .ancient:       return Color.tierAncient
+        case .primalAncient: return Color.brandRed
         }
     }
 

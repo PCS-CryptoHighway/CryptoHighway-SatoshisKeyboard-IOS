@@ -12,15 +12,15 @@ import SwiftUI
 // MARK: - Palet (LFACore ile uyumlu)
 
 private enum StreakPalette {
-    static let bgDeepStart = Color(hex: "0A1128")
+    static let bgDeepStart = Color.deepNavy
     static let bgDeepEnd   = Color(hex: "1A2345")
     static let laserCyan   = Color.brandCyan
-    static let laserBlue   = Color(hex: "60A5FA")
-    static let focusHeat   = Color(hex: "F59E0B")     // amber — canlı streak
-    static let flameRed    = Color(hex: "EF4444")     // kırık / risk
-    static let flowPurple  = Color(hex: "8B5CF6")
+    static let laserBlue   = Color.brandBlue
+    static let focusHeat   = Color.brandAmber     // amber — canlı streak
+    static let flameRed    = Color.brandRed     // kırık / risk
+    static let flowPurple  = Color.brandPurple
     static let textBright  = Color(hex: "E5E7EB")
-    static let textMuted   = Color(hex: "94A3B8")
+    static let textMuted   = Color.brandMuted
 }
 
 struct StreakHubView: View {
@@ -347,7 +347,7 @@ struct StreakHubView: View {
     private static let dropTiers: [DropTierInfo] = [
         DropTierInfo(name: "Primal",  baseRate: 0.00009, color: Color(hex: "FF0000"), order: 0),
         DropTierInfo(name: "Ancient", baseRate: 0.0009,  color: Color(hex: "FF4500"), order: 1),
-        DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color(hex: "FFD700"), order: 2),
+        DropTierInfo(name: "Paragon", baseRate: 0.0099,  color: Color.brandGold, order: 2),
         DropTierInfo(name: "Normal",  baseRate: 0.0999,  color: Color(hex: "C0C0C0"), order: 3),
         DropTierInfo(name: "Basic",   baseRate: 1.00,    color: Color(hex: "808080"), order: 4),
     ]
@@ -472,8 +472,8 @@ struct StreakHubView: View {
     private static let streakFrames: [StreakFrame] = [
         StreakFrame(level: 1, name: "Bronze",  threshold: 0,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
         StreakFrame(level: 2, name: "Silver",  threshold: 316,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
-        StreakFrame(level: 3, name: "Gold",    threshold: 640,  primary: Color(hex: "FFD700"), secondary: Color(hex: "F59E0B"), icon: "bolt.fill"),
-        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color(hex: "60A5FA"), secondary: Color.brandCyan, icon: "sparkle"),
+        StreakFrame(level: 3, name: "Gold",    threshold: 640,  primary: Color.brandGold, secondary: Color.brandAmber, icon: "bolt.fill"),
+        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color.brandBlue, secondary: Color.brandCyan, icon: "sparkle"),
     ]
 
     private var streakFramesShowcase: some View {
@@ -591,7 +591,7 @@ struct StreakHubView: View {
                     .tracking(2)
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-            .foregroundStyle(Color(hex: "0A1128"))
+            .foregroundStyle(Color.deepNavy)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(15))
             .background(

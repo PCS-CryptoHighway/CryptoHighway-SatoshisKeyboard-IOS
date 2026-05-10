@@ -25,7 +25,7 @@ struct LFAGame: View {
     // monospaced HUD typography + accent solid PLAY button.
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
-    private static let textMuted = Color(hex: "94A3B8")
+    private static let textMuted = Color.brandMuted
     private static let bgEnd = Color(hex: "1A2345")
 
     var body: some View {
@@ -111,7 +111,7 @@ struct LFAGame: View {
                             .tracking(2)
                     }
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "0A1128"))
+                    .foregroundStyle(Color.deepNavy)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(15))
                     .background(
@@ -309,7 +309,7 @@ struct LFAGame: View {
                         .frame(width: normalizeWidth(34), height: normalizeWidth(34))
                         .background(
                             Circle()
-                                .fill(Color(hex: "0A1128").opacity(0.5))
+                                .fill(Color.deepNavy.opacity(0.5))
                                 .overlay(
                                     Circle()
                                         .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 0.5)

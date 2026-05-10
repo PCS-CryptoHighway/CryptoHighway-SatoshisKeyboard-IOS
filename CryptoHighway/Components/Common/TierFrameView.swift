@@ -103,7 +103,7 @@ struct TierFrameView<Content: View>: View {
     private var cornerGems: some View {
         let gemS = size.gemSize
         let off = size.dim / 2
-        let color = tier == .paragon ? Color(hex: "60A5FA") : Color(hex: "FB923C")
+        let color = tier == .paragon ? Color.brandBlue : Color(hex: "FB923C")
         return ZStack {
             ForEach(0..<4, id: \.self) { i in
                 GemDiamond(color: color, gemSize: gemS)
@@ -122,7 +122,7 @@ struct TierFrameView<Content: View>: View {
             .font(.system(size: size.gemSize * 2))
             .foregroundStyle(
                 LinearGradient(
-                    colors: [Color(hex: "FFD700"), Color(hex: "F97316")],
+                    colors: [Color.brandGold, Color.tierAncient],
                     startPoint: .top,
                     endPoint: .bottom
                 )
@@ -142,7 +142,7 @@ private struct PrimalBorderOverlay: View {
         ZStack {
             // Pulsating glow
             RoundedRectangle(cornerRadius: size.cornerRadius + 2)
-                .fill(Color(hex: "EF4444").opacity(pulse ? 0.6 : 0.25))
+                .fill(Color.brandRed.opacity(pulse ? 0.6 : 0.25))
                 .frame(width: size.dim + 6, height: size.dim + 6)
                 .blur(radius: size.glowRadius + 2)
 
@@ -151,11 +151,11 @@ private struct PrimalBorderOverlay: View {
                 .stroke(
                     AngularGradient(
                         colors: [
-                            Color(hex: "EF4444"),
-                            Color(hex: "F97316"),
-                            Color(hex: "FFD700"),
-                            Color(hex: "F97316"),
-                            Color(hex: "EF4444")
+                            Color.brandRed,
+                            Color.tierAncient,
+                            Color.brandGold,
+                            Color.tierAncient,
+                            Color.brandRed
                         ],
                         center: .center,
                         startAngle: .degrees(rotation),
@@ -169,13 +169,13 @@ private struct PrimalBorderOverlay: View {
             let gemS = size.gemSize
             let off = size.dim / 2
             ZStack {
-                GemDiamond(color: Color(hex: "EF4444"), gemSize: gemS)
+                GemDiamond(color: Color.brandRed, gemSize: gemS)
                     .offset(x: -off, y: -off)
-                GemDiamond(color: Color(hex: "FFD700"), gemSize: gemS)
+                GemDiamond(color: Color.brandGold, gemSize: gemS)
                     .offset(x: off, y: -off)
-                GemDiamond(color: Color(hex: "FFD700"), gemSize: gemS)
+                GemDiamond(color: Color.brandGold, gemSize: gemS)
                     .offset(x: -off, y: off)
-                GemDiamond(color: Color(hex: "EF4444"), gemSize: gemS)
+                GemDiamond(color: Color.brandRed, gemSize: gemS)
                     .offset(x: off, y: off)
             }
         }

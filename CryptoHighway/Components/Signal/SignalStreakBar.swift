@@ -18,7 +18,7 @@ struct SignalStreakBar: View {
 
     private var levelColor: Color {
         switch progress.signalLevel {
-        case 3: return Color(hex: "FFD700")
+        case 3: return Color.brandGold
         case 2: return Color(hex: "C0C0C0")
         default: return Color(hex: "CD7F32")
         }

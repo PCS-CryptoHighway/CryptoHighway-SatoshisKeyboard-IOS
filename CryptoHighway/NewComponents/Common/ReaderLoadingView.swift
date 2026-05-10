@@ -42,14 +42,14 @@ struct ReaderLoadingView: View {
             .padding(.vertical, normalizeHeight(24))
             .background(
                 RoundedRectangle(cornerRadius: normalize(20))
-                    .fill(Color(hex: "0A1128").opacity(0.92))
+                    .fill(Color.deepNavy.opacity(0.92))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(20))
                             .strokeBorder(
                                 LinearGradient(
                                     colors: [
                                         Color.brandCyan.opacity(0.4),
-                                        Color(hex: "60A5FA").opacity(0.25),
+                                        Color.brandBlue.opacity(0.25),
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -183,7 +183,7 @@ private struct ReaderCanvas: View {
         beam.addLine(to: CGPoint(x: centerX + 22, y: baseY + 32))
         beam.addLine(to: CGPoint(x: centerX - 22, y: baseY + 32))
         beam.closeSubpath()
-        context.fill(beam, with: .color(Color(hex: "60A5FA").opacity(beamAlpha)))
+        context.fill(beam, with: .color(Color.brandBlue.opacity(beamAlpha)))
     }
 
     // MARK: - Keyboard
@@ -261,7 +261,7 @@ private struct ReaderCanvas: View {
         let spaceBrightness = 0.18 + 0.5 * spaceActivation
         context.fill(
             spacePath,
-            with: .color(Color(hex: "60A5FA").opacity(spaceBrightness))
+            with: .color(Color.brandBlue.opacity(spaceBrightness))
         )
     }
 }
@@ -270,7 +270,7 @@ private struct ReaderCanvas: View {
 
 #Preview {
     ZStack {
-        Color(hex: "0A1128").ignoresSafeArea()
+        Color.deepNavy.ignoresSafeArea()
         ReaderLoadingView()
     }
 }
