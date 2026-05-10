@@ -118,19 +118,19 @@ struct MainTabView: View {
     ///   • Terminal tab + mode → BUY yeşil / SELL kırmızı (TerminalActionPanel
     ///     button rengiyle bire bir; tab + button tek görsel sinyal)
     ///   • Diğer tab'larda → brand cyan
+    /// Maximinimalist tokens (Color.swift): coinBTC/ETH/SOL + brandGreen/Red.
+    /// Hardcoded hex'ler kaldırıldı; aynı renkler, tek dilden.
     private var currentTabTint: Color {
         switch router.activeTab {
         case .pro:
             switch router.proSelectedCoin {
-            case "BTC": return Color(hex: "F7931A")  // Bitcoin orange
-            case "ETH": return Color(hex: "627EEA")  // Ethereum lavender blue
-            case "SOL": return Color(hex: "9945FF")  // Solana purple
+            case "BTC": return .coinBTC
+            case "ETH": return .coinETH
+            case "SOL": return .coinSOL
             default:    return .brandTunes400
             }
         case .main:
-            return router.terminalIsBuyMode
-                ? Color(hex: "10B981")    // Buy green
-                : Color(hex: "EF4444")    // Sell red
+            return router.terminalIsBuyMode ? .brandGreen : .brandRed
         default:
             return .brandTunes400
         }

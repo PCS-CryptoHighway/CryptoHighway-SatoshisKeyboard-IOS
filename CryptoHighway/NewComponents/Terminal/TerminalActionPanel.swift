@@ -22,14 +22,12 @@ struct TerminalActionPanel: View {
         VStack(spacing: 0) {
             NewActionButton(
                 name: vm.isBuyMode ? "Buy" : "Sell",
-                // 2026-05-03 — Semantic trading renkleri:
-                //   BUY (bullish/long action)  → yeşil  #10B981
-                //   SELL (bearish/short action) → kırmızı #EF4444
+                // Maximinimalist semantic trading renkleri (Color.swift token):
+                //   BUY (bullish/long action)  → .brandGreen (#10B981)
+                //   SELL (bearish/short action) → .brandRed   (#EF4444)
                 // Main-Navigator Terminal tab tint'i de aynı renge senkron
                 // (router.terminalIsBuyMode → MainTabView.currentTabTint).
-                backgroundColor: vm.isBuyMode
-                    ? Color(hex: "10B981")
-                    : Color(hex: "EF4444"),
+                backgroundColor: vm.isBuyMode ? .brandGreen : .brandRed,
                 isLoading: vm.isTrading,
                 emitDefaultHaptic: false,
                 action: {

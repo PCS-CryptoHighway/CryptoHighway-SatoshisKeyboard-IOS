@@ -18,9 +18,13 @@ struct ProActionPanel: View {
     var onAction: () -> Void
     var onReinforce: () -> Void
 
-    private let attackRed = Color(hex: "EF4444")     // Short / Sell
-    private let actionCyan = Color(hex: "2DD4A8")    // Harvest / brand accent
-    private let reinforceGreen = Color(hex: "10B981") // Long / Buy
+    // Maximinimalist semantic tokens (Color.swift):
+    //   .brandRed   = Short / Sell / loss
+    //   .brandCyan  = Brand accent / Harvest
+    //   .brandGreen = Long / Buy / profit
+    private let attackRed = Color.brandRed
+    private let actionCyan = Color.brandCyan
+    private let reinforceGreen = Color.brandGreen
 
     var body: some View {
         // 2026-05-04 — 3 solid block (red / cyan / green) yan yana keskin
