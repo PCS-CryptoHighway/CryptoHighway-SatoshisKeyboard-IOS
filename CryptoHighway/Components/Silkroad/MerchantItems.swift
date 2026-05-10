@@ -59,7 +59,7 @@ struct MerchantItems: View {
                                     .currentUser?.uid == item.sellerId
                             )
                         }
-                        .buttonStyle(.organic)
+                        .buttonStyle(LFAPressStyle())
                         .onAppear {
                             DispatchQueue.main.async {
                                 if item.id
