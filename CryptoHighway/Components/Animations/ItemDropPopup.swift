@@ -58,25 +58,31 @@ struct ItemDropPopup: View {
                     particleCount: 0
                 )
             case .paragon:
+                // 2026-05-10 RDL — glow 0.18 → 0.14, particle 12 → 6.
+                // Audit faz 1.5: GPU bütçe + Maximinimalist sade.
                 refinedCard(
                     accent: Color(hex: "FBBF24"),
                     label: "PARAGON",
-                    glowStrength: 0.18,
-                    particleCount: 12
+                    glowStrength: 0.14,
+                    particleCount: 6
                 )
             case .ancient:
+                // 2026-05-10 RDL — glow 0.28 → 0.20, particle 20 → 8.
                 refinedCard(
                     accent: Color.tierAncient,
                     label: "ANCIENT",
-                    glowStrength: 0.28,
-                    particleCount: 20
+                    glowStrength: 0.20,
+                    particleCount: 8
                 )
             case .primalAncient:
+                // 2026-05-10 RDL — glow 0.42 → 0.30, particle 30 → 12.
+                // Note: ForgeParticles `min(N, 8)` clamp ediyor (line 155),
+                // ama nominal değer audit önerisiyle uyumlu olsun.
                 refinedCard(
                     accent: Color.brandRed,
                     label: "PRIMAL",
-                    glowStrength: 0.42,
-                    particleCount: 30,
+                    glowStrength: 0.30,
+                    particleCount: 12,
                     isPrimal: true
                 )
             }
