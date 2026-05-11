@@ -8,8 +8,6 @@
 import SwiftUI
 
 struct PositionsListCore: View {
-    @EnvironmentObject var lfaVM: LFAViewModel
-
     let items: [Position]
     let isLoading: Bool
     let isLoadingMore: Bool
@@ -33,7 +31,9 @@ struct PositionsListCore: View {
                     side: formatSide(position.side),
                     sideColor: isLongSide(position.side)
                         ? .colorPrimary1 : .colorError,
-                    keyboardLabel: lfaVM.highestTierEquippedCryptoLabel,
+                    // 2026-05-11 — keyboardLabel kaldırıldı, PositionsCard
+                    // artık leverage'dan kendi içinde derive ediyor (snapshot
+                    // per position, current equipped'ten bağımsız).
                     sizeUsd: position.sizeUsd,
                     marginUsd: position.marginUsd,
                     pnlUsd: position.pnlUsd,
@@ -70,20 +70,8 @@ struct PositionsListCore: View {
                     .padding(.top, normalizeHeight(20))
             }
         }
-        .onAppear {
-            // 2026-05-03 — Pozisyon kartında klavye label'ı için equipped
-            // items gerekiyor. CryptoMarketEquipSection açılmadan önce de
-            // dolu olmalı diye defansif fetch (idempotent — ikinci çağrı
-            // overwrite eder, kayıp yok).
-            // 2026-05-11 — Doğru kaynak `badgeSlots` (V3). cryptoEquippedItems
-            // ayrı bir endpoint; keyboard label artık badgeSlot(forSlot: 3)
-            // üzerinden hesaplanıyor.
-            if lfaVM.badgeSlots.isEmpty {
-                lfaVM.fetchAllBadgeSlots()
-            }
-            if lfaVM.cryptoEquippedItems.isEmpty {
-                lfaVM.fetchCryptoEquippedItems()
-            }
-        }
+        // 2026-05-11 — Eski defansif fetch'ler (badgeSlots, cryptoEquippedItems)
+        // kaldırıldı. PositionsCard keyboard label'ı artık position.leverage'dan
+        // kendi içinde derive ediyor (snapshot), lfaVM bağımlılığı yok.
     }
 }

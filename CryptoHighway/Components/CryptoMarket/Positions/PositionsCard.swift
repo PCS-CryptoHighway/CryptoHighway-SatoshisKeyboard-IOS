@@ -13,11 +13,17 @@ struct PositionsCard: View {
     var leverage: Int = 1
     var side: String = "Long"
     var sideColor: Color = .colorPrimary1
-    /// 2026-05-03 — User direktifi: pozisyon kartında "Long/Short" yerine
-    /// kullanıcının equipped en yüksek tier'lı CryptoMarket item adı
-    /// gösterilir ("Ancient +9000 Keyboard" / "Primal Ancient Keyboard").
-    /// Equipped item yoksa nil → fallback `side`.
-    var keyboardLabel: String? = nil
+    /// 2026-05-11 — Keyboard label artık `position.leverage` üzerinden derive
+    /// ediliyor (snapshot per position): level = leverage - 1, sonra
+    /// `formatItemName("Keyboard", level)`. Bu sayede her pozisyon kartı
+    /// kendi açıldığı andaki keyboard tier+level'ı yansıtır; user keyboard'u
+    /// değiştirirse eski pozisyonlar etkilenmez (TestFlight feedback
+    /// 2026-05-11). Eski `lfaVM.highestTierEquippedCryptoLabel` yaklaşımı
+    /// current equipped state'i dönüyordu → tüm pozisyonlar aynı göründü.
+    private var derivedKeyboardLabel: String {
+        let level = max(0, leverage - 1)
+        return formatItemName("Keyboard", level: level)
+    }
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
@@ -56,7 +62,7 @@ struct PositionsCard: View {
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
 
-                Text(keyboardLabel ?? "\(leverage)x \(side)")
+                Text(derivedKeyboardLabel)
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorPrimary1)
                     .lineLimit(1)
