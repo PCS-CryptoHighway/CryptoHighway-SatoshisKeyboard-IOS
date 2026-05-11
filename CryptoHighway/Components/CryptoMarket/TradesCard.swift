@@ -40,6 +40,22 @@ struct TradesCard: View {
         isLoss ? .colorError : .colorPrimary1
     }
 
+    /// 2026-05-11 — History card closeReason badge. Backend
+    /// ActiveMissionCloseReason enum'undan: USER / LIQUIDATION / TPSL.
+    /// Sahte tier üretmek yerine dürüst kapanma sebebi gösterimi.
+    private var closeReasonBadge: (text: String, color: Color)? {
+        switch closeReason {
+        case "LIQUIDATION":
+            return ("Liquidated", .brandRed)
+        case "TPSL":
+            return (isLoss ? "SL" : "TP", .brandAmber)
+        case "USER", "MANUAL":
+            return nil  // Manual close — badge gereksiz noise
+        default:
+            return nil
+        }
+    }
+
 
     var body: some View {
         VStack(spacing: 0) {
@@ -59,6 +75,24 @@ struct TradesCard: View {
                         RoundedRectangle(cornerRadius: normalize(8))
                             .foregroundStyle(.colorPrimary1.opacity(0.1))
                     )
+
+                if let badge = closeReasonBadge {
+                    Text(badge.text)
+                        .font(.inter(normalize(10), weight: .bold))
+                        .tracking(0.5)
+                        .foregroundStyle(badge.color)
+                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(6))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(6))
+                                .fill(badge.color.accentFill())
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: normalize(6))
+                                        .stroke(badge.color.accentBorder(), lineWidth: 0.5)
+                                )
+                        )
+                }
+
                 Spacer()
 
                 Text(formattedLocalDate(closedAt))
