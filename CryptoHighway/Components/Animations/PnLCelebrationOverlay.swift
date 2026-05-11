@@ -18,6 +18,29 @@ struct PnLClosePayload {
     let pnlPercent: Double
     let symbol: String
     let side: String
+    /// 2026-05-11 — Pozisyon kapanma sebebi. Backend enum'undan
+    /// (ActiveMissionCloseReason): "USER", "LIQUIDATION", "TPSL".
+    /// Overlay bu değere göre dramatize edilir:
+    ///   LIQUIDATION → red flash 0.40 + "LIQUIDATED" hero + heavy haptic
+    ///   TPSL + profit → "TAKE PROFIT" header
+    ///   TPSL + loss → "STOP LOSS" header
+    ///   USER (default) → mevcut intensity-based davranış
+    /// Eski call-site'lar nil geçse de geriye uyumlu (default USER davranışı).
+    let closeReason: String?
+
+    init(
+        pnlUsd: Double,
+        pnlPercent: Double,
+        symbol: String,
+        side: String,
+        closeReason: String? = nil
+    ) {
+        self.pnlUsd = pnlUsd
+        self.pnlPercent = pnlPercent
+        self.symbol = symbol
+        self.side = side
+        self.closeReason = closeReason
+    }
 }
 
 // MARK: - Host
@@ -59,7 +82,15 @@ struct PnLCelebrationHost: View {
             return
         }
         payload = p
-        let duration: TimeInterval = p.pnlUsd >= 0 ? 1.4 : 1.2
+        // 2026-05-11 — LIQUIDATION dramatik: 1.8s (overlay'in lossAnimation
+        // textOpacity fade'i 1.3s delay'inde başladığı için duration yetmeli).
+        // TPSL ve USER mevcut süreler.
+        let duration: TimeInterval
+        if p.closeReason == "LIQUIDATION" {
+            duration = 1.8
+        } else {
+            duration = p.pnlUsd >= 0 ? 1.4 : 1.2
+        }
         Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
             payload = nil
@@ -79,8 +110,23 @@ private struct PnLCelebrationOverlay: View {
     @State private var shakeOffset: CGFloat = 0
 
     private var isProfit: Bool { payload.pnlUsd >= 0 }
+    private var isLiquidation: Bool { payload.closeReason == "LIQUIDATION" }
+    private var isTPSL: Bool { payload.closeReason == "TPSL" }
+
     private var accentColor: Color {
-        isProfit ? Color.brandCyan : Color.brandRed
+        if isLiquidation { return Color.brandRed }
+        return isProfit ? Color.brandCyan : Color.brandRed
+    }
+
+    /// 2026-05-11 — closeReason'a göre üst başlık (hero text):
+    /// LIQUIDATION → "LIQUIDATED" (red dramatic)
+    /// TPSL + profit → "TAKE PROFIT"
+    /// TPSL + loss → "STOP LOSS"
+    /// USER/nil → nil (header yok, mevcut sade davranış)
+    private var closeReasonHeader: String? {
+        if isLiquidation { return "LIQUIDATED" }
+        if isTPSL { return isProfit ? "TAKE PROFIT" : "STOP LOSS" }
+        return nil
     }
 
     private var pnlText: String {
@@ -94,6 +140,8 @@ private struct PnLCelebrationOverlay: View {
     }
 
     private var intensity: PnLIntensity {
+        // LIQUIDATION her zaman massive — para kaybı dramatik.
+        if isLiquidation { return .massive }
         let absPct = abs(payload.pnlPercent)
         if absPct < 5 { return .subtle }
         if absPct < 50 { return .medium }
@@ -118,8 +166,22 @@ private struct PnLCelebrationOverlay: View {
         .onAppear { startAnimation() }
     }
 
+    /// closeReason header rendering (LIQUIDATED / TAKE PROFIT / STOP LOSS).
+    /// Nil ise hiç render edilmez (USER close mevcut sade davranış).
+    @ViewBuilder private var reasonHeader: some View {
+        if let title = closeReasonHeader {
+            Text(title)
+                .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                .tracking(3)
+                .foregroundStyle(accentColor)
+                .shadow(color: accentColor.opacity(0.75), radius: 12)
+                .padding(.bottom, normalizeHeight(8))
+        }
+    }
+
     private var profitContent: some View {
         VStack(spacing: normalizeHeight(4)) {
+            reasonHeader
             Text(pnlText)
                 .font(.system(size: normalize(intensity.fontSize), weight: .black, design: .monospaced))
                 .foregroundStyle(accentColor)
@@ -136,6 +198,7 @@ private struct PnLCelebrationOverlay: View {
 
     private var lossContent: some View {
         VStack(spacing: normalizeHeight(4)) {
+            reasonHeader
             Text(pnlText)
                 .font(.system(size: normalize(intensity.fontSize), weight: .black, design: .monospaced))
                 .foregroundStyle(accentColor)
@@ -199,8 +262,16 @@ private struct PnLCelebrationOverlay: View {
     }
 
     private func lossAnimation() {
+        // 2026-05-11 — Liquidation case dramatik override:
+        //   • Flash peak 0.35 → 0.55 (daha güçlü red)
+        //   • Shake daha agresif (12pt amplitude)
+        //   • Haptic triple-burst (warning + heavy + heavy)
+        //   • Overlay 1.2s → 1.8s (loss default 1.2; liquidation Host'ta 1.8s gerek)
+        let flashPeak: Double = isLiquidation ? 0.55 : 0.35
+        let shakeAmp: CGFloat = isLiquidation ? 12 : 6
+
         withAnimation(.easeOut(duration: 0.08)) {
-            flashOpacity = 0.35
+            flashOpacity = flashPeak
         }
         withAnimation(.easeOut(duration: 0.4).delay(0.08)) {
             flashOpacity = 0
@@ -211,7 +282,10 @@ private struct PnLCelebrationOverlay: View {
             textOpacity = 1
         }
 
-        let shakes: [CGFloat] = [6, -6, 4, -4, 2, -2, 0]
+        let shakes: [CGFloat] = [
+            shakeAmp, -shakeAmp, shakeAmp * 0.66, -shakeAmp * 0.66,
+            shakeAmp * 0.33, -shakeAmp * 0.33, 0,
+        ]
         for (i, offset) in shakes.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
                 withAnimation(.linear(duration: 0.04)) {
@@ -220,11 +294,21 @@ private struct PnLCelebrationOverlay: View {
             }
         }
 
-        withAnimation(.easeIn(duration: 0.3).delay(0.7)) {
+        withAnimation(.easeIn(duration: 0.3).delay(isLiquidation ? 1.3 : 0.7)) {
             textOpacity = 0
         }
 
-        SFXManager.shared.haptic(.warning)
+        if isLiquidation {
+            SFXManager.shared.play(.rare, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+                SFXManager.shared.haptic(.heavy)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+                SFXManager.shared.haptic(.warning)
+            }
+        } else {
+            SFXManager.shared.haptic(.warning)
+        }
     }
 }
 
