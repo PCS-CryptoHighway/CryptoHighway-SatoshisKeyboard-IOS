@@ -454,17 +454,18 @@ final class LFAViewModel: ObservableObject {
     ///   • Primal Ancient → "Primal Ancient Keyboard"
     /// Slot 3 (keyboard) equipped değilse nil → caller fallback (örn. "Long").
     ///
-    /// 2026-05-11 BUG FIX: Eski mantık `.max(by: level)` ile TÜM crypto
-    /// slot'larındaki item'lar arasında en yüksek level olanın displayName'ini
-    /// dönüyordu. User slot 3'te "Ancient +3 Keyboard" takılı olsa bile, slot
-    /// 1 veya 2'de Primal Ancient bir item varsa onu seçip "Primal Ancient X"
-    /// gösteriyordu (TestFlight bug report). Doğru davranış: slot 3 keyboard
-    /// item'ını özellikle al (memory `glossary_lfa.md` slot 3 = keyboard
-    /// sözleşmesi).
+    /// 2026-05-11 BUG FIX #2: `cryptoEquippedItems` ile `badgeSlots` İKİ
+    /// AYRI sistem. `cryptoKeyboardLevel` (line ~466) `badgeSlot(forSlot: 3)`
+    /// kaynağını kullanıyor — DOĞRU keyboard'u dönen tek path bu. İlk fix
+    /// `cryptoEquippedItems.first { equippedSlot == 3 }` yanlış kaynaktaydı
+    /// (nil dönerek fallback "Nx Long" gösterdi).
+    /// Bu helper artık `badgeSlot(forSlot: 3).equippedItems.first` üzerinden
+    /// keyboard adı + level'ı çekip `formatItemName` ile aynı formatı üretir.
     var highestTierEquippedCryptoLabel: String? {
-        cryptoEquippedItems
-            .first { $0.equippedSlot == 3 }?
-            .displayName
+        guard let slot = badgeSlot(forSlot: 3),
+              let item = slot.equippedItems.first
+        else { return nil }
+        return formatItemName(item.name, level: item.level)
     }
 
     // MARK: - Crypto Keyboard Level (Slot 3)

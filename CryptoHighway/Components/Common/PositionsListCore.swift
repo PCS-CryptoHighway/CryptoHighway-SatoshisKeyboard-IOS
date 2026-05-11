@@ -75,6 +75,12 @@ struct PositionsListCore: View {
             // items gerekiyor. CryptoMarketEquipSection açılmadan önce de
             // dolu olmalı diye defansif fetch (idempotent — ikinci çağrı
             // overwrite eder, kayıp yok).
+            // 2026-05-11 — Doğru kaynak `badgeSlots` (V3). cryptoEquippedItems
+            // ayrı bir endpoint; keyboard label artık badgeSlot(forSlot: 3)
+            // üzerinden hesaplanıyor.
+            if lfaVM.badgeSlots.isEmpty {
+                lfaVM.fetchAllBadgeSlots()
+            }
             if lfaVM.cryptoEquippedItems.isEmpty {
                 lfaVM.fetchCryptoEquippedItems()
             }
