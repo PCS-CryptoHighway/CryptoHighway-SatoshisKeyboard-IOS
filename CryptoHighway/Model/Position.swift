@@ -14,6 +14,10 @@ struct Position: Decodable, Identifiable {
     let symbol: String
     let side: String
     let leverage: Int?
+    /// 2026-05-11 — Keyboard snapshot at position-creation time. Cap'lenmemiş
+    /// gerçek internal level; UI tier/level'i bundan derive eder. Legacy
+    /// pozisyonlarda null → caller fallback "Nx Long/Short".
+    let keyboardLevel: Int?
     let fee: Int
     let entryPrice: String
     let sizeUsd: String

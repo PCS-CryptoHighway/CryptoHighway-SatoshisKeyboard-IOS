@@ -13,16 +13,20 @@ struct PositionsCard: View {
     var leverage: Int = 1
     var side: String = "Long"
     var sideColor: Color = .colorPrimary1
-    /// 2026-05-11 — Keyboard label artık `position.leverage` üzerinden derive
-    /// ediliyor (snapshot per position): level = leverage - 1, sonra
-    /// `formatItemName("Keyboard", level)`. Bu sayede her pozisyon kartı
-    /// kendi açıldığı andaki keyboard tier+level'ı yansıtır; user keyboard'u
-    /// değiştirirse eski pozisyonlar etkilenmez (TestFlight feedback
-    /// 2026-05-11). Eski `lfaVM.highestTierEquippedCryptoLabel` yaklaşımı
-    /// current equipped state'i dönüyordu → tüm pozisyonlar aynı göründü.
+    /// 2026-05-11 — Pozisyon açıldığı andaki keyboard internal level snapshot.
+    /// Backend (deployment.service.ts) cap'lenmemiş gerçek level'ı DB'ye
+    /// kaydediyor. UI tier/level'i bundan derive eder. Legacy pozisyonlarda
+    /// (schema migration öncesi açılmış) null → fallback `"<leverage>x <side>"`.
+    var keyboardLevel: Int? = nil
+    /// Snapshot varsa formatItemName ile tier+level üretir
+    /// ("Ancient +3 Keyboard"). Yoksa fallback düz leverage+side ("1014x Long").
+    /// Eski "level = leverage - 1" reverse-derive YASAK — cap'lenmiş eski
+    /// pozisyonlarda sahte tier (Paragon +989) üretiyordu.
     private var derivedKeyboardLabel: String {
-        let level = max(0, leverage - 1)
-        return formatItemName("Keyboard", level: level)
+        if let level = keyboardLevel {
+            return formatItemName("Keyboard", level: level)
+        }
+        return "\(leverage)x \(side)"
     }
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"

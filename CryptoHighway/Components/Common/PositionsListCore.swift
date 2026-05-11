@@ -31,9 +31,10 @@ struct PositionsListCore: View {
                     side: formatSide(position.side),
                     sideColor: isLongSide(position.side)
                         ? .colorPrimary1 : .colorError,
-                    // 2026-05-11 — keyboardLabel kaldırıldı, PositionsCard
-                    // artık leverage'dan kendi içinde derive ediyor (snapshot
-                    // per position, current equipped'ten bağımsız).
+                    // 2026-05-11 — Backend snapshot. Null ise legacy pozisyon
+                    // (migration öncesi açılmış); PositionsCard "Nx side"
+                    // fallback'ine düşer (sahte tier üretmez).
+                    keyboardLevel: position.keyboardLevel,
                     sizeUsd: position.sizeUsd,
                     marginUsd: position.marginUsd,
                     pnlUsd: position.pnlUsd,
