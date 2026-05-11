@@ -791,6 +791,29 @@ public final class RealTimeService: NSObject {
             case "positionsDirty":
                 positionsDirtyUpdates.send()
 
+            case "positionClosedDetail":
+                // 2026-05-11 — Backend liquidation/TPSL/manual close anlık
+                // detail event'i (PnL + symbol + closeReason). 5s throttle'lı
+                // positionsDirty'den bağımsız → PnLCelebrationOverlay instant
+                // tetiklenir (bilmemkac dolar realize animasyonu).
+                if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                   let payload = json["payload"] as? [String: Any] {
+                    let pnl = Double(payload["pnl"] as? String ?? "0") ?? 0
+                    let base = Double(payload["baseEnergy"] as? String ?? "1") ?? 1
+                    let pct = base > 0 ? (pnl / base * 100) : 0
+                    let payloadOut = PnLClosePayload(
+                        pnlUsd: pnl,
+                        pnlPercent: pct,
+                        symbol: (payload["symbol"] as? String) ?? "",
+                        side: (payload["side"] as? String) ?? "",
+                        closeReason: payload["closeReason"] as? String
+                    )
+                    NotificationCenter.default.post(
+                        name: .positionClosed,
+                        object: payloadOut
+                    )
+                }
+
             case "notificationReceived":
                 if let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
                    let payload = json["payload"] as? [String: Any] {
