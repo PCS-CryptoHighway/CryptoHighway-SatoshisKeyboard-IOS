@@ -37,10 +37,17 @@ struct LongShortSheet: View {
     }
 
     /// Leverage = klavye slot 3'teki equipped Keyboard item'ın level + 1.
-    /// Tek source-of-truth: CryptoMarket sayfası ile aynı kaynak. Klavye
-    /// takılı değilse 1x default. Display only — kullanıcı manipüle edemez.
-    private var leverageMultiplier: Int {
-        lfaVM.keyboardLeverage
+    /// Tek source-of-truth: CryptoMarket sayfası ile aynı kaynak. badgeSlots
+    /// cache'inden hesaplanan optional leverage. Cache boşsa nil → submit
+    /// payload göndermeyiz (animation 1x default'una düşmesin). Display
+    /// fallback 1 (display only — kullanıcı manipüle edemez).
+    ///
+    /// 2026-05-11 BUG FIX (TestFlight): Eski `Int` (default 1) cache boşken
+    /// 1 dönüyordu; user Ancient +X keyboard takılı olsa bile Attack→Reinforce
+    /// sırasında animation "1x" gösteriyordu. Optional + onAppear defensive
+    /// fetchAllBadgeSlots ile race kapatıldı.
+    private var leverageMultiplier: Int? {
+        lfaVM.cryptoKeyboardLevel.map { $0 + 1 }
     }
 
     private var backendSymbol: String {
@@ -153,19 +160,25 @@ struct LongShortSheet: View {
                 ) {
                     hapticFeedback()
                     userVM.refreshAfterAction()
-                    let payload = TradeExecutedPayload(
-                        isShort: isShort,
-                        leverage: leverageMultiplier
-                    )
+                    // RDL §lifecycle (2026-05-11) — Animation payload sadece
+                    // badgeSlots cache hazırsa post edilir. Cache yoksa skip:
+                    // pozisyon backend tarafında doğru leverage ile oluşur,
+                    // anim atlanır (1x default'una düşmek yerine sessiz).
+                    let snapshotLeverage = leverageMultiplier
                     usdAmountInput = "0"
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                         dismiss()
                     }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
-                        NotificationCenter.default.post(
-                            name: .tradeExecuted,
-                            object: payload
-                        )
+                    if let leverage = snapshotLeverage {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                            NotificationCenter.default.post(
+                                name: .tradeExecuted,
+                                object: TradeExecutedPayload(
+                                    isShort: isShort,
+                                    leverage: leverage
+                                )
+                            )
+                        }
                     }
                 }
             }
@@ -195,6 +208,14 @@ struct LongShortSheet: View {
         .onAppear {
             // 2026-05-04 — Leverage hesabı equipped items'a bağlı; sheet
             // ilk açıldığında refresh garanti et.
+            // 2026-05-11 — keyboardLeverage gerçek kaynağı `badgeSlots`
+            // (V3 endpoint), `cryptoEquippedItems` farklı bir endpoint. İkisi
+            // de defansif fetch'lenir; eskiden sadece cryptoEquippedItems
+            // çağrılıyordu → badgeSlots cache boştu → leverageMultiplier 1
+            // dönüyordu → Attack→Reinforce sırasında "1x" anim bug'ı.
+            if lfaVM.badgeSlots.isEmpty {
+                lfaVM.fetchAllBadgeSlots()
+            }
             if lfaVM.cryptoEquippedItems.isEmpty {
                 lfaVM.fetchCryptoEquippedItems()
             }
@@ -397,7 +418,7 @@ struct LongShortSheet: View {
                 Spacer()
                 // 2026-05-04 — Leverage equipped en yüksek level'lı klavyeden
                 // otomatik. User input yok (LFA equipment ekranında değişir).
-                Text("\(leverageMultiplier)x")
+                Text(leverageMultiplier.map { "\($0)x" } ?? "—")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }
