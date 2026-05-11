@@ -450,12 +450,20 @@ final class LFAViewModel: ObservableObject {
     /// üretiyor:
     ///   • Standard +0   → "Keyboard"
     ///   • Paragon  +5   → "Paragon +5 Keyboard"
-    ///   • Ancient  +9000 → "Ancient +8990 Keyboard"
+    ///   • Ancient  +3   → "Ancient +3 Keyboard"
     ///   • Primal Ancient → "Primal Ancient Keyboard"
-    /// Hiçbir item equipped değilse nil → caller fallback (örn. "Long").
+    /// Slot 3 (keyboard) equipped değilse nil → caller fallback (örn. "Long").
+    ///
+    /// 2026-05-11 BUG FIX: Eski mantık `.max(by: level)` ile TÜM crypto
+    /// slot'larındaki item'lar arasında en yüksek level olanın displayName'ini
+    /// dönüyordu. User slot 3'te "Ancient +3 Keyboard" takılı olsa bile, slot
+    /// 1 veya 2'de Primal Ancient bir item varsa onu seçip "Primal Ancient X"
+    /// gösteriyordu (TestFlight bug report). Doğru davranış: slot 3 keyboard
+    /// item'ını özellikle al (memory `glossary_lfa.md` slot 3 = keyboard
+    /// sözleşmesi).
     var highestTierEquippedCryptoLabel: String? {
         cryptoEquippedItems
-            .max(by: { ($0.level ?? 0) < ($1.level ?? 0) })?
+            .first { $0.equippedSlot == 3 }?
             .displayName
     }
 
