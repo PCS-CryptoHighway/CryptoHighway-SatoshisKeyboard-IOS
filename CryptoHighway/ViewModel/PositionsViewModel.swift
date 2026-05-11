@@ -48,6 +48,13 @@ final class PositionsViewModel: ObservableObject {
     private var seenOpenIds = Set<String>()
     private var seenClosedIds = Set<String>()
 
+    /// 2026-05-11 — Open positions ID snapshot (auto-close detection).
+    /// setPositions(OPEN) sırasında diff yapılır; bu set'ten kaybolan ID'ler
+    /// CLOSED listesinden eşleştirilip closeReason != USER ise
+    /// `.positionClosed` Notification post edilir (LIQUIDATION/TPSL feedback
+    /// bridge). USER closeReason'ları manual close akışı zaten post ediyor.
+    private var lastKnownOpenIds: Set<String> = []
+
     private var cancellables = Set<AnyCancellable>()
 
     // MARK: - Init
@@ -75,10 +82,14 @@ final class PositionsViewModel: ObservableObject {
     private func subscribeToPositionUpdates() {
         let service = RealTimeCenter.shared.service
 
+        // 2026-05-11 — WebSocket position cache invalidation tetikleyince
+        // OPEN + CLOSED paralel refresh: setPositions(OPEN) diff yapıp
+        // kaybolan ID'leri CLOSED listesinde eşleştirir (closeReason için).
         service.positionsReadyUpdates
             .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in
                 self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
+                self?.refreshPositions(targetStatus: "CLOSED", forceRefresh: true)
             }
             .store(in: &cancellables)
 
@@ -86,6 +97,7 @@ final class PositionsViewModel: ObservableObject {
             .throttle(for: .seconds(5), scheduler: DispatchQueue.main, latest: true)
             .sink { [weak self] in
                 self?.refreshPositions(targetStatus: "OPEN", forceRefresh: true)
+                self?.refreshPositions(targetStatus: "CLOSED", forceRefresh: true)
             }
             .store(in: &cancellables)
 
@@ -554,9 +566,49 @@ final class PositionsViewModel: ObservableObject {
 
     private func setPositions(_ positions: [Position], for status: String) {
         switch status {
-        case "OPEN": openPositions = positions
-        case "CLOSED": closedPositions = positions
+        case "OPEN":
+            // 2026-05-11 — Auto-close detection diff.
+            // Kaybolan ID'ler liquidation/TPSL ile kapanmış olabilir;
+            // manual close zaten `.positionClosed` post ediyor (USER reason).
+            // Burada sadece USER OLMAYAN closeReason'ları detect edip post.
+            let newIds = Set(positions.map { $0.id })
+            let removedIds = lastKnownOpenIds.subtracting(newIds)
+            lastKnownOpenIds = newIds
+            openPositions = positions
+            if !removedIds.isEmpty {
+                handleAutoClosedPositions(ids: removedIds)
+            }
+        case "CLOSED":
+            closedPositions = positions
         default: break
+        }
+    }
+
+    /// 2026-05-11 — Liquidation/TPSL event bridge.
+    /// CLOSED listesinde eşleşen pozisyonlar için `.positionClosed`
+    /// Notification post eder; USER manual close akışı kendi başına post
+    /// ettiği için bunlar atlanır (dedup). closedPositions cache geriden
+    /// gelirse sessiz skip (sonraki tick'te yakalar).
+    private func handleAutoClosedPositions(ids: Set<String>) {
+        for id in ids {
+            guard let pos = closedPositions.first(where: { $0.id == id }) else {
+                continue  // CLOSED cache henüz yetişmedi; sonraki refresh tick'inde yakalar
+            }
+            let reason = (pos.closeReason ?? "USER").uppercased()
+            // USER/MANUAL → manual close akışı zaten post etti, skip (çift overlay yok)
+            guard reason != "USER", reason != "MANUAL" else { continue }
+            let pnl = Double(pos.pnlUsd) ?? 0
+            let pct = pnlPercent(pnlUsd: pos.pnlUsd, marginUsd: pos.marginUsd)
+            NotificationCenter.default.post(
+                name: .positionClosed,
+                object: PnLClosePayload(
+                    pnlUsd: pnl,
+                    pnlPercent: pct,
+                    symbol: pos.symbol,
+                    side: pos.side,
+                    closeReason: reason
+                )
+            )
         }
     }
 
