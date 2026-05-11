@@ -77,8 +77,11 @@ struct OnegetsuOverlay: View {
                 // Plan §60 PASS 28 — Multi-touch surface (4 simultaneous fingers).
                 // Eski `.onTapGesture` SwiftUI single-touch'tu — 4 parmakla atan
                 // user'ın 3 tap'i kayıp oluyordu (boss phase score eksik). Şimdi:
-                //   tap → recordOmegatsuTap (Normal +1 APS)
+                //   tap → recordOmegatsuTap (Onegetsu +1 APS, +10 combo base ×
+                //         phase 10× × streak × omegatsu_master)
                 //   swipe → recordOmegatsuSwipe (Dash +3 APS)
+                // 2026-05-11 — Spec NOTE re-interpretation: tap → Onegetsu
+                // (eski Normal'a dönüştürme kaldırıldı). Combo katlanır.
                 // Cytus II / Phigros pattern'i — biological input adaleti garantili.
                 MultiTouchTapView(
                     maxTouches: 4,

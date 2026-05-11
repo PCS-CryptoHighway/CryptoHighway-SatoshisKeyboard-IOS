@@ -218,16 +218,23 @@ class LFAStore: ObservableObject {
         }
     }
 
-    /// Tap during Omegatsu overlay → Normal action (+1 APS, +10 combo phase'de).
-    /// Spec NOTE: phase'de sadece Normal/Dash atılabilir (Onegetsu yasak).
+    /// 2026-05-11 — Spec NOTE re-interpretation (user direktifi):
+    /// "Phase'de sadece Normal/Dash" kuralı LEADERBOARD/APS sayımı için
+    /// (biyolojik action adaleti). **Onegetsu phase'de atılabilir**; APS 1
+    /// sayılır (Normal gibi), ama combo Onegetsu base (10) × phase 10× ×
+    /// streak × omegatsu_master ile katlanır.
     ///
-    /// Plan §60 PASS 30 — Optimistic +10 combo (phase amplification yansıtır).
-    /// Server-authoritative state_update gelirse override eder; gelmezse user
-    /// gerçek tap sayısını görmeye devam eder (state_update reliability fail-safe).
-    /// Tap loss visual mitigation.
+    /// Tap during Omegatsu overlay → Onegetsu action (+1 APS, +10 combo base).
+    /// Backend phase multiplier (lfa.redis.ts) Onegetsu için uygular:
+    ///   10 (base) × 10 (phase) × streak × omegatsu_master
+    ///   = streak 18 ile 1800 combo per tap
+    ///
+    /// Eski davranış (Normal'a dönüştürme) kaldırıldı. Optimistic combo
+    /// güncellemesi backend hesabıyla uyumlu: base 10 (server multiplier
+    /// uygular sonradan).
     func recordOmegatsuTap() {
         rawCombo = "\(localCombo + 10)"
-        sendRaw(.normal)
+        sendRaw(.onegetsu)
         slashTrigger += 1
     }
 
