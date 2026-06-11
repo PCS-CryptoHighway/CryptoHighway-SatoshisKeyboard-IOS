@@ -39,6 +39,14 @@ struct CreateUsername: View {
                     if username != filtered {
                         username = filtered
                     }
+                    // 2026-06-12 — User yeni karakter yazdığında eski check
+                    // feedback'ini (Available yeşil / Taken kırmızı) reset et;
+                    // yoksa "decided" taken çıkınca "decided2" yazmasına rağmen
+                    // kırmızı bant durur, kafa karıştırır.
+                    if authVM.isUsernameAvailable != nil || authVM.isCheckUsernameError != nil {
+                        authVM.isUsernameAvailable = nil
+                        authVM.isCheckUsernameError = nil
+                    }
                 }
                 .padding(.top, normalizeHeight(32))
 

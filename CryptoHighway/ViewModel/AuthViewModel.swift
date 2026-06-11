@@ -76,7 +76,15 @@ final class AuthViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] resp in
                 guard let self else { return }
-                self.isUsernameAvailable = !resp.data.exists
+                // 2026-06-12 — Username taken durumunda UI'a kırmızı feedback
+                // göstermek için error string set edilir. Önceden sadece available
+                // case'inde Available banner görünüyordu, taken'da hiçbir feedback
+                // yoktu → user "neden ilerlemiyorum" karanlıkta kalıyordu.
+                let available = !resp.data.exists
+                self.isUsernameAvailable = available
+                if !available {
+                    self.isCheckUsernameError = "Username already taken"
+                }
                 onSuccess?()
             }
             .store(in: &cancellables)
