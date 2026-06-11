@@ -196,70 +196,54 @@ struct LFAPlayView: View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
 
-            // 2026-05-04 — StarfieldBackdrop kaldırıldı. 420pt deep-space
-            // LinearGradient (#020617→#0A1128→#020617) bg'si LASER FOCUS
-            // AGAIN sub-header'ın altında "fazladan plate" hissi veriyordu.
-            // Sayfa tek tonlu `colorTabBar` zemin üzerinde gameplay yürür.
-            // (LFAGame'de de aynı temizleme uygulanmıştı.)
+            // 2026-06-11 — Tap zone full-screen. Multi-touch tap+swipe ekranın
+            // tamamına yayılır; üzerine binen Button'lar (HeaderView, action
+            // buttons) ZStack ordering + UIKit responder chain'i sebebiyle
+            // kendi hit-region'larını korur. Kart görseli (gameArea) ve score
+            // bubble `.allowsHitTesting(false)` — tap'i yutmasınlar. Yeni
+            // gesture EKLENMEDİ; mevcut MultiTouchTapView'in frame'i büyüdü.
+            MultiTouchTapView(
+                maxTouches: 4,
+                swipeThresholdPt: 30,
+                onTap: {
+                    lfaStore.sendNormal()
+                    haptic.impactOccurred()
+                    triggerPump()
+                    recordTap()
+                },
+                onSwipe: {
+                    lfaStore.sendDash()
+                    heavyHaptic.impactOccurred()
+                    triggerPump()
+                    recordTap()
+                }
+            )
+            .ignoresSafeArea()
 
             VStack(spacing: 0) {
-                // Top-Navigator (multi-touch HARIÇ — header tıklamaları kendi davranışı)
+                // Top-Navigator (Button hit-region'ları default true; tap zone'a düşmez)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                // 2026-05-04 — Sticky LFA mode select header. LFA-ilişkili 6
-                // sayfada (Core/Hub/Laser/Equipment/Rank/Information) aynı
-                // konum, sticky, Pro/Terminal pair-card pattern.
+                // Sticky LFA mode select header.
                 LFAModeStickyHeader(currentMode: .core)
 
-                // 2026-05-04 — Tıklama alanı (multi-touch tap + sub-header +
-                // gameArea) Terminal/Pro pair-card altı kart pattern'iyle
-                // sarmalandı: 12pt full corner + .colorBlack.opacity(0.2) bg
-                // + padding. Action buttons kart DIŞINDA (alt taraf, kendi
-                // padding'iyle). Kart pair'in 4pt altında — Terminal stack
-                // pattern'iyle birebir.
-                ZStack {
-                    MultiTouchTapView(
-                        maxTouches: 4,
-                        swipeThresholdPt: 30,
-                        onTap: {
-                            lfaStore.sendNormal()
-                            haptic.impactOccurred()
-                            triggerPump()
-                            recordTap()
-                        },
-                        onSwipe: {
-                            lfaStore.sendDash()
-                            heavyHaptic.impactOccurred()
-                            triggerPump()
-                            recordTap()
-                        }
-                    )
+                // Kart görseli — chamber bg + combo display. Hit-test off;
+                // boş alanlar altındaki MultiTouchTapView'e tap'i geçirir.
+                gameArea
+                    .allowsHitTesting(false)
+                    .aspectRatio(1, contentMode: .fit)
+                    .background(focusChamberBg)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(4))
 
-                    // 2026-05-04 — Sub-header 3 ikon (leaf / info / gear)
-                    // kaldırıldı. Kart sadece tap area + combo display içerir.
-                    // (harvest, tutorial, settings action'ları başka yerden
-                    // erişilebilir kalır — sheet binding'ler hâlâ mevcut.)
-                    gameArea
-                        .allowsHitTesting(false) // text/score tap'i bloklamasın
-                }
-                // 2026-05-04 — Kart fixed kare (1:1 aspect ratio). Width
-                // parent'tan gelir (ekran − 32pt horizontal padding); height
-                // width'e eşitlenir → her ekranda kare. Combo / pulse / sheet
-                // relayout cascade kart boyutunu değiştiremez.
-                .aspectRatio(1, contentMode: .fit)
-                .background(focusChamberBg)
-                .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeHeight(4))
-
-                // 2026-05-04 — Score balonu kart dışında, kartın hemen altında.
+                // Score balonu — kart altında, hit-test off.
                 scoreBubble
+                    .allowsHitTesting(false)
                     .padding(.top, normalizeHeight(8))
 
-                // Spacer kart+score ↔ actionButtons arasını doldurur — her iki
-                // uçtaki elementler yerinden oynamaz.
                 Spacer(minLength: 0)
 
-                // Action buttons — kart dışında, alt kısımda.
+                // Action buttons — kart dışında, alt kısımda. Button hit-region korunur.
                 actionButtons
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
@@ -272,6 +256,11 @@ struct LFAPlayView: View {
 
             // Omegatsu result overlay + ItemDropPopup global — LFAOmegatsuResultHost MainTabView'da
         }
+        // 2026-06-11 — Parent MainTabView'in yatay tab swipe gesture'ını kapat.
+        // Tap zone full-screen olduğu için yanlışlıkla yatay swipe → tab değişimi
+        // oyuncuyu yoldan çıkartıyordu. PreferenceKey upward flow → MainTabView
+        // root onPreferenceChange ile guard ekledi.
+        .preference(key: DisableTabSwipeKey.self, value: true)
         // Custom HeaderView üstte kendi chrome'unu çiziyor — system nav bar gizlenir.
         // Bu olmazsa push'lanan LFAPlayView'ın üstünde NavigationStack'in default back chevron'u
         // + transparent toolbar kalıyor ve StreakHubView'a dönünce "black screen with chevron"

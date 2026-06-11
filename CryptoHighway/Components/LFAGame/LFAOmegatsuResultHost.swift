@@ -95,10 +95,18 @@ struct LFAOmegatsuResultHost: View {
             // Opacity-bound (showOmegatsuResult ? 0.45 : 0) — body'deki
             // withAnimation(.spring) entry + withAnimation(.easeOut) dismiss
             // ikisinde de yumuşak fade.
+            // 2026-06-11 — Tap-to-dismiss (Blade & Soul animation cancel).
+            // Backdrop modal görünürken hit-test alır; tap'le animation kesilir,
+            // modal kapanır, drop popup (varsa) auto-dismiss yolunda olduğu
+            // gibi sıraya girer. Modal kapalıyken hit-test off → tap zone
+            // invariant'ı korunur.
             Color.black
                 .opacity(showOmegatsuResult ? 0.45 : 0)
                 .ignoresSafeArea()
-                .allowsHitTesting(false)
+                .allowsHitTesting(showOmegatsuResult)
+                .onTapGesture {
+                    if let r = lfaStore.omegatsuResult { completeDismiss(with: r) }
+                }
 
             // Plan §41 — full-screen tier flash overlay. Sadece
             // Primal/Ancient için tetiklenir (tierFlashOpacity > 0).
@@ -131,6 +139,7 @@ struct LFAOmegatsuResultHost: View {
                         .scale(scale: 0.94)
                         .combined(with: .opacity)
                     )
+                    .onTapGesture { completeDismiss(with: result) }
             }
 
             if showItemDrop, let drop = dropItem {
@@ -239,39 +248,42 @@ struct LFAOmegatsuResultHost: View {
             signalVM.fetchSignalProgress()
 
             DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) {
-                withAnimation(.easeOut(duration: 0.22)) {
-                    showOmegatsuResult = false
-                }
-                // RDL — modal dismiss'te hairline state'i sıfırla; halo
-                // zaten 0.35s sonra fade etmiş durumda. Sonraki chain temiz
-                // başlangıçtan animate olur.
-                hairlineWidth = 0
-                haloOpacity = 0
-                lfaStore.omegatsuResult = nil
-                // Drop'un terminal'de Owned olarak görünmesi + GOLD karşılığı
-                // satılabilmesi için inventory + pair cache'i tazele.
-                // refreshAfterAction wallet + userItems + global notification
-                // yapıyor; marketplaceVM.getPairs sunucu tarafında drop için
-                // yeni auto-create edilen TradePair'i çekiyor.
-                userVM.refreshAfterAction()
-                signalVM.fetchSignalProgress()
-                marketplaceVM.getPairs()
+                completeDismiss(with: result)
+            }
+        }
+    }
 
-                if let drop = result.drop {
-                    let tier = TierDisplayInfo.from(internalLevel: drop.level).tier
-                    self.dropItem = drop
-                    self.dropTier = tier
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
-                        SFXManager.shared.play(.combo, haptic: .selectionChange)
-                        withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
-                            self.showItemDrop = true
-                        }
-                    }
+    // MARK: - Tap-to-dismiss (Blade & Soul animation cancel)
+    //
+    // 2026-06-11 — Auto-dismiss (asyncAfter +3.2s) ve manuel tap aynı
+    // helper'ı çağırır. `showOmegatsuResult` guard'ı geç-fire asyncAfter'ın
+    // ikinci kez state mutate etmesini engeller (ghost double-present).
+    // Animation lifecycle: hairlineWidth + haloOpacity reset zorunlu —
+    // sonraki chain temiz başlangıçtan animate olur.
+    private func completeDismiss(with result: LFAOmegatsuResult) {
+        guard showOmegatsuResult else { return }
+        SFXManager.shared.play(.dismiss, haptic: .light)
+        withAnimation(.easeOut(duration: 0.22)) {
+            showOmegatsuResult = false
+        }
+        hairlineWidth = 0
+        haloOpacity = 0
+        lfaStore.omegatsuResult = nil
+        // Drop'un terminal'de Owned olarak görünmesi + GOLD karşılığı
+        // satılabilmesi için inventory + pair cache'i tazele.
+        userVM.refreshAfterAction()
+        signalVM.fetchSignalProgress()
+        marketplaceVM.getPairs()
+
+        if let drop = result.drop {
+            let tier = TierDisplayInfo.from(internalLevel: drop.level).tier
+            self.dropItem = drop
+            self.dropTier = tier
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                SFXManager.shared.play(.combo, haptic: .selectionChange)
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
+                    self.showItemDrop = true
                 }
-                // Plan §42 — Try Again katmanı Chain Complete pop-up'ının
-                // İÇİNE entegre, ayrı overlay yok. Counter + message
-                // rotation pop-up presentation onChange'ında advance ediyor
-                // (yukarı, present başlatma sırasında).
             }
         }
     }
@@ -531,12 +543,9 @@ struct LFAOmegatsuResultHost: View {
                 .shadow(color: .black.opacity(0.5), radius: 20, y: 4)
         )
         .padding(.horizontal, normalizeWidth(28))
-        // User: "tıklama alanına erişim asla kapanmamalı". Modal 320pt
-        // ekran ortasında 3.2s görünür; bu süre içinde altındaki LFA
-        // tap zone'a tap'ler kart tarafından yutuluyordu. Tüm modal
-        // pass-through; auto-dismiss zaten var, manuel dismiss kaybı
-        // kabul (tap erişimi > manuel dismiss).
-        .allowsHitTesting(false)
+        // 2026-06-11 — Önceki "pass-through" kararı revize. Modal artık tap'i
+        // alır, completeDismiss() tetiklenir. Sonraki tap'ler normal şekilde
+        // altındaki LFA tap zone'a düşer (Blade & Soul animation cancel).
     }
 
     // MARK: - Plan §58 — Try Again Band (sadeleştirilmiş, pixel-art space-age)

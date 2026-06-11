@@ -35,21 +35,29 @@ struct ItemDropPopup: View {
     @State private var topStripScaleX: CGFloat = 0
     @State private var cornerGemOpacity: Double = 0
 
+    // 2026-06-11 — Tap-to-dismiss guard. Auto-dismiss asyncAfter + manuel
+    // tap iki path; ikisi de dismissNow()'ı çağırınca state ikinci kez
+    // mutate edilirse jitter + double onDismiss fire olur. Tek seferlik.
+    @State private var didDismiss: Bool = false
+
     var body: some View {
         ZStack {
-            // Backdrop — dim only for non-basic. Tap-to-dismiss KALDIRILDI
-            // (user: "tıklama alanına erişim asla kapanmamalı"). Drop window
-            // 2.8-5.5s; backdrop tap'leri yutuyordu → user yeni chain
-            // başlatamıyordu. Görsel dim korundu, auto-dismiss zaten var.
+            // 2026-06-11 — Backdrop tap-to-dismiss (Blade & Soul). Önceki
+            // "pass-through" kararı revize: drop popup'a tap → animation
+            // cancel + dismiss. Tıklanmazsa kendi tier-based auto-dismiss
+            // süresince kalır (2.2-5.5s). Basic toast backdrop kullanmaz.
             if dropType != .basic {
                 Color.black.opacity(overlayOpacity)
                     .ignoresSafeArea()
-                    .allowsHitTesting(false)
+                    .contentShape(Rectangle())
+                    .onTapGesture { dismissNow() }
             }
 
             switch dropType {
             case .basic:
                 basicToast
+                    .contentShape(Rectangle())
+                    .onTapGesture { dismissNow() }
             case .normal:
                 refinedCard(
                     accent: Color.brandMuted,
@@ -57,6 +65,8 @@ struct ItemDropPopup: View {
                     glowStrength: 0,
                     particleCount: 0
                 )
+                .contentShape(Rectangle())
+                .onTapGesture { dismissNow() }
             case .paragon:
                 // 2026-05-10 RDL — glow 0.18 → 0.14, particle 12 → 6.
                 // Audit faz 1.5: GPU bütçe + Maximinimalist sade.
@@ -66,6 +76,8 @@ struct ItemDropPopup: View {
                     glowStrength: 0.14,
                     particleCount: 6
                 )
+                .contentShape(Rectangle())
+                .onTapGesture { dismissNow() }
             case .ancient:
                 // 2026-05-10 RDL — glow 0.28 → 0.20, particle 20 → 8.
                 refinedCard(
@@ -74,6 +86,8 @@ struct ItemDropPopup: View {
                     glowStrength: 0.20,
                     particleCount: 8
                 )
+                .contentShape(Rectangle())
+                .onTapGesture { dismissNow() }
             case .primalAncient:
                 // 2026-05-10 RDL — glow 0.42 → 0.30, particle 30 → 12.
                 // Note: ForgeParticles `min(N, 8)` clamp ediyor (line 155),
@@ -85,6 +99,8 @@ struct ItemDropPopup: View {
                     particleCount: 12,
                     isPrimal: true
                 )
+                .contentShape(Rectangle())
+                .onTapGesture { dismissNow() }
             }
         }
         .onAppear { startAnimation() }
@@ -359,6 +375,8 @@ struct ItemDropPopup: View {
     }
 
     private func dismissNow() {
+        guard !didDismiss else { return }
+        didDismiss = true
         SFXManager.shared.haptic(.light)
         withAnimation(.easeOut(duration: 0.25)) {
             overlayOpacity = 0

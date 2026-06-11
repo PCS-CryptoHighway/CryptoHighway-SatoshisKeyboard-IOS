@@ -39,10 +39,15 @@ struct DropMultiplierLockedOverlayHost: View {
                     .transition(.move(edge: .top))
                     .padding(.top, normalizeHeight(72))
                     .padding(.horizontal, normalizeWidth(16))
+                    // 2026-06-11 — Tap-to-dismiss (Blade & Soul). Banner alanına
+                    // tap → animation cancel + dismiss. Banner DIŞI tap'ler ZStack
+                    // boş alanından doğal olarak altındaki LFA tap zone'a düşer
+                    // (Color background yok, allowsHitTesting kaldırıldı).
+                    .contentShape(Rectangle())
+                    .onTapGesture { dismissBanner() }
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .allowsHitTesting(false)
         .onChange(of: lfaStore.lastP1xEarned) { _, earned in
             guard earned != "0" else { return }
             let combo = Double(earned) ?? 0
@@ -119,6 +124,28 @@ struct DropMultiplierLockedOverlayHost: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 snapshot = nil
             }
+        }
+    }
+
+    // MARK: - Tap-to-dismiss (Blade & Soul animation cancel)
+    //
+    // 2026-06-11 — Manuel dismiss snapshot'ı nil'ler; mevcut 6.8s fallback
+    // (line 106) identity guard ile `snapshot == snapId` check yapıyor →
+    // fallback no-op olur. 6.0s linear fade animation withAnimation easeOut
+    // ile üzerine yazılır (SwiftUI yeni transaction önceki linear'ı iptal
+    // eder). Frame-mog state'leri (strokeTrim, topStripScaleX, comboDisplay)
+    // sonraki banner için sıfırlanır.
+    private func dismissBanner() {
+        guard snapshot != nil else { return }
+        SFXManager.shared.play(.dismiss, haptic: .light)
+        withAnimation(.easeOut(duration: 0.25)) {
+            bannerOpacity = 0.0
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
+            snapshot = nil
+            strokeTrim = 0
+            topStripScaleX = 0
+            comboDisplay = 1
         }
     }
 

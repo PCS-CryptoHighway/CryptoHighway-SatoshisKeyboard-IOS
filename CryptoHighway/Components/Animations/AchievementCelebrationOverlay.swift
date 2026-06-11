@@ -136,13 +136,14 @@ private struct AchievementCelebrationOverlay: View {
 
     var body: some View {
         ZStack {
-            // Dim the world behind — tap pass-through. LFACore tap zone
-            // erişimi achievement'la kapanmaz: dim'e basılan tap LFA
-            // butonuna düşer, modal auto-dismiss ile kapanır. Manuel
-            // dismiss için aşağıdaki badge alanı tap-to-dismiss tutuyor.
+            // 2026-06-11 — Backdrop tap-to-dismiss (Blade & Soul). Önceki
+            // allowsHitTesting(false) overlay subtree'sini tamamen pass-through
+            // yapıyordu → CONTINUE butonu da basılamıyordu. Şimdi backdrop +
+            // badge alanı + CONTINUE button hep tap-to-dismiss yolu.
             Color.black.opacity(0.55)
                 .ignoresSafeArea()
-                .allowsHitTesting(false)
+                .contentShape(Rectangle())
+                .onTapGesture { onDismiss() }
 
             VStack(spacing: normalizeHeight(20)) {
                 // Badge with orbital rings + radial glow
@@ -254,8 +255,12 @@ private struct AchievementCelebrationOverlay: View {
                     .padding(.top, normalizeHeight(8))
                     .opacity(showText ? 1 : 0)
             }
+            // VStack badge/text alanına tap-to-dismiss. CONTINUE button bounds
+            // içinde Button hit-test'i kazanır (SwiftUI gesture priority),
+            // dışında VStack onTapGesture yakalar. İki yol da onDismiss().
+            .contentShape(Rectangle())
+            .onTapGesture { onDismiss() }
         }
-        .allowsHitTesting(false)
         .onAppear {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
                 glowScale = 1.2

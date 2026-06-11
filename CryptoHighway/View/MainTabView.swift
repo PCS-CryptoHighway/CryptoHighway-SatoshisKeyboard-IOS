@@ -90,6 +90,11 @@ struct MainTabView: View {
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
 
+    // Child view'ler (LFAPlayView gibi) `.preference(DisableTabSwipeKey, true)`
+    // ile yatay tab swipe'ını kapatır. Tap-frequency hot path'inde yanlışlıkla
+    // tab değiştirilmesini engeller.
+    @State private var disableTabSwipe: Bool = false
+
     // CryptoMarket (Pro) tab visibility flag.
     /// Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİVASYON. User direktifi:
     /// "aktiflestir". LongShortSheet `createOrder` request body'si
@@ -316,6 +321,11 @@ struct MainTabView: View {
             .gesture(
                 DragGesture(minimumDistance: 50, coordinateSpace: .global)
                     .onEnded { value in
+                        // 2026-06-11 — LFAPlayView gibi tap-frequency sayfaları
+                        // `.preference(DisableTabSwipeKey, true)` ile bu gesture'ı
+                        // kapatır. Tap zone üstünde yanlışlıkla yatay swipe → tab
+                        // değişimi engellenir.
+                        guard !disableTabSwipe else { return }
                         let horizontal = value.translation.width
                         guard abs(horizontal) > abs(value.translation.height) else { return }
 
@@ -540,6 +550,7 @@ struct MainTabView: View {
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
+        .onPreferenceChange(DisableTabSwipeKey.self) { disableTabSwipe = $0 }
         .onChange(of: router.selectedBottomTab) { _, newTab in
             if selectedTab != newTab {
                 selectedTab = newTab
@@ -697,6 +708,21 @@ extension EnvironmentValues {
     var openSidebar: () -> Void {
         get { self[OpenSidebarKey.self] }
         set { self[OpenSidebarKey.self] = newValue }
+    }
+}
+
+// MARK: - Disable Tab Swipe Preference Key
+//
+// 2026-06-11 — Child→parent flag. LFAPlayView (ve diğer tap-frequency
+// sayfaları) `.preference(key: DisableTabSwipeKey.self, value: true)` set
+// edince MainTabView root onPreferenceChange ile flag'i okur, DragGesture
+// .onEnded'de erken return yapar. SwiftUI-native (PreferenceKey upward flow),
+// zero global mutate. TabView pasif sayfayı render etmediği için sayfa
+// kapanınca defaultValue (false) doğal olarak baskın olur, cleanup gerekmez.
+struct DisableTabSwipeKey: PreferenceKey {
+    static var defaultValue: Bool = false
+    static func reduce(value: inout Bool, nextValue: () -> Bool) {
+        value = value || nextValue()
     }
 }
 
