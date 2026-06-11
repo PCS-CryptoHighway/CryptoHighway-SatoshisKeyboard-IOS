@@ -125,12 +125,18 @@ final class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func signUp(email: String, password: String, onSuccess: @escaping () -> Void) {
+    func signUp(
+        email: String,
+        password: String,
+        onSuccess: @escaping () -> Void,
+        onError: ((String) -> Void)? = nil
+    ) {
         self.email = email
         self.password = password
         guard isFormValid else {
-            self.errorMessage =
-                "Please enter a valid email and at least 6-char password."
+            let msg = "Please enter a valid email and at least 6-char password."
+            self.errorMessage = msg
+            onError?(msg)
             return
         }
         isLoading = true
@@ -145,7 +151,15 @@ final class AuthViewModel: ObservableObject {
                 guard let self = self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
-                    self.errorMessage = self.mapFirebaseError(err)
+                    // 2026-06-12 — Firebase signUp fail (email-already-in-use
+                    // dahil) View'ın alert binding'ine ulaşmıyordu; sadece
+                    // authVM.errorMessage doluyor, kullanıcı sessizce takılıyor
+                    // ("neden ilerlemiyorum"). onError callback ile View'ın
+                    // kendi @State errorMessage'ı set edilir → alert görünür.
+                    let msg = self.mapFirebaseError(err)
+                    self.errorMessage = msg
+                    SessionManager.shared.refresh()
+                    onError?(msg)
                 }
             } receiveValue: { [weak self] user in
                 guard self != nil else { return }

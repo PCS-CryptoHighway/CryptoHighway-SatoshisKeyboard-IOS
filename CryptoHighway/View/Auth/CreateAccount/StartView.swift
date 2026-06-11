@@ -113,25 +113,32 @@ struct StartView: View {
                     } else {
                         authVM.signUp(
                             email: router.createEmail,
-                            password: router.password
-                        ) {
-                            authVM.createAuthUser(
-                                platform: "IOS",
-                                avatarUrl: router.selectedAvatarUrl,
-                                username: router.createUsername,
-                                name: router.createName,
-                                birthDate: router.birthDate
-                            ) {
-                                let email = router.createEmail.lowercased()
-                                SessionManager.shared.markEmailAsVerified(
-                                    email: email
-                                )
-                                SessionManager.shared.completeSignupFlow()
-                                requestNotificationPermissionThenRegisterDevice()
-                            } onError: { msg in
+                            password: router.password,
+                            onSuccess: {
+                                authVM.createAuthUser(
+                                    platform: "IOS",
+                                    avatarUrl: router.selectedAvatarUrl,
+                                    username: router.createUsername,
+                                    name: router.createName,
+                                    birthDate: router.birthDate
+                                ) {
+                                    let email = router.createEmail.lowercased()
+                                    SessionManager.shared.markEmailAsVerified(
+                                        email: email
+                                    )
+                                    SessionManager.shared.completeSignupFlow()
+                                    requestNotificationPermissionThenRegisterDevice()
+                                } onError: { msg in
+                                    self.errorMessage = msg
+                                }
+                            },
+                            onError: { msg in
+                                // 2026-06-12 — Firebase signUp fail (email zaten
+                                // kayıtlı vb.) View'a açıkça raporlanır → alert
+                                // tetiklenir, kullanıcı sebebini anlar.
                                 self.errorMessage = msg
                             }
-                        }
+                        )
                     }
                 }
                 .padding(.top, normalizeHeight(40))
