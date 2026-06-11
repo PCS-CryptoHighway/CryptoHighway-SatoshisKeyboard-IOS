@@ -17,10 +17,13 @@ class AppleSignInDelegate: NSObject, ASAuthorizationControllerDelegate, ASAuthor
     }
     
     func presentationAnchor(for controller: ASAuthorizationController) -> ASPresentationAnchor {
-        guard let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
-              let window = windowScene.windows.first else {
-            fatalError("No window found")
+        // 2026-06-11 — fatalError kaldırıldı (App Review reject riski). Multi-window
+        // iPad edge case'inde de güvenli fallback: yeni boş window döner; Apple Sign-In
+        // delegate'i continuation üzerinden cancel yolu zaten var.
+        if let windowScene = UIApplication.shared.connectedScenes.first as? UIWindowScene,
+           let window = windowScene.windows.first {
+            return window
         }
-        return window
+        return ASPresentationAnchor()
     }
 }

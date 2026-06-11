@@ -54,11 +54,15 @@ final class OrderViewModel: ObservableObject {
         createError = nil
         isLoadingCreate = true
 
+        #if DEBUG
         print("🟡 getTokenAsync starting...")
+        #endif
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
+                #if DEBUG
                 print("🟢 Token received, calling OrderService.createOrder...")
+                #endif
                 return OrderService.shared.createOrder(
                     symbol: symbol,
                     side: side,
@@ -75,16 +79,22 @@ final class OrderViewModel: ObservableObject {
                 guard let self else { return }
                 self.isLoadingCreate = false
                 if case .failure(let apiErr) = completion {
+                    #if DEBUG
                     print("🔴 createOrder FAILED: \(apiErr)")
+                    #endif
                     let appError = ErrorMapper.toAppError(apiErr)
                     self.createError = appError
                 } else {
+                    #if DEBUG
                     print("🟢 createOrder SUCCESS")
+                    #endif
                     self.repository.invalidateOnMutation()
                     onSuccess?()
                 }
-            } receiveValue: { response in
+            } receiveValue: { _ in
+                #if DEBUG
                 print("🟢 createOrder response received")
+                #endif
             }
             .store(in: &cancellables)
     }

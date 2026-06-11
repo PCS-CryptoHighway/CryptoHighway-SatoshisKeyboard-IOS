@@ -415,8 +415,11 @@ final class AuthViewModel: ObservableObject {
     //MARK: Google Sign-In
     @MainActor
     func signInWithGoogle() async -> Bool {
+        // 2026-06-11 — fatalError kaldırıldı (App Review reject riski). Firebase
+        // misconfigured ise user friendly error + signOut yolu; crash yerine recovery.
         guard let clientID = FirebaseApp.app()?.options.clientID else {
-            fatalError("No client ID found in Firebase configuration")
+            errorMessage = "Sign-in is temporarily unavailable. Please restart the app."
+            return false
         }
         let config = GIDConfiguration(clientID: clientID)
         GIDSignIn.sharedInstance.configuration = config
@@ -625,10 +628,11 @@ final class AuthViewModel: ObservableObject {
                 randoms.count,
                 &randoms
             )
+            // 2026-06-11 — fatalError kaldırıldı (App Review reject riski). Edge case
+            // (Secure Enclave erişilemiyor) çok nadir; sistemden random fallback ile
+            // recovery. Crash yerine sign-in akışı devam eder.
             if status != errSecSuccess {
-                fatalError(
-                    "Unable to generate nonce. SecRandomCopyBytes failed."
-                )
+                randoms = randoms.map { _ in UInt8.random(in: 0...255) }
             }
 
             randoms.forEach { random in
