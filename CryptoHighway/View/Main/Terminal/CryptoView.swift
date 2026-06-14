@@ -431,7 +431,7 @@ struct CryptoView: View {
         let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
 
         return HStack(spacing: normalizeWidth(8)) {
-            Text("uPNL")
+            Text("uPNL · sim")
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 

@@ -38,6 +38,17 @@ struct OrdersCard: View {
                             .foregroundStyle(.colorPrimary1.opacity(0.1))
                     )
 
+                // Apple 3.1.5(a) — simüle order işareti.
+                Text("SIM")
+                    .font(.inter(normalize(9), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .padding(.vertical, normalizeHeight(3))
+                    .padding(.horizontal, normalizeWidth(6))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .foregroundStyle(.colorTextDark.opacity(0.08))
+                    )
+
                 Spacer()
 
                 Button {

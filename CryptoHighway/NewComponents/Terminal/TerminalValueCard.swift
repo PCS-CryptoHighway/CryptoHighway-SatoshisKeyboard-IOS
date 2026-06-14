@@ -57,6 +57,12 @@ struct TerminalValueCard: View {
                         .redacted(reason: isLoading ? .placeholder : [])
                         .shimmering(active: isLoading)
                 }
+
+                // Apple 3.1.5(a) — simüle değer işareti.
+                Text("SIMULATED")
+                    .font(.inter(8, weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .padding(.top, normalizeHeight(2))
             }
             .padding(.vertical, normalizeHeight(40))
         }
