@@ -155,6 +155,11 @@ final class CaravanTopupsViewModel: ObservableObject {
                         self?.isPurchasing = false  // İşlem bitti
                         switch completion {
                         case .finished:
+                            // Backend doğruladı → transaction'ı HEMEN finish et.
+                            // Eskiden finish çağrılmıyordu; consumable next-launch'a
+                            // kadar unfinished kalıp StoreKit re-prompt'una yol açıyordu.
+                            // PurchaseScreen ile aynı atomik kural (finish = backend ACK sonrası).
+                            Task { await IAPManager.shared.finishTransaction(transaction) }
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             onSuccess?()
                         case .failure(let error):
