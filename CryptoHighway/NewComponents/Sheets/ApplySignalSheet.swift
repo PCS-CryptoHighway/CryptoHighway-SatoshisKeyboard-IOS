@@ -100,6 +100,14 @@ struct ApplySignalSheet: View {
 
             Spacer()
 
+            // Apple 3.1.5(a) — simüle ticaret işareti (signal execute pozisyon açar).
+            Text("Simulated positions — virtual currency, no real money or exchange.")
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.bottom, normalizeHeight(8))
+
             // Action buttons
             VStack(spacing: normalizeHeight(10)) {
                 if signalVM.isExecuteLoading {

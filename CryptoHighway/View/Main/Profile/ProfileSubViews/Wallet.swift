@@ -608,7 +608,7 @@ struct Wallet: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates.")
+            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates. Simulated — virtual currency, no real money.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

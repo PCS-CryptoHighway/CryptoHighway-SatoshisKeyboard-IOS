@@ -126,7 +126,7 @@ struct TerminalCashCardInfo: View {
                             .foregroundStyle(.white.opacity(0.3))
                     } else {
                         Text(
-                            "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset)"
+                            "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset) · sim"
                         )
                         .font(.inter(12, weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
