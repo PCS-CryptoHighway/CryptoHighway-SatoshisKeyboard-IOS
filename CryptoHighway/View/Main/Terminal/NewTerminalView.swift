@@ -99,6 +99,14 @@ struct NewTerminalView: View {
                             .id("storeSection")
                             .padding(.top, normalizeHeight(16))
 
+                            // Apple 3.1.5(a) — sanal pazar işareti (Terminal yüzeyi).
+                            Text("Virtual in-game marketplace — all balances are simulated, no real money.")
+                                .font(.inter(normalize(10), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, normalizeWidth(24))
+                                .padding(.top, normalizeHeight(16))
+
                             // Garantili scroll alanı — marketplace boşsa
                             // bile scroll'un çalıştığından emin ol.
                             Color.clear.frame(height: 600)

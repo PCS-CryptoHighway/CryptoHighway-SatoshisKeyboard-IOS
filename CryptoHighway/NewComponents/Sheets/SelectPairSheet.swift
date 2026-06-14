@@ -95,12 +95,6 @@ struct SelectPairSheet: View {
                                     Text("No items found.")
                                         .font(.inter(14, weight: .semibold))
                                         .foregroundStyle(.colorTextDark)
-                                    Text("Debug: User Items = \(userVM.userItems.count)")
-                                        .font(.inter(12, weight: .regular))
-                                        .foregroundStyle(.gray)
-                                    Text("Debug: Market Pairs = \(marketPlaceVM.pairs.count)")
-                                        .font(.inter(12, weight: .regular))
-                                        .foregroundStyle(.gray)
                                 }
                                 .padding(.top, 40)
                             } else {

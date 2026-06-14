@@ -200,6 +200,13 @@ struct LongShortSheet: View {
             )
             .padding(.top, normalizeHeight(16))
 
+            // Apple 3.1.5(a) — simüle ticaret işareti (order-entry yüzeyi).
+            Text("Simulated trade — virtual currency, no real money or exchange.")
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .multilineTextAlignment(.center)
+                .padding(.top, normalizeHeight(10))
+
             Spacer()
         }
         .padding(.horizontal, normalizeWidth(16))

@@ -21,11 +21,24 @@ struct CoinValue: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(formatPrice(price))
-                    .font(.inter(normalize(30), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
-                    .animation(.easeInOut(duration: 0.3), value: price)
+                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
+                    Text(formatPrice(price))
+                        .font(.inter(normalize(30), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
+                        .animation(.easeInOut(duration: 0.3), value: price)
+
+                    // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
+                    Text("SIMULATED")
+                        .font(.system(size: normalize(8), weight: .bold, design: .rounded))
+                        .tracking(1)
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .padding(.horizontal, normalizeWidth(5))
+                        .padding(.vertical, normalizeHeight(2))
+                        .background(
+                            Capsule().fill(.colorTextDark.opacity(0.10))
+                        )
+                }
 
                 HStack {
                     Text(change == 0 ? "$-" : "\(isPositive ? "+" : "")\(formatPrice(change))")

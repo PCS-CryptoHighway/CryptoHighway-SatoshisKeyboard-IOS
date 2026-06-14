@@ -52,6 +52,9 @@ struct PurchaseScreen: View {
 
     @State var selectedTab: PurchaseTab
     @State private var showStoreGuide = false
+    // Apple 3.1.2 — paywall'dan Terms (EULA) + Privacy Policy erişilebilir olmalı.
+    @State private var showTermsSheet = false
+    @State private var showPrivacySheet = false
 
     var body: some View {
         ZStack {
@@ -107,19 +110,51 @@ struct PurchaseScreen: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
 
-                // Footer disclaimer
+                // Footer disclaimer + legal links
                 // Plan §60 PASS 8 — text polish
-                Text("Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
-                    .font(.inter(normalize(10), weight: .regular))
-                    .foregroundStyle(.white.opacity(0.3))
-                    .multilineTextAlignment(.center)
-                    .padding(.horizontal, normalizeWidth(24))
-                    .padding(.bottom, normalizeHeight(8))
+                // Apple 3.1.2 — abonelik ödeme ekranı Terms of Use (EULA) +
+                // Privacy Policy'ye fonksiyonel link içermek ZORUNDA.
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.white.opacity(0.3))
+                        .multilineTextAlignment(.center)
+
+                    HStack(spacing: normalizeWidth(6)) {
+                        Button {
+                            hapticFeedback()
+                            showTermsSheet = true
+                        } label: {
+                            Text("Terms of Use")
+                                .font(.inter(normalize(10), weight: .semibold))
+                                .foregroundStyle(.brand)
+                        }
+                        Text("·")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.white.opacity(0.3))
+                        Button {
+                            hapticFeedback()
+                            showPrivacySheet = true
+                        } label: {
+                            Text("Privacy Policy")
+                                .font(.inter(normalize(10), weight: .semibold))
+                                .foregroundStyle(.brand)
+                        }
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.bottom, normalizeHeight(8))
             }
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showStoreGuide) {
             StoreGuideModal()
+        }
+        .sheet(isPresented: $showTermsSheet) {
+            TermsOfUseSheet()
+        }
+        .sheet(isPresented: $showPrivacySheet) {
+            PrivacyPolicySheet()
         }
         .task {
             await iapManager.loadProducts(ids: allPurchaseProductIDs)

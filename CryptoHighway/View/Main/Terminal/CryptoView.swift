@@ -29,6 +29,9 @@ struct CryptoView: View {
     @State private var showBarbellWarning: Bool = false
     @State private var showRealizeSheet: Bool = false
     @State private var showCoinSelectSheet: Bool = false
+    // Apple 3.1.5(a) — Pro tab ilk açılışta tek seferlik simülasyon uyarısı.
+    @AppStorage("proSimNoticeShown") private var proSimNoticeShown: Bool = false
+    @State private var showSimNotice: Bool = false
 
     @State private var attackTriggerID: UUID? = nil
     @State private var attackType: AttackType = .bull
@@ -108,6 +111,28 @@ struct CryptoView: View {
                                 tintHex: chartTintHex
                             )
                             .frame(height: normalizeHeight(260))
+                            // Apple 3.1.5(a) — simüle ticaret kanıtı: chart
+                            // üzerinde kalıcı "SIMULATED" işareti. Reviewer'ın
+                            // gördüğü en net "gerçek borsa değil" sinyali.
+                            .overlay(alignment: .center) {
+                                Text("SIMULATED")
+                                    .font(.system(size: normalize(40), weight: .black, design: .rounded))
+                                    .tracking(4)
+                                    .foregroundStyle(.colorTextDark.opacity(0.08))
+                                    .rotationEffect(.degrees(-16))
+                                    .allowsHitTesting(false)
+                            }
+                            .overlay(alignment: .topLeading) {
+                                Text("SIMULATED · NO REAL TRADING")
+                                    .font(.system(size: normalize(8), weight: .bold, design: .rounded))
+                                    .tracking(1)
+                                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                                    .padding(.horizontal, normalizeWidth(6))
+                                    .padding(.vertical, normalizeHeight(2))
+                                    .background(Capsule().fill(.colorBlack.opacity(0.35)))
+                                    .padding(normalizeWidth(8))
+                                    .allowsHitTesting(false)
+                            }
                         }
                         .padding(normalizeWidth(12))
                         .background(
@@ -382,6 +407,18 @@ struct CryptoView: View {
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle("Crypto Market")
+        .sheet(isPresented: $showSimNotice) {
+            SimulationNoticeSheet()
+                .presentationDetents([.medium])
+                .presentationBackground(Color.colorTabBar)
+        }
+        .onAppear {
+            // İlk Pro tab girişinde simülasyon interstitial'ı (tek sefer).
+            if !proSimNoticeShown {
+                proSimNoticeShown = true
+                showSimNotice = true
+            }
+        }
     }
 
     // MARK: - uPNL Bar
@@ -640,6 +677,54 @@ private struct CryptoCoinSelectSheet: View {
             .padding(.horizontal, normalizeWidth(16))
 
             Spacer()
+        }
+    }
+}
+
+// MARK: - Simulation Notice (Pro-tab first-entry interstitial)
+//
+// Apple 3.1.5(a)/3.2.1 — Pro tab (simüle ticaret) ilk açılışta reviewer'ın ve
+// kullanıcının "gerçek borsa/gerçek para değil" anladığından emin olmak için
+// tek seferlik açık uyarı. @AppStorage("proSimNoticeShown") ile idempotent.
+private struct SimulationNoticeSheet: View {
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(16)) {
+            Image(systemName: "exclamationmark.shield.fill")
+                .font(.system(size: normalize(46)))
+                .foregroundStyle(Color.brandCyan)
+                .padding(.top, normalizeHeight(28))
+
+            Text("Simulation Only")
+                .font(.inter(normalize(20), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Text("This is a practice environment. All prices, positions and balances are simulated with virtual currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices are display-only, powered by Binance public data.")
+                .font(.inter(normalize(13), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
+
+            Spacer()
+
+            Button {
+                hapticFeedback()
+                dismiss()
+            } label: {
+                Text("I Understand")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTabBar)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(14))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .fill(Color.brandCyan)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+            .padding(.horizontal, normalizeWidth(20))
+            .padding(.bottom, normalizeHeight(24))
         }
     }
 }

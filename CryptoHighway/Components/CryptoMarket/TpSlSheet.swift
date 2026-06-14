@@ -131,6 +131,13 @@ struct TpSlSheet: View {
                 }
                 .padding(.top, normalizeHeight(30))
 
+                // Apple 3.1.5(a) — simüle ticaret işareti.
+                Text("Simulated — no real trading or money.")
+                    .font(.dmSans(normalize(10), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(16))
+
                 Spacer()
             }
             .padding(.horizontal, normalizeWidth(24))
@@ -141,7 +148,7 @@ struct TpSlSheet: View {
             )
             stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
         })
-        .presentationDetents([.height(normalizeHeight(212))])
+        .presentationDetents([.height(normalizeHeight(252))])
         .presentationDragIndicator(.visible)
     }
 }

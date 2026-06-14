@@ -70,12 +70,19 @@ struct LeverageSheet: View {
             })
             .padding(.top, normalizeHeight(20))
 
+            // Apple 3.1.5(a) — simüle ticaret işareti.
+            Text("Simulated leverage — no real trading or money.")
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
+                .multilineTextAlignment(.center)
+                .padding(.top, normalizeHeight(12))
+
             Spacer()
         }
         .padding(.horizontal, normalizeWidth(22))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.colorTabBar.ignoresSafeArea())
-        .presentationDetents([.height(normalizeHeight(242))])
+        .presentationDetents([.height(normalizeHeight(284))])
         .presentationDragIndicator(.visible)
     }
 }
