@@ -52,6 +52,9 @@ final class AppCoordinator: Coordinator {
     }
 
     func start() {
+        // Dil default'unu (cihaz dili/bölgesi → tr/en) ilk render'dan ÖNCE
+        // hesaplat — LanguageManager.init app_language anahtarını set eder.
+        _ = LanguageManager.shared
         SessionManager.shared.start()
         disclaimerVM.fetchDisclaimer()
         self.observePhaseAndRoute()

@@ -17,8 +17,14 @@ class LanguageManager {
 
     init() {
         if UserDefaults.standard.string(forKey: "app_language") == nil {
-            let deviceCode = Locale.current.language.languageCode?.identifier ?? "en"
-            let lang = deviceCode == "tr" ? "tr" : "en"
+            // İlk açılış default'u: cihazın DİLİ VEYA BÖLGESİ Türkiye ise Türkçe
+            // (kullanıcı isteği: "indirildiği ülkeye göre"). İstanbul'dan inen,
+            // telefon dili İngilizce olsa bile region=TR → Türkçe. Diğer her
+            // durumda İngilizce (global default). Sadece dil koduna bakmak
+            // İngilizce-telefonlu Türk kullanıcıları İngilizce başlatıyordu.
+            let deviceLang = Locale.current.language.languageCode?.identifier
+            let deviceRegion = Locale.current.region?.identifier
+            let lang = (deviceLang == "tr" || deviceRegion == "TR") ? "tr" : "en"
             UserDefaults.standard.set(lang, forKey: "app_language")
             UserDefaults.standard.set([lang], forKey: "AppleLanguages")
             UserDefaults.standard.synchronize()
