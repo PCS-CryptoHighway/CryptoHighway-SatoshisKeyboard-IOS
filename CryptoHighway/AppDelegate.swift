@@ -5,6 +5,7 @@
 //  Created by Mahmut Özkan on 27.08.2025.
 //
 
+import AVFoundation
 import FirebaseAuth
 import FirebaseCore
 import FirebaseMessaging
@@ -24,6 +25,7 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         UIRefreshControl.appearance().tintColor = .white
         // Override point for customization after application launch.
         FirebaseApp.configure()
+        configureAudioSession()
         handleFirstLaunchSignOut()
 
         UNUserNotificationCenter.current().delegate = self
@@ -119,6 +121,19 @@ extension Notification.Name {
 }
 
 extension AppDelegate {
+    /// Diğer uygulamaların / telefonun müziğini KESME. iOS default'u `.soloAmbient`
+    /// kullanıcının arka-plan müziğini durduruyordu (splash AVPlayer + SFX session'ı
+    /// aktive edince). `.ambient` + `.mixWithOthers` = oyun sesleri kullanıcının
+    /// müziğiyle KARIŞIR, müzik devam eder; sessiz anahtarına da saygı duyar.
+    fileprivate func configureAudioSession() {
+        do {
+            try AVAudioSession.sharedInstance().setCategory(.ambient, options: [.mixWithOthers])
+            try AVAudioSession.sharedInstance().setActive(true)
+        } catch {
+            // non-fatal — ses oturumu yapılandırılamadıysa oyun yine çalışır.
+        }
+    }
+
     fileprivate func handleFirstLaunchSignOut() {
         let hasLaunchedKey = "hasLaunchedOnce"
         let defaults = UserDefaults.standard
