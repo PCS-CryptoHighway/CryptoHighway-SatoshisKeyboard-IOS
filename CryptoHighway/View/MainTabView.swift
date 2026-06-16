@@ -438,6 +438,21 @@ struct MainTabView: View {
                             drainPendingNotificationsAfterToast()
                         }
                     }
+                    // Kaydır (yukarı) → kapat. "Action Rejected" gibi toast'lar
+                    // sadece tap/3sn ile kapanıyordu; kullanıcı swipe bekliyordu.
+                    // Üstteki global TabView DragGesture'ına kaptırmamak için highPriority.
+                    .highPriorityGesture(
+                        DragGesture(minimumDistance: 10)
+                            .onEnded { value in
+                                if value.translation.height < -10 {
+                                    SFXManager.shared.haptic(.light)
+                                    withAnimation(.easeInOut(duration: 0.2)) { showToast = false }
+                                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+                                        drainPendingNotificationsAfterToast()
+                                    }
+                                }
+                            }
+                    )
             }
         }
         .onReceive(
