@@ -20,16 +20,25 @@ final class DisclaimerViewModel: ObservableObject {
 
     // MARK: - First-launch fields (backend > fallback)
 
+    // app_language (default cihaz dili/bölgesinden — LanguageManager) → first-launch
+    // disclaimer dili. Backend metni şu an yalnızca İngilizce; TR kullanıcıya statik
+    // Türkçe fallback gösterilir (compliance: kullanıcı şartları KENDİ dilinde okumalı,
+    // "başlamadan önce Türkçe"). Backend bilingual olunca burası dil-bilen fetch'e döner.
+    private var lang: String { UserDefaults.standard.string(forKey: "app_language") ?? "en" }
+
     var firstLaunchTitle: String {
-        disclaimerData?.firstLaunch.title ?? Self.fallback.firstLaunch.title
+        if lang == "tr" { return Self.fallbackTR.firstLaunch.title }
+        return disclaimerData?.firstLaunch.title ?? Self.fallback.firstLaunch.title
     }
 
     var firstLaunchBody: String {
-        disclaimerData?.firstLaunch.body ?? Self.fallback.firstLaunch.body
+        if lang == "tr" { return Self.fallbackTR.firstLaunch.body }
+        return disclaimerData?.firstLaunch.body ?? Self.fallback.firstLaunch.body
     }
 
     var firstLaunchAcceptLabel: String {
-        disclaimerData?.firstLaunch.acceptLabel ?? Self.fallback.firstLaunch.acceptLabel
+        if lang == "tr" { return Self.fallbackTR.firstLaunch.acceptLabel }
+        return disclaimerData?.firstLaunch.acceptLabel ?? Self.fallback.firstLaunch.acceptLabel
     }
 
     // MARK: - Inline footer fields (every "simulated price" surface uses this)
@@ -112,6 +121,31 @@ final class DisclaimerViewModel: ObservableObject {
             text: "Simulated prices for gameplay only. No real transactions are executed. Price data powered by Binance."
         ),
         priceTag: "Simulated",
+        currencySymbol: "P1X",
+        currencyName: "P1X"
+    )
+
+    // Türkçe first-launch fallback (TR cihaz/bölge). EN fallback ile lock-step güncellenir.
+    private static let fallbackTR = DisclaimerData(
+        firstLaunch: DisclaimerData.FirstLaunch(
+            title: "Laser Focus Again'e Hoş Geldin",
+            body: [
+                "Laser Focus Again (LFA), simüle edilmiş bilim-kurgu temalı bir odak-antrenman oyunudur. Devam etmeden önce lütfen bu önemli bildirimleri incele:",
+                "• Oyun içi tüm para birimleri (P1X, Gold, simüle ticaret çiftlerinde kullanılan sanal USD) ve eşyalar tamamen sanaldır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez ve bu uygulamanın dışına aktarılamaz.",
+                "• P1X birincil oyun-içi ödül para birimidir ve YALNIZCA oynanışla (LFA combo döngüleri, Omegatsu ödülleri) kazanılır. P1X asla satılmaz ve hiçbir abonelik veya uygulama-içi satın almaya dahil değildir.",
+                "• Gold ikincil bir oyun-içi para birimidir; oynanışla kazanılabilir veya sanal içerik olarak satın alınabilir. Quantum Forge yükseltme sistemi ve oyuncu pazarında kullanılır.",
+                "• Kripto para isimleri ve fiyat verileri (BTC, ETH, SOL gibi) Binance herkese açık WebSocket API'sinden alınır ve yalnızca simüle oynanış için estetik bağlam olarak gösterilir. Fiyat verisi \"Powered by Binance\" — bu uygulamada gerçek ticaret, transfer, saklama veya madencilik GERÇEKLEŞMEZ.",
+                "• Quantum Forge yükseltme sistemi her denemeden önce kesin başarı olasılığını gösterir. Maksimum kaynak (eşit-seviye kurban + 5 Boost Scroll) deterministik %100 garantili yükseltme verir — her zaman rastlantısal olmayan bir yol vardır.",
+                "• Abonelikler, kozmetik pasif etkiler taşıyan oyun-içi eşyaların kilidini açar. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler'den iptal edebilirsin.",
+                "• Bu uygulama yalnızca eğlence ve odak-antrenman amaçlıdır. Burada gösterilen hiçbir şey finansal tavsiye, yatırım önerisi veya gerçek dünya ticaret performansı garantisi değildir.",
+                "• Devam ederek, bunun gerçek dünya parasal değeri olmayan bir oyun olduğunu anladığını ve bu şartları kabul ettiğini onaylarsın.",
+            ].joined(separator: "\n\n"),
+            acceptLabel: "Anladım"
+        ),
+        tradingFooter: DisclaimerData.TradingFooter(
+            text: "Fiyatlar yalnızca oynanış için simüledir. Gerçek işlem yapılmaz. Fiyat verisi Binance ile sağlanır."
+        ),
+        priceTag: "Simüle",
         currencySymbol: "P1X",
         currencyName: "P1X"
     )
