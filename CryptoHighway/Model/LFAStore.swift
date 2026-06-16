@@ -47,7 +47,7 @@ class LFAStore: ObservableObject {
     }
 
     // --- OPTIMISTIC TIMING (private, non-published) ---
-    private var lastServerComboTime: Date = .distantPast
+    private var lastLocalComboTime: Date = .distantPast
     /// 2026-05-05 — Faz 2.3: server reject geldiğinde true, bir sonraki
     /// state_update stale-guard'ı bypass eder. Onegetsu phase-boundary
     /// race'inde optimistic +10 combo rollback'ini düzeltir.
@@ -92,14 +92,21 @@ class LFAStore: ObservableObject {
                 // Faz 2.3 partial: forceAcceptNextServer flag — reject geldiğinde set edilir,
                 // bir sonraki state_update isStale guard'ını bypass eder (optimistic +10/+30
                 // rollback otomatik gerçekleşir).
-                let timeSinceLastServer = Date().timeIntervalSince(self.lastServerComboTime)
-                let isStale = serverCombo < self.localCombo && serverCombo > 0 && timeSinceLastServer < 0.75
+                // Stale-guard: combo aktif oyunda MONOTONİK olmalı. Sunucudan gelen
+                // daha DÜŞÜK (ama >0) combo, son TIKLAMADAN kısa süre sonra geldiyse
+                // out-of-order/gecikmiş frame'dir → ATLA.
+                // ESKİ BUG: süre son KABUL EDİLEN SERVER güncellemesinden ölçülüyordu;
+                // sunucu aynı combo'yu tekrar gönderince (no-op) sayaç eskiyor, gecikmiş
+                // düşük frame 0.75s sonra kabul edilip combo geri düşüyordu (425→300).
+                // Artık son TIKLAMADAN ölçülüyor (2.0s pencere) → aktif oyunda her tap
+                // guard'ı taze tutar; combo organik birikir, geri düşmez.
+                let timeSinceLastLocal = Date().timeIntervalSince(self.lastLocalComboTime)
+                let isStale = serverCombo < self.localCombo && serverCombo > 0 && timeSinceLastLocal < 2.0
                 let shouldForce = self.forceAcceptNextServer
 
                 // Server-authoritative alanları sadece değişmişse yaz (no-op willChange'leri keser).
                 if (shouldForce || !isStale) && state.rawCombo != self.rawCombo {
                     self.rawCombo = state.rawCombo
-                    self.lastServerComboTime = Date()
                     if shouldForce {
                         self.forceAcceptNextServer = false
                     }
@@ -156,6 +163,10 @@ class LFAStore: ObservableObject {
     // MARK: - Send Actions via WebSocket
 
     private func sendRaw(_ action: LFAAction) {
+        // Her kullanıcı aksiyonu combo koruma penceresini tazeler — stale-guard
+        // (subscribeToWebSocket) bu zamandan ölçer, böylece aktif oyunda gecikmiş
+        // düşük server frame'leri combo'yu geri düşüremez.
+        lastLocalComboTime = Date()
         RealTimeCenter.shared.sendLFAAction(action)
         slashTrigger += 1
     }
@@ -185,6 +196,10 @@ class LFAStore: ObservableObject {
     /// Left button → Ultimate (consume combo). Opens 1.9s Omegatsu window.
     func sendUltimate() {
         guard canUltimate else { return }
+        // Ultimate combo'yu TÜKETİR → sunucu düşük/sıfır combo gönderecek;
+        // stale-guard'ı bypass edip bu MEŞRU düşüşü hemen kabul et (yoksa
+        // combo 2s boyunca eski yüksek değerde takılı görünürdü).
+        forceAcceptNextServer = true
         sendRaw(.ultimate)
         canUltimate = false
         ultimateTimer?.cancel()
