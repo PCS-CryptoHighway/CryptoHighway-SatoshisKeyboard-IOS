@@ -210,6 +210,15 @@ final class AppCoordinator: Coordinator {
 
     private func startAuthFlow() {
         isShowingAuthFlow = true
+        // CRITICAL FIX: Splash video auth akışına geçince root'tan kaldırılır;
+        // bu durumda `AVPlayerItemDidPlayToEndTime` hiç tetiklenmez →
+        // `handleVideoFinished()` çağrılmaz → `isVideoFinished` false kalır.
+        // Sonuç: yeni kullanıcı signup'ı bitirip `.signedIn` olunca
+        // `checkAndNavigate` (isVideoFinished && isDataFetchFinished) ASLA
+        // geçmiyor ve oyun "en sonda başlamıyordu". Splash'tan çıktığımıza göre
+        // video kapısını burada kapatıyoruz (returning-user cold-start yolu
+        // etkilenmez — orada splash tam oynar, startAuthFlow çağrılmaz).
+        isVideoFinished = true
         let router = AuthFlowRouter()
         router.onSignedIn = {}
 
