@@ -16,7 +16,7 @@ struct FriendsItem: View {
                 .resizable()
                 .frame(width: normalizeWidth(32), height: normalizeWidth(32))
             
-            Text("@\(username)")
+            Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                 .font(.dmSans(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()

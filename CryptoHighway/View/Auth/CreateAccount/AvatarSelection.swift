@@ -79,7 +79,7 @@ struct AvatarSelection: View {
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(16))
 
-                Text("@\(router.createUsername)")
+                Text("@\(router.createUsername.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
 
@@ -152,7 +152,10 @@ struct AvatarSelection: View {
                 }
             )
             .onAppear {
-                selectCategory(kind: "animal")
+                // BUG FIX: segmented picker default'u index 0 = "Robotik" iken
+                // burada "animal" yükleniyordu → Robotik sekmesinde HAYVAN avatarları
+                // görünüyordu. Default sekme (Robotik) ile eşleş: "ai".
+                selectCategory(kind: "ai")
             }
         }
     }

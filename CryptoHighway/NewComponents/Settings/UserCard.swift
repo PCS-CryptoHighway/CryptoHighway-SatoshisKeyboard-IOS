@@ -28,7 +28,7 @@ struct UserCard: View {
                         .frame(width: normalizeWidth(12), height: normalizeWidth(12))
                 }
                 
-                Text("@\(username)")
+                Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }

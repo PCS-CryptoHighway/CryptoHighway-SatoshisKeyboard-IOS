@@ -35,7 +35,10 @@ struct CreateUsername: View {
                 )
                 .onChange(of: username) { _, newValue in
                     let trimmed = String(newValue.prefix(20))
-                    let filtered = trimmed.filter { !$0.isWhitespace }
+                    // "@" filtrele: placeholder "@username" yüzünden kullanıcı "@"
+                    // yazınca username "@öz" oluyor, display "@\(username)" → "@@öz".
+                    // Username asla "@" içermemeli (prefix UI'da ekleniyor).
+                    let filtered = trimmed.filter { !$0.isWhitespace && $0 != "@" }
                     if username != filtered {
                         username = filtered
                     }
