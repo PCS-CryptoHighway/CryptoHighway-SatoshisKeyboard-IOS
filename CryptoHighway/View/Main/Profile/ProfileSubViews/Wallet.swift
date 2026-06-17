@@ -14,6 +14,9 @@ struct Wallet: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    /// Bağlamsal tutorial — ilk Wallet girişinde coachmark turu + ⓘ replay.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @State private var showItems: Bool = false
     @State private var showRealizeSheet: Bool = false
@@ -77,6 +80,7 @@ struct Wallet: View {
             }
             .ignoresSafeArea(edges: .horizontal)
 
+            ScrollViewReader { proxy in
             ScrollView(showsIndicators: false) {
                 VStack(spacing: normalizeHeight(16)) {
                     // Header
@@ -100,11 +104,14 @@ struct Wallet: View {
                     heroBalanceCard
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(4))
+                        .coachmarkAnchor("wallet.balance")
 
                     if showExtraModules {
                         // Barbell Strategy Toggle
                         BarbellToggleCard()
                             .padding(.horizontal, normalizeWidth(16))
+                            .id("wallet.barbell")
+                            .coachmarkAnchor("wallet.barbell")
 
                         // Category Cards
                         categoryCard(
@@ -134,6 +141,20 @@ struct Wallet: View {
                         .frame(height: normalizeHeight(32))
                 }
             }
+            .onChange(of: coachmark.scrollToken) { _, _ in
+                guard coachmark.activeScreen == .wallet,
+                      let sid = coachmark.currentStep?.scrollID else { return }
+                withAnimation(.easeInOut(duration: 0.35)) {
+                    proxy.scrollTo(sid, anchor: .center)
+                }
+            }
+            }
+        }
+        // ⓘ replay — header scroll-içinde olduğu için ZStack'e sabit overlay.
+        .overlay(alignment: .topTrailing) {
+            CoachmarkReplayButton(screen: .wallet)
+                .padding(.trailing, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
         }
         .listenToLiveEquity(using: userVM)
         .onAppear {
@@ -146,6 +167,10 @@ struct Wallet: View {
                     forceRefresh: false
                 )
             }
+            if !disclaimerVM.showFirstLaunchModal { coachmark.startIfNeeded(.wallet) }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { coachmark.startIfNeeded(.wallet) }
         }
         // isBarbellOn is now a computed property — auto-updates when wallet changes
         .refreshable {

@@ -13,6 +13,9 @@ struct Profile: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var friendsVM: FriendsViewModel
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
+    /// Bağlamsal tutorial — ilk Profile girişinde coachmark turu + header ⓘ replay.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     let context: PageContext
 
     @StateObject private var vm = ProfileViewModel()
@@ -28,6 +31,10 @@ struct Profile: View {
                 HeaderView(
                     avatarUrl: authVM.user?.avatarUrl ?? ""
                 )
+                .overlay(alignment: .trailing) {
+                    CoachmarkReplayButton(screen: .profile)
+                        .padding(.trailing, normalizeWidth(12))
+                }
 
                 ProfileHeader(username: authVM.user?.username ?? "Unknown") {
                     router.pushSettings()
@@ -41,7 +48,13 @@ struct Profile: View {
             }
         }
         .listenToLiveEquity(using: userVM)
-        .onAppear(perform: setupView)
+        .onAppear {
+            setupView()
+            if !disclaimerVM.showFirstLaunchModal { coachmark.startIfNeeded(.profile) }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { coachmark.startIfNeeded(.profile) }
+        }
         .pageTitle("Profile")
     }
 }
@@ -75,6 +88,7 @@ extension Profile {
                 }
             )
             .padding(.top, normalizeHeight(12))
+            .coachmarkAnchor("profile.wallet")
 
             //MARK: Trade / Ask
             ProfileItem(
@@ -102,6 +116,7 @@ extension Profile {
                 }
             )
             .padding(.top, normalizeHeight(12))
+            .coachmarkAnchor("profile.inventory")
 
             ProfileItem(
                 itemImageName: "Users",

@@ -66,6 +66,8 @@ enum CoachmarkScreen: String, CaseIterable {
     case streak
     case forge
     case activity
+    case profile
+    case wallet
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -220,6 +222,33 @@ enum CoachmarkScreen: String, CaseIterable {
                     scrollID: "activity.nav"
                 ),
             ]
+        case .profile:
+            return [
+                CoachmarkStep(
+                    anchorID: "profile.wallet",
+                    title: "Your Wallet",
+                    body: "Your P1X balance. Tap to open the wallet and see your history."
+                ),
+                CoachmarkStep(
+                    anchorID: "profile.inventory",
+                    title: "Inventory",
+                    body: "All your items and equipped gear live here."
+                ),
+            ]
+        case .wallet:
+            return [
+                CoachmarkStep(
+                    anchorID: "wallet.balance",
+                    title: "Your Balances",
+                    body: "P1X and Gold — all virtual, in-game currency."
+                ),
+                CoachmarkStep(
+                    anchorID: "wallet.barbell",
+                    title: "Barbell Strategy",
+                    body: "Toggle Barbell to enable simulated Pro trading. Off by default.",
+                    scrollID: "wallet.barbell"
+                ),
+            ]
         }
     }
 }
@@ -331,7 +360,8 @@ struct CoachmarkOverlayView: View {
             }
             .frame(width: geo.size.width, height: geo.size.height)
             .transition(.opacity)
-            .animation(.easeInOut(duration: 0.25), value: coachmark.stepIndex)
+            // reduce-motion: spotlight'ın adımlar arası kayması anlık olur.
+            .animation(reduceMotion ? nil : .easeInOut(duration: 0.25), value: coachmark.stepIndex)
             .onAppear { startPulse() }
             .onDisappear { stopPulse() }
         }
