@@ -27,6 +27,9 @@ struct StreakHubView: View {
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var router: MainFlowRouter
+    /// Bağlamsal tutorial — ilk Streak girişinde coachmark turu + header ⓘ replay.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     // NOTE: LFAStore env-object kasten alınmıyor. WS lfa:state_update her
     // saniye rawCombo'yu güncelliyor → bu sayfa ile birleşince AttributeGraph
     // cycle + /intel/progress stampede oluyordu. Drop analysis artık sadece
@@ -48,12 +51,17 @@ struct StreakHubView: View {
 
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                    .overlay(alignment: .trailing) {
+                        CoachmarkReplayButton(screen: .streak)
+                            .padding(.trailing, normalizeWidth(12))
+                    }
 
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.
                 LFAModeStickyHeader(currentMode: .hub)
 
                 // 2026-05-04 — Terminal pattern parite: StarfieldBackdrop ve
                 // sarmalayan ZStack(.top) kaldırıldı.
+                ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(20)) {
                         // Page header — HUD title + info button
@@ -62,10 +70,13 @@ struct StreakHubView: View {
 
                         streakHero
                             .padding(.top, normalizeHeight(8))
+                            .coachmarkAnchor("streak.hero")
 
                         chainsAndBonusRow
 
                         dropAnalysisCard
+                            .id("streak.drop")
+                            .coachmarkAnchor("streak.drop")
 
                         streakFramesShowcase
 
@@ -75,6 +86,8 @@ struct StreakHubView: View {
 
                         playButton
                             .padding(.top, normalizeHeight(8))
+                            .id("streak.play")
+                            .coachmarkAnchor("streak.play")
 
                         Spacer(minLength: normalizeHeight(40))
                     }
@@ -83,6 +96,14 @@ struct StreakHubView: View {
                 .refreshable {
                     triggerSyncedRefresh()
                 }
+                .onChange(of: coachmark.scrollToken) { _, _ in
+                    guard coachmark.activeScreen == .streak,
+                          let sid = coachmark.currentStep?.scrollID else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        proxy.scrollTo(sid, anchor: .center)
+                    }
+                }
+                }
             }
         }
         .toolbar(.hidden, for: .navigationBar)
@@ -90,6 +111,12 @@ struct StreakHubView: View {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
             router.pageTitle = "LFA"
+            if !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.streak)
+            }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { coachmark.startIfNeeded(.streak) }
         }
         // Event-driven re-sync — Omegatsu / streak claim sonrası tek fetch.
         // 15s polling YOK, WS rawCombo dependency YOK (cycle + stampede risk).

@@ -11,6 +11,9 @@ import Kingfisher
 struct QuantumForgeView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
+    /// Bağlamsal tutorial — ilk Forge girişinde coachmark turu + header ⓘ replay.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     @StateObject private var vm = RefinementViewModel()
     @State private var showItemPicker = false
     @State private var showSacrificePicker = false
@@ -29,6 +32,10 @@ struct QuantumForgeView: View {
 
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                    .overlay(alignment: .trailing) {
+                        CoachmarkReplayButton(screen: .forge)
+                            .padding(.trailing, normalizeWidth(12))
+                    }
 
                 ScrollView(showsIndicators: false) {
                     ZStack(alignment: .top) {
@@ -43,6 +50,7 @@ struct QuantumForgeView: View {
                             // Hero — concentric rings + flame icon + monospaced title.
                             heroSection
                                 .padding(.top, normalizeHeight(20))
+                                .coachmarkAnchor("forge.hero")
 
                             // Tutorial CTA — minimalist text-link.
                             Button {
@@ -59,6 +67,7 @@ struct QuantumForgeView: View {
                                 .foregroundStyle(Self.accent.opacity(0.85))
                             }
                             .buttonStyle(LFAPressStyle())
+                            .coachmarkAnchor("forge.guide")
 
                             // Item Selection / Preview — mevcut sub-section'lar bgEnd
                             // card pattern'i içine taşınır.
@@ -100,6 +109,12 @@ struct QuantumForgeView: View {
         .navigationBarBackButtonHidden()
         .onAppear {
             vm.loadRefinableItems()
+            if !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.forge)
+            }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { coachmark.startIfNeeded(.forge) }
         }
         .pageTitle("Quantum Forge")
         .sheet(isPresented: $showItemPicker) {

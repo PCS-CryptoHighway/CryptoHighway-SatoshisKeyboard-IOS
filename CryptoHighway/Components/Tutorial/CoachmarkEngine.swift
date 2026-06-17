@@ -63,6 +63,8 @@ enum CoachmarkScreen: String, CaseIterable {
     case lfaPlay
     case terminal
     case pro
+    case streak
+    case forge
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -162,6 +164,39 @@ enum CoachmarkScreen: String, CaseIterable {
                     title: "Your Trades",
                     body: "Your open positions, pending orders and history live here.",
                     scrollID: "listAnchor"
+                ),
+            ]
+        case .streak:
+            return [
+                CoachmarkStep(
+                    anchorID: "streak.hero",
+                    title: "Your Streak",
+                    body: "Your daily play count. Complete one LFA chain a day to keep it alive."
+                ),
+                CoachmarkStep(
+                    anchorID: "streak.drop",
+                    title: "Drop Boost",
+                    body: "Every streak day multiplies your item drop rates — longer streak, better loot.",
+                    scrollID: "streak.drop"
+                ),
+                CoachmarkStep(
+                    anchorID: "streak.play",
+                    title: "Keep It Going",
+                    body: "Jump into LFA and finish today's chain before midnight.",
+                    scrollID: "streak.play"
+                ),
+            ]
+        case .forge:
+            return [
+                CoachmarkStep(
+                    anchorID: "forge.hero",
+                    title: "Quantum Forge",
+                    body: "Sacrifice duplicate items to push your gear toward Ancient and Primal tiers."
+                ),
+                CoachmarkStep(
+                    anchorID: "forge.guide",
+                    title: "Know the Odds",
+                    body: "Tap “How it works” — every attempt shows its exact success rate, and there's always a 100% guaranteed path."
                 ),
             ]
         }
