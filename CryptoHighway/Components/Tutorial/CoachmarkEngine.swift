@@ -387,3 +387,33 @@ struct CoachmarkOverlayView: View {
         withTransaction(snap) { pulse = 1.0 }
     }
 }
+
+// MARK: - Replay button ("i" — turu yeniden başlat)
+
+/// Her tur ekranının header'ına konan küçük "i" butonu. Basınca o ekranın
+/// coachmark turunu BAŞTAN oynatır (`start` = done-flag'i yok sayar). RDL.
+struct CoachmarkReplayButton: View {
+    let screen: CoachmarkScreen
+    @EnvironmentObject var coachmark: TutorialCoordinator
+
+    var body: some View {
+        Button {
+            hapticFeedback()
+            coachmark.start(screen)
+        } label: {
+            Image(systemName: "info.circle")
+                .font(.system(size: normalize(15), weight: .regular))
+                .foregroundStyle(Color.brandCyan)
+                .frame(width: normalizeWidth(30), height: normalizeWidth(30))
+                .background(
+                    Circle()
+                        .fill(.ultraThinMaterial)
+                        .overlay(
+                            Circle().strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)
+                        )
+                )
+        }
+        .buttonStyle(LFAPressStyle())
+        .accessibilityLabel("Replay tutorial")
+    }
+}

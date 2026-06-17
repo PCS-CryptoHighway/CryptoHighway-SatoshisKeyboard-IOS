@@ -59,6 +59,10 @@ struct NewTerminalView: View {
                 // default compact=true). Activity sayfası dışında her yerde
                 // bu kompakt format aktif.
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "Unknown")
+                    .overlay(alignment: .trailing) {
+                        CoachmarkReplayButton(screen: .terminal)
+                            .padding(.trailing, normalizeWidth(12))
+                    }
 
                 // 2026-05-04 — Sticky pair card (Pro/CryptoView ProCoinCard
                 // pattern'i). ScrollView'ın DIŞINDA → kullanıcı sayfayı

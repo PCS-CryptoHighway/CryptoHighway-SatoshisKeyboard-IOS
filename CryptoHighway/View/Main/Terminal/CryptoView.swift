@@ -61,6 +61,10 @@ struct CryptoView: View {
         VStack(spacing: 0) {
 
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                .overlay(alignment: .trailing) {
+                    CoachmarkReplayButton(screen: .pro)
+                        .padding(.trailing, normalizeWidth(12))
+                }
 
             /// Selected coin card — Terminal sayfasının `TerminalMerchantsCard`
             /// ile birebir aynı geometri: `.padding(.top, 12)` +

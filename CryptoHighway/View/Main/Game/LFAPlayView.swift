@@ -226,6 +226,10 @@ struct LFAPlayView: View {
             VStack(spacing: 0) {
                 // Top-Navigator (Button hit-region'ları default true; tap zone'a düşmez)
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+                    .overlay(alignment: .trailing) {
+                        CoachmarkReplayButton(screen: .lfaPlay)
+                            .padding(.trailing, normalizeWidth(12))
+                    }
 
                 // Sticky LFA mode select header.
                 LFAModeStickyHeader(currentMode: .core)
