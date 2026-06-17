@@ -401,17 +401,13 @@ struct CoachmarkReplayButton: View {
             hapticFeedback()
             coachmark.start(screen)
         } label: {
+            // RDL minimal: arka plan/daire YOK; header'ın muted metnine yakın
+            // soluk + ince ikon. Tap alanı 30pt (ikon küçük ama dokunulabilir).
             Image(systemName: "info.circle")
-                .font(.system(size: normalize(15), weight: .regular))
-                .foregroundStyle(Color.brandCyan)
+                .font(.system(size: normalize(15), weight: .light))
+                .foregroundStyle(Color.colorTextDark.opacity(0.45))
                 .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                .background(
-                    Circle()
-                        .fill(.ultraThinMaterial)
-                        .overlay(
-                            Circle().strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)
-                        )
-                )
+                .contentShape(Rectangle())
         }
         .buttonStyle(LFAPressStyle())
         .accessibilityLabel("Replay tutorial")
