@@ -184,7 +184,6 @@ struct CryptoView: View {
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(10))
                         .id("proAction")
-                        .coachmarkAnchor("pro.action")
 
                         Color.clear.frame(height: 0).id("listAnchor")
 

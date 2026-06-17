@@ -33,8 +33,11 @@ struct ProActionPanel: View {
         // geçer, 3 zone tap area aynen çalışır.
         HStack(spacing: 0) {
             zoneButton(label: "A",      action: onAttack)
+                .coachmarkAnchor("pro.attack")
             zoneButton(label: "Action", action: onAction)
+                .coachmarkAnchor("pro.action")
             zoneButton(label: "R",      action: onReinforce)
+                .coachmarkAnchor("pro.reinforce")
         }
         .background(
             LinearGradient(

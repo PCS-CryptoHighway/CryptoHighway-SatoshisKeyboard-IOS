@@ -102,9 +102,15 @@ enum CoachmarkScreen: String, CaseIterable {
                     body: "Tap here to pick which crypto pair you want to trade."
                 ),
                 CoachmarkStep(
+                    anchorID: "terminal.swap",
+                    title: "Buy or Sell",
+                    body: "Tap the ↕ swap button to flip between buying (green) and selling (red).",
+                    scrollID: "itemSection"
+                ),
+                CoachmarkStep(
                     anchorID: "terminal.items",
-                    title: "Set Up the Trade",
-                    body: "Set your amounts and switch between Buy (green) and Sell (red) here.",
+                    title: "Your Trade",
+                    body: "These cards show what you pay and what you receive.",
                     scrollID: "itemSection"
                 ),
                 CoachmarkStep(
@@ -134,9 +140,21 @@ enum CoachmarkScreen: String, CaseIterable {
                     scrollID: "proChart"
                 ),
                 CoachmarkStep(
+                    anchorID: "pro.attack",
+                    title: "Attack — Short",
+                    body: "Tap A to open a Short — you profit if the price falls. Simulated, 2–50x leverage.",
+                    scrollID: "proAction"
+                ),
+                CoachmarkStep(
                     anchorID: "pro.action",
-                    title: "Action Panel",
-                    body: "Left = short, middle = realize, right = long — all simulated, 2–50x.",
+                    title: "Action — Realize",
+                    body: "The middle Action button realizes (closes) all your open positions at the current price.",
+                    scrollID: "proAction"
+                ),
+                CoachmarkStep(
+                    anchorID: "pro.reinforce",
+                    title: "Reinforce — Long",
+                    body: "Tap R to open a Long — you profit if the price rises. Simulated, 2–50x leverage.",
                     scrollID: "proAction"
                 ),
                 CoachmarkStep(
