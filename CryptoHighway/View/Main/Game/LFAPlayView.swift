@@ -13,6 +13,9 @@ struct LFAPlayView: View {
     @EnvironmentObject var userVM: UserViewModel
     /// Streak günü — Ultimate locked toast'unda combo×streak multiplier hesabı için.
     @EnvironmentObject var signalVM: SignalViewModel
+    /// Bağlamsal tutorial — ilk LFA girişinde coachmark turu tetikler.
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    @EnvironmentObject var coachmark: TutorialCoordinator
 
     @StateObject private var tycoonVM = TycoonViewModel()
 
@@ -235,11 +238,13 @@ struct LFAPlayView: View {
                     .background(focusChamberBg)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
+                    .coachmarkAnchor("lfa.game")
 
                 // Score balonu — kart altında, hit-test off.
                 scoreBubble
                     .allowsHitTesting(false)
                     .padding(.top, normalizeHeight(8))
+                    .coachmarkAnchor("lfa.score")
 
                 Spacer(minLength: 0)
 
@@ -310,6 +315,19 @@ struct LFAPlayView: View {
             // Coach welcome — sayfa açılır açılmaz davet.
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                 showCoachPrompt("ask. how?", intensity: .medium, holdSec: 3.0)
+            }
+
+            // Bağlamsal tutorial — ilk LFA girişinde coachmark turu.
+            // Gate: first-launch disclaimer kapalı + omegatsu modal yok.
+            if !disclaimerVM.showFirstLaunchModal && lfaStore.omegatsuResult == nil {
+                coachmark.startIfNeeded(.lfaPlay)
+            }
+        }
+        // LFA varsayılan tab ise disclaimer modal'ı arkasında açılır; modal
+        // kapanınca (onAppear gate'i o an false'tu) turu yeniden dene.
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing && lfaStore.omegatsuResult == nil {
+                coachmark.startIfNeeded(.lfaPlay)
             }
         }
         .onDisappear {
@@ -663,6 +681,7 @@ struct LFAPlayView: View {
             .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
+        .coachmarkAnchor("lfa.tap")
     }
 
     // MARK: - Ultimate Button (left) — combo'yu burn, P1X yield
@@ -728,6 +747,7 @@ struct LFAPlayView: View {
             chainHintLabel(text: "Tap Ultimate!", color: Color.brandAmber, visible: showUltimateHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
+        .coachmarkAnchor("lfa.ulti")
     }
 
     // MARK: - Right Button — Onegetsu normally, Omegatsu after Ultimate
@@ -806,6 +826,7 @@ struct LFAPlayView: View {
             chainHintLabel(text: "Tap Omegatsu!", color: Color.brandPurple, visible: showOmegatsuHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
+        .coachmarkAnchor("lfa.omeg")
     }
 
     // Plan §29.2 — first-time chain hint capsule label (Ultimate / Omegatsu).
@@ -1292,8 +1313,13 @@ fileprivate enum ComboTier: Int, Equatable {
 
 #Preview {
     LFAPlayView()
+        .environmentObject(MainFlowRouter())
+        .environmentObject(AuthViewModel())
         .environmentObject(LFAStore())
         .environmentObject(LFAViewModel())
         .environmentObject(UserViewModel())
+        .environmentObject(SignalViewModel())
+        .environmentObject(DisclaimerViewModel())
+        .environmentObject(TutorialCoordinator())
 }
 

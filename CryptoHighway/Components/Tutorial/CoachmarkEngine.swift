@@ -1,0 +1,307 @@
+//
+//  CoachmarkEngine.swift
+//  CryptoHighway
+//
+//  Bağlamsal tutorial (coachmark / spotlight) motoru.
+//  =================================================
+//  Her ekrana ilk girişte: tüm oyun kararıp silikleşir (dim scrim), sonra
+//  SIRAYLA her tıklanabilir tuş spotlight'lanır (cutout + parlak halka) +
+//  açıklama kartı (Next/Skip + ilerleme noktaları). Klasik rehberli tur.
+//
+//  Mimari (4 tip + 2 model, hepsi bu dosyada):
+//   • CoachmarkAnchorKey  — PreferenceKey, tuş frame'lerini root'a taşır.
+//   • .coachmarkAnchor(_) — anchorPreference modifier. GESTURE EKLEMEZ
+//     (yalnız layout okur) → LFA tap-zone "yeni gesture yasak" kuralı korunur.
+//   • TutorialCoordinator — state machine + UserDefaults persistence.
+//   • CoachmarkOverlayView — root'ta mount; anchor resolve + dim + spotlight.
+//
+//  RDL (Reader Design Language) token'larıyla çizilir; omegatsuResult aktifken
+//  gizlenir (overlay exclusion); pulse animasyonu reduce-motion + onDisappear
+//  snap ile lifecycle-temiz; izole leaf olduğu için MainTabView re-render YOK.
+//
+
+import SwiftUI
+
+// MARK: - Anchor preference (tuş frame yakalama)
+
+/// Tıklanabilir hedeflerin frame'lerini ID→Anchor olarak view ağacında
+/// YUKARI (root'a) taşır. `Anchor<CGRect>` koordinat-space bağımsızdır;
+/// root GeometryProxy ile resolve edilir, tab/scroll offset'inden etkilenmez.
+struct CoachmarkAnchorKey: PreferenceKey {
+    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+    static func reduce(
+        value: inout [String: Anchor<CGRect>],
+        nextValue: () -> [String: Anchor<CGRect>]
+    ) {
+        value.merge(nextValue(), uniquingKeysWith: { $1 })
+    }
+}
+
+extension View {
+    /// Bir tuşu coachmark hedefi olarak işaretle. YALNIZ `anchorPreference`
+    /// ekler — hit-testing/gesture EKLEMEZ, mevcut davranış bit-for-bit korunur.
+    func coachmarkAnchor(_ id: String) -> some View {
+        anchorPreference(key: CoachmarkAnchorKey.self, value: .bounds) { [id: $0] }
+    }
+}
+
+// MARK: - Step + Screen modelleri
+
+struct CoachmarkStep: Identifiable {
+    let id = UUID()
+    let anchorID: String
+    let title: String
+    let body: String
+}
+
+/// Tutorial olan ekranlar. Her ekran kendi step listesini taşır (data-driven).
+/// Faz 1: yalnız `.lfaPlay`. Faz 2'de `.terminal`/`.pro`/`.mainTabs` eklenir.
+enum CoachmarkScreen: String, CaseIterable {
+    case lfaPlay
+
+    var steps: [CoachmarkStep] {
+        switch self {
+        case .lfaPlay:
+            return [
+                CoachmarkStep(
+                    anchorID: "lfa.game",
+                    title: "Focus Chamber",
+                    body: "Tap anywhere to attack (+1 combo). Swipe to dash (+3). Build your combo as high as you can."
+                ),
+                CoachmarkStep(
+                    anchorID: "lfa.tap",
+                    title: "Attack",
+                    body: "The center button is your tap. Each press adds +1 to your combo."
+                ),
+                CoachmarkStep(
+                    anchorID: "lfa.ulti",
+                    title: "Ultimate",
+                    body: "The left button glows when ready. Tap it to fire your Ultimate — it consumes your combo for rewards."
+                ),
+                CoachmarkStep(
+                    anchorID: "lfa.omeg",
+                    title: "Omegatsu",
+                    body: "After Ultimate, the right button glows — tap to enter the boss phase. Outside it, Onegetsu gives an instant +10 combo (costs 1M P1X)."
+                ),
+                CoachmarkStep(
+                    anchorID: "lfa.score",
+                    title: "Score & Drops",
+                    body: "Your combo, actions and timing build your score — and higher combos drop rarer items."
+                ),
+            ]
+        }
+    }
+}
+
+// MARK: - Coordinator (state machine + persistence)
+
+@MainActor
+final class TutorialCoordinator: ObservableObject {
+    @Published private(set) var activeScreen: CoachmarkScreen?
+    @Published private(set) var stepIndex: Int = 0
+
+    private let donePrefix = "coach_"
+    private func doneKey(_ s: CoachmarkScreen) -> String { donePrefix + s.rawValue + "_done" }
+    private func isDone(_ s: CoachmarkScreen) -> Bool { UserDefaults.standard.bool(forKey: doneKey(s)) }
+    private func setDone(_ s: CoachmarkScreen) { UserDefaults.standard.set(true, forKey: doneKey(s)) }
+
+    var steps: [CoachmarkStep] { activeScreen?.steps ?? [] }
+    var currentStep: CoachmarkStep? {
+        let s = steps
+        return s.indices.contains(stepIndex) ? s[stepIndex] : nil
+    }
+    var isActive: Bool { activeScreen != nil }
+    var isLastStep: Bool { stepIndex >= steps.count - 1 }
+
+    /// İlk-giriş tetikleyici. Done flag + zaten-aktif kontrolü içeride.
+    /// Caller runtime gate'leri (disclaimer/omegatsu) kendi sağlar.
+    /// 0.45s gecikme: layout otursun, anchor'lar resolve olabilsin.
+    func startIfNeeded(_ screen: CoachmarkScreen) {
+        guard activeScreen == nil, !isDone(screen) else { return }
+        let target = screen
+        Task { @MainActor [weak self] in
+            try? await Task.sleep(nanoseconds: 450_000_000)
+            guard let self, self.activeScreen == nil, !self.isDone(target) else { return }
+            self.stepIndex = 0
+            self.activeScreen = target
+        }
+    }
+
+    /// Force start (TutorialHub "tekrar izle" — done flag'i yok sayar).
+    func start(_ screen: CoachmarkScreen) {
+        stepIndex = 0
+        activeScreen = screen
+    }
+
+    func next() {
+        guard let screen = activeScreen else { return }
+        if stepIndex + 1 < screen.steps.count {
+            stepIndex += 1
+        } else {
+            complete()
+        }
+    }
+
+    /// Skip = turu bitir + done işaretle (bir daha açılmaz).
+    func skip() { complete() }
+
+    func complete() {
+        if let screen = activeScreen { setDone(screen) }
+        activeScreen = nil
+        stepIndex = 0
+    }
+
+    /// Tüm ekranların done flag'lerini sıfırla (Faz 3 "tekrar izle / skip-all" için).
+    func resetAllFlags() {
+        for s in CoachmarkScreen.allCases {
+            UserDefaults.standard.removeObject(forKey: doneKey(s))
+        }
+    }
+}
+
+// MARK: - Overlay (root mount: dim + spotlight + kart)
+
+struct CoachmarkOverlayView: View {
+    let anchors: [String: Anchor<CGRect>]
+
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var lfaStore: LFAStore
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    @State private var pulse: CGFloat = 1.0
+
+    // omegatsuResult aktifken overlay gizlenir (RDL overlay exclusion). active
+    // değilken hit-test KAPALI → alttaki oyun bit-for-bit tıklanabilir kalır.
+    private var shouldShow: Bool { coachmark.isActive && lfaStore.omegatsuResult == nil }
+
+    var body: some View {
+        GeometryReader { geo in
+            content(geo)
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(shouldShow)
+    }
+
+    @ViewBuilder
+    private func content(_ geo: GeometryProxy) -> some View {
+        if shouldShow, let step = coachmark.currentStep {
+            let rect: CGRect? = anchors[step.anchorID].map { geo[$0] }
+            ZStack(alignment: .topLeading) {
+                dim(rect: rect, size: geo.size)
+                if let r = rect { glowRing(rect: r) }
+                cardLayer(step: step, rect: rect, size: geo.size)
+            }
+            .frame(width: geo.size.width, height: geo.size.height)
+            .transition(.opacity)
+            .animation(.easeInOut(duration: 0.25), value: coachmark.stepIndex)
+            .onAppear { startPulse() }
+            .onDisappear { stopPulse() }
+        }
+    }
+
+    // Dim scrim + hedef frame'de "delik" (destinationOut). Tap → next().
+    private func dim(rect: CGRect?, size: CGSize) -> some View {
+        ZStack {
+            Rectangle().fill(Color.deepNavy.opacity(0.9))
+            if let r = rect {
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .frame(width: r.width + normalizeWidth(16), height: r.height + normalizeWidth(16))
+                    .position(x: r.midX, y: r.midY)
+                    .blendMode(.destinationOut)
+            }
+        }
+        .frame(width: size.width, height: size.height)
+        .compositingGroup()
+        .contentShape(Rectangle())
+        .onTapGesture { coachmark.next() }
+    }
+
+    // Parlak halka (spotlight). scaleEffect pulse — frame'den SONRA, position'dan
+    // ÖNCE (halka kendi merkezi etrafında nefes alsın, ekran merkezi değil).
+    private func glowRing(rect: CGRect) -> some View {
+        RoundedRectangle(cornerRadius: 16, style: .continuous)
+            .stroke(Color.brandCyan, lineWidth: 2)
+            .frame(width: rect.width + normalizeWidth(16), height: rect.height + normalizeWidth(16))
+            .scaleEffect(reduceMotion ? 1.0 : pulse)
+            .shadow(color: Color.brandCyan.glowShadow(), radius: 12)
+            .position(x: rect.midX, y: rect.midY)
+            .allowsHitTesting(false)
+    }
+
+    // Açıklama kartı — hedef üst-yarıdaysa altta, alt-yarıdaysa üstte pinlenir
+    // (kendi hedefini ASLA kapatmaz). Edge-pinned → ölçüm gerekmez, taşmaz (SE-safe).
+    private func cardLayer(step: CoachmarkStep, rect: CGRect?, size: CGSize) -> some View {
+        let pinBottom = (rect?.midY ?? size.height / 2) < size.height * 0.55
+        return VStack(spacing: 0) {
+            if pinBottom { Spacer(minLength: 0) }
+            card(step: step, maxWidth: min(size.width - normalizeWidth(32), normalizeWidth(320)))
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, pinBottom ? 0 : normalizeHeight(70))
+                .padding(.bottom, pinBottom ? normalizeHeight(110) : 0)
+            if !pinBottom { Spacer(minLength: 0) }
+        }
+        .frame(width: size.width, height: size.height)
+    }
+
+    private func card(step: CoachmarkStep, maxWidth: CGFloat) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(5)) {
+                ForEach(0..<coachmark.steps.count, id: \.self) { i in
+                    Circle()
+                        .fill(i == coachmark.stepIndex ? Color.brandCyan : Color.brandMuted.opacity(0.3))
+                        .frame(width: normalizeWidth(6), height: normalizeWidth(6))
+                }
+                Spacer(minLength: 0)
+                Text("\(coachmark.stepIndex + 1)/\(coachmark.steps.count)")
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.brandMuted)
+            }
+
+            Text(step.title)
+                .font(.inter(normalize(15), weight: .bold))
+                .foregroundStyle(Color.colorTextDark)
+
+            Text(step.body)
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(Color.colorTextDark.opacity(0.7))
+                .fixedSize(horizontal: false, vertical: true)
+
+            HStack(spacing: normalizeWidth(12)) {
+                Button { coachmark.skip() } label: {
+                    Text("Skip")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(Color.colorTextDark.opacity(0.5))
+                }
+                Spacer()
+                Button { coachmark.next() } label: {
+                    Text(coachmark.isLastStep ? "Got it" : "Next")
+                        .font(.inter(normalize(13), weight: .bold))
+                        .foregroundStyle(Color.deepNavy)
+                        .padding(.horizontal, normalizeWidth(18))
+                        .padding(.vertical, normalizeHeight(8))
+                        .background(Capsule().fill(Color.brandCyan))
+                }
+            }
+            .padding(.top, normalizeHeight(2))
+        }
+        .padding(normalizeWidth(16))
+        .frame(width: maxWidth, alignment: .leading)
+        .cardStyle(cornerRadius: 18, accent: .brandCyan, fill: .colorSurfaceDark)
+        .shadow(color: Color.black.opacity(0.4), radius: 16, y: 6)
+    }
+
+    // MARK: - Pulse lifecycle (RDL §animation lifecycle)
+
+    private func startPulse() {
+        guard !reduceMotion else { return }
+        withAnimation(.easeInOut(duration: 1.2).repeatForever(autoreverses: true)) {
+            pulse = 1.06
+        }
+    }
+
+    private func stopPulse() {
+        var snap = Transaction()
+        snap.disablesAnimations = true
+        withTransaction(snap) { pulse = 1.0 }
+    }
+}

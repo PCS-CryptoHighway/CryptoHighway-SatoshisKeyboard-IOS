@@ -563,6 +563,12 @@ struct MainTabView: View {
                     .transition(.opacity)
             }
         }
+        // Bağlamsal tutorial (coachmark) — en üst katman. overlayPreferenceValue
+        // ekranlardaki .coachmarkAnchor frame'lerini toplar; CoachmarkOverlayView
+        // ayrı leaf olduğu için MainTabView re-render'ı tetiklemez (tap invariant).
+        .overlayPreferenceValue(CoachmarkAnchorKey.self) { anchors in
+            CoachmarkOverlayView(anchors: anchors)
+        }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
         .onPreferenceChange(DisableTabSwipeKey.self) { disableTabSwipe = $0 }

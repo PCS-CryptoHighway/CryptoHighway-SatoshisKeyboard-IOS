@@ -38,6 +38,9 @@ final class AppCoordinator: Coordinator {
     private let pnlStatsVM = PnlStatsViewModel()
     private let tradeVM = TradeViewModel()
     private let disclaimerVM = DisclaimerViewModel()
+    // Bağlamsal tutorial (coachmark) — app lifecycle boyunca tek instance,
+    // tüm ekranlar paylaşır (per-screen done flag'leri içeride UserDefaults'ta).
+    private let tutorialCoordinator = TutorialCoordinator()
 
     private var isVideoFinished: Bool = false
     private var isDataFetchFinished: Bool = false
@@ -283,6 +286,7 @@ final class AppCoordinator: Coordinator {
             .environmentObject(pnlStatsVM)
             .environmentObject(tradeVM)
             .environmentObject(disclaimerVM)
+            .environmentObject(tutorialCoordinator)
             .environmentObject(IAPManager.shared)
             .environment(\.locale, currentLocale)
             .id(currentLangCode)
