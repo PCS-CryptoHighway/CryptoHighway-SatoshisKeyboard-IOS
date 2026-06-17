@@ -104,7 +104,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "terminal.swap",
                     title: "Buy or Sell",
-                    body: "Tap the ↕ swap button to flip between buying (green) and selling (red).",
+                    body: "Tap the ↕ button at the top of this card to flip between buying (green) and selling (red).",
                     scrollID: "itemSection"
                 ),
                 CoachmarkStep(

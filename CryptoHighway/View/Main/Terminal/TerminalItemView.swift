@@ -44,6 +44,10 @@ struct ItemSectionContent: View {
             )
             .padding(.top, normalizeHeight(4))
             .zIndex(1)
+            // BUY/SELL swap toggle bu kartın tepesinde duruyor (offset overlay);
+            // anchor'ı temiz kart frame'ine koy (offset'li overlay-buton root'a
+            // güvenilir propagate etmiyordu → sadece fade çıkıyordu).
+            .coachmarkAnchor("terminal.swap")
 
             TerminalCashCardInfo(
                 pair: vm.selectedPair,

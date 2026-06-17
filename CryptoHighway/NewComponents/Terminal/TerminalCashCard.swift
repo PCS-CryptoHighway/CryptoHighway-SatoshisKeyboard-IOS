@@ -186,7 +186,6 @@ struct TerminalCashCard: View {
                 .offset(y: -normalizeHeight(25))
             }
             .buttonStyle(LFAPressStyle())
-            .coachmarkAnchor("terminal.swap")
         }
     }
 }
