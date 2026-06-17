@@ -52,12 +52,17 @@ struct CoachmarkStep: Identifiable {
     let anchorID: String
     let title: String
     let body: String
+    /// Scrollable ekranlarda bu adıma gelince kaydırılacak `.id()`. nil = kaydırma yok
+    /// (sticky/üst eleman). Ekran `coachmark.scrollToken` değişince bu id'ye scrollTo yapar.
+    var scrollID: String? = nil
 }
 
 /// Tutorial olan ekranlar. Her ekran kendi step listesini taşır (data-driven).
 /// Faz 1: yalnız `.lfaPlay`. Faz 2'de `.terminal`/`.pro`/`.mainTabs` eklenir.
 enum CoachmarkScreen: String, CaseIterable {
     case lfaPlay
+    case terminal
+    case pro
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -89,6 +94,58 @@ enum CoachmarkScreen: String, CaseIterable {
                     body: "Your combo, actions and timing build your score — and higher combos drop rarer items."
                 ),
             ]
+        case .terminal:
+            return [
+                CoachmarkStep(
+                    anchorID: "terminal.pair",
+                    title: "Choose Your Pair",
+                    body: "Tap here to pick which crypto pair you want to trade."
+                ),
+                CoachmarkStep(
+                    anchorID: "terminal.items",
+                    title: "Set Up the Trade",
+                    body: "Set your amounts and switch between Buy (green) and Sell (red) here.",
+                    scrollID: "itemSection"
+                ),
+                CoachmarkStep(
+                    anchorID: "terminal.action",
+                    title: "Amount & Execute",
+                    body: "Type the quantity on the keypad, then Execute. Everything is simulated — virtual currency only.",
+                    scrollID: "actionPanel"
+                ),
+                CoachmarkStep(
+                    anchorID: "terminal.store",
+                    title: "Store & Market",
+                    body: "Browse virtual items and the player marketplace down here.",
+                    scrollID: "storeSection"
+                ),
+            ]
+        case .pro:
+            return [
+                CoachmarkStep(
+                    anchorID: "pro.coin",
+                    title: "Pick a Coin",
+                    body: "Switch between BTC, ETH and SOL markets."
+                ),
+                CoachmarkStep(
+                    anchorID: "pro.chart",
+                    title: "Live Chart",
+                    body: "Price, timeframes and the candle chart. Simulated action — data powered by Binance, no real trading.",
+                    scrollID: "proChart"
+                ),
+                CoachmarkStep(
+                    anchorID: "pro.action",
+                    title: "Action Panel",
+                    body: "Left = short, middle = realize, right = long — all simulated, 2–50x.",
+                    scrollID: "proAction"
+                ),
+                CoachmarkStep(
+                    anchorID: "pro.tabs",
+                    title: "Your Trades",
+                    body: "Your open positions, pending orders and history live here.",
+                    scrollID: "listAnchor"
+                ),
+            ]
         }
     }
 }
@@ -99,6 +156,10 @@ enum CoachmarkScreen: String, CaseIterable {
 final class TutorialCoordinator: ObservableObject {
     @Published private(set) var activeScreen: CoachmarkScreen?
     @Published private(set) var stepIndex: Int = 0
+    /// Her adım değişiminde (start/next) artar. Scrollable ekranlar bunu dinleyip
+    /// mevcut step'in `scrollID`'sine programatik kayar (tur dim'i kullanıcı
+    /// scroll'unu bloke ettiği için fold-altı hedefler bu sayede görünür olur).
+    @Published private(set) var scrollToken: Int = 0
 
     private let donePrefix = "coach_"
     private func doneKey(_ s: CoachmarkScreen) -> String { donePrefix + s.rawValue + "_done" }
@@ -124,6 +185,7 @@ final class TutorialCoordinator: ObservableObject {
             guard let self, self.activeScreen == nil, !self.isDone(target) else { return }
             self.stepIndex = 0
             self.activeScreen = target
+            self.scrollToken += 1
         }
     }
 
@@ -131,12 +193,14 @@ final class TutorialCoordinator: ObservableObject {
     func start(_ screen: CoachmarkScreen) {
         stepIndex = 0
         activeScreen = screen
+        scrollToken += 1
     }
 
     func next() {
         guard let screen = activeScreen else { return }
         if stepIndex + 1 < screen.steps.count {
             stepIndex += 1
+            scrollToken += 1
         } else {
             complete()
         }

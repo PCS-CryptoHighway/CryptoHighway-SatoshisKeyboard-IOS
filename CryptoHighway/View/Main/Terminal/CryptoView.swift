@@ -14,6 +14,9 @@ struct CryptoView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    /// Bağlamsal tutorial — ilk Pro girişinde coachmark turu (sim-notice'tan sonra).
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     @StateObject private var orderVM = OrderViewModel()
     // 2026-05-02 — Eski 3sn `priceTimer` kaldırıldı. Saliesine fiyat akışı
     // artık `PriceTickService` (500ms /market/prices polling, MainTabView
@@ -73,6 +76,7 @@ struct CryptoView: View {
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
+            .coachmarkAnchor("pro.coin")
 
             ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
@@ -141,6 +145,8 @@ struct CryptoView: View {
                         )
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(4))
+                        .id("proChart")
+                        .coachmarkAnchor("pro.chart")
 
                         // 2026-05-03 — 3-zone ProActionPanel:
                         //  Sol  A    → Short (attack, red)
@@ -177,6 +183,8 @@ struct CryptoView: View {
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(8))
                         .padding(.bottom, normalizeHeight(10))
+                        .id("proAction")
+                        .coachmarkAnchor("pro.action")
 
                         Color.clear.frame(height: 0).id("listAnchor")
 
@@ -228,6 +236,7 @@ struct CryptoView: View {
                                 .padding(.horizontal, normalizeWidth(16))
                                 .padding(.bottom, normalizeWidth(8))
                                 .background(Color.colorTabBar)
+                                .coachmarkAnchor("pro.tabs")
                         }
                     }
                 }
@@ -303,6 +312,14 @@ struct CryptoView: View {
                     // "top" anchor'a scroll. Zaten en üstteyse SwiftUI no-op.
                     withAnimation(.easeInOut(duration: 0.28)) {
                         proxy.scrollTo("top", anchor: .top)
+                    }
+                }
+                // Coachmark turu — her adımda hedef bölüme programatik kaydır.
+                .onChange(of: coachmark.scrollToken) { _, _ in
+                    guard coachmark.activeScreen == .pro,
+                          let sid = coachmark.currentStep?.scrollID else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        proxy.scrollTo(sid, anchor: .center)
                     }
                 }
                 .onChange(of: router.proPendingMarketOffer) { _, offer in
@@ -417,6 +434,21 @@ struct CryptoView: View {
             if !proSimNoticeShown {
                 proSimNoticeShown = true
                 showSimNotice = true
+                // Tutorial sim-notice KAPANINCA başlar (showSimNotice onChange).
+            } else if !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.pro)
+            }
+        }
+        // Sim-notice kapanınca tutorial turunu başlat (ilk-ziyaret sıralaması).
+        .onChange(of: showSimNotice) { _, showing in
+            if !showing && !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.pro)
+            }
+        }
+        // First-launch disclaimer Pro üstündeyken kapanırsa turu yeniden dene.
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, modalShowing in
+            if !modalShowing && !showSimNotice {
+                coachmark.startIfNeeded(.pro)
             }
         }
     }

@@ -6,6 +6,9 @@ struct NewTerminalView: View {
     @EnvironmentObject var marketplaceVM: MarketPlaceViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
+    /// Bağlamsal tutorial — ilk Terminal girişinde coachmark turu.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
 
     @StateObject private var vm = NewTerminalViewModel()
 
@@ -26,6 +29,17 @@ struct NewTerminalView: View {
             HapticManager.prepare()
             setupView()
             vm.startTimer()
+            // Bağlamsal tutorial — ilk Terminal girişinde (disclaimer kapalıysa).
+            if !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.terminal)
+            }
+        }
+        // Terminal varsayılan tab ise disclaimer modal arkasında açılır;
+        // modal kapanınca turu yeniden dene.
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing {
+                coachmark.startIfNeeded(.terminal)
+            }
         }
         .onDisappear {
             vm.stopTimer()
@@ -61,6 +75,7 @@ struct NewTerminalView: View {
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
+                .coachmarkAnchor("terminal.pair")
 
                 ScrollViewReader { proxy in
                     ScrollView(showsIndicators: false) {
@@ -71,6 +86,7 @@ struct NewTerminalView: View {
                                 priceInfoSheet: $priceInfoSheet
                             )
                             .id("itemSection")
+                            .coachmarkAnchor("terminal.items")
 
                             // 2) Numpad eski yerinde — kayar kaymaz fade-out.
                             // scrollOffset > 20pt: numpad opacity 0 + height 0,
@@ -89,6 +105,7 @@ struct NewTerminalView: View {
                                 .spring(response: 0.28, dampingFraction: 0.82),
                                 value: numpadVisible
                             )
+                            .coachmarkAnchor("terminal.action")
 
                             // 3) Store — IAP CTA + marketplace listesi
                             TerminalCaravanView(
@@ -98,6 +115,7 @@ struct NewTerminalView: View {
                             )
                             .id("storeSection")
                             .padding(.top, normalizeHeight(16))
+                            .coachmarkAnchor("terminal.store")
 
                             // Apple 3.1.5(a) — sanal pazar işareti (Terminal yüzeyi).
                             Text("Virtual in-game marketplace — all balances are simulated, no real money.")
@@ -113,6 +131,15 @@ struct NewTerminalView: View {
                         }
                     }
                     .modifier(ScrollOffsetTracker(scrollOffset: $scrollOffset))
+                    // Coachmark turu — her adımda hedef bölüme programatik kaydır
+                    // (tur dim'i kullanıcı scroll'unu bloke ediyor; fold-altı hedefler görünür olsun).
+                    .onChange(of: coachmark.scrollToken) { _, _ in
+                        guard coachmark.activeScreen == .terminal,
+                              let sid = coachmark.currentStep?.scrollID else { return }
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            proxy.scrollTo(sid, anchor: .center)
+                        }
+                    }
                     .onChange(of: router.terminalDeeplink) { _, dl in
                         guard dl != nil else { return }
                         withAnimation(
@@ -166,7 +193,9 @@ struct NewTerminalView: View {
     /// scrollOffset 20pt'den fazla olunca numpad fade-out → IAP cards
     /// yukarı çekilir. Yukarı geri scroll edilirse numpad re-appear.
     private var numpadVisible: Bool {
-        scrollOffset < 20
+        // Tutorial turu sırasında action panel'e scroll edilince scrollOffset 20'yi
+        // geçip numpad gizlenirdi (spotlight'lanan eleman kaybolurdu); tur boyunca görünür tut.
+        scrollOffset < 20 || coachmark.activeScreen == .terminal
     }
 
     // MARK: - Modifier Helpers (TerminalItemView'den taşındı)
@@ -461,5 +490,8 @@ private struct TerminalWalletPrefetch: View {
             .environmentObject(MarketPlaceViewModel())
             .environmentObject(UserViewModel())
             .environmentObject(AuthViewModel())
+            .environmentObject(MainFlowRouter())
+            .environmentObject(TutorialCoordinator())
+            .environmentObject(DisclaimerViewModel())
     }
 }
