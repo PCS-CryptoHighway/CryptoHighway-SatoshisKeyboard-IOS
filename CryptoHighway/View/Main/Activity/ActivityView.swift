@@ -12,6 +12,9 @@ struct ActivityView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
+    /// Bağlamsal tutorial — ilk Activity girişinde coachmark turu + ⓘ replay.
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     // Plan §60 PASS 7 (2026-04-27) — Pro tab AKTİF (showProTab=true PASS 5).
     // Activity tab'ında PnL kartı + CryptoMarket nav section görünür. Mount
     // olunca positionsVM/signalVM/pnlStatsVM scoped observer'lar kurulur
@@ -32,7 +35,18 @@ struct ActivityView: View {
                     compact: false
                 )
 //
+                ScrollViewReader { proxy in
                 ScrollView(showsIndicators: false) {
+                    // Coachmark ⓘ replay — Activity'nin header'ı büyük/dolu
+                    // (compact:false) olduğu için ⓘ içerik üstüne sağa konur
+                    // (header metrikleriyle çakışmaz).
+                    HStack {
+                        Spacer()
+                        CoachmarkReplayButton(screen: .activity)
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(8))
+
                     // Activity başlangıç hero'su artık StreakHeroCard'ın
                     // içine yedirildi: tek hairline halka, içinde @username
                     // + P1X (count-up) + streak günü. Önceki ayrı identity
@@ -40,6 +54,7 @@ struct ActivityView: View {
                     StreakHeroCard()
                         .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(16))
+                        .coachmarkAnchor("activity.hero")
 
                     LFAEquipmentSection()
                         .padding(.top, normalizeHeight(16))
@@ -55,10 +70,22 @@ struct ActivityView: View {
                     InstantComboView()
                         .padding(.horizontal, normalizeHeight(16))
                         .padding(.top, normalizeHeight(12))
+                        .id("activity.core")
+                        .coachmarkAnchor("activity.core")
 
                     if showExtraModules {
                         ActivityExtrasNavSection()
+                            .id("activity.nav")
+                            .coachmarkAnchor("activity.nav")
                     }
+                }
+                .onChange(of: coachmark.scrollToken) { _, _ in
+                    guard coachmark.activeScreen == .activity,
+                          let sid = coachmark.currentStep?.scrollID else { return }
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        proxy.scrollTo(sid, anchor: .center)
+                    }
+                }
                 }
             }
 
@@ -72,6 +99,12 @@ struct ActivityView: View {
             }
             // Plan §59 PASS 2 — page title sol-üst Top-Navigator yukarısı
             router.pageTitle = "Activity"
+            if !disclaimerVM.showFirstLaunchModal {
+                coachmark.startIfNeeded(.activity)
+            }
+        }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { coachmark.startIfNeeded(.activity) }
         }
         .refreshable {
             DispatchQueue.main.async {

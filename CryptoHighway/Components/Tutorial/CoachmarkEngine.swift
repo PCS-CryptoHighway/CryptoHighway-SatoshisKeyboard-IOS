@@ -65,6 +65,7 @@ enum CoachmarkScreen: String, CaseIterable {
     case pro
     case streak
     case forge
+    case activity
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -197,6 +198,26 @@ enum CoachmarkScreen: String, CaseIterable {
                     anchorID: "forge.guide",
                     title: "Know the Odds",
                     body: "Tap “How it works” — every attempt shows its exact success rate, and there's always a 100% guaranteed path."
+                ),
+            ]
+        case .activity:
+            return [
+                CoachmarkStep(
+                    anchorID: "activity.hero",
+                    title: "Your Hub",
+                    body: "Your profile, P1X balance and current streak — all at a glance."
+                ),
+                CoachmarkStep(
+                    anchorID: "activity.core",
+                    title: "LFACore",
+                    body: "Quick-play your combo right here — tap, Ultimate and Omegatsu without leaving this screen.",
+                    scrollID: "activity.core"
+                ),
+                CoachmarkStep(
+                    anchorID: "activity.nav",
+                    title: "Jump In",
+                    body: "Shortcuts to LFA, the Market and today's Challenge.",
+                    scrollID: "activity.nav"
                 ),
             ]
         }
