@@ -55,6 +55,62 @@ struct CoachmarkStep: Identifiable {
     /// Scrollable ekranlarda bu adıma gelince kaydırılacak `.id()`. nil = kaydırma yok
     /// (sticky/üst eleman). Ekran `coachmark.scrollToken` değişince bu id'ye scrollTo yapar.
     var scrollID: String? = nil
+
+    // MARK: - Dil (TR/EN). Disclaimer pattern'i: app_language == "tr" → Türkçe.
+    // Step tanımları EN tek-kaynak; TR çeviriler anchorID ile merkezi sözlükte
+    // (CoachmarkText.tr). Eksikse EN'e düşer.
+    private var isTR: Bool { (UserDefaults.standard.string(forKey: "app_language") ?? "en") == "tr" }
+    var displayTitle: String {
+        if isTR, let t = CoachmarkText.tr[anchorID]?.title { return t }
+        return title
+    }
+    var displayBody: String {
+        if isTR, let b = CoachmarkText.tr[anchorID]?.body { return b }
+        return body
+    }
+}
+
+/// Coachmark Türkçe metin sözlüğü — anchorID → (title, body). EN step
+/// tanımlarıyla lock-step güncellenir; eksik anahtar EN'e düşer.
+enum CoachmarkText {
+    static let tr: [String: (title: String, body: String)] = [
+        // LFA Play
+        "lfa.game": ("Odak Odası", "Saldırmak için ekranda herhangi bir yere dokun (+1 combo). Kaydırarak dash yap (+3). Combo'nu olabildiğince yükselt."),
+        "lfa.tap": ("Saldır", "Ortadaki buton dokunuşun. Her basış combo'na +1 ekler."),
+        "lfa.ulti": ("Ultimate", "Hazır olunca sol buton parlar. Ateşlemek için dokun — combo'nu harcar, ödül verir."),
+        "lfa.omeg": ("Omegatsu", "Ultimate'tan sonra sağ buton parlar — boss fazına girmek için dokun. Dışındayken Onegetsu anında +10 combo verir (1M P1X)."),
+        "lfa.score": ("Skor & Drop", "Combo, aksiyon ve zamanlama skorunu büyütür — yüksek combo daha nadir item düşürür."),
+        // Terminal
+        "terminal.pair": ("Çiftini Seç", "Hangi kripto çiftini takas edeceğini seçmek için buraya dokun."),
+        "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
+        "terminal.items": ("Takasın", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
+        "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey simüle — yalnızca sanal para."),
+        "terminal.store": ("Mağaza & Pazar", "Sanal item'lara ve oyuncu pazarına buradan göz at."),
+        // Pro
+        "pro.coin": ("Coin Seç", "BTC, ETH ve SOL piyasaları arasında geçiş yap."),
+        "pro.chart": ("Canlı Grafik", "Fiyat, zaman aralıkları ve mum grafiği. Simüle hareket — veri Binance'ten, gerçek ticaret yok."),
+        "pro.attack": ("Attack — Short", "Short açmak için A'ya dokun — fiyat düşerse kazanırsın. Simüle, 2–50x kaldıraç."),
+        "pro.action": ("Action — Realize", "Ortadaki Action butonu tüm açık pozisyonlarını güncel fiyattan kapatır (realize)."),
+        "pro.reinforce": ("Reinforce — Long", "Long açmak için R'ye dokun — fiyat yükselirse kazanırsın. Simüle, 2–50x kaldıraç."),
+        "pro.tabs": ("İşlemlerin", "Açık pozisyonların, bekleyen emirlerin ve geçmişin burada."),
+        // Streak
+        "streak.hero": ("Streak'in", "Günlük oynama sayın. Streak'i canlı tutmak için günde bir LFA zinciri tamamla."),
+        "streak.drop": ("Drop Bonusu", "Her streak günü item drop oranlarını çarpar — uzun streak, daha iyi ganimet."),
+        "streak.play": ("Devam Ettir", "LFA'ya atla ve günün zincirini gece yarısından önce tamamla."),
+        // Forge
+        "forge.hero": ("Quantum Forge", "Eşyalarını Ancient ve Primal seviyelerine itmek için kopyalarını feda et."),
+        "forge.guide": ("Oranları Bil", "“How it works”e dokun — her deneme kesin başarı oranını gösterir ve her zaman %100 garantili bir yol vardır."),
+        // Activity
+        "activity.hero": ("Merkezin", "Profilin, P1X bakiyen ve güncel streak'in — hepsi tek bakışta."),
+        "activity.core": ("LFACore", "Combo'nu buradan hızlıca oyna — bu ekrandan çıkmadan tap, Ultimate ve Omegatsu."),
+        "activity.nav": ("Hızlı Geçiş", "LFA, Pazar ve günün Görevi için kısayollar."),
+        // Profile
+        "profile.wallet": ("Cüzdanın", "P1X bakiyen. Cüzdanı açıp geçmişini görmek için dokun."),
+        "profile.inventory": ("Envanter", "Tüm eşyaların ve kuşanılı teçhizatın burada."),
+        // Wallet
+        "wallet.balance": ("Bakiyelerin", "P1X ve Gold — hepsi sanal, oyun-içi para."),
+        "wallet.barbell": ("Barbell Stratejisi", "Simüle Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
+    ]
 }
 
 /// Tutorial olan ekranlar. Her ekran kendi step listesini taşır (data-driven).
@@ -341,6 +397,9 @@ struct CoachmarkOverlayView: View {
     // değilken hit-test KAPALI → alttaki oyun bit-for-bit tıklanabilir kalır.
     private var shouldShow: Bool { coachmark.isActive && lfaStore.omegatsuResult == nil }
 
+    // Buton etiketleri (İleri/Atla/Anladım) için dil — disclaimer pattern'i.
+    private var isTR: Bool { (UserDefaults.standard.string(forKey: "app_language") ?? "en") == "tr" }
+
     var body: some View {
         GeometryReader { geo in
             content(geo)
@@ -425,24 +484,24 @@ struct CoachmarkOverlayView: View {
                     .foregroundStyle(Color.brandMuted)
             }
 
-            Text(step.title)
+            Text(step.displayTitle)
                 .font(.inter(normalize(15), weight: .bold))
                 .foregroundStyle(Color.colorTextDark)
 
-            Text(step.body)
+            Text(step.displayBody)
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(Color.colorTextDark.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
 
             HStack(spacing: normalizeWidth(12)) {
                 Button { coachmark.skip() } label: {
-                    Text("Skip")
+                    Text(isTR ? "Atla" : "Skip")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.colorTextDark.opacity(0.5))
                 }
                 Spacer()
                 Button { coachmark.next() } label: {
-                    Text(coachmark.isLastStep ? "Got it" : "Next")
+                    Text(coachmark.isLastStep ? (isTR ? "Anladım" : "Got it") : (isTR ? "İleri" : "Next"))
                         .font(.inter(normalize(13), weight: .bold))
                         .foregroundStyle(Color.deepNavy)
                         .padding(.horizontal, normalizeWidth(18))
