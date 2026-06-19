@@ -81,7 +81,7 @@ enum CoachmarkText {
         "lfa.omeg": ("Omegatsu", "Ultimate'tan sonra sağ buton parlar — boss fazına girmek için dokun. Dışındayken Onegetsu anında +10 combo verir (1M P1X)."),
         "lfa.score": ("Skor & Drop", "Combo, aksiyon ve zamanlama skorunu büyütür — yüksek combo daha nadir item düşürür."),
         // Terminal
-        "terminal.pair": ("Çiftini Seç", "Hangi kripto çiftini takas edeceğini seçmek için buraya dokun."),
+        "terminal.pair": ("Çiftini Seç", "Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."),
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
         "terminal.items": ("Takasın", "Bu kartlar ne ödediğini ve ne aldığını gösterir."),
         "terminal.action": ("Miktar & Onayla", "Tuş takımından miktarı gir, sonra Onayla. Her şey simüle — yalnızca sanal para."),
@@ -160,7 +160,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "terminal.pair",
                     title: "Choose Your Pair",
-                    body: "Tap here to pick which crypto pair you want to trade."
+                    body: "Tap here to pick which in-game item pair you want to trade."
                 ),
                 CoachmarkStep(
                     anchorID: "terminal.swap",
