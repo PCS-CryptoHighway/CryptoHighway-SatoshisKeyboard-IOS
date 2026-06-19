@@ -33,6 +33,11 @@ struct ItemSectionContent: View {
             )
             .padding(.top, normalizeHeight(4))
             .zIndex(1)
+            // terminal.items anchor'ı buraya (kardeş kart) — eskiden
+            // ItemSectionContent container'ında idi ve İÇİNDEKİ terminal.swap'ı
+            // gölgeliyordu (aynı PreferenceKey, dış anchor içi eziyor → swap'ta
+            // sadece fade). De-nested: items value card'da, swap cash card'da.
+            .coachmarkAnchor("terminal.items")
 
             TerminalCashCard(
                 isBuyMode: $vm.isBuyMode,

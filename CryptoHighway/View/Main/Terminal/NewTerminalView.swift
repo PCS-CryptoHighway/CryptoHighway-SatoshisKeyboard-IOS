@@ -90,7 +90,9 @@ struct NewTerminalView: View {
                                 priceInfoSheet: $priceInfoSheet
                             )
                             .id("itemSection")
-                            .coachmarkAnchor("terminal.items")
+                            // NOT: terminal.items + terminal.swap anchor'ları
+                            // ItemSectionContent İÇİNDE (value/cash card) — container'a
+                            // anchor koymak içtekini gölgeliyordu (swap fade-only bug'ı).
 
                             // 2) Numpad eski yerinde — kayar kaymaz fade-out.
                             // scrollOffset > 20pt: numpad opacity 0 + height 0,
