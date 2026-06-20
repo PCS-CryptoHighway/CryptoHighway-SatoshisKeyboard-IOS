@@ -471,7 +471,8 @@ struct Wallet: View {
                             walletItemRow(
                                 imageUrl: item.imageUrl,
                                 name: item.name,
-                                quantity: item.quantity
+                                quantity: item.quantity,
+                                itemCode: item.itemCode
                             )
                         }
                     }
@@ -683,15 +684,26 @@ struct Wallet: View {
     private func walletItemRow(
         imageUrl: String,
         name: String,
-        quantity: Int
+        quantity: Int,
+        itemCode: String? = nil
     ) -> some View {
         HStack(spacing: normalizeWidth(12)) {
-            CustomAsyncImage(
-                imageName: imageUrl,
-                frame: 36,
-                itemName: name
-            )
-            .clipShape(Circle())
+            // Bilinen item (master/GOLD/scroll) → yerel pixel-art SVG; aksi halde
+            // mevcut CustomAsyncImage (initials fallback'i korunur, sıfır regresyon).
+            if let asset = ItemIcon.localAsset(for: itemCode) {
+                Image(asset)
+                    .resizable()
+                    .aspectRatio(contentMode: .fill)
+                    .frame(width: normalizeWidth(36), height: normalizeWidth(36))
+                    .clipShape(Circle())
+            } else {
+                CustomAsyncImage(
+                    imageName: imageUrl,
+                    frame: 36,
+                    itemName: name
+                )
+                .clipShape(Circle())
+            }
 
             Text(name)
                 .font(.inter(normalize(14), weight: .medium))
