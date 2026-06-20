@@ -51,8 +51,14 @@ struct ItemIcon: View {
         case "FIRE_MASTER": return "item-fire"
         case "APS_MASTER": return "item-aps"
         case "OMEGATSU_MASTER": return "item-omegatsu"
-        // Faz 2: ULTIMATE_MASTER, ATACK_MASTER, REFINE_MASTER, KEYBOARD,
-        //        PRISM_REFRACTOR, GOLD, REFINEMENT_BOOST_SCROLL, REFINEMENT_COPY_SCROLL
+        case "ULTIMATE_MASTER": return "item-ultimate"
+        case "ATACK_MASTER": return "item-atack"
+        case "REFINE_MASTER": return "item-refine"
+        case "KEYBOARD": return "item-keyboard"
+        case "PRISM_REFRACTOR": return "item-prism"
+        case "GOLD": return "item-gold"
+        case "REFINEMENT_BOOST_SCROLL": return "item-boost-scroll"
+        case "REFINEMENT_COPY_SCROLL": return "item-copy-scroll"
         default:
             return nil
         }
