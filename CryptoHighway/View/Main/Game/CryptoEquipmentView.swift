@@ -176,11 +176,7 @@ struct CryptoEquipmentView: View {
             VStack(spacing: normalizeHeight(6)) {
                 if let item {
                     TierFrameView(tier: item.tierInfo.tier, size: .small) {
-                        KFImage(URL(string: item.imageUrl))
-                            .placeholder { ProgressView() }
-                            .cacheMemoryOnly()
-                            .resizable()
-                            .scaledToFit()
+                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                     }
 
                     Text(item.displayName)
@@ -256,11 +252,7 @@ struct CryptoEquipmentView: View {
                             } label: {
                                 HStack(spacing: normalizeWidth(12)) {
                                     TierFrameView(tier: item.tierInfo.tier, size: .medium) {
-                                        KFImage(URL(string: item.imageUrl))
-                                            .placeholder { ProgressView() }
-                                            .cacheMemoryOnly()
-                                            .resizable()
-                                            .scaledToFit()
+                                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {

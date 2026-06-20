@@ -14,37 +14,13 @@ struct InventoryPageItem: View {
     var title: String
     var description: String
     var tierInfo: TierDisplayInfo?
+    var itemCode: String? = nil
     var body: some View {
         HStack {
             TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small) {
-                if title.lowercased().contains("gold") || imageName.isEmpty {
-                    if title.lowercased().contains("gold") {
-                        Image("gold_icon")
-                            .resizable()
-                            .scaledToFit()
-                            .padding(normalize(4))
-                    } else {
-                        Image(systemName: "cube.box.fill")
-                            .resizable()
-                            .scaledToFit()
-                            .padding(normalize(8))
-                            .foregroundStyle(.gray.opacity(0.5))
-                    }
-                } else {
-                    KFImage(URL(string: imageName))
-                        .placeholder {
-                            Image(systemName: "cube.box.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .padding(normalize(8))
-                                .foregroundStyle(.gray.opacity(0.3))
-                        }
-                        .onFailure { _ in }
-                        .cacheMemoryOnly()
-                        .fade(duration: 0.25)
-                        .resizable()
-                        .scaledToFit()
-                }
+                // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
+                // yoksa imageName (imageUrl) fallback; boşsa cube.
+                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName)
             }
 
             VStack(alignment: .leading) {

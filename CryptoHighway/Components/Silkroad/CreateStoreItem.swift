@@ -62,7 +62,7 @@ struct CreateStoreItem: View {
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){
                             ForEach(userVM.userItems.filter{$0.availableQuantity > 0 && $0.itemCode != "GOLD"}){item in
-                                InventoryPageItem(imageName: item.imageUrl, quantity: item.quantity, title: item.name, description: item.description)
+                                InventoryPageItem(imageName: item.imageUrl, quantity: item.quantity, title: item.name, description: item.description, itemCode: item.itemCode)
                                     .onTapGesture {
                                         onSelect(item)
                                         dismiss()
