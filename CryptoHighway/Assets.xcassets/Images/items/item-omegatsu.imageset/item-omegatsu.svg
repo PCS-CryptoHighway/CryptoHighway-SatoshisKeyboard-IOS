@@ -1,0 +1,22 @@
+<svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="omeBg" x1="48" y1="2" x2="48" y2="94" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#141B33"/>
+      <stop offset="1" stop-color="#080C1A"/>
+    </linearGradient>
+    <radialGradient id="omeGlow" cx="48" cy="48" r="34" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" stop-opacity="0.5"/>
+      <stop offset="1" stop-color="#8B5CF6" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="omeScope" x1="22" y1="22" x2="74" y2="74" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C4B5FD"/>
+      <stop offset="1" stop-color="#8B5CF6"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#omeBg)" stroke="#8B5CF6" stroke-opacity="0.30" stroke-width="1.5"/>
+  <circle cx="48" cy="48" r="30" fill="url(#omeGlow)"/>
+  <circle cx="48" cy="48" r="22" stroke="url(#omeScope)" stroke-width="4" fill="none"/>
+  <circle cx="48" cy="48" r="10.5" stroke="url(#omeScope)" stroke-width="3" fill="none"/>
+  <circle cx="48" cy="48" r="3.5" fill="#DDD6FE"/>
+  <path d="M48 13 V27 M48 69 V83 M13 48 H27 M69 48 H83" stroke="url(#omeScope)" stroke-width="4" stroke-linecap="round"/>
+</svg>
