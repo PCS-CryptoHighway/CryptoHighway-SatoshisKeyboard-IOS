@@ -1,20 +1,56 @@
 <svg width="96" height="96" viewBox="0 0 96 96" fill="none" xmlns="http://www.w3.org/2000/svg">
   <defs>
-    <linearGradient id="apsBg" x1="48" y1="2" x2="48" y2="94" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#141B33"/>
-      <stop offset="1" stop-color="#080C1A"/>
-    </linearGradient>
-    <radialGradient id="apsGlow" cx="48" cy="48" r="34" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#2DD4A8" stop-opacity="0.5"/>
+    <radialGradient id="glow" cx="48" cy="48" r="36" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2DD4A8" stop-opacity="0.32"/>
       <stop offset="1" stop-color="#2DD4A8" stop-opacity="0"/>
     </radialGradient>
-    <linearGradient id="apsBolt" x1="38" y1="14" x2="58" y2="82" gradientUnits="userSpaceOnUse">
-      <stop stop-color="#A7F3E0"/>
-      <stop offset="0.5" stop-color="#2DD4A8"/>
-      <stop offset="1" stop-color="#14B8A6"/>
-    </linearGradient>
   </defs>
-  <rect x="2" y="2" width="92" height="92" rx="24" fill="url(#apsBg)" stroke="#2DD4A8" stroke-opacity="0.30" stroke-width="1.5"/>
-  <circle cx="48" cy="48" r="30" fill="url(#apsGlow)"/>
-  <path d="M56 13 L29 53 L43 53 L40 83 L67 43 L53 43 Z" fill="url(#apsBolt)" stroke="#0B7F6E" stroke-opacity="0.4" stroke-width="1" stroke-linejoin="round"/>
+  <rect x="2" y="2" width="92" height="92" rx="20" fill="#0C1226"/>
+  <circle cx="48" cy="48" r="30" fill="url(#glow)"/>
+  <g shape-rendering="crispEdges">
+    <rect x="56" y="20" width="4" height="4" fill="#A7F3E0"/>
+    <rect x="60" y="20" width="4" height="4" fill="#A7F3E0"/>
+    <rect x="52" y="24" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="56" y="24" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="60" y="24" width="4" height="4" fill="#14B8A6"/>
+    <rect x="48" y="28" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="52" y="28" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="56" y="28" width="4" height="4" fill="#14B8A6"/>
+    <rect x="44" y="32" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="48" y="32" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="52" y="32" width="4" height="4" fill="#14B8A6"/>
+    <rect x="40" y="36" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="44" y="36" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="48" y="36" width="4" height="4" fill="#14B8A6"/>
+    <rect x="36" y="40" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="40" y="40" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="44" y="40" width="4" height="4" fill="#14B8A6"/>
+    <rect x="48" y="40" width="4" height="4" fill="#14B8A6"/>
+    <rect x="52" y="40" width="4" height="4" fill="#14B8A6"/>
+    <rect x="56" y="40" width="4" height="4" fill="#14B8A6"/>
+    <rect x="36" y="44" width="4" height="4" fill="#14B8A6"/>
+    <rect x="40" y="44" width="4" height="4" fill="#14B8A6"/>
+    <rect x="44" y="44" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="48" y="44" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="52" y="44" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="56" y="44" width="4" height="4" fill="#14B8A6"/>
+    <rect x="48" y="48" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="52" y="48" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="56" y="48" width="4" height="4" fill="#14B8A6"/>
+    <rect x="44" y="52" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="48" y="52" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="52" y="52" width="4" height="4" fill="#14B8A6"/>
+    <rect x="40" y="56" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="44" y="56" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="48" y="56" width="4" height="4" fill="#14B8A6"/>
+    <rect x="36" y="60" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="40" y="60" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="44" y="60" width="4" height="4" fill="#14B8A6"/>
+    <rect x="32" y="64" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="36" y="64" width="4" height="4" fill="#2DD4A8"/>
+    <rect x="40" y="64" width="4" height="4" fill="#14B8A6"/>
+    <rect x="32" y="68" width="4" height="4" fill="#A7F3E0"/>
+    <rect x="36" y="68" width="4" height="4" fill="#14B8A6"/>
+  </g>
+  <rect x="2.75" y="2.75" width="90.5" height="90.5" rx="19" fill="none" stroke="#2DD4A8" stroke-opacity="0.35" stroke-width="1.5"/>
 </svg>
