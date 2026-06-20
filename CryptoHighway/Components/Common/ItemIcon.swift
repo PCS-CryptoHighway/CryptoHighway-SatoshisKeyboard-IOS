@@ -24,24 +24,34 @@ struct ItemIcon: View {
     var contentMode: SwiftUI.ContentMode = .fit
 
     var body: some View {
-        image
-            .aspectRatio(contentMode: contentMode)
+        content
             .frame(width: size, height: size)
     }
 
     @ViewBuilder
-    private var image: some View {
+    private var content: some View {
         if let asset = Self.localAsset(for: itemCode) {
-            Image(asset).resizable()
-        } else if let raw = imageUrl, let url = URL(string: raw) {
-            KFImage(url)
-                .placeholder { ProgressView() }
-                .cacheMemoryOnly()
+            // Bilinen item → elle yazılmış pixel-art SVG.
+            Image(asset)
                 .resizable()
+                .aspectRatio(contentMode: contentMode)
+        } else if let raw = imageUrl, !raw.isEmpty, let url = URL(string: raw) {
+            // Bilinmeyen ama URL'li → item-default ARKADA durur (spinner YOK),
+            // KFImage yüklenince üstüne biner; URL yavaş/başarısız olursa default kalır.
+            ZStack {
+                Image("item-default")
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+                KFImage(url)
+                    .cacheMemoryOnly()
+                    .resizable()
+                    .aspectRatio(contentMode: contentMode)
+            }
         } else {
-            Image(systemName: "cube.box.fill")
+            // URL yok → jenerik pixel item ikonu (boş görünmesin).
+            Image("item-default")
                 .resizable()
-                .foregroundStyle(.gray.opacity(0.4))
+                .aspectRatio(contentMode: contentMode)
         }
     }
 
