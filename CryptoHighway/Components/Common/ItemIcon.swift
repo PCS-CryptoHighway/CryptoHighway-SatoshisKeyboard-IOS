@@ -20,7 +20,8 @@ struct ItemIcon: View {
     let imageUrl: String?
     /// nil → frame koyma (parent/TierFrameView boyutlandırır). Değer → sabit kare.
     var size: CGFloat? = nil
-    var contentMode: ContentMode = .fit
+    // SwiftUI.ContentMode olarak nitele — Kingfisher de ContentMode tanımlar (ambiguous).
+    var contentMode: SwiftUI.ContentMode = .fit
 
     var body: some View {
         image
