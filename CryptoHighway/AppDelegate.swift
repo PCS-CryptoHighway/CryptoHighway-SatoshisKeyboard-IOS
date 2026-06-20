@@ -90,7 +90,6 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
     ) {
 
         let content = notification.request.content
-        let userInfo = content.userInfo
 
         let safeTitle = content.title.isEmpty ? "Bildirim" : content.title
         let safeBody =

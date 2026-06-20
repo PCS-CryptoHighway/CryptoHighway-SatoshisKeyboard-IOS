@@ -468,7 +468,7 @@ final class AuthViewModel: ObservableObject {
                 withIDToken: idToken.tokenString,
                 accessToken: accessToken.tokenString
             )
-            let result = try await Auth.auth().signIn(with: credential)
+            _ = try await Auth.auth().signIn(with: credential)
             return true
         } catch {
             errorMessage = error.localizedDescription

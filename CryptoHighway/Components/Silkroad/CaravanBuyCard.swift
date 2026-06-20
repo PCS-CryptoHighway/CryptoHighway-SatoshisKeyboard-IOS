@@ -18,7 +18,7 @@ struct CaravanBuyCard: View {
 
         var icon: String {
             switch self {
-            case .gold: return "gold-icon"
+            case .gold: return "gold-coin"
             case .usd: return "dolarLayer"
             }
         }

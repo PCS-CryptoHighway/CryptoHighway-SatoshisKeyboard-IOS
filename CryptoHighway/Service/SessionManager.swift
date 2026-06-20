@@ -198,7 +198,7 @@ final class SessionManager: ObservableObject {
 
         if forceReload {
             user.reload { error in
-                if let error = error {
+                if error != nil {
                     // reload failed, sign out
                     do {
                         try Auth.auth().signOut()
@@ -218,7 +218,7 @@ final class SessionManager: ObservableObject {
             // İlk değerlendirmede de çoğu zaman reload etmek güvenli bir varsayımdır
             // çünkü kullanıcı emaili az önce doğrulamış olabilir.
             user.reload { error in
-                if let error = error {
+                if error != nil {
                     // reload failed, force sign out
                     do {
                         try Auth.auth().signOut()

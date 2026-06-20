@@ -232,7 +232,7 @@ struct StartView: View {
             .requestAuthorization(options: [.alert, .badge, .sound]) {
                 granted,
                 error in
-                if let error = error {
+                if error != nil {
                     // Notification permission error
                 }
                 if granted {

@@ -98,7 +98,7 @@ struct StreakBadgeView: View {
         ForEach([0, 1, 2, 4, 8, 18, 50, 120], id: \.self) { days in
             HStack(spacing: 16) {
                 StreakBadgeView(streak: days, size: 36, showHalo: true)
-                Text("\(days) days → \(StreakTier.forStreak(days))")
+                Text("\(days) days → T\(StreakTier.forStreak(days).rawValue)")
                     .font(.system(size: 12, weight: .bold, design: .monospaced))
                     .foregroundStyle(.white)
             }

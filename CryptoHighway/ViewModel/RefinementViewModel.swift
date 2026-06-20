@@ -183,7 +183,7 @@ final class RefinementViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 self?.isLoading = false
-                if case .failure(let error) = completion {
+                if case .failure = completion {
                     // Fallback: generate preview from backend formulas
                     self?.generateLocalPreview()
                 }

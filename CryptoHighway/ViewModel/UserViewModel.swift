@@ -408,7 +408,7 @@ final class UserViewModel: ObservableObject {
                     // Backend zaten silinmişti, direkt Firebase'i siliyoruz.
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
 
-                case .failure(let error):
+                case .failure:
                     self.isDeleteAuthUserLoading = false
                     self.reauthError = "Şifre yanlış veya bir hata oluştu."
                     // error silently handled
