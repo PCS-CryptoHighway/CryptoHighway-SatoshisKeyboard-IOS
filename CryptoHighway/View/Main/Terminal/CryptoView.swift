@@ -123,15 +123,23 @@ struct CryptoView: View {
                             // üzerinde kalıcı "SIMULATED" işareti. Reviewer'ın
                             // gördüğü en net "gerçek borsa değil" sinyali.
                             .overlay(alignment: .center) {
-                                Text("SIMULATED")
-                                    .font(.system(size: normalize(40), weight: .black, design: .rounded))
-                                    .tracking(4)
-                                    .foregroundStyle(.colorTextDark.opacity(0.08))
-                                    .rotationEffect(.degrees(-16))
-                                    .allowsHitTesting(false)
+                                // İşlem SİMÜLE; veri CANLI/gerçek (Binance real-time).
+                                // "SIMULATED FROM LIVE MARKET DATA" — gerçek borsa değil
+                                // (ban-proof) ama fiyatlar anlık/gerçek (otantik deneyim).
+                                VStack(spacing: normalizeHeight(2)) {
+                                    Text("SIMULATED")
+                                        .font(.system(size: normalize(40), weight: .black, design: .rounded))
+                                        .tracking(4)
+                                    Text("FROM LIVE MARKET DATA")
+                                        .font(.system(size: normalize(12), weight: .bold, design: .rounded))
+                                        .tracking(2)
+                                }
+                                .foregroundStyle(.colorTextDark.opacity(0.08))
+                                .rotationEffect(.degrees(-16))
+                                .allowsHitTesting(false)
                             }
                             .overlay(alignment: .topLeading) {
-                                Text("SIMULATED · NO REAL TRADING")
+                                Text("REAL-TIME PRICES · SIMULATED · NO REAL MONEY")
                                     .font(.system(size: normalize(8), weight: .bold, design: .rounded))
                                     .tracking(1)
                                     .foregroundStyle(.colorTextDark.opacity(0.55))
