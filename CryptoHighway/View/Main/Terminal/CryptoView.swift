@@ -749,6 +749,13 @@ private struct SimulationNoticeSheet: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
 
+            Text("Prices are live and update in real time, and trades and PnL follow the same mechanics as a real exchange — so the focus, decisions and skills you practice here are authentic. Everything is still virtual: no real money, no real trades, no withdrawals.")
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
+                .padding(.top, normalizeHeight(6))
+
             Spacer()
 
             Button {
