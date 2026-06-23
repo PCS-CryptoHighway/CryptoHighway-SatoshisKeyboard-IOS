@@ -167,7 +167,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "8.",
                 title: "CHANGES AND TERMINATION",
-                content: "The Company reserves the right to update these Terms at any time. If the user violates these Terms, the Company has the right to suspend or delete the user's account and seize their virtual assets without prior notice."
+                content: "The Company reserves the right to update these Terms at any time. If the user violates these Terms, the Company may suspend or terminate the user's account, which may result in the forfeiture of any virtual items in that account. Virtual items are licensed, not owned, and have no real-world monetary value."
             ),
             TermSection(
                 number: "9.",
@@ -251,7 +251,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "8.",
                 title: "DEĞİŞİKLİKLER VE FESİH",
-                content: "Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket önceden bildirimde bulunmaksızın kullanıcının hesabını askıya alma, silme ve sanal varlıklarına el koyma hakkına sahiptir."
+                content: "Şirket, bu şartları dilediği zaman güncelleme hakkını saklı tutar. Kullanıcının bu Şartları ihlal etmesi durumunda, Şirket kullanıcının hesabını askıya alabilir veya sonlandırabilir; bu durumda hesaptaki sanal öğeler geçerliliğini yitirebilir. Sanal öğeler lisanslıdır, mülkiyet konusu değildir ve gerçek dünyada parasal değeri yoktur."
             ),
             TermSection(
                 number: "9.",

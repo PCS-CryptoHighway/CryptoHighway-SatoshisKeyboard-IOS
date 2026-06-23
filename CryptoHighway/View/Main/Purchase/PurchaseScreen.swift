@@ -988,7 +988,7 @@ private struct StoreGuideModal: View {
                             title: "GOLD (SECONDARY CURRENCY)",
                             items: [
                                 "Gold can be purchased via Gold Packages",
-                                "Used for Forge refinement cost + P2P Marketplace currency",
+                                "Used for Forge refinement cost + player marketplace currency",
                                 "Also drops from Laser Focus Again sessions (common-daily)"
                             ]
                         )
