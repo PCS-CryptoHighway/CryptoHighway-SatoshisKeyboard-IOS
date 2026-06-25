@@ -8,6 +8,11 @@
 import SwiftUI
 
 struct UpgradeBadge: View {
+    /// Paywall'ı açar (varsayılan no-op → #Preview güvenli).
+    var onUpgrade: () -> Void = {}
+    /// Badge'i kapatır.
+    var onClose: () -> Void = {}
+
     var body: some View {
         HStack{
             Image("gift-box")
@@ -21,8 +26,8 @@ struct UpgradeBadge: View {
             Spacer()
             
             Button {
-                //MARK: Paywall Flow
                 hapticFeedback()
+                onUpgrade()
             } label: {
                 Text("Upgrade")
                     .font(.inter(normalize(14), weight: .semibold))
@@ -36,8 +41,8 @@ struct UpgradeBadge: View {
         }
         .overlay(alignment: .topTrailing, content: {
             Button {
-                //
                 hapticFeedback()
+                onClose()
             } label: {
                 Image("X")
                     .resizable()

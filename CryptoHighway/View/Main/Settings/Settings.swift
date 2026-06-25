@@ -22,6 +22,8 @@ struct Settings: View {
     // Audio + haptic toggles — bound to SFXManager preferences.
     @AppStorage("sfxEnabled") private var sfxEnabled: Bool = true
     @AppStorage("hapticEnabled") private var hapticEnabled: Bool = true
+    // UpgradeBadge kullanıcı X ile kapatınca gizlenir (audit: butonlar ölüydü).
+    @AppStorage("upgradeBadgeDismissed") private var upgradeBadgeDismissed: Bool = false
 
     var body: some View {
         ZStack {
@@ -78,8 +80,13 @@ extension Settings {
 
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
             
-            UpgradeBadge()
-            .padding(.top, normalizeHeight(20))
+            if !upgradeBadgeDismissed {
+                UpgradeBadge(
+                    onUpgrade: { router.pushPurchase(tab: .subscriptions) },
+                    onClose: { withAnimation { upgradeBadgeDismissed = true } }
+                )
+                .padding(.top, normalizeHeight(20))
+            }
             
             UserCard(imageName: authVM.user?.avatarUrl ?? "human_1", name: authVM.user?.name ?? "Unknown", username: authVM.user?.username ?? "Unknown")
             .padding(.top, normalizeHeight(16))
