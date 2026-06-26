@@ -108,15 +108,16 @@ struct DamageBurstView: View {
         }
     }
 
-    /// Burst sayı formatı — pixel-art kısaltma + "$" crypto/dollar suffix.
-    /// Persistent counter (LFAPlayView) ise full digit kalır.
+    /// Burst sayı formatı — pixel-art kısaltma (B/M/K).
+    /// FIX (audit MEDIUM): "$" suffix kaldırıldı — sim/no-real-money oyunda combo hasar
+    /// sayısına para sembolü eklemek compliance çağrışımı yaratıyordu. Sayı değeri değişmedi.
     private func formatBurst(_ value: Int) -> String {
         let body: String
         if value >= 1_000_000_000      { body = String(format: "%.1fB", Double(value) / 1e9) }
         else if value >= 1_000_000     { body = String(format: "%.1fM", Double(value) / 1e6) }
         else if value >= 1_000         { body = String(format: "%.1fK", Double(value) / 1e3) }
         else                            { body = "\(value)" }
-        return body + "$"
+        return body
     }
 }
 
