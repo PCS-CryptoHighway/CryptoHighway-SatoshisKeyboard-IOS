@@ -78,6 +78,14 @@ struct MineRift: View {
                         UIScrollView.appearance().isScrollEnabled = false
                     }
                 }
+                // FIX (audit MEDIUM): UIScrollView.appearance() GLOBAL proxy mutasyonu geri
+                // alınmıyordu → MineRift ziyaretinden sonra uygulama genelinde scroll kapalı
+                // kalıyordu. Ekrandan çıkınca eski haline döndür.
+                .onDisappear {
+                    DispatchQueue.main.async {
+                        UIScrollView.appearance().isScrollEnabled = true
+                    }
+                }
                 Spacer()
             }
             .sheet(isPresented: $showBodiesAndChips) {

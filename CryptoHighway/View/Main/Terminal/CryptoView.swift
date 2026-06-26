@@ -743,7 +743,7 @@ private struct SimulationNoticeSheet: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("This is a practice environment. All prices, positions and balances are simulated with virtual currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices are display-only, powered by Binance public data.")
+            Text("This is a practice environment. All positions and balances are simulated with virtual in-game currency. There is no real money, no real cryptocurrency, and no real trading, deposits, or withdrawals. Coin prices shown are live market reference data (Binance public API), for display only.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)

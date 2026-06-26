@@ -16,17 +16,11 @@ struct UserCard: View {
             Avatar(imageName: imageName, frame: normalizeWidth(40))
             
             VStack(alignment: .leading) {
-                HStack (spacing: normalizeWidth(4)) {
-                    Text(name)
-                        .font(.inter(normalize(16), weight: .semibold))
-                        .foregroundStyle(.colorTextDark)
-                    
-                    Image("check-badge")
-                        .resizable()
-                        .renderingMode(.template)
-                        .foregroundStyle(.brand)
-                        .frame(width: normalizeWidth(12), height: normalizeWidth(12))
-                }
+                // FIX (audit MEDIUM): koşulsuz "check-badge" (verified rozeti) kaldırıldı —
+                // gerçek doğrulama sistemi yok; her kullanıcıya verified göstermek yanıltıcı.
+                Text(name)
+                    .font(.inter(normalize(16), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
                 
                 Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .regular))
@@ -34,16 +28,8 @@ struct UserCard: View {
             }
             
             Spacer()
-            
-            Button {
-                //
-                hapticFeedback()
-            } label: {
-                Image("PlusCircle")
-                    .resizable()
-                    .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-            }
-
+            // FIX (audit MEDIUM): bağlanmamış '+' (PlusCircle) butonu kaldırıldı — boş action,
+            // kullanıcının kendi Settings profil kartında işlevsizdi.
         }
         .padding(.vertical, normalizeHeight(16))
         .padding(.horizontal, normalizeWidth(16))
