@@ -5,7 +5,6 @@ import SwiftUI
 struct ImageGridView: View {
     // String yerine AvatarData dizisi alıyoruz
     var avatars: [AvatarData]
-    @State private var isFailed: Bool = false
 
     // Seçilen avatarın URL'sini tutacağız
     @Binding var selectedAvatarUrl: String
@@ -18,66 +17,67 @@ struct ImageGridView: View {
 
     var body: some View {
         LazyVGrid(columns: columns, spacing: normalizeWidth(18)) {
+            // FIX (audit HIGH): her hücre KENDİ isFailed state'ini tutar. Önceden tek
+            // paylaşılan @State vardı; bir avatarın KFImage.onFailure'ı TÜM grid'i xmark'a
+            // çeviriyordu. Hücre alt-view'a çıkarıldı → izole hata.
             ForEach(avatars) { avatar in
-                Button {
-                    selectedAvatarUrl = avatar.url
-                } label: {
-                    ZStack {
-                        // Arkaplan Çemberi
-                        Circle()
-                            .frame(
-                                width: normalizeWidth(105),
-                                height: normalizeWidth(105)
-                            )
-                            .foregroundStyle(.colorSurfaceDark)
-
-                        // URL'den Resim Yükleme
-                        if isFailed {
-                            Image(systemName: "xmark.circle")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(
-                                    width: normalizeWidth(105),
-                                    height: normalizeWidth(105)
-                                )
-                                .clipShape(Circle())
-                        } else {
-                            KFImage(URL(string: avatar.url))
-                                .placeholder {
-                                    ProgressView()
-                                }
-                                .onFailure { _ in
-                                    isFailed = true
-                                }
-                                .cacheMemoryOnly()
-                                .resizable()
-                                .scaledToFit()
-                                .frame(
-                                    width: normalizeWidth(105),
-                                    height: normalizeWidth(105)
-                                )
-                                .clipShape(Circle())
-                                .overlay {
-                                    // Seçili ise etrafına border koy
-                                    if selectedAvatarUrl == avatar.url {
-                                        Circle().stroke(
-                                            LinearGradient(
-                                                colors: [
-                                                    .colorPrimary1,
-                                                    .colorTextDark,
-                                                ],
-                                                startPoint: .top,
-                                                endPoint: .bottom
-                                            ),
-                                            lineWidth: normalize(3)
-                                        )
-                                    }
-                                }
-                        }
-                    }
-                }
-                .buttonStyle(LFAPressStyle())
+                AvatarGridCell(avatar: avatar, selectedAvatarUrl: $selectedAvatarUrl)
             }
         }
+    }
+}
+
+private struct AvatarGridCell: View {
+    let avatar: AvatarData
+    @Binding var selectedAvatarUrl: String
+    @State private var isFailed: Bool = false
+
+    var body: some View {
+        Button {
+            selectedAvatarUrl = avatar.url
+        } label: {
+            ZStack {
+                // Arkaplan Çemberi
+                Circle()
+                    .frame(width: normalizeWidth(105), height: normalizeWidth(105))
+                    .foregroundStyle(.colorSurfaceDark)
+
+                // URL'den Resim Yükleme
+                if isFailed {
+                    Image(systemName: "xmark.circle")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: normalizeWidth(105), height: normalizeWidth(105))
+                        .clipShape(Circle())
+                } else {
+                    KFImage(URL(string: avatar.url))
+                        .placeholder {
+                            ProgressView()
+                        }
+                        .onFailure { _ in
+                            isFailed = true
+                        }
+                        .cacheMemoryOnly()
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: normalizeWidth(105), height: normalizeWidth(105))
+                        .clipShape(Circle())
+                        .overlay {
+                            // Seçili ise etrafına border koy
+                            if selectedAvatarUrl == avatar.url {
+                                Circle().stroke(
+                                    LinearGradient(
+                                        colors: [.colorPrimary1, .colorTextDark],
+                                        startPoint: .top,
+                                        endPoint: .bottom
+                                    ),
+                                    lineWidth: normalize(3)
+                                )
+                            }
+                        }
+                }
+            }
+        }
+        .buttonStyle(LFAPressStyle())
     }
 }
