@@ -49,8 +49,17 @@ struct MarketBuyResponse: Decodable {
 }
 
 //MARK: Bid Store Item Response
+// Backend "bid" artık order-book BUY LIMIT order yerleştiriyor (manuel offer/accept
+// modeli order-book ile birleştirildi — store split-brain fix #6/#7). Response shape
+// değişti; eski BidStoreItem shape'i eşleşmezse data=nil olur ve decode CRASH ETMEZ.
+// (iOS manuel-bid UX rework'ü ayrı bir ürün kararı — order-book artık "fiyatından al"ı sağlıyor.)
 struct BidStoreItemResponse: Decodable {
-    let data: BidStoreItem
+    let data: BidStoreItem?
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        data = try? c.decodeIfPresent(BidStoreItem.self, forKey: .data)
+    }
+    private enum CodingKeys: String, CodingKey { case data }
 }
 
 //MARK: Get User Store Bids

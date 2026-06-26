@@ -535,8 +535,9 @@ final class StoreItemsViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] resp in
                 guard self != nil else { return }
-                if let userId = FirebaseAuthService.shared.currentUser?.uid {
-                    StoreItemsRepository.shared.didPlaceBid(resp.data, for: userId)
+                if let userId = FirebaseAuthService.shared.currentUser?.uid,
+                   let placedBid = resp.data {
+                    StoreItemsRepository.shared.didPlaceBid(placedBid, for: userId)
                 }
             }
             .store(in: &cancellables)
