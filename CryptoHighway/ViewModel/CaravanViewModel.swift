@@ -146,6 +146,12 @@ final class CaravanViewModel: ObservableObject {
                         self?.isPurchasing = false
                         switch completion {
                         case .finished:
+                            // FIX (audit MEDIUM): backend satın almayı doğruladı → StoreKit
+                            // transaction'ı ŞİMDİ finish et. Önceden hiç finish edilmiyordu →
+                            // transaction unfinished kuyrukta kalıp Apple re-prompt + sonraki
+                            // açılışta redundant re-verify'a yol açıyordu (MONEY-IN / Apple uyum).
+                            // Hata (.failure) durumunda finish ETME — safety-net retry için unfinished kalmalı.
+                            Task { await IAPManager.shared.finishTransaction(transaction) }
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             onSuccess?()
                         case .failure(let error):
