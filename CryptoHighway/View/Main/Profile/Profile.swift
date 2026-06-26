@@ -90,19 +90,11 @@ extension Profile {
             .padding(.top, normalizeHeight(12))
             .coachmarkAnchor("profile.wallet")
 
-            //MARK: Trade / Ask
-            ProfileItem(
-                itemImageName: "CalendarBlank",
-                itemTitle: "Sales / Bid",
-                buttonVisible: false,
-                isExpanded: $vm.tradeAskExpanded,
-                section: vm.tradeAskSection,
-                onTapAction: {
-                    //MARK: Navigate to Trade
-                    router.pushTrade()
-                }
-            )
-            .padding(.top, normalizeHeight(12))
+            // MARK: Trade / Ask — KALDIRILDI (store→marketplace convergence #6/#7).
+            // Manuel-bid (offer/accept) modeli order-book ile yer değiştirdi; item
+            // listeleme/alım-satım + order yönetimi artık Terminal /marketplace'te.
+            // Bid-yönetim ekranı (Trade.swift) + StoreItemBid VM/service fonksiyonları
+            // unreachable ölü kod olarak kaldı (ileride temizlenebilir).
 
             //MARK: Inventory
             ProfileItem(
