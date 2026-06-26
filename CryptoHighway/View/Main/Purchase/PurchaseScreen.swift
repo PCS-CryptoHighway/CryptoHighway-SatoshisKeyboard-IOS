@@ -996,9 +996,11 @@ private struct StoreGuideModal: View {
                         guideSection(
                             title: "SUBSCRIPTIONS",
                             items: [
-                                "Premium: 14-day streak rewards instantly + monthly items",
-                                "Pro: 378-day streak rewards + Paragon items monthly",
-                                "Ultimate: 1260-day streak rewards + Paragon 1000 items"
+                                // Gerçek tier kartlarıyla bire bir (audit: guide kaymış/yanıltıcıydı).
+                                "Basic: 14-day streak rewards instantly + monthly Gold & scrolls",
+                                "Premium: 378-day streak rewards + all base items + APS Master",
+                                "Pro: 840-day streak rewards + all items at Paragon + 2 Masters",
+                                "Ultimate: 1260-day streak rewards + everything at Paragon + 4 Masters"
                             ]
                         )
 

@@ -595,7 +595,10 @@ struct StreakHubView: View {
             }
 
             // Plan §60 PASS 8 — text polish, kısa + net
-            Text("One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets.")
+            // Drop-rate mekaniği MULTIPLICATIVE (dropTierRow: baseRate * streakMultiplier).
+            // Önceki "+5% drop rate" (additive) kopyası kod + dropAnalysisCard:408 ile
+            // çelişiyordu (audit: kumar-bitişik yanıltma) — multiplicative'e hizalandı.
+            Text("One Chain a day keeps the streak alive. Higher streak multiplies your tier drop rates. Miss a day — chain resets.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(StreakPalette.textMuted)
                 .lineSpacing(3)
