@@ -148,7 +148,11 @@ final class FirebaseAuthService {
                 return
             }
 
-            user.getIDTokenForcingRefresh(true) { token, error in
+            // FIX (audit HIGH perf/quota): her çağrıda ZORLA refresh ediyordu (14 repo +
+            // 5sn polling). Firebase cache'li token'ı verir, süresi dolmaya yakınsa kendi
+            // otomatik yeniler → false. (Rol/claim değişiminden sonra explicit force gerekirse
+            // ayrı çağrı yapılır.)
+            user.getIDTokenForcingRefresh(false) { token, error in
                 if let error = error {
                     promise(.failure(error))
                     return

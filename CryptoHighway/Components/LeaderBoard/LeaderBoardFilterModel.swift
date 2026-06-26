@@ -9,7 +9,7 @@ enum LBPeriod: String, CaseIterable {
         switch self {
         case .daily: return "periodType==DAILY"
         case .weekly: return "periodType==WEEKLY"
-        case .monthly: return "periodT==MONTHLY"
+        case .monthly: return "periodType==MONTHLY"  // FIX (audit HIGH): 'periodT' typo → backend boş/yanlış sonuç döndürüyordu
         }
     }
 }

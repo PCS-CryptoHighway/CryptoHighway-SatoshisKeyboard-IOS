@@ -34,7 +34,9 @@ struct CreatePassword: View {
     }
 
     var isButtonDisabled: Bool {
-        error || password.isEmpty || confirmPassword.isEmpty
+        // FIX (audit HIGH): min uzunluk/güç politikası yoktu ('1' gibi tek karakter kabul
+        // ediliyordu). En az 8 karakter zorunlu.
+        error || password.isEmpty || confirmPassword.isEmpty || password.count < 8
     }
 
     var body: some View {

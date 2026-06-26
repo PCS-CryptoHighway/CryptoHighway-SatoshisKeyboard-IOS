@@ -261,7 +261,9 @@ struct Onboarding: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
-                onboardingPoint(icon: "1.circle.fill", color: "2DD4A8", text: "Open the Activity tab — find LFACore")
+                // FIX (audit HIGH): 'Activity tab' artık gizli (showActivityTab=false). LFA
+                // ana tab (LFAGame) olarak erişiliyor — gizli/olmayan tab'a yönlendirme kaldırıldı.
+                onboardingPoint(icon: "1.circle.fill", color: "2DD4A8", text: "Open Laser Focus Again — your core focus game")
                 onboardingPoint(icon: "2.circle.fill", color: "F59E0B", text: "Tap to start. Chase the chain.")
                 onboardingPoint(icon: "3.circle.fill", color: "FFD700", text: "Complete one Omegatsu — your first streak day")
             }

@@ -7,7 +7,11 @@ struct SplashVideoView: View {
     @State private var observed = false
     
     private let player: AVPlayer = {
-        let url = Bundle.main.url(forResource: "v3", withExtension: "mp4")!
+        // FIX (audit HIGH): force-unwrap idi → v3.mp4 asset'ten düşerse/yeniden adlandırılırsa
+        // uygulama AÇILIŞTA crash ederdi. Güvenli unwrap: yoksa boş player (splash sessizce geçer).
+        guard let url = Bundle.main.url(forResource: "v3", withExtension: "mp4") else {
+            return AVPlayer()
+        }
         let p = AVPlayer(url: url)
         p.isMuted = false                    // gerekirse true
         p.actionAtItemEnd = .pause

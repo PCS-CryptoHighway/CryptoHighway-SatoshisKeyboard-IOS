@@ -138,10 +138,13 @@ struct BuyItemModal: View {
                         description: item.description
                     )
                 } else {
-                    // Veri gelmediyse bile sayfa açılsın ki sorunu görelim
-                    Text("Veri Bulunamadı! Hata: \(itemsVM.getItemsByIdError ?? "Bilinmiyor")")
-                        .foregroundStyle(.white)
-                        .background(Color.red)
+                    // FIX (audit HIGH): prod'da Türkçe kırmızı debug placeholder gösteriliyordu.
+                    // Temiz, kullanıcı-dostu boş-durum mesajı.
+                    Text("Item unavailable. Please try again.")
+                        .font(.inter(normalize(14), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .multilineTextAlignment(.center)
+                        .padding(normalize(16))
                 }
             }
             .presentationDetents([.height(normalizeHeight(454))])

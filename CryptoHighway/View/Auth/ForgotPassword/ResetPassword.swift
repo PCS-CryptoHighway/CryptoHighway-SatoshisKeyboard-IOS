@@ -27,7 +27,8 @@ struct ResetPassword: View {
     }
 
     var isButtonDisabled: Bool {
-        error || password.isEmpty || confirmPassword.isEmpty
+        // FIX (audit HIGH): min uzunluk politikası yoktu. En az 8 karakter zorunlu.
+        error || password.isEmpty || confirmPassword.isEmpty || password.count < 8
     }
 
     var body: some View {
