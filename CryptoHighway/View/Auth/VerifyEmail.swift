@@ -54,8 +54,11 @@ struct VerifyEmail: View {
                                 .font(.dmSans(14))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(16))
-                            
-                            Text($router.verifyEmail.wrappedValue)
+
+                            // FIX (audit MEDIUM): kod gönderme/doğrulama router.createEmail
+                            // kullanıyor (confirm/markVerified/resend); görüntülenen e-posta da
+                            // createEmail olmalı (önceden verifyEmail gösterilip tutarsızlık vardı).
+                            Text(router.createEmail)
                                 .font(.dmSans(14))
                                 .foregroundStyle(.colorTextDark)
                             

@@ -183,7 +183,9 @@ extension SignIn {
                                 router.isOAuthFlow = true
                                 router.pushCreateUsername()
                             },
-                            onError: { _ in }
+                            // FIX (audit MEDIUM): OAuth hatası sessizce yutuluyordu →
+                            // mesajı vm.errorMessage'a yaz, mevcut "Login Failed" alert'i tetiklensin.
+                            onError: { message in vm.errorMessage = message }
                         )
                     }
                 )
@@ -200,7 +202,9 @@ extension SignIn {
                                 router.isOAuthFlow = true
                                 router.pushCreateUsername()
                             },
-                            onError: { _ in }
+                            // FIX (audit MEDIUM): OAuth hatası sessizce yutuluyordu →
+                            // mesajı vm.errorMessage'a yaz, mevcut "Login Failed" alert'i tetiklensin.
+                            onError: { message in vm.errorMessage = message }
                         )
                     }
                 )
