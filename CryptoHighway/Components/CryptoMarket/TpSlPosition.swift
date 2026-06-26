@@ -102,7 +102,7 @@ struct TpSlPosition: View {
                             ? nil
                             : payloadString(from: stopLoss)
 
-                        positionsVM.addPosition(
+                        positionsVM.updateTpSl(
                             id: position.id,
                             takeProfitPrice: tpPayload,
                             stopLossPrice: slPayload

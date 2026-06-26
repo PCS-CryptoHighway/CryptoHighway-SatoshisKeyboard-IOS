@@ -12,7 +12,8 @@ struct PositionsListCore: View {
     let isLoading: Bool
     let isLoadingMore: Bool
     var isButtonVisible: Bool
-    var mode: String? = "MARKET"
+    // FIX (audit MEDIUM): 'mode' param body'de hiç kullanılmıyordu (ölü). loadMore davranışı
+    // çağıran tarafın onLoadMore closure'ında zaten yönetiliyor.
     var onTapPosition: (() -> Void)?
     var onLoadMore: (() -> Void)?
     var onClosePosition: ((Position) -> Void)?

@@ -25,7 +25,6 @@ struct PositionsList: View {
             isLoading: positionsVM.isLoadingOpen,
             isLoadingMore: positionsVM.isLoadingMore,
             isButtonVisible: isButtonVisible,
-            mode: mode,
             onTapPosition: onTapPosition,
             onLoadMore: {
                 positionsVM.loadMorePositions(targetStatus: "OPEN", mode: mode)

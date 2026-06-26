@@ -47,7 +47,9 @@ struct PriceLineChart: View {
         let yDomain: ClosedRange<Double> = (yMin - pad)...(yMax + pad)
 
         return Group {
-            if items.count < 0 {
+            // FIX (audit MEDIUM): 'items.count < 0' hiçbir zaman doğru olamaz → boş-durum
+            // placeholder'ı asla gösterilmiyordu. Niyet boş veri durumu: items.isEmpty.
+            if items.isEmpty {
                 RoundedRectangle(cornerRadius: 8)
                     .fill(Color.colorBackgroundDark.opacity(0.6))
                     .frame(

@@ -400,8 +400,10 @@ final class PositionsViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // MARK: - Add Position (TP/SL) - invalidate cache
-    func addPosition(
+    // MARK: - Update TP/SL on an existing position - invalidate cache
+    // FIX (audit MEDIUM): eski ad 'addPosition' yanıltıcıydı (yeni pozisyon AÇMIYOR,
+    // mevcut pozisyonun TP/SL'ini günceller). updateTpSl olarak yeniden adlandırıldı.
+    func updateTpSl(
         id: String,
         takeProfitPrice: String?,
         stopLossPrice: String?,

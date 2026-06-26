@@ -21,7 +21,6 @@ struct SignalPositionsList: View {
             isLoading: signalVM.isPositionsLoading,
             isLoadingMore: false,
             isButtonVisible: false,
-            mode: "MARKET",
             onTapPosition: onTapPosition,
             onLoadMore: nil,
             onClosePosition: nil,

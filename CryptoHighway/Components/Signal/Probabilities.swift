@@ -31,12 +31,9 @@ struct Probabilities: View {
                     .padding(.vertical, normalizeHeight(16))
 
                 ZStack {
-                    // Visual ring
+                    // FIX (audit MEDIUM): kullanılmayan iki 'let _ =' map01ToRing hesabı
+                    // (ölü kod) kaldırıldı. Bu panelin barı aşağıda mtpi'den türetiliyor.
                     let mtpi = signalVM.signalData?.mtpiValue ?? 0
-                    let _ =
-                        mtpi > 0 ? map01ToRing(abs(mtpi)) : 0.0
-                    let _ =
-                        mtpi < 0 ? map01ToRing(abs(mtpi)) : 0.0
                     HStack {
                         VStack(spacing: normalizeHeight(12)){
                             Text("1.0")
