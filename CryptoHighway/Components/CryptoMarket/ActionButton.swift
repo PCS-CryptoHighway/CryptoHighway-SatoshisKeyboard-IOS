@@ -23,7 +23,8 @@ struct ActionButton: View {
                 Button {
                     shortAction()
                 } label: {
-                    Text("R")
+                    // FIX (audit LOW): anlamsız 'R' → shortAction'a uygun 'Short' (compliance LONG/SHORT).
+                    Text("Short")
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
                 
@@ -38,7 +39,8 @@ struct ActionButton: View {
                 Button {
                     longAction()
                 } label: {
-                    Text("A")
+                    // FIX (audit LOW): anlamsız 'A' → longAction'a uygun 'Long' (compliance LONG/SHORT).
+                    Text("Long")
                         .frame(maxWidth: .infinity, alignment: .trailing)
                 }
             }

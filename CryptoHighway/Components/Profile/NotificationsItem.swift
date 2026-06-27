@@ -11,9 +11,10 @@ struct NotificationsItem: View {
     var imageName: String = "cryptogamesfill"
     var notificationName: String = "System"
     var sentAt: String = ""
-    var title: String = "Title"
-    var description: String =
-        "Lorem ipsum dolor sit amet, consectetur adipiscing elit."
+    // FIX (audit LOW): "Title" / "Lorem ipsum" placeholder default'ları "" yapıldı — eksik
+    // bildirim verisinde profesyonel olmayan placeholder yerine boş gösterilir.
+    var title: String = ""
+    var description: String = ""
     var isDetail: Bool = false
 
     private var truncatedDescription: String {
