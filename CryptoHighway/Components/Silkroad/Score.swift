@@ -1,5 +1,5 @@
 //
-//  ScoreHeading.swift
+//  Score.swift
 //  CryptoHighway
 //
 //  Created by Mahmut Özkan on 4.09.2025.

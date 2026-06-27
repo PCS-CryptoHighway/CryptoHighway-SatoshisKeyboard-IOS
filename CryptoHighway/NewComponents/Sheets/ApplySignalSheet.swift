@@ -8,7 +8,6 @@ struct ApplySignalSheet: View {
     let onCancel: () -> Void
 
     @State private var allocations: [String: Double] = [:]
-    @State private var showConfirmation = false
 
     private var assets: [SignalData.SignalAsset] {
         signalVM.signalData?.assets ?? []

@@ -45,7 +45,7 @@ struct OAuthReauthSheet: View {
                             try await authVM.getAppleCredential()
                         }
                     } label: {
-                        Label("Apple ile Doğrula", systemImage: "applelogo")
+                        Label("Verify with Apple", systemImage: "applelogo")
                             .font(.inter(normalize(15), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(14))
@@ -61,7 +61,7 @@ struct OAuthReauthSheet: View {
                             try await authVM.getGoogleCredential()
                         }
                     } label: {
-                        Label("Google ile Doğrula", image: "google")
+                        Label("Verify with Google", image: "google")
                             .font(.inter(normalize(15), weight: .semibold))
                             .frame(maxWidth: .infinity)
                             .padding(.vertical, normalizeHeight(14))
@@ -98,7 +98,7 @@ struct OAuthReauthSheet: View {
             } catch {
                 await MainActor.run {
                     isLoading = false
-                    errorMessage = "Doğrulama başarısız: \(error.localizedDescription)"
+                    errorMessage = "Verification failed: \(error.localizedDescription)"
                 }
             }
         }

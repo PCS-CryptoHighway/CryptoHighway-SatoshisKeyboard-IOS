@@ -57,7 +57,7 @@ struct ActivityPnl: View, Equatable {
                     .foregroundStyle(.colorTextMutedDark2)
                     .font(.inter(normalize(12), weight: .medium))
 
-                // Yardımcı view kullanımı (Burada 7d için ayrı bir değeriniz varsa onu göndermelisiniz, şu an aynı datayı kullanıyorsunuz)
+                // Yardımcı view kullanımı — 7d için ayrı değer (pnl7d).
                 PnlValueView(value: pnl7d)
 
                 Spacer()

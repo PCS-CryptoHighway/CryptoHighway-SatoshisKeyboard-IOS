@@ -50,8 +50,8 @@ struct TerminalNumpad: View {
     // Data
     private var keypadData: [[KeypadItem]] {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "%75"
-        let p50Title = percent50Button?.title ?? "%50"
+        let p75Title = percent75Button?.title ?? "75%"
+        let p50Title = percent50Button?.title ?? "50%"
 
         return [
             [.text(maxTitle), .text("1"), .text("2"), .text("3")],
@@ -72,9 +72,6 @@ struct TerminalNumpad: View {
                             cornerRadius: normalize(getItemRadius(item))
                         )
                         .fill(getBackgroundColor(for: item))
-//                        .frame(
-//                            maxHeight: .infinity
-//                        )
 
                         switch item {
                         case .text(let str):
@@ -110,8 +107,8 @@ struct TerminalNumpad: View {
 
     private func isActionBtn(_ str: String) -> Bool {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "%75"
-        let p50Title = percent50Button?.title ?? "%50"
+        let p75Title = percent75Button?.title ?? "75%"
+        let p50Title = percent50Button?.title ?? "50%"
         return [maxTitle, p75Title, p50Title, "CLEAR"].contains(str)
     }
 
@@ -168,8 +165,8 @@ struct TerminalNumpad: View {
 
     private func handleTextTap(_ str: String) {
         let maxTitle = maxButton?.title ?? "MAX"
-        let p75Title = percent75Button?.title ?? "%75"
-        let p50Title = percent50Button?.title ?? "%50"
+        let p75Title = percent75Button?.title ?? "75%"
+        let p50Title = percent50Button?.title ?? "50%"
         
         if str == maxTitle {
             if let action = maxButton?.action {

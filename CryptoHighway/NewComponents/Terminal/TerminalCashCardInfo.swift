@@ -3,7 +3,6 @@ import SwiftUI
 struct TerminalCashCardInfo: View {
     var pair: PairData?
     var snapshot: PairSnapshotData?
-    @State private var isMarketMode: Bool = true
     var overridePriceText: String? = nil
     var onMarketTap: () -> Void = {}
     var onMarketModeSelected: (() -> Void)? = nil

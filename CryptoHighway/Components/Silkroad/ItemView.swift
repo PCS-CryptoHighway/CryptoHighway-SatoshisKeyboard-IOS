@@ -1,5 +1,5 @@
 //
-//  Item.swift
+//  ItemView.swift
 //  CryptoHighway
 //
 //  Created by Mahmut Özkan on 4.09.2025.
@@ -15,7 +15,7 @@ struct ItemView: View {
         ZStack(alignment: .leading) {
             
             HStack(spacing: normalizeWidth(12)) {
-                // Thumbnail (prefers `thumbnail`, falls back to `imageUrl`)
+                // Item thumbnail loaded from item.imageUrl.
                 KFImage(URL(string: item.imageUrl))
                     .placeholder {
                         ProgressView()

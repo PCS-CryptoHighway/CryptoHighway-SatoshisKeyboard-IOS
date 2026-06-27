@@ -25,7 +25,7 @@ struct ArrowUserHeader: View {
                     .foregroundStyle(.colorTextDark)
             }
             
-            Text(title)
+            Text(LocalizedStringKey(title))
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             

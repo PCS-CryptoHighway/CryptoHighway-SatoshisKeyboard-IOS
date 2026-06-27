@@ -189,7 +189,7 @@ struct LongShortSheet: View {
             // MARK: Numpad
             // 2026-05-04 — Input + MAX referansı dinamik:
             //   • isLimitPriceActive → input limitPriceInput, MAX = market price
-            //     (MAX/%75/%50 butonları current market price'ın oranı; Limit
+            //     (MAX/75%/50% butonları current market price'ın oranı; Limit
             //     için bakiye irrelevant — kullanıcı coin fiyatı giriyor)
             //   • değilse → input usdAmountInput, MAX = cüzdan bakiyesi
             TerminalNumpad(

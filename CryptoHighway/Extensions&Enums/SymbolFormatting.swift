@@ -97,7 +97,7 @@ func formattedPrice(_ s: String?) -> String {
         let s,
         let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
     else { return "0.00" }
-    return formattedPrice((dec as NSDecimalNumber).doubleValue)  // abs format
+    return formattedPrice((dec as NSDecimalNumber).doubleValue)
 }
 
 func formattedPriceOrEmpty(_ s: String?) -> String {

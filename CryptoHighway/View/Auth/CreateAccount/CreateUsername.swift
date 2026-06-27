@@ -93,7 +93,7 @@ struct CreateUsername: View {
                 content: {
                     CustomButton(
                         title: authVM.isCheckUsernameLoading
-                            ? "Kontrol ediliyor..." : "Continue",
+                            ? "Checking..." : "Continue",
                         bgColor: isButtonDisabled
                             ? .brand.opacity(0.1)
                             : .brandTunes500,

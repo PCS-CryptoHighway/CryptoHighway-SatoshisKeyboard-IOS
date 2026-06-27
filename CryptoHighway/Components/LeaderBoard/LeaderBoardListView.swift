@@ -153,24 +153,4 @@ struct LeaderBoardListView: View {
         let text = formatter.string(from: NSNumber(value: value)) ?? normalized
         return text + "%"
     }
-
-    //MARK: Format Minerift Score
-    func formatMineriftScore(_ scoreText: String) -> String {
-        guard let ms = Int(scoreText) else {
-            return scoreText
-        }
-
-        return formatMillisAsStopwatch(ms)
-    }
-
-    //MARK: Format Millis As Stop Watch
-    func formatMillisAsStopwatch(_ millis: Int) -> String {
-        let totalSeconds = millis / 1000
-        let minutes = totalSeconds / 60
-        let seconds = totalSeconds % 60
-
-        let centiseconds = (millis % 1000) / 10
-
-        return String(format: "%02d:%02d:%02d", minutes, seconds, centiseconds)
-    }
 }

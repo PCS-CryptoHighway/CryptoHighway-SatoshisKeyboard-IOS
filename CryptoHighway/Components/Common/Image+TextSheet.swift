@@ -87,10 +87,9 @@ struct Image_TextSheet: View {
             .opacity(contentOpacity)
         }
         .onAppear {
-            // Maximinimalist tokens inline — AnimationTokens.swift "+" karakter
-            // içeren bu dosyadan referans alınamıyor, build hatası riskini
-            // önlemek için literal değer. (AnimationTokens.popSpring/medExit/
-            // slowReveal ile aynı sayılar.)
+            // Animasyon değerleri burada literal tutuluyor (popSpring /
+            // medExit / slowReveal ile aynı sayılar) — entrance sırasında tek
+            // yerde okunabilsin diye.
             // Entrance — popSpring scale + opacity fade-in
             withAnimation(.spring(response: 0.35, dampingFraction: 0.70)) {
                 contentScale = 1.0

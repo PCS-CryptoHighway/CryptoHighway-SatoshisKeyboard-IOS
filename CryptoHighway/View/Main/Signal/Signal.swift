@@ -83,7 +83,6 @@ struct Signal: View {
         .environmentObject(UserViewModel())
         .environmentObject(SignalViewModel())
         .environmentObject(PositionsViewModel())
-        .environmentObject(PositionsViewModel())
         .environmentObject(LFAStore())
         .environmentObject(AuthViewModel())
         .environmentObject(RealTimeViewModel())
@@ -233,15 +232,5 @@ extension Signal {
         if signalVM.signalData?.executeAllowed == false { return true }
         if signalVM.canExecuteData?.canExecute == false { return true }
         return false
-    }
-
-    private func handleApplySignal() {
-        signalVM.applySignal {
-            applySignalSheet = false
-            DispatchQueue.main.async {
-                userVM.getUserWallet(forceRefresh: true)
-                signalVM.fetchSignalPositions(forceRefresh: true)
-            }
-        }
     }
 }

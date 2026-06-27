@@ -1017,7 +1017,7 @@ private struct StoreGuideModal: View {
                         guideSection(
                             title: "QUANTUM FORGE",
                             items: [
-                                "Upgrade items through 4 tiers: Standard > Paragon > Ancient",
+                                "Upgrade items through 4 tiers: Standard > Paragon > Ancient > Primal Ancient",
                                 "Requires Gold + P1X + sacrifice item + Laser Focus Again Villain equipped",
                                 "Boost Scrolls add +5% success chance (x +25%)",
                                 "Copy Scrolls replace sacrifice items (sacrifice replacement)"

@@ -13,7 +13,6 @@ struct CustomTextInput: View {
     var placeholder: String
     var iconName: String
     var error: Bool = false
-    @State private var selectedCountryCode: String = "+90"
 
     var body: some View {
         ZStack {

@@ -359,13 +359,6 @@ extension Market {
                         mode: "MARKET"
                     )
                 }
-
-                // Favoriler ve takip logic'i
-                let favoritesSymbols = favoritesVM.favorites.map {
-                    vm.toBackend($0.coin)
-                }
-                var allSymbols = Set(favoritesSymbols)
-                allSymbols.insert("\(vm.selectedSymbol)USDT")
             }
         }
     }

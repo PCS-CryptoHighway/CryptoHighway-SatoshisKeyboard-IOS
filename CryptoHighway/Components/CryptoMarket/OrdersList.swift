@@ -52,8 +52,6 @@ struct OrdersList: View {
                         )
                     }
                 }
-                
-//                PositionsCard(coinName: prettySymbol(order.symbol), leverage: order.leverage ?? 1, side: order.side, sideColor: order.side == "ATTACK" ? .colorPrimary1 : .colorError, sizeUsd: formattedPrice(order.sizeUsd), marginUsd: formattedPrice(order.marginUsd), pnlUsd: <#T##String#>, entryPrice: <#T##String#>, liquidationPrice: <#T##String#>, isButtonVisible: <#T##Bool#>, isActioned: <#T##Bool#>, tpSl: <#T##() -> Void#>, closePosition: <#T##() -> Void#>)
             }
             
             if orderVM.isLoadingMore {

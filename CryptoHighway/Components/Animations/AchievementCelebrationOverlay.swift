@@ -33,7 +33,7 @@ struct AchievementUnlockPayload {
         description: String,
         categoryColor: String,
         icon: String,
-        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
+        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇"
     ) {
         self.id = id
         self.title = title

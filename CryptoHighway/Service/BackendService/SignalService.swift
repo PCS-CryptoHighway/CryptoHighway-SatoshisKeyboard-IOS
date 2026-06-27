@@ -43,7 +43,7 @@ final class SignalService {
         bearerToken: String,
         limit: Int,
         cursor: String? = nil,
-        status: String? = "OPEN",
+        status: String? = "OPEN"
     ) -> AnyPublisher<SignalPositionsResponse, APIError> {
         var queryItems: [URLQueryItem] = [
             URLQueryItem(name: "limit", value: String(limit))
