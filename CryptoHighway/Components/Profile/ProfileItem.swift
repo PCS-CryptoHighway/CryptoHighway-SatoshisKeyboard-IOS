@@ -254,7 +254,7 @@ struct ProfileItem: View {
                     LazyVStack(spacing: normalizeHeight(8)) {
                         ForEach(Array(friendsVM.friends.prefix(3))) {
                             item in
-                            FriendsItem(username: item.username)
+                            FriendsItem(username: item.username, avatarUrl: item.avatarUrl)
                         }
                     }
                 }

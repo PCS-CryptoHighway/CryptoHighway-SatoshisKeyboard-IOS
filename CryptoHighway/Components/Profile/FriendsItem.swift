@@ -9,13 +9,14 @@ import SwiftUI
 
 struct FriendsItem: View {
     var username: String
+    var avatarUrl: String = ""
     var body: some View {
-        
+
         HStack(spacing: normalizeWidth(4)){
-            Image("human_1")
-                .resizable()
-                .frame(width: normalizeWidth(32), height: normalizeWidth(32))
-            
+            // FIX (audit LOW): her arkadaş için hardcoded "human_1" yerine gerçek avatar.
+            // Avatar component URL'i render eder, boş/hata durumunda human_1'e düşer.
+            Avatar(imageName: avatarUrl, frame: normalizeWidth(32))
+
             Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                 .font(.dmSans(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark)

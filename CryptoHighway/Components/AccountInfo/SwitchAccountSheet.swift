@@ -8,12 +8,16 @@
 import SwiftUI
 
 struct SwitchAccountSheet: View {
+    @Environment(\.dismiss) private var dismiss
     var deleteAccount: () -> Void = {}
     var body: some View {
         VStack(spacing: 0){
-            
+
             Button {
                 //MARK: Logout
+                // FIX (audit LOW): sheet signOut'tan ÖNCE kapatılır (önceden açık kalıp
+                // yalnız app-wide nav-reset'e güveniyordu).
+                dismiss()
                 SessionManager.shared.signOut()
             } label: {
                 Text("Logout")
