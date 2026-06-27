@@ -9,90 +9,90 @@
       }
     ]
   },
-  "identifier" : "BB5AFE57",
+  "identifier" : "39E219A4",
   "nonRenewingSubscriptions" : [
 
   ],
   "products" : [
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "0.99",
       "familyShareable" : false,
-      "internalID" : "6758084648",
+      "internalID" : "6758086064",
       "localizations" : [
         {
-          "description" : "In Laser Focus Again, you earn new CPS every 10 clicks.",
-          "displayName" : "Fire",
-          "locale" : "en_US"
+          "description" : "Sanal Gold paketi",
+          "displayName" : "1.000 Gold",
+          "locale" : "tr"
         },
         {
-          "description" : "Laser Focus Again'de her 10 tıklamada yeni CPS kazandırır.",
-          "displayName" : "Fire",
-          "locale" : "tr"
+          "description" : "Virtual Gold pack",
+          "displayName" : "1,000 Gold",
+          "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.fire",
-      "referenceName" : "Fire",
+      "productID" : "com.cryptohighway.gold_tier_1",
+      "referenceName" : "Gold 1,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "4.99",
       "familyShareable" : false,
-      "internalID" : "6758084333",
+      "internalID" : "6758086862",
       "localizations" : [
         {
-          "description" : "Fire Master ile Laser Focus Again'de her 10 tıklamada P1X biriktirirsiniz.",
-          "displayName" : "Fire Master",
+          "description" : "Sanal Gold paketi — Popüler",
+          "displayName" : "5.000 Gold",
           "locale" : "tr"
         },
         {
-          "description" : "Earn P1X every 10 taps in Laser Focus Again with Fire Master.",
-          "displayName" : "Fire Master",
+          "description" : "Virtual Gold pack — Popular",
+          "displayName" : "5,000 Gold",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.fire_master",
-      "referenceName" : "Fire Master",
+      "productID" : "com.cryptohighway.gold_tier2",
+      "referenceName" : "Gold 5,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "9.99",
       "familyShareable" : false,
-      "internalID" : "6758083931",
+      "internalID" : "6758086787",
       "localizations" : [
         {
-          "description" : "Onegetsu ile Laser Focus Again'de +10 combo boost ve P1X birikimi.",
-          "displayName" : "Onegetsu",
+          "description" : "Sanal Gold paketi — En iyi değer (5x bonus)",
+          "displayName" : "25.000 Gold",
           "locale" : "tr"
         },
         {
-          "description" : "Boost your combo and P1X flow with Onegetsu in Laser Focus Again.",
-          "displayName" : "Onegetsu",
+          "description" : "Virtual Gold pack — Best value (5x bonus)",
+          "displayName" : "25,000 Gold",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.onegetsu",
-      "referenceName" : "Onegetsu",
+      "productID" : "com.cryptohighway.gold_tier3",
+      "referenceName" : "Gold 25,000",
       "type" : "Consumable"
     },
     {
-      "displayPrice" : "199.99",
+      "displayPrice" : "4.99",
       "familyShareable" : false,
-      "internalID" : "6758084163",
+      "internalID" : "6758090001",
       "localizations" : [
         {
-          "description" : "Speed Master ile Laser Focus Again'de APS sınırını yükseltip P1X kazancını artırırsınız.",
-          "displayName" : "Speed Master",
+          "description" : "Tek seferlik başlangıç paketi: 100 Gold + 3 Boost Scroll + 3 Copy Scroll + ITM_001",
+          "displayName" : "Starter Pack",
           "locale" : "tr"
         },
         {
-          "description" : "Raise your APS ceiling and grow P1X earnings in Laser Focus Again with Speed Master.",
-          "displayName" : "Speed Master",
+          "description" : "One-time starter bundle: 100 Gold + 3 Boost Scrolls + 3 Copy Scrolls + ITM_001",
+          "displayName" : "Starter Pack",
           "locale" : "en_US"
         }
       ],
-      "productID" : "com.cryptohighway.item.speed_master",
-      "referenceName" : "Speed Master",
-      "type" : "Consumable"
+      "productID" : "com.cryptohighway.pack.starter",
+      "referenceName" : "Starter Pack",
+      "type" : "NonConsumable"
     }
   ],
   "settings" : {
@@ -103,7 +103,7 @@
     "_developerTeamID" : "CB27R6K37R",
     "_disableDialogs" : false,
     "_failTransactionsEnabled" : false,
-    "_lastSynchronizedDate" : 798259837.01996398,
+    "_lastSynchronizedDate" : 790681729.10923302,
     "_locale" : "en_US",
     "_renewalBillingIssuesEnabled" : false,
     "_storefront" : "USA",
@@ -114,121 +114,130 @@
   },
   "subscriptionGroups" : [
     {
-      "id" : "22040660",
+      "id" : "21620042",
       "localizations" : [
-
+        {
+          "description" : "LFA odak antrenmanı için sanal içerik abonelikleri",
+          "displayName" : "LFA Tiers",
+          "locale" : "tr"
+        },
+        {
+          "description" : "Virtual content subscriptions for LFA focus training",
+          "displayName" : "LFA Tiers",
+          "locale" : "en_US"
+        }
       ],
-      "name" : "CryptoHighway Premium",
+      "name" : "LFA Tiers",
       "subscriptions" : [
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
+          "adHocOffers" : [],
+          "codeOffers" : [],
           "displayPrice" : "0.99",
           "familyShareable" : false,
           "groupNumber" : 1,
-          "internalID" : "6762536536",
-          "introductoryOffers" : [
-
-          ],
+          "internalID" : "6758090101",
+          "introductoryOffer" : null,
           "localizations" : [
-
+            {
+              "description" : "1.000 Gold + 3 Boost Scroll + 3 Copy Scroll + ITM_001 (sanal içerik)",
+              "displayName" : "LFA Basic",
+              "locale" : "tr"
+            },
+            {
+              "description" : "1,000 Gold + 3 Boost Scrolls + 3 Copy Scrolls + ITM_001 (virtual content)",
+              "displayName" : "LFA Basic",
+              "locale" : "en_US"
+            }
           ],
           "productID" : "com.cryptohighway.sub.basic",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "BASIC - Battle Entry Pack",
-          "subscriptionGroupID" : "22040660",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "referenceName" : "LFA Basic Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "1.99",
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "4.99",
           "familyShareable" : false,
           "groupNumber" : 2,
-          "internalID" : "6762536965",
-          "introductoryOffers" : [
-
-          ],
+          "internalID" : "6758090102",
+          "introductoryOffer" : null,
           "localizations" : [
-
+            {
+              "description" : "10.000 Gold + 13 ekipman + APS Master + scroll'lar (sanal içerik)",
+              "displayName" : "LFA Premium",
+              "locale" : "tr"
+            },
+            {
+              "description" : "10,000 Gold + 13 equipment + APS Master + scrolls (virtual content)",
+              "displayName" : "LFA Premium",
+              "locale" : "en_US"
+            }
           ],
           "productID" : "com.cryptohighway.sub.premium",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "PREMIUM - Commander's Legacy",
-          "subscriptionGroupID" : "22040660",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "referenceName" : "LFA Premium Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
-          "displayPrice" : "8.99",
+          "adHocOffers" : [],
+          "codeOffers" : [],
+          "displayPrice" : "14.99",
           "familyShareable" : false,
           "groupNumber" : 3,
-          "internalID" : "6762536945",
-          "introductoryOffers" : [
-
-          ],
+          "internalID" : "6758090103",
+          "introductoryOffer" : null,
           "localizations" : [
-
+            {
+              "description" : "100.000 Gold + tüm ekipman Paragon +0 + APS+Omegatsu Master (sanal içerik)",
+              "displayName" : "LFA Pro",
+              "locale" : "tr"
+            },
+            {
+              "description" : "100,000 Gold + all equipment Paragon +0 + APS+Omegatsu Masters (virtual content)",
+              "displayName" : "LFA Pro",
+              "locale" : "en_US"
+            }
           ],
           "productID" : "com.cryptohighway.sub.pro",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "PRO - Market Founder",
-          "subscriptionGroupID" : "22040660",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "referenceName" : "LFA Pro Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
         },
         {
-          "adHocOffers" : [
-
-          ],
-          "codeOffers" : [
-
-          ],
+          "adHocOffers" : [],
+          "codeOffers" : [],
           "displayPrice" : "44.99",
           "familyShareable" : false,
           "groupNumber" : 4,
-          "internalID" : "6762536920",
-          "introductoryOffers" : [
-
-          ],
+          "internalID" : "6758090104",
+          "introductoryOffer" : null,
           "localizations" : [
-
+            {
+              "description" : "10M Gold + tüm ekipman Paragon +0 + 4 Master (APS+Fire+Omegatsu+Ultimate) — endgame (sanal içerik)",
+              "displayName" : "LFA Ultimate",
+              "locale" : "tr"
+            },
+            {
+              "description" : "10M Gold + all equipment Paragon +0 + 4 Masters (APS+Fire+Omegatsu+Ultimate) — endgame (virtual content)",
+              "displayName" : "LFA Ultimate",
+              "locale" : "en_US"
+            }
           ],
           "productID" : "com.cryptohighway.sub.ultimate",
           "recurringSubscriptionPeriod" : "P1M",
-          "referenceName" : "ULTIMATE - Satoshi's Sword",
-          "subscriptionGroupID" : "22040660",
-          "type" : "RecurringSubscription",
-          "winbackOffers" : [
-
-          ]
+          "referenceName" : "LFA Ultimate Monthly",
+          "subscriptionGroupID" : "21620042",
+          "type" : "RecurringSubscription"
         }
       ]
     }
   ],
   "version" : {
-    "major" : 5,
+    "major" : 4,
     "minor" : 0
   }
 }
