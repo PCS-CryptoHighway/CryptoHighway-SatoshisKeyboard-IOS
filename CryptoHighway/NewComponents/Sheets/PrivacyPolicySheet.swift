@@ -111,7 +111,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "1.",
                 title: "INTRODUCTION",
-                content: "This Privacy Policy describes how PCS Yazılım ve Organizasyon LTD. ŞTİ. (\"Company\") collects and uses data within the CryptoHighway mobile app."
+                content: "This Privacy Policy describes how PCS Yazılım Organizasyon Limited Şirketi (\"Company\") collects and uses data within the CryptoHighway mobile app."
             ),
             PolicySection(
                 number: "2.",
@@ -131,7 +131,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "5.",
                 title: "DATA RETENTION AND DELETION",
-                content: "Your data is stored for as long as you use the app. From the Settings menu, the 'Delete Account' option lets you request deletion of your account and associated data. Upon request your data is permanently removed from our servers."
+                content: "Your data is stored for as long as you use the app. From Profile → Account Info → 'Sign out / Delete account', the 'Delete Account' option lets you request deletion of your account and associated data. Upon request your data is permanently removed from our servers."
             ),
             PolicySection(
                 number: "6.",
@@ -159,7 +159,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "1.",
                 title: "GİRİŞ",
-                content: "Bu Gizlilik Politikası, PCS Yazılım ve Organizasyon LTD. ŞTİ. (\"Şirket\") tarafından geliştirilen CryptoHighway mobil uygulamasında verilerin nasıl toplandığını ve kullanıldığını açıklar."
+                content: "Bu Gizlilik Politikası, PCS Yazılım Organizasyon Limited Şirketi (\"Şirket\") tarafından geliştirilen CryptoHighway mobil uygulamasında verilerin nasıl toplandığını ve kullanıldığını açıklar."
             ),
             PolicySection(
                 number: "2.",
@@ -179,7 +179,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "5.",
                 title: "VERİ SAKLAMA VE SİLME",
-                content: "Verileriniz, uygulamayı kullandığınız süre boyunca saklanır. Ayarlar menüsündeki 'Hesabı Sil' seçeneği ile hesabınızın ve ilişkili verilerin silinmesini talep edebilirsiniz. Talep üzerine verileriniz sunucularımızdan kalıcı olarak silinir."
+                content: "Verileriniz, uygulamayı kullandığınız süre boyunca saklanır. Profil → Hesap Bilgisi → 'Çıkış yap / Hesabı sil' altındaki 'Hesabı Sil' seçeneği ile hesabınızın ve ilişkili verilerin silinmesini talep edebilirsiniz. Talep üzerine verileriniz sunucularımızdan kalıcı olarak silinir."
             ),
             PolicySection(
                 number: "6.",

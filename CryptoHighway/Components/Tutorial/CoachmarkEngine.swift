@@ -197,7 +197,7 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "pro.chart",
                     title: "Live Chart",
-                    body: "Price, timeframes and the candle chart. Simulated action — data powered by Binance, no real trading.",
+                    body: "Price, timeframes and the candle chart. Simulated action — data via public market data feeds (e.g. Binance), no real trading.",
                     scrollID: "proChart"
                 ),
                 CoachmarkStep(
