@@ -74,6 +74,12 @@ struct NewTerminalView: View {
                     isBuyMode: vm.isBuyMode,
                     action: {
                         HapticManager.fire(.tap)
+                        // Self-heal: pair listesi boşsa (ilk fetch sessizce
+                        // başarısız olmuş olabilir) sheet açılırken yeniden dene —
+                        // kullanıcı boş "Select Pair" çıkmazında kalmasın.
+                        if marketplaceVM.pairs.isEmpty, !marketplaceVM.isLoading {
+                            marketplaceVM.getPairs()
+                        }
                         vm.showSelectPairSheet = true
                     }
                 )
@@ -237,33 +243,61 @@ struct NewTerminalView: View {
                     }
                 }
             }
+            .onChange(of: marketplaceVM.errorMessage) { _, msg in
+                // getPairs hatası sessiz kalmasın: pair listesi boşken fetch
+                // başarısız olursa kullanıcıya söyle (Select Pair "ölü" algısının
+                // kök nedeni). Toast global host'ta render edilir (MainTabView).
+                guard let msg, marketplaceVM.pairs.isEmpty else { return }
+                NotificationCenter.default.post(
+                    name: .showInAppToast,
+                    object: nil,
+                    userInfo: [
+                        "title": "Pairs couldn't be loaded",
+                        "message": msg,
+                        "icon": "exclamationmark.triangle.fill",
+                        "color": "FF6467",
+                    ]
+                )
+            }
     }
 
     private func applySheetListeners<V: View>(to view: V) -> some View {
+        // NOT (2026-07-05): 5 sheet + 1 cover TEK view'a zincirliydi — SwiftUI'de
+        // aynı düğüme bağlı çoklu isPresented sunumları çakışıp birbirini
+        // yutabiliyor ("Select Pair'e basınca hiçbir şey olmuyor" raporu).
+        // Her sunum kendi background düğümüne ayrıldı: davranış birebir,
+        // sunum bağlamları bağımsız.
         view
-            .sheet(isPresented: $vm.showSelectPairSheet) {
-                SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
-                    handlePairSelection(pair)
+            .background(
+                EmptyView().sheet(isPresented: $vm.showSelectPairSheet) {
+                    SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
+                        handlePairSelection(pair)
+                    }
                 }
-            }
-            .sheet(isPresented: $vm.showSuccessSheet) {
-                statusSheet(
-                    image: "success-2",
-                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
-                )
-            }
-            .sheet(isPresented: $vm.showOrderSuccessSheet) {
-                statusSheet(
-                    image: "success-2",
-                    text: "Order created successfully!"
-                )
-            }
-            .sheet(isPresented: $vm.showErrorSheet) {
-                statusSheet(image: "error", text: vm.errorText)
-            }
-            .sheet(
-                isPresented: $priceInfoSheet,
-                content: {
+            )
+            .background(
+                EmptyView().sheet(isPresented: $vm.showSuccessSheet) {
+                    statusSheet(
+                        image: "success-2",
+                        text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                    )
+                }
+            )
+            .background(
+                EmptyView().sheet(isPresented: $vm.showOrderSuccessSheet) {
+                    statusSheet(
+                        image: "success-2",
+                        text: "Order created successfully!"
+                    )
+                }
+            )
+            .background(
+                EmptyView().sheet(isPresented: $vm.showErrorSheet) {
+                    statusSheet(image: "error", text: vm.errorText)
+                }
+            )
+            .background(
+                EmptyView().sheet(isPresented: $priceInfoSheet) {
                     let info = vm.calculatePriceInfo(
                         pairSnapShot: marketplaceVM.pairSnapshot,
                         marketQuote: marketplaceVM.marketQuote

@@ -110,6 +110,9 @@ enum CoachmarkText {
         // Wallet
         "wallet.balance": ("Bakiyelerin", "P1X ve Gold — hepsi sanal, oyun-içi para."),
         "wallet.barbell": ("Barbell Stratejisi", "Simüle Pro ticareti açmak için Barbell'i aç. Varsayılan kapalı."),
+        // Crypto Equipment (giyme ekranı)
+        "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye takılı olmalı."),
+        "equip.hero": ("Kaldıraç", "Kaldıracın = Klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Simüle ticaret, yalnızca sanal para."),
     ]
 }
 
@@ -124,6 +127,9 @@ enum CoachmarkScreen: String, CaseIterable {
     case activity
     case profile
     case wallet
+    /// 2026-07-05 — Crypto Equipment (giyme) ekranı: klavye nasıl kuşanılır.
+    /// Keyboard-required UX'in tutorial ayağı (LongShortSheet → Equip Keyboard).
+    case cryptoEquip
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -303,6 +309,19 @@ enum CoachmarkScreen: String, CaseIterable {
                     title: "Barbell Strategy",
                     body: "Toggle Barbell to enable simulated Pro trading. Off by default.",
                     scrollID: "wallet.barbell"
+                ),
+            ]
+        case .cryptoEquip:
+            return [
+                CoachmarkStep(
+                    anchorID: "equip.slots",
+                    title: "Equip Your Keyboard",
+                    body: "Tap an empty slot and pick your Keyboard from the list. A Keyboard must be equipped in a Crypto slot to open positions."
+                ),
+                CoachmarkStep(
+                    anchorID: "equip.hero",
+                    title: "Leverage",
+                    body: "Your leverage equals the Keyboard's level + 1 — level 0 starts you at 1x. Simulated trading, virtual currency only."
                 ),
             ]
         }

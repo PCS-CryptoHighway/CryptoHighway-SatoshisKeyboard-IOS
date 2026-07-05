@@ -16,6 +16,8 @@ struct CryptoEquipmentView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
+    /// 2026-07-05 — Klavye kuşanma tutorial'ı (keyboard-required UX ayağı).
+    @EnvironmentObject var coachmark: TutorialCoordinator
 
     @State private var selectedSlot: Int? = nil
     @State private var showPickerSheet: Bool = false
@@ -45,6 +47,7 @@ struct CryptoEquipmentView: View {
                         VStack(spacing: normalizeHeight(36)) {
                             heroSection
                                 .padding(.top, normalizeHeight(20))
+                                .coachmarkAnchor("equip.hero")
 
                             // EQUIPMENT SLOTS card
                             cardWrap {
@@ -62,6 +65,7 @@ struct CryptoEquipmentView: View {
                                             )
                                         }
                                     }
+                                    .coachmarkAnchor("equip.slots")
                                 }
                             }
 
@@ -76,6 +80,8 @@ struct CryptoEquipmentView: View {
         .pageTitle("Crypto Equipment")
         .onAppear {
             lfaVM.fetchCryptoEquippedItems()
+            // İlk girişte klavye-kuşanma turu (bir kez; coach_cryptoEquip_done).
+            coachmark.startIfNeeded(.cryptoEquip)
         }
         .sheet(isPresented: $showPickerSheet) {
             itemPickerSheet

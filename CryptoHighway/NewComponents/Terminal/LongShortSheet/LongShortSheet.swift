@@ -15,6 +15,8 @@ struct LongShortSheet: View {
     @EnvironmentObject var marketVM: MarketViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var lfaVM: LFAViewModel
+    /// Klavye takılı değilken giyme ekranına yönlendirme (2026-07-05 UX).
+    @EnvironmentObject var router: MainFlowRouter
     @StateObject private var orderVM = OrderViewModel()
     @Environment(\.dismiss) var dismiss
 
@@ -50,6 +52,25 @@ struct LongShortSheet: View {
         lfaVM.cryptoKeyboardLevel.map { $0 + 1 }
     }
 
+    /// 2026-07-05 — Klavye takılı değilse pozisyon açılamaz (backend 403
+    /// KEYBOARD_REQUIRED). Kullanıcıyı 403'e çarptırmak yerine önden bilgilendir:
+    /// kart + "Equip Keyboard" → CryptoEquipmentView. badgeSlots cache'i henüz
+    /// yüklenmemişken (boş) yanlış-pozitif göstermemek için sadece cache dolu +
+    /// klavye yok durumunda true döner.
+    private var keyboardMissing: Bool {
+        !lfaVM.badgeSlots.isEmpty && !lfaVM.isKeyboardEquipped
+    }
+
+    /// Sheet'i kapatıp giyme ekranına it — push, sheet kapandıktan sonra
+    /// tetiklenir ki NavigationStack geçişi sunum çakışmasına takılmasın.
+    private func goToEquipScreen() {
+        hapticFeedback()
+        dismiss()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
+            router.pushCryptoEquipment()
+        }
+    }
+
     private var backendSymbol: String {
         let up = coinName.uppercased()
         return up.hasSuffix("USD") ? up : up + "USD"
@@ -57,6 +78,14 @@ struct LongShortSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
+
+            // MARK: Keyboard gate (2026-07-05)
+            // Klavye takılı değilse pozisyon açılamaz — 403'e çarpmadan önce
+            // bilgilendir + giyme ekranına yönlendir. Copy: simulated çerçeve.
+            if keyboardMissing {
+                keyboardRequiredCard
+                    .padding(.top, normalizeHeight(16))
+            }
 
             // MARK: Reinforce / Attack toggle
             // 2026-05-03 — User direktifi: UI label "Long" → "Reinforce",
@@ -183,8 +212,8 @@ struct LongShortSheet: View {
                 }
             }
             .padding(.top, normalizeHeight(14))
-            .disabled(usdAmountInput == "0")
-            .opacity(usdAmountInput == "0" ? 0.5 : 1)
+            .disabled(usdAmountInput == "0" || keyboardMissing)
+            .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)
 
             // MARK: Numpad
             // 2026-05-04 — Input + MAX referansı dinamik:
@@ -236,17 +265,81 @@ struct LongShortSheet: View {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
         }
-        .alert("Error", isPresented: Binding(
-            get: { orderVM.createError != nil },
-            set: { if !$0 { orderVM.createError = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
+        .alert(
+            orderVM.createError?.code == .keyboardRequired
+                ? "Keyboard Required" : "Error",
+            isPresented: Binding(
+                get: { orderVM.createError != nil },
+                set: { if !$0 { orderVM.createError = nil } }
+            )
+        ) {
+            // 2026-07-05 — KEYBOARD_REQUIRED artık çıkmaz sokak değil:
+            // doğrudan giyme ekranına götüren CTA (Market.swift'teki
+            // "Go to Activity"den daha direkt).
+            if orderVM.createError?.code == .keyboardRequired {
+                Button("Equip Keyboard") {
+                    orderVM.createError = nil
+                    goToEquipScreen()
+                }
+                Button("Cancel", role: .cancel) {}
+            } else {
+                Button("OK", role: .cancel) {}
+            }
         } message: {
-            Text(orderVM.createError?.localizedMessage ?? "Unknown error")
+            Text(
+                orderVM.createError?.code == .keyboardRequired
+                    ? "Equip a Keyboard to the Crypto slot to open a position. Your leverage equals the Keyboard's level + 1 (level 0 = 1x). Simulated trading — virtual currency only."
+                    : (orderVM.createError?.localizedMessage ?? "Unknown error")
+            )
         }
     }
 
     // MARK: - Subviews
+
+    /// 2026-07-05 — Klavye takılı değilken gösterilen bilgi kartı.
+    /// LeverageLimitMarket.keyboardStatusRow pattern'inin sheet uyarlaması:
+    /// net açıklama + doğrudan giyme ekranına CTA.
+    private var keyboardRequiredCard: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "keyboard")
+                    .font(.system(size: normalize(14), weight: .semibold))
+                    .foregroundStyle(Color.brandCyan)
+
+                Text("Keyboard required to trade")
+                    .font(.inter(normalize(14), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+
+                Spacer()
+            }
+
+            Text("Equip a Keyboard to the Crypto slot to open positions. Leverage = Keyboard level + 1 (level 0 = 1x).")
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button {
+                goToEquipScreen()
+            } label: {
+                Text("Equip Keyboard")
+                    .font(.inter(normalize(13), weight: .bold))
+                    .foregroundStyle(.colorTabBar)
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(10))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(Color.brandCyan)
+                    )
+            }
+            .padding(.top, normalizeHeight(2))
+        }
+        .padding(normalize(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color.brandCyan.opacity(0.06))
+                .stroke(Color.brandCyan.opacity(0.25), lineWidth: 1)
+        )
+    }
 
     private var orderTypeCoinRow: some View {
         HStack {

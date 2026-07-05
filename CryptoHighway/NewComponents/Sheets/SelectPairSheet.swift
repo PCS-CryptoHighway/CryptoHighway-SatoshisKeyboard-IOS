@@ -91,10 +91,34 @@ struct SelectPairSheet: View {
                     ScrollView {
                         LazyVStack(spacing: normalizeHeight(16)) {
                             if filteredPairs.isEmpty {
-                                VStack(spacing: 8) {
-                                    Text("No items found.")
-                                        .font(.inter(14, weight: .semibold))
-                                        .foregroundStyle(.colorTextDark)
+                                // Boş durum: pair listesi hiç yüklenememiş olabilir
+                                // (ör. ağ hatası — getPairs sessizce errorMessage'a
+                                // düşüyordu). Kullanıcıyı çıkmaza sokma: hatayı
+                                // göster + yeniden dene.
+                                VStack(spacing: normalizeHeight(12)) {
+                                    Text(
+                                        marketPlaceVM.errorMessage == nil
+                                            ? "No items found."
+                                            : "Pairs couldn't be loaded."
+                                    )
+                                    .font(.inter(14, weight: .semibold))
+                                    .foregroundStyle(.colorTextDark)
+
+                                    if marketPlaceVM.pairs.isEmpty {
+                                        Button {
+                                            HapticManager.fire(.tap)
+                                            marketPlaceVM.getPairs()
+                                        } label: {
+                                            Text("Try Again")
+                                                .font(.inter(13, weight: .bold))
+                                                .foregroundStyle(.colorTabBar)
+                                                .padding(.horizontal, normalizeWidth(20))
+                                                .padding(.vertical, normalizeHeight(8))
+                                                .background(
+                                                    Capsule().fill(Color.brandCyan)
+                                                )
+                                        }
+                                    }
                                 }
                                 .padding(.top, 40)
                             } else {
