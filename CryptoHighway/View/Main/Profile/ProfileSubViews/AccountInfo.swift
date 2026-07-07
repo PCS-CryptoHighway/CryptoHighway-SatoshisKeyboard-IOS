@@ -33,7 +33,7 @@ struct AccountInfo: View {
                         EditAvatar {
                             showUpdateAvatar = true
                         }
-                        Text(authVM.user?.username ?? "Unknown")
+                        Text(authVM.user?.username ?? "—")
                             .font(.dmSans(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()

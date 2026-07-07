@@ -53,6 +53,12 @@ struct LFAEquipmentSection: View {
                 pulse = true
             }
         }
+        // R1 — repeatForever ekran dışında yaşamaya devam etmesin (batarya/frame).
+        .onDisappear {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) { pulse = false }
+        }
     }
 
     // MARK: - Premium Slot Card — LFALaser görsel dili

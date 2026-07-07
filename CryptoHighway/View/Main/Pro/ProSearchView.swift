@@ -132,7 +132,7 @@ struct ProSearchView: View {
         case .insufficientBalance(let item):
             InsufficientBalanceSheet(
                 itemPrice: item.price,
-                yourBalance: userVM.wallet?.usdBalance ?? "Unknown",
+                yourBalance: userVM.wallet?.usdBalance ?? "0",
                 bidAskText: $bidAskText
             ) {
                 if !bidAskText.isEmpty {

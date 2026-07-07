@@ -528,7 +528,7 @@ struct LongShortSheet: View {
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                 Spacer()
-                Text("Null")
+                Text("—")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }

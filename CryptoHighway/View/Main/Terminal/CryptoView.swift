@@ -138,17 +138,11 @@ struct CryptoView: View {
                                 .rotationEffect(.degrees(-16))
                                 .allowsHitTesting(false)
                             }
-                            .overlay(alignment: .topLeading) {
-                                Text("REAL-TIME PRICES · SIMULATED · NO REAL MONEY")
-                                    .font(.system(size: normalize(8), weight: .bold, design: .rounded))
-                                    .tracking(1)
-                                    .foregroundStyle(.colorTextDark.opacity(0.55))
-                                    .padding(.horizontal, normalizeWidth(6))
-                                    .padding(.vertical, normalizeHeight(2))
-                                    .background(Capsule().fill(.colorBlack.opacity(0.35)))
-                                    .padding(normalizeWidth(8))
-                                    .allowsHitTesting(false)
-                            }
+                            // 2026-07-07 minimalizm: top-left kapsül kaldırıldı —
+                            // aynı grafikte watermark ("SIMULATED / FROM LIVE MARKET
+                            // DATA") + alttaki TradingDisclaimerFooter zaten aynı
+                            // mesajı taşıyor; üçüncü katman bilgi gürültüsüydü.
+                            // Compliance mesajı korunuyor (watermark + footer).
                         }
                         .padding(normalizeWidth(12))
                         .background(
@@ -351,7 +345,7 @@ struct CryptoView: View {
                 ) {
                     Image_TextSheet(
                         imageName: "success-2",
-                        text: "Order Placed!\n You can view it in Open Orders."
+                        text: "Order Placed!\nYou can view it in Open Orders."
                     )
                     .presentationDetents([.height(normalizeHeight(212))])
                     .presentationDragIndicator(.visible)
@@ -372,15 +366,15 @@ struct CryptoView: View {
                     VStack(spacing: normalizeHeight(20)) {
                         Image(systemName: "exclamationmark.shield.fill")
                             .font(.system(size: normalize(48)))
-                            .foregroundStyle(Color.orange)
+                            .foregroundStyle(Color.brandAmber)
 
                         Text("Barbell Strategy Required")
-                            .font(.system(size: normalize(18), weight: .bold))
-                            .foregroundStyle(.white)
+                            .font(.inter(normalize(18), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
 
                         Text("Activate Barbell in Wallet to start trading.")
-                            .font(.system(size: normalize(14)))
-                            .foregroundStyle(.gray)
+                            .font(.inter(normalize(14), weight: .regular))
+                            .foregroundStyle(.colorTextMutedDark)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
 
@@ -498,7 +492,7 @@ struct CryptoView: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(8))
-                .fill(Color(hex: "020E14"))
+                .fill(.colorBlack.opacity(0.2))
         )
     }
 
@@ -548,7 +542,7 @@ struct CryptoView: View {
             .padding(normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color(hex: "020E14"))
+                    .fill(.colorBlack.opacity(0.2))
             )
             .padding(.horizontal, normalizeWidth(24))
 

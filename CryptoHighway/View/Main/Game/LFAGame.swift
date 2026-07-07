@@ -135,6 +135,12 @@ struct LFAGame: View {
                 mrPulse = true
             }
         }
+        // R1 — laser pulse ekran dışında yaşamaya devam etmesin.
+        .onDisappear {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) { mrPulse = false }
+        }
         .listenToLiveEquity(using: userVM)
         .pageTitle("LFA Equipment")
         .sheet(isPresented: $showInfoSheet) {

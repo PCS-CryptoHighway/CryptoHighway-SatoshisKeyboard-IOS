@@ -70,5 +70,12 @@ fileprivate struct Shimmer: ViewModifier {
                     phase = 1
                 }
             }
+            // R1 — skeleton hâlâ yüklenirken kullanıcı ekrandan ayrılırsa
+            // shimmer döngüsü ekran dışında yaşamaya devam etmesin.
+            .onDisappear {
+                var t = Transaction()
+                t.disablesAnimations = true
+                withTransaction(t) { phase = 0 }
+            }
     }
 }

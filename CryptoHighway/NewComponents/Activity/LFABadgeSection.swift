@@ -78,6 +78,12 @@ struct LFABadgeSection: View {
         .onAppear {
             if badge.setComplete { glowPhase = true }
         }
+        // R1 — set-complete altın glow'u ekran dışında dönmeye devam etmesin.
+        .onDisappear {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) { glowPhase = false }
+        }
     }
 
     // MARK: - Progress Bar

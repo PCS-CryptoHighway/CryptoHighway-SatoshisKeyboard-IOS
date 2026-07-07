@@ -36,7 +36,7 @@ struct Profile: View {
                         .padding(.trailing, normalizeWidth(12))
                 }
 
-                ProfileHeader(username: authVM.user?.username ?? "Unknown") {
+                ProfileHeader(username: authVM.user?.username ?? "—") {
                     router.pushSettings()
                 }
 

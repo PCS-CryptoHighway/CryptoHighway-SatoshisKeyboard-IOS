@@ -13,7 +13,16 @@ struct CoinIconView: View {
     private var url: URL? { CoinIconService.url(for: symbol) }
 
     var body: some View {
+        // Perf: ikonlar 20-32pt'te scroll listelerinde yaşıyor — tam çözünürlük
+        // decode edip her frame'de küçültmek yerine cache'e hedef boyutta indir.
         KFImage(url)
+            .setProcessor(
+                DownsamplingImageProcessor(
+                    size: CGSize(width: size, height: size)
+                )
+            )
+            .scaleFactor(UIScreen.main.scale)
+            .cacheOriginalImage()
             .resizable()
             .scaledToFit()
             .frame(width: size, height: size)

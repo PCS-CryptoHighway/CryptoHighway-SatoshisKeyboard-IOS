@@ -221,9 +221,9 @@ struct Market: View {
 
             // Plan §57 PASS 2 ROLLBACK — backend deploy olmadan request body
             // legacy ATTACK/REINFORCE. UI text "Short/Long" Apple-safe görünür.
-            closeButton(side: "REINFORCE", text: "Close\n Short")
-            closeButton(side: "ATTACK", text: "Close\n Long")
-            closeButton(side: nil, text: "Close\n All")
+            closeButton(side: "REINFORCE", text: "Close\nShort")
+            closeButton(side: "ATTACK", text: "Close\nLong")
+            closeButton(side: nil, text: "Close\nAll")
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))

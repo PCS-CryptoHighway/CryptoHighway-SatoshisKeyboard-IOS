@@ -104,6 +104,13 @@ struct SelectPairSheet: View {
                                     .font(.inter(14, weight: .semibold))
                                     .foregroundStyle(.colorTextDark)
 
+                                    // Arama sonucu boşsa çıkmaz sokak bırakma.
+                                    if !marketPlaceVM.pairs.isEmpty, !searchText.isEmpty {
+                                        Text("Try a different search.")
+                                            .font(.inter(12, weight: .regular))
+                                            .foregroundStyle(.colorTextMutedDark)
+                                    }
+
                                     if marketPlaceVM.pairs.isEmpty {
                                         Button {
                                             HapticManager.fire(.tap)
@@ -173,7 +180,7 @@ struct PairRowItem: View {
                     .foregroundStyle(.white)
                 Text("Vol: \(formatToShortNumber(pair.volume24h))")
                     .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(Color(hex: "787D8F"))
+                    .foregroundStyle(.colorTextMutedDark)
             }
 
             Spacer()
@@ -189,15 +196,14 @@ struct PairRowItem: View {
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(
                         pair.priceChange24h.contains("-")
-                            ? Color.red : Color.green
+                            ? Color.colorError : Color.colorPrimary1
                     )
             }
         }
         .padding(normalize(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color(hex: "031822"))
-                .stroke(Color.white.opacity(0.05), lineWidth: 1)
+                .fill(.colorBlack.opacity(0.2))
         )
     }
 }

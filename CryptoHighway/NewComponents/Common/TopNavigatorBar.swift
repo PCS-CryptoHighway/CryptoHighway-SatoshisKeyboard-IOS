@@ -17,17 +17,19 @@ struct TopNavigatorBar: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
-    @EnvironmentObject var lfaStore: LFAStore
     @Environment(\.openSidebar) var openSidebar
 
     @State private var lastSyncDate: Date = Date()
-    @State private var syncPulse: Bool = false
     @State private var nowTick: Date = Date()
+    /// triggerSync'in leaf dot'a pulse sinyali (rawCombo pulse'ı leaf'in kendi işi).
+    @State private var syncToken: Int = 0
 
     /// Auto-refresh 15s — drift'i engeller.
     private let refreshTimer = Timer.publish(every: 15, on: .main, in: .common).autoconnect()
-    /// Time-ago label tick 1s — "synced X ago" canlı kalır.
-    private let nowTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    /// Time-ago label tick — label dakika hassasiyetli (aşağıda), 30s yeter.
+    /// Perf: eski 1s tick, 33+ ekranda paylaşılan header'ı her saniye
+    /// re-render ediyordu.
+    private let nowTimer = Timer.publish(every: 30, on: .main, in: .common).autoconnect()
 
     var body: some View {
         Button(action: handleTap) {
@@ -44,9 +46,11 @@ struct TopNavigatorBar: View {
             // Sadece "synced X ago" label re-render — fetch yok.
             nowTick = date
         }
-        .onChange(of: lfaStore.rawCombo) { _, _ in
-            pulse()
-        }
+        // NOT (perf, 2026-07-07): lfaStore observation'ı bu view'dan çıkarıldı.
+        // rawCombo LFA Play'de tap başına mutasyona uğruyor ve @EnvironmentObject
+        // aboneliği TÜM navigator content'ini tap frekansında re-render ediyordu
+        // (8.33ms bütçe ihlali). Combo pulse artık yalnız 6pt'lik SyncPulseDot
+        // leaf'inde yaşıyor.
     }
 
     // MARK: - Content
@@ -74,12 +78,7 @@ struct TopNavigatorBar: View {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 // Live sync header strip — Plan §59: online count başa
                 HStack(spacing: normalizeWidth(6)) {
-                    Circle()
-                        .fill(Color.brandCyan)
-                        .frame(width: normalize(6), height: normalize(6))
-                        .scaleEffect(syncPulse ? 1.5 : 1.0)
-                        .opacity(syncPulse ? 1.0 : 0.7)
-                        .animation(.easeOut(duration: 0.18), value: syncPulse)
+                    SyncPulseDot(syncToken: syncToken)
                     Text("\(online) ONLINE • LIVE • SYNCED \(syncedAgo())")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.65))
@@ -172,23 +171,48 @@ struct TopNavigatorBar: View {
     private func triggerSync() {
         signalVM.fetchSignalProgress()
         lastSyncDate = Date()
-        pulse()
-    }
-
-    private func pulse() {
-        withAnimation(.easeOut(duration: 0.18)) { syncPulse = true }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-            withAnimation(.easeIn(duration: 0.4)) { syncPulse = false }
-        }
+        syncToken += 1
     }
 
     private func syncedAgo() -> String {
+        // Minimalizm + perf: saniye hassasiyeti bilgi değeri taşımıyordu ve
+        // header'ı saniyede bir re-render ettiriyordu. Dakika hassasiyeti yeter
+        // (refreshTimer 15s'te bir sync ettiği için label çoğunlukla "just now").
         let secs = Int(nowTick.timeIntervalSince(lastSyncDate))
-        if secs < 5 { return "just now" }
-        if secs < 60 { return "\(secs)s ago" }
+        if secs < 60 { return "just now" }
         let mins = secs / 60
         if mins < 60 { return "\(mins)m ago" }
         let hours = mins / 60
         return "\(hours)h ago"
+    }
+}
+
+/// Perf (2026-07-07): combo-pulse izolasyonu. lfaStore.rawCombo LFA Play'de tap
+/// başına değişir; @EnvironmentObject aboneliği hangi view'daysa ONU re-render
+/// eder. Bu leaf yalnız 6pt'lik dot olduğundan tap frekansındaki invalidation
+/// maliyeti ~sıfıra iner (eskiden tüm TopNavigatorBar content'i idi).
+private struct SyncPulseDot: View {
+    @EnvironmentObject var lfaStore: LFAStore
+    /// Parent'ın triggerSync pulse sinyali.
+    let syncToken: Int
+
+    @State private var syncPulse: Bool = false
+
+    var body: some View {
+        Circle()
+            .fill(Color.brandCyan)
+            .frame(width: normalize(6), height: normalize(6))
+            .scaleEffect(syncPulse ? 1.5 : 1.0)
+            .opacity(syncPulse ? 1.0 : 0.7)
+            .animation(.easeOut(duration: 0.18), value: syncPulse)
+            .onChange(of: lfaStore.rawCombo) { _, _ in firePulse() }
+            .onChange(of: syncToken) { _, _ in firePulse() }
+    }
+
+    private func firePulse() {
+        withAnimation(.easeOut(duration: 0.18)) { syncPulse = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+            withAnimation(.easeIn(duration: 0.4)) { syncPulse = false }
+        }
     }
 }

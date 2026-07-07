@@ -450,7 +450,7 @@ struct DailyChallengeView: View {
             Button {
                 vm.fetchToday()
             } label: {
-                Text("Retry")
+                Text("Try Again")
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.brand)
                     .padding(.horizontal, normalizeWidth(16))

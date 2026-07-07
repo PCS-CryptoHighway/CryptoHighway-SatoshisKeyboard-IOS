@@ -436,7 +436,7 @@ private struct SubscriptionsContent: View {
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? "Unknown error")
+            Text(purchaseError ?? "Something went wrong. Please try again.")
         }
         .alert("Success", isPresented: $showSuccess) {
             Button("OK", role: .cancel) {}
@@ -558,7 +558,7 @@ private struct SubscriptionTierCard: View {
             // Every Month
             SectionLabel(icon: "📅", text: "EVERY MONTH")
             ForEach(everyMonth, id: \.self) { item in
-                BulletRow(text: item, color: .orange)
+                BulletRow(text: item, color: .brandAmber)
             }
 
             // Subscribe / Active button
@@ -673,7 +673,7 @@ private struct GoldTierRow: View {
                     .foregroundStyle(.colorTabBar)
                     .frame(width: 40, height: 40)
                     .background(
-                        Circle().fill(.yellow)
+                        Circle().fill(.brandGold)
                     )
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -682,7 +682,7 @@ private struct GoldTierRow: View {
                         .foregroundStyle(.white)
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.yellow.opacity(0.7))
+                        .foregroundStyle(.brandGold.opacity(0.7))
                 }
             }
 
@@ -701,7 +701,7 @@ private struct GoldTierRow: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(.yellow)
+                            .fill(.brandGold)
                     )
             }
             .buttonStyle(LFAPressStyle())
@@ -712,7 +712,7 @@ private struct GoldTierRow: View {
                 .fill(.white.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .stroke(.yellow.opacity(0.15), lineWidth: 1)
+                        .stroke(.brandGold.opacity(0.15), lineWidth: 1)
                 )
         )
     }
@@ -756,8 +756,8 @@ private struct PacksContent: View {
                 // Items list
                 VStack(alignment: .leading, spacing: 8) {
                     PackItem(text: "Chaos Blade (ITM_001) at +0", color: .brand)
-                    PackItem(text: "3x Boost Scroll (+5% forge success)", color: .orange)
-                    PackItem(text: "3x Copy Scroll (sacrifice replacement)", color: .orange)
+                    PackItem(text: "3x Boost Scroll (+5% forge success)", color: .brandAmber)
+                    PackItem(text: "3x Copy Scroll (sacrifice replacement)", color: .brandAmber)
                     PackItem(text: "Instant head start for Quantum Forge", color: .brand)
                 }
 
@@ -808,7 +808,7 @@ private struct PacksContent: View {
                         .padding(.vertical, normalizeHeight(14))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(.orange)
+                                .fill(.brandAmber)
                         )
                 }
                 // Plan §50.2 — Starter Pack price button LFAPressStyle.
@@ -831,7 +831,7 @@ private struct PacksContent: View {
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? "Unknown error")
+            Text(purchaseError ?? "Something went wrong. Please try again.")
         }
         .alert("Success", isPresented: $showSuccess) {
             Button("OK", role: .cancel) {}

@@ -230,7 +230,7 @@ struct SideMenuView: View {
                 showBadge: true
             )
             VStack(alignment: .leading) {
-                Text(authVM.user?.username ?? "Unknown")
+                Text(authVM.user?.username ?? "—")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "B9C7C7"))
                 Text(authVM.user?.email ?? "email@example.com")

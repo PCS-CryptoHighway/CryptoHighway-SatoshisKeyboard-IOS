@@ -397,7 +397,7 @@ struct Wallet: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.6))
             }
 
-            Text("\(formattedPrice(balance))$")
+            Text("$\(formattedPrice(balance))")
                 .font(.inter(normalize(28), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
@@ -452,7 +452,7 @@ struct Wallet: View {
 
                     Spacer()
 
-                    Text(showItems ? "Gizle" : "Göster")
+                    Text(showItems ? "Hide" : "Show")
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                 }
@@ -530,7 +530,7 @@ struct Wallet: View {
                 }
             }
 
-            Text("\(formattedPrice(cryptoBalance))$")
+            Text("$\(formattedPrice(cryptoBalance))")
                 .font(.inter(normalize(28), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
@@ -610,7 +610,7 @@ struct Wallet: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
-                    Text("\(formattedPrice(cryptoBalance))$")
+                    Text("$\(formattedPrice(cryptoBalance))")
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.white)
                 }
@@ -630,7 +630,7 @@ struct Wallet: View {
             .padding(normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
-                    .fill(Color.white.opacity(0.05))
+                    .fill(.colorBlack.opacity(0.2))
             )
             .padding(.horizontal, normalizeWidth(24))
 

@@ -14,7 +14,12 @@ struct TimerProgressView: View {
     let lineWidth: CGFloat
 
     var body: some View {
-        TimelineView(.animation) { context in
+        // Perf: 5sn'lik kaba bir geri sayım halkası için 120Hz redraw israf —
+        // 30fps yeter; süre dolunca (progress 0) tick tamamen durur.
+        TimelineView(.animation(
+            minimumInterval: 1.0 / 30.0,
+            paused: Date().timeIntervalSince(triggerDate) >= duration
+        )) { context in
             let date = context.date
             let secondsElapsed = date.timeIntervalSince(triggerDate)
             let progress = max(0, 1.0 - (secondsElapsed / duration))

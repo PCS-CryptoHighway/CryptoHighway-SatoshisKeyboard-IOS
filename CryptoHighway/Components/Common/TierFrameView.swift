@@ -187,6 +187,16 @@ private struct PrimalBorderOverlay: View {
                 pulse = true
             }
         }
+        // R1 — dönen AngularGradient GPU-pahalı; grid/scroll recycle'da ve
+        // ekran kapanınca hayalet döngü bırakmasın.
+        .onDisappear {
+            var t = Transaction()
+            t.disablesAnimations = true
+            withTransaction(t) {
+                rotation = 0
+                pulse = false
+            }
+        }
     }
 }
 
