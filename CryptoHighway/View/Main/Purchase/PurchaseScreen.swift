@@ -607,6 +607,39 @@ private struct GoldContent: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
+            // 2026-07-08 — Gold Vault hero: para yüzeyine statik altın ambiyans
+            // (animasyon yok — 120Hz bütçe dostu). Mono HUD dili + tek mesaj.
+            VStack(spacing: normalizeHeight(6)) {
+                Text("◇  GOLD VAULT  ◇")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandGold)
+                    .tracking(3)
+
+                Text("Fuel the Forge. Trade the market.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(18))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                Color.brandGold.opacity(0.10),
+                                Color.brandGold.opacity(0.02),
+                            ],
+                            center: .center,
+                            startRadius: 4,
+                            endRadius: 180
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .stroke(Color.brandGold.opacity(0.18), lineWidth: 1)
+                    )
+            )
+
             ForEach(Array(goldTiers.enumerated()), id: \.offset) { index, tier in
                 GoldTierRow(
                     name: tier.name,

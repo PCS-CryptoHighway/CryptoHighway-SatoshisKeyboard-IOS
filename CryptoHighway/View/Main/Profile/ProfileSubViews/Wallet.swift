@@ -461,11 +461,16 @@ struct Wallet: View {
             if showItems {
                 VStack(spacing: normalizeHeight(12)) {
                     if sortedItems.isEmpty {
-                        Text("No items yet")
-                            .font(.inter(normalize(13), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.4))
-                            .frame(maxWidth: .infinity)
-                            .padding(.vertical, normalizeHeight(12))
+                        VStack(spacing: 4) {
+                            Text("No items yet")
+                                .font(.inter(normalize(13), weight: .semibold))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                            Text("Play LFA to earn drops — rarer combos, rarer items.")
+                                .font(.inter(normalize(11), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(12))
                     } else {
                         ForEach(sortedItems) { item in
                             walletItemRow(

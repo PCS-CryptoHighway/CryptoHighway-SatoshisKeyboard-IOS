@@ -118,6 +118,35 @@ struct TerminalMerchantsCard: View {
                     }
                 }
                 Spacer()
+
+                // 2026-07-08 — kart artık bilgi taşıyor: seçili pair'in canlı
+                // fiyatı + 24h değişim çipi (SelectPairSheet satır diliyle aynı).
+                // "Kısa, öz, faydalı bilgi": kullanıcı sheet açmadan piyasayı görür.
+                if let pair = pair, let lastPrice = pair.lastPrice {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        Text(lastPrice)
+                            .font(.inter(normalize(13), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .monospacedDigit()
+                            .contentTransition(.numericText())
+
+                        Text("\(pair.priceChange24h)%")
+                            .font(.inter(normalize(10), weight: .bold))
+                            .foregroundStyle(
+                                pair.priceChange24h.contains("-")
+                                    ? Color.colorError : Color.colorPrimary1
+                            )
+                            .padding(.horizontal, normalizeWidth(6))
+                            .padding(.vertical, 2)
+                            .background(
+                                Capsule().fill(
+                                    (pair.priceChange24h.contains("-")
+                                        ? Color.colorError : Color.colorPrimary1)
+                                        .opacity(0.12)
+                                )
+                            )
+                    }
+                }
             }
             // 2026-05-04 — Pro/LFA pair-card pattern parite.
             // 12pt all-side padding, full 12pt corner, semi-transparent
