@@ -673,7 +673,7 @@ private struct GoldTierRow: View {
                     .foregroundStyle(.colorTabBar)
                     .frame(width: 40, height: 40)
                     .background(
-                        Circle().fill(.brandGold)
+                        Circle().fill(Color.brandGold)
                     )
 
                 VStack(alignment: .leading, spacing: 2) {
@@ -682,7 +682,7 @@ private struct GoldTierRow: View {
                         .foregroundStyle(.white)
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.brandGold.opacity(0.7))
+                        .foregroundStyle(Color.brandGold.opacity(0.7))
                 }
             }
 
@@ -701,7 +701,7 @@ private struct GoldTierRow: View {
                     .padding(.vertical, normalizeHeight(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(.brandGold)
+                            .fill(Color.brandGold)
                     )
             }
             .buttonStyle(LFAPressStyle())
@@ -712,7 +712,7 @@ private struct GoldTierRow: View {
                 .fill(.white.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .stroke(.brandGold.opacity(0.15), lineWidth: 1)
+                        .stroke(Color.brandGold.opacity(0.15), lineWidth: 1)
                 )
         )
     }
@@ -808,7 +808,7 @@ private struct PacksContent: View {
                         .padding(.vertical, normalizeHeight(14))
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(.brandAmber)
+                                .fill(Color.brandAmber)
                         )
                 }
                 // Plan §50.2 — Starter Pack price button LFAPressStyle.
