@@ -84,9 +84,21 @@ struct SelectPairSheet: View {
 
                 // MARK: - List
                 if marketPlaceVM.isLoading {
-                    ProgressView()
-                        .tint(.white)
-                        .frame(maxHeight: .infinity)
+                    // Minimalizm: çıplak spinner yerine içerik-şekilli skeleton —
+                    // gelecek listenin formunu önden gösterir (bağlamlı yükleme).
+                    ScrollView {
+                        LazyVStack(spacing: normalizeHeight(16)) {
+                            ForEach(0..<6, id: \.self) { _ in
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .fill(.colorBlack.opacity(0.2))
+                                    .frame(height: normalize(56))
+                                    .shimmering()
+                            }
+                        }
+                        .padding(.top, normalizeHeight(16))
+                        .padding(.horizontal, normalizeWidth(16))
+                    }
+                    .allowsHitTesting(false)
                 } else {
                     ScrollView {
                         LazyVStack(spacing: normalizeHeight(16)) {

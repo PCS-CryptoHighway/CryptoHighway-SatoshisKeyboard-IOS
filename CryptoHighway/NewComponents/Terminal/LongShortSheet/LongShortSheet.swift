@@ -523,15 +523,9 @@ struct LongShortSheet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.6))
             }
 
-            HStack {
-                Text("Liq. Price")
-                    .font(.inter(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                Spacer()
-                Text("—")
-                    .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-            }
+            // 2026-07-08 minimalizm: "Liq. Price" satırı kaldırıldı — hiçbir
+            // zaman gerçek değer üretmiyordu (hep placeholder). Bilgi taşımayan
+            // satır = gürültü; liq-price hesabı gelirse satır geri eklenir.
         }
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
