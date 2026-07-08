@@ -262,42 +262,35 @@ struct NewTerminalView: View {
     }
 
     private func applySheetListeners<V: View>(to view: V) -> some View {
-        // NOT (2026-07-05): 5 sheet + 1 cover TEK view'a zincirliydi — SwiftUI'de
-        // aynı düğüme bağlı çoklu isPresented sunumları çakışıp birbirini
-        // yutabiliyor ("Select Pair'e basınca hiçbir şey olmuyor" raporu).
-        // Her sunum kendi background düğümüne ayrıldı: davranış birebir,
-        // sunum bağlamları bağımsız.
+        // NOT (2026-07-08): 2026-07-05'te sheet'ler .background(EmptyView().sheet)
+        // düğümlerine ayrılmıştı — bu iOS 26'da SUNUMU TAMAMEN KIRDI (build 73
+        // canlı testi: pairs 200 + veri geldi, sheet hiç açılmadı). Orijinal
+        // zincire geri dönüldü; zincir build 64-70'te sorunsuzdu — "Select Pair
+        // ölü" bug'ının gerçek kökü sunucudaki ETag/304'tü (d55cde7'de çözüldü).
         view
-            .background(
-                EmptyView().sheet(isPresented: $vm.showSelectPairSheet) {
-                    SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
-                        handlePairSelection(pair)
-                    }
+            .sheet(isPresented: $vm.showSelectPairSheet) {
+                SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
+                    handlePairSelection(pair)
                 }
-            )
-            .background(
-                EmptyView().sheet(isPresented: $vm.showSuccessSheet) {
-                    statusSheet(
-                        image: "success-2",
-                        text: vm.isBuyMode ? "Item bought!" : "Item sold!"
-                    )
-                }
-            )
-            .background(
-                EmptyView().sheet(isPresented: $vm.showOrderSuccessSheet) {
-                    statusSheet(
-                        image: "success-2",
-                        text: "Order created successfully!"
-                    )
-                }
-            )
-            .background(
-                EmptyView().sheet(isPresented: $vm.showErrorSheet) {
-                    statusSheet(image: "error", text: vm.errorText)
-                }
-            )
-            .background(
-                EmptyView().sheet(isPresented: $priceInfoSheet) {
+            }
+            .sheet(isPresented: $vm.showSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                )
+            }
+            .sheet(isPresented: $vm.showOrderSuccessSheet) {
+                statusSheet(
+                    image: "success-2",
+                    text: "Order created successfully!"
+                )
+            }
+            .sheet(isPresented: $vm.showErrorSheet) {
+                statusSheet(image: "error", text: vm.errorText)
+            }
+            .sheet(
+                isPresented: $priceInfoSheet,
+                content: {
                     let info = vm.calculatePriceInfo(
                         pairSnapShot: marketplaceVM.pairSnapshot,
                         marketQuote: marketplaceVM.marketQuote
