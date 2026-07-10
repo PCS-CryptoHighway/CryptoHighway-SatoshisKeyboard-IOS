@@ -17,6 +17,12 @@ struct TerminalCashCard: View {
     var estimatedText: String?
 
     var isLoading: Bool = false
+    /// 2026-07-10 BUG FIX — bu kart "Select Pair" gösteriyordu ama HİÇBİR
+    /// aksiyona bağlı değildi (kullanıcı 3 build boyunca buna basıp "açılmıyor"
+    /// dedi; wired olan yalnız üstteki sticky TerminalMerchantsCard'dı).
+    /// Kart gövdesine tap → pair seçim sheet'i. Swap toggle overlay'i üstte
+    /// ayrı Button olduğundan önceliğini korur.
+    var onSelectPair: (() -> Void)? = nil
 
     private var quoteUnit: String {
         guard let pair = pair else { return "USD" }
@@ -145,6 +151,10 @@ struct TerminalCashCard: View {
             RoundedRectangle(cornerRadius: 12)
                 .fill(.colorBlack.opacity(0.2))
         )
+        .contentShape(Rectangle())
+        .onTapGesture {
+            onSelectPair?()
+        }
         .overlay(alignment: .top) {
             Button(action: {
                 hapticFeedback()

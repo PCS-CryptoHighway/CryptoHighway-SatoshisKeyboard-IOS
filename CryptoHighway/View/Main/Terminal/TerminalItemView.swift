@@ -45,7 +45,11 @@ struct ItemSectionContent: View {
                 userItem: vm.isBuyMode ? vm.baseUserItem : vm.quoteUserItem,
                 valueText: vm.numpadValue,
                 estimatedText: estimatedTotalText,
-                isLoading: marketplaceVM.isGetMarketQuoteLoading
+                isLoading: marketplaceVM.isGetMarketQuoteLoading,
+                onSelectPair: {
+                    HapticManager.fire(.tap)
+                    vm.showSelectPairSheet = true
+                }
             )
             .padding(.top, normalizeHeight(4))
             .zIndex(1)
