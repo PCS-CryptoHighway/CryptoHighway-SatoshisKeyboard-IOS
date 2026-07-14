@@ -261,36 +261,63 @@ struct NewTerminalView: View {
             }
     }
 
-    private func applySheetListeners<V: View>(to view: V) -> some View {
-        // NOT (2026-07-08): 2026-07-05'te sheet'ler .background(EmptyView().sheet)
-        // düğümlerine ayrılmıştı — bu iOS 26'da SUNUMU TAMAMEN KIRDI (build 73
-        // canlı testi: pairs 200 + veri geldi, sheet hiç açılmadı). Orijinal
-        // zincire geri dönüldü; zincir build 64-70'te sorunsuzdu — "Select Pair
-        // ölü" bug'ının gerçek kökü sunucudaki ETag/304'tü (d55cde7'de çözüldü).
-        view
-            .sheet(isPresented: $vm.showSelectPairSheet) {
-                SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
-                    handlePairSelection(pair)
+    /// Terminal'in olası sheet'leri — TEK sunum kapısı (aşağıya bak).
+    private enum TerminalSheetKind: String, Identifiable {
+        case selectPair, tradeSuccess, orderSuccess, tradeError, priceInfo
+        var id: String { rawValue }
+    }
+
+    /// 5 ayrı Bool'u tek Identifiable item'a indirger. SwiftUI'de aynı düğüme
+    /// zincirlenmiş çoklu .sheet(isPresented:) GERÇEK CİHAZDA sessizce sunum
+    /// iptal edebiliyor (build 77 canlı repro: haptic çalışıyor, state true
+    /// oluyor, sheet gelmiyor — simülatörde AYNI kod sorunsuz). Tek
+    /// .sheet(item:) bu çakışma sınıfını yapısal olarak bitirir.
+    private var activeTerminalSheet: Binding<TerminalSheetKind?> {
+        Binding<TerminalSheetKind?>(
+            get: {
+                if vm.showSelectPairSheet { return .selectPair }
+                if vm.showSuccessSheet { return .tradeSuccess }
+                if vm.showOrderSuccessSheet { return .orderSuccess }
+                if vm.showErrorSheet { return .tradeError }
+                if priceInfoSheet { return .priceInfo }
+                return nil
+            },
+            set: { newValue in
+                if newValue == nil {
+                    vm.showSelectPairSheet = false
+                    vm.showSuccessSheet = false
+                    vm.showOrderSuccessSheet = false
+                    vm.showErrorSheet = false
+                    priceInfoSheet = false
                 }
             }
-            .sheet(isPresented: $vm.showSuccessSheet) {
-                statusSheet(
-                    image: "success-2",
-                    text: vm.isBuyMode ? "Item bought!" : "Item sold!"
-                )
-            }
-            .sheet(isPresented: $vm.showOrderSuccessSheet) {
-                statusSheet(
-                    image: "success-2",
-                    text: "Order created successfully!"
-                )
-            }
-            .sheet(isPresented: $vm.showErrorSheet) {
-                statusSheet(image: "error", text: vm.errorText)
-            }
-            .sheet(
-                isPresented: $priceInfoSheet,
-                content: {
+        )
+    }
+
+    private func applySheetListeners<V: View>(to view: V) -> some View {
+        // Sunum tarihi: (1) 5'li isPresented zinciri — cihazda kırılgan;
+        // (2) .background(EmptyView().sheet) ayrıştırması — iOS 26'da hiç
+        // sunmadı (73'te revert); (3) 2026-07-15: tek .sheet(item:) — nihai.
+        view
+            .sheet(item: activeTerminalSheet) { kind in
+                switch kind {
+                case .selectPair:
+                    SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
+                        handlePairSelection(pair)
+                    }
+                case .tradeSuccess:
+                    statusSheet(
+                        image: "success-2",
+                        text: vm.isBuyMode ? "Item bought!" : "Item sold!"
+                    )
+                case .orderSuccess:
+                    statusSheet(
+                        image: "success-2",
+                        text: "Order created successfully!"
+                    )
+                case .tradeError:
+                    statusSheet(image: "error", text: vm.errorText)
+                case .priceInfo:
                     let info = vm.calculatePriceInfo(
                         pairSnapShot: marketplaceVM.pairSnapshot,
                         marketQuote: marketplaceVM.marketQuote
@@ -303,7 +330,7 @@ struct NewTerminalView: View {
                         priceInfoSheet = false
                     }
                 }
-            )
+            }
             .fullScreenCover(isPresented: $vm.showPriceSheet) {
                 priceSheetContent
             }
