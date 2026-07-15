@@ -13,6 +13,10 @@ struct NewTerminalView: View {
     @StateObject private var vm = NewTerminalViewModel()
 
     @State private var priceInfoSheet = false
+    /// Select Pair sunumu view-local @State'te — vm yayınına ek ikinci tetik;
+    /// cihaz-donması teşhisi sırasında eklendi, sunumu ViewModel yaşam
+    /// döngüsünden bağımsız garantiler.
+    @State private var showSelectPairState = false
     /// ScrollView'in y-offset'i. 0 = en üstte. Aşağı kaydırılınca artar.
     /// Threshold geçilince numpad fade-out + frame collapse → IAP cards
     /// yukarı çekilir, terminale yer açılır. Scroll yukarı geri gelince
@@ -73,6 +77,7 @@ struct NewTerminalView: View {
                     userItem: vm.isBuyMode ? vm.quoteUserItem : vm.baseUserItem,
                     isBuyMode: vm.isBuyMode,
                     action: {
+                        showSelectPairState = true
                         HapticManager.fire(.tap)
                         // Self-heal: pair listesi boşsa (ilk fetch sessizce
                         // başarısız olmuş olabilir) sheet açılırken yeniden dene —
@@ -275,7 +280,7 @@ struct NewTerminalView: View {
     private var activeTerminalSheet: Binding<TerminalSheetKind?> {
         Binding<TerminalSheetKind?>(
             get: {
-                if vm.showSelectPairSheet { return .selectPair }
+                if showSelectPairState || vm.showSelectPairSheet { return .selectPair }
                 if vm.showSuccessSheet { return .tradeSuccess }
                 if vm.showOrderSuccessSheet { return .orderSuccess }
                 if vm.showErrorSheet { return .tradeError }
@@ -284,6 +289,7 @@ struct NewTerminalView: View {
             },
             set: { newValue in
                 if newValue == nil {
+                    showSelectPairState = false
                     vm.showSelectPairSheet = false
                     vm.showSuccessSheet = false
                     vm.showOrderSuccessSheet = false
@@ -303,6 +309,7 @@ struct NewTerminalView: View {
                 switch kind {
                 case .selectPair:
                     SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
+                        showSelectPairState = false
                         handlePairSelection(pair)
                     }
                 case .tradeSuccess:

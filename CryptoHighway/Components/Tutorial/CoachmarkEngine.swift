@@ -24,24 +24,42 @@ import SwiftUI
 
 // MARK: - Anchor preference (tuş frame yakalama)
 
-/// Tıklanabilir hedeflerin frame'lerini ID→Anchor olarak view ağacında
-/// YUKARI (root'a) taşır. `Anchor<CGRect>` koordinat-space bağımsızdır;
-/// root GeometryProxy ile resolve edilir, tab/scroll offset'inden etkilenmez.
+/// Tıklanabilir hedeflerin GLOBAL frame'lerini ID→CGRect olarak root'a taşır.
+///
+/// ⚠️ 2026-07-15 CİHAZ FIX — eski tasarım `Anchor<CGRect>` +
+/// `.overlayPreferenceValue` idi. O kombinasyon GERÇEK CİHAZDA (iOS 26.5.1,
+/// iPhone Air) kalıcı AttributeGraph döngüsü yaratıyordu ("cycle detected"
+/// ×2 sabit attribute); TabView içindeki herhangi bir ekran gövdesine
+/// reaktif modifier (.sheet / .onChange zinciri) eklendiğinde o ekran aynı
+/// update transaction'a katılıp SONSUZA DEK donuyordu (build 71-78 Terminal
+/// "Select Pair açılmıyor" bug'ının kök nedeni; simülatör aynı grafı tolere
+/// ediyor). Yeni tasarım: GeometryReader → global CGRect preference +
+/// MainTabView'da ASENKRON `.onPreferenceChange` → TutorialCoordinator'da
+/// yayınsız saklama. Overlay içeriği artık preference'a senkron bağlı değil
+/// → döngü oluşamaz.
 struct CoachmarkAnchorKey: PreferenceKey {
-    static var defaultValue: [String: Anchor<CGRect>] { [:] }
+    static var defaultValue: [String: CGRect] { [:] }
     static func reduce(
-        value: inout [String: Anchor<CGRect>],
-        nextValue: () -> [String: Anchor<CGRect>]
+        value: inout [String: CGRect],
+        nextValue: () -> [String: CGRect]
     ) {
         value.merge(nextValue(), uniquingKeysWith: { $1 })
     }
 }
 
 extension View {
-    /// Bir tuşu coachmark hedefi olarak işaretle. YALNIZ `anchorPreference`
-    /// ekler — hit-testing/gesture EKLEMEZ, mevcut davranış bit-for-bit korunur.
+    /// Bir tuşu coachmark hedefi olarak işaretle. YALNIZ görünmez bir
+    /// background GeometryReader ekler — hit-testing/gesture EKLEMEZ,
+    /// mevcut davranış bit-for-bit korunur.
     func coachmarkAnchor(_ id: String) -> some View {
-        anchorPreference(key: CoachmarkAnchorKey.self, value: .bounds) { [id: $0] }
+        background(
+            GeometryReader { geo in
+                Color.clear.preference(
+                    key: CoachmarkAnchorKey.self,
+                    value: [id: geo.frame(in: .global)]
+                )
+            }
+        )
     }
 }
 
@@ -339,6 +357,17 @@ final class TutorialCoordinator: ObservableObject {
     /// scroll'unu bloke ettiği için fold-altı hedefler bu sayede görünür olur).
     @Published private(set) var scrollToken: Int = 0
 
+    /// Anchor global frame'leri — bilinçli olarak YAYINSIZ: scroll her karede
+    /// frame üretir, @Published olsaydı tüm gözlemciler her karede re-render
+    /// olurdu (120Hz bütçesi). Tutorial aktifken overlay'in taze frame görmesi
+    /// için updateAnchorFrames manuel objectWillChange gönderir.
+    var anchorFrames: [String: CGRect] = [:]
+
+    func updateAnchorFrames(_ frames: [String: CGRect]) {
+        anchorFrames = frames
+        if isActive { objectWillChange.send() }
+    }
+
     private let donePrefix = "coach_"
     private func doneKey(_ s: CoachmarkScreen) -> String { donePrefix + s.rawValue + "_done" }
     private func isDone(_ s: CoachmarkScreen) -> Bool { UserDefaults.standard.bool(forKey: doneKey(s)) }
@@ -404,8 +433,6 @@ final class TutorialCoordinator: ObservableObject {
 // MARK: - Overlay (root mount: dim + spotlight + kart)
 
 struct CoachmarkOverlayView: View {
-    let anchors: [String: Anchor<CGRect>]
-
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var lfaStore: LFAStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
@@ -430,7 +457,11 @@ struct CoachmarkOverlayView: View {
     @ViewBuilder
     private func content(_ geo: GeometryProxy) -> some View {
         if shouldShow, let step = coachmark.currentStep {
-            let rect: CGRect? = anchors[step.anchorID].map { geo[$0] }
+            // Global frame -> overlay-local koordinat (overlay tam ekran ama
+            // safe-area/insets farkına karşı açık çeviri güvenli).
+            let overlayGlobal = geo.frame(in: .global)
+            let rect: CGRect? = coachmark.anchorFrames[step.anchorID]?
+                .offsetBy(dx: -overlayGlobal.minX, dy: -overlayGlobal.minY)
             ZStack(alignment: .topLeading) {
                 dim(rect: rect, size: geo.size)
                 if let r = rect { glowRing(rect: r) }

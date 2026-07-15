@@ -37,6 +37,7 @@ struct MainTabView: View {
     // taşındı. MainTabView artık her LFA tap'inde re-render olmuyor (30 APS × kayıp).
     @EnvironmentObject var notificationsVM: NotificationsDevicesViewModel
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    @EnvironmentObject var coachmark: TutorialCoordinator
 
     @State private var showSidebar = false
     @State private var showToast: Bool = false
@@ -563,11 +564,16 @@ struct MainTabView: View {
                     .transition(.opacity)
             }
         }
-        // Bağlamsal tutorial (coachmark) — en üst katman. overlayPreferenceValue
-        // ekranlardaki .coachmarkAnchor frame'lerini toplar; CoachmarkOverlayView
-        // ayrı leaf olduğu için MainTabView re-render'ı tetiklemez (tap invariant).
-        .overlayPreferenceValue(CoachmarkAnchorKey.self) { anchors in
-            CoachmarkOverlayView(anchors: anchors)
+        // Bağlamsal tutorial (coachmark) — en üst katman. 2026-07-15 CİHAZ FIX:
+        // .overlayPreferenceValue SENKRON preference okuması gerçek cihazda
+        // kalıcı AttributeGraph döngüsü yaratıyordu (Terminal donması, build
+        // 71-78). ASENKRON .onPreferenceChange + coordinator'da yayınsız
+        // saklama + düz .overlay bu döngüyü yapısal olarak kırar.
+        .onPreferenceChange(CoachmarkAnchorKey.self) { frames in
+            coachmark.updateAnchorFrames(frames)
+        }
+        .overlay {
+            CoachmarkOverlayView()
         }
         .background(Color.colorSurfaceDark3.ignoresSafeArea())
         .preferredColorScheme(selectedColorScheme)
