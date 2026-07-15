@@ -193,7 +193,13 @@ struct TerminalCashCard: View {
                         )
                         .foregroundStyle(.brand)
                 }
-                .offset(y: -normalizeHeight(25))
+                // Coachmark spotlight'ın toggle'ı TAM çerçevelemesi için anchor
+                // burada; .offset yerine negatif padding — offset yalnız render
+                // kaydırır, GeometryReader/anchor LAYOUT frame'i okur (spotlight
+                // yanlış yeri gösterirdi). Negatif top padding aynı görseli
+                // layout seviyesinde üretir.
+                .coachmarkAnchor("terminal.swap")
+                .padding(.top, -normalizeHeight(25))
             }
             .buttonStyle(LFAPressStyle())
         }
