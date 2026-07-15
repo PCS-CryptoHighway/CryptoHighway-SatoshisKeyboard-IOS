@@ -110,23 +110,13 @@ struct OpenMerchant: View {
                     )
                     .padding(.leading, normalizeWidth(16))
             } else {
-                KFImage(URL(string: item.imageUrl))
-                    .placeholder {
-                        ProgressView()
-                            .frame(
-                                width: normalizeWidth(30),
-                                height: normalizeWidth(30)
-                            )
-                    }
-                    .onFailure { _ in
-                        isFailed = true
-                    }
-                    .resizable()
-                    .scaledToFit()
-                    .frame(
-                        width: normalizeWidth(30),
-                        height: normalizeWidth(30)
-                    )
+                // ItemIcon: yerel pixel-art öncelikli (placeholder URL'ler
+                // envanter satırına sızmasın).
+                ItemIcon(
+                    itemCode: item.itemCode,
+                    imageUrl: item.imageUrl,
+                    size: normalizeWidth(30)
+                )
                     .padding(normalize(2))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(4))

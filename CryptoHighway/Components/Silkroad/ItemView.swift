@@ -15,21 +15,15 @@ struct ItemView: View {
         ZStack(alignment: .leading) {
             
             HStack(spacing: normalizeWidth(12)) {
-                // Item thumbnail loaded from item.imageUrl.
-                KFImage(URL(string: item.imageUrl))
-                    .placeholder {
-                        ProgressView()
-                            .frame(width: normalizeWidth(32), height: normalizeHeight(32))
-                    }
-                    .onFailure { _ in
-                        // Hata durumunda
-                    }
-                    .cacheMemoryOnly()
-                    .fade(duration: 0.25)
-                    .resizable()
-                    .scaledToFill()
-                    .frame(width: normalizeWidth(32), height: normalizeHeight(32))
-                    .clipShape(Circle())
+                // ItemIcon: bilinen itemCode -> yerel pixel-art SVG; yoksa
+                // imageUrl (KFImage) + item-default fallback. Ham KFImage
+                // placeholder URL'leri (placehold.co) vitrine taşıyordu.
+                ItemIcon(
+                    itemCode: item.itemCode,
+                    imageUrl: item.imageUrl,
+                    size: normalizeWidth(32)
+                )
+                .clipShape(Circle())
                 
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
                     Text("\(item.name) x\(item.quantity)")
@@ -88,6 +82,7 @@ extension StoreItem {
             soldAt: nil,
             status: "active",
             itemId: "base-item-001",
+            itemCode: nil,
             name: "Golden Dagger",
             description: "A legendary weapon forged in the ancient Terminal.",
             imageUrl: "https://images.unsplash.com/photo-1522312346375-d1a52e2b99b3",

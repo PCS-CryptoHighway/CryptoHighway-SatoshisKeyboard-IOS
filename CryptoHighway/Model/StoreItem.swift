@@ -18,6 +18,9 @@ struct StoreItem: Decodable, Identifiable, Equatable{
     let soldAt: String?
     let status: String?
     let itemId: String
+    /// Backend proxy 2026-07-16'dan beri döner; ItemIcon yerel pixel-art
+    /// eşlemesi için. Eski response'larda yok — optional.
+    let itemCode: String?
     let name: String
     let description: String
     let imageUrl: String
