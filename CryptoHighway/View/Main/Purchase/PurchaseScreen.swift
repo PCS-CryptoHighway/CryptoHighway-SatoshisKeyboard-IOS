@@ -270,6 +270,7 @@ private struct SubscriptionsContent: View {
                 purchaseError = "Product not available. Please try again later."
                 showError = true
                 SFXManager.shared.play(.error, haptic: .warning)
+                AnalyticsManager.shared.track("purchase_fail")
                 isPurchasing = false
                 return
             }
@@ -297,6 +298,7 @@ private struct SubscriptionsContent: View {
                 // AchievementWatcher recomputes (subscription may unlock
                 // milestones).
                 SFXManager.shared.play(.rare, haptic: .successPop)
+                AnalyticsManager.shared.track("purchase_success")
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 showSuccess = true
                 isPurchasing = false
@@ -304,6 +306,7 @@ private struct SubscriptionsContent: View {
                 purchaseError = error.localizedDescription
                 showError = true
                 SFXManager.shared.play(.error, haptic: .warning)
+                AnalyticsManager.shared.track("purchase_fail")
                 isPurchasing = false
             }
         }
@@ -655,6 +658,7 @@ private struct GoldContent: View {
                         // MONEY IN — Gold pack purchase. Rare chime
                         // amplifies the buy moment.
                         SFXManager.shared.play(.rare, haptic: .successPop)
+                AnalyticsManager.shared.track("purchase_success")
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     }
                 }
@@ -806,6 +810,7 @@ private struct PacksContent: View {
                             purchaseError = "Product not available."
                             showError = true
                             SFXManager.shared.play(.error, haptic: .warning)
+                AnalyticsManager.shared.track("purchase_fail")
                             isPurchasing = false
                             return
                         }
@@ -827,6 +832,7 @@ private struct PacksContent: View {
                             userVM.getUserItems(forceRefresh: true)
                             // MONEY IN — Starter Pack purchase dopamine.
                             SFXManager.shared.play(.rare, haptic: .successPop)
+                AnalyticsManager.shared.track("purchase_success")
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             showSuccess = true
                             isPurchasing = false
@@ -834,6 +840,7 @@ private struct PacksContent: View {
                             purchaseError = error.localizedDescription
                             showError = true
                             SFXManager.shared.play(.error, haptic: .warning)
+                AnalyticsManager.shared.track("purchase_fail")
                             isPurchasing = false
                         }
                     }

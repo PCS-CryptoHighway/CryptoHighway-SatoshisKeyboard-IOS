@@ -188,6 +188,7 @@ struct LongShortSheet: View {
                     price: price
                 ) {
                     SFXManager.shared.play(.success, haptic: .successPop)
+                    AnalyticsManager.shared.track("trade_submit", props: ["surface": "pro"])
                     userVM.refreshAfterAction()
                     // RDL §lifecycle (2026-05-11) — Animation payload sadece
                     // badgeSlots cache hazırsa post edilir. Cache yoksa skip:

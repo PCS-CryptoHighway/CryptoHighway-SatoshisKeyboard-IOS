@@ -177,6 +177,7 @@ struct MainTabView: View {
                     }
                 } else {
                     SFXManager.shared.play(.tap)
+                    AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: newTab)])
                     selectedTab = newTab
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
@@ -523,6 +524,10 @@ struct MainTabView: View {
         }
         .onAppear {
             configureTabBarAppearance()
+            // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
+            RemoteConfigManager.shared.refresh()
+            ExperimentManager.shared.refresh()
+            AnalyticsManager.shared.track("app_open")
             notificationsVM.requestPermissionAndRegister()
             checkEarlySupporterWelcome()
             // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu

@@ -86,8 +86,8 @@ struct ItemIcon: View {
         case "ITM_011": return "item-dawn-spear"
         case "ITM_013": return "item-iosifier"
         case "ITM_015": return "item-androidifier"
-        case "CRITICAL_OVERDRIVE": return "item-default"  // özel ikon adayı (v2)
-        case "MOMENTUM_LENS": return "item-default"       // özel ikon adayı (v2)
+        case "CRITICAL_OVERDRIVE": return "item-critical-overdrive"
+        case "MOMENTUM_LENS": return "item-momentum-lens"
         default:
             return nil
         }
