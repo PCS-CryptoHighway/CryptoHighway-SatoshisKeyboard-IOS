@@ -396,6 +396,7 @@ struct NewTerminalView: View {
     private func handleError(_ msg: String?) {
         vm.isTrading = false
         if let msg = msg {
+            SFXManager.shared.play(.error)
             HapticManager.fire(.error)
             vm.errorText = msg
             vm.showErrorSheet = true

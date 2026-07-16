@@ -143,6 +143,7 @@ struct SelectPairSheet: View {
                             } else {
                                 ForEach(filteredPairs) { pair in
                                     Button {
+                                        SFXManager.shared.play(.tap)
                                         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                                         onSelect(pair)
                                     } label: {

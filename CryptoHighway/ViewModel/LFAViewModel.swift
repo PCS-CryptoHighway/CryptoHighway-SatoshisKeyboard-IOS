@@ -404,6 +404,7 @@ final class LFAViewModel: ObservableObject {
             } receiveValue: { [weak self] _ in
                 // Değer anı geri bildirimi — buy/sell/purchase ile aynı standart;
                 // equip başarısı sessiz kalmasın (fail path zaten toast atıyor).
+                SFXManager.shared.play(.success)
                 HapticManager.fire(.success)
                 self?.fetchCryptoEquippedItems()
                 self?.fetchCryptoAvailableItems()
@@ -435,6 +436,7 @@ final class LFAViewModel: ObservableObject {
                     )
                 }
             } receiveValue: { [weak self] _ in
+                SFXManager.shared.play(.dismiss)
                 HapticManager.fire(.rigid)
                 self?.fetchCryptoEquippedItems()
                 self?.fetchCryptoAvailableItems()

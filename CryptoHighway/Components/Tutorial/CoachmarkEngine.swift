@@ -406,6 +406,7 @@ final class TutorialCoordinator: ObservableObject {
     func next() {
         guard let screen = activeScreen else { return }
         if stepIndex + 1 < screen.steps.count {
+            SFXManager.shared.play(.combo)
             stepIndex += 1
             scrollToken += 1
         } else {
@@ -417,6 +418,7 @@ final class TutorialCoordinator: ObservableObject {
     func skip() { complete() }
 
     func complete() {
+        if activeScreen != nil { SFXManager.shared.play(.dismiss) }
         if let screen = activeScreen { setDone(screen) }
         activeScreen = nil
         stepIndex = 0

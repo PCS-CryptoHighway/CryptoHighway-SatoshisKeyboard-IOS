@@ -61,6 +61,7 @@ struct SignIn: View {
 
             if SessionManager.shared.isEmailVerified(for: email) {
                 // Email doğrulanmış, ana uygulamaya geç
+                SFXManager.shared.play(.success, haptic: .successPop)
                 router.onSignedIn()
             } else {
                 // Email doğrulanmamış, verify ekranına yönlendir
@@ -176,7 +177,10 @@ extension SignIn {
                     iconName: "google",
                     action: {
                         vm.handleGoogleSignIn(
-                            onSuccess: { router.onSignedIn() },
+                            onSuccess: {
+                                SFXManager.shared.play(.success, haptic: .successPop)
+                                router.onSignedIn()
+                            },
                             onNewUser: { email, name in
                                 router.createEmail = email
                                 router.createName = name
@@ -195,7 +199,10 @@ extension SignIn {
                     iconName: "apple-light",
                     action: {
                         vm.handleAppleSignIn(
-                            onSuccess: { router.onSignedIn() },
+                            onSuccess: {
+                                SFXManager.shared.play(.success, haptic: .successPop)
+                                router.onSignedIn()
+                            },
                             onNewUser: { email, name in
                                 router.createEmail = email
                                 router.createName = name

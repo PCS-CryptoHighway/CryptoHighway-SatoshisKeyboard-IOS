@@ -41,6 +41,9 @@ enum HapticManager {
     }
 
     static func fire(_ event: Event) {
+        // Settings → Haptic toggle'ına saygı (SFXManager.haptic ile aynı guard;
+        // bu yol toggle'ı bypass ediyordu — kullanıcı kapatsa da titriyordu).
+        guard SFXManager.shared.hapticEnabled else { return }
         switch event {
         case .tap:
             lightGenerator.impactOccurred()

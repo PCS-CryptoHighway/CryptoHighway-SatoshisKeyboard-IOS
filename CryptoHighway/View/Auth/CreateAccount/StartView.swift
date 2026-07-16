@@ -241,11 +241,13 @@ struct StartView: View {
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                         notificationsDevicesVM.registerCurrentDevice()
+                        SFXManager.shared.play(.success, haptic: .successPop)
                         router.onSignedIn()
                     }
                 } else {
                     // Kullanıcı izin vermedi → sadece flow'u tamamla
                     DispatchQueue.main.async {
+                        SFXManager.shared.play(.success, haptic: .successPop)
                         router.onSignedIn()
                     }
                 }

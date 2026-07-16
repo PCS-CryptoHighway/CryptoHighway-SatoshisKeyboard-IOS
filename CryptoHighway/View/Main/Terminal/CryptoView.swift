@@ -164,6 +164,7 @@ struct CryptoView: View {
                         // horizontal 16.
                         ProActionPanel(
                             onAttack: {
+                                SFXManager.shared.play(.tap)
                                 HapticManager.fire(.heavy)
                                 if userVM.wallet?.isBarbellActive == true {
                                     tradeIsShort = true
@@ -173,10 +174,12 @@ struct CryptoView: View {
                                 }
                             },
                             onAction: {
+                                SFXManager.shared.play(.tap)
                                 HapticManager.fire(.rigid)
                                 showRealizeSheet = true
                             },
                             onReinforce: {
+                                SFXManager.shared.play(.tap)
                                 HapticManager.fire(.heavy)
                                 if userVM.wallet?.isBarbellActive == true {
                                     tradeIsShort = false
@@ -304,6 +307,7 @@ struct CryptoView: View {
                 .onChange(of: router.proCoinCycleCounter) { _, _ in
                     // Plan §66 — Pro tab re-tap → coin cycle (BTC → ETH → SOL).
                     // Spring animation + selectionChanged haptic.
+                    SFXManager.shared.play(.combo)
                     HapticManager.fire(.selectionChanged)
                     let coins = ["BTC", "ETH", "SOL"]
                     let idx = coins.firstIndex(of: selectedCoin) ?? 0

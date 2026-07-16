@@ -187,7 +187,7 @@ struct LongShortSheet: View {
                     marginUsd: usdAmountInput,
                     price: price
                 ) {
-                    hapticFeedback()
+                    SFXManager.shared.play(.success, haptic: .successPop)
                     userVM.refreshAfterAction()
                     // RDL §lifecycle (2026-05-11) — Animation payload sadece
                     // badgeSlots cache hazırsa post edilir. Cache yoksa skip:
@@ -264,6 +264,9 @@ struct LongShortSheet: View {
             if newType == .limit {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
+        }
+        .onChange(of: orderVM.createError != nil) { _, hasError in
+            if hasError { SFXManager.shared.play(.error, haptic: .warning) }
         }
         .alert(
             orderVM.createError?.code == .keyboardRequired

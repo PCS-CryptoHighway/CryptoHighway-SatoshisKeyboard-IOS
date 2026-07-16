@@ -176,6 +176,7 @@ struct MainTabView: View {
                         router.popToRoot()
                     }
                 } else {
+                    SFXManager.shared.play(.tap)
                     selectedTab = newTab
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab

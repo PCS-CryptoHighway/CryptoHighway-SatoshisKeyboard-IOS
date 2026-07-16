@@ -50,7 +50,10 @@ struct CreateAccount: View {
                     HStack(spacing: normalizeWidth(16)){
                         SignInWithCircleButton(iconName: "google") {
                             authVM.handleGoogleSignIn(
-                                onSuccess: { router.onSignedIn() },
+                                onSuccess: {
+                                    SFXManager.shared.play(.success, haptic: .successPop)
+                                    router.onSignedIn()
+                                },
                                 onNewUser: { email, name in
                                     router.createEmail = email
                                     router.createName = name

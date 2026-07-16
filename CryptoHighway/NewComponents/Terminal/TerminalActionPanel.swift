@@ -31,11 +31,13 @@ struct TerminalActionPanel: View {
                 isLoading: vm.isTrading,
                 emitDefaultHaptic: false,
                 action: {
+                    SFXManager.shared.play(.tap)
                     HapticManager.fire(.heavy)
                     vm.validateAndExecuteTrade(
                         marketplaceVM: marketplaceVM,
                         userVM: userVM
                     ) {
+                        SFXManager.shared.play(.success)
                         HapticManager.fire(.success)
                         onTradeSuccess()
                     }

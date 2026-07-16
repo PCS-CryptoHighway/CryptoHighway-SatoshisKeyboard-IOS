@@ -54,8 +54,102 @@ final class SFXManager {
     private let notification = UINotificationFeedbackGenerator()
     private let selection = UISelectionFeedbackGenerator()
 
+    // MARK: - AVAudioPlayer havuzu (2026-07-16)
+    //
+    // AudioServicesPlaySystemSound iki bilinen kısıtla "bazen ses yok"
+    // yaratıyordu: (1) hızlı ardışık çağrıda ses yutulur (kuyruk yok),
+    // (2) SFX.error=1521 çoğu cihazda haptik-only'dir (hiç ses üretmez).
+    // Çözüm: aynı sistem CAF dosyalarını (cihaz içi, royalty-free)
+    // AVAudioPlayer havuzundan çalmak — ses karakteri birebir aynı kalır.
+    // Dosya çözülemezse ESKİ SystemSoundID yolu devrede kalır; hiçbir
+    // durumda mevcut davranıştan geri düşmeyiz. (.ambient oturum kategorisi
+    // korunur — sessiz anahtara saygı bilinçli ürün kararı.)
+    private final class PlayerPool {
+        private let players: [AVAudioPlayer]
+        private var index = 0
+        private let lock = NSLock()
+
+        init?(url: URL, voices: Int) {
+            var built: [AVAudioPlayer] = []
+            for _ in 0..<voices {
+                guard let p = try? AVAudioPlayer(contentsOf: url) else { break }
+                p.prepareToPlay()
+                built.append(p)
+            }
+            guard !built.isEmpty else { return nil }
+            players = built
+        }
+
+        func play() {
+            lock.lock()
+            let p = players[index]
+            index = (index + 1) % players.count
+            lock.unlock()
+            p.currentTime = 0
+            p.play()
+        }
+    }
+
+    /// SFX → cihaz içi sistem CAF adayları (ilk bulunan kullanılır).
+    private static let systemSoundCandidates: [SFX: [String]] = [
+        .tap: ["Tock.caf", "key_press_click.caf"],
+        .combo: ["key_press_click.caf", "Tock.caf"],
+        .success: ["SIMToolkitPositiveACK.caf", "sms-received5.caf"],
+        .rare: ["payment_success.caf", "SIMToolkitPositiveACK.caf"],
+        // 1521 haptik-only idi — error artık gerçekten DUYULUR.
+        .error: ["SIMToolkitNegativeACK.caf", "jbl_cancel.caf"],
+        .dismiss: ["key_press_delete.caf", "Tock.caf"],
+    ]
+
+    private var pools: [SFX: PlayerPool] = [:]
+    private let poolLock = NSLock()
+    private var lastPlayed: [SFX: CFTimeInterval] = [:]
+
     private init() {
         prepare()
+        buildPools()
+        installSessionObservers()
+    }
+
+    private func buildPools() {
+        DispatchQueue.global(qos: .utility).async { [weak self] in
+            guard let self else { return }
+            var built: [SFX: PlayerPool] = [:]
+            let base = URL(fileURLWithPath: "/System/Library/Audio/UISounds")
+            for (sfx, names) in Self.systemSoundCandidates {
+                for name in names {
+                    let url = base.appendingPathComponent(name)
+                    guard FileManager.default.fileExists(atPath: url.path),
+                          let pool = PlayerPool(url: url, voices: 3)
+                    else { continue }
+                    built[sfx] = pool
+                    break
+                }
+            }
+            self.poolLock.lock()
+            self.pools = built
+            self.poolLock.unlock()
+        }
+    }
+
+    /// Arama/Siri kesintisi sonrası oturum ölü kalıyordu ("ses gitti,
+    /// app'i yeniden açınca geldi") — kesinti bitince oturumu geri al.
+    private func installSessionObservers() {
+        NotificationCenter.default.addObserver(
+            forName: AVAudioSession.interruptionNotification,
+            object: nil, queue: .main
+        ) { note in
+            guard let raw = note.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
+                  AVAudioSession.InterruptionType(rawValue: raw) == .ended
+            else { return }
+            try? AVAudioSession.sharedInstance().setActive(true)
+        }
+        NotificationCenter.default.addObserver(
+            forName: AVAudioSession.mediaServicesWereResetNotification,
+            object: nil, queue: .main
+        ) { [weak self] _ in
+            self?.buildPools()
+        }
     }
 
     /// Pre-warm haptic engines — main thread'de ilk çağrı stuttering yapmasın diye.
