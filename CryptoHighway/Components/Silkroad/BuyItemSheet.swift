@@ -7,6 +7,7 @@ struct BuyItemModal: View {
     var itemId: String
     @Binding var bidAskText: String
     var imageUrl: String
+    var itemCode: String? = nil
     var itemText: String
     var itemPrice: String
     var itemCurrency: String
@@ -53,25 +54,12 @@ struct BuyItemModal: View {
                                 )
                                 .padding(.top, normalizeHeight(12))
                         } else {
-                            KFImage(URL(string: imageUrl))
-                                .placeholder {
-                                    ProgressView()
-                                        .tint(.colorTextDark)
-                                        .frame(
-                                            width: normalizeWidth(108),
-                                            height: normalizeHeight(116)
-                                        )
-                                }
-                                .onFailure { _ in
-                                    isFailed = true
-                                }
-                                .cacheMemoryOnly()
-                                .resizable()
-                                .frame(
-                                    width: normalizeWidth(108),
-                                    height: normalizeHeight(116)
-                                )
-                                .padding(.top, normalizeHeight(12))
+                            ItemIcon(
+                                itemCode: itemCode,
+                                imageUrl: imageUrl,
+                                size: normalizeWidth(108)
+                            )
+                            .padding(.top, normalizeHeight(12))
                         }
 
                         HStack {

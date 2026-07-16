@@ -12,6 +12,7 @@ struct ItemDetailView: View {
     //MARK: - Properties
     // BuyItemModal'dan gelen veriler
     var imageUrl: String
+    var itemCode: String? = nil
     var itemName: String
     var game: String
     var category: String
@@ -62,15 +63,13 @@ struct ItemDetailView: View {
                                 .fill(Color.colorSurfaceDark)
                                 .frame(height: normalizeHeight(300))
                             
-                            KFImage(URL(string: imageUrl))
-                                .placeholder {
-                                    ProgressView()
-                                        .tint(.colorTextDark)
-                                }
-                                .resizable()
-                                .aspectRatio(contentMode: .fit)
-                                .frame(maxHeight: normalizeHeight(260))
-                                .padding(normalize(20))
+                            ItemIcon(
+                                itemCode: itemCode,
+                                imageUrl: imageUrl,
+                                contentMode: .fit
+                            )
+                            .frame(maxHeight: normalizeHeight(260))
+                            .padding(normalize(20))
                         }
                         .padding(.horizontal, normalizeWidth(16))
                         

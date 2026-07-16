@@ -170,21 +170,12 @@ struct PairRowItem: View {
     var body: some View {
         HStack {
             // Sol Taraf: İkon ve İsim
-            KFImage(URL(string: pair.baseItemImageUrl))
-                .placeholder {
-                    Circle()
-                        .fill(Color.gray.opacity(0.2))
-                        .frame(
-                            width: normalizeWidth(32),
-                            height: normalizeWidth(32)
-                        )
-                }
-                .resizable()
-                .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-                .cacheOriginalImage()  // Resmi cache'le
-                .aspectRatio(contentMode: .fill)
-                .frame(width: normalizeWidth(32), height: normalizeWidth(32))
-                .clipShape(Circle())
+            ItemIcon(
+                itemCode: pair.baseItemCode,
+                imageUrl: pair.baseItemImageUrl,
+                size: normalizeWidth(32)
+            )
+            .clipShape(Circle())
 
             VStack(alignment: .leading, spacing: 2) {
                 Text("\(pair.baseItemName)/\(pair.quoteItemName ?? pair.quoteAsset)")

@@ -35,29 +35,22 @@ struct TerminalMerchantsCard: View {
         return ""
     }
 
+    private var displayItemCode: String? {
+        guard let pair = pair else { return nil }
+        return isBuyMode
+            ? (userItem?.itemCode ?? pair.quoteItemCode)
+            : (userItem?.itemCode ?? pair.baseItemCode)
+    }
+
     var body: some View {
         Button(action: { action() }) {
             HStack {
-                let imageUrl =
-                    displayImageUrl
-                KFImage(URL(string: imageUrl))
-                    .placeholder {
-                        Circle()
-                            .fill(Color.gray.opacity(0.2))
-                            .frame(
-                                width: normalizeWidth(32),
-                                height: normalizeWidth(32)
-                            )
-                    }
-                    .resizable()
-                    .fade(duration: 0.25)  // Yüklenince yumuşak geçiş
-                    .cacheOriginalImage()  // Resmi cache'le
-                    .aspectRatio(contentMode: .fill)
-                    .frame(
-                        width: normalizeWidth(32),
-                        height: normalizeWidth(32)
-                    )
-                    .clipShape(Circle())
+                ItemIcon(
+                    itemCode: displayItemCode,
+                    imageUrl: displayImageUrl,
+                    size: normalizeWidth(32)
+                )
+                .clipShape(Circle())
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: 0) {

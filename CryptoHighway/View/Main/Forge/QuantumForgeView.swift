@@ -525,11 +525,11 @@ struct QuantumForgeView: View {
                     HStack(spacing: normalizeWidth(12)) {
                         if let sacrifice = vm.selectedSacrifice {
                             TierFrameView(tier: sacrifice.tierInfo.tier, size: .small) {
-                                KFImage(URL(string: sacrifice.imageUrl))
-                                    .placeholder { ProgressView() }
-                                    .cacheMemoryOnly()
-                                    .resizable()
-                                    .scaledToFit()
+                                ItemIcon(
+                                    itemCode: sacrifice.itemCode,
+                                    imageUrl: sacrifice.imageUrl,
+                                    contentMode: .fit
+                                )
                             }
 
                             VStack(alignment: .leading, spacing: 2) {

@@ -108,6 +108,7 @@ struct ProSearchView: View {
                         itemId: item.itemId,
                         bidAskText: $bidAskText,
                         imageUrl: item.imageUrl,
+                        itemCode: item.itemCode,
                         itemText: item.name,
                         itemPrice: item.price,
                         itemCurrency: item.currency,

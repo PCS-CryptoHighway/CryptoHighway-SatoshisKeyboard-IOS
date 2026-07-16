@@ -70,6 +70,24 @@ struct ItemIcon: View {
         case "GOLD": return "item-gold"
         case "REFINEMENT_BOOST_SCROLL": return "item-boost-scroll"
         case "REFINEMENT_COPY_SCROLL": return "item-copy-scroll"
+        // 2026-07-16 — koleksiyon silahları (Merchant Zone vitrini): her item'ın
+        // ismine uygun el yazımı pixel-art ikon. DB imageUrl'leri placeholder
+        // olduğu için (temizlendi, boş) yerel ikonlar TEK görsel kaynak.
+        case "ITM_001": return "item-chaos-blade"
+        case "ITM_002": return "item-monkey-sword"
+        case "ITM_003": return "item-kebab-knife"
+        case "ITM_004": return "item-bulldozer"
+        case "ITM_005": return "item-money-lifter"
+        case "ITM_006": return "item-bug-cleaner"
+        case "ITM_007": return "item-item-magnet"
+        case "ITM_008": return "item-shield"
+        case "ITM_009": return "item-eraser"
+        case "ITM_010": return "item-impaler"
+        case "ITM_011": return "item-dawn-spear"
+        case "ITM_013": return "item-iosifier"
+        case "ITM_015": return "item-androidifier"
+        case "CRITICAL_OVERDRIVE": return "item-default"  // özel ikon adayı (v2)
+        case "MOMENTUM_LENS": return "item-default"       // özel ikon adayı (v2)
         default:
             return nil
         }

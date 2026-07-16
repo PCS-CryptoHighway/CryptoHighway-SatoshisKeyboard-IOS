@@ -40,37 +40,14 @@ struct TerminalCashCard: View {
                 ? (userItem?.imageUrl ?? pair?.baseItemImageUrl ?? "")
                 : (userItem?.imageUrl ?? pair?.quoteItemImageUrl ?? "")
 
-            KFImage(URL(string: imageUrl))
-                .placeholder {
-                    ZStack {
-                        Circle()
-                            .fill(Color.gray.opacity(0.1))
-                            .frame(width: normalizeWidth(32), height: normalizeWidth(32))
-
-                        let isGold = (isBuyMode ? pair?.baseItemName : (pair?.quoteItemName ?? pair?.quoteAsset))?.lowercased() == "gold" || imageUrl.isEmpty
-                        if isGold && (isBuyMode ? pair?.baseItemName : (pair?.quoteItemName ?? pair?.quoteAsset))?.lowercased() == "gold" {
-                            Image("gold_icon")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: normalizeWidth(24), height: normalizeWidth(24))
-                        } else {
-                            Image(systemName: "cube.box.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .frame(width: normalizeWidth(20), height: normalizeWidth(20))
-                                .foregroundStyle(.gray.opacity(0.5))
-                        }
-                    }
-                }
-                .resizable()
-                .fade(duration: 0.25)
-                .cacheOriginalImage()
-                .aspectRatio(contentMode: .fill)
-                .frame(
-                    width: normalizeWidth(32),
-                    height: normalizeWidth(32)
-                )
-                .clipShape(Circle())
+            ItemIcon(
+                itemCode: isBuyMode
+                    ? (userItem?.itemCode ?? pair?.baseItemCode)
+                    : (userItem?.itemCode ?? pair?.quoteItemCode),
+                imageUrl: imageUrl,
+                size: normalizeWidth(32)
+            )
+            .clipShape(Circle())
 
             VStack(alignment: .leading) {
                 HStack(spacing: 0) {

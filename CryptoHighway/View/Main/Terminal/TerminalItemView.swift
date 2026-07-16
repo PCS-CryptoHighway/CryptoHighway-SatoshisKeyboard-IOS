@@ -27,6 +27,7 @@ struct ItemSectionContent: View {
             TerminalValueCard(
                 valueText: vm.numpadValue,
                 baseImageUrl: vm.selectedPair?.baseItemImageUrl,
+                baseItemCode: vm.selectedPair?.baseItemCode,
                 estimatedText: estimatedTotalText,
                 quoteUnit: getQuoteUnit(),
                 isLoading: marketplaceVM.isGetMarketQuoteLoading

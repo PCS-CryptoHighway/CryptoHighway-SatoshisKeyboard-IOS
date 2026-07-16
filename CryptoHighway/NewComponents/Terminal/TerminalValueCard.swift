@@ -11,6 +11,7 @@ import SwiftUI
 struct TerminalValueCard: View {
     var valueText: String
     var baseImageUrl: String?
+    var baseItemCode: String? = nil
     var estimatedText: String?
     var quoteUnit: String
     var isLoading: Bool = false
@@ -18,19 +19,14 @@ struct TerminalValueCard: View {
     var body: some View {
         ZStack {
             Group {
-                if let baseImageUrl, !baseImageUrl.isEmpty {
-                    KFImage(URL(string: baseImageUrl))
-                        .placeholder {
-                            Image(systemName: "cube.box.fill")
-                                .resizable()
-                                .scaledToFit()
-                                .foregroundStyle(.gray.opacity(0.3))
-                                .padding(normalize(16))
-                        }
-                        .resizable()
-                        .fade(duration: 0.25)
-                        .cacheOriginalImage()
-                        .scaledToFit()
+                if baseItemCode != nil || !(baseImageUrl ?? "").isEmpty {
+                    // Yerel pixel-art öncelikli — arka plan watermark'ı da
+                    // item kimliğiyle tutarlı olsun.
+                    ItemIcon(
+                        itemCode: baseItemCode,
+                        imageUrl: baseImageUrl,
+                        contentMode: .fit
+                    )
                 } else {
                     Image("gold_icon")
                         .resizable()

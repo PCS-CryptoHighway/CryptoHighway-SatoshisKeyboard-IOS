@@ -10,28 +10,20 @@ import SwiftUI
 
 struct InventoryItem: View {
     var imageName: String
+    var itemCode: String? = nil
     var title: String
     var description: String
     var body: some View {
         HStack {
-            KFImage(URL(string: imageName))
-                .placeholder {
-                    ProgressView()
-                        .frame(
-                            width: normalizeWidth(30),
-                            height: normalizeWidth(30)
-                        )
-                }
-                .onFailure { _ in
-
-                }
-                .resizable()
-                .scaledToFit()
-                .frame(width: normalizeWidth(27), height: normalizeWidth(30))
-                .background(
-                    RoundedRectangle(cornerRadius: normalize(4))
-                        .foregroundStyle(.colorSurfaceDark)
-                )
+            ItemIcon(
+                itemCode: itemCode,
+                imageUrl: imageName,
+                size: normalizeWidth(30)
+            )
+            .background(
+                RoundedRectangle(cornerRadius: normalize(4))
+                    .foregroundStyle(.colorSurfaceDark)
+            )
 
             VStack(alignment: .leading) {
                 Text(title)

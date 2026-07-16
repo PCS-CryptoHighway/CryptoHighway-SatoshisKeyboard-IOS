@@ -217,6 +217,7 @@ struct ProfileItem: View {
                             item in
                             InventoryItem(
                                 imageName: item.imageUrl,
+                                itemCode: item.itemCode,
                                 title: item.name,
                                 description: item.description
                             )

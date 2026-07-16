@@ -12,10 +12,13 @@ struct PairData: Decodable, Identifiable, Equatable {
     let baseItemId: String
     let baseItemName: String
     let baseItemImageUrl: String
+    /// Backend 2026-07-16'dan beri döner — ItemIcon yerel pixel-art eşlemesi.
+    let baseItemCode: String?
     let quoteAsset: String
     let quoteItemId: String?
     let quoteItemName: String?
     let quoteItemImageUrl: String?
+    let quoteItemCode: String?
     let status: String
     let minQuantity: Int
     let lastPrice: String?
