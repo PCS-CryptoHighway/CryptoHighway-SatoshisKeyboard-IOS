@@ -164,6 +164,12 @@ class IAPManager: ObservableObject {
                 storeProductId: productID,
                 transactionId: transactionId
             )
+        } else if productID.hasPrefix("com.cryptohighway.pack.") {
+            // FAZ-1 — çok-içerikli paketler (Genesis Founder vb.).
+            try await PurchaseService.shared.purchasePackAsync(
+                packProductId: productID,
+                transactionId: transactionId
+            )
         } else {
             try await PurchaseService.shared.purchaseItemAsync(
                 caravanItemId: productID,

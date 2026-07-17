@@ -39,6 +39,15 @@ struct ItemPurchaseResponse: Decodable {
     let status: String?
 }
 
+// MARK: - Pack Purchase (FAZ-1 — Genesis Founder vb. çok-içerikli paketler)
+
+struct PackPurchaseRequest: Encodable {
+    let type: String = "PACK"
+    let provider: String = "APPLE"
+    let receipt: String
+    let packProductId: String
+}
+
 // MARK: - Service
 
 final class PurchaseService {
@@ -124,6 +133,45 @@ final class PurchaseService {
         }
     }
 
+    /// POST /purchases type: PACK (async) — backend appleProductId ile
+    /// PackDefinition'ı bulur, EconomyService fasadından idempotent grant eder.
+    func purchasePackAsync(
+        packProductId: String,
+        transactionId: String
+    ) async throws {
+        let token = try await withCheckedThrowingContinuation { cont in
+            _ = FirebaseAuthService.shared.getTokenAsync()
+                .sink(
+                    receiveCompletion: { completion in
+                        if case .failure(let error) = completion {
+                            cont.resume(throwing: error)
+                        }
+                    },
+                    receiveValue: { token in
+                        cont.resume(returning: token)
+                    }
+                )
+        }
+
+        let _: PurchaseVerificationResponse = try await withCheckedThrowingContinuation { cont in
+            _ = purchasePack(
+                packProductId: packProductId,
+                transactionId: transactionId,
+                bearerToken: token
+            )
+            .sink(
+                receiveCompletion: { completion in
+                    if case .failure(let error) = completion {
+                        cont.resume(throwing: error)
+                    }
+                },
+                receiveValue: { response in
+                    cont.resume(returning: response)
+                }
+            )
+        }
+    }
+
     // MARK: - Combine publishers
 
     /// POST /subscriptions/purchase
@@ -140,6 +188,29 @@ final class PurchaseService {
 
         let endpoint = Endpoint(
             path: "/subscriptions/purchase",
+            method: .POST
+        )
+
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// POST /purchases (type: PACK)
+    func purchasePack(
+        packProductId: String,
+        transactionId: String,
+        bearerToken: String
+    ) -> AnyPublisher<PurchaseVerificationResponse, APIError> {
+        let body = PackPurchaseRequest(
+            receipt: transactionId,
+            packProductId: packProductId
+        )
+
+        let endpoint = Endpoint(
+            path: "/purchases",
             method: .POST
         )
 

@@ -22,7 +22,14 @@ struct CaravanSection: View {
     // Items tab = "Coming Soon" (post-launch Gold Auction House).
     @State private var selectedTab: CaravanTab = .premium
 
+    // FAZ-1 — Genesis Founder rail. Görünürlük TAMAMEN server kararı
+    // (OFFERS_ENABLED flag + pack.active + 72h pencere + alınmamış olma);
+    // flag kapalıyken available:false gelir ve hiçbir şey render olmaz.
+    @StateObject private var founderVM = FounderOfferViewModel()
+
     var body: some View {
+        founderOfferRail
+
         CaravanTabs(selectedTab: $selectedTab)
             .padding(.top, normalizeHeight(12))
 
@@ -46,6 +53,7 @@ struct CaravanSection: View {
             if subscriptionVM.subscription == nil {
                 subscriptionVM.fetchActiveSubscription()
             }
+            founderVM.fetchIfStale()
         }
 
         // IAP Disclaimer
@@ -56,6 +64,164 @@ struct CaravanSection: View {
             .multilineTextAlignment(.center)
             .padding(.top, normalizeHeight(8))
             .padding(.horizontal, normalizeWidth(16))
+    }
+
+    // MARK: - Genesis Founder Rail (FAZ-1)
+    //
+    // Sınırlı pencereli kurucu paketi — amber founder kimliği (premium cyan'dan
+    // ayrışır). Kartın kendisi tıklanmaz; yalnız CTA kapsülü satın alır
+    // (yanlışlıkla IAP prompt'u açılmaz). Countdown server-authoritative
+    // (FounderOfferViewModel.serverOffset), cihaz saati oynatmak işe yaramaz.
+    @ViewBuilder
+    private var founderOfferRail: some View {
+        if let offer = founderVM.offer, offer.available, let pack = offer.pack {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let remaining = founderVM.remainingSeconds(now: context.date)
+                // Pencere istemci tarafında da kapandıysa kartı çiz bile.
+                if remaining == nil || remaining! > 0 {
+                    VStack(spacing: normalizeHeight(10)) {
+                        HStack(spacing: normalizeWidth(12)) {
+                            // Crown glyph — amber radial
+                            ZStack {
+                                Circle()
+                                    .fill(
+                                        RadialGradient(
+                                            colors: [Color(hex: "FACC15").opacity(0.30), .clear],
+                                            center: .center,
+                                            startRadius: 0,
+                                            endRadius: normalize(24)
+                                        )
+                                    )
+                                    .frame(width: normalize(44), height: normalize(44))
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: normalize(20), weight: .black))
+                                    .foregroundStyle(
+                                        LinearGradient(
+                                            colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                            startPoint: .top,
+                                            endPoint: .bottom
+                                        )
+                                    )
+                            }
+
+                            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                                Text(pack.name.uppercased())
+                                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                                    .foregroundStyle(Color(hex: "FACC15"))
+                                    .tracking(1.2)
+
+                                Text(founderContentsLine(pack))
+                                    .font(.inter(normalize(11), weight: .medium))
+                                    .foregroundStyle(.colorTextMutedDark2)
+                                    .lineLimit(2)
+
+                                if let remaining {
+                                    HStack(spacing: normalizeWidth(4)) {
+                                        Image(systemName: "hourglass")
+                                            .font(.system(size: normalize(9), weight: .bold))
+                                        Text(founderCountdownText(remaining))
+                                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                                            .tracking(0.8)
+                                    }
+                                    .foregroundStyle(Color.brandAmber)
+                                }
+                            }
+
+                            Spacer(minLength: normalizeWidth(8))
+
+                            // CTA — yalnız bu kapsül satın alır.
+                            Button {
+                                hapticFeedback()
+                                founderVM.buy()
+                            } label: {
+                                Group {
+                                    if founderVM.isPurchasing {
+                                        ProgressView()
+                                            .tint(Color(hex: "020E14"))
+                                    } else {
+                                        Text(founderVM.displayPrice.isEmpty ? "GET" : founderVM.displayPrice)
+                                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                                            .tracking(0.5)
+                                    }
+                                }
+                                .foregroundStyle(Color(hex: "020E14"))
+                                .padding(.horizontal, normalizeWidth(14))
+                                .padding(.vertical, normalizeHeight(9))
+                                .background(
+                                    Capsule()
+                                        .fill(
+                                            LinearGradient(
+                                                colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                                startPoint: .leading,
+                                                endPoint: .trailing
+                                            )
+                                        )
+                                )
+                            }
+                            .buttonStyle(ScaleButtonStyle())
+                            .disabled(founderVM.isPurchasing)
+                        }
+
+                        if let error = founderVM.errorMessage {
+                            Text(error)
+                                .font(.inter(normalize(10), weight: .medium))
+                                .foregroundStyle(Color.brandRed.opacity(0.9))
+                                .multilineTextAlignment(.center)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .fill(Color.deepNavy.opacity(0.7))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(16))
+                                    .strokeBorder(
+                                        LinearGradient(
+                                            colors: [
+                                                Color(hex: "FACC15").opacity(0.5),
+                                                Color.brandAmber.opacity(0.3),
+                                            ],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        ),
+                                        lineWidth: 1.2
+                                    )
+                            )
+                    )
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(14))
+                }
+            }
+        }
+    }
+
+    /// "5,000 Gold + Fire Master + 5× Boost Scroll" içerik satırı.
+    private func founderContentsLine(_ pack: FounderPackDTO) -> String {
+        var parts: [String] = []
+        if pack.gold > 0 {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            let goldText = formatter.string(from: NSNumber(value: pack.gold)) ?? "\(pack.gold)"
+            parts.append("\(goldText) Gold")
+        }
+        for item in pack.items {
+            let pretty = item.itemCode
+                .split(separator: "_")
+                .map { $0.capitalized }
+                .joined(separator: " ")
+            parts.append(item.quantity > 1 ? "\(item.quantity)× \(pretty)" : pretty)
+        }
+        return parts.joined(separator: " + ")
+    }
+
+    /// Kalan pencere: 71:59:59 formatı (saat toplam — gün çevirmeden, aciliyet okunur).
+    private func founderCountdownText(_ remaining: TimeInterval) -> String {
+        let total = max(0, Int(remaining))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        return String(format: "%02d:%02d:%02d LEFT", hours, minutes, seconds)
     }
 
     private var comingSoonPlaceholder: some View {
