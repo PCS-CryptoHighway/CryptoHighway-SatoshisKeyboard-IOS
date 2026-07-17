@@ -82,6 +82,12 @@ struct LFAOmegatsuResultHost: View {
         "Laser Focus Again. Always again.",
         "Never give up.",
         "The chain knows.",
+        // The Reader öğretisi — sayma felsefesi (2026-07-17):
+        "If you count, you can't break your limits. — The Reader",
+        "Stop counting. Just attack. — The Reader",
+        "Counting builds walls. Fury breaks them. — The Reader",
+        "Numbers are limits. You are not a number. — The Reader",
+        "Don't measure the storm. Be the storm. — The Reader",
     ]
 
     var body: some View {

@@ -170,6 +170,10 @@ struct LFAPlayView: View {
     /// Memory stable: trim-on-insert + trim-on-tick.
     @State private var apsTaps: [Date] = []
     @State private var liveAPS: Int = 0
+    /// The Reader öğretisi — Omegatsu boss fazında bir kez parlar:
+    /// "sayarsan limitini aşamazsın; saymayı bırak, saldır." Ayrık olay
+    /// (faz başlangıcı) → tap-frequency animasyon yasağına girmez.
+    @State private var showReaderMantra: Bool = false
 
     /// 2026-05-05 — Omegatsu phase progress (3.7s). isOmegatsuTriggered=true
     /// gelince Date() set, isOmegatsuActive=false olunca clear. TimelineView
@@ -222,6 +226,26 @@ struct LFAPlayView: View {
                 }
             )
             .ignoresSafeArea()
+
+            // The Reader mantra — boss fazı koçluğu. Hit-test KAPALI (tap zone'u
+            // asla yutmaz); omegatsuResult açıkken gizli (overlay exclusion kuralı).
+            if showReaderMantra && lfaStore.omegatsuResult == nil {
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("STOP COUNTING")
+                        .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                        .foregroundStyle(.white)
+                        .tracking(3)
+                    Text("JUST ATTACK")
+                        .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandPurple)
+                        .tracking(4)
+                }
+                .allowsHitTesting(false)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .offset(y: -normalizeHeight(120))
+                .transition(.opacity.combined(with: .scale(scale: 1.15)))
+                .zIndex(50)
+            }
 
             VStack(spacing: 0) {
                 // Top-Navigator (Button hit-region'ları default true; tap zone'a düşmez)
@@ -377,6 +401,17 @@ struct LFAPlayView: View {
         }
         .onChange(of: lfaStore.isOmegatsuActive) { _, active in
             if !active { omegatsuStartedAt = nil }
+            // The Reader mantra — boss fazı açılışında bir kez (2.2s).
+            if active {
+                withAnimation(.spring(response: 0.28, dampingFraction: 0.7)) {
+                    showReaderMantra = true
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                    withAnimation(.easeOut(duration: 0.4)) {
+                        showReaderMantra = false
+                    }
+                }
+            }
         }
         // 2026-05-05 — D3-style combo tier crossing + Floating Combat Text spawn.
         // Her rawCombo değişiminde delta hesaplanır; delta > 0 ise burst spawn.
