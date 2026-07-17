@@ -19,6 +19,8 @@ import SwiftUI
 struct ItemDropPopup: View {
     let dropType: DropType
     let itemName: String
+    /// Düşen item'ın kodu — yerel pixel-art ikon (ItemIcon). nil → jenerik simge.
+    var itemCode: String? = nil
     let tier: ItemTier
     let onDismiss: () -> Void
 
@@ -112,9 +114,13 @@ struct ItemDropPopup: View {
         VStack {
             if showContent {
                 HStack(spacing: normalizeWidth(8)) {
-                    Image(systemName: "gift")
-                        .font(.system(size: normalize(13), weight: .regular))
-                        .foregroundStyle(Color(hex: "FBBF24"))
+                    if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
+                        ItemIcon(itemCode: itemCode, imageUrl: nil, size: normalize(18))
+                    } else {
+                        Image(systemName: "gift")
+                            .font(.system(size: normalize(13), weight: .regular))
+                            .foregroundStyle(Color(hex: "FBBF24"))
+                    }
                     Text(itemName)
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
@@ -206,9 +212,15 @@ struct ItemDropPopup: View {
 
                 // Item visual frame
                 TierFrameView(tier: tier, size: isPrimal ? .hero : .large) {
-                    Image(systemName: isPrimal ? "flame.fill" : "sparkle")
-                        .font(.system(size: normalize(isPrimal ? 36 : 26), weight: .regular))
-                        .foregroundStyle(accent)
+                    if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
+                        // Düşen item'ın KENDİSİ kutlamanın yıldızı olsun.
+                        ItemIcon(itemCode: itemCode, imageUrl: nil, contentMode: .fit)
+                            .padding(normalize(6))
+                    } else {
+                        Image(systemName: isPrimal ? "flame.fill" : "sparkle")
+                            .font(.system(size: normalize(isPrimal ? 36 : 26), weight: .regular))
+                            .foregroundStyle(accent)
+                    }
                 }
                 .scaleEffect(itemScale)
 

@@ -9,13 +9,15 @@ import SwiftUI
 
 struct TradeItem: View {
     var imageName: String = "bodies_circle"
+    var itemCode: String? = nil
     var tradeText: String
     var quantity: Int
     var price: String = "5000 USD"
     var closeTrade: () -> Void = {}
     var body: some View {
         HStack(alignment: .center) {
-            CustomAsyncImage(imageName: imageName)
+            ItemIcon(itemCode: itemCode, imageUrl: imageName, size: normalizeWidth(36))
+                .clipShape(Circle())
                 .padding(.leading, normalizeWidth(8))
 
             Text("\(quantity)")
@@ -75,6 +77,7 @@ struct TradeItem: View {
 struct InteractiveTradeItem: View {
     var isInteractive: Bool = false
     var imageName: String = "bodies_circle"
+    var itemCode: String? = nil
     var tradeText: String
     var price: String = "5000 USD"
     var requestPrice: String = "5200 USD"
@@ -83,7 +86,8 @@ struct InteractiveTradeItem: View {
 
     var body: some View {
         HStack(alignment: .center) {
-            CustomAsyncImage(imageName: imageName)
+            ItemIcon(itemCode: itemCode, imageUrl: imageName, size: normalizeWidth(36))
+                .clipShape(Circle())
                 .padding(.leading, normalizeWidth(8))
 
             Text(tradeText)

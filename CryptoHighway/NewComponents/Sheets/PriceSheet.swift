@@ -11,6 +11,8 @@ struct PriceSheet: View {
     let initialPrice: String
     let baseImageUrl: String?
     let quoteImageUrl: String?
+    var baseItemCode: String? = nil
+    var quoteItemCode: String? = nil
     let onConfirm: (String, String) -> Void
 
     @State private var priceText: String
@@ -45,6 +47,8 @@ struct PriceSheet: View {
         initialPrice: String,
         baseImageUrl: String?,
         quoteImageUrl: String?,
+        baseItemCode: String? = nil,
+        quoteItemCode: String? = nil,
         onConfirm: @escaping (String, String) -> Void
     ) {
         self.isBuyMode = isBuyMode
@@ -54,6 +58,8 @@ struct PriceSheet: View {
         self.initialPrice = initialPrice
         self.baseImageUrl = baseImageUrl
         self.quoteImageUrl = quoteImageUrl
+        self.baseItemCode = baseItemCode
+        self.quoteItemCode = quoteItemCode
         self.onConfirm = onConfirm
         _priceText = State(initialValue: initialPrice)
     }
@@ -173,8 +179,10 @@ struct PriceSheet: View {
 
                     let firstUrl = isBuyMode ? quoteImageUrl : baseImageUrl
                     let secondUrl = isBuyMode ? baseImageUrl : quoteImageUrl
+                    let firstCode = isBuyMode ? quoteItemCode : baseItemCode
+                    let secondCode = isBuyMode ? baseItemCode : quoteItemCode
 
-                    buildImageView(url: firstUrl)
+                    buildImageView(code: firstCode, url: firstUrl)
 
                     Image(systemName: "arrow.right")
                         .resizable()
@@ -185,7 +193,7 @@ struct PriceSheet: View {
                         )
                         .foregroundStyle(.colorTextDark.opacity(0.6))
 
-                    buildImageView(url: secondUrl)
+                    buildImageView(code: secondCode, url: secondUrl)
                 }
 
                 Rectangle()
@@ -488,21 +496,10 @@ struct PriceSheet: View {
     }
 
     @ViewBuilder
-    private func buildImageView(url: String?) -> some View {
-        if let urlString = url, let url = URL(string: urlString) {
-            KFImage(url)
-                .placeholder {
-                    Circle().fill(Color.gray.opacity(0.3))
-                }
-                .resizable()
-                .cacheOriginalImage()
-                .frame(width: normalizeWidth(20), height: normalizeWidth(20))
-                .clipShape(Circle())
-        } else {
-            Circle()
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: normalizeWidth(20), height: normalizeWidth(20))
-        }
+    private func buildImageView(code: String?, url: String?) -> some View {
+        // Tek kaynak: ItemIcon (yerel pixel-art → URL → item-default).
+        ItemIcon(itemCode: code, imageUrl: url, size: normalizeWidth(20))
+            .clipShape(Circle())
     }
 
     private func toIntStringFromAnyPrice(_ raw: String) -> String {

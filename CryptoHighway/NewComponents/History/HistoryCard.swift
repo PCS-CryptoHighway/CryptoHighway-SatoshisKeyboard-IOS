@@ -14,6 +14,8 @@ struct HistoryCard: View {
     var date: String
     var baseImage: String
     var quoteImage: String
+    var baseItemCode: String? = nil
+    var quoteItemCode: String? = nil
     var baseItemName: String
     var quoteItemName: String
     var quantity: Int
@@ -60,29 +62,11 @@ struct HistoryCard: View {
 
             HStack {
                 ZStack {
-                    KFImage(URL(string: quoteImage))
-                        .placeholder {
-                            Circle().fill(Color.gray.opacity(0.3))
-                        }
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: normalizeWidth(32),
-                            height: normalizeWidth(32)
-                        )
+                    ItemIcon(itemCode: quoteItemCode, imageUrl: quoteImage, size: normalizeWidth(28))
                         .clipShape(Circle())
                         .background(Circle().fill(imageBackgroundColor))
 
-                    KFImage(URL(string: baseImage))
-                        .placeholder {
-                            Circle().fill(Color.gray.opacity(0.3))
-                        }
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: normalizeWidth(32),
-                            height: normalizeWidth(32)
-                        )
+                    ItemIcon(itemCode: baseItemCode, imageUrl: baseImage, size: normalizeWidth(28))
                         .clipShape(Circle())
                         .background(Circle().fill(imageBackgroundColor))
                         .overlay(

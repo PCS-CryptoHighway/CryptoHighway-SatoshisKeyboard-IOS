@@ -22,30 +22,12 @@ struct HistoryDetailView: View {
 
                 ZStack {
                     // 1. Quote Image (Altta kalan)
-                    KFImage(URL(string: params.quoteImage))
-                        .placeholder {
-                            Circle().fill(Color.gray.opacity(0.3))
-                        }
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: normalizeWidth(64),
-                            height: normalizeWidth(64)
-                        )
+                    ItemIcon(itemCode: nil, imageUrl: params.quoteImage, size: normalizeWidth(64))
                         .clipShape(Circle())
                         .background(Circle().fill(Color.colorTabBar))  // PNG arkası için
 
                     // 2. Base Image (Üstte kalan)
-                    KFImage(URL(string: params.baseImage))
-                        .placeholder {
-                            Circle().fill(Color.gray.opacity(0.3))
-                        }
-                        .resizable()
-                        .scaledToFill()
-                        .frame(
-                            width: normalizeWidth(64),
-                            height: normalizeWidth(64)
-                        )
+                    ItemIcon(itemCode: nil, imageUrl: params.baseImage, size: normalizeWidth(64))
                         .clipShape(Circle())
                         .background(Circle().fill(Color.colorTabBar))  // PNG arkası için
                         .overlay(

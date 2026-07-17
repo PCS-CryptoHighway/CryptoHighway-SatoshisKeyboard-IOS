@@ -138,10 +138,7 @@ struct ShowcaseManagement: View {
                 if index < showcaseVM.showcaseItems.count {
                     let item = showcaseVM.showcaseItems[index]
                     VStack(spacing: normalizeHeight(4)) {
-                        CustomAsyncImage(
-                            imageName: item.imageUrl,
-                            frame: 48
-                        )
+                        ItemIcon(itemCode: nil, imageUrl: item.imageUrl, size: normalizeWidth(48))
                         .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
 
                         Text(item.name)
@@ -192,10 +189,7 @@ struct ShowcaseManagement: View {
                     showcaseVM.toggleItem(item.id)
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
-                        CustomAsyncImage(
-                            imageName: item.imageUrl,
-                            frame: 36
-                        )
+                        ItemIcon(itemCode: nil, imageUrl: item.imageUrl, size: normalizeWidth(36))
                         .clipShape(Circle())
 
                         VStack(alignment: .leading, spacing: 2) {

@@ -485,6 +485,8 @@ struct NewTerminalView: View {
             initialPrice: initial,
             baseImageUrl: baseImg,
             quoteImageUrl: quoteImg,
+            baseItemCode: vm.baseUserItem?.itemCode ?? vm.selectedPair?.baseItemCode,
+            quoteItemCode: vm.quoteUserItem?.itemCode ?? vm.selectedPair?.quoteItemCode,
             onConfirm: { newPrice, expiresAt in
                 vm.limitPriceText = newPrice
                 vm.limitExpiresAt = expiresAt

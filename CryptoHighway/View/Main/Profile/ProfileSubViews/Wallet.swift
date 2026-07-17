@@ -695,20 +695,9 @@ struct Wallet: View {
         HStack(spacing: normalizeWidth(12)) {
             // Bilinen item (master/GOLD/scroll) → yerel pixel-art SVG; aksi halde
             // mevcut CustomAsyncImage (initials fallback'i korunur, sıfır regresyon).
-            if let asset = ItemIcon.localAsset(for: itemCode) {
-                Image(asset)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: normalizeWidth(36), height: normalizeWidth(36))
-                    .clipShape(Circle())
-            } else {
-                CustomAsyncImage(
-                    imageName: imageUrl,
-                    frame: 36,
-                    itemName: name
-                )
+            // Tek kaynak: ItemIcon (yerel pixel-art → URL → item-default).
+            ItemIcon(itemCode: itemCode, imageUrl: imageUrl, size: normalizeWidth(36))
                 .clipShape(Circle())
-            }
 
             Text(name)
                 .font(.inter(normalize(14), weight: .medium))

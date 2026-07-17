@@ -146,6 +146,7 @@ struct LFAOmegatsuResultHost: View {
                 ItemDropPopup(
                     dropType: DropType.from(tier: dropTier),
                     itemName: drop.itemName,
+                    itemCode: drop.itemCode,
                     tier: dropTier,
                     onDismiss: {
                         SFXManager.shared.play(.dismiss, haptic: .light)
