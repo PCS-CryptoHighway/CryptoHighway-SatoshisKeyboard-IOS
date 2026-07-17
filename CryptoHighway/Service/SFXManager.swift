@@ -165,7 +165,16 @@ final class SFXManager {
     /// Respects user's Settings → Audio toggle.
     func play(_ sfx: SFX) {
         guard sfxEnabled else { return }
-        AudioServicesPlaySystemSound(SystemSoundID(sfx.rawValue))
+        // Havuz çözüldüyse AVAudioPlayer (rapid-fire yutmaz, error DUYULUR);
+        // havuz yoksa/dosya çözülemediyse eski SystemSoundID yolu.
+        poolLock.lock()
+        let pool = pools[sfx]
+        poolLock.unlock()
+        if let pool {
+            pool.play()
+        } else {
+            AudioServicesPlaySystemSound(SystemSoundID(sfx.rawValue))
+        }
     }
 
     /// Haptic-only (sessiz mod uyumlu — mute switch'e saygı duyar).

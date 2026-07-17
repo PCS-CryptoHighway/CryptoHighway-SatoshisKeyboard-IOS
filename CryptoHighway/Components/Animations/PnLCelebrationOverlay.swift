@@ -248,7 +248,9 @@ private struct PnLCelebrationOverlay: View {
 
         switch intensity {
         case .subtle:
-            SFXManager.shared.haptic(.light)
+            // Küçük kâr da DUYULMALI — kullanıcı geri bildirimi (2026-07-17):
+            // "pozisyon kapatınca ses gelmiyor". Yumuşak tık + hafif titreşim.
+            SFXManager.shared.play(.combo, haptic: .light)
         case .medium:
             SFXManager.shared.play(.combo, haptic: .medium)
         case .strong:
@@ -307,7 +309,8 @@ private struct PnLCelebrationOverlay: View {
                 SFXManager.shared.haptic(.warning)
             }
         } else {
-            SFXManager.shared.haptic(.warning)
+            // Zarar kapanışı da sessiz kalmasın — negatif ama yumuşak ton.
+            SFXManager.shared.play(.error, haptic: .warning)
         }
     }
 }
