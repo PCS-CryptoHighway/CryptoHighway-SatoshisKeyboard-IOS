@@ -131,7 +131,7 @@ final class MainFlowRouter: ObservableObject {
     /// kapatmak için ReaderLoadingView overlay'ini tetikler. Varsayılan 450ms
     /// sonra otomatik söner — bu süre push commit + first-render için yeterli.
     /// Async data bekleyen destination'lar `extendLoading(durationMs:)` ile uzatabilir.
-    func triggerNavLoading(durationMs: Int = 450) {
+    func triggerNavLoading(durationMs: Int = 700) {
         loadingDismissTask?.cancel()
         loadingSession += 1
         let mySession = loadingSession

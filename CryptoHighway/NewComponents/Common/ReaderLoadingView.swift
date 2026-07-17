@@ -17,10 +17,11 @@ struct ReaderLoadingView: View {
             // MatrixRainView aynı brand paleti (brandTunes400 + katakana) ve 30fps bütçe.
             MatrixRainView()
                 .ignoresSafeArea()
-                .opacity(0.85)
 
-            // Reader card'ı okunur tutmak için dim layer
-            Color.black.opacity(0.55)
+            // Hafif dim — yağmur (ve THE READER ON THE KEYBOARD akışı) GÖRÜNÜR
+            // kalsın; kart zaten kendi koyu zeminini taşıyor. (0.55 karartma
+            // yağmuru yutuyordu — kullanıcı 'sadece ışık dönüyor' görüyordu.)
+            Color.black.opacity(0.22)
                 .ignoresSafeArea()
 
             VStack(spacing: normalizeHeight(16)) {

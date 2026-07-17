@@ -121,7 +121,7 @@ struct MatrixRainView: View {
                 // Eski hız pt/frame (2-8) × 30fps → pt/sn (60-240).
                 speed: CGFloat.random(in: 60...240),
                 trailLength: Int.random(in: 8...22),
-                baseOpacity: Double.random(in: 0.2...0.7),
+                baseOpacity: Double.random(in: 0.4...0.85),
                 fontSize: CGFloat.random(in: 10...16),
                 // Çift index = marka cümlesi kolonu, tek = matrix dokusu
                 // (seed pariteyi taşır; +2× random pariteyi bozmaz).
