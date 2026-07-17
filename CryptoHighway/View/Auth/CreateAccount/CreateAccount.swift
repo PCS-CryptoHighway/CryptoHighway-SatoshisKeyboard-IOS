@@ -51,7 +51,7 @@ struct CreateAccount: View {
                         SignInWithCircleButton(iconName: "google") {
                             authVM.handleGoogleSignIn(
                                 onSuccess: {
-                                    SFXManager.shared.play(.success, haptic: .successPop)
+                                    SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
                                     router.onSignedIn()
                                 },
                                 onNewUser: { email, name in

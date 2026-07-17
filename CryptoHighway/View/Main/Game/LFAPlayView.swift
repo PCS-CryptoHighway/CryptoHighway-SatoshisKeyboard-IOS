@@ -403,6 +403,7 @@ struct LFAPlayView: View {
             if !active { omegatsuStartedAt = nil }
             // The Reader mantra — boss fazı açılışında bir kez (2.2s).
             if active {
+                SFXManager.shared.playEnhanced(ActionSound.mantra)
                 withAnimation(.spring(response: 0.28, dampingFraction: 0.7)) {
                     showReaderMantra = true
                 }

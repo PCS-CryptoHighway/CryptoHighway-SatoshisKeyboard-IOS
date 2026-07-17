@@ -31,14 +31,14 @@ struct TerminalActionPanel: View {
                 isLoading: vm.isTrading,
                 emitDefaultHaptic: false,
                 action: {
-                    SFXManager.shared.play(.tap)
+                    SFXManager.shared.playEnhanced(vm.isBuyMode ? ActionSound.buy : ActionSound.sell)
                     AnalyticsManager.shared.track("trade_submit", props: ["surface": "terminal"])
                     HapticManager.fire(.heavy)
                     vm.validateAndExecuteTrade(
                         marketplaceVM: marketplaceVM,
                         userVM: userVM
                     ) {
-                        SFXManager.shared.play(.success)
+                        SFXManager.shared.playEnhanced(ActionSound.win)
                         AnalyticsManager.shared.track("trade_filled", props: ["surface": "terminal"])
                         HapticManager.fire(.success)
                         onTradeSuccess()

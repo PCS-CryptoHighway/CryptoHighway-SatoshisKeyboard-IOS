@@ -61,7 +61,7 @@ struct SignIn: View {
 
             if SessionManager.shared.isEmailVerified(for: email) {
                 // Email doğrulanmış, ana uygulamaya geç
-                SFXManager.shared.play(.success, haptic: .successPop)
+                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
                 AnalyticsManager.shared.track("login", props: ["method": "password"])
                 router.onSignedIn()
             } else {
@@ -179,7 +179,7 @@ extension SignIn {
                     action: {
                         vm.handleGoogleSignIn(
                             onSuccess: {
-                                SFXManager.shared.play(.success, haptic: .successPop)
+                                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
                                 AnalyticsManager.shared.track("login", props: ["method": "oauth"])
                                 router.onSignedIn()
                             },
@@ -202,7 +202,7 @@ extension SignIn {
                     action: {
                         vm.handleAppleSignIn(
                             onSuccess: {
-                                SFXManager.shared.play(.success, haptic: .successPop)
+                                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
                                 AnalyticsManager.shared.track("login", props: ["method": "oauth"])
                                 router.onSignedIn()
                             },

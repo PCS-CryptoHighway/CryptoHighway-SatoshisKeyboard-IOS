@@ -187,7 +187,7 @@ struct LongShortSheet: View {
                     marginUsd: usdAmountInput,
                     price: price
                 ) {
-                    SFXManager.shared.play(.success, haptic: .successPop)
+                    SFXManager.shared.playEnhanced(ActionSound.tradeOpen, haptic: .successPop)
                     AnalyticsManager.shared.track("trade_submit", props: ["surface": "pro"])
                     userVM.refreshAfterAction()
                     // RDL §lifecycle (2026-05-11) — Animation payload sadece
@@ -267,7 +267,7 @@ struct LongShortSheet: View {
             }
         }
         .onChange(of: orderVM.createError != nil) { _, hasError in
-            if hasError { SFXManager.shared.play(.error, haptic: .warning) }
+            if hasError { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
         }
         .alert(
             orderVM.createError?.code == .keyboardRequired

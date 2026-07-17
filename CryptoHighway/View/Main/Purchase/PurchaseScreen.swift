@@ -269,7 +269,7 @@ private struct SubscriptionsContent: View {
             guard let product = iapManager.products.first(where: { $0.id == productID.rawValue }) else {
                 purchaseError = "Product not available. Please try again later."
                 showError = true
-                SFXManager.shared.play(.error, haptic: .warning)
+                SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
                 isPurchasing = false
                 return
@@ -305,7 +305,7 @@ private struct SubscriptionsContent: View {
             } catch {
                 purchaseError = error.localizedDescription
                 showError = true
-                SFXManager.shared.play(.error, haptic: .warning)
+                SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
                 isPurchasing = false
             }
@@ -809,7 +809,7 @@ private struct PacksContent: View {
                         guard let product = iapManager.products.first(where: { $0.id == starterPackProductID }) else {
                             purchaseError = "Product not available."
                             showError = true
-                            SFXManager.shared.play(.error, haptic: .warning)
+                            SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
                             isPurchasing = false
                             return
@@ -839,7 +839,7 @@ private struct PacksContent: View {
                         } catch {
                             purchaseError = error.localizedDescription
                             showError = true
-                            SFXManager.shared.play(.error, haptic: .warning)
+                            SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
                             isPurchasing = false
                         }

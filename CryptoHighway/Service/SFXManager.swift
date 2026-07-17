@@ -22,6 +22,29 @@ enum SFX: UInt32 {
     case dismiss    = 1105   // soft pop
 }
 
+/// Kütüphaneden seçilmiş AUTHENTIC aksiyon sesleri (SOUNDS OF THE READER,
+/// 2026-07-17). Her aksiyonun kendi kimliği — jenerik tık devri bitti.
+/// YALNIZ yeni yüzeyler kullanır; eski yüzeylerin orijinal sistem sesleri
+/// (SFX enum + play()) değişmeden kalır.
+enum ActionSound: String, CaseIterable {
+    case buy = "sfx_buy"               // kasa (Cash Register)
+    case sell = "sfx_sell"             // bozuk para
+    case win = "sfx_win"               // kazanç coin yağmuru
+    case loss = "sfx_loss"             // ahşap gümbürtü
+    case tradeOpen = "sfx_trade_open"  // neon lazer atışı
+    case attack = "sfx_attack"         // hava yumruğu
+    case harvest = "sfx_harvest"       // hava yumruğu v2
+    case select = "sfx_select"         // balon pop
+    case tab = "sfx_tab"               // fare kliki
+    case action = "sfx_action"         // mekanik buton
+    case equip = "sfx_equip"           // şarjör kliki
+    case unequip = "sfx_unequip"       // fermuar
+    case login = "sfx_login"           // enerji sting'i
+    case error = "sfx_error"           // taşlama çıtırtısı
+    case mantra = "sfx_mantra"         // dub bas vuruşu (STOP COUNTING)
+    case step = "sfx_step"             // yumuşak kapama kliki
+}
+
 enum HapticEvent {
     case light
     case medium
@@ -69,10 +92,11 @@ final class SFXManager {
         private var index = 0
         private let lock = NSLock()
 
-        init?(url: URL, voices: Int) {
+        init?(url: URL, voices: Int, volume: Float = 1.0) {
             var built: [AVAudioPlayer] = []
             for _ in 0..<voices {
                 guard let p = try? AVAudioPlayer(contentsOf: url) else { break }
+                p.volume = volume
                 p.prepareToPlay()
                 built.append(p)
             }
@@ -102,6 +126,7 @@ final class SFXManager {
     ]
 
     private var pools: [SFX: PlayerPool] = [:]
+    private var actionPools: [ActionSound: PlayerPool] = [:]
     private let poolLock = NSLock()
     private var lastPlayed: [SFX: CFTimeInterval] = [:]
 
@@ -126,8 +151,18 @@ final class SFXManager {
                     break
                 }
             }
+            // Bundle'daki authentic aksiyon sesleri (SOUNDS OF THE READER).
+            // Kütüphane kayıtları sistem seslerinden gür — 0.55 mix seviyesi.
+            var actions: [ActionSound: PlayerPool] = [:]
+            for sound in ActionSound.allCases {
+                guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "caf"),
+                      let pool = PlayerPool(url: url, voices: 3, volume: 0.55)
+                else { continue }
+                actions[sound] = pool
+            }
             self.poolLock.lock()
             self.pools = built
+            self.actionPools = actions
             self.poolLock.unlock()
         }
     }
@@ -163,10 +198,22 @@ final class SFXManager {
 
     /// Apple system sound — async, no main thread block.
     /// Respects user's Settings → Audio toggle.
+    ///
+    /// ⚠️ KARAKTER SÖZLEŞMESİ (kullanıcı direktifi 2026-07-17): Ses dalgası
+    /// ÖNCESİNDE var olan tüm çağrı noktaları BU fonksiyonu kullanır ve
+    /// ORİJİNAL SystemSoundID tınısıyla çalar — asla havuza yönlendirilmez.
+    /// Yeni eklenen yüzeyler `playEnhanced` kullanır.
     func play(_ sfx: SFX) {
         guard sfxEnabled else { return }
-        // Havuz çözüldüyse AVAudioPlayer (rapid-fire yutmaz, error DUYULUR);
-        // havuz yoksa/dosya çözülemediyse eski SystemSoundID yolu.
+        AudioServicesPlaySystemSound(SystemSoundID(sfx.rawValue))
+    }
+
+    /// YENİ yüzeyler için geliştirilmiş çalma (2026-07-17): AVAudioPlayer
+    /// havuzu — rapid-fire'da yutulmaz, error gerçekten DUYULUR, tınılar
+    /// havuz eşlemesinden. Yalnız ses dalgasında EKLENEN çağrı noktaları
+    /// kullanır; eski yüzeylerin karakterine dokunmaz.
+    func playEnhanced(_ sfx: SFX) {
+        guard sfxEnabled else { return }
         poolLock.lock()
         let pool = pools[sfx]
         poolLock.unlock()
@@ -175,6 +222,26 @@ final class SFXManager {
         } else {
             AudioServicesPlaySystemSound(SystemSoundID(sfx.rawValue))
         }
+    }
+
+    func playEnhanced(_ sfx: SFX, haptic event: HapticEvent) {
+        playEnhanced(sfx)
+        haptic(event)
+    }
+
+    /// Authentic aksiyon sesi — dosya bundle'da yoksa sessizce atlar
+    /// (feedback yine haptic'ten gelir; kritik yol asla bloklanmaz).
+    func playEnhanced(_ sound: ActionSound) {
+        guard sfxEnabled else { return }
+        poolLock.lock()
+        let pool = actionPools[sound]
+        poolLock.unlock()
+        pool?.play()
+    }
+
+    func playEnhanced(_ sound: ActionSound, haptic event: HapticEvent) {
+        playEnhanced(sound)
+        haptic(event)
     }
 
     /// Haptic-only (sessiz mod uyumlu — mute switch'e saygı duyar).

@@ -176,7 +176,7 @@ struct MainTabView: View {
                         router.popToRoot()
                     }
                 } else {
-                    SFXManager.shared.play(.tap)
+                    SFXManager.shared.playEnhanced(ActionSound.tab)
                     AnalyticsManager.shared.track("screen_view", props: ["tab": String(describing: newTab)])
                     selectedTab = newTab
                     router.activeTab = newTab
