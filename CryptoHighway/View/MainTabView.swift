@@ -528,6 +528,7 @@ struct MainTabView: View {
             RemoteConfigManager.shared.refresh()
             ExperimentManager.shared.refresh()
             AnalyticsManager.shared.track("app_open")
+            AmbienceManager.shared.transition(to: Self.ambience(for: selectedTab))
             notificationsVM.requestPermissionAndRegister()
             checkEarlySupporterWelcome()
             // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
@@ -589,11 +590,24 @@ struct MainTabView: View {
                 selectedTab = newTab
             }
         }
+        .onChange(of: selectedTab) { _, tab in
+            AmbienceManager.shared.transition(to: Self.ambience(for: tab))
+        }
     }
 
     // MARK: - TabView Variants
 
     // MARK: - Tab Bar Appearance
+
+    /// Tab → ambiyans track eşlemesi (AmbienceManager).
+    static func ambience(for tab: BottomTab) -> AmbienceTrack {
+        switch tab {
+        case .main: return .terminal
+        case .lfa, .streak: return .lfa
+        case .pro: return .pro
+        case .activity: return .menu
+        }
+    }
 
     private func configureTabBarAppearance() {
         let appearance = UITabBarAppearance()

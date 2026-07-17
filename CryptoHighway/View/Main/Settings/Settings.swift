@@ -22,6 +22,7 @@ struct Settings: View {
     // Audio + haptic toggles — bound to SFXManager preferences.
     @AppStorage("sfxEnabled") private var sfxEnabled: Bool = true
     @AppStorage("hapticEnabled") private var hapticEnabled: Bool = true
+    @AppStorage("ambienceEnabled") private var ambienceEnabled: Bool = true
     // UpgradeBadge kullanıcı X ile kapatınca gizlenir (audit: butonlar ölüydü).
     @AppStorage("upgradeBadgeDismissed") private var upgradeBadgeDismissed: Bool = false
 
@@ -137,6 +138,22 @@ extension Settings {
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
+                    }
+                    SettingsDivider()
+                    HStack {
+                        Image(systemName: ambienceEnabled ? "speaker.wave.3.fill" : "speaker.wave.3")
+                            .font(.system(size: normalize(15), weight: .semibold))
+                            .foregroundStyle(ambienceEnabled ? .brand : .colorTextDark.opacity(0.4))
+                            .frame(width: normalize(20))
+                        Toggle(isOn: $ambienceEnabled) {
+                            Text("Ambience")
+                                .font(.inter(normalize(15), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+                        }
+                        .tint(.brand)
+                        .onChange(of: ambienceEnabled) { _, on in
+                            AmbienceManager.shared.setEnabled(on, currentTrack: .menu)
+                        }
                     }
                 }
 
