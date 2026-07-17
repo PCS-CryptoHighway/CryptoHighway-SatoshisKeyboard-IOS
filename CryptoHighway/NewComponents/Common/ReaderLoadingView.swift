@@ -13,52 +13,43 @@ import SwiftUI
 struct ReaderLoadingView: View {
     var body: some View {
         ZStack {
-            // Matrix Rain backdrop — "The Reader" kod akışını okuyor metaforu.
-            // MatrixRainView aynı brand paleti (brandTunes400 + katakana) ve 30fps bütçe.
+            // Zemin — yağmur harflerinin kontrast tabanı.
+            Color.black
+                .ignoresSafeArea()
+
+            // Matrix Rain = perdenin KAHRAMANI. Kolonların yarısı
+            // "THE READER ON THE KEYBOARD" cümlesini okunur akıtır.
+            // Üzerine dim YOK — önceki 0.55/0.22 karartmalar yağmuru
+            // yutuyordu ('sadece ışık dönüyor' şikâyetinin kökü).
             MatrixRainView()
                 .ignoresSafeArea()
 
-            // Hafif dim — yağmur (ve THE READER ON THE KEYBOARD akışı) GÖRÜNÜR
-            // kalsın; kart zaten kendi koyu zeminini taşıyor. (0.55 karartma
-            // yağmuru yutuyordu — kullanıcı 'sadece ışık dönüyor' görüyordu.)
-            Color.black.opacity(0.22)
-                .ignoresSafeArea()
-
-            VStack(spacing: normalizeHeight(16)) {
+            // Reader silüeti — küçük, kartsız, glow'suz. Yağmurdan ayrışması
+            // için sadece yumuşak radyal karartma (kenarlıklı kutu değil).
+            VStack(spacing: normalizeHeight(12)) {
                 TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     ReaderCanvas(time: t)
                         .frame(
-                            width: normalize(180),
-                            height: normalize(160)
+                            width: normalize(128),
+                            height: normalize(114)
                         )
                 }
 
                 Text("The Reader on The Keyboard")
-                    .font(.inter(normalize(11), weight: .bold))
+                    .font(.inter(normalize(12), weight: .bold))
                     .tracking(2)
-                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .foregroundStyle(Color.white.opacity(0.92))
+                    .shadow(color: .black.opacity(0.9), radius: 4)
             }
-            .padding(.horizontal, normalizeWidth(32))
-            .padding(.vertical, normalizeHeight(24))
+            .padding(normalize(28))
             .background(
-                RoundedRectangle(cornerRadius: normalize(20))
-                    .fill(Color.deepNavy.opacity(0.92))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(20))
-                            .strokeBorder(
-                                LinearGradient(
-                                    colors: [
-                                        Color.brandCyan.opacity(0.4),
-                                        Color.brandBlue.opacity(0.25),
-                                    ],
-                                    startPoint: .topLeading,
-                                    endPoint: .bottomTrailing
-                                ),
-                                lineWidth: 1.2
-                            )
-                    )
-                    .shadow(color: Color.brandCyan.opacity(0.2), radius: 24)
+                RadialGradient(
+                    colors: [Color.black.opacity(0.72), Color.black.opacity(0)],
+                    center: .center,
+                    startRadius: normalize(20),
+                    endRadius: normalize(150)
+                )
             )
         }
         .transition(.opacity)
