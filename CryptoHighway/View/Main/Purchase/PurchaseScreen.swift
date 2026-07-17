@@ -338,7 +338,7 @@ private struct SubscriptionsContent: View {
 
             SubscriptionTierCard(
                 tier: "PREMIUM",
-                tierColor: Color(hex: "00BFFF"),
+                tierColor: .tierPremium,
                 streakBadge: "378-Day Streak",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "$1.99",
@@ -360,7 +360,7 @@ private struct SubscriptionsContent: View {
 
             SubscriptionTierCard(
                 tier: "PRO",
-                tierColor: Color(hex: "FF8C00"),
+                tierColor: .tierPro,
                 streakBadge: "840-Day Streak",
                 title: "Market Founder",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "$8.99",
@@ -383,7 +383,7 @@ private struct SubscriptionsContent: View {
 
             SubscriptionTierCard(
                 tier: "ULTIMATE",
-                tierColor: Color(hex: "FF0033"),
+                tierColor: .tierUltimate,
                 streakBadge: "1260-Day Streak",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "$44.99",

@@ -130,6 +130,7 @@ struct OnegetsuOverlay: View {
 
     private func handleTap() {
         store.recordOmegatsuTap()
+        SFXManager.shared.playAttackThrottled(.lfaHit)
         lightFeedback.impactOccurred()
 
         // Brief intensity pulse
@@ -148,6 +149,7 @@ struct OnegetsuOverlay: View {
     /// User'ın "biyolojik APS adaleti" niyeti: tap +1 APS, swipe +3 APS.
     private func handleSwipe() {
         store.recordOmegatsuSwipe()
+        SFXManager.shared.playAttackThrottled(.lfaDash)
         heavyFeedback.impactOccurred()
 
         // Heavier intensity pulse for Dash

@@ -105,7 +105,10 @@ struct ItemDropPopup: View {
                 .onTapGesture { dismissNow() }
             }
         }
-        .onAppear { startAnimation() }
+        .onAppear {
+            AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
+            startAnimation()
+        }
     }
 
     // MARK: - Basic toast

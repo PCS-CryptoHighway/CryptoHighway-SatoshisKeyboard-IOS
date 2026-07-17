@@ -214,12 +214,14 @@ struct LFAPlayView: View {
                 swipeThresholdPt: 30,
                 onTap: {
                     lfaStore.sendNormal()
+                    SFXManager.shared.playAttackThrottled(.lfaHit)
                     haptic.impactOccurred()
                     triggerPump()
                     recordTap()
                 },
                 onSwipe: {
                     lfaStore.sendDash()
+                    SFXManager.shared.playAttackThrottled(.lfaDash)
                     heavyHaptic.impactOccurred()
                     triggerPump()
                     recordTap()

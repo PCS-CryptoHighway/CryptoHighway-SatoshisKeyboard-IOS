@@ -43,6 +43,9 @@ enum ActionSound: String, CaseIterable {
     case error = "sfx_error"           // taşlama çıtırtısı
     case mantra = "sfx_mantra"         // dub bas vuruşu (STOP COUNTING)
     case step = "sfx_step"             // yumuşak kapama kliki
+    // LFA atakları (rapid-fire; playAttackThrottled ile çalınır)
+    case lfaHit = "sfx_lfa_hit"        // yumruk (Normal tap)
+    case lfaDash = "sfx_lfa_dash"      // swish whoosh (Dash)
 }
 
 enum HapticEvent {
@@ -155,8 +158,15 @@ final class SFXManager {
             // Kütüphane kayıtları sistem seslerinden gür — 0.55 mix seviyesi.
             var actions: [ActionSound: PlayerPool] = [:]
             for sound in ActionSound.allCases {
+                // LFA atakları saniyede ~10 kez üst üste binebilir: daha çok
+                // voice + daha kısık mix; diğer aksiyonlar 3 voice / 0.55.
+                let isAttack = (sound == .lfaHit || sound == .lfaDash)
                 guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "caf"),
-                      let pool = PlayerPool(url: url, voices: 3, volume: 0.55)
+                      let pool = PlayerPool(
+                          url: url,
+                          voices: isAttack ? 5 : 3,
+                          volume: isAttack ? 0.35 : 0.55
+                      )
                 else { continue }
                 actions[sound] = pool
             }
@@ -242,6 +252,19 @@ final class SFXManager {
     func playEnhanced(_ sound: ActionSound, haptic event: HapticEvent) {
         playEnhanced(sound)
         haptic(event)
+    }
+
+    private var lastAttackAt: [ActionSound: CFTimeInterval] = [:]
+
+    /// LFA rapid-fire atak sesi — min aralık throttle'ı (default 80ms →
+    /// max ~12 ses/sn). CACurrentMediaTime karşılaştırması O(1), allocation
+    /// yok; tap yolunun 8.33ms bütçesine ölçülebilir yük bindirmez.
+    func playAttackThrottled(_ sound: ActionSound, minInterval: CFTimeInterval = 0.08) {
+        guard sfxEnabled else { return }
+        let now = CACurrentMediaTime()
+        if let last = lastAttackAt[sound], now - last < minInterval { return }
+        lastAttackAt[sound] = now
+        playEnhanced(sound)
     }
 
     /// Haptic-only (sessiz mod uyumlu — mute switch'e saygı duyar).

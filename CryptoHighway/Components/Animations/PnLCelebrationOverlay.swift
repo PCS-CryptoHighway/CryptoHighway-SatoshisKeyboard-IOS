@@ -246,6 +246,7 @@ private struct PnLCelebrationOverlay: View {
             textOffsetY = -30
         }
 
+        AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
         switch intensity {
         case .subtle:
             // Küçük kâr da DUYULMALI — kullanıcı geri bildirimi (2026-07-17):

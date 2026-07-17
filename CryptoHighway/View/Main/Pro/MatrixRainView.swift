@@ -1,29 +1,36 @@
 import SwiftUI
 
-struct MatrixColumn: Identifiable {
-    let id = UUID()
-    var x: CGFloat
-    var y: CGFloat
-    var speed: CGFloat
-    var characters: [String]
-    var opacity: Double
-    var fontSize: CGFloat
-}
-
+/// Matrix yağmuru — 2026-07-17 refactor: per-frame @State mutasyonu KALDIRILDI.
+/// Eski yapı `.onChange(of: timeline.date)` ile saniyede 30 kez `columns`
+/// @State'ini yazıyordu → 30 view-invalidation/sn (loading overlay'de gereksiz
+/// main-thread yükü). Yeni yapı: kolon konfigürasyonları bir kez üretilir
+/// (immutable), her kare Canvas içinde SAF ZAMAN FONKSİYONU olarak çizilir —
+/// konum = f(elapsed), karakter değişimi = deterministik pseudo-random(seed,
+/// index, zaman-adımı). Görsel davranış birebir: akan sütunlar, parlak baş
+/// karakter, kuyruk solması, rastgele karakter değişimi, ekran-altında sarma.
 struct MatrixRainView: View {
-    @State private var columns: [MatrixColumn] = []
+    /// Bir kez üretilen değişmez kolon konfigürasyonu.
+    private struct ColumnConfig {
+        let x: CGFloat
+        let initialOffset: CGFloat
+        let speed: CGFloat // pt/sn (eski: pt/frame × 30fps)
+        let trailLength: Int
+        let baseOpacity: Double
+        let fontSize: CGFloat
+        let seed: Int
+    }
 
-    private let matrixChars: [String] = {
+    @State private var configs: [ColumnConfig] = []
+    @State private var startDate = Date()
+
+    private static let matrixChars: [String] = {
         var chars: [String] = []
-        // Katakana
         for scalar in 0x30A0...0x30FF {
             if let u = Unicode.Scalar(scalar) {
                 chars.append(String(u))
             }
         }
-        // Digits
         chars += (0...9).map { String($0) }
-        // Crypto / code symbols
         chars += ["$", "₿", "Ξ", "{", "}", "<", ">", "/", "=", ";", "#", "@", "&", "%"]
         return chars
     }()
@@ -31,79 +38,78 @@ struct MatrixRainView: View {
     var body: some View {
         TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             Canvas { context, size in
-                for column in columns {
-                    for (index, char) in column.characters.enumerated() {
-                        let charY = column.y - CGFloat(index) * column.fontSize * 1.2
-                        guard charY > -column.fontSize && charY < size.height + column.fontSize else { continue }
+                let elapsed = CGFloat(timeline.date.timeIntervalSince(startDate))
+                // Karakter değişim temposu: ~2 adım/sn (eski Bool.random hissi).
+                let charStep = Int(elapsed * 2)
 
-                        // Head character is brighter
-                        let fade = index == 0
-                            ? 1.0
-                            : max(0.05, column.opacity - Double(index) * 0.06)
+                for config in configs {
+                    let trailHeight = CGFloat(config.trailLength) * config.fontSize * 1.2
+                    // Sarmal döngü: ekran + kuyruk + tampon kadar yol alıp başa döner.
+                    let cycle = size.height + trailHeight + 300
+                    let headY = -trailHeight
+                        + (config.initialOffset + config.speed * elapsed)
+                            .truncatingRemainder(dividingBy: cycle)
 
-                        var text = Text(char)
-                            .font(.system(size: column.fontSize, weight: .medium, design: .monospaced))
-                            .foregroundColor(Color.brandTunes400.opacity(fade))
+                    for index in 0..<config.trailLength {
+                        let charY = headY - CGFloat(index) * config.fontSize * 1.2
+                        guard charY > -config.fontSize && charY < size.height + config.fontSize else { continue }
 
+                        // Deterministik "rastgele" karakter — state yazmadan değişim.
+                        let charIdx = Self.pseudoRandom(config.seed, index, charStep)
+                            % Self.matrixChars.count
+                        let char = Self.matrixChars[charIdx]
+
+                        let text: Text
                         if index == 0 {
                             text = Text(char)
-                                .font(.system(size: column.fontSize, weight: .bold, design: .monospaced))
+                                .font(.system(size: config.fontSize, weight: .bold, design: .monospaced))
                                 .foregroundColor(.white)
+                        } else {
+                            let fade = max(0.05, config.baseOpacity - Double(index) * 0.06)
+                            text = Text(char)
+                                .font(.system(size: config.fontSize, weight: .medium, design: .monospaced))
+                                .foregroundColor(Color.brandTunes400.opacity(fade))
                         }
 
                         context.draw(
                             context.resolve(text),
-                            at: CGPoint(x: column.x, y: charY),
+                            at: CGPoint(x: config.x, y: charY),
                             anchor: .center
                         )
                     }
                 }
             }
-            .onChange(of: timeline.date) { _, _ in
-                updateColumns()
-            }
         }
         .onAppear { setupColumns() }
     }
 
+    /// Hızlı deterministik karma — allocation'sız, frame başına ucuz.
+    private static func pseudoRandom(_ a: Int, _ b: Int, _ c: Int) -> Int {
+        var h = UInt64(bitPattern: Int64(a)) &* 0x9E3779B97F4A7C15
+        h ^= UInt64(bitPattern: Int64(b)) &* 0xBF58476D1CE4E5B9
+        h ^= UInt64(bitPattern: Int64(c)) &* 0x94D049BB133111EB
+        h = (h ^ (h >> 31)) &* 0xBF58476D1CE4E5B9
+        return Int(truncatingIfNeeded: h >> 33) & 0x7FFF_FFFF
+    }
+
     private func setupColumns() {
+        guard configs.isEmpty else { return }
+        startDate = Date()
         let screenWidth = UIScreen.main.bounds.width
         let screenHeight = UIScreen.main.bounds.height
         let columnCount = Int(screenWidth / 18)
 
-        columns = (0..<columnCount).map { i in
-            let fontSize = CGFloat.random(in: 10...16)
-            let trailLength = Int.random(in: 8...22)
-            return MatrixColumn(
+        configs = (0..<columnCount).map { i in
+            ColumnConfig(
                 x: CGFloat(i) * (screenWidth / CGFloat(columnCount)) + CGFloat.random(in: -4...4),
-                y: CGFloat.random(in: -screenHeight...screenHeight),
-                speed: CGFloat.random(in: 2...8),
-                characters: (0..<trailLength).map { _ in matrixChars.randomElement()! },
-                opacity: Double.random(in: 0.2...0.7),
-                fontSize: fontSize
+                initialOffset: CGFloat.random(in: 0...(screenHeight * 2)),
+                // Eski hız pt/frame (2-8) × 30fps → pt/sn (60-240).
+                speed: CGFloat.random(in: 60...240),
+                trailLength: Int.random(in: 8...22),
+                baseOpacity: Double.random(in: 0.2...0.7),
+                fontSize: CGFloat.random(in: 10...16),
+                seed: i &* 7919 &+ Int.random(in: 0...9999)
             )
-        }
-    }
-
-    private func updateColumns() {
-        let screenHeight = UIScreen.main.bounds.height
-
-        for i in columns.indices {
-            columns[i].y += columns[i].speed
-
-            // Randomly swap a character in the trail
-            if Bool.random() {
-                let idx = Int.random(in: 0..<columns[i].characters.count)
-                columns[i].characters[idx] = matrixChars.randomElement()!
-            }
-
-            // Reset column when it goes off screen
-            let trailHeight = CGFloat(columns[i].characters.count) * columns[i].fontSize * 1.2
-            if columns[i].y - trailHeight > screenHeight {
-                columns[i].y = -CGFloat.random(in: 50...300)
-                columns[i].speed = CGFloat.random(in: 2...8)
-                columns[i].opacity = Double.random(in: 0.2...0.7)
-            }
         }
     }
 }

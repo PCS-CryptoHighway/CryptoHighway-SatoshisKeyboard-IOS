@@ -148,3 +148,12 @@ extension View {
     }
 }
 
+
+// MARK: - Abonelik tier renkleri (RDL token, 2026-07-17)
+// Kasıtlı marka renkleri — PurchaseScreen kartlarından token'a çıkarıldı
+// (görsel fark yok; tek kaynak hijyeni).
+extension Color {
+    static let tierPremium = Color(hex: "00BFFF")
+    static let tierPro = Color(hex: "FF8C00")
+    static let tierUltimate = Color(hex: "FF0033")
+}
