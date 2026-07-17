@@ -46,6 +46,10 @@ enum ActionSound: String, CaseIterable {
     // LFA atakları (rapid-fire; playAttackThrottled ile çalınır)
     case lfaHit = "sfx_lfa_hit"        // yumruk (Normal tap)
     case lfaDash = "sfx_lfa_dash"      // swish whoosh (Dash)
+    // Tier'lı equip seremonisi (Standard = .equip şarjör kliki)
+    case equipParagon = "sfx_equip_paragon"   // endüstriyel vuruş
+    case equipAncient = "sfx_equip_ancient"   // derin metal çınlama
+    case equipPrimal = "sfx_equip_primal"     // basınç patlaması — NİRVANA
 }
 
 enum HapticEvent {
@@ -252,6 +256,30 @@ final class SFXManager {
     func playEnhanced(_ sound: ActionSound, haptic event: HapticEvent) {
         playEnhanced(sound)
         haptic(event)
+    }
+
+    /// Tier'a göre yükselen equip seremonisi: Standard klik → Paragon vuruş
+    /// → Ancient çınlama → Primal NİRVANA (patlama + üçlü titreşim kaskadı).
+    func playEquip(tier: ItemTier) {
+        switch tier {
+        case .standard:
+            playEnhanced(ActionSound.equip, haptic: .medium)
+        case .paragon:
+            playEnhanced(ActionSound.equipParagon, haptic: .heavy)
+        case .ancient:
+            playEnhanced(ActionSound.equipAncient, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+                self?.haptic(.successPop)
+            }
+        case .primalAncient:
+            playEnhanced(ActionSound.equipPrimal, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) { [weak self] in
+                self?.haptic(.successPop)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.26) { [weak self] in
+                self?.haptic(.heavy)
+            }
+        }
     }
 
     private var lastAttackAt: [ActionSound: CFTimeInterval] = [:]

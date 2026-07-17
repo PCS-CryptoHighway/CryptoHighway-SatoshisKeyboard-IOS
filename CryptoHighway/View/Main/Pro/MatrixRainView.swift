@@ -23,6 +23,11 @@ struct MatrixRainView: View {
     @State private var configs: [ColumnConfig] = []
     @State private var startDate = Date()
 
+    /// Marka akışı — kolonların yarısı rastgele glif yerine bu cümleyi
+    /// dikey akıtır (baş karakter parlak; kolonu takip eden okur).
+    private static let brandPhrase: [String] =
+        "THE READER ON THE KEYBOARD ".map { String($0) }
+
     private static let matrixChars: [String] = {
         var chars: [String] = []
         for scalar in 0x30A0...0x30FF {
@@ -54,10 +59,20 @@ struct MatrixRainView: View {
                         let charY = headY - CGFloat(index) * config.fontSize * 1.2
                         guard charY > -config.fontSize && charY < size.height + config.fontSize else { continue }
 
-                        // Deterministik "rastgele" karakter — state yazmadan değişim.
-                        let charIdx = Self.pseudoRandom(config.seed, index, charStep)
-                            % Self.matrixChars.count
-                        let char = Self.matrixChars[charIdx]
+                        // Deterministik karakter — state yazmadan değişim.
+                        // Çift seed'li kolonlar marka cümlesini akıtır (charStep
+                        // ilerledikçe yazı kolon boyunca kayar), tekler matrix
+                        // glifleriyle doku verir.
+                        let char: String
+                        if config.seed % 2 == 0 {
+                            let phrase = Self.brandPhrase
+                            let idx = ((charStep + index) % phrase.count + phrase.count) % phrase.count
+                            char = phrase[idx]
+                        } else {
+                            let charIdx = Self.pseudoRandom(config.seed, index, charStep)
+                                % Self.matrixChars.count
+                            char = Self.matrixChars[charIdx]
+                        }
 
                         let text: Text
                         if index == 0 {
@@ -108,7 +123,9 @@ struct MatrixRainView: View {
                 trailLength: Int.random(in: 8...22),
                 baseOpacity: Double.random(in: 0.2...0.7),
                 fontSize: CGFloat.random(in: 10...16),
-                seed: i &* 7919 &+ Int.random(in: 0...9999)
+                // Çift index = marka cümlesi kolonu, tek = matrix dokusu
+                // (seed pariteyi taşır; +2× random pariteyi bozmaz).
+                seed: i &+ 2 &* Int.random(in: 0...4999)
             )
         }
     }

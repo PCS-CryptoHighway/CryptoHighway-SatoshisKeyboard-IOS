@@ -135,7 +135,7 @@ final class LFAViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func equipItem(userItemId: String, slot: Int, onSuccess: (() -> Void)? = nil) {
+    func equipItem(userItemId: String, slot: Int, tier: ItemTier? = nil, onSuccess: (() -> Void)? = nil) {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
         isEquipActionLoading = true
 
@@ -157,6 +157,8 @@ final class LFAViewModel: ObservableObject {
                     )
                 }
             } receiveValue: { [weak self] _ in
+                // Tier'a göre yükselen seremoni (eskiden sessizdi — yeni ekleme).
+                SFXManager.shared.playEquip(tier: tier ?? .standard)
                 self?.refreshAfterEquipChange()
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
@@ -380,7 +382,7 @@ final class LFAViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func equipCryptoItem(userItemId: String, slot: Int, onSuccess: (() -> Void)? = nil) {
+    func equipCryptoItem(userItemId: String, slot: Int, tier: ItemTier? = nil, onSuccess: (() -> Void)? = nil) {
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
         isEquipActionLoading = true
 
@@ -404,7 +406,7 @@ final class LFAViewModel: ObservableObject {
             } receiveValue: { [weak self] _ in
                 // Değer anı geri bildirimi — buy/sell/purchase ile aynı standart;
                 // equip başarısı sessiz kalmasın (fail path zaten toast atıyor).
-                SFXManager.shared.playEnhanced(ActionSound.equip)
+                SFXManager.shared.playEquip(tier: tier ?? .standard)
                 HapticManager.fire(.success)
                 self?.fetchCryptoEquippedItems()
                 self?.fetchCryptoAvailableItems()
