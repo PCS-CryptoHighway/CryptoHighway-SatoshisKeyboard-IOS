@@ -463,12 +463,14 @@ struct LFAOmegatsuResultHost: View {
                     let itemTier = TierDisplayInfo.from(internalLevel: drop.level).tier
                     HStack(spacing: normalizeWidth(12)) {
                         TierFrameView(tier: itemTier, size: .small) {
-                            AsyncImage(url: URL(string: drop.imageUrl)) { image in
-                                image.resizable().scaledToFit()
-                            } placeholder: {
-                                Image(systemName: "shield.fill")
-                                    .foregroundStyle(itemTier.nameColor.opacity(0.6))
-                            }
+                            // ItemIcon: yerel pixel-art öncelikli — DB imageUrl'leri
+                            // temizlendiğinden (placeholder'lar boşaltıldı) AsyncImage
+                            // drop kartında boş/buglu görünüyordu.
+                            ItemIcon(
+                                itemCode: drop.itemCode,
+                                imageUrl: drop.imageUrl,
+                                contentMode: .fit
+                            )
                         }
 
                         VStack(alignment: .leading, spacing: 3) {
