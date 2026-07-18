@@ -89,6 +89,20 @@ crypto game,trade sim,simulator,focus,tap,idle,combo,leaderboard,virtual,btc,eth
 ```
 **99 / 100** — game/sim/genre terms only. Deliberately excludes misleading real-finance terms (no "invest", "exchange", "buy crypto", "earn money").
 
+### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
+```
+A massive audio-visual overhaul - the game now feels alive.
+
+- 21 hand-picked action sounds + 4 ambient soundscapes: every button, trade, forge and LFA strike has its own authentic voice
+- Equip ceremonies that scale with item tier - Paragon, Ancient and Primal each land harder
+- New matrix-rain loading transitions and pixel-art item icons across the whole game
+- Merchant Zone fully stocked: 24 trading pairs with live orders from day one
+- Clearer subscription plans: side-by-side tier comparison and honest benefit breakdowns
+- Smoother LFA gameplay, faster screens, dozens of fixes and performance improvements
+
+Everything remains simulated and played with virtual currency - no real money, no real trading. Thanks for playing!
+```
+
 ### What's New — v1.0 (limit 4000)
 ```
 Welcome to CryptoHighway 1.0 - our first release.
@@ -169,6 +183,20 @@ Yaş sınırı: 17+
 kripto oyun,sanal borsa,simülasyon,odak,combo,lider tablosu,sanal para,bitcoin,tycoon,tap oyunu
 ```
 **95 / 100** — game/sim terms; no misleading real-finance terms ("yatırım", "para kazan" deliberately excluded).
+
+### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
+```
+Devasa bir görsel-işitsel yenileme - oyun artık capcanlı.
+
+- 21 özenle seçilmiş aksiyon sesi + 4 ortam atmosferi: her buton, işlem, forge ve LFA vuruşunun kendine özgü sesi var
+- Item tier'ına göre yükselen kuşanma seremonileri - Paragon, Ancient ve Primal her biri daha sert vuruyor
+- Oyun genelinde yeni matrix-yağmuru geçişleri ve pixel-art item ikonları
+- Merchant Zone tamamen dolu: ilk günden 24 paritede canlı emirler
+- Daha net abonelik planları: yan yana tier karşılaştırması ve dürüst fayda dökümü
+- Daha akıcı LFA, daha hızlı ekranlar, onlarca düzeltme ve performans iyileştirmesi
+
+Her şey simülasyondur ve sanal para ile oynanır - gerçek para yok, gerçek ticaret yok. İyi oyunlar!
+```
 
 ### What's New — v1.0 (limit 4000)
 ```
