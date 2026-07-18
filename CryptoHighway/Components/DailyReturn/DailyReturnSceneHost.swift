@@ -18,11 +18,17 @@
 import SwiftUI
 
 struct DailyReturnSceneHost: View {
-    @EnvironmentObject var lfaStore: LFAStore
-    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
-    @EnvironmentObject var coachmark: TutorialCoordinator
+    // KRİTİK PERFORMANS KURALI (2026-07-18 LFA kasma fix'i): bu host
+    // lfaStore/disclaimerVM/coachmark OBSERVE ETMEZ — lfaStore tap
+    // frekansında yayın yapar ve buradaki her observation LFA oyununda
+    // kare başına invalidation üretir. Gate'ler deneme ANINDA imperatif
+    // okunur (UserDefaults + router snapshot); router yalnız tab/nav
+    // değişiminde yayınlar (nadir — kabul edilebilir).
+    @EnvironmentObject var router: MainFlowRouter
     @ObservedObject private var vm = DailyReturnViewModel.shared
     @AppStorage("dailyReturnAutoShownDay") private var autoShownDay = ""
+    /// Bloklu denemede sınırlı yeniden deneme sayacı (tek pending slot).
+    @State private var retryBudget = 0
 
     var body: some View {
         ZStack {
@@ -35,29 +41,21 @@ struct DailyReturnSceneHost: View {
         .animation(.easeOut(duration: 0.25), value: vm.isScenePresented)
         .onAppear {
             vm.fetchIfStale()
-            scheduleAutoPresent(after: 0.6)
+            armAutoPresent(after: 0.8)
         }
         .onReceive(
             NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
         ) { _ in
             vm.fetchIfStale()
-            scheduleAutoPresent(after: 0.8)
+            armAutoPresent(after: 1.0)
         }
-        .onChange(of: vm.home) { _, _ in scheduleAutoPresent(after: 0.6) }
-        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
-            if !showing { scheduleAutoPresent(after: 0.4) }
-        }
-        .onChange(of: coachmark.isActive) { _, active in
-            if !active { scheduleAutoPresent(after: 0.4) }
-        }
-        .onChange(of: lfaStore.omegatsuResult) { _, result in
-            if result == nil { scheduleAutoPresent(after: 0.4) }
-        }
+        .onChange(of: vm.home) { _, _ in armAutoPresent(after: 0.6) }
     }
 
-    /// Tüm tetikleyiciler aynı idempotent denemeye düşer — koşullar
-    /// tutmazsa sessiz no-op; başarıda autoShownDay yakılır (tek pending slot).
-    private func scheduleAutoPresent(after delay: TimeInterval) {
+    /// Denemeyi kurar ve bloklandıysa SINIRLI aralıklı yeniden dener —
+    /// yüksek frekanslı store observation'ın yerini alan desen.
+    private func armAutoPresent(after delay: TimeInterval) {
+        retryBudget = 15 // ~30sn pencere (2sn aralık) — sonra Activity kartı devralır
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
             tryAutoPresent()
         }
@@ -70,11 +68,25 @@ struct DailyReturnSceneHost: View {
             home.today?.claimable == true,
             let dateKey = home.today?.dateKey,
             autoShownDay != dateKey,
-            !vm.isScenePresented,
-            disclaimerVM.showFirstLaunchModal == false,
-            coachmark.isActive == false,
-            lfaStore.omegatsuResult == nil
-        else { return }
+            !vm.isScenePresented
+        else { return } // kalıcı engel/gerek yok — retry kurulmaz
+
+        // Anlık (imperatif) gate'ler — observation YOK:
+        // 1) LFA tabındayken ASLA otomatik açılmaz (oyun bölünmez; Omegatsu
+        //    modalı da yalnız LFA'da olur → bu gate onu da kapsar).
+        // 2) İlk-kurulum disclaimer'ı henüz kabul edilmediyse bekle.
+        let onLfaTab = router.selectedBottomTab == .lfa
+        let disclaimerPending =
+            !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
+
+        if onLfaTab || disclaimerPending {
+            guard retryBudget > 0 else { return }
+            retryBudget -= 1
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                tryAutoPresent()
+            }
+            return
+        }
 
         autoShownDay = dateKey
         vm.requestPresentation(source: "auto")
