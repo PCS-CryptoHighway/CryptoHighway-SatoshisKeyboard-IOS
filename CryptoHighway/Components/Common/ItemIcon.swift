@@ -88,6 +88,12 @@ struct ItemIcon: View {
         case "ITM_015": return "item-androidifier"
         case "CRITICAL_OVERDRIVE": return "item-critical-overdrive"
         case "MOMENTUM_LENS": return "item-momentum-lens"
+        // BUSHIDŌ hattı — Ryu Etkisi kimlik koleksiyonu (pixel-art kanon)
+        case "BUSHIDO_ZANSHIN_BLADE": return "item-bushido-zanshin-blade"
+        case "BUSHIDO_ENSO_BRUSH": return "item-bushido-enso-brush"
+        case "BUSHIDO_MUSHIN_KEYS": return "item-bushido-mushin-keys"
+        case "BUSHIDO_FUDO_EMBER": return "item-bushido-fudo-ember"
+        case "BUSHIDO_IKKEN_TAIKO": return "item-bushido-ikken-taiko"
         default:
             return nil
         }

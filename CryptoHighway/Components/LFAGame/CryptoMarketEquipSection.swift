@@ -143,7 +143,7 @@ struct CryptoMarketEquipSection: View {
                         ForEach(pickerItems) { item in
                             Button {
                                 guard let slot = selectedSlot else { return }
-                                lfaVM.equipCryptoItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier) {
+                                lfaVM.equipCryptoItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier, itemCode: item.itemCode) {
                                     showPickerSheet = false
                                 }
                             } label: {

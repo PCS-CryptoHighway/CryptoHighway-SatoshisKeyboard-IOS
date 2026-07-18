@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" shape-rendering="crispEdges">
+  <rect width="96" height="96" fill="#17140F"/>
+  <!-- steel bezel, sumi-dark deck -->
+  <rect x="8" y="28" width="80" height="44" fill="#8A8F98"/>
+  <rect x="12" y="32" width="72" height="36" fill="#4A4E55"/>
+  <!-- key rows -->
+  <g fill="#E8E0CD">
+    <rect x="16" y="36" width="4" height="4"/><rect x="24" y="36" width="4" height="4"/>
+    <rect x="32" y="36" width="4" height="4"/><rect x="40" y="36" width="4" height="4"/>
+    <rect x="48" y="36" width="4" height="4"/><rect x="56" y="36" width="4" height="4"/>
+    <rect x="64" y="36" width="4" height="4"/><rect x="72" y="36" width="4" height="4"/>
+    <rect x="16" y="44" width="4" height="4"/><rect x="24" y="44" width="4" height="4"/>
+    <rect x="32" y="44" width="4" height="4"/><rect x="40" y="44" width="4" height="4"/>
+    <rect x="48" y="44" width="4" height="4"/><rect x="56" y="44" width="4" height="4"/>
+    <rect x="72" y="44" width="4" height="4"/>
+    <rect x="16" y="52" width="4" height="4"/><rect x="24" y="52" width="4" height="4"/>
+    <rect x="32" y="52" width="4" height="4"/><rect x="40" y="52" width="4" height="4"/>
+    <rect x="48" y="52" width="4" height="4"/><rect x="56" y="52" width="4" height="4"/>
+    <rect x="64" y="52" width="4" height="4"/><rect x="72" y="52" width="4" height="4"/>
+    <rect x="16" y="60" width="4" height="4"/><rect x="24" y="60" width="4" height="4"/>
+    <rect x="72" y="60" width="4" height="4"/><rect x="80" y="60" width="4" height="4"/>
+  </g>
+  <!-- the one key that matters -->
+  <rect x="64" y="44" width="4" height="4" fill="#D9A441"/>
+  <!-- spacebar wrapped like a tsuka -->
+  <rect x="32" y="60" width="32" height="4" fill="#A32C2C"/>
+</svg>
