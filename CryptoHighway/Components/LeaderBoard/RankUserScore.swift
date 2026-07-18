@@ -13,6 +13,9 @@ struct RankUserScore: View {
     var username: String = "The Reader"
     var avatarUrl: String = "human_1"
     var score: String = "120,2500"
+    /// Sergi sahnesi (B5) — kimlik hattı rozetleri. SATIR KOZMETİĞİ:
+    /// skora/sıralamaya asla etki etmez; statik mini glyph'ler.
+    var identityBadges: [String]? = nil
 
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
     /// 4-10 mid-tier subtle treatment. 11+ minimal.
@@ -80,10 +83,26 @@ struct RankUserScore: View {
             Avatar(imageName: avatarUrl, frame: 30, showBadge: false)
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(name ?? username)
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
-                    .lineLimit(1)
+                HStack(spacing: normalizeWidth(4)) {
+                    Text(name ?? username)
+                        .font(.inter(normalize(14), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .lineLimit(1)
+
+                    // B5 sergi — kimlik hattı mini rozetleri (statik).
+                    if identityBadges?.contains("bushido") == true {
+                        Circle()
+                            .trim(from: 0.06, to: 0.96)
+                            .stroke(Color(hex: "E8E0CD").opacity(0.8), lineWidth: 1.4)
+                            .rotationEffect(.degrees(-60))
+                            .frame(width: normalize(10), height: normalize(10))
+                    }
+                    if identityBadges?.contains("tempest") == true {
+                        TempestBoltShape()
+                            .stroke(Color(hex: "35E0FF").opacity(0.85), lineWidth: 1.4)
+                            .frame(width: normalize(8), height: normalize(10))
+                    }
+                }
                 Text(username)
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.45))

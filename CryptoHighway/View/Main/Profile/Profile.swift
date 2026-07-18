@@ -90,6 +90,11 @@ extension Profile {
             .padding(.top, normalizeHeight(12))
             .coachmarkAnchor("profile.wallet")
 
+            // B5 sergi sahnesi — kimlik hatları + kazanılmış mantralar
+            // (self-gating: kimlik yoksa sıfır iz).
+            IdentityShowcaseCard()
+                .padding(.top, normalizeHeight(12))
+
             // MARK: Trade / Ask — KALDIRILDI (store→marketplace convergence #6/#7).
             // Manuel-bid (offer/accept) modeli order-book ile yer değiştirdi; item
             // listeleme/alım-satım + order yönetimi artık Terminal /marketplace'te.
