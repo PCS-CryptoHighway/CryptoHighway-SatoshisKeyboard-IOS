@@ -98,5 +98,7 @@ private struct DayCell: View {
                     lineWidth: isNext ? 1.5 : 0.5
                 )
         )
+        // Bugünün hücresi: statik altın parıltı (animasyonsuz — 120Hz bütçesi).
+        .shadow(color: isNext ? Color.brandGold.opacity(0.45) : .clear, radius: 8)
     }
 }

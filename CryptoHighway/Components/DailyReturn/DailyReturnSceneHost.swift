@@ -128,6 +128,21 @@ struct DailyReturnSceneView: View {
 
                 ctaSection
             }
+
+            // Claim anı altın patlaması — stateless, one-shot, milestone'la
+            // yükselir (gün 28 = nirvana yağmuru). Süre dolunca sıfır maliyet.
+            if let claimedAt = vm.claimedAt, let day = vm.justClaimedDay {
+                DailyReturnGoldBurst(startedAt: claimedAt, intensity: burstIntensity(day))
+            }
+        }
+    }
+
+    private func burstIntensity(_ day: Int) -> Int {
+        switch day {
+        case 28: return 4
+        case 21: return 3
+        case 7, 14: return 2
+        default: return 1
         }
     }
 

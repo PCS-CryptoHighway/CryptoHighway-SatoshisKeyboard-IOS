@@ -27,6 +27,8 @@ final class DailyReturnViewModel: ObservableObject {
     @Published var errorMessage: String?
     /// Claim anında sahne-içi one-shot kutlama hedefi (hücre flip + count-up).
     @Published private(set) var justClaimedDay: Int?
+    /// Altın parçacık patlamasının zaman referansı (stateless Canvas okur).
+    @Published private(set) var claimedAt: Date?
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative.
     private var serverOffset: TimeInterval = 0
@@ -86,6 +88,7 @@ final class DailyReturnViewModel: ObservableObject {
         guard isScenePresented else { return }
         isScenePresented = false
         justClaimedDay = nil
+        claimedAt = nil
         SFXManager.shared.haptic(.light)
         // Cüzdan/envanter server-gerçeğine tazelensin (claim olduysa toast burada patlar).
         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
@@ -128,11 +131,12 @@ final class DailyReturnViewModel: ObservableObject {
 
         if r.claimed {
             justClaimedDay = r.day
+            claimedAt = Date()
             AnalyticsManager.shared.track(
                 "daily_return_claim",
                 props: ["day": String(r.day), "streak": String(r.streak.current)]
             )
-            SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+            playClaimCeremony(day: r.day, milestone: r.milestone)
         } else {
             // alreadyClaimed — retry/yarış; hata değil, sessiz nötr onay.
             SFXManager.shared.playEnhanced(ActionSound.step, haptic: .light)
@@ -161,6 +165,37 @@ final class DailyReturnViewModel: ObservableObject {
             streak: r.streak,
             track: newTrack
         )
+    }
+
+    // MARK: - Claim seremonisi (milestone'a göre NİRVANA'ya yükselir)
+    //
+    // playEquip(tier:) kaskad idiomuyla aynı dil: temel coin sesi her
+    // claim'de; milestone kademesi üstüne biner — 7/14 Paragon, 21 Ancient,
+    // 28 PRIMAL (tam nirvana: çift vuruş + yükselen haptic). Hepsi one-shot,
+    // ses sözleşmesine uygun (yalnız playEnhanced / kütüphane sesleri).
+    private func playClaimCeremony(day: Int, milestone: Bool) {
+        SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+        guard milestone else { return }
+        switch day {
+        case 28:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.20) {
+                SFXManager.shared.playEnhanced(ActionSound.equipPrimal, haptic: .heavy)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.55) {
+                SFXManager.shared.haptic(.successPop)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                SFXManager.shared.haptic(.heavy)
+            }
+        case 21:
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
+                SFXManager.shared.playEnhanced(ActionSound.equipAncient, haptic: .heavy)
+            }
+        default: // 7, 14
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+                SFXManager.shared.playEnhanced(ActionSound.equipParagon, haptic: .medium)
+            }
+        }
     }
 
     // MARK: - Countdown (yalnız kozmetik)
