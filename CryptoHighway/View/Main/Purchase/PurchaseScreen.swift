@@ -766,9 +766,14 @@ private struct PacksContent: View {
     @State private var showError = false
     @State private var isPurchasing = false
     @State private var showSuccess = false
+    // FAZ-1 — Genesis Founder kartı (Caravan rail ile aynı paylaşımlı VM,
+    // aynı karanlık kural: server available:false iken sıfır render).
+    @ObservedObject private var founderVM = FounderOfferViewModel.shared
 
     var body: some View {
         VStack(spacing: normalizeHeight(16)) {
+            founderPackCard
+
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 // Header
                 HStack {
@@ -872,6 +877,7 @@ private struct PacksContent: View {
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
+        .onAppear { founderVM.fetchIfStale() }
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -882,6 +888,137 @@ private struct PacksContent: View {
         } message: {
             Text("Starter Pack delivered. Items added to inventory.")
         }
+    }
+
+    // MARK: - Genesis Founder Card (FAZ-1)
+    //
+    // Sınırlı pencereli kurucu paketi — Starter Pack kartının üstünde, amber
+    // founder kimliğiyle. Satın alma akışı FounderOfferViewModel.buy()'da
+    // (atomik: finish YALNIZ backend grant sonrası); burada yalnız cüzdan
+    // tazelenir. Countdown server-authoritative.
+    @ViewBuilder
+    private var founderPackCard: some View {
+        if let offer = founderVM.offer, offer.available, let pack = offer.pack {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                let remaining = founderVM.remainingSeconds(now: context.date)
+                if remaining == nil || remaining! > 0 {
+                    VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                        HStack {
+                            HStack(spacing: normalizeWidth(6)) {
+                                Image(systemName: "crown.fill")
+                                    .font(.system(size: normalize(14), weight: .black))
+                                Text(pack.name.uppercased())
+                                    .font(.inter(normalize(18), weight: .black))
+                            }
+                            .foregroundStyle(Color(hex: "FACC15"))
+
+                            Spacer()
+
+                            Text("FOUNDERS ONLY")
+                                .font(.inter(normalize(10), weight: .semibold))
+                                .foregroundStyle(.white)
+                                .padding(.horizontal, 10)
+                                .padding(.vertical, 4)
+                                .background(
+                                    Capsule().fill(Color.brandAmber.opacity(0.35))
+                                )
+                        }
+
+                        Text(pack.description ?? "One-time founder bundle — only in your first hours.")
+                            .font(.inter(normalize(12), weight: .regular))
+                            .foregroundStyle(.white.opacity(0.6))
+
+                        VStack(alignment: .leading, spacing: 8) {
+                            if pack.gold > 0 {
+                                PackItem(text: "\(formattedFounderGold(pack.gold)) Gold", color: .brandAmber)
+                            }
+                            ForEach(pack.items, id: \.itemCode) { item in
+                                PackItem(
+                                    text: item.quantity > 1
+                                        ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
+                                        : prettyFounderItemName(item.itemCode),
+                                    color: .brand
+                                )
+                            }
+                        }
+
+                        if let remaining {
+                            HStack(spacing: normalizeWidth(4)) {
+                                Image(systemName: "hourglass")
+                                    .font(.system(size: normalize(10), weight: .bold))
+                                Text("ENDS IN \(founderCountdownText(remaining))")
+                                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                    .tracking(1)
+                            }
+                            .foregroundStyle(Color.brandAmber)
+                        }
+
+                        Button {
+                            hapticFeedback()
+                            founderVM.buy {
+                                userVM.getUserWallet(forceRefresh: true)
+                                userVM.getUserItems(forceRefresh: true)
+                            }
+                        } label: {
+                            Group {
+                                if founderVM.isPurchasing {
+                                    ProgressView()
+                                        .tint(.colorTabBar)
+                                } else {
+                                    Text(founderVM.displayPrice.isEmpty ? "GET" : founderVM.displayPrice)
+                                        .font(.inter(normalize(16), weight: .bold))
+                                }
+                            }
+                            .foregroundStyle(.colorTabBar)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(14))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .fill(
+                                        LinearGradient(
+                                            colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                            startPoint: .leading,
+                                            endPoint: .trailing
+                                        )
+                                    )
+                            )
+                        }
+                        .buttonStyle(LFAPressStyle())
+                        .disabled(founderVM.isPurchasing)
+
+                        if let error = founderVM.errorMessage {
+                            Text(error)
+                                .font(.inter(normalize(10), weight: .medium))
+                                .foregroundStyle(Color.brandRed.opacity(0.9))
+                        }
+                    }
+                    .padding(normalizeWidth(16))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .fill(.white.opacity(0.04))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(16))
+                                    .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
+                            )
+                    )
+                }
+            }
+        }
+    }
+
+    private func formattedFounderGold(_ gold: Int) -> String {
+        let formatter = NumberFormatter()
+        formatter.numberStyle = .decimal
+        return formatter.string(from: NSNumber(value: gold)) ?? "\(gold)"
+    }
+
+    private func prettyFounderItemName(_ itemCode: String) -> String {
+        itemCode.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
+    }
+
+    private func founderCountdownText(_ remaining: TimeInterval) -> String {
+        let total = max(0, Int(remaining))
+        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
     }
 }
 
