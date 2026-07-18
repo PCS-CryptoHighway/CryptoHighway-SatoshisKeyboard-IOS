@@ -37,7 +37,9 @@ struct ItemIcon: View {
     /// varsa (UIImage kontrolü) — yoksa base ikona düşer (kırılmaz).
     private var resolvedAsset: String? {
         guard let base = Self.localAsset(for: itemCode) else { return nil }
-        guard let tier, itemCode?.hasPrefix("BUSHIDO_") == true else { return base }
+        let isIdentityLine =
+            itemCode?.hasPrefix("BUSHIDO_") == true || itemCode?.hasPrefix("TEMPEST_") == true
+        guard let tier, isIdentityLine else { return base }
         let suffix: String?
         switch tier {
         case .standard:      suffix = nil
@@ -116,6 +118,12 @@ struct ItemIcon: View {
         case "BUSHIDO_MUSHIN_KEYS": return "item-bushido-mushin-keys"
         case "BUSHIDO_FUDO_EMBER": return "item-bushido-fudo-ember"
         case "BUSHIDO_IKKEN_TAIKO": return "item-bushido-ikken-taiko"
+        // TEMPEST hattı — doktrin ikilisinin öfke yüzü (STOP COUNTING / JUST ATTACK)
+        case "TEMPEST_RAIKO_FANG": return "item-tempest-raiko-fang"
+        case "TEMPEST_ARASHI_KEYS": return "item-tempest-arashi-keys"
+        case "TEMPEST_KAMINARI_DRUM": return "item-tempest-kaminari-drum"
+        case "TEMPEST_DENKO_COIL": return "item-tempest-denko-coil"
+        case "TEMPEST_SUSANOO_BANNER": return "item-tempest-susanoo-banner"
         default:
             return nil
         }

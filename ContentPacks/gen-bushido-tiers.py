@@ -26,6 +26,13 @@ BASES = [
     "item-bushido-mushin-keys",
     "item-bushido-fudo-ember",
     "item-bushido-ikken-taiko",
+    # TEMPEST hattı — merdiven dili KANON (çelik/fildişi/altın her hatta aynı;
+    # kazanılan dil satın alınan kimlikten bağımsız tek gramerdir).
+    "item-tempest-raiko-fang",
+    "item-tempest-arashi-keys",
+    "item-tempest-kaminari-drum",
+    "item-tempest-denko-coil",
+    "item-tempest-susanoo-banner",
 ]
 
 STEEL = "#8A8F98"

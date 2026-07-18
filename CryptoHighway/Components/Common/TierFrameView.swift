@@ -14,11 +14,26 @@ import SwiftUI
 /// bütçesine sıfır etki. Bushidō = ensō fırça halkası + kırmızı mühür.
 enum TierFrameMotif {
     case bushido
+    case tempest
 
-    /// Item kodundan motif çözümü (BUSHIDO_ prefix'i → ensō).
+    /// Item kodundan motif çözümü (kimlik hattı prefix'leri).
     static func forItemCode(_ code: String?) -> TierFrameMotif? {
-        guard let code, code.hasPrefix("BUSHIDO_") else { return nil }
-        return .bushido
+        guard let code else { return nil }
+        if code.hasPrefix("BUSHIDO_") { return .bushido }
+        if code.hasPrefix("TEMPEST_") { return .tempest }
+        return nil
+    }
+}
+
+/// TEMPEST şimşeği — 3 kırıklı yalın bolt (statik path).
+struct TempestBoltShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.maxX, y: rect.minY))
+        p.addLine(to: CGPoint(x: rect.midX, y: rect.height * 0.4))
+        p.addLine(to: CGPoint(x: rect.width * 0.7, y: rect.height * 0.55))
+        p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
+        return p
     }
 }
 
@@ -94,6 +109,24 @@ struct TierFrameView<Content: View>: View {
                     .fill(Color(hex: "A32C2C"))
                     .frame(width: max(3, size.dim * 0.09), height: max(3, size.dim * 0.09))
                     .offset(x: size.dim * 0.36, y: size.dim * 0.36)
+                    .allowsHitTesting(false)
+            }
+
+            // TEMPEST: köşede kırık şimşek + zıt köşede kıvılcım — öfke yüzünün
+            // imzası (statik; fırtına kesiktir, çember değil).
+            if motif == .tempest {
+                TempestBoltShape()
+                    .stroke(
+                        Color(hex: "35E0FF").opacity(0.7),
+                        style: StrokeStyle(lineWidth: max(1.5, size.dim * 0.035), lineCap: .square)
+                    )
+                    .frame(width: size.dim * 0.3, height: size.dim * 0.34)
+                    .offset(x: size.dim * 0.3, y: -size.dim * 0.3)
+                    .allowsHitTesting(false)
+                Circle()
+                    .fill(Color(hex: "8B5CF6"))
+                    .frame(width: max(3, size.dim * 0.08), height: max(3, size.dim * 0.08))
+                    .offset(x: -size.dim * 0.36, y: size.dim * 0.36)
                     .allowsHitTesting(false)
             }
         }

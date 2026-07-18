@@ -56,6 +56,12 @@ enum ActionSound: String, CaseIterable {
     case bushidoEnso = "sfx_bushido_enso"       // fırça darbesi (Wipe 01)
     case bushidoEmber = "sfx_bushido_ember"     // kor çıtırtısı (Fire 2)
     case bushidoTaiko = "sfx_bushido_taiko"     // derin tek vuruş (Impact Hit Reverb 01)
+    // TEMPEST hattı sting'leri (öfke yüzü — elektrik ailesi)
+    case tempestFang = "sfx_tempest_fang"       // keskin elektrik vuruşu (Electronic Hit FX 01)
+    case tempestKeys = "sfx_tempest_keys"       // elektrik vuruşu (Electronic Hit FX 03)
+    case tempestDrum = "sfx_tempest_drum"       // derin LFE gövde (LFE Hit Impact 03)
+    case tempestCoil = "sfx_tempest_coil"       // akım çıtırtısı (Electronic Flutter FX 01)
+    case tempestBanner = "sfx_tempest_banner"   // hava yarma + vuruş (Electronic Air Hit FX)
 }
 
 enum HapticEvent {
@@ -178,20 +184,28 @@ final class SFXManager {
         // Zirve — nadir seremoniler (tier kuşanma kaskadının tepesi).
         case .equipParagon, .equipAncient, .equipPrimal:
             return (2, 0.88)
-        // Bushidō sting'leri — leitmotif katmanı, taban sesin altında (-6dB hissi).
-        case .bushidoZanshin, .bushidoMushin, .bushidoEnso, .bushidoEmber, .bushidoTaiko:
+        // Kimlik hattı sting'leri — leitmotif katmanı, taban sesin altında (-6dB hissi).
+        case .bushidoZanshin, .bushidoMushin, .bushidoEnso, .bushidoEmber, .bushidoTaiko,
+             .tempestFang, .tempestKeys, .tempestDrum, .tempestCoil, .tempestBanner:
             return (2, 0.6)
         }
     }
 
-    /// BUSHIDŌ hattı — itemCode → sting eşlemesi (kimlik leitmotif'i).
-    static func bushidoSting(for itemCode: String?) -> ActionSound? {
+    /// Kimlik hatları — itemCode → sting eşlemesi (leitmotif katmanı).
+    static func identitySting(for itemCode: String?) -> ActionSound? {
         switch itemCode {
+        // BUSHIDŌ (sükûnet yüzü)
         case "BUSHIDO_ZANSHIN_BLADE": return .bushidoZanshin
         case "BUSHIDO_MUSHIN_KEYS":   return .bushidoMushin
         case "BUSHIDO_ENSO_BRUSH":    return .bushidoEnso
         case "BUSHIDO_FUDO_EMBER":    return .bushidoEmber
         case "BUSHIDO_IKKEN_TAIKO":   return .bushidoTaiko
+        // TEMPEST (öfke yüzü — STOP COUNTING / JUST ATTACK)
+        case "TEMPEST_RAIKO_FANG":     return .tempestFang
+        case "TEMPEST_ARASHI_KEYS":    return .tempestKeys
+        case "TEMPEST_KAMINARI_DRUM":  return .tempestDrum
+        case "TEMPEST_DENKO_COIL":     return .tempestCoil
+        case "TEMPEST_SUSANOO_BANNER": return .tempestBanner
         default: return nil
         }
     }
@@ -201,7 +215,7 @@ final class SFXManager {
     /// item'larda davranış birebir playEquip(tier:).
     func playEquip(tier: ItemTier, itemCode: String?) {
         playEquip(tier: tier)
-        guard let sting = Self.bushidoSting(for: itemCode) else { return }
+        guard let sting = Self.identitySting(for: itemCode) else { return }
         let delay: TimeInterval = (tier == .ancient || tier == .primalAncient) ? 0.40 : 0.30
         DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
             guard let self else { return }

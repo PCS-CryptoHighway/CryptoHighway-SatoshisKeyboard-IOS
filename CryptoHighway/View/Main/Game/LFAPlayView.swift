@@ -351,10 +351,10 @@ struct LFAPlayView: View {
                           lfaStore.omegatsuResult == nil,
                           !CelebrationExclusion.coachmarkActive
                     else { return }
-                    let ownsBushido = (lfaVM.equippedItems.map(\.itemCode)
+                    let ownsIdentityLine = (lfaVM.equippedItems.map(\.itemCode)
                         + lfaVM.availableItems.map(\.itemCode))
-                        .contains { $0.hasPrefix("BUSHIDO_") }
-                    guard ownsBushido else { return }
+                        .contains { $0.hasPrefix("BUSHIDO_") || $0.hasPrefix("TEMPEST_") }
+                    guard ownsIdentityLine else { return }
                     Self.dojoRitualShownThisSession = true
                     dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
                     SFXManager.shared.playEnhanced(ActionSound.bushidoTaiko, haptic: .medium)
