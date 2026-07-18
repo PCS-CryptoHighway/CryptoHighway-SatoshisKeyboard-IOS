@@ -78,6 +78,9 @@ final class DailyReturnViewModel: ObservableObject {
     func requestPresentation(source: String) {
         guard home?.available == true else { return }
         guard !isScenePresented else { return }
+        // Omegatsu modalı üstüne sahne açılmaz (manuel yol dahil — §overlay
+        // exclusion); coachmark spotlight'ı da aynı kural.
+        guard CelebrationExclusion.quietForAutoPresent else { return }
         isScenePresented = true
         errorMessage = nil
         AnalyticsManager.shared.track("daily_return_scene_open", props: ["source": source])
@@ -131,7 +134,15 @@ final class DailyReturnViewModel: ObservableObject {
 
         if r.claimed {
             justClaimedDay = r.day
-            claimedAt = Date()
+            let burstStart = Date()
+            claimedAt = burstStart
+            // Patlama one-shot: 1.4s süre + pay → referans temizlenir ki
+            // GoldBurst unmount olsun (denetim bulgusu: aksi hâlde sahne
+            // açık kaldıkça TimelineView 60Hz boş tik atıyordu).
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { [weak self] in
+                guard let self, self.claimedAt == burstStart else { return }
+                self.claimedAt = nil
+            }
             AnalyticsManager.shared.track(
                 "daily_return_claim",
                 props: ["day": String(r.day), "streak": String(r.streak.current)]
@@ -199,6 +210,14 @@ final class DailyReturnViewModel: ObservableObject {
     }
 
     // MARK: - Countdown (yalnız kozmetik)
+
+    /// Gün UTC'de devrildiyse (nextClaimAt geçti) taze veri çek — app hiç
+    /// background'a gitmeden gece yarısını geçiren oturumlar için (denetim
+    /// bulgusu #4; host'taki 60sn timer çağırır). Devrilme yoksa no-op.
+    func refetchIfDayRolled(now: Date = Date()) {
+        guard let remaining = secondsUntilNextClaim(now: now), remaining <= 0 else { return }
+        fetch()
+    }
 
     /// "Yarın 00:00 UTC"ye kalan — server saatine göre; sahne countdown pill'i için.
     func secondsUntilNextClaim(now: Date = Date()) -> TimeInterval? {

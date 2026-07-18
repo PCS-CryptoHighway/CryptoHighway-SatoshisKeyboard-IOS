@@ -19,7 +19,12 @@ struct UpgradeBadge: View {
                 .resizable()
                 .frame(width: normalizeWidth(80), height: normalizeWidth(80))
             
-            Text("You've earned\na 7-day\nfree trial")
+            // 2026-07-18 — ESKİ metin "You've earned a 7-day free trial" idi;
+            // StoreKit'te intro offer/trial YOK → kırık vaat (conversion katili
+            // + Apple 3.1.2 yanıltıcı pazarlama riski). Dürüst değer copy'sine
+            // çevrildi. ASC'de gerçek intro offer tanımlanırsa trial dili
+            // StoreKit isEligibleForIntroOffer kontrolüyle geri gelebilir.
+            Text("Skip the grind.\nPremium tiers\nstart at $0.99")
                 .font(.inter(normalize(15), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
             

@@ -350,7 +350,10 @@ enum CoachmarkScreen: String, CaseIterable {
 
 @MainActor
 final class TutorialCoordinator: ObservableObject {
-    @Published private(set) var activeScreen: CoachmarkScreen?
+    @Published private(set) var activeScreen: CoachmarkScreen? {
+        // Observation'sız gate aynası — bkz. CelebrationExclusion.
+        didSet { CelebrationExclusion.coachmarkActive = activeScreen != nil }
+    }
     @Published private(set) var stepIndex: Int = 0
     /// Her adım değişiminde (start/next) artar. Scrollable ekranlar bunu dinleyip
     /// mevcut step'in `scrollID`'sine programatik kayar (tur dim'i kullanıcı

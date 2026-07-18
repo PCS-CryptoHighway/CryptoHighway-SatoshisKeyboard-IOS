@@ -317,7 +317,7 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "BASIC",
                 tierColor: .brand,
-                streakBadge: "14-Day Streak",
+                streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "$0.99",
                 description: "New Operator essentials. 14 days of grinding — instant.",
@@ -339,7 +339,7 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "PREMIUM",
                 tierColor: .tierPremium,
-                streakBadge: "378-Day Streak",
+                streakBadge: "LV2 IN 14 DAYS",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "$1.99",
                 description: "378 days of streaks. Nearly a year — or one subscription.",
@@ -355,13 +355,15 @@ private struct SubscriptionsContent: View {
                     "5x Boost Scroll + 3x Copy Scroll"
                 ],
                 isActive: isTierActive(.premium),
+                ribbon: "MOST POPULAR",
+                grindSkipLine: "Skip the 316-day grind — buff Lv2 in 14 days",
                 onSubscribe: { purchase(.premium) }
             )
 
             SubscriptionTierCard(
                 tier: "PRO",
                 tierColor: .tierPro,
-                streakBadge: "840-Day Streak",
+                streakBadge: "LV3 IN 14 DAYS",
                 title: "Market Founder",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "$8.99",
                 description: "840 days. Every Item at Paragon +1. Market Capacity included.",
@@ -378,13 +380,15 @@ private struct SubscriptionsContent: View {
                     "8x Boost Scroll + 5x Copy Scroll"
                 ],
                 isActive: isTierActive(.pro),
+                ribbon: "BEST VALUE",
+                grindSkipLine: "Skip the 640-day grind — buff Lv3 in 14 days",
                 onSubscribe: { purchase(.pro) }
             )
 
             SubscriptionTierCard(
                 tier: "ULTIMATE",
                 tierColor: .tierUltimate,
-                streakBadge: "1260-Day Streak",
+                streakBadge: "INSTANT MAX BUFF",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "$44.99",
                 description: "3.5 years of streaks. Every Item at Paragon 1000. The endgame.",
@@ -401,8 +405,12 @@ private struct SubscriptionsContent: View {
                     "15x Boost Scroll + 10x Copy Scroll"
                 ],
                 isActive: isTierActive(.ultimate),
+                grindSkipLine: "Instant MAX LFA buff — no streak, no wait",
                 onSubscribe: { purchase(.ultimate) }
             )
+
+            // MONEY IN — paywall içi karşılaştırma (önceden Tutorial'da gizliydi).
+            SubscriptionCompareStrip()
 
             // LFA Drop Rates
             LFADropRatesSection()
@@ -509,6 +517,10 @@ private struct SubscriptionTierCard: View {
     let everyMonth: [String]
     var isActive: Bool = false
     var isEarlyAdopter: Bool = false
+    /// MONEY IN — çıpa kurdelesi ("MOST POPULAR" / "BEST VALUE"); nil = yok.
+    var ribbon: String? = nil
+    /// Grind-atlama kancası — backend gerçeği (ücretsiz yol Lv2=316g, Lv3=640g seri).
+    var grindSkipLine: String? = nil
     var onSubscribe: () -> Void = {}
 
     private var actionLabel: String {
@@ -554,6 +566,18 @@ private struct SubscriptionTierCard: View {
                 .foregroundStyle(.white.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
+            // Grind-atlama satırı — tier'ın asıl kancası (LFA buff süresi).
+            if let grindSkipLine {
+                HStack(spacing: normalizeWidth(5)) {
+                    Image(systemName: "bolt.fill")
+                        .font(.system(size: normalize(10), weight: .bold))
+                    Text(grindSkipLine)
+                        .font(.inter(normalize(11), weight: .bold))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .foregroundStyle(tierColor)
+            }
+
             // First Purchase
             SectionLabel(icon: "🎁", text: "FIRST PURCHASE")
             ForEach(firstPurchase, id: \.self) { item in
@@ -598,9 +622,23 @@ private struct SubscriptionTierCard: View {
                 .fill(.white.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .stroke(tierColor.opacity(0.2), lineWidth: 1)
+                        // Kurdeleli tier görsel çıpa olarak öne çıkar (0.5 vs 0.2).
+                        .stroke(tierColor.opacity(ribbon != nil ? 0.5 : 0.2), lineWidth: ribbon != nil ? 1.5 : 1)
                 )
         )
+        // Çıpa kurdelesi — kartın üst kenarına oturur (MONEY IN klasiği).
+        .overlay(alignment: .top) {
+            if let ribbon {
+                Text(ribbon)
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1.2)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .padding(.horizontal, normalizeWidth(10))
+                    .padding(.vertical, normalizeHeight(3))
+                    .background(Capsule().fill(tierColor))
+                    .offset(y: -normalizeHeight(9))
+            }
+        }
     }
 }
 

@@ -50,6 +50,11 @@ struct DailyReturnSceneHost: View {
             armAutoPresent(after: 1.0)
         }
         .onChange(of: vm.home) { _, _ in armAutoPresent(after: 0.6) }
+        // Foreground'da UTC gece yarısını geçiren oturumlar için devrilme
+        // kontrolü (60sn — maliyet önemsiz; devrilme yoksa no-op).
+        .onReceive(Timer.publish(every: 60, on: .main, in: .common).autoconnect()) { _ in
+            vm.refetchIfDayRolled()
+        }
     }
 
     /// Denemeyi kurar ve bloklandıysa SINIRLI aralıklı yeniden dener —
@@ -72,14 +77,17 @@ struct DailyReturnSceneHost: View {
         else { return } // kalıcı engel/gerek yok — retry kurulmaz
 
         // Anlık (imperatif) gate'ler — observation YOK:
-        // 1) LFA tabındayken ASLA otomatik açılmaz (oyun bölünmez; Omegatsu
-        //    modalı da yalnız LFA'da olur → bu gate onu da kapsar).
-        // 2) İlk-kurulum disclaimer'ı henüz kabul edilmediyse bekle.
+        // 1) LFA tabındayken ASLA otomatik açılmaz (oyun bölünmez).
+        // 2) Omegatsu Chain Complete modalı / coachmark spotlight aktifken
+        //    bekle (CelebrationExclusion aynası — modal GLOBAL overlay'dir,
+        //    tab değişse de görünür kalır; tab gate'i tek başına yetmez).
+        // 3) İlk-kurulum disclaimer'ı henüz kabul edilmediyse bekle.
         let onLfaTab = router.selectedBottomTab == .lfa
+        let celebrationBusy = !CelebrationExclusion.quietForAutoPresent
         let disclaimerPending =
             !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
 
-        if onLfaTab || disclaimerPending {
+        if onLfaTab || celebrationBusy || disclaimerPending {
             guard retryBudget > 0 else { return }
             retryBudget -= 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {

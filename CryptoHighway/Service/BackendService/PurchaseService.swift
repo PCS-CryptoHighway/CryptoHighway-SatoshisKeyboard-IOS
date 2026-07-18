@@ -56,43 +56,38 @@ final class PurchaseService {
     private init() {}
 
     // MARK: - Async wrappers (for use in SwiftUI Task blocks)
+    //
+    // 2026-07-18 KRİTİK FIX (denetim bulgusu #1/#10): eski desen
+    // `withCheckedThrowingContinuation { _ = publisher.sink(...) }` idi —
+    // AnyCancellable statement sonunda deinit olup aboneliği İPTAL ediyordu;
+    // Firebase token callback'i ve network cevabı asla teslim edilmiyor,
+    // continuation sonsuza dek askıda kalıyordu. Sonuç: kullanıcı Apple'a
+    // ÖDÜYOR ama backend grant çağrısı hiç atılmıyordu (founder/abonelik/
+    // item üç yol da). Yeni desen: Combine `.values` (AsyncThrowingPublisher)
+    // — abonelik async iterasyon boyunca yaşar, iptal/deinit sınıfı sorun
+    // yapısal olarak imkânsız.
+
+    /// Publisher'dan İLK değeri async bekler; değer gelmeden biterse fırlatır.
+    private static func firstValue<P: Publisher>(_ publisher: P) async throws -> P.Output {
+        for try await value in publisher.values {
+            return value
+        }
+        throw URLError(.cannotParseResponse)
+    }
 
     /// POST /subscriptions/purchase (async)
     func purchaseSubscriptionAsync(
         storeProductId: String,
         transactionId: String
     ) async throws {
-        let token = try await withCheckedThrowingContinuation { cont in
-            _ = FirebaseAuthService.shared.getTokenAsync()
-                .sink(
-                    receiveCompletion: { completion in
-                        if case .failure(let error) = completion {
-                            cont.resume(throwing: error)
-                        }
-                    },
-                    receiveValue: { token in
-                        cont.resume(returning: token)
-                    }
-                )
-        }
-
-        let _: SubscriptionPurchaseResponse = try await withCheckedThrowingContinuation { cont in
-            _ = purchaseSubscription(
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let _: SubscriptionPurchaseResponse = try await Self.firstValue(
+            purchaseSubscription(
                 storeProductId: storeProductId,
                 transactionId: transactionId,
                 bearerToken: token
             )
-            .sink(
-                receiveCompletion: { completion in
-                    if case .failure(let error) = completion {
-                        cont.resume(throwing: error)
-                    }
-                },
-                receiveValue: { response in
-                    cont.resume(returning: response)
-                }
-            )
-        }
+        )
     }
 
     /// POST /purchases type: ITEM (async)
@@ -100,37 +95,14 @@ final class PurchaseService {
         caravanItemId: String,
         transactionId: String
     ) async throws {
-        let token = try await withCheckedThrowingContinuation { cont in
-            _ = FirebaseAuthService.shared.getTokenAsync()
-                .sink(
-                    receiveCompletion: { completion in
-                        if case .failure(let error) = completion {
-                            cont.resume(throwing: error)
-                        }
-                    },
-                    receiveValue: { token in
-                        cont.resume(returning: token)
-                    }
-                )
-        }
-
-        let _: PurchaseVerificationResponse = try await withCheckedThrowingContinuation { cont in
-            _ = purchaseItem(
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let _: PurchaseVerificationResponse = try await Self.firstValue(
+            purchaseItem(
                 caravanItemId: caravanItemId,
                 transactionId: transactionId,
                 bearerToken: token
             )
-            .sink(
-                receiveCompletion: { completion in
-                    if case .failure(let error) = completion {
-                        cont.resume(throwing: error)
-                    }
-                },
-                receiveValue: { response in
-                    cont.resume(returning: response)
-                }
-            )
-        }
+        )
     }
 
     /// POST /purchases type: PACK (async) — backend appleProductId ile
@@ -139,37 +111,14 @@ final class PurchaseService {
         packProductId: String,
         transactionId: String
     ) async throws {
-        let token = try await withCheckedThrowingContinuation { cont in
-            _ = FirebaseAuthService.shared.getTokenAsync()
-                .sink(
-                    receiveCompletion: { completion in
-                        if case .failure(let error) = completion {
-                            cont.resume(throwing: error)
-                        }
-                    },
-                    receiveValue: { token in
-                        cont.resume(returning: token)
-                    }
-                )
-        }
-
-        let _: PurchaseVerificationResponse = try await withCheckedThrowingContinuation { cont in
-            _ = purchasePack(
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let _: PurchaseVerificationResponse = try await Self.firstValue(
+            purchasePack(
                 packProductId: packProductId,
                 transactionId: transactionId,
                 bearerToken: token
             )
-            .sink(
-                receiveCompletion: { completion in
-                    if case .failure(let error) = completion {
-                        cont.resume(throwing: error)
-                    }
-                },
-                receiveValue: { response in
-                    cont.resume(returning: response)
-                }
-            )
-        }
+        )
     }
 
     // MARK: - Combine publishers

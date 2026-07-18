@@ -36,7 +36,13 @@ struct StarfieldBackdrop: View {
         self.accent = accent
         var seeded: [Star] = []
         seeded.reserveCapacity(starCount)
-        for _ in 0..<starCount { seeded.append(Star()) }
+        // 2026-07-18 (denetim bulgusu #5): .random yerine index-hash —
+        // View struct'ı parent'ın HER body değerlendirmesinde yeniden
+        // init olur; rastgele üretim yıldızları her re-render'da zıplatıyordu
+        // (Daily Return claim akışında zemin titremesi). Deterministik hash
+        // aynı görsel rastgelelik dokusunu verir ama kararlıdır
+        // (Canvas Stateless kuralının init karşılığı).
+        for i in 0..<starCount { seeded.append(Star(index: i)) }
         self.stars = seeded
     }
 
@@ -94,11 +100,18 @@ struct StarfieldBackdrop: View {
         let size: CGFloat
         let alpha: Double
 
-        init() {
-            x = .random(in: 0...1)
-            y = .random(in: 0...1)
-            size = .random(in: 0.6...2.4)
-            alpha = .random(in: 0.4...0.9)
+        /// Index'ten deterministik "rastgele" — re-render'da kararlı.
+        init(index: Int) {
+            func rand01(_ salt: Int) -> CGFloat {
+                var h = UInt64(bitPattern: Int64(index)) &* 0x9E3779B97F4A7C15
+                h ^= UInt64(bitPattern: Int64(salt)) &* 0xBF58476D1CE4E5B9
+                h = (h ^ (h >> 31)) &* 0x94D049BB133111EB
+                return CGFloat((h >> 33) & 0x7FFF_FFFF) / CGFloat(0x7FFF_FFFF)
+            }
+            x = rand01(1)
+            y = rand01(2)
+            size = 0.6 + 1.8 * rand01(3)
+            alpha = 0.4 + 0.5 * Double(rand01(4))
         }
     }
 }

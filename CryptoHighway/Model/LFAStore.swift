@@ -25,7 +25,11 @@ class LFAStore: ObservableObject {
     @Published var isOmegatsuTriggered: Bool = false
 
     // --- OMEGATSU RESULT (from WebSocket lfa:omegatsu_result) ---
-    @Published var omegatsuResult: LFAOmegatsuResult? = nil
+    @Published var omegatsuResult: LFAOmegatsuResult? = nil {
+        // Observation'sız gate aynası (CelebrationExclusion) — DailyReturn
+        // gibi host'lar LFA store'unu observe etmeden modal durumunu okur.
+        didSet { CelebrationExclusion.omegatsuActive = omegatsuResult != nil }
+    }
 
     // --- P1X EARNED (from Ultimate reward) ---
     @Published var lastP1xEarned: String = "0"
