@@ -1,0 +1,345 @@
+//
+//  DailyReturnSceneHost.swift
+//  CryptoHighway
+//
+//  FAZ-2 — "Günün Ödülü" tam-ekran sahnesi + leaf host.
+//
+//  Host kuralları (MainTabView tap re-render invariant'ı):
+//  - MainTabView'e store observation EKLENMEZ; bu leaf kendi VM'ini observe eder.
+//  - Auto-present koşulları (HEPSİ birden): server available && claimable
+//    && bugün otomatik gösterilmedi (@AppStorage — SERVER dateKey yazılır,
+//    cihaz saati değil; yalnız UX, yetki DEĞİL) && disclaimer kapalı
+//    && coachmark pasif && Omegatsu modalı yok (overlay-exclusion zorunlu).
+//  - Öncelik: disclaimer > coachmark > daily return.
+//  - Flag kapalıyken (available:false) hiçbir koşul tutmaz → EmptyView,
+//    SIFIR render (dark-launch garantisi server'dan gelir).
+//
+
+import SwiftUI
+
+struct DailyReturnSceneHost: View {
+    @EnvironmentObject var lfaStore: LFAStore
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
+    @EnvironmentObject var coachmark: TutorialCoordinator
+    @ObservedObject private var vm = DailyReturnViewModel.shared
+    @AppStorage("dailyReturnAutoShownDay") private var autoShownDay = ""
+
+    var body: some View {
+        ZStack {
+            if vm.isScenePresented {
+                DailyReturnSceneView()
+                    .transition(.opacity.combined(with: .scale(scale: 1.03)))
+                    .zIndex(1)
+            }
+        }
+        .animation(.easeOut(duration: 0.25), value: vm.isScenePresented)
+        .onAppear {
+            vm.fetchIfStale()
+            scheduleAutoPresent(after: 0.6)
+        }
+        .onReceive(
+            NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
+        ) { _ in
+            vm.fetchIfStale()
+            scheduleAutoPresent(after: 0.8)
+        }
+        .onChange(of: vm.home) { _, _ in scheduleAutoPresent(after: 0.6) }
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing { scheduleAutoPresent(after: 0.4) }
+        }
+        .onChange(of: coachmark.isActive) { _, active in
+            if !active { scheduleAutoPresent(after: 0.4) }
+        }
+        .onChange(of: lfaStore.omegatsuResult) { _, result in
+            if result == nil { scheduleAutoPresent(after: 0.4) }
+        }
+    }
+
+    /// Tüm tetikleyiciler aynı idempotent denemeye düşer — koşullar
+    /// tutmazsa sessiz no-op; başarıda autoShownDay yakılır (tek pending slot).
+    private func scheduleAutoPresent(after delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            tryAutoPresent()
+        }
+    }
+
+    private func tryAutoPresent() {
+        guard
+            let home = vm.home,
+            home.available,
+            home.today?.claimable == true,
+            let dateKey = home.today?.dateKey,
+            autoShownDay != dateKey,
+            !vm.isScenePresented,
+            disclaimerVM.showFirstLaunchModal == false,
+            coachmark.isActive == false,
+            lfaStore.omegatsuResult == nil
+        else { return }
+
+        autoShownDay = dateKey
+        vm.requestPresentation(source: "auto")
+    }
+}
+
+// MARK: - Sahne
+
+/// Tam-ekran "Günün Ödülü" — RDL; tüm takvim TAM görünür (loot box yok).
+/// 120Hz: repeatForever sıfır; kutlama tek geçişli (~0.8s) koreografi.
+struct DailyReturnSceneView: View {
+    @ObservedObject private var vm = DailyReturnViewModel.shared
+
+    var body: some View {
+        ZStack(alignment: .top) {
+            Color.colorTabBar.ignoresSafeArea()
+
+            StarfieldBackdrop(
+                starCount: 70,
+                height: normalizeHeight(200),
+                accent: .brandGold
+            )
+            .frame(maxHeight: .infinity, alignment: .top)
+
+            VStack(spacing: 0) {
+                header
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: normalizeHeight(16)) {
+                        streakSection
+
+                        if let track = vm.home?.track {
+                            DailyReturnCalendarGrid(
+                                track: track,
+                                justClaimedDay: vm.justClaimedDay
+                            )
+                            .padding(.horizontal, normalizeWidth(20))
+                        }
+
+                        todayFocusCard
+
+                        if let error = vm.errorMessage {
+                            errorCard(error)
+                        }
+
+                        footer
+                    }
+                    .padding(.top, normalizeHeight(8))
+                    .padding(.bottom, normalizeHeight(16))
+                }
+
+                ctaSection
+            }
+        }
+    }
+
+    // MARK: Header
+
+    private var header: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            HStack {
+                Spacer()
+                Button {
+                    vm.dismissScene()
+                } label: {
+                    Image(systemName: "xmark")
+                        .font(.system(size: normalize(15), weight: .bold))
+                        .foregroundStyle(.white.opacity(0.7))
+                        .frame(width: normalize(36), height: normalize(36))
+                        .background(Circle().fill(Color.white.opacity(0.08)))
+                }
+                .buttonStyle(ScaleButtonStyle())
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(8))
+
+            Text("◇  DAILY RETURN  ◇")
+                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .foregroundStyle(Color.brandGold)
+                .tracking(3)
+
+            Text("Today's Return")
+                .font(.dmSans(normalize(22), weight: .bold))
+                .foregroundStyle(.white)
+        }
+    }
+
+    // MARK: Streak (kozmetik seri — ödül matematiğine girmez)
+
+    private var streakSection: some View {
+        HStack(spacing: normalizeWidth(10)) {
+            StreakBadgeView(
+                streak: vm.home?.streak?.current ?? 0,
+                size: normalize(40),
+                showHalo: true
+            )
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("RETURN STREAK — DAY \(vm.home?.streak?.current ?? 0)")
+                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .foregroundStyle(.white)
+                    .tracking(1)
+                    .contentTransition(.numericText())
+
+                Text("BEST \(vm.home?.streak?.longest ?? 0)")
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.brandGold.opacity(0.8))
+                    .tracking(1)
+            }
+            Spacer()
+        }
+        .padding(.horizontal, normalizeWidth(20))
+        .padding(.top, normalizeHeight(6))
+    }
+
+    // MARK: Bugün odak kartı
+
+    @ViewBuilder
+    private var todayFocusCard: some View {
+        if let today = vm.home?.today,
+           let slot = vm.home?.track?.first(where: { $0.day == today.cycleDay }) {
+            VStack(spacing: normalizeHeight(8)) {
+                if let item = slot.items.first {
+                    ItemIcon(itemCode: item.itemCode, imageUrl: nil, size: normalize(44))
+                    if slot.gold > 0 {
+                        Text("+\(slot.gold) GOLD")
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandGold)
+                            .contentTransition(.numericText())
+                    }
+                } else {
+                    Text("+\(slot.gold) GOLD")
+                        .font(.system(size: normalize(24), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandGold)
+                        .contentTransition(.numericText())
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, normalizeHeight(14))
+            .holoFrame(accent: .orange, label: "DAY \(today.cycleDay)")
+            .padding(.horizontal, normalizeWidth(20))
+        }
+    }
+
+    // MARK: CTA
+
+    @ViewBuilder
+    private var ctaSection: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            if let today = vm.home?.today {
+                if today.claimable {
+                    Button {
+                        hapticFeedback()
+                        vm.claim()
+                    } label: {
+                        Group {
+                            if vm.isClaiming {
+                                ProgressView().tint(Color(hex: "020E14"))
+                            } else {
+                                Text("CLAIM DAY \(today.cycleDay)")
+                                    .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                    .tracking(1.5)
+                            }
+                        }
+                        .foregroundStyle(Color(hex: "020E14"))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(15))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(14))
+                                .fill(
+                                    LinearGradient(
+                                        colors: [Color.brandGold, Color.brandAmber],
+                                        startPoint: .leading,
+                                        endPoint: .trailing
+                                    )
+                                )
+                        )
+                    }
+                    .buttonStyle(LFAPressStyle())
+                    .disabled(vm.isClaiming)
+                } else {
+                    claimedState
+                }
+            }
+        }
+        .padding(.horizontal, normalizeWidth(20))
+        .padding(.bottom, normalizeHeight(20))
+        .padding(.top, normalizeHeight(8))
+    }
+
+    private var claimedState: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "checkmark.seal.fill")
+                    .foregroundStyle(Color.brandCyan)
+                Text("Claimed — return tomorrow")
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.85))
+            }
+
+            // Countdown pill — yalnız sahne görünürken tiklar (kozmetik;
+            // claimability her zaman server alanından).
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                Text(vm.countdownText(now: context.date))
+                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandGold)
+                    .tracking(1.5)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(6))
+                    .background(Capsule().fill(Color.white.opacity(0.06)))
+            }
+
+            Button {
+                vm.dismissScene()
+            } label: {
+                Text("CONTINUE")
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(14))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .fill(Color.brandCyan)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+        }
+    }
+
+    // MARK: Hata + Footer
+
+    private func errorCard(_ message: String) -> some View {
+        VStack(spacing: normalizeHeight(8)) {
+            Text(message)
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(Color.brandRed.opacity(0.9))
+                .multilineTextAlignment(.center)
+
+            Button {
+                hapticFeedback()
+                vm.claim()
+            } label: {
+                Text("Try Again")
+                    .font(.inter(normalize(12), weight: .bold))
+                    .foregroundStyle(Color.brandCyan)
+            }
+            .buttonStyle(ScaleButtonStyle())
+        }
+        .padding(.horizontal, normalizeWidth(20))
+    }
+
+    private var footer: some View {
+        VStack(spacing: normalizeHeight(4)) {
+            Text("Return tomorrow. The chain continues.")
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.white.opacity(0.5))
+
+            // Şeffaflık satırı — deterministik tablo, sürpriz yok (guardrail).
+            Text("All 28 rewards are shown up front. No chance, no surprises.")
+                .font(.inter(normalize(10), weight: .regular))
+                .foregroundStyle(.white.opacity(0.35))
+        }
+        .multilineTextAlignment(.center)
+        .padding(.horizontal, normalizeWidth(24))
+        .padding(.top, normalizeHeight(4))
+    }
+}

@@ -397,6 +397,14 @@ struct MainTabView: View {
         .overlay(alignment: .center) {
             PnLCelebrationHost()
         }
+        .overlay(alignment: .center) {
+            // FAZ-2 — Daily Return sahnesi. Kendi VM'ini observe eden leaf;
+            // MainTabView'e store observation EKLENMEZ (tap re-render
+            // invariant'ı). Flag kapalıyken server available:false döner,
+            // host EmptyView kalır (dark-launch). Omegatsu modalı yapısal
+            // olarak ÜSTTE kalır; host ayrıca omegatsuResult==nil gate'ler.
+            DailyReturnSceneHost()
+        }
         // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
         // alttaki TabView içeriği + tab bar + diğer celebration host'lar
         // opacity 0.30'a fade. Modal kendisi BU MODIFIER'IN ALTINDA olduğu

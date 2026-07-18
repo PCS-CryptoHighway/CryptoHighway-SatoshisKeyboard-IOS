@@ -149,6 +149,11 @@ private struct ActivityExtrasNavSection: View {
             //   • Daily Challenge — .orange (DAILY OP)
             //   • Crypto Market   — .cyan   (MARKET OPS, GAMEPLAY ONLY chip)
             //   • LFA             — .purple (FOCUS LOOP, ultimate flow)
+            // FAZ-2 — Daily Return kartı (self-gating: server available:false
+            // iken EmptyView, layout'ta sıfır iz — dark-launch).
+            DailyReturnActivityCard()
+                .padding(.top, normalizeHeight(20))
+
             DailyChallengeActivityCard()
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))
