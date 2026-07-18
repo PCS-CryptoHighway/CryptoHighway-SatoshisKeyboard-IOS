@@ -1,0 +1,118 @@
+//
+//  MantraVault.swift
+//  CryptoHighway
+//
+//  B4 — Mantra milestone sistemi (Ryu Etkisi / The Reader Doktrini).
+//
+//  KURAL (pack guardrail'i): mantralar ASLA satılmaz — yalnız deterministik
+//  milestone'larla KAZANILIR ("kazanılan ve satın alınan aynı dili
+//  paylaşmaz"). Kazanılan mantralar Omegatsu result rotasyonuna ve dojo
+//  session ritüeline katılır.
+//
+//  Milestone'lar (tamamı mevcut oyun sinyallerinden, deterministik):
+//   - Omegatsu tamamlama sayacı (yerel, WS result geldiğinde artar)
+//   - Daily Return longest streak (server-authoritative değer)
+//   - İlk kârlı pozisyon kapanışı
+//
+//  Depolama UserDefaults; observation yok (imperatif okuma — LFA
+//  tap-frequency invariant'ına sıfır temas).
+//
+
+import Foundation
+
+@MainActor
+enum MantraVault {
+    struct EarnableMantra {
+        let id: String
+        let text: String
+        /// Kilit açılınca toast'ta gösterilen kazanım tarifi.
+        let earnedBy: String
+    }
+
+    /// Kanon taban — her zaman havuzda (Omegatsu mantrası ile aynı damar).
+    static let baseMantra = "Stop counting. Just attack. — The Reader"
+
+    static let earnable: [EarnableMantra] = [
+        EarnableMantra(
+            id: "zanshin",
+            text: "The still hand strikes first. — The Reader",
+            earnedBy: "10 Omegatsu chains"
+        ),
+        EarnableMantra(
+            id: "enso",
+            text: "Middle of the cycle. Stay. — The Reader",
+            earnedBy: "25 Omegatsu chains"
+        ),
+        EarnableMantra(
+            id: "ember",
+            text: "Track the pain. Ask again: HOW? — The Reader",
+            earnedBy: "a 7-day return streak"
+        ),
+        EarnableMantra(
+            id: "mushin",
+            text: "Stillness is speed. — The Reader",
+            earnedBy: "your first winning trade"
+        ),
+    ]
+
+    private static let omegatsuCountKey = "mantraOmegatsuCount"
+    private static func unlockKey(_ id: String) -> String { "mantraUnlocked.\(id)" }
+
+    static func isUnlocked(_ id: String) -> Bool {
+        UserDefaults.standard.bool(forKey: unlockKey(id))
+    }
+
+    /// Kazanılmış mantra metinleri (taban hariç).
+    static func earnedTexts() -> [String] {
+        earnable.filter { isUnlocked($0.id) }.map { $0.text }
+    }
+
+    /// Taban + kazanılanlar — rotasyon/ritüel havuzu.
+    static func pool() -> [String] {
+        [baseMantra] + earnedTexts()
+    }
+
+    // MARK: - Milestone kayıtları (yeni açılan mantrayı döner)
+
+    @discardableResult
+    static func registerOmegatsuCompletion() -> EarnableMantra? {
+        let count = UserDefaults.standard.integer(forKey: omegatsuCountKey) + 1
+        UserDefaults.standard.set(count, forKey: omegatsuCountKey)
+        if count >= 25 { return unlock("enso") ?? (count >= 10 ? unlock("zanshin") : nil) }
+        if count >= 10 { return unlock("zanshin") }
+        return nil
+    }
+
+    @discardableResult
+    static func registerFirstWin() -> EarnableMantra? {
+        unlock("mushin")
+    }
+
+    @discardableResult
+    static func refreshStreakUnlock(longest: Int) -> EarnableMantra? {
+        guard longest >= 7 else { return nil }
+        return unlock("ember")
+    }
+
+    /// Kilidi açar; YENİ açıldıysa mantra döner (toast/kutlama için),
+    /// zaten açıksa nil.
+    private static func unlock(_ id: String) -> EarnableMantra? {
+        guard !isUnlocked(id), let mantra = earnable.first(where: { $0.id == id }) else {
+            return nil
+        }
+        UserDefaults.standard.set(true, forKey: unlockKey(id))
+        AnalyticsManager.shared.track("mantra_unlocked", props: ["mantra": id])
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": "Mantra earned",
+                "message": "\(mantra.text) — earned by \(mantra.earnedBy).",
+                "icon": "text.quote",
+                "color": "D9A441",
+            ]
+        )
+        SFXManager.shared.playEnhanced(ActionSound.mantra, haptic: .successPop)
+        return mantra
+    }
+}

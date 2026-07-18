@@ -72,7 +72,7 @@ struct LFAItemEquipSection: View {
         } label: {
             VStack(spacing: normalizeHeight(6)) {
                 if let item {
-                    TierFrameView(tier: item.tierInfo.tier, size: .small) {
+                    TierFrameView(tier: item.tierInfo.tier, size: .small, motif: TierFrameMotif.forItemCode(item.itemCode)) {
                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                     }
 
@@ -151,7 +151,7 @@ struct LFAItemEquipSection: View {
                                 }
                             } label: {
                                 HStack(spacing: normalizeWidth(12)) {
-                                    TierFrameView(tier: item.tierInfo.tier, size: .medium) {
+                                    TierFrameView(tier: item.tierInfo.tier, size: .medium, motif: TierFrameMotif.forItemCode(item.itemCode)) {
                                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                                     }
 

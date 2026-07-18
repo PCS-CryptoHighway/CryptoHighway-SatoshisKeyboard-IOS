@@ -175,6 +175,11 @@ struct LFAPlayView: View {
     /// (faz başlangıcı) → tap-frequency animasyon yasağına girmez.
     @State private var showReaderMantra: Bool = false
 
+    // B8 — Dojo session ritüeli (Bushidō sahipleri; oturum başına bir kez).
+    @State private var showDojoRitual: Bool = false
+    @State private var dojoMantraText: String = ""
+    private static var dojoRitualShownThisSession = false
+
     /// 2026-05-05 — Omegatsu phase progress (3.7s). isOmegatsuTriggered=true
     /// gelince Date() set, isOmegatsuActive=false olunca clear. TimelineView
     /// ile soldan boşalan hairline strip.
@@ -228,6 +233,29 @@ struct LFAPlayView: View {
                 }
             )
             .ignoresSafeArea()
+
+            // B8 — Dojo session ritüeli: Bushidō sahibi oyuncuya seans başında
+            // TEK taiko vuruşu + kazanılmış mantra (2.4s). Hit-test KAPALI,
+            // omegatsu exclusion'a tabi, oturum başına bir kez, repeatForever yok.
+            if showDojoRitual && lfaStore.omegatsuResult == nil {
+                VStack(spacing: normalizeHeight(6)) {
+                    Text("◇  THE DŌJŌ  ◇")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color(hex: "D9A441").opacity(0.9))
+                        .tracking(3)
+                    Text(dojoMantraText)
+                        .font(.system(size: normalize(15), weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color(hex: "E8E0CD"))
+                        .tracking(1)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, normalizeWidth(28))
+                }
+                .allowsHitTesting(false)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .offset(y: -normalizeHeight(150))
+                .transition(.opacity.combined(with: .scale(scale: 1.08)))
+                .zIndex(49)
+            }
 
             // The Reader mantra — boss fazı koçluğu. Hit-test KAPALI (tap zone'u
             // asla yutmaz); omegatsuResult açıkken gizli (overlay exclusion kuralı).
@@ -313,6 +341,33 @@ struct LFAPlayView: View {
         .onAppear {
             haptic.prepare()
             heavyHaptic.prepare()
+
+            // B8 — Dojo ritüeli: seans başında TEK taiko vuruşu + mantra
+            // ("davul günde bir kez vurulur"). Veri yüklensin diye 1.2s
+            // gecikmeli tek deneme; Bushidō sahibi değilse sessiz no-op.
+            if !Self.dojoRitualShownThisSession {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    guard !Self.dojoRitualShownThisSession,
+                          lfaStore.omegatsuResult == nil,
+                          !CelebrationExclusion.coachmarkActive
+                    else { return }
+                    let ownsBushido = (lfaVM.equippedItems.map(\.itemCode)
+                        + lfaVM.availableItems.map(\.itemCode))
+                        .contains { $0.hasPrefix("BUSHIDO_") }
+                    guard ownsBushido else { return }
+                    Self.dojoRitualShownThisSession = true
+                    dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
+                    SFXManager.shared.playEnhanced(ActionSound.bushidoTaiko, haptic: .medium)
+                    withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
+                        showDojoRitual = true
+                    }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+                        withAnimation(.easeOut(duration: 0.5)) {
+                            showDojoRitual = false
+                        }
+                    }
+                }
+            }
             // resetGame() KALDIRILDI — LFA 7/24 aktif, combo sunucuda kalıcı.
             // Sayfa açıldığında combo sıfırlanmamalı.
 

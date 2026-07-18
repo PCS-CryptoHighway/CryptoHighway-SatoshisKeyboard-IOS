@@ -181,7 +181,7 @@ struct CryptoEquipmentView: View {
         } label: {
             VStack(spacing: normalizeHeight(6)) {
                 if let item {
-                    TierFrameView(tier: item.tierInfo.tier, size: .small) {
+                    TierFrameView(tier: item.tierInfo.tier, size: .small, motif: TierFrameMotif.forItemCode(item.itemCode)) {
                         ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
                     }
 

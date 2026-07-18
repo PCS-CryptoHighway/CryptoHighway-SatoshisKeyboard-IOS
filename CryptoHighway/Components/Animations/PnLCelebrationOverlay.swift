@@ -107,6 +107,8 @@ struct PnLCelebrationHost: View {
     @MainActor
     private func maybeShowFounderNudge(for p: PnLClosePayload) {
         guard p.pnlUsd > 0 else { return }
+        // B4 — ilk kârlı kapanış mantra milestone'u ("Stillness is speed.").
+        MantraVault.registerFirstWin()
         NotificationCenter.default.post(name: .founderFirstWinCandidate, object: nil)
     }
 }

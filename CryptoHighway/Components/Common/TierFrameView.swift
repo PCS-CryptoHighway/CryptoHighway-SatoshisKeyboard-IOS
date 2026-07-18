@@ -10,18 +10,33 @@ import SwiftUI
 
 // MARK: - TierFrameView
 
+/// B5 — kimlik hattı çerçeve motifi (Ryu Etkisi). Statik, one-shot; 120Hz
+/// bütçesine sıfır etki. Bushidō = ensō fırça halkası + kırmızı mühür.
+enum TierFrameMotif {
+    case bushido
+
+    /// Item kodundan motif çözümü (BUSHIDO_ prefix'i → ensō).
+    static func forItemCode(_ code: String?) -> TierFrameMotif? {
+        guard let code, code.hasPrefix("BUSHIDO_") else { return nil }
+        return .bushido
+    }
+}
+
 struct TierFrameView<Content: View>: View {
     let tier: ItemTier
     let size: TierFrameSize
+    let motif: TierFrameMotif?
     let content: () -> Content
 
     init(
         tier: ItemTier,
         size: TierFrameSize = .medium,
+        motif: TierFrameMotif? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.tier = tier
         self.size = size
+        self.motif = motif
         self.content = content
     }
 
@@ -59,6 +74,27 @@ struct TierFrameView<Content: View>: View {
                 if size != .small {
                     crownIcon
                 }
+            }
+
+            // B5 — kimlik hattı motifi (statik; tier kanon dilinin ÜSTÜNE
+            // hattın imzası). Bushidō: kapanmamış ensō fırça halkası
+            // (üst-sağ boşluk = "yarının antrenmanı oradan girer") +
+            // The Reader'ın kırmızı mührü.
+            if motif == .bushido {
+                Circle()
+                    .trim(from: 0.06, to: 0.96)
+                    .stroke(
+                        Color(hex: "E8E0CD").opacity(0.55),
+                        style: StrokeStyle(lineWidth: max(1.5, size.dim * 0.035), lineCap: .round)
+                    )
+                    .rotationEffect(.degrees(-60))
+                    .frame(width: size.dim * 0.92, height: size.dim * 0.92)
+                    .allowsHitTesting(false)
+                Circle()
+                    .fill(Color(hex: "A32C2C"))
+                    .frame(width: max(3, size.dim * 0.09), height: max(3, size.dim * 0.09))
+                    .offset(x: size.dim * 0.36, y: size.dim * 0.36)
+                    .allowsHitTesting(false)
             }
         }
         .frame(width: totalWidth, height: totalHeight)

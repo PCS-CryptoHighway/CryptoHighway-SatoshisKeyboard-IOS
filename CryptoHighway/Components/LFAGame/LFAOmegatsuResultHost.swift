@@ -178,6 +178,10 @@ struct LFAOmegatsuResultHost: View {
             // Chain Complete pop-up İÇİNDE Try Again katmanı render eder.
             advanceTryAgainState()
 
+            // B4 Mantra sistemi — Omegatsu tamamlama milestone sayacı
+            // (10/25'te yeni mantra AÇILIR; asla satılmaz, yalnız kazanılır).
+            MantraVault.registerOmegatsuCompletion()
+
             // Plan §42 — Tier-Normal/Basic veya drop-yok için ek SFX katmanı.
             // Rare drop'larda tier celebration zaten cinema-grade, Try Again
             // ek burst yok (overkill önle). Normal/Basic'te yumuşak iki
@@ -813,7 +817,10 @@ struct LFAOmegatsuResultHost: View {
         let indexKey = "lfaTryAgainMessageIndex"
         let nextIndex = UserDefaults.standard.integer(forKey: indexKey) + 1
         UserDefaults.standard.set(nextIndex, forKey: indexKey)
-        tryAgainMessage = Self.tryAgainMessages[nextIndex % Self.tryAgainMessages.count]
+        // B4 — kazanılmış mantralar rotasyona katılır (havuz büyüdükçe
+        // kimlik derinleşir; kazanılan ve satın alınan aynı dili paylaşmaz).
+        let pool = Self.tryAgainMessages + MantraVault.earnedTexts()
+        tryAgainMessage = pool[nextIndex % pool.count]
     }
 
     /// Chain count single source of truth. Önce WS payload'tan

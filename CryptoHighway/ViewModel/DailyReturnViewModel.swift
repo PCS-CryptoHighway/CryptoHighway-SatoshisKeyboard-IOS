@@ -68,6 +68,10 @@ final class DailyReturnViewModel: ObservableObject {
                 if let serverNow = Self.iso.date(from: response.data.serverNow) {
                     self.serverOffset = serverNow.timeIntervalSinceNow
                 }
+                // B4 — 7 günlük seri mantra milestone'u (server-authoritative longest).
+                if let longest = response.data.streak?.longest {
+                    MantraVault.refreshStreakUnlock(longest: longest)
+                }
             }
             .store(in: &cancellables)
     }

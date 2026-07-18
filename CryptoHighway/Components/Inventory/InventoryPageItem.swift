@@ -17,7 +17,7 @@ struct InventoryPageItem: View {
     var itemCode: String? = nil
     var body: some View {
         HStack {
-            TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small) {
+            TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small, motif: TierFrameMotif.forItemCode(itemCode)) {
                 // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
                 // yoksa imageName (imageUrl) fallback; boşsa cube.
                 ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName)
