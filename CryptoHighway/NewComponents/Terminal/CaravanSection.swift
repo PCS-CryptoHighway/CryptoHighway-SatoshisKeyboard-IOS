@@ -111,7 +111,7 @@ struct CaravanSection: View {
                                     .foregroundStyle(Color(hex: "FACC15"))
                                     .tracking(1.2)
 
-                                Text(founderContentsLine(pack))
+                                Text(FounderOfferViewModel.contentsLine(pack))
                                     .font(.inter(normalize(11), weight: .medium))
                                     .foregroundStyle(.colorTextMutedDark2)
                                     .lineLimit(2)
@@ -120,7 +120,7 @@ struct CaravanSection: View {
                                     HStack(spacing: normalizeWidth(4)) {
                                         Image(systemName: "hourglass")
                                             .font(.system(size: normalize(9), weight: .bold))
-                                        Text(founderCountdownText(remaining))
+                                        Text("\(FounderOfferViewModel.countdownText(remaining)) LEFT")
                                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                             .tracking(0.8)
                                     }
@@ -197,33 +197,8 @@ struct CaravanSection: View {
         }
     }
 
-    /// "5,000 Gold + Fire Master + 5× Boost Scroll" içerik satırı.
-    private func founderContentsLine(_ pack: FounderPackDTO) -> String {
-        var parts: [String] = []
-        if pack.gold > 0 {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            let goldText = formatter.string(from: NSNumber(value: pack.gold)) ?? "\(pack.gold)"
-            parts.append("\(goldText) Gold")
-        }
-        for item in pack.items {
-            let pretty = item.itemCode
-                .split(separator: "_")
-                .map { $0.capitalized }
-                .joined(separator: " ")
-            parts.append(item.quantity > 1 ? "\(item.quantity)× \(pretty)" : pretty)
-        }
-        return parts.joined(separator: " + ")
-    }
-
-    /// Kalan pencere: 71:59:59 formatı (saat toplam — gün çevirmeden, aciliyet okunur).
-    private func founderCountdownText(_ remaining: TimeInterval) -> String {
-        let total = max(0, Int(remaining))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let seconds = total % 60
-        return String(format: "%02d:%02d:%02d LEFT", hours, minutes, seconds)
-    }
+    // İçerik satırı + geri sayım helper'ları FounderOfferViewModel'e taşındı
+    // (Caravan rail + Founder Peak Card ortak kullanır).
 
     private var comingSoonPlaceholder: some View {
         VStack(spacing: normalizeHeight(12)) {

@@ -159,6 +159,9 @@ final class LFAViewModel: ObservableObject {
             } receiveValue: { [weak self] _ in
                 // Tier'a göre yükselen seremoni (eskiden sessizdi — yeni ekleme).
                 SFXManager.shared.playEquip(tier: tier ?? .standard)
+                // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
+                // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
+                SFXManager.shared.setProgressionTier(tier ?? .standard)
                 self?.refreshAfterEquipChange()
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 onSuccess?()
@@ -407,6 +410,9 @@ final class LFAViewModel: ObservableObject {
                 // Değer anı geri bildirimi — buy/sell/purchase ile aynı standart;
                 // equip başarısı sessiz kalmasın (fail path zaten toast atıyor).
                 SFXManager.shared.playEquip(tier: tier ?? .standard)
+                // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
+                // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
+                SFXManager.shared.setProgressionTier(tier ?? .standard)
                 HapticManager.fire(.success)
                 self?.fetchCryptoEquippedItems()
                 self?.fetchCryptoAvailableItems()

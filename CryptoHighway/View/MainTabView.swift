@@ -397,13 +397,25 @@ struct MainTabView: View {
         .overlay(alignment: .center) {
             PnLCelebrationHost()
         }
+        .overlay(alignment: .bottom) {
+            // MONEY IN peak-end — ilk kârlı kapanışta alttan kayan Founder
+            // kartı. Leaf host; MainTabView'e observation EKLENMEZ.
+            FounderPeakCardHost()
+        }
         .overlay(alignment: .center) {
             // FAZ-2 — Daily Return sahnesi. Kendi VM'ini observe eden leaf;
             // MainTabView'e store observation EKLENMEZ (tap re-render
             // invariant'ı). Flag kapalıyken server available:false döner,
             // host EmptyView kalır (dark-launch). Omegatsu modalı yapısal
-            // olarak ÜSTTE kalır; host ayrıca omegatsuResult==nil gate'ler.
+            // olarak ÜSTTE kalır; host ayrıca CelebrationExclusion gate'ler.
             DailyReturnSceneHost()
+        }
+        .overlay(alignment: .center) {
+            // MONEY IN — Welcome Carousel (yalnız YENİ kullanıcı; pending
+            // bayrağı pre-auth Onboarding bitişinde yazılır). Disclaimer ve
+            // coachmark katmanları yapısal olarak ÜSTTE kalır; host ayrıca
+            // imperatif gate'ler.
+            WelcomeCarouselHost()
         }
         // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
         // alttaki TabView içeriği + tab bar + diğer celebration host'lar

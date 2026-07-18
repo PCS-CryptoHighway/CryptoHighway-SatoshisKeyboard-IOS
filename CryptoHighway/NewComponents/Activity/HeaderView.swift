@@ -176,14 +176,54 @@ struct HeaderGoldCoin: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
+    /// low_gold_chip_view eventi süreç başına bir kez (spam yok).
+    private static var lowChipViewTracked = false
+
+    /// MONEY IN — düşük-Gold çapası: forge maliyet formülü goldCost=targetLevel
+    /// (ilk yükseltmeler ~10) → eşik <10. goldItem nil iken ("-") chip YOK.
+    private var isLowGold: Bool {
+        guard let gold = userVM.goldItem else { return false }
+        return gold.availableQuantity < 10
+    }
+
     var body: some View {
         HeaderCoin(
             label: "GOLD",
             value: userVM.goldItem.map { formatToShortNumber($0.availableQuantity) } ?? "-",
             valueColor: .colorPrimary2
         )
+        // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
+        .overlay(alignment: .bottom) {
+            if isLowGold {
+                Text("GET GOLD")
+                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .tracking(0.5)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .padding(.horizontal, normalizeWidth(6))
+                    .padding(.vertical, normalizeHeight(2))
+                    .background(
+                        Capsule().fill(
+                            LinearGradient(
+                                colors: [Color.brandGold, Color.brandAmber],
+                                startPoint: .leading,
+                                endPoint: .trailing
+                            )
+                        )
+                    )
+                    .fixedSize()
+                    .offset(y: normalizeHeight(9))
+                    .onAppear {
+                        guard !Self.lowChipViewTracked else { return }
+                        Self.lowChipViewTracked = true
+                        AnalyticsManager.shared.track("low_gold_chip_view")
+                    }
+            }
+        }
         .onTapGesture {
             hapticFeedback()
+            if isLowGold {
+                AnalyticsManager.shared.track("low_gold_chip_tap")
+            }
             router.pushPurchase(tab: .gold)
         }
         .onAppear {

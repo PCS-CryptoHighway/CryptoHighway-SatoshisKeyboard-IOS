@@ -25,6 +25,13 @@ final class FounderOfferViewModel: ObservableObject {
     @Published private(set) var storeProduct: Product?
     @Published var isPurchasing = false
     @Published var errorMessage: String?
+    /// Satın alma başarı sinyali — Founder Peak Card sahne-içi success'i
+    /// bundan çizer (buy→fetch available:false kartın içeriğini boşaltamaz).
+    @Published private(set) var justPurchased = false
+
+    func acknowledgePurchaseCelebration() {
+        justPurchased = false
+    }
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative,
     /// cihaz saati kaydırılarak hile yapılamaz.
@@ -93,6 +100,36 @@ final class FounderOfferViewModel: ObservableObject {
         return ""
     }
 
+    // MARK: - Paylaşılan sunum helper'ları (Caravan rail + Peak Card)
+
+    /// "5,000 Gold + Fire Master + 5× Boost Scroll" içerik satırı.
+    static func contentsLine(_ pack: FounderPackDTO) -> String {
+        var parts: [String] = []
+        if pack.gold > 0 {
+            let formatter = NumberFormatter()
+            formatter.numberStyle = .decimal
+            let goldText = formatter.string(from: NSNumber(value: pack.gold)) ?? "\(pack.gold)"
+            parts.append("\(goldText) Gold")
+        }
+        for item in pack.items {
+            let pretty = item.itemCode
+                .split(separator: "_")
+                .map { $0.capitalized }
+                .joined(separator: " ")
+            parts.append(item.quantity > 1 ? "\(item.quantity)× \(pretty)" : pretty)
+        }
+        return parts.joined(separator: " + ")
+    }
+
+    /// Kalan pencere: 71:59:59 formatı (saat toplam — aciliyet okunur).
+    static func countdownText(_ remaining: TimeInterval) -> String {
+        let total = max(0, Int(remaining))
+        let hours = total / 3600
+        let minutes = (total % 3600) / 60
+        let seconds = total % 60
+        return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+    }
+
     /// Apple purchase → backend PACK doğrulaması → finish → cüzdan tazele.
     func buy(onSuccess: (() -> Void)? = nil) {
         guard let pack = offer?.pack, !isPurchasing else { return }
@@ -119,19 +156,24 @@ final class FounderOfferViewModel: ObservableObject {
                         "founder_offer_purchase_success",
                         props: ["pack": pack.key]
                     )
+                    justPurchased = true
                     SFXManager.shared.playEnhanced(ActionSound.win, haptic: .heavy)
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                    NotificationCenter.default.post(
-                        name: .showInAppToast,
-                        object: nil,
-                        userInfo: [
-                            "title": "Genesis Founder",
-                            "message": "Pack unlocked — welcome to the first wave.",
-                            "icon": "crown.fill",
-                            "color": "FACC15",
-                        ]
-                    )
-                    // available:false döner → kart kendiliğinden kapanır.
+                    // Peak Card açıkken kart kendi success sahnesini gösterir —
+                    // toast tekrarı/çakışması olmaz (Caravan rail yolunda toast kalır).
+                    if !CelebrationExclusion.founderPeakActive {
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: [
+                                "title": "Genesis Founder",
+                                "message": "Pack unlocked — welcome to the first wave.",
+                                "icon": "crown.fill",
+                                "color": "FACC15",
+                            ]
+                        )
+                    }
+                    // available:false döner → rail kendiliğinden kapanır.
                     fetch()
                     onSuccess?()
                 }

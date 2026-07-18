@@ -392,6 +392,14 @@ final class TutorialCoordinator: ObservableObject {
         let target = screen
         Task { @MainActor [weak self] in
             try? await Task.sleep(nanoseconds: 450_000_000)
+            // MONEY IN öncelik zinciri: Welcome Carousel bekliyor/görünüyorsa
+            // tutorial ONDAN SONRA başlar (bayrak yalnız yeni-kullanıcı
+            // akışında true olur; mevcut kullanıcılarda döngüye hiç girilmez).
+            var waitBudget = 180
+            while CelebrationExclusion.welcomeCarouselBlocking, waitBudget > 0 {
+                waitBudget -= 1
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
             guard let self, self.activeScreen == nil, !self.isDone(target) else { return }
             self.stepIndex = 0
             self.activeScreen = target

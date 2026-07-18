@@ -99,7 +99,10 @@ final class SFXManager {
         private var index = 0
         private let lock = NSLock()
 
+        private let baseVolume: Float
+
         init?(url: URL, voices: Int, volume: Float = 1.0) {
+            baseVolume = volume
             var built: [AVAudioPlayer] = []
             for _ in 0..<voices {
                 guard let p = try? AVAudioPlayer(contentsOf: url) else { break }
@@ -111,11 +114,13 @@ final class SFXManager {
             players = built
         }
 
-        func play() {
+        /// scale: endgame ses evrimi çarpanı (1.0 = taban miks).
+        func play(scale: Float = 1.0) {
             lock.lock()
             let p = players[index]
             index = (index + 1) % players.count
             lock.unlock()
+            p.volume = min(1.0, baseVolume * scale)
             p.currentTime = 0
             p.play()
         }
@@ -143,6 +148,33 @@ final class SFXManager {
         installSessionObservers()
     }
 
+    /// AUTHENTIC MİKS TABLOSU — ses ailesine göre yükseklik katmanları:
+    ///   fısıltı (UI dokusu) 0.28 · alçak (gezinme) 0.38 · orta (aksiyon) 0.55
+    ///   yüksek (ödül/duygu) 0.72 · zirve (nadir seremoni) 0.88
+    /// LFA atakları: çok voice + kısık (saniyede ~10 üst üste binme).
+    private static func mixProfile(for sound: ActionSound) -> (voices: Int, volume: Float) {
+        switch sound {
+        // Fısıltı — sürekli duyulan UI dokusu asla yormaz.
+        case .step, .tab:
+            return (3, 0.28)
+        // Alçak — seçim/gezinme geri bildirimi.
+        case .select, .action, .unequip:
+            return (3, 0.38)
+        // Atak katmanı — kısık ama kalabalık (throttle + 5 voice).
+        case .lfaHit, .lfaDash:
+            return (5, 0.35)
+        // Orta — oyun aksiyonları.
+        case .buy, .sell, .tradeOpen, .harvest, .attack, .login, .error:
+            return (3, 0.55)
+        // Yüksek — ödül/duygu anları.
+        case .win, .loss, .equip, .mantra:
+            return (3, 0.72)
+        // Zirve — nadir seremoniler (tier kuşanma kaskadının tepesi).
+        case .equipParagon, .equipAncient, .equipPrimal:
+            return (2, 0.88)
+        }
+    }
+
     private func buildPools() {
         DispatchQueue.global(qos: .utility).async { [weak self] in
             guard let self else { return }
@@ -159,18 +191,14 @@ final class SFXManager {
                 }
             }
             // Bundle'daki authentic aksiyon sesleri (SOUNDS OF THE READER).
-            // Kütüphane kayıtları sistem seslerinden gür — 0.55 mix seviyesi.
+            // AUTHENTIC MİKS HİYERARŞİSİ (2026-07-19 — kullanıcı direktifi:
+            // "her tuşun sesi aynı seviyede olmasın"): UI tıkları fısıltı,
+            // aksiyonlar orta, ödüller yüksek, nadir seremoniler zirve.
             var actions: [ActionSound: PlayerPool] = [:]
             for sound in ActionSound.allCases {
-                // LFA atakları saniyede ~10 kez üst üste binebilir: daha çok
-                // voice + daha kısık mix; diğer aksiyonlar 3 voice / 0.55.
-                let isAttack = (sound == .lfaHit || sound == .lfaDash)
+                let mix = Self.mixProfile(for: sound)
                 guard let url = Bundle.main.url(forResource: sound.rawValue, withExtension: "caf"),
-                      let pool = PlayerPool(
-                          url: url,
-                          voices: isAttack ? 5 : 3,
-                          volume: isAttack ? 0.35 : 0.55
-                      )
+                      let pool = PlayerPool(url: url, voices: mix.voices, volume: mix.volume)
                 else { continue }
                 actions[sound] = pool
             }
@@ -243,6 +271,36 @@ final class SFXManager {
         haptic(event)
     }
 
+    // MARK: - Endgame ses evrimi (2026-07-19 — kullanıcı direktifi)
+    //
+    // Oyuncunun ulaştığı en yüksek item tier'ı yükseldikçe ÖDÜL/SEREMONİ
+    // ailesi derinleşir (UI dokusu sabit kalır — miks hiyerarşisi bozulmaz).
+    // Değer imperatif set edilir (equip/inventory yolları), observation yok.
+
+    private(set) var progressionScale: Float = 1.0
+    private var progressionRank = 0
+
+    /// Endgame yakınlığını bildir — MONOTON (oturum içinde yalnız yükselir;
+    /// düşük tier'lı bir item kuşanmak evrimi geriletmez).
+    func setProgressionTier(_ tier: ItemTier) {
+        let (rank, scale): (Int, Float) = {
+            switch tier {
+            case .standard:      return (0, 1.0)
+            case .paragon:       return (1, 1.06)
+            case .ancient:       return (2, 1.14)
+            case .primalAncient: return (3, 1.22)
+            }
+        }()
+        guard rank > progressionRank || progressionRank == 0 else { return }
+        progressionRank = max(progressionRank, rank)
+        if rank >= progressionRank { progressionScale = scale }
+    }
+
+    /// Evrim yalnız ödül/duygu/seremoni ailesine uygulanır.
+    private static let progressionScaledSounds: Set<ActionSound> = [
+        .win, .loss, .equip, .mantra, .equipParagon, .equipAncient, .equipPrimal,
+    ]
+
     /// Authentic aksiyon sesi — dosya bundle'da yoksa sessizce atlar
     /// (feedback yine haptic'ten gelir; kritik yol asla bloklanmaz).
     func playEnhanced(_ sound: ActionSound) {
@@ -250,7 +308,8 @@ final class SFXManager {
         poolLock.lock()
         let pool = actionPools[sound]
         poolLock.unlock()
-        pool?.play()
+        let scale = Self.progressionScaledSounds.contains(sound) ? progressionScale : 1.0
+        pool?.play(scale: scale)
     }
 
     func playEnhanced(_ sound: ActionSound, haptic event: HapticEvent) {

@@ -32,8 +32,26 @@ final class AmbienceManager {
     static let shared = AmbienceManager()
 
     private static let enabledKey = "ambienceEnabled"
-    private static let targetVolume: Float = 0.22
     private static let crossfade: TimeInterval = 1.2
+
+    /// AUTHENTIC parça-başına seviyeler (2026-07-19 — "her yer aynı yükseklikte
+    /// olmasın"): banka uzak vızıltı, LFA enerjik nabız, Pro gergin ama alçak
+    /// drone, menü en sakin yatak.
+    private static func baseVolume(for track: AmbienceTrack) -> Float {
+        switch track {
+        case .terminal: return 0.18
+        case .lfa:      return 0.26
+        case .pro:      return 0.20
+        case .menu:     return 0.15
+        }
+    }
+
+    /// Endgame ses evrimi: max tier yükseldikçe ambiyans hafifçe derinleşir
+    /// (SFXManager.progressionScale'in yarısı kadar — yatak asla bağırmaz).
+    private static func targetVolume(for track: AmbienceTrack) -> Float {
+        let evolution = 1.0 + (SFXManager.shared.progressionScale - 1.0) * 0.5
+        return min(0.32, baseVolume(for: track) * evolution)
+    }
 
     var ambienceEnabled: Bool {
         UserDefaults.standard.object(forKey: Self.enabledKey) as? Bool ?? true
@@ -87,7 +105,7 @@ final class AmbienceManager {
         incoming.volume = 0
         incoming.prepareToPlay()
         incoming.play()
-        incoming.setVolume(Self.targetVolume, fadeDuration: Self.crossfade)
+        incoming.setVolume(Self.targetVolume(for: track), fadeDuration: Self.crossfade)
 
         activePlayer = incoming
         activeTrack = track
@@ -99,7 +117,11 @@ final class AmbienceManager {
         player.setVolume(volume, fadeDuration: 0.25)
         DispatchQueue.main.asyncAfter(deadline: .now() + seconds) { [weak self] in
             guard self?.ambienceEnabled == true else { return }
-            player.setVolume(Self.targetVolume, fadeDuration: 0.6)
+            let restoreTrack = self?.activeTrack
+            player.setVolume(
+                restoreTrack.map { Self.targetVolume(for: $0) } ?? 0.2,
+                fadeDuration: 0.6
+            )
         }
     }
 

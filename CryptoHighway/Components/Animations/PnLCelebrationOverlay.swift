@@ -52,10 +52,9 @@ struct PnLCelebrationHost: View {
     /// Modal dismiss'inden sonra (omegatsuResult nil) onChange'de present.
     /// Maximinimalist: tek seferde tek sinyal.
     @State private var pendingPayload: PnLClosePayload? = nil
-    /// FAZ-1 — ilk kârlı kapanışta Genesis Founder dürtmesi (tek sefer).
-    /// Yalnız teklif server'da GERÇEKTEN açıksa gösterilir; kapalıysa flag
-    /// yakılmaz, sonraki kârlı kapanışta tekrar denenir.
-    @AppStorage("founderFirstWinNudgeShown") private var founderNudgeShown = false
+    // FAZ-1 ilk-kâr founder dürtmesi Peak Card'a taşındı — bu host yalnız
+    // ADAY sinyalini yayınlar (.founderFirstWinCandidate); bayrak sahipliği
+    // ve tüm gate'ler FounderPeakCardHost'ta.
 
     var body: some View {
         ZStack {
@@ -102,28 +101,19 @@ struct PnLCelebrationHost: View {
         }
     }
 
-    /// Kutlama söndükten sonra: ilk kârlı kapanış + teklif açıksa founder
-    /// dürtmesi (mevcut toast sistemi — yeni overlay altyapısı yok, RDL
-    /// §overlay-exclusion riski sıfır).
+    /// Kutlama söndükten sonra: kârlı kapanış = Founder Peak Card ADAYI.
+    /// Sunum kararının tamamı (bayrak, teklif uygunluğu, çakışma gate'leri)
+    /// FounderPeakCardHost'ta — burada yalnız sinyal.
     @MainActor
     private func maybeShowFounderNudge(for p: PnLClosePayload) {
-        guard !founderNudgeShown, p.pnlUsd > 0 else { return }
-        let founderVM = FounderOfferViewModel.shared
-        founderVM.fetchIfStale()
-        guard let offer = founderVM.offer, offer.available else { return }
-        founderNudgeShown = true
-        AnalyticsManager.shared.track("founder_first_win_nudge")
-        NotificationCenter.default.post(
-            name: .showInAppToast,
-            object: nil,
-            userInfo: [
-                "title": "First Win — Founder Window Open",
-                "message": "Genesis Founder Pack is live for a limited time. Check the Caravan.",
-                "icon": "crown.fill",
-                "color": "FACC15",
-            ]
-        )
+        guard p.pnlUsd > 0 else { return }
+        NotificationCenter.default.post(name: .founderFirstWinCandidate, object: nil)
     }
+}
+
+extension Notification.Name {
+    /// Kârlı pozisyon kapanışı — peak-end hunisinin tetik sinyali.
+    static let founderFirstWinCandidate = Notification.Name("founderFirstWinCandidate")
 }
 
 // MARK: - Overlay

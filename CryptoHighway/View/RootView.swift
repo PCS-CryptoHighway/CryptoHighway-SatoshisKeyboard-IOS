@@ -19,6 +19,10 @@ struct RootView: View {
                 } else {
                     Onboarding(onFinished: {
                         hasSeenOnboarding = true
+                        // MONEY IN peak-end — post-auth Welcome Carousel'i yalnız
+                        // YENİ kullanıcı akışında kurulur (mevcut kullanıcılar bu
+                        // yoldan hiç geçmez → carousel yapısal olarak görünmez).
+                        UserDefaults.standard.set(true, forKey: "welcomeCarouselPending")
                     })
                 }
             }

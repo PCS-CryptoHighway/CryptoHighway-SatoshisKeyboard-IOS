@@ -23,7 +23,14 @@ enum CelebrationExclusion {
     static var omegatsuActive = false
     /// TutorialCoordinator.activeScreen != nil aynası (spotlight aktif).
     static var coachmarkActive = false
+    /// Welcome Carousel bekliyor/görünüyor — SUNUMDAN ÖNCE set edilir ki
+    /// coachmark/daily-return yarışı deterministik kapansın (MONEY IN hunisi).
+    static var welcomeCarouselBlocking = false
+    /// Founder Peak Card görünür (ilk-kâr zirve kartı).
+    static var founderPeakActive = false
 
-    /// Auto-present için ortam sakin mi?
-    static var quietForAutoPresent: Bool { !omegatsuActive && !coachmarkActive }
+    /// Auto-present için ortam sakin mi? (dört sahnenin de negatifi)
+    static var quietForAutoPresent: Bool {
+        !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking && !founderPeakActive
+    }
 }
