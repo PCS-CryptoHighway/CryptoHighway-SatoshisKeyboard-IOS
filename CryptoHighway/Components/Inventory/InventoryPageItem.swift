@@ -20,7 +20,7 @@ struct InventoryPageItem: View {
             TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small, motif: TierFrameMotif.forItemCode(itemCode)) {
                 // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
                 // yoksa imageName (imageUrl) fallback; boşsa cube.
-                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName)
+                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName, tier: tierInfo?.tier)
             }
 
             VStack(alignment: .leading) {

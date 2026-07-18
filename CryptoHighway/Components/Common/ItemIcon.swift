@@ -13,6 +13,7 @@
 //
 
 import SwiftUI
+import UIKit
 import Kingfisher
 
 struct ItemIcon: View {
@@ -22,15 +23,36 @@ struct ItemIcon: View {
     var size: CGFloat? = nil
     // SwiftUI.ContentMode olarak nitele — Kingfisher de ContentMode tanımlar (ambiguous).
     var contentMode: SwiftUI.ContentMode = .fit
+    /// B6 forge merdiveni — tier verilirse ve kimlik hattı varyantı mevcutsa
+    /// ikon tier'la birlikte evrilir (Standard sade → Primal altın nirvana).
+    /// Zirve görseli satın alınmaz, yalnız forge ile kazanılır.
+    var tier: ItemTier? = nil
 
     var body: some View {
         content
             .frame(width: size, height: size)
     }
 
+    /// Tier varyantı: yalnız BUSHIDO_ hattında ve asset gerçekten bundle'da
+    /// varsa (UIImage kontrolü) — yoksa base ikona düşer (kırılmaz).
+    private var resolvedAsset: String? {
+        guard let base = Self.localAsset(for: itemCode) else { return nil }
+        guard let tier, itemCode?.hasPrefix("BUSHIDO_") == true else { return base }
+        let suffix: String?
+        switch tier {
+        case .standard:      suffix = nil
+        case .paragon:       suffix = "paragon"
+        case .ancient:       suffix = "ancient"
+        case .primalAncient: suffix = "primal"
+        }
+        guard let suffix else { return base }
+        let candidate = "\(base)-\(suffix)"
+        return UIImage(named: candidate) != nil ? candidate : base
+    }
+
     @ViewBuilder
     private var content: some View {
-        if let asset = Self.localAsset(for: itemCode) {
+        if let asset = resolvedAsset {
             // Bilinen item → elle yazılmış pixel-art SVG.
             Image(asset)
                 .resizable()

@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" shape-rendering="crispEdges">
+  <rect width="96" height="96" fill="#17140F"/>
+  <!-- blade: ivory face + steel edge -->
+  <g fill="#E8E0CD">
+    <rect x="44" y="8" width="4" height="4"/>
+    <rect x="44" y="12" width="4" height="48"/>
+  </g>
+  <rect x="48" y="12" width="4" height="48" fill="#8A8F98"/>
+  <!-- zanshin echoes: awareness lingering behind the strike -->
+  <g fill="#4A4E55">
+    <rect x="32" y="16" width="4" height="4"/>
+    <rect x="36" y="28" width="4" height="4"/>
+    <rect x="32" y="44" width="4" height="4"/>
+    <rect x="56" y="20" width="4" height="4"/>
+    <rect x="56" y="40" width="4" height="4"/>
+  </g>
+  <!-- tsuba -->
+  <rect x="36" y="60" width="24" height="4" fill="#D9A441"/>
+  <!-- tsuka: blood-red wrap with gold menuki -->
+  <rect x="44" y="64" width="8" height="20" fill="#A32C2C"/>
+  <rect x="44" y="68" width="4" height="4" fill="#D9A441"/>
+  <rect x="48" y="76" width="4" height="4" fill="#D9A441"/>
+  <!-- kashira -->
+  <rect x="44" y="84" width="8" height="4" fill="#D9A441"/>
+<g fill="#8A8F98"><rect x="4" y="4" width="8" height="4"/><rect x="4" y="4" width="4" height="8"/><rect x="84" y="4" width="8" height="4"/><rect x="88" y="4" width="4" height="8"/><rect x="4" y="88" width="8" height="4"/><rect x="4" y="84" width="4" height="8"/><rect x="84" y="88" width="8" height="4"/><rect x="88" y="84" width="4" height="8"/></g></svg>

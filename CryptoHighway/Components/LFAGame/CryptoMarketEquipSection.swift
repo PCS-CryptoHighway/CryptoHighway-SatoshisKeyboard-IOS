@@ -73,7 +73,7 @@ struct CryptoMarketEquipSection: View {
             VStack(spacing: normalizeHeight(6)) {
                 if let item {
                     TierFrameView(tier: item.tierInfo.tier, size: .small, motif: TierFrameMotif.forItemCode(item.itemCode)) {
-                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
+                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl, tier: item.tierInfo.tier)
                     }
 
                     Text(item.displayName)
@@ -149,7 +149,7 @@ struct CryptoMarketEquipSection: View {
                             } label: {
                                 HStack(spacing: normalizeWidth(12)) {
                                     TierFrameView(tier: item.tierInfo.tier, size: .medium, motif: TierFrameMotif.forItemCode(item.itemCode)) {
-                                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl)
+                                        ItemIcon(itemCode: item.itemCode, imageUrl: item.imageUrl, tier: item.tierInfo.tier)
                                     }
 
                                     VStack(alignment: .leading, spacing: 2) {
