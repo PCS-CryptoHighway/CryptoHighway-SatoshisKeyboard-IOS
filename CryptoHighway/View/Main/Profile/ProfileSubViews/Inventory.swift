@@ -212,12 +212,105 @@ struct Inventory: View {
                             }
                             .buttonStyle(LFAPressStyle())
                         }
+
+                        // Dalga 4 P6 — CODEX: koleksiyonun bütünü (Diablo
+                        // set sayfası gestalt'ı). Sahip olunmayan yalnız
+                        // silüettir — dürüst eksiklik, sahte kıtlık değil.
+                        codexSection
                     }
                     .padding(.top, normalizeHeight(4))
                     .padding(.bottom, normalizeHeight(60))
                 }
             }
         }
+    }
+
+    // MARK: - CODEX (Dalga 4 P6 — kimlik hattı koleksiyon gestalt'ı)
+
+    private var codexSection: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            Text("CODEX")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.55))
+                .tracking(2)
+                .padding(.top, normalizeHeight(20))
+
+            ForEach(IdentitySet.allCases, id: \.rawValue) { set in
+                codexRow(set)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(4))
+    }
+
+    @ViewBuilder
+    private func codexRow(_ set: IdentitySet) -> some View {
+        let ownedItems = userVM.userItems.filter { $0.quantity > 0 }
+        let ownedCodes = Set(ownedItems.map(\.itemCode))
+        let complete = set.isComplete(in: userVM.userItems)
+
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Text(set.rawValue.uppercased())
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(set.accent)
+                    .tracking(1.5)
+                if complete {
+                    // Kazanılan unvan — brandGold kanon.
+                    Text(set.title)
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .tracking(0.8)
+                        .foregroundStyle(Color(hex: "020E14"))
+                        .padding(.horizontal, normalizeWidth(5))
+                        .padding(.vertical, 2)
+                        .background(Capsule().fill(Color.brandGold))
+                }
+                Spacer()
+                Text("\(set.codes.filter { ownedCodes.contains($0) }.count)/\(set.codes.count)")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.4))
+            }
+
+            HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                ForEach(set.codes, id: \.self) { code in
+                    if let owned = ownedItems.first(where: { $0.itemCode == code }) {
+                        ItemIcon(
+                            itemCode: code,
+                            imageUrl: nil,
+                            size: normalize(40),
+                            tier: owned.tierInfo.tier,
+                            gilded: owned.isGilded
+                        )
+                    } else {
+                        // UNFORGED silüet — %12 opaklık + kesikli çerçeve.
+                        VStack(spacing: 3) {
+                            ItemIcon(itemCode: code, imageUrl: nil, size: normalize(40))
+                                .opacity(0.12)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: normalize(8))
+                                        .stroke(
+                                            set.accent.opacity(0.25),
+                                            style: StrokeStyle(lineWidth: 1, dash: [3, 3])
+                                        )
+                                )
+                            Text("UNFORGED")
+                                .font(.system(size: normalize(6), weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.25))
+                                .tracking(0.5)
+                        }
+                    }
+                }
+                Spacer(minLength: 0)
+            }
+
+            // Devre durumu — tam set kesintisiz, eksikte kesikli (P6 dili).
+            IdentityCircuitLine()
+                .stroke(
+                    complete ? set.accent.opacity(0.25) : Color.white.opacity(0.12),
+                    style: StrokeStyle(lineWidth: 1, dash: complete ? [] : [2, 3])
+                )
+                .frame(height: 1)
+        }
+        .padding(.vertical, normalizeHeight(4))
     }
 
     // MARK: - Empty State (no items at all)

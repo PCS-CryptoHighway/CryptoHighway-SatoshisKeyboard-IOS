@@ -334,6 +334,7 @@ private struct SubscriptionsContent: View {
                     "3x Boost Scroll (+5% forge success)",
                     "3x Copy Scroll (protects sacrifice up to +8)"
                 ],
+                grantIcons: ["ITM_001", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
                     "200 Gold",
                     "2x Boost Scroll + 1x Copy Scroll"
@@ -363,6 +364,7 @@ private struct SubscriptionsContent: View {
                     "APS Master at +0",
                     "10x Boost Scroll + 5x Copy Scroll"
                 ],
+                grantIcons: ["ITM_001", "ITM_002", "ITM_003", "ITM_004", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
                     "2,000 Gold",
                     "Every base Item at +0 — 1x each",
@@ -394,6 +396,7 @@ private struct SubscriptionsContent: View {
                     "APS Master + Omegatsu Master at Paragon +0",
                     "15x Boost Scroll + 8x Copy Scroll"
                 ],
+                grantIcons: ["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
                     "10,000 Gold",
                     "Every base Item at +0 — 1x each",
@@ -426,6 +429,7 @@ private struct SubscriptionsContent: View {
                     "APS + Fire + Omegatsu + Ultimate Master at Paragon +0",
                     "20x Boost Scroll + 10x Copy Scroll"
                 ],
+                grantIcons: ["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"],
                 everyMonth: [
                     "1,000,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -544,6 +548,8 @@ private struct SubscriptionTierCard: View {
     var price: String = ""
     let description: String
     let firstPurchase: [String]
+    /// P3c — first-grant'ın temsilî pixel-art ikonları (boşsa şerit yok).
+    var grantIcons: [String] = []
     let everyMonth: [String]
     var isActive: Bool = false
     var isEarlyAdopter: Bool = false
@@ -610,6 +616,17 @@ private struct SubscriptionTierCard: View {
 
             // First Purchase
             SectionLabel(icon: "🎁", text: "FIRST PURCHASE")
+            // Dalga 4 P3c — grant içeriği ilk bakışta GÖRÜNÜR: temsilî
+            // pixel-art ikon şeridi (statik, max 6; envanter zaten cache'li).
+            if !grantIcons.isEmpty {
+                HStack(spacing: normalizeWidth(6)) {
+                    ForEach(grantIcons, id: \.self) { code in
+                        ItemIcon(itemCode: code, imageUrl: nil, size: normalize(22))
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.vertical, 2)
+            }
             ForEach(firstPurchase, id: \.self) { item in
                 BulletRow(text: item, color: .brand)
             }
@@ -680,8 +697,53 @@ private struct GoldContent: View {
 
     // Dalga 4 P2 — Gold alımı TAMAMEN sessiz bitiyordu (alert bile yok):
     // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
-    // mono onay satırı belirir. One-shot, transient @State.
-    @State private var purchasedGoldIndex: Int?
+    // mono onay satırı belirir. One-shot, transient @State (id-keyed).
+    @State private var purchasedGoldID: String?
+
+    // Dalga 4 P3 GÜVEN — hardcoded USD kaldırıldı: satırlar backend
+    // kataloğundan (caravanTopupsVM.gold) türer, fiyat StoreKit
+    // displayPrice'tan gelir (yoksa backend default) — "gördüğün =
+    // ödediğin", TR storefront'ta da doğru. Eşleme index değil id.
+    private var goldPacks: [CaravanTopups] {
+        caravanTopupsVM.gold.sorted {
+            (Double($0.amount) ?? 0) < (Double($1.amount) ?? 0)
+        }
+    }
+
+    /// P3 kimlik — üç pakete isim: küçükten büyüğe Pouch/Chest/Vault.
+    private func packName(_ index: Int) -> String {
+        let names = ["Gold Pouch", "Gold Chest", "Gold Vault"]
+        return index < names.count ? names[index] : "Gold Pack \(index + 1)"
+    }
+
+    /// P3 dürüst BEST RATE — gerçek Gold/USD oranından hesaplanır
+    /// (backend defaultPrice; sahte indirim/kıtlık YOK).
+    private var bestRateID: String? {
+        goldPacks.max {
+            rate(of: $0) < rate(of: $1)
+        }?.id
+    }
+
+    private func rate(of pack: CaravanTopups) -> Double {
+        let amount = Double(pack.amount) ?? 0
+        let price = Double(pack.defaultPrice) ?? .infinity
+        guard price > 0, price.isFinite else { return 0 }
+        return amount / price
+    }
+
+    /// P3 değer çıpası — kümülatif forge maliyeti Σ1..N = N(N+1)/2 ≤ G
+    /// → N ≈ √(2G): "sıfırdan kaç forge seviyesi" (deterministik, dürüst).
+    private func forgeLevels(_ amountString: String) -> Int {
+        let g = Double(amountString) ?? 0
+        return Int((2 * g).squareRoot())
+    }
+
+    private func formattedGoldAmount(_ amountString: String) -> String {
+        let nf = NumberFormatter()
+        nf.numberStyle = .decimal
+        nf.locale = Locale(identifier: "en_US_POSIX")
+        return nf.string(from: NSNumber(value: Int(Double(amountString) ?? 0))) ?? amountString
+    }
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
@@ -718,15 +780,17 @@ private struct GoldContent: View {
                     )
             )
 
-            ForEach(Array(goldTiers.enumerated()), id: \.offset) { index, tier in
+            ForEach(Array(goldPacks.enumerated()), id: \.element.id) { index, pack in
                 GoldTierRow(
-                    name: tier.name,
-                    amount: tier.amount,
-                    price: tier.price,
-                    justBought: purchasedGoldIndex == index
+                    name: packName(index),
+                    amount: "\(formattedGoldAmount(pack.amount)) GOLD",
+                    price: caravanTopupsVM.getLocalizedPrice(for: pack),
+                    coinTier: index,
+                    isBestRate: pack.id == bestRateID && goldPacks.count > 1,
+                    coversLine: "≈ \(forgeLevels(pack.amount)) forge levels from +0",
+                    justBought: purchasedGoldID == pack.id
                 ) {
-                    guard index < caravanTopupsVM.gold.count else { return }
-                    caravanTopupsVM.buyItem(caravanTopupsVM.gold[index]) {
+                    caravanTopupsVM.buyItem(pack) {
                         userVM.getUserWallet(forceRefresh: true)
                         userVM.getUserItems(forceRefresh: true)
                         // MONEY IN — Gold pack purchase. Rare chime
@@ -736,15 +800,24 @@ private struct GoldContent: View {
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                         // P2 — satır-içi onay morph'u (1.6s).
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
-                            purchasedGoldIndex = index
+                            purchasedGoldID = pack.id
                         }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
                             withAnimation(.easeOut(duration: 0.25)) {
-                                purchasedGoldIndex = nil
+                                purchasedGoldID = nil
                             }
                         }
                     }
                 }
+            }
+
+            // Katalog henüz yüklenmediyse — hardcoded fiyat ASLA basılmaz.
+            if goldPacks.isEmpty {
+                Text("Loading packs…")
+                    .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.4))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(20))
             }
 
             // What is Gold?
@@ -769,13 +842,6 @@ private struct GoldContent: View {
         .padding(.bottom, normalizeHeight(24))
     }
 
-    private var goldTiers: [(name: String, amount: String, price: String)] {
-        [
-            ("Gold Tier 1", "1,000 GOLD", "$0.99"),
-            ("Gold Tier 2", "5,000 GOLD", "$4.99"),
-            ("Gold Tier 3", "25,000 GOLD", "$9.99")
-        ]
-    }
 }
 
 // MARK: - Gold Tier Row
@@ -784,20 +850,33 @@ private struct GoldTierRow: View {
     let name: String
     let amount: String
     let price: String
+    // P3 kimlik — paket büyüdükçe coin yığını büyür (0/1/2 = 1/2/3 coin).
+    var coinTier: Int = 0
+    var isBestRate: Bool = false
+    var coversLine: String? = nil
     var justBought: Bool = false
     let action: () -> Void
 
     var body: some View {
         HStack {
             HStack(spacing: normalizeWidth(12)) {
-                // Gold icon
-                Text("$")
-                    .font(.inter(normalize(20), weight: .black))
-                    .foregroundStyle(.colorTabBar)
-                    .frame(width: 40, height: 40)
-                    .background(
-                        Circle().fill(Color.brandGold)
-                    )
+                // P3 — coin yığını: üç özdeş '$' dairesi yerine tier ile
+                // büyüyen statik yığın (değer hissi; animasyon yok).
+                ZStack {
+                    ForEach(0...coinTier, id: \.self) { i in
+                        Circle()
+                            .fill(Color.brandGold)
+                            .overlay(
+                                Circle().stroke(Color(hex: "020E14").opacity(0.35), lineWidth: 1)
+                            )
+                            .frame(width: 40, height: 40)
+                            .offset(x: CGFloat(i - coinTier) * 5)
+                    }
+                    Text("$")
+                        .font(.inter(normalize(20), weight: .black))
+                        .foregroundStyle(.colorTabBar)
+                }
+                .frame(width: 46, height: 40)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(name)
@@ -806,6 +885,12 @@ private struct GoldTierRow: View {
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(Color.brandGold.opacity(0.7))
+                    // P3 değer çıpası — deterministik forge karşılığı.
+                    if let coversLine {
+                        Text(coversLine)
+                            .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.35))
+                    }
                     // P2 — satın alma onayı: '+N GOLD' mono satır (1.6s).
                     if justBought {
                         Text("+\(amount)")
@@ -846,6 +931,20 @@ private struct GoldTierRow: View {
             .disabled(justBought)
         }
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: justBought)
+        // P3 — dürüst BEST RATE rozeti (gerçek Gold/USD oranından; sahte
+        // indirim/geri sayım YOK). Mevcut ribbon kalıbı.
+        .overlay(alignment: .topTrailing) {
+            if isBestRate {
+                Text("BEST RATE")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .padding(.horizontal, normalizeWidth(8))
+                    .padding(.vertical, normalizeHeight(3))
+                    .background(Capsule().fill(Color.brandGold))
+                    .offset(x: -normalizeWidth(10), y: -normalizeHeight(7))
+            }
+        }
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))

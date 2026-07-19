@@ -285,7 +285,8 @@ struct IdentityShowcaseCard: View {
 }
 
 /// P6 — yatay devre çizgisi (dashed/solid StrokeStyle alabilen tek Shape).
-private struct IdentityCircuitLine: Shape {
+/// Dalga 4'te internal yapıldı — Inventory CODEX bölümü de kullanır.
+struct IdentityCircuitLine: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         p.move(to: CGPoint(x: rect.minX, y: rect.midY))
