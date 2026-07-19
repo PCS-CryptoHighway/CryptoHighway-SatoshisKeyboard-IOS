@@ -63,6 +63,49 @@ struct FounderOfferResponse: Decodable {
     let data: FounderOfferData
 }
 
+// MARK: - Dalga 10 (FAZ-1 offer-engine v1) — server-driven teklif rayı
+
+struct RailOfferPayloadDTO: Decodable {
+    let purchaseTab: String?
+    let appleProductId: String?
+    let packKey: String?
+}
+
+struct RailOfferDTO: Decodable, Identifiable, Equatable {
+    let code: String
+    let kind: String
+    let title: String
+    let line: String?
+    let priority: Int
+    let endsAt: String?
+    let payload: RailOfferPayloadDTO?
+
+    var id: String { code }
+
+    static func == (lhs: RailOfferDTO, rhs: RailOfferDTO) -> Bool {
+        lhs.code == rhs.code && lhs.endsAt == rhs.endsAt && lhs.priority == rhs.priority
+    }
+}
+
+struct OfferRailData: Decodable {
+    let serverNow: String
+    let offers: [RailOfferDTO]
+}
+
+struct OfferRailResponse: Decodable {
+    let data: OfferRailData
+}
+
+struct OfferEventBody: Encodable {
+    let templateCode: String
+    let type: String
+}
+
+struct OfferEventResponse: Decodable {
+    struct OK: Decodable { let ok: Bool }
+    let data: OK
+}
+
 final class StoreOffersService {
     static let shared = StoreOffersService()
     private let client = APIClient()
@@ -74,6 +117,30 @@ final class StoreOffersService {
         return client.send(
             endpoint,
             body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// GET /store-offers/rail — sunucu-taraflı kişiselleştirilmiş ray.
+    func getOfferRail(bearerToken: String) -> AnyPublisher<OfferRailResponse, APIError> {
+        let endpoint = Endpoint(path: "/store-offers/rail", method: .GET)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// POST /store-offers/event — huni telemetrisi (view/tap/purchase).
+    func postOfferEvent(
+        templateCode: String,
+        type: String,
+        bearerToken: String
+    ) -> AnyPublisher<OfferEventResponse, APIError> {
+        let endpoint = Endpoint(path: "/store-offers/event", method: .POST)
+        return client.send(
+            endpoint,
+            body: OfferEventBody(templateCode: templateCode, type: type),
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
         )
     }

@@ -33,6 +33,10 @@ struct CaravanSection: View {
     // founder kartı client'ta da gizlenir (server zaten reddeder).
     @State private var founderWindowExpired = false
 
+    // Dalga 10 — server-driven ray: OFFERS_ENABLED açıkken /rail teklifleri
+    // devralır; kapalıyken (boş liste) statik fallback ikilisi yaşar.
+    @ObservedObject private var offersVM = OffersRailViewModel.shared
+
     var body: some View {
         founderOfferRail
 
@@ -66,6 +70,7 @@ struct CaravanSection: View {
                 subscriptionVM.fetchActiveSubscription()
             }
             founderVM.fetchIfStale()
+            offersVM.fetchIfStale()
         }
 
         // IAP Disclaimer
@@ -238,8 +243,10 @@ struct CaravanSection: View {
         iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "$4.99"
     }
 
-    /// Yatay teklif rayı — mevcut GERÇEK tekliflerin vitrini. Kıtlık dili
-    /// yok, sahte değer iddiası yok (Omnibus); fiyatlar StoreKit'ten.
+    /// Yatay teklif rayı — Dalga 10: server-driven (offer-engine /rail);
+    /// ray boşsa (flag kapalı / kesinti) statik fallback ikilisi. Kıtlık
+    /// dili yok, sahte değer iddiası yok (Omnibus); fiyatlar StoreKit'ten;
+    /// endsAt yalnız GERÇEK kişisel pencereyi gösterir (server yazdı).
     @ViewBuilder
     private var offersMiniRail: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -251,34 +258,69 @@ struct CaravanSection: View {
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(10)) {
-                    offerCard(
-                        icon: "shippingbox.fill",
-                        accent: Color.brandAmber,
-                        title: "STARTER PACK",
-                        line: "Chaos Blade · 3x Boost · 3x Copy",
-                        price: starterDisplayPrice,
-                        analyticsKey: "starter"
-                    ) {
-                        router.pushPurchase(tab: .packs)
-                    }
-
-                    if let best = bestGoldPack {
-                        offerCard(
-                            icon: "dollarsign.circle.fill",
-                            accent: Color.brandGold,
-                            title: "GOLD · BEST RATE",
-                            line: "\(best.amount) GOLD — top value",
-                            price: caravanTopupsVM.getLocalizedPrice(for: best),
-                            analyticsKey: "gold_best_rate"
-                        ) {
-                            router.pushPurchase(tab: .gold)
+                    if !offersVM.offers.isEmpty {
+                        ForEach(offersVM.offers) { offer in
+                            serverOfferCard(offer)
                         }
+                    } else {
+                        staticFallbackCards
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
             }
         }
         .padding(.top, normalizeHeight(12))
+    }
+
+    /// Server teklifini karta çevirir — payload.purchaseTab yönlendirir,
+    /// endsAt varsa kompakt kalan-süre satırı (dürüst pencere).
+    @ViewBuilder
+    private func serverOfferCard(_ offer: RailOfferDTO) -> some View {
+        let accent: Color = offer.kind == "GOLD" ? Color.brandGold : Color.brandAmber
+        let icon = offer.kind == "GOLD" ? "dollarsign.circle.fill" : "shippingbox.fill"
+        let price = offer.payload?.appleProductId
+            .flatMap { pid in iapManager.products.first(where: { $0.id == pid })?.displayPrice }
+
+        offerCard(
+            icon: icon,
+            accent: accent,
+            title: offer.title,
+            line: offer.line ?? "",
+            price: price ?? "VIEW",
+            analyticsKey: offer.code
+        ) {
+            offersVM.trackTap(offer.code)
+            router.pushPurchase(tab: offer.payload?.purchaseTab == "gold" ? .gold : .packs)
+        }
+        .onAppear { offersVM.trackView(offer.code) }
+    }
+
+    /// Flag kapalı / ray boş — dalga 8'in statik gerçek-teklif ikilisi.
+    @ViewBuilder
+    private var staticFallbackCards: some View {
+        offerCard(
+            icon: "shippingbox.fill",
+            accent: Color.brandAmber,
+            title: "STARTER PACK",
+            line: "Chaos Blade · 3x Boost · 3x Copy",
+            price: starterDisplayPrice,
+            analyticsKey: "starter"
+        ) {
+            router.pushPurchase(tab: .packs)
+        }
+
+        if let best = bestGoldPack {
+            offerCard(
+                icon: "dollarsign.circle.fill",
+                accent: Color.brandGold,
+                title: "GOLD · BEST RATE",
+                line: "\(best.amount) GOLD — top value",
+                price: caravanTopupsVM.getLocalizedPrice(for: best),
+                analyticsKey: "gold_best_rate"
+            ) {
+                router.pushPurchase(tab: .gold)
+            }
+        }
     }
 
     private func offerCard(
