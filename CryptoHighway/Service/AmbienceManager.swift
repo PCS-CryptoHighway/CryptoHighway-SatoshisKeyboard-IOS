@@ -26,6 +26,10 @@ enum AmbienceTrack: String {
     case terminal = "amb_terminal"
     case lfa = "amb_lfa"
     case pro = "amb_pro"
+    // Dojo ambiyans temaları (Ryu Etkisi) — kimlik hattı kuşanınca LFA
+    // atmosferi hattın dünyasına döner (kozmetik; mekanik etkisi sıfır).
+    case dojo = "amb_dojo"   // Bushidō — dojo rüzgârı (Wind 3)
+    case storm = "amb_storm" // Tempest — yağmur yatağı (Rain 2)
 }
 
 final class AmbienceManager {
@@ -43,6 +47,19 @@ final class AmbienceManager {
         case .lfa:      return 0.26
         case .pro:      return 0.20
         case .menu:     return 0.15
+        case .dojo:     return 0.14 // sükûnet — en sakin yatak
+        case .storm:    return 0.20 // fırtına — mevcut ama bağırmayan
+        }
+    }
+
+    /// Kimlik ambiyans tercihi (LFAViewModel equip'te yazar) — .lfa istenince
+    /// hattın atmosferine çözümlenir. UserDefaults imperatif okuma; observation yok.
+    private static func resolved(_ track: AmbienceTrack) -> AmbienceTrack {
+        guard track == .lfa else { return track }
+        switch UserDefaults.standard.string(forKey: "identityAmbienceLine") {
+        case "bushido": return .dojo
+        case "tempest": return .storm
+        default: return .lfa
         }
     }
 
@@ -82,8 +99,10 @@ final class AmbienceManager {
     }
 
     /// Ekran/tab değişiminde çağrılır — aynı track ise no-op; farklıysa
-    /// eski 1.2s fade-out + yenisi fade-in.
-    func transition(to track: AmbienceTrack) {
+    /// eski 1.2s fade-out + yenisi fade-in. .lfa istekleri kimlik temasına
+    /// çözümlenir (dojo/storm).
+    func transition(to requested: AmbienceTrack) {
+        let track = Self.resolved(requested)
         guard ambienceEnabled else { return }
         guard track != activeTrack else { return }
         // Kullanıcının kendi müziği çalıyorsa ambiyans başlamaz.

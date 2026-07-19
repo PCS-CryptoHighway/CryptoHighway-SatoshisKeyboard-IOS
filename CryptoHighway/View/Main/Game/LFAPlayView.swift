@@ -238,10 +238,14 @@ struct LFAPlayView: View {
             // TEK taiko vuruşu + kazanılmış mantra (2.4s). Hit-test KAPALI,
             // omegatsu exclusion'a tabi, oturum başına bir kez, repeatForever yok.
             if showDojoRitual && lfaStore.omegatsuResult == nil {
+                let ritualAccent: Color =
+                    UserDefaults.standard.string(forKey: "identityAmbienceLine") == "tempest"
+                        ? Color(hex: "35E0FF")
+                        : Color(hex: "D9A441")
                 VStack(spacing: normalizeHeight(6)) {
                     Text("◇  THE DŌJŌ  ◇")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "D9A441").opacity(0.9))
+                        .foregroundStyle(ritualAccent.opacity(0.9))
                         .tracking(3)
                     Text(dojoMantraText)
                         .font(.system(size: normalize(15), weight: .bold, design: .monospaced))

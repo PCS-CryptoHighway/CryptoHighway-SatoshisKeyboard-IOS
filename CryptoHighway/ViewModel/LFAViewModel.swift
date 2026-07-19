@@ -159,6 +159,13 @@ final class LFAViewModel: ObservableObject {
             } receiveValue: { [weak self] _ in
                 // Tier'a göre yükselen seremoni (eskiden sessizdi — yeni ekleme).
                 SFXManager.shared.playEquip(tier: tier ?? .standard, itemCode: itemCode)
+                // Dojo ambiyans teması — kimlik item'ı kuşanılınca LFA
+                // atmosferi hattın dünyasına döner (bir sonraki geçişte).
+                if itemCode?.hasPrefix("BUSHIDO_") == true {
+                    UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
+                } else if itemCode?.hasPrefix("TEMPEST_") == true {
+                    UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
+                }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
                 SFXManager.shared.setProgressionTier(tier ?? .standard)
@@ -410,6 +417,13 @@ final class LFAViewModel: ObservableObject {
                 // Değer anı geri bildirimi — buy/sell/purchase ile aynı standart;
                 // equip başarısı sessiz kalmasın (fail path zaten toast atıyor).
                 SFXManager.shared.playEquip(tier: tier ?? .standard, itemCode: itemCode)
+                // Dojo ambiyans teması — kimlik item'ı kuşanılınca LFA
+                // atmosferi hattın dünyasına döner (bir sonraki geçişte).
+                if itemCode?.hasPrefix("BUSHIDO_") == true {
+                    UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
+                } else if itemCode?.hasPrefix("TEMPEST_") == true {
+                    UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
+                }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
                 SFXManager.shared.setProgressionTier(tier ?? .standard)
