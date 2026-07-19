@@ -62,6 +62,10 @@ struct PrimaryCTAStyle: ButtonStyle {
         let configuration: Configuration
         @State private var sheenX: CGFloat = -0.5
         @State private var sheenVisible = false
+        // Denetim fix — rapid-tap glitch'i: 0.4s penceresi içinde ikinci
+        // bırakışta ilk asyncAfter yeni sheen'i orta-uçuşta söndürüyordu.
+        // Pending hide DispatchWorkItem'da tutulur, yeni bırakış cancel eder.
+        @State private var hideWorkItem: DispatchWorkItem? = nil
 
         var body: some View {
             configuration.label
@@ -90,12 +94,15 @@ struct PrimaryCTAStyle: ButtonStyle {
                 )
                 .onChange(of: configuration.isPressed) { _, pressed in
                     if !pressed {
-                        sheenX = -0.5
+                        hideWorkItem?.cancel()
+                        var t = Transaction()
+                        t.disablesAnimations = true
+                        withTransaction(t) { sheenX = -0.5 }
                         sheenVisible = true
                         withAnimation(.easeInOut(duration: 0.35)) { sheenX = 1.5 }
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                            sheenVisible = false
-                        }
+                        let work = DispatchWorkItem { sheenVisible = false }
+                        hideWorkItem = work
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4, execute: work)
                     }
                 }
         }

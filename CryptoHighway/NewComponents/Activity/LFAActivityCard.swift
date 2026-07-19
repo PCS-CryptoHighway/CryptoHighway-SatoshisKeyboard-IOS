@@ -9,7 +9,7 @@
 //
 //  Anatomy aynı 3 kartta korunur:
 //   • Hero glyph (hairline ring + radial glow + central icon)
-//   • Wordmark monospace tracker (◇ LASER FOCUS AGAIN ◇)
+//   • Wordmark monospace tracker (süssüz mono-caps — ◇ seremoni katına rezerve)
 //   • Title (DM Sans bold) + 2-line description
 //   • Status pill (sol footer)
 //   • Gradient CTA capsule (sağ footer)

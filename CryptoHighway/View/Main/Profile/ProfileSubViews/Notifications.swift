@@ -212,8 +212,8 @@ struct Notifications: View {
                             .padding(.vertical, normalizeHeight(9))
                             .background(
                                 Capsule()
-            .fill(.brand.opacity(0.12))
-            .overlay(Capsule().strokeBorder(.brand.opacity(0.4), lineWidth: 0.5))
+                                    .fill(.brand.opacity(0.12))
+                                    .overlay(Capsule().strokeBorder(.brand.opacity(0.4), lineWidth: 0.5))
                             )
                         }
                         .padding(.top, normalizeHeight(8))

@@ -9,7 +9,7 @@
 //
 //  Önceki versiyon generic ActivityCard idi (cyan teal flat). Bu versiyon:
 //   • Hero glyph: calendar.badge.clock + amber radial glow + 1px ring
-//   • Wordmark: "◇ DAILY OPERATION ◇" (10pt, monospaced, black, tracked)
+//   • Wordmark: "DAILY OPERATION" (10pt, mono, black — ◇ seremoni katına rezerve)
 //   • Title: vm.challenge.modifier.title (varsa) / fallback "Today's Mission"
 //   • Description: modifier.description (2 line max)
 //   • Bonus chip: "+X% BONUS" (gold gradient capsule)

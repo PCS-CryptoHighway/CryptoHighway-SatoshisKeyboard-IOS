@@ -45,6 +45,10 @@ struct DamageBurst: Identifiable, Equatable {
 /// pool 10 / 1.1s, LFAPlayView pool 8 / 0.95s) çoktan ayrışmıştı — drift
 /// görsel tutarsızlık üretir. DamageBurstView animasyonu 1.0s'de biter →
 /// cleanup 1.05s. Tap zone'lara ve spawn tetikleyicilere sıfır dokunuş.
+///
+/// BİLİNÇLİ davranış değişimi (denetim kaydı): LFAPlayView pool 8→10 ve
+/// lifetime 0.95→1.05 — eski 0.95s cleanup fade'in son 50ms'ini kesiyordu
+/// (mid-fade pop). Unifikasyon hem drift'i hem o kesmeyi kapatır.
 @MainActor
 enum DamageBurstEmitter {
     static let poolLimit = 10
