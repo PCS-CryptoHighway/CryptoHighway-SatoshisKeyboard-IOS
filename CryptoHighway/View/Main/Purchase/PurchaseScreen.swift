@@ -245,7 +245,9 @@ private struct SubscriptionsContent: View {
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
-    @State private var showSuccess = false
+    // Dalga 4 P2 — jenerik "Success" alert'i emekli: satın alınan tier
+    // kartının İÇİNDE grant-reveal sahnesi (2.2s, sonra ACTIVE haline döner).
+    @State private var purchasedTier: SubscriptionProductID?
 
     /// Kullanıcının aktif tier seviyesi — 0 = yok, 1 = basic, 2 = premium, 3 = pro, 4 = ultimate.
     private var activeTierLevel: Int {
@@ -300,7 +302,12 @@ private struct SubscriptionsContent: View {
                 SFXManager.shared.play(.rare, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                showSuccess = true
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    purchasedTier = productID
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                    withAnimation(.easeOut(duration: 0.3)) { purchasedTier = nil }
+                }
                 isPurchasing = false
             } catch {
                 purchaseError = error.localizedDescription
@@ -335,6 +342,13 @@ private struct SubscriptionsContent: View {
                 isEarlyAdopter: isBasicEarlyAdopter,
                 onSubscribe: { purchase(.basic) }
             )
+            .purchaseSuccessOverlay(
+                active: purchasedTier == .basic,
+                accent: .brand,
+                title: "BASIC ACTIVATED",
+                subtitle: "First-purchase grant delivered.",
+                lines: ["1,000 Gold + items & scrolls", "in your inventory now"]
+            )
 
             SubscriptionTierCard(
                 tier: "PREMIUM",
@@ -358,6 +372,13 @@ private struct SubscriptionsContent: View {
                 ribbon: "MOST POPULAR",
                 grindSkipLine: "Skip the 316-day grind — buff Lv2 in 14 days",
                 onSubscribe: { purchase(.premium) }
+            )
+            .purchaseSuccessOverlay(
+                active: purchasedTier == .premium,
+                accent: .tierPremium,
+                title: "PREMIUM ACTIVATED",
+                subtitle: "First-purchase grant delivered.",
+                lines: ["10,000 Gold + every base Item", "in your inventory now"]
             )
 
             SubscriptionTierCard(
@@ -384,6 +405,13 @@ private struct SubscriptionsContent: View {
                 grindSkipLine: "Skip the 640-day grind — buff Lv3 in 14 days",
                 onSubscribe: { purchase(.pro) }
             )
+            .purchaseSuccessOverlay(
+                active: purchasedTier == .pro,
+                accent: .tierPro,
+                title: "PRO ACTIVATED",
+                subtitle: "First-purchase grant delivered.",
+                lines: ["100,000 Gold + Paragon Items", "in your inventory now"]
+            )
 
             SubscriptionTierCard(
                 tier: "ULTIMATE",
@@ -407,6 +435,13 @@ private struct SubscriptionsContent: View {
                 isActive: isTierActive(.ultimate),
                 grindSkipLine: "Instant MAX LFA buff — no streak, no wait",
                 onSubscribe: { purchase(.ultimate) }
+            )
+            .purchaseSuccessOverlay(
+                active: purchasedTier == .ultimate,
+                accent: .tierUltimate,
+                title: "ULTIMATE ACTIVATED",
+                subtitle: "First-purchase grant delivered.",
+                lines: ["10,000,000 Gold + all Masters", "in your inventory now"]
             )
 
             // MONEY IN — paywall içi karşılaştırma (önceden Tutorial'da gizliydi).
@@ -450,11 +485,6 @@ private struct SubscriptionsContent: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? "Something went wrong. Please try again.")
-        }
-        .alert("Success", isPresented: $showSuccess) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Subscription activated successfully!")
         }
     }
 }
@@ -648,6 +678,11 @@ private struct GoldContent: View {
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var userVM: UserViewModel
 
+    // Dalga 4 P2 — Gold alımı TAMAMEN sessiz bitiyordu (alert bile yok):
+    // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
+    // mono onay satırı belirir. One-shot, transient @State.
+    @State private var purchasedGoldIndex: Int?
+
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
             // 2026-07-08 — Gold Vault hero: para yüzeyine statik altın ambiyans
@@ -687,7 +722,8 @@ private struct GoldContent: View {
                 GoldTierRow(
                     name: tier.name,
                     amount: tier.amount,
-                    price: tier.price
+                    price: tier.price,
+                    justBought: purchasedGoldIndex == index
                 ) {
                     guard index < caravanTopupsVM.gold.count else { return }
                     caravanTopupsVM.buyItem(caravanTopupsVM.gold[index]) {
@@ -698,6 +734,15 @@ private struct GoldContent: View {
                         SFXManager.shared.play(.rare, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                        // P2 — satır-içi onay morph'u (1.6s).
+                        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
+                            purchasedGoldIndex = index
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
+                            withAnimation(.easeOut(duration: 0.25)) {
+                                purchasedGoldIndex = nil
+                            }
+                        }
                     }
                 }
             }
@@ -739,6 +784,7 @@ private struct GoldTierRow: View {
     let name: String
     let amount: String
     let price: String
+    var justBought: Bool = false
     let action: () -> Void
 
     var body: some View {
@@ -760,6 +806,13 @@ private struct GoldTierRow: View {
                     Text(amount)
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(Color.brandGold.opacity(0.7))
+                    // P2 — satın alma onayı: '+N GOLD' mono satır (1.6s).
+                    if justBought {
+                        Text("+\(amount)")
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandGold)
+                            .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
                 }
             }
 
@@ -771,18 +824,28 @@ private struct GoldTierRow: View {
                 hapticFeedback()
                 action()
             }) {
-                Text(price)
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTabBar)
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.vertical, normalizeHeight(8))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(Color.brandGold)
-                    )
+                Group {
+                    if justBought {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: normalize(16), weight: .black))
+                            .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    } else {
+                        Text(price)
+                            .font(.inter(normalize(14), weight: .bold))
+                    }
+                }
+                .foregroundStyle(.colorTabBar)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.vertical, normalizeHeight(8))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .fill(Color.brandGold)
+                )
             }
             .buttonStyle(PrimaryCTAStyle())
+            .disabled(justBought)
         }
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: justBought)
         .padding(normalizeWidth(16))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
@@ -803,7 +866,8 @@ private struct PacksContent: View {
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
-    @State private var showSuccess = false
+    // Dalga 4 P2 — alert yerine kart-içi grant-reveal (2.2s).
+    @State private var starterPurchased = false
     // FAZ-1 — Genesis Founder kartı (Caravan rail ile aynı paylaşımlı VM,
     // aynı karanlık kural: server available:false iken sıfır render).
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
@@ -877,7 +941,12 @@ private struct PacksContent: View {
                             SFXManager.shared.play(.rare, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                            showSuccess = true
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                                starterPurchased = true
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                                withAnimation(.easeOut(duration: 0.3)) { starterPurchased = false }
+                            }
                             isPurchasing = false
                         } catch {
                             purchaseError = error.localizedDescription
@@ -912,6 +981,13 @@ private struct PacksContent: View {
                             .stroke(.brand.opacity(0.2), lineWidth: 1)
                     )
             )
+            .purchaseSuccessOverlay(
+                active: starterPurchased,
+                accent: .brandAmber,
+                title: "STARTER PACK DELIVERED",
+                subtitle: "Items added to inventory.",
+                lines: ["Chaos Blade + 3x Boost + 3x Copy"]
+            )
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
@@ -920,11 +996,6 @@ private struct PacksContent: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? "Something went wrong. Please try again.")
-        }
-        .alert("Success", isPresented: $showSuccess) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text("Starter Pack delivered. Items added to inventory.")
         }
     }
 
@@ -936,7 +1007,28 @@ private struct PacksContent: View {
     // tazelenir. Countdown server-authoritative.
     @ViewBuilder
     private var founderPackCard: some View {
-        if let offer = founderVM.offer, offer.available, let pack = offer.pack {
+        // P2 — founder satın alımı sonrası kart sessizce KAYBOLMAZ:
+        // grant-reveal sahnesi gösterilir, 2.2s sonra acknowledge edilir.
+        if founderVM.justPurchased {
+            PurchaseSuccessBadge(
+                accent: Color(hex: "FACC15"),
+                title: "WELCOME TO THE FIRST WAVE",
+                subtitle: "Founder Pack unlocked."
+            )
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .fill(.white.opacity(0.04))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
+                    )
+            )
+            .onAppear {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                    founderVM.acknowledgePurchaseCelebration()
+                }
+            }
+        } else if let offer = founderVM.offer, offer.available, let pack = offer.pack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let remaining = founderVM.remainingSeconds(now: context.date)
                 if remaining == nil || remaining! > 0 {
