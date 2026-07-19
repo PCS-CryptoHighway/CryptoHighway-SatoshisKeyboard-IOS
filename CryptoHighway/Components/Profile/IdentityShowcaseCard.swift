@@ -60,6 +60,14 @@ struct IdentityShowcaseCard: View {
     // asimetriden doğar. One-shot, repeatForever yok.
     @State private var specularX: CGFloat = -0.5
 
+    // Dalga 4 P5-tam — kimlik reveal ritüeli (MLBB skin-preview grameri:
+    // karart → duruşa otur → sting ile damga). Kahraman relic'e dokunuş
+    // kartın İÇİNDE 3 vuruşluk one-shot sahne oynatır; kartın kalanı
+    // Inventory'ye götürmeye devam eder. ~1.8s, kendi kendine kapanır,
+    // tap'le de kapanır. repeatForever yok.
+    @State private var revealActive = false
+    @State private var revealScale: CGFloat = 1.12
+
     var body: some View {
         if !identityItems.isEmpty || earnedMantraCount > 0 {
             Button {
@@ -67,20 +75,26 @@ struct IdentityShowcaseCard: View {
                 router.pushInventory()
             } label: {
                 HStack(spacing: normalizeWidth(12)) {
-                    // Kahraman ikon — tier'ıyla (forge merdiveni görünür statü)
+                    // Kahraman ikon — tier'ıyla (forge merdiveni görünür statü).
+                    // P5-tam: ikonun kendisi ayrı dokunma hedefi — reveal ritüeli.
                     if let hero = heroItem {
-                        TierFrameView(
-                            tier: hero.tierInfo.tier,
-                            size: .small,
-                            motif: TierFrameMotif.forItemCode(hero.itemCode)
-                        ) {
-                            ItemIcon(
-                                itemCode: hero.itemCode,
-                                imageUrl: nil,
+                        Button {
+                            startReveal()
+                        } label: {
+                            TierFrameView(
                                 tier: hero.tierInfo.tier,
-                                gilded: hero.isGilded
-                            )
+                                size: .small,
+                                motif: TierFrameMotif.forItemCode(hero.itemCode)
+                            ) {
+                                ItemIcon(
+                                    itemCode: hero.itemCode,
+                                    imageUrl: nil,
+                                    tier: hero.tierInfo.tier,
+                                    gilded: hero.isGilded
+                                )
+                            }
                         }
+                        .buttonStyle(ScaleButtonStyle())
                     } else {
                         Image(systemName: "text.quote")
                             .font(.system(size: normalize(22), weight: .black))
@@ -201,6 +215,32 @@ struct IdentityShowcaseCard: View {
                         }
                     }
                 )
+                .overlay {
+                    // P5-tam — reveal ritüeli sahnesi: kart karartılır, relic
+                    // duruşa oturur, doktrin damgalanır. Tap'le erken kapanır.
+                    if revealActive, let hero = heroItem, let hs = heroSet {
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .fill(Color.black.opacity(0.85))
+                            .overlay(
+                                VStack(spacing: normalizeHeight(8)) {
+                                    ItemIcon(
+                                        itemCode: hero.itemCode,
+                                        imageUrl: nil,
+                                        size: normalize(52)
+                                    )
+                                    Text(hs.doctrineLine)
+                                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                                        .foregroundStyle(hs.accent)
+                                        .multilineTextAlignment(.center)
+                                        .lineSpacing(2)
+                                        .padding(.horizontal, normalizeWidth(16))
+                                }
+                                .scaleEffect(revealScale)
+                            )
+                            .transition(.opacity)
+                            .onTapGesture { endReveal() }
+                    }
+                }
             }
             .buttonStyle(ScaleButtonStyle())
             .onAppear {
@@ -215,6 +255,32 @@ struct IdentityShowcaseCard: View {
                 }
             }
         }
+    }
+
+    // MARK: - P5-tam reveal ritüeli
+
+    private func startReveal() {
+        guard !revealActive, let hero = heroItem, let hs = heroSet else { return }
+        AnalyticsManager.shared.track(
+            "identity_showcase_reveal",
+            props: ["code": hero.itemCode]
+        )
+        revealScale = 1.12
+        withAnimation(.easeOut(duration: 0.2)) { revealActive = true }
+        // Duruşa oturma — MLBB preview'ın "otur" vuruşu.
+        withAnimation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.15)) {
+            revealScale = 1.0
+        }
+        // Sting damgası — kimlik önce kulakla tanışır.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            SFXManager.shared.playEnhanced(hs.sting)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { endReveal() }
+    }
+
+    private func endReveal() {
+        guard revealActive else { return }
+        withAnimation(.easeOut(duration: 0.25)) { revealActive = false }
     }
 }
 
