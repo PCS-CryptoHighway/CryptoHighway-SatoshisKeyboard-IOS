@@ -13,7 +13,14 @@ struct LFABadgeSection: View {
     var body: some View {
         Group {
             if let badge = lfaVM.badgeStatus {
-                badgeCard(badge)
+                // Dalga 4 P5c — soğuk kart katlaması: yeni hesapta (0/3
+                // equipped) tam kart yerine tek hairline satır; LFACore
+                // bir kart boyu yukarı çıkar (ilk screenful ısınır).
+                if badge.equippedCount == 0 {
+                    coldFoldedRow
+                } else {
+                    badgeCard(badge)
+                }
             } else if lfaVM.isBadgeLoading {
                 ProgressView()
                     .tint(.colorTextDark)
@@ -24,6 +31,22 @@ struct LFABadgeSection: View {
         .onAppear {
             lfaVM.fetchBadgeStatus()
         }
+    }
+
+    /// P5c — 0/3 katlanmış hâl: kilit + tek mono satır, baskısız bilgi.
+    private var coldFoldedRow: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: "lock.fill")
+                .font(.system(size: normalize(10), weight: .semibold))
+                .foregroundStyle(.colorTextDark.opacity(0.35))
+            Text("Set Bonus · 0/3")
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(1)
+            Spacer()
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.vertical, normalizeHeight(8))
     }
 
     // MARK: - Badge Card

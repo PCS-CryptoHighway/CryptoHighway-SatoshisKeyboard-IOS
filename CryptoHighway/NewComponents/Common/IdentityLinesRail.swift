@@ -79,6 +79,10 @@ struct IdentityLinesRail: View {
                 "identity_rail_tap",
                 props: ["line": set.rawValue, "owned": "\(owned)"]
             )
+            // 2026-07-19 kullanıcı direktifi — rail tap'i Terminal'de o
+            // item'ın pair'ini SEÇER (yalnız tab değiştirmek yetmiyordu).
+            // Hedef: hattın vitrin item'ı (sahip olunan en yüksek, yoksa amiral).
+            router.pendingPairItemCode = heroCode(set)
             if switchesToTerminal {
                 router.selectedBottomTab = .main
             }

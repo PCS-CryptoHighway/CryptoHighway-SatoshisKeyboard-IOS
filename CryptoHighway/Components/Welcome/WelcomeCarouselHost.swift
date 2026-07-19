@@ -18,6 +18,12 @@ import SwiftUI
 
 struct WelcomeCarouselHost: View {
     @EnvironmentObject var router: MainFlowRouter
+    // Dalga 4 P1 (eleştirmen, doğrulanmış bug): retry penceresi ~30.6s —
+    // disclaimer'ı dikkatli okuyan oyuncu pencereyi aşınca carousel İLK
+    // OTURUMDA hiç görünmüyordu (huni girişi kayıp). Dismiss OLAYINA
+    // bağlanıyoruz; retry zinciri fallback olarak kalır. DisclaimerViewModel
+    // düşük-frekans (modal aç/kapa) — tap-frekans invariant'ı bozulmaz.
+    @EnvironmentObject var disclaimerVM: DisclaimerViewModel
     @AppStorage("welcomeCarouselPending") private var pending = false
     @AppStorage("welcomeCarouselShown") private var shown = false
     @State private var isPresented = false
@@ -44,6 +50,15 @@ struct WelcomeCarouselHost: View {
             CelebrationExclusion.welcomeCarouselBlocking = true
             retryBudget = 15
             scheduleAttempt(after: 0.6)
+        }
+        // P1 — disclaimer kapanış OLAYI: retry bütçesini tazele ve hemen
+        // dene. Yavaş okuyucunun ilk oturumu artık kaybolmaz.
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
+            if !showing, pending, !shown, !isPresented {
+                CelebrationExclusion.welcomeCarouselBlocking = true
+                retryBudget = 15
+                scheduleAttempt(after: 0.6)
+            }
         }
     }
 

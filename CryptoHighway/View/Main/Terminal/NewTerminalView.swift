@@ -33,6 +33,7 @@ struct NewTerminalView: View {
             HapticManager.prepare()
             setupView()
             vm.startTimer()
+            resolvePendingPairDeeplink()
             // Bağlamsal tutorial — ilk Terminal girişinde (disclaimer kapalıysa).
             if !disclaimerVM.showFirstLaunchModal {
                 coachmark.startIfNeeded(.terminal)
@@ -44,6 +45,14 @@ struct NewTerminalView: View {
             if !showing {
                 coachmark.startIfNeeded(.terminal)
             }
+        }
+        // 2026-07-19 — Identity Lines / reveal deep-link'i: kod yazıldığı
+        // anda (ya da pairs geç yüklenirse yüklenince) pair'i seç.
+        .onChange(of: router.pendingPairItemCode) { _, _ in
+            resolvePendingPairDeeplink()
+        }
+        .onChange(of: marketplaceVM.pairs.count) { _, _ in
+            resolvePendingPairDeeplink()
         }
         .onDisappear {
             vm.stopTimer()
@@ -407,6 +416,21 @@ struct NewTerminalView: View {
             vm.errorText = msg
             vm.showErrorSheet = true
         }
+    }
+
+    /// Identity Lines / reveal kartından gelen pair deep-link'ini çözer:
+    /// baseItemCode eşleşen pair (GOLD quote tercihli) seçilir, istek
+    /// temizlenir. Pairs henüz boşsa dokunmaz — onChange(pairs.count)
+    /// yüklenince yeniden dener.
+    private func resolvePendingPairDeeplink() {
+        guard let code = router.pendingPairItemCode else { return }
+        let candidates = marketplaceVM.pairs.filter { $0.baseItemCode == code }
+        guard !candidates.isEmpty else { return }
+        let pair = candidates.first {
+            ($0.quoteItemName ?? $0.quoteAsset).localizedCaseInsensitiveContains("GOLD")
+        } ?? candidates[0]
+        router.pendingPairItemCode = nil
+        handlePairSelection(pair)
     }
 
     private func handlePairSelection(_ pair: PairData) {

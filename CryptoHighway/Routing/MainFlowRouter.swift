@@ -15,6 +15,10 @@ final class MainFlowRouter: ObservableObject {
     @Published var activeTab: BottomTab = .main
     @Published var selectedBottomTab: BottomTab = .main
     @Published var terminalDeeplink: TerminalTab? = nil
+    /// 2026-07-19 — Identity Lines / reveal kartından Terminal'e pair
+    /// deep-link'i: baseItemCode buraya yazılır, NewTerminalView pairs
+    /// yüklüyse hemen (değilse yüklenince) o pair'i seçer ve temizler.
+    @Published var pendingPairItemCode: String? = nil
     @Published var selectedTerminalTab: TerminalTab = .store
     /// Plan §62 (2026-05-02) — Terminal'deyken Terminal tab'a tekrar tap →
     /// vm.isBuyMode toggle. Counter pattern (her artış bir toggle tetikler).

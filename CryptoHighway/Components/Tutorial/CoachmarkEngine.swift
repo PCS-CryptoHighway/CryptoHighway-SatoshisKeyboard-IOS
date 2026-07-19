@@ -283,6 +283,9 @@ enum CoachmarkScreen: String, CaseIterable {
                 ),
             ]
         case .activity:
+            // Dalga 4 P5a — sıra hero→nav→CORE: tur oyunun kalbinin
+            // ÜSTÜNDE biter; "Got it" sonrası parmak bir sonraki hamlenin
+            // yanında, first-tap hint scrim altında değil görünür yanar.
             return [
                 CoachmarkStep(
                     anchorID: "activity.hero",
@@ -290,16 +293,16 @@ enum CoachmarkScreen: String, CaseIterable {
                     body: "Your profile, P1X balance and current streak — all at a glance."
                 ),
                 CoachmarkStep(
-                    anchorID: "activity.core",
-                    title: "LFACore",
-                    body: "Quick-play your combo right here — tap, Ultimate and Omegatsu without leaving this screen.",
-                    scrollID: "activity.core"
-                ),
-                CoachmarkStep(
                     anchorID: "activity.nav",
                     title: "Jump In",
                     body: "Shortcuts to LFA, the Market and today's Challenge.",
                     scrollID: "activity.nav"
+                ),
+                CoachmarkStep(
+                    anchorID: "activity.core",
+                    title: "LFACore",
+                    body: "Quick-play your combo right here — tap, Ultimate and Omegatsu without leaving this screen.",
+                    scrollID: "activity.core"
                 ),
             ]
         case .profile:

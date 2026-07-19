@@ -151,14 +151,26 @@ private struct IdentityAmbientTint: View {
 private struct ActivityExtrasPnlCard: View {
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
 
+    // Dalga 4 P5d — soğuk kart katlaması: hiç pozisyon geçmişi olmayan
+    // yeni hesapta (veri nil / tümü sıfır) kart hiç render olmaz;
+    // LFACore ilk screenful'a yaklaşır. Daily Return self-gating deseni.
+    private var hasSignal: Bool {
+        guard let data = pnlStatsVM.pnlStats?.data else { return false }
+        return data.pnl24h.percentage != 0 || data.pnl7d.percentage != 0
+    }
+
     var body: some View {
-        ActivityPnl(
-            pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.percentage ?? 0,
-            pnl7d: pnlStatsVM.pnlStats?.data.pnl7d.percentage ?? 0,
-            isLoading: pnlStatsVM.isLoading
-        )
-        .padding(.horizontal, normalizeWidth(16))
-        .padding(.top, normalizeHeight(36))
+        Group {
+            if hasSignal || pnlStatsVM.isLoading {
+                ActivityPnl(
+                    pnl24h: pnlStatsVM.pnlStats?.data.pnl24h.percentage ?? 0,
+                    pnl7d: pnlStatsVM.pnlStats?.data.pnl7d.percentage ?? 0,
+                    isLoading: pnlStatsVM.isLoading
+                )
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(36))
+            }
+        }
         .onAppear {
             pnlStatsVM.getPnlStats()
         }

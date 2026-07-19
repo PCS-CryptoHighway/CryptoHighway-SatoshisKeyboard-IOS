@@ -153,7 +153,9 @@ struct IdentityRevealHost: View {
         }
         CelebrationExclusion.identityRevealActive = false
         self.line = nil
-        // Merchant'a giden kapı — Terminal tab'ı.
+        // Merchant'a giden kapı — Terminal tab'ı + amiral relic'in pair'i
+        // seçili gelir (2026-07-19 deep-link direktifi).
+        router.pendingPairItemCode = line.codes[line.codes.count - 1]
         router.selectedBottomTab = .main
     }
 
