@@ -102,6 +102,11 @@ struct RankUserScore: View {
                             .stroke(Color(hex: "35E0FF").opacity(0.85), lineWidth: 1.4)
                             .frame(width: normalize(8), height: normalize(10))
                     }
+                    if identityBadges?.contains("tetsu") == true {
+                        Circle()
+                            .fill(Color(hex: "E0562B").opacity(0.9))
+                            .frame(width: normalize(8), height: normalize(8))
+                    }
                 }
                 Text(username)
                     .font(.inter(normalize(11), weight: .regular))

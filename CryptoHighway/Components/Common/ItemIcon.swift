@@ -52,6 +52,7 @@ struct ItemIcon: View {
         guard let base = Self.localAsset(for: itemCode) else { return nil }
         let isIdentityLine =
             itemCode?.hasPrefix("BUSHIDO_") == true || itemCode?.hasPrefix("TEMPEST_") == true
+                || itemCode?.hasPrefix("TETSU_") == true
         guard let tier, isIdentityLine else { return base }
         let suffix: String?
         switch tier {
@@ -137,6 +138,12 @@ struct ItemIcon: View {
         case "TEMPEST_KAMINARI_DRUM": return "item-tempest-kaminari-drum"
         case "TEMPEST_DENKO_COIL": return "item-tempest-denko-coil"
         case "TEMPEST_SUSANOO_BANNER": return "item-tempest-susanoo-banner"
+        // TETSU hattı — KURAL #1: IT IS GOING TO HURT MORE (demir/örs)
+        case "TETSU_ANVIL": return "item-tetsu-anvil"
+        case "TETSU_HAMMER": return "item-tetsu-hammer"
+        case "TETSU_CHAIN": return "item-tetsu-chain"
+        case "TETSU_BRAND": return "item-tetsu-brand"
+        case "TETSU_CORE": return "item-tetsu-core"
         default:
             return nil
         }

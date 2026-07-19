@@ -165,6 +165,8 @@ final class LFAViewModel: ObservableObject {
                     UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
                 } else if itemCode?.hasPrefix("TEMPEST_") == true {
                     UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
+                } else if itemCode?.hasPrefix("TETSU_") == true {
+                    UserDefaults.standard.set("tetsu", forKey: "identityAmbienceLine")
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
@@ -423,6 +425,8 @@ final class LFAViewModel: ObservableObject {
                     UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
                 } else if itemCode?.hasPrefix("TEMPEST_") == true {
                     UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
+                } else if itemCode?.hasPrefix("TETSU_") == true {
+                    UserDefaults.standard.set("tetsu", forKey: "identityAmbienceLine")
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).

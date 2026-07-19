@@ -30,6 +30,7 @@ enum AmbienceTrack: String {
     // atmosferi hattın dünyasına döner (kozmetik; mekanik etkisi sıfır).
     case dojo = "amb_dojo"   // Bushidō — dojo rüzgârı (Wind 3)
     case storm = "amb_storm" // Tempest — yağmur yatağı (Rain 2)
+    case forge = "amb_forge" // Tetsu — demirhane derinliği (Cave and Wind)
 }
 
 final class AmbienceManager {
@@ -49,6 +50,7 @@ final class AmbienceManager {
         case .menu:     return 0.15
         case .dojo:     return 0.14 // sükûnet — en sakin yatak
         case .storm:    return 0.20 // fırtına — mevcut ama bağırmayan
+        case .forge:    return 0.16 // demirhane — derin, sabırlı uğultu
         }
     }
 
@@ -59,6 +61,7 @@ final class AmbienceManager {
         switch UserDefaults.standard.string(forKey: "identityAmbienceLine") {
         case "bushido": return .dojo
         case "tempest": return .storm
+        case "tetsu": return .forge
         default: return .lfa
         }
     }

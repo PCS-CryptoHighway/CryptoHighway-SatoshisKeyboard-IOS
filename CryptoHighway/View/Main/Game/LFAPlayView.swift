@@ -357,7 +357,7 @@ struct LFAPlayView: View {
                     else { return }
                     let ownsIdentityLine = (lfaVM.equippedItems.map(\.itemCode)
                         + lfaVM.availableItems.map(\.itemCode))
-                        .contains { $0.hasPrefix("BUSHIDO_") || $0.hasPrefix("TEMPEST_") }
+                        .contains { $0.hasPrefix("BUSHIDO_") || $0.hasPrefix("TEMPEST_") || $0.hasPrefix("TETSU_") }
                     guard ownsIdentityLine else { return }
                     Self.dojoRitualShownThisSession = true
                     dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra

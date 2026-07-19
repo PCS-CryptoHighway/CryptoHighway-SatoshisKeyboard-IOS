@@ -15,12 +15,14 @@ import SwiftUI
 enum TierFrameMotif {
     case bushido
     case tempest
+    case tetsu
 
     /// Item kodundan motif çözümü (kimlik hattı prefix'leri).
     static func forItemCode(_ code: String?) -> TierFrameMotif? {
         guard let code else { return nil }
         if code.hasPrefix("BUSHIDO_") { return .bushido }
         if code.hasPrefix("TEMPEST_") { return .tempest }
+        if code.hasPrefix("TETSU_") { return .tetsu }
         return nil
     }
 }
@@ -109,6 +111,21 @@ struct TierFrameView<Content: View>: View {
                     .fill(Color(hex: "A32C2C"))
                     .frame(width: max(3, size.dim * 0.09), height: max(3, size.dim * 0.09))
                     .offset(x: size.dim * 0.36, y: size.dim * 0.36)
+                    .allowsHitTesting(false)
+            }
+
+            // TETSU: üst-sağda demir çubuk (örs yüzü) + alt-solda kor noktası —
+            // KURAL #1'in imzası (statik; demir eğilmez, acı söner, iz kalır).
+            if motif == .tetsu {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(Color(hex: "6B7280").opacity(0.85))
+                    .frame(width: size.dim * 0.26, height: max(2, size.dim * 0.06))
+                    .offset(x: size.dim * 0.3, y: -size.dim * 0.36)
+                    .allowsHitTesting(false)
+                Circle()
+                    .fill(Color(hex: "E0562B"))
+                    .frame(width: max(3, size.dim * 0.08), height: max(3, size.dim * 0.08))
+                    .offset(x: -size.dim * 0.36, y: size.dim * 0.36)
                     .allowsHitTesting(false)
             }
 

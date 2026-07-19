@@ -62,6 +62,12 @@ enum ActionSound: String, CaseIterable {
     case tempestDrum = "sfx_tempest_drum"       // derin LFE gövde (LFE Hit Impact 03)
     case tempestCoil = "sfx_tempest_coil"       // akım çıtırtısı (Electronic Flutter FX 01)
     case tempestBanner = "sfx_tempest_banner"   // hava yarma + vuruş (Electronic Air Hit FX)
+    // TETSU hattı sting'leri (KURAL #1 — demir/örs ailesi)
+    case tetsuAnvil = "sfx_tetsu_anvil"     // örs çarpması (Crash Metal 1)
+    case tetsuHammer = "sfx_tetsu_hammer"   // çekiç vuruşu (Hammer FX)
+    case tetsuChain = "sfx_tetsu_chain"     // zincir/yük metali (Auto Crash Metal 2)
+    case tetsuBrand = "sfx_tetsu_brand"     // dağlama teması (Metal Hit FX 01)
+    case tetsuCore = "sfx_tetsu_core"       // derin dövme gövdesi (LFE Hit Impact 05)
 }
 
 enum HapticEvent {
@@ -186,7 +192,8 @@ final class SFXManager {
             return (2, 0.88)
         // Kimlik hattı sting'leri — leitmotif katmanı, taban sesin altında (-6dB hissi).
         case .bushidoZanshin, .bushidoMushin, .bushidoEnso, .bushidoEmber, .bushidoTaiko,
-             .tempestFang, .tempestKeys, .tempestDrum, .tempestCoil, .tempestBanner:
+             .tempestFang, .tempestKeys, .tempestDrum, .tempestCoil, .tempestBanner,
+             .tetsuAnvil, .tetsuHammer, .tetsuChain, .tetsuBrand, .tetsuCore:
             return (2, 0.6)
         }
     }
@@ -206,6 +213,12 @@ final class SFXManager {
         case "TEMPEST_KAMINARI_DRUM":  return .tempestDrum
         case "TEMPEST_DENKO_COIL":     return .tempestCoil
         case "TEMPEST_SUSANOO_BANNER": return .tempestBanner
+        // TETSU (KURAL #1 — IT IS GOING TO HURT MORE)
+        case "TETSU_ANVIL":      return .tetsuAnvil
+        case "TETSU_HAMMER":     return .tetsuHammer
+        case "TETSU_CHAIN":      return .tetsuChain
+        case "TETSU_BRAND":      return .tetsuBrand
+        case "TETSU_CORE":       return .tetsuCore
         default: return nil
         }
     }

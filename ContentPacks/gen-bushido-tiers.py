@@ -33,6 +33,12 @@ BASES = [
     "item-tempest-kaminari-drum",
     "item-tempest-denko-coil",
     "item-tempest-susanoo-banner",
+    # TETSU hattı — KURAL #1 (IT IS GOING TO HURT MORE); merdiven dili kanon.
+    "item-tetsu-anvil",
+    "item-tetsu-hammer",
+    "item-tetsu-chain",
+    "item-tetsu-brand",
+    "item-tetsu-core",
 ]
 
 STEEL = "#8A8F98"

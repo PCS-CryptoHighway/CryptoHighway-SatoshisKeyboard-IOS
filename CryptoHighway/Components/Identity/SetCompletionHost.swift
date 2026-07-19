@@ -20,6 +20,7 @@ import SwiftUI
 enum IdentitySet: String, CaseIterable {
     case bushido
     case tempest
+    case tetsu
 
     var codes: [String] {
         switch self {
@@ -33,6 +34,11 @@ enum IdentitySet: String, CaseIterable {
                 "TEMPEST_RAIKO_FANG", "TEMPEST_ARASHI_KEYS", "TEMPEST_KAMINARI_DRUM",
                 "TEMPEST_DENKO_COIL", "TEMPEST_SUSANOO_BANNER",
             ]
+        case .tetsu:
+            return [
+                "TETSU_ANVIL", "TETSU_HAMMER", "TETSU_CHAIN",
+                "TETSU_BRAND", "TETSU_CORE",
+            ]
         }
     }
 
@@ -41,6 +47,7 @@ enum IdentitySet: String, CaseIterable {
         switch self {
         case .bushido: return "STILL HAND"
         case .tempest: return "STORMBORN"
+        case .tetsu: return "UNBROKEN"
         }
     }
 
@@ -48,6 +55,7 @@ enum IdentitySet: String, CaseIterable {
         switch self {
         case .bushido: return "Stillness is speed. — The Reader"
         case .tempest: return "Don't measure the storm. Be the storm. — The Reader"
+        case .tetsu: return "It is going to hurt more. — The Reader"
         }
     }
 
@@ -55,6 +63,7 @@ enum IdentitySet: String, CaseIterable {
         switch self {
         case .bushido: return Color(hex: "D9A441")
         case .tempest: return Color(hex: "35E0FF")
+        case .tetsu: return Color(hex: "E0562B")
         }
     }
 
@@ -62,6 +71,7 @@ enum IdentitySet: String, CaseIterable {
         switch self {
         case .bushido: return .bushidoTaiko
         case .tempest: return .tempestDrum
+        case .tetsu: return .tetsuAnvil
         }
     }
 
