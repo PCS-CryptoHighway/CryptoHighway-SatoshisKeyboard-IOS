@@ -25,6 +25,14 @@ private enum LFACorePalette {
 struct InstantComboView: View {
     @EnvironmentObject var lfaStore: LFAStore
 
+    // 2026-07-19 — Ryu Etkisi LFACore'a iner: takılı kimlik hattı kartın
+    // IDLE kimliğini giydirir (eyebrow + davet copy'si + glass tint).
+    // @AppStorage reaktif ama anahtar YALNIZ equip'te yazılır (equip
+    // frekansı — tap frekansı DEĞİL); 120Hz bütçesine sıfır ek yük.
+    // Chain window cue'ları (Ultimate amber / Omegatsu purple) kimlik
+    // aksanını DAİMA ezer — gameplay okunaklılığı önce gelir.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
 
@@ -79,6 +87,9 @@ struct InstantComboView: View {
             LFAButton()
                 .padding(.top, normalizeHeight(80))
                 .padding(.trailing, normalizeHeight(20))
+        }
+        .overlay(alignment: .topTrailing) {
+            identityEyebrow
         }
         .background(cardBackground)
         .shadow(
@@ -143,6 +154,48 @@ struct InstantComboView: View {
         // dokunuşa subtle nefesle cevap verir. One-shot 0.13s, sustained YOK.
         .scaleEffect(cardPumpScale)
         .animation(.spring(response: 0.25, dampingFraction: 0.65), value: cardPumpScale)
+    }
+
+    // MARK: - Kimlik hattı katmanı (Ryu Etkisi — Paquito×Ryu dersi)
+    //
+    // Kostüm karakteri main yaptırır: takılı doktrin hattı LFACore'un
+    // duruşunu değiştirir. Tamamı STATİK (eyebrow + copy + tint) —
+    // mekaniğe ve tap zone'a sıfır dokunuş.
+
+    private var identityLine: IdentitySet? {
+        IdentitySet(rawValue: identityLineRaw)
+    }
+
+    /// Idle davet copy'si — hat takılıysa doktrin sesi, değilse nötr.
+    private var idleInviteCopy: String {
+        switch identityLine {
+        case .bushido: return "still hand. tap to begin"
+        case .tempest: return "be the storm. tap to begin"
+        case .tetsu:   return "it will hurt more. attack"
+        case nil:      return "tap to activate"
+        }
+    }
+
+    /// Kartın sağ-üst köşesinde hat imzası — statik, hit-test dışı.
+    @ViewBuilder
+    private var identityEyebrow: some View {
+        if let line = identityLine {
+            Text("◆ \(lineDisplayName(line))")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .tracking(1.5)
+                .foregroundStyle(line.accent.opacity(0.85))
+                .padding(.top, normalizeHeight(10))
+                .padding(.trailing, normalizeWidth(14))
+                .allowsHitTesting(false)
+        }
+    }
+
+    private func lineDisplayName(_ line: IdentitySet) -> String {
+        switch line {
+        case .bushido: return "BUSHIDŌ"
+        case .tempest: return "TEMPEST"
+        case .tetsu:   return "TETSU"
+        }
     }
 
     // MARK: - First-tap onboarding hint (Plan §29.2)
@@ -236,10 +289,11 @@ struct InstantComboView: View {
     }
 
     /// Tier color mapping — chainGlowColor ile aynı dil, ama glass tint için.
+    /// Idle'da takılı kimlik hattının aksanı; chain window'lar daima ezer.
     private var chainGlassTint: Color {
         if lfaStore.canOmegatsu { return LFACorePalette.flowPurple }
         if lfaStore.canUltimate { return LFACorePalette.focusHeat }
-        return LFACorePalette.laserCyan
+        return identityLine?.accent ?? LFACorePalette.laserCyan
     }
 
     private var chainGlassTintOpacity: Double {
@@ -254,7 +308,7 @@ struct InstantComboView: View {
     private var chainGlowColor: Color {
         if lfaStore.canOmegatsu { return LFACorePalette.flowPurple }
         if lfaStore.canUltimate { return LFACorePalette.focusHeat }
-        return LFACorePalette.laserCyan
+        return identityLine?.accent ?? LFACorePalette.laserCyan
     }
 
     /// 2026-05-07 — Glass card üstünde eski opacity ramp (0.08-0.45) çok
@@ -280,8 +334,10 @@ struct InstantComboView: View {
     private var comboContent: some View {
         switch lfaStore.comboPhase {
         case .idle:
-            Text("tap to activate")
-                .foregroundStyle(LFACorePalette.textMuted)
+            // Kimlik hattı takılıysa davet copy'si doktrin sesiyle konuşur
+            // (statik metin — animasyon yok, mekanik yok).
+            Text(idleInviteCopy)
+                .foregroundStyle(identityLine?.accent.opacity(0.75) ?? LFACorePalette.textMuted)
                 .font(.inter(normalize(11), weight: .medium))
 
         case .firstTap:
@@ -320,7 +376,8 @@ struct InstantComboView: View {
                 .animation(.easeInOut(duration: 0.4), value: glowRadius)
             Text("LFA")
                 .font(.inter(normalize(8), weight: .bold))
-                .foregroundStyle(LFACorePalette.textAccent.opacity(0.85))  // cyan imza
+                // İmza rengi: kimlik hattı takılıysa hat aksanı, değilse cyan.
+                .foregroundStyle((identityLine?.accent ?? LFACorePalette.textAccent).opacity(0.85))
                 .padding(.bottom, 1)
         }
     }
@@ -328,16 +385,33 @@ struct InstantComboView: View {
     /// 2026-05-07 — Liquid Glass uyumu için glow radius hairline'a çekildi
     /// (3/5/7 → 1/2/3). Glass üstünde kalın halo aşırı parlardı; minimalist
     /// dilinde tier sinyali RENK ile, halo subtle hint.
+    ///
+    /// 2026-07-19 — Merdiven LFAPlayView ComboTier (§48) ile TAM senkron
+    /// uzatıldı: eskiden 1000+ sonsuza dek flat kırmızıydı — endgame'de
+    /// (10K/100K/1M+) görsel ilerleme ölüyordu. Renkler play view tier
+    /// imzalarının aynısı (massive→absolute); glow hairline kalır (max 4).
     private func comboTierStyle(_ value: Int) -> (Color, Color, CGFloat) {
         switch value {
         case 0..<10:
             return (LFACorePalette.focusHeat, .clear, 0)
         case 10..<100:
             return (LFACorePalette.focusHeat, LFACorePalette.laserCyan.opacity(0.30), 1)
-        case 100..<1000:
+        case 100..<1_000:
             return (LFACorePalette.focusHeat, LFACorePalette.focusHeat.opacity(0.40), 2)
-        default: // 1000+
+        case 1_000..<10_000:            // MASSIVE — orange fury
+            return (Color.tierAncient, Color.tierAncient.opacity(0.45), 2)
+        case 10_000..<100_000:          // LEGENDARY — red intense
             return (Color.brandRed, Color.brandRed.opacity(0.45), 3)
+        case 100_000..<1_000_000:       // PRIMAL — magenta
+            return (Color(hex: "EC4899"), Color(hex: "EC4899").opacity(0.45), 3)
+        case 1_000_000..<10_000_000:    // MYTHIC — violet
+            return (Color(hex: "A78BFA"), Color(hex: "A78BFA").opacity(0.50), 3)
+        case 10_000_000..<100_000_000:  // GODLIKE — deep purple
+            return (Color.brandPurple, Color.brandPurple.opacity(0.50), 4)
+        case 100_000_000..<1_000_000_000: // TRANSCENDENT — gold shimmer
+            return (Color(hex: "FCD34D"), Color(hex: "FCD34D").opacity(0.55), 4)
+        default:                        // ABSOLUTE — white-hot + gold halo
+            return (.white, Color(hex: "FCD34D").opacity(0.60), 4)
         }
     }
 
