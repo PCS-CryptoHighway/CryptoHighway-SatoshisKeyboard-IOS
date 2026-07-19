@@ -124,6 +124,11 @@ struct NewTerminalView: View {
                             )
                             .coachmarkAnchor("terminal.action")
 
+                            // Kimlik hatları vitrini — açılış tab'ında ilk-bakış
+                            // sergisi (Merchant listesinin hemen üstü).
+                            IdentityLinesRail()
+                                .padding(.top, normalizeHeight(14))
+
                             // 3) Store — IAP CTA + marketplace listesi
                             TerminalCaravanView(
                                 onItemTap: { item in

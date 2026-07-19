@@ -1,0 +1,129 @@
+//
+//  IdentityLinesRail.swift
+//  CryptoHighway
+//
+//  ANA EKRAN VİTRİNİ (Ryu Etkisi) — üç doktrin hattının ilk-bakış sergisi.
+//  Kullanıcı geri bildirimi (2026-07-19): "oyuna girdim, görsel gelişim
+//  göremiyorum" — bağ makinesi kurulmuştu ama vitrin alt ekranlardaydı.
+//  Bu rail HERKESE görünür: sahip olunanlar sayaçla, olmayanlar EXPLORE
+//  hâliyle — ilk ekrandan Merchant'a inen canlı yol (MONEY IN hunisi).
+//
+//  120Hz: tamamen statik kartlar; animasyon yok. Kendi verisini userVM'den
+//  okur (item refetch frekansı — tap-frequency değil).
+//
+
+import SwiftUI
+
+struct IdentityLinesRail: View {
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var router: MainFlowRouter
+    /// Terminal'de tap zaten oradadır → scroll hedefi yok; Activity'den
+    /// gelişte Terminal tab'ına geçirir.
+    var switchesToTerminal: Bool = false
+
+    private func ownedCount(_ set: IdentitySet) -> Int {
+        let owned = Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode))
+        return set.codes.filter { owned.contains($0) }.count
+    }
+
+    /// Hattın vitrin (amiral) item'ı — sahip olunan en yüksek seviyeli, yoksa amiral kod.
+    private func heroCode(_ set: IdentitySet) -> String {
+        let ownedOfLine = userVM.userItems
+            .filter { $0.quantity > 0 && set.codes.contains($0.itemCode) }
+            .max { $0.level < $1.level }
+        return ownedOfLine?.itemCode ?? set.codes[set.codes.count - 1]
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(6)) {
+                Text("◇  THE DŌJŌ — IDENTITY LINES  ◇")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.6))
+                    .tracking(2)
+                Spacer()
+            }
+            .padding(.horizontal, normalizeWidth(16))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: normalizeWidth(10)) {
+                    ForEach(IdentitySet.allCases, id: \.rawValue) { set in
+                        lineCard(set)
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(16))
+            }
+        }
+        .onAppear {
+            if userVM.userItems.isEmpty {
+                userVM.getUserItems(forceRefresh: false)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func lineCard(_ set: IdentitySet) -> some View {
+        let owned = ownedCount(set)
+        let complete = owned >= set.codes.count
+
+        Button {
+            hapticFeedback()
+            AnalyticsManager.shared.track(
+                "identity_rail_tap",
+                props: ["line": set.rawValue, "owned": "\(owned)"]
+            )
+            if switchesToTerminal {
+                router.selectedBottomTab = .main
+            }
+        } label: {
+            HStack(spacing: normalizeWidth(10)) {
+                ItemIcon(itemCode: heroCode(set), imageUrl: nil, size: normalize(40))
+
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(set.rawValue.uppercased())
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(set.accent)
+                        .tracking(1.5)
+
+                    if complete {
+                        // Kazanılan unvan — brandGold kanon.
+                        Text(set.title)
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .tracking(0.8)
+                            .foregroundStyle(Color(hex: "020E14"))
+                            .padding(.horizontal, normalizeWidth(5))
+                            .padding(.vertical, 2)
+                            .background(Capsule().fill(Color.brandGold))
+                    } else if owned > 0 {
+                        Text("\(owned)/\(set.codes.count) COLLECTED")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.white.opacity(0.65))
+                            .tracking(0.5)
+                    } else {
+                        Text("EXPLORE →")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(set.accent.opacity(0.85))
+                            .tracking(1)
+                    }
+                }
+            }
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(10))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(
+                        LinearGradient(
+                            colors: [set.accent.opacity(0.16), Color.white.opacity(0.03)],
+                            startPoint: .topLeading,
+                            endPoint: .bottomTrailing
+                        )
+                    )
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(set.accent.opacity(complete ? 0.55 : 0.3), lineWidth: 1.2)
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+}
