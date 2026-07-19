@@ -48,7 +48,8 @@ struct LeaderBoardListView: View {
                                     username: row.username,
                                     avatarUrl: row.avatarUrl,
                                     score: formatScore(row.score),
-                                    identityBadges: row.identityBadges
+                                    identityBadges: row.identityBadges,
+                                    identityTitle: row.identityTitle
                                 )
                                 .onAppear {
                                     if index == leaderBoardVM.items.count - 1 {

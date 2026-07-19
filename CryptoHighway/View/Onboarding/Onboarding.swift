@@ -54,7 +54,7 @@ struct Onboarding: View {
                 HStack(spacing: normalizeWidth(8)) {
                     ForEach(0..<totalPages, id: \.self) { idx in
                         Circle()
-                            .fill(idx == currentPage ? Color.colorPrimary1 : .colorTextDark.opacity(0.25))
+                            .fill(idx == currentPage ? Color.brandCyan : .colorTextDark.opacity(0.25))
                             .frame(width: normalize(8), height: normalize(8))
                             .scaleEffect(idx == currentPage ? 1.2 : 1.0)
                             .animation(.easeOut(duration: 0.18), value: currentPage)
@@ -65,7 +65,7 @@ struct Onboarding: View {
                 // CTA — Next / Get Started
                 GradientButton(
                     title: currentPage == totalPages - 1 ? "Get Started" : "Next",
-                    gradientColors: [.colorPrimary1, .colorTextDark]
+                    gradientColors: [.brandCyan, .brandBlue]
                 ) {
                     if currentPage < totalPages - 1 {
                         withAnimation(.easeInOut(duration: 0.25)) {
@@ -93,9 +93,14 @@ struct Onboarding: View {
                 .frame(width: normalizeHeight(220), height: normalizeHeight(220))
 
             VStack(spacing: normalizeHeight(8)) {
+                Text("SIMULATED FOCUS TRAINING")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .tracking(2.5)
+
                 Text("CryptoHighway")
                     .font(.dmSans(34, weight: .bold))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.brandCyan)
 
                 // Plan §60 PASS 11 — Localizable.strings line 372 ile sync
                 // ("Build" not "Forge" — TR locale fallback English'i önler)
@@ -134,13 +139,18 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
+                Text("THE HEART OF THE GAME")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .tracking(2.5)
+
                 Text("Laser Focus Again")
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text("The heart of the game.")
                     .font(.dmSans(15, weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.brandCyan)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
@@ -173,6 +183,11 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
+                Text("DISCIPLINE PROTOCOL")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.tierAncient.opacity(0.85))
+                    .tracking(2.5)
+
                 Text("Build Your Streak")
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -212,6 +227,11 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
+                Text("THE LADDER")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.tierAncient.opacity(0.85))
+                    .tracking(2.5)
+
                 Text("Quantum Forge")
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -251,13 +271,18 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
+                Text("FIRST CHAIN AWAITS")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .tracking(2.5)
+
                 Text("Ready to Begin?")
                     .font(.dmSans(28, weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
                 Text("Your first Omegatsu is waiting.")
                     .font(.dmSans(15, weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(Color.brandCyan)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {

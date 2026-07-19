@@ -16,6 +16,9 @@ struct RankUserScore: View {
     /// Sergi sahnesi (B5) — kimlik hattı rozetleri. SATIR KOZMETİĞİ:
     /// skora/sıralamaya asla etki etmez; statik mini glyph'ler.
     var identityBadges: [String]? = nil
+    /// Dalga 5 — kazanılmış set unvanı; herkese görünür statü (MLBB dersi:
+    /// unvan izleyicisiz yarım kalır). brandGold = kazanılan dil kanonu.
+    var identityTitle: String? = nil
 
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
     /// 4-10 mid-tier subtle treatment. 11+ minimal.
@@ -106,6 +109,19 @@ struct RankUserScore: View {
                         Circle()
                             .fill(Color(hex: "E0562B").opacity(0.9))
                             .frame(width: normalize(8), height: normalize(8))
+                    }
+
+                    // Dalga 5 — kazanılmış unvan çipi (yalnız 5/5 set).
+                    if let identityTitle {
+                        Text(identityTitle)
+                            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                            .tracking(0.6)
+                            .foregroundStyle(Color(hex: "020E14"))
+                            .padding(.horizontal, normalizeWidth(4))
+                            .padding(.vertical, 1.5)
+                            .background(Capsule().fill(Color.brandGold))
+                            .lineLimit(1)
+                            .fixedSize()
                     }
                 }
                 Text(username)

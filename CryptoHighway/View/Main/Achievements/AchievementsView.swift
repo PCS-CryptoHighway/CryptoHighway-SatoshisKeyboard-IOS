@@ -180,9 +180,17 @@ struct AchievementsView: View {
     // MARK: - Badge Card
 
     private func badgeCard(_ ach: Achievement) -> some View {
-        let color = ach.unlocked ? Color(hex: ach.category.color) : Color.gray
-        let bgOpacity = ach.unlocked ? 0.12 : 0.04
-        let strokeOpacity = ach.unlocked ? 0.4 : 0.15
+        // Dalga 5 (CR 'az kaldı' dersi) — %75+ ilerlemiş kilitli rozet,
+        // %0 kilitliyle aynı görünmez: kategori accent'i geri gelir +
+        // statik trim halkası ilerlemeyi gösterir. Baskı yok, yalnız
+        // "eşiğe yaklaştın" sinyali (tamamen statik).
+        let ratio = ach.threshold > 0 ? Double(ach.progress) / Double(ach.threshold) : 0
+        let nearThreshold = !ach.unlocked && ratio >= 0.75
+        let color = ach.unlocked
+            ? Color(hex: ach.category.color)
+            : (nearThreshold ? Color(hex: ach.category.color).opacity(0.9) : Color.gray)
+        let bgOpacity = ach.unlocked ? 0.12 : (nearThreshold ? 0.08 : 0.04)
+        let strokeOpacity = ach.unlocked ? 0.4 : (nearThreshold ? 0.3 : 0.15)
 
         return VStack(spacing: normalizeHeight(8)) {
             ZStack {
@@ -190,6 +198,14 @@ struct AchievementsView: View {
                 if ach.unlocked {
                     Circle()
                         .stroke(color.opacity(0.3), lineWidth: 0.8)
+                        .frame(width: normalize(60), height: normalize(60))
+                }
+                // Eşik-yakını: statik ilerleme halkası (trim = progress).
+                if nearThreshold {
+                    Circle()
+                        .trim(from: 0, to: min(ratio, 1))
+                        .stroke(color.opacity(0.5), lineWidth: 1)
+                        .rotationEffect(.degrees(-90))
                         .frame(width: normalize(60), height: normalize(60))
                 }
                 RoundedRectangle(cornerRadius: normalize(10))
@@ -208,7 +224,11 @@ struct AchievementsView: View {
                 } else {
                     Image(systemName: "lock.fill")
                         .font(.system(size: normalize(16), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.3))
+                        .foregroundStyle(
+                            nearThreshold
+                                ? color.opacity(0.7)
+                                : .colorTextDark.opacity(0.3)
+                        )
                 }
             }
             .frame(height: normalize(70))
@@ -229,7 +249,9 @@ struct AchievementsView: View {
             } else {
                 Text("\(ach.progress)/\(ach.threshold)")
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .foregroundStyle(
+                        nearThreshold ? color.opacity(0.85) : .colorTextDark.opacity(0.45)
+                    )
             }
         }
         .frame(maxWidth: .infinity)
