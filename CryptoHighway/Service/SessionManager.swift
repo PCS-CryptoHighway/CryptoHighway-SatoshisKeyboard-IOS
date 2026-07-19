@@ -92,6 +92,10 @@ final class SessionManager: ObservableObject {
                 case .incomplete, .notFound:
                     // Signup completed but backend user check failed
                     self.phase = .signingUp
+                case .unreachable:
+                    // Signup ortasında sunucu kesintisi — signup backend'siz
+                    // bitemez; akışta kal (kullanıcı tekrar dener).
+                    self.phase = .signingUp
                 }
             }
         }
@@ -183,6 +187,13 @@ final class SessionManager: ObservableObject {
                             self.phase = .signedIn(user: u)
                         case .incomplete, .notFound:
                             self.phase = .signingUp
+                        case .unreachable:
+                            // 2026-07-19 splash fix — sunucu kesintisi:
+                            // geçerli Firebase oturumu olan kullanıcıyı
+                            // splash'ta kilitleme / signup'a düşürme.
+                            // Oyun degraded açılır; ekranlar kendi hata
+                            // durumlarını gösterir, bağlantı gelince akar.
+                            self.phase = .signedIn(user: u)
                         }
                     }
                 } else {
@@ -241,6 +252,20 @@ final class SessionManager: ObservableObject {
         uid: String,
         completion: @escaping (BackendUserStatus) -> Void
     ) {
+        // 2026-07-19 splash fix — sunucu cevap vermezse istek URLSession
+        // timeout'una kadar (60s+) askıda kalıyordu → phase .loading →
+        // SONSUZ SPLASH. 8s yarış zamanlayıcısı: süre dolarsa .unreachable
+        // döner (tek-atış guard'lı), oyun degraded modda açılır.
+        var didComplete = false
+        let completeOnce: (BackendUserStatus) -> Void = { status in
+            guard !didComplete else { return }
+            didComplete = true
+            completion(status)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+            completeOnce(.unreachable)
+        }
+
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
@@ -249,14 +274,16 @@ final class SessionManager: ObservableObject {
             }
             .sink { result in
                 if case .failure = result {
-                    completion(.notFound)  // Backend'de user yok
+                    // Ağ/sunucu hatası "kullanıcı yok" DEĞİLDİR — outage'da
+                    // signed-in kullanıcıyı signup'a düşürmek yanlış akıştı.
+                    completeOnce(.unreachable)
                 }
             } receiveValue: { response in
                 let user = response.data
                 if user.username.isEmpty || user.username.count < 6 {
-                    completion(.incomplete)
+                    completeOnce(.incomplete)
                 } else {
-                    completion(.complete)  // Backend'de user var
+                    completeOnce(.complete)  // Backend'de user var
                 }
 
             }
@@ -267,6 +294,9 @@ final class SessionManager: ObservableObject {
         case notFound
         case incomplete
         case complete
+        /// 2026-07-19 splash fix — backend'e ULAŞILAMADI (sunucu kapalı /
+        /// timeout). notFound'dan ayrışır: kullanıcı yok DEĞİL, cevap yok.
+        case unreachable
     }
 }
 
