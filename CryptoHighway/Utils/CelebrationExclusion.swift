@@ -36,11 +36,16 @@ enum CelebrationExclusion {
     /// kapanışında düşüyordu ama popup +0.18s'te açılıp ~6s yaşıyor;
     /// bu pencerede auto-present sahneleri popup'ın ALTINA açılabiliyordu.
     static var dropPopupActive = false
+    /// Dalga 7 (sentez P3) — UIKit sheet/fullScreenCover katmanı MainTab
+    /// overlay'lerinin ÜSTÜNDE render olur: sheet açıkken sunulan founder
+    /// peak kartı GÖRÜNMEZ sunulup ömürlük tek-atım bayrağını yakıyordu
+    /// (MONEY IN hunisi kaybı). Sheet açıkken auto-present bekler.
+    static var modalSheetActive = false
 
-    /// Auto-present için ortam sakin mi? (yedi sahnenin de negatifi)
+    /// Auto-present için ortam sakin mi? (sekiz kapının da negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
-            && !dropPopupActive
+            && !dropPopupActive && !modalSheetActive
     }
 }

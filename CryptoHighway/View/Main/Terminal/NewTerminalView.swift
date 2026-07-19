@@ -324,6 +324,7 @@ struct NewTerminalView: View {
         // sunmadı (73'te revert); (3) 2026-07-15: tek .sheet(item:) — nihai.
         view
             .sheet(item: activeTerminalSheet) { kind in
+                Group {
                 switch kind {
                 case .selectPair:
                     SelectPairSheet(isBuyMode: vm.isBuyMode) { pair in
@@ -356,9 +357,17 @@ struct NewTerminalView: View {
                         priceInfoSheet = false
                     }
                 }
+                }
+                // Dalga 7 (sentez P3) — sheet açıkken auto-present sahneleri
+                // (founder peak / daily return / reveal) görünmez sunulup
+                // tek-atım bayraklarını yakmasın; kapanınca retry akar.
+                .onAppear { CelebrationExclusion.modalSheetActive = true }
+                .onDisappear { CelebrationExclusion.modalSheetActive = false }
             }
             .fullScreenCover(isPresented: $vm.showPriceSheet) {
                 priceSheetContent
+                    .onAppear { CelebrationExclusion.modalSheetActive = true }
+                    .onDisappear { CelebrationExclusion.modalSheetActive = false }
             }
     }
 

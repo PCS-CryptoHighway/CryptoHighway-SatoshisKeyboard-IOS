@@ -4,6 +4,10 @@ import Foundation
 
 /// Uygulama genelinde auth durumunu yöneten tek yer
 final class SessionManager: ObservableObject {
+    /// Dalga 7 (sentez P1.3) — backend kontrolü tek-uçuşlu: yeni atama
+    /// öncekini otomatik cancel eder. Eski dosya-scope global Set sınırsız
+    /// büyüyordu ve timeout sonrası subscription'lar yaşamaya devam ediyordu.
+    private var backendCheckCancellable: AnyCancellable?
     static let shared = SessionManager()
 
     enum Phase: Equatable {
@@ -276,7 +280,7 @@ final class SessionManager: ObservableObject {
             completeOnce(.unreachable)
         }
 
-        FirebaseAuthService.shared.getTokenAsync()
+        backendCheckCancellable = FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
             .flatMap { token in
                 AuthService.shared.getAuthUser(userId: uid, bearerToken: token)
@@ -297,7 +301,6 @@ final class SessionManager: ObservableObject {
                 }
 
             }
-            .store(in: &cancellables)
     }
 
     enum BackendUserStatus {
@@ -310,4 +313,3 @@ final class SessionManager: ObservableObject {
     }
 }
 
-private var cancellables = Set<AnyCancellable>()
