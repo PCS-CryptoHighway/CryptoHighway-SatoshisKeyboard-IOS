@@ -19,6 +19,7 @@ struct QuantumForgeView: View {
     @State private var showSacrificePicker = false
     @State private var showForgeAnimation = false
     @State private var showForgeTutorial = false
+    @State private var showFullPathCost = false
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static let accent = Color.brandCyan
@@ -52,22 +53,45 @@ struct QuantumForgeView: View {
                                 .padding(.top, normalizeHeight(20))
                                 .coachmarkAnchor("forge.hero")
 
-                            // Tutorial CTA — minimalist text-link.
-                            Button {
-                                hapticFeedback()
-                                showForgeTutorial = true
-                            } label: {
-                                HStack(spacing: 6) {
-                                    Image(systemName: "info.circle")
-                                        .font(.system(size: normalize(12), weight: .semibold))
-                                    Text("How it works")
-                                        .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
-                                        .tracking(1.5)
+                            // Tutorial + Full Path Cost — ikiz text-link'ler.
+                            // Full path cost: 0 → Primal toplam fiyat şeffaflığı
+                            // (kumar-değil kanıtı + oyuncu güveni, MONEY IN).
+                            HStack(spacing: normalizeWidth(14)) {
+                                Button {
+                                    hapticFeedback()
+                                    showForgeTutorial = true
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "info.circle")
+                                            .font(.system(size: normalize(12), weight: .semibold))
+                                        Text("How it works")
+                                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                                            .tracking(1.5)
+                                    }
+                                    .foregroundStyle(Self.accent.opacity(0.85))
                                 }
-                                .foregroundStyle(Self.accent.opacity(0.85))
+                                .buttonStyle(LFAPressStyle())
+                                .coachmarkAnchor("forge.guide")
+
+                                Rectangle()
+                                    .fill(Self.textMuted.opacity(0.35))
+                                    .frame(width: 0.5, height: normalize(12))
+
+                                Button {
+                                    hapticFeedback()
+                                    showFullPathCost = true
+                                } label: {
+                                    HStack(spacing: 6) {
+                                        Image(systemName: "list.number")
+                                            .font(.system(size: normalize(12), weight: .semibold))
+                                        Text("Full path cost")
+                                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                                            .tracking(1.5)
+                                    }
+                                    .foregroundStyle(Self.textMuted)
+                                }
+                                .buttonStyle(LFAPressStyle())
                             }
-                            .buttonStyle(LFAPressStyle())
-                            .coachmarkAnchor("forge.guide")
 
                             // Item Selection / Preview — mevcut sub-section'lar bgEnd
                             // card pattern'i içine taşınır.
@@ -140,6 +164,12 @@ struct QuantumForgeView: View {
             ForgeTutorialView()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
+        }
+        .sheet(isPresented: $showFullPathCost) {
+            FullPathCostView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground(Color.colorTabBar)
         }
     }
 

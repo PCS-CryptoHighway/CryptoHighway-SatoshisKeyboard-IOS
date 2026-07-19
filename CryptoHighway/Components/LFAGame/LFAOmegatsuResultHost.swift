@@ -297,6 +297,14 @@ struct LFAOmegatsuResultHost: View {
                 }
             }
         }
+
+        // Ryu Etkisi — celebration-anchored reveal sinyali. Yalnız
+        // Primal/Ancient zirvelerinde: yeni hat tanıtımı en yüksek duygu
+        // anına demirlenir. Sunum kararı IdentityRevealHost'ta (gecikme +
+        // imperatif gate'ler); burada yalnız sinyal.
+        if ["Primal", "Ancient"].contains(result.dropTier) {
+            NotificationCenter.default.post(name: .identityRevealCandidate, object: nil)
+        }
     }
 
     // MARK: - Result Overlay (minimalist refined)

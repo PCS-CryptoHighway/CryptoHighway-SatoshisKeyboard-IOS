@@ -30,10 +30,12 @@ enum CelebrationExclusion {
     static var founderPeakActive = false
     /// Set-tamamlama seremonisi görünür (kimlik hattı 5/5 kabul töreni).
     static var setCeremonyActive = false
+    /// Celebration-anchored reveal kartı görünür (yeni hat tanıtımı).
+    static var identityRevealActive = false
 
-    /// Auto-present için ortam sakin mi? (beş sahnenin de negatifi)
+    /// Auto-present için ortam sakin mi? (altı sahnenin de negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
-            && !founderPeakActive && !setCeremonyActive
+            && !founderPeakActive && !setCeremonyActive && !identityRevealActive
     }
 }

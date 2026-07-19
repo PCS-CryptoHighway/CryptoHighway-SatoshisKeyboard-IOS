@@ -411,6 +411,13 @@ struct MainTabView: View {
             DailyReturnSceneHost()
         }
         .overlay(alignment: .center) {
+            // Ryu Etkisi — celebration-anchored reveal (Primal/Ancient
+            // zirvesi sonrası yeni hat tanıtımı; hat başına ömürde bir,
+            // baskısız). Router/userVM observe eder — lfaStore ETMEZ;
+            // gate'ler CelebrationExclusion üzerinden imperatif.
+            IdentityRevealHost()
+        }
+        .overlay(alignment: .center) {
             // MONEY IN — Welcome Carousel (yalnız YENİ kullanıcı; pending
             // bayrağı pre-auth Onboarding bitişinde yazılır). Disclaimer ve
             // coachmark katmanları yapısal olarak ÜSTTE kalır; host ayrıca
