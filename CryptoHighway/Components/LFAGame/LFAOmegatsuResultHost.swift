@@ -65,8 +65,26 @@ struct LFAOmegatsuResultHost: View {
     // Image+TextSheet'teki dilden birebir taşındı: blur(32)'lik Circle aura
     // (popSpring peak + medExit fade) + 1pt Rectangle slowReveal.
     // Maximinimalist: tek katman, particle yok, repeat-forever yok.
+    // 2026-07-19 görsel denetim — modal tek kartta 3 hairline taşıyordu
+    // (tier strip + başlık altı + TRY AGAIN divider). "Tekrarları yok et"
+    // budaması: yalnız üst tier strip kaldı; hairlineWidth state'i ve
+    // divider silindi. Kutlama yüzeyinde tek signature line kuralı.
     @State private var haloOpacity: Double = 0
-    @State private var hairlineWidth: CGFloat = 0
+
+    // 2026-07-19 görsel sentez P2 — "muhasebe töreni" (Diablo Elder Rift
+    // defteri + CR trophy iniş vuruşu + MLBB unvan merdiveni): stat
+    // kolonları SIRAYLA iner (0.35/0.55/0.75 + hafif haptic tık), count-up
+    // bitişinde dinamik settle underline (statik süs envanterine girmez,
+    // yalnız kazanç mühürlenirken doğar) + doktrin tonunda unvan damgası.
+    // Drop satırı en son gelir (T+0.95). Tamamı one-shot, mekanik sıfır.
+    @State private var scoreColOpacity: Double = 0
+    @State private var apsColOpacity: Double = 0
+    @State private var streakColOpacity: Double = 0
+    @State private var settleScaleX: CGFloat = 0
+    @State private var titleStampVisible = false
+    @State private var chainTitle: String = ""
+    @State private var chainTitleAccent: Color = .brandCyan
+    @State private var dropRowVisible = false
 
     /// 10 motivational messages — sequential rotation. User brand metnindeki
     /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
@@ -206,7 +224,6 @@ struct LFAOmegatsuResultHost: View {
             // → popSpring peak (0.70) → 0.55s sonra sustained baseline (0.22).
             // Hairline: 0.30s delay + slowReveal 0.45s easeOut.
             haloOpacity = 0
-            hairlineWidth = 0
             withAnimation(.spring(response: 0.35, dampingFraction: 0.70).delay(0.18)) {
                 haloOpacity = 0.70
             }
@@ -214,9 +231,6 @@ struct LFAOmegatsuResultHost: View {
                 withAnimation(.easeOut(duration: 0.55)) {
                     haloOpacity = 0.22
                 }
-            }
-            withAnimation(.easeOut(duration: 0.45).delay(0.30)) {
-                hairlineWidth = normalizeWidth(56)
             }
 
             // Plan §42 — Try Again animation zinciri pop-up entry ile.
@@ -277,7 +291,6 @@ struct LFAOmegatsuResultHost: View {
         withAnimation(.easeOut(duration: 0.22)) {
             showOmegatsuResult = false
         }
-        hairlineWidth = 0
         haloOpacity = 0
         lfaStore.omegatsuResult = nil
         // Drop'un terminal'de Owned olarak görünmesi + GOLD karşılığı
@@ -346,14 +359,6 @@ struct LFAOmegatsuResultHost: View {
                         .foregroundStyle(.colorTextDark)
                         .tracking(1)
 
-                    // RDL §Image+TextSheet parity — soldan sağa açılan 1pt
-                    // tier-color hairline. slowReveal (easeOut 0.45s, 0.12s
-                    // delay), opacity 0.55. Bir kez açılır, repeat yok.
-                    Rectangle()
-                        .fill(tierAccent)
-                        .frame(width: hairlineWidth, height: 1)
-                        .opacity(0.55)
-
                     // Chain count duplicate header'dan kaldırıldı — Try Again
                     // band'da `chain #N` capsule olarak tek yerde gösterilir.
                     // UI senkron tek source: resolvedChainCount() helper.
@@ -405,43 +410,73 @@ struct LFAOmegatsuResultHost: View {
                 // running tally — count-up metaphor would read as life rolling
                 // away, so it stays static. If a backend value can't be parsed
                 // numerically we fall back to verbatim string (no animation).
-                HStack(spacing: 0) {
-                    if parsedStatNumber(result.displayScore) != nil {
-                        animatedStatColumn(
-                            label: "SCORE",
-                            value: scoreDisplay,
-                            formatter: formatScoreNumber,
-                            accent: .colorTextDark
-                        )
-                    } else {
-                        statColumn(
-                            label: "SCORE",
-                            value: result.displayScore,
-                            accent: .colorTextDark
-                        )
-                    }
-                    statDivider
-                    if parsedStatNumber(result.peakAPS) != nil {
-                        animatedStatColumn(
-                            label: "PEAK APS",
-                            value: apsDisplay,
-                            formatter: formatAPSNumber,
-                            accent: Color.tierAncient
-                        )
-                    } else {
-                        statColumn(
-                            label: "PEAK APS",
-                            value: result.peakAPS,
-                            accent: Color.tierAncient
-                        )
-                    }
-                    if let streak = result.currentStreak, streak > 0 {
+                VStack(spacing: normalizeHeight(8)) {
+                    HStack(spacing: 0) {
+                        // P2 — kolonlar sırayla iner (Diablo defter dili).
+                        Group {
+                            if parsedStatNumber(result.displayScore) != nil {
+                                animatedStatColumn(
+                                    label: "SCORE",
+                                    value: scoreDisplay,
+                                    formatter: formatScoreNumber,
+                                    accent: .colorTextDark
+                                )
+                            } else {
+                                statColumn(
+                                    label: "SCORE",
+                                    value: result.displayScore,
+                                    accent: .colorTextDark
+                                )
+                            }
+                        }
+                        .opacity(scoreColOpacity)
                         statDivider
-                        statColumn(
-                            label: "STREAK",
-                            value: "\(streak)d",
-                            accent: Color.brandAmber
-                        )
+                            .opacity(apsColOpacity)
+                        Group {
+                            if parsedStatNumber(result.peakAPS) != nil {
+                                animatedStatColumn(
+                                    label: "PEAK APS",
+                                    value: apsDisplay,
+                                    formatter: formatAPSNumber,
+                                    accent: Color.tierAncient
+                                )
+                            } else {
+                                statColumn(
+                                    label: "PEAK APS",
+                                    value: result.peakAPS,
+                                    accent: Color.tierAncient
+                                )
+                            }
+                        }
+                        .opacity(apsColOpacity)
+                        if let streak = result.currentStreak, streak > 0 {
+                            statDivider
+                                .opacity(streakColOpacity)
+                            statColumn(
+                                label: "STREAK",
+                                value: "\(streak)d",
+                                accent: Color.brandAmber
+                            )
+                            .opacity(streakColOpacity)
+                        }
+                    }
+
+                    // Settle mührü — count-up bitişinde doğan DİNAMİK underline
+                    // (sökülen statik başlık-altı hairline'ın yerine; yalnız
+                    // kazanç mühürlenirken görünür).
+                    Rectangle()
+                        .fill(tierAccent)
+                        .frame(width: normalizeWidth(120), height: 1)
+                        .scaleEffect(x: settleScaleX, anchor: .center)
+                        .opacity(settleScaleX > 0 ? 0.55 : 0)
+
+                    // Unvan damgası — doktrin tonunda skor bandı copy'si.
+                    if titleStampVisible {
+                        Text(chainTitle)
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(chainTitleAccent)
+                            .tracking(3)
+                            .transition(.scale(scale: 1.3).combined(with: .opacity))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -478,7 +513,7 @@ struct LFAOmegatsuResultHost: View {
                 // .infinity)` on a sibling Rectangle was propagating up and
                 // ballooning the card vertically (visible as a tall empty
                 // rounded area behind the drop in screenshots).
-                if let drop = result.drop {
+                if dropRowVisible, let drop = result.drop {
                     let itemTier = TierDisplayInfo.from(internalLevel: drop.level).tier
                     HStack(spacing: normalizeWidth(12)) {
                         TierFrameView(tier: itemTier, size: .small) {
@@ -523,6 +558,8 @@ struct LFAOmegatsuResultHost: View {
                             .clipShape(RoundedRectangle(cornerRadius: normalize(10)))
                     )
                     .padding(.horizontal, normalizeWidth(16))
+                    // P2 — drop satırı muhasebe töreninin SON kalemi (T+0.95).
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
                 }
 
                 // Plan §42 — Brand tagline footer. Kartın en altında,
@@ -539,7 +576,7 @@ struct LFAOmegatsuResultHost: View {
         }
         .frame(maxWidth: normalizeWidth(320))
         .background(
-            RoundedRectangle(cornerRadius: normalize(18))
+            RoundedRectangle(cornerRadius: normalize(20))
                 .fill(Color.deepNavy)
                 .overlay(
                     // 2026-05-08 — Stroke clockwise draw-in (1.0s trim 0→1)
@@ -547,7 +584,7 @@ struct LFAOmegatsuResultHost: View {
                     // kaldırıldı, "iPhone gibi minimalist" user direktifi.
                     // Statik full stroke; tier-color vertical gradient,
                     // intensity tier'a göre top-opacity.
-                    RoundedRectangle(cornerRadius: normalize(18))
+                    RoundedRectangle(cornerRadius: normalize(20))
                         .stroke(
                             LinearGradient(
                                 colors: [
@@ -580,12 +617,6 @@ struct LFAOmegatsuResultHost: View {
         let cyan = Color.brandCyan
 
         return VStack(spacing: normalizeHeight(10)) {
-            // Pixel-art hairline divider — sharp 1px cyan line, geometrik
-            // dikdörtgen. Space-age CRT/HUD kimliği.
-            Rectangle()
-                .fill(cyan.opacity(0.55))
-                .frame(width: normalizeWidth(40), height: 1)
-
             // "◇ TRY AGAIN ◇" header — kompakt mono caps
             Text("◇  TRY AGAIN  ◇")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -706,7 +737,9 @@ struct LFAOmegatsuResultHost: View {
         switch tier {
         case "Primal":  return Color.brandRed  // refined red
         case "Ancient": return Color.tierAncient  // refined orange
-        case "Paragon": return Color(hex: "FBBF24")  // refined gold
+        // 2026-07-19 — FBBF24 → tierParagon token (tier rengi tek kaynaktan;
+        // gold-benzeri amber "kazanılan dil" brandGold'un değerini sulandırıyordu).
+        case "Paragon": return Color.tierParagon
         case "Normal":  return Color.brandMuted  // refined silver
         case "Basic":   return Color(hex: "64748B")  // muted slate
         default:        return Color.brandPurple  // purple fallback
@@ -855,22 +888,71 @@ struct LFAOmegatsuResultHost: View {
         tryAgainCounterReveal = false
         scoreDisplay = 0
         apsDisplay = 0
+        scoreColOpacity = 0
+        apsColOpacity = 0
+        streakColOpacity = 0
+        settleScaleX = 0
+        titleStampVisible = false
+        dropRowVisible = false
 
         // T+0.20: Hero entry — softer spring (iOS-native restraint).
         withAnimation(.spring(response: 0.42, dampingFraction: 0.72).delay(0.20)) {
             tryAgainHeroScale = 1.0
             tryAgainHeroOpacity = 1.0
         }
-        // T+0.25: SCORE / PEAK APS count-up — Animatable Double interpolasyonu.
+
+        // P2 MUHASEBE TÖRENİ — kolonlar sırayla iner, her inişte hafif tık.
         let scoreFinal = parsedStatNumber(result.displayScore) ?? 0
         let apsFinal = parsedStatNumber(result.peakAPS) ?? 0
-        withAnimation(.easeOut(duration: 0.7).delay(0.25)) {
+        withAnimation(.easeOut(duration: 0.30).delay(0.35)) { scoreColOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.30).delay(0.55)) { apsColOpacity = 1 }
+        withAnimation(.easeOut(duration: 0.30).delay(0.75)) { streakColOpacity = 1 }
+        for t in [0.35, 0.55, 0.75] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                SFXManager.shared.haptic(.light)
+            }
+        }
+        // Count-up ilk kolonun inişiyle senkron başlar.
+        withAnimation(.easeOut(duration: 0.7).delay(0.35)) {
             scoreDisplay = scoreFinal
             apsDisplay = apsFinal
         }
+
         // T+0.45: chain #N counter reveal — soft spring (less bounce).
         withAnimation(.spring(response: 0.40, dampingFraction: 0.78).delay(0.45)) {
             tryAgainCounterReveal = true
+        }
+
+        // T+0.95: drop satırı — törenin son kalemi, alttan iner.
+        if result.drop != nil {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+                withAnimation(.spring(response: 0.40, dampingFraction: 0.78)) {
+                    dropRowVisible = true
+                }
+            }
+        }
+
+        // T+1.05 (count-up bitişi): settle mührü + unvan damgası + tek
+        // successPop — CR trophy count-up'ının "yere iniş" vuruşu.
+        let (title, accent) = chainTitleBand(for: scoreFinal)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) {
+            chainTitle = title
+            chainTitleAccent = accent
+            withAnimation(.easeOut(duration: 0.25)) { settleScaleX = 1 }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
+                titleStampVisible = true
+            }
+            SFXManager.shared.haptic(.successPop)
+        }
+    }
+
+    /// Skor bandı → doktrin tonunda unvan (The Reader dili; brandGold DEĞİL —
+    /// unvan kazanım değil an-damgası, gold yalnız kalıcı kazanımın rengi).
+    private func chainTitleBand(for score: Double) -> (String, Color) {
+        switch score {
+        case ..<40:   return ("CLEAN CHAIN", Color.brandCyan)
+        case ..<100:  return ("APEX CHAIN", Color.brandPurple)
+        default:      return ("MUGETSU", Color.brandAmber)
         }
     }
 }

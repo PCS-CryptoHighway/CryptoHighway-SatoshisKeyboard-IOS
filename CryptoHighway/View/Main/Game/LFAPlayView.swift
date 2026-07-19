@@ -652,8 +652,12 @@ struct LFAPlayView: View {
             .padding(.horizontal, normalizeWidth(14))
             .padding(.vertical, normalizeHeight(8))
             .background(
+                // 2026-07-19 görsel denetim — düz dolgu kapsül aynı ekrandaki
+                // glass aksiyon butonlarıyla ayrışıyordu ("eski dilden kalma"
+                // pürüzü). Liquid Glass diline hizalandı.
                 Capsule()
-                    .fill(Color(hex: "1A2345").opacity(0.5))
+                    .fill(.ultraThinMaterial)
+                    .overlay(Capsule().fill(Color.bgDeepEnd.opacity(0.35)))
                     .overlay(
                         Capsule()
                             .strokeBorder(Color.brandCyan.accentBorder(), lineWidth: 0.5)

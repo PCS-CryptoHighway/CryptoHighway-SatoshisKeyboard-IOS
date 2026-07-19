@@ -59,8 +59,11 @@ struct StreakHeroCard: View {
             Circle()
                 .trim(from: 0, to: ringTrim)
                 .stroke(
+                    // 2026-07-19 görsel denetim — alt uç 0.10 → 0.28: 70pt
+                    // boyutta halkanın alt yarısı kayboluyordu ("yarım
+                    // çizilmiş çember" pürüzü). Hairline dili korunur.
                     LinearGradient(
-                        colors: [accent.opacity(0.65), accent.opacity(0.10)],
+                        colors: [accent.opacity(0.65), accent.opacity(0.28)],
                         startPoint: .top,
                         endPoint: .bottom
                     ),

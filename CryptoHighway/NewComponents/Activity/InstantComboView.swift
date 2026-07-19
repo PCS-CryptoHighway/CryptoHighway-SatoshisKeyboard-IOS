@@ -12,7 +12,7 @@ import SwiftUI
 
 private enum LFACorePalette {
     static let bgDeepStart = Color.deepNavy      // derin navy (taban)
-    static let bgDeepEnd   = Color(hex: "1A2345")      // hafif açık navy (üst)
+    static let bgDeepEnd   = Color.bgDeepEnd      // hafif açık navy (üst)
     static let laserCyan   = Color.brandCyan      // brand — laser kaynağı
     static let laserBlue   = Color.brandBlue      // derin maviye geçiş
     static let focusHeat   = Color.brandAmber      // amber — combo heat (iç alev)
@@ -215,7 +215,10 @@ struct InstantComboView: View {
                     .font(.inter(normalize(11), weight: .semibold))
                     .foregroundStyle(LFACorePalette.textBright)
             }
-            .padding(normalizeWidth(12))
+            // 2026-07-19 görsel denetim — hint kartın içerik hizasına (16)
+            // çekildi; 12'de serbest yüzüyordu (çerçeve kalkınca referans
+            // kaybolmuştu).
+            .padding(normalizeWidth(16))
             .transition(.opacity.combined(with: .move(edge: .bottom)))
             .allowsHitTesting(false)
         }

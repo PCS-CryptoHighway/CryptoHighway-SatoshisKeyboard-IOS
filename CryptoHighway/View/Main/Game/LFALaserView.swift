@@ -25,7 +25,7 @@ struct LFALaserView: View {
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color.brandMuted
-    private static let bgEnd = Color(hex: "1A2345")
+    private static let bgEnd = Color.bgDeepEnd
 
     var body: some View {
         ZStack {

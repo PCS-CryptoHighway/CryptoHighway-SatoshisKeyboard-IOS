@@ -175,7 +175,7 @@ struct FullPathCostView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(Color(hex: "1A2345").opacity(0.55))
+                .fill(Color.bgDeepEnd.opacity(0.55))
                 .overlay(alignment: .leading) {
                     Rectangle()
                         .fill(segment.accent)

@@ -82,7 +82,7 @@ struct LFAEquipmentSection: View {
         let isDisabled = onTap == nil
         let accent = Color.brandCyan
         let bgStart = Color.deepNavy  // deep navy
-        let bgEnd = Color(hex: "1A2345")    // lighter navy
+        let bgEnd = Color.bgDeepEnd    // lighter navy
 
         Button {
             if let onTap {

@@ -25,7 +25,7 @@ struct QuantumForgeView: View {
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color.brandMuted
-    private static let bgEnd = Color(hex: "1A2345")
+    private static let bgEnd = Color.bgDeepEnd
 
     var body: some View {
         ZStack {
@@ -389,12 +389,16 @@ struct QuantumForgeView: View {
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(1)
 
+                // 2026-07-19 görsel denetim — "$" simgesi P1X için yanlış dil:
+                // görsel tutarsızlık + gerçek-para çağrışımı (compliance-hassas
+                // yüzey). App genelindeki mono "P1X" etiket diline çekildi.
                 HStack(spacing: 6) {
-                    Text("$")
-                        .font(.inter(normalize(12), weight: .bold))
+                    Text("P1X")
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
+                        .tracking(1)
                     Text(preview.formattedP1xCost.replacingOccurrences(of: "$", with: ""))
-                        .font(.inter(normalize(14), weight: .bold))
+                        .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
                 }
 
@@ -447,6 +451,9 @@ struct QuantumForgeView: View {
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
 
+                    // P4 — GUARANTEED anı: oyuncunun kaynak yatırıp kesinliği
+                    // satın aldığı an (MONEY IN'e en yakın forge duygusu)
+                    // one-shot spring + successPop ile mühürlenir.
                     if vm.effectiveChance >= 100 {
                         HStack(spacing: 3) {
                             Image(systemName: "checkmark.seal.fill")
@@ -456,6 +463,7 @@ struct QuantumForgeView: View {
                                 .tracking(1)
                         }
                         .foregroundStyle(Color.brandCyan)
+                        .transition(.scale(scale: 0.6).combined(with: .opacity))
                     } else {
                         Text(String(format: "Base %.0f%%", preview.baseChance))
                             .font(.inter(normalize(11), weight: .medium))
@@ -463,6 +471,15 @@ struct QuantumForgeView: View {
                     }
 
                     Spacer()
+                }
+                .animation(
+                    .spring(response: 0.35, dampingFraction: 0.7),
+                    value: vm.effectiveChance >= 100
+                )
+                .onChange(of: vm.effectiveChance) { old, new in
+                    if old < 100 && new >= 100 {
+                        SFXManager.shared.haptic(.successPop)
+                    }
                 }
 
                 // Row 3 — progress bar
@@ -523,6 +540,9 @@ struct QuantumForgeView: View {
                         )
                     )
                     .frame(width: geo.size.width * min(vm.effectiveChance / 100.0, 1.0))
+                    // P4 — bar yanındaki .numericText yüzdesiyle senkron
+                    // akar; eski snap bitişi karar anını ucuzlatıyordu.
+                    .animation(.easeOut(duration: 0.3), value: vm.effectiveChance)
             }
         }
         .frame(height: normalizeHeight(8))
@@ -668,7 +688,10 @@ struct QuantumForgeView: View {
                 .tracking(1)
 
             HStack {
+                // P4 — her değerli aksiyon hissedilir (WR buton grameri):
+                // stepper'a selection haptic + sayaca numericText geçişi.
                 Button {
+                    SFXManager.shared.haptic(.selectionChange)
                     vm.decrementBoost()
                 } label: {
                     Image(systemName: "minus.circle.fill")
@@ -683,6 +706,8 @@ struct QuantumForgeView: View {
                     Text("\(vm.boostScrollsUsed)/5")
                         .font(.inter(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
+                        .animation(.snappy(duration: 0.25), value: vm.boostScrollsUsed)
                     Text("Each scroll = +5% chance")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -694,6 +719,7 @@ struct QuantumForgeView: View {
                 Spacer()
 
                 Button {
+                    SFXManager.shared.haptic(.selectionChange)
                     vm.incrementBoost()
                 } label: {
                     Image(systemName: "plus.circle.fill")

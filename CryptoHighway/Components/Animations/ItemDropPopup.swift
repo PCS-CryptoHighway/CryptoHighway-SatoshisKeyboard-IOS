@@ -31,6 +31,16 @@ struct ItemDropPopup: View {
     @State private var textOpacity: Double = 0
     @State private var glowOpacity: Double = 0
 
+    // 2026-07-19 görsel sentez P1 — reveal sırası ters çevrildi (CR Legendary
+    // Chest dersi): beyin önce "ne kadar nadir" (tier dot+label+glow T+0.12),
+    // 0.4s sonra "ne düştü" (ikon T+0.55) öğrenir. Anticipation aralığı
+    // dopamin tepesini büyütür. Ayrıca YALNIZ Ancient/Primal'a Diablo loot
+    // beam: 2pt dikey ışık şaftı — düşüşte parlar, sonra sakin zemine iner.
+    @State private var tierLabelOpacity: Double = 0
+    @State private var iconOpacity: Double = 0
+    @State private var beamScale: CGFloat = 0
+    @State private var beamOpacity: Double = 0
+
     // Frame-mogging entry choreography (refined card only). One-shot,
     // layered on the existing scale + glow + text reveal.
     @State private var strokeTrim: CGFloat = 0
@@ -72,8 +82,10 @@ struct ItemDropPopup: View {
             case .paragon:
                 // 2026-05-10 RDL — glow 0.18 → 0.14, particle 12 → 6.
                 // Audit faz 1.5: GPU bütçe + Maximinimalist sade.
+                // 2026-07-19 — FBBF24 → tierParagon: label amber iken çerçeve
+                // mavi ayrışıyordu; tier rengi tek token'dan konuşur.
                 refinedCard(
-                    accent: Color(hex: "FBBF24"),
+                    accent: Color.tierParagon,
                     label: "PARAGON",
                     glowStrength: 0.14,
                     particleCount: 6
@@ -86,7 +98,8 @@ struct ItemDropPopup: View {
                     accent: Color.tierAncient,
                     label: "ANCIENT",
                     glowStrength: 0.20,
-                    particleCount: 8
+                    particleCount: 8,
+                    showBeam: true
                 )
                 .contentShape(Rectangle())
                 .onTapGesture { dismissNow() }
@@ -99,7 +112,8 @@ struct ItemDropPopup: View {
                     label: "PRIMAL",
                     glowStrength: 0.30,
                     particleCount: 12,
-                    isPrimal: true
+                    isPrimal: true,
+                    showBeam: true
                 )
                 .contentShape(Rectangle())
                 .onTapGesture { dismissNow() }
@@ -158,9 +172,28 @@ struct ItemDropPopup: View {
         label: String,
         glowStrength: Double,
         particleCount: Int,
-        isPrimal: Bool = false
+        isPrimal: Bool = false,
+        showBeam: Bool = false
     ) -> some View {
         ZStack {
+            // Diablo loot beam — YALNIZ Ancient/Primal (hiyerarşi anlamlı
+            // kalsın). 2pt dikey gradient şaft, alttan yükselir (one-shot),
+            // T+0.9'da sakin zemin parlamasına iner. ~sıfır GPU.
+            if showBeam && beamOpacity > 0 {
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [accent.opacity(0), accent, accent.opacity(0)],
+                            startPoint: .bottom,
+                            endPoint: .top
+                        )
+                    )
+                    .frame(width: normalize(2), height: normalize(140))
+                    .scaleEffect(y: beamScale, anchor: .bottom)
+                    .opacity(beamOpacity)
+                    .allowsHitTesting(false)
+            }
+
             // 2026-05-02 — Performance fix (iPhone Air 120fps bütçesi).
             // Eski 440×440 glow circle ekran genişliğini (~393pt) aşıyordu →
             // popup ekran boyu uzayor + GPU pulse compositor pass'i çok
@@ -201,7 +234,7 @@ struct ItemDropPopup: View {
                     .frame(maxWidth: normalizeWidth(120))
                     .scaleEffect(x: topStripScaleX, y: 1, anchor: .center)
 
-                // Tier label hairline indicator (üst, küçük, refined)
+                // Tier label — reveal sırasının İLK konuşanı (T+0.12).
                 HStack(spacing: normalizeWidth(6)) {
                     Circle()
                         .fill(accent)
@@ -211,9 +244,9 @@ struct ItemDropPopup: View {
                         .foregroundStyle(accent)
                         .tracking(2.5)
                 }
-                .opacity(textOpacity)
+                .opacity(tierLabelOpacity)
 
-                // Item visual frame
+                // Item visual frame — nadirlikten 0.4s SONRA görünür (P1).
                 TierFrameView(tier: tier, size: isPrimal ? .hero : .large) {
                     if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
                         // Düşen item'ın KENDİSİ kutlamanın yıldızı olsun.
@@ -226,6 +259,7 @@ struct ItemDropPopup: View {
                     }
                 }
                 .scaleEffect(itemScale)
+                .opacity(iconOpacity)
 
                 // Item name — single line, bold but not screaming
                 if textOpacity > 0 {
@@ -356,6 +390,10 @@ struct ItemDropPopup: View {
         strokeTrim = 0
         topStripScaleX = 0
         cornerGemOpacity = 0
+        tierLabelOpacity = 0
+        iconOpacity = 0
+        beamScale = 0
+        beamOpacity = 0
 
         withAnimation(.easeIn(duration: 0.28)) {
             overlayOpacity = overlay
@@ -368,14 +406,36 @@ struct ItemDropPopup: View {
         withAnimation(.easeOut(duration: 0.85).delay(0.10)) {
             strokeTrim = 1
         }
-        withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.18)) {
+        // P1 REVEAL SIRASI (CR/Diablo): önce NADİRLİK konuşur —
+        // T+0.12 tier label + beam, T+0.15 glow; içerik bekletilir.
+        withAnimation(.easeOut(duration: 0.30).delay(0.12)) {
+            tierLabelOpacity = 1.0
+        }
+        if dropType == .ancient || dropType == .primalAncient {
+            beamOpacity = 0.35
+            withAnimation(.spring(response: 0.45, dampingFraction: 0.75).delay(0.12)) {
+                beamScale = 1.0
+            }
+            // T+0.9: şaft sakin zemin parlamasına iner, kart yaşadıkça statik.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
+                withAnimation(.easeOut(duration: 0.4)) {
+                    beamOpacity = 0.12
+                }
+            }
+        }
+        withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
+            glowOpacity = 1.0
+        }
+        // T+0.55: "ne düştü" — ikon anticipation aralığından sonra iner.
+        withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
             itemScale = 1.0
             showParticles = true
         }
-        withAnimation(.easeOut(duration: 0.6).delay(0.20)) {
-            glowOpacity = 1.0
+        withAnimation(.easeOut(duration: 0.30).delay(0.55)) {
+            iconOpacity = 1.0
         }
-        withAnimation(.easeOut(duration: 0.35).delay(0.55)) {
+        // T+0.75: isim en son — hiyerarşi tamamlanır.
+        withAnimation(.easeOut(duration: 0.35).delay(0.75)) {
             textOpacity = 1.0
         }
         // T+1.10: corner gems land last (Paragon+ only)
@@ -397,6 +457,9 @@ struct ItemDropPopup: View {
             overlayOpacity = 0
             itemScale = 0.96
             textOpacity = 0
+            tierLabelOpacity = 0
+            iconOpacity = 0
+            beamOpacity = 0
             glowOpacity = 0
             showContent = false
         }

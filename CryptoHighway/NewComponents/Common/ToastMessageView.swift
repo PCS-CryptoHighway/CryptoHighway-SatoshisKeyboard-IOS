@@ -66,7 +66,7 @@ struct ToastMessageView: View {
 #Preview {
     ZStack {
         LinearGradient(
-            colors: [Color.deepNavy, Color(hex: "1A2345")],
+            colors: [Color.deepNavy, Color.bgDeepEnd],
             startPoint: .top,
             endPoint: .bottom
         ).ignoresSafeArea()

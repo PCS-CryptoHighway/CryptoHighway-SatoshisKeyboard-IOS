@@ -19,6 +19,16 @@ struct ForgeAnimationOverlay: View {
     @State private var showParticles = false
     @State private var shakeOffset: CGFloat = 0
 
+    // 2026-07-19 görsel sentez P3 — şok dalgası (Diablo level-up'ın tek
+    // altın shockwave halkası: loop yok, konfeti yok, anın büyüklüğü temiz
+    // geometriden gelir) + tier atlamasında CR kart-yükseltme dikey ışını.
+    // Halka YENİ tier renginde çizilir — "yeni kimliğin ilk görünümü
+    // halkayla gelir". Tamamı one-shot, repeatForever yok.
+    @State private var ringScale: CGFloat = 0.6
+    @State private var ringOpacity: Double = 0
+    @State private var sweepOffset: CGFloat = 70
+    @State private var sweepOpacity: Double = 0
+
     private var newTier: ItemTier { result.newItemTier }
     private var displayName: String { formatItemName(itemName, level: result.newLevel) }
     private var isTierUpgrade: Bool {
@@ -64,6 +74,36 @@ struct ForgeAnimationOverlay: View {
             // Particles
             if showParticles {
                 ForgeParticles(color: newTier.nameColor, count: isTierUpgrade ? 30 : 12)
+            }
+
+            // P3 — şok dalgası halkası (yeni tier renginde, one-shot expand+fade).
+            if ringOpacity > 0 {
+                Circle()
+                    .stroke(newTier.nameColor, lineWidth: 1.5)
+                    .frame(width: normalize(80), height: normalize(80))
+                    .scaleEffect(ringScale)
+                    .opacity(ringOpacity)
+                    .allowsHitTesting(false)
+            }
+
+            // P3 — tier atlamasında dikey ışın süpürmesi (alttan üste, tek geçiş).
+            if sweepOpacity > 0 {
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [
+                                newTier.nameColor.opacity(0),
+                                newTier.nameColor.opacity(0.8),
+                                newTier.nameColor.opacity(0)
+                            ],
+                            startPoint: .bottom,
+                            endPoint: .top
+                        )
+                    )
+                    .frame(width: 1.5, height: normalize(120))
+                    .offset(y: sweepOffset)
+                    .opacity(sweepOpacity)
+                    .allowsHitTesting(false)
             }
 
             VStack(spacing: normalizeHeight(16)) {
@@ -205,6 +245,25 @@ struct ForgeAnimationOverlay: View {
                 isRareTier ? .rare : .success,
                 haptic: isTierUpgrade ? .heavy : .medium,
             )
+
+            // P3 — şok dalgası: burst karesinde halka doğar, 0.55s'de
+            // 2.2×'e açılıp söner (Diablo tek-halka disiplini).
+            ringScale = 0.6
+            ringOpacity = 0.7
+            withAnimation(.easeOut(duration: 0.55)) {
+                ringScale = 2.2
+                ringOpacity = 0
+            }
+
+            // Tier atlamasında dikey ışın — alttan üste tek süpürme (CR).
+            if isTierUpgrade {
+                sweepOffset = 70
+                sweepOpacity = 1
+                withAnimation(.easeOut(duration: 0.5)) {
+                    sweepOffset = -70
+                    sweepOpacity = 0
+                }
+            }
         }
 
         // t=1.0 item settles

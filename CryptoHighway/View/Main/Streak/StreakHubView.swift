@@ -13,7 +13,7 @@ import SwiftUI
 
 private enum StreakPalette {
     static let bgDeepStart = Color.deepNavy
-    static let bgDeepEnd   = Color(hex: "1A2345")
+    static let bgDeepEnd   = Color.bgDeepEnd
     static let laserCyan   = Color.brandCyan
     static let laserBlue   = Color.brandBlue
     static let focusHeat   = Color.brandAmber     // amber — canlı streak

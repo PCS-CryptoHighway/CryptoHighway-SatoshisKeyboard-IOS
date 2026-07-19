@@ -66,6 +66,9 @@ extension Color {
     static let brandGold   = Color(hex: "FFD700")
     static let brandMuted  = Color(hex: "94A3B8")
     static let deepNavy    = Color(hex: "0A1128")
+    // 2026-07-19 görsel denetim — "1A2345" 12 dosyada token'sız geziyordu;
+    // biri elle değişirse yüzeyler sessizce ayrışır. Tek RDL token'ı.
+    static let bgDeepEnd   = Color(hex: "1A2345")
 
     // Semantic (trading)
     static let brandGreen  = Color(hex: "10B981")  // buy / long / profit
