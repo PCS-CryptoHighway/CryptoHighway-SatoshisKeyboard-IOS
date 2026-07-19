@@ -502,7 +502,8 @@ struct LFAOmegatsuResultHost: View {
                     .padding(.vertical, normalizeHeight(6))
                     .background(
                         Capsule()
-                            .fill(Color.brandCyan.accentFill())
+                            .fill(Color.brandCyan.opacity(0.12))
+                            .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 0.5))
                     )
                 }
 
@@ -666,7 +667,7 @@ struct LFAOmegatsuResultHost: View {
             .padding(.vertical, normalizeHeight(4))
             .background(
                 Capsule()
-                    .fill(cyan.opacity(0.10))
+                    .fill(cyan.opacity(0.12))
                     .overlay(
                         Capsule()
                             .strokeBorder(lineAccent.opacity(0.4), lineWidth: 0.5)

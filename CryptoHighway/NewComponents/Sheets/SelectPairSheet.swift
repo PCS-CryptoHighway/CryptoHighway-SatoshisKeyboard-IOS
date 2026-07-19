@@ -57,6 +57,19 @@ struct SelectPairSheet: View {
             }
         }
     }
+
+    // 2026-07-19 görsel sentez P9 — tek-kahraman vitrini (WR vitrin dili):
+    // listenin başında günün deterministik kahramanı. Gün-of-yıl rotasyonu —
+    // sahte kıtlık YOK, geri sayım YOK, "son şans" YOK; bir kahraman,
+    // gerisi koro. Yalnız arama boşken görünür.
+    private var showcasePair: PairData? {
+        let candidates = filteredPairs.filter { $0.baseItemCode != nil }
+        guard !candidates.isEmpty else { return nil }
+        let day = Calendar.current.ordinality(of: .day, in: .year, for: Date()) ?? 0
+        let sorted = candidates.sorted { $0.id < $1.id }
+        return sorted[day % sorted.count]
+    }
+
     var body: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
@@ -141,6 +154,18 @@ struct SelectPairSheet: View {
                                 }
                                 .padding(.top, 40)
                             } else {
+                                // P9 vitrin — önce arzu, sonra etiket.
+                                if searchText.isEmpty, let hero = showcasePair {
+                                    Button {
+                                        SFXManager.shared.playEnhanced(ActionSound.select)
+                                        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                                        onSelect(hero)
+                                    } label: {
+                                        ShowcaseHeroCard(pair: hero)
+                                    }
+                                    .buttonStyle(ScaleButtonStyle())
+                                }
+
                                 ForEach(filteredPairs) { pair in
                                     Button {
                                         SFXManager.shared.playEnhanced(ActionSound.select)
@@ -162,6 +187,67 @@ struct SelectPairSheet: View {
         }
         .presentationDragIndicator(.visible)
         .presentationDetents([.large])
+    }
+}
+
+/// P9 — Tek-kahraman vitrin kartı: 2x satır yüksekliği, pixel-art ikon
+/// merkezde, geniş negatif alan, hat/brand aksanında 1pt hairline çerçeve,
+/// fiyat sağ altta küçük mono (önce arzu, sonra etiket). Animasyon yalnız
+/// onAppear tek 0.3s fade.
+struct ShowcaseHeroCard: View {
+    let pair: PairData
+
+    @State private var appearOpacity: Double = 0
+
+    private var accent: Color {
+        guard let code = pair.baseItemCode else { return .brandCyan }
+        if code.hasPrefix("BUSHIDO_") { return IdentitySet.bushido.accent }
+        if code.hasPrefix("TEMPEST_") { return IdentitySet.tempest.accent }
+        if code.hasPrefix("TETSU_") { return IdentitySet.tetsu.accent }
+        return .brandCyan
+    }
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            Text("TODAY'S SHOWCASE")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.85))
+                .tracking(2)
+
+            ItemIcon(
+                itemCode: pair.baseItemCode,
+                imageUrl: pair.baseItemImageUrl,
+                size: normalize(64)
+            )
+
+            Text(pair.baseItemName)
+                .font(.inter(normalize(15), weight: .bold))
+                .foregroundStyle(.white)
+
+            HStack {
+                Spacer()
+                if let price = pair.lastPrice {
+                    Text("\(price) \(pair.quoteItemName ?? pair.quoteAsset)")
+                        .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark)
+                }
+            }
+        }
+        .padding(.vertical, normalizeHeight(14))
+        .padding(.horizontal, normalizeWidth(14))
+        .frame(maxWidth: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(Color.deepNavy)
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                )
+        )
+        .opacity(appearOpacity)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
+        }
     }
 }
 

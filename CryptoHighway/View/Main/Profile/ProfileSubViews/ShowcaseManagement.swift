@@ -51,8 +51,8 @@ struct ShowcaseManagement: View {
                             .padding(.vertical, normalizeHeight(4))
                             .background(
                                 Capsule()
-                                    .stroke(Color.brandGold.opacity(0.5), lineWidth: 1)
-                                    .background(Capsule().fill(Color.brandGold.opacity(0.08)))
+                                    .fill(Color.brandGold.opacity(0.12))
+                                    .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.4), lineWidth: 0.5))
                             )
                     }
                     .padding(.horizontal, normalizeWidth(16))

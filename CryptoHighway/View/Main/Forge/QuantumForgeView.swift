@@ -525,6 +525,7 @@ struct QuantumForgeView: View {
             .background(
                 Capsule()
                     .fill(color.opacity(0.12))
+                    .overlay(Capsule().strokeBorder(color.opacity(0.4), lineWidth: 0.5))
             )
             .tracking(0.8)
     }
@@ -598,7 +599,7 @@ struct QuantumForgeView: View {
                                         .padding(.horizontal, 6)
                                         .padding(.vertical, 2)
                                         .background(
-                                            Capsule().fill(Color.brandGold.opacity(0.15))
+                                            Capsule().fill(Color.brandGold.opacity(0.12)).overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.4), lineWidth: 0.5))
                                         )
                                 }
                             }
@@ -1030,7 +1031,7 @@ struct QuantumForgeView: View {
                                                 .foregroundStyle(Color.brandGold)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
-                                                .background(Capsule().fill(Color.brandGold.opacity(0.15)))
+                                                .background(Capsule().fill(Color.brandGold.opacity(0.12)).overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.4), lineWidth: 0.5)))
                                         } else {
                                             // Tier-floor → no bonus, but valid.
                                             Text("Tier Floor")
@@ -1039,7 +1040,7 @@ struct QuantumForgeView: View {
                                                 .tracking(0.5)
                                                 .padding(.horizontal, 6)
                                                 .padding(.vertical, 3)
-                                                .background(Capsule().fill(Color.brandMuted.opacity(0.12)))
+                                                .background(Capsule().fill(Color.brandMuted.opacity(0.12)).overlay(Capsule().strokeBorder(Color.brandMuted.opacity(0.4), lineWidth: 0.5)))
                                         }
 
                                         if isSameStack {
@@ -1052,7 +1053,7 @@ struct QuantumForgeView: View {
                                                 .tracking(0.5)
                                                 .padding(.horizontal, 5)
                                                 .padding(.vertical, 2)
-                                                .background(Capsule().fill(Color.tierAncient.opacity(0.12)))
+                                                .background(Capsule().fill(Color.tierAncient.opacity(0.12)).overlay(Capsule().strokeBorder(Color.tierAncient.opacity(0.4), lineWidth: 0.5)))
                                         }
                                     }
                                 }

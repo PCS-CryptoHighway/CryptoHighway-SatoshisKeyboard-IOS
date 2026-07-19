@@ -216,8 +216,12 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.top, normalizeHeight(12))
                 .padding(.horizontal, normalizeWidth(16))
 
+            // Dalga 3 kademelendirme — LFA nav kartı kompakt satır (LFA
+            // zaten ekranın üstünde LFACore olarak yaşıyor; üçüz kart
+            // tekrarı kırıldı). Daily tam kart, Market dokunulmadı.
             LFAActivityCard(
-                onEnter: { router.pushLFA() }
+                onEnter: { router.pushLFA() },
+                compact: true
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))

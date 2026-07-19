@@ -137,8 +137,8 @@ struct DailyChallengeActivityCard: View {
             .padding(.vertical, normalizeHeight(4))
             .background(
                 Capsule()
-                    .stroke(gold.opacity(0.5), lineWidth: 1)
-                    .background(Capsule().fill(gold.opacity(0.1)))
+                    .fill(gold.opacity(0.12))
+                    .overlay(Capsule().strokeBorder(gold.opacity(0.4), lineWidth: 0.5))
             )
     }
 
@@ -162,8 +162,8 @@ struct DailyChallengeActivityCard: View {
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
-                .stroke(amber.opacity(0.3), lineWidth: 1)
-                .background(Capsule().fill(amber.opacity(0.06)))
+                .fill(amber.opacity(0.12))
+                .overlay(Capsule().strokeBorder(amber.opacity(0.4), lineWidth: 0.5))
         )
     }
 

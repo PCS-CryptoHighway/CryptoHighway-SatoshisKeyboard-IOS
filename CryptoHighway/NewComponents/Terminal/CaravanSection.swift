@@ -498,8 +498,8 @@ struct CaravanSection: View {
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
-                .stroke(tint.opacity(0.45), lineWidth: 1)
-                .background(Capsule().fill(tint.opacity(0.10)))
+                .fill(tint.opacity(0.12))
+                .overlay(Capsule().strokeBorder(tint.opacity(0.4), lineWidth: 0.5))
         )
     }
 

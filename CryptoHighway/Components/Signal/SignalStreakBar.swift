@@ -106,8 +106,8 @@ struct SignalStreakBar: View {
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
-                .strokeBorder(levelColor.opacity(0.3), lineWidth: 1)
-                .background(Capsule().fill(levelColor.opacity(0.08)))
+                .fill(levelColor.opacity(0.12))
+                .overlay(Capsule().strokeBorder(levelColor.opacity(0.4), lineWidth: 0.5))
         )
     }
 

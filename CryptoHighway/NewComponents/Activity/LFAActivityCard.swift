@@ -32,13 +32,86 @@ struct LFAActivityCard: View {
 
     var onEnter: () -> Void
 
+    /// 2026-07-19 dalga 3 kademelendirme — Activity'nin alt yarısı üç özdeş
+    /// HUD kartı art arda tekrarlıyordu ("aynı ekranı üç kez görüyorum"
+    /// yorgunluğu). LFA zaten ekranın üstünde LFACore olarak yaşıyor; nav
+    /// kartı kompakt satıra iner. Daily tam kart kalır (günün önceliği);
+    /// Market kartı compliance yükü taşıdığından DOKUNULMAZ.
+    var compact: Bool = false
+
     var body: some View {
+        if compact {
+            compactRow
+        } else {
+            fullCard
+        }
+    }
+
+    private var fullCard: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             topRow
             footerRow
         }
         .padding(normalize(14))
         .holoFrame(accent: .purple, label: "FOCUS LOOP")
+        .contentShape(Rectangle())
+        .onTapGesture {
+            hapticFeedback()
+            onEnter()
+        }
+    }
+
+    // MARK: - Kompakt satır (kademelendirme varyantı)
+
+    private var compactRow: some View {
+        HStack(spacing: normalizeWidth(12)) {
+            ZStack {
+                Circle()
+                    .stroke(purple.opacity(0.45), lineWidth: 1)
+                    .frame(width: normalize(38), height: normalize(38))
+                Image(systemName: "target")
+                    .font(.system(size: normalize(16), weight: .semibold))
+                    .foregroundStyle(
+                        LinearGradient(
+                            colors: [lavender, purple],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+            }
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text("TRAINING PROTOCOL")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(purple)
+                    .tracking(2)
+                Text("Laser Focus Again")
+                    .font(.dmSans(normalize(15), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+            }
+
+            Spacer(minLength: 0)
+
+            HStack(spacing: normalizeWidth(4)) {
+                Text("ENTER")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(purple)
+                    .tracking(1.2)
+                Image(systemName: "arrow.right")
+                    .font(.system(size: normalize(10), weight: .black))
+                    .foregroundStyle(purple)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(12))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(purple.opacity(0.08))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(purple.opacity(0.25), lineWidth: 1)
+                )
+        )
         .contentShape(Rectangle())
         .onTapGesture {
             hapticFeedback()
@@ -137,8 +210,8 @@ struct LFAActivityCard: View {
         .padding(.vertical, normalizeHeight(4))
         .background(
             Capsule()
-                .stroke(Color.brandCyan.opacity(0.55), lineWidth: 1)
-                .background(Capsule().fill(Color.brandCyan.accentFill()))
+                .fill(Color.brandCyan.opacity(0.12))
+                .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 0.5))
         )
     }
 
@@ -172,8 +245,8 @@ struct LFAActivityCard: View {
         .padding(.vertical, normalizeHeight(6))
         .background(
             Capsule()
-                .stroke(purple.opacity(0.3), lineWidth: 1)
-                .background(Capsule().fill(purple.opacity(0.06)))
+                .fill(purple.opacity(0.12))
+                .overlay(Capsule().strokeBorder(purple.opacity(0.4), lineWidth: 0.5))
         )
     }
 
