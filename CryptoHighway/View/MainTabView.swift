@@ -417,6 +417,11 @@ struct MainTabView: View {
             // imperatif gate'ler.
             WelcomeCarouselHost()
         }
+        .overlay(alignment: .center) {
+            // Kimlik seti 5/5 kabul töreni (tek seferlik) — exclusion'lara
+            // tam tabi; userVM observation'ı BalanceDeltaWatcher emsali.
+            SetCompletionHost()
+        }
         // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
         // alttaki TabView içeriği + tab bar + diğer celebration host'lar
         // opacity 0.30'a fade. Modal kendisi BU MODIFIER'IN ALTINDA olduğu

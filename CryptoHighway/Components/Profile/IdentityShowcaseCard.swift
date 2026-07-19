@@ -66,10 +66,25 @@ struct IdentityShowcaseCard: View {
                     }
 
                     VStack(alignment: .leading, spacing: normalizeHeight(3)) {
-                        Text("IDENTITY — THE DŌJŌ")
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.85))
-                            .tracking(1.5)
+                        HStack(spacing: normalizeWidth(6)) {
+                            Text("IDENTITY — THE DŌJŌ")
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.85))
+                                .tracking(1.5)
+
+                            // Kazanılmış unvanlar (set 5/5) — brandGold kanon.
+                            ForEach(IdentitySet.allCases, id: \.rawValue) { set in
+                                if set.isComplete(in: userVM.userItems) {
+                                    Text(set.title)
+                                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                        .tracking(0.8)
+                                        .foregroundStyle(Color(hex: "020E14"))
+                                        .padding(.horizontal, normalizeWidth(5))
+                                        .padding(.vertical, 2)
+                                        .background(Capsule().fill(Color.brandGold))
+                                }
+                            }
+                        }
 
                         HStack(spacing: normalizeWidth(10)) {
                             if bushidoCount > 0 {

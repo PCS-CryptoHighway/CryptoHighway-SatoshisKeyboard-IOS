@@ -28,9 +28,12 @@ enum CelebrationExclusion {
     static var welcomeCarouselBlocking = false
     /// Founder Peak Card görünür (ilk-kâr zirve kartı).
     static var founderPeakActive = false
+    /// Set-tamamlama seremonisi görünür (kimlik hattı 5/5 kabul töreni).
+    static var setCeremonyActive = false
 
-    /// Auto-present için ortam sakin mi? (dört sahnenin de negatifi)
+    /// Auto-present için ortam sakin mi? (beş sahnenin de negatifi)
     static var quietForAutoPresent: Bool {
-        !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking && !founderPeakActive
+        !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
+            && !founderPeakActive && !setCeremonyActive
     }
 }

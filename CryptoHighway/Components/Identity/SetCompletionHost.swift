@@ -1,0 +1,199 @@
+//
+//  SetCompletionHost.swift
+//  CryptoHighway
+//
+//  Set-tamamlama seremonisi (Ryu Etkisi backlog → canlı): bir kimlik
+//  hattının 5 parçasını da toplayan oyuncuya TEK SEFERLİK kabul töreni
+//  + kalıcı unvan (BUSHIDŌ → "STILL HAND", TEMPEST → "STORMBORN").
+//
+//  Kurallar:
+//  - Unvan kazanılır, satılamaz; sahiplikten türetilir (depolanmaz).
+//  - Seremoni tüm exclusion gate'lerine tabi (omegatsu/coachmark/carousel/
+//    founder/daily) ve kendi bayrağını sunumdan önce set eder.
+//  - userVM observation'ı BalanceDeltaWatcher emsali (item refetch frekansı;
+//    tap-frequency DEĞİL). One-shot animasyon, repeatForever yok.
+//
+
+import SwiftUI
+
+/// Kimlik hattı set tanımları — tek kaynak (host + profil unvan çipi kullanır).
+enum IdentitySet: String, CaseIterable {
+    case bushido
+    case tempest
+
+    var codes: [String] {
+        switch self {
+        case .bushido:
+            return [
+                "BUSHIDO_ZANSHIN_BLADE", "BUSHIDO_ENSO_BRUSH", "BUSHIDO_MUSHIN_KEYS",
+                "BUSHIDO_FUDO_EMBER", "BUSHIDO_IKKEN_TAIKO",
+            ]
+        case .tempest:
+            return [
+                "TEMPEST_RAIKO_FANG", "TEMPEST_ARASHI_KEYS", "TEMPEST_KAMINARI_DRUM",
+                "TEMPEST_DENKO_COIL", "TEMPEST_SUSANOO_BANNER",
+            ]
+        }
+    }
+
+    /// Kazanılan unvan (kanon; brandGold dilinde sergilenir).
+    var title: String {
+        switch self {
+        case .bushido: return "STILL HAND"
+        case .tempest: return "STORMBORN"
+        }
+    }
+
+    var doctrineLine: String {
+        switch self {
+        case .bushido: return "Stillness is speed. — The Reader"
+        case .tempest: return "Don't measure the storm. Be the storm. — The Reader"
+        }
+    }
+
+    var accent: Color {
+        switch self {
+        case .bushido: return Color(hex: "D9A441")
+        case .tempest: return Color(hex: "35E0FF")
+        }
+    }
+
+    var sting: ActionSound {
+        switch self {
+        case .bushido: return .bushidoTaiko
+        case .tempest: return .tempestDrum
+        }
+    }
+
+    /// Sahiplikten tamamlama (unvan depolanmaz — her zaman gerçeğe bakar).
+    func isComplete(in items: [UserItem]) -> Bool {
+        let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
+        return codes.allSatisfy { owned.contains($0) }
+    }
+}
+
+struct SetCompletionHost: View {
+    @EnvironmentObject var userVM: UserViewModel
+    @AppStorage("setCeremonyShown.bushido") private var bushidoShown = false
+    @AppStorage("setCeremonyShown.tempest") private var tempestShown = false
+    @State private var presented: IdentitySet?
+
+    var body: some View {
+        ZStack {
+            if let set = presented {
+                SetCompletionCeremonyView(set: set) { dismiss() }
+                    .transition(.opacity.combined(with: .scale(scale: 1.05)))
+                    .zIndex(1)
+            }
+        }
+        .animation(.spring(response: 0.4, dampingFraction: 0.8), value: presented != nil)
+        .onChange(of: userVM.userItems.count) { _, _ in
+            tryPresent()
+        }
+        .onAppear {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) { tryPresent() }
+        }
+    }
+
+    private func shown(_ set: IdentitySet) -> Bool {
+        set == .bushido ? bushidoShown : tempestShown
+    }
+
+    private func markShown(_ set: IdentitySet) {
+        if set == .bushido { bushidoShown = true } else { tempestShown = true }
+    }
+
+    private func tryPresent() {
+        guard presented == nil,
+              CelebrationExclusion.quietForAutoPresent,
+              !DailyReturnViewModel.shared.isScenePresented
+        else { return }
+
+        for set in IdentitySet.allCases where !shown(set) && set.isComplete(in: userVM.userItems) {
+            markShown(set)
+            CelebrationExclusion.setCeremonyActive = true
+            presented = set
+            AnalyticsManager.shared.track("identity_set_complete", props: ["set": set.rawValue])
+            SFXManager.shared.playEnhanced(set.sting, haptic: .heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+            }
+            // Otomatik kapanış — tören kısa ve kesin (4s), tap ile de kapanır.
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { dismiss() }
+            break
+        }
+    }
+
+    private func dismiss() {
+        guard presented != nil else { return }
+        presented = nil
+        CelebrationExclusion.setCeremonyActive = false
+    }
+}
+
+// MARK: - Tören sahnesi (one-shot; repeatForever yok)
+
+private struct SetCompletionCeremonyView: View {
+    let set: IdentitySet
+    let onDismiss: () -> Void
+
+    @State private var revealed = false
+
+    var body: some View {
+        ZStack {
+            Color.black.opacity(0.7)
+                .ignoresSafeArea()
+                .onTapGesture { onDismiss() }
+
+            VStack(spacing: normalizeHeight(14)) {
+                Text("◇  SET COMPLETE  ◇")
+                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .foregroundStyle(set.accent)
+                    .tracking(3)
+
+                // 5 parça — yay dizilimi hissi (statik ofsetler)
+                HStack(spacing: normalizeWidth(8)) {
+                    let lift: [CGFloat] = [8, 2, -6, 2, 8]
+                    ForEach(Array(set.codes.enumerated()), id: \.offset) { i, code in
+                        ItemIcon(itemCode: code, imageUrl: nil, size: normalize(i == 2 ? 52 : 40))
+                            .offset(y: normalizeHeight(lift[i]))
+                            .opacity(revealed ? 1 : 0)
+                            .scaleEffect(revealed ? 1 : 0.7)
+                            .animation(
+                                .spring(response: 0.45, dampingFraction: 0.7)
+                                    .delay(Double(i) * 0.08),
+                                value: revealed
+                            )
+                    }
+                }
+                .padding(.vertical, normalizeHeight(6))
+
+                // KAZANILAN unvan — brandGold kanon dili.
+                Text(set.title)
+                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandGold)
+                    .tracking(4)
+                    .opacity(revealed ? 1 : 0)
+                    .scaleEffect(revealed ? 1 : 1.25)
+                    .animation(.spring(response: 0.5, dampingFraction: 0.72).delay(0.45), value: revealed)
+
+                Text("Title earned — it will stand on your profile.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.white.opacity(0.7))
+
+                Text(set.doctrineLine)
+                    .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                    .foregroundStyle(set.accent.opacity(0.9))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(30))
+
+                Text("Tap to continue")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.white.opacity(0.35))
+                    .padding(.top, normalizeHeight(6))
+            }
+            .allowsHitTesting(false)
+        }
+        .onAppear { revealed = true }
+    }
+}
