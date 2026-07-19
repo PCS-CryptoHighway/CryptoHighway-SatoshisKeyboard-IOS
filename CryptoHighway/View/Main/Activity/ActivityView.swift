@@ -26,6 +26,11 @@ struct ActivityView: View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
 
+            // 2026-07-19 görsel sentez P8 — kimlik ambiyans tint'i: takılı
+            // hattın aksanı zeminde %4 statik radyal sıcaklık (CR sezon
+            // ambiyansı — kompozisyon milimetrik aynı, yalnız atmosfer).
+            IdentityAmbientTint()
+
             VStack(spacing: 0) {
                 /// Top-Navigator — Activity sayfasında eski büyük versiyon
                 /// (page title + sync strip + 4 metric). Diğer sayfalar
@@ -112,6 +117,29 @@ struct ActivityView: View {
                 userVM.getUserWallet()
                 lfaVM.fetchEquippedItems()
             }
+        }
+    }
+}
+
+// MARK: - Kimlik ambiyans tint'i (P8 — statik, equip-frekanslı)
+
+/// Takılı kimlik hattının aksanını Activity zeminine %4 opacity radyal
+/// tint olarak sızdırır. Hat yoksa hiç render olmaz. Tamamen statik —
+/// animasyon yalnız hat DEĞİŞİMİNDE tek cross-fade.
+private struct IdentityAmbientTint: View {
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+
+    var body: some View {
+        if let line = IdentitySet(rawValue: identityLineRaw) {
+            RadialGradient(
+                colors: [line.accent.opacity(0.04), .clear],
+                center: .top,
+                startRadius: 0,
+                endRadius: normalizeHeight(420)
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+            .animation(.easeOut(duration: 0.6), value: identityLineRaw)
         }
     }
 }

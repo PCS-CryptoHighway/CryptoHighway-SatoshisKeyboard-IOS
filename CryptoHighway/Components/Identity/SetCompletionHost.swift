@@ -86,6 +86,10 @@ struct SetCompletionHost: View {
     @EnvironmentObject var userVM: UserViewModel
     @AppStorage("setCeremonyShown.bushido") private var bushidoShown = false
     @AppStorage("setCeremonyShown.tempest") private var tempestShown = false
+    // 2026-07-19 fix — TETSU'nun kendi bayrağı yoktu: shown(.tetsu)
+    // tempestShown okuyordu → tempest töreni görülmüşse tetsu töreni
+    // ASLA oynamazdı (ya da tersi, tetsu tempest'in bayrağını yakardı).
+    @AppStorage("setCeremonyShown.tetsu") private var tetsuShown = false
     @State private var presented: IdentitySet?
 
     var body: some View {
@@ -106,11 +110,19 @@ struct SetCompletionHost: View {
     }
 
     private func shown(_ set: IdentitySet) -> Bool {
-        set == .bushido ? bushidoShown : tempestShown
+        switch set {
+        case .bushido: return bushidoShown
+        case .tempest: return tempestShown
+        case .tetsu: return tetsuShown
+        }
     }
 
     private func markShown(_ set: IdentitySet) {
-        if set == .bushido { bushidoShown = true } else { tempestShown = true }
+        switch set {
+        case .bushido: bushidoShown = true
+        case .tempest: tempestShown = true
+        case .tetsu: tetsuShown = true
+        }
     }
 
     private func tryPresent() {
@@ -149,6 +161,13 @@ private struct SetCompletionCeremonyView: View {
 
     @State private var revealed = false
 
+    // 2026-07-19 görsel sentez P6 — "devre yakma" (Diablo set tamamlama
+    // dili): relic'ler arasından hat aksanında 1pt devre çizgisi soldan
+    // sağa çizilir; çizim bitince tüm relic'ler TEK ortak nabız atar —
+    // parçalar tek kimliğe kaynar. One-shot, repeatForever yok.
+    @State private var circuitTrim: CGFloat = 0
+    @State private var relicPulse: Double = 1.0
+
     var body: some View {
         ZStack {
             Color.black.opacity(0.7)
@@ -176,6 +195,15 @@ private struct SetCompletionCeremonyView: View {
                             )
                     }
                 }
+                .opacity(relicPulse)
+                .background(
+                    // P6 devre çizgisi — relic sırasının arkasında, hat
+                    // aksanında, soldan sağa trim.
+                    Rectangle()
+                        .fill(set.accent.opacity(0.6))
+                        .frame(height: 1)
+                        .scaleEffect(x: circuitTrim, y: 1, anchor: .leading)
+                )
                 .padding(.vertical, normalizeHeight(6))
 
                 // KAZANILAN unvan — brandGold kanon dili.
@@ -204,6 +232,19 @@ private struct SetCompletionCeremonyView: View {
             }
             .allowsHitTesting(false)
         }
-        .onAppear { revealed = true }
+        .onAppear {
+            revealed = true
+            // P6 devre yakma: relic yayı otururken çizgi çizilir (0.5s
+            // gecikme + 0.8s easeOut), bitince tek ortak nabız.
+            withAnimation(.easeOut(duration: 0.8).delay(0.5)) {
+                circuitTrim = 1
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+                withAnimation(.easeOut(duration: 0.2)) { relicPulse = 0.85 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) {
+                    withAnimation(.easeOut(duration: 0.2)) { relicPulse = 1.0 }
+                }
+            }
+        }
     }
 }

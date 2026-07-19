@@ -220,11 +220,15 @@ struct QuantumForgeView: View {
         VStack(spacing: normalizeHeight(20)) {
             Spacer().frame(height: normalizeHeight(60))
 
+            // 2026-07-19 görsel denetim — Forge'un çift kimliği birleşti:
+            // ekran accent'i cyan iken alakasız turuncu-kırmızı süsler cyan
+            // ailesine hizalandı (tierAncient→brandRed YALNIZ tier-atlama
+            // bağlamında kalır — "turuncu asla yalan söylemez" kuralı).
             Image(systemName: "flame.fill")
                 .font(.system(size: normalize(60)))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.tierAncient, Color.brandRed],
+                        colors: [Color.brandCyan, Color.brandBlue],
                         startPoint: .top,
                         endPoint: .bottom
                     )
@@ -251,12 +255,12 @@ struct QuantumForgeView: View {
                 .padding(.vertical, normalizeHeight(14))
                 .background(
                     LinearGradient(
-                        colors: [Color.tierAncient, Color.brandRed],
+                        colors: [Color.brandCyan, Color.brandBlue],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                 )
-                .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
+                .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
             }
             // Plan §53 — Forge empty-state CTA tactile feedback (Choose Item)
             .buttonStyle(LFAPressStyle())
@@ -300,10 +304,10 @@ struct QuantumForgeView: View {
                 }
             }
 
-            // Arrow down
+            // Arrow down — dekoratif ok ekran accent'ine hizalı.
             Image(systemName: "arrow.down")
                 .font(.system(size: normalize(20), weight: .bold))
-                .foregroundStyle(Color.tierAncient.opacity(0.6))
+                .foregroundStyle(Self.accent.opacity(0.6))
 
             // Next level preview
             VStack(spacing: 4) {
@@ -331,11 +335,11 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity)
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(14))
                     .fill(.colorBlack.opacity(0.3))
                     .overlay(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .stroke(Color.tierAncient.opacity(0.3), lineWidth: 1)
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .stroke(Self.accent.opacity(0.3), lineWidth: 1)
                     )
             )
         }
@@ -385,7 +389,7 @@ struct QuantumForgeView: View {
             // Cost card
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 Text("COST")
-                    .font(.inter(normalize(10), weight: .bold))
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(1)
 
@@ -414,7 +418,7 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(14))
                     .fill(.colorBlack.opacity(0.3))
             )
 
@@ -430,7 +434,7 @@ struct QuantumForgeView: View {
                 // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
                 HStack(spacing: normalizeWidth(6)) {
                     Text("SUCCESS RATE")
-                        .font(.inter(normalize(10), weight: .bold))
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .tracking(1)
 
@@ -504,7 +508,7 @@ struct QuantumForgeView: View {
             .padding(normalizeWidth(12))
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(14))
                     .fill(.colorBlack.opacity(0.3))
             )
         }
@@ -563,7 +567,7 @@ struct QuantumForgeView: View {
     private func sacrificeSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             Text("MATERIAL")
-                .font(.inter(normalize(10), weight: .bold))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
 
@@ -615,7 +619,7 @@ struct QuantumForgeView: View {
                     }
                     .padding(normalizeWidth(12))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(14))
                             .fill(.colorBlack.opacity(0.3))
                     )
                 }
@@ -649,10 +653,10 @@ struct QuantumForgeView: View {
                     }
                     .padding(normalizeWidth(12))
                     .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
+                        RoundedRectangle(cornerRadius: normalize(14))
                             .fill(.colorBlack.opacity(0.2))
                             .overlay(
-                                RoundedRectangle(cornerRadius: normalize(10))
+                                RoundedRectangle(cornerRadius: normalize(14))
                                     .stroke(
                                         vm.useCopyScroll ? Color.brandCyan.opacity(0.4) : .clear,
                                         lineWidth: 1
@@ -671,7 +675,7 @@ struct QuantumForgeView: View {
                 }
                 .padding(normalizeWidth(12))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(10))
+                    RoundedRectangle(cornerRadius: normalize(14))
                         .fill(.colorBlack.opacity(0.15))
                 )
             }
@@ -683,7 +687,7 @@ struct QuantumForgeView: View {
     private var boostScrollSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("BOOST SCROLLS")
-                .font(.inter(normalize(10), weight: .bold))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
 
@@ -730,7 +734,7 @@ struct QuantumForgeView: View {
             }
             .padding(normalizeWidth(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(14))
                     .fill(.colorBlack.opacity(0.3))
             )
         }
@@ -741,7 +745,7 @@ struct QuantumForgeView: View {
     private func refineFireSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             Text("REFINE FIRE (RefineMaster)")
-                .font(.inter(normalize(10), weight: .bold))
+                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
 
@@ -770,7 +774,7 @@ struct QuantumForgeView: View {
             }
             .padding(normalizeWidth(12))
             .background(
-                RoundedRectangle(cornerRadius: normalize(10))
+                RoundedRectangle(cornerRadius: normalize(14))
                     .fill(.colorBlack.opacity(0.2))
             )
         }
@@ -829,17 +833,18 @@ struct QuantumForgeView: View {
                     Group {
                         if vm.canForge {
                             LinearGradient(
-                                colors: [Color.tierAncient, Color.brandRed],
+                                colors: [Color.brandCyan, Color.brandBlue],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )
                         } else {
-                            Color.gray.opacity(0.3)
+                            // Jenerik gri RDL dışıydı — token tabanlı disabled.
+                            Color.colorTextDark.opacity(0.15)
                         }
                     }
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
-                .shadow(color: vm.canForge ? Color.tierAncient.glowShadow() : .clear, radius: 12)
+                .shadow(color: vm.canForge ? Color.brandCyan.glowShadow() : .clear, radius: 12)
             }
             // Plan §53 — Quantum Forge primary CTA tactile feedback. Forge
             // cost Gold + P1X (IAP-adjacent), kullanıcı için kritik decision
@@ -1116,7 +1121,7 @@ struct QuantumForgeView: View {
         }
         .padding(normalizeWidth(12))
         .background(
-            RoundedRectangle(cornerRadius: normalize(10))
+            RoundedRectangle(cornerRadius: normalize(14))
                 .fill(.colorBlack.opacity(0.2))
         )
     }

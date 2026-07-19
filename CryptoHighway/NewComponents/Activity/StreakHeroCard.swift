@@ -29,7 +29,22 @@ struct StreakHeroCard: View {
         Double(p1xRaw.filter { $0.isNumber || $0 == "." }) ?? 0
     }
 
-    private let accent = Color.brandCyan
+    // 2026-07-19 görsel sentez P8 — hero accent'i takılı kimlik hattından
+    // türer (CR sezon ambiyansı dili: kimlik atmosfere sızar). Hat yoksa
+    // brandCyan. @AppStorage yalnız equip'te yazılır — tap-frekans yükü yok.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var accent: Color {
+        IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandCyan
+    }
+
+    // P11 — streak milestone hedef-gradyanı: 7 günlük döngüde bir sonraki
+    // eşiğe MESAFE görselleşir (geri sayım baskısı YOK, yalnız yön).
+    private var nextMilestone: Int {
+        streak + (7 - (streak % 7))
+    }
+    private var milestoneProgress: Double {
+        Double(streak % 7) / 7.0
+    }
 
     var body: some View {
         HStack(spacing: normalizeWidth(16)) {
@@ -86,6 +101,16 @@ struct StreakHeroCard: View {
             .opacity(contentOpacity)
         }
         .frame(width: normalize(70), height: normalize(70))
+        .overlay {
+            // P11 — milestone gem: bir sonraki 7'lik eşiğin açısında tek
+            // elmas; eşiğe yaklaştıkça belirginleşir (statik hesap).
+            if streak > 0 {
+                FrameMogCornerGem(color: accent, size: normalize(5))
+                    .opacity(0.3 + 0.6 * milestoneProgress)
+                    .offset(y: -normalize(35))
+                    .rotationEffect(.degrees(milestoneProgress * 360))
+            }
+        }
         .overlay(alignment: .top) {
             // Top hairline scan-sweep — halka entry'sinin signature'ı.
             Rectangle()
@@ -133,6 +158,15 @@ struct StreakHeroCard: View {
                         .tracking(2)
                 }
                 .opacity(contentOpacity)
+            }
+
+            // P11 — mesafe microcopy'si: ödül değil YÖN görselleşir.
+            if streak > 0 {
+                Text("next · \(nextMilestone)d → combo ×\(nextMilestone)")
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .tracking(0.8)
+                    .opacity(contentOpacity)
             }
         }
     }

@@ -318,10 +318,11 @@ struct NewTerminalView: View {
                         handlePairSelection(pair)
                     }
                 case .tradeSuccess:
-                    statusSheet(
-                        image: "success-2",
-                        text: vm.isBuyMode ? "Item bought!" : "Item sold!"
-                    )
+                    // 2026-07-19 görsel sentez P7 — ekonomik kalbin ölü anı
+                    // canlandı: jenerik success görseli yerine ALINAN item'ın
+                    // pixel-art ikonu + miktar count-up. Dismiss/reset akışı
+                    // statusSheet ile birebir aynı.
+                    tradeSuccessSheet
                 case .orderSuccess:
                     statusSheet(
                         image: "success-2",
@@ -509,14 +510,80 @@ struct NewTerminalView: View {
         Image_TextSheet(imageName: image, text: text)
             .presentationDetents([.height(200)])
             .presentationDragIndicator(.visible)
-            .onDisappear {
-                vm.numpadValue = "0"
-                marketplaceVM.marketQuote = nil
-                marketplaceVM.pairSnapshot = nil
-                if let pair = vm.selectedPair {
-                    marketplaceVM.getPairSnapshot(pairId: pair.id)
-                }
+            .onDisappear { resetAfterTradeSheet() }
+    }
+
+    /// P7 — trade success: item ikonlu, count-up'lı kutlama sheet'i.
+    /// numpadValue reset'i onDisappear'da (statusSheet ile aynı sözleşme) —
+    /// sheet açıkken miktar hâlâ okunabilir durumda.
+    private var tradeSuccessSheet: some View {
+        TradeSuccessSheetView(
+            itemCode: vm.selectedPair?.baseItemCode,
+            title: vm.isBuyMode ? "Item bought!" : "Item sold!",
+            quantity: Int(vm.numpadValue) ?? 0
+        )
+        .presentationDetents([.height(220)])
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Color.colorTabBar)
+        .onDisappear { resetAfterTradeSheet() }
+    }
+
+    private func resetAfterTradeSheet() {
+        vm.numpadValue = "0"
+        marketplaceVM.marketQuote = nil
+        marketplaceVM.pairSnapshot = nil
+        if let pair = vm.selectedPair {
+            marketplaceVM.getPairSnapshot(pairId: pair.id)
+        }
+    }
+}
+
+// MARK: - P7 Trade Success Sheet (görsel sentez — CR ödül grameri, tek nefes)
+
+private struct TradeSuccessSheetView: View {
+    let itemCode: String?
+    let title: String
+    let quantity: Int
+
+    @State private var qtyDisplay: Double = 0
+    @State private var appearOpacity: Double = 0
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(12)) {
+            if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
+                ItemIcon(itemCode: itemCode, imageUrl: nil, size: normalize(48))
+            } else {
+                Image("success-2")
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: normalize(48), height: normalize(48))
             }
+
+            Rectangle()
+                .fill(Color.brandCyan.opacity(0.55))
+                .frame(width: normalizeWidth(40), height: 1)
+
+            Text(title)
+                .font(.inter(normalize(15), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            if quantity > 0 {
+                CountingText(
+                    value: qtyDisplay,
+                    formatter: { "×\(Int($0.rounded()))" },
+                    font: .system(size: normalize(20), weight: .heavy, design: .monospaced),
+                    color: Color.brandCyan
+                )
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .opacity(appearOpacity)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
+            withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
+                qtyDisplay = Double(quantity)
+            }
+        }
     }
 }
 

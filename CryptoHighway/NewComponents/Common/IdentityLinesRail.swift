@@ -34,6 +34,13 @@ struct IdentityLinesRail: View {
         return ownedOfLine?.itemCode ?? set.codes[set.codes.count - 1]
     }
 
+    /// P11 — ilk sahip OLUNMAYAN relic (silüet için); dürüst ilerleme
+    /// gösterimi: 4/5'te beşincinin gölgesi görünür, sahte kıtlık değil.
+    private func nextMissingCode(_ set: IdentitySet) -> String? {
+        let owned = Set(userVM.userItems.filter { $0.quantity > 0 }.map(\.itemCode))
+        return set.codes.first { !owned.contains($0) }
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(6)) {
@@ -95,10 +102,18 @@ struct IdentityLinesRail: View {
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.brandGold))
                     } else if owned > 0 {
-                        Text("\(owned)/\(set.codes.count) COLLECTED")
-                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                            .foregroundStyle(.white.opacity(0.65))
-                            .tracking(0.5)
+                        HStack(spacing: normalizeWidth(4)) {
+                            Text("\(owned)/\(set.codes.count) COLLECTED")
+                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .foregroundStyle(.white.opacity(0.65))
+                                .tracking(0.5)
+                            // P11 — eksik relic'in gölgesi (grayscale silüet).
+                            if let missing = nextMissingCode(set) {
+                                ItemIcon(itemCode: missing, imageUrl: nil, size: normalize(14))
+                                    .grayscale(1)
+                                    .opacity(0.35)
+                            }
+                        }
                     } else {
                         Text("EXPLORE →")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))

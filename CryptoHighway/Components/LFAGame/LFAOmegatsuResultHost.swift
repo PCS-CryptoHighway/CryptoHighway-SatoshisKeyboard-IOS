@@ -615,6 +615,11 @@ struct LFAOmegatsuResultHost: View {
     /// hierarchy: hero + mantra + counter + 1px hairline divider.
     private var tryAgainBand: some View {
         let cyan = Color.brandCyan
+        // P8 — chain# çipi takılı kimlik hattının aksanını taşır (modal
+        // nadir render olur; imperatif UserDefaults okuması yeterli).
+        let lineAccent = IdentitySet(
+            rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+        )?.accent ?? cyan
 
         return VStack(spacing: normalizeHeight(10)) {
             // "◇ TRY AGAIN ◇" header — kompakt mono caps
@@ -664,7 +669,7 @@ struct LFAOmegatsuResultHost: View {
                     .fill(cyan.opacity(0.10))
                     .overlay(
                         Capsule()
-                            .strokeBorder(cyan.opacity(0.4), lineWidth: 0.5)
+                            .strokeBorder(lineAccent.opacity(0.4), lineWidth: 0.5)
                     )
             )
             .scaleEffect(tryAgainCounterReveal ? 1.0 : 0.85)

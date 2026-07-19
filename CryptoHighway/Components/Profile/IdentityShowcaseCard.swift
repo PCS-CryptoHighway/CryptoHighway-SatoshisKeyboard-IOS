@@ -41,6 +41,25 @@ struct IdentityShowcaseCard: View {
         identityItems.max { $0.level < $1.level }
     }
 
+    /// Kahraman item'ın ait olduğu hat (devre çizgisi + süpürme için).
+    private var heroSet: IdentitySet? {
+        guard let code = heroItem?.itemCode else { return nil }
+        if code.hasPrefix("BUSHIDO_") { return .bushido }
+        if code.hasPrefix("TEMPEST_") { return .tempest }
+        if code.hasPrefix("TETSU_") { return .tetsu }
+        return nil
+    }
+
+    private var anySetComplete: Bool {
+        IdentitySet.allCases.contains { $0.isComplete(in: userVM.userItems) }
+    }
+
+    // 2026-07-19 görsel sentez P5-lite — veteran specular süpürme: YALNIZ
+    // set tamamlamış kartlarda, görünüme girişte TEK ışık geçişi (MLBB
+    // Legend kart çerçevesi dili). Diğerleri statik — kıyas hissi bu
+    // asimetriden doğar. One-shot, repeatForever yok.
+    @State private var specularX: CGFloat = -0.5
+
     var body: some View {
         if !identityItems.isEmpty || earnedMantraCount > 0 {
             Button {
@@ -130,6 +149,24 @@ struct IdentityShowcaseCard: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(0.8)
+
+                        // P6 "devre" durumu — tamamlanmış sette kesintisiz
+                        // hat çizgisi (%25), tamamlanmamışta kesikli (%12):
+                        // kapanmamış gestalt yalnız DURUM bilgisidir, baskı yok.
+                        if let hs = heroSet {
+                            IdentityCircuitLine()
+                                .stroke(
+                                    hs.isComplete(in: userVM.userItems)
+                                        ? hs.accent.opacity(0.25)
+                                        : Color.white.opacity(0.12),
+                                    style: StrokeStyle(
+                                        lineWidth: 1,
+                                        dash: hs.isComplete(in: userVM.userItems) ? [] : [2, 3]
+                                    )
+                                )
+                                .frame(height: 1)
+                                .padding(.top, normalizeHeight(3))
+                        }
                     }
 
                     Spacer()
@@ -148,13 +185,45 @@ struct IdentityShowcaseCard: View {
                                 .strokeBorder(Color.brandGold.opacity(0.2), lineWidth: 1)
                         )
                 )
+                .overlay(
+                    // P5-lite — veteran specular süpürme (yalnız set-complete).
+                    Group {
+                        if anySetComplete {
+                            RoundedRectangle(cornerRadius: normalize(14))
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.clear, .white.opacity(0.15), .clear],
+                                        startPoint: UnitPoint(x: specularX - 0.2, y: 0.3),
+                                        endPoint: UnitPoint(x: specularX + 0.2, y: 0.7)
+                                    )
+                                )
+                                .allowsHitTesting(false)
+                        }
+                    }
+                )
             }
             .buttonStyle(ScaleButtonStyle())
             .onAppear {
                 if userVM.userItems.isEmpty {
                     userVM.getUserItems(forceRefresh: false)
                 }
+                if anySetComplete {
+                    specularX = -0.5
+                    withAnimation(.easeInOut(duration: 0.8).delay(0.4)) {
+                        specularX = 1.5
+                    }
+                }
             }
         }
+    }
+}
+
+/// P6 — yatay devre çizgisi (dashed/solid StrokeStyle alabilen tek Shape).
+private struct IdentityCircuitLine: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        p.move(to: CGPoint(x: rect.minX, y: rect.midY))
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.midY))
+        return p
     }
 }
