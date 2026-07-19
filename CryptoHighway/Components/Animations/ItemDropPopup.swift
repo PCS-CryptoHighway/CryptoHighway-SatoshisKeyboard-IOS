@@ -270,6 +270,15 @@ struct ItemDropPopup: View {
                         .lineLimit(2)
                         .opacity(textOpacity)
                         .padding(.horizontal, normalizeWidth(28))
+
+                    // Dalga 4 (eleştirmen mercek-1): ilk drop anından
+                    // ekonomiye TEK sessiz köprü — sahiplik + yol. Baskı
+                    // yok, buton yok; yalnız bilgi (MONEY IN hunisi).
+                    Text("OWNED · TRADE AT TERMINAL")
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .tracking(2)
+                        .opacity(textOpacity)
                 }
             }
             .padding(.vertical, normalizeHeight(28))

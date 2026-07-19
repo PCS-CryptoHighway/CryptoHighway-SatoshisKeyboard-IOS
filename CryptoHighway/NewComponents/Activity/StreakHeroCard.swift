@@ -161,8 +161,16 @@ struct StreakHeroCard: View {
             }
 
             // P11 — mesafe microcopy'si: ödül değil YÖN görselleşir.
+            // Dalga 4 (eleştirmen): streak==0 boş hali yönsüz bırakmaz —
+            // yeni oyuncuya ilk adımın pusulası (baskısız davet).
             if streak > 0 {
                 Text("next · \(nextMilestone)d → combo ×\(nextMilestone)")
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .tracking(0.8)
+                    .opacity(contentOpacity)
+            } else {
+                Text("first chain today → day 1")
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(0.8)
