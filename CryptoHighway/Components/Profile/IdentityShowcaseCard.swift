@@ -67,6 +67,9 @@ struct IdentityShowcaseCard: View {
     // tap'le de kapanır. repeatForever yok.
     @State private var revealActive = false
     @State private var revealScale: CGFloat = 1.12
+    // Dalga 7 fix — jenerasyon token'ı: hızlı kapat+yeniden aç'ta önceki
+    // ritüelin 1.8s timer'ı ikinci ritüeli erken kesemez.
+    @State private var revealGeneration = 0
 
     var body: some View {
         if !identityItems.isEmpty || earnedMantraCount > 0 {
@@ -265,17 +268,28 @@ struct IdentityShowcaseCard: View {
             "identity_showcase_reveal",
             props: ["code": hero.itemCode]
         )
+        revealGeneration += 1
+        let gen = revealGeneration
         revealScale = 1.12
         withAnimation(.easeOut(duration: 0.2)) { revealActive = true }
-        // Duruşa oturma — MLBB preview'ın "otur" vuruşu.
+        // Duruşa oturma — MLBB preview'ın "otur" vuruşu (+ dokunsal karşılık;
+        // ikinci SES eklenmez — sting T+0.25'te zaten konuşuyor).
         withAnimation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.15)) {
             revealScale = 1.0
         }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            guard revealGeneration == gen, revealActive else { return }
+            SFXManager.shared.haptic(.medium)
+        }
         // Sting damgası — kimlik önce kulakla tanışır.
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard revealGeneration == gen, revealActive else { return }
             SFXManager.shared.playEnhanced(hs.sting)
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { endReveal() }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) {
+            guard revealGeneration == gen else { return }
+            endReveal()
+        }
     }
 
     private func endReveal() {

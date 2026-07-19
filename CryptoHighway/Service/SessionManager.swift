@@ -256,11 +256,21 @@ final class SessionManager: ObservableObject {
         // timeout'una kadar (60s+) askıda kalıyordu → phase .loading →
         // SONSUZ SPLASH. 8s yarış zamanlayıcısı: süre dolarsa .unreachable
         // döner (tek-atış guard'lı), oyun degraded modda açılır.
+        // Dalga 7 fix — didComplete YALNIZ main'de okunur/yazılır (Combine
+        // sink arka thread'den gelebilir); ayrıca timeout SONRASI gelen
+        // GERÇEK cevap kararı düzeltir (geç .complete → no-op teyit; geç
+        // .incomplete/.notFound → signup'a yönlendirme). Geç .unreachable
+        // (timeout'un kendisi) yok sayılır.
         var didComplete = false
         let completeOnce: (BackendUserStatus) -> Void = { status in
-            guard !didComplete else { return }
-            didComplete = true
-            completion(status)
+            DispatchQueue.main.async {
+                if didComplete {
+                    if status != .unreachable { completion(status) }
+                    return
+                }
+                didComplete = true
+                completion(status)
+            }
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
             completeOnce(.unreachable)

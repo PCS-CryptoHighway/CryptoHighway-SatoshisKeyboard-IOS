@@ -482,7 +482,9 @@ struct QuantumForgeView: View {
                 )
                 .onChange(of: vm.effectiveChance) { old, new in
                     if old < 100 && new >= 100 {
-                        SFXManager.shared.haptic(.successPop)
+                        // Dalga 7 (ses denetimi) — GUARANTEED anı artık sessiz
+                        // değil: kesinliği satın aldığın an kulakla da mühürlenir.
+                        SFXManager.shared.play(.success, haptic: .successPop)
                     }
                 }
 

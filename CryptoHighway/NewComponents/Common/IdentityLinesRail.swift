@@ -75,6 +75,8 @@ struct IdentityLinesRail: View {
 
         Button {
             hapticFeedback()
+            // Dalga 7 (ses denetimi) — gezinme katmanı (0.38, fısıltı).
+            SFXManager.shared.playEnhanced(ActionSound.select)
             AnalyticsManager.shared.track(
                 "identity_rail_tap",
                 props: ["line": set.rawValue, "owned": "\(owned)"]

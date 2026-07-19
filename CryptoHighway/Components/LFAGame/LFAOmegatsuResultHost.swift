@@ -86,6 +86,11 @@ struct LFAOmegatsuResultHost: View {
     @State private var chainTitleAccent: Color = .brandCyan
     @State private var dropRowVisible = false
 
+    // Dalga 7 fix (çakışma denetimi) — 3.2s auto-dismiss artık iptal
+    // edilebilir: eski timer ESKİ result'ı yakalayıp YENİ modalı yarıda
+    // kesiyordu (ikinci chain'in drop'u + reveal sinyali kayboluyordu).
+    @State private var autoDismissWorkItem: DispatchWorkItem? = nil
+
     /// 10 motivational messages — sequential rotation. User brand metnindeki
     /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
     /// mesaj listesi modulo ile döner.
@@ -178,6 +183,7 @@ struct LFAOmegatsuResultHost: View {
                             showItemDrop = false
                         }
                         dropItem = nil
+                        CelebrationExclusion.dropPopupActive = false
                     }
                 )
                 .zIndex(100)
@@ -207,9 +213,11 @@ struct LFAOmegatsuResultHost: View {
             let isRareTier = ["Primal", "Ancient", "Paragon"].contains(result.dropTier)
             if !isRareTier {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.50) {
+                    guard showOmegatsuResult else { return }
                     SFXManager.shared.play(.combo, haptic: .selectionChange)
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                    guard showOmegatsuResult else { return }
                     SFXManager.shared.play(.tap, haptic: .light)
                 }
             }
@@ -272,9 +280,12 @@ struct LFAOmegatsuResultHost: View {
             // Backend cache refresh — chain count + streak için
             signalVM.fetchSignalProgress()
 
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2) {
+            autoDismissWorkItem?.cancel()
+            let dismissWork = DispatchWorkItem {
                 completeDismiss(with: result)
             }
+            autoDismissWorkItem = dismissWork
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2, execute: dismissWork)
         }
     }
 
@@ -286,7 +297,11 @@ struct LFAOmegatsuResultHost: View {
     // Animation lifecycle: hairlineWidth + haloOpacity reset zorunlu —
     // sonraki chain temiz başlangıçtan animate olur.
     private func completeDismiss(with result: LFAOmegatsuResult) {
-        guard showOmegatsuResult else { return }
+        // Dalga 7 — kimlik kontrolü (kemer+askı): bayat çağrı yeni sunumu
+        // kapatamaz; yeni drop'un popup'ı yutulamaz.
+        guard showOmegatsuResult, lfaStore.omegatsuResult == result else { return }
+        autoDismissWorkItem?.cancel()
+        autoDismissWorkItem = nil
         SFXManager.shared.play(.dismiss, haptic: .light)
         withAnimation(.easeOut(duration: 0.22)) {
             showOmegatsuResult = false
@@ -303,6 +318,9 @@ struct LFAOmegatsuResultHost: View {
             let tier = TierDisplayInfo.from(internalLevel: drop.level).tier
             self.dropItem = drop
             self.dropTier = tier
+            // Dalga 7 fix — popup penceresi exclusion'a kayıtlı: sinyal
+            // ANINDA set (0.18s boşlukta bile sahne sızamaz).
+            CelebrationExclusion.dropPopupActive = true
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
                 SFXManager.shared.play(.combo, haptic: .selectionChange)
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.72)) {
@@ -915,6 +933,8 @@ struct LFAOmegatsuResultHost: View {
         withAnimation(.easeOut(duration: 0.30).delay(0.75)) { streakColOpacity = 1 }
         for t in [0.35, 0.55, 0.75] {
             DispatchQueue.main.asyncAfter(deadline: .now() + t) {
+                // Dalga 7 fix — erken dismiss sonrası hayalet titreşim yok.
+                guard showOmegatsuResult else { return }
                 SFXManager.shared.haptic(.light)
             }
         }
@@ -932,6 +952,7 @@ struct LFAOmegatsuResultHost: View {
         // T+0.95: drop satırı — törenin son kalemi, alttan iner.
         if result.drop != nil {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
+                guard showOmegatsuResult else { return }
                 withAnimation(.spring(response: 0.40, dampingFraction: 0.78)) {
                     dropRowVisible = true
                 }
@@ -940,15 +961,20 @@ struct LFAOmegatsuResultHost: View {
 
         // T+1.05 (count-up bitişi): settle mührü + unvan damgası + tek
         // successPop — CR trophy count-up'ının "yere iniş" vuruşu.
+        // Dalga 7 fix — modal erken kapatıldıysa geç-fire çalışmaz
+        // (hayalet successPop + sonraki sunuma state sızıntısı yok).
         let (title, accent) = chainTitleBand(for: scoreFinal)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.05) {
+            guard showOmegatsuResult else { return }
             chainTitle = title
             chainTitleAccent = accent
             withAnimation(.easeOut(duration: 0.25)) { settleScaleX = 1 }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 titleStampVisible = true
             }
-            SFXManager.shared.haptic(.successPop)
+            // Dalga 7 (ses denetimi) — kapanış vuruşu soft tick'le
+            // (.combo; T0 çanından 1s sonra ikinci çan SPAM olurdu).
+            SFXManager.shared.play(.combo, haptic: .successPop)
         }
     }
 

@@ -249,7 +249,11 @@ struct NewTerminalView: View {
                 handleError(val)
             }
             .onChange(of: marketplaceVM.pairs) { _, pairs in
-                if !pairs.isEmpty, vm.selectedPair == nil {
+                // Dalga 7 fix — deep-link beklerken restore atlanır: iki
+                // handlePairSelection yarışı bayat snapshot'ın seçili
+                // pair'in üstüne yazmasına yol açıyordu.
+                if !pairs.isEmpty, vm.selectedPair == nil,
+                   router.pendingPairItemCode == nil {
                     if let restored = vm.restoreLastSelectedPair(
                         availablePairs: pairs
                     ) {
@@ -425,6 +429,13 @@ struct NewTerminalView: View {
     private func resolvePendingPairDeeplink() {
         guard let code = router.pendingPairItemCode else { return }
         let candidates = marketplaceVM.pairs.filter { $0.baseItemCode == code }
+        // Dalga 7 fix — pairs yüklü ama eşleşme yoksa isteği TÜKET:
+        // bayat kod her pairs yenilemesinde yeniden denenip dakikalar
+        // sonra kullanıcının elle seçtiği pair'i değiştirebiliyordu.
+        if !marketplaceVM.pairs.isEmpty && candidates.isEmpty {
+            router.pendingPairItemCode = nil
+            return
+        }
         guard !candidates.isEmpty else { return }
         let pair = candidates.first {
             ($0.quoteItemName ?? $0.quoteAsset).localizedCaseInsensitiveContains("GOLD")

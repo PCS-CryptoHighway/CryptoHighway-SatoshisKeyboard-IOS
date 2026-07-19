@@ -137,11 +137,16 @@ struct SetCompletionHost: View {
             presented = set
             AnalyticsManager.shared.track("identity_set_complete", props: ["set": set.rawValue])
             SFXManager.shared.playEnhanced(set.sting, haptic: .heavy)
+            // Dalga 7 fix — timer'lar set kimliğine bağlı: önceki törenin
+            // bayat timer'ı sonraki ömürde-bir töreni kesemez/sesleyemez.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                guard presented == set else { return }
                 SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
             }
             // Otomatik kapanış — tören kısa ve kesin (4s), tap ile de kapanır.
-            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) { dismiss() }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4.0) {
+                if presented == set { dismiss() }
+            }
             break
         }
     }

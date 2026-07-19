@@ -75,6 +75,9 @@ struct IdentityRevealHost: View {
         guard pendingCandidate, !isPresented else { return }
         guard router.selectedBottomTab != .lfa else { return }
         guard CelebrationExclusion.quietForAutoPresent else { return }
+        // Dalga 7 fix — Daily Return tam-ekran sahnesi açıkken reveal
+        // ÜSTÜNE açılamaz (SetCompletionHost'taki gate ile aynı desen).
+        guard !DailyReturnViewModel.shared.isScenePresented else { return }
         guard let candidate = candidateLine() else {
             // Tanıtılacak hat kalmadı — sinyali söndür.
             pendingCandidate = false
@@ -128,7 +131,8 @@ struct IdentityRevealHost: View {
 
     private func dismiss(method: String) {
         guard isPresented else { return }
-        SFXManager.shared.play(.dismiss, haptic: .light)
+        // Dalga 7 — yeni yüzey ses sözleşmesi: playEnhanced.
+        SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
         withAnimation(.easeOut(duration: 0.22)) {
             isPresented = false
         }

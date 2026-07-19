@@ -29,8 +29,27 @@ final class FounderOfferViewModel: ObservableObject {
     /// bundan çizer (buy→fetch available:false kartın içeriğini boşaltamaz).
     @Published private(set) var justPurchased = false
 
+    // Dalga 7 fix (çakışma denetimi) — acknowledge tek sahipli: üç yüzey
+    // (peak card / rail / pack kartı) kendi 2.2s timer'larını kuruyordu;
+    // ilk ateşlenen paylaşılan bayrağı düşürünce diğerinin sahnesi yarıda
+    // ANİ kesiliyordu. Artık VM tek timer kurar (2.6s — yüzey kapanışları
+    // 2.2s'de kendi akışında biter, VM süpürge olarak kalanları toplar).
+    private var ackWorkItem: DispatchWorkItem?
+
     func acknowledgePurchaseCelebration() {
+        ackWorkItem?.cancel()
+        ackWorkItem = nil
         justPurchased = false
+    }
+
+    private func scheduleAutoAcknowledge() {
+        ackWorkItem?.cancel()
+        let work = DispatchWorkItem { [weak self] in
+            self?.justPurchased = false
+            self?.ackWorkItem = nil
+        }
+        ackWorkItem = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6, execute: work)
     }
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative,
@@ -157,6 +176,7 @@ final class FounderOfferViewModel: ObservableObject {
                         props: ["pack": pack.key]
                     )
                     justPurchased = true
+                    scheduleAutoAcknowledge()
                     SFXManager.shared.playEnhanced(ActionSound.win, haptic: .heavy)
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     // Peak Card açıkken kart kendi success sahnesini gösterir —

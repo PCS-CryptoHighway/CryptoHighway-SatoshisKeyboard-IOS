@@ -354,6 +354,10 @@ struct ItemDropPopup: View {
                 showContent = true
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                // Dalga 7 fix — tap-dismiss olduysa çifte onDismiss +
+                // fantom dismiss sesi yok.
+                guard !didDismiss else { return }
+                didDismiss = true
                 withAnimation(.easeOut(duration: 0.25)) { showContent = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { onDismiss() }
             }

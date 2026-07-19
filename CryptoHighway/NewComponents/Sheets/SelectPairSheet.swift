@@ -96,7 +96,12 @@ struct SelectPairSheet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.05))
 
                 // MARK: - List
-                if marketPlaceVM.isLoading {
+                // 2026-07-20 fix (kullanıcı raporu) — skeleton YALNIZ liste
+                // boşken: periyodik yenilemede isLoading kısaca true olup
+                // dalı skeleton'a çeviriyordu → ScrollView yıkılıp yeniden
+                // kuruluyor → scroll BAŞA atıyordu. Dolu liste artık yerinde
+                // yenilenir (id'ler stabil, pozisyon korunur).
+                if marketPlaceVM.isLoading && marketPlaceVM.pairs.isEmpty {
                     // Minimalizm: çıplak spinner yerine içerik-şekilli skeleton —
                     // gelecek listenin formunu önden gösterir (bağlamlı yükleme).
                     ScrollView {

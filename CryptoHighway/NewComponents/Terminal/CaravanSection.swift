@@ -76,8 +76,9 @@ struct CaravanSection: View {
     @ViewBuilder
     private var founderOfferRail: some View {
         // Dalga 4 P2 — rail'den satın alımda kart sessizce KAYBOLMAZ:
-        // grant-reveal sahnesi (2.2s), sonra acknowledge.
-        if founderVM.justPurchased {
+        // grant-reveal sahnesi. Dalga 7: acknowledge timer'ı VM'e taşındı
+        // (tek sahip); Peak Card açıkken rail badge SUSAR (çifte tören yok).
+        if founderVM.justPurchased && !CelebrationExclusion.founderPeakActive {
             PurchaseSuccessBadge(
                 accent: Color(hex: "FACC15"),
                 title: "WELCOME TO THE FIRST WAVE",
@@ -93,11 +94,6 @@ struct CaravanSection: View {
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(14))
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    founderVM.acknowledgePurchaseCelebration()
-                }
-            }
         } else if let offer = founderVM.offer, offer.available, let pack = offer.pack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let remaining = founderVM.remainingSeconds(now: context.date)

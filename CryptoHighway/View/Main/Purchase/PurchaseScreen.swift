@@ -299,14 +299,16 @@ private struct SubscriptionsContent: View {
                 // success haptic. Plus broadcast gameActionPerformed so
                 // AchievementWatcher recomputes (subscription may unlock
                 // milestones).
-                SFXManager.shared.play(.rare, haptic: .successPop)
+                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     purchasedTier = productID
                 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    withAnimation(.easeOut(duration: 0.3)) { purchasedTier = nil }
+                    if purchasedTier == productID {
+                        withAnimation(.easeOut(duration: 0.3)) { purchasedTier = nil }
+                    }
                 }
                 isPurchasing = false
             } catch {
@@ -795,7 +797,7 @@ private struct GoldContent: View {
                         userVM.getUserItems(forceRefresh: true)
                         // MONEY IN — Gold pack purchase. Rare chime
                         // amplifies the buy moment.
-                        SFXManager.shared.play(.rare, haptic: .successPop)
+                        SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                         // P2 — satır-içi onay morph'u (1.6s).
@@ -803,8 +805,10 @@ private struct GoldContent: View {
                             purchasedGoldID = pack.id
                         }
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) {
-                            withAnimation(.easeOut(duration: 0.25)) {
-                                purchasedGoldID = nil
+                            if purchasedGoldID == pack.id {
+                                withAnimation(.easeOut(duration: 0.25)) {
+                                    purchasedGoldID = nil
+                                }
                             }
                         }
                     }
@@ -1037,7 +1041,7 @@ private struct PacksContent: View {
                             userVM.getUserWallet(forceRefresh: true)
                             userVM.getUserItems(forceRefresh: true)
                             // MONEY IN — Starter Pack purchase dopamine.
-                            SFXManager.shared.play(.rare, haptic: .successPop)
+                            SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
@@ -1107,8 +1111,9 @@ private struct PacksContent: View {
     @ViewBuilder
     private var founderPackCard: some View {
         // P2 — founder satın alımı sonrası kart sessizce KAYBOLMAZ:
-        // grant-reveal sahnesi gösterilir, 2.2s sonra acknowledge edilir.
-        if founderVM.justPurchased {
+        // grant-reveal sahnesi. Dalga 7: acknowledge VM'de tek sahip;
+        // Peak Card açıkken bu badge susar (çifte tören yok).
+        if founderVM.justPurchased && !CelebrationExclusion.founderPeakActive {
             PurchaseSuccessBadge(
                 accent: Color(hex: "FACC15"),
                 title: "WELCOME TO THE FIRST WAVE",
@@ -1122,11 +1127,6 @@ private struct PacksContent: View {
                             .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
                     )
             )
-            .onAppear {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                    founderVM.acknowledgePurchaseCelebration()
-                }
-            }
         } else if let offer = founderVM.offer, offer.available, let pack = offer.pack {
             TimelineView(.periodic(from: .now, by: 1)) { context in
                 let remaining = founderVM.remainingSeconds(now: context.date)

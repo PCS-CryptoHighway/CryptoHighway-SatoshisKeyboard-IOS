@@ -32,10 +32,15 @@ enum CelebrationExclusion {
     static var setCeremonyActive = false
     /// Celebration-anchored reveal kartı görünür (yeni hat tanıtımı).
     static var identityRevealActive = false
+    /// Dalga 7 fix — Item drop popup'ı görünür: omegatsuActive modal
+    /// kapanışında düşüyordu ama popup +0.18s'te açılıp ~6s yaşıyor;
+    /// bu pencerede auto-present sahneleri popup'ın ALTINA açılabiliyordu.
+    static var dropPopupActive = false
 
-    /// Auto-present için ortam sakin mi? (altı sahnenin de negatifi)
+    /// Auto-present için ortam sakin mi? (yedi sahnenin de negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
+            && !dropPopupActive
     }
 }
