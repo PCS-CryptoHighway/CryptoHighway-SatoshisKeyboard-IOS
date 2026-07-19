@@ -23,6 +23,10 @@ final class RealTimeViewModel: ObservableObject {
     // MARK: - Published Properties
 
     @Published var onlineCount: Int = 0
+    /// 2026-07-20 degraded-mod görünürlüğü — socket bağlantı durumu
+    /// (statePublisher aynası; connect/disconnect frekansı, düşük churn).
+    /// TopNavigatorBar sync şeridi OFFLINE • RECONNECTING gösterir.
+    @Published var isSocketConnected: Bool = true
     @Published var projectedUsd: String = "0"
     @Published var unrealizedPnl: Decimal = 0
 
@@ -50,6 +54,17 @@ final class RealTimeViewModel: ObservableObject {
             .receive(on: DispatchQueue.main)
             .sink { [weak self] count in
                 self?.onlineCount = count
+            }
+            .store(in: &cancellables)
+
+        // 3b. Bağlantı durumu — degraded modda kullanıcıya dürüst sinyal
+        // (sunucu kesintisinde ekranlar sessizce boş kalmasın).
+        RealTimeCenter.shared.service.statePublisher
+            .map { $0 == .connected }
+            .removeDuplicates()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] connected in
+                self?.isSocketConnected = connected
             }
             .store(in: &cancellables)
 

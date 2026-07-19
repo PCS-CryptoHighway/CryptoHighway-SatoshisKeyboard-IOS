@@ -79,11 +79,21 @@ struct TopNavigatorBar: View {
                 // Live sync header strip — Plan §59: online count başa
                 HStack(spacing: normalizeWidth(6)) {
                     SyncPulseDot(syncToken: syncToken)
-                    Text("\(online) ONLINE • LIVE • SYNCED \(syncedAgo())")
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.65))
-                        .tracking(1)
-                        .contentTransition(.numericText())
+                    // 2026-07-20 degraded-mod — socket kopuksa dürüst sinyal:
+                    // "LIVE" yalanı yerine OFFLINE • RECONNECTING (amber).
+                    // Durum connect/disconnect frekanslı — churn düşük.
+                    if realTimeVM.isSocketConnected {
+                        Text("\(online) ONLINE • LIVE • SYNCED \(syncedAgo())")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.65))
+                            .tracking(1)
+                            .contentTransition(.numericText())
+                    } else {
+                        Text("OFFLINE • RECONNECTING…")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(Color.brandAmber.opacity(0.85))
+                            .tracking(1)
+                    }
 
                     Spacer()
 
