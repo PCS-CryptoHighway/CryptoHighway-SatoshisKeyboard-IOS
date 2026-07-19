@@ -1,0 +1,150 @@
+//
+//  QuestStripView.swift
+//  CryptoHighway
+//
+//  Dalga 12 (FAZ-2 quest-engine v1) — Activity günlük görev şeridi.
+//  Server available:false iken SIFIR iz (dark-launch). RDL dili: mono
+//  eyebrow (süssüz — ◇ seremoni katına rezerve), statik progress bar,
+//  claim'de satır-içi kutlama (checkmark morph + '+N GOLD', 1.6s).
+//  Baskı/kıtlık dili YOK — görevler günlük, takvim şeffaf, herkese aynı.
+//
+
+import SwiftUI
+
+struct QuestStripView: View {
+    @ObservedObject private var vm = QuestHomeViewModel.shared
+    @EnvironmentObject var userVM: UserViewModel
+
+    var body: some View {
+        if let home = vm.home, home.available, let quests = home.quests, !quests.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("DAILY OPS")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .tracking(2)
+                    Spacer()
+                    Text("\(quests.filter(\.claimed).count)/\(quests.count)")
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                }
+                .padding(.horizontal, normalizeWidth(16))
+
+                VStack(spacing: normalizeHeight(6)) {
+                    ForEach(quests) { quest in
+                        questRow(quest)
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(16))
+            }
+            .onAppear { vm.fetchIfStale() }
+        } else {
+            // Karanlık/boş — yalnız fetch dener, iz bırakmaz.
+            Color.clear
+                .frame(height: 0)
+                .onAppear { vm.fetchIfStale() }
+        }
+    }
+
+    @ViewBuilder
+    private func questRow(_ quest: QuestEntryDTO) -> some View {
+        let ratio = quest.target > 0
+            ? min(Double(quest.progress) / Double(quest.target), 1.0) : 0
+        let accent: Color = quest.claimed
+            ? .brandMuted
+            : (quest.completed ? Color.brandGold : Color.brandCyan)
+
+        HStack(spacing: normalizeWidth(10)) {
+            // Progress halkası — statik trim (Achievements eşik dili).
+            ZStack {
+                Circle()
+                    .stroke(accent.opacity(0.2), lineWidth: 2)
+                Circle()
+                    .trim(from: 0, to: ratio)
+                    .stroke(accent.opacity(0.8), lineWidth: 2)
+                    .rotationEffect(.degrees(-90))
+                if quest.claimed {
+                    Image(systemName: "checkmark")
+                        .font(.system(size: normalize(9), weight: .black))
+                        .foregroundStyle(Color.brandMuted)
+                } else {
+                    Text("\(quest.progress)/\(quest.target)")
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                }
+            }
+            .frame(width: normalize(28), height: normalize(28))
+
+            VStack(alignment: .leading, spacing: 1) {
+                Text(quest.title)
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(quest.claimed ? .colorTextDark.opacity(0.4) : .colorTextDark)
+                    .tracking(1)
+                if let line = quest.line {
+                    Text(line)
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .lineLimit(1)
+                }
+            }
+
+            Spacer(minLength: 0)
+
+            // Sağ taraf: claim durumu.
+            if vm.justClaimedCode == quest.code {
+                // Satır-içi kutlama (GoldTierRow morph dili).
+                HStack(spacing: 3) {
+                    Image(systemName: "checkmark.circle.fill")
+                        .font(.system(size: normalize(12), weight: .black))
+                    Text("+\(quest.rewardGold)g")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                }
+                .foregroundStyle(Color.brandGold)
+                .transition(.scale(scale: 0.7).combined(with: .opacity))
+            } else if quest.claimed {
+                Text("DONE")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .tracking(1)
+            } else if quest.completed {
+                Button {
+                    hapticFeedback()
+                    vm.claim(quest.code)
+                } label: {
+                    Group {
+                        if vm.claimingCode == quest.code {
+                            ProgressView()
+                                .tint(Color(hex: "020E14"))
+                                .scaleEffect(0.7)
+                        } else {
+                            Text("CLAIM +\(quest.rewardGold)g")
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .tracking(0.8)
+                        }
+                    }
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .padding(.horizontal, normalizeWidth(10))
+                    .padding(.vertical, normalizeHeight(5))
+                    .background(Capsule().fill(Color.brandGold))
+                }
+                .buttonStyle(PrimaryCTAStyle())
+                .disabled(vm.claimingCode != nil)
+            } else {
+                Text("+\(quest.rewardGold)g")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color.brandGold.opacity(0.5))
+            }
+        }
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(Color.deepNavy.opacity(0.5))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(quest.completed && !quest.claimed ? 0.4 : 0.15), lineWidth: 1)
+                )
+        )
+        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: vm.justClaimedCode)
+    }
+}

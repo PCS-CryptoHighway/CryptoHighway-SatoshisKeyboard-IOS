@@ -199,6 +199,11 @@ private struct ActivityExtrasNavSection: View {
             DailyReturnActivityCard()
                 .padding(.top, normalizeHeight(20))
 
+            // Dalga 12 (FAZ-2 quest) — günlük görev şeridi (self-gating,
+            // QUESTS_ENABLED kapalıyken sıfır iz).
+            QuestStripView()
+                .padding(.top, normalizeHeight(14))
+
             DailyChallengeActivityCard()
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))
