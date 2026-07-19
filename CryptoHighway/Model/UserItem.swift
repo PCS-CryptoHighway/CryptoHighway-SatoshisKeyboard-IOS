@@ -20,6 +20,12 @@ struct UserItem: Codable, Identifiable {
     let description: String
     let imageUrl: String
     let createdAt: String?
+    /// Veteran yaldızlama — item takılıyken tamamlanan Omegatsu chain sayısı
+    /// (kozmetik; kullanımla kazanılır, satılamaz).
+    let masteryCount: Int?
+    let gildedAt: String?
+
+    var isGilded: Bool { gildedAt != nil }
 
     var displayName: String {
         formatItemName(name, level: level)

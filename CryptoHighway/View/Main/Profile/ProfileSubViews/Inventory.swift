@@ -206,7 +206,8 @@ struct Inventory: View {
                                     title: item.displayName,
                                     description: item.description,
                                     tierInfo: item.tierInfo,
-                                    itemCode: item.itemCode
+                                    itemCode: item.itemCode,
+                                    gilded: item.isGilded
                                 )
                             }
                             .buttonStyle(LFAPressStyle())

@@ -227,7 +227,9 @@ struct OpenMerchant: View {
                 description: "A rare artifact from the old empire.",
                 imageUrl:
                     "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
-                createdAt: "aaaa"
+                createdAt: "aaaa",
+                masteryCount: 0,
+                gildedAt: nil
             )
         }
     }

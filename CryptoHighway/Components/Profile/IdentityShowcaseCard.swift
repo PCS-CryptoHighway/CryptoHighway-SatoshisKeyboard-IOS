@@ -54,7 +54,8 @@ struct IdentityShowcaseCard: View {
                             ItemIcon(
                                 itemCode: hero.itemCode,
                                 imageUrl: nil,
-                                tier: hero.tierInfo.tier
+                                tier: hero.tierInfo.tier,
+                                gilded: hero.isGilded
                             )
                         }
                     } else {

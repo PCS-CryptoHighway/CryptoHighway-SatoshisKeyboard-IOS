@@ -15,12 +15,14 @@ struct InventoryPageItem: View {
     var description: String
     var tierInfo: TierDisplayInfo?
     var itemCode: String? = nil
+    /// Veteran yaldızı (kullanımla kazanılır — brandGold yıldız).
+    var gilded: Bool = false
     var body: some View {
         HStack {
             TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small, motif: TierFrameMotif.forItemCode(itemCode)) {
                 // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
                 // yoksa imageName (imageUrl) fallback; boşsa cube.
-                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName, tier: tierInfo?.tier)
+                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName, tier: tierInfo?.tier, gilded: gilded)
             }
 
             VStack(alignment: .leading) {

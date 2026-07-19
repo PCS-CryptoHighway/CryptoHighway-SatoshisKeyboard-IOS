@@ -27,10 +27,23 @@ struct ItemIcon: View {
     /// ikon tier'la birlikte evrilir (Standard sade → Primal altın nirvana).
     /// Zirve görseli satın alınmaz, yalnız forge ile kazanılır.
     var tier: ItemTier? = nil
+    /// Veteran yaldızı — kullanımla KAZANILIR (25 Omegatsu chain takılıyken),
+    /// asla satılmaz. brandGold yıldız = kazanılan dil (kanon).
+    var gilded: Bool = false
 
     var body: some View {
         content
             .frame(width: size, height: size)
+            .overlay(alignment: .bottomLeading) {
+                if gilded {
+                    Image(systemName: "star.fill")
+                        .font(.system(size: normalize(9), weight: .black))
+                        .foregroundStyle(Color.brandGold)
+                        .shadow(color: .black.opacity(0.9), radius: 1)
+                        .offset(x: -normalize(2), y: normalize(2))
+                        .allowsHitTesting(false)
+                }
+            }
     }
 
     /// Tier varyantı: yalnız BUSHIDO_ hattında ve asset gerçekten bundle'da
