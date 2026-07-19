@@ -514,20 +514,10 @@ struct QuantumForgeView: View {
         }
     }
 
-    /// Inline rate-bonus chip — tracks the brand chip pattern used
-    /// elsewhere (LFA chain hints, App Store metadata "Best value" etc.).
+    /// Dalga 6 — BrandChip tek reçetesine geçirildi (RDL: mikro-etiket
+    /// mono; kart başına max 2 çip kuralı BrandChip.swift'te).
     private func bonusChip(_ text: String, color: Color) -> some View {
-        Text(text)
-            .font(.inter(normalize(9), weight: .black))
-            .foregroundStyle(color)
-            .padding(.horizontal, normalizeWidth(6))
-            .padding(.vertical, normalizeHeight(2))
-            .background(
-                Capsule()
-                    .fill(color.opacity(0.12))
-                    .overlay(Capsule().strokeBorder(color.opacity(0.4), lineWidth: 0.5))
-            )
-            .tracking(0.8)
+        BrandChip(text, accent: color)
     }
 
     private var chanceProgressBar: some View {

@@ -508,22 +508,19 @@ struct CaravanSection: View {
     }
 
     /// Premium-active status chip — ikon + label, tier-tinted capsule.
+    /// Dalga 6 — BrandChip tek reçetesine geçirildi (ikon+metin varyantı
+    /// ViewBuilder üzerinden; görsel çıktı birebir aynı).
     private func statusChip(icon: String, text: String, tint: Color) -> some View {
-        HStack(spacing: normalizeWidth(4)) {
-            Image(systemName: icon)
-                .font(.system(size: normalize(9), weight: .bold))
-            Text(text)
-                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                .tracking(0.8)
+        BrandChip(accent: tint, size: .regular) {
+            HStack(spacing: normalizeWidth(4)) {
+                Image(systemName: icon)
+                    .font(.system(size: normalize(9), weight: .bold))
+                Text(text)
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .tracking(0.8)
+            }
+            .foregroundStyle(tint)
         }
-        .foregroundStyle(tint)
-        .padding(.horizontal, normalizeWidth(8))
-        .padding(.vertical, normalizeHeight(4))
-        .background(
-            Capsule()
-                .fill(tint.opacity(0.12))
-                .overlay(Capsule().strokeBorder(tint.opacity(0.4), lineWidth: 0.5))
-        )
     }
 
     /// "expiry → '3 days left' / '21 Mart' okuma.

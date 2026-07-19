@@ -13,6 +13,16 @@ import SwiftUI
 struct DailyReturnActivityCard: View {
     @ObservedObject private var vm = DailyReturnViewModel.shared
 
+    /// Dalga 6 (CR sandık döngüsü şeffaflığı) — yarının track girdisi:
+    /// cycleDay+1 (döngü sonunda başa sarar). Track yüklü değilse nil →
+    /// önizleme hiç render olmaz (self-gating).
+    private var tomorrowEntry: DailyReturnTrackEntry? {
+        guard let home = vm.home, let track = home.track, !track.isEmpty,
+              let today = home.today else { return nil }
+        let nextDay = (today.cycleDay % track.count) + 1
+        return track.first { $0.day == nextDay }
+    }
+
     var body: some View {
         if let home = vm.home, home.available, let today = home.today {
             Button {
@@ -51,9 +61,30 @@ struct DailyReturnActivityCard: View {
                             .padding(.vertical, normalizeHeight(5))
                             .background(Capsule().fill(Color.brandGold))
                     } else {
-                        Image(systemName: "checkmark.seal.fill")
-                            .font(.system(size: normalize(16), weight: .bold))
-                            .foregroundStyle(Color.brandCyan.opacity(0.8))
+                        // Dalga 6 — claim edilince kart ölmez: yarının ödülü
+                        // soluk önizleme (CR sandık şeffaflığı; timer/baskı yok).
+                        VStack(spacing: 3) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: normalize(16), weight: .bold))
+                                .foregroundStyle(Color.brandCyan.opacity(0.8))
+
+                            if let next = tomorrowEntry {
+                                HStack(spacing: normalizeWidth(3)) {
+                                    Text("TOMORROW")
+                                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                                        .tracking(0.8)
+                                        .foregroundStyle(.colorTextMutedDark2)
+                                    if let item = next.items.first {
+                                        ItemIcon(itemCode: item.itemCode, imageUrl: nil, size: normalize(13))
+                                            .opacity(0.45)
+                                    } else if next.gold > 0 {
+                                        Text("+\(next.gold)g")
+                                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                                            .foregroundStyle(Color.brandGold.opacity(0.5))
+                                    }
+                                }
+                            }
+                        }
                     }
                 }
                 .padding(.horizontal, normalizeWidth(14))
