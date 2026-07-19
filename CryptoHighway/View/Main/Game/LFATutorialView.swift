@@ -191,7 +191,7 @@ struct LFATutorialView: View {
         let accent = Color.brandCyan
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
-                Text("◇  LFA UNIVERSE  ◇")
+                Text("LFA UNIVERSE")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)

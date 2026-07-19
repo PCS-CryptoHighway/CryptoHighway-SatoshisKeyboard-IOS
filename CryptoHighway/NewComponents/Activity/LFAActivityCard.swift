@@ -53,7 +53,7 @@ struct LFAActivityCard: View {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text("◇  TRAINING PROTOCOL  ◇")
+                Text("TRAINING PROTOCOL")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
                     .tracking(2.5)

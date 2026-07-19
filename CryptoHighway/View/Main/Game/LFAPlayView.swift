@@ -196,7 +196,6 @@ struct LFAPlayView: View {
     /// 950ms (DamageBurstView kendi onAppear animasyonunu yönetir).
     @State private var damageBursts: [DamageBurst] = []
     @State private var lastComboValue: Int = 0
-    private let maxBursts: Int = 8
 
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
@@ -1242,19 +1241,10 @@ struct LFAPlayView: View {
 
     // MARK: - D3 Floating Combat Text Spawn
 
-    /// 2026-05-05 — Combo delta (her tap'in eklediği combo) için ephemeral
-    /// floating damage number spawn eder. Pool max 8; oldest FIFO drop.
-    /// Lifetime 950ms — sonra silinir (DamageBurstView onAppear animasyonu
-    /// kendi içinde 900ms float-up + 270ms fade).
+    /// Dalga 3 — spawn/pool/lifetime tek kaynağa (DamageBurstEmitter) indi;
+    /// Activity kartıyla aynı reçete (pool 10 / 1.05s), drift kapandı.
     fileprivate func spawnDamageBurst(amount: Int) {
-        let burst = DamageBurst.make(amount: amount)
-        damageBursts.append(burst)
-        if damageBursts.count > maxBursts {
-            damageBursts.removeFirst()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.95) {
-            damageBursts.removeAll { $0.id == burst.id }
-        }
+        DamageBurstEmitter.spawn(amount: amount, into: $damageBursts)
     }
 }
 

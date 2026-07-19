@@ -44,7 +44,7 @@ struct IdentityLinesRail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(6)) {
-                Text("◇  THE DŌJŌ — IDENTITY LINES  ◇")
+                Text("THE DŌJŌ — IDENTITY LINES")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.6))
                     .tracking(2)

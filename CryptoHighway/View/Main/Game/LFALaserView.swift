@@ -80,7 +80,7 @@ struct LFALaserView: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("◇  LFA LASER  ◇")
+                Text("LFA LASER")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
                     .tracking(3)

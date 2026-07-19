@@ -91,7 +91,7 @@ struct Wallet: View {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandCyan)
-                        Text("◇  WALLET  ◇")
+                        Text("WALLET")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan)
                             .tracking(2.5)

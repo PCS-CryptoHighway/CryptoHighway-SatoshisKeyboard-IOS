@@ -262,8 +262,8 @@ struct QuantumForgeView: View {
                 )
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
             }
-            // Plan §53 — Forge empty-state CTA tactile feedback (Choose Item)
-            .buttonStyle(LFAPressStyle())
+            // Plan §53 + P10 — Choose Item primer CTA (sheen'li press grameri)
+            .buttonStyle(PrimaryCTAStyle())
 
             // First-time Forge user education — empty state has the
             // "Choose Item" CTA but new players also benefit from the
@@ -846,10 +846,9 @@ struct QuantumForgeView: View {
                 .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
                 .shadow(color: vm.canForge ? Color.brandCyan.glowShadow() : .clear, radius: 12)
             }
-            // Plan §53 — Quantum Forge primary CTA tactile feedback. Forge
-            // cost Gold + P1X (IAP-adjacent), kullanıcı için kritik decision
-            // moment; LFAPressStyle ortak tactile dilinden geçer.
-            .buttonStyle(LFAPressStyle())
+            // Plan §53 + P10 — Quantum Forge primer para CTA'sı: press
+            // fiziği + bırakışta tek sheen (PrimaryCTAStyle, RDL ladder).
+            .buttonStyle(PrimaryCTAStyle())
             .disabled(!vm.canForge)
 
             // Disabled-reason hint — explains WHY the button is disabled

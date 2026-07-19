@@ -148,7 +148,7 @@ struct StreakHubView: View {
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(StreakPalette.focusHeat)
 
-            Text("◇  STREAK PROTOCOL  ◇")
+            Text("STREAK PROTOCOL")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.focusHeat)
                 .tracking(2.5)
@@ -588,7 +588,7 @@ struct StreakHubView: View {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(StreakPalette.laserCyan)
-                Text("◇  HOW STREAKS WORK")
+                Text("HOW STREAKS WORK")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
                     .tracking(2)

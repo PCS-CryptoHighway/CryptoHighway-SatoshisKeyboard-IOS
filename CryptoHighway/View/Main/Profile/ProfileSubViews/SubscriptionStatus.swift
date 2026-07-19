@@ -191,7 +191,7 @@ struct SubscriptionStatus: View {
                         .shadow(color: Color.tierAncient.opacity(0.6), radius: 8)
                 }
 
-                Text("◇  TIER UPGRADE  ◇")
+                Text("TIER UPGRADE")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient)
                     .tracking(2.5)

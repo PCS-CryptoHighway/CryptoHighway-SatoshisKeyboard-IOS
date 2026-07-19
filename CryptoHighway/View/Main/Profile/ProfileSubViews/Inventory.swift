@@ -86,7 +86,7 @@ struct Inventory: View {
                     Image(systemName: "shippingbox.fill")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("◇  INVENTORY  ◇")
+                    Text("INVENTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

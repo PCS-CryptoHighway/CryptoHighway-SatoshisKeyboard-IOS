@@ -52,7 +52,7 @@ struct CryptoEquipmentView: View {
                             // EQUIPMENT SLOTS card
                             cardWrap {
                                 VStack(alignment: .leading, spacing: normalizeHeight(14)) {
-                                    Text("◇  EQUIPMENT SLOTS")
+                                    Text("EQUIPMENT SLOTS")
                                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Self.accent)
                                         .tracking(2)
@@ -126,7 +126,7 @@ struct CryptoEquipmentView: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("◇  CRYPTO EQUIPMENT  ◇")
+                Text("CRYPTO EQUIPMENT")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
                     .tracking(3)

@@ -65,7 +65,7 @@ struct HistoryView: View {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("◇  MARKETPLACE HISTORY  ◇")
+                    Text("MARKETPLACE HISTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

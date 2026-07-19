@@ -53,7 +53,7 @@ struct Notifications: View {
                     Image(systemName: "bell.fill")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("◇  NOTIFICATIONS  ◇")
+                    Text("NOTIFICATIONS")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

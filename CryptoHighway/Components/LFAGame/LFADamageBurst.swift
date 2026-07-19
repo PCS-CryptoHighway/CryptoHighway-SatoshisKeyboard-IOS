@@ -39,6 +39,29 @@ struct DamageBurst: Identifiable, Equatable {
     }
 }
 
+// MARK: - Emitter (tek kaynak — 2026-07-19 dalga 3 eliminasyonu)
+
+/// Spawn + FIFO pool + auto-cleanup TEK reçete. İki kopya (InstantComboView
+/// pool 10 / 1.1s, LFAPlayView pool 8 / 0.95s) çoktan ayrışmıştı — drift
+/// görsel tutarsızlık üretir. DamageBurstView animasyonu 1.0s'de biter →
+/// cleanup 1.05s. Tap zone'lara ve spawn tetikleyicilere sıfır dokunuş.
+@MainActor
+enum DamageBurstEmitter {
+    static let poolLimit = 10
+    static let lifetime: TimeInterval = 1.05
+
+    static func spawn(amount: Int, into bursts: Binding<[DamageBurst]>) {
+        let burst = DamageBurst.make(amount: amount)
+        bursts.wrappedValue.append(burst)
+        if bursts.wrappedValue.count > poolLimit {
+            bursts.wrappedValue.removeFirst()
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + lifetime) {
+            bursts.wrappedValue.removeAll { $0.id == burst.id }
+        }
+    }
+}
+
 struct DamageBurstView: View {
     let burst: DamageBurst
 

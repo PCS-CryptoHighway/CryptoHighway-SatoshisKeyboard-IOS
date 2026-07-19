@@ -36,7 +36,7 @@ struct Trade: View {
                     Image(systemName: "arrow.left.arrow.right")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("◇  TRADE  ◇")
+                    Text("TRADE")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

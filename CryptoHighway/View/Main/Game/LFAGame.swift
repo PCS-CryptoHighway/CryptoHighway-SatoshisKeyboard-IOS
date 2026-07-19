@@ -183,7 +183,7 @@ struct LFAGame: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("◇  LFA EQUIPMENT  ◇")
+                Text("LFA EQUIPMENT")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
                     .tracking(3)

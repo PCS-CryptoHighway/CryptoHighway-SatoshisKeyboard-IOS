@@ -31,7 +31,7 @@ struct ShowcaseManagement: View {
                         Image(systemName: "star.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
-                        Text("◇  SHOWCASE  ◇")
+                        Text("SHOWCASE")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(2.5)

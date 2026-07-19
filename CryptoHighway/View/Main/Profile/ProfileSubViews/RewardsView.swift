@@ -30,7 +30,7 @@ struct RewardsView: View {
                             Image(systemName: "gift.fill")
                                 .font(.system(size: normalize(13), weight: .bold))
                                 .foregroundStyle(Color.brandPurple)
-                            Text("◇  REWARDS  ◇")
+                            Text("REWARDS")
                                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandPurple)
                                 .tracking(2.5)
@@ -126,7 +126,7 @@ struct RewardsView: View {
                     }
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text(campaign.isActive ? "◇ ACTIVE" : "◇ ENDED")
+                        Text(campaign.isActive ? "ACTIVE" : "ENDED")
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(
                                 campaign.isActive

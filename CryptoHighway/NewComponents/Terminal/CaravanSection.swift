@@ -374,7 +374,7 @@ struct CaravanSection: View {
                 .frame(height: normalize(100))
 
                 // HUD wordmark
-                Text("◇  PREMIUM ACTIVE  ◇")
+                Text("PREMIUM ACTIVE")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(primary)
                     .tracking(3)
@@ -481,7 +481,7 @@ struct CaravanSection: View {
             )
             .shadow(color: primary.opacity(0.25), radius: 18, y: 4)
         }
-        .buttonStyle(LFAPressStyle())
+        .buttonStyle(PrimaryCTAStyle())
     }
 
     /// Premium-active status chip — ikon + label, tier-tinted capsule.

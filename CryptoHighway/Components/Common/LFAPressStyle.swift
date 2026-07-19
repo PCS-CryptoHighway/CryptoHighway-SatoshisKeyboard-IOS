@@ -42,3 +42,62 @@ struct LFAPressStyle: ButtonStyle {
             )
     }
 }
+
+// MARK: - Primer CTA stili (2026-07-19 görsel sentez P10)
+
+/// RDL button ladder'ına yeni basamak: **primer para/karar CTA'ları**
+/// (Store satın alma, Forge FORGE, Merchant BUY). LFAPressStyle fiziği +
+/// bırakış anında TEK diyagonal sheen geçişi — parmak hiyerarşiyi hisseder,
+/// ikincil butonlar parlamaz (WR buton grameri).
+///
+/// SERT SINIR: LFA tap zone'ları (InstantComboView/LFAPlayView/LFAButton)
+/// ve CryptoMarket/Pro tab bu stili KULLANMAZ. Haptic yine stil'de YOK —
+/// RDL kanonu: anlamı call-site seçer.
+struct PrimaryCTAStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        PrimaryCTABody(configuration: configuration)
+    }
+
+    private struct PrimaryCTABody: View {
+        let configuration: Configuration
+        @State private var sheenX: CGFloat = -0.5
+        @State private var sheenVisible = false
+
+        var body: some View {
+            configuration.label
+                .overlay(
+                    Group {
+                        if sheenVisible {
+                            LinearGradient(
+                                colors: [.clear, .white.opacity(0.25), .clear],
+                                startPoint: UnitPoint(x: sheenX - 0.15, y: 0.2),
+                                endPoint: UnitPoint(x: sheenX + 0.15, y: 0.8)
+                            )
+                            // Sheen buton siluetinin dışına taşmasın —
+                            // label'ın alfa kanalıyla maskele (şekil-agnostik).
+                            .mask(configuration.label)
+                            .allowsHitTesting(false)
+                        }
+                    }
+                )
+                .scaleEffect(configuration.isPressed ? 0.97 : 1.0)
+                .opacity(configuration.isPressed ? 0.92 : 1.0)
+                .animation(
+                    configuration.isPressed
+                        ? .easeOut(duration: 0.12)
+                        : .spring(response: 0.3, dampingFraction: 0.6),
+                    value: configuration.isPressed
+                )
+                .onChange(of: configuration.isPressed) { _, pressed in
+                    if !pressed {
+                        sheenX = -0.5
+                        sheenVisible = true
+                        withAnimation(.easeInOut(duration: 0.35)) { sheenX = 1.5 }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                            sheenVisible = false
+                        }
+                    }
+                }
+        }
+    }
+}

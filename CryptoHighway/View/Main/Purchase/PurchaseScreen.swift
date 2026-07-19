@@ -83,7 +83,7 @@ struct PurchaseScreen: View {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("◇  PREMIUM  ◇")
+                    Text("PREMIUM")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
@@ -613,7 +613,7 @@ private struct SubscriptionTierCard: View {
                             )
                     )
             }
-            .buttonStyle(LFAPressStyle())
+            .buttonStyle(PrimaryCTAStyle())
             .disabled(isActive)
         }
         .padding(normalizeWidth(16))
@@ -653,7 +653,7 @@ private struct GoldContent: View {
             // 2026-07-08 — Gold Vault hero: para yüzeyine statik altın ambiyans
             // (animasyon yok — 120Hz bütçe dostu). Mono HUD dili + tek mesaj.
             VStack(spacing: normalizeHeight(6)) {
-                Text("◇  GOLD VAULT  ◇")
+                Text("GOLD VAULT")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(3)
@@ -781,7 +781,7 @@ private struct GoldTierRow: View {
                             .fill(Color.brandGold)
                     )
             }
-            .buttonStyle(LFAPressStyle())
+            .buttonStyle(PrimaryCTAStyle())
         }
         .padding(normalizeWidth(16))
         .background(
@@ -900,7 +900,7 @@ private struct PacksContent: View {
                 }
                 // Plan §50.2 — Starter Pack price button LFAPressStyle.
                 // IAP conversion noktası, tactile cevap milyarder grade.
-                .buttonStyle(LFAPressStyle())
+                .buttonStyle(PrimaryCTAStyle())
                 .disabled(isPurchasing)
             }
             .padding(normalizeWidth(16))
@@ -1021,7 +1021,7 @@ private struct PacksContent: View {
                                     )
                             )
                         }
-                        .buttonStyle(LFAPressStyle())
+                        .buttonStyle(PrimaryCTAStyle())
                         .disabled(founderVM.isPurchasing)
 
                         if let error = founderVM.errorMessage {

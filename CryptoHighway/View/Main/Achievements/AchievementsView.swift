@@ -90,7 +90,7 @@ struct AchievementsView: View {
                     .shadow(color: Color.brandPurple.opacity(0.6), radius: 8)
             }
 
-            Text("◇  ACHIEVEMENTS  ◇")
+            Text("ACHIEVEMENTS")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandPurple)
                 .tracking(2.5)

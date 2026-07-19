@@ -55,7 +55,6 @@ struct InstantComboView: View {
     // overlap için), FIFO drop. allowsHitTesting(false) — tap zone bloklanmaz.
     @State private var damageBursts: [DamageBurst] = []
     @State private var lastComboValue: Int = 0
-    private let maxBursts: Int = 10
 
     var body: some View {
         HStack {
@@ -444,19 +443,10 @@ struct InstantComboView: View {
 
     // MARK: - Damage Burst spawn (DI Rift)
 
-    /// Combo delta'sı için ephemeral floating number spawn eder. Pool max 10
-    /// (DamageBurstView lifetime 1.1s — rapid tap'te ~10 burst overlap olabilir).
-    /// Oldest FIFO drop. Auto-cleanup 1.1s sonra (DamageBurstView animasyon
-    /// süresi: spawn pop + float 1.0s + fade 0.27s — total 1.1s civarı).
+    /// Dalga 3 — spawn/pool/lifetime tek kaynağa (DamageBurstEmitter) indi;
+    /// iki yüzey aynı reçeteyi paylaşır, drift kapanır.
     private func spawnDamageBurst(amount: Int) {
-        let burst = DamageBurst.make(amount: amount)
-        damageBursts.append(burst)
-        if damageBursts.count > maxBursts {
-            damageBursts.removeFirst()
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
-            damageBursts.removeAll { $0.id == burst.id }
-        }
+        DamageBurstEmitter.spawn(amount: amount, into: $damageBursts)
     }
 }
 

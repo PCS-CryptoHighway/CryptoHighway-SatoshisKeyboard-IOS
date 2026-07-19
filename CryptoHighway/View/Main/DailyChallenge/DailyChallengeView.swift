@@ -128,7 +128,7 @@ struct DailyChallengeView: View {
             .frame(height: normalize(120))
 
             // HUD-style header
-            Text("◇  DAILY OPERATION  ◇")
+            Text("DAILY OPERATION")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandAmber)
                 .tracking(3)
@@ -222,7 +222,7 @@ struct DailyChallengeView: View {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(Color.brandCyan)
-                Text("◇  YOUR PROGRESS")
+                Text("YOUR PROGRESS")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
                     .tracking(2)
@@ -345,7 +345,7 @@ struct DailyChallengeView: View {
                     .foregroundStyle(Color.brandBlue)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("◇ NEXT ROTATION")
+                Text("NEXT ROTATION")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue.opacity(0.8))
                     .tracking(2)
@@ -373,7 +373,7 @@ struct DailyChallengeView: View {
 
     private var rulesCard: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("◇  PROTOCOL")
+            Text("PROTOCOL")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
                 .tracking(2)

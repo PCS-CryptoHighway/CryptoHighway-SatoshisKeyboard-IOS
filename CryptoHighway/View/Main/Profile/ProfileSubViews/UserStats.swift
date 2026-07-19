@@ -30,7 +30,7 @@ struct UserStats: View {
                         Image(systemName: "chart.bar.xaxis")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
-                        Text("◇  STATISTICS  ◇")
+                        Text("STATISTICS")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(2.5)
@@ -131,7 +131,7 @@ struct UserStats: View {
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("◇  ALL-TIME")
+                    Text("ALL-TIME")
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
                         .tracking(2)
