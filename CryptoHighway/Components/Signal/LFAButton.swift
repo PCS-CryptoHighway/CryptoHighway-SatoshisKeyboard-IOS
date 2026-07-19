@@ -69,6 +69,32 @@ struct LFAButton: View {
     private let amber = Color.brandAmber
     private let purple = Color.brandPurple
 
+    // 2026-07-19 dalga 4 (kullanıcı düzeltmesi: LFACore = bu 3 TUŞ, kart
+    // değil) — kimlik aksanı tuşların kendisine iner. Yalnız STATİK renk
+    // kaynağı değişir (equip frekansı — @AppStorage anahtar yalnız equip'te
+    // yazılır); gesture zincirine, window-state cue'larına (Ultimate amber /
+    // Omegatsu purple) ve animasyon desenlerine SIFIR dokunuş.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var lineAccent: Color {
+        IdentitySet(rawValue: identityLineRaw)?.accent ?? cyan
+    }
+
+    /// Ultimate tuşundaki combo sayısı endgame merdiveniyle renklenir —
+    /// kart sayacıyla senkron dil; renk yalnız eşik geçişinde değişir.
+    /// 1B+ beyaza döner (ABSOLUTE white-hot).
+    private func comboAccent(_ value: Int) -> Color {
+        switch value {
+        case ..<1_000:                     return .white
+        case 1_000..<10_000:               return Color.tierAncient
+        case 10_000..<100_000:             return Color.brandRed
+        case 100_000..<1_000_000:          return Color(hex: "EC4899")
+        case 1_000_000..<10_000_000:       return Color(hex: "A78BFA")
+        case 10_000_000..<100_000_000:     return Color.brandPurple
+        case 100_000_000..<1_000_000_000:  return Color(hex: "FCD34D")
+        default:                           return .white
+        }
+    }
+
     var body: some View {
         buttonContent
             .onAppear {
@@ -185,7 +211,7 @@ struct LFAButton: View {
                         // 1.5pt → 1.0pt. Tap'in vurma cue'su korunur ama
                         // Liquid Glass dokusunu domine etmez.
                         Circle()
-                            .stroke(cyan.opacity(0.42), lineWidth: 1.0)
+                            .stroke(lineAccent.opacity(0.42), lineWidth: 1.0)
                             .frame(
                                 width: normalizeWidth(42),
                                 height: normalizeWidth(42),
@@ -199,9 +225,11 @@ struct LFAButton: View {
                     // yerine ultraThinMaterial + cyan tint + ince rim hairline.
                     // iPhone Liquid Glass tarzı — system blur arkasında brand
                     // tint, icon hâlâ keskin.
+                    // Orta tuş tint'i: kimlik hattı takılıysa hat aksanı
+                    // (Paquito×Ryu — kostüm TUŞA iner), değilse brand cyan.
                     Circle()
                         .fill(.ultraThinMaterial)
-                        .overlay(Circle().fill(cyan.opacity(0.18)))
+                        .overlay(Circle().fill(lineAccent.opacity(0.18)))
                         .overlay(
                             Circle().stroke(.white.opacity(0.18), lineWidth: 0.6)
                         )
@@ -295,7 +323,8 @@ struct LFAButton: View {
 
                         Text("\(lfaStore.displayCombo)X")
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                            .foregroundStyle(.white)
+                            // Endgame merdiveni tuşta da yaşar (1K+ renklenir).
+                            .foregroundStyle(comboAccent(Int(lfaStore.rawCombo) ?? 0))
                             .contentTransition(.numericText())
                             .shadow(color: .black.opacity(0.5), radius: 1)
                     }
