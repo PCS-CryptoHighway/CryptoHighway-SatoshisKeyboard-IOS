@@ -27,9 +27,20 @@ struct CaravanSection: View {
     // flag kapalıyken available:false gelir ve hiçbir şey render olmaz.
     // Shared instance: PnLCelebrationHost ilk-kâr dürtmesi aynı durumu okur.
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
+    @EnvironmentObject var iapManager: IAPManager
+
+    // Dalga 8 — dürüst pencere kapanışı: countdown leaf'i onExpire deyince
+    // founder kartı client'ta da gizlenir (server zaten reddeder).
+    @State private var founderWindowExpired = false
 
     var body: some View {
         founderOfferRail
+
+        // Dalga 8 (FAZ-1) — OFFERS mini-ray: mevcut GERÇEK teklifler tek
+        // vitrinde (starter pack + best-rate gold; founder üstte tam kart).
+        // Sahte kıtlık/değer iddiası YOK — yalnız gerçek içerik + gerçek
+        // StoreKit fiyatı + gerçek orandan BEST RATE.
+        offersMiniRail
 
         CaravanTabs(selectedTab: $selectedTab)
             .padding(.top, normalizeHeight(12))
@@ -94,11 +105,10 @@ struct CaravanSection: View {
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(14))
-        } else if let offer = founderVM.offer, offer.available, let pack = offer.pack {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let remaining = founderVM.remainingSeconds(now: context.date)
-                // Pencere istemci tarafında da kapandıysa kartı çiz bile.
-                if remaining == nil || remaining! > 0 {
+        } else if !founderWindowExpired,
+                  let offer = founderVM.offer, offer.available, let pack = offer.pack {
+            // Dalga 8 — TimelineView sarmalı kalktı (P7 perf): kart gövdesi
+            // statik; 1Hz yalnız FounderCountdownLabel leaf'inde yaşar.
                     VStack(spacing: normalizeHeight(10)) {
                         HStack(spacing: normalizeWidth(12)) {
                             // Crown glyph — amber radial
@@ -135,15 +145,11 @@ struct CaravanSection: View {
                                     .foregroundStyle(.colorTextMutedDark2)
                                     .lineLimit(2)
 
-                                if let remaining {
-                                    HStack(spacing: normalizeWidth(4)) {
-                                        Image(systemName: "hourglass")
-                                            .font(.system(size: normalize(9), weight: .bold))
-                                        Text("\(FounderOfferViewModel.countdownText(remaining)) LEFT")
-                                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                                            .tracking(0.8)
+                                // Dalga 8 — 1Hz yalnız bu leaf'te (P7 perf).
+                                FounderCountdownLabel(founderVM: founderVM) {
+                                    withAnimation(.easeOut(duration: 0.25)) {
+                                        founderWindowExpired = true
                                     }
-                                    .foregroundStyle(Color.brandAmber)
                                 }
                             }
 
@@ -211,9 +217,118 @@ struct CaravanSection: View {
                     )
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(14))
+        }
+    }
+
+    // MARK: - Dalga 8 (FAZ-1) — OFFERS mini-ray
+
+    /// En iyi Gold/USD oranlı paket (dalga 4'ün gerçek-oran hesabı).
+    private var bestGoldPack: CaravanTopups? {
+        caravanTopupsVM.gold.max { goldRate($0) < goldRate($1) }
+    }
+
+    private func goldRate(_ pack: CaravanTopups) -> Double {
+        let amount = Double(pack.amount) ?? 0
+        let price = Double(pack.defaultPrice) ?? .infinity
+        guard price > 0, price.isFinite else { return 0 }
+        return amount / price
+    }
+
+    private var starterDisplayPrice: String {
+        iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "$4.99"
+    }
+
+    /// Yatay teklif rayı — mevcut GERÇEK tekliflerin vitrini. Kıtlık dili
+    /// yok, sahte değer iddiası yok (Omnibus); fiyatlar StoreKit'ten.
+    @ViewBuilder
+    private var offersMiniRail: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text("OFFERS")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(2)
+                .padding(.horizontal, normalizeWidth(16))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: normalizeWidth(10)) {
+                    offerCard(
+                        icon: "shippingbox.fill",
+                        accent: Color.brandAmber,
+                        title: "STARTER PACK",
+                        line: "Chaos Blade · 3x Boost · 3x Copy",
+                        price: starterDisplayPrice,
+                        analyticsKey: "starter"
+                    ) {
+                        router.pushPurchase(tab: .packs)
+                    }
+
+                    if let best = bestGoldPack {
+                        offerCard(
+                            icon: "dollarsign.circle.fill",
+                            accent: Color.brandGold,
+                            title: "GOLD · BEST RATE",
+                            line: "\(best.amount) GOLD — top value",
+                            price: caravanTopupsVM.getLocalizedPrice(for: best),
+                            analyticsKey: "gold_best_rate"
+                        ) {
+                            router.pushPurchase(tab: .gold)
+                        }
+                    }
                 }
+                .padding(.horizontal, normalizeWidth(16))
             }
         }
+        .padding(.top, normalizeHeight(12))
+    }
+
+    private func offerCard(
+        icon: String,
+        accent: Color,
+        title: String,
+        line: String,
+        price: String,
+        analyticsKey: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(ActionSound.select)
+            AnalyticsManager.shared.track(
+                "offers_rail_tap",
+                props: ["offer": analyticsKey]
+            )
+            action()
+        } label: {
+            HStack(spacing: normalizeWidth(10)) {
+                Image(systemName: icon)
+                    .font(.system(size: normalize(18), weight: .bold))
+                    .foregroundStyle(accent)
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(title)
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent)
+                        .tracking(1)
+                    Text(line)
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .lineLimit(1)
+                }
+
+                BrandChip(price, accent: accent, size: .regular)
+            }
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(10))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.6))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(accent.opacity(0.3), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
     }
 
     // İçerik satırı + geri sayım helper'ları FounderOfferViewModel'e taşındı

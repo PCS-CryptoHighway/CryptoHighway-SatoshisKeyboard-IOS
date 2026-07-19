@@ -971,6 +971,9 @@ private struct PacksContent: View {
     @State private var isPurchasing = false
     // Dalga 4 P2 — alert yerine kart-içi grant-reveal (2.2s).
     @State private var starterPurchased = false
+    // Dalga 8 — countdown leaf'i süre dolunca kartı gizler (P7 perf:
+    // TimelineView artık yalnız sayaç satırını sarar).
+    @State private var founderWindowExpired = false
     // FAZ-1 — Genesis Founder kartı (Caravan rail ile aynı paylaşımlı VM,
     // aynı karanlık kural: server available:false iken sıfır render).
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
@@ -1127,10 +1130,9 @@ private struct PacksContent: View {
                             .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
                     )
             )
-        } else if let offer = founderVM.offer, offer.available, let pack = offer.pack {
-            TimelineView(.periodic(from: .now, by: 1)) { context in
-                let remaining = founderVM.remainingSeconds(now: context.date)
-                if remaining == nil || remaining! > 0 {
+        } else if !founderWindowExpired,
+                  let offer = founderVM.offer, offer.available, let pack = offer.pack {
+            // Dalga 8 — TimelineView sarmalı kalktı; 1Hz yalnız leaf'te.
                     VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                         HStack {
                             HStack(spacing: normalizeWidth(6)) {
@@ -1171,15 +1173,10 @@ private struct PacksContent: View {
                             }
                         }
 
-                        if let remaining {
-                            HStack(spacing: normalizeWidth(4)) {
-                                Image(systemName: "hourglass")
-                                    .font(.system(size: normalize(10), weight: .bold))
-                                Text("ENDS IN \(founderCountdownText(remaining))")
-                                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                                    .tracking(1)
+                        FounderCountdownLabel(founderVM: founderVM, compact: false) {
+                            withAnimation(.easeOut(duration: 0.25)) {
+                                founderWindowExpired = true
                             }
-                            .foregroundStyle(Color.brandAmber)
                         }
 
                         Button {
@@ -1230,8 +1227,6 @@ private struct PacksContent: View {
                                     .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
                             )
                     )
-                }
-            }
         }
     }
 
