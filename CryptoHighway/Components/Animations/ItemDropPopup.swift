@@ -136,7 +136,7 @@ struct ItemDropPopup: View {
                     } else {
                         Image(systemName: "gift")
                             .font(.system(size: normalize(13), weight: .regular))
-                            .foregroundStyle(Color(hex: "FBBF24"))
+                            .foregroundStyle(Color.brandAmber)
                     }
                     Text(itemName)
                         .font(.inter(normalize(12), weight: .semibold))
@@ -153,7 +153,7 @@ struct ItemDropPopup: View {
                         .overlay(Capsule().fill(Color.deepNavy.opacity(0.55)))
                         .overlay(
                             Capsule()
-                                .strokeBorder(Color(hex: "FBBF24").opacity(0.2), lineWidth: 0.5)
+                                .strokeBorder(Color.brandAmber.opacity(0.2), lineWidth: 0.5)
                         )
                         .shadow(color: .black.opacity(0.3), radius: 8, y: 2)
                 )

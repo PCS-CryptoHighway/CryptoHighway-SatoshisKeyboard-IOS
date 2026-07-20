@@ -128,8 +128,9 @@ extension Signal {
                     SignalStreakBar(progress: progress)
 
                     Button { showLeaderboard = true } label: {
-                        Text("🏆")
-                            .font(.system(size: normalize(20)))
+                        Image(systemName: "trophy.fill")
+                            .font(.system(size: normalize(18), weight: .semibold))
+                            .foregroundStyle(Color.brandGold)
                             .frame(width: normalizeWidth(44), height: normalizeWidth(44))
                             .background(
                                 RoundedRectangle(cornerRadius: normalize(12))

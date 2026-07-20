@@ -22,8 +22,8 @@ struct HistoryCard: View {
     var price: String
     var totalAmount: String
     
-    private let cardBackgroundColor = Color(hex: "#10242D")
-    private let imageBackgroundColor = Color(hex: "#10242D")
+    private let cardBackgroundColor = Color.colorSurfaceDark2
+    private let imageBackgroundColor = Color.colorSurfaceDark2
     
     var body: some View {
         VStack {

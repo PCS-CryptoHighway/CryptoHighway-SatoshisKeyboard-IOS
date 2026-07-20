@@ -617,7 +617,7 @@ private struct SubscriptionTierCard: View {
             }
 
             // First Purchase
-            SectionLabel(icon: "🎁", text: "FIRST PURCHASE")
+            SectionLabel(icon: "gift.fill", text: "FIRST PURCHASE")
             // Dalga 4 P3c — grant içeriği ilk bakışta GÖRÜNÜR: temsilî
             // pixel-art ikon şeridi (statik, max 6; envanter zaten cache'li).
             if !grantIcons.isEmpty {
@@ -634,7 +634,7 @@ private struct SubscriptionTierCard: View {
             }
 
             // Every Month
-            SectionLabel(icon: "📅", text: "EVERY MONTH")
+            SectionLabel(icon: "calendar", text: "EVERY MONTH")
             ForEach(everyMonth, id: \.self) { item in
                 BulletRow(text: item, color: .brandAmber)
             }

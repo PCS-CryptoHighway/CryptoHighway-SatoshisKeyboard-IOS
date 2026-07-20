@@ -113,8 +113,9 @@ struct SignalStreakBar: View {
 
     private var xpPill: some View {
         HStack(spacing: normalizeWidth(4)) {
-            Text("⚡")
-                .font(.system(size: normalize(12)))
+            Image(systemName: "bolt.fill")
+                .font(.system(size: normalize(11), weight: .bold))
+                .foregroundStyle(Color.brandAmber.opacity(0.9))
             Text("\(progress.signalXp) XP")
                 .font(.inter(normalize(11), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.7))

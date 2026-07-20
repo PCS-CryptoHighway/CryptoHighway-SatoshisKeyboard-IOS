@@ -32,16 +32,23 @@ struct InventoryPageItem: View {
 
                 Text(description)
                     .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .lineLimit(2)
             }
             .padding(.leading, normalizeWidth(16))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(14))
         .padding(.vertical, normalizeHeight(10))
+        // RDL kart reçetesi — radius 4→12 + tier-aksanlı hairline (envanterin
+        // ana tekrarlanan satırı; her scroll'da köşeli-düz görünüyordu).
         .background(
-            RoundedRectangle(cornerRadius: normalize(4))
+            RoundedRectangle(cornerRadius: normalize(12))
                 .foregroundStyle(.colorSurfaceDark2)
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(tierInfo?.tier.frameBorderColor ?? Color.white.opacity(0.08), lineWidth: 0.5)
+                )
         )
         .padding(.horizontal, normalizeWidth(16))
     }

@@ -17,15 +17,21 @@ struct LeaderBoardListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Rank").font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
-                
-                Text("Username").font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                Text("RANK")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                Text("USERNAME")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
                     .padding(.leading, normalizeWidth(44))
                 Spacer()
-                Text("Score").font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                Text("SCORE")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
             }
             .padding(.top, normalizeHeight(20))
             .padding(.bottom, normalizeHeight(10))

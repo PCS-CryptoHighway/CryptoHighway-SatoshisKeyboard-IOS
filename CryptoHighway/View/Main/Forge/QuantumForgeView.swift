@@ -322,9 +322,12 @@ struct QuantumForgeView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, normalizeWidth(12))
                         .padding(.vertical, normalizeHeight(4))
+                        // Rozet HEDEF tier'ın renginde (Paragon mavi / Ancient
+                        // turuncu / Primal kırmızı) — ForgeAnimationOverlay ile
+                        // senkron; sabit turuncu-kırmızı her yükseltmede yalan söylüyordu.
                         .background(
                             LinearGradient(
-                                colors: [Color.tierAncient, Color.brandRed],
+                                colors: [nextInfo.tier.nameColor, nextInfo.tier.nameColor.opacity(0.7)],
                                 startPoint: .leading,
                                 endPoint: .trailing
                             )

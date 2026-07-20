@@ -205,7 +205,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 tierDivider
                 tierCol(label: "ANCIENT", value: snap.ancient, color: Color.tierAncient)
                 tierDivider
-                tierCol(label: "PARAGON", value: snap.paragon, color: Color(hex: "FBBF24"))
+                tierCol(label: "PARAGON", value: snap.paragon, color: Color.tierParagon)
             }
         }
         .padding(.horizontal, normalizeWidth(14))

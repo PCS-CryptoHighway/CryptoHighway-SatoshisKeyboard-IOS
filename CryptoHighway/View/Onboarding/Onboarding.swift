@@ -218,9 +218,11 @@ struct Onboarding: View {
 
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(80), weight: .light))
+                // Yeni oyuncu henüz hiçbir şey kazanmamışken brandGold yakılmaz
+                // (kazanılan-yalnız kanonu); token seremoni/relic katına rezerve.
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.tierAncient, Color.brandGold],
+                        colors: [Color.tierAncient, Color.tierParagon],
                         startPoint: .top,
                         endPoint: .bottom
                     )

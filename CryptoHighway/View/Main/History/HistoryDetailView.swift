@@ -46,13 +46,13 @@ struct HistoryDetailView: View {
                 Spacer()
 
                 Label("Received", systemImage: "checkmark.circle")
-                    .foregroundStyle(Color(hex: "#00BC7D"))
+                    .foregroundStyle(Color.colorPrimary1)
                     .font(.inter(normalize(13), weight: .medium))
                     .padding(.vertical, normalizeHeight(6))
                     .padding(.horizontal, normalizeWidth(12))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(Color(hex: "#00BC7D").opacity(0.1))
+                            .foregroundStyle(Color.colorPrimary1.opacity(0.1))
                     )
 
                 VStack(spacing: normalizeHeight(24)) {

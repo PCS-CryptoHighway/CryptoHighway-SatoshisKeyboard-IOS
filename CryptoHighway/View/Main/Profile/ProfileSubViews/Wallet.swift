@@ -398,7 +398,7 @@ struct Wallet: View {
             }
 
             Text("$\(formattedPrice(balance))")
-                .font(.inter(normalize(28), weight: .bold))
+                .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
         }
@@ -432,7 +432,7 @@ struct Wallet: View {
                 }
 
                 Text("\(totalItemCount) Items")
-                    .font(.inter(normalize(28), weight: .bold))
+                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
             }
@@ -536,7 +536,7 @@ struct Wallet: View {
             }
 
             Text("$\(formattedPrice(cryptoBalance))")
-                .font(.inter(normalize(28), weight: .bold))
+                .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
 
