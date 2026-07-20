@@ -26,6 +26,10 @@ struct AchievementUnlockPayload {
     /// Daily Challenge claim, Streak milestones gibi farklı kategoriler aynı
     /// overlay infra'sını reuse ediyor; sadece header label değişir.
     let headerLabel: String
+    /// Ryu/altın-standart — kilometre taşı mı? Milestone'lar (1000-chain,
+    /// 365-gün, Primal forge) 3-gün 'Spark' ile AYNI hissetmez: şiddet-ölçekli
+    /// ses+haptik (heavy + ikinci katman), daha uzun dwell, MILESTONE eyebrow.
+    let isMilestone: Bool
 
     init(
         id: String,
@@ -33,7 +37,8 @@ struct AchievementUnlockPayload {
         description: String,
         categoryColor: String,
         icon: String,
-        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇"
+        headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
+        isMilestone: Bool = false
     ) {
         self.id = id
         self.title = title
@@ -41,6 +46,7 @@ struct AchievementUnlockPayload {
         self.categoryColor = categoryColor
         self.icon = icon
         self.headerLabel = headerLabel
+        self.isMilestone = isMilestone
     }
 }
 
@@ -48,6 +54,8 @@ struct AchievementUnlockPayload {
 
 struct AchievementCelebrationHost: View {
     @EnvironmentObject var lfaStore: LFAStore
+    // Ryu — zirve kuşanılan doktrinin sesiyle konuşur (worn yoksa .rare).
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
     @State private var current: AchievementUnlockPayload? = nil
     @State private var dismissTask: Task<Void, Never>? = nil
     /// Omegatsu modal aktifken gelen achievement notification'lar burada
@@ -93,10 +101,30 @@ struct AchievementCelebrationHost: View {
             return
         }
         current = payload
-        SFXManager.shared.play(.rare, haptic: .successPop)
+        // Doktrin sesi (worn) → zirve senin davulunla mühürlenir; şiddet-ölçek:
+        // kilometre taşı ağır + ikinci katman (winner şölen), normal başarı sade.
+        // worn yoksa eski .rare (SFX) korunur.
+        let worn = IdentitySet(rawValue: identityLineRaw)
+        if payload.isMilestone {
+            if let worn {
+                SFXManager.shared.playEnhanced(worn.sting, haptic: .heavy)
+            } else {
+                SFXManager.shared.play(.rare, haptic: .heavy)
+            }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                SFXManager.shared.playEnhanced(.win)
+            }
+        } else {
+            if let worn {
+                SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
+            } else {
+                SFXManager.shared.play(.rare, haptic: .successPop)
+            }
+        }
         dismissTask?.cancel()
+        let dwell: UInt64 = payload.isMilestone ? 5_000_000_000 : 3_500_000_000
         dismissTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: 3_500_000_000)
+            try? await Task.sleep(nanoseconds: dwell)
             guard !Task.isCancelled else { return }
             dismissCurrent()
         }
@@ -115,10 +143,21 @@ private struct AchievementCelebrationOverlay: View {
     let payload: AchievementUnlockPayload
     let onDismiss: () -> Void
 
+    // Ryu — zirvede doktrin felsefesi konuşur (worn varsa mantra havuzu yerine).
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+
     @State private var glowScale: CGFloat = 0.4
     @State private var badgeScale: CGFloat = 0.6
     @State private var outerRingTrim: CGFloat = 0
     @State private var showText: Bool = false
+
+    /// Kuşanılan doktrin varsa onun felsefesi; yoksa mevcut Try-Again havuzu.
+    private var displayTagline: String {
+        IdentitySet(rawValue: identityLineRaw)?.doctrineLine ?? selectedTagline
+    }
+    private var taglineColor: Color {
+        IdentitySet(rawValue: identityLineRaw)?.accent.opacity(0.45) ?? .white.opacity(0.35)
+    }
 
     /// Plan §45 — Brand consistency: "Try Again" mantrası tüm celebration'lara
     /// imza atar. Achievement unlock'ta milestone bir final değil, attempt
@@ -212,6 +251,13 @@ private struct AchievementCelebrationOverlay: View {
 
                 if showText {
                     VStack(spacing: normalizeHeight(6)) {
+                        // Kilometre taşı damgası — 1000-chain 3-gün 'Spark' değil.
+                        if payload.isMilestone {
+                            Text("◇  MILESTONE  ◇")
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color(hex: payload.categoryColor).opacity(0.85))
+                                .tracking(4)
+                        }
                         Text(payload.headerLabel)
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color(hex: payload.categoryColor))
@@ -248,10 +294,12 @@ private struct AchievementCelebrationOverlay: View {
                 // Plan §45 — Brand consistency micro-tagline. Try Again
                 // mantrası her achievement unlock'ta imza atar; milestone
                 // bir final değil, attempt zincirinin başka bir halkası.
-                Text(selectedTagline)
+                Text(displayTagline)
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.35))
+                    .foregroundStyle(taglineColor)
                     .tracking(2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(40))
                     .padding(.top, normalizeHeight(8))
                     .opacity(showText ? 1 : 0)
             }
@@ -263,8 +311,8 @@ private struct AchievementCelebrationOverlay: View {
         }
         .onAppear {
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
-                glowScale = 1.2
-                badgeScale = 1.0
+                glowScale = payload.isMilestone ? 1.35 : 1.2
+                badgeScale = payload.isMilestone ? 1.08 : 1.0
             }
             // T+0.10: outer ring saat yönünde çizilir + tick'ler fade-in.
             // One-shot, 0.85s easeOut. Sustained rotation YOK.

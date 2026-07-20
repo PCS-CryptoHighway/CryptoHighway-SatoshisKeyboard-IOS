@@ -307,6 +307,15 @@ final class AchievementsViewModel: ObservableObject {
             return
         }
 
+        // Ryu/altın-standart — kilometre taşları (zirve başarılar) 'Spark'la
+        // aynı hissetmez: şiddet-ölçekli şölen alır (host'ta heavy + ikinci
+        // katman + uzun dwell + MILESTONE eyebrow). 'Başka boyuta geçiş' anları.
+        let milestoneIds: Set<String> = [
+            "combat-chains-500", "combat-chains-1000",
+            "streak-100", "streak-365",
+            "forge-primal", "wealth-p1x-1b", "collector-master-3",
+        ]
+
         var payloads: [AchievementUnlockPayload] = []
         for ach in list where ach.unlocked {
             let key = Self.storageKeyPrefix + ach.id
@@ -319,6 +328,7 @@ final class AchievementsViewModel: ObservableObject {
                     description: ach.description,
                     categoryColor: ach.category.color,
                     icon: ach.icon,
+                    isMilestone: milestoneIds.contains(ach.id),
                 ),
             )
         }

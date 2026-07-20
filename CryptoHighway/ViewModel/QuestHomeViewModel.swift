@@ -73,11 +73,45 @@ final class QuestHomeViewModel: ObservableObject {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { [weak self] in
                         if self?.justClaimedCode == code { self?.justClaimedCode = nil }
                     }
+                    maybeCelebrateBoardCleared(claimedCode: code)
                 }
                 // Durumu tazele (claimed işareti + cüzdan yansıması).
                 fetch()
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
             }
             .store(in: &cancellables)
+    }
+
+    /// Ryu/altın-standart — TÜM günlük görevler bitince (board temizlendi)
+    /// mevcut achievement host'unu reuse ederek günde-BİR şölen (ekstra host/
+    /// gesture YOK). "The chain holds." winner-community mührü.
+    private func maybeCelebrateBoardCleared(claimedCode: String) {
+        guard let quests = home?.quests, !quests.isEmpty else { return }
+        // Bu claim'i de sayarak hepsi claimed mi?
+        let allCleared = quests.allSatisfy { $0.code == claimedCode || $0.claimed }
+        guard allCleared else { return }
+
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = TimeZone(identifier: "UTC")
+        let dateKey = f.string(from: Date())
+        // Günde bir kez — aynı gün tekrar tetiklenmesin.
+        guard UserDefaults.standard.string(forKey: "questDailyClearedDay") != dateKey else { return }
+        UserDefaults.standard.set(dateKey, forKey: "questDailyClearedDay")
+
+        // Satır-içi claim kutlaması söndükten sonra host'a bırak.
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) {
+            NotificationCenter.default.post(
+                name: .achievementUnlocked,
+                object: AchievementUnlockPayload(
+                    id: "daily-ops-cleared-\(dateKey)",
+                    title: "Daily Ops Cleared",
+                    description: "Every daily operation complete. The chain holds.",
+                    categoryColor: "35E0FF",
+                    icon: "checkmark.seal.fill",
+                    headerLabel: "◇  DAILY OPS CLEARED  ◇"
+                )
+            )
+        }
     }
 }
