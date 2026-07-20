@@ -14,7 +14,9 @@ struct LiveEventDetailView: View {
     let code: String
 
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var iapManager: IAPManager
     @StateObject private var vm = LiveEventDetailViewModel()
+    @State private var purchasingPackId: String?
 
     var body: some View {
         ZStack {
@@ -47,6 +49,10 @@ struct LiveEventDetailView: View {
 
                 if detail.hasScore && detail.enrolled {
                     yourStandingCard(detail, accent: accent)
+                }
+
+                if let packs = detail.packs, !packs.isEmpty {
+                    eventPacksSection(packs, accent: accent)
                 }
 
                 if !detail.rewardConfig.isEmpty {
@@ -155,6 +161,101 @@ struct LiveEventDetailView: View {
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // MARK: - Event-tagged packs (mevcut ITEM IAP yolu)
+
+    private func eventPacksSection(_ packs: [EventPackDTO], accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text("EVENT PACK")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.8))
+                .tracking(2)
+                .padding(.horizontal, normalizeWidth(16))
+
+            VStack(spacing: normalizeHeight(8)) {
+                ForEach(packs) { pack in
+                    packCard(pack, accent: accent)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    private func packCard(_ pack: EventPackDTO, accent: Color) -> some View {
+        let price = iapManager.products.first(where: { $0.id == pack.appleProductId })?.displayPrice
+            ?? pack.priceUsd.map { "\(pack.priceCurrency ?? "$")\($0)" }
+            ?? "BUY"
+        let busy = purchasingPackId == pack.caravanItemId
+        return Button {
+            guard purchasingPackId == nil else { return }
+            hapticFeedback()
+            buyPack(pack)
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                ItemIcon(itemCode: nil, imageUrl: pack.imageUrl, size: normalize(34))
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(pack.name)
+                        .font(.inter(normalize(12), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .lineLimit(1)
+                    Text("Limited to this event")
+                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .tracking(0.5)
+                }
+                Spacer()
+                if busy {
+                    ProgressView().tint(accent)
+                } else {
+                    Text(price)
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent)
+                        .padding(.vertical, normalizeHeight(6))
+                        .padding(.horizontal, normalizeWidth(12))
+                        .brandChipBackground(accent: accent)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(accent.opacity(0.1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .disabled(busy)
+    }
+
+    /// Mevcut ITEM IAP yolu (starter pack deseni): StoreKit purchase → backend
+    /// purchaseItemAsync (caravanItemId = appleProductId) → finish → bakiye tazele.
+    private func buyPack(_ pack: EventPackDTO) {
+        purchasingPackId = pack.caravanItemId
+        Task {
+            defer { purchasingPackId = nil }
+            guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
+                SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                return
+            }
+            do {
+                guard let transaction = try await iapManager.purchase(product) else { return } // iptal
+                try await PurchaseService.shared.purchaseItemAsync(
+                    caravanItemId: pack.appleProductId,
+                    transactionId: String(transaction.id)
+                )
+                await iapManager.finishTransaction(transaction)
+                userVM.refreshAfterAction()
+                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+                AnalyticsManager.shared.track("event_pack_purchase", props: ["code": code])
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+            } catch {
+                SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+            }
         }
     }
 

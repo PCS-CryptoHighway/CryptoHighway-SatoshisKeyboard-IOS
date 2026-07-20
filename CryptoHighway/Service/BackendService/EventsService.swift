@@ -53,6 +53,17 @@ struct EventRewardTierDTO: Decodable, Identifiable {
     var id: String { "\(rankStart)-\(rankEnd)" }
 }
 
+/// Event-tagged Caravan pack (satın alınabilir; mevcut ITEM IAP yolu).
+struct EventPackDTO: Decodable, Identifiable {
+    let caravanItemId: String
+    let name: String
+    let imageUrl: String?
+    let appleProductId: String
+    let priceUsd: String?
+    let priceCurrency: String?
+    var id: String { caravanItemId }
+}
+
 struct EventDetailData: Decodable {
     let code: String
     let title: String
@@ -67,6 +78,7 @@ struct EventDetailData: Decodable {
     let goalTarget: Int?
     let rewardConfig: [EventRewardTierDTO]
     let rank: Int?
+    let packs: [EventPackDTO]?
 }
 
 struct EventDetailResponse: Decodable { let data: EventDetailData }
