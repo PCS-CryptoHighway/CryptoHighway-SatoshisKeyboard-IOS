@@ -40,7 +40,7 @@ struct CryptoHighwayHome: View {
                                 )
                             
                             UnderlineSegmentedPicker(selection: $selection, items: ["USD", "PCS"])
-                                .padding(.horizontal, normalizeHeight(13))
+                                .padding(.horizontal, normalizeWidth(13))
                             
                             Button {
                                 //

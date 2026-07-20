@@ -56,7 +56,7 @@ struct ExpandablePicker: View {
             )
         }
         .padding(.vertical, normalizeHeight(12))
-        .padding(.horizontal, normalizeHeight(16))
+        .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: normalizeWidth(170))
         .background(Color.colorTextDark.opacity(0.05))
         .clipShape(RoundedRectangle(cornerRadius: normalize(12)))

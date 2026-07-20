@@ -47,7 +47,7 @@ struct DeleteItemSheet: View {
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))
-                            .padding(.horizontal, normalizeHeight(10))
+                            .padding(.horizontal, normalizeWidth(10))
                             .background(
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(0))
@@ -70,7 +70,7 @@ struct DeleteItemSheet: View {
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(10))
                             .frame(width: normalizeWidth(140))
-                            .padding(.horizontal, normalizeHeight(10))
+                            .padding(.horizontal, normalizeWidth(10))
                             .background(
                                 (buttonColors != nil
                                     && buttonColors!.indices.contains(1))

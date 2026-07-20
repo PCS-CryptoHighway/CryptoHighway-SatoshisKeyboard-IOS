@@ -91,7 +91,7 @@ struct Notifications: View {
                                     height: normalizeWidth(20)
                                 )
                                 .padding(.vertical, normalizeHeight(6))
-                                .padding(.horizontal, normalizeHeight(10))
+                                .padding(.horizontal, normalizeWidth(10))
                                 .background(
                                     RoundedRectangle(
                                         cornerRadius: normalize(12)

@@ -155,7 +155,7 @@ struct ProfileItem: View {
             .padding(.horizontal, normalizeWidth(16))
         }
         .padding(.horizontal, normalizeWidth(10))
-        .padding(.bottom, normalizeWidth(10))
+        .padding(.bottom, normalizeHeight(10))
     }
 
     // MARK: - Trade & Ask

@@ -29,7 +29,7 @@ struct SwitchAccountSheet: View {
                             .frame(width: normalizeWidth(350))
                             .foregroundStyle(.colorSurfaceDark4)
                     )
-                    .padding(.horizontal, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(45))
             }
             
@@ -46,7 +46,7 @@ struct SwitchAccountSheet: View {
                             .frame(width: normalizeWidth(350))
                             .foregroundStyle(.colorError.opacity(0.3))
                     )
-                    .padding(.horizontal, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(16))
             }
 

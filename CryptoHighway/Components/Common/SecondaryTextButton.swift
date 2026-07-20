@@ -21,7 +21,7 @@ struct SecondaryTextButton: View {
                 .lineLimit(1)
                 .frame(width: normalizeWidth(90))
                 .padding(.horizontal, normalizeWidth(10))
-                .padding(.vertical, normalizeWidth(7))
+                .padding(.vertical, normalizeHeight(7))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .foregroundStyle(.colorPrimary2)

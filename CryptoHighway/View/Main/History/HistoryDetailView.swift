@@ -89,7 +89,7 @@ struct HistoryDetailView: View {
                         .foregroundStyle(.colorTextDark.opacity(0.05))
                 )
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeWidth(8))
+                .padding(.top, normalizeHeight(8))
 
                 Button {
                     router.pop()
@@ -104,7 +104,7 @@ struct HistoryDetailView: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.05)))
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.top, normalizeWidth(8))
+                .padding(.top, normalizeHeight(8))
 //                .padding(.bottom, normalizeHeight(20))
                 .safeAreaPadding(.bottom)
 

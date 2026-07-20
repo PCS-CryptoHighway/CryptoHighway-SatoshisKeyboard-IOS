@@ -43,7 +43,7 @@ struct HistoryCard: View {
                         .foregroundStyle(.colorTextDark)
                 }
                 .padding(.vertical, normalizeHeight(6))
-                .padding(.horizontal, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(8))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(8))
                         .foregroundStyle(.colorTextDark.opacity(0.05))
@@ -103,7 +103,7 @@ struct HistoryCard: View {
                 .padding(.leading, normalizeWidth(12))
             }
             .padding(.horizontal, normalizeWidth(8))
-            .padding(.vertical, normalizeWidth(4))
+            .padding(.vertical, normalizeHeight(4))
         }
         .padding(.top, normalizeHeight(8))
         .padding(.bottom, normalizeHeight(12))
