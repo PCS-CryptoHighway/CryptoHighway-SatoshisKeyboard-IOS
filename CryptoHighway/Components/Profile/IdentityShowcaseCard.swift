@@ -17,6 +17,13 @@ struct IdentityShowcaseCard: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
 
+    /// Ryu Etkisi — kuşanılan doktrinin FELSEFESİ profilde kalıcı yaşar.
+    /// Kullanıcının Ryu'ya aşkının çekirdeği "hafif monk felsefesi"; bu satır
+    /// kimliği bir kutlamadan KİŞİLİĞE çevirir. equip frekansında yazılan
+    /// @AppStorage (tap frekansı değil); kuşanma yoksa satır render olmaz.
+    @AppStorage("identityAmbienceLine") private var standingLineRaw: String = ""
+    private var standingLine: IdentitySet? { IdentitySet(rawValue: standingLineRaw) }
+
     private var identityItems: [UserItem] {
         userVM.userItems.filter {
             ($0.itemCode.hasPrefix("BUSHIDO_") || $0.itemCode.hasPrefix("TEMPEST_")
@@ -93,7 +100,10 @@ struct IdentityShowcaseCard: View {
                                     itemCode: hero.itemCode,
                                     imageUrl: nil,
                                     tier: hero.tierInfo.tier,
-                                    gilded: hero.isGilded
+                                    // Ryu Etkisi — 5/5 tamamlama, server gild
+                                    // flag'inden BAĞIMSIZ deterministik altın cila
+                                    // (rail'le tutarlı: tamamlama = kalıcı altın).
+                                    gilded: hero.isGilded || (heroSet?.isComplete(in: userVM.userItems) ?? false)
                                 )
                             }
                         }
@@ -166,6 +176,15 @@ struct IdentityShowcaseCard: View {
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(0.8)
+
+                        // Ryu Etkisi — kuşanılan doktrinin kalıcı felsefe sesi
+                        // (Ryu'nun monk felsefesi damarı). Kuşanma yoksa satır yok.
+                        if let sl = standingLine {
+                            Text(sl.doctrineLine)
+                                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                                .foregroundStyle(sl.accent.opacity(0.7))
+                                .lineLimit(1)
+                        }
 
                         // P6 "devre" durumu — tamamlanmış sette kesintisiz
                         // hat çizgisi (%25), tamamlanmamışta kesikli (%12):

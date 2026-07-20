@@ -43,6 +43,24 @@ struct RankUserScore: View {
 
     private var isPodium: Bool { rank <= 3 }
 
+    /// Ryu Etkisi (Witnessed Doctrine) — kuşanılan doktrinin RENGİ. Bugün
+    /// unvan çipi herkeste düz brandGold; avatar'a hat aksanında ince halka
+    /// = "başkaları beni cyan Stormborn olarak görüyor" sergileme gururu.
+    /// TAM istemci-tarafı: mevcut plumbed identityTitle/identityBadges'ten
+    /// türer (sıfır backend); satır kozmetiği — skora/sıralamaya SIFIR etki.
+    private var doctrineAccent: Color? {
+        switch identityTitle {
+        case "STILL HAND": return Color(hex: "D9A441")
+        case "STORMBORN":  return Color(hex: "35E0FF")
+        case "UNBROKEN":   return Color(hex: "E0562B")
+        default:
+            if identityBadges?.contains("tempest") == true { return Color(hex: "35E0FF") }
+            if identityBadges?.contains("bushido") == true { return Color(hex: "D9A441") }
+            if identityBadges?.contains("tetsu") == true { return Color(hex: "E0562B") }
+            return nil
+        }
+    }
+
     var body: some View {
         HStack(spacing: normalizeWidth(12)) {
             // Sci-fi rank badge
@@ -84,6 +102,16 @@ struct RankUserScore: View {
             }
 
             Avatar(imageName: avatarUrl, frame: 30, showBadge: false)
+                .overlay {
+                    // Doktrin aksan halkası — dekoratif kenar (çip değil;
+                    // ≤2 çip sınırını bozmaz). Statü (brandGold çip) ile
+                    // kimlik (accent halka) ayrı konuşur.
+                    if let a = doctrineAccent {
+                        Circle()
+                            .stroke(a.opacity(0.9), lineWidth: 1.5)
+                            .padding(-2.5)
+                    }
+                }
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: normalizeWidth(4)) {

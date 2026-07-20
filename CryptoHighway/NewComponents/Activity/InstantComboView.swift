@@ -33,6 +33,23 @@ struct InstantComboView: View {
     // aksanını DAİMA ezer — gameplay okunaklılığı önce gelir.
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
 
+    // Ryu Etkisi (Idle Stance) — çekirdek boşta kazanılmış unvanı giyer.
+    // SetCompletionHost'un yazdığı tören bayrağını okur (tören görüldü ⇒
+    // set 5/5 ⇒ unvan kazanıldı); item dizisini OBSERVE ETMEZ — tap zone
+    // kanonu korunur (equip/tören frekansı, tap frekansı değil).
+    @AppStorage("setCeremonyShown.bushido") private var bushidoCeremony = false
+    @AppStorage("setCeremonyShown.tempest") private var tempestCeremony = false
+    @AppStorage("setCeremonyShown.tetsu") private var tetsuCeremony = false
+
+    private var wornTitleEarned: Bool {
+        switch identityLine {
+        case .bushido: return bushidoCeremony
+        case .tempest: return tempestCeremony
+        case .tetsu:   return tetsuCeremony
+        case nil:      return false
+        }
+    }
+
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
 
@@ -176,16 +193,30 @@ struct InstantComboView: View {
     }
 
     /// Kartın sağ-üst köşesinde hat imzası — statik, hit-test dışı.
+    /// Ryu Etkisi: kazanılmış unvan (STILL HAND) varsa imzanın altında
+    /// brandGold çip olarak görünür — idle = imza duruşu + kazanım.
     @ViewBuilder
     private var identityEyebrow: some View {
         if let line = identityLine {
-            Text("◆ \(lineDisplayName(line))")
-                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                .tracking(1.5)
-                .foregroundStyle(line.accent.opacity(0.85))
-                .padding(.top, normalizeHeight(10))
-                .padding(.trailing, normalizeWidth(14))
-                .allowsHitTesting(false)
+            VStack(alignment: .trailing, spacing: 3) {
+                Text("◆ \(lineDisplayName(line))")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(line.accent.opacity(0.85))
+
+                if wornTitleEarned {
+                    Text(line.title)
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .tracking(0.8)
+                        .foregroundStyle(Color(hex: "020E14"))
+                        .padding(.horizontal, normalizeWidth(4))
+                        .padding(.vertical, 1.5)
+                        .background(Capsule().fill(Color.brandGold))
+                }
+            }
+            .padding(.top, normalizeHeight(10))
+            .padding(.trailing, normalizeWidth(14))
+            .allowsHitTesting(false)
         }
     }
 

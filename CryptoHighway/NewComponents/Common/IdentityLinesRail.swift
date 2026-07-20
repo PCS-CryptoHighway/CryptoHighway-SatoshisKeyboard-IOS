@@ -90,7 +90,10 @@ struct IdentityLinesRail: View {
             }
         } label: {
             HStack(spacing: normalizeWidth(10)) {
-                ItemIcon(itemCode: heroCode(set), imageUrl: nil, size: normalize(40))
+                // Ryu Etkisi — 5/5 tamamlama vitrin relic'ini KALICI altına
+                // çevirir (CR Star Level): tamamlama ana ekranda görünür bir
+                // costly-signal olur. brandGold yıldız = kazanılan dil.
+                ItemIcon(itemCode: heroCode(set), imageUrl: nil, size: normalize(40), gilded: complete)
 
                 VStack(alignment: .leading, spacing: 3) {
                     Text(set.rawValue.uppercased())

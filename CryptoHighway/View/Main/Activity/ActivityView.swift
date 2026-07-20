@@ -128,11 +128,23 @@ struct ActivityView: View {
 /// animasyon yalnız hat DEĞİŞİMİNDE tek cross-fade.
 private struct IdentityAmbientTint: View {
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    // Ryu Etkisi (Dōjō Homeguard) — seans başına İLK Activity açılışında
+    // dōjō seni SEÇTİĞİN kimlik olarak selamlar (WR homeguard): ambient
+    // tint tek derinleşen nabız atar. Günlük yeniden-bağlanma ritüeli.
+    @AppStorage("dojoHomeguardDate") private var homeguardDate: String = ""
+    @State private var greetOpacity: Double = 0.04
+
+    private var todayKey: String {
+        let f = DateFormatter()
+        f.dateFormat = "yyyy-MM-dd"
+        f.timeZone = TimeZone(identifier: "UTC")
+        return f.string(from: Date())
+    }
 
     var body: some View {
         if let line = IdentitySet(rawValue: identityLineRaw) {
             RadialGradient(
-                colors: [line.accent.opacity(0.04), .clear],
+                colors: [line.accent.opacity(greetOpacity), .clear],
                 center: .top,
                 startRadius: 0,
                 endRadius: normalizeHeight(420)
@@ -140,6 +152,17 @@ private struct IdentityAmbientTint: View {
             .ignoresSafeArea()
             .allowsHitTesting(false)
             .animation(.easeOut(duration: 0.6), value: identityLineRaw)
+            .onAppear {
+                // Günde bir, one-shot nabız (0.04→0.09→0.04). Töreni/modalı
+                // ezmesin diye deneme anında sakinlik kontrolü.
+                guard homeguardDate != todayKey,
+                      CelebrationExclusion.quietForAutoPresent else { return }
+                homeguardDate = todayKey
+                withAnimation(.easeOut(duration: 0.5)) { greetOpacity = 0.09 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    withAnimation(.easeOut(duration: 0.7)) { greetOpacity = 0.04 }
+                }
+            }
         }
     }
 }

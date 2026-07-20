@@ -41,11 +41,15 @@ enum CelebrationExclusion {
     /// peak kartı GÖRÜNMEZ sunulup ömürlük tek-atım bayrağını yakıyordu
     /// (MONEY IN hunisi kaybı). Sheet açıkken auto-present bekler.
     static var modalSheetActive = false
+    /// Ryu Etkisi (The Investiture) — doktrin kuşanma töreni görünür.
+    /// Hat geçişinde (none→X / X→Y) ~1.6s tam-ekran dönüşüm anı açılır;
+    /// eşzamanlı auto-present sahnelerinin üstüne binmesini engeller.
+    static var doctrineInvestitureActive = false
 
-    /// Auto-present için ortam sakin mi? (sekiz kapının da negatifi)
+    /// Auto-present için ortam sakin mi? (dokuz kapının da negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
-            && !dropPopupActive && !modalSheetActive
+            && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
     }
 }

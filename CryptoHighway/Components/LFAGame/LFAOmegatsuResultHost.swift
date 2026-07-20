@@ -972,19 +972,41 @@ struct LFAOmegatsuResultHost: View {
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 titleStampVisible = true
             }
-            // Dalga 7 (ses denetimi) — kapanış vuruşu soft tick'le
-            // (.combo; T0 çanından 1s sonra ikinci çan SPAM olurdu).
-            SFXManager.shared.play(.combo, haptic: .successPop)
+            // Ryu Etkisi (Doctrine Apex) — MUGETSU zirvesi KUŞANILAN
+            // doktrinin sesiyle mühürlenir (proto-SAVAGE → SAVAGE): kendi
+            // davulun vurur. Zirvenin altında sadece 100+ (MUGETSU) için;
+            // altındaki bantlar mevcut .combo tick'iyle sade kalır.
+            if scoreFinal >= 100,
+               let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
+            } else {
+                SFXManager.shared.play(.combo, haptic: .successPop)
+            }
         }
     }
 
     /// Skor bandı → doktrin tonunda unvan (The Reader dili; brandGold DEĞİL —
     /// unvan kazanım değil an-damgası, gold yalnız kalıcı kazanımın rengi).
+    /// Ryu Etkisi: kuşanılan hat varsa zirve O hattın aksanında yanar ve
+    /// MUGETSU o doktrinin adıyla mühürlenir ("MUGETSU · BUSHIDŌ") —
+    /// zirve artık nötr değil, kimliğinin sesi. Kazanım iddiası YOK (hat
+    /// adı, unvan değil); renk an-damgası (gold değil — kanon korunur).
     private func chainTitleBand(for score: Double) -> (String, Color) {
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
         switch score {
-        case ..<40:   return ("CLEAN CHAIN", Color.brandCyan)
-        case ..<100:  return ("APEX CHAIN", Color.brandPurple)
-        default:      return ("MUGETSU", Color.brandAmber)
+        case ..<40:   return ("CLEAN CHAIN", worn?.accent ?? Color.brandCyan)
+        case ..<100:  return ("APEX CHAIN", worn?.accent ?? Color.brandPurple)
+        default:
+            let word = worn.map { "MUGETSU · \(doctrineDisplayName($0))" } ?? "MUGETSU"
+            return (word, worn?.accent ?? Color.brandAmber)
+        }
+    }
+
+    private func doctrineDisplayName(_ line: IdentitySet) -> String {
+        switch line {
+        case .bushido: return "BUSHIDŌ"
+        case .tempest: return "TEMPEST"
+        case .tetsu:   return "TETSU"
         }
     }
 }

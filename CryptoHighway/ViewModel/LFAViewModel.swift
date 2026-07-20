@@ -160,13 +160,24 @@ final class LFAViewModel: ObservableObject {
                 // Tier'a göre yükselen seremoni (eskiden sessizdi — yeni ekleme).
                 SFXManager.shared.playEquip(tier: tier ?? .standard, itemCode: itemCode)
                 // Dojo ambiyans teması — kimlik item'ı kuşanılınca LFA
-                // atmosferi hattın dünyasına döner (bir sonraki geçişte).
-                if itemCode?.hasPrefix("BUSHIDO_") == true {
-                    UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
-                } else if itemCode?.hasPrefix("TEMPEST_") == true {
-                    UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
-                } else if itemCode?.hasPrefix("TETSU_") == true {
-                    UserDefaults.standard.set("tetsu", forKey: "identityAmbienceLine")
+                // atmosferi hattın dünyasına döner. Ryu Etkisi (The
+                // Investiture): hat GEÇİŞİ (none→X / X→Y) sessiz recolor
+                // değil, bilinçli tören anıdır — eski değeri okuyup değişimde
+                // .doctrineInvested yayınlar (DoctrineInvestitureHost dinler).
+                var newLine: String? = nil
+                if itemCode?.hasPrefix("BUSHIDO_") == true { newLine = "bushido" }
+                else if itemCode?.hasPrefix("TEMPEST_") == true { newLine = "tempest" }
+                else if itemCode?.hasPrefix("TETSU_") == true { newLine = "tetsu" }
+                if let newLine {
+                    let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
+                    UserDefaults.standard.set(newLine, forKey: "identityAmbienceLine")
+                    if newLine != prev {
+                        NotificationCenter.default.post(
+                            name: .doctrineInvested,
+                            object: nil,
+                            userInfo: ["line": newLine]
+                        )
+                    }
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).
@@ -420,13 +431,24 @@ final class LFAViewModel: ObservableObject {
                 // equip başarısı sessiz kalmasın (fail path zaten toast atıyor).
                 SFXManager.shared.playEquip(tier: tier ?? .standard, itemCode: itemCode)
                 // Dojo ambiyans teması — kimlik item'ı kuşanılınca LFA
-                // atmosferi hattın dünyasına döner (bir sonraki geçişte).
-                if itemCode?.hasPrefix("BUSHIDO_") == true {
-                    UserDefaults.standard.set("bushido", forKey: "identityAmbienceLine")
-                } else if itemCode?.hasPrefix("TEMPEST_") == true {
-                    UserDefaults.standard.set("tempest", forKey: "identityAmbienceLine")
-                } else if itemCode?.hasPrefix("TETSU_") == true {
-                    UserDefaults.standard.set("tetsu", forKey: "identityAmbienceLine")
+                // atmosferi hattın dünyasına döner. Ryu Etkisi (The
+                // Investiture): hat GEÇİŞİ (none→X / X→Y) sessiz recolor
+                // değil, bilinçli tören anıdır — eski değeri okuyup değişimde
+                // .doctrineInvested yayınlar (DoctrineInvestitureHost dinler).
+                var newLine: String? = nil
+                if itemCode?.hasPrefix("BUSHIDO_") == true { newLine = "bushido" }
+                else if itemCode?.hasPrefix("TEMPEST_") == true { newLine = "tempest" }
+                else if itemCode?.hasPrefix("TETSU_") == true { newLine = "tetsu" }
+                if let newLine {
+                    let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
+                    UserDefaults.standard.set(newLine, forKey: "identityAmbienceLine")
+                    if newLine != prev {
+                        NotificationCenter.default.post(
+                            name: .doctrineInvested,
+                            object: nil,
+                            userInfo: ["line": newLine]
+                        )
+                    }
                 }
                 // Endgame ses evrimi — ulaşılan en yüksek tier oturum boyunca
                 // ödül/seremoni ailesini derinleştirir (monoton; UI dokusu sabit).

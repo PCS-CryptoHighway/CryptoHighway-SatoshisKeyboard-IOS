@@ -429,6 +429,13 @@ struct MainTabView: View {
             // tam tabi; userVM observation'ı BalanceDeltaWatcher emsali.
             SetCompletionHost()
         }
+        .overlay(alignment: .center) {
+            // Ryu Etkisi (The Investiture) — doktrin KUŞANMA töreni. Hat
+            // geçişinde (none→X / X→Y) ~1.6s dönüşüm anı; .doctrineInvested
+            // ile tetiklenir, gate'ler imperatif okunur. LFAViewModel equip
+            // yolundan gelir; lfaStore/tap frekansı OBSERVE EDİLMEZ.
+            DoctrineInvestitureHost()
+        }
         // RDL §priority focus (2026-05-10) — Omegatsu chain complete aktifken
         // alttaki TabView içeriği + tab bar + diğer celebration host'lar
         // opacity 0.30'a fade. Modal kendisi BU MODIFIER'IN ALTINDA olduğu
