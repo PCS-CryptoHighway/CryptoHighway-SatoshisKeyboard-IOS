@@ -14,6 +14,7 @@ struct SideMenuView: View {
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var seasonVM = HighwayPassViewModel.shared
     @ObservedObject private var eventsVM = LiveEventsViewModel.shared
+    @ObservedObject private var vipVM = VIPViewModel.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
@@ -175,6 +176,12 @@ struct SideMenuView: View {
                                 }
 
                                 CollapsibleMenuSection(title: "Marketplace", accent: accent) {
+                                    // FAZ-5 — VIP/Membership; yalnız VIP aktifken görünür.
+                                    if vipVM.available {
+                                        MenuRowButton(icon: "crown", title: "VIP/Membership") {
+                                            handleAction { router.pushVipStatus() }
+                                        }
+                                    }
                                     MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true) {}
                                 }
 
@@ -258,6 +265,7 @@ struct SideMenuView: View {
             if newValue {
                 seasonVM.fetchIfStale()
                 eventsVM.fetchIfStale()
+                vipVM.fetchIfStale()
             }
         }
     }

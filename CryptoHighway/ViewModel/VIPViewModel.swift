@@ -1,0 +1,74 @@
+//
+//  VIPViewModel.swift
+//  CryptoHighway
+//
+//  FAZ-5 — VIP durumu VM'i (.shared). Server-authoritative; istemci tier/puan
+//  üretmez. Rank-up (tier artışı) tespit edilirse "QUANTUM VIP UNLOCKED"
+//  celebration'ı tetiklenir (AchievementCelebrationHost). Karanlık: VIP_ENABLED
+//  kapalı → available:false → ekran + SideMenu girişi görünmez.
+//
+
+import Combine
+import Foundation
+
+@MainActor
+final class VIPViewModel: ObservableObject {
+    static let shared = VIPViewModel()
+
+    @Published private(set) var status: VipStatusData?
+    @Published private(set) var isLoading = false
+
+    private var lastFetch: Date?
+    private var cancellables = Set<AnyCancellable>()
+    private static let lastTierKey = "vip.lastKnownTier"
+
+    private init() {}
+
+    var available: Bool { status?.available == true }
+
+    func fetchIfStale() {
+        if let lastFetch, Date().timeIntervalSince(lastFetch) < 30 { return }
+        fetch()
+    }
+
+    func fetch() {
+        lastFetch = Date()
+        isLoading = true
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<VipStatusResponse, Error> in
+                VipService.shared.getStatus(bearerToken: token)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in
+                self?.isLoading = false
+            } receiveValue: { [weak self] response in
+                self?.status = response.data
+                self?.isLoading = false
+                self?.detectRankUp(response.data)
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Tier arttıysa rank-up celebration (yalnız gerçek artışta; ilk okuma sessiz).
+    private func detectRankUp(_ data: VipStatusData) {
+        guard data.available, let tier = data.tier, tier > 0 else { return }
+        let stored = UserDefaults.standard.object(forKey: Self.lastTierKey) as? Int
+        UserDefaults.standard.set(tier, forKey: Self.lastTierKey)
+        guard let previous = stored, tier > previous else { return }
+
+        SFXManager.shared.playEnhanced(ActionSound.equipPrimal, haptic: .heavy)
+        let payload = AchievementUnlockPayload(
+            id: "vip-rankup-\(tier)",
+            title: "\(data.tierName ?? "VIP") Unlocked",
+            description: "You've climbed the VIP ladder. Your rank is permanent.",
+            categoryColor: data.color ?? "8B5CF6",
+            icon: "crown.fill",
+            headerLabel: "◇  VIP RANK UP  ◇",
+            isMilestone: true
+        )
+        NotificationCenter.default.post(name: .achievementUnlocked, object: payload)
+    }
+}
