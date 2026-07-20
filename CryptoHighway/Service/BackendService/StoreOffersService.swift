@@ -69,6 +69,11 @@ struct RailOfferPayloadDTO: Decodable {
     let purchaseTab: String?
     let appleProductId: String?
     let packKey: String?
+    /// Anchor-pricing (FAZ-1 tam sürüm, Omnibus-uyumlu) — paketin à-la-carte
+    /// içerik değeri (Gold). anchorLabel dürüst çerçeve metni; ikisi de
+    /// server'dan gelir, istemci sahte değer üretmez.
+    let anchorGold: Int?
+    let anchorLabel: String?
 }
 
 struct RailOfferDTO: Decodable, Identifiable, Equatable {

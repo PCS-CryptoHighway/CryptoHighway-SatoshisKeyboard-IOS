@@ -280,6 +280,12 @@ struct CaravanSection: View {
         let icon = offer.kind == "GOLD" ? "dollarsign.circle.fill" : "shippingbox.fill"
         let price = offer.payload?.appleProductId
             .flatMap { pid in iapManager.products.first(where: { $0.id == pid })?.displayPrice }
+        // Anchor değer satırı — yalnız server anchorGold gönderdiyse (dürüst).
+        let anchorLine: String? = {
+            guard let g = offer.payload?.anchorGold, g > 0 else { return nil }
+            let label = offer.payload?.anchorLabel ?? "Content value"
+            return "\(label): \(formatToShortNumber("\(g)")) Gold"
+        }()
 
         offerCard(
             icon: icon,
@@ -287,7 +293,8 @@ struct CaravanSection: View {
             title: offer.title,
             line: offer.line ?? "",
             price: price ?? "VIEW",
-            analyticsKey: offer.code
+            analyticsKey: offer.code,
+            anchorLine: anchorLine
         ) {
             offersVM.trackTap(offer.code)
             router.pushPurchase(tab: offer.payload?.purchaseTab == "gold" ? .gold : .packs)
@@ -330,6 +337,7 @@ struct CaravanSection: View {
         line: String,
         price: String,
         analyticsKey: String,
+        anchorLine: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button {
@@ -355,6 +363,15 @@ struct CaravanSection: View {
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .lineLimit(1)
+                    // Anchor-pricing değer satırı (server'dan gerçek à-la-carte
+                    // içerik değeri; Omnibus-uyumlu, istemci sahte değer üretmez).
+                    if let anchorLine {
+                        Text(anchorLine)
+                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.6))
+                            .tracking(0.5)
+                            .lineLimit(1)
+                    }
                 }
 
                 BrandChip(price, accent: accent, size: .regular)
