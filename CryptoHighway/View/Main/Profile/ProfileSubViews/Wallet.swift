@@ -18,6 +18,75 @@ struct Wallet: View {
     // Ryu Etkisi — cüzdan hero'su kuşanılan doktrinde nefes alır; yoksa cyan.
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
     private var walletAccent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandCyan }
+
+    // Dalga 8 — servet kilometre taşı reveal (PnLCelebration subtle-DNA):
+    // yalnız all-time-high yukarı eşik geçişinde, merkezi/non-blocking/~1.4s.
+    // Baseline ilk açılışta sessizce set → mevcut zengin oyuncu retro-spam almaz.
+    @AppStorage("wallet.lastMilestone") private var lastMilestone: Double = -1
+    private let walletMilestones: [Double] = [10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
+    @State private var milestoneValue: Double? = nil
+    @State private var mFlash: Double = 0
+    @State private var mScale: CGFloat = 0.5
+    @State private var mOpacity: Double = 0
+    @State private var mDismissWork: DispatchWorkItem? = nil
+
+    private func checkWalletMilestone(_ balance: Double) {
+        let highest = walletMilestones.last(where: { balance >= $0 }) ?? 0
+        if lastMilestone < 0 {
+            lastMilestone = highest // baseline — sessiz
+            return
+        }
+        guard highest > lastMilestone else { return }
+        lastMilestone = highest
+        presentMilestone(highest)
+    }
+
+    private func presentMilestone(_ value: Double) {
+        // 10-kapı gate — başka bir sahne açıkken üstüne binme.
+        guard CelebrationExclusion.quietForAutoPresent else { return }
+        CelebrationExclusion.walletMilestoneActive = true
+        milestoneValue = value
+        mScale = 0.5; mOpacity = 0; mFlash = 0
+        withAnimation(.easeOut(duration: 0.08)) { mFlash = 0.12 }
+        withAnimation(.easeOut(duration: 0.35).delay(0.08)) { mFlash = 0 }
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) { mScale = 1.0; mOpacity = 1 }
+        withAnimation(.easeIn(duration: 0.4).delay(0.9)) { mOpacity = 0 }
+        SFXManager.shared.playEnhanced(.win, haptic: .light)
+        let work = DispatchWorkItem { dismissMilestone() }
+        mDismissWork = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4, execute: work)
+    }
+
+    private func dismissMilestone() {
+        mDismissWork?.cancel(); mDismissWork = nil
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) {
+            milestoneValue = nil; mOpacity = 0; mScale = 0.5; mFlash = 0
+        }
+        CelebrationExclusion.walletMilestoneActive = false
+    }
+
+    @ViewBuilder
+    private var milestoneReveal: some View {
+        if let v = milestoneValue {
+            ZStack {
+                walletAccent.opacity(mFlash).ignoresSafeArea().blendMode(.softLight)
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("NEW MILESTONE")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(walletAccent.opacity(0.75))
+                        .tracking(3)
+                    Text("\(formatToShortNumber("\(Int(v))")) P1X")
+                        .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                        .foregroundStyle(walletAccent)
+                        .shadow(color: walletAccent.opacity(0.5), radius: 12)
+                }
+                .scaleEffect(mScale)
+                .opacity(mOpacity)
+            }
+            .allowsHitTesting(false)
+        }
+    }
     /// Bağlamsal tutorial — ilk Wallet girişinde coachmark turu + ⓘ replay.
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
@@ -160,6 +229,10 @@ struct Wallet: View {
                 .padding(.trailing, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
         }
+        // Dalga 8 — servet kilometre taşı merkezi reveal (üstte, non-blocking).
+        .overlay { milestoneReveal }
+        .onChange(of: totalBalance) { _, v in checkWalletMilestone(v) }
+        .onDisappear { dismissMilestone() }
         .listenToLiveEquity(using: userVM)
         .onAppear {
             userVM.getUserWallet(forceRefresh: true)

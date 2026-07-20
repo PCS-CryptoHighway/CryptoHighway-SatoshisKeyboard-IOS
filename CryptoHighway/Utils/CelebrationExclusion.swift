@@ -45,11 +45,15 @@ enum CelebrationExclusion {
     /// Hat geçişinde (none→X / X→Y) ~1.6s tam-ekran dönüşüm anı açılır;
     /// eşzamanlı auto-present sahnelerinin üstüne binmesini engeller.
     static var doctrineInvestitureActive = false
+    /// Dalga 8 — Cüzdan servet kilometre taşı reveal'i görünür (~1.4s,
+    /// non-blocking, subtle). Diğer auto-present sahneler üstüne binmesin.
+    static var walletMilestoneActive = false
 
-    /// Auto-present için ortam sakin mi? (dokuz kapının da negatifi)
+    /// Auto-present için ortam sakin mi? (on kapının da negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
+            && !walletMilestoneActive
     }
 }
