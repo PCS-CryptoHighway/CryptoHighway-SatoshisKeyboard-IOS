@@ -1,0 +1,228 @@
+//
+//  LiveEventCalendarView.swift
+//  CryptoHighway
+//
+//  FAZ-4 — Live Events canlı takvim (§125). Üç bölüm: LIVE NOW / STARTING SOON
+//  / RECENT. Her event bir tema-afişli kart; gerçek geri-sayım (server
+//  startsAt/endsAt — sahte timer yok). Tap → detay+leaderboard. Karanlık:
+//  available:false → boş ekran (çift karanlık).
+//
+
+import SwiftUI
+
+/// Event tip → RDL accent + ikon eşlemesi (tek kaynak).
+enum EventVisual {
+    static func accent(_ type: String) -> Color {
+        switch type {
+        case "LFA_TOURNAMENT": return .brandCyan
+        case "TRADING_COMPETITION": return .brandGold
+        case "DOUBLE_YIELD": return .brandPurple
+        case "SIGNAL_EVENT": return .brandBlue
+        case "COMMUNITY_GOAL": return .brandGreen
+        default: return .brandAmber
+        }
+    }
+    static func icon(_ type: String) -> String {
+        switch type {
+        case "LFA_TOURNAMENT": return "bolt.fill"
+        case "TRADING_COMPETITION": return "chart.line.uptrend.xyaxis"
+        case "DOUBLE_YIELD": return "sparkles"
+        case "SIGNAL_EVENT": return "dot.radiowaves.left.and.right"
+        case "COMMUNITY_GOAL": return "person.3.fill"
+        default: return "star.fill"
+        }
+    }
+}
+
+struct LiveEventCalendarView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @ObservedObject private var vm = LiveEventsViewModel.shared
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            if let cal = vm.calendar, cal.available {
+                content(cal)
+            } else if vm.isLoading {
+                ProgressView().tint(Color.brandPurple)
+            } else {
+                unavailableState
+            }
+        }
+        .pageTitle("Live Events")
+        .onAppear { vm.fetchIfStale() }
+    }
+
+    @ViewBuilder
+    private func content(_ cal: EventCalendarData) -> some View {
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: normalizeHeight(18)) {
+                header
+
+                section(title: "LIVE NOW", accent: .brandGreen, events: cal.now ?? [])
+                section(title: "STARTING SOON", accent: .brandAmber, events: cal.soon ?? [])
+                section(title: "RECENT", accent: .colorTextMutedDark2, events: cal.past ?? [])
+
+                if (cal.now?.isEmpty ?? true) && (cal.soon?.isEmpty ?? true) && (cal.past?.isEmpty ?? true) {
+                    Text("No events right now. Check back soon.")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .padding(.top, normalizeHeight(40))
+                }
+            }
+            .padding(.top, normalizeHeight(8))
+            .padding(.bottom, normalizeHeight(48))
+        }
+    }
+
+    private var header: some View {
+        ZStack {
+            StarfieldBackdrop(starCount: 46, height: normalizeHeight(150), accent: Color.brandPurple)
+            VStack(spacing: normalizeHeight(6)) {
+                HStack(spacing: 6) {
+                    Image(systemName: "calendar.badge.clock")
+                        .font(.system(size: normalize(12), weight: .bold))
+                        .foregroundStyle(Color.brandPurple)
+                    Text("LIVE EVENTS")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandPurple)
+                        .tracking(2.5)
+                }
+                Text("Compete. Climb. Claim.")
+                    .font(.dmSans(normalize(18), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func section(title: String, accent: Color, events: [EventSummaryDTO]) -> some View {
+        if !events.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text(title)
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.8))
+                    .tracking(2)
+                    .padding(.horizontal, normalizeWidth(16))
+
+                ForEach(events) { event in
+                    eventCard(event)
+                }
+            }
+        }
+    }
+
+    private func eventCard(_ event: EventSummaryDTO) -> some View {
+        let accent = EventVisual.accent(event.type)
+        return Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(ActionSound.select)
+            router.pushLiveEventDetail(code: event.code)
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                ZStack {
+                    Circle()
+                        .fill(accent.opacity(0.14))
+                        .frame(width: normalize(42), height: normalize(42))
+                    Image(systemName: EventVisual.icon(event.type))
+                        .font(.system(size: normalize(18), weight: .bold))
+                        .foregroundStyle(accent)
+                }
+
+                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                    Text(event.title)
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                        .tracking(0.5)
+                        .lineLimit(1)
+                    Text(countdownText(event))
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                    if event.enrolled {
+                        HStack(spacing: 3) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: normalize(8), weight: .bold))
+                            Text("ENTERED\(event.hasScore ? " · \(formatToShortNumber("\(event.score)")) pts" : "")")
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                .tracking(0.5)
+                        }
+                        .foregroundStyle(accent)
+                    }
+                }
+
+                Spacer()
+
+                statusPill(event, accent: accent)
+            }
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.55))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(accent.opacity(0.3), lineWidth: 1)
+                    )
+            )
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+
+    private func statusPill(_ event: EventSummaryDTO, accent: Color) -> some View {
+        let (text, color): (String, Color) = {
+            switch event.status {
+            case "ACTIVE": return ("LIVE", .brandGreen)
+            case "SCHEDULED": return ("SOON", .brandAmber)
+            default: return ("ENDED", .colorTextMutedDark2)
+            }
+        }()
+        return Text(text)
+            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+            .tracking(0.8)
+            .foregroundStyle(color)
+            .padding(.vertical, normalizeHeight(4))
+            .padding(.horizontal, normalizeWidth(8))
+            .brandChipBackground(accent: color)
+    }
+
+    private var unavailableState: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Image(systemName: "calendar.badge.clock")
+                .font(.system(size: normalize(34), weight: .bold))
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+            Text("No live events")
+                .font(.dmSans(normalize(16), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Text("Tournaments and events are on the way.")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(40))
+        }
+    }
+
+    private func countdownText(_ event: EventSummaryDTO) -> String {
+        if event.status == "ACTIVE" {
+            return "Ends " + relative(event.endsAt)
+        } else if event.status == "SCHEDULED" {
+            return "Starts " + relative(event.startsAt)
+        }
+        return "Ended"
+    }
+
+    private func relative(_ iso: String) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let date = f.date(from: iso) ?? plain.date(from: iso) else { return "" }
+        let secs = Int(date.timeIntervalSinceNow)
+        if secs <= 0 { return "now" }
+        let days = secs / 86400
+        let hours = (secs % 86400) / 3600
+        if days > 0 { return "in \(days)d \(hours)h" }
+        let mins = (secs % 3600) / 60
+        return "in \(hours)h \(mins)m"
+    }
+}

@@ -1,0 +1,253 @@
+//
+//  LiveEventDetailView.swift
+//  CryptoHighway
+//
+//  FAZ-4 — Live Event detay + enroll + canlı leaderboard (§125). Ödül tablosu
+//  TAM görünür (rank → Gold). Skor server-authoritative; enroll opt-in. Enroll
+//  edilince skor gerçek oyun eyleminden (LFA/trade/bout) akar.
+//
+
+import SwiftUI
+import Kingfisher
+
+struct LiveEventDetailView: View {
+    let code: String
+
+    @EnvironmentObject var userVM: UserViewModel
+    @StateObject private var vm = LiveEventDetailViewModel()
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            if let detail = vm.detail {
+                content(detail)
+            } else if vm.isLoading {
+                ProgressView().tint(Color.brandPurple)
+            } else {
+                Text("Event unavailable")
+                    .font(.inter(normalize(13), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+        }
+        .pageTitle("Event")
+        .onAppear { if vm.detail == nil { vm.load(code: code) } }
+    }
+
+    @ViewBuilder
+    private func content(_ detail: EventDetailData) -> some View {
+        let accent = EventVisual.accent(detail.type)
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: normalizeHeight(16)) {
+                header(detail, accent: accent)
+
+                if detail.status == "ACTIVE" && !detail.enrolled {
+                    enrollButton(detail, accent: accent)
+                }
+
+                if detail.hasScore && detail.enrolled {
+                    yourStandingCard(detail, accent: accent)
+                }
+
+                if !detail.rewardConfig.isEmpty {
+                    rewardTable(detail, accent: accent)
+                }
+
+                if detail.hasScore {
+                    leaderboardSection(accent: accent)
+                }
+            }
+            .padding(.top, normalizeHeight(8))
+            .padding(.bottom, normalizeHeight(48))
+        }
+    }
+
+    private func header(_ detail: EventDetailData, accent: Color) -> some View {
+        ZStack {
+            StarfieldBackdrop(starCount: 42, height: normalizeHeight(150), accent: accent)
+            VStack(spacing: normalizeHeight(6)) {
+                Image(systemName: EventVisual.icon(detail.type))
+                    .font(.system(size: normalize(24), weight: .bold))
+                    .foregroundStyle(accent)
+                Text(detail.title)
+                    .font(.dmSans(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .multilineTextAlignment(.center)
+                Text(headerTiming(detail))
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1)
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    private func enrollButton(_ detail: EventDetailData, accent: Color) -> some View {
+        GradientButton(
+            title: vm.isEnrolling ? "Entering…" : "Enter Event",
+            gradientColors: [accent, accent.opacity(0.6)]
+        ) {
+            guard !vm.isEnrolling else { return }
+            hapticFeedback()
+            vm.enroll(code: code) { userVM.refreshAfterAction() }
+        }
+    }
+
+    private func yourStandingCard(_ detail: EventDetailData, accent: Color) -> some View {
+        HStack {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("YOUR RANK")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1)
+                Text(detail.rank.map { "#\($0)" } ?? "—")
+                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+            }
+            Spacer()
+            VStack(alignment: .trailing, spacing: 2) {
+                Text("YOUR SCORE")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1)
+                Text(formatToShortNumber("\(detail.score)"))
+                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.vertical, normalizeHeight(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(accent.opacity(0.1))
+                .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
+        )
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    private func rewardTable(_ detail: EventDetailData, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text("REWARDS")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.8))
+                .tracking(2)
+                .padding(.horizontal, normalizeWidth(16))
+
+            VStack(spacing: normalizeHeight(6)) {
+                ForEach(detail.rewardConfig) { tier in
+                    HStack {
+                        Text(tier.rankStart == tier.rankEnd ? "Rank \(tier.rankStart)" : "Rank \(tier.rankStart)–\(tier.rankEnd)")
+                            .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark)
+                        Spacer()
+                        if let gold = tier.gold, gold > 0 {
+                            Text("+\(formatToShortNumber("\(gold)")) Gold")
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color.brandGold)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(9))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(Color.deepNavy.opacity(0.45))
+                    )
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    @ViewBuilder
+    private func leaderboardSection(accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack {
+                Text("LEADERBOARD")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.8))
+                    .tracking(2)
+                Spacer()
+                Button {
+                    hapticFeedback()
+                    vm.loadLeaderboard(code: code)
+                } label: {
+                    Image(systemName: "arrow.clockwise")
+                        .font(.system(size: normalize(12), weight: .bold))
+                        .foregroundStyle(accent)
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+
+            if let lb = vm.leaderboard, !lb.entries.isEmpty {
+                VStack(spacing: normalizeHeight(4)) {
+                    ForEach(lb.entries) { entry in
+                        leaderboardRow(entry, accent: accent)
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(16))
+            } else {
+                Text("Be the first to score.")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(4))
+            }
+        }
+    }
+
+    private func leaderboardRow(_ entry: EventLeaderboardEntryDTO, accent: Color) -> some View {
+        HStack(spacing: normalizeWidth(10)) {
+            Text("\(entry.rank)")
+                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .foregroundStyle(entry.rank <= 3 ? Color.brandGold : .colorTextMutedDark2)
+                .frame(width: normalizeWidth(26), alignment: .leading)
+
+            KFImage(URL(string: entry.avatarUrl ?? ""))
+                .placeholder {
+                    Circle().fill(Color.colorSurfaceDark)
+                }
+                .cacheMemoryOnly()
+                .resizable()
+                .scaledToFill()
+                .frame(width: normalize(28), height: normalize(28))
+                .clipShape(Circle())
+
+            Text(entry.name)
+                .font(.inter(normalize(12), weight: .semibold))
+                .foregroundStyle(entry.isMe ? accent : .colorTextDark)
+                .lineLimit(1)
+
+            Spacer()
+
+            Text(formatToShortNumber("\(entry.score)"))
+                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+        }
+        .padding(.horizontal, normalizeWidth(12))
+        .padding(.vertical, normalizeHeight(8))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(entry.isMe ? accent.opacity(0.12) : Color.deepNavy.opacity(0.4))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(entry.isMe ? accent.opacity(0.4) : .clear, lineWidth: 0.5)
+                )
+        )
+    }
+
+    private func headerTiming(_ detail: EventDetailData) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let target = detail.status == "SCHEDULED" ? detail.startsAt : detail.endsAt
+        guard let date = f.date(from: target) ?? plain.date(from: target) else { return "" }
+        let secs = Int(date.timeIntervalSinceNow)
+        let prefix = detail.status == "SCHEDULED" ? "Starts in " : (secs <= 0 ? "" : "Ends in ")
+        if secs <= 0 { return detail.status == "ACTIVE" ? "Settling…" : "Ended" }
+        let days = secs / 86400
+        let hours = (secs % 86400) / 3600
+        if days > 0 { return "\(prefix)\(days)d \(hours)h" }
+        let mins = (secs % 3600) / 60
+        return "\(prefix)\(hours)h \(mins)m"
+    }
+}

@@ -13,6 +13,7 @@ struct SideMenuView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var seasonVM = HighwayPassViewModel.shared
+    @ObservedObject private var eventsVM = LiveEventsViewModel.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
@@ -165,6 +166,12 @@ struct SideMenuView: View {
                                             handleAction { router.pushHighwayPass() }
                                         }
                                     }
+                                    // FAZ-4 — Live Events; yalnız aktif etkinlik varsa görünür.
+                                    if eventsVM.available {
+                                        MenuRowButton(icon: "calendar.badge.clock", title: "Live-Events") {
+                                            handleAction { router.pushLiveEvents() }
+                                        }
+                                    }
                                 }
 
                                 CollapsibleMenuSection(title: "Marketplace", accent: accent) {
@@ -247,8 +254,11 @@ struct SideMenuView: View {
             value: isShowing
         )
         .onChange(of: isShowing) { _, newValue in
-            // Menü açılınca sezon durumunu tazele (Highway-Pass satırı gate'i).
-            if newValue { seasonVM.fetchIfStale() }
+            // Menü açılınca sezon + event durumunu tazele (satır gate'leri).
+            if newValue {
+                seasonVM.fetchIfStale()
+                eventsVM.fetchIfStale()
+            }
         }
     }
 
