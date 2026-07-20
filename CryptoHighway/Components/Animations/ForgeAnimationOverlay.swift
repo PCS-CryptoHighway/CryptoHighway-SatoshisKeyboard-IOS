@@ -10,7 +10,14 @@ import SwiftUI
 struct ForgeAnimationOverlay: View {
     let result: RefinementResultResponse
     let itemName: String
+    /// Oyuncunun DÖVDÜĞÜ item — zirvede jenerik alev yerine gerçek item yükselir.
+    var itemCode: String? = nil
+    var imageUrl: String = ""
     let onDismiss: () -> Void
+
+    /// Erken dismiss'te (t≈1.2 tap) Primal'ın t=1.4-3.0 gecikmeli haptik/ses
+    /// closure'ları hayalet titreşim atmasın — lifecycle guard.
+    @State private var cancelled = false
 
     @State private var phase: AnimationPhase = .start
     @State private var overlayOpacity: Double = 0
@@ -50,6 +57,7 @@ struct ForgeAnimationOverlay: View {
             }
         }
         .onAppear { startAnimation() }
+        .onDisappear { cancelled = true }
     }
 
     // MARK: - Success Content
@@ -107,11 +115,20 @@ struct ForgeAnimationOverlay: View {
             }
 
             VStack(spacing: normalizeHeight(16)) {
-                // Item bounce
-                Image(systemName: "flame.fill")
-                    .font(.system(size: normalize(60)))
-                    .foregroundStyle(newTier.nameColor)
-                    .scaleEffect(itemScale)
+                // Zirve — oyuncunun DÖVDÜĞÜ item yeni tier çerçevesinde yükselir
+                // (jenerik alev yalnız itemCode yoksa fallback). Tier renkleri korunur.
+                Group {
+                    if let itemCode {
+                        TierFrameView(tier: newTier, size: .hero) {
+                            ItemIcon(itemCode: itemCode, imageUrl: imageUrl, tier: newTier)
+                        }
+                    } else {
+                        Image(systemName: "flame.fill")
+                            .font(.system(size: normalize(60)))
+                            .foregroundStyle(newTier.nameColor)
+                    }
+                }
+                .scaleEffect(itemScale)
 
                 if showText {
                     if isTierUpgrade {
@@ -307,6 +324,8 @@ struct ForgeAnimationOverlay: View {
         // peak forge moment in the game deserves crown treatment.
         if isTierUpgrade && newTier == .primalAncient {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+                // Erken kapatıldıysa hayalet ses çalmasın (lifecycle guard).
+                guard !cancelled else { return }
                 // İkinci zirve çanı da doktrinin sesinde (varsa).
                 if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
                     SFXManager.shared.playEnhanced(worn.sting)
@@ -316,6 +335,8 @@ struct ForgeAnimationOverlay: View {
             }
             for i in 1...5 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.3) {
+                    // Erken kapatıldıysa hayalet titreşim atma.
+                    guard !cancelled else { return }
                     UIImpactFeedbackGenerator(style: .heavy).impactOccurred()
                 }
             }

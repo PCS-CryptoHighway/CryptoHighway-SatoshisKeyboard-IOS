@@ -122,6 +122,8 @@ struct QuantumForgeView: View {
                 ForgeAnimationOverlay(
                     result: result,
                     itemName: vm.selectedItem?.name ?? "",
+                    itemCode: vm.selectedItem?.itemCode,
+                    imageUrl: vm.selectedItem?.imageUrl ?? "",
                     onDismiss: {
                         showForgeAnimation = false
                         vm.resetForgeState()
