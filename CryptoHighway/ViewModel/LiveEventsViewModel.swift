@@ -61,11 +61,34 @@ final class LiveEventDetailViewModel: ObservableObject {
     @Published private(set) var isEnrolling = false
 
     private var cancellables = Set<AnyCancellable>()
+    private var currentCode: String?
+    private var liveSubscribed = false
 
     func load(code: String) {
+        currentCode = code
         isLoading = true
         loadDetail(code: code)
         loadLeaderboard(code: code)
+        subscribeLive(code: code)
+    }
+
+    /// FAZ-4 — WS canlı leaderboard: topic'e abone + tek observer (kendi
+    /// event'ini filtreler). Polled leaderboard fallback kalır (bağlantı yoksa).
+    private func subscribeLive(code: String) {
+        RealTimeCenter.shared.subscribeLiveEvents()
+        guard !liveSubscribed else { return }
+        liveSubscribed = true
+        RealTimeCenter.shared.liveEventLeaderboardUpdates
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] update in
+                guard let self, update.code == self.currentCode else { return }
+                let mine = update.entries.first(where: { $0.isMe })
+                self.leaderboard = EventLeaderboardData(
+                    entries: update.entries,
+                    me: mine.map { EventLeaderboardMe(rank: $0.rank, score: $0.score) }
+                )
+            }
+            .store(in: &cancellables)
     }
 
     func loadDetail(code: String) {

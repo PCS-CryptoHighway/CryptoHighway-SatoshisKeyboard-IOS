@@ -17,6 +17,23 @@ private enum Topic: String, Codable {
     case presence
     case pcs       // backend expects "pcs" for PNL + equity updates
     case activeMissions // backend expects "activeMissions" for position updates
+    case liveEvents // FAZ-4 — canlı event leaderboard fanout
+}
+
+// liveEvent:leaderboard { type, payload: { code, entries: [{rank,userId,name,avatarUrl,score}] } }
+private struct LiveEventLbEnvelope: Decodable {
+    let payload: LiveEventLbPayload
+}
+private struct LiveEventLbPayload: Decodable {
+    let code: String
+    let entries: [LiveEventLbEntry]
+}
+private struct LiveEventLbEntry: Decodable {
+    let rank: Int
+    let userId: String
+    let name: String
+    let avatarUrl: String?
+    let score: Int
 }
 
 private struct SubscribePayload: Codable {
@@ -256,6 +273,9 @@ public final class RealTimeService: NSObject {
     public let lfaOmegatsuResults = PassthroughSubject<LFAOmegatsuResult, Never>()
     public let lfaActionRejections = PassthroughSubject<LFAActionRejection, Never>()
     public let marketPriceUpdates = PassthroughSubject<[String: Double], Never>()
+    /// FAZ-4 — canlı event leaderboard (code, entries). isMe client-side hesaplanır.
+    /// internal: EventLeaderboardEntryDTO internal (aynı modül; public gerekmez).
+    let liveEventLeaderboardUpdates = PassthroughSubject<(code: String, entries: [EventLeaderboardEntryDTO]), Never>()
     public let positionsReadyUpdates = PassthroughSubject<Void, Never>()
     public let positionsDirtyUpdates = PassthroughSubject<Void, Never>()
     public let notificationReceived = PassthroughSubject<(title: String, message: String), Never>()
@@ -422,6 +442,15 @@ public final class RealTimeService: NSObject {
             self.desiredEquity = true
             // Position ID gerekmez, sadece topic gönderiyoruz
             self.sendSubscribe(topics: [.pcs], positionIds: nil)
+        }
+    }
+
+    /// FAZ-4 — canlı event leaderboard topic'ine abone (merge; diğer topic'leri
+    /// bozmaz). Detay ekranı açılınca çağrılır; polled leaderboard fallback kalır.
+    public func subscribeLiveEvents() {
+        workQueue.async { [weak self] in
+            guard let self else { return }
+            self.sendSubscribe(topics: [.liveEvents], positionIds: nil)
         }
     }
 
@@ -785,6 +814,22 @@ public final class RealTimeService: NSObject {
                     }
                 }
 
+            case "liveEvent:leaderboard":
+                if let env = try? JSONDecoder().decode(LiveEventLbEnvelope.self, from: data) {
+                    let myUid = FirebaseAuthService.shared.currentUser?.uid
+                    let entries = env.payload.entries.map {
+                        EventLeaderboardEntryDTO(
+                            rank: $0.rank,
+                            userId: $0.userId,
+                            name: $0.name,
+                            avatarUrl: $0.avatarUrl,
+                            score: $0.score,
+                            isMe: $0.userId == myUid
+                        )
+                    }
+                    liveEventLeaderboardUpdates.send((code: env.payload.code, entries: entries))
+                }
+
             case "positionsReady":
                 positionsReadyUpdates.send()
 
@@ -1048,6 +1093,12 @@ public final class RealTimeCenter {
     }
     public func subscribeEquity() { service.subscribeEquity() }
     public func sendLFAAction(_ action: LFAAction) { service.sendLFAAction(action) }
+
+    // FAZ-4 — canlı event leaderboard fanout forward'ları.
+    public func subscribeLiveEvents() { service.subscribeLiveEvents() }
+    var liveEventLeaderboardUpdates: PassthroughSubject<(code: String, entries: [EventLeaderboardEntryDTO]), Never> {
+        service.liveEventLeaderboardUpdates
+    }
 }
 
 // MARK: - FirebaseAuthService helper
