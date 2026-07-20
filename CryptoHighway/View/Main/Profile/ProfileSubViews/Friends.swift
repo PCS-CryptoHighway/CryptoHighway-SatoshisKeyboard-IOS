@@ -82,7 +82,8 @@ struct Friends: View {
                             LazyVStack(spacing: normalizeHeight(8)) {
                                 ForEach(friendsVM.friends) { friends in
                                     FriendsDetailItem(
-                                        username: friends.username
+                                        username: friends.username,
+                                        avatarUrl: friends.avatarUrl
                                     ) {
                                         showDelete = true
                                     }
@@ -157,6 +158,7 @@ struct Friends: View {
                                 ForEach(friendsVM.requests) { request in
                                     FriendsRequestDetailItem(
                                         username: request.username,
+                                        avatarUrl: request.avatarUrl,
                                         acceptAction: {
                                             // Bağ anı sessiz kalmasın — bağlantı imzası.
                                             SFXManager.shared.playEnhanced(.win, haptic: .successPop)

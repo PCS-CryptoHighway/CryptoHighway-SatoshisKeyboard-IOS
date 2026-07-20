@@ -201,8 +201,20 @@ struct ShowcaseManagement: View {
                     showcaseVM.toggleItem(item.id)
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {
-                        ItemIcon(itemCode: nil, imageUrl: item.imageUrl, size: normalizeWidth(36))
-                        .clipShape(Circle())
+                        // Sergi picker'ında kazanılmış tier çerçevesi (sergilenecek
+                        // item'lar çıplak değil — tam da sergi anında statü görünür).
+                        TierFrameView(
+                            tier: item.tierInfo.tier,
+                            size: .small,
+                            motif: TierFrameMotif.forItemCode(item.itemCode)
+                        ) {
+                            ItemIcon(
+                                itemCode: item.itemCode,
+                                imageUrl: item.imageUrl,
+                                tier: item.tierInfo.tier,
+                                gilded: item.isGilded
+                            )
+                        }
 
                         VStack(alignment: .leading, spacing: 2) {
                             Text(item.displayName)

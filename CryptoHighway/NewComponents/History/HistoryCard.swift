@@ -77,7 +77,7 @@ struct HistoryCard: View {
                 }
 
                 VStack(alignment: .leading) {
-                    Text("\(quoteItemName) -> \(baseItemName)")
+                    Text("\(quoteItemName) → \(baseItemName)")
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark)
 

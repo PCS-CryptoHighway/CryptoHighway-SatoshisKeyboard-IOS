@@ -34,7 +34,7 @@ struct AccountInfo: View {
                             showUpdateAvatar = true
                         }
                         Text(authVM.user?.username ?? "—")
-                            .font(.dmSans(normalize(16), weight: .bold))
+                            .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
                     }
@@ -49,8 +49,8 @@ struct AccountInfo: View {
                 .padding(.horizontal, normalizeWidth(10))
                 .padding(.vertical, normalizeHeight(10))
                 .background(
-                    RoundedRectangle(cornerRadius: normalize(8))
-                        .foregroundStyle(.colorSurfaceDark2)
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .foregroundStyle(.colorBlack.opacity(0.2))
                 )
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))

@@ -9,15 +9,15 @@ import SwiftUI
 
 struct FriendsDetailItem: View {
     var username: String
+    var avatarUrl: String = ""
     var deleteAction: () -> Void = {}
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
-            Image("human_1")
-                .resizable()
-                .frame(width: normalizeWidth(48), height: normalizeWidth(48))
+            // Gerçek avatar (herkes 'human_1' değil) + RDL kart.
+            Avatar(imageName: avatarUrl, frame: normalizeWidth(48))
 
             Text(LocalizedStringKey("@\(username)"))
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
 
@@ -38,34 +38,33 @@ struct FriendsDetailItem: View {
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
-        .background(Color.colorSurfaceDark2)
-        .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
+        .background(Color.colorBlack.opacity(0.2))
+        .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
         .padding(.horizontal, normalizeWidth(16))
     }
 }
 
 struct FriendsRequestDetailItem: View {
     var username: String
+    var avatarUrl: String = ""
     var acceptAction: () -> Void = {}
     var rejectAction: () -> Void = {}
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
-            Image("human_1")
-                .resizable()
-                .frame(width: normalizeWidth(48), height: normalizeWidth(48))
+            Avatar(imageName: avatarUrl, frame: normalizeWidth(48))
 
             Text(LocalizedStringKey("@\(username)"))
-                .font(.dmSans(normalize(16), weight: .medium))
+                .font(.inter(normalize(16), weight: .medium))
                 .foregroundStyle(.colorTextDark)
             Spacer()
-            
+
             Button {
                 //Reject Action
                 rejectAction()
             } label: {
                 Image("rejectButton")
             }
-            
+
             Button {
                 //Accept Action
                 acceptAction()
@@ -78,8 +77,8 @@ struct FriendsRequestDetailItem: View {
         }
         .padding(.horizontal, normalizeWidth(8))
         .padding(.vertical, normalizeHeight(4))
-        .background(Color.colorSurfaceDark2)
-        .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
+        .background(Color.colorBlack.opacity(0.2))
+        .clipShape(RoundedRectangle(cornerRadius: normalize(16)))
         .padding(.horizontal, normalizeWidth(16))
     }
 }

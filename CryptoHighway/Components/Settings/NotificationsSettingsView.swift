@@ -229,15 +229,15 @@ extension NotificationsSettingsView {
     private var topicsScrollView: some View {
         ScrollView {
             VStack(spacing: 0) {
-                topicRow(title: "System", isOn: $topicSystem)
+                topicRow(title: "System", icon: "gearshape.fill", isOn: $topicSystem)
                 divider
-                topicRow(title: "MarketPlace", isOn: $topicMarket)
+                topicRow(title: "MarketPlace", icon: "bag.fill", isOn: $topicMarket)
                 divider
-                topicRow(title: "Trade", isOn: $topicTrade)
+                topicRow(title: "Trade", icon: "arrow.left.arrow.right", isOn: $topicTrade)
                 divider
-                topicRow(title: "Marketing", isOn: $topicMarketing)
+                topicRow(title: "Marketing", icon: "megaphone.fill", isOn: $topicMarketing)
                 divider
-                topicRow(title: "Social", isOn: $topicSocial)
+                topicRow(title: "Social", icon: "person.2.fill", isOn: $topicSocial)
             }
             .disabled(!isBackendPushEnabled)
             .opacity(isBackendPushEnabled ? 1.0 : 0.5)
@@ -255,14 +255,20 @@ extension NotificationsSettingsView {
     }
 
     @ViewBuilder
-    private func topicRow(title: String, isOn: Binding<Bool>) -> some View {
-        HStack(alignment: .center) {
-            VStack(alignment: .leading) {
-                Text(LocalizedStringKey(title))
-                    .font(.inter(normalize(15), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
-            }
+    private func topicRow(title: String, icon: String, isOn: Binding<Bool>) -> some View {
+        HStack(alignment: .center, spacing: normalizeWidth(12)) {
+            // Konu ikonu — çıplak metin yerine feed dili; aktifken brand,
+            // pasifken soluk (durum bir bakışta okunur).
+            Image(systemName: icon)
+                .font(.system(size: normalize(15), weight: .medium))
+                .foregroundStyle(Color.brand.opacity(isOn.wrappedValue ? 1 : 0.4))
+                .frame(width: normalize(24))
+            Text(LocalizedStringKey(title))
+                .font(.inter(normalize(15), weight: .semibold))
+                .foregroundStyle(.colorTextDark)
+            Spacer()
             Toggle("", isOn: isOn)
+                .labelsHidden()
                 .tint(.brand)
         }
         .padding(.top, normalizeHeight(16))

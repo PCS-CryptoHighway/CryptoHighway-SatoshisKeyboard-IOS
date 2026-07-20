@@ -17,8 +17,31 @@ struct HistoryDetailView: View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
 
+            // Bölge RDL dili — starfield backdrop (History ekranıyla hizalı).
+            VStack(spacing: 0) {
+                Spacer().frame(height: normalizeHeight(60))
+                StarfieldBackdrop(starCount: 24, height: normalizeHeight(200), accent: Color.brandCyan)
+                    .allowsHitTesting(false)
+                Spacer()
+            }
+            .ignoresSafeArea(edges: .horizontal)
+
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                // Mono HUD strip (History dilinin eşi).
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "clock.arrow.circlepath")
+                        .font(.system(size: normalize(13), weight: .bold))
+                        .foregroundStyle(Color.brandCyan)
+                    Text("TRADE DETAIL")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan)
+                        .tracking(2.5)
+                    Spacer()
+                }
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.top, normalizeHeight(8))
 
                 ZStack {
                     // 1. Quote Image (Altta kalan)
@@ -38,7 +61,7 @@ struct HistoryDetailView: View {
                 }
                 .padding(.top, normalizeHeight(20))
 
-                Text("\(params.quoteName) -> \(params.baseName)")
+                Text("\(params.quoteName) → \(params.baseName)")
                     .foregroundStyle(.colorTextDark)
                     .font(.inter(normalize(24), weight: .bold))
                     .padding(.top, normalizeHeight(48))

@@ -24,24 +24,33 @@ struct UpgradeBadge: View {
             // + Apple 3.1.2 yanıltıcı pazarlama riski). Dürüst değer copy'sine
             // çevrildi. ASC'de gerçek intro offer tanımlanırsa trial dili
             // StoreKit isEligibleForIntroOffer kontrolüyle geri gelebilir.
-            Text("Skip the grind.\nPremium tiers\nstart at $0.99")
-                .font(.inter(normalize(15), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
-            
+            // Legibility — açık gradyan üstünde KOYU metin + hiyerarşi
+            // (başlık bold, fiyat satırı hafif). Gökkuşağı gradyanda açık
+            // metin okunmuyordu.
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Skip the grind.")
+                    .font(.inter(normalize(15), weight: .bold))
+                    .foregroundStyle(Color(hex: "020E14"))
+                Text("Premium tiers start at $0.99")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(Color(hex: "020E14").opacity(0.7))
+            }
+
             Spacer()
-            
+
             Button {
                 hapticFeedback()
                 onUpgrade()
             } label: {
                 Text("Upgrade")
-                    .font(.inter(normalize(14), weight: .semibold))
+                    .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorBackgroundDark)
                     .padding(.vertical, normalizeHeight(8))
-                    .padding(.horizontal, normalizeWidth(12))
-                    .background(Color.colorTextDark)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .background(Color(hex: "020E14"))
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }
+            .buttonStyle(PrimaryCTAStyle())
 
         }
         .overlay(alignment: .topTrailing, content: {
