@@ -17,8 +17,10 @@ struct PnlInfoCard: View {
                 .font(.inter(normalize(14), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
 
+            // Kahraman datum — etiketten net biçimde baskın (14→22pt bold).
+            // Önce 1pt farkla ayrışıyordu; stat tile'ında rakam en büyük öge.
             Text(formatToShortNumber(value))
-                .font(.inter(normalize(15), weight: .semibold))
+                .font(.inter(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(12))
 

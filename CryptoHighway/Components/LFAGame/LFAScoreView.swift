@@ -26,19 +26,18 @@ struct LFAScoreView: View {
                     .frame(width: normalizeWidth(40), height: normalizeHeight(40))
                     .background {
                         if showSun{
-                            ZStack(alignment: .topTrailing) {
-                                RadialGradient(
-                                    colors: [
-                                        Color.yellow.opacity(0.3),
-                                        Color.clear
-                                    ],
-                                    center: .topTrailing,
-                                    startRadius: 0,
-                                    endRadius: normalizeWidth(35)
-                                )
-                                Text("🟡")
-                                    .offset(x: normalizeWidth(10), y: -normalizeHeight(10))
-                            }
+                            // Köşe ışıması yalnız RadialGradient'le (ham 🟡 emoji
+                            // kaldırıldı: soğuk-mavi RDL kutusunda renkli sistem
+                            // glyph'i sırıtıyor + halenin çift-süsüydü).
+                            RadialGradient(
+                                colors: [
+                                    Color.yellow.opacity(0.3),
+                                    Color.clear
+                                ],
+                                center: .topTrailing,
+                                startRadius: 0,
+                                endRadius: normalizeWidth(35)
+                            )
                             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
                         }
                     }

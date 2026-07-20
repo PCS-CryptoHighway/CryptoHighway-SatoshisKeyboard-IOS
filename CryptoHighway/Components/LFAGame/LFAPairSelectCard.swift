@@ -248,7 +248,7 @@ struct LFAModeSelectSheet: View {
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(mode.title)
                                     .font(.inter(normalize(15), weight: .bold))
-                                    .foregroundStyle(.colorTextDark)
+                                    .foregroundStyle(currentMode == mode ? accent : .colorTextDark)
 
                                 Text(mode.subtitle)
                                     .font(.inter(normalize(12), weight: .medium))
@@ -264,9 +264,15 @@ struct LFAModeSelectSheet: View {
                             }
                         }
                         .padding(normalizeWidth(14))
+                        // Aktif seçim aksan kenarlığı + başlık tint — tam ekran
+                        // detent'te 0.4/0.2 fill farkı okunmuyordu (RDL kart aksanı).
                         .background(
                             RoundedRectangle(cornerRadius: normalize(12))
                                 .fill(.colorBlack.opacity(currentMode == mode ? 0.4 : 0.2))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: normalize(12))
+                                        .strokeBorder(accent.opacity(currentMode == mode ? 0.4 : 0), lineWidth: 1)
+                                )
                         )
                     }
                     .buttonStyle(LFAPressStyle())

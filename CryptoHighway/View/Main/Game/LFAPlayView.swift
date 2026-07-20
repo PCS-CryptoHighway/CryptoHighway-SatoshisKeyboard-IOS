@@ -604,9 +604,10 @@ struct LFAPlayView: View {
     // MARK: - Omegatsu Phase Progress Strip
 
     /// 1.5pt cyan→purple hairline, 3.7s phase boyunca soldan boşalır. TimelineView
-    /// 60Hz refresh → 120Hz cihazda smooth. Idle'da render olmaz (Color.clear stub).
+    /// 60Hz refresh → 120Hz cihazda smooth. Idle'da schedule PAUSED — omegatsu
+    /// pasifken (oturumun çoğu) tick durur, boş 60Hz body-eval sızıntısı biter.
     private var omegatsuPhaseStrip: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { ctx in
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0, paused: !lfaStore.isOmegatsuActive)) { ctx in
             if let start = omegatsuStartedAt, lfaStore.isOmegatsuActive {
                 let elapsed = ctx.date.timeIntervalSince(start)
                 let progress = max(0.0, min(1.0, 1.0 - elapsed / omegatsuPhaseSeconds))

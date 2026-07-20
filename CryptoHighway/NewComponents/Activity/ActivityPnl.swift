@@ -73,7 +73,7 @@ struct ActivityPnl: View, Equatable {
 
             }
             .padding(.vertical, normalizeHeight(14))
-            .padding(.horizontal, normalizeHeight(16))
+            .padding(.horizontal, normalizeWidth(16))
             .background(
                 TransparentBlurView(removeAllFilters: true)
                     .blur(radius: 4, opaque: true)

@@ -11,9 +11,46 @@ import SwiftUI
 struct SideMenuView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var userVM: UserViewModel
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
+
+    // MARK: - Ryu Etkisi: kuşanılan doktrin kimliği side bar'ı boyar
+    // MLBB menü açılışı = main hero'nu görürsün. Burada: menüyü açınca
+    // hangi doktrindesin (BUSHIDŌ/TEMPEST/TETSU), hangi unvana yaklaştığın
+    // header'da karşılar; o hattın aksanı tüm çekmeceye sızar. Kimlik
+    // SAHİPLİKTEN türer (satın alınmaz) — en çok parçasına sahip olunan hat
+    // baskındır; 5/5 tamamlanmışa öncelik.
+    private var activeLine: IdentitySet? {
+        let items = userVM.userItems
+        if let completed = IdentitySet.allCases.first(where: { $0.isComplete(in: items) }) {
+            return completed
+        }
+        let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
+        return IdentitySet.allCases
+            .map { (line: $0, count: $0.codes.filter { owned.contains($0) }.count) }
+            .filter { $0.count > 0 }
+            .max { $0.count < $1.count }?
+            .line
+    }
+
+    /// Side bar aksanı — kuşanılan hat rengi, yoksa nötr brand cyan.
+    private var accent: Color { activeLine?.accent ?? Color.brandCyan }
+
+    /// Kimlik durum satırı: tamamlanmış unvan / ilerleme / henüz yok.
+    private var identityStatus: (text: String, isTitle: Bool) {
+        let items = userVM.userItems
+        if let line = activeLine, line.isComplete(in: items) {
+            return (line.title, true) // kazanılmış unvan (STILL HAND ...)
+        }
+        if let line = activeLine {
+            let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
+            let have = line.codes.filter { owned.contains($0) }.count
+            return ("\(line.rawValue.uppercased()) · \(have)/\(line.codes.count)", false)
+        }
+        return ("UNSWORN INITIATE", false)
+    }
 
     // Plan §16 — "Dönüştür, silme" prensibi.
     // Crypto (§16.2), Item-Terminal (§16.5), Fun-Games (v1.1+) launch'ta
@@ -53,44 +90,44 @@ struct SideMenuView: View {
                             // Default: hepsi collapsed → tek bakışta tüm
                             // kategoriler görünür, kalabalık yok.
                             VStack(alignment: .leading, spacing: 0) {
-                                CollapsibleMenuSection(title: "Activity-Hub") {
-                                    MenuRowButton(icon: "Logo", title: "Activity") {
+                                CollapsibleMenuSection(title: "Activity-Hub", accent: accent) {
+                                    MenuRowButton(icon: "bolt.horizontal.circle", title: "Activity") {
                                         handleAction { router.pushActivity() }
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Account-Management") {
-                                    MenuRowButton(icon: "ClockClockwise", title: "History") {
+                                CollapsibleMenuSection(title: "Account-Management", accent: accent) {
+                                    MenuRowButton(icon: "clock.arrow.circlepath", title: "History") {
                                         handleAction { router.pushHistoryView() }
                                     }
-                                    MenuRowButton(icon: "side-wallet", title: "Inventory") {
+                                    MenuRowButton(icon: "archivebox", title: "Inventory") {
                                         handleAction { router.pushInventory() }
                                     }
-                                    MenuRowButton(icon: "cup", title: "Leaderboards") {
+                                    MenuRowButton(icon: "trophy", title: "Leaderboards") {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
-                                    MenuRowButton(icon: "flash-icon", title: "Notifications") {
+                                    MenuRowButton(icon: "bell", title: "Notifications") {
                                         handleAction { router.pushNotificationsScreen() }
                                     }
-                                    MenuRowButton(icon: "side-wallet", title: "Wallet") {
+                                    MenuRowButton(icon: "creditcard", title: "Wallet") {
                                         handleAction { router.pushWallet() }
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Try-Train") {
-                                    MenuRowButton(icon: "chart-circle", title: "Laser Focus Again") {
+                                CollapsibleMenuSection(title: "Try-Train", accent: accent) {
+                                    MenuRowButton(icon: "scope", title: "Laser Focus Again") {
                                         handleAction { router.pushLFA() }
                                     }
-                                    MenuRowButton(icon: "side-wallet", title: "LFA Equipment") {
+                                    MenuRowButton(icon: "wrench.and.screwdriver", title: "LFA Equipment") {
                                         handleAction { router.pushLFACoreSettings() }
                                     }
-                                    MenuRowButton(icon: "flash-icon", title: "LFA Laser") {
+                                    MenuRowButton(icon: "rays", title: "LFA Laser") {
                                         handleAction { router.pushLFALaser() }
                                     }
-                                    MenuRowButton(icon: "flash-icon", title: "LFA Hub") {
+                                    MenuRowButton(icon: "flame", title: "LFA Hub") {
                                         handleAction { router.pushStreakHub() }
                                     }
-                                    MenuRowButton(icon: "swap-vertical", title: "Crypto") {
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Crypto") {
                                         handleAction {
                                             router.selectedBottomTab = .pro
                                             router.activeTab = .pro
@@ -98,36 +135,36 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Trade-Forge") {
-                                    MenuRowButton(icon: "flash-icon", title: "Quantum-Forge") {
+                                CollapsibleMenuSection(title: "Trade-Forge", accent: accent) {
+                                    MenuRowButton(icon: "hammer", title: "Quantum-Forge") {
                                         handleAction { router.pushQuantumForge() }
                                     }
-                                    MenuRowButton(icon: "side-wallet", title: "Item-Terminal") {
+                                    MenuRowButton(icon: "bag", title: "Item-Terminal") {
                                         handleAction { router.navigateToTerminal(.item) }
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Fun-Games") {
-                                    MenuRowButton(icon: "chart-three-line", title: "Merge-Fall", isLocked: true) {}
-                                    MenuRowButton(icon: "flash-icon", title: "Mine-Rift", isLocked: true) {}
-                                    MenuRowButton(icon: "chart-circle", title: "Fight-Arena", isLocked: true) {}
+                                CollapsibleMenuSection(title: "Fun-Games", accent: accent) {
+                                    MenuRowButton(icon: "square.stack.3d.down.forward", title: "Merge-Fall", isLocked: true) {}
+                                    MenuRowButton(icon: "diamond", title: "Mine-Rift", isLocked: true) {}
+                                    MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true) {}
                                 }
 
-                                CollapsibleMenuSection(title: "Daily") {
-                                    MenuRowButton(icon: "flash-icon", title: "Daily-Challenge") {
+                                CollapsibleMenuSection(title: "Daily", accent: accent) {
+                                    MenuRowButton(icon: "target", title: "Daily-Challenge") {
                                         handleAction { router.pushDailyChallenge() }
                                     }
-                                    MenuRowButton(icon: "cup", title: "Achievements") {
+                                    MenuRowButton(icon: "rosette", title: "Achievements") {
                                         handleAction { router.pushAchievements() }
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Marketplace") {
-                                    MenuRowButton(icon: "cup", title: "Gold-Auction", isLocked: true) {}
+                                CollapsibleMenuSection(title: "Marketplace", accent: accent) {
+                                    MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true) {}
                                 }
 
-                                CollapsibleMenuSection(title: "Help") {
-                                    MenuRowButton(icon: "Logo", title: "Tutorials") {
+                                CollapsibleMenuSection(title: "Help", accent: accent) {
+                                    MenuRowButton(icon: "book", title: "Tutorials") {
                                         handleAction { router.pushTutorials() }
                                     }
                                 }
@@ -155,9 +192,11 @@ struct SideMenuView: View {
                         )
                     )
                     .overlay(alignment: .trailing) {
+                        // Sağ kenar kimlik çizgisi — kuşanılan doktrinin rengi
+                        // (nötr cyan yerine): çekmecenin sınırı bile "senin".
                         Rectangle()
-                            .fill(Color.brandCyan.opacity(0.18))
-                            .frame(width: 0.5)
+                            .fill(accent.opacity(activeLine == nil ? 0.18 : 0.4))
+                            .frame(width: activeLine == nil ? 0.5 : 1)
                             .ignoresSafeArea()
                     }
                     .offset(x: dragOffset)
@@ -223,45 +262,61 @@ struct SideMenuView: View {
     // MARK: - Subviews
 
     private var headerSection: some View {
-        HStack {
+        let status = identityStatus
+        return HStack(spacing: normalizeWidth(12)) {
+            // Avatar — kuşanılan hattın aksanıyla çevrili ince halka
+            // (MLBB: main hero'nun rank çerçevesi). Hat yoksa nötr.
             Avatar(
                 imageName: authVM.user?.avatarUrl ?? "",
-                frame: 36,
+                frame: 40,
                 showBadge: true
             )
-            VStack(alignment: .leading) {
+            .overlay(
+                Circle()
+                    .strokeBorder(accent.opacity(activeLine == nil ? 0.25 : 0.7), lineWidth: 1.5)
+                    .frame(width: normalizeWidth(44), height: normalizeWidth(44))
+            )
+
+            VStack(alignment: .leading, spacing: 3) {
                 Text(authVM.user?.username ?? "—")
-                    .font(.inter(normalize(15), weight: .bold))
-                    .foregroundStyle(Color(hex: "B9C7C7"))
-                Text(authVM.user?.email ?? "email@example.com")
-                    .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(Color(hex: "B9C7C7"))
-            }
-            Spacer()
-            Button {
-                handleAction {
-                    router.pushProfile(context: .terminal)
+                    .font(.inter(normalize(16), weight: .bold))
+                    .foregroundStyle(Color(hex: "E6EEF0"))
+                    .lineLimit(1)
+
+                // Kimlik satırı: kazanılmış unvan brandGold kapsül;
+                // ilerleme/henüz-yok mono eyebrow (hat aksanında).
+                if status.isTitle {
+                    BrandChip(status.text, accent: Color.brandGold)
+                } else {
+                    Text(status.text)
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent.opacity(activeLine == nil ? 0.5 : 0.85))
+                        .tracking(1.4)
                 }
-            } label: {
-                Text("Profile")
-                    .font(.inter(normalize(13), weight: .bold))
-                    .foregroundStyle(Color.colorPrimary1)
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .frame(
-                                width: normalizeWidth(66),
-                                height: normalizeHeight(26)
-                            )
-                            .foregroundStyle(Color(hex: "0E7471").opacity(0.5))
-                    )
-                    .padding(.trailing, normalizeWidth(16))
             }
+
+            Spacer(minLength: 0)
+
+            // Profile — aksanlı ince kapsül (token'lı; hardcoded hex gitti)
+            Button {
+                handleAction { router.pushProfile(context: .terminal) }
+            } label: {
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(12), weight: .black))
+                    .foregroundStyle(accent.opacity(0.9))
+                    .frame(width: normalizeWidth(34), height: normalizeWidth(34))
+                    .background(
+                        Circle().fill(accent.opacity(0.12))
+                            .overlay(Circle().strokeBorder(accent.opacity(0.3), lineWidth: 0.5))
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
         }
         .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(4))
+        .contentShape(Rectangle())
         .onTapGesture {
-            handleAction {
-                router.pushProfile(context: .terminal)
-            }
+            handleAction { router.pushProfile(context: .terminal) }
         }
     }
 
@@ -318,10 +373,11 @@ struct MenuSectionHeader: View {
 /// Default: collapsed. Minimalist = nefesli ve okunaklı, küçük değil.
 struct CollapsibleMenuSection<Content: View>: View {
     let title: String
+    /// Kuşanılan doktrin aksanı — açık kategori bu renkte yanar (Ryu etkisi).
+    var accent: Color = .brandCyan
     @ViewBuilder let content: Content
     @State private var isExpanded: Bool = false
 
-    private let accent = Color.brandCyan
     private let mutedTitle = Color(hex: "6D7E82")
 
     var body: some View {
@@ -333,17 +389,20 @@ struct CollapsibleMenuSection<Content: View>: View {
                 }
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
-                    Text(title)
-                        .font(.inter(normalize(11), weight: .medium))
+                    // RDL mono eyebrow — kategori başlığı artık tipografik olarak
+                    // net (Inter gri karışıklığı yerine uppercase tracking mono).
+                    Text(title.replacingOccurrences(of: "-", with: " ").uppercased())
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .tracking(1.6)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)
                     Spacer()
                     Image(systemName: "chevron.right")
-                        .font(.system(size: normalize(11), weight: .semibold))
-                        .foregroundStyle(isExpanded ? accent : mutedTitle)
+                        .font(.system(size: normalize(10), weight: .black))
+                        .foregroundStyle(isExpanded ? accent : mutedTitle.opacity(0.7))
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))
                 }
                 .padding(.horizontal, normalizeWidth(16))
-                .padding(.vertical, normalizeHeight(16))
+                .padding(.vertical, normalizeHeight(15))
                 .contentShape(Rectangle())
             }
             .buttonStyle(LFAPressStyle())
@@ -369,6 +428,8 @@ struct CollapsibleMenuSection<Content: View>: View {
 }
 
 struct MenuRowButton: View {
+    /// SF Symbol adı — her satır anlamlı, tekil ikon (eski tekrarlı
+    /// custom asset karmaşası gitti: side-wallet ×3 / flash-icon ×5).
     let icon: String
     let title: String
     var isLocked: Bool = false
@@ -376,23 +437,20 @@ struct MenuRowButton: View {
 
     var body: some View {
         Button(action: action) {
-            HStack(spacing: normalizeWidth(10)) {
-                Image(icon)
-                    .resizable()
-                    .renderingMode(.template)
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.15 : 0.4))
-                    .frame(
-                        width: normalizeWidth(16),
-                        height: normalizeWidth(16)
-                    )
+            HStack(spacing: normalizeWidth(12)) {
+                Image(systemName: icon)
+                    .font(.system(size: normalize(14), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.2 : 0.55))
+                    .frame(width: normalizeWidth(22), alignment: .center)
 
                 Text(title)
                     .font(.inter(normalize(15), weight: .semibold))
                     .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.25 : 0.9))
 
                 if isLocked {
-                    Text("Soon")
-                        .font(.inter(normalize(9), weight: .medium))
+                    Text("SOON")
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .tracking(0.8)
                         .foregroundStyle(.brandTunes500.opacity(0.7))
                         .padding(.vertical, normalizeHeight(3))
                         .padding(.horizontal, normalizeWidth(6))
@@ -404,7 +462,7 @@ struct MenuRowButton: View {
 
                 Spacer()
             }
-            .padding(.vertical, normalizeHeight(6))
+            .padding(.vertical, normalizeHeight(7))
             .padding(.horizontal, normalizeWidth(20))
             .contentShape(Rectangle())
         }

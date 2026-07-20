@@ -200,7 +200,7 @@ struct LFAActivityCard: View {
             Circle()
                 .fill(Color.brandCyan)
                 .frame(width: normalize(6), height: normalize(6))
-                .shadow(color: Color.brandCyan, radius: 3)
+                .shadow(color: Color.brandCyan.opacity(0.6), radius: 3)
             Text("READY")
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
@@ -218,25 +218,14 @@ struct LFAActivityCard: View {
     // MARK: - Status pill (left footer)
 
     private var statusPill: some View {
+        // Üç isimli süs pili (FOCUS • DROP • CHAIN) tek anlamlı etikete
+        // indirildi — kardeş kartlar (Daily countdown / READY) footer'da
+        // tek sinyal taşıyor; bu da öyle. Kavramlar kartın açıklamasında.
         HStack(spacing: normalizeWidth(6)) {
             Image(systemName: "scope")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(purple)
-            Text("FOCUS")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
-                .tracking(1)
-            Text("•")
-                .font(.system(size: normalize(11), weight: .black))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
-            Text("DROP")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.7))
-                .tracking(1)
-            Text("•")
-                .font(.system(size: normalize(11), weight: .black))
-                .foregroundStyle(.colorTextDark.opacity(0.3))
-            Text("CHAIN")
+            Text("FOCUS LOOP")
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .tracking(1)

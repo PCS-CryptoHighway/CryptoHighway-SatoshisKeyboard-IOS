@@ -73,7 +73,7 @@ struct ActivityView: View {
                     }
 
                     InstantComboView()
-                        .padding(.horizontal, normalizeHeight(16))
+                        .padding(.horizontal, normalizeWidth(16))
                         .padding(.top, normalizeHeight(12))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")

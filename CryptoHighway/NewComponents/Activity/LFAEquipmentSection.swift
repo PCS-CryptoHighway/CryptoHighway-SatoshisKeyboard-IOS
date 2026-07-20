@@ -14,10 +14,11 @@ struct LFAEquipmentSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    // 2026-05-02 — Premium pulse: cyan glow nefes-alır gibi sürekli; 1.8s
-    // easeInOut autoreverses, GPU-only opacity. iPhone Air 120Hz bütçesinde
-    // main thread maliyeti sıfır. 3 slot ortak driver kullanır.
-    @State private var pulse: Bool = false
+    // 2026-07-20 — Premium yüzey artık SAKİN (repeatForever kaldırıldı).
+    // Hemen üstteki StreakHeroCard bilinçle "sustained motion YOK" diye
+    // sadeleştirilmişken 3 slotun kesintisiz soluması restless yüzey
+    // yaratıyordu (RDL repeatForever-yasağı). Değerler statik orta
+    // noktaya sabitlendi; premium his hairline + gradient + glow ile korunur.
 
     var body: some View {
         HStack(spacing: normalizeWidth(12)) {
@@ -49,15 +50,6 @@ struct LFAEquipmentSection: View {
         .padding(.horizontal, normalizeWidth(16))
         .onAppear {
             lfaVM.fetchAllBadgeSlots()
-            withAnimation(.easeInOut(duration: 1.8).repeatForever(autoreverses: true)) {
-                pulse = true
-            }
-        }
-        // R1 — repeatForever ekran dışında yaşamaya devam etmesin (batarya/frame).
-        .onDisappear {
-            var t = Transaction()
-            t.disablesAnimations = true
-            withTransaction(t) { pulse = false }
         }
     }
 
@@ -93,9 +85,9 @@ struct LFAEquipmentSection: View {
             VStack(spacing: normalizeHeight(6)) {
                 // Premium icon block — concentric ring + glow halo + icon.
                 ZStack {
-                    // Outer breathing ring (pulse driven by shared pulse state).
+                    // Outer ring — statik premium hairline (orta değer).
                     Circle()
-                        .strokeBorder(accent.opacity(pulse ? 0.55 : 0.18), lineWidth: 1)
+                        .strokeBorder(accent.opacity(0.35), lineWidth: 1)
                         .frame(width: normalizeWidth(48), height: normalizeWidth(48))
 
                     // Inner steady ring (premium hairline).
@@ -177,13 +169,13 @@ struct LFAEquipmentSection: View {
             }
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(
-                // Cyan laser stroke — pulsing opacity.
+                // Cyan laser stroke — statik gradient (üst parlak, alt sönük).
                 RoundedRectangle(cornerRadius: normalize(12))
                     .stroke(
                         LinearGradient(
                             colors: [
-                                accent.opacity(pulse ? 0.7 : 0.4),
-                                accent.opacity(pulse ? 0.3 : 0.15),
+                                accent.opacity(0.4),
+                                accent.opacity(0.15),
                             ],
                             startPoint: .top,
                             endPoint: .bottom
@@ -191,8 +183,8 @@ struct LFAEquipmentSection: View {
                         lineWidth: 1
                     )
             )
-            // Outer cyan glow — subtle breathing depth.
-            .shadow(color: accent.opacity(pulse ? 0.35 : 0.15), radius: 8)
+            // Outer cyan glow — statik derinlik (sabit).
+            .shadow(color: accent.opacity(0.2), radius: 8)
         }
         .buttonStyle(ScaleButtonStyle())
         .disabled(isDisabled)

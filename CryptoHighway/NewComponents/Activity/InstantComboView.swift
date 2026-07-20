@@ -81,11 +81,11 @@ struct InstantComboView: View {
             Spacer()
         }
         .padding(.vertical, normalizeHeight(24))
-        .padding(.horizontal, normalizeHeight(16))
+        .padding(.horizontal, normalizeWidth(16))
         .overlay(alignment: .trailing) {
             LFAButton()
                 .padding(.top, normalizeHeight(80))
-                .padding(.trailing, normalizeHeight(20))
+                .padding(.trailing, normalizeWidth(20))
         }
         .overlay(alignment: .topTrailing) {
             identityEyebrow

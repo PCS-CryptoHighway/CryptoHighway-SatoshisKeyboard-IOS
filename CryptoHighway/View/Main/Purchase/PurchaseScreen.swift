@@ -1319,13 +1319,16 @@ private struct DropRateRow: View {
 // MARK: - Helpers
 
 private struct SectionLabel: View {
+    /// SF Symbol adı — paywall'ın geri kalanı SF Symbol dilinde; ham
+    /// 🎁/📅 emojileri (tint almayan, sürümler arası değişen) kaldırıldı.
     let icon: String
     let text: String
 
     var body: some View {
         HStack(spacing: 4) {
-            Text(icon)
-                .font(.system(size: normalize(12)))
+            Image(systemName: icon)
+                .font(.system(size: normalize(11)))
+                .foregroundStyle(.white.opacity(0.5))
             Text(text)
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.white.opacity(0.5))

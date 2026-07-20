@@ -86,7 +86,15 @@ struct LFABadgeSection: View {
         .padding(normalizeWidth(14))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
-                .fill(.colorBlack.opacity(0.2))
+                .fill(Color.deepNavy.opacity(0.5))
+                // Her zaman açık base hairline — 1-2/3 durumunda kart artık
+                // çerçevesiz koyu leke değil; komşu kaplarla (Equipment
+                // slotları, InstantCombo rim) aynı RDL kart reçetesi.
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)
+                )
+                // Set-complete altın glow AYRI üst katman (mekanik korunur).
                 .overlay(
                     badge.setComplete
                         ? RoundedRectangle(cornerRadius: normalize(14))
@@ -148,8 +156,11 @@ struct LFABadgeSection: View {
     private func activeBadgeView(_ active: BadgeStatus.ActiveBadge) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(8)) {
-                Text("🏅")
-                    .font(.system(size: normalize(20)))
+                // Kazanılmış unvan madalyası — ham 🏅 emoji yerine token'lı
+                // SF Symbol (brandGold kanonu; kart zaten altın glow'da).
+                Image(systemName: "rosette")
+                    .font(.system(size: normalize(18), weight: .semibold))
+                    .foregroundStyle(Color.brandGold)
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(active.displayName)

@@ -107,6 +107,9 @@ struct DailyReturnSceneHost: View {
 /// 120Hz: repeatForever sıfır; kutlama tek geçişli (~0.8s) koreografi.
 struct DailyReturnSceneView: View {
     @ObservedObject private var vm = DailyReturnViewModel.shared
+    /// Burst yalnız 1.4s canlı — sahne açık kaldıkça (claimedAt non-nil)
+    /// TimelineView'ın boş 60Hz tick'lerini akıtmasın diye süre dolunca unmount.
+    @State private var showBurst = false
 
     var body: some View {
         ZStack(alignment: .top) {
@@ -150,10 +153,17 @@ struct DailyReturnSceneView: View {
             }
 
             // Claim anı altın patlaması — stateless, one-shot, milestone'la
-            // yükselir (gün 28 = nirvana yağmuru). Süre dolunca sıfır maliyet.
-            if let claimedAt = vm.claimedAt, let day = vm.justClaimedDay {
+            // yükselir (gün 28 = nirvana yağmuru). 1.4s sonra unmount → boş
+            // TimelineView tick'i zamanında sökülür (idle 60Hz sızıntısı biter).
+            if let claimedAt = vm.claimedAt, let day = vm.justClaimedDay, showBurst {
                 DailyReturnGoldBurst(startedAt: claimedAt, intensity: burstIntensity(day))
             }
+        }
+        .task(id: vm.claimedAt) {
+            guard vm.claimedAt != nil else { showBurst = false; return }
+            showBurst = true
+            try? await Task.sleep(nanoseconds: 1_400_000_000)
+            showBurst = false
         }
     }
 
