@@ -187,6 +187,8 @@ struct UpdatePasswordView: View {
             isLoading = false
             switch result {
             case .success:
+                // Güvenlik kilometre taşı sessiz kalmasın (imza).
+                SFXManager.shared.playEnhanced(.win, haptic: .successPop)
                 showSuccessAlert = true
             case .failure(let error):
                 apiErrorMessage = error.localizedDescription

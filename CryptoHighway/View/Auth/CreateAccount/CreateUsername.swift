@@ -68,6 +68,8 @@ struct CreateUsername: View {
                     }
                     .padding(.top, normalizeHeight(16))
                     .frame(maxWidth: .infinity, alignment: .leading)
+                    // Onay statik belirmesin — minik pop (value-based animation).
+                    .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 } else if authVM.isCheckUsernameError != nil {
                     Label {
                         Text("Username already taken")

@@ -50,12 +50,19 @@ struct StartView: View {
                 .clipShape(Circle())
                 .padding(.top, normalizeHeight(140))
                
-                Text(welcomeText)
-                    .font(.inter(normalize(24), weight: .regular))
-                    .foregroundStyle(.colorTextDark)
+                // Mono eyebrow hiyerarşisi — RDL karşılama dili (düz Inter yerine).
+                Text("WELCOME TO CRYPTOHIGHWAY")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .tracking(2.5)
                     .padding(.top, normalizeHeight(20))
+
+                Text(welcomeText)
+                    .font(.inter(normalize(26), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalizeHeight(6))
                     .multilineTextAlignment(.center)
-                
+
                 Text("start_description")
                     .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.8))
@@ -241,14 +248,18 @@ struct StartView: View {
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                         notificationsDevicesVM.registerCurrentDevice()
-                        SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
+                        // Hesabın DOĞUŞU rutin login değil — ağır imza
+                        // (şiddet-ölçekli altın standart: büyük olay = tam şölen).
+                        SFXManager.shared.play(.success, haptic: .heavy)
                         AnalyticsManager.shared.track("signup")
                         router.onSignedIn()
                     }
                 } else {
                     // Kullanıcı izin vermedi → sadece flow'u tamamla
                     DispatchQueue.main.async {
-                        SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
+                        // Hesabın DOĞUŞU rutin login değil — ağır imza
+                        // (şiddet-ölçekli altın standart: büyük olay = tam şölen).
+                        SFXManager.shared.play(.success, haptic: .heavy)
                         AnalyticsManager.shared.track("signup")
                         router.onSignedIn()
                     }

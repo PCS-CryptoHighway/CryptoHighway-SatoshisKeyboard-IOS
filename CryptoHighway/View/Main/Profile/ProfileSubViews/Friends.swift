@@ -158,6 +158,8 @@ struct Friends: View {
                                     FriendsRequestDetailItem(
                                         username: request.username,
                                         acceptAction: {
+                                            // Bağ anı sessiz kalmasın — bağlantı imzası.
+                                            SFXManager.shared.playEnhanced(.win, haptic: .successPop)
                                             friendsVM.acceptRequest(
                                                 id: request.id
                                             )

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct ResetPasswordSuccess: View {
     @EnvironmentObject var router: AuthFlowRouter
+    @State private var appeared = false
     var body: some View {
         ZStack(alignment: .top) {
             Color.colorTabBar.ignoresSafeArea()
@@ -16,25 +17,30 @@ struct ResetPasswordSuccess: View {
                 Arrow_Header(title: "") {
                     router.pop()
                 }
-                
+
                 Text("Your Password Has Been\nSuccessfully Changed")
                     .font(.inter(normalize(28), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
-                
+
                 Text("Your password has been changed successfully")
                     .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(16))
-                
+
                 Image("reset-success")
                     .resizable()
                     .scaledToFit()
-                    .scaleEffect(1.5)
+                    .scaleEffect(appeared ? 1.5 : 1.35)
                     .padding(.top, normalizeHeight(108))
-                
+
                 Spacer()
+            }
+            .onAppear {
+                // Başarı ekranı ölü açılmasın — tek-atış imza + hafif pop.
+                SFXManager.shared.play(.success, haptic: .light)
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) { appeared = true }
             }
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(title: "Sign In Again", bgColor: .brandTunes500, textColor: .brandTunes950) {

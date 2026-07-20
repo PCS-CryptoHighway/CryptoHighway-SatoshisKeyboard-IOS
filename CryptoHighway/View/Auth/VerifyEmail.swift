@@ -140,6 +140,8 @@ struct VerifyEmail: View {
         .onChange(of: vm.verificationSucceeded) { _, ok in
             if ok {
                 otpStatus = .success
+                // Doğrulama başarısı sessiz kalmasın (imza).
+                SFXManager.shared.play(.success, haptic: .successPop)
                 SessionManager.shared.markEmailAsVerified(email: router.createEmail)
             }
         }

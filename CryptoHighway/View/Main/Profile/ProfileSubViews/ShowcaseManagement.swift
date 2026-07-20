@@ -79,10 +79,20 @@ struct ShowcaseManagement: View {
                     // Save button
                     Button {
                         showcaseVM.saveShowcase {
+                            // Kimlik-kürasyon anı — dünyaya hangi yüzünü
+                            // göstereceğini seçtin; sessiz toast değil, imza.
+                            SFXManager.shared.playEnhanced(.win, haptic: .successPop)
+                            let accentHex: String
+                            switch IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                            case .bushido: accentHex = "D9A441"
+                            case .tempest: accentHex = "35E0FF"
+                            case .tetsu:   accentHex = "E0562B"
+                            case nil:      accentHex = "2DD4A8"
+                            }
                             NotificationCenter.default.post(
                                 name: .showInAppToast,
                                 object: nil,
-                                userInfo: ["title": "Showcase Updated", "message": "Your showcase has been saved.", "icon": "checkmark.circle.fill", "color": "2DD4A8"]
+                                userInfo: ["title": "Showcase Set", "message": "This is the face you show.", "icon": "checkmark.circle.fill", "color": accentHex]
                             )
                         }
                     } label: {
