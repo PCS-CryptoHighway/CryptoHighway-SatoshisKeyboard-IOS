@@ -161,49 +161,6 @@ struct PurchaseScreen: View {
         }
     }
 
-    // MARK: - Header
-
-    private var purchaseHeader: some View {
-        HStack {
-            Button {
-                hapticFeedback()
-                router.pop()
-            } label: {
-                HStack(spacing: 4) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: normalize(16), weight: .semibold))
-                    Text("Subscriptions")
-                        .font(.inter(normalize(18), weight: .bold))
-                }
-                .foregroundStyle(.white)
-            }
-
-            Spacer()
-
-            HStack(spacing: normalizeWidth(12)) {
-                Button {
-                    hapticFeedback()
-                    router.pushSettings()
-                } label: {
-                    Image(systemName: "gearshape")
-                        .font(.system(size: normalize(18)))
-                        .foregroundStyle(.white.opacity(0.6))
-                }
-
-                Button {
-                    hapticFeedback()
-                    showStoreGuide = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .font(.system(size: normalize(18)))
-                        .foregroundStyle(.brand)
-                }
-            }
-        }
-        .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(12))
-    }
-
     // MARK: - Tab Bar
 
     private var purchaseTabBar: some View {
@@ -1240,10 +1197,6 @@ private struct PacksContent: View {
         itemCode.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
     }
 
-    private func founderCountdownText(_ remaining: TimeInterval) -> String {
-        let total = max(0, Int(remaining))
-        return String(format: "%02d:%02d:%02d", total / 3600, (total % 3600) / 60, total % 60)
-    }
 }
 
 private struct PackItem: View {

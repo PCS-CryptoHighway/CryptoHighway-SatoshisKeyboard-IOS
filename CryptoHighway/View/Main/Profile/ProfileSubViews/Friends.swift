@@ -71,7 +71,7 @@ struct Friends: View {
                             .padding(.top, normalizeHeight(8))
 
                         Text(
-                            "Add players you meet to unlock matchmaking\n bonuses and team up faster."
+                            "Add the players you meet so you can\n find each other faster."
                         )
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)

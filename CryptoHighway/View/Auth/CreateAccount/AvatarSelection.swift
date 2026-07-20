@@ -87,7 +87,7 @@ struct AvatarSelection: View {
                 HStack(spacing: normalizeWidth(12)) {
                     RoundedSegmentedPicker(
                         selection: $avatarTypeSelection,
-                        items: ["Robotik", "İnsan", "Hayvan"]
+                        items: ["Robotic", "Human", "Animal"]
                     )
                 }
                 .padding(.top, normalizeHeight(40))
@@ -137,7 +137,7 @@ struct AvatarSelection: View {
                         .disabled(authVM.isLoading)
 
                         Text(
-                            "Avatarınızı istediğiniz zaman değiştirebilirsiniz."
+                            "You can change your avatar anytime."
                         )
                         .font(.inter(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
