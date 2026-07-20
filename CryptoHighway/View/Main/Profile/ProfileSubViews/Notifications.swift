@@ -62,7 +62,8 @@ struct Notifications: View {
                         || !userVM.notificationsItems.isEmpty
                     {
                         Button {
-                            hapticFeedback()
+                            // 'inbox zero' tamamlama mührü (feeling).
+                            SFXManager.shared.playEnhanced(.success, haptic: .successPop)
                             userVM.readAllNotifications()
                         } label: {
                             Text("Read All")

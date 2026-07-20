@@ -72,7 +72,7 @@ struct SignalLeaderboardSheet: View {
         HStack(spacing: 0) {
             ForEach(LeaderboardTab.allCases, id: \.self) { tab in
                 Button {
-                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.tab, haptic: .selectionChange)
                     withAnimation(.easeInOut(duration: 0.2)) {
                         selectedTab = tab
                     }

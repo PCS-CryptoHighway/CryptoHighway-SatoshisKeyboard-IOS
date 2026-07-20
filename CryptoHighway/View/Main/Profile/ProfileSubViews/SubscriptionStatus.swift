@@ -248,6 +248,7 @@ struct SubscriptionStatus: View {
 
             VStack(spacing: normalizeHeight(8)) {
                 Button {
+                    SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     router.pushPurchase(tab: .subscriptions)
                 } label: {
                     Text("View Subscriptions")

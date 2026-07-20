@@ -129,6 +129,7 @@ struct AvatarSelection: View {
                             bgColor: .brand,
                             textColor: .brandTunes950
                         ) {
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             router.selectedAvatarUrl = selectedAvatarUrl
                             router.pushStart()
                         }

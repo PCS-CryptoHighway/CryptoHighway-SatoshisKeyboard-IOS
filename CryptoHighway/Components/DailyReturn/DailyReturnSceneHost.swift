@@ -333,6 +333,7 @@ struct DailyReturnSceneView: View {
             }
 
             Button {
+                SFXManager.shared.playEnhanced(.step, haptic: .light)
                 vm.dismissScene()
             } label: {
                 Text("CONTINUE")

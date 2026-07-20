@@ -68,10 +68,14 @@ struct Onboarding: View {
                     gradientColors: [.brandCyan, .brandBlue]
                 ) {
                     if currentPage < totalPages - 1 {
+                        // Vizyon sayfası ilerletme — yumuşak adım (feeling).
+                        SFXManager.shared.playEnhanced(.step, haptic: .light)
                         withAnimation(.easeInOut(duration: 0.25)) {
                             currentPage += 1
                         }
                     } else {
+                        // Oyuna ilk giriş eşiği — enerji sting'i + başarı (winner feeling).
+                        SFXManager.shared.playEnhanced(.login, haptic: .successPop)
                         onFinished()
                     }
                 }

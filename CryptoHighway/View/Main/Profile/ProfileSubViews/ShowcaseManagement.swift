@@ -196,6 +196,8 @@ struct ShowcaseManagement: View {
                 let isFull = showcaseVM.selectedItemIds.count >= 3
 
                 Button {
+                    // Vitrin kürasyonu — seçim fısıltısı (feeling).
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                     showcaseVM.toggleItem(item.id)
                 } label: {
                     HStack(spacing: normalizeWidth(12)) {

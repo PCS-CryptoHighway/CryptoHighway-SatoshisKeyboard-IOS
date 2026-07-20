@@ -125,6 +125,10 @@ extension Settings {
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
+                        // Canlı teyit — SFX açılınca kendini duyurur (feeling).
+                        .onChange(of: sfxEnabled) { _, on in
+                            if on { SFXManager.shared.playEnhanced(.success, haptic: .light) }
+                        }
                     }
                     SettingsDivider()
                     HStack {
@@ -138,6 +142,10 @@ extension Settings {
                                 .foregroundStyle(.colorTextDark)
                         }
                         .tint(.brand)
+                        // Parmakta canlı teyit — haptik açılınca hissedilir.
+                        .onChange(of: hapticEnabled) { _, on in
+                            if on { SFXManager.shared.haptic(.successPop) }
+                        }
                     }
                     SettingsDivider()
                     HStack {
@@ -194,6 +202,7 @@ extension Settings {
 
                     Button {
                         UIPasteboard.general.string = "support@cryptohighway.app"
+                        SFXManager.shared.playEnhanced(.select, haptic: .light)
                         emailCopied = true
                         Task {
                             try? await Task.sleep(for: .seconds(2))

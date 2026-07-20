@@ -92,6 +92,8 @@ struct DoctrineInvestitureHost: View {
         guard isPresented else { return }
         dismissWorkItem?.cancel()
         dismissWorkItem = nil
+        // Kapanış tutarlılığı — IdentityRevealHost dismiss deseniyle aynı.
+        SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
         withAnimation(.easeOut(duration: 0.28)) {
             isPresented = false
             floodIn = false

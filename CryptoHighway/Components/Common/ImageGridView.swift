@@ -34,6 +34,7 @@ private struct AvatarGridCell: View {
 
     var body: some View {
         Button {
+            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
             selectedAvatarUrl = avatar.url
         } label: {
             ZStack {

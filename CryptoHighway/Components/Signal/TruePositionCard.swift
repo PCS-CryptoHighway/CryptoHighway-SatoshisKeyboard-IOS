@@ -34,7 +34,7 @@ struct TruePositionCard: View {
                 
                 Button {
                     if !isExecuteBlocked {
-                        hapticFeedback()
+                        SFXManager.shared.playEnhanced(.action, haptic: .medium)
                         applySignal()
                     }
                 } label: {

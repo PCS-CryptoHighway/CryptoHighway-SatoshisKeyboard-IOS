@@ -75,7 +75,7 @@ struct ChooseLanguageItem: View {
                     Spacer()
 
                     Button {
-                        hapticFeedback()
+                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
                         action()
                     } label: {
                         if isSelected {

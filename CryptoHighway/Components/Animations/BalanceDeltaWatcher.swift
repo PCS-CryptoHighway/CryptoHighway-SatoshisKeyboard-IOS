@@ -70,6 +70,9 @@ struct BalanceDeltaWatcher: View {
         guard delta >= goldMinDelta else { return }
         let prettyDelta = formatToShortNumber("\(delta)")
         DispatchQueue.main.async {
+            // GOLD kazanım feeling'i — yalnız GOLD yolu (P1X yolu sessiz:
+            // LFA refresh'lerinde saniyede-çok geçer, spam olur).
+            SFXManager.shared.playEnhanced(.success, haptic: .successPop)
             NotificationCenter.default.post(
                 name: .showInAppToast,
                 object: nil,

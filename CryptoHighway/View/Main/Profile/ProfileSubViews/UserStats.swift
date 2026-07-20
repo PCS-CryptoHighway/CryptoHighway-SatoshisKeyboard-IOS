@@ -78,6 +78,7 @@ struct UserStats: View {
                 ForEach(statsVM.availableTitles, id: \.self) { title in
                     let isSelected = statsVM.selectedTitle == title
                     Button {
+                        SFXManager.shared.playEnhanced(.tab, haptic: .selectionChange)
                         statsVM.fetchStatistics(title: title)
                     } label: {
                         Text(statsVM.displayName(for: title))

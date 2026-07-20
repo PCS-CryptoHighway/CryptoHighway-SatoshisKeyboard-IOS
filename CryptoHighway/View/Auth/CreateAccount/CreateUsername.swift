@@ -108,6 +108,7 @@ struct CreateUsername: View {
 
                         authVM.checkUsername(username: username) {
                             if authVM.isUsernameAvailable == true {
+                                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                                 router.createUsername = username
                                 if router.isOAuthFlow {
                                     router.pushAvatarSelection()

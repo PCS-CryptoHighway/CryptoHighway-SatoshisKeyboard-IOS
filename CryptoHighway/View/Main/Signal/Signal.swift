@@ -47,6 +47,8 @@ struct Signal: View {
                     onExecute: {
                         signalVM.executeSignal {
                             applySignalSheet = false
+                            // Streak Execute başarısı — coin yağmuru (winner feeling).
+                            SFXManager.shared.playEnhanced(.win, haptic: .successPop)
                             DispatchQueue.main.async {
                                 userVM.getUserWallet(forceRefresh: true)
                                 signalVM.fetchSignalPositions(forceRefresh: true)
@@ -127,7 +129,10 @@ extension Signal {
                 HStack(alignment: .center, spacing: normalizeWidth(8)) {
                     SignalStreakBar(progress: progress)
 
-                    Button { showLeaderboard = true } label: {
+                    Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .light)
+                        showLeaderboard = true
+                    } label: {
                         Image(systemName: "trophy.fill")
                             .font(.system(size: normalize(18), weight: .semibold))
                             .foregroundStyle(Color.brandGold)

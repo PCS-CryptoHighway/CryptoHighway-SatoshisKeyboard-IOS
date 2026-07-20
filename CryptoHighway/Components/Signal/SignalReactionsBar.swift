@@ -43,7 +43,7 @@ private struct ReactionButton: View {
 
     var body: some View {
         Button {
-            hapticFeedback()
+            SFXManager.shared.playEnhanced(.select, haptic: .light)
             withAnimation(.spring(response: 0.3, dampingFraction: 0.5)) {
                 isBouncing = true
             }

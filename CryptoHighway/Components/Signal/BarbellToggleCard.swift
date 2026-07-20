@@ -99,6 +99,8 @@ struct BarbellToggleCard: View {
         userVM.updateStrategyMode("BARBELL") {
             isBarbellOn = true
             isUpdating = false
+            // Strateji devreye girdi — mekanik switch onayı (feeling).
+            SFXManager.shared.playEnhanced(.action, haptic: .medium)
             // Refresh + notification + feedback all handled centrally in updateStrategyMode
         } onFailure: {
             isBarbellOn = false
@@ -111,6 +113,7 @@ struct BarbellToggleCard: View {
         userVM.updateStrategyMode("MISSION_FOLLOW") {
             isBarbellOn = false
             isUpdating = false
+            SFXManager.shared.playEnhanced(.action, haptic: .medium)
             // Refresh + notification + feedback all handled centrally in updateStrategyMode
         } onFailure: {
             isBarbellOn = true

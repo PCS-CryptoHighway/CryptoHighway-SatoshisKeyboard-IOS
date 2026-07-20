@@ -65,7 +65,10 @@ struct CreateAccount: View {
                         }
                         SignInWithCircleButton(iconName: "apple-light") {
                             authVM.handleAppleSignIn(
-                                onSuccess: { router.onSignedIn() },
+                                onSuccess: {
+                                    SFXManager.shared.playEnhanced(.login, haptic: .successPop)
+                                    router.onSignedIn()
+                                },
                                 onNewUser: { email, name in
                                     router.createEmail = email
                                     router.createName = name

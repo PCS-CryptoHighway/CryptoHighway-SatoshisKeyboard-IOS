@@ -231,7 +231,7 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))
                 .onTapGesture {
-                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.tab, haptic: .light)
                     router.pushDailyChallenge()
                 }
 

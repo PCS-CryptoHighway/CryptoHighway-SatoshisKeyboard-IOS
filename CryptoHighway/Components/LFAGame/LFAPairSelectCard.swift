@@ -227,7 +227,7 @@ struct LFAModeSelectSheet: View {
             VStack(spacing: normalizeHeight(8)) {
                 ForEach(LFAMode.allCases) { mode in
                     Button {
-                        hapticFeedback()
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                         currentMode = mode
                         onSelect(mode)
                         dismiss()

@@ -149,6 +149,7 @@ struct Inventory: View {
             HStack(spacing: normalizeWidth(8)) {
                 ForEach(TierFilter.allCases) { filter in
                     Button {
+                        SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                         withAnimation(.easeOut(duration: 0.18)) {
                             selectedFilter = filter
                         }

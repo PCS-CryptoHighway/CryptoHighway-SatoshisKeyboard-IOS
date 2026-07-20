@@ -169,6 +169,8 @@ struct AccountInfo: View {
                 selectedAvatarUrl: $selectedAvatarUrl,
                 action: {
                     authVM.updateAuthUser(avatarUrl: selectedAvatarUrl) {
+                        // Kimlik commit'i sessiz kalmasın — onay imzası (feeling).
+                        SFXManager.shared.playEnhanced(.success, haptic: .successPop)
                         showUpdateAvatar = false
                         authVM.getAuthUser(forceRefresh: true)
                     }

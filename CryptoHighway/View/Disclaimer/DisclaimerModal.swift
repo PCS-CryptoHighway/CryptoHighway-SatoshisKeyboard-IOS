@@ -43,6 +43,8 @@ struct DisclaimerModal: View {
         }
         .onAppear {
             withAnimation { contentVisible = true }
+            // İlk-açılış anı — hafif giriş sting'i (haptik ayrı, çift-tetik değil).
+            SFXManager.shared.playEnhanced(.login)
             SFXManager.shared.haptic(.light)
         }
     }

@@ -339,6 +339,8 @@ extension NotificationsSettingsView {
             if isSystemPermissionAuthorized {
                 // İzin var -> Açmasına izin ver
                 self.isBackendPushEnabled = true
+                // Opt-in başarı chime'ı (yalnız izin VAR + ON geçişinde).
+                SFXManager.shared.playEnhanced(.success, haptic: .successPop)
             } else {
                 // İzin yok -> Açamazsın, Ayarlara gitmelisin
                 self.isBackendPushEnabled = false  // Geri kapat

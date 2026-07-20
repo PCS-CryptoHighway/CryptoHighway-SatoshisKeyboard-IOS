@@ -409,6 +409,9 @@ struct DailyChallengeView: View {
 
     private var playButton: some View {
         Button {
+            // Sahne-açma enerji sting'i (feeling) — LFAPlayView'in KENDİ
+            // tap sesleri değişmez; bu yalnız navigasyon girişi.
+            SFXManager.shared.playEnhanced(.login, haptic: .light)
             // Plan §44 — BottomTab.lfa tab bar'dan kaldırıldı (showLfaTab=false).
             // Eski `selectedBottomTab = .lfa` defunct'tu. LFAPlayView push
             // destination olarak kayıtlı; `router.pushLFA()` ile gameplay
@@ -492,7 +495,8 @@ struct DailyChallengeView: View {
     private var takePositionButton: some View {
         Button {
             guard let offer = vm.challenge?.marketOffer else { return }
-            hapticFeedback()
+            // 'Pozisyon armed' — neon lazer atışı (feeling).
+            SFXManager.shared.playEnhanced(.tradeOpen, haptic: .medium)
             // Router state arm et — Pro tab'a switch yapınca CryptoView
             // observe ediyor, LongShortSheet otomatik açılıyor.
             router.proSelectedCoin = offer.coin
