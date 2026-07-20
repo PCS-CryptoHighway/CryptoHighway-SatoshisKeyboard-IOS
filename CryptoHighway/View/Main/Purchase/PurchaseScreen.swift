@@ -48,9 +48,11 @@ struct PurchaseScreen: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @EnvironmentObject var iapManager: IAPManager
+    @ObservedObject private var vipVM = VIPViewModel.shared
     @Environment(\.dismiss) var dismiss
 
     @State var selectedTab: PurchaseTab
+    @State private var vipCardAppeared = false
     @State private var showStoreGuide = false
     // Apple 3.1.2 — paywall'dan Terms (EULA) + Privacy Policy erişilebilir olmalı.
     @State private var showTermsSheet = false
@@ -91,6 +93,21 @@ struct PurchaseScreen: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
+                .onAppear { vipVM.fetchIfStale() }
+
+                // FAZ-5 — VIP status card (yalnız VIP aktifken; tap → VIP Hub).
+                if vipVM.available, let s = vipVM.status {
+                    vipStatusCard(s)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(10))
+                        .scaleEffect(vipCardAppeared ? 1 : 0.96)
+                        .opacity(vipCardAppeared ? 1 : 0)
+                        .onAppear {
+                            withAnimation(.spring(response: 0.4, dampingFraction: 0.8)) {
+                                vipCardAppeared = true
+                            }
+                        }
+                }
 
                 // Tab Bar
                 purchaseTabBar
@@ -162,6 +179,80 @@ struct PurchaseScreen: View {
     }
 
     // MARK: - Tab Bar
+
+    /// FAZ-5 — kompakt VIP status card (paywall üstü). Tap → VIP Hub. Kozmetik/
+    /// statü — pay-to-win yok. Karanlıkken (available:false) hiç render edilmez.
+    private func vipStatusCard(_ s: VipStatusData) -> some View {
+        let accent: Color = (s.color.flatMap { $0.isEmpty ? nil : Color(hex: $0) }) ?? .brandPurple
+        let active = s.activePerksEnabled ?? false
+        return Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(ActionSound.select)
+            router.pushVipStatus()
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                ZStack {
+                    Circle()
+                        .fill(accent.opacity(0.16))
+                        .frame(width: normalize(44), height: normalize(44))
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: normalize(18), weight: .bold))
+                        .foregroundStyle(accent)
+                }
+
+                VStack(alignment: .leading, spacing: 3) {
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text(s.tierName ?? "Standard")
+                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .foregroundStyle(accent)
+                            .tracking(0.5)
+                        if active {
+                            Text("ACTIVE")
+                                .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color.brandGreen)
+                                .tracking(0.8)
+                                .padding(.vertical, 2)
+                                .padding(.horizontal, normalizeWidth(5))
+                                .brandChipBackground(accent: Color.brandGreen)
+                        }
+                    }
+                    if let next = s.nextTier {
+                        ProgressView(value: min(1.0, Double(s.pointsIntoTier ?? 0) / Double(max(1, s.pointsForNextTier ?? 1))))
+                            .progressViewStyle(SpacedLinearProgressStyle(
+                                height: normalizeHeight(4),
+                                filledColor: accent,
+                                backgroundColor: Color.colorSurfaceDark
+                            ))
+                            .frame(width: normalizeWidth(150))
+                        Text("\(formatToShortNumber("\(next.pointsNeeded)")) pts to \(next.name)")
+                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    } else {
+                        Text("\(formatToShortNumber("\(s.lifetimePoints ?? 0)")) lifetime pts · MAX")
+                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(12), weight: .bold))
+                    .foregroundStyle(accent.opacity(0.6))
+            }
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(accent.opacity(0.1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
 
     private var purchaseTabBar: some View {
         HStack(spacing: 0) {
