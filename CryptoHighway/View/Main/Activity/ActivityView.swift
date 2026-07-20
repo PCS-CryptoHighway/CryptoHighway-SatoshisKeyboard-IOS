@@ -242,7 +242,12 @@ private struct ActivityExtrasNavSection: View {
             )
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(12))
-            .padding(.bottom, normalizeHeight(28))
+
+            // Faz A — GAME MODULES girişi (self-gating: hiçbir modül
+            // available değilken SIFIR iz). LFA kalp — kart LFA'nın ALTINDA.
+            GameModulesCard()
+                .padding(.top, normalizeHeight(12))
+                .padding(.bottom, normalizeHeight(28))
         }
         .onAppear {
             positionsVM.refreshPositions(forceRefresh: true)

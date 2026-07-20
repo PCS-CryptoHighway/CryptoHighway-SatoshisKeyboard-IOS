@@ -1,0 +1,368 @@
+//
+//  DojoGateView.swift
+//  CryptoHighway
+//
+//  Faz A (DŌJŌ) — giriş kapısı: kata merdiveni (DI Challenge Rift
+//  damarı — numaralı, şeffaf, sürprizsiz), günlük ödül slotları ve
+//  SABİT ödül tablosu bout ÖNCESİ ekranda (FullPathCost şeffaflık
+//  kalıbı; şans yok, zamanlayıcı baskısı yok). Stance Chamber girişi
+//  vitrine açılır. Bout fullScreenCover'da yaşar.
+//
+
+import SwiftUI
+
+struct DojoGateView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @ObservedObject private var vm = FightArenaViewModel.shared
+    @AppStorage(FightStance.storageKey) private var stanceRaw: String = FightStance.ronin.rawValue
+
+    private var stance: FightStance {
+        FightStance(rawValue: stanceRaw) ?? .ronin
+    }
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            // Duruş aksanı zeminde %4 — Activity IdentityAmbientTint dili.
+            RadialGradient(
+                colors: [stance.accent.opacity(0.05), .clear],
+                center: .top,
+                startRadius: 0,
+                endRadius: normalizeHeight(380)
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
+            VStack(spacing: 0) {
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: normalizeHeight(16)) {
+                        stanceStrip
+                        dailySlotsCard
+                        kataLadder
+                        rewardTableCard
+                        Spacer().frame(height: normalizeHeight(40))
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(14))
+                }
+            }
+        }
+        .navigationTitle("Dōjō")
+        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Dōjō")
+        .onAppear {
+            vm.fetchIfStale()
+        }
+        .fullScreenCover(item: $vm.activeBout) { bout in
+            FightBoutView(bout: bout)
+        }
+    }
+
+    // MARK: - Duruş şeridi (Stance Chamber girişi)
+
+    private var stanceStrip: some View {
+        Button {
+            hapticFeedback()
+            router.pushStanceChamber()
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                FighterGlyph(accent: stance.accent, breathing: false)
+                    .frame(width: normalize(30), height: normalize(44))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: normalizeWidth(6)) {
+                        Text(stance.title)
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .foregroundStyle(stance.accent)
+                            .tracking(2)
+                        if stance.isMaster(items: userVM.userItems), let line = stance.identityLine {
+                            BrandChip(line.title, accent: Color.brandGold)
+                        }
+                    }
+                    Text(stance.styleSignature)
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .tracking(1)
+                }
+
+                Spacer()
+
+                HStack(spacing: 4) {
+                    Text("STANCE CHAMBER")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(1)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(8), weight: .black))
+                }
+                .foregroundStyle(.colorTextMutedDark2)
+            }
+            .padding(normalize(14))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .fill(Color.deepNavy.opacity(0.55))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .strokeBorder(stance.accent.opacity(0.25), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+
+    // MARK: - Günlük slotlar (baskısız dil: cap sonrası "antrenman akar")
+
+    @ViewBuilder
+    private var dailySlotsCard: some View {
+        if let daily = vm.home?.daily {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                HStack {
+                    Text("TODAY'S REWARD SLOTS")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .tracking(1.6)
+                    Spacer()
+                    Text(slotStateLine(daily))
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(daily.nextRewardPercent > 0 ? Color.brandGold : .colorTextDark.opacity(0.4))
+                }
+
+                HStack(spacing: normalizeWidth(5)) {
+                    ForEach(0..<(daily.fullSlots + daily.halfSlots), id: \.self) { i in
+                        let used = i < daily.fullSlotsUsed
+                        let isFull = i < daily.fullSlots
+                        RoundedRectangle(cornerRadius: 2)
+                            .fill(
+                                used
+                                    ? (isFull ? Color.brandGold.opacity(0.85) : Color.brandGold.opacity(0.5))
+                                    : Color.colorTextDark.opacity(isFull ? 0.14 : 0.08)
+                            )
+                            .frame(height: normalizeHeight(isFull ? 8 : 6))
+                    }
+                }
+
+                if daily.nextRewardPercent == 0 {
+                    Text("Slots settled for today. Training continues — progress and best scores still count.")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
+            }
+            .padding(normalize(14))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.4))
+            )
+        }
+    }
+
+    private func slotStateLine(_ daily: FightArenaDailyDTO) -> String {
+        if daily.nextRewardPercent == 100 { return "NEXT BOUT · FULL REWARD" }
+        if daily.nextRewardPercent == 50 { return "NEXT BOUT · 50% REWARD" }
+        return "TRAINING MODE"
+    }
+
+    // MARK: - Kata merdiveni
+
+    @ViewBuilder
+    private var kataLadder: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            Text("KATA LADDER")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .tracking(1.6)
+                .padding(.horizontal, normalizeWidth(2))
+
+            if let katas = vm.home?.katas {
+                VStack(spacing: normalizeHeight(8)) {
+                    ForEach(katas) { kata in
+                        kataRow(kata)
+                    }
+                }
+            } else {
+                // Home henüz yüklenmediyse sessiz iskelet (tek satır).
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.3))
+                    .frame(height: normalizeHeight(64))
+            }
+        }
+    }
+
+    private func kataRow(_ kata: FightArenaHomeKataDTO) -> some View {
+        Button {
+            guard !kata.locked, vm.startingKataId == nil else { return }
+            hapticFeedback()
+            vm.startBout(kataId: kata.id)
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                // Numara plakası — DI merdiven dili.
+                ZStack {
+                    RoundedRectangle(cornerRadius: normalize(9))
+                        .fill(kata.locked ? Color.colorTextDark.opacity(0.05) : stance.accent.opacity(0.1))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(9))
+                                .strokeBorder(
+                                    kata.locked ? Color.colorTextDark.opacity(0.1) : stance.accent.opacity(0.35),
+                                    lineWidth: 1
+                                )
+                        )
+                    Text(String(format: "%02d", kata.index))
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.3) : stance.accent)
+                }
+                .frame(width: normalize(38), height: normalize(38))
+
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(kata.title)
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .foregroundStyle(kata.locked ? .colorTextDark.opacity(0.35) : .colorTextDark)
+                        .tracking(1.4)
+                    Text(kata.locked ? "Clear the previous kata to open this gate." : kata.line)
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .lineLimit(1)
+                }
+
+                Spacer(minLength: 0)
+
+                if kata.locked {
+                    Image(systemName: "lock.fill")
+                        .font(.system(size: normalize(11), weight: .bold))
+                        .foregroundStyle(.colorTextDark.opacity(0.25))
+                } else if vm.startingKataId == kata.id {
+                    ProgressView()
+                        .tint(stance.accent)
+                        .scaleEffect(0.8)
+                } else {
+                    VStack(alignment: .trailing, spacing: 2) {
+                        if let band = kata.bestBand {
+                            Text(band)
+                                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                .foregroundStyle(bandColor(band))
+                        } else {
+                            Text("—")
+                                .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
+                                .foregroundStyle(.colorTextDark.opacity(0.25))
+                        }
+                        Text("\(kata.eventCount) STRIKES · \(kata.durationMs / 1000)s")
+                            .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.35))
+                            .tracking(0.6)
+                    }
+                }
+            }
+            .padding(normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(kata.locked ? 0.25 : 0.5))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(
+                                kata.locked ? Color.clear : stance.accent.opacity(0.14),
+                                lineWidth: 1
+                            )
+                    )
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+        .disabled(kata.locked)
+    }
+
+    // MARK: - Ödül tablosu (önden yayınlı — FullPathCost şeffaflığı)
+
+    @ViewBuilder
+    private var rewardTableCard: some View {
+        if let table = vm.home?.rewardTable {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text("REWARD TABLE — FIXED, NO CHANCE")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .tracking(1.6)
+
+                HStack(spacing: normalizeWidth(8)) {
+                    ForEach(["S", "A", "B", "C"], id: \.self) { band in
+                        VStack(spacing: 3) {
+                            Text(band)
+                                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                                .foregroundStyle(bandColor(band))
+                            Text("\(table[band] ?? 0)g")
+                                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                                .foregroundStyle(Color.brandGold.opacity(0.8))
+                        }
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(8))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(10))
+                                .fill(Color.colorTextDark.opacity(0.04))
+                        )
+                    }
+                }
+
+                Text("Slots 1-3 pay full, 4-6 pay half, after that it's pure training. Defeats never burn a slot.")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+            .padding(normalize(14))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.4))
+            )
+        }
+    }
+}
+
+/// Band harf rengi — tek kaynak (gate + bout töreni kullanır).
+func bandColor(_ band: String) -> Color {
+    switch band {
+    case "S": return Color.brandGold
+    case "A": return Color.brandCyan
+    case "B": return Color(hex: "6FBF8F")
+    case "C": return Color(hex: "8FA3AD")
+    default: return Color(hex: "E0562B")
+    }
+}
+
+// MARK: - Dövüşçü glifi (duruş aksanlı minimal siluet — tek kaynak)
+
+/// Minimal RDL duelist: dikey kılıç-kapsül + omuz çizgisi. `breathing`
+/// açıkken TimelineView sahnesinde nefes sinüsü DIŞARIDAN scale ile
+/// verilir — glif kendisi tamamen statik (repeatForever YOK).
+struct FighterGlyph: View {
+    let accent: Color
+    var breathing: Bool = false
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = geo.size.height
+            ZStack {
+                // Gövde — kılıç kapsülü
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [accent.opacity(0.9), accent.opacity(0.45)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                    )
+                    .frame(width: w * 0.28, height: h * 0.78)
+
+                // Omuz çizgisi
+                Capsule()
+                    .fill(accent.opacity(0.6))
+                    .frame(width: w * 0.9, height: h * 0.07)
+                    .offset(y: -h * 0.22)
+
+                // Baş noktası
+                Circle()
+                    .fill(accent)
+                    .frame(width: w * 0.34, height: w * 0.34)
+                    .offset(y: -h * 0.42)
+            }
+            .frame(width: w, height: h)
+        }
+    }
+}

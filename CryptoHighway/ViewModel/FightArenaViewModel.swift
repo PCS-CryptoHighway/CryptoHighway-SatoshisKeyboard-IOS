@@ -1,0 +1,140 @@
+//
+//  FightArenaViewModel.swift
+//  CryptoHighway
+//
+//  Faz A (FightArena v2 "DŌJŌ") — durum yönetimi. Server tek karar
+//  mercii (FIGHTARENA_ENABLED); available:false iken Activity/hub'da
+//  SIFIR iz (self-gating, quest/daily-return deseni).
+//
+//  Bout yaşam döngüsü: startBout → activeBout (fullScreenCover) →
+//  submitTape → finishResult (tören) → clearBout. Skor sunucu
+//  re-sim'inden gelir — istemci yalnız tape yollar.
+//
+
+import Combine
+import Foundation
+
+@MainActor
+final class FightArenaViewModel: ObservableObject {
+    static let shared = FightArenaViewModel()
+
+    @Published private(set) var home: FightArenaHomeData?
+    /// Non-nil → DojoGate fullScreenCover'ı bout'u açar.
+    @Published var activeBout: FightArenaStartData?
+    @Published private(set) var startingKataId: String?
+    @Published private(set) var finishResult: FightArenaFinishData?
+    @Published private(set) var isSubmitting = false
+    @Published private(set) var submitError: Bool = false
+
+    private var lastFetch: Date?
+    private var cancellables = Set<AnyCancellable>()
+
+    private init() {}
+
+    /// Games Hub / Activity kartı görünürlüğü — tek kaynak.
+    var isAvailable: Bool { home?.available == true }
+
+    func fetchIfStale() {
+        if let lastFetch, Date().timeIntervalSince(lastFetch) < 60 { return }
+        fetch()
+    }
+
+    func fetch() {
+        lastFetch = Date()
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<FightArenaHomeResponse, Error> in
+                FightArenaService.shared.getHome(bearerToken: token)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { _ in
+                // Sessiz düş — arena kritik yol değil; yüzeyler görünmez kalır.
+            } receiveValue: { [weak self] response in
+                self?.home = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func startBout(kataId: String) {
+        guard startingKataId == nil else { return }
+        startingKataId = kataId
+        finishResult = nil
+        submitError = false
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<FightArenaStartResponse, Error> in
+                FightArenaService.shared.startRun(kataId: kataId, bearerToken: token)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] result in
+                if case .failure = result { self?.startingKataId = nil }
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                startingKataId = nil
+                AnalyticsManager.shared.track(
+                    "fightarena_bout_start",
+                    props: ["kata": response.data.kata.id]
+                )
+                activeBout = response.data
+            }
+            .store(in: &cancellables)
+    }
+
+    func submitTape(runId: String, tape: [TapeInputDTO]) {
+        guard !isSubmitting else { return }
+        isSubmitting = true
+        submitError = false
+        FirebaseAuthService.shared.getTokenAsync()
+            .mapError { $0 as Error }
+            .flatMap { token -> AnyPublisher<FightArenaFinishResponse, Error> in
+                FightArenaService.shared.finishRun(runId: runId, tape: tape, bearerToken: token)
+                    .mapError { $0 as Error }
+                    .eraseToAnyPublisher()
+            }
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] result in
+                guard let self else { return }
+                isSubmitting = false
+                if case .failure = result { submitError = true }
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                let data = response.data
+                finishResult = data
+                AnalyticsManager.shared.track(
+                    "fightarena_bout_finish",
+                    props: [
+                        "band": data.band,
+                        "score": "\(data.score)",
+                        "gold": "\(data.rewardGold)",
+                    ]
+                )
+                if data.rewardGold > 0 {
+                    // Cüzdan yansıması (Gold item olarak iner).
+                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                }
+                // Home tazele: slot sayacı + merdiven kilidi + best band.
+                fetch()
+            }
+            .store(in: &cancellables)
+    }
+
+    /// Bout kapanışı — cover dismiss'inde çağrılır (tören de kapanır).
+    func clearBout() {
+        activeBout = nil
+        finishResult = nil
+        isSubmitting = false
+        submitError = false
+    }
+
+    /// "ATTACK AGAIN" — bedava rematch: aynı kata için taze run açar.
+    func rematch() {
+        guard let kataId = activeBout?.kata.id else { return }
+        activeBout = nil
+        finishResult = nil
+        startBout(kataId: kataId)
+    }
+}

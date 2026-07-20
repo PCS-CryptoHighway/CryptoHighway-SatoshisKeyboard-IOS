@@ -1,0 +1,161 @@
+//
+//  GamesHubView.swift
+//  CryptoHighway
+//
+//  Faz A — GAME MODULES vitrini. Üç modül kartı: aktif olan canlı
+//  (DŌJŌ), olmayanlar "IN FORGING" sessiz placeholder — tarih vaadi
+//  YOK, sahte yakında-baskısı YOK (guardrail). RDL vitrin dili
+//  (IdentityLinesRail kalıbı: koyu kart + accent hairline + mono eyebrow).
+//
+
+import SwiftUI
+
+struct GamesHubView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
+    @ObservedObject private var arenaVM = FightArenaViewModel.shared
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            VStack(spacing: 0) {
+                HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
+
+                ScrollView(showsIndicators: false) {
+                    VStack(spacing: normalizeHeight(14)) {
+                        // Vitrin girişi — modüllerin tek cümlelik felsefesi.
+                        VStack(spacing: normalizeHeight(4)) {
+                            Text("GAME MODULES")
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .tracking(2.4)
+                            Text("Discipline has more than one training ground.")
+                                .font(.inter(normalize(12), weight: .medium))
+                                .foregroundStyle(.colorTextMutedDark2)
+                        }
+                        .padding(.top, normalizeHeight(18))
+                        .padding(.bottom, normalizeHeight(6))
+
+                        if arenaVM.isAvailable {
+                            dojoCard
+                        }
+
+                        forgingCard(
+                            title: "MERGEFALL",
+                            subtitle: "Discipline Run",
+                            icon: "square.stack.3d.down.forward"
+                        )
+                        forgingCard(
+                            title: "MINERIFT",
+                            subtitle: "Deep Vein Time-Trial",
+                            icon: "diamond"
+                        )
+
+                        Spacer().frame(height: normalizeHeight(40))
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                }
+            }
+        }
+        .navigationTitle("Game Modules")
+        .navigationBarTitleDisplayMode(.inline)
+        .pageTitle("Games")
+        .onAppear { arenaVM.fetchIfStale() }
+    }
+
+    // MARK: - DŌJŌ (canlı modül)
+
+    private var dojoCard: some View {
+        Button {
+            hapticFeedback()
+            router.pushFightArenaGate()
+        } label: {
+            VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+                HStack {
+                    Text("FIGHT ARENA")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan.opacity(0.7))
+                        .tracking(2)
+                    Spacer()
+                    BrandChip("LIVE", accent: Color.brandCyan)
+                }
+
+                Text("DŌJŌ")
+                    .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+                    .tracking(4)
+
+                Text("Five katas. Three verbs. The opponent is your own hesitation.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .fixedSize(horizontal: false, vertical: true)
+
+                HStack(spacing: normalizeWidth(8)) {
+                    if let daily = arenaVM.home?.daily {
+                        Text("TODAY \(min(daily.fullSlotsUsed, daily.fullSlots))/\(daily.fullSlots) FULL-REWARD BOUTS")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .tracking(0.8)
+                    }
+                    Spacer()
+                    HStack(spacing: 4) {
+                        Text("ENTER")
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .tracking(1.2)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: normalize(9), weight: .black))
+                    }
+                    .foregroundStyle(Color.brandCyan)
+                }
+            }
+            .padding(normalize(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(18))
+                    .fill(Color.deepNavy.opacity(0.6))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(18))
+                            .strokeBorder(Color.brandCyan.opacity(0.25), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(LFAPressStyle())
+    }
+
+    // MARK: - IN FORGING (sessiz placeholder — vaat yok, baskı yok)
+
+    private func forgingCard(title: String, subtitle: String, icon: String) -> some View {
+        HStack(spacing: normalizeWidth(12)) {
+            Image(systemName: icon)
+                .font(.system(size: normalize(16), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.25))
+                .frame(width: normalize(36), height: normalize(36))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .tracking(2)
+                Text(subtitle)
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.25))
+            }
+
+            Spacer()
+
+            Text("IN FORGING")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .tracking(1.2)
+        }
+        .padding(normalize(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(Color.deepNavy.opacity(0.3))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .strokeBorder(Color.colorTextDark.opacity(0.06), lineWidth: 1)
+                )
+        )
+    }
+}

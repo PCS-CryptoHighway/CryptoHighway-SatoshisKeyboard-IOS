@@ -128,6 +128,9 @@ final class MainFlowRouter: ObservableObject {
         case showcaseManagement
         case userStats
         case rewards
+        case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
+        case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
+        case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
     }
 
     // MARK: - Navigation Loading Overlay
@@ -363,6 +366,21 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.rewards)
     }
 
+    func pushGamesHub() {
+        triggerNavLoading()
+        activePath.append(.gamesHub)
+    }
+
+    func pushFightArenaGate() {
+        triggerNavLoading()
+        activePath.append(.fightArenaGate)
+    }
+
+    func pushStanceChamber() {
+        triggerNavLoading()
+        activePath.append(.stanceChamber)
+    }
+
     func pushCoinDetail(symbol: String, pairId: String? = nil, itemId: String? = nil) {
         triggerNavLoading()
         activePath.append(.coinDetail(symbol: symbol, pairId: pairId, itemId: itemId))
@@ -434,6 +452,9 @@ final class MainFlowRouter: ObservableObject {
             case .showcaseManagement: ShowcaseManagement()
             case .userStats: UserStats()
             case .rewards: RewardsView()
+            case .gamesHub: GamesHubView()
+            case .fightArenaGate: DojoGateView()
+            case .stanceChamber: StanceChamberView()
             }
         }
         .navigationBarBackButtonHidden()
