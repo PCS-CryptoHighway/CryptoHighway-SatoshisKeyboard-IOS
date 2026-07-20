@@ -11,22 +11,36 @@ struct UserCard: View {
     var imageName: String
     var name: String
     var username: String
+
+    // Ryu Etkisi — kullanıcının kendi kimlik kartı kuşandığı doktrini konuşur:
+    // unvan eyebrow'u (kazanılmışsa) + sol kenar doktrin barı. Unvan
+    // sahiplikten türer (satın alınmaz); kuşanma yoksa hiçbir iz yok.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
     var body: some View {
         HStack{
             Avatar(imageName: imageName, frame: normalizeWidth(40))
-            
-            VStack(alignment: .leading) {
+
+            VStack(alignment: .leading, spacing: 2) {
+                // Kuşanılan doktrinin unvanı (STILL HAND / STORMBORN / UNBROKEN).
+                if let worn {
+                    Text(worn.title)
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(worn.accent)
+                }
                 // FIX (audit MEDIUM): koşulsuz "check-badge" (verified rozeti) kaldırıldı —
                 // gerçek doğrulama sistemi yok; her kullanıcıya verified göstermek yanıltıcı.
                 Text(name)
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
-                
+
                 Text("@\(username.replacingOccurrences(of: "@", with: ""))")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }
-            
+
             Spacer()
             // FIX (audit MEDIUM): bağlanmamış '+' (PlusCircle) butonu kaldırıldı — boş action,
             // kullanıcının kendi Settings profil kartında işlevsizdi.
@@ -35,5 +49,14 @@ struct UserCard: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(.colorBlack.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
+        // Sol kenar doktrin barı — kuşanma varsa.
+        .overlay(alignment: .leading) {
+            if let worn {
+                RoundedRectangle(cornerRadius: 1)
+                    .fill(worn.accent)
+                    .frame(width: 2)
+                    .padding(.vertical, normalizeHeight(16))
+            }
+        }
     }
 }

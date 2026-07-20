@@ -188,8 +188,14 @@ final class DailyReturnViewModel: ObservableObject {
     // claim'de; milestone kademesi üstüne biner — 7/14 Paragon, 21 Ancient,
     // 28 PRIMAL (tam nirvana: çift vuruş + yükselen haptic). Hepsi one-shot,
     // ses sözleşmesine uygun (yalnız playEnhanced / kütüphane sesleri).
+    /// Ryu Etkisi — claim kutlaması kuşanılan doktrinin sesinde açılır;
+    /// milestone equip-katmanları (Paragon/Ancient/Primal) üstüne biner.
+    private var wornSting: ActionSound {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? .win
+    }
+
     private func playClaimCeremony(day: Int, milestone: Bool) {
-        SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+        SFXManager.shared.playEnhanced(wornSting, haptic: .successPop)
         guard milestone else { return }
         switch day {
         case 28:

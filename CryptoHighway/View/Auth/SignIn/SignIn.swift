@@ -61,7 +61,10 @@ struct SignIn: View {
 
             if SessionManager.shared.isEmailVerified(for: email) {
                 // Email doğrulanmış, ana uygulamaya geç
-                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
+                SFXManager.shared.playEnhanced(
+                    IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.login,
+                    haptic: .successPop
+                )
                 AnalyticsManager.shared.track("login", props: ["method": "password"])
                 router.onSignedIn()
             } else {
@@ -179,7 +182,10 @@ extension SignIn {
                     action: {
                         vm.handleGoogleSignIn(
                             onSuccess: {
-                                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
+                                SFXManager.shared.playEnhanced(
+                    IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.login,
+                    haptic: .successPop
+                )
                                 AnalyticsManager.shared.track("login", props: ["method": "oauth"])
                                 router.onSignedIn()
                             },
@@ -202,7 +208,10 @@ extension SignIn {
                     action: {
                         vm.handleAppleSignIn(
                             onSuccess: {
-                                SFXManager.shared.playEnhanced(ActionSound.login, haptic: .successPop)
+                                SFXManager.shared.playEnhanced(
+                    IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.login,
+                    haptic: .successPop
+                )
                                 AnalyticsManager.shared.track("login", props: ["method": "oauth"])
                                 router.onSignedIn()
                             },

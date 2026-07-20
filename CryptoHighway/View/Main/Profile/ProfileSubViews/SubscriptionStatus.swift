@@ -87,20 +87,40 @@ struct SubscriptionStatus: View {
                 // and no auto-renew. Replace expiry/auto-renew rows with a
                 // clear lifetime explanation so the user (and Apple
                 // reviewer) does not get confused by an empty Manage path.
-                HStack(alignment: .top, spacing: normalizeWidth(8)) {
-                    Image(systemName: "infinity")
-                        .font(.system(size: normalize(13), weight: .semibold))
-                        .foregroundStyle(.brand)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("Lifetime gift from launch")
-                            .font(.inter(normalize(14), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                        Text("Granted to early supporters. Does not renew or expire — no Apple subscription is active.")
-                            .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.55))
-                            .fixedSize(horizontal: false, vertical: true)
+                // Ryu Etkisi — erken-destekçi ömür-boyu hediyesi bir RELIC
+                // gibi konuşur. brandGold BURADA meşru: launch-only, sahiplikten
+                // türeyen kazanım (satın-alınabilir değil) — kanona uygun.
+                VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                    Text("FOUNDING SUPPORTER")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.brandGold)
+
+                    HStack(alignment: .top, spacing: normalizeWidth(8)) {
+                        Image(systemName: "infinity")
+                            .font(.system(size: normalize(13), weight: .semibold))
+                            .foregroundStyle(Color.brandGold)
+                            .shadow(color: Color.brandGold.opacity(0.4), radius: 4)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text("Lifetime gift from launch")
+                                .font(.inter(normalize(14), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            Text("Granted to early supporters. Does not renew or expire — no Apple subscription is active.")
+                                .font(.inter(normalize(12), weight: .regular))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
                     }
                 }
+                .padding(normalize(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .fill(Color.brandGold.opacity(0.06))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(14))
+                                .strokeBorder(Color.brandGold.opacity(0.2), lineWidth: 1)
+                        )
+                )
             } else {
                 // Paid IAP subscription — show expiry + auto-renew + Apple
                 // subscription management deep-link.

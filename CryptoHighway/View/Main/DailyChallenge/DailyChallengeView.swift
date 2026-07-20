@@ -20,6 +20,10 @@ struct DailyChallengeView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @StateObject private var vm = DailyChallengeViewModel()
 
+    // Ryu Etkisi — Daily Operation atmosferi kuşanılan doktrinde; yoksa amber.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var identityAccent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandAmber }
+
     @State private var countdownTick: String = ""
     private let countdownTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
 
@@ -36,7 +40,7 @@ struct DailyChallengeView: View {
                         StarfieldBackdrop(
                             starCount: 70,
                             height: normalizeHeight(220),
-                            accent: Color.brandAmber,
+                            accent: identityAccent,
                         )
 
                         VStack(spacing: normalizeHeight(20)) {
@@ -96,16 +100,16 @@ struct DailyChallengeView: View {
             // hairline ring + central glyph). Pixel-art space-age, sustained
             // animation 0. iPhone Air 120fps korumalı.
             ZStack {
-                // Single hairline ring — pixel-art sharp 1px amber stroke
+                // Single hairline ring — pixel-art sharp 1px doktrin stroke
                 Circle()
-                    .stroke(Color.brandAmber.opacity(0.45), lineWidth: 1)
+                    .stroke(identityAccent.opacity(0.45), lineWidth: 1)
                     .frame(width: normalize(110), height: normalize(110))
 
                 // Inner radial glow — subtle, opacity azaltıldı 0.45 → 0.30
                 Circle()
                     .fill(
                         RadialGradient(
-                            colors: [Color.brandAmber.opacity(0.30), .clear],
+                            colors: [identityAccent.opacity(0.30), .clear],
                             center: .center,
                             startRadius: 0,
                             endRadius: normalize(45),

@@ -14,6 +14,10 @@ struct Wallet: View {
     @EnvironmentObject var positionsVM: PositionsViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
     @EnvironmentObject var authVM: AuthViewModel
+
+    // Ryu Etkisi — cüzdan hero'su kuşanılan doktrinde nefes alır; yoksa cyan.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var walletAccent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandCyan }
     /// Bağlamsal tutorial — ilk Wallet girişinde coachmark turu + ⓘ replay.
     @EnvironmentObject var coachmark: TutorialCoordinator
     @EnvironmentObject var disclaimerVM: DisclaimerViewModel
@@ -303,7 +307,7 @@ struct Wallet: View {
             StarfieldBackdrop(
                 starCount: 40,
                 height: normalizeHeight(240),
-                accent: Color.brandCyan
+                accent: walletAccent
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
             .opacity(0.85)
@@ -313,9 +317,9 @@ struct Wallet: View {
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color.brandCyan.opacity(0.5),
+                            walletAccent.opacity(0.5),
                             Color.brandBlue.opacity(0.3),
-                            Color.brandCyan.opacity(0.2)
+                            walletAccent.opacity(0.2)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -325,7 +329,7 @@ struct Wallet: View {
 
             // Central radial glow — focus on balance number
             Circle()
-                .fill(Color.brandCyan.opacity(0.12))
+                .fill(walletAccent.opacity(0.12))
                 .frame(width: normalizeWidth(200), height: normalizeWidth(200))
                 .blur(radius: 60)
                 .offset(y: -normalizeHeight(30))
@@ -334,14 +338,14 @@ struct Wallet: View {
                 // Brand glyph — LFA-aligned (was cat placeholder)
                 ZStack {
                     Circle()
-                        .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1.5)
+                        .stroke(walletAccent.opacity(0.35), lineWidth: 1.5)
                         .frame(width: normalize(80), height: normalize(80))
 
                     Image(systemName: "scope")
                         .font(.system(size: normalize(40), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.brandCyan, Color.brandBlue],
+                                colors: [walletAccent, Color.brandBlue],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )

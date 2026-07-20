@@ -202,6 +202,17 @@ struct ForgeAnimationOverlay: View {
                         Text("Materials consumed - Item preserved")
                             .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
+
+                        // Ryu Etkisi — başarısızlık sessiz değil: kuşanılan
+                        // doktrinin felsefesi burada konuşur (TETSU 'it will
+                        // hurt more' bu anın ta kendisi). Kuşanma yoksa sade.
+                        if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                            Text(worn.doctrineLine)
+                                .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                                .foregroundStyle(worn.accent.opacity(0.85))
+                                .multilineTextAlignment(.center)
+                                .padding(.top, normalizeHeight(6))
+                        }
                     }
                     .transition(.opacity)
                 }
@@ -241,10 +252,18 @@ struct ForgeAnimationOverlay: View {
                 showParticles = true
                 itemScale = 1.3
             }
-            SFXManager.shared.play(
-                isRareTier ? .rare : .success,
-                haptic: isTierUpgrade ? .heavy : .medium,
-            )
+            // Ryu Etkisi — Ancient/Primal zirvesi kuşanılan doktrinin
+            // sesiyle mühürlenir (MUGETSU apex precedent'i); doktrin yoksa
+            // .rare korunur. Standard upgrade sade success chime.
+            if isRareTier,
+               let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                SFXManager.shared.playEnhanced(worn.sting, haptic: isTierUpgrade ? .heavy : .medium)
+            } else {
+                SFXManager.shared.play(
+                    isRareTier ? .rare : .success,
+                    haptic: isTierUpgrade ? .heavy : .medium,
+                )
+            }
 
             // P3 — şok dalgası: burst karesinde halka doğar, 0.55s'de
             // 2.2×'e açılıp söner (Diablo tek-halka disiplini).
@@ -288,7 +307,12 @@ struct ForgeAnimationOverlay: View {
         // peak forge moment in the game deserves crown treatment.
         if isTierUpgrade && newTier == .primalAncient {
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
-                SFXManager.shared.play(.rare)
+                // İkinci zirve çanı da doktrinin sesinde (varsa).
+                if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                    SFXManager.shared.playEnhanced(worn.sting)
+                } else {
+                    SFXManager.shared.play(.rare)
+                }
             }
             for i in 1...5 {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.5 + Double(i) * 0.3) {
