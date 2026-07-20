@@ -1,0 +1,121 @@
+//
+//  SeasonService.swift
+//  CryptoHighway
+//
+//  FAZ-3 — Highway Pass (Season / Battle Pass) okuma+claim katmanı.
+//  GET  /season/home       → { available, season?, progress?, tiers? }
+//  POST /season/claim       → { claimed, alreadyClaimed?, reward? }  body {tier,track}
+//  POST /season/claim-all   → { granted: [...] }  (retro-unlock kaskadı)
+//
+//  Görünürlük ve XP TAMAMEN server-authoritative (SEASON_ENABLED + active +
+//  server XP). İstemci yalnız okur ve claim tetikler; sahte değer/ilerleme
+//  üretmez. available:false → ekran ve giriş noktaları görünmez (çift karanlık).
+//
+
+import Combine
+import Foundation
+
+struct SeasonItemDTO: Decodable, Identifiable {
+    let itemCode: String
+    let quantity: Int
+    let level: Int?
+    var id: String { "\(itemCode)-\(level ?? 0)" }
+}
+
+struct SeasonInfoDTO: Decodable {
+    let code: String
+    let title: String
+    let endsAt: String
+    let maxTier: Int
+    let xpPerTier: Int
+    let hasPremium: Bool
+}
+
+struct SeasonProgressDTO: Decodable {
+    let xp: Int
+    let tier: Int
+    let premium: Bool
+    let xpIntoTier: Int
+    let xpForNextTier: Int
+}
+
+struct SeasonTierDTO: Decodable, Identifiable {
+    let tier: Int
+    let track: String        // "FREE" | "PREMIUM"
+    let deltaGold: Int
+    let items: [SeasonItemDTO]
+    let label: String?
+    let claimed: Bool
+    let claimable: Bool
+    var id: String { "\(tier):\(track)" }
+}
+
+struct SeasonHomeData: Decodable {
+    let available: Bool
+    let season: SeasonInfoDTO?
+    let progress: SeasonProgressDTO?
+    let tiers: [SeasonTierDTO]?
+}
+
+struct SeasonHomeResponse: Decodable { let data: SeasonHomeData }
+
+struct SeasonClaimBody: Encodable {
+    let tier: Int
+    let track: String
+}
+
+struct SeasonRewardDTO: Decodable {
+    let deltaGold: Int
+    let items: [SeasonItemDTO]
+}
+
+struct SeasonClaimData: Decodable {
+    let claimed: Bool
+    let alreadyClaimed: Bool?
+    let tier: Int?
+    let track: String?
+    let reward: SeasonRewardDTO?
+}
+
+struct SeasonClaimResponse: Decodable { let data: SeasonClaimData }
+
+struct SeasonClaimAllData: Decodable { let granted: [SeasonClaimData] }
+struct SeasonClaimAllResponse: Decodable { let data: SeasonClaimAllData }
+
+final class SeasonService {
+    static let shared = SeasonService()
+    private let client = APIClient()
+    private init() {}
+
+    /// GET /season/home
+    func getHome(bearerToken: String) -> AnyPublisher<SeasonHomeResponse, APIError> {
+        let endpoint = Endpoint(path: "/season/home", method: .GET)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// POST /season/claim
+    func claim(tier: Int, track: String, bearerToken: String)
+        -> AnyPublisher<SeasonClaimResponse, APIError>
+    {
+        let endpoint = Endpoint(path: "/season/claim", method: .POST)
+        return client.send(
+            endpoint,
+            body: SeasonClaimBody(tier: tier, track: track),
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// POST /season/claim-all — retro-unlock kaskadı.
+    func claimAll(bearerToken: String) -> AnyPublisher<SeasonClaimAllResponse, APIError> {
+        let endpoint = Endpoint(path: "/season/claim-all", method: .POST)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+}

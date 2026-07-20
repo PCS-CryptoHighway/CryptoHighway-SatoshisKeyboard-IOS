@@ -19,6 +19,7 @@ struct Profile: View {
     let context: PageContext
 
     @StateObject private var vm = ProfileViewModel()
+    @ObservedObject private var seasonVM = HighwayPassViewModel.shared
 
     var body: some View {
 
@@ -50,6 +51,7 @@ struct Profile: View {
         .listenToLiveEquity(using: userVM)
         .onAppear {
             setupView()
+            seasonVM.fetchIfStale() // Highway Pass girişi gate'i (available)
             if !disclaimerVM.showFirstLaunchModal { coachmark.startIfNeeded(.profile) }
         }
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
@@ -199,6 +201,23 @@ extension Profile {
                 }
             )
             .padding(.top, normalizeHeight(12))
+
+            //MARK: Highway Pass (FAZ-3) — yalnız aktif sezon varsa görünür
+            // (server available:false → giriş yok, çift karanlık).
+            if seasonVM.available {
+                ProfileItem(
+                    itemImageName: "check-badge",
+                    itemTitle: "Highway Pass",
+                    buttonVisible: false,
+                    isExpandable: false,
+                    isExpanded: .constant(false),
+                    section: .none,
+                    onTapAction: {
+                        router.pushHighwayPass()
+                    }
+                )
+                .padding(.top, normalizeHeight(12))
+            }
 
             //MARK: Achievements — milestone progress teaser. Tap → grid.
             // Plan §29 retention loop: progress bar + count visible at glance.

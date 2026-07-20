@@ -128,6 +128,7 @@ final class MainFlowRouter: ObservableObject {
         case showcaseManagement
         case userStats
         case rewards
+        case highwayPass       // FAZ-3 — Season/Battle Pass otoban ekranı
         case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
         case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
         case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
@@ -371,6 +372,11 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.gamesHub)
     }
 
+    func pushHighwayPass() {
+        triggerNavLoading()
+        activePath.append(.highwayPass)
+    }
+
     func pushFightArenaGate() {
         triggerNavLoading()
         activePath.append(.fightArenaGate)
@@ -452,6 +458,7 @@ final class MainFlowRouter: ObservableObject {
             case .showcaseManagement: ShowcaseManagement()
             case .userStats: UserStats()
             case .rewards: RewardsView()
+            case .highwayPass: HighwayPassView()
             case .gamesHub: GamesHubView()
             case .fightArenaGate: DojoGateView()
             case .stanceChamber: StanceChamberView()

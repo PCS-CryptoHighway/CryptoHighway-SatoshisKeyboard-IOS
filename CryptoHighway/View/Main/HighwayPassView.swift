@@ -1,0 +1,346 @@
+//
+//  HighwayPassView.swift
+//  CryptoHighway
+//
+//  FAZ-3 — Highway Pass "otoban" ekranı. Yatay iki şerit (FREE altta, PREMIUM
+//  üstte); her tier bir gişe (toll booth), her 5. tier büyük kavşak
+//  (interchange), sezon sonu finish-line. Kilitli node'lar .dimmed()/.ghost();
+//  claim-edilebilirler accent glow. Node tap → claim → merkezi kutlama
+//  (AchievementCelebrationHost) + BalanceDeltaWatcher +N GOLD toast'ı.
+//  Premium satın alımı retro-unlock kaskadını açar (claim-all).
+//
+//  Server-authoritative: tüm durum /season/home'dan; istemci sahte
+//  ilerleme/değer üretmez. available:false → ekran boş (çift karanlık).
+//
+
+import SwiftUI
+
+struct HighwayPassView: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var userVM: UserViewModel
+    @ObservedObject private var vm = HighwayPassViewModel.shared
+
+    private enum NodeState { case claimable, claimed, premiumLocked, locked }
+
+    var body: some View {
+        ZStack {
+            Color.colorTabBar.ignoresSafeArea()
+
+            if let home = vm.home, home.available,
+               let season = home.season, let progress = home.progress, let tiers = home.tiers {
+                content(season: season, progress: progress, tiers: tiers)
+            } else if vm.isLoading {
+                ProgressView().tint(Color.brandGold)
+            } else {
+                unavailableState
+            }
+        }
+        .pageTitle("Highway Pass")
+        .onAppear { vm.fetchIfStale() }
+    }
+
+    // MARK: - Content
+
+    @ViewBuilder
+    private func content(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
+        let hasClaimable = tiers.contains { $0.claimable }
+        ScrollView(showsIndicators: false) {
+            VStack(spacing: normalizeHeight(18)) {
+                header(season: season, progress: progress)
+
+                if season.hasPremium && !progress.premium {
+                    premiumCTA
+                }
+
+                if hasClaimable {
+                    claimAllButton
+                }
+
+                otoban(season: season, progress: progress, tiers: tiers)
+            }
+            .padding(.top, normalizeHeight(8))
+            .padding(.bottom, normalizeHeight(48))
+        }
+    }
+
+    // MARK: - Header (starfield + title + countdown + XP bar)
+
+    @ViewBuilder
+    private func header(season: SeasonInfoDTO, progress: SeasonProgressDTO) -> some View {
+        ZStack(alignment: .center) {
+            StarfieldBackdrop(starCount: 46, height: normalizeHeight(176), accent: Color.brandGold)
+
+            VStack(spacing: normalizeHeight(6)) {
+                HStack(spacing: 6) {
+                    Image(systemName: "flag.checkered")
+                        .font(.system(size: normalize(12), weight: .bold))
+                        .foregroundStyle(Color.brandGold)
+                    Text("HIGHWAY PASS")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandGold)
+                        .tracking(2.5)
+                }
+
+                Text(season.title)
+                    .font(.dmSans(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .multilineTextAlignment(.center)
+
+                Text(remainingText(season.endsAt))
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1)
+
+                xpBar(season: season, progress: progress)
+                    .padding(.horizontal, normalizeWidth(28))
+                    .padding(.top, normalizeHeight(4))
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    @ViewBuilder
+    private func xpBar(season: SeasonInfoDTO, progress: SeasonProgressDTO) -> some View {
+        let atMax = progress.tier >= season.maxTier || progress.xpForNextTier <= 0
+        let fraction = atMax ? 1.0 : min(1.0, Double(progress.xpIntoTier) / Double(max(1, progress.xpForNextTier)))
+        VStack(spacing: normalizeHeight(4)) {
+            HStack {
+                Text("TIER \(progress.tier)")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandGold)
+                Spacer()
+                Text(atMax ? "MAX" : "\(progress.xpIntoTier) / \(progress.xpForNextTier) HXP")
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
+            ProgressView(value: fraction)
+                .progressViewStyle(SpacedLinearProgressStyle(
+                    height: normalizeHeight(5),
+                    filledColor: Color.brandGold,
+                    backgroundColor: Color.colorSurfaceDark
+                ))
+        }
+    }
+
+    // MARK: - Premium CTA + Claim All
+
+    private var premiumCTA: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            GradientButton(
+                title: "Unlock Premium Pass",
+                gradientColors: [Color.tierPremium, Color.brandBlue]
+            ) {
+                hapticFeedback()
+                SFXManager.shared.playEnhanced(ActionSound.select)
+                router.pushPurchase(tab: .packs)
+            }
+            Text("Premium unlocks the top lane — Gold & items only, never P1X.")
+                .font(.inter(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
+        }
+    }
+
+    private var claimAllButton: some View {
+        GradientButton(
+            title: vm.claimingKey == "ALL" ? "Claiming…" : "Claim All",
+            gradientColors: [Color.brandGold, Color.brandAmber]
+        ) {
+            guard vm.claimingKey == nil else { return }
+            hapticFeedback()
+            vm.claimAll { _ in userVM.refreshAfterAction() }
+        }
+    }
+
+    // MARK: - Otoban (horizontal two-lane node rail)
+
+    @ViewBuilder
+    private func otoban(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
+        let byTier = Dictionary(grouping: tiers, by: { $0.tier })
+        ScrollView(.horizontal, showsIndicators: false) {
+            LazyHStack(spacing: normalizeWidth(10)) {
+                ForEach(1...season.maxTier, id: \.self) { t in
+                    let free = byTier[t]?.first { $0.track == "FREE" }
+                    let premium = byTier[t]?.first { $0.track == "PREMIUM" }
+                    VStack(spacing: normalizeHeight(7)) {
+                        laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
+                        tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
+                        laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
+                    }
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    private func tollMarker(tier: Int, currentTier: Int, maxTier: Int) -> some View {
+        let isInterchange = tier % 5 == 0
+        let isFinish = tier == maxTier
+        let reached = tier <= currentTier
+        let accent: Color = reached ? Color.brandGold : Color.colorTextMutedDark2
+        return ZStack {
+            Circle()
+                .fill(reached ? accent.opacity(0.16) : Color.colorSurfaceDark)
+                .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25), lineWidth: isInterchange ? 1.4 : 0.8))
+                .frame(
+                    width: normalize(isInterchange ? 30 : 24),
+                    height: normalize(isInterchange ? 30 : 24)
+                )
+            if isFinish {
+                Image(systemName: "flag.checkered")
+                    .font(.system(size: normalize(13), weight: .bold))
+                    .foregroundStyle(accent)
+            } else {
+                Text("\(tier)")
+                    .font(.system(size: normalize(isInterchange ? 12 : 10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+            }
+        }
+    }
+
+    // MARK: - Lane node
+
+    @ViewBuilder
+    private func laneNode(_ tier: SeasonTierDTO?, track: String, progress: SeasonProgressDTO, premiumOwned: Bool) -> some View {
+        let accent: Color = track == "PREMIUM" ? Color.tierPremium : Color.brandGold
+        if let tier {
+            let state = nodeState(tier, premiumOwned: premiumOwned)
+            let isClaiming = vm.claimingKey == tier.id
+            Button {
+                switch state {
+                case .claimable:
+                    guard !isClaiming else { return }
+                    hapticFeedback()
+                    vm.claim(tier: tier.tier, track: tier.track) { _ in userVM.refreshAfterAction() }
+                case .premiumLocked:
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(ActionSound.select)
+                    router.pushPurchase(tab: .packs)
+                case .claimed, .locked:
+                    break
+                }
+            } label: {
+                nodeLabel(tier, accent: accent, state: state, isClaiming: isClaiming)
+            }
+            .buttonStyle(ScaleButtonStyle())
+        } else {
+            // Bu tier/track için ödül yok — boş yer tutucu (hizalama korunur).
+            Color.clear.frame(width: normalizeWidth(74), height: normalizeHeight(78))
+        }
+    }
+
+    private func nodeState(_ tier: SeasonTierDTO, premiumOwned: Bool) -> NodeState {
+        if tier.claimed { return .claimed }
+        if tier.claimable { return .claimable }
+        if tier.track == "PREMIUM" && !premiumOwned { return .premiumLocked }
+        return .locked
+    }
+
+    private func nodeLabel(_ tier: SeasonTierDTO, accent: Color, state: NodeState, isClaiming: Bool) -> some View {
+        let dim: Double = {
+            switch state {
+            case .claimable: return 1.0
+            case .claimed: return 0.55
+            case .premiumLocked: return 0.5
+            case .locked: return 0.35
+            }
+        }()
+        return VStack(spacing: normalizeHeight(3)) {
+            // Ödül görseli — item varsa ilk item ikonu, yoksa Gold sikke.
+            ZStack {
+                if let first = tier.items.first {
+                    ItemIcon(itemCode: first.itemCode, imageUrl: nil, size: normalize(26))
+                } else {
+                    Image(systemName: "circle.hexagongrid.fill")
+                        .font(.system(size: normalize(20), weight: .bold))
+                        .foregroundStyle(accent)
+                }
+                if isClaiming {
+                    ProgressView().tint(accent).scaleEffect(0.7)
+                }
+            }
+            .frame(height: normalize(28))
+
+            if tier.deltaGold > 0 {
+                Text("+\(formatToShortNumber("\(tier.deltaGold)"))")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+            } else if let label = tier.label {
+                Text(label)
+                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.8))
+                    .lineLimit(1)
+            }
+        }
+        .frame(width: normalizeWidth(74), height: normalizeHeight(78))
+        .background(nodeBackground(accent: accent, state: state))
+        .overlay(alignment: .topTrailing) { nodeBadge(state: state, accent: accent) }
+        .opacity(dim)
+    }
+
+    @ViewBuilder
+    private func nodeBackground(accent: Color, state: NodeState) -> some View {
+        let claimable = state == .claimable
+        RoundedRectangle(cornerRadius: normalize(12))
+            .fill(claimable ? accent.opacity(0.14) : Color.deepNavy.opacity(0.5))
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .strokeBorder(accent.opacity(claimable ? 0.75 : 0.28), lineWidth: claimable ? 1.2 : 0.8)
+            )
+            .shadow(color: claimable ? accent.glowShadow() : .clear, radius: claimable ? normalize(8) : 0)
+    }
+
+    @ViewBuilder
+    private func nodeBadge(state: NodeState, accent: Color) -> some View {
+        switch state {
+        case .claimed:
+            Image(systemName: "checkmark.seal.fill")
+                .font(.system(size: normalize(12), weight: .bold))
+                .foregroundStyle(accent)
+                .padding(normalize(4))
+        case .premiumLocked:
+            Image(systemName: "lock.fill")
+                .font(.system(size: normalize(10), weight: .bold))
+                .foregroundStyle(accent.opacity(0.8))
+                .padding(normalize(4))
+        case .claimable, .locked:
+            EmptyView()
+        }
+    }
+
+    // MARK: - Unavailable (dark) state
+
+    private var unavailableState: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Image(systemName: "flag.checkered")
+                .font(.system(size: normalize(34), weight: .bold))
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+            Text("No active season")
+                .font(.dmSans(normalize(16), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Text("A new Highway Pass season is on the way.")
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(40))
+        }
+    }
+
+    // MARK: - Countdown helper (server endsAt — honest, no fake timer)
+
+    private func remainingText(_ iso: String) -> String {
+        let withFractional = ISO8601DateFormatter()
+        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        let end = withFractional.date(from: iso) ?? plain.date(from: iso)
+        guard let end else { return "" }
+        let secs = Int(end.timeIntervalSinceNow)
+        if secs <= 0 { return "Season ended" }
+        let days = secs / 86400
+        let hours = (secs % 86400) / 3600
+        if days > 0 { return "Ends in \(days)d \(hours)h" }
+        let mins = (secs % 3600) / 60
+        return "Ends in \(hours)h \(mins)m"
+    }
+}
