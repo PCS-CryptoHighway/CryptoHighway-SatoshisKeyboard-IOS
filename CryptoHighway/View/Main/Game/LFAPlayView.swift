@@ -237,10 +237,12 @@ struct LFAPlayView: View {
             // TEK taiko vuruşu + kazanılmış mantra (2.4s). Hit-test KAPALI,
             // omegatsu exclusion'a tabi, oturum başına bir kez, repeatForever yok.
             if showDojoRitual && lfaStore.omegatsuResult == nil {
+                // P8 — ritüel kuşanılan doktrinin RENGİNDE (bushido altın /
+                // tempest cyan / tetsu turuncu); eskiden TETSU sahibi de altın
+                // alıyordu. Statik, hit-test kapalı — gameplay/tap zone dışı.
                 let ritualAccent: Color =
-                    UserDefaults.standard.string(forKey: "identityAmbienceLine") == "tempest"
-                        ? Color(hex: "35E0FF")
-                        : Color(hex: "D9A441")
+                    IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+                        ?? Color(hex: "D9A441")
                 VStack(spacing: normalizeHeight(6)) {
                     Text("◇  THE DŌJŌ  ◇")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -360,7 +362,10 @@ struct LFAPlayView: View {
                     guard ownsIdentityLine else { return }
                     Self.dojoRitualShownThisSession = true
                     dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
-                    SFXManager.shared.playEnhanced(ActionSound.bushidoTaiko, haptic: .medium)
+                    // P8 — ritüel SESİ de kuşanılan doktrinin davulunda (TETSU
+                    // sahibi örs, tempest fırtına); eskiden hep bushido taiko idi.
+                    let ritualSting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.bushidoTaiko
+                    SFXManager.shared.playEnhanced(ritualSting, haptic: .medium)
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
                         showDojoRitual = true
                     }
