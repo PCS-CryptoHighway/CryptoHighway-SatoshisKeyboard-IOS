@@ -10,6 +10,11 @@ struct SignalLeaderboardSheet: View {
     @EnvironmentObject var authVM: AuthViewModel
     @Environment(\.dismiss) private var dismiss
 
+    // Ryu Etkisi — tahtada YALNIZ 'sen' kuşandığın doktrinin renginde yanar
+    // ('bu benim, bu benim doktrinim'); diğer oyuncular nötr .brand kalır.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var selfAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brand }
+
     @State private var selectedTab: LeaderboardTab = .streak
 
     enum LeaderboardTab: String, CaseIterable {
@@ -175,14 +180,14 @@ struct SignalLeaderboardSheet: View {
             // Value
             Text("\(entry.value)")
                 .font(.inter(normalize(15), weight: .semibold))
-                .foregroundStyle(.brand)
+                .foregroundStyle(isCurrentUser ? selfAccent : .brand)
                 .contentTransition(.numericText())
         }
         .padding(.vertical, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
         .background(
             isCurrentUser
-                ? RoundedRectangle(cornerRadius: normalize(8)).fill(.brand.opacity(0.15))
+                ? RoundedRectangle(cornerRadius: normalize(8)).fill(selfAccent.opacity(0.15))
                 : RoundedRectangle(cornerRadius: normalize(8)).fill(.clear)
         )
         .overlay(alignment: .bottom) {
@@ -212,7 +217,7 @@ struct SignalLeaderboardSheet: View {
 
                         Text("#\(userRank.rank)")
                             .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.brand)
+                            .foregroundStyle(selfAccent)
                             .contentTransition(.numericText())
                     }
                     .padding(.top, normalizeHeight(4))

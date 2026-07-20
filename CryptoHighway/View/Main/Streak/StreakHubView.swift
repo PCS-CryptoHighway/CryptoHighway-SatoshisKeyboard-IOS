@@ -39,6 +39,14 @@ struct StreakHubView: View {
     @State private var showTutorial: Bool = false
     @State private var streakPulse: Bool = false
 
+    // Ryu Etkisi — kuşanılan doktrin LFA ritüelinin kalbinde konuşur:
+    // streak halosu doktrin renginde yanar, kilometre taşı geçişi doktrin
+    // sesiyle mühürlenir, felsefe satırı hero'nun altında durur. @AppStorage
+    // equip frekansında yazılır (tap frekansı DEĞİL); kuşanma yoksa mevcut
+    // amber davranış bit-for-bit korunur (self-gating).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
     // 15s polling ve WS rawCombo onChange'i kaldırıldı: birlikte network
     // stampede (/intel/progress 20+ paralel timeout) + AttributeGraph cycle
     // üretiyorlardı. Re-sync artık event-driven (gameActionPerformed).
@@ -125,10 +133,26 @@ struct StreakHubView: View {
         }
         .onChange(of: signalVM.signalProgress?.currentStreak) { old, new in
             guard let new, new > 0, old != new else { return }
+            // Şiddet-ölçekleme (PnLCelebration DNA): kilometre taşı (tier
+            // eşiği / anlamlı gün) +1 günden AĞIR mühürlenir; normal gün
+            // mevcut yumuşak fısıltıda kalır. Milestone'da doktrin sesi.
+            let milestones = [7, 30, 100, 316, 640, 1000]
+            let crossed = milestones.contains { (old ?? 0) < $0 && new >= $0 }
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
                 streakPulse = true
             }
-            SFXManager.shared.haptic(.medium)
+            if crossed {
+                SFXManager.shared.haptic(.heavy)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    if let worn {
+                        SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
+                    } else {
+                        SFXManager.shared.haptic(.successPop)
+                    }
+                }
+            } else {
+                SFXManager.shared.haptic(.medium)
+            }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
                     streakPulse = false
@@ -185,7 +209,9 @@ struct StreakHubView: View {
 
     private var streakHero: some View {
         let streak = signalVM.signalProgress?.currentStreak ?? 0
-        let color: Color = streak > 0 ? StreakPalette.focusHeat : StreakPalette.textMuted
+        // Ryu Etkisi — streak halosu kuşanılan doktrinin renginde yanar
+        // (disiplinin en görünür artefaktı senin doktrinin); yoksa amber.
+        let color: Color = streak > 0 ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted
 
         return VStack(spacing: normalizeHeight(10)) {
             Text("\(streak)")
@@ -213,6 +239,16 @@ struct StreakHubView: View {
             // Yarın streak +1 olacağı için (streak + 1) × 1000.
             tomorrowRewardPreview(currentStreak: streak)
                 .padding(.top, normalizeHeight(6))
+
+            // Ryu Etkisi — kuşanılan doktrinin felsefesi ritüelin kalbinde
+            // (Ryu'nun monk felsefesi); kuşanma yoksa satır render olmaz.
+            if let sl = worn {
+                Text(sl.doctrineLine)
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(sl.accent.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .padding(.top, normalizeHeight(4))
+            }
         }
         .frame(maxWidth: .infinity)
         .authenticCard()

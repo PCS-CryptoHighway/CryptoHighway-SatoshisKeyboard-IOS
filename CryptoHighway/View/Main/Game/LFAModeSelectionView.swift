@@ -28,7 +28,7 @@ struct LFAModeSelectionView: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                                 .tracking(2)
 
-                            Text("Real-time WebSocket gameplay")
+                            Text("Focus. Chain. Again.")
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.7))
                         }

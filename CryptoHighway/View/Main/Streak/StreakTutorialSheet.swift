@@ -47,7 +47,7 @@ struct StreakTutorialSheet: View {
                         ("=", "per-tap combo: base × 10 × streakDays"),
                         ("=", "higher streak → faster combo accumulation in 3.7s"),
                         ("=", "more combo locked → better tier roll chance"),
-                        ("⚙", "stacked = comboMul × streakMul (Drop Rate Analysis card)"),
+                        ("⚙", "streak speeds combo accumulation → drop lock is read from combo"),
                     ]
                 )
 
