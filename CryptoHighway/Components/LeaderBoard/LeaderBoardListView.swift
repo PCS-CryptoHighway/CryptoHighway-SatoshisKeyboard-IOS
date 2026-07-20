@@ -55,7 +55,10 @@ struct LeaderBoardListView: View {
                                     avatarUrl: row.avatarUrl,
                                     score: formatScore(row.score),
                                     identityBadges: row.identityBadges,
-                                    identityTitle: row.identityTitle
+                                    identityTitle: row.identityTitle,
+                                    vipTier: row.vipTier,
+                                    vipColor: row.vipColor,
+                                    vipFrameMotif: row.vipFrameMotif
                                 )
                                 .onAppear {
                                     if index == leaderBoardVM.items.count - 1 {

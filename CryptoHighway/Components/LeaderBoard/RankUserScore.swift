@@ -19,6 +19,17 @@ struct RankUserScore: View {
     /// Dalga 5 — kazanılmış set unvanı; herkese görünür statü (MLBB dersi:
     /// unvan izleyicisiz yarım kalır). brandGold = kazanılan dil kanonu.
     var identityTitle: String? = nil
+    /// FAZ-5 VIP satır kozmetiği (server-embedded). SATIR KOZMETİĞİ:
+    /// skora/sıralamaya ASLA etki etmez — pay-to-win yok, yalnız frame+renk+badge.
+    var vipTier: Int? = nil
+    var vipColor: String? = nil
+    var vipFrameMotif: String? = nil
+
+    /// VIP tier rengi (server hex). tier yoksa nil → hiçbir VIP süsü çizilmez.
+    private var vipAccent: Color? {
+        guard let vipTier, vipTier > 0, let hex = vipColor, !hex.isEmpty else { return nil }
+        return Color(hex: hex)
+    }
 
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
     /// 4-10 mid-tier subtle treatment. 11+ minimal.
@@ -112,13 +123,30 @@ struct RankUserScore: View {
                             .padding(-2.5)
                     }
                 }
+                .overlay {
+                    // FAZ-5 VIP frame — DIŞ halka (doktrin halkasının dışında),
+                    // tier renginde + hafif glow. Kozmetik; skora etki etmez.
+                    if let v = vipAccent {
+                        Circle()
+                            .stroke(v.opacity(0.95), lineWidth: 1.8)
+                            .padding(-5)
+                            .shadow(color: v.opacity(0.5), radius: 2)
+                    }
+                }
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: normalizeWidth(4)) {
                     Text(name ?? username)
                         .font(.inter(normalize(14), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
+                        .foregroundStyle(vipAccent ?? .colorTextDark) // VIP isim rengi (kozmetik)
                         .lineLimit(1)
+
+                    // FAZ-5 VIP mini rozet — tier renginde küçük taç (kozmetik).
+                    if let v = vipAccent {
+                        Image(systemName: "crown.fill")
+                            .font(.system(size: normalize(9), weight: .bold))
+                            .foregroundStyle(v)
+                    }
 
                     // B5 sergi — kimlik hattı mini rozetleri (statik).
                     if identityBadges?.contains("bushido") == true {
