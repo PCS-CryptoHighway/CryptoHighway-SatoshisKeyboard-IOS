@@ -518,11 +518,7 @@ struct LFAOmegatsuResultHost: View {
                     }
                     .padding(.horizontal, normalizeWidth(12))
                     .padding(.vertical, normalizeHeight(6))
-                    .background(
-                        Capsule()
-                            .fill(Color.brandCyan.opacity(0.12))
-                            .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 0.5))
-                    )
+                    .brandChipBackground(accent: Color.brandCyan)
                 }
 
                 // MARK: Item drop card — hairline accent, compact.

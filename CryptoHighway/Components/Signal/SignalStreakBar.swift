@@ -104,11 +104,7 @@ struct SignalStreakBar: View {
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.vertical, normalizeHeight(6))
-        .background(
-            Capsule()
-                .fill(levelColor.opacity(0.12))
-                .overlay(Capsule().strokeBorder(levelColor.opacity(0.4), lineWidth: 0.5))
-        )
+        .brandChipBackground(accent: levelColor)
     }
 
     private var xpPill: some View {

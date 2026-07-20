@@ -58,3 +58,19 @@ extension BrandChip where Content == Text {
         }
     }
 }
+
+extension View {
+    /// RDL çip arka planı — fill accent 0.12 + strokeBorder accent 0.4 0.5pt.
+    /// BrandChip komponentinin kullanılamadığı çip-benzeri yüzeyler için
+    /// (çip-spesifik padding/içerik korunur — dinamik countdown, ikon+metin,
+    /// bonus etiket vb.); yalnız reçete DEĞERLERİ tek kaynağa iner. Görsel
+    /// çıktı birebir aynı, elle tekrarlanan Capsule().fill(0.12)+stroke(0.4)
+    /// blokları tekilleşir.
+    func brandChipBackground(accent: Color) -> some View {
+        background(
+            Capsule()
+                .fill(accent.opacity(0.12))
+                .overlay(Capsule().strokeBorder(accent.opacity(0.4), lineWidth: 0.5))
+        )
+    }
+}

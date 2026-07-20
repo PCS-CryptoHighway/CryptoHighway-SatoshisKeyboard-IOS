@@ -180,11 +180,7 @@ struct DailyChallengeView: View {
                     .contentTransition(.numericText())
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(4))
-                    .background(
-                        Capsule()
-                            .fill(Color.brandGold.opacity(0.12))
-                            .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.4), lineWidth: 0.5))
-                    )
+                    .brandChipBackground(accent: Color.brandGold)
             }
 
             Text(modifier.description)

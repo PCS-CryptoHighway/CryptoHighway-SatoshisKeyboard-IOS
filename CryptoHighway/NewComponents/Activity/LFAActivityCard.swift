@@ -208,11 +208,7 @@ struct LFAActivityCard: View {
         }
         .padding(.horizontal, normalizeWidth(7))
         .padding(.vertical, normalizeHeight(4))
-        .background(
-            Capsule()
-                .fill(Color.brandCyan.opacity(0.12))
-                .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 0.5))
-        )
+        .brandChipBackground(accent: Color.brandCyan)
     }
 
     // MARK: - Status pill (left footer)
@@ -232,11 +228,7 @@ struct LFAActivityCard: View {
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.vertical, normalizeHeight(6))
-        .background(
-            Capsule()
-                .fill(purple.opacity(0.12))
-                .overlay(Capsule().strokeBorder(purple.opacity(0.4), lineWidth: 0.5))
-        )
+        .brandChipBackground(accent: purple)
     }
 
     // MARK: - ENTER LFA CTA

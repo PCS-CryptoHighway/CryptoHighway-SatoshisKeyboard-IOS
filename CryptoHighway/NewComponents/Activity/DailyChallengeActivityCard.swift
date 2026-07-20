@@ -135,11 +135,7 @@ struct DailyChallengeActivityCard: View {
             .tracking(1)
             .padding(.horizontal, normalizeWidth(8))
             .padding(.vertical, normalizeHeight(4))
-            .background(
-                Capsule()
-                    .fill(gold.opacity(0.12))
-                    .overlay(Capsule().strokeBorder(gold.opacity(0.4), lineWidth: 0.5))
-            )
+            .brandChipBackground(accent: gold)
     }
 
     // MARK: - Countdown pill
@@ -160,11 +156,7 @@ struct DailyChallengeActivityCard: View {
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.vertical, normalizeHeight(6))
-        .background(
-            Capsule()
-                .fill(amber.opacity(0.12))
-                .overlay(Capsule().strokeBorder(amber.opacity(0.4), lineWidth: 0.5))
-        )
+        .brandChipBackground(accent: amber)
     }
 
     // MARK: - ENTER CTA

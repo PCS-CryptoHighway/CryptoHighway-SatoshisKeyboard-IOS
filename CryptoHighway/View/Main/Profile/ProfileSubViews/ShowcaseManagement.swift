@@ -49,11 +49,7 @@ struct ShowcaseManagement: View {
                             .foregroundStyle(Color.brandGold)
                             .padding(.horizontal, normalizeWidth(10))
                             .padding(.vertical, normalizeHeight(4))
-                            .background(
-                                Capsule()
-                                    .fill(Color.brandGold.opacity(0.12))
-                                    .overlay(Capsule().strokeBorder(Color.brandGold.opacity(0.4), lineWidth: 0.5))
-                            )
+                            .brandChipBackground(accent: Color.brandGold)
                     }
                     .padding(.horizontal, normalizeWidth(16))
 
