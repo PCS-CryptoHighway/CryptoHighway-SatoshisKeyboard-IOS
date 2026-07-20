@@ -46,6 +46,11 @@ struct CaravanSection: View {
         // StoreKit fiyatı + gerçek orandan BEST RATE.
         offersMiniRail
 
+        // FAZ-2 rewarded-ads — opt-in "ücretsiz Gold" rayı (DAILY SPIN /
+        // DOUBLE UP). SDK bağlı değilken / REWARDED_ADS_ENABLED kapalıyken
+        // hazır placement yok → hiçbir şey render etmez (çifte karanlık).
+        RewardedAdsRail()
+
         CaravanTabs(selectedTab: $selectedTab)
             .padding(.top, normalizeHeight(12))
 
