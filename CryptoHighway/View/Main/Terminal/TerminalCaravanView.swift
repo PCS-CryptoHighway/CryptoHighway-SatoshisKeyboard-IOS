@@ -247,6 +247,8 @@ struct TerminalCaravanView: View {
                         activeSheet = nil
                         storeItemsVM.refresh()
                         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                            // Item pazara LİSTELENDİ — kasa sesi (haptik zaten var).
+                            SFXManager.shared.playEnhanced(.sell)
                             HapticManager.fire(.success)
                             activeSheet = .success
                         }

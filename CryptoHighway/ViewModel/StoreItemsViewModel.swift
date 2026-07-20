@@ -558,6 +558,8 @@ final class StoreItemsViewModel: ObservableObject {
                 guard let self else { return }
                 switch completion {
                 case .finished:
+                    // Delist — 'raftan alma' fermuarı (feeling).
+                    SFXManager.shared.playEnhanced(.unequip, haptic: .light)
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     StoreItemsRepository.shared.didDeleteStoreItem(id: id)
                     self.items.removeAll { $0.id == id }
@@ -647,6 +649,9 @@ final class StoreItemsViewModel: ObservableObject {
                     let appError = ErrorMapper.toAppError(error)
                     self.acceptBidError = appError.localizedMessage
                 } else {
+                    // SATTIN — alıcı teklifini kabul ettin, gold geldi.
+                    // En saf seller-side 'money in / winner' anı: coin yağmuru.
+                    SFXManager.shared.playEnhanced(.win, haptic: .successPop)
                     onSuccess?()
                 }
             } receiveValue: { [weak self] resp in
@@ -681,6 +686,8 @@ final class StoreItemsViewModel: ObservableObject {
                     let appError = ErrorMapper.toAppError(error)
                     self.rejectBidError = appError.localizedMessage
                 } else {
+                    // Teklif reddi — nötr soft-pop (negatif ton değil).
+                    SFXManager.shared.playEnhanced(.dismiss, haptic: .light)
                     onSuccess?()
                 }
             } receiveValue: { [weak self] resp in

@@ -230,6 +230,8 @@ struct PriceSheet: View {
                     name: "Save",
                     backgroundColor: .brandTunes500
                 ) {
+                    // Limit-order commit — kararlı mekanik onay (feeling).
+                    SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     onConfirm(priceText, expiryISOString)
                     dismiss()
                 }

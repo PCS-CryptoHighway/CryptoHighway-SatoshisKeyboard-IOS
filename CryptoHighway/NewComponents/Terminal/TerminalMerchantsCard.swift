@@ -43,7 +43,10 @@ struct TerminalMerchantsCard: View {
     }
 
     var body: some View {
-        Button(action: { action() }) {
+        Button(action: {
+            SFXManager.shared.playEnhanced(.tab)
+            action()
+        }) {
             HStack {
                 ItemIcon(
                     itemCode: displayItemCode,
