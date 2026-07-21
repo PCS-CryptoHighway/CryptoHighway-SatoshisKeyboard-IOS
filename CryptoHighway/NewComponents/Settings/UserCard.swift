@@ -17,6 +17,8 @@ struct UserCard: View {
     // sahiplikten türer (satın alınmaz); kuşanma yoksa hiçbir iz yok.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    // WR hesap paneli — kimlik kartı girişte tek-atış kendini duyurur.
+    @State private var identityRevealed: Bool = false
 
     var body: some View {
         HStack{
@@ -29,6 +31,9 @@ struct UserCard: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(worn.accent)
+                        // Giriş reveal — unvan yumuşakça yerine oturur (tek-atış).
+                        .opacity(identityRevealed ? 1 : 0)
+                        .offset(y: identityRevealed ? 0 : normalizeHeight(-4))
                 }
                 // FIX (audit MEDIUM): koşulsuz "check-badge" (verified rozeti) kaldırıldı —
                 // gerçek doğrulama sistemi yok; her kullanıcıya verified göstermek yanıltıcı.
@@ -49,14 +54,21 @@ struct UserCard: View {
         .padding(.horizontal, normalizeWidth(16))
         .background(.colorBlack.opacity(0.2))
         .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
-        // Sol kenar doktrin barı — kuşanma varsa.
+        // Sol kenar doktrin barı — kuşanma varsa; girişte dikey büyür + hafif accent aura.
         .overlay(alignment: .leading) {
             if let worn {
                 RoundedRectangle(cornerRadius: 1)
                     .fill(worn.accent)
                     .frame(width: 2)
                     .padding(.vertical, normalizeHeight(16))
+                    .scaleEffect(x: 1, y: identityRevealed ? 1 : 0, anchor: .center)
+                    .shadow(color: worn.accent.opacity(identityRevealed ? 0.5 : 0), radius: 4)
             }
+        }
+        // WR hesap paneli — kimlik girişte tek-atış kendini duyurur; kuşanma yoksa sessiz.
+        .onAppear {
+            guard worn != nil else { return }
+            withAnimation(.easeOut(duration: 0.5)) { identityRevealed = true }
         }
     }
 }

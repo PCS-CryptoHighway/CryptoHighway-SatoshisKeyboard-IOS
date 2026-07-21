@@ -25,6 +25,10 @@ struct Settings: View {
     @AppStorage("ambienceEnabled") private var ambienceEnabled: Bool = true
     // UpgradeBadge kullanıcı X ile kapatınca gizlenir (audit: butonlar ölüydü).
     @AppStorage("upgradeBadgeDismissed") private var upgradeBadgeDismissed: Bool = false
+    // Ryu Etkisi — kuşanılan doktrin Settings girişinde present olur (WR hesap
+    // paneli kimliğinle karşılar). Kuşanma yoksa nötr — hiçbir ek iz yok.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
     var body: some View {
         ZStack {
@@ -37,7 +41,7 @@ struct Settings: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color.brandCyan
+                    accent: worn?.accent ?? Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -93,7 +97,7 @@ extension Settings {
             .padding(.top, normalizeHeight(16))
 
             ScrollView(showsIndicators: false) {
-                SettingsSectionTitle(title: "General")
+                SettingsSectionTitle(title: "General", accent: worn?.accent)
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Notifications") {
