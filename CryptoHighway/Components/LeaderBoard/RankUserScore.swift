@@ -24,6 +24,8 @@ struct RankUserScore: View {
     var vipTier: Int? = nil
     var vipColor: String? = nil
     var vipFrameMotif: String? = nil
+    /// Community Order Crest sayısı (kazanılan zafer onuru) — satır kozmetiği.
+    var orderCrests: Int? = nil
 
     /// VIP tier rengi (server hex). tier yoksa nil → hiçbir VIP süsü çizilmez.
     private var vipAccent: Color? {
@@ -146,6 +148,17 @@ struct RankUserScore: View {
                         Image(systemName: "crown.fill")
                             .font(.system(size: normalize(9), weight: .bold))
                             .foregroundStyle(v)
+                    }
+                    // Community — Order Crest sayısı (kazanılan zafer onuru;
+                    // kozmetik, skora etkisiz). Doktrin rengi varsa onu kullan.
+                    if let c = orderCrests, c > 0 {
+                        HStack(spacing: 1) {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.system(size: normalize(8), weight: .bold))
+                            Text("\(c)")
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        }
+                        .foregroundStyle(doctrineAccent ?? Color.brandGold)
                     }
 
                     // B5 sergi — kimlik hattı mini rozetleri (statik).

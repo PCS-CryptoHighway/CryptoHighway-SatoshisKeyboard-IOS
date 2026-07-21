@@ -58,7 +58,8 @@ struct LeaderBoardListView: View {
                                     identityTitle: row.identityTitle,
                                     vipTier: row.vipTier,
                                     vipColor: row.vipColor,
-                                    vipFrameMotif: row.vipFrameMotif
+                                    vipFrameMotif: row.vipFrameMotif,
+                                    orderCrests: row.orderCrests
                                 )
                                 .onAppear {
                                     if index == leaderBoardVM.items.count - 1 {

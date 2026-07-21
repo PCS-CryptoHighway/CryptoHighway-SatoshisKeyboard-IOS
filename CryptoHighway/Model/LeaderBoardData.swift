@@ -24,6 +24,9 @@ struct LeaderBoardData: Codable, Identifiable {
     let vipTier: Int?
     let vipFrameMotif: String?
     let vipColor: String?
+    /// Community Order Crest sayısı (kazanılan zafer onuru). Satır kozmetiği;
+    /// skora asla etki etmez (ORDERS_ENABLED global).
+    let orderCrests: Int?
 
     var hasBushido: Bool { identityBadges?.contains("bushido") == true }
     var hasTempest: Bool { identityBadges?.contains("tempest") == true }
