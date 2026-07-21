@@ -370,8 +370,46 @@ final class LFAViewModel: ObservableObject {
                     }
                     return item
                 }
+                // Kimlik item'ları BURADA (crypto slotları) yaşar; taze veriyle
+                // worn doktrini senkronla → item çıkarılınca standart sürüme dön.
+                self?.syncWornDoctrine()
             }
             .store(in: &cancellables)
+    }
+
+    /// Kuşanılan doktrin = equipli kimlik item'ının (BUSHIDO_/TEMPEST_/TETSU_)
+    /// baskın hattı. Kimlik item'ları crypto slotlarında (cryptoEquippedItems)
+    /// yaşar; self-healing için LFA equippedItems de taranır. Hiç kimlik item'ı
+    /// equipli DEĞİLSE identityAmbienceLine TEMİZLENİR → oyun standart nötr
+    /// sürüme döner (kullanıcı: "item çıkarınca doktrin takılı kalmasın").
+    /// Yalnız fetchCryptoEquippedItems'ten (crypto veri TAZE) çağrılır — LFA
+    /// fetch'inden çağırmak crypto boşken yanlış temizler (önceki bug).
+    /// Ownership (userItems) KAYNAK DEĞİL — karar EQUIP durumundan.
+    private func syncWornDoctrine() {
+        func line(_ code: String?) -> String? {
+            guard let code else { return nil }
+            if code.hasPrefix("BUSHIDO_") { return "bushido" }
+            if code.hasPrefix("TEMPEST_") { return "tempest" }
+            if code.hasPrefix("TETSU_") { return "tetsu" }
+            return nil
+        }
+        var counts: [String: Int] = [:]
+        for item in cryptoEquippedItems {
+            if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
+        }
+        for item in equippedItems {
+            if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
+        }
+        let dominant = counts.max { $0.value < $1.value }?.key
+        let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
+        guard dominant != prev else { return }
+        if let dominant {
+            // Sessiz reconcile — investiture töreni equip akışında (çift-tören yok).
+            UserDefaults.standard.set(dominant, forKey: "identityAmbienceLine")
+        } else {
+            // Hiç kimlik item'ı yok → STANDART nötr sürüme dön.
+            UserDefaults.standard.removeObject(forKey: "identityAmbienceLine")
+        }
     }
 
     func fetchCryptoAvailableItems() {
