@@ -19,6 +19,11 @@ struct SideMenuView: View {
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
+    // Ryu Etkisi — açılış "hero-select" anı: doktrin aura'sı + kenar ışık
+    // süzülmesi (tek atış her açılışta) + karakter selamı (oturumda bir kez).
+    @State private var headerAura: CGFloat = 0   // MLBB main-hero presence (avatar ardı bloom)
+    @State private var edgeSweep: CGFloat = 0    // DI panel-open ışığı (kenar çizgisi süzülmesi)
+    @MainActor private static var greetedThisSession = false
 
     // MARK: - Ryu Etkisi: kuşanılan doktrin kimliği side bar'ı boyar
     // MLBB menü açılışı = main hero'nu görürsün. Burada: menüyü açınca
@@ -223,9 +228,30 @@ struct SideMenuView: View {
                     .overlay(alignment: .trailing) {
                         // Sağ kenar kimlik çizgisi — kuşanılan doktrinin rengi
                         // (nötr cyan yerine): çekmecenin sınırı bile "senin".
+                        // Açılışta yukarıdan aşağı bir ışık süzülür (DI panel-open;
+                        // tek atış, sin-bump ile görün→parla→sön). repeatForever YOK.
                         Rectangle()
                             .fill(accent.opacity(activeLine == nil ? 0.18 : 0.4))
                             .frame(width: activeLine == nil ? 0.5 : 1)
+                            .overlay(alignment: .top) {
+                                if activeLine != nil {
+                                    GeometryReader { geo in
+                                        let segH = geo.size.height * 0.26
+                                        Rectangle()
+                                            .fill(
+                                                LinearGradient(
+                                                    colors: [.clear, accent, .white.opacity(0.9), accent, .clear],
+                                                    startPoint: .top, endPoint: .bottom
+                                                )
+                                            )
+                                            .frame(width: 1.5, height: segH)
+                                            .offset(y: edgeSweep * (geo.size.height + segH) - segH)
+                                            .opacity(Double(sin(min(max(edgeSweep, 0), 1) * .pi)))
+                                    }
+                                    .frame(width: 1.5)
+                                    .allowsHitTesting(false)
+                                }
+                            }
                             .ignoresSafeArea()
                     }
                     .offset(x: dragOffset)
@@ -274,7 +300,27 @@ struct SideMenuView: View {
                 eventsVM.fetchIfStale()
                 vipVM.fetchIfStale()
                 ordersVM.fetchIfStale()
+                openReveal()
+            } else {
+                // Kapanışta sıfırla → sonraki açılışta tekrar oynar.
+                headerAura = 0
+                edgeSweep = 0
             }
+        }
+    }
+
+    /// Açılış "hero-select" seremonisi (tek atış): doktrin aura'sı avatar ardında
+    /// açılıp söner, kenar kimlik çizgisinde yukarıdan aşağı bir ışık süzülür, ve
+    /// kuşandığın doktrinin leitmotif'i seni karşılar (oturumda bir kez, spam yok).
+    /// repeatForever YOK. Kuşanılmamışsa sessiz — sadece kimlik sahiplerine.
+    private func openReveal() {
+        headerAura = 0
+        edgeSweep = 0
+        withAnimation(.easeOut(duration: 0.9)) { headerAura = 1 }
+        withAnimation(.easeInOut(duration: 0.8).delay(0.08)) { edgeSweep = 1 }
+        if let sting = activeLine?.sting, !Self.greetedThisSession {
+            Self.greetedThisSession = true
+            SFXManager.shared.playEnhanced(sting, haptic: .light)
         }
     }
 
@@ -308,6 +354,20 @@ struct SideMenuView: View {
                 imageName: authVM.user?.avatarUrl ?? "",
                 frame: 40,
                 showBadge: true
+            )
+            .background(
+                // Doktrin aura'sı — açılışta avatar ardında bir kez açılıp söner
+                // (MLBB: main hero portresinin aurası). Yalnız kimlik sahiplerine.
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [accent.opacity(0.4 * Double(1 - headerAura)), .clear],
+                            center: .center, startRadius: 0, endRadius: normalize(46)
+                        )
+                    )
+                    .scaleEffect(0.5 + headerAura)
+                    .opacity(activeLine == nil ? 0 : 1)
+                    .allowsHitTesting(false)
             )
             .overlay(
                 Circle()
