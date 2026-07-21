@@ -27,8 +27,7 @@ struct Signal: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
                 VStack(spacing: 0) {
 
