@@ -21,6 +21,7 @@ struct CharacterHeroCard: View {
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
+    @EnvironmentObject var router: MainFlowRouter
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
@@ -148,27 +149,44 @@ struct CharacterHeroCard: View {
     // MARK: - Loadout row (Ryu-skin — kuşandığın item'lar)
 
     private var loadoutRow: some View {
-        VStack(spacing: normalizeHeight(6)) {
-            HStack {
-                Text("YOUR LOADOUT")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(accent.opacity(0.8))
-                    .tracking(2)
-                Spacer()
-                Text("\(ownedCount)/5")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(ownedCount == 5 ? Color.brandGold : .colorTextMutedDark2)
-            }
-
-            HStack(spacing: normalizeWidth(8)) {
-                ForEach(Array(loadout.enumerated()), id: \.offset) { i, slot in
-                    slotView(slot)
-                        .opacity(loadoutIn ? 1 : 0)
-                        .scaleEffect(loadoutIn ? 1 : 0.7)
-                        .animation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.35 + Double(i) * 0.06), value: loadoutIn)
+        Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(.tab, haptic: .light)
+            router.pushLFACoreSettings()   // equip ekranı → doktrin buradan değişir
+        } label: {
+            VStack(spacing: normalizeHeight(6)) {
+                HStack {
+                    Text("YOUR LOADOUT")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent.opacity(0.8))
+                        .tracking(2)
+                    Spacer()
+                    // Doktrin değiştirmenin keşfi — "equip → change your path".
+                    Text("\(ownedCount)/5")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(ownedCount == 5 ? Color.brandGold : .colorTextMutedDark2)
+                    Image(systemName: "chevron.right")
+                        .font(.system(size: normalize(8), weight: .bold))
+                        .foregroundStyle(accent.opacity(0.6))
                 }
+
+                HStack(spacing: normalizeWidth(8)) {
+                    ForEach(Array(loadout.enumerated()), id: \.offset) { i, slot in
+                        slotView(slot)
+                            .opacity(loadoutIn ? 1 : 0)
+                            .scaleEffect(loadoutIn ? 1 : 0.7)
+                            .animation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.35 + Double(i) * 0.06), value: loadoutIn)
+                    }
+                }
+
+                Text("EQUIP TO CHANGE YOUR PATH")
+                    .font(.system(size: normalize(7.5), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
+                    .tracking(1.5)
+                    .opacity(loadoutIn ? 1 : 0)
             }
         }
+        .buttonStyle(ScaleButtonStyle())
         .padding(.top, normalizeHeight(2))
     }
 
