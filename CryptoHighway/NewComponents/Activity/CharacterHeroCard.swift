@@ -1,0 +1,238 @@
+//
+//  CharacterHeroCard.swift
+//  CryptoHighway
+//
+//  Activity KALBİ — bağ kurulan "evim" hero'su (kullanıcı: Activity hiçbir şey
+//  hissettirmiyor, baştan yarat; üçü bir arada). Üç bağ ekseni tek panelde:
+//   1. KARAKTER — büyük avatar + doktrin unvanın (STILL HAND/STORMBORN/UNBROKEN)
+//      + felsefe satırın. "Kendi karakterime baktım."
+//   2. KOLEKSİYON — kuşandığın hattın item'ları (Ryu-skin loadout'un) sıralı;
+//      sahip olduklarn parlar, eksikler silüet. "Topladıkça büyüyen kimlik."
+//   3. YOLCULUK — streak günü + P1X; kimlik seti ilerlemesi (N/5).
+//  Arka planda doktrin DÜNYASI (FocusChamberEnvironment) → "kendi dünyamdayım".
+//
+//  Kuşanılmamış oyuncuda nötr (RONIN) — davet edici, sessiz. repeatForever YOK
+//  (tek-atış giriş orkestrasyonu). LFA mekaniğine/tap zone'a temassız.
+//
+
+import SwiftUI
+
+struct CharacterHeroCard: View {
+    @EnvironmentObject var signalVM: SignalViewModel
+    @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var authVM: AuthViewModel
+
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+
+    @State private var avatarIn: CGFloat = 0.7
+    @State private var titleIn = false
+    @State private var loadoutIn = false
+    @State private var bloom: CGFloat = 0
+
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    private var accent: Color { worn?.accent ?? .brandCyan }
+    private var streak: Int { signalVM.signalProgress?.currentStreak ?? 0 }
+    private var username: String { authVM.user?.username ?? "" }
+    private var p1x: String {
+        let raw = userVM.wallet?.p1xBalance ?? "0"
+        let n = Double(raw.filter { $0.isNumber || $0 == "." }) ?? 0
+        return formatToShortNumber("\(Int(n.rounded()))")
+    }
+
+    /// Kuşanılan hattın 5 item'ı — sahip olma durumuyla (Ryu-skin loadout).
+    private var loadout: [(code: String, imageUrl: String?, owned: Bool)] {
+        guard let worn else { return [] }
+        let ownedMap = Dictionary(
+            userVM.userItems.filter { $0.quantity > 0 }.map { ($0.itemCode, $0.imageUrl) },
+            uniquingKeysWith: { a, _ in a }
+        )
+        return worn.codes.map { code in
+            (code: code, imageUrl: ownedMap[code], owned: ownedMap[code] != nil)
+        }
+    }
+    private var ownedCount: Int { loadout.filter { $0.owned }.count }
+    private var title: String { worn?.title ?? "RONIN" }
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(12)) {
+            // Doktrin etiketi + unvan (büyük, karakter kimliği).
+            VStack(spacing: normalizeHeight(3)) {
+                Text(worn == nil ? "UNSWORN" : "◆ THE")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.75))
+                    .tracking(3)
+                Text(title)
+                    .font(.dmSans(normalize(28), weight: .black))
+                    .foregroundStyle(.colorTextDark)
+                    .shadow(color: accent.opacity(0.4), radius: normalize(10))
+            }
+            .opacity(titleIn ? 1 : 0)
+            .offset(y: titleIn ? 0 : normalizeHeight(-6))
+
+            // Avatar — doktrin halkasında, aura ile (karakter present).
+            avatar
+
+            // @username
+            Text(username.isEmpty ? " " : "@\(username)")
+                .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .tracking(1)
+                .opacity(titleIn ? 1 : 0)
+
+            // Stats — streak + P1X (yolculuk).
+            HStack(spacing: normalizeWidth(20)) {
+                statPill(icon: "flame.fill", value: "\(streak)", unit: "DAYS")
+                statPill(icon: "seal.fill", value: p1x, unit: "P1X")
+            }
+            .opacity(titleIn ? 1 : 0)
+
+            // Loadout — kuşandığın item'lar (Ryu-skin) + set ilerlemesi.
+            if worn != nil {
+                loadoutRow
+            }
+
+            // Doktrin felsefesi.
+            if let line = worn?.doctrineLine {
+                Text(line)
+                    .font(.inter(normalize(11), weight: .medium))
+                    .italic()
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(20))
+                    .opacity(loadoutIn ? 1 : 0)
+            } else {
+                Text("Earn a doctrine — become the Still Hand, the Stormborn, or the Unbroken.")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(24))
+                    .opacity(loadoutIn ? 1 : 0)
+            }
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(22))
+        .padding(.horizontal, normalizeWidth(18))
+        .background(panel)
+        .onAppear {
+            signalVM.fetchSignalProgress()
+            userVM.getUserItems()
+            startEntry()
+        }
+    }
+
+    // MARK: - Avatar (doktrin halkası + aura)
+
+    private var avatar: some View {
+        ZStack {
+            // Aura bloom — girişte bir kez açılıp söner.
+            Circle()
+                .fill(RadialGradient(colors: [accent.opacity(0.4 * Double(1 - bloom)), .clear], center: .center, startRadius: 0, endRadius: normalize(74)))
+                .frame(width: normalize(140), height: normalize(140))
+                .scaleEffect(0.6 + bloom)
+                .allowsHitTesting(false)
+
+            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 84, showBadge: false)
+                .overlay(
+                    Circle().strokeBorder(
+                        LinearGradient(colors: [accent, accent.opacity(0.3)], startPoint: .top, endPoint: .bottom),
+                        lineWidth: 2
+                    )
+                    .frame(width: normalize(92), height: normalize(92))
+                )
+                .shadow(color: accent.opacity(0.5), radius: normalize(14))
+                .scaleEffect(avatarIn)
+        }
+        .frame(height: normalize(100))
+    }
+
+    // MARK: - Loadout row (Ryu-skin — kuşandığın item'lar)
+
+    private var loadoutRow: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            HStack {
+                Text("YOUR LOADOUT")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.8))
+                    .tracking(2)
+                Spacer()
+                Text("\(ownedCount)/5")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(ownedCount == 5 ? Color.brandGold : .colorTextMutedDark2)
+            }
+
+            HStack(spacing: normalizeWidth(8)) {
+                ForEach(Array(loadout.enumerated()), id: \.offset) { i, slot in
+                    slotView(slot)
+                        .opacity(loadoutIn ? 1 : 0)
+                        .scaleEffect(loadoutIn ? 1 : 0.7)
+                        .animation(.spring(response: 0.4, dampingFraction: 0.7).delay(0.35 + Double(i) * 0.06), value: loadoutIn)
+                }
+            }
+        }
+        .padding(.top, normalizeHeight(2))
+    }
+
+    @ViewBuilder
+    private func slotView(_ slot: (code: String, imageUrl: String?, owned: Bool)) -> some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(slot.owned ? accent.opacity(0.12) : Color.colorSurfaceDark.opacity(0.5))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(slot.owned ? accent.opacity(0.6) : Color.colorTextMutedDark2.opacity(0.2), lineWidth: 1)
+                )
+                .frame(width: normalize(48), height: normalize(48))
+                .shadow(color: slot.owned ? accent.glowShadow() : .clear, radius: normalize(5))
+
+            if slot.owned {
+                ItemIcon(itemCode: slot.code, imageUrl: slot.imageUrl, size: normalize(34))
+            } else {
+                Image(systemName: "lock.fill")
+                    .font(.system(size: normalize(12), weight: .bold))
+                    .foregroundStyle(.colorTextMutedDark2.opacity(0.4))
+            }
+        }
+    }
+
+    private func statPill(icon: String, value: String, unit: String) -> some View {
+        HStack(spacing: normalizeWidth(6)) {
+            Image(systemName: icon)
+                .font(.system(size: normalize(12), weight: .bold))
+                .foregroundStyle(accent)
+            Text(value)
+                .font(.system(size: normalize(17), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+                .contentTransition(.numericText())
+            Text(unit)
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextMutedDark2)
+                .tracking(1)
+        }
+    }
+
+    // MARK: - Panel (doktrin-çerçeveli premium kap)
+
+    private var panel: some View {
+        RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
+            .fill(
+                LinearGradient(colors: [Color.deepNavy.opacity(0.72), Color.bgDeepEnd.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(colors: [accent.opacity(0.55), accent.opacity(0.05)], startPoint: .top, endPoint: .bottom),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: accent.opacity(0.18), radius: normalize(18), y: normalize(8))
+            .shadow(color: Color.black.opacity(0.35), radius: normalize(12), y: normalize(5))
+    }
+
+    private func startEntry() {
+        avatarIn = 0.7; titleIn = false; loadoutIn = false; bloom = 0
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { avatarIn = 1 }
+        withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
+        withAnimation(.easeOut(duration: 0.4).delay(0.12)) { titleIn = true }
+        withAnimation(.easeOut(duration: 0.4).delay(0.3)) { loadoutIn = true }
+    }
+}

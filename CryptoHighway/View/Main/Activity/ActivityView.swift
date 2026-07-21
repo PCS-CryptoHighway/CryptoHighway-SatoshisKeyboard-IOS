@@ -24,11 +24,16 @@ struct ActivityView: View {
     var body: some View {
 
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            // Activity artık KENDİ DÜNYAN (kullanıcı: bağ kurulan yer). Zemin,
+            // kuşandığın doktrinin canlı ortamı (Still Dōjō / Storm / Forge, sakin
+            // idle) — "kendi dünyama girdim". Kuşanılmamışsa nötr colorTabBar.
+            // Tap/scroll'a temassız (allowsHitTesting false, içeride).
+            FocusChamberEnvironment(
+                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+            )
+            .ignoresSafeArea()
 
-            // 2026-07-19 görsel sentez P8 — kimlik ambiyans tint'i: takılı
-            // hattın aksanı zeminde %4 statik radyal sıcaklık (CR sezon
-            // ambiyansı — kompozisyon milimetrik aynı, yalnız atmosfer).
+            // 2026-07-19 görsel sentez P8 — kimlik ambiyans tint'i (günlük homeguard).
             IdentityAmbientTint()
 
             // Elite materyal zemini — alt kenarda ölçülü derinlik vignette'i
@@ -69,20 +74,17 @@ struct ActivityView: View {
                     // hero'ya, tap zone'a temassız.
                     IdentityHailStrip()
 
-                    // Activity başlangıç hero'su artık StreakHeroCard'ın
-                    // içine yedirildi: tek hairline halka, içinde @username
-                    // + P1X (count-up) + streak günü. Önceki ayrı identity
-                    // card silindi (user: "maxi minimalist, hepsini yedir").
-                    StreakHeroCard()
+                    // Activity KALBİ — bağ hero'su: karakterin (avatar+unvan) +
+                    // Ryu-skin loadout'un + yolculuğun (streak/P1X), doktrin
+                    // dünyanın üstünde. "Kendi karakterime baktım." (üçü bir arada)
+                    CharacterHeroCard()
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(20))
+                        .padding(.top, normalizeHeight(16))
                         .coachmarkAnchor("activity.hero")
 
-                    // Destekleyici katman başlığı — hero'nun ALTINDA "LOADOUT"
-                    // grubu (equipment + set bonus). WR/Linear hiyerarşi dili:
-                    // hero panel → etiketli destek section (worn accent'te).
-                    ActivitySectionLabel(title: "LOADOUT")
-                        .padding(.top, normalizeHeight(30))
+                    // Equipment slotları (LFA/Terminal/Pro navigasyonu).
+                    ActivitySectionLabel(title: "EQUIPMENT")
+                        .padding(.top, normalizeHeight(28))
 
                     LFAEquipmentSection()
                         .padding(.top, normalizeHeight(12))
