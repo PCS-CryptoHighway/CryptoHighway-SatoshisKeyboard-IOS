@@ -22,7 +22,7 @@ struct DailyChallengeView: View {
 
     // Ryu Etkisi — Daily Operation atmosferi kuşanılan doktrinde; yoksa amber.
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
-    private var identityAccent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandAmber }
+    private var identityAccent: Color { Color.brandCyan }
 
     @State private var countdownTick: String = ""
     private let countdownTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()

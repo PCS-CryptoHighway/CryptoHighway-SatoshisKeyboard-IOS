@@ -345,7 +345,7 @@ private struct HeroXPBar: View {
     @State private var shimmer: CGFloat = -0.45   // fill genişliğine oranla streak merkezi
     @State private var didInitialFill = false
 
-    private var accent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? .brandGold }
+    private var accent: Color { .brandGold }
 
     var body: some View {
         GeometryReader { geo in
@@ -411,7 +411,7 @@ private struct SeasonPromiseState: View {
     @State private var iconScale: CGFloat = 0.7
     @State private var textIn = false
 
-    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandGold }
+    private var accent: Color { .brandGold }
 
     var body: some View {
         VStack(spacing: normalizeHeight(10)) {

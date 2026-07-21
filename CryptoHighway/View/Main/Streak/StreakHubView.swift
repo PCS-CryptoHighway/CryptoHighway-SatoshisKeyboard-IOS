@@ -216,11 +216,11 @@ struct StreakHubView: View {
         // Kuşanma yoksa çizgi hiç render olmaz → başlık BİREBİR mevcut amber
         // görünümünde kalır. Kopya/layout değişmez, üstüne katman.
         .overlay(alignment: .bottomLeading) {
-            if let accent = worn?.accent {
+            if worn != nil {
                 Capsule()
-                    .fill(accent)
+                    .fill(Color.brandCyan)
                     .frame(width: normalizeWidth(54), height: normalize(2))
-                    .shadow(color: accent.glowShadow(), radius: chromeRevealed ? 5 : 0)
+                    .shadow(color: Color.brandCyan.glowShadow(), radius: chromeRevealed ? 5 : 0)
                     .scaleEffect(x: chromeRevealed ? 1 : 0, anchor: .leading)
                     .opacity(chromeRevealed ? 0.85 : 0)
                     .offset(y: normalizeHeight(9))

@@ -88,7 +88,7 @@ struct Inventory: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: wornAccent ?? Color.brandCyan
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -102,11 +102,11 @@ struct Inventory: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "shippingbox.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(wornAccent ?? Color.brandCyan)
-                        .shadow(color: wornAccent?.glowShadow() ?? .clear, radius: normalize(3))
+                        .foregroundStyle(Color.brandCyan)
+                        .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     Text("INVENTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(wornAccent ?? Color.brandCyan)
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }

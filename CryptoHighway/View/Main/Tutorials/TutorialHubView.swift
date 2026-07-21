@@ -74,11 +74,11 @@ struct TutorialHubView: View {
 
                 // Header
                 HStack(spacing: normalizeWidth(10)) {
-                    if let accent = worn?.accent {
+                    if worn != nil {
                         Capsule()
-                            .fill(accent)
+                            .fill(Color.brandCyan)
                             .frame(width: normalize(3), height: normalize(22))
-                            .shadow(color: accent.glowShadow(), radius: normalize(3))
+                            .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     }
                     Text("How to Play")
                         .font(.dmSans(normalize(22), weight: .bold))

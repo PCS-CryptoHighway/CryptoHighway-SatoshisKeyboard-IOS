@@ -242,17 +242,17 @@ private struct PageTitleView: View {
                 .foregroundStyle(.colorTextDark)
                 .tracking(2)
 
-            if let accent {
+            if accent != nil {
                 Capsule(style: .continuous)
                     .fill(
                         LinearGradient(
-                            colors: [accent, accent.opacity(0)],
+                            colors: [Color.brandCyan, Color.brandCyan.opacity(0)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
                     )
                     .frame(width: normalizeWidth(46), height: normalizeHeight(2))
-                    .shadow(color: accent.glowShadow(), radius: normalize(3))
+                    .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3))
                     .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
                     .opacity(drawn ? 1 : 0)
             }

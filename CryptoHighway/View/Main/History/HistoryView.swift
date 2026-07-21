@@ -63,7 +63,7 @@ struct HistoryView: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: accent
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -77,14 +77,14 @@ struct HistoryView: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(Color.brandCyan)
                         .shadow(
-                            color: (didReveal && isWorn) ? accent.glowShadow() : .clear,
+                            color: (didReveal && isWorn) ? Color.brandCyan.glowShadow() : .clear,
                             radius: normalize(3)
                         )
                     Text("MARKETPLACE HISTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(accent)
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
@@ -211,7 +211,7 @@ struct HistoryView: View {
                 .font(.system(size: normalize(40), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
                 .shadow(
-                    color: (didReveal && isWorn) ? accent.glowShadow() : .clear,
+                    color: (didReveal && isWorn) ? Color.brandCyan.glowShadow() : .clear,
                     radius: normalize(18)
                 )
 

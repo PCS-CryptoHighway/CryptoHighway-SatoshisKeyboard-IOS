@@ -17,7 +17,7 @@ struct Notifications: View {
     // korunur (self-gating). @AppStorage equip frekansında yazılır.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
-    private var headerAccent: Color { worn?.accent ?? Color.brandCyan }
+    private var headerAccent: Color { Color.brandCyan }
     @State private var headerRevealed: Bool = false
 
     private var headerTitle: String {

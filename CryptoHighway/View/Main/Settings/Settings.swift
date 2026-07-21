@@ -41,7 +41,7 @@ struct Settings: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: worn?.accent ?? Color.brandCyan
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -97,7 +97,7 @@ extension Settings {
             .padding(.top, normalizeHeight(16))
 
             ScrollView(showsIndicators: false) {
-                SettingsSectionTitle(title: "General", accent: worn?.accent)
+                SettingsSectionTitle(title: "General", accent: worn != nil ? Color.brandCyan : nil)
 
                 SettingsSectionCard {
                     SettingsSectionRow(title: "Notifications") {

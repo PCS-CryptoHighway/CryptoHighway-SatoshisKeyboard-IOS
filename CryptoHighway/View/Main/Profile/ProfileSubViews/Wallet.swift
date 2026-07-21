@@ -166,10 +166,10 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(walletAccent)
+                            .foregroundStyle(Color.brandCyan)
                         Text("WALLET")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(walletAccent)
+                            .foregroundStyle(Color.brandCyan)
                             .tracking(2.5)
                         Spacer()
                     }
@@ -383,7 +383,7 @@ struct Wallet: View {
             StarfieldBackdrop(
                 starCount: 40,
                 height: normalizeHeight(240),
-                accent: walletAccent
+                accent: Color.brandCyan
             )
             .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
             .opacity(0.85)
@@ -393,9 +393,9 @@ struct Wallet: View {
                 .stroke(
                     LinearGradient(
                         colors: [
-                            walletAccent.opacity(0.5),
+                            Color.brandCyan.opacity(0.5),
                             Color.brandBlue.opacity(0.3),
-                            walletAccent.opacity(0.2)
+                            Color.brandCyan.opacity(0.2)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -405,14 +405,14 @@ struct Wallet: View {
 
             // Central radial glow — focus on balance number
             Circle()
-                .fill(walletAccent.opacity(0.12))
+                .fill(Color.brandCyan.opacity(0.12))
                 .frame(width: normalizeWidth(200), height: normalizeWidth(200))
                 .blur(radius: 60)
                 .offset(y: -normalizeHeight(30))
             // Ryu-bond hazine ışığı — girişte tek-atış bloom (treasureBloom);
             // dinlenmede hafif kalır. Kuşanılmamışsa walletAccent = brandCyan (nötr).
             Circle()
-                .fill(walletAccent.opacity(0.16 * treasureBloom))
+                .fill(Color.brandCyan.opacity(0.16 * treasureBloom))
                 .frame(width: normalizeWidth(230), height: normalizeWidth(230))
                 .blur(radius: 72)
                 .offset(y: -normalizeHeight(30))
@@ -423,14 +423,14 @@ struct Wallet: View {
                 // Brand glyph — LFA-aligned (was cat placeholder)
                 ZStack {
                     Circle()
-                        .stroke(walletAccent.opacity(0.35), lineWidth: 1.5)
+                        .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1.5)
                         .frame(width: normalize(80), height: normalize(80))
 
                     Image(systemName: "scope")
                         .font(.system(size: normalize(40), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [walletAccent, Color.brandBlue],
+                                colors: [Color.brandCyan, Color.brandBlue],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )

@@ -399,11 +399,11 @@ private struct CompactTitleSigil: View {
 
     var body: some View {
         Group {
-            if let accent {
+            if accent != nil {
                 Capsule(style: .continuous)
-                    .fill(accent.opacity(0.9))
+                    .fill(Color.brandCyan.opacity(0.9))
                     .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
-                    .shadow(color: accent.glowShadow(), radius: normalize(2))
+                    .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(2))
                     .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
                     .opacity(drawn ? 1 : 0)
                     .onAppear {

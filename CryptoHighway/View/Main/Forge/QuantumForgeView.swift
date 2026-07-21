@@ -31,9 +31,7 @@ struct QuantumForgeView: View {
     /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop
     /// + eyebrow başlık + reveal). Forge mekaniği/sayı renkleri Self.accent'te
     /// BİREBİR kalır. Doktrin kuşanılmamışsa mevcut cyan'a düşer (nötr/sessiz).
-    private var entryAccent: Color {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Self.accent
-    }
+    private var entryAccent: Color { Self.accent }
 
     var body: some View {
         ZStack {

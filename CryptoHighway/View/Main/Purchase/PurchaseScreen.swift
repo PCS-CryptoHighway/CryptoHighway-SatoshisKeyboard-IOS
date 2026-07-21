@@ -79,7 +79,7 @@ struct PurchaseScreen: View {
                     starCount: 50,
                     height: normalizeHeight(280),
                     // MLBB sahne ışığı: kuşanılan doktrin accent'i (nötr: brandCyan).
-                    accent: wornAccent ?? Color.brandCyan
+                    accent: Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -97,14 +97,14 @@ struct PurchaseScreen: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(wornAccent ?? Color.brandCyan)
+                        .foregroundStyle(Color.brandCyan)
                         .shadow(
-                            color: wornAccent?.glowShadow() ?? .clear,
+                            color: wornAccent != nil ? Color.brandCyan.glowShadow() : .clear,
                             radius: wornAccent != nil ? normalize(2 + 6 * entryReveal) : 0
                         )
                     Text("PREMIUM")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(wornAccent ?? Color.brandCyan)
+                        .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
@@ -288,26 +288,26 @@ struct PurchaseScreen: View {
                     Text(tab.rawValue)
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
-                        .foregroundStyle(selectedTab == tab ? (wornAccent ?? .white) : .white.opacity(0.4))
+                        .foregroundStyle(selectedTab == tab ? Color.brandCyan : .white.opacity(0.4))
                         .padding(.vertical, normalizeHeight(10))
                         .frame(maxWidth: .infinity)
                         .background {
                             if selectedTab == tab {
                                 Capsule()
                                     // Nötr: Color.brand.opacity(0.25) (mevcut), kuşanılmışsa accent tint.
-                                    .fill((wornAccent ?? Color.brand).opacity(0.25))
+                                    .fill(Color.brandCyan.opacity(0.25))
                             }
                         }
                         // Main-Navigator "senin" ışığı: seçili + kuşanılmış underline bloom.
                         // Overlay → layout kaymaz; kuşanılmamışsa hiç çizilmez (nötr korunur).
                         .overlay(alignment: .bottom) {
-                            if selectedTab == tab, let accent = wornAccent {
+                            if selectedTab == tab, wornAccent != nil {
                                 Capsule()
-                                    .fill(accent)
+                                    .fill(Color.brandCyan)
                                     .frame(width: normalizeWidth(20), height: normalizeHeight(2.5))
                                     .scaleEffect(x: 1 + 0.35 * tabBloom, anchor: .center)
                                     .opacity(0.85 + 0.15 * tabBloom)
-                                    .shadow(color: accent.glowShadow(), radius: normalize(3 + 7 * tabBloom))
+                                    .shadow(color: Color.brandCyan.glowShadow(), radius: normalize(3 + 7 * tabBloom))
                                     .offset(y: normalizeHeight(2))
                                     .allowsHitTesting(false)
                             }
@@ -799,7 +799,7 @@ private struct SubscriptionTierCard: View {
         // senin olabilir" ağırlığı). Öne-çıkan (ribbon) + kuşanılan doktrinde
         // accent halo tek kez belirir; kuşanılmamışsa/ribbon'suzda nötr (0 radius).
         .shadow(
-            color: (ribbon != nil ? accent?.glowShadow() : nil) ?? .clear,
+            color: (ribbon != nil && accent != nil ? Color.brandCyan.glowShadow() : nil) ?? .clear,
             radius: (revealed && ribbon != nil && accent != nil) ? normalize(10) : 0
         )
         .opacity(revealed ? 1 : 0)
@@ -828,11 +828,9 @@ private struct GoldContent: View {
     // repeatForever YOK — iki faz (bloom easeOut → settle easeInOut), GPU-only.
     @State private var vaultFlash = false
     @State private var vaultExpand = false
-    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
-
-    /// Işık tonu: kuşanılmışsa kimlik accent'i, değilse nötr brandGold
-    /// (RDL token; satın alınan Gold'a "kazanıldı" görseli vermez — dürüst).
-    private var vaultAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.brandGold }
+    /// Işık tonu: nötr brandGold — RDL token (Gold reward yüzeyi authentic kalır;
+    /// yapısal doktrin sızıntısı revert edildi; satın alınan Gold'a "kazanıldı" görseli vermez — dürüst).
+    private var vaultAccent: Color { Color.brandGold }
 
     // Dalga 4 P3 GÜVEN — hardcoded USD kaldırıldı: satırlar backend
     // kataloğundan (caravanTopupsVM.gold) türer, fiyat StoreKit
@@ -1127,7 +1125,7 @@ private struct GoldTierRow: View {
         // DI-tarzı reveal: satır tek-atış fade+scale ile girer. Best-rate'te
         // (dürüst oran rozeti) kuşanılan doktrin accent halo tek kez; nötr yoksa.
         .shadow(
-            color: (isBestRate ? accent?.glowShadow() : nil) ?? .clear,
+            color: (isBestRate && accent != nil ? Color.brandCyan.glowShadow() : nil) ?? .clear,
             radius: (revealed && isBestRate && accent != nil) ? normalize(8) : 0
         )
         .opacity(revealed ? 1 : 0)

@@ -85,10 +85,7 @@ struct LFALaserView: View {
                     // Ryu Etkisi — yalnız üst eyebrow chrome doktrin renginde
                     // yanar; ring/leaf/harvest/claim = LFA mekaniği, Self.accent
                     // ile DONUK kalır. Kuşanma yoksa brandCyan bit-for-bit.
-                    .foregroundStyle(
-                        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
-                            ?? Self.accent
-                    )
+                    .foregroundStyle(Self.accent)
                     .tracking(3)
 
                 Text("Passive Earnings")
