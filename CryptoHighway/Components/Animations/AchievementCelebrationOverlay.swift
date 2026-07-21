@@ -154,10 +154,16 @@ private struct AchievementCelebrationOverlay: View {
     /// YOK; sin-bump ile görün→parla→sön, sonra static.
     @State private var burstProgress: CGFloat = 0
 
-    /// Kuşanılan doktrin varsa onun felsefesi; yoksa mevcut Try-Again havuzu.
+    /// Kuşanılan doktrin varsa onun felsefesi (karakter kimliği — dilüe etme).
+    /// Doktrin yoksa oyuncunun KAZANDIĞI mantra havuzu (The Reader'ın senin
+    /// kazandığın sözü) generic Try-Again'den önce gelir → zirvede kişisel
+    /// bilgelik konuşur, doktrin sistemine özendirir. Havuz boşsa Try-Again imzası.
     private var displayTagline: String {
-        IdentitySet(rawValue: identityLineRaw)?.doctrineLine ?? selectedTagline
+        if let worn = IdentitySet(rawValue: identityLineRaw)?.doctrineLine { return worn }
+        return earnedMantra ?? selectedTagline
     }
+    /// Overlay yaşamı boyunca stabil kazanılmış-mantra seçimi (flicker yok).
+    private let earnedMantra: String? = MantraVault.earnedTexts().first
     private var taglineColor: Color {
         IdentitySet(rawValue: identityLineRaw)?.accent.opacity(0.45) ?? .white.opacity(0.35)
     }
