@@ -32,6 +32,10 @@ struct DoctrineInvestitureHost: View {
     @State private var set: IdentitySet?
     @State private var floodIn = false
     @State private var dismissWorkItem: DispatchWorkItem?
+    // Sinematik dönüşüm — Ryu skin giyme anı (tek atış).
+    @State private var ignite: CGFloat = 0    // relic ateşlenme + ışın patlaması
+    @State private var flash: CGFloat = 0     // investiture anı beyaz-doktrin flash
+    @State private var textIn = false         // kademeli metin
 
     var body: some View {
         ZStack {
@@ -42,12 +46,22 @@ struct DoctrineInvestitureHost: View {
                     .onTapGesture { dismiss() }
 
                 RadialGradient(
-                    colors: [set.accent.opacity(floodIn ? 0.22 : 0.0), .clear],
+                    colors: [set.accent.opacity(floodIn ? 0.24 : 0.0), .clear],
                     center: .center,
                     startRadius: 0,
                     endRadius: normalizeHeight(floodIn ? 520 : 320)
                 )
                 .ignoresSafeArea()
+                .allowsHitTesting(false)
+
+                // Investiture anı flash — doktrin renginde tek-atış ışık dalgası.
+                RadialGradient(
+                    colors: [set.accent.opacity(0.5 * flash), .clear],
+                    center: .center, startRadius: 0,
+                    endRadius: normalizeHeight(300 + 400 * (1 - flash))
+                )
+                .ignoresSafeArea()
+                .blendMode(.plusLighter)
                 .allowsHitTesting(false)
 
                 investitureCard(set)
@@ -73,7 +87,13 @@ struct DoctrineInvestitureHost: View {
         set = line
         CelebrationExclusion.doctrineInvestitureActive = true
         isPresented = true
+        ignite = 0; textIn = false; flash = 0
         withAnimation(.easeOut(duration: 0.5)) { floodIn = true }
+        // Sinematik dönüşüm (tek atış): flash → relic ateşlenme+ışın → metin.
+        flash = 1
+        withAnimation(.easeOut(duration: 0.7)) { flash = 0 }
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.55)) { ignite = 1 }
+        withAnimation(.easeOut(duration: 0.4).delay(0.22)) { textIn = true }
 
         // Doktrinin sesi — Ryu anı: kimlik zirvede KONUŞUR (heavy haptic).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
@@ -82,10 +102,11 @@ struct DoctrineInvestitureHost: View {
         }
         AnalyticsManager.shared.track("doctrine_invested", props: ["line": line.rawValue])
 
-        // Auto-dismiss ~1.6s (bayat timer'a karşı DispatchWorkItem).
+        // Auto-dismiss ~2.4s (zenginleşen tören — okuma+his için; bayat timer'a
+        // karşı DispatchWorkItem). Dokunarak erken kapatılabilir.
         let work = DispatchWorkItem { dismiss() }
         dismissWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.6, execute: work)
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4, execute: work)
     }
 
     private func dismiss() {
@@ -98,6 +119,8 @@ struct DoctrineInvestitureHost: View {
             isPresented = false
             floodIn = false
         }
+        // Sinematik state reset (tek-atış hijyeni).
+        ignite = 0; textIn = false; flash = 0
         CelebrationExclusion.doctrineInvestitureActive = false
         set = nil
     }
@@ -110,14 +133,29 @@ struct DoctrineInvestitureHost: View {
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(line.accent)
                 .tracking(3)
+                .opacity(textIn ? 1 : 0)
 
-            // Hattın amiral relic'i — kimliğin yüzü.
-            ItemIcon(
-                itemCode: line.codes[line.codes.count - 1],
-                imageUrl: nil,
-                size: normalize(64)
-            )
-            .shadow(color: line.accent.opacity(0.4), radius: 20)
+            // Hattın amiral relic'i — kimliğin yüzü. ATEŞLENIR: ışın patlaması +
+            // spring ölçek + glow flare (Ryu skin giyme anı).
+            ZStack {
+                // Enerji ışın patlaması — relic'ten dışa (tek atış, ignite ile).
+                ForEach(0..<12, id: \.self) { i in
+                    Capsule()
+                        .fill(line.accent)
+                        .frame(width: normalize(2), height: normalize(16))
+                        .offset(y: -normalize(40) - ignite * normalize(24))
+                        .rotationEffect(.degrees(Double(i) * 30))
+                        .opacity(Double(sin(min(max(ignite, 0), 1) * .pi)) * 0.8)
+                }
+                ItemIcon(
+                    itemCode: line.codes[line.codes.count - 1],
+                    imageUrl: nil,
+                    size: normalize(64)
+                )
+                .scaleEffect(0.55 + 0.45 * ignite)
+                .shadow(color: line.accent.opacity(0.4 + 0.4 * ignite), radius: 20 + 10 * ignite)
+            }
+            .frame(height: normalize(96))
 
             Text("YOU NOW WALK THE \(displayName(line))")
                 .font(.system(size: normalize(17), weight: .heavy, design: .monospaced))
@@ -125,6 +163,8 @@ struct DoctrineInvestitureHost: View {
                 .tracking(2)
                 .multilineTextAlignment(.center)
                 .shadow(color: line.accent.opacity(0.45), radius: 6)
+                .opacity(textIn ? 1 : 0)
+                .offset(y: textIn ? 0 : normalizeHeight(6))
 
             Text(line.doctrineLine)
                 .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
@@ -133,6 +173,7 @@ struct DoctrineInvestitureHost: View {
                 .lineSpacing(2)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(24))
+                .opacity(textIn ? 1 : 0)
 
             // 5/5 tamamlanmışsa kazanılmış unvan da görünür (brandGold kanon).
             if line.isComplete(in: userVM.userItems) {
