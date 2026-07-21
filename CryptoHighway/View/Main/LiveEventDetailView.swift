@@ -27,7 +27,7 @@ struct LiveEventDetailView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             if let detail = vm.detail {
                 content(detail)

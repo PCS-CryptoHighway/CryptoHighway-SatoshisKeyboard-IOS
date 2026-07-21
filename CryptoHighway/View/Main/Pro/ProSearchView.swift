@@ -79,7 +79,7 @@ struct ProSearchView: View {
             .padding(.top, normalizeHeight(12))
             .padding(.bottom, normalizeHeight(16))
         }
-        .background(Color.colorTabBar.ignoresSafeArea())
+        .background(DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")))
         .searchable(text: $searchText, placement: .automatic, prompt: prompt)
         .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in
             sheetContent(for: sheetType)

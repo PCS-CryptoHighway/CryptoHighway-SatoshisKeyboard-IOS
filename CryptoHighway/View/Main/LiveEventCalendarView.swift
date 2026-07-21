@@ -40,7 +40,7 @@ struct LiveEventCalendarView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             if let cal = vm.calendar, cal.available {
                 content(cal)

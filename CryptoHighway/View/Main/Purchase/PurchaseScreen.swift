@@ -69,7 +69,7 @@ struct PurchaseScreen: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             // 2026-05-02 — LFALaser scaffolding (IAP sayfası — MONEY IN'e
             // yakın, kullanıcı sıkça görür).
@@ -1542,7 +1542,7 @@ private struct StoreGuideModal: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
                 HStack {

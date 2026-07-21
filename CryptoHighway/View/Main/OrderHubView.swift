@@ -30,7 +30,7 @@ struct OrderHubView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
             if let s = vm.standings, s.available, let orders = s.orders {
                 content(s, orders: orders)
             } else if vm.isLoading {

@@ -90,7 +90,7 @@ struct FullPathCostView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: normalizeHeight(18)) {

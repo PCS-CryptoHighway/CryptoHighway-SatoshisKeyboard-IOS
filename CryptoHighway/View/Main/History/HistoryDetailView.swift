@@ -15,7 +15,7 @@ struct HistoryDetailView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             // Bölge RDL dili — starfield backdrop (History ekranıyla hizalı).
             VStack(spacing: 0) {

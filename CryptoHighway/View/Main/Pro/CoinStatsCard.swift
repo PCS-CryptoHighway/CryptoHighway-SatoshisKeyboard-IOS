@@ -161,7 +161,7 @@ struct CoinStatsCard: View {
 
 #Preview {
     ZStack {
-        Color.colorTabBar.ignoresSafeArea()
+        DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
         CoinStatsCard(
             change5m: 0.12,
             change1h: -0.45,

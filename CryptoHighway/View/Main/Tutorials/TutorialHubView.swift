@@ -66,7 +66,7 @@ struct TutorialHubView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
                 // 2026-05-04 — LFA pages cross-page sticky pair-card.

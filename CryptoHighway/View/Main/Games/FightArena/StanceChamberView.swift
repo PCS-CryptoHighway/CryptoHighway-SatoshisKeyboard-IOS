@@ -19,7 +19,7 @@ struct StanceChamberView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             // Odaklı duruşun aksanı sahneyi yıkar (tek cross-fade, statik).
             RadialGradient(

@@ -65,7 +65,7 @@ struct NewTerminalView: View {
 
     private var rootLayout: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             VStack(spacing: 0) {
                 // Yeni Top-Navigator — minimalist tek satır (HeaderView

@@ -24,7 +24,7 @@ struct DojoGateView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             // Duruş aksanı zeminde %4 — Activity IdentityAmbientTint dili.
             RadialGradient(

@@ -12,7 +12,7 @@ struct ResetPasswordSuccess: View {
     @State private var appeared = false
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
             VStack(spacing: 0) {
                 Arrow_Header(title: "") {
                     router.pop()

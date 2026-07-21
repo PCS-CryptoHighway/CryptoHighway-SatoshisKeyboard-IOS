@@ -18,7 +18,7 @@ struct VerifyEmail: View {
     var body: some View {
         GeometryReader { _ in
             ZStack {
-                Color.colorTabBar.ignoresSafeArea()
+                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
                 
                 VStack {
                     // Header

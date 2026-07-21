@@ -24,7 +24,7 @@ struct HighwayPassView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             if let home = vm.home, home.available,
                let season = home.season, let progress = home.progress, let tiers = home.tiers {

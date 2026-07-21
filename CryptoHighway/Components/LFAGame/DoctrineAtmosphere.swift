@@ -1,0 +1,70 @@
+//
+//  DoctrineAtmosphere.swift
+//  CryptoHighway
+//
+//  Doktrin DÜNYASININ hafif, tüm-sayfa versiyonu (kullanıcı: "LFA sayfasındaki
+//  görsel+renk dönüşümünü tüm sayfalarda aktifleştir"). Her sayfanın ZEMİNİ
+//  kuşandığın doktrinin renk-dünyasına döner — chrome/UI authentic cyan kalır
+//  (okunur), ama ATMOSFER senin doktrinin: Still Dōjō altın / Storm cyan /
+//  Forge turuncu. Doktrin değişince tüm oyunun havası dönüşür.
+//
+//  Perf: FocusChamberEnvironment'ın aksine STATİK — repeatForever/particle/motif
+//  YOK (StarfieldBackdrop dersi: çok yüzey × animasyon = donma). Yalnız doktrin
+//  renk-derecelendirmesi + ölçülü accent glow + vinyet. Tam yaşayan dünya LFA
+//  KALBİNDE kalır. Kuşanılmamışsa nötr colorTabBar (mevcut görünüm birebir).
+//  allowsHitTesting(false) — içerik/scroll'a temassız.
+//
+
+import SwiftUI
+
+struct DoctrineAtmosphere: View {
+    let worn: IdentitySet?
+    /// Atmosfer yoğunluğu — data-yoğun sayfalarda daha sakin (0.6), hero
+    /// sayfalarda tam (1.0). Okunabilirlik için ayarlanabilir.
+    var intensity: CGFloat = 1.0
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                if let worn {
+                    let c = Self.palette(worn)
+                    // 1) Doktrin renk-derecelendirmesi (dünyanın rengi).
+                    LinearGradient(
+                        colors: [c.top, c.mid, c.bottom],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    // 2) Üstten ölçülü accent glow (dünyanın ışığı).
+                    RadialGradient(
+                        colors: [c.accent.opacity(0.12 * intensity), c.accent.opacity(0.03 * intensity), .clear],
+                        center: .top,
+                        startRadius: 0,
+                        endRadius: max(geo.size.width, geo.size.height) * 0.7
+                    )
+                    // 3) Kenar vinyet — içeriği merkeze toplar, derinlik.
+                    RadialGradient(
+                        colors: [.clear, .clear, Color.black.opacity(0.4 * intensity)],
+                        center: .center,
+                        startRadius: min(geo.size.width, geo.size.height) * 0.3,
+                        endRadius: max(geo.size.width, geo.size.height) * 0.85
+                    )
+                } else {
+                    Color.colorTabBar
+                }
+            }
+        }
+        .ignoresSafeArea()
+        .allowsHitTesting(false)
+    }
+
+    // Doktrin dünya renkleri (FocusChamberEnvironment WorldConfig ile aynı damar).
+    static func palette(_ set: IdentitySet) -> (top: Color, mid: Color, bottom: Color, accent: Color) {
+        switch set {
+        case .bushido: // Still Dōjō — sıcak altın
+            return (Color(hex: "0C0800"), Color(hex: "1E1305"), Color(hex: "060400"), set.accent)
+        case .tempest: // Storm — yüklü cyan
+            return (Color(hex: "00070C"), Color(hex: "05141F"), Color(hex: "00050C"), set.accent)
+        case .tetsu: // Forge — molten turuncu
+            return (Color(hex: "0C0400"), Color(hex: "1E0C06"), Color(hex: "160600"), set.accent)
+        }
+    }
+}

@@ -38,7 +38,7 @@ struct Notifications: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             // 2026-05-02 — LFALaser scaffolding.
             VStack(spacing: 0) {
