@@ -36,8 +36,7 @@ struct Market: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.colorTabBar
-                    .ignoresSafeArea()
+                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""), intensity: 0.6)
 
                 VStack(spacing: 0) {
                     Header(pageName: "CryptoMarket") {

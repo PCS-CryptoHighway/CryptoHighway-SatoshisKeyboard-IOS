@@ -32,8 +32,7 @@ struct Settings: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere(worn: worn)
 
             // 2026-05-02 — LFALaser scaffolding.
             VStack(spacing: 0) {

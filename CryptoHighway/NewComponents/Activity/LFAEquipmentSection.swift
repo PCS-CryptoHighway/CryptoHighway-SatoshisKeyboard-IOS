@@ -165,7 +165,7 @@ struct LFAEquipmentSection: View {
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(
                         LinearGradient(
-                            colors: [bgStart, bgEnd],
+                            colors: [bgStart.opacity(0.6), bgEnd.opacity(0.6)],
                             startPoint: .bottomLeading,
                             endPoint: .topTrailing
                         )

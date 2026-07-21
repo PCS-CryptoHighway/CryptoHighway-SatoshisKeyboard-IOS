@@ -31,8 +31,7 @@ struct Profile: View {
     var body: some View {
 
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere(worn: worn)
 
             VStack(spacing: 0) {
                 /// Top-Navigator

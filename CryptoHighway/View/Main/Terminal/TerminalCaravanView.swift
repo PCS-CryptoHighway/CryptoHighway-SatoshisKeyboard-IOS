@@ -76,7 +76,7 @@ struct TerminalCaravanView: View {
             }
             .padding(.horizontal, normalizeWidth(16))
             .frame(maxWidth: .infinity, alignment: .top)
-            .background(Color.colorTabBar)
+            .background(Color.colorTabBar.opacity(0.6))
             .safeAreaInset(edge: .bottom) {
                 if showSearch && onItemTap == nil {
                     // Legacy mode: search bar safeArea'da. Tek-akış'ta parent

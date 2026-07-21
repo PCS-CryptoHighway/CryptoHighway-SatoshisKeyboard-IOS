@@ -233,7 +233,7 @@ struct CharacterHeroCard: View {
     private var panel: some View {
         RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
             .fill(
-                LinearGradient(colors: [Color.deepNavy.opacity(0.72), Color.bgDeepEnd.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Color.deepNavy.opacity(0.6), Color.bgDeepEnd.opacity(0.55)], startPoint: .top, endPoint: .bottom)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
