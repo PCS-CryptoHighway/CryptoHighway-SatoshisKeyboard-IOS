@@ -54,6 +54,7 @@ struct OrderStandingsData: Decodable {
     let feed: [OrderFeedItemDTO]?
     let vanguard: [OrderVanguardItemDTO]?
     let lastWin: OrderLastWinDTO?
+    let crests: Int?
 }
 
 struct OrderStandingsResponse: Decodable { let data: OrderStandingsData }

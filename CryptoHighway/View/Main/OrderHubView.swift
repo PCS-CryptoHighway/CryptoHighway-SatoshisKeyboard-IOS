@@ -49,7 +49,7 @@ struct OrderHubView: View {
         let heroAccent = myOrder.map(accent) ?? .brandPurple
         ScrollView(showsIndicators: false) {
             VStack(spacing: normalizeHeight(18)) {
-                hero(myOrder: myOrder, accent: heroAccent)
+                hero(myOrder: myOrder, accent: heroAccent, crests: s.crests ?? 0)
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
                 if let me = s.me {
                     myStanding(me, accent: accent(me.order))
@@ -70,7 +70,7 @@ struct OrderHubView: View {
 
     // MARK: - Hero (aidiyet)
 
-    private func hero(myOrder: String?, accent: Color) -> some View {
+    private func hero(myOrder: String?, accent: Color, crests: Int) -> some View {
         ZStack {
             StarfieldBackdrop(starCount: 50, height: normalizeHeight(176), accent: accent)
             VStack(spacing: normalizeHeight(6)) {
@@ -92,6 +92,21 @@ struct OrderHubView: View {
                             .italic()
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(28))
+                    }
+                    // Crest prestiji — kazanılan zafer onuru (satılmaz).
+                    if crests > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.system(size: normalize(9), weight: .bold))
+                            Text("\(crests) CREST\(crests == 1 ? "" : "S") WON")
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .tracking(1)
+                        }
+                        .foregroundStyle(accent)
+                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .brandChipBackground(accent: accent)
+                        .padding(.top, normalizeHeight(2))
                     }
                 } else {
                     Text("THE THREE ORDERS")

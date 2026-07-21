@@ -82,7 +82,7 @@ final class OrdersViewModel: ObservableObject {
             object: AchievementUnlockPayload(
                 id: "order-win-\(win.weekKey)",
                 title: "The Convergence Won",
-                description: "Your Order took the week. You carried the collective — you were never alone.",
+                description: "Your Order took the week — a Crest is yours. You carried the collective; you were never alone.",
                 categoryColor: color,
                 icon: "flame.fill",
                 headerLabel: "◇  THE \(people) RISE  ◇",
