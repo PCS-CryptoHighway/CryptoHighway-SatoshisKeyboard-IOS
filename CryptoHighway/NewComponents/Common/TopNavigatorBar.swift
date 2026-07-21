@@ -66,13 +66,7 @@ struct TopNavigatorBar: View {
             // Page title sol-üst, sayfa-aware. Status bar altında nefes alacak
             // padding (.top 12), font 18pt mono caps (kompakt + brand-aligned).
             if !router.pageTitle.isEmpty {
-                Text(router.pageTitle.uppercased())
-                    .font(.system(size: normalize(18), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
-                    .tracking(2)
-                    .padding(.horizontal, normalizeWidth(16))
-                    .padding(.top, normalizeHeight(12))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                PageTitleView(title: router.pageTitle)
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
@@ -224,5 +218,58 @@ private struct SyncPulseDot: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
             withAnimation(.easeIn(duration: 0.4)) { syncPulse = false }
         }
+    }
+}
+
+/// Panel-header sigil rule (Doctrine identity, 2026-07-21).
+/// Sayfa başlığının altına kuşanılan doktrinin accent'iyle ince bir hairline
+/// çizer; ekrana girişte tek-atış sweep-in (DI panel-header filigranı).
+/// Kuşanılmamışsa nötr (rule hiç render edilmez). Perf: draw-in @State bu
+/// leaf'te izole — parent content'i tap/tick frekansında invalidate etmez.
+/// Başlık tipografisi/hizası birebir korunur; yalnız altına ince kural gelir.
+private struct PageTitleView: View {
+    let title: String
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var drawn: Bool = false
+
+    /// Kuşanılan doktrin accent'i (sahiplikten türer). Yoksa nötr.
+    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(5)) {
+            Text(title.uppercased())
+                .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark)
+                .tracking(2)
+
+            if let accent {
+                Capsule(style: .continuous)
+                    .fill(
+                        LinearGradient(
+                            colors: [accent, accent.opacity(0)],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(width: normalizeWidth(46), height: normalizeHeight(2))
+                    .shadow(color: accent.glowShadow(), radius: normalize(3))
+                    .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
+                    .opacity(drawn ? 1 : 0)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.top, normalizeHeight(12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .onAppear { fireDrawIn() }
+        .onChange(of: title) { _, _ in
+            drawn = false
+            DispatchQueue.main.async { fireDrawIn() }
+        }
+    }
+
+    /// Tek-atış (repeatForever YOK). Başlık oturur, sonra sigil sweep-in.
+    private func fireDrawIn() {
+        guard !drawn else { return }
+        withAnimation(.easeOut(duration: 0.45).delay(0.08)) { drawn = true }
     }
 }

@@ -56,15 +56,19 @@ struct HeaderView: View {
             router.dismissNavLoading()
             openSidebar()
         } label: {
-            Text("\(title) · \(online) ONLINE · STREAK \(streak)d")
-                .font(.system(size: 10, weight: .medium, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.65))
-                .tracking(0.5)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(maxWidth: .infinity, alignment: .center)
-                .padding(.vertical, normalizeHeight(6))
-                .padding(.horizontal, normalizeWidth(12))
+            VStack(spacing: normalizeHeight(3)) {
+                Text("\(title) · \(online) ONLINE · STREAK \(streak)d")
+                    .font(.system(size: 10, weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.65))
+                    .tracking(0.5)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+
+                CompactTitleSigil()
+            }
+            .frame(maxWidth: .infinity, alignment: .center)
+            .padding(.vertical, normalizeHeight(6))
+            .padding(.horizontal, normalizeWidth(12))
         }
         .buttonStyle(LFAPressStyle())
     }
@@ -383,6 +387,30 @@ struct StreakIndicator: View {
         }
         let range = max(cap - base, 1)
         return min(CGFloat(streak - base) / CGFloat(range), 1.0)
+    }
+}
+
+/// Compact top-nav için sigil rule: merkez-anchor tek-atış sweep-in.
+/// Kuşanılan doktrin accent'i yoksa nötr (görünmez).
+private struct CompactTitleSigil: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var drawn = false
+    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+
+    var body: some View {
+        Group {
+            if let accent {
+                Capsule(style: .continuous)
+                    .fill(accent.opacity(0.9))
+                    .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
+                    .shadow(color: accent.glowShadow(), radius: normalize(2))
+                    .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
+                    .opacity(drawn ? 1 : 0)
+                    .onAppear {
+                        withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
+                    }
+            }
+        }
     }
 }
 
