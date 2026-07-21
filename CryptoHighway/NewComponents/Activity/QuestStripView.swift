@@ -144,6 +144,13 @@ struct QuestStripView: View {
                     RoundedRectangle(cornerRadius: normalize(14))
                         .strokeBorder(accent.opacity(quest.completed && !quest.claimed ? 0.4 : 0.15), lineWidth: 1)
                 )
+                // "Ödülün hazır, gel al" çekimi — claim-hazır quest STATİK altın
+                // glow'la öne çıkar (repeatForever YOK; MLBB/WR günlük çekim
+                // hooku). Diğer durumlar sönük kalır → göz doğal olarak ödüle gider.
+                .shadow(
+                    color: (quest.completed && !quest.claimed) ? accent.glowShadow() : .clear,
+                    radius: (quest.completed && !quest.claimed) ? normalize(7) : 0
+                )
         )
         .animation(.spring(response: 0.35, dampingFraction: 0.7), value: vm.justClaimedCode)
     }
