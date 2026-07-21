@@ -99,8 +99,38 @@ final class LFAViewModel: ObservableObject {
                     }
                     return item
                 }
+                // Worn doktrini EQUIPLI item'lardan türet — kimlik item'ı
+                // çıkarılınca oyun STANDART (nötr) sürüme döner.
+                self?.syncWornDoctrine()
             }
             .store(in: &cancellables)
+    }
+
+    /// Kuşanılan doktrin = equipli kimlik item'larının BASKIN hattı; hiç yoksa
+    /// TEMİZLENİR → oyun standart nötr sürüme döner (kullanıcı: "item giymemişken
+    /// standart renk; item çıkarınca doktrin takılı kalmasın"). identityAmbienceLine
+    /// tek kaynak; atmosfer/hero/lazer/tab hepsi bunu okur.
+    private func syncWornDoctrine() {
+        func line(_ code: String?) -> String? {
+            guard let code else { return nil }
+            if code.hasPrefix("BUSHIDO_") { return "bushido" }
+            if code.hasPrefix("TEMPEST_") { return "tempest" }
+            if code.hasPrefix("TETSU_") { return "tetsu" }
+            return nil
+        }
+        var counts: [String: Int] = [:]
+        for item in equippedItems {
+            if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
+        }
+        let dominant = counts.max { $0.value < $1.value }?.key
+        let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")
+        guard dominant != prev else { return }
+        if let dominant {
+            UserDefaults.standard.set(dominant, forKey: "identityAmbienceLine")
+        } else {
+            // Kimlik item'ı yok → STANDART sürüme dön.
+            UserDefaults.standard.removeObject(forKey: "identityAmbienceLine")
+        }
     }
 
     func fetchAvailableItems() {
