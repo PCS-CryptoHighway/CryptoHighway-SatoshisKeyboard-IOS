@@ -306,20 +306,11 @@ struct HighwayPassView: View {
 
     // MARK: - Unavailable (dark) state
 
+    // CR "kilitli-sandık beklentisi": boş sezon ÖLÜ değil, gelecek bir VAAT.
+    // Girişte bayrağın ardında aksan bir kez açılıp söner (tek atış) + bayrak
+    // spring ile oturur. Sahte tarih/geri sayım YOK — dürüst bekleyiş.
     private var unavailableState: some View {
-        VStack(spacing: normalizeHeight(10)) {
-            Image(systemName: "flag.checkered")
-                .font(.system(size: normalize(34), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
-            Text("No active season")
-                .font(.dmSans(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-            Text("A new Highway Pass season is on the way.")
-                .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(40))
-        }
+        SeasonPromiseState()
     }
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)
@@ -405,5 +396,60 @@ private struct HeroXPBar: View {
         didInitialFill = true
         shimmer = -0.45
         withAnimation(.easeInOut(duration: 0.85).delay(0.18)) { shimmer = 1.45 }
+    }
+}
+
+// MARK: - Boş-sezon "vaat" durumu (CR locked-chest anticipation; one-shot)
+
+/// Ölü placeholder değil, "otoban yeniden açılacak" vaadi: giriş bloom'u bir
+/// kez açılıp söner, bayrak spring ile oturur, metin fade+rise ile gelir.
+/// Aksan kuşanılan doktrin; yoksa sezonun kendi brandGold dili (bu ekranın
+/// header'ı zaten baştan sona gold). repeatForever YOK, ses YOK.
+private struct SeasonPromiseState: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var bloom: CGFloat = 0
+    @State private var iconScale: CGFloat = 0.7
+    @State private var textIn = false
+
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandGold }
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [accent.opacity(0.32), accent.opacity(0.07), .clear],
+                            center: .center, startRadius: 0, endRadius: normalize(60)
+                        )
+                    )
+                    .frame(width: normalize(120), height: normalize(120))
+                    .scaleEffect(0.5 + bloom)
+                    .opacity(Double(1 - bloom))
+                    .allowsHitTesting(false)
+                Image(systemName: "flag.checkered")
+                    .font(.system(size: normalize(34), weight: .bold))
+                    .foregroundStyle(accent.opacity(0.85))
+                    .scaleEffect(iconScale)
+                    .shadow(color: accent.glowShadow(), radius: normalize(8))
+            }
+            VStack(spacing: normalizeHeight(10)) {
+                Text("No active season")
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Text("The next Highway Pass is being paved — your lane will be waiting.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(40))
+            }
+            .opacity(textIn ? 1 : 0)
+            .offset(y: textIn ? 0 : normalizeHeight(6))
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.65)) { iconScale = 1 }
+            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
+            withAnimation(.easeOut(duration: 0.4).delay(0.1)) { textIn = true }
+        }
     }
 }

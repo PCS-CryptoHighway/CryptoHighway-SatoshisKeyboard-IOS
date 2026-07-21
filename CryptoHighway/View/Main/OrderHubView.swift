@@ -301,32 +301,11 @@ struct OrderHubView: View {
     }
 
     private var joinState: some View {
-        VStack(spacing: normalizeHeight(6)) {
-            Text("Earn a doctrine to join an Order.")
-                .font(.inter(normalize(12), weight: .semibold))
-                .foregroundStyle(.colorTextDark)
-            Text("Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.")
-                .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-                .multilineTextAlignment(.center)
-                .padding(.horizontal, normalizeWidth(32))
-        }
-        .padding(.vertical, normalizeHeight(16))
+        OrderJoinPromise()
     }
 
     private var unavailableState: some View {
-        VStack(spacing: normalizeHeight(10)) {
-            Image(systemName: "person.3")
-                .font(.system(size: normalize(34), weight: .bold))
-                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
-            Text("Orders coming soon")
-                .font(.dmSans(normalize(16), weight: .bold))
-                .foregroundStyle(.colorTextDark)
-            Text("Belong to your doctrine. Rise together.")
-                .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
-                .multilineTextAlignment(.center)
-        }
+        OrderDarkPromise()
     }
 }
 
@@ -427,6 +406,114 @@ private struct OrderHeroBanner: View {
            !Self.greetedThisSession {
             Self.greetedThisSession = true
             SFXManager.shared.playEnhanced(sting, haptic: .light)
+        }
+    }
+}
+
+// MARK: - Boş/kilitli aidiyet durumları (CR locked-card anticipation; one-shot)
+
+/// "Doktrin kazan, Order'a katıl" anı = kilitli-ama-arzulanan. Üç Order rozeti
+/// kendi gerçek aksanlarında sırayla belirir (kilidini açabileceğin üç kart),
+/// arkada nötr mor bloom bir kez açılıp söner. Kopya korunur; repeatForever/ses YOK.
+private struct OrderJoinPromise: View {
+    @State private var bloom: CGFloat = 0
+    @State private var orbsIn = false
+    @State private var textIn = false
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [Color.brandPurple.opacity(0.3), .clear],
+                            center: .center, startRadius: 0, endRadius: normalize(56)
+                        )
+                    )
+                    .frame(width: normalize(112), height: normalize(112))
+                    .scaleEffect(0.5 + bloom)
+                    .opacity(Double(1 - bloom))
+                    .allowsHitTesting(false)
+                HStack(spacing: normalizeWidth(14)) {
+                    ForEach(Array(IdentitySet.allCases.enumerated()), id: \.offset) { i, line in
+                        Image(systemName: "shield.lefthalf.filled")
+                            .font(.system(size: normalize(20), weight: .bold))
+                            .foregroundStyle(line.accent.opacity(0.85))
+                            .shadow(color: line.accent.glowShadow(), radius: normalize(5))
+                            .opacity(orbsIn ? 1 : 0)
+                            .scaleEffect(orbsIn ? 1 : 0.6)
+                            .animation(
+                                .spring(response: 0.45, dampingFraction: 0.7).delay(Double(i) * 0.1),
+                                value: orbsIn
+                            )
+                    }
+                }
+            }
+            VStack(spacing: normalizeHeight(6)) {
+                Text("Earn a doctrine to join an Order.")
+                    .font(.inter(normalize(12), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                Text("Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.")
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(32))
+            }
+            .opacity(textIn ? 1 : 0)
+            .offset(y: textIn ? 0 : normalizeHeight(6))
+        }
+        .padding(.vertical, normalizeHeight(16))
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
+            withAnimation(.easeOut(duration: 0.4).delay(0.08)) { orbsIn = true }
+            withAnimation(.easeOut(duration: 0.4).delay(0.2)) { textIn = true }
+        }
+    }
+}
+
+/// Server-dark Orders ekranı — ölü gri değil, kuşanılan doktrin aksanında
+/// (worn yoksa nötr brandCyan) tek-atış bloom + aksanlı ikon. Kopya korunur.
+private struct OrderDarkPromise: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var bloom: CGFloat = 0
+    @State private var textIn = false
+
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [accent.opacity(0.3), accent.opacity(0.06), .clear],
+                            center: .center, startRadius: 0, endRadius: normalize(58)
+                        )
+                    )
+                    .frame(width: normalize(116), height: normalize(116))
+                    .scaleEffect(0.5 + bloom)
+                    .opacity(Double(1 - bloom))
+                    .allowsHitTesting(false)
+                Image(systemName: "person.3")
+                    .font(.system(size: normalize(34), weight: .bold))
+                    .foregroundStyle(accent.opacity(0.8))
+                    .shadow(color: accent.glowShadow(), radius: normalize(7))
+            }
+            VStack(spacing: normalizeHeight(10)) {
+                Text("Orders coming soon")
+                    .font(.dmSans(normalize(16), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Text("Belong to your doctrine. Rise together.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+            }
+            .opacity(textIn ? 1 : 0)
+            .offset(y: textIn ? 0 : normalizeHeight(6))
+        }
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
+            withAnimation(.easeOut(duration: 0.4).delay(0.1)) { textIn = true }
         }
     }
 }

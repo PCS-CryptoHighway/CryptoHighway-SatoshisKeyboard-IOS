@@ -160,9 +160,9 @@ struct SideMenuView: View {
                                 }
 
                                 CollapsibleMenuSection(title: "Fun-Games", accent: accent) {
-                                    MenuRowButton(icon: "square.stack.3d.down.forward", title: "Merge-Fall", isLocked: true) {}
-                                    MenuRowButton(icon: "diamond", title: "Mine-Rift", isLocked: true) {}
-                                    MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true) {}
+                                    MenuRowButton(icon: "square.stack.3d.down.forward", title: "Merge-Fall", isLocked: true, accent: accent) {}
+                                    MenuRowButton(icon: "diamond", title: "Mine-Rift", isLocked: true, accent: accent) {}
+                                    MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true, accent: accent) {}
                                 }
 
                                 CollapsibleMenuSection(title: "Daily", accent: accent) {
@@ -194,7 +194,7 @@ struct SideMenuView: View {
                                             handleAction { router.pushVipStatus() }
                                         }
                                     }
-                                    MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true) {}
+                                    MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true, accent: accent) {}
                                 }
 
                                 CollapsibleMenuSection(title: "Help", accent: accent) {
@@ -531,31 +531,38 @@ struct MenuRowButton: View {
     let icon: String
     let title: String
     var isLocked: Bool = false
+    /// Kuşanılan doktrin aksanı — kilitli satır "ölü gri" değil, bu renkte
+    /// ayrılmış-koltuk gibi durur (Ryu etkisi; CR locked-card kimliği).
+    var accent: Color = .brandCyan
     let action: () -> Void
+
+    // CR "kilitli-kart ışıldaması" — satır göründüğünde (kategori açılınca)
+    // aksan bir kez soldan sağa süzülür: kilitli ama VAAT gibi canlı. Tek
+    // atış (onAppear + withAnimation), repeatForever YOK; yalnız kilitli satır.
+    @State private var revealSweep: CGFloat = -1
 
     var body: some View {
         Button(action: action) {
             HStack(spacing: normalizeWidth(12)) {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.2 : 0.55))
+                    .foregroundStyle(isLocked ? accent.opacity(0.5) : Color.colorTextDark.opacity(0.55))
                     .frame(width: normalizeWidth(22), alignment: .center)
 
                 Text(title)
                     .font(.inter(normalize(15), weight: .semibold))
-                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.25 : 0.9))
+                    .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.42 : 0.9))
 
                 if isLocked {
+                    // "SOON" korunur ama artık doktrin aksanında ayrılmış-koltuk
+                    // çipi (brandTunes değil): kilitli slot senin renginde bekliyor.
                     Text("SOON")
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .tracking(0.8)
-                        .foregroundStyle(.brandTunes500.opacity(0.7))
+                        .foregroundStyle(accent.opacity(0.9))
                         .padding(.vertical, normalizeHeight(3))
                         .padding(.horizontal, normalizeWidth(6))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(6))
-                                .foregroundStyle(.brand.opacity(0.15))
-                        )
+                        .brandChipBackground(accent: accent)
                 }
 
                 Spacer()
@@ -563,12 +570,37 @@ struct MenuRowButton: View {
             .padding(.vertical, normalizeHeight(7))
             .padding(.horizontal, normalizeWidth(20))
             .contentShape(Rectangle())
+            .overlay {
+                // Tek-atış varış parıltısı — yalnız kilitli satır, satır şekline kırpılı.
+                if isLocked {
+                    GeometryReader { geo in
+                        let w = geo.size.width
+                        Rectangle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [.clear, accent.opacity(0.18), .clear],
+                                    startPoint: .leading, endPoint: .trailing
+                                )
+                            )
+                            .frame(width: w * 0.4)
+                            .offset(x: revealSweep * w * 1.4)
+                            .allowsHitTesting(false)
+                    }
+                    .clipped()
+                    .allowsHitTesting(false)
+                }
+            }
         }
         // Plan §52 — Side-Navigator menu row tactile feedback. 9+ menu
         // entry tek tactile language; user "Side-Navigator açtım, tap'liyorum"
         // her seferinde aynı feel. iPhone Air 120fps GPU-only.
         .buttonStyle(LFAPressStyle())
         .disabled(isLocked)
+        .onAppear {
+            guard isLocked else { return }
+            revealSweep = -1
+            withAnimation(.easeInOut(duration: 0.9).delay(0.1)) { revealSweep = 1 }
+        }
     }
 }
 
