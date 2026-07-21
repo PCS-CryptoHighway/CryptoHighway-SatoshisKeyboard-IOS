@@ -303,7 +303,7 @@ struct OrderHubView: View {
             VStack(spacing: normalizeHeight(4)) {
                 ForEach(feed) { f in
                     HStack(spacing: normalizeWidth(10)) {
-                        Image(systemName: f.kind == "DROP" ? "sparkles" : "bolt.fill")
+                        Image(systemName: f.kind == "JOIN" ? "person.badge.plus" : (f.kind == "DROP" ? "sparkles" : "bolt.fill"))
                             .font(.system(size: normalize(11), weight: .bold))
                             .foregroundStyle(accent)
                             .frame(width: normalizeWidth(18))

@@ -67,7 +67,7 @@ struct OrderPresenceCard: View {
                         .foregroundStyle(.colorTextMutedDark2)
                     if let teaser {
                         HStack(spacing: 4) {
-                            Image(systemName: teaser.kind == "DROP" ? "sparkles" : "bolt.fill")
+                            Image(systemName: teaser.kind == "JOIN" ? "person.badge.plus" : (teaser.kind == "DROP" ? "sparkles" : "bolt.fill"))
                                 .font(.system(size: normalize(8), weight: .bold))
                             Text("\(teaser.username) · \(teaser.label)")
                                 .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
