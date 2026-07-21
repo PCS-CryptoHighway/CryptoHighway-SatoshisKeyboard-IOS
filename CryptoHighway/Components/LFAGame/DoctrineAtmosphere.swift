@@ -18,15 +18,23 @@
 import SwiftUI
 
 struct DoctrineAtmosphere: View {
-    let worn: IdentitySet?
+    /// Geriye-uyumluluk için kabul edilir ama KULLANILMAZ — atmosfer artık
+    /// identityAmbienceLine'ı REAKTİF okur (@AppStorage). Böylece doktrin
+    /// değişince/TEMİZLENİNCE tüm ekranların atmosferi ANINDA güncellenir
+    /// (kullanıcı: item çıkarınca eski doktrin teması takılı kalıyordu —
+    /// imperatif okuma re-render'a kadar güncellenmiyordu).
+    var worn: IdentitySet? = nil
     /// Atmosfer yoğunluğu — data-yoğun sayfalarda daha sakin (0.6), hero
     /// sayfalarda tam (1.0). Okunabilirlik için ayarlanabilir.
     var intensity: CGFloat = 1.0
 
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                if let worn {
+                if let worn = activeWorn {
                     let c = Self.palette(worn)
                     // 1) Doktrin renk-derecelendirmesi (dünyanın rengi — doygun).
                     LinearGradient(

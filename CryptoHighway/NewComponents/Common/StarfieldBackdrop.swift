@@ -22,6 +22,16 @@ struct StarfieldBackdrop: View {
     /// purple for forge, etc. Drives the radial glow tint.
     var accent: Color = Color.brandCyan
 
+    // 2026-07-21 — Doktrin-farkında zemin: hero backdrop'u sayfa atmosferiyle
+    // AYNI sıcaklığa boya (kullanıcı: hero soğuk kalıp sıcak sayfayla çakışıyor,
+    // "tema kırık"). Worn varsa DoctrineAtmosphere paleti; yoksa soğuk deep-space.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    private var gradTop: Color { worn.map { DoctrineAtmosphere.palette($0).top } ?? Color(hex: "020617") }
+    private var gradMid: Color { worn.map { DoctrineAtmosphere.palette($0).mid } ?? Color.deepNavy }
+    private var gradBottom: Color { worn.map { DoctrineAtmosphere.palette($0).bottom } ?? Color(hex: "020617") }
+    private var glowAccent: Color { worn?.accent ?? accent }
+
     /// Pre-computed star geometry — stable across renders, no per-frame
     /// state. Seeded once via `init`, never mutates.
     private let stars: [Star]
@@ -49,20 +59,16 @@ struct StarfieldBackdrop: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                // Deep-space gradient
+                // Zemin gradyanı — worn varsa sıcak doktrin dünyası, yoksa deep-space.
                 LinearGradient(
-                    colors: [
-                        Color(hex: "020617"),
-                        Color.deepNavy,
-                        Color(hex: "020617"),
-                    ],
+                    colors: [gradTop, gradMid, gradBottom],
                     startPoint: .top,
                     endPoint: .bottom,
                 )
 
-                // Radial accent glow (subtle, sets the page mood)
+                // Radial accent glow (subtle, sets the page mood) — doktrin accent'i.
                 RadialGradient(
-                    colors: [accent.opacity(0.18), .clear],
+                    colors: [glowAccent.opacity(0.18), .clear],
                     center: .center,
                     startRadius: 0,
                     endRadius: max(geo.size.width, geo.size.height) * 0.55,
@@ -80,9 +86,9 @@ struct StarfieldBackdrop: View {
                         )
                 }
 
-                // Bottom edge fade — soft transition to page content below
+                // Bottom edge fade — sayfa atmosferiyle kaynaşsın (doktrin bottom).
                 LinearGradient(
-                    colors: [.clear, Color.colorTabBar],
+                    colors: [.clear, gradBottom],
                     startPoint: .top,
                     endPoint: .bottom,
                 )
