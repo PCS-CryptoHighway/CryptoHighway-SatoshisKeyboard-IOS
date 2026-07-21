@@ -15,6 +15,10 @@ struct VIPStatusView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var vm = VIPViewModel.shared
+    // Girişte crown presence — tek-atış tier-accent bloom + frame scale-in
+    // (DI legendary-item reveal damarı). repeatForever YOK.
+    @State private var heroBloom: CGFloat = 0
+    @State private var frameIn: CGFloat = 0.78
 
     var body: some View {
         ZStack {
@@ -69,6 +73,20 @@ struct VIPStatusView: View {
     private func hero(_ s: VipStatusData, accent: Color) -> some View {
         ZStack {
             StarfieldBackdrop(starCount: 48, height: normalizeHeight(196), accent: accent)
+
+            // Crown presence bloom — girişte frame ardında bir kez açılıp söner.
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [accent.opacity(0.45 * Double(1 - heroBloom)), accent.opacity(0.08 * Double(1 - heroBloom)), .clear],
+                        center: .center, startRadius: 0, endRadius: normalize(100)
+                    )
+                )
+                .frame(width: normalize(200), height: normalize(200))
+                .scaleEffect(0.45 + heroBloom)
+                .offset(y: -normalizeHeight(18))
+                .allowsHitTesting(false)
+
             VStack(spacing: normalizeHeight(8)) {
                 TierFrameView(tier: frameTier(s.frameMotif), size: .hero) {
                     KFImage(URL(string: authVM.user?.avatarUrl ?? ""))
@@ -77,6 +95,7 @@ struct VIPStatusView: View {
                         .resizable()
                         .scaledToFill()
                 }
+                .scaleEffect(frameIn)
 
                 Text("VIP MEMBERSHIP")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
@@ -86,6 +105,10 @@ struct VIPStatusView: View {
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }
+        }
+        .onAppear {
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.6)) { frameIn = 1 }
+            withAnimation(.easeOut(duration: 0.95)) { heroBloom = 1 }
         }
     }
 
