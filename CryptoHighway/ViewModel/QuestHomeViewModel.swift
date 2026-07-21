@@ -99,6 +99,24 @@ final class QuestHomeViewModel: ObservableObject {
         guard UserDefaults.standard.string(forKey: "questDailyClearedDay") != dateKey else { return }
         UserDefaults.standard.set(dateKey, forKey: "questDailyClearedDay")
 
+        // Ryu Etkisi — şölen oyuncunun KİM olduğunu bilmeli. Kuşanılan doktrine
+        // göre accent/dil/sting kişiselleşir: "oyun beni STORMBORN olarak
+        // görüyor ve öyle kutluyor" = bağ. Kuşanılmamışsa nötr winner-community
+        // mührü. worn varsa milestone → host worn.sting'i çalar (kimlik leitmotif).
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let (color, desc, header): (String, String, String) = {
+            switch worn {
+            case .bushido:
+                return ("D9A441", "Every operation still and complete. Stillness is speed.", "◇  STILL HAND — DAILY OPS  ◇")
+            case .tempest:
+                return ("35E0FF", "You cleared the board like a storm. Be the storm.", "◇  STORMBORN — DAILY OPS  ◇")
+            case .tetsu:
+                return ("E0562B", "Unbroken through every task. It only gets stronger.", "◇  UNBROKEN — DAILY OPS  ◇")
+            case .none:
+                return ("35E0FF", "Every daily operation complete. The chain holds.", "◇  DAILY OPS CLEARED  ◇")
+            }
+        }()
+
         // Satır-içi claim kutlaması söndükten sonra host'a bırak.
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.7) {
             NotificationCenter.default.post(
@@ -106,10 +124,11 @@ final class QuestHomeViewModel: ObservableObject {
                 object: AchievementUnlockPayload(
                     id: "daily-ops-cleared-\(dateKey)",
                     title: "Daily Ops Cleared",
-                    description: "Every daily operation complete. The chain holds.",
-                    categoryColor: "35E0FF",
+                    description: desc,
+                    categoryColor: color,
                     icon: "checkmark.seal.fill",
-                    headerLabel: "◇  DAILY OPS CLEARED  ◇"
+                    headerLabel: header,
+                    isMilestone: worn != nil
                 )
             )
         }
