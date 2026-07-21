@@ -53,6 +53,12 @@ struct OrderHubView: View {
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
                 if let me = s.me {
                     myStanding(me, accent: accent(me.order))
+                    if let vanguard = s.vanguard, !vanguard.isEmpty {
+                        vanguardSection(vanguard, accent: accent(me.order))
+                    }
+                    if let feed = s.feed, !feed.isEmpty {
+                        feedSection(feed, order: me.order, accent: accent(me.order))
+                    }
                 } else {
                     joinState
                 }
@@ -221,6 +227,106 @@ struct OrderHubView: View {
                 .offset(y: normalizeHeight(20))
         }
         .padding(.bottom, normalizeHeight(20))
+    }
+
+    // MARK: - Vanguard (grup içi tanınma)
+
+    private func vanguardSection(_ vanguard: [OrderVanguardItemDTO], accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text("VANGUARD · THIS WEEK")
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.85))
+                .tracking(2)
+                .padding(.horizontal, normalizeWidth(16))
+
+            VStack(spacing: normalizeHeight(4)) {
+                ForEach(vanguard) { v in
+                    HStack(spacing: normalizeWidth(10)) {
+                        Image(systemName: v.rank == 1 ? "crown.fill" : "shield.fill")
+                            .font(.system(size: normalize(11), weight: .bold))
+                            .foregroundStyle(v.rank == 1 ? Color.brandGold : accent.opacity(0.7))
+                            .frame(width: normalizeWidth(18))
+                        Text(v.name)
+                            .font(.inter(normalize(12), weight: .semibold))
+                            .foregroundStyle(v.isMe ? accent : .colorTextDark)
+                            .lineLimit(1)
+                        if v.isMe {
+                            Text("YOU")
+                                .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                                .foregroundStyle(accent).tracking(0.8)
+                        }
+                        Spacer()
+                        Text(formatToShortNumber("\(v.points)"))
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(.colorTextDark)
+                    }
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(7))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
+                    )
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // MARK: - Order Feed (sosyal-kanıt — "yalnız değilsin")
+
+    private func feedSection(_ feed: [OrderFeedItemDTO], order: String, accent: Color) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: 5) {
+                Circle().fill(Color.brandGreen).frame(width: normalize(6), height: normalize(6))
+                Text("\(people(order).uppercased()) · LIVE")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.85))
+                    .tracking(1.5)
+            }
+            .padding(.horizontal, normalizeWidth(16))
+
+            VStack(spacing: normalizeHeight(4)) {
+                ForEach(feed) { f in
+                    HStack(spacing: normalizeWidth(10)) {
+                        Image(systemName: f.kind == "DROP" ? "sparkles" : "bolt.fill")
+                            .font(.system(size: normalize(11), weight: .bold))
+                            .foregroundStyle(accent)
+                            .frame(width: normalizeWidth(18))
+                        Text(f.username)
+                            .font(.inter(normalize(11), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .lineLimit(1)
+                        Text(f.label)
+                            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.9))
+                            .lineLimit(1)
+                        Spacer()
+                        Text(relativeShort(f.at))
+                            .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                            .foregroundStyle(.colorTextMutedDark2)
+                    }
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(7))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .fill(Color.deepNavy.opacity(0.4))
+                    )
+                }
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    private func relativeShort(_ iso: String) -> String {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let date = f.date(from: iso) ?? plain.date(from: iso) else { return "" }
+        let secs = Int(-date.timeIntervalSinceNow)
+        if secs < 60 { return "now" }
+        if secs < 3600 { return "\(secs / 60)m" }
+        if secs < 86400 { return "\(secs / 3600)h" }
+        return "\(secs / 86400)d"
     }
 
     private var joinState: some View {

@@ -25,11 +25,29 @@ struct OrderMeDTO: Decodable {
     let rank: Int?
 }
 
+struct OrderFeedItemDTO: Decodable, Identifiable {
+    let username: String
+    let kind: String    // CHAIN | DROP
+    let label: String
+    let at: String
+    var id: String { "\(username)-\(at)-\(label)" }
+}
+
+struct OrderVanguardItemDTO: Decodable, Identifiable {
+    let rank: Int
+    let name: String
+    let points: Int
+    let isMe: Bool
+    var id: Int { rank }
+}
+
 struct OrderStandingsData: Decodable {
     let available: Bool
     let weekKey: String?
     let orders: [OrderStandingDTO]?
     let me: OrderMeDTO?
+    let feed: [OrderFeedItemDTO]?
+    let vanguard: [OrderVanguardItemDTO]?
 }
 
 struct OrderStandingsResponse: Decodable { let data: OrderStandingsData }
