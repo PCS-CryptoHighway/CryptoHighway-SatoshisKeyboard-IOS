@@ -28,21 +28,32 @@ struct DoctrineAtmosphere: View {
             ZStack {
                 if let worn {
                     let c = Self.palette(worn)
-                    // 1) Doktrin renk-derecelendirmesi (dünyanın rengi).
+                    // 1) Doktrin renk-derecelendirmesi (dünyanın rengi — doygun).
                     LinearGradient(
                         colors: [c.top, c.mid, c.bottom],
                         startPoint: .top, endPoint: .bottom
                     )
-                    // 2) Üstten ölçülü accent glow (dünyanın ışığı).
+                    // 2) BASKIN accent glow — üstten güçlü (dünyanın ışığı).
                     RadialGradient(
-                        colors: [c.accent.opacity(0.12 * intensity), c.accent.opacity(0.03 * intensity), .clear],
+                        colors: [c.accent.opacity(0.22 * intensity), c.accent.opacity(0.07 * intensity), .clear],
                         center: .top,
                         startRadius: 0,
-                        endRadius: max(geo.size.width, geo.size.height) * 0.7
+                        endRadius: max(geo.size.width, geo.size.height) * 0.8
                     )
-                    // 3) Kenar vinyet — içeriği merkeze toplar, derinlik.
+                    // 3) Tam-ekran accent WASH — doktrin rengi HER YERDE hissedilir
+                    //    (kullanıcı: "atmosfer her yerde baskın olsun").
+                    c.accent.opacity(0.07 * intensity)
+                        .blendMode(.plusLighter)
+                    // 4) İkinci glow — alt köşe (derinlik + doktrin baskınlığı).
                     RadialGradient(
-                        colors: [.clear, .clear, Color.black.opacity(0.4 * intensity)],
+                        colors: [c.accent.opacity(0.10 * intensity), .clear],
+                        center: .bottomTrailing,
+                        startRadius: 0,
+                        endRadius: max(geo.size.width, geo.size.height) * 0.6
+                    )
+                    // 5) Kenar vinyet — içeriği merkeze toplar.
+                    RadialGradient(
+                        colors: [.clear, .clear, Color.black.opacity(0.38 * intensity)],
                         center: .center,
                         startRadius: min(geo.size.width, geo.size.height) * 0.3,
                         endRadius: max(geo.size.width, geo.size.height) * 0.85

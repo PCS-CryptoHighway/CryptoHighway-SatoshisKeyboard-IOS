@@ -63,9 +63,11 @@ struct CharacterHeroCard: View {
                     .foregroundStyle(accent.opacity(0.75))
                     .tracking(3)
                 Text(title)
-                    .font(.dmSans(normalize(28), weight: .black))
+                    .font(.dmSans(normalize(34), weight: .black))
                     .foregroundStyle(.colorTextDark)
-                    .shadow(color: accent.opacity(0.4), radius: normalize(10))
+                    .shadow(color: accent.opacity(0.5), radius: normalize(14))
+                    .minimumScaleFactor(0.6)
+                    .lineLimit(1)
             }
             .opacity(titleIn ? 1 : 0)
             .offset(y: titleIn ? 0 : normalizeHeight(-6))
@@ -125,25 +127,31 @@ struct CharacterHeroCard: View {
 
     private var avatar: some View {
         ZStack {
-            // Aura bloom — girişte bir kez açılıp söner.
+            // Aura bloom — AAA-ölçek: büyük, sinematik (girişte açılıp söner).
             Circle()
-                .fill(RadialGradient(colors: [accent.opacity(0.4 * Double(1 - bloom)), .clear], center: .center, startRadius: 0, endRadius: normalize(74)))
-                .frame(width: normalize(140), height: normalize(140))
+                .fill(RadialGradient(colors: [accent.opacity(0.45 * Double(1 - bloom)), accent.opacity(0.12 * Double(1 - bloom)), .clear], center: .center, startRadius: 0, endRadius: normalize(96)))
+                .frame(width: normalize(180), height: normalize(180))
                 .scaleEffect(0.6 + bloom)
                 .allowsHitTesting(false)
 
-            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 84, showBadge: false)
+            // Doktrin halka çemberi — kimlik çerçevesi (MLBB rank-frame ölçeği).
+            Circle()
+                .strokeBorder(accent.opacity(0.25), lineWidth: 1)
+                .frame(width: normalize(126), height: normalize(126))
+                .scaleEffect(avatarIn)
+
+            Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 104, showBadge: false)
                 .overlay(
                     Circle().strokeBorder(
                         LinearGradient(colors: [accent, accent.opacity(0.3)], startPoint: .top, endPoint: .bottom),
-                        lineWidth: 2
+                        lineWidth: 2.5
                     )
-                    .frame(width: normalize(92), height: normalize(92))
+                    .frame(width: normalize(112), height: normalize(112))
                 )
-                .shadow(color: accent.opacity(0.5), radius: normalize(14))
+                .shadow(color: accent.opacity(0.6), radius: normalize(20))
                 .scaleEffect(avatarIn)
         }
-        .frame(height: normalize(100))
+        .frame(height: normalize(128))
     }
 
     // MARK: - Loadout row (Ryu-skin — kuşandığın item'lar)
