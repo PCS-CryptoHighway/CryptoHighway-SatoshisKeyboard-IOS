@@ -13,6 +13,11 @@ struct NewCustomTabBar: View {
     @Binding var selectedTab: BottomTab
     let activePage: PageContext
 
+    /// Kuşanılan doktrin kimliği (STILL HAND / STORMBORN / UNBROKEN).
+    /// Seçili tab bunun accent'iyle "senin" hissi verir — kuşanılmamışsa nil → nötr.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var wornAccent: Color? { IdentitySet(rawValue: identityLineRaw)?.accent }
+
     var onTapActivity: () -> Void
     var onTapMain: () -> Void
     var onTapPro: () -> Void
@@ -32,6 +37,7 @@ struct NewCustomTabBar: View {
                     title: "Activity",
                     isSystemImage: false,
                     isSelected: selectedTab == .activity,
+                    wornAccent: wornAccent,
                     onTap: onTapActivity
                 )
 
@@ -41,6 +47,7 @@ struct NewCustomTabBar: View {
                     title: activePage.title,
                     isSystemImage: true,
                     isSelected: selectedTab == .main,
+                    wornAccent: wornAccent,
                     onTap: onTapMain
                 )
 
@@ -50,6 +57,7 @@ struct NewCustomTabBar: View {
                     title: "Pro",
                     isSystemImage: true,
                     isSelected: selectedTab == .pro,
+                    wornAccent: wornAccent,
                     onTap: onTapPro
                 )
             }
@@ -66,9 +74,17 @@ struct TabBarItem: View {
     let title: String
     let isSystemImage: Bool
     let isSelected: Bool
+    /// Kuşanılan doktrinin accent'i. nil → nötr (mevcut brandTunes400 görünümü korunur).
+    let wornAccent: Color?
     let onTap: () -> Void
 
     @State private var bounceCounter = 0
+    /// Tek-atış bloom sürücüsü: seçilme anında 1'e snap → 0'a decay eder. repeatForever YOK.
+    @State private var bloom: CGFloat = 0
+
+    /// Seçili tab tint'i: doktrin kuşanıldıysa onun accent'i (MLBB main-hero presence),
+    /// değilse mevcut nötr renk.
+    private var selectedTint: Color { wornAccent ?? tabSelectedColor }
 
     var body: some View {
         Button(action: {
@@ -86,7 +102,7 @@ struct TabBarItem: View {
                         )
                         .symbolEffect(.bounce, value: bounceCounter)
                         .foregroundStyle(
-                            isSelected ? tabSelectedColor : .colorTextDark
+                            isSelected ? selectedTint : .colorTextDark
                         )
                 } else {
                     Image(icon)
@@ -98,20 +114,57 @@ struct TabBarItem: View {
                             height: normalizeWidth(20)
                         )
                         .foregroundStyle(
-                            isSelected ? tabSelectedColor : .colorTextDark
+                            isSelected ? selectedTint : .colorTextDark
                         )
                 }
 
                 Text(title)
                     .font(.inter(11, weight: .medium))
                     .foregroundStyle(
-                        isSelected ? tabSelectedColor : .colorTextDark
+                        isSelected ? selectedTint : .colorTextDark
                     )
             }
             .frame(maxWidth: .infinity)
+            // Doktrin accent underline — seçili + kuşanılmış durumda "senin" ışığı.
+            // Overlay olduğu için layout'u kaydırmaz; kuşanılmamışsa hiç çizilmez (nötr korunur).
+            .overlay(alignment: .bottom) {
+                if isSelected, let accent = wornAccent {
+                    Capsule()
+                        .fill(accent)
+                        .frame(
+                            width: normalizeWidth(22),
+                            height: normalizeHeight(2.5)
+                        )
+                        .scaleEffect(x: 1 + 0.35 * bloom, anchor: .center)
+                        .opacity(0.85 + 0.15 * bloom)
+                        .shadow(
+                            color: accent.glowShadow(),
+                            radius: normalize(3 + 7 * bloom)
+                        )
+                        .offset(y: normalizeHeight(6))
+                        .allowsHitTesting(false)
+                }
+            }
         }
         .onChange(of: isSelected) { _, newValue in
-            if newValue { bounceCounter += 1 }
+            if newValue {
+                bounceCounter += 1
+                triggerBloom()
+            }
+        }
+        .onAppear {
+            // Girişte zaten seçili main tab bir kez canlı gelsin (MLBB: lobide main'in parlar).
+            if isSelected { triggerBloom() }
+        }
+    }
+
+    /// Tek-atış doktrin-accent bloom: 1'e snap (animasyonsuz) → 0'a easeOut decay.
+    /// Kuşanılmamışsa görünür öğe olmadığından no-op.
+    private func triggerBloom() {
+        guard wornAccent != nil else { return }
+        bloom = 1
+        withAnimation(.easeOut(duration: 0.5)) {
+            bloom = 0
         }
     }
 }
