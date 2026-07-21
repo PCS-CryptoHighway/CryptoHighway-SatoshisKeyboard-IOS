@@ -118,7 +118,12 @@ struct LiveEventCalendarView: View {
         return Button {
             hapticFeedback()
             SFXManager.shared.playEnhanced(ActionSound.select)
-            router.pushLiveEventDetail(code: event.code)
+            // Sentetik "convergence" girişi → Order Hub (event detay değil).
+            if event.code == "convergence" {
+                router.pushOrderHub()
+            } else {
+                router.pushLiveEventDetail(code: event.code)
+            }
         } label: {
             HStack(spacing: normalizeWidth(12)) {
                 ZStack {
