@@ -57,6 +57,15 @@ struct PurchaseScreen: View {
     // Apple 3.1.2 — paywall'dan Terms (EULA) + Privacy Policy erişilebilir olmalı.
     @State private var showTermsSheet = false
     @State private var showPrivacySheet = false
+    // MLBB "senin main'in sahnede parlar" — kuşanılan doktrin (STILL HAND altın /
+    // STORMBORN cyan / UNBROKEN turuncu) mağaza girişinde present olur; kuşanılmamışsa
+    // nil → nötr (mevcut brandCyan / brand görünümü BİREBİR korunur).
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var wornAccent: Color? { IdentitySet(rawValue: identityLineRaw)?.accent }
+    /// Girişte tek-atış "senin mağazan" glow sürücüsü (PREMIUM sparkles). repeatForever YOK.
+    @State private var entryReveal: CGFloat = 0
+    /// Seçili sekme tek-atış accent bloom sürücüsü (Main-Navigator "senin ışığı" deseni).
+    @State private var tabBloom: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -69,7 +78,8 @@ struct PurchaseScreen: View {
                 StarfieldBackdrop(
                     starCount: 50,
                     height: normalizeHeight(280),
-                    accent: Color.brandCyan
+                    // MLBB sahne ışığı: kuşanılan doktrin accent'i (nötr: brandCyan).
+                    accent: wornAccent ?? Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -81,19 +91,31 @@ struct PurchaseScreen: View {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
                 // HUD title strip
+                // MLBB "senin mağazan" — kuşanılan doktrin girişte present olur:
+                // sparkles + PREMIUM doktrin accent'iyle renklenir (nötr: brandCyan),
+                // sparkles girişte tek-atış glow ile parlar (repeatForever YOK).
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(wornAccent ?? Color.brandCyan)
+                        .shadow(
+                            color: wornAccent?.glowShadow() ?? .clear,
+                            radius: wornAccent != nil ? normalize(2 + 6 * entryReveal) : 0
+                        )
                     Text("PREMIUM")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(wornAccent ?? Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
-                .onAppear { vipVM.fetchIfStale() }
+                .onAppear {
+                    vipVM.fetchIfStale()
+                    // Oturum-girişi tek-atış glow: 1'e snap → 0'a easeOut decay.
+                    entryReveal = 1
+                    withAnimation(.easeOut(duration: 0.6)) { entryReveal = 0 }
+                }
 
                 // FAZ-5 — VIP status card (yalnız VIP aktifken; tap → VIP Hub).
                 if vipVM.available, let s = vipVM.status {
@@ -265,13 +287,29 @@ struct PurchaseScreen: View {
                 } label: {
                     Text(tab.rawValue)
                         .font(.inter(normalize(12), weight: .semibold))
-                        .foregroundStyle(selectedTab == tab ? .white : .white.opacity(0.4))
+                        // Seçili sekme 'senin' renginde (nötr: .white).
+                        .foregroundStyle(selectedTab == tab ? (wornAccent ?? .white) : .white.opacity(0.4))
                         .padding(.vertical, normalizeHeight(10))
                         .frame(maxWidth: .infinity)
                         .background {
                             if selectedTab == tab {
                                 Capsule()
-                                    .fill(.brand.opacity(0.25))
+                                    // Nötr: Color.brand.opacity(0.25) (mevcut), kuşanılmışsa accent tint.
+                                    .fill((wornAccent ?? Color.brand).opacity(0.25))
+                            }
+                        }
+                        // Main-Navigator "senin" ışığı: seçili + kuşanılmış underline bloom.
+                        // Overlay → layout kaymaz; kuşanılmamışsa hiç çizilmez (nötr korunur).
+                        .overlay(alignment: .bottom) {
+                            if selectedTab == tab, let accent = wornAccent {
+                                Capsule()
+                                    .fill(accent)
+                                    .frame(width: normalizeWidth(20), height: normalizeHeight(2.5))
+                                    .scaleEffect(x: 1 + 0.35 * tabBloom, anchor: .center)
+                                    .opacity(0.85 + 0.15 * tabBloom)
+                                    .shadow(color: accent.glowShadow(), radius: normalize(3 + 7 * tabBloom))
+                                    .offset(y: normalizeHeight(2))
+                                    .allowsHitTesting(false)
                             }
                         }
                 }
@@ -281,6 +319,22 @@ struct PurchaseScreen: View {
         .background(
             Capsule().fill(.white.opacity(0.06))
         )
+        .onChange(of: selectedTab) { _, _ in
+            triggerTabBloom()
+        }
+        .onAppear {
+            // Girişte seçili sekme bir kez "senin" ışığıyla canlı gelir
+            // (MLBB lobide main-hero'n parlar). Kuşanılmamışsa no-op.
+            triggerTabBloom()
+        }
+    }
+
+    /// Tek-atış doktrin-accent bloom (sekme seçimi + giriş). Kuşanılmamışsa
+    /// görünür öğe yok → no-op. repeatForever YOK; 1'e snap → 0'a easeOut decay.
+    private func triggerTabBloom() {
+        guard wornAccent != nil else { return }
+        tabBloom = 1
+        withAnimation(.easeOut(duration: 0.45)) { tabBloom = 0 }
     }
 }
 
@@ -608,6 +662,11 @@ private struct SubscriptionTierCard: View {
     /// Grind-atlama kancası — backend gerçeği (ücretsiz yol Lv2=316g, Lv3=640g seri).
     var grindSkipLine: String? = nil
     var onSubscribe: () -> Void = {}
+    // DI mağaza-reveal: kuşanılan doktrin accent'i (yoksa nötr) + kartın
+    // tek-atış sahne girişi. identityAmbienceLine kanonik key (HeaderView emsali).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var revealed = false
+    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
 
     private var actionLabel: String {
         if isActive && isEarlyAdopter { return "ACTIVE — Early Supporter" }
@@ -736,6 +795,20 @@ private struct SubscriptionTierCard: View {
                     .offset(y: -normalizeHeight(9))
             }
         }
+        // DI-tarzı reveal: kart sahneye tek-atış fade+scale ile GİRER ("bu
+        // senin olabilir" ağırlığı). Öne-çıkan (ribbon) + kuşanılan doktrinde
+        // accent halo tek kez belirir; kuşanılmamışsa/ribbon'suzda nötr (0 radius).
+        .shadow(
+            color: (ribbon != nil ? accent?.glowShadow() : nil) ?? .clear,
+            radius: (revealed && ribbon != nil && accent != nil) ? normalize(10) : 0
+        )
+        .opacity(revealed ? 1 : 0)
+        .scaleEffect(revealed ? 1 : 0.985)
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                revealed = true
+            }
+        }
     }
 }
 
@@ -749,6 +822,17 @@ private struct GoldContent: View {
     // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
     // mono onay satırı belirir. One-shot, transient @State (id-keyed).
     @State private var purchasedGoldID: String?
+    // 2026-07-21 — Gold Vault "kasa açılışı" tek-atış ışık teatral dokunuşu
+    // (CR hazine sunumu DNA: tek varış parıltısı, dönen dürtme değil).
+    // Girişte bir kez bloom edip söner; resting statik altın ambiyans korunur.
+    // repeatForever YOK — iki faz (bloom easeOut → settle easeInOut), GPU-only.
+    @State private var vaultFlash = false
+    @State private var vaultExpand = false
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+
+    /// Işık tonu: kuşanılmışsa kimlik accent'i, değilse nötr brandGold
+    /// (RDL token; satın alınan Gold'a "kazanıldı" görseli vermez — dürüst).
+    private var vaultAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.brandGold }
 
     // Dalga 4 P3 GÜVEN — hardcoded USD kaldırıldı: satırlar backend
     // kataloğundan (caravanTopupsVM.gold) türer, fiyat StoreKit
@@ -829,6 +913,35 @@ private struct GoldContent: View {
                             .stroke(Color.brandGold.opacity(0.18), lineWidth: 1)
                     )
             )
+            // Kasa açılışı tek-atış ışık — resting ambiyansın ÜZERİNE geçici katman;
+            // bir kez bloom edip söner (var olan statik gradient'e DOKUNMAZ).
+            // CR hazine sunumu DNA: tek varış parıltısı (dönen dürtme değil).
+            .overlay {
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                vaultAccent.opacity(0.30),
+                                Color.clear,
+                            ],
+                            center: .center,
+                            startRadius: 2,
+                            endRadius: normalize(150)
+                        )
+                    )
+                    .scaleEffect(vaultExpand ? 1.06 : 0.82)
+                    .opacity(vaultFlash ? 1 : 0)
+                    .blendMode(.plusLighter)
+                    .allowsHitTesting(false)
+            }
+            .onAppear {
+                // Tek-atış: bloom (easeOut) → settle/söner (easeInOut). repeatForever YOK, ses YOK.
+                withAnimation(.easeOut(duration: 0.6)) { vaultExpand = true }
+                withAnimation(.easeOut(duration: 0.45)) { vaultFlash = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
+                    withAnimation(.easeInOut(duration: 1.0)) { vaultFlash = false }
+                }
+            }
 
             ForEach(Array(goldPacks.enumerated()), id: \.element.id) { index, pack in
                 GoldTierRow(
@@ -908,6 +1021,11 @@ private struct GoldTierRow: View {
     var coversLine: String? = nil
     var justBought: Bool = false
     let action: () -> Void
+    // DI mağaza-reveal: kuşanılan doktrin accent (yoksa nötr) + satırın
+    // tek-atış sahne girişi. Best-rate satırda accent halo tek kez.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var revealed = false
+    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
 
     var body: some View {
         HStack {
@@ -1006,6 +1124,19 @@ private struct GoldTierRow: View {
                         .stroke(Color.brandGold.opacity(0.15), lineWidth: 1)
                 )
         )
+        // DI-tarzı reveal: satır tek-atış fade+scale ile girer. Best-rate'te
+        // (dürüst oran rozeti) kuşanılan doktrin accent halo tek kez; nötr yoksa.
+        .shadow(
+            color: (isBestRate ? accent?.glowShadow() : nil) ?? .clear,
+            radius: (revealed && isBestRate && accent != nil) ? normalize(8) : 0
+        )
+        .opacity(revealed ? 1 : 0)
+        .scaleEffect(revealed ? 1 : 0.99)
+        .onAppear {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
+                revealed = true
+            }
+        }
     }
 }
 
@@ -1293,6 +1424,9 @@ private struct PacksContent: View {
 private struct PackItem: View {
     let text: String
     let color: Color
+    // DI-tarzı içerik reveal: paket satırı görünürken tek-atış fade+slide
+    // ile "açılır" — ne aldığın sahnelenir. One-shot, GPU-only, nötr renk.
+    @State private var shown = false
 
     var body: some View {
         HStack(spacing: 8) {
@@ -1302,6 +1436,11 @@ private struct PackItem: View {
             Text(text)
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.white.opacity(0.8))
+        }
+        .opacity(shown ? 1 : 0)
+        .offset(x: shown ? 0 : -normalizeWidth(6))
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.35)) { shown = true }
         }
     }
 }
