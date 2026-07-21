@@ -17,6 +17,12 @@ import SwiftUI
 struct IdentityLinesRail: View {
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var router: MainFlowRouter
+    /// Takılı doktrin — vitrin section header'ını hat aksanına boyar.
+    /// Kuşanılmamışsa nötr (beyaz — mevcut davranışla birebir aynı).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var wornAccent: Color {
+        IdentitySet(rawValue: wornRaw)?.accent ?? .white
+    }
     /// Terminal'de tap zaten oradadır → scroll hedefi yok; Activity'den
     /// gelişte Terminal tab'ına geçirir.
     var switchesToTerminal: Bool = false
@@ -46,7 +52,7 @@ struct IdentityLinesRail: View {
             HStack(spacing: normalizeWidth(6)) {
                 Text("THE DŌJŌ — IDENTITY LINES")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.6))
+                    .foregroundStyle(wornAccent.opacity(0.6))
                     .tracking(2)
                 Spacer()
             }

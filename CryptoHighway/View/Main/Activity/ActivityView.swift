@@ -52,6 +52,12 @@ struct ActivityView: View {
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(8))
 
+                    // Lobby Hail (WR rank-crest karşılaması) — seans-başına
+                    // ilk girişte takılı doktrin unvanı tek-atış gleam'le
+                    // selamlar. Hat yoksa SIFIR iz. Çevre chrome; LFA'ya,
+                    // hero'ya, tap zone'a temassız.
+                    IdentityHailStrip()
+
                     // Activity başlangıç hero'su artık StreakHeroCard'ın
                     // içine yedirildi: tek hairline halka, içinde @username
                     // + P1X (count-up) + streak günü. Önceki ayrı identity
@@ -161,6 +167,63 @@ private struct IdentityAmbientTint: View {
                 withAnimation(.easeOut(duration: 0.5)) { greetOpacity = 0.09 }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
                     withAnimation(.easeOut(duration: 0.7)) { greetOpacity = 0.04 }
+                }
+            }
+        }
+    }
+}
+
+// MARK: - Kimlik selamı (Lobby Hail — WR rank-crest karşılaması)
+
+/// Takılı doktrin unvanını Activity'nin en üstünde tek satır olarak selamlar
+/// (WR lobisinde rank crest present). Seans başına İLK girişte hat aksanında
+/// soldan gleam + hafif düşüş; sonraki dönüşlerde anında dinlenme halinde.
+/// Hat yoksa hiç render olmaz (self-gating — layout'ta sıfır iz). Tamamen
+/// statik chrome, ses yok, repeatForever yok. LFA/InstantComboView'e temassız.
+private struct IdentityHailStrip: View {
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    // HeaderGoldCoin emsali seans-ömrü bayrağı: gleam süreç başına bir kez.
+    private static var hailedThisSession = false
+    @State private var appear = false
+
+    var body: some View {
+        if let line = IdentitySet(rawValue: identityLineRaw) {
+            HStack(spacing: normalizeWidth(8)) {
+                // Crest tick — hat aksanında kısa hairline; girişte soldan gleam.
+                Rectangle()
+                    .fill(line.accent)
+                    .frame(width: normalize(14), height: 1)
+                    .scaleEffect(x: appear ? 1 : 0, anchor: .leading)
+
+                Text(line.title)
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(line.accent)
+                    .tracking(3)
+
+                // Dinlenme hairline — banner hissi; kalan genişliği doldurur.
+                Rectangle()
+                    .fill(
+                        LinearGradient(
+                            colors: [line.accent.opacity(0.22), .clear],
+                            startPoint: .leading,
+                            endPoint: .trailing
+                        )
+                    )
+                    .frame(height: 1)
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(12))
+            .opacity(appear ? 1 : 0)
+            .offset(y: appear ? 0 : normalizeHeight(-4))
+            .allowsHitTesting(false)
+            .onAppear {
+                if Self.hailedThisSession {
+                    appear = true                       // dinlenme hali, animasyon yok
+                } else if CelebrationExclusion.quietForAutoPresent {
+                    Self.hailedThisSession = true
+                    withAnimation(.easeOut(duration: 0.6).delay(0.15)) { appear = true }
+                } else {
+                    appear = true                       // modal üstte — sessizce göster, gleam'i harcama
                 }
             }
         }
