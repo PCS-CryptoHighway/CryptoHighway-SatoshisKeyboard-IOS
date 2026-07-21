@@ -253,17 +253,15 @@ private struct IdentityHailStrip: View {
     }
 }
 
-// MARK: - Elite section label (destekleyici katman başlığı — worn accent)
+// MARK: - Section label (destekleyici katman başlığı — authentic app rengi)
 
-/// Hero panelinin ALTINDAKİ destekleyici section'ları etiketler (WR/Linear
-/// hiyerarşi dili). Kuşanılan doktrin aksanında ince tick + monospace başlık
-/// + sönümlenen hairline. Girişte tek-atış fade/slide (repeatForever YOK).
-/// Hat yoksa nötr brandCyan. LFA/InstantComboView'e temassız çevre chrome.
+/// Section başlığı (WR/Linear hiyerarşi dili): ince tick + monospace başlık +
+/// sönümlenen hairline. Renk AUTHENTIC brandCyan (Terminal/Pro tutarlı — kullanıcı:
+/// yapısal chrome doktrin değil app rengi olmalı). Girişte tek-atış (repeatForever YOK).
 private struct ActivitySectionLabel: View {
     let title: String
-    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var appear = false
-    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+    private let accent: Color = .brandCyan
 
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {

@@ -28,6 +28,25 @@ enum LFASlashTheme: Equatable {
     var hasWhiteFlash: Bool { self == .mugetsu }
 }
 
+// MARK: - Slash karakteri (item-driven — Ryu etkisi)
+
+/// Kuşandığın doktrin = taktığın item ailesi → tap darbesinin KARAKTERİ değişir.
+/// Item değiştirince LFA gözle görülür dönüşür (Paquito×Ryu).
+enum SlashStyle {
+    case blade    // BUSHIDŌ — zarif katana izi (keskin, tek stroke)
+    case bolt     // TEMPEST — çatallı şimşek arkı (elektrik)
+    case impact   // TETSU   — ağır örs darbesi (kalın + şok halkası)
+
+    static func from(_ set: IdentitySet?) -> SlashStyle {
+        switch set {
+        case .bushido: return .blade
+        case .tempest: return .bolt
+        case .tetsu:   return .impact
+        case .none:    return .blade
+        }
+    }
+}
+
 // MARK: - Strike model
 
 private struct StrikeParticle: Identifiable {
@@ -37,6 +56,7 @@ private struct StrikeParticle: Identifiable {
     let lengthRatio: CGFloat
     let angle: Double
     let energy: Color      // doktrin enerjisi (accent) / nötr
+    let style: SlashStyle  // item ailesine göre darbe karakteri
     let mirrored: Bool
 }
 
@@ -57,6 +77,10 @@ struct LFASlashOverlay: View {
     /// Kuşandığın doktrinin enerji rengi; yoksa marka rengi.
     private var energyColor: Color {
         IdentitySet(rawValue: wornRaw)?.accent ?? LFASlashTheme.defaultLine
+    }
+    /// Taktığın item ailesine göre darbe karakteri (item-driven Ryu etkisi).
+    private var slashStyle: SlashStyle {
+        SlashStyle.from(IdentitySet(rawValue: wornRaw))
     }
 
     var body: some View {
@@ -94,6 +118,7 @@ struct LFASlashOverlay: View {
             lengthRatio: CGFloat.random(in: 0.34...0.56),
             angle: [-52.0, -38.0, 38.0, 52.0, -45.0, 45.0].randomElement() ?? 45,
             energy: energyColor,
+            style: slashStyle,
             mirrored: trig % 2 == 0
         )
         if strikes.count >= MAX_STRIKES { strikes.removeFirst() }
@@ -128,10 +153,19 @@ private struct StrikeView: View {
 
     var body: some View {
         ZStack {
+            // TETSU ağır darbe — dışa patlayan şok halkası (örs vuruşu ağırlığı).
+            if particle.style == .impact {
+                Circle()
+                    .stroke(particle.energy.opacity(Double(1 - impact) * 0.5), lineWidth: max(2, thickness))
+                    .frame(width: length * 1.3, height: length * 1.3)
+                    .scaleEffect(0.2 + impact * 1.0)
+                    .blur(radius: 0.5)
+            }
+
             // Impact yıldızı (strike noktasında) — 4 kısa parlak kol + çekirdek.
             impactStar
 
-            // Enerji blade — geniş hâle + parlak çekirdek + beyaz-sıcak orta çizgi.
+            // Darbe — item ailesine göre karakter (katana/şimşek/ağır darbe).
             blade
                 .rotationEffect(.degrees(particle.angle))
         }
@@ -144,16 +178,30 @@ private struct StrikeView: View {
         }
     }
 
-    // Enerji blade — vesica (mekik) şekilli, uçtan uca çizilir (Ryu enerji darbesi).
+    // Darbe — taktığın item ailesine göre KARAKTER değişir (item-driven Ryu):
+    // katana izi / şimşek arkı / ağır örs darbesi.
+    @ViewBuilder
     private var blade: some View {
-        ZStack {
-            // 1) Geniş enerji hâlesi (blur) — darbenin auras'ı.
+        Group {
+            switch particle.style {
+            case .blade:  vesicaBlade(widthMul: 1.0)   // BUSHIDŌ — zarif katana
+            case .impact: vesicaBlade(widthMul: 1.7)   // TETSU — kalın ağır darbe
+            case .bolt:   boltBlade                     // TEMPEST — çatallı şimşek
+            }
+        }
+        // Uçtan uca sweep çizilme (mirrored → ters yön).
+        .scaleEffect(x: draw, y: 1, anchor: particle.mirrored ? .trailing : .leading)
+        .scaleEffect(y: 0.7 + 0.3 * draw)
+    }
+
+    // Vesica (mekik) enerji bıçağı — katana (ince) / ağır darbe (kalın).
+    private func vesicaBlade(widthMul: CGFloat) -> some View {
+        let th = thickness * widthMul
+        return ZStack {
             SlashBlade()
                 .fill(particle.energy.opacity(0.5))
-                .frame(width: length, height: thickness * 3.2)
+                .frame(width: length, height: th * 3.2)
                 .blur(radius: 9)
-
-            // 2) Parlak çekirdek — enerji→beyaz→enerji, sert glow.
             SlashBlade()
                 .fill(
                     LinearGradient(
@@ -161,19 +209,31 @@ private struct StrikeView: View {
                         startPoint: .leading, endPoint: .trailing
                     )
                 )
-                .frame(width: length, height: thickness)
+                .frame(width: length, height: th)
                 .shadow(color: particle.energy.opacity(0.9), radius: 12)
                 .shadow(color: .white.opacity(0.6), radius: 4)
-
-            // 3) Beyaz-sıcak orta çizgi — laser keskinliği.
             Capsule()
                 .fill(.white)
-                .frame(width: length * 0.9, height: max(1.2, thickness * 0.22))
+                .frame(width: length * 0.9, height: max(1.2, th * 0.22))
                 .shadow(color: .white, radius: 3)
         }
-        // Uçtan uca sweep çizilme (mirrored → ters yön).
-        .scaleEffect(x: draw, y: 1, anchor: particle.mirrored ? .trailing : .leading)
-        .scaleEffect(y: 0.7 + 0.3 * draw)   // hafif açılma
+    }
+
+    // Çatallı şimşek arkı (TEMPEST) — LightningBolt stroke'lu, elektrik.
+    private var boltBlade: some View {
+        ZStack {
+            LightningBolt()
+                .stroke(particle.energy.opacity(0.55), style: StrokeStyle(lineWidth: thickness * 1.6, lineCap: .round, lineJoin: .round))
+                .blur(radius: 6)
+            LightningBolt()
+                .stroke(
+                    LinearGradient(colors: [particle.energy, .white, particle.energy], startPoint: .top, endPoint: .bottom),
+                    style: StrokeStyle(lineWidth: max(2, thickness * 0.7), lineCap: .round, lineJoin: .round)
+                )
+                .shadow(color: particle.energy.opacity(0.9), radius: 10)
+                .shadow(color: .white.opacity(0.7), radius: 3)
+        }
+        .frame(width: length, height: length * 0.72)
     }
 
     // Impact yıldızı — strike noktasında patlayan kıvılcım (MLBB hit spark).
@@ -196,6 +256,23 @@ private struct StrikeView: View {
                     .opacity(Double(1 - impact) * 0.85)
             }
         }
+    }
+}
+
+// MARK: - Şimşek şekli (TEMPEST — çatallı yatay ark)
+
+private struct LightningBolt: Shape {
+    func path(in r: CGRect) -> Path {
+        var p = Path()
+        let w = r.width, h = r.height, my = r.midY
+        p.move(to: CGPoint(x: 0, y: my))
+        p.addLine(to: CGPoint(x: w * 0.22, y: my - h * 0.32))
+        p.addLine(to: CGPoint(x: w * 0.38, y: my + h * 0.10))
+        p.addLine(to: CGPoint(x: w * 0.55, y: my - h * 0.28))
+        p.addLine(to: CGPoint(x: w * 0.72, y: my + h * 0.14))
+        p.addLine(to: CGPoint(x: w * 0.86, y: my - h * 0.22))
+        p.addLine(to: CGPoint(x: w, y: my))
+        return p
     }
 }
 

@@ -14,10 +14,9 @@ struct LFAEquipmentSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
     @EnvironmentObject var router: MainFlowRouter
 
-    // Kuşandığın doktrin aksanı — slotlar da SENİN renginde (kimlik aşağıya
-    // inince düşmesin: "his kayboluyor" düzeltmesi). Yoksa nötr brandCyan.
-    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
-    private var wornAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.brandCyan }
+    // 2026-07-21 — Renk authentic app paletinde (brandCyan; Terminal/Pro tutarlı).
+    // Doktrin kimliği yapısal chrome'a değil, kimlik-özel yerlere (hero/dünya/
+    // lazer) ait — kullanıcı: "Terminal/Pro ile authentic renkler daha iyi."
 
     // 2026-07-20 — Premium yüzey artık SAKİN (repeatForever kaldırıldı).
     // Hemen üstteki StreakHeroCard bilinçle "sustained motion YOK" diye
@@ -77,7 +76,7 @@ struct LFAEquipmentSection: View {
         let equippedCount = badgeSlot?.equippedItems.count ?? 0
         let frameColor = badgeSlot?.frameColor ?? "808080"
         let isDisabled = onTap == nil
-        let accent = wornAccent   // kuşandığın doktrin rengi (nötr: brandCyan)
+        let accent = Color.brandCyan   // authentic app rengi (Terminal/Pro tutarlı)
         let bgStart = Color.deepNavy  // deep navy
         let bgEnd = Color.bgDeepEnd    // lighter navy
 
