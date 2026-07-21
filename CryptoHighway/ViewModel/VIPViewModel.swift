@@ -59,7 +59,10 @@ final class VIPViewModel: ObservableObject {
         UserDefaults.standard.set(tier, forKey: Self.lastTierKey)
         guard let previous = stored, tier > previous else { return }
 
-        SFXManager.shared.playEnhanced(ActionSound.equipPrimal, haptic: .heavy)
+        // Sesi tek kaynağa bırak: milestone achievement host'u zaten worn.sting
+        // (doktrin leitmotif) + win cascade'ini çalıyor. Buradaki ayrı equipPrimal
+        // üçüncü katmandı → üst üste binme. Zirve senin doktrininin sesiyle
+        // mühürlenir (tier-up / order-win / set-completion ile aynı karakter).
         let payload = AchievementUnlockPayload(
             id: "vip-rankup-\(tier)",
             title: "\(data.tierName ?? "VIP") Unlocked",

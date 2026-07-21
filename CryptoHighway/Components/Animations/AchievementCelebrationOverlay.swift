@@ -150,6 +150,9 @@ private struct AchievementCelebrationOverlay: View {
     @State private var badgeScale: CGFloat = 0.6
     @State private var outerRingTrim: CGFloat = 0
     @State private var showText: Bool = false
+    /// Milestone ışık patlaması — tek atış ışın genişlemesi (0→1). repeatForever
+    /// YOK; sin-bump ile görün→parla→sön, sonra static.
+    @State private var burstProgress: CGFloat = 0
 
     /// Kuşanılan doktrin varsa onun felsefesi; yoksa mevcut Try-Again havuzu.
     private var displayTagline: String {
@@ -187,6 +190,21 @@ private struct AchievementCelebrationOverlay: View {
             VStack(spacing: normalizeHeight(20)) {
                 // Badge with orbital rings + radial glow
                 ZStack {
+                    // Milestone ışık patlaması — yalnız kilometre taşında. 16 ışın
+                    // rozetin ardından dışa fırlar; opaklık sin(π·p) ile
+                    // görün→parla→sön (tek atış, easeOut, sonra static). Doktrin
+                    // accent'i (categoryColor) = karakterin ışığı. repeatForever YOK.
+                    if payload.isMilestone {
+                        ForEach(0..<16, id: \.self) { i in
+                            Capsule()
+                                .fill(Color(hex: payload.categoryColor))
+                                .frame(width: normalize(2.5), height: normalize(20))
+                                .offset(y: -normalize(64) - burstProgress * normalize(46))
+                                .rotationEffect(.degrees(Double(i) * 22.5))
+                                .opacity(Double(sin(min(max(burstProgress, 0), 1) * .pi)) * 0.7)
+                        }
+                    }
+
                     // Frame-mog: outer ring with tick marks. Eski sustained
                     // ringRotation `.repeatForever` (8s linear) KALDIRILDI
                     // (Plan §58 + 120Hz performans bütçesi). Yerine one-shot
@@ -318,6 +336,13 @@ private struct AchievementCelebrationOverlay: View {
             // One-shot, 0.85s easeOut. Sustained rotation YOK.
             withAnimation(.easeOut(duration: 0.85).delay(0.10)) {
                 outerRingTrim = 1
+            }
+            // Milestone: doktrin renginde tek-atış ışın patlaması (worn.sting
+            // davulu ile eşzamanlı → ses+ışık aynı vuruş). Sadece kilometre taşı.
+            if payload.isMilestone {
+                withAnimation(.easeOut(duration: 0.7).delay(0.05)) {
+                    burstProgress = 1
+                }
             }
             withAnimation(.easeOut(duration: 0.3).delay(0.35)) {
                 showText = true
