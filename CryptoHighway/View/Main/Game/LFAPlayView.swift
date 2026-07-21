@@ -210,7 +210,8 @@ struct LFAPlayView: View {
             // Tap zone'un ALTINDA, hit-test kapalı, ambient — mekaniğe sıfır temas.
             // Kuşanılmamışsa nötr colorTabBar (mevcut görünüm).
             FocusChamberEnvironment(
-                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
+                phase: lfaPhase
             )
             .ignoresSafeArea()
 
@@ -1065,6 +1066,16 @@ struct LFAPlayView: View {
         return Color.brandCyan                              // cyan — calm
     }
 
+    /// Focus Chamber dünyasının coşku fazı — COARSE (per-tap değil): canOmegatsu/
+    /// isOmegatsuActive→peak, canUltimate→ısı, aktif combo→uyanık, aksi idle.
+    /// chamberAccent ile aynı reaktif kaynak; dünyanın yükselişini sürer.
+    private var lfaPhase: ChamberPhase {
+        if lfaStore.isOmegatsuActive || lfaStore.canOmegatsu { return .omegatsu }
+        if lfaStore.canUltimate { return .ultimate }
+        if lfaStore.rawCombo != "0" { return .active }
+        return .idle
+    }
+
     /// Phase-reactive border opacity. Idle iken chamberBreath; aktif iken
     /// locked moderate. canUltimate / canOmegatsu peak. Tap flash eklenir.
     private var chamberBorderOpacity: Double {
@@ -1079,35 +1090,23 @@ struct LFAPlayView: View {
     }
 
     private var focusChamberBg: some View {
-        let cornerRad = normalize(12)
-        return ZStack {
-            // 1. Deep navy gradient — meditation chamber depth.
-            LinearGradient(
-                colors: [
-                    Color(hex: "020617"),
-                    Color(hex: "081532").opacity(0.85),
-                    Color(hex: "020617"),
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-
-            // 2. Center radial focus glow — accent breathes 2.6s.
-            RadialGradient(
-                colors: [chamberAccent.opacity(glowBreath), .clear],
-                center: .center,
-                startRadius: 0,
-                endRadius: normalize(180)
-            )
-
-            // 3. Phase-reactive ambient ring.
-            RoundedRectangle(cornerRadius: cornerRad)
-                .strokeBorder(
-                    chamberAccent.opacity(chamberBorderOpacity),
-                    lineWidth: 1
-                )
-        }
-        .clipShape(RoundedRectangle(cornerRadius: cornerRad))
+        // 2026-07-21 — Kutu KALDIRILDI (kullanıcı: "kare çizgi neden var").
+        // Eski deep-navy gradient box + RoundedRectangle border + kare clip,
+        // yeni doktrin dünyası (FocusChamberEnvironment) üstünde "ortada kutu"
+        // gibi duruyordu. Artık combo doğrudan DÜNYANIN üstünde yüzer; yalnız
+        // yumuşak, faz-reaktif merkez halesi (chamberAccent: cyan→amber→purple)
+        // combo'yu odağa çeker. Border/kare/clip YOK → tam immersion.
+        return RadialGradient(
+            colors: [
+                chamberAccent.opacity(0.18 + glowBreath),
+                chamberAccent.opacity(0.05),
+                .clear,
+            ],
+            center: .center,
+            startRadius: 0,
+            endRadius: normalize(210)
+        )
+        .allowsHitTesting(false)
     }
 
     // MARK: - Mind Coach

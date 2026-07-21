@@ -3,51 +3,72 @@
 //  CryptoHighway
 //
 //  LFA KALBİ — görsel şölen (Ryu-skin doktrini). Kuşandığın doktrin, LFA oyun
-//  ekranının TÜM ortamını dramatik bir dünyaya çevirir; Paquito'ya Ryu kostümü
-//  gibi: renk + atmosfer + motif + hareket hep birden değişir. Mekanik/tap-zone'a
-//  SIFIR temas — bu yalnız tam-ekran ARKA PLAN (MultiTouchTapView'in ALTINDA,
-//  allowsHitTesting(false)); tap-frekansına bağlı DEĞİL, ambient.
+//  ekranının TÜM ortamını dramatik, YAŞAYAN, YÜKSELEN bir dünyaya çevirir.
+//  Combo'nu ördükçe dünya coşar (idle→active→ultimate→omegatsu): daha parlak,
+//  daha hızlı, motif erupts. Dopamin merdiveni. Instagram reel'ından daha çok
+//  "bir sonraki faz"a çeker.
 //
-//  Üç dünya:
-//   • BUSHIDŌ  → "The Still Dōjō"  (altın): nefes alan ensō + sıcak kor + ışık
-//   • TEMPEST  → "The Storm"       (cyan):  yüklü sis + şimşek titreşimi + yükselen enerji
-//   • TETSU    → "The Forge"       (turuncu): örs ısısı (alttan) + yükselen köz
+//  Üç dünya (Paquito'ya Ryu kostümü gibi — renk+atmosfer+motif+hareket birden):
+//   • BUSHIDŌ  → "The Still Dōjō"  (altın): ışık huzmeleri + nefes alan ensō + kor
+//   • TEMPEST  → "The Storm"       (cyan):  yüklü sis + çakan şimşekler + enerji
+//   • TETSU    → "The Forge"       (turuncu): örs ısısı erupts + yükselen kıvılcım
 //
-//  Güvenlik: StarfieldBackdrop dersi — ağır per-frame TimelineView Canvas YOK
-//  (çok yüzeyde donma yapmıştı). Statik seeded parçacıklar (index-hash) + yalnız
-//  2 ambient repeatForever (nefes + sürüklenme), onDisappear'da Transaction snap
-//  ile temizlenir (focusChamberBg'nin mevcut deseni). Kuşanılmamışsa nötr zemin.
+//  MEKANİĞE SIFIR TEMAS: tam-ekran ARKA PLAN, tap zone'un (MultiTouchTapView)
+//  ALTINDA, allowsHitTesting(false). Yükselme COARSE FAZ'a bağlı (canUltimate/
+//  canOmegatsu — chamber'ın zaten kullandığı desen), tap-frekansına DEĞİL.
+//  Güvenlik: ağır per-frame Canvas YOK (StarfieldBackdrop donma dersi) — statik
+//  index-hash seeded parçacıklar + ambient repeatForever (nefes/sürüklenme),
+//  intensity faz geçişinde animate, onDisappear Transaction snap cleanup.
 //
 
 import SwiftUI
 
-struct FocusChamberEnvironment: View {
-    /// Kuşanılan doktrin (identityAmbienceLine). nil → nötr zemin (mevcut görünüm).
-    let worn: IdentitySet?
+/// LFA combo fazı — dünyanın coşku seviyesini sürer (per-tap değil, coarse).
+enum ChamberPhase: Int {
+    case idle, active, ultimate, omegatsu
+    var level: CGFloat { [0.0, 0.42, 0.72, 1.0][rawValue] }
+}
 
-    // Ambient (tap-frekansından bağımsız) — 2 repeatForever, cleanup'lı.
-    @State private var breath: CGFloat = 0     // 0→1 nefes (motif + glow)
-    @State private var drift: CGFloat = 0      // 0→1 parçacık sürüklenmesi
-    @State private var flicker: CGFloat = 0    // TEMPEST şimşek titreşimi
+struct FocusChamberEnvironment: View {
+    /// Kuşanılan doktrin (identityAmbienceLine). nil → nötr zemin.
+    let worn: IdentitySet?
+    /// Combo fazı — dünyanın yükselişini sürer.
+    var phase: ChamberPhase = .idle
+
+    @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
+    @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
+    @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
+    @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
+    @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
 
     private var cfg: WorldConfig? { worn.map(WorldConfig.init) }
 
     var body: some View {
         GeometryReader { geo in
-            let w = geo.size.width
-            let h = geo.size.height
+            let w = geo.size.width, h = geo.size.height
             ZStack {
-                if let cfg {
-                    world(cfg, w: w, h: h)
-                } else {
-                    Color.colorTabBar // nötr — kuşanılmamış oyuncuda mevcut görünüm
-                }
+                if let cfg { world(cfg, w: w, h: h) }
+                else { Color.colorTabBar }
             }
             .frame(width: w, height: h)
         }
         .ignoresSafeArea()
         .allowsHitTesting(false)
-        .onAppear { startAmbient() }
+        .onAppear {
+            intensity = phase.level
+            startAmbient()
+        }
+        .onChange(of: phase) { old, new in
+            // Faz geçişinde dünya coşar/durulur — COARSE, tap-frekansı değil.
+            withAnimation(.easeInOut(duration: 0.7)) { intensity = new.level }
+            // Faz YUKARI (ultimate/omegatsu'ya çıkış) → tek-atış ödül parlaması:
+            // "dünyayı seviye atladın" dopamin vuruşu. Faz-geçişi tetikli (nadir),
+            // per-tap DEĞİL. repeatForever yok.
+            if new.rawValue > old.rawValue {
+                flash = 1
+                withAnimation(.easeOut(duration: 0.9)) { flash = 0 }
+            }
+        }
         .onDisappear { stopAmbient() }
     }
 
@@ -55,100 +76,181 @@ struct FocusChamberEnvironment: View {
 
     @ViewBuilder
     private func world(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
+        let energy = 0.35 + 0.65 * intensity   // idle'da bile canlı, peak'te dolu
+
         ZStack {
-            // 1) Taban renk-derecelendirmesi — dünyanın rengi (dramatik).
+            // 1) Taban renk-derecelendirmesi — coşkuyla ısınır.
             LinearGradient(
                 colors: [cfg.top, cfg.mid, cfg.bottom],
                 startPoint: .top, endPoint: .bottom
             )
+            LinearGradient(
+                colors: [cfg.accent.opacity(0.05 + 0.10 * intensity), .clear, cfg.accent.opacity(0.04 + 0.08 * intensity)],
+                startPoint: .top, endPoint: .bottom
+            )
 
-            // 2) İmza glow — nefes alan büyük radial (dünyaya göre konumlu).
+            // 2) İmza glow — nefes + coşkuyla büyür/parlar.
             RadialGradient(
-                colors: [cfg.accent.opacity(0.10 + 0.16 * breath), cfg.accent.opacity(0.03), .clear],
+                colors: [
+                    cfg.accent.opacity((0.10 + 0.22 * energy) * (0.7 + 0.3 * breath)),
+                    cfg.accent.opacity(0.04 * energy), .clear,
+                ],
                 center: cfg.glowCenter,
                 startRadius: 0,
-                endRadius: max(w, h) * (0.55 + 0.08 * breath)
+                endRadius: max(w, h) * (0.5 + 0.14 * energy + 0.06 * breath)
             )
 
-            // 3) İmza motif — ensō / fırtına sisi / örs ısısı.
-            motif(cfg, w: w, h: h)
+            // 3) İmza motif — ensō / şimşek / örs ısısı (coşkuyla erupts).
+            motif(cfg, w: w, h: h, energy: energy)
 
-            // 4) Ambient parçacıklar — köz/enerji/kıvılcım (statik seeded + drift).
-            particles(cfg, w: w, h: h)
+            // 4) Ambient parçacıklar — coşkuyla parlar/hızlanır.
+            particles(cfg, w: w, h: h, energy: energy)
 
-            // 5) Kenar vinyet — dünyanın odağını merkeze çeker.
+            // 5) Yakınsama halkaları — ultimate+ (coşku >0.5): dünya merkeze çekilir.
+            if intensity > 0.45 {
+                convergence(cfg, w: w, h: h)
+            }
+
+            // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(0.55)],
+                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity)],
                 center: .center,
-                startRadius: min(w, h) * 0.25,
-                endRadius: max(w, h) * 0.75
+                startRadius: min(w, h) * (0.22 + 0.06 * intensity),
+                endRadius: max(w, h) * 0.78
             )
+
+            // 7) Faz-YUKARI ödül parlaması — tek atış (dopamin vuruşu): merkezden
+            // patlayıp söner. plusLighter → ışık patlaması hissi.
+            if flash > 0.01 {
+                RadialGradient(
+                    colors: [cfg.accent.opacity(0.55 * flash), cfg.accent.opacity(0.15 * flash), .clear],
+                    center: cfg.glowCenter,
+                    startRadius: 0,
+                    endRadius: max(w, h) * (0.45 + 0.55 * (1 - flash))
+                )
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            }
         }
     }
 
     // MARK: - İmza motif
 
     @ViewBuilder
-    private func motif(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
+    private func motif(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
         switch cfg.motif {
         case .enso:
-            // Zen fırça halkası — hafif kırık (trim), nefesle ölçeklenir/parlar.
-            Circle()
-                .trim(from: 0.04, to: 0.97)
-                .stroke(
-                    cfg.accent.opacity(0.14 + 0.12 * breath),
-                    style: StrokeStyle(lineWidth: normalize(3.5), lineCap: .round)
-                )
-                .frame(width: w * 0.72, height: w * 0.72)
-                .rotationEffect(.degrees(-24))
-                .scaleEffect(0.97 + 0.05 * breath)
-                .position(x: w * 0.5, y: h * 0.4)
-                .blur(radius: 0.5)
+            ZStack {
+                // Işık huzmeleri (üstten) — sıcak dōjō atmosferi.
+                ForEach(0..<3, id: \.self) { i in
+                    let dx = [0.32, 0.5, 0.68][i]
+                    LinearGradient(
+                        colors: [cfg.accent.opacity((0.05 + 0.08 * energy)), .clear],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                    .frame(width: w * 0.10, height: h * 0.55)
+                    .rotationEffect(.degrees([-14, 0, 14][i]))
+                    .position(x: w * dx, y: h * 0.24)
+                    .blur(radius: 8)
+                }
+                // Nefes alan ensō — coşkuyla parlar + hafif döner.
+                Circle()
+                    .trim(from: 0.04, to: 0.97)
+                    .stroke(
+                        cfg.accent.opacity(0.12 + 0.20 * energy + 0.08 * breath),
+                        style: StrokeStyle(lineWidth: normalize(3.5 + 1.5 * energy), lineCap: .round)
+                    )
+                    .frame(width: w * 0.70, height: w * 0.70)
+                    .rotationEffect(.degrees(-24 + 8 * drift))
+                    .scaleEffect(0.97 + 0.05 * breath + 0.04 * intensity)
+                    .position(x: w * 0.5, y: h * 0.4)
+                    .blur(radius: 0.5)
+                    .shadow(color: cfg.accent.opacity(0.4 * energy), radius: normalize(10 * energy))
+            }
 
         case .storm:
-            // İki şimşek kolu (statik polyline) — biri titreşerek parlar.
             ZStack {
                 Bolt()
-                    .stroke(cfg.accent.opacity(0.10 + 0.35 * flicker), lineWidth: normalize(2))
-                    .frame(width: w * 0.5, height: h * 0.45)
+                    .stroke(cfg.accent.opacity((0.10 + 0.45 * flicker) * energy), lineWidth: normalize(2 + energy))
+                    .frame(width: w * 0.5, height: h * 0.46)
                     .position(x: w * 0.26, y: h * 0.34)
                     .blur(radius: 0.6)
+                    .shadow(color: cfg.accent.opacity(0.5 * flicker * energy), radius: normalize(8))
                 Bolt()
-                    .stroke(cfg.accent.opacity(0.08 + 0.20 * (1 - flicker)), lineWidth: normalize(1.5))
-                    .frame(width: w * 0.4, height: h * 0.38)
+                    .stroke(cfg.accent.opacity((0.08 + 0.25 * (1 - flicker)) * energy), lineWidth: normalize(1.5))
+                    .frame(width: w * 0.4, height: h * 0.4)
                     .position(x: w * 0.78, y: h * 0.5)
                     .blur(radius: 0.6)
+                // 3. şimşek yalnız yüksek coşkuda (ultimate+).
+                if intensity > 0.6 {
+                    Bolt()
+                        .stroke(cfg.accent.opacity(0.35 * (1 - flicker)), lineWidth: normalize(2.5))
+                        .frame(width: w * 0.44, height: h * 0.5)
+                        .position(x: w * 0.5, y: h * 0.32)
+                        .blur(radius: 0.5)
+                        .shadow(color: cfg.accent.opacity(0.6), radius: normalize(10))
+                }
             }
 
         case .forge:
-            // Örs ısısı — alttan güçlü turuncu radial, nefesle canlanır.
-            RadialGradient(
-                colors: [cfg.accent.opacity(0.16 + 0.20 * breath), cfg.accent.opacity(0.05), .clear],
-                center: .bottom,
-                startRadius: 0,
-                endRadius: max(w, h) * (0.5 + 0.1 * breath)
-            )
+            ZStack {
+                // Örs ısısı — alttan güçlü radial, coşkuyla erupts.
+                RadialGradient(
+                    colors: [
+                        cfg.accent.opacity((0.14 + 0.26 * energy) * (0.8 + 0.2 * breath)),
+                        cfg.accent.opacity(0.06 * energy), .clear,
+                    ],
+                    center: .bottom,
+                    startRadius: 0,
+                    endRadius: max(w, h) * (0.42 + 0.16 * energy)
+                )
+                // Sıcak taban çizgisi — demir ocağı ağzı.
+                LinearGradient(
+                    colors: [.clear, cfg.accent.opacity(0.18 * energy)],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: h * 0.22)
+                .frame(maxHeight: .infinity, alignment: .bottom)
+                .blur(radius: 12)
+            }
         }
     }
 
     // MARK: - Ambient parçacıklar (statik seeded — Canvas yok)
 
     @ViewBuilder
-    private func particles(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
+    private func particles(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
         let motes = Mote.seed(cfg.moteCount)
         ZStack {
             ForEach(0..<motes.count, id: \.self) { i in
                 let m = motes[i]
                 Circle()
-                    .fill(cfg.accent.opacity(m.alpha * (0.55 + 0.45 * breath)))
-                    .frame(width: m.size, height: m.size)
+                    .fill(cfg.accent.opacity(m.alpha * (0.4 + 0.6 * energy) * (0.6 + 0.4 * breath)))
+                    .frame(width: m.size * (1 + 0.3 * intensity), height: m.size * (1 + 0.3 * intensity))
                     .position(
                         x: m.x * w,
-                        // Sürüklenme: yükselen köz (autoreverses drift). Hıza göre.
-                        y: (m.y * h) - drift * normalize(26) * m.speed
+                        // Yükselen köz — coşkuda daha hızlı/uzağa.
+                        y: (m.y * h) - drift * normalize(24 + 26 * intensity) * m.speed
                     )
                     .blur(radius: m.size > 2.4 ? 0.6 : 0)
             }
+        }
+    }
+
+    // MARK: - Yakınsama halkaları (peak — dünya merkeze çekilir)
+
+    @ViewBuilder
+    private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
+        let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu
+        ForEach(0..<3, id: \.self) { i in
+            let p = CGFloat(i) / 3.0
+            Circle()
+                .stroke(cfg.accent.opacity((0.10 + 0.14 * t) * (1 - p)), lineWidth: normalize(1.5))
+                .frame(
+                    width: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath),
+                    height: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath)
+                )
+                .position(x: w * 0.5, y: h * 0.42)
         }
     }
 
@@ -156,29 +258,16 @@ struct FocusChamberEnvironment: View {
 
     private func startAmbient() {
         guard worn != nil else { return }
-        withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) {
-            breath = 1
-        }
-        withAnimation(.easeInOut(duration: 5.2).repeatForever(autoreverses: true)) {
-            drift = 1
-        }
+        withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
+        withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
         if worn?.rawValue == "tempest" {
-            withAnimation(.easeInOut(duration: 1.6).repeatForever(autoreverses: true)) {
-                flicker = 1
-            }
+            withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
         }
     }
 
     private func stopAmbient() {
-        // focusChamberBg deseni: repeatForever'ları Transaction snap ile kes,
-        // view kaybolduğunda asılı animasyon kalmasın (AttributeGraph hijyeni).
-        var t = Transaction()
-        t.disablesAnimations = true
-        withTransaction(t) {
-            breath = 0
-            drift = 0
-            flicker = 0
-        }
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0 }
     }
 }
 
@@ -186,11 +275,7 @@ struct FocusChamberEnvironment: View {
 
 private struct WorldConfig {
     enum Motif { case enso, storm, forge }
-
-    let top: Color
-    let mid: Color
-    let bottom: Color
-    let accent: Color
+    let top: Color, mid: Color, bottom: Color, accent: Color
     let motif: Motif
     let glowCenter: UnitPoint
     let moteCount: Int
@@ -198,20 +283,20 @@ private struct WorldConfig {
     init(_ set: IdentitySet) {
         self.accent = set.accent
         switch set {
-        case .bushido: // The Still Dōjō — sıcak altın sükûnet
-            top = Color(hex: "0A0700"); mid = Color(hex: "1A1206"); bottom = Color(hex: "050300")
-            motif = .enso; glowCenter = UnitPoint(x: 0.5, y: 0.4); moteCount = 16
+        case .bushido: // The Still Dōjō — sıcak altın
+            top = Color(hex: "0C0800"); mid = Color(hex: "241705"); bottom = Color(hex: "060400")
+            motif = .enso; glowCenter = UnitPoint(x: 0.5, y: 0.4); moteCount = 20
         case .tempest: // The Storm — yüklü cyan
-            top = Color(hex: "00060A"); mid = Color(hex: "04121C"); bottom = Color(hex: "00040A")
-            motif = .storm; glowCenter = UnitPoint(x: 0.5, y: 0.42); moteCount = 20
+            top = Color(hex: "00080E"); mid = Color(hex: "06182A"); bottom = Color(hex: "00060E")
+            motif = .storm; glowCenter = UnitPoint(x: 0.5, y: 0.42); moteCount = 24
         case .tetsu: // The Forge — molten turuncu
-            top = Color(hex: "0A0300"); mid = Color(hex: "1A0A04"); bottom = Color(hex: "160600")
-            motif = .forge; glowCenter = UnitPoint(x: 0.5, y: 0.82); moteCount = 22
+            top = Color(hex: "0C0400"); mid = Color(hex: "26100A"); bottom = Color(hex: "1A0800")
+            motif = .forge; glowCenter = UnitPoint(x: 0.5, y: 0.82); moteCount = 26
         }
     }
 }
 
-// MARK: - Parçacık (index-hash seeded — StarfieldBackdrop deseni, deterministik)
+// MARK: - Parçacık (index-hash seeded — deterministik, Canvas yok)
 
 private struct Mote {
     let x: CGFloat, y: CGFloat, size: CGFloat, alpha: Double, speed: CGFloat
@@ -220,22 +305,20 @@ private struct Mote {
         var out: [Mote] = []
         out.reserveCapacity(count)
         for i in 0..<count {
-            // Deterministik pseudo-random (Canvas Stateless kuralının init karşılığı).
             let a = frac(sin(Double(i) * 12.9898) * 43758.5453)
             let b = frac(sin(Double(i) * 78.233) * 12345.6789)
             let c = frac(sin(Double(i) * 39.425) * 24634.1234)
             let d = frac(sin(Double(i) * 51.017) * 98765.4321)
             out.append(Mote(
                 x: CGFloat(a),
-                y: CGFloat(0.15 + b * 0.8),
-                size: CGFloat(1.4 + c * 2.4),
-                alpha: 0.25 + d * 0.5,
-                speed: CGFloat(0.6 + c * 1.2)
+                y: CGFloat(0.12 + b * 0.82),
+                size: CGFloat(1.4 + c * 2.6),
+                alpha: 0.28 + d * 0.5,
+                speed: CGFloat(0.6 + c * 1.3)
             ))
         }
         return out
     }
-
     private static func frac(_ v: Double) -> Double { v - v.rounded(.down) }
 }
 
