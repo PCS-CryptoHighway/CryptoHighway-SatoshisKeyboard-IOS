@@ -132,6 +132,7 @@ final class MainFlowRouter: ObservableObject {
         case liveEvents        // FAZ-4 — Live Events takvim
         case liveEventDetail(code: String) // FAZ-4 — event detay + leaderboard
         case vipStatus         // FAZ-5 — VIP Hub / durum
+        case orderHub          // Community — Doctrine Orders aidiyet salonu
         case gamesHub          // Faz A — Activity > GAME MODULES → üç oyun vitrini
         case fightArenaGate    // Faz A — DŌJŌ giriş (kata merdiveni + Stance Chamber)
         case stanceChamber     // Faz A — duruş vitrini (MLBB skin-preview damarı)
@@ -395,6 +396,11 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.vipStatus)
     }
 
+    func pushOrderHub() {
+        triggerNavLoading()
+        activePath.append(.orderHub)
+    }
+
     func pushFightArenaGate() {
         triggerNavLoading()
         activePath.append(.fightArenaGate)
@@ -480,6 +486,7 @@ final class MainFlowRouter: ObservableObject {
             case .liveEvents: LiveEventCalendarView()
             case .liveEventDetail(let code): LiveEventDetailView(code: code)
             case .vipStatus: VIPStatusView()
+            case .orderHub: OrderHubView()
             case .gamesHub: GamesHubView()
             case .fightArenaGate: DojoGateView()
             case .stanceChamber: StanceChamberView()

@@ -1,0 +1,50 @@
+//
+//  OrdersService.swift
+//  CryptoHighway
+//
+//  Community — Doctrine Orders (aidiyet). GET /orders/standings → haftalık
+//  Convergence: 3 Order (BUSHIDO/TEMPEST/TETSU), per-capita, senin katkın+rank.
+//  Order SUNUCUDA sahip olunan identity item'larından türer (client değil).
+//  available:false → yüzey görünmez (çift karanlık).
+//
+
+import Combine
+import Foundation
+
+struct OrderStandingDTO: Decodable, Identifiable {
+    let order: String       // BUSHIDO | TEMPEST | TETSU
+    let points: Int
+    let members: Int
+    let perCapita: Int
+    var id: String { order }
+}
+
+struct OrderMeDTO: Decodable {
+    let order: String
+    let points: Int
+    let rank: Int?
+}
+
+struct OrderStandingsData: Decodable {
+    let available: Bool
+    let weekKey: String?
+    let orders: [OrderStandingDTO]?
+    let me: OrderMeDTO?
+}
+
+struct OrderStandingsResponse: Decodable { let data: OrderStandingsData }
+
+final class OrdersService {
+    static let shared = OrdersService()
+    private let client = APIClient()
+    private init() {}
+
+    func getStandings(bearerToken: String) -> AnyPublisher<OrderStandingsResponse, APIError> {
+        let endpoint = Endpoint(path: "/orders/standings", method: .GET)
+        return client.send(
+            endpoint,
+            body: Optional<EmptyRequestBody>.none,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+}

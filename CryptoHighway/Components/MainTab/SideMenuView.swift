@@ -15,6 +15,7 @@ struct SideMenuView: View {
     @ObservedObject private var seasonVM = HighwayPassViewModel.shared
     @ObservedObject private var eventsVM = LiveEventsViewModel.shared
     @ObservedObject private var vipVM = VIPViewModel.shared
+    @ObservedObject private var ordersVM = OrdersViewModel.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
@@ -129,6 +130,12 @@ struct SideMenuView: View {
                                     }
                                     MenuRowButton(icon: "flame", title: "LFA Hub") {
                                         handleAction { router.pushStreakHub() }
+                                    }
+                                    // Community — Doctrine Orders (yalnız aktifken).
+                                    if ordersVM.available {
+                                        MenuRowButton(icon: "person.3.fill", title: "Orders") {
+                                            handleAction { router.pushOrderHub() }
+                                        }
                                     }
                                     MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Crypto") {
                                         handleAction {
@@ -266,6 +273,7 @@ struct SideMenuView: View {
                 seasonVM.fetchIfStale()
                 eventsVM.fetchIfStale()
                 vipVM.fetchIfStale()
+                ordersVM.fetchIfStale()
             }
         }
     }
