@@ -165,14 +165,14 @@ struct QuantumForgeView: View {
                 .presentationDetents([.medium, .large])
                 .presentationContentInteraction(.scrolls)
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .sheet(isPresented: $showSacrificePicker) {
             sacrificePickerSheet
                 .presentationDetents([.medium, .large])
                 .presentationContentInteraction(.scrolls)
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .onChange(of: vm.forgeResult) { _, result in
             if result != nil {
@@ -188,7 +188,7 @@ struct QuantumForgeView: View {
             FullPathCostView()
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
     }
 

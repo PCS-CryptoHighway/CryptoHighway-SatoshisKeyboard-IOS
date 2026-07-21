@@ -46,14 +46,20 @@ struct LFAScoreView: View {
                             .stroke(.lfaFirstBlue, lineWidth: normalize(0.5))
                     }
                     
-                VStack(alignment: .leading,spacing: normalizeHeight(3)){
-                    Text("#\(rank)")
-                        .font(.dmSans(normalize(12), weight: .bold))
-                        .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
-                        .contentTransition(.numericText())
+                VStack(alignment: .center, spacing: normalizeHeight(3)){
+                    // 2026-07-21 fix — rank her zaman "-" (placeholder) geliyordu →
+                    // "#-" bozuk/boş okunuyordu. Gerçek rank yoksa satırı gizle,
+                    // skoru temiz+büyük göster (kullanıcı: "İstatistik boş/kırık").
+                    let hasRank = rank != "-" && rank != "0" && !rank.isEmpty
+                    if hasRank {
+                        Text("#\(rank)")
+                            .font(.dmSans(normalize(11), weight: .bold))
+                            .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
+                            .contentTransition(.numericText())
+                    }
 
                     Text("\(formatToShortNumber(score))")
-                        .font(.dmSans(normalize(12), weight: .bold))
+                        .font(.dmSans(normalize(hasRank ? 12 : 15), weight: .black))
                         .foregroundStyle(LinearGradient(colors: [.lfaFirstBlue, .lfaSecondBlue, .lfaThirdBlue], startPoint: .leading, endPoint: .trailing))
                         .contentTransition(.numericText())
                 }

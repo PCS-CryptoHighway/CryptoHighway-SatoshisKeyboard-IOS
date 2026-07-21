@@ -104,7 +104,10 @@ struct TopNavigatorBar: View {
                 // minimalist görsel akış. Horizontal scroll kalkmadı, ileride
                 // metric eklenirse kayar.
                 ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 0) {
+                    // 2026-07-21 fix — yatay scroll'da metricCol maxWidth:.infinity
+                    // içerik-genişliğine çöküyordu → "STREAK" ve "ONLINE" etiketleri
+                    // bitişik ("STREAKONLINE"). HStack spacing + divider boşluğu ekle.
+                    HStack(spacing: normalizeWidth(18)) {
                         metricCol(label: "streak", value: "\(streak)d")
                         divider
                         metricCol(label: "online", value: "\(online)")

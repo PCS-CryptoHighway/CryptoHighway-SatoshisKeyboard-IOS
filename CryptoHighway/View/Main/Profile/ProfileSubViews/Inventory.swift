@@ -142,7 +142,7 @@ struct Inventory: View {
             InventoryItemDetail(item: item)
                 .presentationDetents([.medium, .large])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .pageTitle("Inventory")
     }

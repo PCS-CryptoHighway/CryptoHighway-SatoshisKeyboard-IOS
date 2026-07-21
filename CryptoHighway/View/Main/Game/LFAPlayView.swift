@@ -349,7 +349,7 @@ struct LFAPlayView: View {
             PassiveHarvestSheet(tycoonVM: tycoonVM)
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .onAppear {
             haptic.prepare()

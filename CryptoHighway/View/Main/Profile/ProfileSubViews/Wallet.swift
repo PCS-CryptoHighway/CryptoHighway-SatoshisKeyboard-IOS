@@ -270,7 +270,7 @@ struct Wallet: View {
             cryptoMarketRealizeSheet
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .pageTitle("Wallet")
     }
@@ -333,7 +333,7 @@ struct Wallet: View {
         .background(Color.colorTabBar)
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Color.colorTabBar)
+        .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
     }
 
     private func infoSection(icon: String, title: String, body: String) -> some View {

@@ -39,7 +39,7 @@ struct CryptoMarketEquipSection: View {
                 .presentationDetents([.medium, .large])
                 .presentationContentInteraction(.scrolls)
                 .presentationDragIndicator(.visible)
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .confirmationDialog(
             "Slot \(selectedSlot ?? 1)",

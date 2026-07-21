@@ -568,7 +568,7 @@ struct NewTerminalView: View {
         )
         .presentationDetents([.height(220)])
         .presentationDragIndicator(.visible)
-        .presentationBackground(Color.colorTabBar)
+        .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         .onDisappear { resetAfterTradeSheet() }
     }
 

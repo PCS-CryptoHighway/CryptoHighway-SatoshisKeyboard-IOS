@@ -396,19 +396,19 @@ struct CryptoView: View {
                     .padding(.vertical, normalizeHeight(32))
                     .presentationDetents([.height(normalizeHeight(300))])
                     .presentationDragIndicator(.visible)
-                    .presentationBackground(Color.colorTabBar)
+                    .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
                 }
                 .sheet(isPresented: $showRealizeSheet) {
                     realizeSheet
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
-                        .presentationBackground(Color.colorTabBar)
+                        .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
                 }
                 .sheet(isPresented: $showCoinSelectSheet) {
                     CryptoCoinSelectSheet(selectedCoin: $selectedCoin)
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
-                        .presentationBackground(Color.colorTabBar)
+                        .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
                 }
             }  // ScrollViewReader
             .frame(maxHeight: .infinity)
@@ -436,7 +436,7 @@ struct CryptoView: View {
         .sheet(isPresented: $showSimNotice) {
             SimulationNoticeSheet()
                 .presentationDetents([.medium])
-                .presentationBackground(Color.colorTabBar)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .onAppear {
             // İlk Pro tab girişinde simülasyon interstitial'ı (tek sefer).
