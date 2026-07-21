@@ -113,12 +113,7 @@ struct HighwayPassView: View {
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
             }
-            ProgressView(value: fraction)
-                .progressViewStyle(SpacedLinearProgressStyle(
-                    height: normalizeHeight(5),
-                    filledColor: Color.brandGold,
-                    backgroundColor: Color.colorSurfaceDark
-                ))
+            HeroXPBar(fraction: fraction)
         }
     }
 
@@ -342,5 +337,73 @@ struct HighwayPassView: View {
         if days > 0 { return "Ends in \(days)d \(hours)h" }
         let mins = (secs % 3600) / 60
         return "Ends in \(hours)h \(mins)m"
+    }
+}
+
+// MARK: - Hero XP bar (animasyonlu dolum + tek-atış shimmer sweep)
+
+/// Battle-pass'in çekirdek görsel hazzı: XP bar'ın DOLMASI ışıkla akar. Statik
+/// snap yerine dolum easeOut ile büyür + parlak bir streak fill boyunca soldan
+/// sağa süzülür (tek atış). Dolum gradyanı KUŞANILAN doktrin accent'i → gold
+/// (karakterin ışığı barında). repeatForever YOK: shimmer her gerçek XP artışında
+/// (onChange) + ilk açılışta bir kez animate edilir, sonra static (görünmez).
+private struct HeroXPBar: View {
+    let fraction: Double
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    @State private var fill: CGFloat = 0
+    @State private var shimmer: CGFloat = -0.45   // fill genişliğine oranla streak merkezi
+    @State private var didInitialFill = false
+
+    private var accent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? .brandGold }
+
+    var body: some View {
+        GeometryReader { geo in
+            let w = geo.size.width
+            let h = normalizeHeight(6)
+            ZStack(alignment: .leading) {
+                Capsule()
+                    .fill(Color.colorSurfaceDark)
+                    .frame(height: h)
+
+                Capsule()
+                    .fill(
+                        LinearGradient(
+                            colors: [accent, Color.brandGold],
+                            startPoint: .leading, endPoint: .trailing
+                        )
+                    )
+                    .frame(width: max(0, w * fill), height: h)
+                    .overlay(
+                        // Shimmer sweep — parlak streak, fill içinde soldan sağa.
+                        GeometryReader { fgeo in
+                            let fw = fgeo.size.width
+                            Capsule()
+                                .fill(
+                                    LinearGradient(
+                                        colors: [.clear, .white.opacity(0.85), .clear],
+                                        startPoint: .leading, endPoint: .trailing
+                                    )
+                                )
+                                .frame(width: max(1, fw * 0.32), height: h)
+                                .offset(x: shimmer * max(1, fw))
+                        }
+                        .mask(Capsule())
+                    )
+                    .shadow(color: accent.glowShadow(), radius: normalize(5))
+            }
+        }
+        .frame(height: normalizeHeight(6))
+        .onAppear { animateFill(to: fraction) }
+        .onChange(of: fraction) { _, new in animateFill(to: new, sweep: true) }
+    }
+
+    private func animateFill(to target: Double, sweep: Bool = false) {
+        let clamped = CGFloat(min(1, max(0, target)))
+        withAnimation(.easeOut(duration: 0.7)) { fill = clamped }
+        // İlk açılış giriş juice'u + sonraki her artışta sweep.
+        guard sweep || !didInitialFill else { return }
+        didInitialFill = true
+        shimmer = -0.45
+        withAnimation(.easeInOut(duration: 0.85).delay(0.18)) { shimmer = 1.45 }
     }
 }
