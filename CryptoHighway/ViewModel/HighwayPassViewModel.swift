@@ -53,8 +53,69 @@ final class HighwayPassViewModel: ObservableObject {
             } receiveValue: { [weak self] response in
                 self?.home = response.data
                 self?.isLoading = false
+                self?.checkTierUp(response.data)
             }
             .store(in: &cancellables)
+    }
+
+    /// TIER UP — XP bir tier sınırını geçince (battle-pass'in kanonik dopamine
+    /// anı). CLAIM zaten kutlanıyordu; asıl "yükseldin" anı (gameplay XP'siyle
+    /// sınırı aşmak) sessizdi. Zirve KUŞANILAN DOKTRİNİN sesiyle mühürlenir:
+    /// achievement host milestone → worn.sting (davul/örs/fırtına) + ışık bloom +
+    /// doktrin felsefe satırı + accent. Karakter (doktrin) her tırmanışta ismiyle
+    /// anılır → bağ. Per-season baseline (ilk görüşte sessiz seed → sahte patlama
+    /// yok); available:false iken hiç dokunmaz (karanlık = sıfır iz).
+    private func checkTierUp(_ data: SeasonHomeData) {
+        guard data.available, let season = data.season, let progress = data.progress
+        else { return }
+        let key = "highwaySeenTier.\(season.code)"
+        let defaults = UserDefaults.standard
+        let tier = progress.tier
+
+        // İlk görüş: sessiz seed (mevcut oyuncu update'inde 0→N sahte patlaması yok).
+        guard defaults.object(forKey: key) != nil else {
+            defaults.set(tier, forKey: key)
+            return
+        }
+        let seen = defaults.integer(forKey: key)
+        guard tier > seen else {
+            if tier != seen { defaults.set(tier, forKey: key) } // sezon reset → sessiz düşür
+            return
+        }
+        defaults.set(tier, forKey: key)
+
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let header: String = worn.map { "◇  \($0.title) · TIER \(tier)  ◇" } ?? "◇  HIGHWAY PASS · TIER \(tier)  ◇"
+        let voice: String = {
+            switch worn {
+            case .bushido: return "Tier \(tier). Stillness is speed — you arrived without hurry. New rewards wait on the Highway."
+            case .tempest: return "Tier \(tier). The storm climbs with you. New rewards wait on the Highway."
+            case .tetsu:   return "Tier \(tier). Forged, not handed. New rewards wait on the Highway."
+            case .none:    return "Tier \(tier) reached. The Highway opens further — new rewards await."
+            }
+        }()
+        let color = worn.map { colorHex($0) } ?? "FFD700"
+
+        NotificationCenter.default.post(
+            name: .achievementUnlocked,
+            object: AchievementUnlockPayload(
+                id: "season-tierup-\(season.code)-\(tier)",
+                title: "Tier \(tier) Reached",
+                description: voice,
+                categoryColor: color,
+                icon: "chevron.up.circle.fill",
+                headerLabel: header,
+                isMilestone: true
+            )
+        )
+    }
+
+    private func colorHex(_ set: IdentitySet) -> String {
+        switch set {
+        case .bushido: return "D9A441"
+        case .tempest: return "35E0FF"
+        case .tetsu:   return "E0562B"
+        }
     }
 
     /// Tek tier claim. Başarıda ses+kutlama (VM) + home yenileme; `onGold`
