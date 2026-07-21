@@ -21,9 +21,6 @@ struct LFAPlayView: View {
 
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
-    /// Her tap'te number'dan patlayan şok halkası (0→1 genişle+sön). GPU overlay,
-    /// layout'a temassız — kullanıcı direktifi: "tıkladıkça beni drive etsin".
-    @State private var tapShock: CGFloat = 0
     @State private var showTutorial = false
     @State private var showHarvestSheet = false
     // omegatsu result + item drop artık global — LFAOmegatsuResultHost MainTabView'da
@@ -704,14 +701,6 @@ struct LFAPlayView: View {
             // rengiyle "ışıyor" hissi. Weight .black → .heavy (gereksiz
             // kalın değil, hâlâ vurgulu).
             ZStack {
-                // Tap ŞOK HALKASI — her tap number'dan dışa patlar (GPU, layout'suz).
-                // "tıkladıkça drive" — göz sayının üstündeyken anlık geri tepme görür.
-                Circle()
-                    .stroke(tier.glow.opacity((1 - tapShock) * 0.55), lineWidth: normalize(2.5))
-                    .frame(width: normalize(96), height: normalize(96))
-                    .scaleEffect(0.45 + tapShock * 1.15)
-                    .allowsHitTesting(false)
-
                 // Persistent cumulative combo — Diablo Immortal damage tarzı:
                 // tier-color glow + 4-direction pixel outline kombi.
                 Text(lfaStore.rawCombo)
@@ -721,10 +710,8 @@ struct LFAPlayView: View {
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
                     .contentTransition(.numericText())
-                    // Diablo outer glow — tier rengiyle yumuşak halo. Her tap'te
-                    // chamberFlash ile ALEVLENIR (radius 14→~28, opacity 0.55→~0.95)
-                    // → sayı "canlı, güçlü" hisseder (kullanıcı: "sadece rakam").
-                    .shadow(color: tier.glow.opacity(0.55 + chamberFlash * 0.4), radius: 14 + chamberFlash * 14)
+                    // Diablo outer glow — tier rengiyle yumuşak halo (radius 14).
+                    .shadow(color: tier.glow.opacity(0.55), radius: 14)
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
                     .shadow(color: .black, radius: 0, x: -1, y: 0)
                     .shadow(color: .black, radius: 0, x: 0, y: 1)
@@ -1029,14 +1016,12 @@ struct LFAPlayView: View {
         // bounce cycle'ını alır. willSet emisyonu rapid burst'te biraz daha
         // costly ama 120Hz'de fark hissedilmiyor; user-perceptible "fast tap
         // tepki vermiyor" sorunu temizleniyor.
-        // Tier-ölçekli PUNCH — combo yükseldikçe her tap daha sert vurur
-        // (1.16 → ~1.32). Kullanıcı: "sadece rakam, tatmin etmiyor" → sayı yaşasın.
-        let combo = Int(lfaStore.rawCombo) ?? 0
-        let peak: CGFloat = 1.16 + min(0.16, CGFloat(combo) / 500.0)
+        // Sayı pump'ı ORİJİNAL sadeliğinde (kullanıcı: "rakamlara yoğunlaşma" —
+        // odak tap LAZERLERİNDE). Modest bounce; şok halkası/agresif flare kaldırıldı.
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
-            pumpScale = peak
+            pumpScale = 1.12
         }
         let workItem = DispatchWorkItem {
             pumpScale = 1.0
@@ -1044,17 +1029,12 @@ struct LFAPlayView: View {
         pumpWorkItem = workItem
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.13, execute: workItem)
 
-        // Tap ŞOK HALKASI — her tap number'dan patlar (GPU overlay, layout'suz).
-        // "tıkladıkça drive" hissi: görünür anlık geri tepme.
-        tapShock = 0
-        withAnimation(.easeOut(duration: 0.42)) { tapShock = 1 }
-
-        // Chamber + number glow her tap'te alevlenir (~0.5s). GPU compositor,
-        // main thread ≈ 0. chamberFlash halo + number shadow'unu besler.
-        withAnimation(.easeOut(duration: 0.14)) {
+        // Merkez halesi her tap'te hafif atar (dünya cevabı — sayı değil).
+        // GPU compositor, main thread ≈ 0.
+        withAnimation(.easeOut(duration: 0.16)) {
             chamberFlash = 1.0
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
             withAnimation(.easeOut(duration: 0.4)) {
                 chamberFlash = 0.0
             }
