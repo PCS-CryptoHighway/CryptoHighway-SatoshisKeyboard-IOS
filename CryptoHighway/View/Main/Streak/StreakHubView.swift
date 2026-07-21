@@ -38,6 +38,11 @@ struct StreakHubView: View {
     /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
     @State private var showTutorial: Bool = false
     @State private var streakPulse: Bool = false
+    // Ryu Etkisi — ekran girişinde tek-atış chrome reveal: kuşanılan doktrin
+    // accent'i header hairline'da belirir. Kuşanma yoksa katman hiç render
+    // olmaz → mevcut çıplak görünüm BİREBİR korunur.
+    // Streak sayıları/mekaniği/gesture'ı HİÇ değişmez; yalnız görsel chrome.
+    @State private var chromeRevealed: Bool = false
 
     // Ryu Etkisi — kuşanılan doktrin LFA ritüelinin kalbinde konuşur:
     // streak halosu doktrin renginde yanar, kilometre taşı geçişi doktrin
@@ -119,6 +124,14 @@ struct StreakHubView: View {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
             router.pageTitle = "LFA"
+            // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
+            // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
+            // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
+            if worn != nil && !chromeRevealed {
+                withAnimation(.easeOut(duration: 0.7)) {
+                    chromeRevealed = true
+                }
+            }
             if !disclaimerVM.showFirstLaunchModal {
                 coachmark.startIfNeeded(.streak)
             }
@@ -197,6 +210,22 @@ struct StreakHubView: View {
                     )
             }
             .buttonStyle(LFAPressStyle())
+        }
+        // Ryu Etkisi — HUD başlığının altında kuşanılan doktrin accent'i ince
+        // bir çizgi olarak SOLDAN sağa açılır (tek-atış scaleEffect, GPU-only).
+        // Kuşanma yoksa çizgi hiç render olmaz → başlık BİREBİR mevcut amber
+        // görünümünde kalır. Kopya/layout değişmez, üstüne katman.
+        .overlay(alignment: .bottomLeading) {
+            if let accent = worn?.accent {
+                Capsule()
+                    .fill(accent)
+                    .frame(width: normalizeWidth(54), height: normalize(2))
+                    .shadow(color: accent.glowShadow(), radius: chromeRevealed ? 5 : 0)
+                    .scaleEffect(x: chromeRevealed ? 1 : 0, anchor: .leading)
+                    .opacity(chromeRevealed ? 0.85 : 0)
+                    .offset(y: normalizeHeight(9))
+                    .allowsHitTesting(false)
+            }
         }
     }
 

@@ -20,12 +20,20 @@ struct QuantumForgeView: View {
     @State private var showForgeAnimation = false
     @State private var showForgeTutorial = false
     @State private var showFullPathCost = false
+    /// DI tören girişi — altar tek-atış reveal bayrağı (repeatForever YOK).
+    @State private var didRevealEntry = false
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static let accent = Color.brandCyan
     private static let textBright = Color(hex: "E5E7EB")
     private static let textMuted = Color.brandMuted
     private static let bgEnd = Color.bgDeepEnd
+    /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop
+    /// + eyebrow başlık + reveal). Forge mekaniği/sayı renkleri Self.accent'te
+    /// BİREBİR kalır. Doktrin kuşanılmamışsa mevcut cyan'a düşer (nötr/sessiz).
+    private var entryAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Self.accent
+    }
 
     var body: some View {
         ZStack {
@@ -44,14 +52,25 @@ struct QuantumForgeView: View {
                         StarfieldBackdrop(
                             starCount: 36,
                             height: normalizeHeight(280),
-                            accent: Self.accent
+                            accent: entryAccent
                         )
 
                         VStack(spacing: normalizeHeight(28)) {
                             // Hero — concentric rings + flame icon + monospaced title.
                             heroSection
                                 .padding(.top, normalizeHeight(20))
-                                .coachmarkAnchor("forge.hero")
+                                .coachmarkAnchor("forge.hero")                                // DI tören girişi — altar tek-atış uyanışı:
+                                // ekran açılışında başlık bloğu yerine oturur.
+                                // Tek-atış (onAppear + withAnimation), repeatForever YOK.
+                                // Doktrin kuşanılmamışsa görsel BİREBİR aynı; yalnız reveal.
+                                .opacity(didRevealEntry ? 1 : 0)
+                                .offset(y: didRevealEntry ? 0 : normalizeHeight(8))
+                                .onAppear {
+                                    guard !didRevealEntry else { return }
+                                    withAnimation(.easeOut(duration: 0.5)) {
+                                        didRevealEntry = true
+                                    }
+                                }
 
                             // Tutorial + Full Path Cost — ikiz text-link'ler.
                             // Full path cost: 0 → Primal toplam fiyat şeffaflığı
@@ -196,7 +215,7 @@ struct QuantumForgeView: View {
             VStack(spacing: normalizeHeight(8)) {
                 Text("◇  QUANTUM FORGE  ◇")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(Self.accent)
+                    .foregroundStyle(entryAccent)
                     .tracking(3)
 
                 Text("Item Refinement")

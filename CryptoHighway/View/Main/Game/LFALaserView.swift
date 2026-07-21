@@ -82,7 +82,13 @@ struct LFALaserView: View {
             VStack(spacing: normalizeHeight(8)) {
                 Text("LFA LASER")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(Self.accent)
+                    // Ryu Etkisi — yalnız üst eyebrow chrome doktrin renginde
+                    // yanar; ring/leaf/harvest/claim = LFA mekaniği, Self.accent
+                    // ile DONUK kalır. Kuşanma yoksa brandCyan bit-for-bit.
+                    .foregroundStyle(
+                        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+                            ?? Self.accent
+                    )
                     .tracking(3)
 
                 Text("Passive Earnings")
