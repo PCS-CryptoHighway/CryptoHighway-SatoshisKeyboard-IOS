@@ -57,6 +57,12 @@ struct TutorialHubView: View {
     ]
 
     @State private var selectedDestination: TutorialDestination? = nil
+    // Ryu Etkisi — kuşanılan doktrin bu utiliter hub'da da konuşur:
+    // başlığın önünde ince accent işareti belirir + tek-atış giriş reveal.
+    // Kuşanma yoksa nötr/sessiz (mevcut layout bit-for-bit korunur).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    @State private var headerRevealed: Bool = false
 
     var body: some View {
         ZStack {
@@ -67,7 +73,13 @@ struct TutorialHubView: View {
                 LFAModeStickyHeader(currentMode: .information)
 
                 // Header
-                HStack {
+                HStack(spacing: normalizeWidth(10)) {
+                    if let accent = worn?.accent {
+                        Capsule()
+                            .fill(accent)
+                            .frame(width: normalize(3), height: normalize(22))
+                            .shadow(color: accent.glowShadow(), radius: normalize(3))
+                    }
                     Text("How to Play")
                         .font(.dmSans(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
@@ -75,6 +87,14 @@ struct TutorialHubView: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
+                .opacity((worn == nil || headerRevealed) ? 1 : 0)
+                .offset(x: (worn == nil || headerRevealed) ? 0 : normalizeWidth(-8))
+                .onAppear {
+                    guard worn != nil, !headerRevealed else { return }
+                    withAnimation(.easeOut(duration: 0.4).delay(0.05)) {
+                        headerRevealed = true
+                    }
+                }
 
                 Text("Quick guides for every gameplay system.")
                     .font(.inter(normalize(13), weight: .medium))

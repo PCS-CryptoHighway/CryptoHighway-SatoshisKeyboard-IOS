@@ -17,6 +17,13 @@ struct LiveEventDetailView: View {
     @EnvironmentObject var iapManager: IAPManager
     @StateObject private var vm = LiveEventDetailViewModel()
     @State private var purchasingPackId: String?
+    /// Sahne girişi tek-atış reveal bayrağı — hero content fade + hafif ölçek (repeatForever YOK).
+    @State private var heroRevealed = false
+
+    /// Kuşanılan kimlik tınısı — kuşanılmamışsa nil (nötr; mevcut EventVisual rengi BİREBİR korunur).
+    private var wornAccent: Color? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+    }
 
     var body: some View {
         ZStack {
@@ -75,6 +82,13 @@ struct LiveEventDetailView: View {
                 Image(systemName: EventVisual.icon(detail.type))
                     .font(.system(size: normalize(24), weight: .bold))
                     .foregroundStyle(accent)
+                    .background(
+                        // Kuşanılan kimlik halesi — hero focal glow; kuşanılmamışsa clear (nötr, statik).
+                        Circle()
+                            .fill((wornAccent ?? .clear).opacity(0.22))
+                            .frame(width: normalize(48), height: normalize(48))
+                            .blur(radius: normalize(11))
+                    )
                 Text(detail.title)
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
@@ -85,6 +99,13 @@ struct LiveEventDetailView: View {
                     .tracking(1)
             }
             .padding(.horizontal, normalizeWidth(16))
+            // Sahne girişi — tek-atış hero reveal (fade + hafif ölçek). repeatForever YOK.
+            .opacity(heroRevealed ? 1 : 0)
+            .scaleEffect(heroRevealed ? 1 : 0.96, anchor: .center)
+            .onAppear {
+                guard !heroRevealed else { return }
+                withAnimation(.easeOut(duration: 0.55)) { heroRevealed = true }
+            }
         }
     }
 

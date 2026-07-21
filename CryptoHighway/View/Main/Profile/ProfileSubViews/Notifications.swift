@@ -12,6 +12,13 @@ struct Notifications: View {
     @EnvironmentObject private var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
     @State private var selectedTab: NotificationType = .all
+    // Ryu Etkisi — kuşanılan doktrin bu utiliter yüzeyde de konuşur:
+    // header worn accent'te yanar; kuşanma yoksa brandCyan bit-for-bit
+    // korunur (self-gating). @AppStorage equip frekansında yazılır.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    private var headerAccent: Color { worn?.accent ?? Color.brandCyan }
+    @State private var headerRevealed: Bool = false
 
     private var headerTitle: String {
         return selectedTab == .all
@@ -52,10 +59,10 @@ struct Notifications: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "bell.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(headerAccent)
                     Text("NOTIFICATIONS")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(headerAccent)
                         .tracking(2.5)
                     Spacer()
                     if userVM.isNotificationsLoading
@@ -105,6 +112,14 @@ struct Notifications: View {
                     }
                 }
                 .padding(.top, normalizeHeight(20))
+                .opacity((worn == nil || headerRevealed) ? 1 : 0)
+                .offset(y: (worn == nil || headerRevealed) ? 0 : normalizeHeight(-6))
+                .onAppear {
+                    guard worn != nil, !headerRevealed else { return }
+                    withAnimation(.easeOut(duration: 0.4).delay(0.05)) {
+                        headerRevealed = true
+                    }
+                }
 
                 if userVM.isNotificationsLoading
                     || !userVM.notificationsItems.isEmpty
