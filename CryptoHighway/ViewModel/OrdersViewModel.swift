@@ -45,7 +45,49 @@ final class OrdersViewModel: ObservableObject {
             } receiveValue: { [weak self] response in
                 self?.standings = response.data
                 self?.isLoading = false
+                self?.checkVictory(response.data)
             }
             .store(in: &cancellables)
+    }
+
+    /// Convergence zaferi — Order'ın kazandı VE bu hafta kutlanmadıysa: "THE
+    /// STORMBORN RISE" seremonisi (achievement host, milestone → worn.sting).
+    /// "Bireysel emeğin kolektifi zafere taşıdı." Günde/haftada bir (@AppStorage).
+    private func checkVictory(_ data: OrderStandingsData) {
+        guard data.available, let win = data.lastWin else { return }
+        let key = "orderWinCelebrated"
+        guard UserDefaults.standard.string(forKey: key) != win.weekKey else { return }
+        UserDefaults.standard.set(win.weekKey, forKey: key)
+
+        let set = IdentitySet(rawValue: win.order.lowercased())
+        let people: String = {
+            switch set {
+            case .bushido: return "STILL HAND"
+            case .tempest: return "STORMBORN"
+            case .tetsu: return "UNBROKEN"
+            case .none: return "ORDER"
+            }
+        }()
+        let color: String = {
+            switch set {
+            case .bushido: return "D9A441"
+            case .tempest: return "35E0FF"
+            case .tetsu: return "E0562B"
+            case .none: return "35E0FF"
+            }
+        }()
+
+        NotificationCenter.default.post(
+            name: .achievementUnlocked,
+            object: AchievementUnlockPayload(
+                id: "order-win-\(win.weekKey)",
+                title: "The Convergence Won",
+                description: "Your Order took the week. You carried the collective — you were never alone.",
+                categoryColor: color,
+                icon: "flame.fill",
+                headerLabel: "◇  THE \(people) RISE  ◇",
+                isMilestone: true
+            )
+        )
     }
 }

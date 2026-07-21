@@ -41,6 +41,11 @@ struct OrderVanguardItemDTO: Decodable, Identifiable {
     var id: Int { rank }
 }
 
+struct OrderLastWinDTO: Decodable {
+    let weekKey: String
+    let order: String
+}
+
 struct OrderStandingsData: Decodable {
     let available: Bool
     let weekKey: String?
@@ -48,6 +53,7 @@ struct OrderStandingsData: Decodable {
     let me: OrderMeDTO?
     let feed: [OrderFeedItemDTO]?
     let vanguard: [OrderVanguardItemDTO]?
+    let lastWin: OrderLastWinDTO?
 }
 
 struct OrderStandingsResponse: Decodable { let data: OrderStandingsData }
