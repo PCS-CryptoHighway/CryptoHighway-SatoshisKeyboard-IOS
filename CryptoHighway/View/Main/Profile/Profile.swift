@@ -21,6 +21,13 @@ struct Profile: View {
     @StateObject private var vm = ProfileViewModel()
     @ObservedObject private var seasonVM = HighwayPassViewModel.shared
 
+    // WR profil-bagi — kusanilan doktrin (STILL HAND / STORMBORN / UNBROKEN)
+    // profil girisinde kimligini tek-atis aksan hairline'i ile duyurur;
+    // kusanma yoksa sifir iz, mevcut renk/duzen birebir korunur.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    @State private var identityRevealed = false
+
     var body: some View {
 
         ZStack {
@@ -40,6 +47,20 @@ struct Profile: View {
                 ProfileHeader(username: authVM.user?.username ?? "—") {
                     router.pushSettings()
                 }
+                // Baslik worn accent reveal — kimlik satirinin alt kenarinda
+                // hat aksani cizgisi girisde soldan cizilir (overlay; duzeni
+                // itmez, kusanma yoksa iz yok, tek-atis GPU-only).
+                .overlay(alignment: .bottomLeading) {
+                    if let worn {
+                        Rectangle()
+                            .fill(worn.accent)
+                            .frame(width: normalizeWidth(132), height: normalizeHeight(2))
+                            .scaleEffect(x: identityRevealed ? 1 : 0, anchor: .leading)
+                            .shadow(color: worn.accent.opacity(identityRevealed ? 0.5 : 0), radius: 4)
+                            .padding(.leading, normalizeWidth(16))
+                            .allowsHitTesting(false)
+                    }
+                }
 
                 ScoreHeading()
 
@@ -53,6 +74,11 @@ struct Profile: View {
             setupView()
             seasonVM.fetchIfStale() // Highway Pass girişi gate'i (available)
             if !disclaimerVM.showFirstLaunchModal { coachmark.startIfNeeded(.profile) }
+            // WR kimlik presence — kusanma varsa girisde tek-atis belirir
+            // (repeatForever yok; scale/shadow GPU-only).
+            if worn != nil {
+                withAnimation(.easeOut(duration: 0.5)) { identityRevealed = true }
+            }
         }
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
             if !showing { coachmark.startIfNeeded(.profile) }

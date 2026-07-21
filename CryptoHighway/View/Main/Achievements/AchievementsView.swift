@@ -26,6 +26,15 @@ struct AchievementsView: View {
         GridItem(.flexible(), spacing: 10),
     ]
 
+    // Başarı ekranı girişinde tek-atış reveal state (repeatForever YOK).
+    @State private var entered = false
+
+    // Kuşanılan kimlik hattının accent'i; kuşanılmamışsa nil → nötr
+    // (mevcut renkler BİREBİR korunur, yeni hardcoded renk eklenmez).
+    private var identityAccent: Color? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+    }
+
     var body: some View {
         ZStack {
             Color.colorTabBar.ignoresSafeArea()
@@ -57,6 +66,8 @@ struct AchievementsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
+            guard !entered else { return }
+            withAnimation(.easeOut(duration: 0.5)) { entered = true }
         }
         .pageTitle("Achievements")
     }
@@ -88,6 +99,11 @@ struct AchievementsView: View {
                         )
                     )
                     .shadow(color: Color.brandPurple.opacity(0.6), radius: 8)
+                    // Kimlik kuşanılmışsa girişte accent hâle belirir (tek-atış).
+                    .shadow(
+                        color: (identityAccent ?? .clear).opacity(entered ? 0.5 : 0),
+                        radius: entered ? normalize(10) : 0
+                    )
             }
 
             Text("ACHIEVEMENTS")
@@ -105,6 +121,9 @@ struct AchievementsView: View {
                 .padding(.top, normalizeHeight(4))
         }
         .padding(.top, normalizeHeight(8))
+        // Tek-atış giriş reveal: hafif yükseliş + belirginleşme (repeatForever YOK).
+        .opacity(entered ? 1 : 0)
+        .offset(y: entered ? 0 : normalizeHeight(8))
     }
 
     // MARK: - Category Filters
@@ -265,5 +284,8 @@ struct AchievementsView: View {
                         .stroke(color.opacity(strokeOpacity * 0.6), lineWidth: 0.5)
                 )
         )
+        // Tek-atış giriş reveal: kartlar hafifçe belirir (repeatForever YOK).
+        .opacity(entered ? 1 : 0)
+        .scaleEffect(entered ? 1 : 0.96)
     }
 }

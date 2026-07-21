@@ -17,6 +17,23 @@ struct Inventory: View {
     @State private var selectedFilter: TierFilter = .all
     @State private var detailItem: UserItem? = nil
 
+    // 2026-07-21 — Koleksiyon presence (MLBB koleksiyon bağı): kuşanılan
+    // doktrin envanteri "aydınlatır". Kuşanılmamışsa nötr/sessiz — mevcut
+    // görsel birebir korunur. One-shot giriş; repeatForever yok.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var entered = false
+
+    /// Takılı doktrin (main). Kuşanılmamışsa nil → tüm presence sessiz.
+    private var wornSet: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    /// Header/başlık aksanı — kuşanılmamışsa nötr (brandCyan birebir korunur).
+    private var wornAccent: Color? { wornSet?.accent }
+
+    /// Bir item kodunun ait olduğu kimlik hattı imza rengi — hiçbir hatta
+    /// değilse nil. MLBB: sahip olunan parça kendi imza renginde parlar.
+    private func lineAccent(for code: String) -> Color? {
+        IdentitySet.allCases.first { $0.codes.contains(code) }?.accent
+    }
+
     enum TierFilter: String, CaseIterable, Identifiable {
         case all = "All"
         case standard = "Standard"
@@ -71,7 +88,7 @@ struct Inventory: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color.brandCyan
+                    accent: wornAccent ?? Color.brandCyan
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -85,16 +102,21 @@ struct Inventory: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "shippingbox.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(wornAccent ?? Color.brandCyan)
+                        .shadow(color: wornAccent?.glowShadow() ?? .clear, radius: normalize(3))
                     Text("INVENTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(wornAccent ?? Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
                 .padding(.bottom, normalizeHeight(4))
+                // Koleksiyon presence — kuşanılıysa başlık hafifçe belirir
+                // (one-shot); kuşanılmamışsa sabit/nötr (mevcut davranış).
+                .opacity(wornSet == nil ? 1 : (entered ? 1 : 0))
+                .offset(y: wornSet == nil ? 0 : (entered ? 0 : normalizeHeight(-4)))
 
                 if userVM.isLoading && userVM.userItems.isEmpty {
                     Spacer()
@@ -112,6 +134,9 @@ struct Inventory: View {
         .listenToLiveEquity(using: userVM)
         .onAppear {
             DispatchQueue.main.async { userVM.getUserItems() }
+            if !entered {
+                withAnimation(.easeOut(duration: 0.5)) { entered = true }
+            }
         }
         .sheet(item: $detailItem) { item in
             InventoryItemDetail(item: item)
@@ -212,6 +237,16 @@ struct Inventory: View {
                                 )
                             }
                             .buttonStyle(LFAPressStyle())
+                            // Koleksiyon imza vurgusu — doktrin kuşanılıyken
+                            // sahip olunan kimlik parçası kendi imza renginde
+                            // hafifçe parlar (MLBB). Kuşanılmamışsa/kimlik-dışı
+                            // item'da .clear → sessiz. Salt katman.
+                            .shadow(
+                                color: wornSet != nil
+                                    ? (lineAccent(for: item.itemCode)?.glowShadow() ?? .clear)
+                                    : .clear,
+                                radius: normalize(4)
+                            )
                         }
 
                         // Dalga 4 P6 — CODEX: koleksiyonun bütünü (Diablo
