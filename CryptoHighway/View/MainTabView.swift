@@ -398,6 +398,11 @@ struct MainTabView: View {
             PnLCelebrationHost()
         }
         .overlay(alignment: .bottom) {
+            // Community — Order katkı momentum chip'i (leaf host; LFA'ya temas
+            // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).
+            OrderContributionToastHost()
+        }
+        .overlay(alignment: .bottom) {
             // MONEY IN peak-end — ilk kârlı kapanışta alttan kayan Founder
             // kartı. Leaf host; MainTabView'e observation EKLENMEZ.
             FounderPeakCardHost()
