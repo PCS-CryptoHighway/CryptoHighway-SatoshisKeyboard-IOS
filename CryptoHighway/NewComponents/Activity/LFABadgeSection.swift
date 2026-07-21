@@ -10,6 +10,11 @@ struct LFABadgeSection: View {
 
     @State private var glowPhase: Bool = false
 
+    // Kuşandığın doktrin aksanı — set bonus'u da SENİN renginde (kimlik
+    // aşağıya inince düşmesin). Set-complete altın kanon rengi korunur.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var wornAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? Color.brandCyan }
+
     var body: some View {
         Group {
             if let badge = lfaVM.badgeStatus {
@@ -33,20 +38,42 @@ struct LFABadgeSection: View {
         }
     }
 
-    /// P5c — 0/3 katlanmış hâl: kilit + tek mono satır, baskısız bilgi.
+    /// 0/3 hâli — artık gri kilitli satır değil, doktrin renginde davetkâr
+    /// yolculuk adımı ("his kayboluyor" düzeltmesi): 3 boş yuva + çağrı.
     private var coldFoldedRow: some View {
-        HStack(spacing: normalizeWidth(8)) {
-            Image(systemName: "lock.fill")
-                .font(.system(size: normalize(10), weight: .semibold))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
-            Text("Set Bonus · 0/3")
-                .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
-                .tracking(1)
+        HStack(spacing: normalizeWidth(10)) {
+            HStack(spacing: normalizeWidth(5)) {
+                ForEach(0..<3, id: \.self) { _ in
+                    RoundedRectangle(cornerRadius: normalize(4))
+                        .strokeBorder(wornAccent.opacity(0.4), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                        .frame(width: normalize(18), height: normalize(18))
+                }
+            }
+            VStack(alignment: .leading, spacing: 1) {
+                Text("SET BONUS")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(wornAccent.opacity(0.85))
+                    .tracking(1.5)
+                Text("Equip 3 to awaken your mastery")
+                    .font(.inter(normalize(9), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+            }
             Spacer()
+            Image(systemName: "chevron.right")
+                .font(.system(size: normalize(10), weight: .bold))
+                .foregroundStyle(wornAccent.opacity(0.5))
         }
+        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(11))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color.deepNavy.opacity(0.4))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(wornAccent.opacity(0.18), lineWidth: 1)
+                )
+        )
         .padding(.horizontal, normalizeWidth(16))
-        .padding(.vertical, normalizeHeight(8))
     }
 
     // MARK: - Badge Card
@@ -98,7 +125,7 @@ struct LFABadgeSection: View {
                 // slotları, InstantCombo rim) aynı RDL kart reçetesi.
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)
+                        .strokeBorder(wornAccent.opacity(0.2), lineWidth: 1)
                 )
                 // Set-complete altın glow AYRI üst katman (mekanik korunur).
                 .overlay(
@@ -137,7 +164,7 @@ struct LFABadgeSection: View {
                     .fill(
                         count == 3
                             ? LinearGradient(colors: [Color.brandGold, Color(hex: "FFA500")], startPoint: .leading, endPoint: .trailing)
-                            : LinearGradient(colors: [Color.brandCyan, Color.brandCyan], startPoint: .leading, endPoint: .trailing)
+                            : LinearGradient(colors: [wornAccent, wornAccent.opacity(0.7)], startPoint: .leading, endPoint: .trailing)
                     )
                     .frame(width: fillWidth)
             }
@@ -150,7 +177,7 @@ struct LFABadgeSection: View {
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: item.equipped ? "checkmark.circle.fill" : "xmark.circle")
                 .font(.system(size: normalize(12)))
-                .foregroundStyle(item.equipped ? Color.brandCyan : .colorTextDark.opacity(0.3))
+                .foregroundStyle(item.equipped ? wornAccent : .colorTextDark.opacity(0.3))
 
             Text(item.displayName)
                 .font(.inter(normalize(10), weight: .semibold))

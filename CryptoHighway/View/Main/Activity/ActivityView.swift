@@ -97,9 +97,13 @@ struct ActivityView: View {
                         ActivityExtrasPnlCard()
                     }
 
+                    // LFA KALBİNE varış çerçevesi — climax hissi (doktrin renginde).
+                    ActivitySectionLabel(title: "LASER FOCUS AGAIN")
+                        .padding(.top, normalizeHeight(26))
+
                     InstantComboView()
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(12))
+                        .padding(.top, normalizeHeight(10))
                         .id("activity.core")
                         .coachmarkAnchor("activity.core")
 
