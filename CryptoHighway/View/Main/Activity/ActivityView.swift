@@ -227,6 +227,11 @@ private struct ActivityExtrasNavSection: View {
             QuestStripView()
                 .padding(.top, normalizeHeight(14))
 
+            // Community — Order presence (self-gating: Order yoksa/kapalıysa
+            // sıfır iz). Aidiyetin her gün görünürlüğü — "yalnız değilsin."
+            OrderPresenceCard()
+                .padding(.top, normalizeHeight(14))
+
             DailyChallengeActivityCard()
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(20))

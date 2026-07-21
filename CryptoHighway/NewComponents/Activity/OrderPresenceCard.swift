@@ -1,0 +1,100 @@
+//
+//  OrderPresenceCard.swift
+//  CryptoHighway
+//
+//  Community — Doctrine Orders Activity presence kartı. Aidiyetin HER GÜN
+//  görünürlüğü ("presence" bağı): kendi Order'ın + Convergence pozisyonun +
+//  canlı feed teaser'ı. Tap → Order Hub. Self-gating: available:false ya da
+//  Order yoksa SIFIR iz (belonger'lara özel). OrderHubView diliyle tutarlı.
+//
+
+import SwiftUI
+
+struct OrderPresenceCard: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @ObservedObject private var vm = OrdersViewModel.shared
+
+    private func set(_ order: String) -> IdentitySet? { IdentitySet(rawValue: order.lowercased()) }
+    private func accent(_ order: String) -> Color { set(order)?.accent ?? .brandCyan }
+    private func people(_ order: String) -> String {
+        switch set(order) {
+        case .bushido: return "The Still Hand"
+        case .tempest: return "The Stormborn"
+        case .tetsu: return "The Unbroken"
+        case .none: return "Your Order"
+        }
+    }
+
+    var body: some View {
+        Group {
+            if let s = vm.standings, s.available, let me = s.me,
+               let orders = s.orders, orders.contains(where: { $0.order == me.order }) {
+                card(me: me, orders: orders, feed: s.feed ?? [])
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .onAppear { vm.fetchIfStale() }
+    }
+
+    private func card(me: OrderMeDTO, orders: [OrderStandingDTO], feed: [OrderFeedItemDTO]) -> some View {
+        let acc = accent(me.order)
+        let rank = (orders.firstIndex { $0.order == me.order } ?? 0) + 1
+        let teaser = feed.first
+        return Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(ActionSound.select)
+            router.pushOrderHub()
+        } label: {
+            HStack(spacing: normalizeWidth(12)) {
+                ZStack {
+                    Circle().fill(acc.opacity(0.16)).frame(width: normalize(40), height: normalize(40))
+                    Image(systemName: "flame.fill")
+                        .font(.system(size: normalize(17), weight: .bold))
+                        .foregroundStyle(acc)
+                }
+
+                VStack(alignment: .leading, spacing: 2) {
+                    HStack(spacing: normalizeWidth(5)) {
+                        Text("YOU · \(people(me.order).uppercased())")
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(acc)
+                            .tracking(0.5)
+                            .lineLimit(1)
+                    }
+                    Text("#\(rank) · The Convergence · your \(formatToShortNumber("\(me.points)"))")
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                    if let teaser {
+                        HStack(spacing: 4) {
+                            Image(systemName: teaser.kind == "DROP" ? "sparkles" : "bolt.fill")
+                                .font(.system(size: normalize(8), weight: .bold))
+                            Text("\(teaser.username) · \(teaser.label)")
+                                .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
+                                .lineLimit(1)
+                        }
+                        .foregroundStyle(acc.opacity(0.75))
+                    }
+                }
+
+                Spacer()
+
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(12), weight: .bold))
+                    .foregroundStyle(acc.opacity(0.6))
+            }
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(11))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(Color.deepNavy.opacity(0.55))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(acc.opacity(0.3), lineWidth: 1)
+                    )
+            )
+        }
+        .buttonStyle(ScaleButtonStyle())
+        .padding(.horizontal, normalizeWidth(16))
+    }
+}
