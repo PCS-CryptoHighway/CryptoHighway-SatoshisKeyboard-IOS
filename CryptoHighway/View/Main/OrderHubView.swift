@@ -49,7 +49,13 @@ struct OrderHubView: View {
         let heroAccent = myOrder.map(accent) ?? .brandPurple
         ScrollView(showsIndicators: false) {
             VStack(spacing: normalizeHeight(18)) {
-                hero(myOrder: myOrder, accent: heroAccent, crests: s.crests ?? 0)
+                OrderHeroBanner(
+                    myOrder: myOrder,
+                    accent: heroAccent,
+                    crests: s.crests ?? 0,
+                    doctrineLine: myOrder.flatMap { set($0)?.doctrineLine },
+                    peopleName: myOrder.map(people)
+                )
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
                 if let me = s.me {
                     myStanding(me, accent: accent(me.order))
@@ -65,56 +71,6 @@ struct OrderHubView: View {
             }
             .padding(.top, normalizeHeight(8))
             .padding(.bottom, normalizeHeight(48))
-        }
-    }
-
-    // MARK: - Hero (aidiyet)
-
-    private func hero(myOrder: String?, accent: Color, crests: Int) -> some View {
-        ZStack {
-            StarfieldBackdrop(starCount: 50, height: normalizeHeight(176), accent: accent)
-            VStack(spacing: normalizeHeight(6)) {
-                Image(systemName: myOrder != nil ? "flame.fill" : "person.3.fill")
-                    .font(.system(size: normalize(22), weight: .bold))
-                    .foregroundStyle(accent)
-                if let myOrder {
-                    Text("YOU ARE ONE OF")
-                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .tracking(2.5)
-                    Text(people(myOrder).uppercased())
-                        .font(.dmSans(normalize(22), weight: .bold))
-                        .foregroundStyle(accent)
-                    if let line = set(myOrder)?.doctrineLine {
-                        Text(line)
-                            .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
-                            .italic()
-                            .multilineTextAlignment(.center)
-                            .padding(.horizontal, normalizeWidth(28))
-                    }
-                    // Crest prestiji — kazanılan zafer onuru (satılmaz).
-                    if crests > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "shield.lefthalf.filled")
-                                .font(.system(size: normalize(9), weight: .bold))
-                            Text("\(crests) CREST\(crests == 1 ? "" : "S") WON")
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(1)
-                        }
-                        .foregroundStyle(accent)
-                        .padding(.vertical, normalizeHeight(3))
-                        .padding(.horizontal, normalizeWidth(8))
-                        .brandChipBackground(accent: accent)
-                        .padding(.top, normalizeHeight(2))
-                    }
-                } else {
-                    Text("THE THREE ORDERS")
-                        .font(.dmSans(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                }
-            }
-            .padding(.horizontal, normalizeWidth(16))
         }
     }
 
@@ -370,6 +326,107 @@ struct OrderHubView: View {
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
+        }
+    }
+}
+
+// MARK: - Hero banner (girişte tek-atış bloom + karakter selamı)
+
+/// Aidiyet salonuna GİRİŞTE doktrin seni KARŞILAR (DI ana-ekran karşılaması +
+/// MLBB hero-select duruşu damarı): accent radial bloom bir kez açılıp söner,
+/// flame spring ile ölçeklenir, başlık fade+rise ile gelir, ve kuşandığın
+/// doktrinin leitmotif'i (davul/örs/fırtına) yumuşakça çalar — SignIn login-sting
+/// precedent'i ("evine döndün"). Selam oturumda bir kez (spam yok); bloom her
+/// girişte. repeatForever YOK.
+private struct OrderHeroBanner: View {
+    let myOrder: String?
+    let accent: Color
+    let crests: Int
+    let doctrineLine: String?
+    let peopleName: String?
+
+    @State private var bloom: CGFloat = 0
+    @State private var iconScale: CGFloat = 0.7
+    @State private var textIn = false
+
+    @MainActor private static var greetedThisSession = false
+
+    var body: some View {
+        ZStack {
+            StarfieldBackdrop(starCount: 50, height: normalizeHeight(176), accent: accent)
+
+            // Giriş bloom — accent radial, bir kez genişler+söner (tek atış).
+            Circle()
+                .fill(
+                    RadialGradient(
+                        colors: [accent.opacity(0.45), accent.opacity(0.1), .clear],
+                        center: .center, startRadius: 0, endRadius: normalize(85)
+                    )
+                )
+                .frame(width: normalize(170), height: normalize(170))
+                .scaleEffect(0.4 + bloom)
+                .opacity(Double(1 - bloom) * 0.9)
+                .offset(y: -normalizeHeight(26))
+                .allowsHitTesting(false)
+
+            VStack(spacing: normalizeHeight(6)) {
+                Image(systemName: myOrder != nil ? "flame.fill" : "person.3.fill")
+                    .font(.system(size: normalize(22), weight: .bold))
+                    .foregroundStyle(accent)
+                    .scaleEffect(iconScale)
+                    .shadow(color: accent.glowShadow(), radius: normalize(10))
+                if let peopleName {
+                    Text("YOU ARE ONE OF")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .tracking(2.5)
+                    Text(peopleName.uppercased())
+                        .font(.dmSans(normalize(22), weight: .bold))
+                        .foregroundStyle(accent)
+                    if let doctrineLine {
+                        Text(doctrineLine)
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextMutedDark2)
+                            .italic()
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, normalizeWidth(28))
+                    }
+                    if crests > 0 {
+                        HStack(spacing: 4) {
+                            Image(systemName: "shield.lefthalf.filled")
+                                .font(.system(size: normalize(9), weight: .bold))
+                            Text("\(crests) CREST\(crests == 1 ? "" : "S") WON")
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .tracking(1)
+                        }
+                        .foregroundStyle(accent)
+                        .padding(.vertical, normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(8))
+                        .brandChipBackground(accent: accent)
+                        .padding(.top, normalizeHeight(2))
+                    }
+                } else {
+                    Text("THE THREE ORDERS")
+                        .font(.dmSans(normalize(20), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                }
+            }
+            .opacity(textIn ? 1 : 0)
+            .offset(y: textIn ? 0 : normalizeHeight(8))
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .onAppear { entrance() }
+    }
+
+    private func entrance() {
+        withAnimation(.spring(response: 0.5, dampingFraction: 0.6)) { iconScale = 1 }
+        withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
+        withAnimation(.easeOut(duration: 0.4).delay(0.12)) { textIn = true }
+        // Karakter selamı — oturumda bir kez (spam yok); worn doktrin leitmotif'i.
+        if let myOrder, let sting = IdentitySet(rawValue: myOrder.lowercased())?.sting,
+           !Self.greetedThisSession {
+            Self.greetedThisSession = true
+            SFXManager.shared.playEnhanced(sting, haptic: .light)
         }
     }
 }
