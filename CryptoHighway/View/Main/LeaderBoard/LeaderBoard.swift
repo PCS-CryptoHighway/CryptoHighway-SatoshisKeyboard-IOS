@@ -13,6 +13,9 @@ struct LeaderBoard: View {
     @State private var silkroadIconVisibility: Bool = true
     @State private var cryptoIconVisibility: Bool = false
     @State private var didBootstrap = false
+    // "Hall of Fame" girişte bir kez yaşar — trophy glow + başlık draw-in
+    // (WR sezon-crest lobisi damarı; sosyal-kanıt yüzeyi). repeatForever YOK.
+    @State private var hallIn = false
 
     private func applyFilters() {
         let result = LeaderBoardQueryBuilder.buildQueries(
@@ -62,12 +65,15 @@ struct LeaderBoard: View {
                         Image(systemName: "trophy.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
+                            .shadow(color: Color.brandGold.glowShadow(), radius: hallIn ? normalize(7) : 0)
                         Text("HALL OF FAME")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                            .tracking(2.5)
+                            .tracking(hallIn ? 2.5 : 1.2)
                     }
                     .padding(.top, normalizeHeight(8))
+                    .opacity(hallIn ? 1 : 0)
+                    .offset(y: hallIn ? 0 : normalizeHeight(6))
 
                     ZStack(alignment: .top) {
                         // Liste
@@ -92,6 +98,8 @@ struct LeaderBoard: View {
             .ignoresSafeArea(edges: .bottom)
             .onAppear {
                 setupInitialState()
+                // Tek-atış giriş — trophy glow + başlık tracking draw-in.
+                withAnimation(.easeOut(duration: 0.55).delay(0.05)) { hallIn = true }
             }
             .listenToLiveEquity(using: userVM)
             .pageTitle("Leaderboard")
