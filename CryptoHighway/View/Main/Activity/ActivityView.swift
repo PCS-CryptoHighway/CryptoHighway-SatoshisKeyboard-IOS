@@ -31,6 +31,17 @@ struct ActivityView: View {
             // ambiyansı — kompozisyon milimetrik aynı, yalnız atmosfer).
             IdentityAmbientTint()
 
+            // Elite materyal zemini — alt kenarda ölçülü derinlik vignette'i
+            // (Arc/Linear zemin dili). Statik, tek katman, token deepNavy;
+            // hero panelini yüzeye kaldırır, LFA çekirdeğine temassız.
+            LinearGradient(
+                colors: [.clear, Color.deepNavy.opacity(0.5)],
+                startPoint: .center,
+                endPoint: .bottom
+            )
+            .ignoresSafeArea()
+            .allowsHitTesting(false)
+
             VStack(spacing: 0) {
                 /// Top-Navigator — Activity sayfasında eski büyük versiyon
                 /// (page title + sync strip + 4 metric). Diğer sayfalar
@@ -64,11 +75,17 @@ struct ActivityView: View {
                     // card silindi (user: "maxi minimalist, hepsini yedir").
                     StreakHeroCard()
                         .padding(.horizontal, normalizeWidth(16))
-                        .padding(.top, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(20))
                         .coachmarkAnchor("activity.hero")
 
+                    // Destekleyici katman başlığı — hero'nun ALTINDA "LOADOUT"
+                    // grubu (equipment + set bonus). WR/Linear hiyerarşi dili:
+                    // hero panel → etiketli destek section (worn accent'te).
+                    ActivitySectionLabel(title: "LOADOUT")
+                        .padding(.top, normalizeHeight(30))
+
                     LFAEquipmentSection()
-                        .padding(.top, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(12))
 
                     LFABadgeSection()
                         .padding(.horizontal, normalizeWidth(16))
@@ -226,6 +243,46 @@ private struct IdentityHailStrip: View {
                     appear = true                       // modal üstte — sessizce göster, gleam'i harcama
                 }
             }
+        }
+    }
+}
+
+// MARK: - Elite section label (destekleyici katman başlığı — worn accent)
+
+/// Hero panelinin ALTINDAKİ destekleyici section'ları etiketler (WR/Linear
+/// hiyerarşi dili). Kuşanılan doktrin aksanında ince tick + monospace başlık
+/// + sönümlenen hairline. Girişte tek-atış fade/slide (repeatForever YOK).
+/// Hat yoksa nötr brandCyan. LFA/InstantComboView'e temassız çevre chrome.
+private struct ActivitySectionLabel: View {
+    let title: String
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    @State private var appear = false
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+
+    var body: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            RoundedRectangle(cornerRadius: 1)
+                .fill(accent.opacity(0.75))
+                .frame(width: normalize(3), height: normalize(12))
+            Text(title)
+                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.85))
+                .tracking(2.5)
+            Rectangle()
+                .fill(
+                    LinearGradient(
+                        colors: [accent.opacity(0.18), .clear],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+                .frame(height: 1)
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .opacity(appear ? 1 : 0)
+        .offset(x: appear ? 0 : normalizeWidth(-6))
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { appear = true }
         }
     }
 }

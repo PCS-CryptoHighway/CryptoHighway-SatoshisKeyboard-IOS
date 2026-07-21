@@ -86,7 +86,13 @@ struct LFABadgeSection: View {
         .padding(normalizeWidth(14))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
-                .fill(Color.deepNavy.opacity(0.5))
+                .fill(
+                    LinearGradient(
+                        colors: [Color.bgDeepEnd.opacity(0.55), Color.deepNavy.opacity(0.55)],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 // Her zaman açık base hairline — 1-2/3 durumunda kart artık
                 // çerçevesiz koyu leke değil; komşu kaplarla (Equipment
                 // slotları, InstantCombo rim) aynı RDL kart reçetesi.

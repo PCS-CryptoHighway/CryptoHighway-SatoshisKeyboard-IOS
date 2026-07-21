@@ -53,7 +53,9 @@ struct StreakHeroCard: View {
             identityColumn
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.vertical, normalizeHeight(4))
+        .padding(.horizontal, normalizeWidth(20))
+        .padding(.vertical, normalizeHeight(18))
+        .background(heroSurface)
         .onAppear {
             signalVM.fetchSignalProgress()
             startEntry()
@@ -64,6 +66,36 @@ struct StreakHeroCard: View {
             }
             rainTrigger &+= 1
         }
+    }
+
+    // MARK: - Elite hero surface (katmanlı materyal — AAA lobi hero paneli)
+    //
+    // Hero'yu destekleyici kartların ÜSTÜNE kaldıran tek premium kap:
+    // dikey navy gradient + worn accent'te üst kenar-ışığı hairline +
+    // yumuşak accent glow + siyah derinlik gölgesi. Tamamen statik (120Hz);
+    // içerik (ring/P1X) animasyonu değişmeden içeride akar. repeatForever YOK.
+    private var heroSurface: some View {
+        RoundedRectangle(cornerRadius: normalize(22), style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [Color.bgDeepEnd, Color.deepNavy],
+                    startPoint: .top,
+                    endPoint: .bottom
+                )
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(22), style: .continuous)
+                    .strokeBorder(
+                        LinearGradient(
+                            colors: [accent.opacity(0.5), accent.opacity(0.06)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: 1
+                    )
+            )
+            .shadow(color: accent.opacity(0.16), radius: normalize(16), y: normalize(6))
+            .shadow(color: Color.black.opacity(0.32), radius: normalize(10), y: normalize(4))
     }
 
     // MARK: - Compact ring (70pt) — streak günü içinde
