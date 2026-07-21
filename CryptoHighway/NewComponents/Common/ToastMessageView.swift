@@ -49,7 +49,7 @@ struct ToastMessageView: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     Capsule(style: .continuous)
-                        .fill(Color.deepNavy.opacity(0.55))
+                        .fill(Color.deepNavy.opacity(0.45))
                 )
                 .overlay(
                     Capsule(style: .continuous)

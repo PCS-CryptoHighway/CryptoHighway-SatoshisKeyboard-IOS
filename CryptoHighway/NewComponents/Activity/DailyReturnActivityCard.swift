@@ -91,7 +91,7 @@ struct DailyReturnActivityCard: View {
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .fill(Color.deepNavy.opacity(0.6))
+                        .fill(Color.deepNavy.opacity(0.45))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(14))
                                 .strokeBorder(

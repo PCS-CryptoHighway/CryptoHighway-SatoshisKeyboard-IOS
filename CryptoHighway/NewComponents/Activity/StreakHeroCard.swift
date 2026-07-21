@@ -78,7 +78,7 @@ struct StreakHeroCard: View {
         RoundedRectangle(cornerRadius: normalize(22), style: .continuous)
             .fill(
                 LinearGradient(
-                    colors: [Color.bgDeepEnd, Color.deepNavy],
+                    colors: [Color.bgDeepEnd.opacity(0.5), Color.deepNavy.opacity(0.5)],
                     startPoint: .top,
                     endPoint: .bottom
                 )

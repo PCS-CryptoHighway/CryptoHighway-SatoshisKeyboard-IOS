@@ -149,7 +149,7 @@ struct OrderHubView: View {
         .padding(.vertical, normalizeHeight(10))
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .fill(isMine ? acc.opacity(0.1) : Color.deepNavy.opacity(0.45))
+                .fill(isMine ? acc.opacity(0.1) : Color.deepNavy.opacity(0.42))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
                         .strokeBorder(acc.opacity(isMine ? 0.4 : 0.15), lineWidth: isMine ? 1 : 0.5)

@@ -215,7 +215,7 @@ struct VIPStatusView: View {
         .padding(.vertical, normalizeHeight(14))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
-                .fill(Color.deepNavy.opacity(0.5))
+                .fill(Color.deepNavy.opacity(0.44))
                 .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))

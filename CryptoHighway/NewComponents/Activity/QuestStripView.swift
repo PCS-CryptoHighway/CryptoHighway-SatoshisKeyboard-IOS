@@ -139,7 +139,7 @@ struct QuestStripView: View {
         .padding(.vertical, normalizeHeight(8))
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
-                .fill(Color.deepNavy.opacity(0.5))
+                .fill(Color.deepNavy.opacity(0.44))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14))
                         .strokeBorder(accent.opacity(quest.completed && !quest.claimed ? 0.4 : 0.15), lineWidth: 1)

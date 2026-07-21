@@ -202,7 +202,7 @@ struct CharacterHeroCard: View {
     private func slotView(_ slot: (code: String, imageUrl: String?, owned: Bool)) -> some View {
         ZStack {
             RoundedRectangle(cornerRadius: normalize(10))
-                .fill(slot.owned ? accent.opacity(0.12) : Color.colorSurfaceDark.opacity(0.5))
+                .fill(slot.owned ? accent.opacity(0.12) : Color.colorSurfaceDark.opacity(0.42))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(10))
                         .strokeBorder(slot.owned ? accent.opacity(0.6) : Color.colorTextMutedDark2.opacity(0.2), lineWidth: 1)
@@ -241,7 +241,7 @@ struct CharacterHeroCard: View {
     private var panel: some View {
         RoundedRectangle(cornerRadius: normalize(24), style: .continuous)
             .fill(
-                LinearGradient(colors: [Color.deepNavy.opacity(0.6), Color.bgDeepEnd.opacity(0.55)], startPoint: .top, endPoint: .bottom)
+                LinearGradient(colors: [Color.deepNavy.opacity(0.45), Color.bgDeepEnd.opacity(0.45)], startPoint: .top, endPoint: .bottom)
             )
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(24), style: .continuous)

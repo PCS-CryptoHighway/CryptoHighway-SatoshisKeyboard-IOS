@@ -54,7 +54,7 @@ struct GameModulesCard: View {
                 .padding(.vertical, normalizeHeight(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        .fill(Color.deepNavy.opacity(0.55))
+                        .fill(Color.deepNavy.opacity(0.45))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(16))
                                 .strokeBorder(Color.brandCyan.opacity(0.18), lineWidth: 1)

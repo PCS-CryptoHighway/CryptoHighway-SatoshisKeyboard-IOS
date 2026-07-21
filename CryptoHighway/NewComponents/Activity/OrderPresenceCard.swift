@@ -87,7 +87,7 @@ struct OrderPresenceCard: View {
             .padding(.vertical, normalizeHeight(11))
             .background(
                 RoundedRectangle(cornerRadius: normalize(14))
-                    .fill(Color.deepNavy.opacity(0.55))
+                    .fill(Color.deepNavy.opacity(0.45))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(14))
                             .strokeBorder(acc.opacity(0.3), lineWidth: 1)

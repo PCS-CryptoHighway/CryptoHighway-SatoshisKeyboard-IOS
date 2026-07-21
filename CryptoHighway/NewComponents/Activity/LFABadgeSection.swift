@@ -111,7 +111,7 @@ struct LFABadgeSection: View {
             RoundedRectangle(cornerRadius: normalize(14))
                 .fill(
                     LinearGradient(
-                        colors: [Color.bgDeepEnd.opacity(0.55), Color.deepNavy.opacity(0.55)],
+                        colors: [Color.bgDeepEnd.opacity(0.45), Color.deepNavy.opacity(0.45)],
                         startPoint: .top,
                         endPoint: .bottom
                     )

@@ -60,7 +60,7 @@ struct LFASelectionCard<T: Hashable>: View {
                     }
                 }
             }
-            .background(Color.colorSurfaceDark)
+            .background(Color.colorSurfaceDark.opacity(0.5))
             .clipShape(RoundedRectangle(cornerRadius: normalize(12)))
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))

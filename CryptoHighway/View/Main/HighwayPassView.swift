@@ -176,7 +176,7 @@ struct HighwayPassView: View {
         let accent: Color = reached ? Color.brandGold : Color.colorTextMutedDark2
         return ZStack {
             Circle()
-                .fill(reached ? accent.opacity(0.16) : Color.colorSurfaceDark)
+                .fill(reached ? accent.opacity(0.16) : Color.colorSurfaceDark.opacity(0.5))
                 .overlay(Circle().strokeBorder(accent.opacity(reached ? 0.7 : 0.25), lineWidth: isInterchange ? 1.4 : 0.8))
                 .frame(
                     width: normalize(isInterchange ? 30 : 24),
@@ -278,7 +278,7 @@ struct HighwayPassView: View {
     private func nodeBackground(accent: Color, state: NodeState) -> some View {
         let claimable = state == .claimable
         RoundedRectangle(cornerRadius: normalize(12))
-            .fill(claimable ? accent.opacity(0.14) : Color.deepNavy.opacity(0.5))
+            .fill(claimable ? accent.opacity(0.14) : Color.deepNavy.opacity(0.42))
             .overlay(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .strokeBorder(accent.opacity(claimable ? 0.75 : 0.28), lineWidth: claimable ? 1.2 : 0.8)

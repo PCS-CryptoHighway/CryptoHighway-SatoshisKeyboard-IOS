@@ -215,7 +215,7 @@ struct DropMultiplierLockedOverlayHost: View {
                 .fill(.ultraThinMaterial)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14), style: .continuous)
-                        .fill(Color.deepNavy.opacity(0.65))
+                        .fill(Color.deepNavy.opacity(0.45))
                 )
                 .overlay(
                     // Frame-mog: cyan vertical-gradient stroke, saat yönünde
