@@ -18,6 +18,9 @@ struct Wallet: View {
     // Ryu Etkisi — cüzdan hero'su kuşanılan doktrinde nefes alır; yoksa cyan.
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
     private var walletAccent: Color { IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandCyan }
+    // Ryu-bond — hazine presence: cüzdan girişinde tek-atış ışık blooması,
+    // sonra dinlenme seviyesine oturur (repeatForever YOK, GPU-only).
+    @State private var treasureBloom: CGFloat = 0
 
     // Dalga 8 — servet kilometre taşı reveal (PnLCelebration subtle-DNA):
     // yalnız all-time-high yukarı eşik geçişinde, merkezi/non-blocking/~1.4s.
@@ -163,10 +166,10 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color.brandCyan)
+                            .foregroundStyle(walletAccent)
                         Text("WALLET")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandCyan)
+                            .foregroundStyle(walletAccent)
                             .tracking(2.5)
                         Spacer()
                     }
@@ -406,6 +409,15 @@ struct Wallet: View {
                 .frame(width: normalizeWidth(200), height: normalizeWidth(200))
                 .blur(radius: 60)
                 .offset(y: -normalizeHeight(30))
+            // Ryu-bond hazine ışığı — girişte tek-atış bloom (treasureBloom);
+            // dinlenmede hafif kalır. Kuşanılmamışsa walletAccent = brandCyan (nötr).
+            Circle()
+                .fill(walletAccent.opacity(0.16 * treasureBloom))
+                .frame(width: normalizeWidth(230), height: normalizeWidth(230))
+                .blur(radius: 72)
+                .offset(y: -normalizeHeight(30))
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
 
             VStack(spacing: normalizeHeight(8)) {
                 // Brand glyph — LFA-aligned (was cat placeholder)
@@ -448,6 +460,12 @@ struct Wallet: View {
             }
         }
         .frame(height: normalizeHeight(240))
+        .onAppear {
+            // Hazine presence — girişte tek-atış: bloom yüksel → dinlen.
+            treasureBloom = 0
+            withAnimation(.easeOut(duration: 0.55)) { treasureBloom = 1 }
+            withAnimation(.easeInOut(duration: 0.9).delay(0.55)) { treasureBloom = 0.4 }
+        }
     }
 
     // Barbell Strategy Card — uses shared BarbellToggleCard

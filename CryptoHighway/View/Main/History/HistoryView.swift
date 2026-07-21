@@ -13,6 +13,19 @@ struct HistoryView: View {
     @EnvironmentObject var authVM: AuthViewModel
     @AppStorage("app_language") var currentLanguage: String = "en"
 
+    // CR maç-geçmişi bağı (Ryu Etkisi) — kuşanılan doktrin history'nin
+    // atmosferine sızar. accent kuşanılmamışsa brandCyan → mevcut renk
+    // BİREBİR korunur; yeni kalıcı ışık YALNIZ hat kuşanınca doğar.
+    @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    private var accent: Color {
+        IdentitySet(rawValue: identityLineRaw)?.accent ?? Color.brandCyan
+    }
+    private var isWorn: Bool { IdentitySet(rawValue: identityLineRaw) != nil }
+
+    // History girişinde tek-atış reveal bayrağı (onAppear → animation).
+    // repeatForever YOK; header + liste/boş-durum yalnız giriş anında canlanır.
+    @State private var didReveal = false
+
     // Plan §15.4 — LFA-only launch'ta trading-pair concepts (Limit / Recurring /
     // Transfers) gated. 4-tab picker'ı tek bir "Marketplace History" başlığına
     // sadeleştirildi; post-launch trading açılınca picker geri eklenir.
@@ -50,7 +63,7 @@ struct HistoryView: View {
                 StarfieldBackdrop(
                     starCount: 36,
                     height: normalizeHeight(220),
-                    accent: Color.brandCyan
+                    accent: accent
                 )
                 .allowsHitTesting(false)
                 Spacer()
@@ -64,16 +77,25 @@ struct HistoryView: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: normalize(13), weight: .bold))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(accent)
+                        .shadow(
+                            color: (didReveal && isWorn) ? accent.glowShadow() : .clear,
+                            radius: normalize(3)
+                        )
                     Text("MARKETPLACE HISTORY")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color.brandCyan)
+                        .foregroundStyle(accent)
                         .tracking(2.5)
                     Spacer()
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(12))
                 .padding(.bottom, normalizeHeight(8))
+                // CR bağı: HUD başlığı yolculuk günlüğünün kapağı gibi
+                // soldan kayarak açılır (tek-atış; final durum BİREBİR mevcut).
+                .opacity(didReveal ? 1 : 0)
+                .offset(x: didReveal ? 0 : normalizeWidth(-10))
+                .animation(.easeOut(duration: 0.40), value: didReveal)
 
                 if tradeVM.trades.isEmpty {
                     emptyState
@@ -160,6 +182,11 @@ struct HistoryView: View {
                 .refreshable {
                     tradeVM.loadFirstPage()
                 }
+                // CR bağı: girişte liste günlük sayfaları gibi hafifçe
+                // yukarı süzülür (tek-atış; sayfalama/scroll'a dokunmaz).
+                .opacity(didReveal ? 1 : 0)
+                .offset(y: didReveal ? 0 : normalizeHeight(14))
+                .animation(.easeOut(duration: 0.5).delay(0.10), value: didReveal)
                 }
 
                 Spacer()
@@ -167,6 +194,9 @@ struct HistoryView: View {
         }
         .onAppear {
             tradeVM.loadFirstPage()
+            // Tek-atış giriş canlandırmasını tetikle (idempotent: zaten
+            // açılmışsa yeniden animasyon yok).
+            didReveal = true
         }
         .pageTitle("History")
     }
@@ -180,6 +210,10 @@ struct HistoryView: View {
             Image(systemName: "tray")
                 .font(.system(size: normalize(40), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
+                .shadow(
+                    color: (didReveal && isWorn) ? accent.glowShadow() : .clear,
+                    radius: normalize(18)
+                )
 
             Text("No marketplace activity yet")
                 .font(.inter(normalize(15), weight: .semibold))
@@ -218,6 +252,11 @@ struct HistoryView: View {
             Spacer()
         }
         .frame(maxWidth: .infinity)
+        // CR bağı: boş günlük girişte yumuşakça yükselip yerine oturur
+        // (tek-atış; final durum BİREBİR mevcut layout).
+        .opacity(didReveal ? 1 : 0)
+        .scaleEffect(didReveal ? 1 : 0.96, anchor: .center)
+        .animation(.easeOut(duration: 0.5), value: didReveal)
     }
 
     func formatTime(_ dateString: String) -> String {
