@@ -205,7 +205,14 @@ struct LFAPlayView: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar.ignoresSafeArea()
+            // LFA KALBİ görsel şölen (Ryu-skin): kuşandığın doktrin TÜM oyun
+            // ortamını dramatik bir dünyaya çevirir (Still Dōjō / Storm / Forge).
+            // Tap zone'un ALTINDA, hit-test kapalı, ambient — mekaniğe sıfır temas.
+            // Kuşanılmamışsa nötr colorTabBar (mevcut görünüm).
+            FocusChamberEnvironment(
+                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+            )
+            .ignoresSafeArea()
 
             // 2026-06-11 — Tap zone full-screen. Multi-touch tap+swipe ekranın
             // tamamına yayılır; üzerine binen Button'lar (HeaderView, action
