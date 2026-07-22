@@ -50,11 +50,7 @@ struct TerminalCaravanView: View {
                     CaravanSection()
                         .padding(.top, normalizeHeight(20))
 
-                    Text("Merchant Zone")
-                        .font(.inter(normalize(20), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(.top, normalizeHeight(32))
+                    CaravanThresholdHeader()
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
@@ -285,6 +281,40 @@ struct TerminalCaravanView: View {
         case .insufficientBalance:
             EmptyView()
         }
+    }
+}
+
+/// MONEY IN — Caravan Threshold: düz "Merchant Zone" etiketi, kuşanılan House'un
+/// PRESIDE ettiği bir eşik olur (soğuk-başlangıç kıtlığı → curated exclusivity).
+/// Kuşanılmamışsa nötr "MERCHANT ZONE" (mevcut görünüm birebir). Statik, leaf-
+/// izole, repeatForever YOK; brandGold yalnız IdentityTitleNameplate'in 5/5 yolu.
+private struct CaravanThresholdHeader: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "shippingbox.fill")
+                    .font(.system(size: normalize(16), weight: .bold))
+                    .foregroundStyle(worn?.accent ?? Color.brand)
+                Text("MERCHANT ZONE")
+                    .font(.inter(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Spacer(minLength: 0)
+            }
+            if worn != nil {
+                // Kuşanılan House bu kervanı SAĞLIYOR — doktrin kimliği eşiğe basar.
+                HStack(spacing: normalizeWidth(6)) {
+                    IdentityTitleNameplate(size: 10, showRules: true)
+                    Text("· Provisioned by the House")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.top, normalizeHeight(32))
     }
 }
 

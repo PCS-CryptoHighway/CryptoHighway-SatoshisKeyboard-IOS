@@ -11,6 +11,10 @@ import Kingfisher
 struct ItemView: View {
     let item: StoreItem
     var ownerItem: Bool = false
+    // MONEY IN — Caravan: kuşanılan doktrin satırlara ince bir omurga + kenar
+    // basar ("House provisions"). Kuşanılmamışsa nötr (mevcut görünüm BİREBİR).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var wornAccent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
     var body: some View {
         ZStack(alignment: .leading) {
             
@@ -49,6 +53,22 @@ struct ItemView: View {
             .padding(.horizontal, normalizeWidth(16))
             .background(Color(hex: "031D2B"))
             .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
+            // Doktrin kenarı — yalnız kuşanılıyken (unworn → sıfır, birebir eski).
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .strokeBorder((wornAccent ?? .clear).opacity(wornAccent != nil ? 0.18 : 0),
+                                  lineWidth: wornAccent != nil ? 1 : 0)
+            )
+            // Doktrin omurgası — sol kenarda ince accent şerit ("House malı").
+            .overlay(alignment: .leading) {
+                if let accent = wornAccent {
+                    Capsule()
+                        .fill(accent.opacity(0.7))
+                        .frame(width: normalize(2.5))
+                        .padding(.vertical, normalizeHeight(9))
+                        .padding(.leading, normalize(1))
+                }
+            }
             .overlay(alignment: .topLeading){
                 if ownerItem{
                     ZStack {
