@@ -41,6 +41,10 @@ struct TerminalActionPanel: View {
                         SFXManager.shared.playEnhanced(ActionSound.win)
                         AnalyticsManager.shared.track("trade_filled", props: ["surface": "terminal"])
                         HapticManager.fire(.success)
+                        // Doctrine Signature Strike — dolan trade kuşandığın doktrinin
+                        // silahıyla mühürlenir (Bushidō katana / Tempest şimşek / Tetsu
+                        // örs). Görsel-only (.win sesi zaten çaldı — çift ses yok).
+                        NotificationCenter.default.post(name: .doctrineStrike, object: nil)
                         onTradeSuccess()
                     }
                 }

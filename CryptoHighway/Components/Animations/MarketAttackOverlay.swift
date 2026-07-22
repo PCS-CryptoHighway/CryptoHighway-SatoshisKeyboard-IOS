@@ -19,16 +19,23 @@ struct MarketAttackOverlay: View {
     var triggerID: UUID?
     let type: AttackType
     let leverage: Int
-    
+
     // Animasyon State'leri
     @State private var flashOpacity: Double = 0
     @State private var textScale: CGFloat = 0.1
     @State private var textOpacity: Double = 0
     @State private var slashProgress: CGFloat = 0
     @State private var shakeAmount: CGFloat = 0
-    
+
+    // Doctrine Signature Strike — kuşandığın doktrin trade darbesini KENDİ
+    // rengine boyar (flash + slash + NX shadow). Böylece her fill kimliğini
+    // giyer (Tempest cyan / Bushidō altın / Tetsu turuncu). Yoksa mevcut
+    // leverage-RGB tint korunur. (Ses değişmez — mevcut trade sesi çift olmasın.)
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+
     // Renk Hesaplama
     private var themeColor: Color {
+        if let worn = IdentitySet(rawValue: wornRaw) { return worn.accent }
         let rgb = calculateRGB(leverage: leverage, isBull: type == .bull)
         return Color(red: rgb.0/255, green: rgb.1/255, blue: rgb.2/255)
     }

@@ -16,6 +16,13 @@
 
 import SwiftUI
 
+extension Notification.Name {
+    /// Doctrine Signature Strike — LFA dışında (Terminal trade fill vb.) doktrin
+    /// darbesini ateşlemek için. LFASlashOverlay dinler; lfaStore.slashTrigger
+    /// (LFA tap) yolundan bağımsız, aynı görsel silahı çizer.
+    static let doctrineStrike = Notification.Name("doctrineStrike")
+}
+
 // MARK: - Slash Theme (korunur — mugetsu vb. item temaları)
 
 enum LFASlashTheme: Equatable {
@@ -103,6 +110,10 @@ struct LFASlashOverlay: View {
                 }
             }
             .onChange(of: lfaStore.slashTrigger) { _, _ in
+                spawn(in: geo.size)
+            }
+            // Doctrine Signature Strike — LFA dışı tetik (Terminal trade fill).
+            .onReceive(NotificationCenter.default.publisher(for: .doctrineStrike)) { _ in
                 spawn(in: geo.size)
             }
         }

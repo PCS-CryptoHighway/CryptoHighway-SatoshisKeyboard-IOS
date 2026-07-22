@@ -216,6 +216,12 @@ struct NewTerminalView: View {
             }
 
             TerminalWalletPrefetch()
+
+            // Doctrine Signature Strike — dolan trade kuşandığın doktrinin silahını
+            // ekrana çizer (.doctrineStrike ile ateşlenir). Terminal'in ilk gerçek
+            // ekran-seviyesi payoff'u. Full-screen, hit-test kapalı — mekaniğe temassız.
+            LFASlashOverlay()
+                .allowsHitTesting(false)
         }
         .toolbar(.hidden, for: .navigationBar)
         .pageTitle("Terminal")
