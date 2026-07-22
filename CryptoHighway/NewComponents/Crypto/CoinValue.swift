@@ -18,15 +18,42 @@ struct CoinValue: View {
     private var isPositive: Bool { change >= 0 }
     private var changeColor: Color { isPositive ? .colorPrimary1 : .colorError }
 
+    // Live Pulse — her fiyat tick'inde yön rengiyle atan canlı nabız (yeşil↑ /
+    // kırmızı↓). Piyasa "nefes alır"; canlı market verisi göstergesi (SIMULATED
+    // çerçevesi trading'e ait, korunur). Tick-driven → repeatForever YOK.
+    @State private var tickFlash: CGFloat = 0
+    @State private var tickUp: Bool = true
+    @State private var lastTickPrice: Double = 0
+    private var tickColor: Color { tickUp ? .colorPrimary1 : .colorError }
+
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-                    Text(formatPrice(price))
-                        .font(.inter(normalize(30), weight: .bold))
-                        .foregroundStyle(.colorTextDark)
-                        .contentTransition(.numericText())
-                        .animation(.easeInOut(duration: 0.3), value: price)
+                    HStack(alignment: .center, spacing: normalizeWidth(6)) {
+                        // Canlı nabız — tick geldikçe yön rengiyle atar.
+                        Circle()
+                            .fill(tickColor)
+                            .frame(width: normalize(6), height: normalize(6))
+                            .opacity(0.32 + 0.68 * tickFlash)
+                            .shadow(color: tickColor.opacity(0.7 * tickFlash), radius: normalize(4))
+
+                        Text(formatPrice(price))
+                            .font(.inter(normalize(30), weight: .bold))
+                            .foregroundStyle(.colorTextDark)
+                            .contentTransition(.numericText())
+                            .animation(.easeInOut(duration: 0.3), value: price)
+                            // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır.
+                            .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
+                    }
+                    .onChange(of: price) { old, new in
+                        guard new != old, old != 0 else { lastTickPrice = new; return }
+                        tickUp = new >= lastTickPrice
+                        lastTickPrice = new
+                        tickFlash = 1
+                        withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
+                    }
+                    .onAppear { lastTickPrice = price }
 
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
                     Text("SIMULATED")
