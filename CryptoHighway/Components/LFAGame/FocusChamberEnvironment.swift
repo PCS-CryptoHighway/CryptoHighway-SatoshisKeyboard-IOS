@@ -210,20 +210,11 @@ struct FocusChamberEnvironment: View {
                     .position(x: w * dx, y: h * 0.24)
                     .blur(radius: 8)
                 }
-                // Nefes alan halka — TEMİZ TAM çember (halo), kesik/kırık YOK
-                // (kullanıcı: ensō'nun sağ-üst boşluğu "kırık" gibi okunuyordu).
-                // Sayıyı çerçeveler; coşkuyla parlar + hafif döner.
-                Circle()
-                    .stroke(
-                        cfg.accent.opacity(0.12 + 0.20 * energy + 0.08 * breath),
-                        style: StrokeStyle(lineWidth: normalize(3.5 + 1.5 * energy), lineCap: .round)
-                    )
-                    .frame(width: w * 0.70, height: w * 0.70)
-                    .rotationEffect(.degrees(-24 + 8 * drift))
-                    .scaleEffect(0.97 + 0.05 * breath + 0.04 * intensity)
-                    .position(x: w * 0.5, y: h * 0.4)
-                    .blur(radius: 0.5)
-                    .shadow(color: cfg.accent.opacity(0.4 * energy), radius: normalize(10 * energy))
+                // CryptoHighway AMBLEMİ — giriş animasyonunun (v3.mp4) BİREBİR
+                // aynısı: iç core çember + dönen yörünge arkları (Logo.svg), sayıyı
+                // çerçeveler + sana doğru DRIVE-genişler. (Kullanıcı: "bu çemberi
+                // intro'nun aynısı yap, animasyonu dahil".)
+                chwEmblem(cfg, w: w, h: h, energy: energy)
             }
 
         case .storm:
@@ -248,6 +239,8 @@ struct FocusChamberEnvironment: View {
                         .blur(radius: 0.5)
                         .shadow(color: cfg.accent.opacity(0.6), radius: normalize(10))
                 }
+                // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
+                chwEmblem(cfg, w: w, h: h, energy: energy)
             }
 
         case .forge:
@@ -270,6 +263,8 @@ struct FocusChamberEnvironment: View {
                 .frame(height: h * 0.22)
                 .frame(maxHeight: .infinity, alignment: .bottom)
                 .blur(radius: 12)
+                // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
+                chwEmblem(cfg, w: w, h: h, energy: energy)
             }
         }
     }
@@ -340,6 +335,54 @@ struct FocusChamberEnvironment: View {
             .frame(width: base * 0.70, height: base * 0.70)
         }
         .position(x: w * 0.5, y: h * 0.42)
+    }
+
+    // MARK: - CryptoHighway amblemi (merkez — sayıyı çerçeveler, intro birebir)
+
+    /// Giriş animasyonunun (v3.mp4) BİREBİR aynısı: göbek hâlesi + dönen yörünge
+    /// arkları (Logo.svg orbit markası) SAYIYI çerçeveler. Arklar yavaşça döner
+    /// (drift) + amblem sana doğru DRIVE-genişler (tunnel sin-pulse = karadelikten
+    /// geçiş hissi). HER doktrinde ortak — CryptoHighway sembolü yaşayan dünyada
+    /// sürülmeye devam eder. Her zaman görünür (coşkuyla parlar).
+    @ViewBuilder
+    private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
+        let drive: CGFloat = 1.0 + 0.06 * CGFloat(sin(Double(tunnel) * .pi * 2))
+        let base = w * 0.72 * drive * (0.97 + 0.05 * breath + 0.05 * intensity)
+        let op = 0.12 + 0.22 * energy + 0.06 * breath
+        let lw = normalize(2.4 + 1.6 * energy)
+        let spin = 10 * drift
+        ZStack {
+            // Göbek ışığı — intro'nun karadelik çekirdeği (yumuşak, rakamla çakışmaz).
+            RadialGradient(
+                colors: [cfg.accent.opacity(0.10 * energy), .clear],
+                center: .center, startRadius: 0, endRadius: base * 0.34
+            )
+            .frame(width: base * 0.68, height: base * 0.68)
+
+            // Dış yörünge — iki karşıt kırık ark (amblemin kabuğu, sayıyı çerçeveler).
+            Group {
+                Circle().trim(from: 0.02, to: 0.44)
+                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(-28 + spin))
+                Circle().trim(from: 0.02, to: 0.44)
+                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(152 + spin))
+            }
+            .frame(width: base, height: base)
+
+            // Orta yörünge — iki karşıt ark (derinlik; intro'nun iç halkası).
+            Group {
+                Circle().trim(from: 0.06, to: 0.40)
+                    .stroke(cfg.accent.opacity(op * 0.7), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(64 - spin))
+                Circle().trim(from: 0.06, to: 0.40)
+                    .stroke(cfg.accent.opacity(op * 0.7), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(244 - spin))
+            }
+            .frame(width: base * 0.66, height: base * 0.66)
+        }
+        .position(x: w * 0.5, y: h * 0.4)
+        .shadow(color: cfg.accent.opacity(0.35 * energy), radius: normalize(9 * energy))
     }
 
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
