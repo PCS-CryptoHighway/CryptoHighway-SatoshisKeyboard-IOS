@@ -453,6 +453,12 @@ struct CoachmarkOverlayView: View {
     @EnvironmentObject var lfaStore: LFAStore
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
+    // Doctrine threads the chrome — yardım spotlight'ı da kuşandığın doktrinin
+    // sesiyle konuşur (spotlight halkası + adım noktaları + buton + kart accent'i).
+    // Kuşanılmamışsa brandCyan (nötr) — sıfır regresyon.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var coachAccent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+
     @State private var pulse: CGFloat = 1.0
 
     // omegatsuResult aktifken overlay gizlenir (RDL overlay exclusion). active
@@ -513,10 +519,10 @@ struct CoachmarkOverlayView: View {
     // ÖNCE (halka kendi merkezi etrafında nefes alsın, ekran merkezi değil).
     private func glowRing(rect: CGRect) -> some View {
         RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .stroke(Color.brandCyan, lineWidth: 2)
+            .stroke(coachAccent, lineWidth: 2)
             .frame(width: rect.width + normalizeWidth(16), height: rect.height + normalizeWidth(16))
             .scaleEffect(reduceMotion ? 1.0 : pulse)
-            .shadow(color: Color.brandCyan.glowShadow(), radius: 12)
+            .shadow(color: coachAccent.glowShadow(), radius: 12)
             .position(x: rect.midX, y: rect.midY)
             .allowsHitTesting(false)
     }
@@ -541,7 +547,7 @@ struct CoachmarkOverlayView: View {
             HStack(spacing: normalizeWidth(5)) {
                 ForEach(0..<coachmark.steps.count, id: \.self) { i in
                     Circle()
-                        .fill(i == coachmark.stepIndex ? Color.brandCyan : Color.brandMuted.opacity(0.3))
+                        .fill(i == coachmark.stepIndex ? coachAccent : Color.brandMuted.opacity(0.3))
                         .frame(width: normalizeWidth(6), height: normalizeWidth(6))
                 }
                 Spacer(minLength: 0)
@@ -572,14 +578,14 @@ struct CoachmarkOverlayView: View {
                         .foregroundStyle(Color.deepNavy)
                         .padding(.horizontal, normalizeWidth(18))
                         .padding(.vertical, normalizeHeight(8))
-                        .background(Capsule().fill(Color.brandCyan))
+                        .background(Capsule().fill(coachAccent))
                 }
             }
             .padding(.top, normalizeHeight(2))
         }
         .padding(normalizeWidth(16))
         .frame(width: maxWidth, alignment: .leading)
-        .cardStyle(cornerRadius: 18, accent: .brandCyan, fill: .colorSurfaceDark)
+        .cardStyle(cornerRadius: 18, accent: coachAccent, fill: .colorSurfaceDark)
         .shadow(color: Color.black.opacity(0.4), radius: 16, y: 6)
     }
 

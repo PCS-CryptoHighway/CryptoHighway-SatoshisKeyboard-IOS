@@ -11,6 +11,11 @@
 import SwiftUI
 
 struct ReaderLoadingView: View {
+    // Doctrine threads the chrome — loading duraklaması kuşandığın doktrinin
+    // rengiyle çizilir (silüet + klavye ışığı). Yoksa brandCyan (nötr).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+
     var body: some View {
         ZStack {
             // Zemin — yağmur harflerinin kontrast tabanı.
@@ -29,7 +34,7 @@ struct ReaderLoadingView: View {
             VStack(spacing: normalizeHeight(12)) {
                 TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
-                    ReaderCanvas(time: t)
+                    ReaderCanvas(time: t, accent: accent)
                         .frame(
                             width: normalize(128),
                             height: normalize(114)
@@ -62,6 +67,10 @@ struct ReaderLoadingView: View {
 /// Tek Canvas draw → SwiftUI diff cost'u sıfır, GPU layer.
 private struct ReaderCanvas: View {
     let time: TimeInterval
+    // Doctrine threads the chrome — loading duraklaması da kuşandığın doktrinin
+    // rengiyle çizilir (silüet gözü + klavye ışığı). Canvas-stateless: accent
+    // param olarak gelir, parent @AppStorage'dan türetir. Yoksa brandCyan.
+    var accent: Color = .brandCyan
 
     var body: some View {
         Canvas(rendersAsynchronously: false) { context, size in
@@ -84,7 +93,8 @@ private struct ReaderCanvas: View {
                 centerX: w * 0.5,
                 baseY: keyboardTopY + CGFloat(headBob),
                 scale: breathe,
-                time: time
+                time: time,
+                accent: accent
             )
 
             // MARK: Keyboard frame
@@ -97,7 +107,8 @@ private struct ReaderCanvas: View {
             drawKeyboard(
                 context: context,
                 rect: keyboardRect,
-                time: time
+                time: time,
+                accent: accent
             )
         }
     }
@@ -109,7 +120,8 @@ private struct ReaderCanvas: View {
         centerX: CGFloat,
         baseY: CGFloat,
         scale: Double,
-        time: TimeInterval
+        time: TimeInterval,
+        accent: Color
     ) {
         // Head — circle
         let headRadius: CGFloat = 14 * scale
@@ -126,7 +138,7 @@ private struct ReaderCanvas: View {
 
         let headGradient = GraphicsContext.Shading.radialGradient(
             Gradient(colors: [
-                Color.brandCyan.opacity(0.9),
+                accent.opacity(0.9),
                 Color(hex: "0F4D3E").opacity(0.6),
             ]),
             center: headCenter,
@@ -159,7 +171,7 @@ private struct ReaderCanvas: View {
             shoulders,
             with: .linearGradient(
                 Gradient(colors: [
-                    Color.brandCyan.opacity(0.6),
+                    accent.opacity(0.6),
                     Color(hex: "0F4D3E").opacity(0.4),
                 ]),
                 startPoint: CGPoint(x: centerX, y: shoulderTop),
@@ -183,7 +195,8 @@ private struct ReaderCanvas: View {
     private func drawKeyboard(
         context: GraphicsContext,
         rect: CGRect,
-        time: TimeInterval
+        time: TimeInterval,
+        accent: Color
     ) {
         let rows = 3
         let keysPerRow = 10
@@ -204,7 +217,7 @@ private struct ReaderCanvas: View {
         context.fill(backing, with: .color(Color(hex: "0F1D3A").opacity(0.8)))
         context.stroke(
             backing,
-            with: .color(Color.brandCyan.opacity(0.3)),
+            with: .color(accent.opacity(0.3)),
             lineWidth: 0.8
         )
 
@@ -225,7 +238,7 @@ private struct ReaderCanvas: View {
 
                 context.fill(
                     keyPath,
-                    with: .color(Color.brandCyan.opacity(brightness))
+                    with: .color(accent.opacity(brightness))
                 )
 
                 if waveActivation > 0.3 {
