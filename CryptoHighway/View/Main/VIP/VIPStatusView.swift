@@ -122,6 +122,10 @@ struct VIPStatusView: View {
                 Text(formatToShortNumber("\(s.lifetimePoints ?? 0)"))
                     .font(.system(size: normalize(22), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
+                    // Prestige — lifetime points digit-roll (kalıcı statü canlı sayar).
+                    .contentTransition(.numericText())
+                    .animation(.easeInOut(duration: 0.4), value: s.lifetimePoints)
+                    .shadow(color: accent.opacity(0.45), radius: normalize(8))
             }
             Spacer()
             Image(systemName: "crown.fill")

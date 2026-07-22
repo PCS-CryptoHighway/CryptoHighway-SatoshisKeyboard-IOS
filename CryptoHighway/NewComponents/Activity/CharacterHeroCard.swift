@@ -126,7 +126,17 @@ struct CharacterHeroCard: View {
     // MARK: - Avatar (doktrin halkası + aura)
 
     private var avatar: some View {
-        ZStack {
+        // PRESTIGE FRAME — portre çerçevesi rank'la YÜKSELİR: hairline (unsworn) →
+        // doktrin ring (sworn) → gilded double-ring + 4 köşe gem (5/5 set-complete).
+        // Portre bir resim değil, KAZANILMIŞ bir taht olur (MLBB/WR rank-frame dili).
+        let isPrestige = ownedCount == 5          // set 5/5 — kazanılmış zirve (brandGold)
+        let drawIn = Double(min(1, max(0, (avatarIn - 0.7) / 0.3)))   // giriş çizim ilerlemesi
+        let strokeStyle = isPrestige
+            ? LinearGradient(colors: [.brandGold, accent, .brandGold], startPoint: .top, endPoint: .bottom)
+            : LinearGradient(colors: [accent, accent.opacity(0.3)], startPoint: .top, endPoint: .bottom)
+        let strokeWidth: CGFloat = worn == nil ? normalize(1.5) : (isPrestige ? normalize(3) : normalize(2.5))
+
+        return ZStack {
             // Aura bloom — AAA-ölçek: büyük, sinematik (girişte açılıp söner).
             Circle()
                 .fill(RadialGradient(colors: [accent.opacity(0.45 * Double(1 - bloom)), accent.opacity(0.12 * Double(1 - bloom)), .clear], center: .center, startRadius: 0, endRadius: normalize(96)))
@@ -140,15 +150,34 @@ struct CharacterHeroCard: View {
                 .frame(width: normalize(126), height: normalize(126))
                 .scaleEffect(avatarIn)
 
+            // PRESTIGE 5/5 — gilded dış double-ring + 4 köşe gem (girişte çizilir).
+            if isPrestige {
+                Circle()
+                    .strokeBorder(
+                        LinearGradient(colors: [.brandGold, accent, .brandGold], startPoint: .topLeading, endPoint: .bottomTrailing),
+                        lineWidth: normalize(1.5)
+                    )
+                    .frame(width: normalize(136), height: normalize(136))
+                    .scaleEffect(avatarIn)
+                    .shadow(color: Color.brandGold.opacity(0.5), radius: normalize(10))
+                    .opacity(drawIn)
+
+                ForEach(0..<4, id: \.self) { i in
+                    FrameMogCornerGem(color: .brandGold, size: normalize(7))
+                        .offset(y: -normalize(68))
+                        .rotationEffect(.degrees(Double(i) * 90 + 45))
+                        .scaleEffect(avatarIn)
+                        .opacity(drawIn)
+                        .shadow(color: Color.brandGold.opacity(0.6), radius: normalize(4))
+                }
+            }
+
             Avatar(imageName: authVM.user?.avatarUrl ?? "", frame: 104, showBadge: false)
                 .overlay(
-                    Circle().strokeBorder(
-                        LinearGradient(colors: [accent, accent.opacity(0.3)], startPoint: .top, endPoint: .bottom),
-                        lineWidth: 2.5
-                    )
-                    .frame(width: normalize(112), height: normalize(112))
+                    Circle().strokeBorder(strokeStyle, lineWidth: strokeWidth)
+                        .frame(width: normalize(112), height: normalize(112))
                 )
-                .shadow(color: accent.opacity(0.6), radius: normalize(20))
+                .shadow(color: (isPrestige ? Color.brandGold : accent).opacity(0.6), radius: normalize(20))
                 .scaleEffect(avatarIn)
         }
         .frame(height: normalize(128))
