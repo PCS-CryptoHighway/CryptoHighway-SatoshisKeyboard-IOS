@@ -359,17 +359,21 @@ struct FocusChamberEnvironment: View {
                 .frame(width: base, height: base)
                 .rotationEffect(.degrees(spin))
 
-            // DRIVE-THROUGH — video'nun karadelikten geçişi: logo merkezden dışa
-            // BÜYÜR (0.5→2.1×) + solar, sonsuz döngü (sana doğru sürülür).
-            // t=0/1'de görünmez → scale snap'i gizli (seamless). Tek logo.
-            let driveScale = 0.5 + 1.6 * t
-            let driveFade = sin(Double(t) * .pi)       // 0→1→0 (ortada en parlak)
-            CryptoHighwayLogoShape()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                .frame(width: base, height: base)
-                .rotationEffect(.degrees(spin * 1.2))
-                .scaleEffect(driveScale)
-                .opacity(driveFade * (0.14 + 0.30 * Double(energy)))
+            // DRIVE-THROUGH — video'nun "logo DIŞA AÇILIP içinden geçiş"i: logo
+            // base boyuttan DIŞA doğru büyür (0.9→3.0× = ekranı aşar, sana doğru
+            // açılır) + solar. İKİ kademeli (staggered 0/0.5) → her an bir logo
+            // açılıyor (sürekli akış). Uçlarda görünmez → seamless. Enerji ile parlar.
+            ForEach(0..<2, id: \.self) { i in
+                let tt = CGFloat((Double(t) + Double(i) * 0.5).truncatingRemainder(dividingBy: 1.0))
+                let ds = 0.9 + 2.1 * tt
+                let df = sin(Double(tt) * .pi)
+                CryptoHighwayLogoShape()
+                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                    .frame(width: base, height: base)
+                    .rotationEffect(.degrees(Double(tt) * 360))
+                    .scaleEffect(ds)
+                    .opacity(df * (0.30 + 0.38 * Double(energy)))
+            }
         }
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
