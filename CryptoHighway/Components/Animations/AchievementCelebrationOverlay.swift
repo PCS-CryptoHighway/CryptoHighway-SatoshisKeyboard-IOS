@@ -90,13 +90,25 @@ struct AchievementCelebrationHost: View {
                 }
             }
         }
+        .onReceive(NotificationCenter.default.publisher(for: .purchaseAscensionEnded)) { _ in
+            // Purchase Ascension töreni bitti — ertelenen achievement varsa present et.
+            if let queued = pendingPayload {
+                pendingPayload = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                    present(queued)
+                }
+            }
+        }
     }
 
     private func present(_ payload: AchievementUnlockPayload) {
         // RDL §overlay exclusion — Omegatsu chain complete açıkken renk
         // çakışması olur (red flash + badge glow). Pending'e at, modal
         // kapandığında onChange present'i tetikler.
-        guard lfaStore.omegatsuResult == nil else {
+        guard lfaStore.omegatsuResult == nil,
+              !CelebrationExclusion.purchaseAscensionActive else {
+            // Omegatsu VEYA Purchase Ascension töreni açıkken ERTELE — iki
+            // full-screen sahne üst üste binmesin (grant milestone çakışması).
             pendingPayload = payload
             return
         }

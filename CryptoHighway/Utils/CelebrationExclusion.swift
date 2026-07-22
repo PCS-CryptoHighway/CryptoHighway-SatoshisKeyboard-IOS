@@ -30,6 +30,9 @@ enum CelebrationExclusion {
     static var founderPeakActive = false
     /// Set-tamamlama seremonisi görünür (kimlik hattı 5/5 kabul töreni).
     static var setCeremonyActive = false
+    /// Purchase Ascension taç-giyme töreni görünür (MONEY IN). Achievement host
+    /// bu pencerede sahnesini ERTELER (grant milestone'u çift full-screen olmasın).
+    static var purchaseAscensionActive = false
     /// Celebration-anchored reveal kartı görünür (yeni hat tanıtımı).
     static var identityRevealActive = false
     /// Dalga 7 fix — Item drop popup'ı görünür: omegatsuActive modal

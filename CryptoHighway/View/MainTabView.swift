@@ -397,6 +397,10 @@ struct MainTabView: View {
         .overlay(alignment: .center) {
             PnLCelebrationHost()
         }
+        .overlay(alignment: .center) {
+            // MONEY IN — her gerçek satın alma taç giyme töreni (.purchaseAscension).
+            PurchaseAscensionHost()
+        }
         .overlay(alignment: .bottom) {
             // Community — Order katkı momentum chip'i (leaf host; LFA'ya temas
             // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).

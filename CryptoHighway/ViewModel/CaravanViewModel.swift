@@ -153,6 +153,16 @@ final class CaravanViewModel: ObservableObject {
                             // Hata (.failure) durumunda finish ETME — safety-net retry için unfinished kalmalı.
                             Task { await IAPManager.shared.finishTransaction(transaction) }
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                            // MONEY IN — caravan pack/item satın alma da TAÇ GİYME TÖRENİ.
+                            NotificationCenter.default.post(
+                                name: .purchaseAscension,
+                                object: PurchaseAscensionPayload(
+                                    title: item.name.uppercased(),
+                                    subtitle: "Secured to your arsenal.",
+                                    accentHex: "FBBF24",
+                                    rank: 1
+                                )
+                            )
                             onSuccess?()
                         case .failure(let error):
                             let appError = ErrorMapper.toAppError(error)

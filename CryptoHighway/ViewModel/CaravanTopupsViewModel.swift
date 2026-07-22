@@ -161,6 +161,20 @@ final class CaravanTopupsViewModel: ObservableObject {
                             // PurchaseScreen ile aynı atomik kural (finish = backend ACK sonrası).
                             Task { await IAPManager.shared.finishTransaction(transaction) }
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                            // MONEY IN — Gold/P1X top-up de TAÇ GİYME TÖRENİ (ascension).
+                            // Şiddet MİKTARA göre ölçekli: küçük kıvılcım → büyük supernova.
+                            let amt = Int(item.amount) ?? 0
+                            let isGold = item.currency.uppercased().contains("GOLD")
+                            let rank = amt >= 100_000 ? 3 : (amt >= 10_000 ? 2 : (amt >= 1_000 ? 1 : 0))
+                            NotificationCenter.default.post(
+                                name: .purchaseAscension,
+                                object: PurchaseAscensionPayload(
+                                    title: isGold ? "GOLD SECURED" : "\(item.currency.uppercased()) SECURED",
+                                    subtitle: "+\(item.amount) \(isGold ? "Gold" : item.currency)",
+                                    accentHex: isGold ? "FBBF24" : "A78BFA",
+                                    rank: rank
+                                )
+                            )
                             onSuccess?()
                         case .failure(let error):
                             let appError = ErrorMapper.toAppError(error)

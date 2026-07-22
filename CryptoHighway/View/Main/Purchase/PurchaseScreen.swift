@@ -401,9 +401,19 @@ private struct SubscriptionsContent: View {
                 // success haptic. Plus broadcast gameActionPerformed so
                 // AchievementWatcher recomputes (subscription may unlock
                 // milestones).
-                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                // MONEY IN — düz checkmark yerine TAÇ GİYME TÖRENİ (Ryu). Ses +
+                // haptik ascension overlay'inde (worn.sting davulu) — çift ses yok.
+                let asc: PurchaseAscensionPayload = {
+                    switch productID {
+                    case .basic:    return .init(title: "BASIC ASCENDED",    subtitle: "The path opens.",     accentHex: "2DD4A8", rank: 0)
+                    case .premium:  return .init(title: "PREMIUM ASCENDED",  subtitle: "Commander's Legacy.", accentHex: "00BFFF", rank: 1)
+                    case .pro:      return .init(title: "PRO ASCENDED",      subtitle: "The edge is yours.",  accentHex: "A78BFA", rank: 2)
+                    case .ultimate: return .init(title: "ULTIMATE ASCENDED", subtitle: "The apex is yours.",  accentHex: "FF0033", rank: 3)
+                    }
+                }()
+                NotificationCenter.default.post(name: .purchaseAscension, object: asc)
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     purchasedTier = productID
                 }
