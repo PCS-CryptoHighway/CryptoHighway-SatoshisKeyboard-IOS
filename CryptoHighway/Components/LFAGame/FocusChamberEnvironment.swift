@@ -296,21 +296,44 @@ struct FocusChamberEnvironment: View {
 
     @ViewBuilder
     private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, boss: CGFloat = 0) -> some View {
+        // CryptoHighway AMBLEMİ (Logo.svg geometrisi) — jenerik halka DEĞİL: iç TAM
+        // çember + dış/orta KIRIK yörünge arkları (küre/orbit markası). Marka'nın
+        // kendisi arka planda nefes alır (breath) + yavaşça döner (drift). Böylece
+        // yaşayan dünya ile giriş/sembol görsel dili BİR olur. BOSS'ta içe çekilir + kalınlaşır.
         let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu
-        ForEach(0..<3, id: \.self) { i in
-            let p = CGFloat(i) / 3.0
-            // BOSS'ta: daha opak + kalın + sertçe içe çekilmiş (aciliyet çemberi).
+        let base = min(w, h) * (1.0 - 0.09 * breath - 0.20 * boss)
+        let lw = normalize(1.4 + 1.4 * boss)
+        let baseOp = 0.10 + 0.14 * t + 0.30 * boss
+        let spin = 6 * drift - 3 * boss     // yavaş yörünge dönüşü
+        ZStack {
+            // Çekirdek — iç tam çember.
             Circle()
-                .stroke(
-                    cfg.accent.opacity((0.10 + 0.14 * t + 0.30 * boss) * (1 - p)),
-                    lineWidth: normalize(1.5 + 1.5 * boss)
-                )
-                .frame(
-                    width: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath - 0.22 * boss),
-                    height: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath - 0.22 * boss)
-                )
-                .position(x: w * 0.5, y: h * 0.42)
+                .stroke(cfg.accent.opacity(baseOp * 0.95), lineWidth: lw)
+                .frame(width: base * 0.46, height: base * 0.46)
+
+            // Dış yörünge — iki karşıt kırık ark (amblemin kabuğu).
+            Group {
+                Circle().trim(from: 0.02, to: 0.44)
+                    .stroke(cfg.accent.opacity(baseOp * 0.75), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(-28 + spin))
+                Circle().trim(from: 0.02, to: 0.44)
+                    .stroke(cfg.accent.opacity(baseOp * 0.75), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(152 + spin))
+            }
+            .frame(width: base * 0.96, height: base * 0.96)
+
+            // Orta yörünge — iki karşıt ark (derinlik).
+            Group {
+                Circle().trim(from: 0.06, to: 0.40)
+                    .stroke(cfg.accent.opacity(baseOp * 0.55), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(64 - spin))
+                Circle().trim(from: 0.06, to: 0.40)
+                    .stroke(cfg.accent.opacity(baseOp * 0.55), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                    .rotationEffect(.degrees(244 - spin))
+            }
+            .frame(width: base * 0.70, height: base * 0.70)
         }
+        .position(x: w * 0.5, y: h * 0.42)
     }
 
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
