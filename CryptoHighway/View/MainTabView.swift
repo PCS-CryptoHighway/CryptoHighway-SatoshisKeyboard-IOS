@@ -641,6 +641,9 @@ struct MainTabView: View {
         .onChange(of: selectedTab) { _, tab in
             AmbienceManager.shared.transition(to: Self.ambience(for: tab))
         }
+        // Foundations of Feel — büyük anlar ekranı fiziksel SARSAR (.screenShake).
+        // GeometryEffect transform (leaf, cycle-safe); rest'te identity.
+        .traumaShake()
     }
 
     // MARK: - TabView Variants

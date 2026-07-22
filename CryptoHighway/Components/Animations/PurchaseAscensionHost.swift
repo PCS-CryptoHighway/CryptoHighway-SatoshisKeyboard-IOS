@@ -162,6 +162,8 @@ private struct PurchaseAscensionOverlay: View {
         let sting = IdentitySet(rawValue: wornRaw)?.sting ?? ActionSound.win
         SFXManager.shared.playEnhanced(sting, haptic: isSupernova ? .heavy : .successPop)
         AmbienceManager.shared.duck(to: 0.08, restoreAfter: 3.0)
+        // Foundations of Feel — taç giyme ekranı sarsar (üst tier = daha ağır).
+        NotificationCenter.default.post(name: .screenShake, object: CGFloat(isSupernova ? 0.85 : 0.4))
 
         // Dim + pillar erupts.
         withAnimation(.easeOut(duration: 0.28)) { dim = 1 }

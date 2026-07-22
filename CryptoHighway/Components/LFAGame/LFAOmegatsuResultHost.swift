@@ -1024,6 +1024,8 @@ struct LFAOmegatsuResultHost: View {
                 // çapraz imza darbesi. Tek atış, bittiğinde snap.
                 mugetsuSweep = -1.0
                 withAnimation(.easeOut(duration: 0.8)) { mugetsuSweep = 1.0 }
+                // Foundations of Feel — MUGETSU zirvesi ekranı SARSAR (skill peak).
+                NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.7))
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
                     var t = Transaction(); t.disablesAnimations = true
                     withTransaction(t) { mugetsuSweep = -1.0 }

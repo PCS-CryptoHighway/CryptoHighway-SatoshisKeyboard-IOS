@@ -285,6 +285,11 @@ private struct PnLCelebrationOverlay: View {
 
         let flashPeak: Double = intensity.flashPeak
 
+        // Foundations of Feel — dev kâr ekranı sarsar.
+        if intensity == .massive {
+            NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.6))
+        }
+
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
         if intensity == .massive, wornSet != nil {
             finisherSweep = -1.0
