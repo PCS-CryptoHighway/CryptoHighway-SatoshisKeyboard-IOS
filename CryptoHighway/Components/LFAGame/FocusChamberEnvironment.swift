@@ -339,50 +339,46 @@ struct FocusChamberEnvironment: View {
 
     // MARK: - CryptoHighway amblemi (merkez — sayıyı çerçeveler, intro birebir)
 
-    /// Giriş animasyonunun (v3.mp4) BİREBİR aynısı: göbek hâlesi + dönen yörünge
-    /// arkları (Logo.svg orbit markası) SAYIYI çerçeveler. Arklar yavaşça döner
-    /// (drift) + amblem sana doğru DRIVE-genişler (tunnel sin-pulse = karadelikten
-    /// geçiş hissi). HER doktrinde ortak — CryptoHighway sembolü yaşayan dünyada
-    /// sürülmeye devam eder. Her zaman görünür (coşkuyla parlar).
+    /// Giriş animasyonunun (v3.mp4) BİREBİR yapısı: İÇ KATI tam çember + ÜST-SAĞ
+    /// & ALT-SOL iki karşıt ÇİFT-kırık ark kümesi (intro'nun yörünge kabuğu).
+    /// Arklar yavaşça döner (drift) + amblem sana doğru DRIVE-nefes alır (tunnel
+    /// sin-pulse = karadelikten geçiş hissi sürer). HER doktrinde ortak; sayıyı
+    /// çerçeveler; coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL — tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let drive: CGFloat = 1.0 + 0.06 * CGFloat(sin(Double(tunnel) * .pi * 2))
-        let base = w * 0.72 * drive * (0.97 + 0.05 * breath + 0.05 * intensity)
+        let drive: CGFloat = 1.0 + 0.055 * CGFloat(sin(Double(tunnel) * .pi * 2))
+        let base = w * 0.86 * drive * (0.97 + 0.05 * breath + 0.06 * intensity)
         let op = 0.12 + 0.22 * energy + 0.06 * breath
-        let lw = normalize(2.4 + 1.6 * energy)
-        let spin = 10 * drift
+        let lw = normalize(2.2 + 1.4 * energy)
+        let spin = 12 * drift          // yörünge dönüşü (intro arkları döner)
         ZStack {
-            // Göbek ışığı — intro'nun karadelik çekirdeği (yumuşak, rakamla çakışmaz).
-            RadialGradient(
-                colors: [cfg.accent.opacity(0.10 * energy), .clear],
-                center: .center, startRadius: 0, endRadius: base * 0.34
-            )
-            .frame(width: base * 0.68, height: base * 0.68)
+            // İç KATI tam çember — intro'nun belirgin dolu halkası; sayıyı çerçeveler.
+            Circle()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                .frame(width: base * 0.76, height: base * 0.76)
 
-            // Dış yörünge — iki karşıt kırık ark (amblemin kabuğu, sayıyı çerçeveler).
-            Group {
-                Circle().trim(from: 0.02, to: 0.44)
-                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(-28 + spin))
-                Circle().trim(from: 0.02, to: 0.44)
-                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(152 + spin))
-            }
-            .frame(width: base, height: base)
-
-            // Orta yörünge — iki karşıt ark (derinlik; intro'nun iç halkası).
-            Group {
-                Circle().trim(from: 0.06, to: 0.40)
-                    .stroke(cfg.accent.opacity(op * 0.7), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(64 - spin))
-                Circle().trim(from: 0.06, to: 0.40)
-                    .stroke(cfg.accent.opacity(op * 0.7), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(244 - spin))
-            }
-            .frame(width: base * 0.66, height: base * 0.66)
+            // Dış yörünge — ÜST-SAĞ çift kırık ark (intro kabuğu).
+            orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: -28 + spin)
+            // Dış yörünge — ALT-SOL çift kırık ark (180° karşıt).
+            orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: 152 + spin)
         }
         .position(x: w * 0.5, y: h * 0.4)
-        .shadow(color: cfg.accent.opacity(0.35 * energy), radius: normalize(9 * energy))
+        .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
+    }
+
+    /// İntro'nun tek yörünge kümesi — iki eş-merkezli kırık ark (dış + biraz iç).
+    /// rotation ile üst-sağ / alt-sol konumlanır; ikisi 180° karşıt.
+    @ViewBuilder
+    private func orbitalCluster(_ cfg: WorldConfig, base: CGFloat, op: Double, lw: CGFloat, rotation: Double) -> some View {
+        ZStack {
+            Circle().trim(from: 0.0, to: 0.28)
+                .stroke(cfg.accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                .frame(width: base, height: base)
+            Circle().trim(from: 0.03, to: 0.25)
+                .stroke(cfg.accent.opacity(op * 0.62), style: StrokeStyle(lineWidth: lw * 0.85, lineCap: .round))
+                .frame(width: base * 0.88, height: base * 0.88)
+        }
+        .rotationEffect(.degrees(rotation))
     }
 
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
