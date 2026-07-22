@@ -210,9 +210,10 @@ struct FocusChamberEnvironment: View {
                     .position(x: w * dx, y: h * 0.24)
                     .blur(radius: 8)
                 }
-                // Nefes alan ensō — coşkuyla parlar + hafif döner.
+                // Nefes alan halka — TEMİZ TAM çember (halo), kesik/kırık YOK
+                // (kullanıcı: ensō'nun sağ-üst boşluğu "kırık" gibi okunuyordu).
+                // Sayıyı çerçeveler; coşkuyla parlar + hafif döner.
                 Circle()
-                    .trim(from: 0.04, to: 0.97)
                     .stroke(
                         cfg.accent.opacity(0.12 + 0.20 * energy + 0.08 * breath),
                         style: StrokeStyle(lineWidth: normalize(3.5 + 1.5 * energy), lineCap: .round)
