@@ -975,6 +975,11 @@ struct LFAOmegatsuResultHost: View {
             if scoreFinal >= 100,
                let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
                 SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
+                // Celebration Hierarchy — MUGETSU zirvesi EYLEMLE (skor≥100)
+                // kazanılan görsel flash'i alır; ZAR'a (drop tier) bağlı DEĞİL.
+                // Şanslı common drop'la gelmese bile beceri taçlanır. Settle
+                // anında (title stamp) doktrin renginde tek-atış flash.
+                triggerTierFlash(color: worn.accent, peak: 0.16)
             } else {
                 SFXManager.shared.play(.combo, haptic: .successPop)
             }

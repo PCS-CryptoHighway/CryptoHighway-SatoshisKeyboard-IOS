@@ -38,6 +38,10 @@ struct StreakHubView: View {
     /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
     @State private var showTutorial: Bool = false
     @State private var streakPulse: Bool = false
+    /// Bu oturumda seremoni ile kutlanmış en yüksek streak milestone — streak
+    /// oscillation'ında (stale→fresh yarış) aynı milestone'ın tekrar seremoni
+    /// açmasını engeller.
+    @State private var lastMilestonePosted: Int = 0
     // Ryu Etkisi — ekran girişinde tek-atış chrome reveal: kuşanılan doktrin
     // accent'i header hairline'da belirir. Kuşanma yoksa katman hiç render
     // olmaz → mevcut çıplak görünüm BİREBİR korunur.
@@ -155,12 +159,34 @@ struct StreakHubView: View {
                 streakPulse = true
             }
             if crossed {
-                SFXManager.shared.haptic(.heavy)
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                    if let worn {
-                        SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
-                    } else {
-                        SFXManager.shared.haptic(.successPop)
+                // Celebration Hierarchy — streak KİLOMETRE TAŞI artık 0.25s pulse
+                // değil, TAM AchievementCelebrationHost seremonisinden geçer (burst
+                // ışınları + worn.sting + uzun dwell + MILESTONE eyebrow). Yalnız
+                // GERÇEK in-session geçişte (old>0) — ilk yüklemede false-fire yok.
+                // Ses/haptik AUTHORITY seremonidedir; local sting/haptic ÇİFTLENMEZ.
+                if let oldVal = old, oldVal > 0,
+                   let reached = [7, 30, 100, 316, 640, 1000].last(where: { oldVal < $0 && new >= $0 }),
+                   reached > lastMilestonePosted {
+                    lastMilestonePosted = reached   // oscillation'a karşı re-post guard
+                    let payload = AchievementUnlockPayload(
+                        id: "streak-milestone-\(reached)",
+                        title: "\(reached)-DAY STREAK",
+                        description: "Sustained focus. The path holds.",
+                        categoryColor: worn?.accentHex ?? "35E0FF",
+                        icon: "flame.fill",
+                        headerLabel: "◇  STREAK MILESTONE  ◇",
+                        isMilestone: true
+                    )
+                    NotificationCenter.default.post(name: .achievementUnlocked, object: payload)
+                } else {
+                    // Seremoni yolu yok (ilk-yükleme veya tekrar) — sade local geri bildirim.
+                    SFXManager.shared.haptic(.heavy)
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                        if let worn {
+                            SFXManager.shared.playEnhanced(worn.sting, haptic: .successPop)
+                        } else {
+                            SFXManager.shared.haptic(.successPop)
+                        }
                     }
                 }
             } else {

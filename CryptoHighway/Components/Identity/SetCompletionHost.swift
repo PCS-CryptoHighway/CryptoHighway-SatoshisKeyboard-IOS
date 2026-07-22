@@ -67,6 +67,16 @@ enum IdentitySet: String, CaseIterable {
         }
     }
 
+    /// accent'in hex string karşılığı — hex bekleyen API'ler (achievement
+    /// categoryColor gibi) için. accent Color'ı ile senkron tutulmalı.
+    var accentHex: String {
+        switch self {
+        case .bushido: return "D9A441"
+        case .tempest: return "35E0FF"
+        case .tetsu: return "E0562B"
+        }
+    }
+
     var sting: ActionSound {
         switch self {
         case .bushido: return .bushidoTaiko

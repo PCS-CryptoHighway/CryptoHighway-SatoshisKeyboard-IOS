@@ -135,7 +135,14 @@ private struct PnLCelebrationOverlay: View {
 
     private var accentColor: Color {
         if isLiquidation { return Color.brandRed }
-        return isProfit ? Color.brandCyan : Color.brandRed
+        // Celebration Hierarchy — KAZANÇ artık senin doktrininin renginde:
+        // metin + glow + full-screen flash (satır 174) kuşandığın hatta bürünür,
+        // böylece zafer KİMLİĞİNLE mühürlenir (kayıp evrensel kırmızı kalır).
+        // Kayıp cinematic (liquidation), kazanç da eşit ağırlıkta parlar.
+        if isProfit {
+            return IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandCyan
+        }
+        return Color.brandRed
     }
 
     /// 2026-05-11 — closeReason'a göre üst başlık (hero text):
