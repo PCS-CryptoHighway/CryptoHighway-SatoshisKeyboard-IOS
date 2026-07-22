@@ -87,6 +87,8 @@ struct LFAOmegatsuResultHost: View {
     @State private var titleStampVisible = false
     @State private var chainTitle: String = ""
     @State private var chainTitleAccent: Color = .brandCyan
+    // Session Ascension Heat — üst üste kazanç bandı ("×3 ASCENDING"); nil = soğuk.
+    @State private var heatBand: String? = nil
     @State private var dropRowVisible = false
 
     // Dalga 7 fix (çakışma denetimi) — 3.2s auto-dismiss artık iptal
@@ -511,6 +513,24 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(chainTitleAccent)
                             .tracking(3)
                             .transition(.scale(scale: 1.3).combined(with: .opacity))
+                    }
+
+                    // Session Ascension Heat — üst üste kazanç merdiveni. 1. zincirle
+                    // 12.-üst-üste apayrı ekranlar (MOBA multi-kill "on fire" hissi).
+                    if titleStampVisible, let heatBand {
+                        Text(heatBand)
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(chainTitleAccent)
+                            .tracking(2)
+                            .padding(.horizontal, normalizeWidth(9))
+                            .padding(.vertical, normalizeHeight(3))
+                            .background(
+                                Capsule().fill(chainTitleAccent.opacity(0.14))
+                                    .overlay(Capsule().strokeBorder(chainTitleAccent.opacity(0.45), lineWidth: 0.8))
+                            )
+                            .shadow(color: chainTitleAccent.opacity(0.5), radius: normalize(6))
+                            .transition(.scale(scale: 1.25).combined(with: .opacity))
+                            .padding(.top, normalizeHeight(3))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -980,6 +1000,10 @@ struct LFAOmegatsuResultHost: View {
             guard showOmegatsuResult else { return }
             chainTitle = title
             chainTitleAccent = accent
+            // Session Ascension Heat — bu zinciri kaydet; 90s penceresinde üst üste
+            // zincirler band'i yükseltir (×3 ASCENDING → ×5 UNCHAINED → ×8 UNSTOPPABLE).
+            _ = SessionHeatTracker.shared.registerWin()
+            heatBand = SessionHeatTracker.shared.bandLabel
             withAnimation(.easeOut(duration: 0.25)) { settleScaleX = 1 }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 titleStampVisible = true

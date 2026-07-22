@@ -279,6 +279,10 @@ private struct PnLCelebrationOverlay: View {
     }
 
     private func profitAnimation() {
+        // Session Ascension Heat — kârlı kapanış da bir kazanç (cross-surface heat:
+        // trade zaferi bir sonraki LFA zincir kutlamasını yükseltir).
+        SessionHeatTracker.shared.registerWin()
+
         let flashPeak: Double = intensity.flashPeak
 
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
