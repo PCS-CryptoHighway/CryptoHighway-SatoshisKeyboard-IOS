@@ -42,6 +42,11 @@ struct FocusChamberEnvironment: View {
     /// (isOmegatsuActive), "hazır bekleme"den ayrı. true iken dünya dilate olur:
     /// tünel vignette + halkalar merkeze çekilir + accent doygunlaşır.
     var bossActive: Bool = false
+    /// TAP-DRIVEN pass-through sinyali — LFAPlayView her tap/swipe'ta artırır. Her
+    /// artışta CryptoHighway logosu DIŞA açılıp içinden geçer (video animasyonu):
+    /// "tıkladıkça içinden geçiş". Sayı/tap-zone'a temassız — chamberFlash "dünya
+    /// cevabı" emsali (per-tap DÜNYA animasyonu sanctioned). Mekaniğe sıfır temas.
+    var tapPulse: Int = 0
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -54,6 +59,7 @@ struct FocusChamberEnvironment: View {
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
     @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
+    @State private var warp: CGFloat = 0        // TAP-DRIVEN pass-through ilerleyişi (her tap +1)
 
     private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
@@ -89,6 +95,13 @@ struct FocusChamberEnvironment: View {
             withAnimation(.easeInOut(duration: active ? 0.45 : 0.7)) {
                 bossDilate = active ? 1 : 0
             }
+        }
+        .onChange(of: tapPulse) { _, _ in
+            // TAP-DRIVEN pass-through — her tap warp'ı +1 sürer (easeOut). chwEmblem
+            // fract(warp)'tan logo DIŞA-açılma+solma türetir → bir tap = bir geçiş.
+            // Hızlı tap → warp hızlı tırmanır → sürekli geçiş. Rest'te tam sayı →
+            // görünmez (yalnız temel logo). repeatForever YOK.
+            withAnimation(.easeOut(duration: 0.55)) { warp += 1 }
         }
         .onDisappear { stopAmbient() }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
@@ -346,34 +359,32 @@ struct FocusChamberEnvironment: View {
     /// çerçeveler; coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL — tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let t = CGFloat(tunnel)                        // 0→1 SÜREKLİ (linear, wrap)
-        let spin = Double(t) * 360                     // SÜREKLİ tam dönüş (video)
+        let baseSpin = Double(tunnel) * 360            // temel logo: yavaş sürekli dönüş
         let base = w * 0.92 * (0.97 + 0.05 * breath + 0.06 * intensity)
         let op = 0.14 + 0.22 * energy + 0.06 * breath
         let lw = normalize(2.0 + 1.3 * energy)
+        // TAP-DRIVEN geçiş ilerleyişi — warp her tap'ta +1 (easeOut). fract(warp)
+        // bir geçişin fazı: 0→1 = logo base'ten DIŞA açılıp içinden geçer.
+        let f = warp - warp.rounded(.down)
+        let driveScale = 0.9 + 2.4 * f                 // 0.9 → 3.3 (ekranı aşar, sana doğru açılır)
+        let driveFade = sin(Double(f) * .pi)           // uçlarda 0 → tam sayıda görünmez (rest = yalnız temel)
         ZStack {
             // KALICI temel — CryptoHighway LOGOSU (öz duruş BİREBİR: Logo.svg
-            // iç katı çember + orta/dış yörünge arkları), sürekli döner.
+            // iç katı çember + orta/dış yörünge arkları), yavaş döner; sayıyı çerçeveler.
             CryptoHighwayLogoShape()
                 .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
                 .frame(width: base, height: base)
-                .rotationEffect(.degrees(spin))
+                .rotationEffect(.degrees(baseSpin))
 
-            // DRIVE-THROUGH — video'nun "logo DIŞA AÇILIP içinden geçiş"i: logo
-            // base boyuttan DIŞA doğru büyür (0.9→3.0× = ekranı aşar, sana doğru
-            // açılır) + solar. İKİ kademeli (staggered 0/0.5) → her an bir logo
-            // açılıyor (sürekli akış). Uçlarda görünmez → seamless. Enerji ile parlar.
-            ForEach(0..<2, id: \.self) { i in
-                let tt = CGFloat((Double(t) + Double(i) * 0.5).truncatingRemainder(dividingBy: 1.0))
-                let ds = 0.9 + 2.1 * tt
-                let df = sin(Double(tt) * .pi)
-                CryptoHighwayLogoShape()
-                    .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                    .frame(width: base, height: base)
-                    .rotationEffect(.degrees(Double(tt) * 360))
-                    .scaleEffect(ds)
-                    .opacity(df * (0.30 + 0.38 * Double(energy)))
-            }
+            // TIKLADIKÇA İÇİNDEN GEÇİŞ — video animasyonu: her tap'ta logo DIŞA
+            // açılıp (0.9→3.3×) solarak sana doğru geçer. Hızlı tap → sürekli geçiş
+            // akışı; rest'te görünmez. Geçerken hafif döner (baseSpin + f×90).
+            CryptoHighwayLogoShape()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(baseSpin + Double(f) * 90))
+                .scaleEffect(driveScale)
+                .opacity(driveFade * (0.42 + 0.42 * Double(energy)))
         }
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
@@ -395,7 +406,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0; warp = 0 }
     }
 }
 

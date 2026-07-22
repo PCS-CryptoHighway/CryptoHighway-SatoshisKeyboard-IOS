@@ -21,6 +21,10 @@ struct LFAPlayView: View {
 
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
+    /// TAP-DRIVEN pass-through sayacı — her tap/swipe'ta artar; FocusChamberEnvironment
+    /// gözleyip CryptoHighway logosunu dışa açıp içinden geçirir (video animasyonu).
+    /// Sayaç (animasyon değil); animasyon dünyada (chamber) yaşar. Tap-zone'a temassız.
+    @State private var tapPulse: Int = 0
     @State private var showTutorial = false
     @State private var showHarvestSheet = false
     // omegatsu result + item drop artık global — LFAOmegatsuResultHost MainTabView'da
@@ -218,7 +222,11 @@ struct LFAPlayView: View {
                 // Boss-Phase Time Dilation — GERÇEK 3.7s do-or-die penceresi
                 // (isOmegatsuActive), "hazır bekleme"den (canOmegatsu) ayrı:
                 // true iken dünya dilate olur (tünel vignette + halka çekimi + doygunluk).
-                bossActive: lfaStore.isOmegatsuActive
+                bossActive: lfaStore.isOmegatsuActive,
+                // TAP-DRIVEN pass-through — her tap/swipe'ta CryptoHighway logosu
+                // dışa açılıp içinden geçer (video animasyonu). Sinyal triggerPump'ta
+                // artar (chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
+                tapPulse: tapPulse
             )
             .ignoresSafeArea()
 
@@ -1074,6 +1082,10 @@ struct LFAPlayView: View {
         // tepki vermiyor" sorunu temizleniyor.
         // Sayı pump'ı ORİJİNAL sadeliğinde (kullanıcı: "rakamlara yoğunlaşma" —
         // odak tap LAZERLERİNDE). Modest bounce; şok halkası/agresif flare kaldırıldı.
+        // TAP-DRIVEN pass-through sinyali — chamber logosu her tap'ta dışa açılıp
+        // içinden geçsin (video animasyonu). Sayaç; animasyon FocusChamber'da.
+        tapPulse &+= 1
+
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {
