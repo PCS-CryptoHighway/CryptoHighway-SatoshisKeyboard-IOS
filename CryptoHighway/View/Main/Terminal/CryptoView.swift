@@ -42,6 +42,16 @@ struct CryptoView: View {
 
     private var symbol: String { selectedCoin + "USDT" }
 
+    /// The Heater — Pro dünyası açık kitabınla SURGE eder. COARSE bucket (per-tick
+    /// re-render YOK): pozisyon yok → dormant (.idle); pozisyon var kâr yok →
+    /// engaged (.active); kâra geçti → surging (.ultimate). Yeşile dönüşte
+    /// (active→ultimate = phase UP) FocusChamberEnvironment'ın flash'ı otomatik
+    /// patlar (light-burst). Sayıyı okumadan RUN'ı hissedersin.
+    private var heaterPhase: ChamberPhase {
+        guard !positionsVM.openPositions.isEmpty else { return .idle }
+        return realTimeVM.unrealizedPnl > 0 ? .ultimate : .active
+    }
+
     /// 2026-05-03 — Chart tint, Pro tab tint mapping'iyle birebir aynı:
     /// MainTabView.swift:124-128 ile senkron tutulmalı.
     private var chartTintHex: String {
@@ -56,7 +66,12 @@ struct CryptoView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+            // The Heater — Pro zemini artık YAŞAYAN bir trading dünyası: açık
+            // kitabın kâra geçtikçe motif/glow surge eder, drawdown'da soğur;
+            // kâra dönüşte flash patlar. Kanıtlı FocusChamberEnvironment motoru
+            // (coarse phase, per-tick re-render yok). Worn yoksa nötr colorTabBar.
+            FocusChamberEnvironment(phase: heaterPhase)
+                .ignoresSafeArea()
 
         VStack(spacing: 0) {
 
