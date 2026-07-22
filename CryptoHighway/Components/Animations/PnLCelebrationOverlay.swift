@@ -128,20 +128,24 @@ private struct PnLCelebrationOverlay: View {
     @State private var textOpacity: Double = 0
     @State private var textOffsetY: CGFloat = 0
     @State private var shakeOffset: CGFloat = 0
+    // Doctrine Signature Strike — .massive kâr FİNISHER'ı: doktrin renginde
+    // çapraz süpürme (zafer darbesi), tek atış. -1→1 süpürür, sonra kapalı.
+    @State private var finisherSweep: CGFloat = -1.0
 
     private var isProfit: Bool { payload.pnlUsd >= 0 }
     private var isLiquidation: Bool { payload.closeReason == "LIQUIDATION" }
     private var isTPSL: Bool { payload.closeReason == "TPSL" }
 
+    private var wornSet: IdentitySet? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
     private var accentColor: Color {
         if isLiquidation { return Color.brandRed }
         // Celebration Hierarchy — KAZANÇ artık senin doktrininin renginde:
         // metin + glow + full-screen flash (satır 174) kuşandığın hatta bürünür,
         // böylece zafer KİMLİĞİNLE mühürlenir (kayıp evrensel kırmızı kalır).
         // Kayıp cinematic (liquidation), kazanç da eşit ağırlıkta parlar.
-        if isProfit {
-            return IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandCyan
-        }
+        if isProfit { return wornSet?.accent ?? Color.brandCyan }
         return Color.brandRed
     }
 
@@ -188,6 +192,19 @@ private struct PnLCelebrationOverlay: View {
             } else {
                 lossContent
             }
+
+            // .massive kâr FİNISHER'ı — doktrin renginde çapraz süpürme (zafer
+            // darbesi). Tek atış, plusLighter, hit-test kapalı — repeatForever YOK.
+            if finisherSweep > -0.95 {
+                LinearGradient(
+                    colors: [.clear, accentColor.opacity(0.5), .clear],
+                    startPoint: UnitPoint(x: finisherSweep - 0.4, y: 1),
+                    endPoint: UnitPoint(x: finisherSweep + 0.4, y: 0)
+                )
+                .ignoresSafeArea()
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            }
         }
         .offset(x: shakeOffset)
         .onAppear { startAnimation() }
@@ -217,6 +234,17 @@ private struct PnLCelebrationOverlay: View {
             Text(percentText)
                 .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                 .foregroundStyle(accentColor.opacity(0.75))
+
+            // .massive kâr FİNISHER'ı — kazanılan unvan damgası (STORMBORN vb.);
+            // büyük zafer kimliğinle mühürlenir. Yalnız kuşanılıyken + .massive'de.
+            if intensity == .massive, let wornSet {
+                Text(wornSet.title)
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(accentColor)
+                    .tracking(4)
+                    .shadow(color: accentColor.opacity(0.6), radius: normalize(8))
+                    .padding(.top, normalizeHeight(6))
+            }
         }
         .scaleEffect(textScale)
         .opacity(textOpacity)
@@ -252,6 +280,16 @@ private struct PnLCelebrationOverlay: View {
 
     private func profitAnimation() {
         let flashPeak: Double = intensity.flashPeak
+
+        // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
+        if intensity == .massive, wornSet != nil {
+            finisherSweep = -1.0
+            withAnimation(.easeOut(duration: 0.7)) { finisherSweep = 1.0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { finisherSweep = -1.0 }
+            }
+        }
 
         withAnimation(.easeOut(duration: 0.08)) {
             flashOpacity = flashPeak

@@ -34,6 +34,9 @@ struct LFAOmegatsuResultHost: View {
     // Paragon/Normal/Basic için flash YOK — celebration scaled to rarity.
     @State private var tierFlashColor: Color = .clear
     @State private var tierFlashOpacity: Double = 0
+    // MUGETSU signature stroke — score≥100 zirvesinde doktrin renginde tam-ekran
+    // çapraz süpürme (imza darbesi). Tek atış -1→1, sonra snap.
+    @State private var mugetsuSweep: CGFloat = -1.0
 
     // Plan §29.2 — first-ever streak celebration: extra pulse rendered
     // inside the result modal the very first time the player reaches
@@ -146,6 +149,19 @@ struct LFAOmegatsuResultHost: View {
                     .ignoresSafeArea()
                     .allowsHitTesting(false)
                     .blendMode(.screen)
+            }
+
+            // MUGETSU signature stroke — zirvenin doktrin renginde tam-ekran çapraz
+            // süpürmesi (imza darbesi). Tek atış, plusLighter, hit-test kapalı.
+            if mugetsuSweep > -0.95 {
+                LinearGradient(
+                    colors: [.clear, chainTitleAccent.opacity(0.55), .clear],
+                    startPoint: UnitPoint(x: mugetsuSweep - 0.4, y: 1),
+                    endPoint: UnitPoint(x: mugetsuSweep + 0.4, y: 0)
+                )
+                .ignoresSafeArea()
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
             }
 
             if showOmegatsuResult, let result = lfaStore.omegatsuResult {
@@ -980,6 +996,14 @@ struct LFAOmegatsuResultHost: View {
                 // Şanslı common drop'la gelmese bile beceri taçlanır. Settle
                 // anında (title stamp) doktrin renginde tek-atış flash.
                 triggerTierFlash(color: worn.accent, peak: 0.16)
+                // Doctrine Signature Strike (peak) — doktrin renginde tam-ekran
+                // çapraz imza darbesi. Tek atış, bittiğinde snap.
+                mugetsuSweep = -1.0
+                withAnimation(.easeOut(duration: 0.8)) { mugetsuSweep = 1.0 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.85) {
+                    var t = Transaction(); t.disablesAnimations = true
+                    withTransaction(t) { mugetsuSweep = -1.0 }
+                }
             } else {
                 SFXManager.shared.play(.combo, haptic: .successPop)
             }
