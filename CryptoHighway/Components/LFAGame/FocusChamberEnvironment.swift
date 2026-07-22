@@ -38,6 +38,10 @@ struct FocusChamberEnvironment: View {
     var worn: IdentitySet? = nil
     /// Combo fazı — dünyanın yükselişini sürer.
     var phase: ChamberPhase = .idle
+    /// Boss-Phase Time Dilation — GERÇEK omegatsu do-or-die penceresi
+    /// (isOmegatsuActive), "hazır bekleme"den ayrı. true iken dünya dilate olur:
+    /// tünel vignette + halkalar merkeze çekilir + accent doygunlaşır.
+    var bossActive: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -48,6 +52,7 @@ struct FocusChamberEnvironment: View {
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
+    @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
 
     private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
@@ -77,6 +82,13 @@ struct FocusChamberEnvironment: View {
                 withAnimation(.easeOut(duration: 0.9)) { flash = 0 }
             }
         }
+        .onChange(of: bossActive) { _, active in
+            // Do-or-die penceresi girer/çıkar — dünya dilate olur/gevşer. COARSE
+            // (state-driven), per-tap DEĞİL. repeatForever yok; onDisappear snap.
+            withAnimation(.easeInOut(duration: active ? 0.45 : 0.7)) {
+                bossDilate = active ? 1 : 0
+            }
+        }
         .onDisappear { stopAmbient() }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
             igniteInvestiture()
@@ -97,9 +109,9 @@ struct FocusChamberEnvironment: View {
 
     @ViewBuilder
     private func world(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
-        // İdle'da bile canlı, peak'te dolu; GİRİŞ TÖRENİ anında dünya SURGE eder
-        // (motif/glow ignite) sonra ambient seviyeye oturur.
-        let energy = min(1.0, 0.35 + 0.65 * intensity + 0.5 * investiture)
+        // İdle'da bile canlı, peak'te dolu; GİRİŞ TÖRENİ anında SURGE eder;
+        // BOSS penceresinde accent doygunluğu tavana çıkar (do-or-die).
+        let energy = min(1.0, 0.35 + 0.65 * intensity + 0.5 * investiture + 0.28 * bossDilate)
 
         ZStack {
             // 1) Taban renk-derecelendirmesi — coşkuyla ısınır.
@@ -130,16 +142,18 @@ struct FocusChamberEnvironment: View {
             particles(cfg, w: w, h: h, energy: energy)
 
             // 5) Yakınsama halkaları — ultimate+ (coşku >0.5): dünya merkeze çekilir.
+            //    BOSS'ta halkalar sertçe içe çekilir (aciliyet).
             if intensity > 0.45 {
-                convergence(cfg, w: w, h: h)
+                convergence(cfg, w: w, h: h, boss: bossDilate)
             }
 
-            // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler).
+            // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
+            //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity)],
+                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity + 0.30 * bossDilate)],
                 center: .center,
-                startRadius: min(w, h) * (0.22 + 0.06 * intensity),
-                endRadius: max(w, h) * 0.78
+                startRadius: min(w, h) * (0.22 + 0.06 * intensity - 0.11 * bossDilate),
+                endRadius: max(w, h) * (0.78 - 0.13 * bossDilate)
             )
 
             // 7) Faz-YUKARI ödül parlaması — tek atış (dopamin vuruşu): merkezden
@@ -281,15 +295,19 @@ struct FocusChamberEnvironment: View {
     // MARK: - Yakınsama halkaları (peak — dünya merkeze çekilir)
 
     @ViewBuilder
-    private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
+    private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, boss: CGFloat = 0) -> some View {
         let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu
         ForEach(0..<3, id: \.self) { i in
             let p = CGFloat(i) / 3.0
+            // BOSS'ta: daha opak + kalın + sertçe içe çekilmiş (aciliyet çemberi).
             Circle()
-                .stroke(cfg.accent.opacity((0.10 + 0.14 * t) * (1 - p)), lineWidth: normalize(1.5))
+                .stroke(
+                    cfg.accent.opacity((0.10 + 0.14 * t + 0.30 * boss) * (1 - p)),
+                    lineWidth: normalize(1.5 + 1.5 * boss)
+                )
                 .frame(
-                    width: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath),
-                    height: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath)
+                    width: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath - 0.22 * boss),
+                    height: min(w, h) * (1.05 - 0.28 * p - 0.10 * breath - 0.22 * boss)
                 )
                 .position(x: w * 0.5, y: h * 0.42)
         }
@@ -308,7 +326,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0 }
     }
 }
 

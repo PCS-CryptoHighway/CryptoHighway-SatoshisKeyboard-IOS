@@ -214,7 +214,11 @@ struct LFAPlayView: View {
             // Kuşanılmamışsa nötr colorTabBar (mevcut görünüm).
             FocusChamberEnvironment(
                 worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
-                phase: lfaPhase
+                phase: lfaPhase,
+                // Boss-Phase Time Dilation — GERÇEK 3.7s do-or-die penceresi
+                // (isOmegatsuActive), "hazır bekleme"den (canOmegatsu) ayrı:
+                // true iken dünya dilate olur (tünel vignette + halka çekimi + doygunluk).
+                bossActive: lfaStore.isOmegatsuActive
             )
             .ignoresSafeArea()
 
