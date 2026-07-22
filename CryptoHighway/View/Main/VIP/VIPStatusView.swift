@@ -15,10 +15,11 @@ struct VIPStatusView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var vm = VIPViewModel.shared
-    // Girişte crown presence — tek-atış tier-accent bloom + frame scale-in
-    // (DI legendary-item reveal damarı). repeatForever YOK.
-    @State private var heroBloom: CGFloat = 0
+    // Girişte crown presence — tek-atış frame scale-in (DI legendary-item reveal
+    // damarı). repeatForever YOK. igniteFlash = perkler off→on olunca tahtın
+    // ISINMASI (resubscribe anı) — tek-atış, ses YOK, coronation'la gate'li.
     @State private var frameIn: CGFloat = 0.78
+    @State private var igniteFlash: CGFloat = 0
 
     var body: some View {
         ZStack {
@@ -68,54 +69,107 @@ struct VIPStatusView: View {
             .padding(.top, normalizeHeight(8))
             .padding(.bottom, normalizeHeight(48))
         }
+        .onChange(of: s.activePerksEnabled) { old, on in
+            // Perkler off→on: taht ISINIR — tek-atış bloom (sessiz). Global taç
+            // töreni (PurchaseAscension) oynuyorsa BASTIRILIR: coronation zaten
+            // kutlar, ikinci şölen değil; taht sessizce yanık kalır (data-türevli).
+            guard (old ?? false) == false, (on ?? false) == true else { return }
+            guard !CelebrationExclusion.purchaseAscensionActive else { return }
+            igniteFlash = 1
+            withAnimation(.easeOut(duration: 1.1)) { igniteFlash = 0 }
+        }
     }
 
     private func hero(_ s: VipStatusData, accent: Color) -> some View {
-        ZStack {
-            StarfieldBackdrop(starCount: 48, height: normalizeHeight(196), accent: accent)
+        // Taht = ANIT: rank taşa oyulur (kalıcı), taht perkler AKTİFken YANAR,
+        // sönükken SOĞUK-ama-senin. Statü okuması; güç iddiası değil (compliance).
+        let lit = s.activePerksEnabled ?? false
+        return ZStack {
+            StarfieldBackdrop(starCount: 48, height: normalizeHeight(210), accent: accent)
 
-            // Crown presence bloom — girişte frame ardında bir kez açılıp söner.
+            // Taht hâlesi — aktifken sıcak radial yanar, sönükken cılız ember;
+            // igniteFlash = resubscribe anında tek-atış ısınma. repeatForever YOK.
             Circle()
                 .fill(
                     RadialGradient(
-                        colors: [accent.opacity(0.45 * Double(1 - heroBloom)), accent.opacity(0.08 * Double(1 - heroBloom)), .clear],
-                        center: .center, startRadius: 0, endRadius: normalize(100)
+                        colors: [
+                            accent.opacity((lit ? 0.30 : 0.05) + 0.45 * Double(igniteFlash)),
+                            accent.opacity((lit ? 0.08 : 0.02) + 0.12 * Double(igniteFlash)),
+                            .clear,
+                        ],
+                        center: .center, startRadius: 0, endRadius: normalize(112)
                     )
                 )
-                .frame(width: normalize(200), height: normalize(200))
-                .scaleEffect(0.45 + heroBloom)
-                .offset(y: -normalizeHeight(18))
+                .frame(width: normalize(224), height: normalize(224))
+                .scaleEffect(0.86 + 0.14 * frameIn + 0.16 * igniteFlash)
+                .offset(y: -normalizeHeight(14))
                 .allowsHitTesting(false)
 
-            VStack(spacing: normalizeHeight(8)) {
-                TierFrameView(tier: frameTier(s.frameMotif), size: .hero) {
-                    KFImage(URL(string: authVM.user?.avatarUrl ?? ""))
-                        .placeholder { Circle().fill(Color.colorSurfaceDark) }
-                        .cacheMemoryOnly()
-                        .resizable()
-                        .scaledToFill()
+            VStack(spacing: normalizeHeight(6)) {
+                // Taç — anıt işareti; aktifken tier-accent parıltı, sönükken ember hattı.
+                Image(systemName: "crown.fill")
+                    .font(.system(size: normalize(20), weight: .black))
+                    .foregroundStyle(lit ? accent : accent.opacity(0.32))
+                    .shadow(color: accent.opacity(lit ? 0.7 : 0), radius: normalize(10))
+                    .scaleEffect(0.7 + 0.3 * frameIn)
+
+                // Avatar frame TAŞ KAİDENİN (plinth) üstünde oturur — "tahta çıkmış".
+                ZStack(alignment: .bottom) {
+                    ThronePlinth()
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.deepNavy.opacity(0.92), accent.opacity(0.16)],
+                                startPoint: .bottom, endPoint: .top
+                            )
+                        )
+                        .overlay(
+                            ThronePlinth().stroke(accent.opacity(lit ? 0.5 : 0.22), lineWidth: 1)
+                        )
+                        .frame(width: normalize(150), height: normalize(48))
+                        .offset(y: normalize(22))
+
+                    TierFrameView(tier: frameTier(s.frameMotif), size: .hero) {
+                        KFImage(URL(string: authVM.user?.avatarUrl ?? ""))
+                            .placeholder { Circle().fill(Color.colorSurfaceDark) }
+                            .cacheMemoryOnly()
+                            .resizable()
+                            .scaledToFill()
+                    }
+                    .scaleEffect(frameIn)
                 }
-                .scaleEffect(frameIn)
+                .padding(.top, normalize(2))
 
                 Text("VIP MEMBERSHIP")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
-                Text(s.tierName ?? "Standard")
-                    .font(.dmSans(normalize(20), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                    .padding(.top, normalize(10))
+
+                // Kazınmış rank — taşa oyulmuş çift-metin (inset derinlik).
+                engravedText(s.tierName ?? "Standard", size: 20)
             }
         }
         .onAppear {
             withAnimation(.spring(response: 0.55, dampingFraction: 0.6)) { frameIn = 1 }
-            withAnimation(.easeOut(duration: 0.95)) { heroBloom = 1 }
         }
+    }
+
+    /// Taşa oyulmuş metin — alt-ofset koyu gölge + üst ana katman (inset hissi).
+    private func engravedText(_ text: String, size: CGFloat) -> some View {
+        ZStack {
+            Text(text)
+                .foregroundStyle(Color.black.opacity(0.55))
+                .offset(y: 1)
+            Text(text)
+                .foregroundStyle(.colorTextDark)
+        }
+        .font(.dmSans(normalize(size), weight: .bold))
     }
 
     private func lifetimeCard(_ s: VipStatusData, accent: Color) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("LIFETIME POINTS")
+                Text("CARVED · LIFETIME")
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -220,7 +274,12 @@ struct VIPStatusView: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(14))
                 .fill(Color.deepNavy.opacity(0.44))
-                .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.25), lineWidth: 1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(active ? 0.55 : 0.25), lineWidth: active ? 1.4 : 1)
+                )
+                // Perkler aktifken kenar tier-accent ile YANAR (statik glow).
+                .shadow(color: accent.opacity(active ? 0.3 : 0), radius: normalize(10))
         )
         .padding(.horizontal, normalizeWidth(16))
     }
@@ -261,5 +320,37 @@ struct VIPStatusView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
         }
+    }
+}
+
+/// Taht kaidesi — üst kenar dar, alt kenar geniş, köşeleri yumuşatılmış taş
+/// trapez. Avatar frame'in altına oturur → "tahta çıkmış" anıt hissi.
+private struct ThronePlinth: Shape {
+    func path(in rect: CGRect) -> Path {
+        var p = Path()
+        let inset = rect.width * 0.16
+        let r = min(rect.width, rect.height) * 0.16
+        p.move(to: CGPoint(x: rect.minX + inset, y: rect.minY + r))
+        p.addQuadCurve(
+            to: CGPoint(x: rect.minX + inset + r, y: rect.minY),
+            control: CGPoint(x: rect.minX + inset, y: rect.minY)
+        )
+        p.addLine(to: CGPoint(x: rect.maxX - inset - r, y: rect.minY))
+        p.addQuadCurve(
+            to: CGPoint(x: rect.maxX - inset, y: rect.minY + r),
+            control: CGPoint(x: rect.maxX - inset, y: rect.minY)
+        )
+        p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY - r))
+        p.addQuadCurve(
+            to: CGPoint(x: rect.maxX - r, y: rect.maxY),
+            control: CGPoint(x: rect.maxX, y: rect.maxY)
+        )
+        p.addLine(to: CGPoint(x: rect.minX + r, y: rect.maxY))
+        p.addQuadCurve(
+            to: CGPoint(x: rect.minX, y: rect.maxY - r),
+            control: CGPoint(x: rect.minX, y: rect.maxY)
+        )
+        p.closeSubpath()
+        return p
     }
 }
