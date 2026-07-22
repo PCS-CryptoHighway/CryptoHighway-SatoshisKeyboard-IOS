@@ -346,21 +346,31 @@ struct FocusChamberEnvironment: View {
     /// çerçeveler; coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL — tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let drive: CGFloat = 1.0 + 0.055 * CGFloat(sin(Double(tunnel) * .pi * 2))
-        let base = w * 0.86 * drive * (0.97 + 0.05 * breath + 0.06 * intensity)
+        let t = CGFloat(tunnel)                        // 0→1 SÜREKLİ (linear, wrap)
+        let spin = Double(t) * 360                     // SÜREKLİ tam dönüş (intro arkları döner)
+        let base = w * 0.80 * (0.97 + 0.05 * breath + 0.06 * intensity)
         let op = 0.12 + 0.22 * energy + 0.06 * breath
         let lw = normalize(2.2 + 1.4 * energy)
-        let spin = 12 * drift          // yörünge dönüşü (intro arkları döner)
         ZStack {
-            // İç KATI tam çember — intro'nun belirgin dolu halkası; sayıyı çerçeveler.
+            // 1) KALICI temel amblem — sayıyı çerçeveler, sürekli döner.
             Circle()
                 .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
                 .frame(width: base * 0.76, height: base * 0.76)
-
-            // Dış yörünge — ÜST-SAĞ çift kırık ark (intro kabuğu).
             orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: -28 + spin)
-            // Dış yörünge — ALT-SOL çift kırık ark (180° karşıt).
             orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: 152 + spin)
+
+            // 2) DRIVE-THROUGH hayaleti — intro'nun "karadelikten geçiş"i: amblem
+            //    merkezden dışa BÜYÜR + solar, sonsuz döngü (sana doğru sürülür).
+            //    t=0/1'de görünmez → scale snap'i gizli (seamless). TEK halka —
+            //    "too busy" 5-halka tünel DEĞİL.
+            let driveScale = 0.5 + 1.6 * t
+            let driveFade = sin(Double(t) * .pi)       // 0→1→0 (ortada en parlak)
+            ZStack {
+                orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: -28 + spin * 1.25)
+                orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: 152 + spin * 1.25)
+            }
+            .scaleEffect(driveScale)
+            .opacity(driveFade * (0.12 + 0.30 * Double(energy)))
         }
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
