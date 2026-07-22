@@ -773,6 +773,16 @@ struct LFAPlayView: View {
             .frame(maxWidth: .infinity)
             .animation(.easeInOut(duration: 0.3), value: tier)
 
+            // Earned Nameplate — combo 0 DURAN PLAKA: dönen usta taptan önce kendi
+            // kazanılmış unvanını dōjō'sunda oyulmuş görür ("adım burada"). Self-hides
+            // kuşanmamışsa. Statik, hit-test kapalı — tap zone'a temassız.
+            if comboValue == 0 {
+                IdentityTitleNameplate(size: 12)
+                    .opacity(min(1.0, idleSubtitleBreath + 0.15))
+                    .padding(.bottom, normalizeHeight(3))
+                    .transition(.opacity)
+            }
+
             // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern
             Text(tier.label)
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
