@@ -55,6 +55,21 @@ struct PositionsCard: View {
         isLoss ? .colorError : .colorPrimary1
     }
 
+    // Living Position Card — açık pozisyon canlı bir savaşçı: PnL%'e göre kenar
+    // aurası parlar. Kâr = kuşandığın doktrinin rengi (kimliğinle komuta ediyorsun),
+    // zarar = kırmızı (likidasyona yaklaştıkça güçlenir). +240% pozisyon bir KUPA
+    // gibi ışır, tablo hücresi değil. Continuous (heat-derived) — list'te güvenli,
+    // repeatForever YOK.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var pnlHeat: CGFloat {
+        let pct = abs(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))
+        return min(1.0, CGFloat(pct) / 300.0)   // 0→1, ~+300%'te dolu
+    }
+    private var edgeAccent: Color {
+        if isLoss { return .colorError }
+        return IdentitySet(rawValue: wornRaw)?.accent ?? .colorPrimary1
+    }
+
 
     var body: some View {
         VStack(spacing: 0) {
@@ -225,6 +240,18 @@ struct PositionsCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "020E14"))
+                // Living edge — PnL%'e göre kenar rimi (kâr doktrin rengi / zarar
+                // kırmızı); +240% pozisyon KUPA gibi ışır, likidasyona yakın zarar
+                // güçlü kırmızı. Continuous, repeatForever YOK.
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .strokeBorder(
+                            edgeAccent.opacity(0.14 + 0.52 * Double(pnlHeat)),
+                            lineWidth: normalize(0.8 + 1.6 * pnlHeat)
+                        )
+                )
+                .shadow(color: edgeAccent.opacity(0.45 * Double(pnlHeat)), radius: normalize(4 + 12 * pnlHeat))
+                .animation(.easeInOut(duration: 0.5), value: pnlHeat)
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))
