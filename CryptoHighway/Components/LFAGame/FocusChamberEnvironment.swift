@@ -347,48 +347,32 @@ struct FocusChamberEnvironment: View {
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
         let t = CGFloat(tunnel)                        // 0→1 SÜREKLİ (linear, wrap)
-        let spin = Double(t) * 360                     // SÜREKLİ tam dönüş (intro arkları döner)
-        let base = w * 0.80 * (0.97 + 0.05 * breath + 0.06 * intensity)
-        let op = 0.12 + 0.22 * energy + 0.06 * breath
-        let lw = normalize(2.2 + 1.4 * energy)
+        let spin = Double(t) * 360                     // SÜREKLİ tam dönüş (video)
+        let base = w * 0.92 * (0.97 + 0.05 * breath + 0.06 * intensity)
+        let op = 0.14 + 0.22 * energy + 0.06 * breath
+        let lw = normalize(2.0 + 1.3 * energy)
         ZStack {
-            // 1) KALICI temel amblem — sayıyı çerçeveler, sürekli döner.
-            Circle()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                .frame(width: base * 0.76, height: base * 0.76)
-            orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: -28 + spin)
-            orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: 152 + spin)
+            // KALICI temel — CryptoHighway LOGOSU (öz duruş BİREBİR: Logo.svg
+            // iç katı çember + orta/dış yörünge arkları), sürekli döner.
+            CryptoHighwayLogoShape()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(spin))
 
-            // 2) DRIVE-THROUGH hayaleti — intro'nun "karadelikten geçiş"i: amblem
-            //    merkezden dışa BÜYÜR + solar, sonsuz döngü (sana doğru sürülür).
-            //    t=0/1'de görünmez → scale snap'i gizli (seamless). TEK halka —
-            //    "too busy" 5-halka tünel DEĞİL.
+            // DRIVE-THROUGH — video'nun karadelikten geçişi: logo merkezden dışa
+            // BÜYÜR (0.5→2.1×) + solar, sonsuz döngü (sana doğru sürülür).
+            // t=0/1'de görünmez → scale snap'i gizli (seamless). Tek logo.
             let driveScale = 0.5 + 1.6 * t
             let driveFade = sin(Double(t) * .pi)       // 0→1→0 (ortada en parlak)
-            ZStack {
-                orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: -28 + spin * 1.25)
-                orbitalCluster(cfg, base: base, op: op, lw: lw, rotation: 152 + spin * 1.25)
-            }
-            .scaleEffect(driveScale)
-            .opacity(driveFade * (0.12 + 0.30 * Double(energy)))
+            CryptoHighwayLogoShape()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(spin * 1.2))
+                .scaleEffect(driveScale)
+                .opacity(driveFade * (0.14 + 0.30 * Double(energy)))
         }
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
-    }
-
-    /// İntro'nun tek yörünge kümesi — iki eş-merkezli kırık ark (dış + biraz iç).
-    /// rotation ile üst-sağ / alt-sol konumlanır; ikisi 180° karşıt.
-    @ViewBuilder
-    private func orbitalCluster(_ cfg: WorldConfig, base: CGFloat, op: Double, lw: CGFloat, rotation: Double) -> some View {
-        ZStack {
-            Circle().trim(from: 0.0, to: 0.28)
-                .stroke(cfg.accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                .frame(width: base, height: base)
-            Circle().trim(from: 0.03, to: 0.25)
-                .stroke(cfg.accent.opacity(op * 0.62), style: StrokeStyle(lineWidth: lw * 0.85, lineCap: .round))
-                .frame(width: base * 0.88, height: base * 0.88)
-        }
-        .rotationEffect(.degrees(rotation))
     }
 
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
@@ -475,6 +459,57 @@ private struct Bolt: Shape {
         p.addLine(to: CGPoint(x: w * 0.62, y: h * 0.5))
         p.addLine(to: CGPoint(x: w * 0.40, y: h * 0.46))
         p.addLine(to: CGPoint(x: w * 0.70, y: h * 0.04))
+        return p
+    }
+}
+
+// MARK: - CryptoHighway logosu (Logo.svg birebir — öz duruş)
+
+/// Assets/Icons/Logo.svg'nin BİREBİR SwiftUI karşılığı (viewBox 0-32, merkez
+/// 16,16): iç katı tam çember (r≈7.88) + orta yörünge arkları (r≈11.4, 3 segment)
+/// + dış yörünge arkları (r≈14.7, 2 karşıt). Öz duruş = logomuz; animasyon
+/// (dönüş + drive-through) chwEmblem'de sürülür. 32-birim uzay rect'e ölçeklenir.
+private struct CryptoHighwayLogoShape: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 32.0
+        func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+        var p = Path()
+
+        // İç KATI tam çember (r≈7.88)
+        p.move(to: P(16.0107, 23.8652))
+        p.addCurve(to: P(23.876, 16),        control1: P(20.3546, 23.8652), control2: P(23.876, 20.3438))
+        p.addCurve(to: P(16.0107, 8.13477),  control1: P(23.876, 11.6562),  control2: P(20.3546, 8.13477))
+        p.addCurve(to: P(8.14551, 16),       control1: P(11.6669, 8.13477), control2: P(8.14551, 11.6562))
+        p.addCurve(to: P(16.0107, 23.8652),  control1: P(8.14551, 20.3438), control2: P(11.6669, 23.8652))
+        p.closeSubpath()
+
+        // Dış yörünge — alt-sol ark (r≈14.7)
+        p.move(to: P(1.32202, 15.4441))
+        p.addCurve(to: P(5.22964, 25.9916),  control1: P(1.17485, 19.3389), control2: P(2.58039, 23.1328))
+        p.addCurve(to: P(15.4497, 30.6895),  control1: P(7.87888, 28.8505), control2: P(11.555, 30.5402))
+
+        // Dış yörünge — üst-sağ ark (180° karşıt)
+        p.move(to: P(30.6999, 16.5559))
+        p.addCurve(to: P(26.7898, 6.00718),  control1: P(30.8468, 12.6603), control2: P(29.4403, 8.86591))
+        p.addCurve(to: P(16.5664, 1.31175),  control1: P(24.1394, 3.14844), control2: P(20.462, 1.45948))
+
+        // Orta yörünge — üst-sol ark (r≈11.4)
+        p.move(to: P(13.5397, 4.87125))
+        p.addCurve(to: P(7.03929, 8.97698),  control1: P(10.9626, 5.44521), control2: P(8.66486, 6.89649))
+        p.addCurve(to: P(4.62763, 16.2774),  control1: P(5.41372, 11.0575), control2: P(4.56126, 13.638))
+
+        // Orta yörünge — alt-sağ ark (karşıt)
+        p.move(to: P(18.5303, 27.0986))
+        p.addCurve(to: P(24.9904, 23.0014),  control1: P(21.0914, 26.518),  control2: P(23.3734, 25.0707))
+        p.addCurve(to: P(27.404, 15.7423),   control1: P(26.6073, 20.9321), control2: P(27.4599, 18.3679))
+
+        // Orta yörünge — üst uzun ark (kabuğu tamamlar)
+        p.move(to: P(18.9666, 4.99772))
+        p.addCurve(to: P(14.5301, 4.70327),  control1: P(17.5215, 4.60917), control2: P(16.0139, 4.50911))
+        p.addCurve(to: P(10.3187, 6.1293),   control1: P(13.0463, 4.89742), control2: P(11.6153, 5.382))
+        p.addCurve(to: P(6.97386, 9.05864),  control1: P(9.02223, 6.87661), control2: P(7.88562, 7.872))
+        p.addCurve(to: P(5.00488, 13.0452),  control1: P(6.0621, 10.2453),  control2: P(5.39303, 11.5999))
+
         return p
     }
 }
