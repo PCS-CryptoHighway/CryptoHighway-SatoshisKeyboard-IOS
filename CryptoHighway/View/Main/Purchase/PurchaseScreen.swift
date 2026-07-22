@@ -34,6 +34,18 @@ enum SubscriptionProductID: String, CaseIterable {
         case .ultimate: return 4
         }
     }
+
+    /// MONEY IN — TAÇ TÖRENİ + browse çerçevesi TEK kaynaktan okur: satın alma
+    /// coronation payload'ı (buy success) ile browse kart çerçeve süsü aynı
+    /// rank/renk/başlığı paylaşır → browse tarafı satın alınca DÜŞECEK TACI önizler.
+    var ascension: (accentHex: String, rank: Int, title: String, subtitle: String) {
+        switch self {
+        case .basic:    return ("2DD4A8", 0, "BASIC ASCENDED",    "The path opens.")
+        case .premium:  return ("00BFFF", 1, "PREMIUM ASCENDED",  "Commander's Legacy.")
+        case .pro:      return ("A78BFA", 2, "PRO ASCENDED",      "The edge is yours.")
+        case .ultimate: return ("FF0033", 3, "ULTIMATE ASCENDED", "The apex is yours.")
+        }
+    }
 }
 
 let starterPackProductID = "com.cryptohighway.pack.starter"
@@ -366,6 +378,12 @@ private struct SubscriptionsContent: View {
         productID.tierLevel <= activeTierLevel
     }
 
+    /// Kullanıcının BİR SONRAKİ basamağı mı — henüz aktif değil + tam bir üst tier.
+    /// Ascension Ladder: bu kart "YOUR NEXT ASCENSION" olarak vurgulanır.
+    private func isNextAscension(_ productID: SubscriptionProductID) -> Bool {
+        !isTierActive(productID) && productID.tierLevel == activeTierLevel + 1
+    }
+
     private func purchase(_ productID: SubscriptionProductID) {
         guard !isPurchasing else { return }
         isPurchasing = true
@@ -405,14 +423,9 @@ private struct SubscriptionsContent: View {
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — düz checkmark yerine TAÇ GİYME TÖRENİ (Ryu). Ses +
                 // haptik ascension overlay'inde (worn.sting davulu) — çift ses yok.
-                let asc: PurchaseAscensionPayload = {
-                    switch productID {
-                    case .basic:    return .init(title: "BASIC ASCENDED",    subtitle: "The path opens.",     accentHex: "2DD4A8", rank: 0)
-                    case .premium:  return .init(title: "PREMIUM ASCENDED",  subtitle: "Commander's Legacy.", accentHex: "00BFFF", rank: 1)
-                    case .pro:      return .init(title: "PRO ASCENDED",      subtitle: "The edge is yours.",  accentHex: "A78BFA", rank: 2)
-                    case .ultimate: return .init(title: "ULTIMATE ASCENDED", subtitle: "The apex is yours.",  accentHex: "FF0033", rank: 3)
-                    }
-                }()
+                // Coronation payload'ı = browse çerçevesiyle AYNI tablo (tek kaynak).
+                let a = productID.ascension
+                let asc = PurchaseAscensionPayload(title: a.title, subtitle: a.subtitle, accentHex: a.accentHex, rank: a.rank)
                 NotificationCenter.default.post(name: .purchaseAscension, object: asc)
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     purchasedTier = productID
@@ -455,6 +468,8 @@ private struct SubscriptionsContent: View {
                 ],
                 isActive: isTierActive(.basic),
                 isEarlyAdopter: isBasicEarlyAdopter,
+                rank: SubscriptionProductID.basic.ascension.rank,
+                isNextAscension: isNextAscension(.basic),
                 onSubscribe: { purchase(.basic) }
             )
             .purchaseSuccessOverlay(
@@ -485,6 +500,8 @@ private struct SubscriptionsContent: View {
                     "5x Boost Scroll + 3x Copy Scroll"
                 ],
                 isActive: isTierActive(.premium),
+                rank: SubscriptionProductID.premium.ascension.rank,
+                isNextAscension: isNextAscension(.premium),
                 ribbon: "MOST POPULAR",
                 grindSkipLine: "Skip the 316-day grind — buff Lv2 in 14 days",
                 onSubscribe: { purchase(.premium) }
@@ -518,6 +535,8 @@ private struct SubscriptionsContent: View {
                     "8x Boost Scroll + 5x Copy Scroll"
                 ],
                 isActive: isTierActive(.pro),
+                rank: SubscriptionProductID.pro.ascension.rank,
+                isNextAscension: isNextAscension(.pro),
                 ribbon: "BEST VALUE",
                 grindSkipLine: "Skip the 640-day grind — buff Lv3 in 14 days",
                 onSubscribe: { purchase(.pro) }
@@ -551,6 +570,8 @@ private struct SubscriptionsContent: View {
                     "15x Boost Scroll + 10x Copy Scroll"
                 ],
                 isActive: isTierActive(.ultimate),
+                rank: SubscriptionProductID.ultimate.ascension.rank,
+                isNextAscension: isNextAscension(.ultimate),
                 grindSkipLine: "Instant MAX LFA buff — no streak, no wait",
                 onSubscribe: { purchase(.ultimate) }
             )
@@ -667,6 +688,12 @@ private struct SubscriptionTierCard: View {
     let everyMonth: [String]
     var isActive: Bool = false
     var isEarlyAdopter: Bool = false
+    /// MONEY IN — Ascension Ladder: çerçeve süsü (taç + stroke + glow) rank'la
+    /// yükselir; browse tarafı satın alınca düşecek TACI önizler (coronation ile
+    /// aynı tablo). 0 Basic · 1 Premium · 2 Pro · 3 Ultimate.
+    var rank: Int = 0
+    /// Kullanıcının BİR SONRAKİ basamağı mı — "YOUR NEXT ASCENSION" vurgusu.
+    var isNextAscension: Bool = false
     /// MONEY IN — çıpa kurdelesi ("MOST POPULAR" / "BEST VALUE"); nil = yok.
     var ribbon: String? = nil
     /// Grind-atlama kancası — backend gerçeği (ücretsiz yol Lv2=316g, Lv3=640g seri).
@@ -689,6 +716,13 @@ private struct SubscriptionTierCard: View {
             // Tier header
             HStack {
                 HStack(spacing: 6) {
+                    // Rank insignia — çerçeve süsü rank'la yükselir (basamak taç:
+                    // rank 0 küçük+sönük → rank 3 iri+parlak); satın alınca DÜŞECEK
+                    // tacı önizler. Coronation supernova eşiğiyle (rank>=2) uyumlu.
+                    Image(systemName: "crown.fill")
+                        .font(.system(size: normalize(9 + 2 * CGFloat(rank)), weight: .black))
+                        .foregroundStyle(tierColor.opacity(0.5 + 0.166 * Double(rank)))
+                        .shadow(color: tierColor.opacity(0.16 * Double(rank)), radius: normalize(1.5 * CGFloat(rank)))
                     Text(tier)
                         .font(.inter(normalize(18), weight: .black))
                         .foregroundStyle(tierColor)
@@ -709,6 +743,15 @@ private struct SubscriptionTierCard: View {
                     .background(
                         Capsule().fill(tierColor.opacity(0.3))
                     )
+            }
+
+            // MONEY IN — kullanıcının bir sonraki basamağı: somut "sıradaki tacın"
+            // (upsell merdiveni). Yalnız isNextAscension kartında görünür.
+            if isNextAscension {
+                Text("▸ YOUR NEXT ASCENSION")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(tierColor)
+                    .tracking(1.6)
             }
 
             // Title & description
@@ -788,8 +831,9 @@ private struct SubscriptionTierCard: View {
                 .fill(.white.opacity(0.04))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(16))
-                        // Kurdeleli tier görsel çıpa olarak öne çıkar (0.5 vs 0.2).
-                        .stroke(tierColor.opacity(ribbon != nil ? 0.5 : 0.2), lineWidth: ribbon != nil ? 1.5 : 1)
+                        // Çerçeve süsü rank'la yükselir — üst basamak daha görkemli
+                        // (Ascension Ladder: yükselen taht hattı).
+                        .stroke(tierColor.opacity(0.22 + 0.09 * Double(rank)), lineWidth: 1 + 0.16 * CGFloat(rank))
                 )
         )
         // Çıpa kurdelesi — kartın üst kenarına oturur (MONEY IN klasiği).
@@ -811,6 +855,12 @@ private struct SubscriptionTierCard: View {
         .shadow(
             color: (ribbon != nil && accent != nil ? Color.brandCyan.glowShadow() : nil) ?? .clear,
             radius: (revealed && ribbon != nil && accent != nil) ? normalize(10) : 0
+        )
+        // Sıradaki basamak — tier-accent glow ile kartı ÖNE çıkar (upsell odağı).
+        // Tek-atış (revealed'a bağlı); repeatForever YOK.
+        .shadow(
+            color: isNextAscension ? tierColor.opacity(0.32) : .clear,
+            radius: (isNextAscension && revealed) ? normalize(12) : 0
         )
         .opacity(revealed ? 1 : 0)
         .scaleEffect(revealed ? 1 : 0.985)
