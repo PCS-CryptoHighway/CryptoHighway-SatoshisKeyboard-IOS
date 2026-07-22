@@ -245,6 +245,9 @@ private struct IdentityHailStrip: View {
                 } else if CelebrationExclusion.quietForAutoPresent {
                     Self.hailedThisSession = true
                     withAnimation(.easeOut(duration: 0.6).delay(0.15)) { appear = true }
+                    // SAHNE GİRİŞ TÖRENİ (homecoming) — Activity dünyası da hail ile
+                    // senkron IGNITE olur; FocusChamberEnvironment dinler.
+                    NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)
                 } else {
                     appear = true                       // modal üstte — sessizce göster, gleam'i harcama
                 }

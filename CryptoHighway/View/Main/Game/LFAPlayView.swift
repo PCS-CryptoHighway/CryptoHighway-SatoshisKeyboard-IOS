@@ -248,20 +248,30 @@ struct LFAPlayView: View {
                 // P8 — ritüel kuşanılan doktrinin RENGİNDE (bushido altın /
                 // tempest cyan / tetsu turuncu); eskiden TETSU sahibi de altın
                 // alıyordu. Statik, hit-test kapalı — gameplay/tap zone dışı.
-                let ritualAccent: Color =
-                    IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
-                        ?? Color(hex: "D9A441")
+                let wornSet = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+                let ritualAccent: Color = wornSet?.accent ?? Color(hex: "D9A441")
                 VStack(spacing: normalizeHeight(6)) {
                     Text("◇  THE DŌJŌ  ◇")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(ritualAccent.opacity(0.9))
                         .tracking(3)
+                    // TANINMA ANI — kuşandığın kazanılmış unvan (STILL HAND /
+                    // STORMBORN / UNBROKEN); dünya seni adınla selamlar.
+                    if let wornSet {
+                        Text(wornSet.title)
+                            .font(.system(size: normalize(30), weight: .black, design: .monospaced))
+                            .foregroundStyle(ritualAccent)
+                            .tracking(4)
+                            .shadow(color: ritualAccent.opacity(0.55), radius: normalize(14))
+                            .padding(.top, normalizeHeight(2))
+                    }
                     Text(dojoMantraText)
                         .font(.system(size: normalize(15), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(hex: "E8E0CD"))
                         .tracking(1)
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, normalizeWidth(28))
+                        .padding(.top, normalizeHeight(2))
                 }
                 .allowsHitTesting(false)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
@@ -374,6 +384,9 @@ struct LFAPlayView: View {
                     // sahibi örs, tempest fırtına); eskiden hep bushido taiko idi.
                     let ritualSting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.bushidoTaiko
                     SFXManager.shared.playEnhanced(ritualSting, haptic: .medium)
+                    // SAHNE GİRİŞ TÖRENİ — dünya (FocusChamberEnvironment) sting ile
+                    // AYNI anda IGNITE olur: "arena eğilir." Görsel + ses + title tek an.
+                    NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)
                     withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
                         showDojoRitual = true
                     }

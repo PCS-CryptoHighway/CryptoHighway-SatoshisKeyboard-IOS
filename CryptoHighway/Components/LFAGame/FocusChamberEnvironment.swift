@@ -47,6 +47,7 @@ struct FocusChamberEnvironment: View {
     @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
+    @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
 
     private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
@@ -77,13 +78,28 @@ struct FocusChamberEnvironment: View {
             }
         }
         .onDisappear { stopAmbient() }
+        .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
+            igniteInvestiture()
+        }
+    }
+
+    /// Sahne giriş töreni — dünya seni karşılamak için IGNITE olur. Tek atış:
+    /// accent anında peak'e sıçrar (snap), sonra dışa doğru bloom açılıp söner.
+    /// Yalnız kuşanılıyken. repeatForever YOK; onDisappear'de snap temizlenir.
+    private func igniteInvestiture() {
+        guard activeWorn != nil else { return }
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { investiture = 1 }
+        withAnimation(.easeOut(duration: 1.6)) { investiture = 0 }
     }
 
     // MARK: - Dünya
 
     @ViewBuilder
     private func world(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
-        let energy = 0.35 + 0.65 * intensity   // idle'da bile canlı, peak'te dolu
+        // İdle'da bile canlı, peak'te dolu; GİRİŞ TÖRENİ anında dünya SURGE eder
+        // (motif/glow ignite) sonra ambient seviyeye oturur.
+        let energy = min(1.0, 0.35 + 0.65 * intensity + 0.5 * investiture)
 
         ZStack {
             // 1) Taban renk-derecelendirmesi — coşkuyla ısınır.
@@ -134,6 +150,24 @@ struct FocusChamberEnvironment: View {
                     center: cfg.glowCenter,
                     startRadius: 0,
                     endRadius: max(w, h) * (0.45 + 0.55 * (1 - flash))
+                )
+                .blendMode(.plusLighter)
+                .allowsHitTesting(false)
+            }
+
+            // 8) SAHNE GİRİŞ TÖRENİ (Doctrine Investiture) — kuşanılı girişte dünya
+            // seni KARŞILAR: accent merkezden dışa doğru büyük bir bloom açılıp söner
+            // (tek atış). "Arena eğilir." plusLighter → ışık açılışı. repeatForever YOK.
+            if investiture > 0.01 {
+                RadialGradient(
+                    colors: [
+                        cfg.accent.opacity(0.62 * investiture),
+                        cfg.accent.opacity(0.24 * investiture),
+                        .clear,
+                    ],
+                    center: cfg.glowCenter,
+                    startRadius: 0,
+                    endRadius: max(w, h) * (0.28 + 0.95 * (1 - investiture))
                 )
                 .blendMode(.plusLighter)
                 .allowsHitTesting(false)
@@ -274,7 +308,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0 }
     }
 }
 

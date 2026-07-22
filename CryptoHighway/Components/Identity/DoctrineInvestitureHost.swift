@@ -23,6 +23,10 @@ import SwiftUI
 extension Notification.Name {
     /// LFAViewModel equip yolundan hat geçişinde post edilir.
     static let doctrineInvested = Notification.Name("doctrineInvested")
+    /// SAHNE GİRİŞ TÖRENİ — LFA Play / Activity'ye kuşanılı girişte post edilir
+    /// (dojo ritüeli + hail ile senkron). FocusChamberEnvironment bunu dinleyip
+    /// dünyayı IGNITE eder ("arena eğilir"): accent merkezden bloom + söner.
+    static let doctrineArenaIgnite = Notification.Name("doctrineArenaIgnite")
 }
 
 struct DoctrineInvestitureHost: View {
