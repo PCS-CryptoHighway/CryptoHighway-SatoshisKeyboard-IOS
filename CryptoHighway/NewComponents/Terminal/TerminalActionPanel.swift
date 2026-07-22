@@ -57,6 +57,9 @@ struct TerminalActionPanel: View {
             )
             .padding(.horizontal, normalizeWidth(16))
         }
-        .background(Color.colorTabBar)
+        // Doktrin atmosferi — Terminal alt panel (Buy/Sell + numpad) da kuşanılan
+        // dünyaya döner; düz colorTabBar arkadaki temalı içerikle çakışıp "kırık"
+        // görünüyordu. Yapısal butonlar cyan kalır, yalnız ZEMİN doktrini alır.
+        .background { DoctrineAtmosphere() }
     }
 }

@@ -33,8 +33,7 @@ struct ResetPassword: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere()
 
             VStack(spacing: 0) {
 

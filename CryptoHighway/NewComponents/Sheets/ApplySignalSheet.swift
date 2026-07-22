@@ -154,7 +154,7 @@ struct ApplySignalSheet: View {
             }
             .padding(.bottom, normalizeHeight(24))
         }
-        .background(Color.colorTabBar)
+        .background { DoctrineAtmosphere() }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .onAppear {

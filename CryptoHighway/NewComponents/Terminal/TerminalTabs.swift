@@ -7,6 +7,37 @@
 
 import SwiftUI
 
+/// Full-width tab bar'ların (TerminalTabs/CaravanTabs/ProTabs) ortak seçili-pill
+/// zemini — DoctrineSegmentedControl ile aynı Ryu dili: doktrin-accent gradient
+/// dolgu + kenarlık + yumuşak glow. Kuşanılan doktrinin rengine bürünür; yoksa
+/// brand teal. matchedGeometry çağıran tarafta uygulanır.
+struct DoctrineSelectedTabBackground: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brand }
+    var body: some View {
+        ZStack {
+            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [accent.opacity(0.26), accent.opacity(0.11)],
+                        startPoint: .top, endPoint: .bottom
+                    )
+                )
+            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                .strokeBorder(accent.opacity(0.5), lineWidth: 1)
+        }
+        .shadow(color: accent.opacity(0.28), radius: normalize(6), y: 0)
+    }
+}
+
+/// Full-width tab bar'larda seçili/pasif metin rengi — doktrin-accent reaktif.
+private struct DoctrineTabAccent {
+    static func color(worn: String, isSelected: Bool) -> Color {
+        let accent = IdentitySet(rawValue: worn)?.accent ?? .brand
+        return isSelected ? accent : .colorTextDark.opacity(0.6)
+    }
+}
+
 enum TerminalTab: String, CaseIterable {
     case store = "Store"
     case item = "Item"
@@ -30,6 +61,7 @@ struct TerminalTabs: View {
     @EnvironmentObject var router: MainFlowRouter
     @Binding var selectedTab: TerminalTab
     @Namespace private var tabNamespace
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
     // LFA-only launch: Signal (Streak) tab gizli — mission content crypto symbol leak riski.
     private let showSignalTab = false
@@ -73,8 +105,7 @@ struct TerminalTabs: View {
                     .frame(maxWidth: .infinity)
                     .background {
                         if selectedTab == item.tab {
-                            RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(Color(hex: "031822"))
+                            DoctrineSelectedTabBackground()
                                 .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
                         }
                     }
@@ -90,14 +121,15 @@ struct TerminalTabs: View {
         )
     }
 
-    private func textGradient(isSelected: Bool) -> LinearGradient {
-        isSelected ? LinearGradient(colors: [.brand, Color(hex: "B5E3A3")], startPoint: .leading, endPoint: .trailing) : LinearGradient(colors: [.colorTextDark.opacity(0.6)], startPoint: .leading, endPoint: .trailing)
+    private func textGradient(isSelected: Bool) -> Color {
+        DoctrineTabAccent.color(worn: wornRaw, isSelected: isSelected)
     }
 }
 
 struct CaravanTabs: View {
     @Binding var selectedTab: CaravanTab
     @Namespace private var tabNamespace
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
     private var tabItems: [TabItem<CaravanTab>] {
         [
@@ -140,8 +172,7 @@ struct CaravanTabs: View {
                     .frame(maxWidth: .infinity)
                     .background {
                         if selectedTab == item.tab {
-                            RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(Color(hex: "031822"))
+                            DoctrineSelectedTabBackground()
                                 .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
                         }
                     }
@@ -158,13 +189,14 @@ struct CaravanTabs: View {
     }
 
     private func textGradient(isSelected: Bool) -> Color {
-        isSelected ? .brand : .colorTextDark.opacity(0.6)
+        DoctrineTabAccent.color(worn: wornRaw, isSelected: isSelected)
     }
 }
 
 struct ProTabs: View {
     @Binding var selectedTab: TerminalTab
     @Namespace private var tabNamespace
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
     private var tabItems: [TabItem<TerminalTab>] {
         [
@@ -197,8 +229,7 @@ struct ProTabs: View {
                     .frame(maxWidth: .infinity)
                     .background {
                         if selectedTab == item.tab {
-                            RoundedRectangle(cornerRadius: normalize(12))
-                                .fill(Color(hex: "031822"))
+                            DoctrineSelectedTabBackground()
                                 .matchedGeometryEffect(id: "tabBackground", in: tabNamespace)
                         }
                     }
@@ -215,7 +246,7 @@ struct ProTabs: View {
     }
 
     private func textGradient(isSelected: Bool) -> Color {
-        isSelected ? .brand : .colorTextDark.opacity(0.6)
+        DoctrineTabAccent.color(worn: wornRaw, isSelected: isSelected)
     }
 }
 

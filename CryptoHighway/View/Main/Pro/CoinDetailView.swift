@@ -307,26 +307,15 @@ struct CoinDetailView: View {
     // MARK: - Options Header
 
     private var coinDetailOptions: some View {
-        HStack(spacing: normalizeWidth(4)) {
-            ForEach(["Overview", "Terminal", "Live Feed"], id: \.self) { opt in
-                let isSelected = selectedOption == opt
-                Button {
-                    hapticFeedback()
-                    selectedOption = opt
-                } label: {
-                    Text(opt)
-                        .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(
-                            isSelected ? .brand : Color(hex: "5B6C73")
-                        )
-                        .padding(.horizontal, normalizeWidth(10))
-                        .padding(.vertical, normalizeHeight(8))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(isSelected ? .brand.opacity(0.1) : .clear)
-                        )
-                }
-            }
+        HStack(spacing: 0) {
+            DoctrineSegmentedControl(
+                items: [
+                    .init("Overview", icon: "chart.line.uptrend.xyaxis"),
+                    .init("Terminal", icon: "chart.bar.fill"),
+                    .init("Live Feed", icon: "dot.radiowaves.left.and.right"),
+                ],
+                selection: $selectedOption
+            )
             Spacer()
         }
     }

@@ -37,8 +37,7 @@ struct PrivacyPolicySheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere()
 
             VStack(spacing: 0){
                 Arrow_Header(title: "") {

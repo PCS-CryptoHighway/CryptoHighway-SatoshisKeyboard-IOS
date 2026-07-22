@@ -24,8 +24,7 @@ struct SignalLeaderboardSheet: View {
 
     var body: some View {
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere()
 
             VStack(spacing: 0) {
                 // Header

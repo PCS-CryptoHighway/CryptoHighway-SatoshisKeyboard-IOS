@@ -114,7 +114,7 @@ private struct WelcomeCarouselView: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere()
 
             StarfieldBackdrop(
                 starCount: 70,

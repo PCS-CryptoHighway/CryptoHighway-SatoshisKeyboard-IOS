@@ -55,7 +55,7 @@ struct ProView: View {
             TradingDisclaimerFooter()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(.colorTabBar)
+        .background { DoctrineAtmosphere() }
         .sheet(isPresented: $showCoinSelectSheet) {
             CoinSelectSheet(selectedSymbol: $selectedSymbol)
         }
@@ -152,7 +152,7 @@ private struct CoinSelectSheet: View {
                 .padding(.bottom, normalizeHeight(16))
             }
         }
-        .background(.colorTabBar)
+        .background { DoctrineAtmosphere() }
         .onAppear {
             if marketVM.allTickers.isEmpty {
                 marketVM.fetchAllTickers()

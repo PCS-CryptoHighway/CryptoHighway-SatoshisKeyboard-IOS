@@ -23,8 +23,7 @@ struct ForgotPassword: View {
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            DoctrineAtmosphere()
 
             VStack {
                 Arrow_Header(title: "Forgot Password") {

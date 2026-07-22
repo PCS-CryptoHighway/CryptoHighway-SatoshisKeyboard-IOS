@@ -294,7 +294,8 @@ struct PriceSheet: View {
         }
         .coordinateSpace(name: "sheetCoord")
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.colorTabBar.ignoresSafeArea())
+        // Doktrin atmosferi — fiyat/numpad sheet'i de kuşanılan dünyaya döner.
+        .background { DoctrineAtmosphere() }
         .overlay {
             if showExpiryActionSheet {
                 Color.clear

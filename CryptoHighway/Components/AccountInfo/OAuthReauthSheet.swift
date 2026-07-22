@@ -81,7 +81,7 @@ struct OAuthReauthSheet: View {
                 .padding(.bottom, normalizeHeight(24))
         }
         .frame(maxWidth: .infinity)
-        .background(Color.colorTabBar.ignoresSafeArea())
+        .background { DoctrineAtmosphere() }
         .presentationDetents([.medium])
     }
 

@@ -27,6 +27,11 @@ struct DoctrineAtmosphere: View {
     /// Atmosfer yoğunluğu — data-yoğun sayfalarda daha sakin (0.6), hero
     /// sayfalarda tam (1.0). Okunabilirlik için ayarlanabilir.
     var intensity: CGFloat = 1.0
+    /// Kenar vinyeti — full-screen zeminde derinlik verir AMA ince şerit/panel
+    /// (sticky sekme başlığı gibi) zeminlerinde kararan köşeler "yamalı kutu"
+    /// gibi görünür. Bounded şeritlerde false geç: gradyan + accent glow (görünür
+    /// tema) kalır, vinyet-kutusu gitmez.
+    var showVignette: Bool = true
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -59,13 +64,16 @@ struct DoctrineAtmosphere: View {
                         startRadius: 0,
                         endRadius: max(geo.size.width, geo.size.height) * 0.6
                     )
-                    // 5) Kenar vinyet — içeriği merkeze toplar.
-                    RadialGradient(
-                        colors: [.clear, .clear, Color.black.opacity(0.38 * intensity)],
-                        center: .center,
-                        startRadius: min(geo.size.width, geo.size.height) * 0.3,
-                        endRadius: max(geo.size.width, geo.size.height) * 0.85
-                    )
+                    // 5) Kenar vinyet — içeriği merkeze toplar. Bounded şeritlerde
+                    //    (showVignette=false) atlanır: kararan köşeler kutu yapar.
+                    if showVignette {
+                        RadialGradient(
+                            colors: [.clear, .clear, Color.black.opacity(0.38 * intensity)],
+                            center: .center,
+                            startRadius: min(geo.size.width, geo.size.height) * 0.3,
+                            endRadius: max(geo.size.width, geo.size.height) * 0.85
+                        )
+                    }
                 } else {
                     Color.colorTabBar
                 }
@@ -84,6 +92,31 @@ struct DoctrineAtmosphere: View {
             return (Color(hex: "00070C"), Color(hex: "05141F"), Color(hex: "00050C"), set.accent)
         case .tetsu: // Forge — molten turuncu
             return (Color(hex: "0C0400"), Color(hex: "1E0C06"), Color(hex: "160600"), set.accent)
+        }
+    }
+}
+
+/// Sticky bar/şerit zemini — doktrin dünyasının DÜZ orta tonu (gradyan/glow/
+/// vignette YOK). İnce sticky şeritte tam-atmosfer accent-glow'u ortada leke
+/// yapıyor, `.ultraThinMaterial` ise koyu temada açık-gri "ucuz" bant oluyor.
+/// Bu düz koyu doktrin tonu, sayfanın atmosfer zemininin o bölgedeki tonuyla
+/// KAYNAŞIR → şerit görünmez olur, yalnız pill + seçili chip premium eleman
+/// olarak kalır (merchant filtresi hissi). Opak → sticky scroll-altını gizler.
+/// Worn yoksa nötr colorTabBar. Reaktif (@AppStorage) — doktrin değişince döner.
+struct DoctrineBarTint: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    var body: some View {
+        if let worn = IdentitySet(rawValue: wornRaw) {
+            let c = DoctrineAtmosphere.palette(worn)
+            ZStack {
+                // Tab şeridi sayfada mid↔bottom arası bölgede → ikisinin ortalaması
+                // en iyi kaynaşmayı verir (leke/band olmadan görünmez).
+                c.bottom
+                c.mid.opacity(0.5)
+                c.accent.opacity(0.05).blendMode(.plusLighter)  // atmosfer wash'i eşle
+            }
+        } else {
+            Color.colorTabBar
         }
     }
 }

@@ -241,7 +241,10 @@ struct LongShortSheet: View {
         }
         .padding(.horizontal, normalizeWidth(16))
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.colorTabBar.ignoresSafeArea())
+        // Doktrin atmosferi — trade/numpad yüzeyi de kuşanılan dünyaya döner
+        // (kullanıcı: "doktrin geliyor ama numpad düz kalıyor, tema kırık").
+        // Digit butonları/yapısal chrome cyan kalır; yalnız ZEMİN doktrini alır.
+        .background { DoctrineAtmosphere() }
         .onAppear {
             // 2026-05-04 — Leverage hesabı equipped items'a bağlı; sheet
             // ilk açıldığında refresh garanti et.

@@ -23,7 +23,7 @@ struct UpdatePasswordView: View {
 
     var body: some View {
         ZStack (alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere()
             
             VStack(spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")

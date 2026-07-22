@@ -34,7 +34,7 @@ struct NotificationsSettingsView: View {
     // MARK: - Body
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar.ignoresSafeArea()
+            DoctrineAtmosphere()
 
             // İçerik
             mainContent

@@ -99,6 +99,8 @@ final class LFAViewModel: ObservableObject {
                     }
                     return item
                 }
+                // LFA slotu taze — kimlik item'ı burada olabilir, doktrini uzlaştır.
+                self?.syncWornDoctrine()
             }
             .store(in: &cancellables)
     }
@@ -218,12 +220,16 @@ final class LFAViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    /// Equip/unequip sonrası tüm ilgili verileri yenile
+    /// Equip/unequip sonrası tüm ilgili verileri yenile. CRYPTO listesi de
+    /// tazelenir — kimlik item'ları crypto slotlarında yaşadığı için
+    /// fetchCryptoEquippedItems → syncWornDoctrine zinciri çalışsın (bu yol
+    /// eksikti: LFA unequip'te doktrin takılı kalıyordu).
     private func refreshAfterEquipChange() {
         fetchEquippedItems()
         fetchAvailableItems()
         fetchBadgeStatus()
         fetchAllBadgeSlots()
+        fetchCryptoEquippedItems()
     }
 
     func equippedItem(forSlot slot: Int) -> EquippedGameItem? {
@@ -298,6 +304,8 @@ final class LFAViewModel: ObservableObject {
                 if case .failure = completion { /* silent */ }
             } receiveValue: { [weak self] response in
                 self?.badgeSlots = response.data
+                // Badge slotları taze — kimlik item'ı burada olabilir, doktrini uzlaştır.
+                self?.syncWornDoctrine()
             }
             .store(in: &cancellables)
     }
@@ -323,6 +331,8 @@ final class LFAViewModel: ObservableObject {
                 if let idx = self?.badgeSlots.firstIndex(where: { $0.slot == slot }) {
                     self?.badgeSlots[idx] = response.data
                 }
+                // Badge pasifi kimlik item'ı olabilir → doktrini uzlaştır.
+                self?.syncWornDoctrine()
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -378,12 +388,16 @@ final class LFAViewModel: ObservableObject {
     }
 
     /// Kuşanılan doktrin = equipli kimlik item'ının (BUSHIDO_/TEMPEST_/TETSU_)
-    /// baskın hattı. Kimlik item'ları crypto slotlarında (cryptoEquippedItems)
-    /// yaşar; self-healing için LFA equippedItems de taranır. Hiç kimlik item'ı
-    /// equipli DEĞİLSE identityAmbienceLine TEMİZLENİR → oyun standart nötr
-    /// sürüme döner (kullanıcı: "item çıkarınca doktrin takılı kalmasın").
-    /// Yalnız fetchCryptoEquippedItems'ten (crypto veri TAZE) çağrılır — LFA
-    /// fetch'inden çağırmak crypto boşken yanlış temizler (önceki bug).
+    /// baskın hattı. Kimlik item'ı crypto/LFA/badge slotlarından HERHANGİ
+    /// birinde olabilir → ÜÇ liste UNION taranır. Hiç kimlik item'ı equipli
+    /// DEĞİLSE identityAmbienceLine TEMİZLENİR → oyun standart nötr sürüme
+    /// döner (kullanıcı: "item çıkarınca doktrin takılı kalmasın").
+    ///
+    /// Üç fetch completion'ından da çağrılır (crypto/LFA/badge). Union güvenli:
+    /// item yalnız TEK listede yaşar; hangi fetch tetiklerse o liste TAZE olur,
+    /// diğerlerinin bayat kopyası da item'ı içermez (unequip edilmedi = hâlâ
+    /// var → koru; edildi = fetch tetikledi → o liste boş → temizle). Önceki
+    /// bug (yalnız equippedItems kaynağı) böylece kapanır.
     /// Ownership (userItems) KAYNAK DEĞİL — karar EQUIP durumundan.
     private func syncWornDoctrine() {
         func line(_ code: String?) -> String? {
@@ -394,11 +408,23 @@ final class LFAViewModel: ObservableObject {
             return nil
         }
         var counts: [String: Int] = [:]
-        for item in cryptoEquippedItems {
+        // KRİTİK: cryptoEquippedItems/equippedItems backend'de SAHİP OLUNAN
+        // HAVUZ (getEquippedGameItems: availableQuantity>0 OR equipped) —
+        // equippedSlot != nil olan GERÇEKTEN kuşanılmış (null = sahip ama takılı
+        // değil). Ham havuzu taramak felaket: 40 item'da üç doktrin birden bulunur
+        // → asla temizlenmez (screenshot: EKİPMAN boş ama worn=bushido bayat).
+        // SADECE slot dolu olanları say.
+        for item in cryptoEquippedItems where item.equippedSlot != nil {
             if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
         }
-        for item in equippedItems {
+        for item in equippedItems where item.equippedSlot != nil {
             if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
+        }
+        // Badge slotları zaten "seçili pasifler" (havuz değil) — filtre gerekmez.
+        for slot in badgeSlots {
+            for item in slot.equippedItems {
+                if let l = line(item.itemCode) { counts[l, default: 0] += 1 }
+            }
         }
         let dominant = counts.max { $0.value < $1.value }?.key
         let prev = UserDefaults.standard.string(forKey: "identityAmbienceLine")

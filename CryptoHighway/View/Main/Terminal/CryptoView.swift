@@ -242,8 +242,14 @@ struct CryptoView: View {
                         } header: {
                             CryptoOptions(selectedOption: $selectedOption)
                                 .padding(.horizontal, normalizeWidth(16))
+                                .padding(.top, normalizeHeight(8))
                                 .padding(.bottom, normalizeWidth(8))
-                                .background(Color.colorTabBar)
+                                // Sticky sekme şeridi — sayfa atmosferinin koyu tonuyla
+                                // KAYNAŞAN düz doktrin rengi (DoctrineBarTint). Material
+                                // koyu temada açık-gri "ucuz" bant yapıyordu; tam-atmosfer
+                                // ise ince şeritte glow-leke. Bu düz koyu ton görünmez
+                                // olur → sadece pill + seçili chip premium eleman kalır.
+                                .background { DoctrineBarTint() }
                                 .coachmarkAnchor("pro.tabs")
                         }
                     }

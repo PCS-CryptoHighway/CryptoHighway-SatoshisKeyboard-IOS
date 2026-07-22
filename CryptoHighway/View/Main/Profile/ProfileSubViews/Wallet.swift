@@ -330,7 +330,7 @@ struct Wallet: View {
             }
             .padding(.horizontal, normalizeWidth(20))
         }
-        .background(Color.colorTabBar)
+        .background { DoctrineAtmosphere() }
         .presentationDetents([.large])
         .presentationDragIndicator(.visible)
         .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }

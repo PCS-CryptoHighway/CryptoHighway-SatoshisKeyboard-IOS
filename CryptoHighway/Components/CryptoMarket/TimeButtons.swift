@@ -13,6 +13,10 @@ struct TimeButtons: View {
     var moreAction: (() -> Void)? = nil
     var onAnyTap: () -> Void = {}
 
+    // Doktrin-accent: seçili zaman chip'i kuşanılan doktrinin rengine bürünür.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandTunes500 }
+
     private let order = ["1s","1m","5m","15m","30m","1h","2h","4h","6h","12h","1D","7D","1W","1M","ALL"]
 
     /// Display labels: 1s → "Time", 7D → "1w", ALL → "All", others keep their value.
@@ -42,14 +46,14 @@ struct TimeButtons: View {
                             onAnyTap()
                         } label: {
                             Text(displayLabel(for: time))
-                                .font(.inter(normalize(11), weight: .regular))
+                                .font(.inter(normalize(11), weight: selectedTime == time ? .semibold : .regular))
                                 .padding(.vertical, normalizeHeight(3))
                                 .padding(.horizontal, normalizeWidth(6))
                                 .background(
                                     RoundedRectangle(cornerRadius: normalize(6))
-                                        .foregroundStyle(selectedTime == time ? .brand.opacity(0.1) : .clear)
+                                        .foregroundStyle(selectedTime == time ? accent.opacity(0.14) : .clear)
                                 )
-                                .foregroundStyle(selectedTime == time ? .brandTunes500 : .colorTextMutedDark2)
+                                .foregroundStyle(selectedTime == time ? accent : .colorTextMutedDark2)
                         }
                     }
                 }

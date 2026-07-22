@@ -31,8 +31,10 @@ struct AchievementsView: View {
 
     // Kuşanılan kimlik hattının accent'i; kuşanılmamışsa nil → nötr
     // (mevcut renkler BİREBİR korunur, yeni hardcoded renk eklenmez).
+    // REAKTİF (@AppStorage) — doktrin temizlenince accent anında nötrlenir.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var identityAccent: Color? {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+        IdentitySet(rawValue: wornRaw)?.accent
     }
 
     var body: some View {

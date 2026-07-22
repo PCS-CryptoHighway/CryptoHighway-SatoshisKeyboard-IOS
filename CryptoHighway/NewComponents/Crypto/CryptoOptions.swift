@@ -2,36 +2,27 @@
 //  CryptoOptions.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 13.03.2026.
+//  Pro — Positions / Open Orders / History segmented control.
+//  Ortak premium dil: DoctrineSegmentedControl (cam container + kayan accent-glow
+//  pill + doktrin rengi + ikonlar). Bkz. NewComponents/Common/DoctrineSegmentedControl.
 //
 
 import SwiftUI
 
 struct CryptoOptions: View {
-    private let options: [String] = ["Positions", "Open Orders", "History"]
     @Binding var selectedOption: String
-    var body: some View {
-        HStack(spacing: normalizeWidth(4)){
-            ForEach(options, id: \.self) { opt in
-                let isSelected = selectedOption == opt
-                Button {
-                    hapticFeedback()
-                    selectedOption = opt
-                } label: {
-                    Text(opt)
-                        .font(.inter(normalize(13), weight: .semibold))
-                        .foregroundStyle(isSelected ? .brand : .colorTextDark.opacity(0.4))
-                        .padding(.horizontal, normalizeWidth(10))
-                        .padding(.vertical, normalizeHeight(8))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .fill(isSelected ? .brand.opacity(0.1) : .clear)
-                        )
-                }
 
-            }
-            
-            Spacer()
+    var body: some View {
+        HStack(spacing: 0) {
+            DoctrineSegmentedControl(
+                items: [
+                    .init("Positions", icon: "chart.bar.fill"),
+                    .init("Open Orders", icon: "list.bullet.rectangle.fill"),
+                    .init("History", icon: "clock.arrow.circlepath"),
+                ],
+                selection: $selectedOption
+            )
+            Spacer(minLength: 0)
         }
     }
 }

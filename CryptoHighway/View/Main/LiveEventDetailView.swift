@@ -21,8 +21,10 @@ struct LiveEventDetailView: View {
     @State private var heroRevealed = false
 
     /// Kuşanılan kimlik tınısı — kuşanılmamışsa nil (nötr; mevcut EventVisual rengi BİREBİR korunur).
+    /// REAKTİF (@AppStorage) — doktrin temizlenince accent anında nötrlenir.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var wornAccent: Color? {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+        IdentitySet(rawValue: wornRaw)?.accent
     }
 
     var body: some View {

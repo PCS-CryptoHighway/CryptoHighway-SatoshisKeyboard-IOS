@@ -30,10 +30,17 @@ enum ChamberPhase: Int {
 }
 
 struct FocusChamberEnvironment: View {
-    /// Kuşanılan doktrin (identityAmbienceLine). nil → nötr zemin.
-    let worn: IdentitySet?
+    /// Geriye-uyumluluk için kabul edilir ama KULLANILMAZ — yaşayan dünya artık
+    /// identityAmbienceLine'ı REAKTİF okur (@AppStorage). Böylece doktrin
+    /// değişince/TEMİZLENİNCE Activity + LFA Play zemini ANINDA güncellenir
+    /// (kullanıcı: item çıkarınca yaşayan dünya son doktrinde takılı kalıyordu —
+    /// imperatif `worn` param'ı parent re-render'a kadar güncellenmiyordu).
+    var worn: IdentitySet? = nil
     /// Combo fazı — dünyanın yükselişini sürer.
     var phase: ChamberPhase = .idle
+
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
     @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
     @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
@@ -41,7 +48,7 @@ struct FocusChamberEnvironment: View {
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
 
-    private var cfg: WorldConfig? { worn.map(WorldConfig.init) }
+    private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
     var body: some View {
         GeometryReader { geo in
@@ -257,10 +264,10 @@ struct FocusChamberEnvironment: View {
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
 
     private func startAmbient() {
-        guard worn != nil else { return }
+        guard activeWorn != nil else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
-        if worn?.rawValue == "tempest" {
+        if activeWorn?.rawValue == "tempest" {
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
         }
     }
