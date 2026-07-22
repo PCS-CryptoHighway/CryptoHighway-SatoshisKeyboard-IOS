@@ -142,10 +142,12 @@ struct FocusChamberEnvironment: View {
             // 4) Ambient parçacıklar — coşkuyla parlar/hızlanır.
             particles(cfg, w: w, h: h, energy: energy)
 
-            // 5) CryptoHighway amblemi — HER ZAMAN faint görünür (kalıcı marka
-            //    backdrop'u); yoğunlukla parlar, BOSS'ta içe çekilir. (Kullanıcı:
-            //    "her zaman faint görünsün, markayı kalıcı backdrop yap".)
-            convergence(cfg, w: w, h: h, boss: bossDilate)
+            // 5) CryptoHighway amblemi + wormhole tünel — ZİRVEDE görünür (ultimate+;
+            //    combo peak / Pro kâr / boss). Eskisi gibi zirve-gate (kalıcı backdrop
+            //    DEĞİL — kullanıcı: "zirve gate geri gelsin, eskisi gibi olsun").
+            if intensity > 0.45 {
+                convergence(cfg, w: w, h: h, boss: bossDilate)
+            }
 
             // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
             //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
@@ -300,29 +302,16 @@ struct FocusChamberEnvironment: View {
         // çember + dış/orta KIRIK yörünge arkları (küre/orbit markası). Marka'nın
         // kendisi arka planda nefes alır (breath) + yavaşça döner (drift). Böylece
         // yaşayan dünya ile giriş/sembol görsel dili BİR olur. BOSS'ta içe çekilir + kalınlaşır.
-        // idle'da bile faint (marka backdrop); yoğunlukla ve boss'ta parlar.
-        let t = max(0, (intensity - 0.10) / 0.90)   // 0 (idle) → 1 (omegatsu)
-        let base = min(w, h) * (1.0 - 0.09 * breath - 0.20 * boss)
+        let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu (zirve-gate)
+        // "drive" hissi — intro'daki gibi amblem sana doğru NEFES-genişler (tek
+        // amblem; 5-halka tünel DEĞİL). tunnel state'i yavaş bir sin pulse sürer.
+        let drive: CGFloat = 1.0 + 0.09 * CGFloat(sin(Double(tunnel) * .pi * 2))
+        let base = min(w, h) * (1.0 - 0.09 * breath - 0.20 * boss) * drive
         let lw = normalize(1.4 + 1.4 * boss)
-        let baseOp = 0.045 + 0.13 * t + 0.30 * boss   // faint floor ~0.045
+        let baseOp = 0.10 + 0.14 * t + 0.30 * boss
         let spin = 6 * drift - 3 * boss     // yavaş yörünge dönüşü
         ZStack {
-            // WORMHOLE TÜNELİ — giriş animasyonunun DEVAMI: halkalar merkezden
-            // dışa sürekli akar (karadelikten geçip drive ediyormuşsun gibi).
-            // fract(tunnel) ile wrap; sin(prog·π) → merkezde belirir, ortada
-            // parlar, kenarda söner (ileri hareket). Amblem arklarının ARKASINDA.
-            ForEach(0..<5, id: \.self) { i in
-                let prog = (tunnel + CGFloat(i) / 5.0).truncatingRemainder(dividingBy: 1)
-                let r = base * (0.06 + 1.04 * prog)
-                Circle()
-                    .stroke(
-                        cfg.accent.opacity(baseOp * Double(sin(prog * .pi)) * 0.75),
-                        lineWidth: normalize(1.0 + 0.7 * boss)
-                    )
-                    .frame(width: r, height: r)
-            }
-
-            // Çekirdek — iç tam çember (tünelin ağzı / karadelik çekirdeği).
+            // Çekirdek — iç tam çember (CryptoHighway amblemi, intro birebir).
             Circle()
                 .stroke(cfg.accent.opacity(baseOp * 0.95), lineWidth: lw)
                 .frame(width: base * 0.46, height: base * 0.46)
