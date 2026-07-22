@@ -48,6 +48,7 @@ struct FocusChamberEnvironment: View {
 
     @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
     @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
+    @State private var tunnel: CGFloat = 0     // WORMHOLE ileri-hareket (repeatForever, 0→1 wrap)
     @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
@@ -141,11 +142,10 @@ struct FocusChamberEnvironment: View {
             // 4) Ambient parçacıklar — coşkuyla parlar/hızlanır.
             particles(cfg, w: w, h: h, energy: energy)
 
-            // 5) Yakınsama halkaları — ultimate+ (coşku >0.5): dünya merkeze çekilir.
-            //    BOSS'ta halkalar sertçe içe çekilir (aciliyet).
-            if intensity > 0.45 {
-                convergence(cfg, w: w, h: h, boss: bossDilate)
-            }
+            // 5) CryptoHighway amblemi — HER ZAMAN faint görünür (kalıcı marka
+            //    backdrop'u); yoğunlukla parlar, BOSS'ta içe çekilir. (Kullanıcı:
+            //    "her zaman faint görünsün, markayı kalıcı backdrop yap".)
+            convergence(cfg, w: w, h: h, boss: bossDilate)
 
             // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
             //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
@@ -300,13 +300,29 @@ struct FocusChamberEnvironment: View {
         // çember + dış/orta KIRIK yörünge arkları (küre/orbit markası). Marka'nın
         // kendisi arka planda nefes alır (breath) + yavaşça döner (drift). Böylece
         // yaşayan dünya ile giriş/sembol görsel dili BİR olur. BOSS'ta içe çekilir + kalınlaşır.
-        let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu
+        // idle'da bile faint (marka backdrop); yoğunlukla ve boss'ta parlar.
+        let t = max(0, (intensity - 0.10) / 0.90)   // 0 (idle) → 1 (omegatsu)
         let base = min(w, h) * (1.0 - 0.09 * breath - 0.20 * boss)
         let lw = normalize(1.4 + 1.4 * boss)
-        let baseOp = 0.10 + 0.14 * t + 0.30 * boss
+        let baseOp = 0.045 + 0.13 * t + 0.30 * boss   // faint floor ~0.045
         let spin = 6 * drift - 3 * boss     // yavaş yörünge dönüşü
         ZStack {
-            // Çekirdek — iç tam çember.
+            // WORMHOLE TÜNELİ — giriş animasyonunun DEVAMI: halkalar merkezden
+            // dışa sürekli akar (karadelikten geçip drive ediyormuşsun gibi).
+            // fract(tunnel) ile wrap; sin(prog·π) → merkezde belirir, ortada
+            // parlar, kenarda söner (ileri hareket). Amblem arklarının ARKASINDA.
+            ForEach(0..<5, id: \.self) { i in
+                let prog = (tunnel + CGFloat(i) / 5.0).truncatingRemainder(dividingBy: 1)
+                let r = base * (0.06 + 1.04 * prog)
+                Circle()
+                    .stroke(
+                        cfg.accent.opacity(baseOp * Double(sin(prog * .pi)) * 0.75),
+                        lineWidth: normalize(1.0 + 0.7 * boss)
+                    )
+                    .frame(width: r, height: r)
+            }
+
+            // Çekirdek — iç tam çember (tünelin ağzı / karadelik çekirdeği).
             Circle()
                 .stroke(cfg.accent.opacity(baseOp * 0.95), lineWidth: lw)
                 .frame(width: base * 0.46, height: base * 0.46)
@@ -342,6 +358,9 @@ struct FocusChamberEnvironment: View {
         guard activeWorn != nil else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
+        // WORMHOLE ileri-hareket — halkalar merkezden dışa sürekli akar (drive).
+        // Linear + autoreverses:false → tek yön; convergence'te fract ile wrap.
+        withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
         if activeWorn?.rawValue == "tempest" {
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
         }
@@ -349,7 +368,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0 }
     }
 }
 
