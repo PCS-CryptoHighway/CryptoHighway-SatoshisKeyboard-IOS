@@ -16,6 +16,8 @@ struct Onboarding: View {
     var onFinished: () -> Void = {}
 
     @State private var currentPage: Int = 0
+    // The Oath — final sayfa kader-seçim töreni; üç dünya sıralı reveal olur.
+    @State private var oathRevealed: Bool = false
     private let totalPages = 5
 
     var body: some View {
@@ -262,48 +264,110 @@ struct Onboarding: View {
 
     // MARK: - Page 5: Final / Dive In
 
+    // The Oath — kader-seçim töreni: üç doktrin dünyası birer birer belirir; her
+    // biri accent'i + creed'i ile. KİLİTLİ ("EARN" — grant YOK, brandGold dokunulmaz).
+    // İlk hissedilen şey: "birileri olmak üzereyim."
     private var finalPage: some View {
-        VStack(spacing: normalizeHeight(20)) {
-            Spacer()
+        VStack(spacing: normalizeHeight(16)) {
+            Spacer(minLength: normalizeHeight(8))
 
-            Image(systemName: "bolt.heart.fill")
-                .font(.system(size: normalize(80), weight: .light))
-                .foregroundStyle(
-                    LinearGradient(
-                        colors: [Color.brandCyan, Color.brandBlue],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                )
-
-            VStack(spacing: normalizeHeight(8)) {
-                Text("FIRST CHAIN AWAITS")
+            VStack(spacing: normalizeHeight(6)) {
+                Text("THREE PATHS · EARN ONE")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandCyan.opacity(0.85))
-                    .tracking(2.5)
-
-                Text("Ready to Begin?")
-                    .font(.dmSans(28, weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.55))
+                    .tracking(3)
+                Text("Choose who you'll become.")
+                    .font(.dmSans(26, weight: .bold))
                     .foregroundStyle(.colorTextDark)
-
-                Text("Your first Omegatsu is waiting.")
-                    .font(.dmSans(15, weight: .medium))
-                    .foregroundStyle(Color.brandCyan)
+                    .multilineTextAlignment(.center)
             }
+            .opacity(oathRevealed ? 1 : 0)
+            .animation(.easeOut(duration: 0.5), value: oathRevealed)
 
-            VStack(alignment: .leading, spacing: normalizeHeight(14)) {
-                // FIX (audit HIGH): 'Activity tab' artık gizli (showActivityTab=false). LFA
-                // ana tab (LFAGame) olarak erişiliyor — gizli/olmayan tab'a yönlendirme kaldırıldı.
-                onboardingPoint(icon: "1.circle.fill", color: "2DD4A8", text: "Open Laser Focus Again — your core focus game")
-                onboardingPoint(icon: "2.circle.fill", color: "F59E0B", text: "Tap to start. Chase the chain.")
-                onboardingPoint(icon: "3.circle.fill", color: "FFD700", text: "Complete one Omegatsu — your first streak day")
+            VStack(spacing: normalizeHeight(12)) {
+                doctrineBand(.bushido, index: 0)
+                doctrineBand(.tempest, index: 1)
+                doctrineBand(.tetsu, index: 2)
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, normalizeWidth(28))
+            .padding(.horizontal, normalizeWidth(20))
+            .padding(.top, normalizeHeight(6))
 
-            Spacer()
+            Text("Wear a doctrine and the whole world answers. Earn one in play — never bought.")
+                .font(.dmSans(11, weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(32))
+                .padding(.top, normalizeHeight(4))
+                .opacity(oathRevealed ? 1 : 0)
+                .animation(.easeOut(duration: 0.5).delay(0.6), value: oathRevealed)
+
+            Spacer(minLength: normalizeHeight(8))
         }
         .padding(.horizontal, normalizeWidth(20))
+        .onAppear {
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { oathRevealed = false }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) { oathRevealed = true }
+        }
+    }
+
+    // MARK: - The Oath: doktrin dünya bandı (kilitli, kazanılacak)
+
+    private func doctrineBand(_ set: IdentitySet, index: Int) -> some View {
+        let c = DoctrineAtmosphere.palette(set)
+        let motif: String = {
+            switch set {
+            case .bushido: return "circle"          // ensō
+            case .tempest: return "bolt.fill"       // şimşek
+            case .tetsu:   return "hammer.fill"     // örs
+            }
+        }()
+        return HStack(spacing: normalizeWidth(14)) {
+            ZStack {
+                Circle()
+                    .fill(RadialGradient(colors: [set.accent.opacity(0.35), .clear], center: .center, startRadius: 0, endRadius: normalize(26)))
+                Image(systemName: motif)
+                    .font(.system(size: normalize(22), weight: .bold))
+                    .foregroundStyle(set.accent)
+                    .shadow(color: set.accent.opacity(0.6), radius: normalize(6))
+            }
+            .frame(width: normalize(50), height: normalize(50))
+
+            VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                Text(set.title)
+                    .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                    .foregroundStyle(set.accent)
+                    .tracking(2)
+                Text(set.doctrineLine)
+                    .font(.dmSans(11.5, weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+
+            HStack(spacing: normalizeWidth(3)) {
+                Image(systemName: "lock.fill").font(.system(size: normalize(8)))
+                Text("EARN").font(.system(size: normalize(9), weight: .black, design: .monospaced)).tracking(1)
+            }
+            .foregroundStyle(set.accent.opacity(0.75))
+            .padding(.horizontal, normalizeWidth(8))
+            .padding(.vertical, normalizeHeight(4))
+            .background(Capsule().strokeBorder(set.accent.opacity(0.4), lineWidth: 1))
+        }
+        .padding(normalizeWidth(14))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
+                .fill(LinearGradient(colors: [c.mid.opacity(0.95), c.bottom.opacity(0.75)], startPoint: .leading, endPoint: .trailing))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16), style: .continuous)
+                        .strokeBorder(set.accent.opacity(0.28), lineWidth: 1)
+                )
+        )
+        .shadow(color: set.accent.opacity(0.18), radius: normalize(10))
+        // Sıralı reveal — dünyalar birer birer belirir.
+        .opacity(oathRevealed ? 1 : 0)
+        .offset(y: oathRevealed ? 0 : normalize(18))
+        .animation(.spring(response: 0.55, dampingFraction: 0.82).delay(Double(index) * 0.18 + 0.1), value: oathRevealed)
     }
 
     // MARK: - Helper: Bullet Point Row
