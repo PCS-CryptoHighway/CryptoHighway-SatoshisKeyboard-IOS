@@ -98,9 +98,9 @@ private struct FounderPeakCardView: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
-            if founderVM.justPurchased {
-                successContent
-            } else if let pack = peakVM.packSnapshot {
+            // Satın alma başarısı artık global TAÇ TÖRENİ (PurchaseAscension) —
+            // sahne-içi makbuz kaldırıldı; buy() success peak card'ı dismiss eder.
+            if let pack = peakVM.packSnapshot {
                 offerContent(pack)
             }
         }
@@ -137,13 +137,6 @@ private struct FounderPeakCardView: View {
                     }
                 }
         )
-        .onChange(of: founderVM.justPurchased) { _, purchased in
-            guard purchased else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-                founderVM.acknowledgePurchaseCelebration()
-                peakVM.dismiss(reason: "purchased")
-            }
-        }
     }
 
     // MARK: Teklif içeriği
@@ -241,14 +234,4 @@ private struct FounderPeakCardView: View {
 
     // MARK: Başarı sahnesi (tek geçişli — repeatForever yok)
 
-    private var successContent: some View {
-        // Dalga 4 P2 — tören üçlemesinin tek kaynağı: PurchaseSuccessBadge
-        // (bu içerikten parametrik çıkarıldı; rail + pack kartı da kullanır).
-        PurchaseSuccessBadge(
-            accent: Color(hex: "FACC15"),
-            title: "WELCOME TO THE FIRST WAVE",
-            subtitle: "Founder Pack unlocked."
-        )
-        .animation(.spring(response: 0.4, dampingFraction: 0.75), value: founderVM.justPurchased)
-    }
 }

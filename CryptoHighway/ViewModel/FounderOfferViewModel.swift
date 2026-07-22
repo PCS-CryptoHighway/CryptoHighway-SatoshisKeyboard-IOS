@@ -25,32 +25,10 @@ final class FounderOfferViewModel: ObservableObject {
     @Published private(set) var storeProduct: Product?
     @Published var isPurchasing = false
     @Published var errorMessage: String?
-    /// Satın alma başarı sinyali — Founder Peak Card sahne-içi success'i
-    /// bundan çizer (buy→fetch available:false kartın içeriğini boşaltamaz).
-    @Published private(set) var justPurchased = false
-
-    // Dalga 7 fix (çakışma denetimi) — acknowledge tek sahipli: üç yüzey
-    // (peak card / rail / pack kartı) kendi 2.2s timer'larını kuruyordu;
-    // ilk ateşlenen paylaşılan bayrağı düşürünce diğerinin sahnesi yarıda
-    // ANİ kesiliyordu. Artık VM tek timer kurar (2.6s — yüzey kapanışları
-    // 2.2s'de kendi akışında biter, VM süpürge olarak kalanları toplar).
-    private var ackWorkItem: DispatchWorkItem?
-
-    func acknowledgePurchaseCelebration() {
-        ackWorkItem?.cancel()
-        ackWorkItem = nil
-        justPurchased = false
-    }
-
-    private func scheduleAutoAcknowledge() {
-        ackWorkItem?.cancel()
-        let work = DispatchWorkItem { [weak self] in
-            self?.justPurchased = false
-            self?.ackWorkItem = nil
-        }
-        ackWorkItem = work
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.6, execute: work)
-    }
+    // NOT: Eski "justPurchased" makbuz makinesi (2.2s PurchaseSuccessBadge +
+    // acknowledge timer'ları) KALDIRILDI — Founder satın alması artık global
+    // rank-3 TAÇ TÖRENİ (PurchaseAscension) ile kutlanır. buy() success'i peak
+    // card'ı dismiss edip coronation post eder; yerel success dalları silindi.
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative,
     /// cihaz saati kaydırılarak hile yapılamaz.
@@ -175,24 +153,24 @@ final class FounderOfferViewModel: ObservableObject {
                         "founder_offer_purchase_success",
                         props: ["pack": pack.key]
                     )
-                    justPurchased = true
-                    scheduleAutoAcknowledge()
-                    SFXManager.shared.playEnhanced(ActionSound.win, haptic: .heavy)
+                    // MONEY IN — Ryu: oyunun en pahalı satın alması artık 2.2s'lik
+                    // makbuz onayı yerine rank-3 SUPERNOVA TAÇ TÖRENİ ateşler.
+                    // Önce peak card'ı kapat (founderPeakActive temizlenir → overlay
+                    // çakışması yok), SONRA coronation post et. PurchaseAscensionHost
+                    // ses/haptik sahibi (worn.sting + heavy) — yerel .win kaldırıldı
+                    // (çift ses yok). justPurchased ARTIK set edilmez → Caravan/
+                    // PurchaseScreen yerel success rozetleri inert (çift kutlama yok).
+                    FounderPeakViewModel.shared.dismiss(reason: "purchased")
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                    // Peak Card açıkken kart kendi success sahnesini gösterir —
-                    // toast tekrarı/çakışması olmaz (Caravan rail yolunda toast kalır).
-                    if !CelebrationExclusion.founderPeakActive {
-                        NotificationCenter.default.post(
-                            name: .showInAppToast,
-                            object: nil,
-                            userInfo: [
-                                "title": "Genesis Founder",
-                                "message": "Pack unlocked — welcome to the first wave.",
-                                "icon": "crown.fill",
-                                "color": "FACC15",
-                            ]
+                    NotificationCenter.default.post(
+                        name: .purchaseAscension,
+                        object: PurchaseAscensionPayload(
+                            title: "GENESIS FOUNDER",
+                            subtitle: "The first wave stands.",
+                            accentHex: "FACC15",
+                            rank: 3
                         )
-                    }
+                    )
                     // available:false döner → rail kendiliğinden kapanır.
                     fetch()
                     onSuccess?()

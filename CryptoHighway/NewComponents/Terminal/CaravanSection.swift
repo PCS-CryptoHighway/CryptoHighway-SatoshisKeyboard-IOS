@@ -96,26 +96,9 @@ struct CaravanSection: View {
     // (FounderOfferViewModel.serverOffset), cihaz saati oynatmak işe yaramaz.
     @ViewBuilder
     private var founderOfferRail: some View {
-        // Dalga 4 P2 — rail'den satın alımda kart sessizce KAYBOLMAZ:
-        // grant-reveal sahnesi. Dalga 7: acknowledge timer'ı VM'e taşındı
-        // (tek sahip); Peak Card açıkken rail badge SUSAR (çifte tören yok).
-        if founderVM.justPurchased && !CelebrationExclusion.founderPeakActive {
-            PurchaseSuccessBadge(
-                accent: Color(hex: "FACC15"),
-                title: "WELCOME TO THE FIRST WAVE",
-                subtitle: "Founder Pack unlocked."
-            )
-            .background(
-                RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(Color.deepNavy.opacity(0.7))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(16))
-                            .strokeBorder(Color(hex: "FACC15").opacity(0.5), lineWidth: 1.2)
-                    )
-            )
-            .padding(.horizontal, normalizeWidth(16))
-            .padding(.top, normalizeHeight(14))
-        } else if !founderWindowExpired,
+        // Rail satın alma başarısı artık global TAÇ TÖRENİ (PurchaseAscension)
+        // ile kutlanır — yerel grant-reveal badge kaldırıldı (çift kutlama yok).
+        if !founderWindowExpired,
                   let offer = founderVM.offer, offer.available, let pack = offer.pack {
             // Dalga 8 — TimelineView sarmalı kalktı (P7 perf): kart gövdesi
             // statik; 1Hz yalnız FounderCountdownLabel leaf'inde yaşar.

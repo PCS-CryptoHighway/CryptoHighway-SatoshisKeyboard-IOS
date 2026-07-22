@@ -1300,24 +1300,9 @@ private struct PacksContent: View {
     // tazelenir. Countdown server-authoritative.
     @ViewBuilder
     private var founderPackCard: some View {
-        // P2 — founder satın alımı sonrası kart sessizce KAYBOLMAZ:
-        // grant-reveal sahnesi. Dalga 7: acknowledge VM'de tek sahip;
-        // Peak Card açıkken bu badge susar (çifte tören yok).
-        if founderVM.justPurchased && !CelebrationExclusion.founderPeakActive {
-            PurchaseSuccessBadge(
-                accent: Color(hex: "FACC15"),
-                title: "WELCOME TO THE FIRST WAVE",
-                subtitle: "Founder Pack unlocked."
-            )
-            .background(
-                RoundedRectangle(cornerRadius: normalize(16))
-                    .fill(.white.opacity(0.04))
-                    .overlay(
-                        RoundedRectangle(cornerRadius: normalize(16))
-                            .stroke(Color(hex: "FACC15").opacity(0.35), lineWidth: 1)
-                    )
-            )
-        } else if !founderWindowExpired,
+        // Founder satın alma başarısı artık global TAÇ TÖRENİ (PurchaseAscension)
+        // ile kutlanır — yerel grant-reveal badge kaldırıldı (çift kutlama yok).
+        if !founderWindowExpired,
                   let offer = founderVM.offer, offer.available, let pack = offer.pack {
             // Dalga 8 — TimelineView sarmalı kalktı; 1Hz yalnız leaf'te.
                     VStack(alignment: .leading, spacing: normalizeHeight(12)) {
