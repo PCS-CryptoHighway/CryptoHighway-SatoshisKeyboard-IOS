@@ -43,6 +43,9 @@ struct LFAPlayView: View {
     // ışık şeridi (Liquid Glass "wakes up"). One-shot 1.0s easeInOut.
     @State private var ultimateSheen: CGFloat = -1.0
     @State private var omegatsuSheen: CGFloat = -1.0
+    // Living Numeral — GODLIKE+ tier-geçişinde hero combo sayısı üstünde bir kez
+    // süpüren metalik foil sheen (dövülmüş-metal "an"). One-shot, -1→1, sonra snap.
+    @State private var numeralSheen: CGFloat = -1.0
 
     // 2026-05-07 — Main-navigator dilinde selected indicator slide.
     // Window state'ine göre 3 slot arası kayar (canUltimate=left, idle=center,
@@ -701,6 +704,9 @@ struct LFAPlayView: View {
     private var comboDisplay: some View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
         let tier = ComboTier.forCombo(comboValue)
+        // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
+        // hizalı foil süpürme). fillGradient = tier'ın dövülmüş-metal merdiveni.
+        let numeralFont = Font.system(size: normalize(72), weight: .heavy, design: .monospaced)
 
         return VStack(spacing: normalizeHeight(6)) {
             // 2026-05-05 — Diablo 3-authentic damage display.
@@ -717,12 +723,35 @@ struct LFAPlayView: View {
                 // Persistent cumulative combo — Diablo Immortal damage tarzı:
                 // tier-color glow + 4-direction pixel outline kombi.
                 Text(lfaStore.rawCombo)
-                    .font(.system(size: normalize(72), weight: .heavy, design: .monospaced))
-                    .foregroundStyle(tier.glow)
+                    .font(numeralFont)
+                    // Living Numeral — DÜZ RENK DEĞİL, tier'ın dövülmüş-metal
+                    // gradyanı: combo cyan → massive turuncu → legendary kırmızı →
+                    // mythic mor → absolute beyaz-altın. Sayı bir artefakta dönüşür.
+                    .foregroundStyle(tier.fillGradient)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
                     .contentTransition(.numericText())
+                    // GODLIKE+ tier-geçiş metalik foil sheen — sayı şeklinde mask'lı,
+                    // bir kez süpürür (tek atış, plusLighter, repeatForever YOK).
+                    .overlay {
+                        if numeralSheen > -0.95 {
+                            LinearGradient(
+                                colors: [.clear, .white.opacity(0.75), .clear],
+                                startPoint: UnitPoint(x: numeralSheen - 0.35, y: 0),
+                                endPoint: UnitPoint(x: numeralSheen + 0.35, y: 1)
+                            )
+                            .blendMode(.plusLighter)
+                            .mask {
+                                Text(lfaStore.rawCombo)
+                                    .font(numeralFont)
+                                    .lineLimit(1)
+                                    .minimumScaleFactor(0.35)
+                                    .allowsTightening(true)
+                            }
+                            .allowsHitTesting(false)
+                        }
+                    }
                     // Diablo outer glow — tier rengiyle yumuşak halo (radius 14).
                     .shadow(color: tier.glow.opacity(0.55), radius: 14)
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
@@ -1254,6 +1283,7 @@ struct LFAPlayView: View {
     /// Body içinde onChange handler bu fonksiyonu çağırır.
     fileprivate func handleComboTierChange(newTier: ComboTier) {
         guard newTier != lastComboTier else { return }
+        let oldTier = lastComboTier
         lastComboTier = newTier
         // Rapid spring pop — milestone celebration
         withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
@@ -1262,6 +1292,16 @@ struct LFAPlayView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.18) {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
                 comboTierPulse = 1.0
+            }
+        }
+        // Living Numeral — GODLIKE+ 'a YUKARI geçişte metalik foil sheen bir kez
+        // süpürür (sayının "dövüldü" anı). Tek atış; bittiğinde snap ile kapanır.
+        if newTier.rawValue > oldTier.rawValue && newTier.rawValue >= ComboTier.godlike.rawValue {
+            numeralSheen = -1.0
+            withAnimation(.easeOut(duration: 0.7)) { numeralSheen = 1.0 }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { numeralSheen = -1.0 }
             }
         }
     }
