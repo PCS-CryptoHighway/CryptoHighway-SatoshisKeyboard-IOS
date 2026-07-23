@@ -72,15 +72,24 @@ struct DamageBurstView: View {
     @State private var scale: CGFloat = 0
     @State private var opacity: Double = 1
     @State private var yOffset: CGFloat = 0
+    // BİRLEŞİK FEEDBACK DNA'sı ($+5 PnL realize dili): renk = KUŞANILAN DOKTRİN
+    // accent'i (kimlik bağı; yoksa marka cyan — $+5'in kâr fallback'iyle aynı).
+    // Intensity artık RENKLE değil BOYUTLA sinyalleniyor (PnLIntensity gibi).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+    private var fontSize: CGFloat {
+        switch burst.amount {
+        case ..<1_000:                 return 22
+        case 1_000..<100_000:          return 26
+        case 100_000..<10_000_000:     return 32
+        default:                       return 40
+        }
+    }
 
     var body: some View {
         Text("+\(formatBurst(burst.amount))")
-            .font(.system(
-                size: burst.isCrit ? 36 : 22,
-                weight: .black,
-                design: .monospaced
-            ))
-            .foregroundStyle(tierColor(burst.amount))
+            .font(.system(size: fontSize, weight: .black, design: .monospaced))
+            .foregroundStyle(accent)
             // Pixel-perfect 4-direction black outline — radius=0, NO blur, NO ghost frame
             .shadow(color: .black, radius: 0, x: 1, y: 0)
             .shadow(color: .black, radius: 0, x: -1, y: 0)
@@ -115,24 +124,6 @@ struct DamageBurstView: View {
                     opacity = 0
                 }
             }
-    }
-
-    /// D3 tier color by delta magnitude — no-repeat continuous warmth ramp.
-    /// 2026-05-05: User "1M+ gold güzel görünmüyor" — gold sadece 100-999'da
-    /// kalır, 1M+ tier'ları magenta → violet → deep purple → pure white şeklinde
-    /// ilerler. Crescendo etkisi: küçük taps cool/sade, büyük hits sıcak ve nadir.
-    private func tierColor(_ amount: Int) -> Color {
-        switch amount {
-        case ..<100:                       return .white                            // normal
-        case 100..<1_000:                  return Color.brandCyan             // cyan (warming)
-        case 1_000..<10_000:               return Color(hex: "FBBF24")             // amber (focus heat)
-        case 10_000..<100_000:             return Color.tierAncient             // orange (fury)
-        case 100_000..<1_000_000:          return Color.brandRed             // red (massive)
-        case 1_000_000..<10_000_000:       return Color(hex: "EC4899")             // hot pink (legendary)
-        case 10_000_000..<100_000_000:     return Color(hex: "A78BFA")             // violet (mythic)
-        case 100_000_000..<1_000_000_000:  return Color(hex: "7C3AED")             // deep purple (godlike)
-        default:                            return .white                           // transcendent
-        }
     }
 
     /// Burst sayı formatı — pixel-art kısaltma (B/M/K).
