@@ -214,8 +214,11 @@ struct RealizeSpec: Identifiable {
             dramatic: false,
             sound: pl.sound,
             registerHeat: false,
-            showFinisher: false,
-            titleStamp: nil,
+            // Kimlik mührü — .massive genel KÂR pop'unda (P1X/order/streak dev
+            // anları) kuşanılan doktrin unvanı + finisher süpürmesi PnL ile BİREBİR
+            // aynı dille basılır. worn kuşanılmıyorsa sıfır ek iz (nötr).
+            showFinisher: pl.tone == .gain && mag == .massive && worn != nil,
+            titleStamp: (pl.tone == .gain && mag == .massive) ? worn?.title : nil,
             duration: pl.duration ?? 1.4,
             founderPnL: nil
         )

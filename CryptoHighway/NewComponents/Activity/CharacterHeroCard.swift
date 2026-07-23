@@ -53,19 +53,29 @@ struct CharacterHeroCard: View {
     }
     private var ownedCount: Int { loadout.filter { $0.owned }.count }
     private var title: String { worn?.title ?? "RONIN" }
+    /// 5/5 set — unvan KAZANILDI (brandGold conferral; guardrail 2 kilidi).
+    private var isEarned: Bool { worn != nil && ownedCount == 5 }
+    /// Rank standing: kuşanmamış → UNSWORN; kuşanmış ama eksik → ASPIRANT
+    /// (mantoyu henüz kazanmadın); 5/5 → ◆ THE ◆ (dünya adını bilir).
+    private var rankEyebrow: String {
+        guard worn != nil else { return "UNSWORN" }
+        return isEarned ? "◆ THE ◆" : "ASPIRANT"
+    }
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
             // Doktrin etiketi + unvan (büyük, karakter kimliği).
             VStack(spacing: normalizeHeight(3)) {
-                Text(worn == nil ? "UNSWORN" : "◆ THE")
+                Text(rankEyebrow)
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(accent.opacity(0.75))
+                    .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(isEarned ? 0.85 : 0.75))
                     .tracking(3)
                 Text(title)
                     .font(.dmSans(normalize(34), weight: .black))
-                    .foregroundStyle(.colorTextDark)
-                    .shadow(color: accent.opacity(0.5), radius: normalize(14))
+                    // 5/5'te unvan brandGold'a KONFER olur (frame zaten gilded) —
+                    // "dünyanın adını bildiği an"; aksi halde nötr + accent glow.
+                    .foregroundStyle(isEarned ? Color.brandGold : Color.colorTextDark)
+                    .shadow(color: (isEarned ? Color.brandGold : accent).opacity(0.5), radius: normalize(14))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
             }

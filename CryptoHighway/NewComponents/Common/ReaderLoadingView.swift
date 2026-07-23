@@ -14,7 +14,10 @@ struct ReaderLoadingView: View {
     // Doctrine threads the chrome — loading duraklaması kuşandığın doktrinin
     // rengiyle çizilir (silüet + klavye ışığı). Yoksa brandCyan (nötr).
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
-    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+    // Kuşanılan doktrin — accent hem de kazanılmış unvan (title) buradan türer.
+    // Yoksa nötr: title yok, accent brandCyan (sıfır ek iz).
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    private var accent: Color { worn?.accent ?? .brandCyan }
 
     var body: some View {
         ZStack {
@@ -46,6 +49,18 @@ struct ReaderLoadingView: View {
                     .tracking(2)
                     .foregroundStyle(Color.white.opacity(0.92))
                     .shadow(color: .black.opacity(0.9), radius: 4)
+
+                // Eve dönüş — kuşanılan doktrinin kazanılmış unvanı, dünyanın
+                // seni bildiği ad, geçiş duraklamasında worn accent ile fısıldar.
+                // Nötr oyuncuda hiç çizilmez (sıfır ek iz). Statik metin: yeni
+                // animasyon efekti yok, overlay'in mevcut .transition(.opacity)'sini miras alır.
+                if let worn {
+                    Text(worn.title)
+                        .font(.inter(normalize(9), weight: .heavy))
+                        .tracking(4)
+                        .foregroundStyle(accent.opacity(0.85))
+                        .shadow(color: .black.opacity(0.85), radius: 3)
+                }
             }
             .padding(normalize(28))
             .background(

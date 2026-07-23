@@ -23,6 +23,13 @@ struct DailyReturnActivityCard: View {
         return track.first { $0.day == nextDay }
     }
 
+    /// Ryu — claim-hazır çekim glow rengi: kuşanılan doktrin aksanı; kuşanma
+    /// yoksa nötr amber (brandGold DEĞİL — guardrail 2). Kimlik bağı: claim anı.
+    private var claimGlow: Color {
+        (IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+            ?? Color(hex: "F59E0B")).glowShadow()
+    }
+
     var body: some View {
         if let home = vm.home, home.available, let today = home.today {
             Button {
@@ -98,6 +105,15 @@ struct DailyReturnActivityCard: View {
                                     Color.brandGold.opacity(today.claimable ? 0.4 : 0.15),
                                     lineWidth: 1
                                 )
+                        )
+                        // Ryu — "ödülün hazır, gel al" claim-hazır çekimi: kart
+                        // kuşanılan doktrin aksanıyla yanar (QuestStrip dili ile
+                        // parite). repeatForever YOK (statik), EffectsSettings.glowOn
+                        // gate + intensity (guardrail 8); Low Power'da gerçek 0 radius.
+                        .shadow(
+                            color: today.claimable ? claimGlow : .clear,
+                            radius: (today.claimable && EffectsSettings.glowOn)
+                                ? normalize(7) * CGFloat(EffectsSettings.intensity) : 0
                         )
                 )
             }
