@@ -134,6 +134,9 @@ struct InstantComboView: View {
                 hapticFeedback()
             }
             triggerPump()
+            // GERÇEK attack tap → chamber içine-giriş kick (slashTrigger/pump gibi
+            // tap-dışı yollardan DEĞİL — kendiliğinden geçiş olmaz).
+            NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 30)
@@ -142,6 +145,7 @@ struct InstantComboView: View {
                     lfaStore.sendDash()
                     hapticFeedback()
                     triggerPump()
+                    NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
                 }
         )
         // onChange: LFAButton overlay içindeki Ultimate/Onegetsu button tap'lerini de yakalar.
@@ -451,11 +455,6 @@ struct InstantComboView: View {
     // MARK: - Pump animation
 
     private func triggerPump() {
-        // TAP-DRIVEN warp sinyali — Activity chamber logosu ring 2&3 yön çevirir +
-        // içine girer (video animasyonu). Notification; animasyon FocusChamber'da
-        // (InstantComboView'e animasyon EKLENMEZ kuralı korunur — yalnız post).
-        NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
-
         // 2026-05-07 — Glass dilinde subtle "weighty" hissi: 1.18 → 1.10.
         // Rapid fire: zaten 1.10 ise redundant @State willSet tetiklenmesin.
         if pumpScale != 1.10 { pumpScale = 1.10 }

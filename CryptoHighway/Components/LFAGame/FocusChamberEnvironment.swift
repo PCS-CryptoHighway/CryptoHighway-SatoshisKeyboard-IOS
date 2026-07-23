@@ -22,13 +22,51 @@
 //
 
 import SwiftUI
+import UIKit
 
 extension Notification.Name {
-    /// LFA/Activity attack/skill/tap sinyali — chamber logosunun ZIT-dönen ring
-    /// 2&3'ünün YÖNÜNÜ çevirir + (driveEnabled iken) tap-HIZIYLA içine-giriş
-    /// derinliğini besler. LFAPlayView + InstantComboView triggerPump'ta post edilir
-    /// (mevcut per-tap handler; tap-zone'a/InstantComboView animasyonuna temassız).
+    /// LFA/Activity attack/skill sinyali — (driveEnabled iken) tap-HIZIYLA içine-
+    /// giriş derinliğini besler + yön çevirir. LFAPlayView tap/swipe + InstantComboView
+    /// GERÇEK gesture'larında post edilir (slashTrigger/pump gibi tap-DIŞI yollardan
+    /// DEĞİL → tıklamadan kendiliğinden geçiş olmaz).
     static let chwWarpPulse = Notification.Name("chwWarpPulse")
+    /// Oyunun HERHANGİ bir yerine tıklama — chamber logosunun ring 2&3'ü YÖN
+    /// DEĞİŞTİRİR (GlobalTapMonitor pencere seviyesinde post eder).
+    static let chwRingFlip = Notification.Name("chwRingFlip")
+}
+
+/// Oyunun HERHANGİ bir yerine tıklanınca — chamber logosunun ring 2&3'ü yön
+/// değiştirsin diye PENCERE seviyesinde PASİF tap gözlemcisi. Dokunuşları YUTMAZ
+/// (cancelsTouchesInView=false + simultaneous + no-delay) → LFA tap-zone/butonlar/
+/// scroll BİREBİR çalışır; yalnız .chwRingFlip post eder. Bir kez, lazy kurulur.
+final class GlobalTapMonitor {
+    static let shared = GlobalTapMonitor()
+    private var installed = false
+
+    private final class PassiveDelegate: NSObject, UIGestureRecognizerDelegate {
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { true }
+    }
+    private let passive = PassiveDelegate()
+
+    func install() {
+        guard !installed else { return }
+        guard let window = UIApplication.shared.connectedScenes
+            .compactMap({ $0 as? UIWindowScene })
+            .flatMap({ $0.windows })
+            .first(where: { $0.isKeyWindow }) else { return }
+        let r = UITapGestureRecognizer(target: self, action: #selector(onTap))
+        r.cancelsTouchesInView = false
+        r.delaysTouchesBegan = false
+        r.delaysTouchesEnded = false
+        r.delegate = passive
+        window.addGestureRecognizer(r)
+        installed = true
+    }
+
+    @objc private func onTap() {
+        NotificationCenter.default.post(name: .chwRingFlip, object: nil)
+    }
 }
 
 /// LFA combo fazı — dünyanın coşku seviyesini sürer (per-tap değil, coarse).
@@ -533,11 +571,23 @@ private struct ChwWarpEmblem: View {
     @State private var spinDir: Double = 1
     @State private var rotBase: Double = 0
     @State private var lastFlip: Date = Date()
+    @State private var lastFlipStamp: Date = .distantPast   // çift-sinyal dedup
     @State private var momentum: CGFloat = 0
     @State private var lastTap: Date = Date()
 
+    /// RING 2&3 YÖN DEĞİŞTİR — mevcut açıyı sabitle (jump yok), sonra spinDir ters.
+    /// 50ms dedup: global tap + warp pulse aynı tap için çift ateşlerse tek flip olur.
+    private func flip(_ now: Date) {
+        guard now.timeIntervalSince(lastFlipStamp) > 0.05 else { return }
+        lastFlipStamp = now
+        rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
+        lastFlip = now
+        spinDir = -spinDir
+    }
+
     private let spinSpeed: Double = 82      // °/s (halka dönüş hızı — yön değişimi net)
-    private let decayTau: Double = 1.0      // s (içine-giriş sönüm sabiti)
+    private let decayTau: Double = 0.22     // s (içine-giriş HIZLI sönüm — tıklamayı
+                                            // bırakınca delik hemen eski haline döner)
 
     var body: some View {
         TimelineView(.animation) { ctx in
@@ -568,16 +618,17 @@ private struct ChwWarpEmblem: View {
             .scaleEffect(scale)
         }
         .frame(width: base, height: base)
+        .onAppear { GlobalTapMonitor.shared.install() }
+        // HERHANGİ bir yere tıklama → ring 2&3 yön değiştirir (global gözlemci).
+        .onReceive(NotificationCenter.default.publisher(for: .chwRingFlip)) { _ in
+            flip(Date())
+        }
+        // LFA/Activity attack/skill → yön değiştir (dedup) + İÇİNE-GİRİŞ kick.
         .onReceive(NotificationCenter.default.publisher(for: .chwWarpPulse)) { _ in
             let now = Date()
-            // Her tap RING 2 & 3 YÖN DEĞİŞTİRİR — mevcut açıyı sabitle (jump yok),
-            // sonra spinDir ters. İkisi hep zıt (Ring2 +angle, Ring3 −angle).
-            rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
-            lastFlip = now
-            spinDir = -spinDir
-            // İçine-giriş kick — mevcut derinliğe ekle (hızlı tap → 10×'e/kaybolmaya).
+            flip(now)
             let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-            momentum = min(1.0, cur + 0.34)
+            momentum = min(1.0, cur + 0.42)   // kick (hızlı sönüme karşı — hızlı tap tavana)
             lastTap = now
         }
     }
