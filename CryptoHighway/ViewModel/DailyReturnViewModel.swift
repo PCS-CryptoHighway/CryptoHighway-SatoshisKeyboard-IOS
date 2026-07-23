@@ -29,9 +29,13 @@ final class DailyReturnViewModel: ObservableObject {
     @Published private(set) var justClaimedDay: Int?
     /// Altın parçacık patlamasının zaman referansı (stateless Canvas okur).
     @Published private(set) var claimedAt: Date?
-    /// MONEY IN — bekleyen NADİR ardışık-dönüş milestone tacı; sahne kapanışında
-    /// (dismissScene) patlar (in-scene burst'le çakışmasın). nil = bekleyen yok.
-    private var pendingCrownStreak: Int?
+    /// MONEY IN — bekleyen TAÇ (sahne kapanışında patlar, in-scene burst'le
+    /// çakışmasın). Kaynak: NADİR ardışık-dönüş streak milestone'u (rank 1-3) YA DA
+    /// 28-günlük döngü APEX'i (gün 28, rank 0). streakGuard set ise en-yüksek-taçlanan
+    /// UserDefaults'a yazılır. nil = bekleyen yok. Rank 6 reconcile: haftalık 7/14/21
+    /// TAM taç ALMAZ (in-scene burst kalır — gold-standard: taç nadir).
+    private struct PendingCrown { let title: String; let subtitle: String; let rank: Int; let streakGuard: Int? }
+    private var pendingCrown: PendingCrown?
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative.
     private var serverOffset: TimeInterval = 0
@@ -102,22 +106,18 @@ final class DailyReturnViewModel: ObservableObject {
         SFXManager.shared.haptic(.light)
         // Cüzdan/envanter server-gerçeğine tazelensin (claim olduysa toast burada patlar).
         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-        // MONEY IN — bekleyen NADİR milestone tacı sahne KAPANDIKÇA patlar (in-scene
-        // burst'le çakışmaz). Guard yaz + tek-atış; rank seri ile yükselir. accentHex
-        // worn doktrin / amber (brandGold earned-only). Title saf statü (sadakat).
-        if let s = pendingCrownStreak {
-            pendingCrownStreak = nil
-            UserDefaults.standard.set(s, forKey: "dailyReturnCrownedStreak")
+        // MONEY IN — bekleyen taç (streak sadakat VEYA döngü apex) sahne KAPANDIKÇA
+        // patlar (in-scene burst'le çakışmaz). streakGuard varsa en-yüksek-taçlanan
+        // yazılır (tek-atış). accentHex worn / amber (brandGold earned-only). Statü.
+        if let c = pendingCrown {
+            pendingCrown = nil
+            if let g = c.streakGuard { UserDefaults.standard.set(g, forKey: "dailyReturnCrownedStreak") }
             let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "F59E0B"
-            let rank = s >= 365 ? 3 : (s >= 100 ? 2 : 1)
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
                 NotificationCenter.default.post(
                     name: .purchaseAscension,
                     object: PurchaseAscensionPayload(
-                        title: "THE VIGIL CROWNED",
-                        subtitle: "\(s) days unbroken.",
-                        accentHex: wornHex,
-                        rank: rank
+                        title: c.title, subtitle: c.subtitle, accentHex: wornHex, rank: c.rank
                     )
                 )
             }
@@ -175,14 +175,25 @@ final class DailyReturnViewModel: ObservableObject {
                 props: ["day": String(r.day), "streak": String(r.streak.current)]
             )
             playClaimCeremony(day: r.day, milestone: r.milestone)
-            // MONEY IN — Ryu: NADİR ardışık-dönüş milestone'ları (30/60/100/200/365
-            // gün KESİNTİSİZ) → sahne kapanışında TAÇ TÖRENİ (sadakat döngüsünün
-            // nadir payoff'u; 100+/365-gün çekirdeğini taçlar). Sahne-içi 7/14/21/28
-            // burst'lerinden ayrı (floor 30). Guard: en yüksek taçlanan seri.
+            // MONEY IN — Ryu: sahne kapanışında TEK taç (streak > cycle önceliği).
+            // (a) NADİR ardışık-dönüş milestone'u (30/60/100/200/365 KESİNTİSİZ) →
+            //     sadakat tacı (rank streak ile; 100+/365 çekirdeğini taçlar). Guard:
+            //     en yüksek taçlanan seri. (b) yoksa 28-günlük döngü APEX'i (gün 28)
+            //     → hafif döngü-tamamlama tacı (rank 0). Haftalık 7/14/21 TAM taç
+            //     ALMAZ (in-scene playClaimCeremony burst'ü kalır — gold-standard).
             let s = r.streak.current
             let crowned = UserDefaults.standard.integer(forKey: "dailyReturnCrownedStreak")
             if [30, 60, 100, 200, 365].contains(s), s > crowned {
-                pendingCrownStreak = s
+                let rank = s >= 365 ? 3 : (s >= 100 ? 2 : 1)
+                pendingCrown = PendingCrown(
+                    title: "THE VIGIL CROWNED", subtitle: "\(s) days unbroken.",
+                    rank: rank, streakGuard: s
+                )
+            } else if r.day == 28, r.milestone {
+                pendingCrown = PendingCrown(
+                    title: "THE CIRCLE CLOSED", subtitle: "A full cycle, honored.",
+                    rank: 0, streakGuard: nil
+                )
             }
         } else {
             // alreadyClaimed — retry/yarış; hata değil, sessiz nötr onay.
