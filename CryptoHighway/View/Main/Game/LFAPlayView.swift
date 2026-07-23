@@ -21,10 +21,6 @@ struct LFAPlayView: View {
 
     @State private var pumpScale: CGFloat = 1.0
     @State private var pumpWorkItem: DispatchWorkItem? = nil
-    /// TAP-DRIVEN pass-through sayacı — her tap/swipe'ta artar; FocusChamberEnvironment
-    /// gözleyip CryptoHighway logosunu dışa açıp içinden geçirir (video animasyonu).
-    /// Sayaç (animasyon değil); animasyon dünyada (chamber) yaşar. Tap-zone'a temassız.
-    @State private var tapPulse: Int = 0
     @State private var showTutorial = false
     @State private var showHarvestSheet = false
     // omegatsu result + item drop artık global — LFAOmegatsuResultHost MainTabView'da
@@ -224,9 +220,8 @@ struct LFAPlayView: View {
                 // true iken dünya dilate olur (tünel vignette + halka çekimi + doygunluk).
                 bossActive: lfaStore.isOmegatsuActive,
                 // TAP-DRIVEN — her tap/swipe: logo ring 2&3 yön çevirir + tap-hızıyla
-                // İÇİNE girer (video animasyonu). Sinyal triggerPump'ta artar
-                // (chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
-                tapPulse: tapPulse,
+                // İÇİNE girer (video animasyonu). Tetik .chwWarpPulse (triggerPump'ta
+                // post; chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
                 driveEnabled: true
             )
             .ignoresSafeArea()
@@ -1083,9 +1078,9 @@ struct LFAPlayView: View {
         // tepki vermiyor" sorunu temizleniyor.
         // Sayı pump'ı ORİJİNAL sadeliğinde (kullanıcı: "rakamlara yoğunlaşma" —
         // odak tap LAZERLERİNDE). Modest bounce; şok halkası/agresif flare kaldırıldı.
-        // TAP-DRIVEN pass-through sinyali — chamber logosu her tap'ta dışa açılıp
-        // içinden geçsin (video animasyonu). Sayaç; animasyon FocusChamber'da.
-        tapPulse &+= 1
+        // TAP-DRIVEN warp sinyali — chamber logosu ring 2&3 yön çevirir + içine
+        // girer (video animasyonu). Notification; animasyon FocusChamber'da.
+        NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
 
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)

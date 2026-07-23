@@ -29,7 +29,10 @@ struct ActivityView: View {
             // idle) — "kendi dünyama girdim". Kuşanılmamışsa nötr colorTabBar.
             // Tap/scroll'a temassız (allowsHitTesting false, içeride).
             FocusChamberEnvironment(
-                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+                worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
+                // Activity'de LFACore attack/skill (InstantComboView) → chamber logosu
+                // ring 2&3 yön çevirir + tap-hızıyla içine girer (video animasyonu).
+                driveEnabled: true
             )
             .ignoresSafeArea()
 

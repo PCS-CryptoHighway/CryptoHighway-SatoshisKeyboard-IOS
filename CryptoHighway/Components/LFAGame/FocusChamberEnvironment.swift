@@ -23,6 +23,14 @@
 
 import SwiftUI
 
+extension Notification.Name {
+    /// LFA/Activity attack/skill/tap sinyali — chamber logosunun ZIT-dönen ring
+    /// 2&3'ünün YÖNÜNÜ çevirir + (driveEnabled iken) tap-HIZIYLA içine-giriş
+    /// derinliğini besler. LFAPlayView + InstantComboView triggerPump'ta post edilir
+    /// (mevcut per-tap handler; tap-zone'a/InstantComboView animasyonuna temassız).
+    static let chwWarpPulse = Notification.Name("chwWarpPulse")
+}
+
 /// LFA combo fazı — dünyanın coşku seviyesini sürer (per-tap değil, coarse).
 enum ChamberPhase: Int {
     case idle, active, ultimate, omegatsu
@@ -42,13 +50,9 @@ struct FocusChamberEnvironment: View {
     /// (isOmegatsuActive), "hazır bekleme"den ayrı. true iken dünya dilate olur:
     /// tünel vignette + halkalar merkeze çekilir + accent doygunlaşır.
     var bossActive: Bool = false
-    /// TAP-DRIVEN sinyali — LFAPlayView/Activity her tap/swipe/attack'ta artırır.
-    /// Her artışta: (a) logo ring 2&3 dönüş YÖNÜNÜ çevirir (zıt kalır), (b) driveEnabled
-    /// ise İÇİNE GİRİŞ derinliğini besler (hızlı tap = daha derin, yavaş = geri gelir).
-    /// Sayı/tap-zone'a temassız — chamberFlash "dünya cevabı" emsali. Mekaniğe sıfır temas.
-    var tapPulse: Int = 0
     /// İçine-giriş (drive-into) YALNIZ LFA + Activity'de (attack/skill anı). Heater
-    /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true iken.
+    /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true
+    /// iken; tetik `.chwWarpPulse` notification'ı (LFAPlayView + InstantComboView post eder).
     var driveEnabled: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
@@ -361,7 +365,7 @@ struct FocusChamberEnvironment: View {
         // (video animasyonu). Animasyon TimelineView'de (gerçek per-frame saat).
         ChwWarpEmblem(
             accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
-            tapPulse: tapPulse, driveEnabled: driveEnabled
+            driveEnabled: driveEnabled
         )
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
@@ -524,7 +528,6 @@ private struct ChwWarpEmblem: View {
     let energy: CGFloat
     let base: CGFloat
     let lineWidth: CGFloat
-    let tapPulse: Int
     let driveEnabled: Bool
 
     @State private var spinDir: Double = 1
@@ -565,7 +568,7 @@ private struct ChwWarpEmblem: View {
             .scaleEffect(scale)
         }
         .frame(width: base, height: base)
-        .onChange(of: tapPulse) { _, _ in
+        .onReceive(NotificationCenter.default.publisher(for: .chwWarpPulse)) { _ in
             let now = Date()
             // Her tap RING 2 & 3 YÖN DEĞİŞTİRİR — mevcut açıyı sabitle (jump yok),
             // sonra spinDir ters. İkisi hep zıt (Ring2 +angle, Ring3 −angle).
