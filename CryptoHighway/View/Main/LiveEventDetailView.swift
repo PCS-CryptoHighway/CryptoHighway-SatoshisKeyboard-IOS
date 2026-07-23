@@ -273,9 +273,24 @@ struct LiveEventDetailView: View {
                 )
                 await iapManager.finishTransaction(transaction)
                 userVM.refreshAfterAction()
-                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("event_pack_purchase", props: ["code": code])
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                // MONEY IN — Ryu: Event Pack IAP artık düz .win checkmark yerine TAÇ
+                // TÖRENİ (PurchaseAscension) ateşler — oyundaki coronation atmayan tek
+                // satın-alma yoluydu. Ses/haptik host'ta (worn.sting) → yerel .win
+                // kaldırıldı (çift ses yok). accentHex worn doktrin ya da amber —
+                // event accent'i (TRADING_COMPETITION = brandGold) KULLANILMAZ
+                // (brandGold earned-only). Title saf statü (compliance).
+                let ascHex = IdentitySet(rawValue: wornRaw)?.accentHex ?? "FBBF24"
+                NotificationCenter.default.post(
+                    name: .purchaseAscension,
+                    object: PurchaseAscensionPayload(
+                        title: "ARENA PACK SECURED",
+                        subtitle: "The tournament is yours to seize.",
+                        accentHex: ascHex,
+                        rank: 1
+                    )
+                )
             } catch {
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             }

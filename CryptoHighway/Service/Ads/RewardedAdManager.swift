@@ -68,9 +68,21 @@ final class RewardedAdManager: ObservableObject {
     ) {
         switch outcome {
         case .rewarded:
-            // Winner-community feeling: kazanç sesi + başarı haptic'i. Gold SSV
-            // ile geldi; bakiyeyi tazele ki cüzdanda anında yükselsin.
-            SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+            // MONEY IN — Ryu: ad tamamlanma (gerçekleşmiş reklam geliri + sonraki-
+            // ödül dönüş döngüsü) düz .win yerine rank-0 TAÇ TÖRENİ (en hafif: 16
+            // ışın, 2.5s). Ses/haptik host'ta (worn.sting) → yerel .win kaldırıldı
+            // (çift ses yok). accentHex worn doktrin ya da amber — placement accent'i
+            // (dailyWheel = brandGold) KULLANILMAZ (brandGold earned-only). Virtual.
+            let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "F59E0B"
+            NotificationCenter.default.post(
+                name: .purchaseAscension,
+                object: PurchaseAscensionPayload(
+                    title: "TRIBUTE SECURED",
+                    subtitle: "The vault answers your vigil.",
+                    accentHex: wornHex,
+                    rank: 0
+                )
+            )
             AnalyticsManager.shared.track(
                 "rewarded_ad_completed",
                 props: ["placement": placement.rawValue]

@@ -29,6 +29,9 @@ final class DailyReturnViewModel: ObservableObject {
     @Published private(set) var justClaimedDay: Int?
     /// Altın parçacık patlamasının zaman referansı (stateless Canvas okur).
     @Published private(set) var claimedAt: Date?
+    /// MONEY IN — bekleyen NADİR ardışık-dönüş milestone tacı; sahne kapanışında
+    /// (dismissScene) patlar (in-scene burst'le çakışmasın). nil = bekleyen yok.
+    private var pendingCrownStreak: Int?
 
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative.
     private var serverOffset: TimeInterval = 0
@@ -99,6 +102,26 @@ final class DailyReturnViewModel: ObservableObject {
         SFXManager.shared.haptic(.light)
         // Cüzdan/envanter server-gerçeğine tazelensin (claim olduysa toast burada patlar).
         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+        // MONEY IN — bekleyen NADİR milestone tacı sahne KAPANDIKÇA patlar (in-scene
+        // burst'le çakışmaz). Guard yaz + tek-atış; rank seri ile yükselir. accentHex
+        // worn doktrin / amber (brandGold earned-only). Title saf statü (sadakat).
+        if let s = pendingCrownStreak {
+            pendingCrownStreak = nil
+            UserDefaults.standard.set(s, forKey: "dailyReturnCrownedStreak")
+            let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "F59E0B"
+            let rank = s >= 365 ? 3 : (s >= 100 ? 2 : 1)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
+                NotificationCenter.default.post(
+                    name: .purchaseAscension,
+                    object: PurchaseAscensionPayload(
+                        title: "THE VIGIL CROWNED",
+                        subtitle: "\(s) days unbroken.",
+                        accentHex: wornHex,
+                        rank: rank
+                    )
+                )
+            }
+        }
     }
 
     // MARK: - Claim
@@ -152,6 +175,15 @@ final class DailyReturnViewModel: ObservableObject {
                 props: ["day": String(r.day), "streak": String(r.streak.current)]
             )
             playClaimCeremony(day: r.day, milestone: r.milestone)
+            // MONEY IN — Ryu: NADİR ardışık-dönüş milestone'ları (30/60/100/200/365
+            // gün KESİNTİSİZ) → sahne kapanışında TAÇ TÖRENİ (sadakat döngüsünün
+            // nadir payoff'u; 100+/365-gün çekirdeğini taçlar). Sahne-içi 7/14/21/28
+            // burst'lerinden ayrı (floor 30). Guard: en yüksek taçlanan seri.
+            let s = r.streak.current
+            let crowned = UserDefaults.standard.integer(forKey: "dailyReturnCrownedStreak")
+            if [30, 60, 100, 200, 365].contains(s), s > crowned {
+                pendingCrownStreak = s
+            }
         } else {
             // alreadyClaimed — retry/yarış; hata değil, sessiz nötr onay.
             SFXManager.shared.playEnhanced(ActionSound.step, haptic: .light)
