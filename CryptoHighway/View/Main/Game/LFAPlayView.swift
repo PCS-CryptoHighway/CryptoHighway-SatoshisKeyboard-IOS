@@ -196,10 +196,8 @@ struct LFAPlayView: View {
     @State private var comboTierPulse: CGFloat = 1.0
     @State private var lastComboTier: ComboTier = .idle
 
-    /// 2026-05-05 — D3 Floating Combat Text pool. Her combo delta için bir
-    /// burst spawn edilir; 8 max simultane burst, sonra FIFO drop. Lifetime
-    /// 950ms (DamageBurstView kendi onAppear animasyonunu yönetir).
-    @State private var damageBursts: [DamageBurst] = []
+    /// Combo delta feedback artık merkez $+5 pop'una (DamageBurstEmitter →
+    /// .realizePop) gider — eski floating combat text pool kaldırıldı.
     @State private var lastComboValue: Int = 0
 
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
@@ -710,33 +708,30 @@ struct LFAPlayView: View {
     /// rengi cyan → amber → red (tier-aligned: laser → focus heat → primal),
     /// shadow radius linear scale (0 → 16). Body re-eval'de ternary ucuz;
     /// shadow GPU compositor pass, main thread maliyet 0. iPhone Air 120fps.
+    /// $+5 realize pop'unun kâr rengiyle aynı kaynak — kuşanılan doktrin accent'i
+    /// (yoksa marka cyan). Kalıcı combo sayısı + tier label bu rengi paylaşır.
+    private var wornAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
+    }
+
     private var comboDisplay: some View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
         let tier = ComboTier.forCombo(comboValue)
         // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
-        // hizalı foil süpürme). fillGradient = tier'ın dövülmüş-metal merdiveni.
-        let numeralFont = Font.system(size: normalize(72), weight: .heavy, design: .monospaced)
+        // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.
+        let numeralFont = Font.system(size: normalize(72), weight: .black, design: .monospaced)
 
         return VStack(spacing: normalizeHeight(6)) {
-            // 2026-05-05 — Diablo 3-authentic damage display.
-            // Persistent counter sade + pixel-perfect outline (NO blur, NO offset
-            // shadow flicker). Floating combat text (DamageBurstView) ZStack
-            // overlay'inde delta'yı dopamin pop'u olarak gösterir.
-            // 2026-05-08 — User: "Diablo Immortal/3'te rakamlar daha güzel".
-            // Counter persistent kalır (rapid digit ghost frame önlenmiş)
-            // ama Diablo dilinde tier-color outer GLOW SHADOW eklendi —
-            // 4-dir outline'ın ALTINDA stack'lenir, blur radius 14 → tier
-            // rengiyle "ışıyor" hissi. Weight .black → .heavy (gereksiz
-            // kalın değil, hâlâ vurgulu).
+            // Kanonik $+5 dili — kalıcı combo sayacı: worn accent + .black monospace
+            // + accent glow (cap'li) + 4-dir pixel outline (legibility). Combo
+            // delta'sı merkez $+5 pop'unda (DamageBurstEmitter → .realizePop).
             ZStack {
-                // Persistent cumulative combo — Diablo Immortal damage tarzı:
-                // tier-color glow + 4-direction pixel outline kombi.
+                // Kanonik $+5 dili — kalıcı combo sayısı: DÜZ worn doktrin accent
+                // + .black monospace + accent glow (tier gökkuşağı kaldırıldı —
+                // "oyundaki her şey tek dil"). Delta feedback merkez $+5 pop'unda.
                 Text(lfaStore.rawCombo)
                     .font(numeralFont)
-                    // Living Numeral — DÜZ RENK DEĞİL, tier'ın dövülmüş-metal
-                    // gradyanı: combo cyan → massive turuncu → legendary kırmızı →
-                    // mythic mor → absolute beyaz-altın. Sayı bir artefakta dönüşür.
-                    .foregroundStyle(tier.fillGradient)
+                    .foregroundStyle(wornAccent)
                     .lineLimit(1)
                     .minimumScaleFactor(0.35)
                     .allowsTightening(true)
@@ -761,21 +756,16 @@ struct LFAPlayView: View {
                             .allowsHitTesting(false)
                         }
                     }
-                    // Diablo outer glow — tier rengiyle yumuşak halo (radius 14).
-                    // PERF: radius-14 BLUR glow kaldırıldı — her tap (numericText +
-                    // pumpScale) yeniden rasterize oluyordu (tek gerçek per-tap blur).
-                    // 4 outline shadow (radius 0, blur YOK) legibility için kalır.
+                    // $+5 accent glow — worn doktrin renginde yumuşak halo. Radius
+                    // tier ile büyür (intensity ladder) ama per-tap blur maliyeti
+                    // için ≤8 cap'li (eski radius-14 perf dersi korundu). Glow
+                    // ALTTA; 4-dir pixel outline (blur YOK) legibility için ÜSTTE.
+                    .shadow(color: wornAccent.opacity(0.6), radius: normalize(min(tier.glowRadius, 8)))
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
                     .shadow(color: .black, radius: 0, x: -1, y: 0)
                     .shadow(color: .black, radius: 0, x: 0, y: 1)
                     .shadow(color: .black, radius: 0, x: 0, y: -1)
                     .padding(.horizontal, normalizeWidth(20))
-
-                // D3 floating combat text — her tap delta'yı yukarı float-up + fade.
-                ForEach(damageBursts) { burst in
-                    DamageBurstView(burst: burst)
-                        .id(burst.id)
-                }
             }
             .frame(maxWidth: .infinity)
             .animation(.easeInOut(duration: 0.3), value: tier)
@@ -790,10 +780,11 @@ struct LFAPlayView: View {
                     .transition(.opacity)
             }
 
-            // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern
+            // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern.
+            // Renk worn accent ($+5 tek dil); tier bilgisi label METNİNDE (MASSIVE…).
             Text(tier.label)
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .foregroundStyle(tier.glow.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
+                .foregroundStyle(wornAccent.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
                 .tracking(tier.tracking)
                 .contentTransition(.opacity)
                 .id(tier.rawValue)   // force fade on tier change
@@ -1357,7 +1348,7 @@ struct LFAPlayView: View {
     /// Dalga 3 — spawn/pool/lifetime tek kaynağa (DamageBurstEmitter) indi;
     /// Activity kartıyla aynı reçete (pool 10 / 1.05s), drift kapandı.
     fileprivate func spawnDamageBurst(amount: Int) {
-        DamageBurstEmitter.spawn(amount: amount, into: $damageBursts)
+        DamageBurstEmitter.spawn(amount: amount)
     }
 }
 

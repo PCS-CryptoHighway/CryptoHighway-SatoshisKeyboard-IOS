@@ -66,11 +66,8 @@ struct InstantComboView: View {
     @State private var showFirstTapHint: Bool = false
     @State private var firstTapHintWorkItem: DispatchWorkItem? = nil
 
-    // 2026-05-07 — Diablo Immortal Rift hissi: her combo delta için ephemeral
-    // floating damage number (LFADamageBurst). LFAPlayView'daki pattern
-    // Activity LFACore'a taşındı. Pool 10 burst (lifetime 1.1s rapid-tap
-    // overlap için), FIFO drop. allowsHitTesting(false) — tap zone bloklanmaz.
-    @State private var damageBursts: [DamageBurst] = []
+    // Combo delta feedback artık merkez $+5 pop'una (DamageBurstEmitter →
+    // .realizePop) gider — eski floating combat text pool kaldırıldı.
     @State private var lastComboValue: Int = 0
 
     var body: some View {
@@ -81,18 +78,9 @@ struct InstantComboView: View {
                     .font(.inter(normalize(16), weight: .semibold))
                     .animation(.none, value: lfaStore.comboPhase)
 
-                ZStack(alignment: .leading) {
-                    comboContent
-                        .scaleEffect(pumpScale, anchor: .leading)
-                        .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
-
-                    // Diablo Immortal Rift hissi — combo delta'ları rakam
-                    // olarak combo display'in üstünden drift edip kaybolur.
-                    ForEach(damageBursts) { burst in
-                        DamageBurstView(burst: burst)
-                    }
-                    .allowsHitTesting(false)
-                }
+                comboContent
+                    .scaleEffect(pumpScale, anchor: .leading)
+                    .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
             }
 
             Spacer()
@@ -479,7 +467,7 @@ struct InstantComboView: View {
     /// Dalga 3 — spawn/pool/lifetime tek kaynağa (DamageBurstEmitter) indi;
     /// iki yüzey aynı reçeteyi paylaşır, drift kapanır.
     private func spawnDamageBurst(amount: Int) {
-        DamageBurstEmitter.spawn(amount: amount, into: $damageBursts)
+        DamageBurstEmitter.spawn(amount: amount)
     }
 }
 
