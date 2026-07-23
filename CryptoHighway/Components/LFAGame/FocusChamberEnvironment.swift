@@ -22,52 +22,6 @@
 //
 
 import SwiftUI
-import UIKit
-
-extension Notification.Name {
-    /// LFA/Activity attack/skill sinyali — (driveEnabled iken) tap-HIZIYLA içine-
-    /// giriş derinliğini besler + yön çevirir. LFAPlayView tap/swipe + InstantComboView
-    /// GERÇEK gesture'larında post edilir (slashTrigger/pump gibi tap-DIŞI yollardan
-    /// DEĞİL → tıklamadan kendiliğinden geçiş olmaz).
-    static let chwWarpPulse = Notification.Name("chwWarpPulse")
-    /// Oyunun HERHANGİ bir yerine tıklama — chamber logosunun ring 2&3'ü YÖN
-    /// DEĞİŞTİRİR (GlobalTapMonitor pencere seviyesinde post eder).
-    static let chwRingFlip = Notification.Name("chwRingFlip")
-}
-
-/// Oyunun HERHANGİ bir yerine tıklanınca — chamber logosunun ring 2&3'ü yön
-/// değiştirsin diye PENCERE seviyesinde PASİF tap gözlemcisi. Dokunuşları YUTMAZ
-/// (cancelsTouchesInView=false + simultaneous + no-delay) → LFA tap-zone/butonlar/
-/// scroll BİREBİR çalışır; yalnız .chwRingFlip post eder. Bir kez, lazy kurulur.
-final class GlobalTapMonitor {
-    static let shared = GlobalTapMonitor()
-    private var installed = false
-
-    private final class PassiveDelegate: NSObject, UIGestureRecognizerDelegate {
-        func gestureRecognizer(_ g: UIGestureRecognizer, shouldRecognizeSimultaneouslyWith other: UIGestureRecognizer) -> Bool { true }
-        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool { true }
-    }
-    private let passive = PassiveDelegate()
-
-    func install() {
-        guard !installed else { return }
-        guard let window = UIApplication.shared.connectedScenes
-            .compactMap({ $0 as? UIWindowScene })
-            .flatMap({ $0.windows })
-            .first(where: { $0.isKeyWindow }) else { return }
-        let r = UITapGestureRecognizer(target: self, action: #selector(onTap))
-        r.cancelsTouchesInView = false
-        r.delaysTouchesBegan = false
-        r.delaysTouchesEnded = false
-        r.delegate = passive
-        window.addGestureRecognizer(r)
-        installed = true
-    }
-
-    @objc private func onTap() {
-        NotificationCenter.default.post(name: .chwRingFlip, object: nil)
-    }
-}
 
 /// LFA combo fazı — dünyanın coşku seviyesini sürer (per-tap değil, coarse).
 enum ChamberPhase: Int {
@@ -566,79 +520,42 @@ private struct ChwWarpEmblem: View {
     let energy: CGFloat
     let base: CGFloat
     let lineWidth: CGFloat
-    let driveEnabled: Bool
+    let driveEnabled: Bool   // imza korunur (call site) — artık kullanılmıyor
 
-    @State private var spinDir: Double = 1
-    @State private var rotBase: Double = 0
-    @State private var lastFlip: Date = Date()
-    @State private var lastFlipStamp: Date = .distantPast   // çift-sinyal dedup
-    @State private var momentum: CGFloat = 0
-    @State private var lastTap: Date = Date()
-
-    /// RING 2&3 YÖN DEĞİŞTİR — mevcut açıyı sabitle (jump yok), sonra spinDir ters.
-    /// 50ms dedup: global tap + warp pulse aynı tap için çift ateşlerse tek flip olur.
-    private func flip(_ now: Date) {
-        guard now.timeIntervalSince(lastFlipStamp) > 0.05 else { return }
-        lastFlipStamp = now
-        rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
-        lastFlip = now
-        spinDir = -spinDir
-    }
-
-    private let spinSpeed: Double = 82      // °/s (halka dönüş hızı — yön değişimi net)
-    private let decayTau: Double = 0.22     // s (içine-giriş HIZLI sönüm — tıklamayı
-                                            // bırakınca delik hemen eski haline döner)
+    // PERF (agresif minimalistleştirme, kullanıcı: "her şeyden ödün ver"):
+    // TimelineView(.animation) KALDIRILDI — o, KOŞULSUZ her 120Hz frame body-eval
+    // eden TEK idle-villain'di (LFA+Activity+Pro-Heater'ın HEPSİNDE sürekli redraw).
+    // Yerine UCUZ render-thread dönüş: tek @State `spin` linear repeatForever
+    // (CoreAnimation interpole eder, body PER-FRAME ÇALIŞMAZ). Ring 2 +spin / Ring 3
+    // −spin (zıt; 360°=0° seamless wrap). Per-tap FLIP + içine-giriş depth PERF için
+    // FEDA edildi (kullanıcı izinli). Emblem hâlâ görünür döner (kimlik korundu).
+    // op coarse `energy`'den (faz-değişiminde, per-frame saat YOK).
+    @State private var spin: Double = 0
 
     var body: some View {
-        // Oyun 120Hz ProMotion — emblem tam refresh'te akar (cap YOK). Per-frame iş
-        // çok hafif (açı/depth + 3 shape GPU transform, main thread << 8.33ms).
-        TimelineView(.animation) { ctx in
-            let now = ctx.date
-            let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
-            let depth: CGFloat = driveEnabled
-                ? momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-                : 0
-            // BÜYÜME (içine-giriş zoom) KALDIRILDI — deneme (kullanıcı: "nasıl
-            // duracak bakayım"). depth artık scale/fade sürmüyor; emblem SABİT boyut.
-            // Dönüş + flip + tap-parlaklık kaldı. Zoom'u geri almak = scale/opFade eski hali.
-            let scale: CGFloat = 1.0
-            let opFade = 1.0
-            let op = (0.14 + 0.24 * Double(energy) + 0.34 * Double(depth)) * opFade
-
-            ZStack {
-                CHLogoInner()
-                    .stroke(accent.opacity(0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                    .frame(width: base, height: base)
-                CHLogoMid()
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                    .frame(width: base, height: base)
-                    .rotationEffect(.degrees(angle))          // Ring 2
-                CHLogoOuter()
-                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                    .frame(width: base, height: base)
-                    .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT yön)
-            }
-            .scaleEffect(scale)
-            // PERF: op (her 120Hz tick'te depth exp-decay ile yeniden hesaplanır)
-            // artık 3 stroke'ta DEĞİL tek group opacity'de → per-frame renk-dolgusu
-            // yok (halkalar konsantrik/çakışmasız → group-opacity = per-child, birebir).
-            .opacity(op)
+        let op = 0.14 + 0.24 * Double(energy)
+        ZStack {
+            CHLogoInner()
+                .stroke(accent.opacity(0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                .frame(width: base, height: base)
+            CHLogoMid()
+                .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(spin))       // Ring 2 (+)
+            CHLogoOuter()
+                .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(-spin))      // Ring 3 (ZIT)
         }
         .frame(width: base, height: base)
-        .onAppear { GlobalTapMonitor.shared.install() }
-        // HERHANGİ bir yere tıklama → ring 2&3 yön değiştirir (global gözlemci).
-        .onReceive(NotificationCenter.default.publisher(for: .chwRingFlip)) { _ in
-            flip(Date())
+        .opacity(op)
+        .onAppear {
+            // Sürekli dönüş — CoreAnimation render-thread'de (main thread ~0).
+            withAnimation(.linear(duration: 9).repeatForever(autoreverses: false)) { spin = 360 }
         }
-        // LFA/Activity attack/skill → yön değiştir (dedup) + İÇİNE-GİRİŞ kick.
-        .onReceive(NotificationCenter.default.publisher(for: .chwWarpPulse)) { _ in
-            let now = Date()
-            flip(now)
-            // Kick yalnız driveEnabled iken (Heater'da ölü iş yok — depth zaten 0).
-            guard driveEnabled else { return }
-            let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-            momentum = min(1.0, cur + 0.42)   // kick (hızlı sönüme karşı — hızlı tap tavana)
-            lastTap = now
+        .onDisappear {
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { spin = 0 }
         }
     }
 }

@@ -65,7 +65,6 @@ struct LFAPlayView: View {
     // breathing center glow → phase-reactive laser ring → 4 corner brackets.
     // Her şey opacity-only Core Animation → main thread 0ms, GPU compositor.
     /// Idle iken laser ring opacity'si nefes alır gibi 0.18 ↔ 0.32 dolaşır.
-    @State private var chamberBreath: Double = 0.18
     /// Center radial accent glow yavaşça nefes alır (0.10 ↔ 0.22).
     @State private var glowBreath: Double = 0.10
     /// Combo == 0 iken alt başlık ("TAP TO START") nefes ile davet eder.
@@ -430,9 +429,8 @@ struct LFAPlayView: View {
 
             // Focus chamber breaths — opacity-only, GPU compositor, main
             // thread cost ≈ 0. iPhone Air 120Hz ProMotion bütçesinde.
-            withAnimation(.easeInOut(duration: 2.0).repeatForever(autoreverses: true)) {
-                chamberBreath = 0.32
-            }
+            // PERF: chamberBreath ÖLÜ repeatForever kaldırıldı (hiçbir view okumuyordu
+            // — silinen chamberBorderOpacity kullanıyordu). glowBreath aura'da yaşar.
             withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
                 glowBreath = 0.22
             }
@@ -467,7 +465,6 @@ struct LFAPlayView: View {
             var snap = Transaction()
             snap.disablesAnimations = true
             withTransaction(snap) {
-                chamberBreath = 0.18
                 glowBreath = 0.10
                 idleSubtitleBreath = 0.45
                 tierRing = 0
@@ -765,7 +762,9 @@ struct LFAPlayView: View {
                         }
                     }
                     // Diablo outer glow — tier rengiyle yumuşak halo (radius 14).
-                    .shadow(color: tier.glow.opacity(0.55), radius: 14)
+                    // PERF: radius-14 BLUR glow kaldırıldı — her tap (numericText +
+                    // pumpScale) yeniden rasterize oluyordu (tek gerçek per-tap blur).
+                    // 4 outline shadow (radius 0, blur YOK) legibility için kalır.
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
                     .shadow(color: .black, radius: 0, x: -1, y: 0)
                     .shadow(color: .black, radius: 0, x: 0, y: 1)
@@ -1082,10 +1081,6 @@ struct LFAPlayView: View {
         // tepki vermiyor" sorunu temizleniyor.
         // Sayı pump'ı ORİJİNAL sadeliğinde (kullanıcı: "rakamlara yoğunlaşma" —
         // odak tap LAZERLERİNDE). Modest bounce; şok halkası/agresif flare kaldırıldı.
-        // TAP-DRIVEN warp sinyali — chamber logosu ring 2&3 yön çevirir + içine
-        // girer (video animasyonu). Notification; animasyon FocusChamber'da.
-        NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
-
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {

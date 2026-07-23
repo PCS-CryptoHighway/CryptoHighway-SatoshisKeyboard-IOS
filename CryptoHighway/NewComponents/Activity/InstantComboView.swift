@@ -134,9 +134,6 @@ struct InstantComboView: View {
                 hapticFeedback()
             }
             triggerPump()
-            // GERÇEK attack tap → chamber içine-giriş kick (slashTrigger/pump gibi
-            // tap-dışı yollardan DEĞİL — kendiliğinden geçiş olmaz).
-            NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 30)
@@ -145,7 +142,6 @@ struct InstantComboView: View {
                     lfaStore.sendDash()
                     hapticFeedback()
                     triggerPump()
-                    NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
                 }
         )
         // onChange: LFAButton overlay içindeki Ultimate/Onegetsu button tap'lerini de yakalar.
