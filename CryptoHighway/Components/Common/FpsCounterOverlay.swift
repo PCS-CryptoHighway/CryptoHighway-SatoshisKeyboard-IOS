@@ -23,6 +23,9 @@ final class FpsTracker: ObservableObject {
     func start() {
         guard link == nil else { return }
         let l = CADisplayLink(target: self, selector: #selector(tick))
+        // 120 İSTE — aksi halde sistem display-link'i 60'a throttle eder (yanlış ölçüm).
+        // Bu, ekranı 120'ye sürer; app içeriği yetişemezse sayaç gerçek düşüşü gösterir.
+        l.preferredFrameRateRange = CAFrameRateRange(minimum: 30, maximum: 120, preferred: 120)
         l.add(to: .main, forMode: .common)
         link = l
     }
