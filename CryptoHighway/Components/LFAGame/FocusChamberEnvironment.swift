@@ -590,7 +590,10 @@ private struct ChwWarpEmblem: View {
                                             // bırakınca delik hemen eski haline döner)
 
     var body: some View {
-        TimelineView(.animation) { ctx in
+        // 60fps cap — halkalar sürekli döndüğü için TimelineView kalıcı çizer;
+        // 120Hz ProMotion'da maliyeti YARIYA indir (perf bütçesi, "minimum enerji").
+        // Yavaş dönüş + zoom için 60fps yeterince akıcı.
+        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { ctx in
             let now = ctx.date
             let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
             let depth: CGFloat = driveEnabled
@@ -627,6 +630,8 @@ private struct ChwWarpEmblem: View {
         .onReceive(NotificationCenter.default.publisher(for: .chwWarpPulse)) { _ in
             let now = Date()
             flip(now)
+            // Kick yalnız driveEnabled iken (Heater'da ölü iş yok — depth zaten 0).
+            guard driveEnabled else { return }
             let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
             momentum = min(1.0, cur + 0.42)   // kick (hızlı sönüme karşı — hızlı tap tavana)
             lastTap = now
