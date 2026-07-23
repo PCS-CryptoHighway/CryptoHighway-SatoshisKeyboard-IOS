@@ -17,7 +17,7 @@ import StoreKit
 
 @MainActor
 final class FounderOfferViewModel: ObservableObject {
-    /// Paylaşımlı instance — CaravanSection rail'i ve PnLCelebrationHost
+    /// Paylaşımlı instance — CaravanSection rail'i ve RealizePopHost
     /// ilk-kâr dürtmesi aynı teklif durumunu okur (çift fetch yok).
     static let shared = FounderOfferViewModel()
 

@@ -25,7 +25,7 @@ struct CaravanSection: View {
     // FAZ-1 — Genesis Founder rail. Görünürlük TAMAMEN server kararı
     // (OFFERS_ENABLED flag + pack.active + 72h pencere + alınmamış olma);
     // flag kapalıyken available:false gelir ve hiçbir şey render olmaz.
-    // Shared instance: PnLCelebrationHost ilk-kâr dürtmesi aynı durumu okur.
+    // Shared instance: RealizePopHost ilk-kâr dürtmesi aynı durumu okur.
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
     @EnvironmentObject var iapManager: IAPManager
 

@@ -2,29 +2,49 @@
 //  PnLCelebrationOverlay.swift
 //  CryptoHighway
 //
-//  Position close PnL feedback — minimalist refined (Apple/Stripe/Linear
-//  language). Profit = green flash + rising text. Loss = red flash only.
-//  Total overlay duration ~1.2s profit, ~0.4s loss. No blocking UI.
+//  KANONİK FEEDBACK DİLİ — "RealizePop".
+//  ------------------------------------------------------------------
+//  Oyundaki HER görsel feedback tek bir authentic animasyonla konuşur:
+//  Pro sayfasında pozisyon kapatınca ortada çıkan "$+5" realize pop'u.
+//  Bu dosya o animasyonu TEK KAYNAK haline getirir (`RealizePopView`)
+//  ve iki giriş noktası sunar:
+//    1. `.positionClosed` (PnLClosePayload)  → PnL realize (BİREBİR korunur)
+//    2. `.realizePop`     (RealizePayload)   → her yerden genel feedback
+//  Her ikisi de aynı `RealizeSpec`'e map'lenir → aynı flash + spring pop +
+//  rise/fade + worn-doktrin accent + intensity ladder. Tek dil, tek his.
+//
+//  Katmanlar (birebir): tam-ekran accent flash (.softLight) + merkez
+//  monospace .black hero + opsiyonel subtitle/header + .massive worn
+//  finisher süpürmesi (.plusLighter, tek atış). repeatForever YOK.
 //
 
 import SwiftUI
 
+// MARK: - Notifications
+
 extension Notification.Name {
+    /// PnL realize — pozisyon kapanış feedback'i (6 yayıncı: PositionsList,
+    /// CryptoView Realize All, Wallet, Market, RealTimeService WS, PositionsVM).
     static let positionClosed = Notification.Name("positionClosed")
+
+    /// Kanonik genel feedback — oyundaki her yüzey (P1X claimed, order created,
+    /// drop locked, daily +GOLD, pasif harvest, LFA combo …) bunu post eder.
+    /// object: `RealizePayload`.
+    static let realizePop = Notification.Name("realizePop")
+
+    /// Kârlı pozisyon kapanışı — peak-end hunisinin tetik sinyali.
+    static let founderFirstWinCandidate = Notification.Name("founderFirstWinCandidate")
 }
+
+// MARK: - PnL payload (değişmedi — 6 yayıncı bunu gönderir)
 
 struct PnLClosePayload {
     let pnlUsd: Double
     let pnlPercent: Double
     let symbol: String
     let side: String
-    /// 2026-05-11 — Pozisyon kapanma sebebi. Backend enum'undan
-    /// (ActiveMissionCloseReason): "USER", "LIQUIDATION", "TPSL".
-    /// Overlay bu değere göre dramatize edilir:
-    ///   LIQUIDATION → red flash 0.40 + "LIQUIDATED" hero + heavy haptic
-    ///   TPSL + profit → "TAKE PROFIT" header
-    ///   TPSL + loss → "STOP LOSS" header
-    ///   USER (default) → mevcut intensity-based davranış
+    /// 2026-05-11 — Pozisyon kapanma sebebi (backend ActiveMissionCloseReason):
+    /// "USER", "LIQUIDATION", "TPSL". Overlay bu değere göre dramatize edilir.
     /// Eski call-site'lar nil geçse de geriye uyumlu (default USER davranışı).
     let closeReason: String?
 
@@ -43,85 +63,237 @@ struct PnLClosePayload {
     }
 }
 
-// MARK: - Host
+// MARK: - Canonical feedback vocabulary
 
-struct PnLCelebrationHost: View {
+/// Feedback tonu — hareket ailesini seçer.
+///   gain → spring pop + yüksel/sön (kâr dili)
+///   loss → spring pop + sarsıntı/sön (zarar dili; PnL'e özel)
+enum RealizeTone { case gain, loss }
+
+/// Feedback şiddeti — fontSize / scale / flashPeak / glow merdiveni.
+/// (Eski `PnLIntensity`'nin genelleştirilmiş hâli; değerler birebir.)
+enum RealizeMagnitude {
+    case subtle   // küçük
+    case medium
+    case strong
+    case massive  // seremonik
+
+    /// PnL yüzde eşikleriyle uyumlu miktar-tabanlı türetme (P1X/GOLD/combo).
+    static func forAmount(_ n: Int) -> RealizeMagnitude {
+        switch abs(n) {
+        case ..<100:                 return .subtle
+        case 100..<10_000:           return .medium
+        case 10_000..<1_000_000:     return .strong
+        default:                     return .massive
+        }
+    }
+
+    var fontSize: CGFloat {
+        switch self {
+        case .subtle:  return 28
+        case .medium:  return 34
+        case .strong:  return 40
+        case .massive: return 46
+        }
+    }
+    var textMaxScale: CGFloat {
+        switch self {
+        case .subtle:  return 1.1
+        case .medium:  return 1.3
+        case .strong:  return 1.5
+        case .massive: return 1.8
+        }
+    }
+    var flashPeak: Double {
+        switch self {
+        case .subtle:  return 0.08
+        case .medium:  return 0.15
+        case .strong:  return 0.22
+        case .massive: return 0.35
+        }
+    }
+    var glowRadius: CGFloat {
+        switch self {
+        case .subtle:  return 4
+        case .medium:  return 8
+        case .strong:  return 14
+        case .massive: return 22
+        }
+    }
+}
+
+/// Ses/haptik profili — görsel dil tek olsa da ses bağlama göre değişir.
+///   silent  → çağıran kendi sesini çalıyor (LFA tap) veya sessiz
+///   confirm → yumuşak UI onay dokunuşu (toast/label)
+///   pnlGain/pnlLoss → PnL realize'ın BİREBİR mevcut ses merdiveni
+enum RealizeSound { case silent, confirm, pnlGain, pnlLoss }
+
+/// Kanonik feedback isteği — çağıranların post ettiği sade payload.
+/// Host bunu `RealizeSpec`'e çözer (worn accent + magnitude türetme).
+struct RealizePayload {
+    var heroText: String            // "+8", "+1,240 P1X", "ORDER CREATED"
+    var subtitle: String? = nil     // "P1X CLAIMED", "BTC LONG", nil
+    var header: String? = nil       // üst şerit etiketi (opsiyonel)
+    var amount: Int? = nil          // set ise magnitude buradan türetilir
+    var magnitude: RealizeMagnitude? = nil  // açık override
+    var tone: RealizeTone = .gain
+    var accent: Color? = nil        // nil → worn accent (gain) / kırmızı (loss)
+    var sound: RealizeSound = .silent
+    var duration: TimeInterval? = nil
+}
+
+/// Overlay'in ihtiyaç duyduğu tam çözülmüş konfigürasyon (tek gerçek kaynak).
+struct RealizeSpec: Identifiable {
+    let id = UUID()
+    var heroText: String
+    var subtitle: String? = nil
+    var header: String? = nil
+    var magnitude: RealizeMagnitude
+    var tone: RealizeTone
+    var accent: Color
+    var dramatic: Bool = false          // liquidation-seviyesi zarar draması
+    var sound: RealizeSound = .silent
+    var registerHeat: Bool = false      // SessionHeatTracker.registerWin (PnL kâr)
+    var showFinisher: Bool = false      // .massive worn çapraz süpürme
+    var titleStamp: String? = nil       // .massive worn unvan damgası
+    var duration: TimeInterval = 1.4
+    var founderPnL: PnLClosePayload? = nil  // dismiss sonrası founder dürtmesi
+
+    // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
+    static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
+        let isProfit = p.pnlUsd >= 0
+        let isLiq = p.closeReason == "LIQUIDATION"
+        let isTPSL = p.closeReason == "TPSL"
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let accent: Color = isLiq ? .brandRed
+            : (isProfit ? (worn?.accent ?? .brandCyan) : .brandRed)
+        let mag: RealizeMagnitude = {
+            if isLiq { return .massive }
+            let a = abs(p.pnlPercent)
+            if a < 5 { return .subtle }
+            if a < 50 { return .medium }
+            if a < 200 { return .strong }
+            return .massive
+        }()
+        let sign = isProfit ? "+" : ""
+        let hero = "\(sign)$\(formatToShortNumber(String(format: "%.2f", p.pnlUsd)))"
+        let sub = "\(sign)\(String(format: "%.1f", p.pnlPercent))%"
+        let header: String? = isLiq ? "LIQUIDATED"
+            : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil)
+        let duration: TimeInterval = isLiq ? 1.8 : (isProfit ? 1.4 : 1.2)
+        return RealizeSpec(
+            heroText: hero,
+            subtitle: sub,
+            header: header,
+            magnitude: mag,
+            tone: isProfit ? .gain : .loss,
+            accent: accent,
+            dramatic: isLiq,
+            sound: isProfit ? .pnlGain : .pnlLoss,
+            registerHeat: isProfit,
+            showFinisher: isProfit && mag == .massive && worn != nil,
+            titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
+            duration: duration,
+            founderPnL: isProfit ? p : nil
+        )
+    }
+
+    // MARK: Genel adapter — .realizePop çağıranları için worn accent çözer.
+    static func fromPayload(_ pl: RealizePayload) -> RealizeSpec {
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let mag = pl.magnitude ?? pl.amount.map { RealizeMagnitude.forAmount($0) } ?? .medium
+        let accent = pl.accent ?? (pl.tone == .loss ? .brandRed : (worn?.accent ?? .brandCyan))
+        return RealizeSpec(
+            heroText: pl.heroText,
+            subtitle: pl.subtitle,
+            header: pl.header,
+            magnitude: mag,
+            tone: pl.tone,
+            accent: accent,
+            dramatic: false,
+            sound: pl.sound,
+            registerHeat: false,
+            showFinisher: false,
+            titleStamp: nil,
+            duration: pl.duration ?? 1.4,
+            founderPnL: nil
+        )
+    }
+}
+
+// MARK: - Host (tek merkez leaf host — PnL + genel feedback)
+
+struct RealizePopHost: View {
     @EnvironmentObject var lfaStore: LFAStore
-    @State private var payload: PnLClosePayload? = nil
-    /// Omegatsu modal aktifken gelen PnL close payload'ları burada bekler.
-    /// Modal dismiss'inden sonra (omegatsuResult nil) onChange'de present.
-    /// Maximinimalist: tek seferde tek sinyal.
-    @State private var pendingPayload: PnLClosePayload? = nil
-    // FAZ-1 ilk-kâr founder dürtmesi Peak Card'a taşındı — bu host yalnız
-    // ADAY sinyalini yayınlar (.founderFirstWinCandidate); bayrak sahipliği
-    // ve tüm gate'ler FounderPeakCardHost'ta.
+    @State private var currentSpec: RealizeSpec? = nil
+    /// Omegatsu modal aktifken gelen feedback burada bekler (flash renk çakışması
+    /// önlenir). Modal dismiss'inden sonra present. Tek seferde tek sinyal.
+    @State private var pendingSpec: RealizeSpec? = nil
+    /// Auto-dismiss süperseding token'ı — hızlı ardışık pop'larda eski dismiss
+    /// task'ı yeni pop'u kapatmasın (LFA yüksek-frekans için de güvenli).
+    @State private var dismissToken: Int = 0
 
     var body: some View {
         ZStack {
-            if let p = payload {
-                PnLCelebrationOverlay(payload: p)
+            if let s = currentSpec {
+                RealizePopView(spec: s).id(s.id)
             }
         }
         .allowsHitTesting(false)
         .onReceive(NotificationCenter.default.publisher(for: .positionClosed)) { note in
             guard let p = note.object as? PnLClosePayload else { return }
-            present(p)
+            present(RealizeSpec.fromPnL(p))
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .realizePop)) { note in
+            guard let payload = note.object as? RealizePayload else { return }
+            present(RealizeSpec.fromPayload(payload))
         }
         .onChange(of: lfaStore.omegatsuResult) { _, newValue in
-            if newValue == nil, let queued = pendingPayload {
-                pendingPayload = nil
+            if newValue == nil, let queued = pendingSpec {
+                pendingSpec = nil
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
-                    present(queued)
+                    show(queued)
                 }
             }
         }
     }
 
-    private func present(_ p: PnLClosePayload) {
-        // RDL §overlay exclusion — Omegatsu açıkken PnL flash (green/red)
-        // chain complete'in tier renkleriyle çakışır. Pending'e at.
+    private func present(_ spec: RealizeSpec) {
+        // RDL §overlay exclusion — Omegatsu açıkken flash chain tier renkleriyle
+        // çakışır. Pending'e at (en son gelen kazanır).
         guard lfaStore.omegatsuResult == nil else {
-            pendingPayload = p
+            pendingSpec = spec
             return
         }
-        payload = p
-        // 2026-05-11 — LIQUIDATION dramatik: 1.8s (overlay'in lossAnimation
-        // textOpacity fade'i 1.3s delay'inde başladığı için duration yetmeli).
-        // TPSL ve USER mevcut süreler.
-        let duration: TimeInterval
-        if p.closeReason == "LIQUIDATION" {
-            duration = 1.8
-        } else {
-            duration = p.pnlUsd >= 0 ? 1.4 : 1.2
-        }
+        show(spec)
+    }
+
+    private func show(_ spec: RealizeSpec) {
+        currentSpec = spec
+        dismissToken += 1
+        let token = dismissToken
         Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
-            payload = nil
-            maybeShowFounderNudge(for: p)
+            try? await Task.sleep(nanoseconds: UInt64(spec.duration * 1_000_000_000))
+            guard token == dismissToken else { return }  // yeni pop devraldı
+            currentSpec = nil
+            if let p = spec.founderPnL { maybeShowFounderNudge(for: p) }
         }
     }
 
     /// Kutlama söndükten sonra: kârlı kapanış = Founder Peak Card ADAYI.
-    /// Sunum kararının tamamı (bayrak, teklif uygunluğu, çakışma gate'leri)
-    /// FounderPeakCardHost'ta — burada yalnız sinyal.
+    /// Sunum kararının tamamı FounderPeakCardHost'ta — burada yalnız sinyal.
     @MainActor
     private func maybeShowFounderNudge(for p: PnLClosePayload) {
         guard p.pnlUsd > 0 else { return }
-        // B4 — ilk kârlı kapanış mantra milestone'u ("Stillness is speed.").
-        MantraVault.registerFirstWin()
+        MantraVault.registerFirstWin()  // "Stillness is speed." ilk-kâr milestone'u
         NotificationCenter.default.post(name: .founderFirstWinCandidate, object: nil)
     }
 }
 
-extension Notification.Name {
-    /// Kârlı pozisyon kapanışı — peak-end hunisinin tetik sinyali.
-    static let founderFirstWinCandidate = Notification.Name("founderFirstWinCandidate")
-}
+// MARK: - Canonical overlay (tek gerçek animasyon kaynağı)
 
-// MARK: - Overlay
-
-private struct PnLCelebrationOverlay: View {
-    let payload: PnLClosePayload
+struct RealizePopView: View {
+    let spec: RealizeSpec
 
     @State private var flashOpacity: Double = 0
     @State private var textScale: CGFloat = 0.5
@@ -132,72 +304,24 @@ private struct PnLCelebrationOverlay: View {
     // çapraz süpürme (zafer darbesi), tek atış. -1→1 süpürür, sonra kapalı.
     @State private var finisherSweep: CGFloat = -1.0
 
-    private var isProfit: Bool { payload.pnlUsd >= 0 }
-    private var isLiquidation: Bool { payload.closeReason == "LIQUIDATION" }
-    private var isTPSL: Bool { payload.closeReason == "TPSL" }
-
-    private var wornSet: IdentitySet? {
-        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
-    }
-    private var accentColor: Color {
-        if isLiquidation { return Color.brandRed }
-        // Celebration Hierarchy — KAZANÇ artık senin doktrininin renginde:
-        // metin + glow + full-screen flash (satır 174) kuşandığın hatta bürünür,
-        // böylece zafer KİMLİĞİNLE mühürlenir (kayıp evrensel kırmızı kalır).
-        // Kayıp cinematic (liquidation), kazanç da eşit ağırlıkta parlar.
-        if isProfit { return wornSet?.accent ?? Color.brandCyan }
-        return Color.brandRed
-    }
-
-    /// 2026-05-11 — closeReason'a göre üst başlık (hero text):
-    /// LIQUIDATION → "LIQUIDATED" (red dramatic)
-    /// TPSL + profit → "TAKE PROFIT"
-    /// TPSL + loss → "STOP LOSS"
-    /// USER/nil → nil (header yok, mevcut sade davranış)
-    private var closeReasonHeader: String? {
-        if isLiquidation { return "LIQUIDATED" }
-        if isTPSL { return isProfit ? "TAKE PROFIT" : "STOP LOSS" }
-        return nil
-    }
-
-    private var pnlText: String {
-        let sign = isProfit ? "+" : ""
-        return "\(sign)$\(formatToShortNumber(String(format: "%.2f", payload.pnlUsd)))"
-    }
-
-    private var percentText: String {
-        let sign = isProfit ? "+" : ""
-        return "\(sign)\(String(format: "%.1f", payload.pnlPercent))%"
-    }
-
-    private var intensity: PnLIntensity {
-        // LIQUIDATION her zaman massive — para kaybı dramatik.
-        if isLiquidation { return .massive }
-        let absPct = abs(payload.pnlPercent)
-        if absPct < 5 { return .subtle }
-        if absPct < 50 { return .medium }
-        if absPct < 200 { return .strong }
-        return .massive
-    }
-
     var body: some View {
         ZStack {
-            accentColor
+            spec.accent
                 .opacity(flashOpacity)
                 .ignoresSafeArea()
                 .blendMode(.softLight)
 
-            if isProfit {
-                profitContent
+            if spec.tone == .gain {
+                gainContent
             } else {
                 lossContent
             }
 
-            // .massive kâr FİNISHER'ı — doktrin renginde çapraz süpürme (zafer
-            // darbesi). Tek atış, plusLighter, hit-test kapalı — repeatForever YOK.
+            // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış,
+            // plusLighter, hit-test kapalı — repeatForever YOK).
             if finisherSweep > -0.95 {
                 LinearGradient(
-                    colors: [.clear, accentColor.opacity(0.5), .clear],
+                    colors: [.clear, spec.accent.opacity(0.5), .clear],
                     startPoint: UnitPoint(x: finisherSweep - 0.4, y: 1),
                     endPoint: UnitPoint(x: finisherSweep + 0.4, y: 0)
                 )
@@ -210,39 +334,39 @@ private struct PnLCelebrationOverlay: View {
         .onAppear { startAnimation() }
     }
 
-    /// closeReason header rendering (LIQUIDATED / TAKE PROFIT / STOP LOSS).
-    /// Nil ise hiç render edilmez (USER close mevcut sade davranış).
-    @ViewBuilder private var reasonHeader: some View {
-        if let title = closeReasonHeader {
+    /// Üst şerit etiketi (LIQUIDATED / TAKE PROFIT / STOP LOSS / özel).
+    @ViewBuilder private var headerView: some View {
+        if let title = spec.header {
             Text(title)
                 .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                 .tracking(3)
-                .foregroundStyle(accentColor)
-                .shadow(color: accentColor.opacity(0.75), radius: 12)
+                .foregroundStyle(spec.accent)
+                .shadow(color: spec.accent.opacity(0.75), radius: 12)
                 .padding(.bottom, normalizeHeight(8))
         }
     }
 
-    private var profitContent: some View {
+    private var gainContent: some View {
         VStack(spacing: normalizeHeight(4)) {
-            reasonHeader
-            Text(pnlText)
-                .font(.system(size: normalize(intensity.fontSize), weight: .black, design: .monospaced))
-                .foregroundStyle(accentColor)
-                .shadow(color: accentColor.opacity(0.6), radius: intensity.glowRadius)
+            headerView
+            Text(spec.heroText)
+                .font(.system(size: normalize(spec.magnitude.fontSize), weight: .black, design: .monospaced))
+                .foregroundStyle(spec.accent)
+                .shadow(color: spec.accent.opacity(0.6), radius: spec.magnitude.glowRadius)
 
-            Text(percentText)
-                .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
-                .foregroundStyle(accentColor.opacity(0.75))
+            if let sub = spec.subtitle {
+                Text(sub)
+                    .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
+                    .foregroundStyle(spec.accent.opacity(0.75))
+            }
 
-            // .massive kâr FİNISHER'ı — kazanılan unvan damgası (STORMBORN vb.);
-            // büyük zafer kimliğinle mühürlenir. Yalnız kuşanılıyken + .massive'de.
-            if intensity == .massive, let wornSet {
-                Text(wornSet.title)
+            // .massive worn unvan damgası (STORMBORN vb.) — zafer kimliğinle mühürlenir.
+            if let stamp = spec.titleStamp {
+                Text(stamp)
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(accentColor)
+                    .foregroundStyle(spec.accent)
                     .tracking(4)
-                    .shadow(color: accentColor.opacity(0.6), radius: normalize(8))
+                    .shadow(color: spec.accent.opacity(0.6), radius: normalize(8))
                     .padding(.top, normalizeHeight(6))
             }
         }
@@ -253,15 +377,17 @@ private struct PnLCelebrationOverlay: View {
 
     private var lossContent: some View {
         VStack(spacing: normalizeHeight(4)) {
-            reasonHeader
-            Text(pnlText)
-                .font(.system(size: normalize(intensity.fontSize), weight: .black, design: .monospaced))
-                .foregroundStyle(accentColor)
-                .shadow(color: accentColor.opacity(0.5), radius: intensity.glowRadius)
+            headerView
+            Text(spec.heroText)
+                .font(.system(size: normalize(spec.magnitude.fontSize), weight: .black, design: .monospaced))
+                .foregroundStyle(spec.accent)
+                .shadow(color: spec.accent.opacity(0.5), radius: spec.magnitude.glowRadius)
 
-            Text(percentText)
-                .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
-                .foregroundStyle(accentColor.opacity(0.75))
+            if let sub = spec.subtitle {
+                Text(sub)
+                    .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
+                    .foregroundStyle(spec.accent.opacity(0.75))
+            }
         }
         .scaleEffect(textScale)
         .opacity(textOpacity)
@@ -271,27 +397,28 @@ private struct PnLCelebrationOverlay: View {
     // MARK: - Animation
 
     private func startAnimation() {
-        if isProfit {
-            profitAnimation()
+        if spec.registerHeat {
+            // Session Ascension Heat — kârlı kapanış cross-surface heat besler.
+            SessionHeatTracker.shared.registerWin()
+        }
+        if spec.tone == .gain {
+            gainAnimation()
         } else {
             lossAnimation()
         }
+        playSound()
     }
 
-    private func profitAnimation() {
-        // Session Ascension Heat — kârlı kapanış da bir kazanç (cross-surface heat:
-        // trade zaferi bir sonraki LFA zincir kutlamasını yükseltir).
-        SessionHeatTracker.shared.registerWin()
+    private func gainAnimation() {
+        let flashPeak = spec.magnitude.flashPeak
 
-        let flashPeak: Double = intensity.flashPeak
-
-        // Foundations of Feel — dev kâr ekranı sarsar.
-        if intensity == .massive {
+        // Foundations of Feel — dev kazanç ekranı sarsar.
+        if spec.magnitude == .massive {
             NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.6))
         }
 
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
-        if intensity == .massive, wornSet != nil {
+        if spec.showFinisher {
             finisherSweep = -1.0
             withAnimation(.easeOut(duration: 0.7)) { finisherSweep = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
@@ -300,59 +427,28 @@ private struct PnLCelebrationOverlay: View {
             }
         }
 
-        withAnimation(.easeOut(duration: 0.08)) {
-            flashOpacity = flashPeak
-        }
-        withAnimation(.easeOut(duration: 0.35).delay(0.08)) {
-            flashOpacity = 0
-        }
+        withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
+        withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
 
         withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) {
-            textScale = intensity.textMaxScale
+            textScale = spec.magnitude.textMaxScale
             textOpacity = 1
         }
         withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) {
             textScale = 1.0
         }
-
         withAnimation(.easeIn(duration: 0.4).delay(0.8)) {
             textOpacity = 0
             textOffsetY = -30
         }
-
-        AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
-        switch intensity {
-        case .subtle:
-            // Küçük kâr da DUYULMALI — kullanıcı geri bildirimi (2026-07-17):
-            // "pozisyon kapatınca ses gelmiyor". Yumuşak tık + hafif titreşim.
-            SFXManager.shared.playEnhanced(ActionSound.win, haptic: .light)
-        case .medium:
-            SFXManager.shared.play(.combo, haptic: .medium)
-        case .strong:
-            SFXManager.shared.play(.success, haptic: .successPop)
-        case .massive:
-            SFXManager.shared.play(.rare, haptic: .heavy)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
-                SFXManager.shared.haptic(.successPop)
-            }
-        }
     }
 
     private func lossAnimation() {
-        // 2026-05-11 — Liquidation case dramatik override:
-        //   • Flash peak 0.35 → 0.55 (daha güçlü red)
-        //   • Shake daha agresif (12pt amplitude)
-        //   • Haptic triple-burst (warning + heavy + heavy)
-        //   • Overlay 1.2s → 1.8s (loss default 1.2; liquidation Host'ta 1.8s gerek)
-        let flashPeak: Double = isLiquidation ? 0.55 : 0.35
-        let shakeAmp: CGFloat = isLiquidation ? 12 : 6
+        let flashPeak: Double = spec.dramatic ? 0.55 : 0.35
+        let shakeAmp: CGFloat = spec.dramatic ? 12 : 6
 
-        withAnimation(.easeOut(duration: 0.08)) {
-            flashOpacity = flashPeak
-        }
-        withAnimation(.easeOut(duration: 0.4).delay(0.08)) {
-            flashOpacity = 0
-        }
+        withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
+        withAnimation(.easeOut(duration: 0.4).delay(0.08)) { flashOpacity = 0 }
 
         withAnimation(.spring(response: 0.25, dampingFraction: 0.65)) {
             textScale = 1.0
@@ -365,72 +461,48 @@ private struct PnLCelebrationOverlay: View {
         ]
         for (i, offset) in shakes.enumerated() {
             DispatchQueue.main.asyncAfter(deadline: .now() + Double(i) * 0.04) {
-                withAnimation(.linear(duration: 0.04)) {
-                    shakeOffset = offset
-                }
+                withAnimation(.linear(duration: 0.04)) { shakeOffset = offset }
             }
         }
 
-        withAnimation(.easeIn(duration: 0.3).delay(isLiquidation ? 1.3 : 0.7)) {
+        withAnimation(.easeIn(duration: 0.3).delay(spec.dramatic ? 1.3 : 0.7)) {
             textOpacity = 0
         }
+    }
 
-        if isLiquidation {
-            SFXManager.shared.play(.rare, haptic: .heavy)
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
-                SFXManager.shared.haptic(.heavy)
+    private func playSound() {
+        switch spec.sound {
+        case .silent:
+            break
+        case .confirm:
+            SFXManager.shared.haptic(.light)
+        case .pnlGain:
+            AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
+            switch spec.magnitude {
+            case .subtle:
+                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .light)
+            case .medium:
+                SFXManager.shared.play(.combo, haptic: .medium)
+            case .strong:
+                SFXManager.shared.play(.success, haptic: .successPop)
+            case .massive:
+                SFXManager.shared.play(.rare, haptic: .heavy)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
+                    SFXManager.shared.haptic(.successPop)
+                }
             }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
-                SFXManager.shared.haptic(.warning)
+        case .pnlLoss:
+            if spec.dramatic {
+                SFXManager.shared.play(.rare, haptic: .heavy)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+                    SFXManager.shared.haptic(.heavy)
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
+                    SFXManager.shared.haptic(.warning)
+                }
+            } else {
+                SFXManager.shared.playEnhanced(ActionSound.loss, haptic: .warning)
             }
-        } else {
-            // Zarar kapanışı da sessiz kalmasın — negatif ama yumuşak ton.
-            SFXManager.shared.playEnhanced(ActionSound.loss, haptic: .warning)
-        }
-    }
-}
-
-// MARK: - Intensity Levels
-
-private enum PnLIntensity {
-    case subtle   // <5%
-    case medium   // 5-50%
-    case strong   // 50-200%
-    case massive  // 200%+
-
-    var fontSize: CGFloat {
-        switch self {
-        case .subtle:  return 28
-        case .medium:  return 34
-        case .strong:  return 40
-        case .massive: return 46
-        }
-    }
-
-    var textMaxScale: CGFloat {
-        switch self {
-        case .subtle:  return 1.1
-        case .medium:  return 1.3
-        case .strong:  return 1.5
-        case .massive: return 1.8
-        }
-    }
-
-    var flashPeak: Double {
-        switch self {
-        case .subtle:  return 0.08
-        case .medium:  return 0.15
-        case .strong:  return 0.22
-        case .massive: return 0.35
-        }
-    }
-
-    var glowRadius: CGFloat {
-        switch self {
-        case .subtle:  return 4
-        case .medium:  return 8
-        case .strong:  return 14
-        case .massive: return 22
         }
     }
 }

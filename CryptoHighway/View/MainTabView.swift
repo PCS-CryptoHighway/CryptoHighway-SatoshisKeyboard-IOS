@@ -395,7 +395,9 @@ struct MainTabView: View {
             AchievementCelebrationHost()
         }
         .overlay(alignment: .center) {
-            PnLCelebrationHost()
+            // Kanonik feedback host — PnL realize ($+5) + oyundaki her genel
+            // feedback (.realizePop). Tek merkez, tek animasyon dili.
+            RealizePopHost()
         }
         .overlay(alignment: .center) {
             // MONEY IN — her gerçek satın alma taç giyme töreni (.purchaseAscension).
