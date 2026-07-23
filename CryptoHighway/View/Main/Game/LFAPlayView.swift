@@ -1081,6 +1081,9 @@ struct LFAPlayView: View {
         // tepki vermiyor" sorunu temizleniyor.
         // Sayı pump'ı ORİJİNAL sadeliğinde (kullanıcı: "rakamlara yoğunlaşma" —
         // odak tap LAZERLERİNDE). Modest bounce; şok halkası/agresif flare kaldırıldı.
+        // TAP-DRIVEN warp — chamber logosu ring 2&3 yön çevirir + içine girer.
+        NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
+
         pumpWorkItem?.cancel()
         pumpScale = 1.0    // önce reset (animation transition garanti)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.01) {

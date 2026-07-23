@@ -134,6 +134,7 @@ struct InstantComboView: View {
                 hapticFeedback()
             }
             triggerPump()
+            NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
         }
         .simultaneousGesture(
             DragGesture(minimumDistance: 30)
@@ -142,6 +143,7 @@ struct InstantComboView: View {
                     lfaStore.sendDash()
                     hapticFeedback()
                     triggerPump()
+                    NotificationCenter.default.post(name: .chwWarpPulse, object: nil)
                 }
         )
         // onChange: LFAButton overlay içindeki Ultimate/Onegetsu button tap'lerini de yakalar.
