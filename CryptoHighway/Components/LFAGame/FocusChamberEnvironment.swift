@@ -581,10 +581,11 @@ private struct ChwWarpEmblem: View {
             let depth: CGFloat = driveEnabled
                 ? momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
                 : 0
-            // İçine girdikçe logo BÜYÜR (sen içine girersin) — max derinlikte 10×
-            // = ekranı tamamen aşar (kaybolma). Yüksek derinlikte fade → geçip gider.
-            let scale = 1.0 + depth * 9.0
-            let opFade = depth < 0.70 ? 1.0 : max(0.0, 1.0 - (Double(depth) - 0.70) / 0.30)
+            // BÜYÜME (içine-giriş zoom) KALDIRILDI — deneme (kullanıcı: "nasıl
+            // duracak bakayım"). depth artık scale/fade sürmüyor; emblem SABİT boyut.
+            // Dönüş + flip + tap-parlaklık kaldı. Zoom'u geri almak = scale/opFade eski hali.
+            let scale: CGFloat = 1.0
+            let opFade = 1.0
             let op = (0.14 + 0.24 * Double(energy) + 0.34 * Double(depth)) * opFade
 
             ZStack {

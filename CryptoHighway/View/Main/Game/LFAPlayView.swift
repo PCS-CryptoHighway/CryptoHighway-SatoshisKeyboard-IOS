@@ -70,8 +70,11 @@ struct LFAPlayView: View {
     @State private var glowBreath: Double = 0.10
     /// Combo == 0 iken alt başlık ("TAP TO START") nefes ile davet eder.
     @State private var idleSubtitleBreath: Double = 0.45
-    /// Her tap'te border kısa süreli parlar — chamber "acknowledge" sinyali.
+    /// Her tap'te aura sıcak-çekirdeği parlar — chamber "acknowledge" tap vuruşu.
     @State private var chamberFlash: Double = 0.0
+    /// Tier-geçişi ŞOK HALKASI — merkez aura'dan tek-atış impuls (per-tap DEĞİL,
+    /// coarse/milestone). 0→1 expand+fade; repeatForever yok, onDisappear snap.
+    @State private var tierRing: Double = 0.0
 
     // 2026-05-04 — Mind Coach. User vision (TME): "odaklanmak sürekli olarak
     // aynı şeyi tekrar tekrar sormaktır / sorma mücadelesi içerir / rahat
@@ -327,7 +330,7 @@ struct LFAPlayView: View {
                 gameArea
                     .allowsHitTesting(false)
                     .aspectRatio(1, contentMode: .fit)
-                    .background(focusChamberBg)
+                    .background(focusChamberAura)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
                     .coachmarkAnchor("lfa.game")
@@ -467,6 +470,7 @@ struct LFAPlayView: View {
                 chamberBreath = 0.18
                 glowBreath = 0.10
                 idleSubtitleBreath = 0.45
+                tierRing = 0
             }
         }
         .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
@@ -1140,38 +1144,52 @@ struct LFAPlayView: View {
         return .idle
     }
 
-    /// Phase-reactive border opacity. Idle iken chamberBreath; aktif iken
-    /// locked moderate. canUltimate / canOmegatsu peak. Tap flash eklenir.
-    private var chamberBorderOpacity: Double {
-        let isIdle = lfaStore.rawCombo == "0"
-        let base: Double = {
-            if lfaStore.canOmegatsu { return 0.78 }
-            if lfaStore.canUltimate { return 0.62 }
-            if !isIdle              { return 0.42 }
-            return chamberBreath
-        }()
-        return min(1.0, base + chamberFlash * 0.30)
-    }
-
-    private var focusChamberBg: some View {
-        // 2026-07-21 — Kutu KALDIRILDI (kullanıcı: "kare çizgi neden var").
-        // Eski deep-navy gradient box + RoundedRectangle border + kare clip,
-        // yeni doktrin dünyası (FocusChamberEnvironment) üstünde "ortada kutu"
-        // gibi duruyordu. Artık combo doğrudan DÜNYANIN üstünde yüzer; yalnız
-        // yumuşak, faz-reaktif merkez halesi (chamberAccent: cyan→amber→purple)
-        // combo'yu odağa çeker. Border/kare/clip YOK → tam immersion.
-        // Her tap'te chamberFlash ile parlar → dünyanın merkezi tapping'inle
-        // ATAR (per-tap drive). glowBreath ambient nefes, chamberFlash tap vuruşu.
-        return RadialGradient(
-            colors: [
-                chamberAccent.opacity(0.18 + glowBreath + chamberFlash * 0.45),
-                chamberAccent.opacity(0.05 + chamberFlash * 0.12),
-                .clear,
-            ],
-            center: .center,
-            startRadius: 0,
-            endRadius: normalize(210) + chamberFlash * normalize(40)
-        )
+    private var focusChamberAura: some View {
+        // 2026-07-23 — Amatör tek-clipli radial ("kare/kırık-köşe": aspectRatio(1)+
+        // .background disk'i kareye hapsediyordu, endRadius > yarı-genişlik) →
+        // PROFESYONEL VOLUMETRİK AURA: "sayı bir IŞIK KAYNAĞI". 3 additive konsantrik
+        // radial (sıcak çekirdek + faz-renkli gövde + nefes eten etek) OVERSIZED 600²
+        // canvas'ta → her radial kendi rect'ine değmeden .clear'a kapanır: kare/köşe
+        // İMKANSIZ. Oyunun kendi 'light surge' DNA'sı (plusLighter accent radial —
+        // world flash/investiture/ascension bloom). Hook'lar korundu: chamberFlash
+        // (tap vuruşu → sıcak çekirdek), glowBreath (ambient nefes), chamberAccent
+        // (faz rengi cyan/amber/purple). Emblem/sayıyı ÖRTMEZ — additive haleler.
+        let accent = chamberAccent
+        let breath = glowBreath
+        let flash = chamberFlash
+        return ZStack {
+            // L1 SKIRT — plain blend, nefesle yaşayan geniş gövde (blur YOK, gradient yumuşak).
+            RadialGradient(
+                colors: [accent.opacity(0.06 + breath * 0.55), accent.opacity(0.02), .clear],
+                center: .center, startRadius: 0, endRadius: normalize(240)
+            )
+            // L2 MID BODY — faz-renkli kalp (cyan/amber/purple), plusLighter.
+            RadialGradient(
+                colors: [accent.opacity(0.10 + breath + flash * 0.30), accent.opacity(0.04 + flash * 0.10), .clear],
+                center: .center, startRadius: 0, endRadius: normalize(150) + flash * normalize(28)
+            )
+            .blur(radius: normalize(16))
+            .blendMode(.plusLighter)
+            // L3 HOT CORE — beyaza patlayan ışık kaynağı (her tap blow-out).
+            RadialGradient(
+                colors: [Color.white.opacity(0.10 + flash * 0.42), accent.opacity(0.14 + flash * 0.30), .clear],
+                center: .center, startRadius: 0, endRadius: normalize(72) + flash * normalize(22)
+            )
+            .blur(radius: normalize(8))
+            .blendMode(.plusLighter)
+            // L4 TIER-UP ŞOK HALKASI — tek-atış, YALNIZ tier-geçişi (per-tap DEĞİL).
+            if tierRing > 0.001 {
+                Circle()
+                    .stroke(accent.opacity((1 - tierRing) * 0.5), lineWidth: normalize(2))
+                    .scaleEffect(0.6 + tierRing * 0.9)
+                    .frame(width: normalize(180), height: normalize(180))
+                    .blur(radius: normalize(3))
+                    .blendMode(.plusLighter)
+            }
+        }
+        // OVERSIZED self-frame — .background artık glow'u gameArea karesine BAĞLAMAZ
+        // (yarı-boyut 300 >> en geniş görünür yarıçap ~270 → kenar/köşe asla görünmez).
+        .frame(width: normalize(600), height: normalize(600))
         .allowsHitTesting(false)
     }
 
@@ -1315,6 +1333,13 @@ struct LFAPlayView: View {
             withAnimation(.spring(response: 0.32, dampingFraction: 0.7)) {
                 comboTierPulse = 1.0
             }
+        }
+        // Tier-UP ŞOK HALKASI — merkez aura'dan tek-atış impuls (tier-geçişi gated,
+        // per-tap DEĞİL → tap-frekans yasağına uygun). expand 0.6→1.5 + fade.
+        if newTier.rawValue > oldTier.rawValue {
+            var snap = Transaction(); snap.disablesAnimations = true
+            withTransaction(snap) { tierRing = 0 }
+            withAnimation(.easeOut(duration: 0.55)) { tierRing = 1 }
         }
         // Living Numeral — GODLIKE+ 'a YUKARI geçişte metalik foil sheen bir kez
         // süpürür (sayının "dövüldü" anı). Tek atış; bittiğinde snap ile kapanır.
