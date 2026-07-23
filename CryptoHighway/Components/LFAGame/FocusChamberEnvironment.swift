@@ -344,47 +344,30 @@ struct FocusChamberEnvironment: View {
 
     @ViewBuilder
     private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, boss: CGFloat = 0) -> some View {
-        // CryptoHighway AMBLEMİ (Logo.svg geometrisi) — jenerik halka DEĞİL: iç TAM
-        // çember + dış/orta KIRIK yörünge arkları (küre/orbit markası). Marka'nın
-        // kendisi arka planda nefes alır (breath) + yavaşça döner (drift). Böylece
-        // yaşayan dünya ile giriş/sembol görsel dili BİR olur. BOSS'ta içe çekilir + kalınlaşır.
+        // chwEmblem (warp) ile HİZALI: AYNI logo (CHLogoInner/Mid/Outer = Logo.svg
+        // birebir), AYNI merkez (h*0.4). Peak'te chwEmblem'den DAHA BÜYÜK + fainter
+        // KONSANTRİK yankı → tek amblemin sana doğru açılan DERİN katmanı (iki ayrı
+        // logo DEĞİL). Ring 2&3 ZIT döner (chwEmblem gibi). BOSS'ta içe çekilir + kalınlaşır.
         let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu (zirve-gate)
-        // "drive" hissi — intro'daki gibi amblem sana doğru NEFES-genişler (tek
-        // amblem; 5-halka tünel DEĞİL). tunnel state'i yavaş bir sin pulse sürer.
-        let drive: CGFloat = 1.0 + 0.09 * CGFloat(sin(Double(tunnel) * .pi * 2))
-        let base = min(w, h) * (1.0 - 0.09 * breath - 0.20 * boss) * drive
+        let drive: CGFloat = 1.0 + 0.05 * CGFloat(sin(Double(tunnel) * .pi * 2))
+        let base = w * 1.12 * drive * (1.0 - 0.18 * boss)   // chwEmblem'den (0.92) BÜYÜK = dış yankı
         let lw = normalize(1.4 + 1.4 * boss)
-        let baseOp = 0.10 + 0.14 * t + 0.30 * boss
-        let spin = 6 * drift - 3 * boss     // yavaş yörünge dönüşü
+        let op = 0.08 + 0.13 * t + 0.28 * boss
+        let spin = 12 * drift - 4 * boss    // yavaş counter-sway (drift; Ring2 + / Ring3 −)
         ZStack {
-            // Çekirdek — iç tam çember (CryptoHighway amblemi, intro birebir).
-            Circle()
-                .stroke(cfg.accent.opacity(baseOp * 0.95), lineWidth: lw)
-                .frame(width: base * 0.46, height: base * 0.46)
-
-            // Dış yörünge — iki karşıt kırık ark (amblemin kabuğu).
-            Group {
-                Circle().trim(from: 0.02, to: 0.44)
-                    .stroke(cfg.accent.opacity(baseOp * 0.75), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(-28 + spin))
-                Circle().trim(from: 0.02, to: 0.44)
-                    .stroke(cfg.accent.opacity(baseOp * 0.75), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(152 + spin))
-            }
-            .frame(width: base * 0.96, height: base * 0.96)
-
-            // Orta yörünge — iki karşıt ark (derinlik).
-            Group {
-                Circle().trim(from: 0.06, to: 0.40)
-                    .stroke(cfg.accent.opacity(baseOp * 0.55), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(64 - spin))
-                Circle().trim(from: 0.06, to: 0.40)
-                    .stroke(cfg.accent.opacity(baseOp * 0.55), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                    .rotationEffect(.degrees(244 - spin))
-            }
-            .frame(width: base * 0.70, height: base * 0.70)
+            CHLogoInner()
+                .stroke(cfg.accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lw, lineCap: .round))
+                .frame(width: base, height: base)
+            CHLogoMid()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(spin))         // Ring 2 (+), chwEmblem ile aynı yön
+            CHLogoOuter()
+                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
+                .frame(width: base, height: base)
+                .rotationEffect(.degrees(-spin))        // Ring 3 (zıt)
         }
-        .position(x: w * 0.5, y: h * 0.42)
+        .position(x: w * 0.5, y: h * 0.4)   // chwEmblem ile AYNI merkez → konsantrik hizalı
     }
 
     // MARK: - CryptoHighway amblemi (merkez — sayıyı çerçeveler, intro birebir)
