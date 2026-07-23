@@ -155,6 +155,7 @@ struct RealizeSpec: Identifiable {
     var dramatic: Bool = false          // liquidation-seviyesi zarar draması
     var sound: RealizeSound = .silent
     var registerHeat: Bool = false      // SessionHeatTracker.registerWin (PnL kâr)
+    var screenShakeOnMassive: Bool = false  // .massive'de trauma shake (YALNIZ PnL — LFA/genel pop yüksek-frekans, shake spam etmez + omegatsu'yu sarsmaz)
     var showFinisher: Bool = false      // .massive worn çapraz süpürme
     var titleStamp: String? = nil       // .massive worn unvan damgası
     var duration: TimeInterval = 1.4
@@ -192,6 +193,7 @@ struct RealizeSpec: Identifiable {
             dramatic: isLiq,
             sound: isProfit ? .pnlGain : .pnlLoss,
             registerHeat: isProfit,
+            screenShakeOnMassive: isProfit,
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
             duration: duration,
@@ -413,8 +415,10 @@ struct RealizePopView: View {
     private func gainAnimation() {
         let flashPeak = spec.magnitude.flashPeak
 
-        // Foundations of Feel — dev kazanç ekranı sarsar.
-        if spec.magnitude == .massive {
+        // Foundations of Feel — dev kazanç ekranı sarsar. YALNIZ PnL (.massive):
+        // LFA/genel pop yüksek-frekans → shake spam + omegatsu'yu sarsar (kullanıcı:
+        // "shake olurken omegatsu animasyonları bağımsız olmalı").
+        if spec.magnitude == .massive && spec.screenShakeOnMassive {
             NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.6))
         }
 

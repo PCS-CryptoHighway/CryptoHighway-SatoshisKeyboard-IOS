@@ -458,9 +458,9 @@ struct MainTabView: View {
         // ViewModifier wrapper ile lfaStore observation MainTabView'in
         // kendisine eklenmedi (tap-frequency re-render invariant'ı korunur).
         .modifier(OmegatsuTransparencyModifier())
-        .overlay(alignment: .center) {
-            LFAOmegatsuResultHost()
-        }
+        // LFAOmegatsuResultHost .traumaShake() DIŞINA taşındı (body sonu) — omegatsu
+        // ceremony (siyah lazer + beyaz flash) shake'ten BAĞIMSIZ/sabit kalır
+        // (kullanıcı: "shake olurken omegatsu animasyonları bağımsız olmalı").
         // Plan §42 PASS 1 ayrı overlay yanlış spec'ti — Try Again katmanı
         // mevcut Chain Complete pop-up'ının İÇİNE entegre edildi
         // (LFAOmegatsuResultHost.omegatsuResultOverlay), ek host gerek yok.
@@ -650,6 +650,12 @@ struct MainTabView: View {
         // Foundations of Feel — büyük anlar ekranı fiziksel SARSAR (.screenShake).
         // GeometryEffect transform (leaf, cycle-safe); rest'te identity.
         .traumaShake()
+        // Omegatsu ceremony trauma shake DIŞINDA: dünya sarsılırken omegatsu'nun
+        // siyah lazer çizgisi + beyaz flash'ı SABİT/odaklı kalır ("Laser Focus
+        // Again" hissi — ceremony bağımsız). Leaf host, root anchor yok → freeze-safe.
+        .overlay(alignment: .center) {
+            LFAOmegatsuResultHost()
+        }
     }
 
     // MARK: - TabView Variants
