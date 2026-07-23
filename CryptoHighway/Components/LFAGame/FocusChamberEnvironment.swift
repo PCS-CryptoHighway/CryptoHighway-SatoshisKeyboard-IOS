@@ -533,8 +533,8 @@ private struct ChwWarpEmblem: View {
     @State private var momentum: CGFloat = 0
     @State private var lastTap: Date = Date()
 
-    private let spinSpeed: Double = 46      // °/s (halka dönüş hızı)
-    private let decayTau: Double = 0.85     // s (içine-giriş sönüm sabiti)
+    private let spinSpeed: Double = 82      // °/s (halka dönüş hızı — yön değişimi net)
+    private let decayTau: Double = 1.0      // s (içine-giriş sönüm sabiti)
 
     var body: some View {
         TimelineView(.animation) { ctx in
@@ -543,8 +543,11 @@ private struct ChwWarpEmblem: View {
             let depth: CGFloat = driveEnabled
                 ? momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
                 : 0
-            let scale = 1.0 + depth * 2.3          // içine girdikçe logo büyür (sen içine girersin)
-            let op = 0.14 + 0.24 * Double(energy) + 0.30 * Double(depth)
+            // İçine girdikçe logo BÜYÜR (sen içine girersin) — max derinlikte 10×
+            // = ekranı tamamen aşar (kaybolma). Yüksek derinlikte fade → geçip gider.
+            let scale = 1.0 + depth * 9.0
+            let opFade = depth < 0.70 ? 1.0 : max(0.0, 1.0 - (Double(depth) - 0.70) / 0.30)
+            let op = (0.14 + 0.24 * Double(energy) + 0.34 * Double(depth)) * opFade
 
             ZStack {
                 CHLogoInner()
@@ -553,24 +556,25 @@ private struct ChwWarpEmblem: View {
                 CHLogoMid()
                     .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                     .frame(width: base, height: base)
-                    .rotationEffect(.degrees(angle))
+                    .rotationEffect(.degrees(angle))          // Ring 2
                 CHLogoOuter()
                     .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                     .frame(width: base, height: base)
-                    .rotationEffect(.degrees(-angle))
+                    .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT yön)
             }
             .scaleEffect(scale)
         }
         .frame(width: base, height: base)
         .onChange(of: tapPulse) { _, _ in
             let now = Date()
-            // Yön çevir — mevcut açıyı sabitle (jump yok), sonra ters yön.
+            // Her tap RING 2 & 3 YÖN DEĞİŞTİRİR — mevcut açıyı sabitle (jump yok),
+            // sonra spinDir ters. İkisi hep zıt (Ring2 +angle, Ring3 −angle).
             rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
             lastFlip = now
             spinDir = -spinDir
-            // İçine-giriş kick — mevcut derinliğe ekle (hızlı tap → tavana tırmanır).
+            // İçine-giriş kick — mevcut derinliğe ekle (hızlı tap → 10×'e/kaybolmaya).
             let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
-            momentum = min(1.0, cur + 0.30)
+            momentum = min(1.0, cur + 0.34)
             lastTap = now
         }
     }
