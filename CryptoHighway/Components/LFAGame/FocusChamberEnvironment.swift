@@ -603,43 +603,21 @@ private struct ChwWarpEmblem: View {
             let scale = 1.0 + depth * 9.0
             let opFade = depth < 0.70 ? 1.0 : max(0.0, 1.0 - (Double(depth) - 0.70) / 0.30)
             let op = (0.14 + 0.24 * Double(energy) + 0.34 * Double(depth)) * opFade
-            // Per-tap flash — son tap'tan exp-decay (KALDIRILAN focusChamberBg
-            // halesinin chamberFlash vuruşunu telafi eder: HER tap merkezde parlar).
-            // Yalnız driveEnabled (lastTap güncel; Heater'da 0).
-            let flash = driveEnabled ? exp(-now.timeIntervalSince(lastTap) / 0.30) : 0
 
             ZStack {
-                // Merkez tap-glow — kaldırılan halenin yerine: her tap parlar (flash)
-                // + coşkuyla (energy) nefes alır. SABİT — ring'lerle zoom'a KATILMAZ
-                // (merkezde durur → "dünya tapping'inle atıyor" hissi).
-                RadialGradient(
-                    colors: [
-                        accent.opacity(0.13 + 0.14 * Double(energy) + 0.42 * flash),
-                        accent.opacity(0.04 + 0.12 * flash),
-                        .clear,
-                    ],
-                    center: .center, startRadius: 0,
-                    endRadius: base * (0.60 + 0.22 * flash)
-                )
-                .frame(width: base * 1.5, height: base * 1.5)
-                .blendMode(.plusLighter)
-
-                // Zoom'lu logo (ring'ler) — depth ile büyür/döner.
-                ZStack {
-                    CHLogoInner()
-                        .stroke(accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
-                        .frame(width: base, height: base)
-                    CHLogoMid()
-                        .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                        .frame(width: base, height: base)
-                        .rotationEffect(.degrees(angle))          // Ring 2
-                    CHLogoOuter()
-                        .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
-                        .frame(width: base, height: base)
-                        .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT yön)
-                }
-                .scaleEffect(scale)
+                CHLogoInner()
+                    .stroke(accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .frame(width: base, height: base)
+                CHLogoMid()
+                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .frame(width: base, height: base)
+                    .rotationEffect(.degrees(angle))          // Ring 2
+                CHLogoOuter()
+                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .frame(width: base, height: base)
+                    .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT yön)
             }
+            .scaleEffect(scale)
         }
         .frame(width: base, height: base)
         .onAppear { GlobalTapMonitor.shared.install() }
