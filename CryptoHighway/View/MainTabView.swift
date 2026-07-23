@@ -406,6 +406,10 @@ struct MainTabView: View {
             // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).
             OrderContributionToastHost()
         }
+        .overlay(alignment: .topTrailing) {
+            // DEV — gerçek fps sayacı (perf doğrulaması). FpsDebug.on ile kapatılır.
+            if FpsDebug.on { FpsCounterOverlay() }
+        }
         .overlay(alignment: .bottom) {
             // MONEY IN peak-end — ilk kârlı kapanışta alttan kayan Founder
             // kartı. Leaf host; MainTabView'e observation EKLENMEZ.
