@@ -327,7 +327,8 @@ struct LFAPlayView: View {
                 gameArea
                     .allowsHitTesting(false)
                     .aspectRatio(1, contentMode: .fit)
-                    .background(focusChamberAura)
+                    // Ayarlardan "Ambient World" kapalıysa volumetrik aura render edilmez.
+                    .background { if EffectsSettings.ambientOn { focusChamberAura } }
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.top, normalizeHeight(4))
                     .coachmarkAnchor("lfa.game")
@@ -760,7 +761,9 @@ struct LFAPlayView: View {
                     // tier ile büyür (intensity ladder) ama per-tap blur maliyeti
                     // için ≤8 cap'li (eski radius-14 perf dersi korundu). Glow
                     // ALTTA; 4-dir pixel outline (blur YOK) legibility için ÜSTTE.
-                    .shadow(color: wornAccent.opacity(0.6), radius: normalize(min(tier.glowRadius, 8)))
+                    // Ayarlardan kapatılabilir (glow) + kalite intensity çarpanı.
+                    .shadow(color: wornAccent.opacity(0.6),
+                            radius: EffectsSettings.glowOn ? normalize(min(tier.glowRadius, 8)) * CGFloat(EffectsSettings.intensity) : 0)
                     .shadow(color: .black, radius: 0, x: 1, y: 0)
                     .shadow(color: .black, radius: 0, x: -1, y: 0)
                     .shadow(color: .black, radius: 0, x: 0, y: 1)

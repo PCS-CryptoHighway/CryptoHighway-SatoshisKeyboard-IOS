@@ -367,7 +367,8 @@ private struct AchievementCelebrationOverlay: View {
         .onAppear {
             // $+5 açılış flash'ı — peak → 0, tek-atış (canonical RealizePop timing).
             // Milestone massive-peak, normal strong-peak. repeatForever YOK.
-            let flashPeak: Double = payload.isMilestone ? 0.35 : 0.22
+            // Ayarlardan "Full-screen Flash" kapalıysa 0 + kalite intensity çarpanı.
+            let flashPeak: Double = EffectsSettings.flashesOn ? (payload.isMilestone ? 0.35 : 0.22) * EffectsSettings.intensity : 0
             withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
             withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {

@@ -350,12 +350,17 @@ struct FocusChamberEnvironment: View {
         // CryptoHighway logosu (öz duruş = Logo.svg): 3 halka; ring 2&3 ZIT yönde
         // döner, her tap yön çevirir; driveEnabled ise tap-HIZINA göre İÇİNE GİRER
         // (video animasyonu). Animasyon TimelineView'de (gerçek per-frame saat).
-        ChwWarpEmblem(
-            accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
-            driveEnabled: driveEnabled
-        )
-        .position(x: w * 0.5, y: h * 0.4)
-        .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
+        // Ayarlardan "Ambient World" kapalıysa emblem hiç render edilmez (perf/şarj).
+        return Group {
+            if EffectsSettings.ambientOn {
+                ChwWarpEmblem(
+                    accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
+                    driveEnabled: driveEnabled
+                )
+                .position(x: w * 0.5, y: h * 0.4)
+                .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
+            }
+        }
     }
 
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)

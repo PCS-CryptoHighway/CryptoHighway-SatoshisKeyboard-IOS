@@ -121,6 +121,8 @@ struct LFASlashOverlay: View {
     }
 
     private func spawn(in size: CGSize) {
+        // Ayarlardan "Slash FX" kapalıysa hiç darbe üretme.
+        guard EffectsSettings.slashOn else { return }
         let trig = lfaStore.slashTrigger
         // Konum: merkeze hafif eğilimli (impact odaklı), açı çeşitli.
         let particle = StrikeParticle(

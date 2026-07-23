@@ -48,9 +48,10 @@ struct TraumaShakeModifier: ViewModifier {
         content
             .modifier(TraumaShakeEffect(travel: travel, animatableData: phase))
             .onReceive(NotificationCenter.default.publisher(for: .screenShake)) { note in
-                guard !reduceMotion else { return }
+                // Ayarlardan kapatılabilir + kalite intensity çarpanı.
+                guard !reduceMotion, EffectsSettings.screenShakeOn else { return }
                 let mag = min(1.0, max(0.1, (note.object as? CGFloat) ?? 0.4))
-                travel = mag * normalize(10)
+                travel = mag * normalize(10) * CGFloat(EffectsSettings.intensity)
                 // Anında sıfırla (snap), sonra tek-atış decay sür.
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { phase = 0 }

@@ -260,6 +260,8 @@ struct RealizePopHost: View {
     }
 
     private func present(_ spec: RealizeSpec) {
+        // Ayarlardan "Realize Pops" kapalıysa hiç gösterme.
+        guard EffectsSettings.popsOn else { return }
         // RDL §overlay exclusion — Omegatsu açıkken flash chain tier renkleriyle
         // çakışır. Pending'e at (en son gelen kazanır).
         guard lfaStore.omegatsuResult == nil else {
@@ -304,6 +306,13 @@ struct RealizePopView: View {
     // Doctrine Signature Strike — .massive kâr FİNISHER'ı: doktrin renginde
     // çapraz süpürme (zafer darbesi), tek atış. -1→1 süpürür, sonra kapalı.
     @State private var finisherSweep: CGFloat = -1.0
+
+    // Ayar-duyarlı efekt değerleri (EffectsSettings): glow/flash kapatılabilir +
+    // kalite intensity çarpanı.
+    private var fxIntensity: Double { EffectsSettings.intensity }
+    private var effectiveGlow: CGFloat {
+        EffectsSettings.glowOn ? spec.magnitude.glowRadius * CGFloat(fxIntensity) : 0
+    }
 
     var body: some View {
         ZStack {
@@ -353,7 +362,7 @@ struct RealizePopView: View {
             Text(spec.heroText)
                 .font(.system(size: normalize(spec.magnitude.fontSize), weight: .black, design: .monospaced))
                 .foregroundStyle(spec.accent)
-                .shadow(color: spec.accent.opacity(0.6), radius: spec.magnitude.glowRadius)
+                .shadow(color: spec.accent.opacity(0.6), radius: effectiveGlow)
 
             if let sub = spec.subtitle {
                 Text(sub)
@@ -382,7 +391,7 @@ struct RealizePopView: View {
             Text(spec.heroText)
                 .font(.system(size: normalize(spec.magnitude.fontSize), weight: .black, design: .monospaced))
                 .foregroundStyle(spec.accent)
-                .shadow(color: spec.accent.opacity(0.5), radius: spec.magnitude.glowRadius)
+                .shadow(color: spec.accent.opacity(0.5), radius: effectiveGlow)
 
             if let sub = spec.subtitle {
                 Text(sub)
@@ -411,7 +420,8 @@ struct RealizePopView: View {
     }
 
     private func gainAnimation() {
-        let flashPeak = spec.magnitude.flashPeak
+        // Flash ayarlardan kapatılabilir + kalite intensity çarpanı.
+        let flashPeak = EffectsSettings.flashesOn ? spec.magnitude.flashPeak * fxIntensity : 0
 
         // Foundations of Feel — dev an ekranı fiziksel SARSAR (.massive). LFA/genel
         // dahil dünya sarsılır (kullanıcı: "diğer her şey omegatsu arkasında shake
@@ -422,7 +432,7 @@ struct RealizePopView: View {
         }
 
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
-        if spec.showFinisher {
+        if spec.showFinisher && EffectsSettings.flashesOn {
             finisherSweep = -1.0
             withAnimation(.easeOut(duration: 0.7)) { finisherSweep = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
@@ -448,7 +458,7 @@ struct RealizePopView: View {
     }
 
     private func lossAnimation() {
-        let flashPeak: Double = spec.dramatic ? 0.55 : 0.35
+        let flashPeak: Double = EffectsSettings.flashesOn ? (spec.dramatic ? 0.55 : 0.35) * fxIntensity : 0
         let shakeAmp: CGFloat = spec.dramatic ? 12 : 6
 
         withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
