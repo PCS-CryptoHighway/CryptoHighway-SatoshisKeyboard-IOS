@@ -1186,9 +1186,11 @@ struct LFAPlayView: View {
                     .blendMode(.plusLighter)
             }
         }
-        // OVERSIZED self-frame — .background artık glow'u gameArea karesine BAĞLAMAZ
-        // (yarı-boyut 300 >> en geniş görünür yarıçap ~270 → kenar/köşe asla görünmez).
-        .frame(width: normalize(600), height: normalize(600))
+        // OVERSIZED self-frame — .background artık glow'u gameArea karesine BAĞLAMAZ.
+        // 500² (yarı-kenar 250) > en geniş canlı yarıçap L1 skirt 240 → 10pt marj:
+        // kenar/köşe görünmez AMA ~100pt boş .clear bandı her frame additive-blend
+        // EDİLMEZ (perf: fill-rate/overdraw ~⅓ düştü, görsel birebir aynı). <510 inme.
+        .frame(width: normalize(500), height: normalize(500))
         .allowsHitTesting(false)
     }
 

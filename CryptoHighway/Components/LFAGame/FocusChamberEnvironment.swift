@@ -125,6 +125,14 @@ struct FocusChamberEnvironment: View {
         .onChange(of: phase) { old, new in
             // Faz geçişinde dünya coşar/durulur — COARSE, tap-frekansı değil.
             withAnimation(.easeInOut(duration: 0.7)) { intensity = new.level }
+            // PERF: tunnel (yalnız convergence peak drive'ı) faz peak'e girince başlar,
+            // çıkınca snap durur → idle/active'de boşa repeatForever CA transaction yok.
+            if new.level > 0.45 && old.level <= 0.45 {
+                withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
+            } else if new.level <= 0.45 && old.level > 0.45 {
+                var tx = Transaction(); tx.disablesAnimations = true
+                withTransaction(tx) { tunnel = 0 }
+            }
             // Faz YUKARI (ultimate/omegatsu'ya çıkış) → tek-atış ödül parlaması:
             // "dünyayı seviye atladın" dopamin vuruşu. Faz-geçişi tetikli (nadir),
             // per-tap DEĞİL. repeatForever yok.
@@ -367,6 +375,12 @@ struct FocusChamberEnvironment: View {
                 .frame(width: base, height: base)
                 .rotationEffect(.degrees(-spin))        // Ring 3 (zıt)
         }
+        // PERF: 3 stroke'u tek Metal pass'e düzleştir — YALNIZ peak'te (intensity>0.45,
+        // en ağır overdraw anı: emblem 3 halka + bunlar 3 = 6 dönen logo). Plain
+        // source-over associative → byte-birebir aynı. .padding: round cap'ler frame
+        // dışına ~lw/2 taşar, drawingGroup bounds'a clip eder → padding zorunlu.
+        .padding(normalize(2))
+        .drawingGroup()
         .position(x: w * 0.5, y: h * 0.4)   // chwEmblem ile AYNI merkez → konsantrik hizalı
     }
 
@@ -398,9 +412,12 @@ struct FocusChamberEnvironment: View {
         guard activeWorn != nil else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
-        // WORMHOLE ileri-hareket — halkalar merkezden dışa sürekli akar (drive).
-        // Linear + autoreverses:false → tek yön; convergence'te fract ile wrap.
-        withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
+        // WORMHOLE ileri-hareket — YALNIZ peak fazında (tunnel yalnız convergence'ın
+        // drive'ında; o da intensity>0.45 gated → idle/active'de sürekli CA interpolation
+        // YOK, idle-batarya). Peak'e girişte onChange(phase) başlatır.
+        if phase.level > 0.45 {
+            withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
+        }
         if activeWorn?.rawValue == "tempest" {
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
         }
@@ -590,18 +607,22 @@ private struct ChwWarpEmblem: View {
 
             ZStack {
                 CHLogoInner()
-                    .stroke(accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .stroke(accent.opacity(0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
                     .frame(width: base, height: base)
                 CHLogoMid()
-                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                     .frame(width: base, height: base)
                     .rotationEffect(.degrees(angle))          // Ring 2
                 CHLogoOuter()
-                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .stroke(accent, style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
                     .frame(width: base, height: base)
                     .rotationEffect(.degrees(-angle))         // Ring 3 (ZIT yön)
             }
             .scaleEffect(scale)
+            // PERF: op (her 120Hz tick'te depth exp-decay ile yeniden hesaplanır)
+            // artık 3 stroke'ta DEĞİL tek group opacity'de → per-frame renk-dolgusu
+            // yok (halkalar konsantrik/çakışmasız → group-opacity = per-child, birebir).
+            .opacity(op)
         }
         .frame(width: base, height: base)
         .onAppear { GlobalTapMonitor.shared.install() }
