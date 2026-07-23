@@ -52,7 +52,6 @@ struct FocusChamberEnvironment: View {
 
     @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
     @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
-    @State private var tunnel: CGFloat = 0     // WORMHOLE ileri-hareket (repeatForever, 0→1 wrap)
     @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
     @State private var intensity: CGFloat = 0  // faz coşkusu (onChange animate)
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
@@ -79,14 +78,6 @@ struct FocusChamberEnvironment: View {
         .onChange(of: phase) { old, new in
             // Faz geçişinde dünya coşar/durulur — COARSE, tap-frekansı değil.
             withAnimation(.easeInOut(duration: 0.7)) { intensity = new.level }
-            // PERF: tunnel (yalnız convergence peak drive'ı) faz peak'e girince başlar,
-            // çıkınca snap durur → idle/active'de boşa repeatForever CA transaction yok.
-            if new.level > 0.45 && old.level <= 0.45 {
-                withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
-            } else if new.level <= 0.45 && old.level > 0.45 {
-                var tx = Transaction(); tx.disablesAnimations = true
-                withTransaction(tx) { tunnel = 0 }
-            }
             // Faz YUKARI (ultimate/omegatsu'ya çıkış) → tek-atış ödül parlaması:
             // "dünyayı seviye atladın" dopamin vuruşu. Faz-geçişi tetikli (nadir),
             // per-tap DEĞİL. repeatForever yok.
@@ -154,12 +145,9 @@ struct FocusChamberEnvironment: View {
             // 4) Ambient parçacıklar — coşkuyla parlar/hızlanır.
             particles(cfg, w: w, h: h, energy: energy)
 
-            // 5) CryptoHighway amblemi + wormhole tünel — ZİRVEDE görünür (ultimate+;
-            //    combo peak / Pro kâr / boss). Eskisi gibi zirve-gate (kalıcı backdrop
-            //    DEĞİL — kullanıcı: "zirve gate geri gelsin, eskisi gibi olsun").
-            if intensity > 0.45 {
-                convergence(cfg, w: w, h: h, boss: bossDilate)
-            }
+            // 5) [KALDIRILDI] convergence (peak ikinci amblem) — kullanıcı isteği +
+            //    perf: peak'te 6 dönen stroke + drawingGroup offscreen pass idi.
+            //    Ana ChwWarpEmblem (motif) zaten logoyu gösteriyor; fazlalık gitti.
 
             // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
             //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
@@ -304,39 +292,7 @@ struct FocusChamberEnvironment: View {
 
     // MARK: - Yakınsama halkaları (peak — dünya merkeze çekilir)
 
-    @ViewBuilder
-    private func convergence(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, boss: CGFloat = 0) -> some View {
-        // chwEmblem (warp) ile HİZALI: AYNI logo (CHLogoInner/Mid/Outer = Logo.svg
-        // birebir), AYNI merkez (h*0.4). Peak'te chwEmblem'den DAHA BÜYÜK + fainter
-        // KONSANTRİK yankı → tek amblemin sana doğru açılan DERİN katmanı (iki ayrı
-        // logo DEĞİL). Ring 2&3 ZIT döner (chwEmblem gibi). BOSS'ta içe çekilir + kalınlaşır.
-        let t = (intensity - 0.45) / 0.55   // 0→1 ultimate..omegatsu (zirve-gate)
-        let drive: CGFloat = 1.0 + 0.05 * CGFloat(sin(Double(tunnel) * .pi * 2))
-        let base = w * 1.12 * drive * (1.0 - 0.18 * boss)   // chwEmblem'den (0.92) BÜYÜK = dış yankı
-        let lw = normalize(1.4 + 1.4 * boss)
-        let op = 0.08 + 0.13 * t + 0.28 * boss
-        let spin = 12 * drift - 4 * boss    // yavaş counter-sway (drift; Ring2 + / Ring3 −)
-        ZStack {
-            CHLogoInner()
-                .stroke(cfg.accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-                .frame(width: base, height: base)
-            CHLogoMid()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                .frame(width: base, height: base)
-                .rotationEffect(.degrees(spin))         // Ring 2 (+), chwEmblem ile aynı yön
-            CHLogoOuter()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                .frame(width: base, height: base)
-                .rotationEffect(.degrees(-spin))        // Ring 3 (zıt)
-        }
-        // PERF: 3 stroke'u tek Metal pass'e düzleştir — YALNIZ peak'te (intensity>0.45,
-        // en ağır overdraw anı: emblem 3 halka + bunlar 3 = 6 dönen logo). Plain
-        // source-over associative → byte-birebir aynı. .padding: round cap'ler frame
-        // dışına ~lw/2 taşar, drawingGroup bounds'a clip eder → padding zorunlu.
-        .padding(normalize(2))
-        .drawingGroup()
-        .position(x: w * 0.5, y: h * 0.4)   // chwEmblem ile AYNI merkez → konsantrik hizalı
-    }
+    // [KALDIRILDI] convergence() — peak ikinci amblem (kullanıcı isteği + perf).
 
     // MARK: - CryptoHighway amblemi (merkez — sayıyı çerçeveler, intro birebir)
 
@@ -366,12 +322,6 @@ struct FocusChamberEnvironment: View {
         guard activeWorn != nil else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
-        // WORMHOLE ileri-hareket — YALNIZ peak fazında (tunnel yalnız convergence'ın
-        // drive'ında; o da intensity>0.45 gated → idle/active'de sürekli CA interpolation
-        // YOK, idle-batarya). Peak'e girişte onChange(phase) başlatır.
-        if phase.level > 0.45 {
-            withAnimation(.linear(duration: 5.5).repeatForever(autoreverses: false)) { tunnel = 1 }
-        }
         if activeWorn?.rawValue == "tempest" {
             withAnimation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true)) { flicker = 1 }
         }
@@ -379,7 +329,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0 }
     }
 }
 

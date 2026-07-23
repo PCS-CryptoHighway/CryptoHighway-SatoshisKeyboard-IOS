@@ -158,7 +158,9 @@ private struct StrikeView: View {
     @State private var fade: CGFloat = 1
 
     private var length: CGFloat { container.width * particle.lengthRatio }
-    private var thickness: CGFloat { max(3, length * 0.085) }
+    // İNCE + PERF: kalınlık 0.085→0.052 (kullanıcı: lazerler çok kalın). Blur/shadow
+    // maliyeti (asıl fps sürücüsü) blade'lerde ayrıca kısıldı.
+    private var thickness: CGFloat { max(2, length * 0.052) }
     private var x: CGFloat { container.width * particle.xRatio }
     private var y: CGFloat { container.height * particle.yRatio }
 
@@ -209,10 +211,11 @@ private struct StrikeView: View {
     private func vesicaBlade(widthMul: CGFloat) -> some View {
         let th = thickness * widthMul
         return ZStack {
+            // PERF: glow blur 9→4 + yükseklik 3.2→2.6 (blur maliyeti yarıya).
             SlashBlade()
                 .fill(particle.energy.opacity(0.5))
-                .frame(width: length, height: th * 3.2)
-                .blur(radius: 9)
+                .frame(width: length, height: th * 2.6)
+                .blur(radius: 4)
             SlashBlade()
                 .fill(
                     LinearGradient(
@@ -221,28 +224,28 @@ private struct StrikeView: View {
                     )
                 )
                 .frame(width: length, height: th)
-                .shadow(color: particle.energy.opacity(0.9), radius: 12)
-                .shadow(color: .white.opacity(0.6), radius: 4)
+                // PERF: iki blur shadow 12+4 → tek shadow 6 (ince blade zaten parlak).
+                .shadow(color: particle.energy.opacity(0.85), radius: 6)
             Capsule()
                 .fill(.white)
-                .frame(width: length * 0.9, height: max(1.2, th * 0.22))
-                .shadow(color: .white, radius: 3)
+                .frame(width: length * 0.9, height: max(1, th * 0.22))
         }
     }
 
     // Çatallı şimşek arkı (TEMPEST) — LightningBolt stroke'lu, elektrik.
     private var boltBlade: some View {
         ZStack {
+            // PERF: glow blur 6→3, kalınlık 1.6→1.15 (ince şimşek).
             LightningBolt()
-                .stroke(particle.energy.opacity(0.55), style: StrokeStyle(lineWidth: thickness * 1.6, lineCap: .round, lineJoin: .round))
-                .blur(radius: 6)
+                .stroke(particle.energy.opacity(0.55), style: StrokeStyle(lineWidth: thickness * 1.15, lineCap: .round, lineJoin: .round))
+                .blur(radius: 3)
             LightningBolt()
                 .stroke(
                     LinearGradient(colors: [particle.energy, .white, particle.energy], startPoint: .top, endPoint: .bottom),
-                    style: StrokeStyle(lineWidth: max(2, thickness * 0.7), lineCap: .round, lineJoin: .round)
+                    style: StrokeStyle(lineWidth: max(1.5, thickness * 0.6), lineCap: .round, lineJoin: .round)
                 )
-                .shadow(color: particle.energy.opacity(0.9), radius: 10)
-                .shadow(color: .white.opacity(0.7), radius: 3)
+                // PERF: iki shadow 10+3 → tek shadow 5.
+                .shadow(color: particle.energy.opacity(0.85), radius: 5)
         }
         .frame(width: length, height: length * 0.72)
     }
