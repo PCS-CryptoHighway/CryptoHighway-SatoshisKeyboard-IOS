@@ -29,31 +29,20 @@ struct CoinValue: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                HStack(alignment: .firstTextBaseline, spacing: normalizeWidth(6)) {
-                    HStack(alignment: .center, spacing: normalizeWidth(6)) {
-                        // Canlı nabız — tick geldikçe yön rengiyle atar.
-                        Circle()
-                            .fill(tickColor)
-                            .frame(width: normalize(6), height: normalize(6))
-                            .opacity(0.32 + 0.68 * tickFlash)
-                            .shadow(color: tickColor.opacity(0.7 * tickFlash), radius: normalize(4))
+                // ÜST SATIR — nokta (canlı nabız) + dolar işareti + SIMULATED
+                // (kullanıcı: nokta ve $ olduğu yerde kalsın, rakamlar alt satırda).
+                HStack(alignment: .center, spacing: normalizeWidth(6)) {
+                    // Canlı nabız — tick geldikçe yön rengiyle atar.
+                    Circle()
+                        .fill(tickColor)
+                        .frame(width: normalize(6), height: normalize(6))
+                        .opacity(0.32 + 0.68 * tickFlash)
+                        .shadow(color: tickColor.opacity(0.7 * tickFlash), radius: normalize(4))
 
-                        Text(formatPrice(price))
-                            .font(.inter(normalize(30), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                            .contentTransition(.numericText())
-                            .animation(.easeInOut(duration: 0.3), value: price)
-                            // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır.
-                            .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
-                    }
-                    .onChange(of: price) { old, new in
-                        guard new != old, old != 0 else { lastTickPrice = new; return }
-                        tickUp = new >= lastTickPrice
-                        lastTickPrice = new
-                        tickFlash = 1
-                        withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
-                    }
-                    .onAppear { lastTickPrice = price }
+                    Text("$")
+                        .font(.inter(normalize(30), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+                        .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
                     // Apple 3.1.5(a) — her simüle fiyat yüzeyi açıkça işaretli.
                     Text("SIMULATED")
@@ -66,6 +55,23 @@ struct CoinValue: View {
                             Capsule().fill(.colorTextDark.opacity(0.10))
                         )
                 }
+                .onChange(of: price) { old, new in
+                    guard new != old, old != 0 else { lastTickPrice = new; return }
+                    tickUp = new >= lastTickPrice
+                    lastTickPrice = new
+                    tickFlash = 1
+                    withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
+                }
+                .onAppear { lastTickPrice = price }
+
+                // ALT SATIR — rakamlar (kullanıcı: bir alt satırda dursun). $ üstte.
+                Text(priceDigits(price))
+                    .font(.inter(normalize(30), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
+                    .animation(.easeInOut(duration: 0.3), value: price)
+                    // Tick glow — fiyat her güncellemede yön renginde hafifçe ışır.
+                    .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
                 HStack {
                     Text(change == 0 ? "$-" : "\(isPositive ? "+" : "")\(formatPrice(change))")
@@ -117,6 +123,11 @@ struct CoinValue: View {
                 }
             }
         }
+    }
+
+    /// Fiyatın YALNIZ rakam kısmı ($ olmadan) — alt satırda gösterilir ($ üstte).
+    private func priceDigits(_ value: Double) -> String {
+        formatPrice(value).replacingOccurrences(of: "$", with: "")
     }
 
     private func formatPrice(_ value: Double) -> String {
