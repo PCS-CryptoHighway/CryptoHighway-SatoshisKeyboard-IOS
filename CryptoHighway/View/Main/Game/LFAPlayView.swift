@@ -29,6 +29,9 @@ struct LFAPlayView: View {
     // first time the corresponding window opens, then never again.
     @AppStorage("lfaUltimateHintShown") private var ultimateHintShown: Bool = false
     @AppStorage("lfaOmegatsuHintShown") private var omegatsuHintShown: Bool = false
+    /// Kuşanılan doktrin (reaktif) — focusChamberBg halesini worn'da KAPATMAK için
+    /// (warp emblem tap-glow'u üstlenir; "C" kararı, çakışma yok). Unworn'da hale yaşar.
+    @AppStorage("identityAmbienceLine") private var wornAmbience: String = ""
     @State private var showUltimateHint: Bool = false
     @State private var showOmegatsuHint: Bool = false
 
@@ -1153,26 +1156,28 @@ struct LFAPlayView: View {
         return min(1.0, base + chamberFlash * 0.30)
     }
 
+    @ViewBuilder
     private var focusChamberBg: some View {
-        // 2026-07-21 — Kutu KALDIRILDI (kullanıcı: "kare çizgi neden var").
-        // Eski deep-navy gradient box + RoundedRectangle border + kare clip,
-        // yeni doktrin dünyası (FocusChamberEnvironment) üstünde "ortada kutu"
-        // gibi duruyordu. Artık combo doğrudan DÜNYANIN üstünde yüzer; yalnız
-        // yumuşak, faz-reaktif merkez halesi (chamberAccent: cyan→amber→purple)
-        // combo'yu odağa çeker. Border/kare/clip YOK → tam immersion.
-        // Her tap'te chamberFlash ile parlar → dünyanın merkezi tapping'inle
-        // ATAR (per-tap drive). glowBreath ambient nefes, chamberFlash tap vuruşu.
-        return RadialGradient(
-            colors: [
-                chamberAccent.opacity(0.18 + glowBreath + chamberFlash * 0.45),
-                chamberAccent.opacity(0.05 + chamberFlash * 0.12),
-                .clear,
-            ],
-            center: .center,
-            startRadius: 0,
-            endRadius: normalize(210) + chamberFlash * normalize(40)
-        )
-        .allowsHitTesting(false)
+        // 2026-07-21 — Kutu KALDIRILDI; yumuşak faz-reaktif merkez halesi combo'yu
+        // odağa çeker (chamberAccent cyan→amber→purple; glowBreath ambient nefes,
+        // chamberFlash tap vuruşu). "C" kararı (kullanıcı): KUŞANILIYKEN bu hale
+        // KAPALI — warp emblem (logo) merkez tap-glow'u üstlenir (çakışma yok).
+        // Kuşanılmamışken (emblem yok) hale yaşar; yoksa combo boş kalırdı.
+        if IdentitySet(rawValue: wornAmbience) != nil {
+            Color.clear
+        } else {
+            RadialGradient(
+                colors: [
+                    chamberAccent.opacity(0.18 + glowBreath + chamberFlash * 0.45),
+                    chamberAccent.opacity(0.05 + chamberFlash * 0.12),
+                    .clear,
+                ],
+                center: .center,
+                startRadius: 0,
+                endRadius: normalize(210) + chamberFlash * normalize(40)
+            )
+            .allowsHitTesting(false)
+        }
     }
 
     // MARK: - Mind Coach
