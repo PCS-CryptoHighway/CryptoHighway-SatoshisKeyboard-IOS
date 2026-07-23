@@ -1164,26 +1164,25 @@ struct LFAPlayView: View {
                 center: .center, startRadius: 0, endRadius: normalize(240)
             )
             // L2 MID BODY — faz-renkli kalp (cyan/amber/purple), plusLighter.
+            // BLUR KALDIRILDI (perf: blur GPU'da pahalı, kullanıcı "kasıyor" — radial
+            // zaten yumuşak). endRadius biraz büyütüldü ki yumuşaklık korunsun.
             RadialGradient(
                 colors: [accent.opacity(0.10 + breath + flash * 0.30), accent.opacity(0.04 + flash * 0.10), .clear],
-                center: .center, startRadius: 0, endRadius: normalize(150) + flash * normalize(28)
+                center: .center, startRadius: 0, endRadius: normalize(160) + flash * normalize(28)
             )
-            .blur(radius: normalize(16))
             .blendMode(.plusLighter)
-            // L3 HOT CORE — beyaza patlayan ışık kaynağı (her tap blow-out).
+            // L3 HOT CORE — beyaza patlayan ışık kaynağı (her tap blow-out). BLUR YOK.
             RadialGradient(
                 colors: [Color.white.opacity(0.10 + flash * 0.42), accent.opacity(0.14 + flash * 0.30), .clear],
-                center: .center, startRadius: 0, endRadius: normalize(72) + flash * normalize(22)
+                center: .center, startRadius: 0, endRadius: normalize(80) + flash * normalize(22)
             )
-            .blur(radius: normalize(8))
             .blendMode(.plusLighter)
-            // L4 TIER-UP ŞOK HALKASI — tek-atış, YALNIZ tier-geçişi (per-tap DEĞİL).
+            // L4 TIER-UP ŞOK HALKASI — tek-atış, YALNIZ tier-geçişi (per-tap DEĞİL). BLUR YOK.
             if tierRing > 0.001 {
                 Circle()
                     .stroke(accent.opacity((1 - tierRing) * 0.5), lineWidth: normalize(2))
                     .scaleEffect(0.6 + tierRing * 0.9)
                     .frame(width: normalize(180), height: normalize(180))
-                    .blur(radius: normalize(3))
                     .blendMode(.plusLighter)
             }
         }
