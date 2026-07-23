@@ -42,11 +42,14 @@ struct FocusChamberEnvironment: View {
     /// (isOmegatsuActive), "hazır bekleme"den ayrı. true iken dünya dilate olur:
     /// tünel vignette + halkalar merkeze çekilir + accent doygunlaşır.
     var bossActive: Bool = false
-    /// TAP-DRIVEN pass-through sinyali — LFAPlayView her tap/swipe'ta artırır. Her
-    /// artışta CryptoHighway logosu DIŞA açılıp içinden geçer (video animasyonu):
-    /// "tıkladıkça içinden geçiş". Sayı/tap-zone'a temassız — chamberFlash "dünya
-    /// cevabı" emsali (per-tap DÜNYA animasyonu sanctioned). Mekaniğe sıfır temas.
+    /// TAP-DRIVEN sinyali — LFAPlayView/Activity her tap/swipe/attack'ta artırır.
+    /// Her artışta: (a) logo ring 2&3 dönüş YÖNÜNÜ çevirir (zıt kalır), (b) driveEnabled
+    /// ise İÇİNE GİRİŞ derinliğini besler (hızlı tap = daha derin, yavaş = geri gelir).
+    /// Sayı/tap-zone'a temassız — chamberFlash "dünya cevabı" emsali. Mekaniğe sıfır temas.
     var tapPulse: Int = 0
+    /// İçine-giriş (drive-into) YALNIZ LFA + Activity'de (attack/skill anı). Heater
+    /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true iken.
+    var driveEnabled: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -59,7 +62,6 @@ struct FocusChamberEnvironment: View {
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
     @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
-    @State private var warp: CGFloat = 0        // TAP-DRIVEN pass-through ilerleyişi (her tap +1)
 
     private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
@@ -95,13 +97,6 @@ struct FocusChamberEnvironment: View {
             withAnimation(.easeInOut(duration: active ? 0.45 : 0.7)) {
                 bossDilate = active ? 1 : 0
             }
-        }
-        .onChange(of: tapPulse) { _, _ in
-            // TAP-DRIVEN pass-through — her tap warp'ı +1 sürer (easeOut). chwEmblem
-            // fract(warp)'tan logo DIŞA-açılma+solma türetir → bir tap = bir geçiş.
-            // Hızlı tap → warp hızlı tırmanır → sürekli geçiş. Rest'te tam sayı →
-            // görünmez (yalnız temel logo). repeatForever YOK.
-            withAnimation(.easeOut(duration: 0.55)) { warp += 1 }
         }
         .onDisappear { stopAmbient() }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
@@ -359,33 +354,15 @@ struct FocusChamberEnvironment: View {
     /// çerçeveler; coşkuyla parlar. "Too busy" 5-halka tünel DEĞİL — tek amblem.
     @ViewBuilder
     private func chwEmblem(_ cfg: WorldConfig, w: CGFloat, h: CGFloat, energy: CGFloat) -> some View {
-        let baseSpin = Double(tunnel) * 360            // temel logo: yavaş sürekli dönüş
         let base = w * 0.92 * (0.97 + 0.05 * breath + 0.06 * intensity)
-        let op = 0.14 + 0.22 * energy + 0.06 * breath
         let lw = normalize(2.0 + 1.3 * energy)
-        // TAP-DRIVEN geçiş ilerleyişi — warp her tap'ta +1 (easeOut). fract(warp)
-        // bir geçişin fazı: 0→1 = logo base'ten DIŞA açılıp içinden geçer.
-        let f = warp - warp.rounded(.down)
-        let driveScale = 0.9 + 2.4 * f                 // 0.9 → 3.3 (ekranı aşar, sana doğru açılır)
-        let driveFade = sin(Double(f) * .pi)           // uçlarda 0 → tam sayıda görünmez (rest = yalnız temel)
-        ZStack {
-            // KALICI temel — CryptoHighway LOGOSU (öz duruş BİREBİR: Logo.svg
-            // iç katı çember + orta/dış yörünge arkları), yavaş döner; sayıyı çerçeveler.
-            CryptoHighwayLogoShape()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                .frame(width: base, height: base)
-                .rotationEffect(.degrees(baseSpin))
-
-            // TIKLADIKÇA İÇİNDEN GEÇİŞ — video animasyonu: her tap'ta logo DIŞA
-            // açılıp (0.9→3.3×) solarak sana doğru geçer. Hızlı tap → sürekli geçiş
-            // akışı; rest'te görünmez. Geçerken hafif döner (baseSpin + f×90).
-            CryptoHighwayLogoShape()
-                .stroke(cfg.accent.opacity(op), style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
-                .frame(width: base, height: base)
-                .rotationEffect(.degrees(baseSpin + Double(f) * 90))
-                .scaleEffect(driveScale)
-                .opacity(driveFade * (0.42 + 0.42 * Double(energy)))
-        }
+        // CryptoHighway logosu (öz duruş = Logo.svg): 3 halka; ring 2&3 ZIT yönde
+        // döner, her tap yön çevirir; driveEnabled ise tap-HIZINA göre İÇİNE GİRER
+        // (video animasyonu). Animasyon TimelineView'de (gerçek per-frame saat).
+        ChwWarpEmblem(
+            accent: cfg.accent, energy: energy, base: base, lineWidth: lw,
+            tapPulse: tapPulse, driveEnabled: driveEnabled
+        )
         .position(x: w * 0.5, y: h * 0.4)
         .shadow(color: cfg.accent.opacity(0.3 * energy), radius: normalize(8 * energy))
     }
@@ -406,7 +383,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0; warp = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; tunnel = 0 }
     }
 }
 
@@ -478,53 +455,123 @@ private struct Bolt: Shape {
     }
 }
 
-// MARK: - CryptoHighway logosu (Logo.svg birebir — öz duruş)
+// MARK: - CryptoHighway logosu (Logo.svg birebir — 3 halka, ayrı döndürülebilir)
 
-/// Assets/Icons/Logo.svg'nin BİREBİR SwiftUI karşılığı (viewBox 0-32, merkez
-/// 16,16): iç katı tam çember (r≈7.88) + orta yörünge arkları (r≈11.4, 3 segment)
-/// + dış yörünge arkları (r≈14.7, 2 karşıt). Öz duruş = logomuz; animasyon
-/// (dönüş + drive-through) chwEmblem'de sürülür. 32-birim uzay rect'e ölçeklenir.
-private struct CryptoHighwayLogoShape: Shape {
+/// Ring 1 — iç KATI tam çember (r≈7.88). Sabit; sayıyı çerçeveler.
+private struct CHLogoInner: Shape {
     func path(in rect: CGRect) -> Path {
         let s = min(rect.width, rect.height) / 32.0
         func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
         var p = Path()
-
-        // İç KATI tam çember (r≈7.88)
         p.move(to: P(16.0107, 23.8652))
         p.addCurve(to: P(23.876, 16),        control1: P(20.3546, 23.8652), control2: P(23.876, 20.3438))
         p.addCurve(to: P(16.0107, 8.13477),  control1: P(23.876, 11.6562),  control2: P(20.3546, 8.13477))
         p.addCurve(to: P(8.14551, 16),       control1: P(11.6669, 8.13477), control2: P(8.14551, 11.6562))
         p.addCurve(to: P(16.0107, 23.8652),  control1: P(8.14551, 20.3438), control2: P(11.6669, 23.8652))
         p.closeSubpath()
+        return p
+    }
+}
 
-        // Dış yörünge — alt-sol ark (r≈14.7)
-        p.move(to: P(1.32202, 15.4441))
-        p.addCurve(to: P(5.22964, 25.9916),  control1: P(1.17485, 19.3389), control2: P(2.58039, 23.1328))
-        p.addCurve(to: P(15.4497, 30.6895),  control1: P(7.87888, 28.8505), control2: P(11.555, 30.5402))
-
-        // Dış yörünge — üst-sağ ark (180° karşıt)
-        p.move(to: P(30.6999, 16.5559))
-        p.addCurve(to: P(26.7898, 6.00718),  control1: P(30.8468, 12.6603), control2: P(29.4403, 8.86591))
-        p.addCurve(to: P(16.5664, 1.31175),  control1: P(24.1394, 3.14844), control2: P(20.462, 1.45948))
-
-        // Orta yörünge — üst-sol ark (r≈11.4)
+/// Ring 2 — orta yörünge arkları (r≈11.4, 3 segment). Bir yönde döner.
+private struct CHLogoMid: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 32.0
+        func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+        var p = Path()
         p.move(to: P(13.5397, 4.87125))
         p.addCurve(to: P(7.03929, 8.97698),  control1: P(10.9626, 5.44521), control2: P(8.66486, 6.89649))
         p.addCurve(to: P(4.62763, 16.2774),  control1: P(5.41372, 11.0575), control2: P(4.56126, 13.638))
-
-        // Orta yörünge — alt-sağ ark (karşıt)
         p.move(to: P(18.5303, 27.0986))
         p.addCurve(to: P(24.9904, 23.0014),  control1: P(21.0914, 26.518),  control2: P(23.3734, 25.0707))
         p.addCurve(to: P(27.404, 15.7423),   control1: P(26.6073, 20.9321), control2: P(27.4599, 18.3679))
-
-        // Orta yörünge — üst uzun ark (kabuğu tamamlar)
         p.move(to: P(18.9666, 4.99772))
         p.addCurve(to: P(14.5301, 4.70327),  control1: P(17.5215, 4.60917), control2: P(16.0139, 4.50911))
         p.addCurve(to: P(10.3187, 6.1293),   control1: P(13.0463, 4.89742), control2: P(11.6153, 5.382))
         p.addCurve(to: P(6.97386, 9.05864),  control1: P(9.02223, 6.87661), control2: P(7.88562, 7.872))
         p.addCurve(to: P(5.00488, 13.0452),  control1: P(6.0621, 10.2453),  control2: P(5.39303, 11.5999))
-
         return p
+    }
+}
+
+/// Ring 3 — dış yörünge arkları (r≈14.7, 2 karşıt). Ring 2'nin ZIT yönünde döner.
+private struct CHLogoOuter: Shape {
+    func path(in rect: CGRect) -> Path {
+        let s = min(rect.width, rect.height) / 32.0
+        func P(_ x: CGFloat, _ y: CGFloat) -> CGPoint { CGPoint(x: x * s, y: y * s) }
+        var p = Path()
+        p.move(to: P(1.32202, 15.4441))
+        p.addCurve(to: P(5.22964, 25.9916),  control1: P(1.17485, 19.3389), control2: P(2.58039, 23.1328))
+        p.addCurve(to: P(15.4497, 30.6895),  control1: P(7.87888, 28.8505), control2: P(11.555, 30.5402))
+        p.move(to: P(30.6999, 16.5559))
+        p.addCurve(to: P(26.7898, 6.00718),  control1: P(30.8468, 12.6603), control2: P(29.4403, 8.86591))
+        p.addCurve(to: P(16.5664, 1.31175),  control1: P(24.1394, 3.14844), control2: P(20.462, 1.45948))
+        return p
+    }
+}
+
+// MARK: - Warp amblemi — zıt-dönen halkalar + tap-hızıyla İÇİNE GİRİŞ (video)
+
+/// CryptoHighway logosu, TimelineView ile GERÇEK per-frame animasyon:
+///  • Ring 2 (orta) & Ring 3 (dış) ZIT yönde sürekli döner.
+///  • Her tap (tapPulse) yönü çevirir — ikisi yine zıt kalır (açı sürekli, jump yok).
+///  • driveEnabled iken tap-HIZI derinlik besler: hızlı tap → logo büyür (İÇİNE
+///    girersin), yavaşlayınca exp-decay ile geri gelir. İçinde kalmak = hızlı tap.
+/// Leaf-izole; per-frame yalnız bu amblem yeniden çizilir (dünya değil). Canvas YOK
+/// (yalnız shape + GPU transform). driveEnabled=false → yalnız zıt-dönüş (derinlik yok).
+private struct ChwWarpEmblem: View {
+    let accent: Color
+    let energy: CGFloat
+    let base: CGFloat
+    let lineWidth: CGFloat
+    let tapPulse: Int
+    let driveEnabled: Bool
+
+    @State private var spinDir: Double = 1
+    @State private var rotBase: Double = 0
+    @State private var lastFlip: Date = Date()
+    @State private var momentum: CGFloat = 0
+    @State private var lastTap: Date = Date()
+
+    private let spinSpeed: Double = 46      // °/s (halka dönüş hızı)
+    private let decayTau: Double = 0.85     // s (içine-giriş sönüm sabiti)
+
+    var body: some View {
+        TimelineView(.animation) { ctx in
+            let now = ctx.date
+            let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
+            let depth: CGFloat = driveEnabled
+                ? momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
+                : 0
+            let scale = 1.0 + depth * 2.3          // içine girdikçe logo büyür (sen içine girersin)
+            let op = 0.14 + 0.24 * Double(energy) + 0.30 * Double(depth)
+
+            ZStack {
+                CHLogoInner()
+                    .stroke(accent.opacity(op * 0.9), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+                    .frame(width: base, height: base)
+                CHLogoMid()
+                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .frame(width: base, height: base)
+                    .rotationEffect(.degrees(angle))
+                CHLogoOuter()
+                    .stroke(accent.opacity(op), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round, lineJoin: .round))
+                    .frame(width: base, height: base)
+                    .rotationEffect(.degrees(-angle))
+            }
+            .scaleEffect(scale)
+        }
+        .frame(width: base, height: base)
+        .onChange(of: tapPulse) { _, _ in
+            let now = Date()
+            // Yön çevir — mevcut açıyı sabitle (jump yok), sonra ters yön.
+            rotBase += spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
+            lastFlip = now
+            spinDir = -spinDir
+            // İçine-giriş kick — mevcut derinliğe ekle (hızlı tap → tavana tırmanır).
+            let cur = momentum * CGFloat(exp(-now.timeIntervalSince(lastTap) / decayTau))
+            momentum = min(1.0, cur + 0.30)
+            lastTap = now
+        }
     }
 }

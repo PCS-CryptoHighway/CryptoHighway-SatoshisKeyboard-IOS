@@ -223,10 +223,11 @@ struct LFAPlayView: View {
                 // (isOmegatsuActive), "hazır bekleme"den (canOmegatsu) ayrı:
                 // true iken dünya dilate olur (tünel vignette + halka çekimi + doygunluk).
                 bossActive: lfaStore.isOmegatsuActive,
-                // TAP-DRIVEN pass-through — her tap/swipe'ta CryptoHighway logosu
-                // dışa açılıp içinden geçer (video animasyonu). Sinyal triggerPump'ta
-                // artar (chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
-                tapPulse: tapPulse
+                // TAP-DRIVEN — her tap/swipe: logo ring 2&3 yön çevirir + tap-hızıyla
+                // İÇİNE girer (video animasyonu). Sinyal triggerPump'ta artar
+                // (chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
+                tapPulse: tapPulse,
+                driveEnabled: true
             )
             .ignoresSafeArea()
 
