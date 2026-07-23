@@ -53,15 +53,17 @@ struct Signal: View {
                                 signalVM.fetchSignalPositions(forceRefresh: true)
                                 signalVM.checkCanExecute()
                                 signalVM.fetchSignalProgress()
+                                // Kanonik feedback dili ($+5 pop) — üstten toast
+                                // yerine merkez pop (ses yukarıda .win ile çalındı).
                                 NotificationCenter.default.post(
-                                    name: .showInAppToast,
-                                    object: nil,
-                                    userInfo: [
-                                        "title": "Streak Executed",
-                                        "message": "Positions opened from streak",
-                                        "icon": "bolt.fill",
-                                        "color": "2DD4A8"
-                                    ]
+                                    name: .realizePop,
+                                    object: RealizePayload(
+                                        heroText: "STREAK EXECUTED",
+                                        subtitle: "POSITIONS OPENED",
+                                        magnitude: .medium,
+                                        tone: .gain,
+                                        sound: .silent
+                                    )
                                 )
                                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             }

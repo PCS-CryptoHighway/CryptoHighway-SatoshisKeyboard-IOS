@@ -77,17 +77,17 @@ struct ShowcaseManagement: View {
                             // Kimlik-kürasyon anı — dünyaya hangi yüzünü
                             // göstereceğini seçtin; sessiz toast değil, imza.
                             SFXManager.shared.playEnhanced(.win, haptic: .successPop)
-                            let accentHex: String
-                            switch IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
-                            case .bushido: accentHex = "D9A441"
-                            case .tempest: accentHex = "35E0FF"
-                            case .tetsu:   accentHex = "E0562B"
-                            case nil:      accentHex = "2DD4A8"
-                            }
+                            // Kanonik feedback dili ($+5 pop) — merkez pop, worn
+                            // doktrin accent'i pop içinde otomatik çözülür (tek kaynak).
                             NotificationCenter.default.post(
-                                name: .showInAppToast,
-                                object: nil,
-                                userInfo: ["title": "Showcase Set", "message": "This is the face you show.", "icon": "checkmark.circle.fill", "color": accentHex]
+                                name: .realizePop,
+                                object: RealizePayload(
+                                    heroText: "SHOWCASE SET",
+                                    subtitle: "THE FACE YOU SHOW",
+                                    magnitude: .subtle,
+                                    tone: .gain,
+                                    sound: .silent
+                                )
                             )
                         }
                     } label: {

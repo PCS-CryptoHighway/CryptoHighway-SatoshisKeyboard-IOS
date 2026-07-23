@@ -124,9 +124,10 @@ enum RealizeMagnitude {
 
 /// Ses/haptik profili — görsel dil tek olsa da ses bağlama göre değişir.
 ///   silent  → çağıran kendi sesini çalıyor (LFA tap) veya sessiz
-///   confirm → yumuşak UI onay dokunuşu (toast/label)
+///   confirm → yumuşak UI onay dokunuşu (toast/label — hafif haptic)
+///   reward  → ödül kazanımı (GOLD/item — success + successPop)
 ///   pnlGain/pnlLoss → PnL realize'ın BİREBİR mevcut ses merdiveni
-enum RealizeSound { case silent, confirm, pnlGain, pnlLoss }
+enum RealizeSound { case silent, confirm, reward, pnlGain, pnlLoss }
 
 /// Kanonik feedback isteği — çağıranların post ettiği sade payload.
 /// Host bunu `RealizeSpec`'e çözer (worn accent + magnitude türetme).
@@ -476,6 +477,8 @@ struct RealizePopView: View {
             break
         case .confirm:
             SFXManager.shared.haptic(.light)
+        case .reward:
+            SFXManager.shared.playEnhanced(.success, haptic: .successPop)
         case .pnlGain:
             AmbienceManager.shared.duck(to: 0.08, restoreAfter: 2.5)
             switch spec.magnitude {
