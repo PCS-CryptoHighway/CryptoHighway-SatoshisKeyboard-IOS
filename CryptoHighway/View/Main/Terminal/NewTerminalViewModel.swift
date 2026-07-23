@@ -245,7 +245,18 @@ class NewTerminalViewModel: ObservableObject {
             quantity: qty,
             expiresAt: expiresAt
         ) {
-            self.showOrderSuccessSheet = true
+            // Kanonik $+5 dili — "Order created" modal sheet yerine merkez pop
+            // (auto-dismiss; obje yok, pür onay). Reset'ler korunur.
+            NotificationCenter.default.post(
+                name: .realizePop,
+                object: RealizePayload(
+                    heroText: "ORDER CREATED",
+                    subtitle: "LIMIT ORDER PLACED",
+                    magnitude: .medium,
+                    tone: .gain,
+                    sound: .confirm
+                )
+            )
             userVM.getUserWallet(forceRefresh: true)
             userVM.getUserItems(forceRefresh: true)
             self.numpadValue = "0"

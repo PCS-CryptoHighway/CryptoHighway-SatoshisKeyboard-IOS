@@ -152,7 +152,10 @@ struct DropMultiplierLockedOverlayHost: View {
     // MARK: - Banner
 
     private func bannerView(_ snap: LockedSnapshot) -> some View {
-        let cyan = Color.brandCyan
+        // $+5 kimlik bağı: accent kuşanılan doktrini takip eder (RealizePopView
+        // ACCENT parity). Fallback .brandCyan → kuşanılmamış banner birebir eski
+        // (regresyon yok). İsim `cyan` kalıyor, downstream referanslar değişmez.
+        let cyan = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandCyan
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             // Frame-mog top hairline — banner'ın tepesinde dar bir cyan
             // çizgi, merkezden dışa scan-sweep ile açılır. One-shot, 0.45s.

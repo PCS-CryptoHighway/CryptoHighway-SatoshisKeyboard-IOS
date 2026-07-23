@@ -597,20 +597,31 @@ private struct TradeSuccessSheetView: View {
 
     @State private var qtyDisplay: Double = 0
     @State private var appearOpacity: Double = 0
+    @State private var iconPop: CGFloat = 0.5
+    @State private var flashOpacity: Double = 0
+
+    /// Kuşanılan doktrin accent'i — kanonik $+5 dili (worn bond).
+    /// nil doktrin -> brandCyan (eski davranışla parity).
+    private var wornAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
+    }
 
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
-            if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
-                ItemIcon(itemCode: itemCode, imageUrl: nil, size: normalize(48))
-            } else {
-                Image("success-2")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: normalize(48), height: normalize(48))
+            Group {
+                if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
+                    ItemIcon(itemCode: itemCode, imageUrl: nil, size: normalize(48))
+                } else {
+                    Image("success-2")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: normalize(48), height: normalize(48))
+                }
             }
+            .scaleEffect(iconPop)
 
             Rectangle()
-                .fill(Color.brandCyan.opacity(0.55))
+                .fill(wornAccent.opacity(0.55))
                 .frame(width: normalizeWidth(40), height: 1)
 
             Text(title)
@@ -622,14 +633,30 @@ private struct TradeSuccessSheetView: View {
                     value: qtyDisplay,
                     formatter: { "×\(Int($0.rounded()))" },
                     font: .system(size: normalize(20), weight: .heavy, design: .monospaced),
-                    color: Color.brandCyan
+                    color: wornAccent
                 )
+                .shadow(color: wornAccent.opacity(0.6), radius: 8)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .opacity(appearOpacity)
+        // $+5 açılış beat'i — tek-atım softLight accent flash (obje reveal'i
+        // clutter etmeden vurur; sheet zaten başka flash/dim taşımıyor).
+        .overlay(
+            wornAccent
+                .opacity(flashOpacity)
+                .blendMode(.softLight)
+                .ignoresSafeArea()
+                .allowsHitTesting(false)
+        )
         .onAppear {
             withAnimation(.easeOut(duration: 0.3)) { appearOpacity = 1 }
+            // spring pop (0.5 -> overshoot -> settle) — kanonik $+5 reveal.
+            withAnimation(.spring(response: 0.3, dampingFraction: 0.6)) { iconPop = 1.06 }
+            withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) { iconPop = 1.0 }
+            // accent flash — medium magnitude peak 0.15, tek atış geri söner.
+            withAnimation(.easeOut(duration: 0.08)) { flashOpacity = 0.15 }
+            withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
             withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
                 qtyDisplay = Double(quantity)
             }

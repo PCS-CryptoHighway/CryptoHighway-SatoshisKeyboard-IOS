@@ -204,24 +204,40 @@ final class SignalViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // MARK: - Execute Toast Feedback
+    // MARK: - Execute Feedback (kanonik $+5 dili)
+    /// Görsel execute feedback'inin TEK yetkili kaynağı (aksiyon-farkında).
+    /// Pozitif aksiyon → merkez $+5 pop (.realizePop); no-op/bilgi → sade pill.
+    /// Ses Signal.swift execute yolunda .win ile çalınır → pop sound=.silent.
     private func showExecuteToast(for result: ExecuteSignalData) {
+        // Pozitif aksiyon varyantları — merkez pop (punchy hero/sub).
+        let celebration: (hero: String, sub: String?)?
+        switch result.action {
+        case "APPLIED_FIRST_TIME":          celebration = ("STREAK EXECUTED", "POSITIONS OPENED")
+        case "SCALED_WITH_NEW_BALANCE":     celebration = ("BALANCE ADDED", "MARGIN SCALED")
+        case "ROTATED_TO_NEW_SIGNAL":       celebration = ("STREAK ROTATED", "NEW SIGNAL")
+        case "REOPENED_AFTER_MANUAL_CLOSE": celebration = ("POSITIONS REOPENED", nil)
+        default:                            celebration = nil
+        }
+
+        if let c = celebration {
+            NotificationCenter.default.post(
+                name: .realizePop,
+                object: RealizePayload(
+                    heroText: c.hero,
+                    subtitle: c.sub,
+                    magnitude: .medium,
+                    tone: .gain,
+                    sound: .silent
+                )
+            )
+            return
+        }
+
+        // No-op / bilgi — sade pill (eski kırmızı-uyarı ikonu → nötr info; başarı
+        // olmayan durumlar hata gibi görünmesin).
         let title: String
         let message: String
-
         switch result.action {
-        case "APPLIED_FIRST_TIME":
-            title = "Signals Applied"
-            message = result.message ?? "Signal positions opened successfully."
-        case "SCALED_WITH_NEW_BALANCE":
-            title = "Balance Added"
-            message = result.message ?? "Additional margin added to positions."
-        case "ROTATED_TO_NEW_SIGNAL":
-            title = "Signal Updated"
-            message = result.message ?? "Positions rotated to new signal."
-        case "REOPENED_AFTER_MANUAL_CLOSE":
-            title = "Positions Reopened"
-            message = result.message ?? "Signal positions have been reopened."
         case "SOLD_ALL":
             title = "Positions Closed"
             message = result.message ?? "All signal positions have been closed."
@@ -235,11 +251,10 @@ final class SignalViewModel: ObservableObject {
             title = "Signal Execute"
             message = result.message ?? "Signal action completed."
         }
-
         NotificationCenter.default.post(
             name: .showInAppToast,
             object: nil,
-            userInfo: ["title": title, "message": message, "icon": "exclamationmark.triangle.fill", "color": "FF6467"]
+            userInfo: ["title": title, "message": message, "icon": "info.circle", "color": "00BFFF"]
         )
     }
 

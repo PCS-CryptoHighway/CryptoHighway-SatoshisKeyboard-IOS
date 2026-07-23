@@ -165,6 +165,16 @@ private struct AchievementCelebrationOverlay: View {
     /// Milestone ışık patlaması — tek atış ışın genişlemesi (0→1). repeatForever
     /// YOK; sin-bump ile görün→parla→sön, sonra static.
     @State private var burstProgress: CGFloat = 0
+    /// $+5 açılış flash'ı — tek-atış softLight accent opaklığı (canonical RealizePop
+    /// dili). Peak → 0, one-shot, repeatForever YOK (settle'da 0, onDisappear gerekmez).
+    @State private var flashOpacity: Double = 0
+
+    /// Açılış flash'ı kuşanılan doktrin accent'iyle konuşur (kimlik bağı — $+5 dili);
+    /// doktrin yoksa achievement kategori rengine düşer. Ses zaten worn.sting çaldığı
+    /// için flash SES EKLEMEZ, yalnız görsel açılış beat'i $+5 diline geçer.
+    private var flashAccent: Color {
+        IdentitySet(rawValue: identityLineRaw)?.accent ?? Color(hex: payload.categoryColor)
+    }
 
     /// Kuşanılan doktrin varsa onun felsefesi (karakter kimliği — dilüe etme).
     /// Doktrin yoksa oyuncunun KAZANDIĞI mantra havuzu (The Reader'ın senin
@@ -204,6 +214,15 @@ private struct AchievementCelebrationOverlay: View {
                 .ignoresSafeArea()
                 .contentShape(Rectangle())
                 .onTapGesture { onDismiss() }
+
+            // $+5 açılış flash'ı — tek-atış softLight accent (canonical RealizePop
+            // dili). Yüzeyde başka full-screen flash yok → çift-flash değil; ses
+            // zaten worn.sting çaldığından yeni ses EKLENMEZ, salt görsel beat.
+            flashAccent
+                .opacity(flashOpacity)
+                .ignoresSafeArea()
+                .blendMode(.softLight)
+                .allowsHitTesting(false)
 
             VStack(spacing: normalizeHeight(20)) {
                 // Badge with orbital rings + radial glow
@@ -346,6 +365,11 @@ private struct AchievementCelebrationOverlay: View {
             .onTapGesture { onDismiss() }
         }
         .onAppear {
+            // $+5 açılış flash'ı — peak → 0, tek-atış (canonical RealizePop timing).
+            // Milestone massive-peak, normal strong-peak. repeatForever YOK.
+            let flashPeak: Double = payload.isMilestone ? 0.35 : 0.22
+            withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
+            withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
                 glowScale = payload.isMilestone ? 1.35 : 1.2
                 badgeScale = payload.isMilestone ? 1.08 : 1.0

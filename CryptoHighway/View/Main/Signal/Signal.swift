@@ -53,18 +53,9 @@ struct Signal: View {
                                 signalVM.fetchSignalPositions(forceRefresh: true)
                                 signalVM.checkCanExecute()
                                 signalVM.fetchSignalProgress()
-                                // Kanonik feedback dili ($+5 pop) — üstten toast
-                                // yerine merkez pop (ses yukarıda .win ile çalındı).
-                                NotificationCenter.default.post(
-                                    name: .realizePop,
-                                    object: RealizePayload(
-                                        heroText: "STREAK EXECUTED",
-                                        subtitle: "POSITIONS OPENED",
-                                        magnitude: .medium,
-                                        tone: .gain,
-                                        sound: .silent
-                                    )
-                                )
+                                // Görsel feedback tek yetkili kaynakta: SignalViewModel
+                                // .showExecuteToast (aksiyon-farkında $+5 merkez pop /
+                                // no-op'ta pill). Ses burada .win ile çalındı.
                                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             }
                         }
