@@ -53,8 +53,12 @@ final class HighwayPassViewModel: ObservableObject {
             } receiveValue: { [weak self] response in
                 self?.home = response.data
                 self?.isLoading = false
-                self?.checkTierUp(response.data)
+                // SIRA ÖNEMLİ (adversarial-verify): coronation ÖNCE (purchaseAscensionActive
+                // set eder) → tek response hem tier-up hem premium-flip taşırsa checkTierUp'ın
+                // achievement'ı exclusion guard'a takılıp .purchaseAscensionEnded'de replay olur
+                // (çift full-screen kutlama YOK). Tersinde achievement açılıp coronation üstüne binerdi.
                 self?.checkPremiumUnlock(response.data)
+                self?.checkTierUp(response.data)
             }
             .store(in: &cancellables)
     }

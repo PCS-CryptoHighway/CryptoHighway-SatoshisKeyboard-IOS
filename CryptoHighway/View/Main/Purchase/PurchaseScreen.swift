@@ -1014,10 +1014,9 @@ private struct GoldContent: View {
                     caravanTopupsVM.buyItem(pack) {
                         userVM.getUserWallet(forceRefresh: true)
                         userVM.getUserItems(forceRefresh: true)
-                        // MONEY IN — Gold pack purchase. Rare chime
-                        // amplifies the buy moment.
-                        SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
-                AnalyticsManager.shared.track("purchase_success")
+                        // Ses/haptik ascension overlay'inde (buyItem coronation post eder) —
+                        // çift ses yok (abonelik yoluyla aynı disiplin, adversarial-verify).
+                        AnalyticsManager.shared.track("purchase_success")
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                         // P2 — satır-içi onay morph'u (1.6s).
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {

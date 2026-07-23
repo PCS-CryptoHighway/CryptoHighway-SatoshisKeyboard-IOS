@@ -590,10 +590,9 @@ private struct ChwWarpEmblem: View {
                                             // bırakınca delik hemen eski haline döner)
 
     var body: some View {
-        // 60fps cap — halkalar sürekli döndüğü için TimelineView kalıcı çizer;
-        // 120Hz ProMotion'da maliyeti YARIYA indir (perf bütçesi, "minimum enerji").
-        // Yavaş dönüş + zoom için 60fps yeterince akıcı.
-        TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { ctx in
+        // Oyun 120Hz ProMotion — emblem tam refresh'te akar (cap YOK). Per-frame iş
+        // çok hafif (açı/depth + 3 shape GPU transform, main thread << 8.33ms).
+        TimelineView(.animation) { ctx in
             let now = ctx.date
             let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
             let depth: CGFloat = driveEnabled
