@@ -285,6 +285,16 @@ struct CaravanSection: View {
             anchorLine: anchorLine
         ) {
             offersVM.trackTap(offer.code)
+            // MONEY IN — kişiselleştirilmiş taç: bu teklifin crafted adı + satırı,
+            // appleProductId ile kaydedilir; kullanıcı store'da o ürünü alınca taç
+            // generic yerine bu offer'ın adıyla giyilir (consume-once, fallback korunur).
+            if let pid = offer.payload?.appleProductId {
+                CaravanOfferCrowns.register(
+                    productId: pid,
+                    title: offer.title,
+                    subtitle: offer.line ?? "Claimed by name."
+                )
+            }
             router.pushPurchase(tab: offer.payload?.purchaseTab == "gold" ? .gold : .packs)
         }
         .onAppear { offersVM.trackView(offer.code) }

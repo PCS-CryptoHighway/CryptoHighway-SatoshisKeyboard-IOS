@@ -154,11 +154,14 @@ final class CaravanViewModel: ObservableObject {
                             Task { await IAPManager.shared.finishTransaction(transaction) }
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             // MONEY IN — caravan pack/item satın alma da TAÇ GİYME TÖRENİ.
+                            // Kişiselleştirilmiş ray teklifinden gelindiyse taç O offer'ın
+                            // adıyla (consume-once); yoksa item adı (fallback korunur).
+                            let crown = CaravanOfferCrowns.consume(productId: item.appleProductId)
                             NotificationCenter.default.post(
                                 name: .purchaseAscension,
                                 object: PurchaseAscensionPayload(
-                                    title: item.name.uppercased(),
-                                    subtitle: "Secured to your arsenal.",
+                                    title: crown?.title ?? item.name.uppercased(),
+                                    subtitle: crown?.subtitle ?? "Secured to your arsenal.",
                                     accentHex: "FBBF24",
                                     rank: 1
                                 )

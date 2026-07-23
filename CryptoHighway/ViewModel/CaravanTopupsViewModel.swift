@@ -166,11 +166,15 @@ final class CaravanTopupsViewModel: ObservableObject {
                             let amt = Int(item.amount) ?? 0
                             let isGold = item.currency.uppercased().contains("GOLD")
                             let rank = amt >= 100_000 ? 3 : (amt >= 10_000 ? 2 : (amt >= 1_000 ? 1 : 0))
+                            // MONEY IN — kişiselleştirilmiş ray teklifinden gelindiyse taç
+                            // O offer'ın adıyla (consume-once); yoksa generic (fallback).
+                            // Accent/rank aynı (miktar ölçekli, brandGold DEĞİL).
+                            let crown = CaravanOfferCrowns.consume(productId: item.appleProductId)
                             NotificationCenter.default.post(
                                 name: .purchaseAscension,
                                 object: PurchaseAscensionPayload(
-                                    title: isGold ? "GOLD SECURED" : "\(item.currency.uppercased()) SECURED",
-                                    subtitle: "+\(item.amount) \(isGold ? "Gold" : item.currency)",
+                                    title: crown?.title ?? (isGold ? "GOLD SECURED" : "\(item.currency.uppercased()) SECURED"),
+                                    subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : item.currency)",
                                     accentHex: isGold ? "FBBF24" : "A78BFA",
                                     rank: rank
                                 )

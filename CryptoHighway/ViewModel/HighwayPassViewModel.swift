@@ -54,6 +54,7 @@ final class HighwayPassViewModel: ObservableObject {
                 self?.home = response.data
                 self?.isLoading = false
                 self?.checkTierUp(response.data)
+                self?.checkPremiumUnlock(response.data)
             }
             .store(in: &cancellables)
     }
@@ -106,6 +107,48 @@ final class HighwayPassViewModel: ObservableObject {
                 icon: "chevron.up.circle.fill",
                 headerLabel: header,
                 isMilestone: true
+            )
+        )
+    }
+
+    /// PREMIUM UNLOCK — ödenen otoban şeridi false→true olunca (ownership flip)
+    /// dönüşte TAÇLA açılır (conversion/return payoff; premium satın-alması sessizce
+    /// premium=true'ya döner, asıl "şeridin açıldı" anı kutlanmıyordu). checkTierUp
+    /// deseniyle aynı: ilk görüş sessiz seed (sahte patlama yok), available:false iken
+    /// dokunma (karanlık = sıfır iz), per-season key. Satın-alma coronation'ı oynuyorsa
+    /// ERTELENİR (seed yazılmaz → sonraki SESSİZ dönüşte patlar; çift tören yok).
+    private func checkPremiumUnlock(_ data: SeasonHomeData) {
+        guard data.available, let season = data.season, let progress = data.progress
+        else { return }
+        let key = "highwaySeenPremium.\(season.code)"
+        let defaults = UserDefaults.standard
+        let owned = progress.premium
+
+        // İlk görüş: sessiz seed (mevcut sahibin update'inde sahte tören yok).
+        guard defaults.object(forKey: key) != nil else {
+            defaults.set(owned, forKey: key)
+            return
+        }
+        let seen = defaults.bool(forKey: key)
+        guard owned, !seen else {
+            if seen != owned { defaults.set(owned, forKey: key) } // premium değişti → sessiz senkron
+            return
+        }
+        // Satın-alma töreni oynuyorsa ertele (seed YAZMA → sonraki sessiz dönüşte patlar).
+        guard !CelebrationExclusion.purchaseAscensionActive else { return }
+        defaults.set(true, forKey: key)
+
+        // MONEY IN — Ryu: premium şerit TAÇLA açılır. accentHex worn doktrin / amber —
+        // brandGold KULLANILMAZ (earned-only). Title saf statü (compliance, virtual).
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        let ascHex = worn?.accentHex ?? "FBBF24"
+        NotificationCenter.default.post(
+            name: .purchaseAscension,
+            object: PurchaseAscensionPayload(
+                title: "HIGHWAY PASS UNLOCKED",
+                subtitle: "The premium lane is yours.",
+                accentHex: ascHex,
+                rank: 2
             )
         )
     }

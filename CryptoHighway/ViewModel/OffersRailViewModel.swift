@@ -15,6 +15,25 @@
 import Combine
 import Foundation
 
+/// MONEY IN — kişiselleştirilmiş ray teklifinin TAÇ metadata'sı, appleProductId ile
+/// anahtarlanır (consume-once). Offer TAP'inde yazılır (kullanıcı store'a yönlenir);
+/// satın alma (Topups/Caravan) o productId için varsa taç generic yerine BU offer'ın
+/// crafted adıyla giyilir → kişiselleştirme döngüsü kapanır. Yoksa generic (fallback,
+/// sıfır regresyon). Ana thread'de erişilir (buy path'ler + offer tap).
+enum CaravanOfferCrowns {
+    struct Crown { let title: String; let subtitle: String }
+    private static var byProduct: [String: Crown] = [:]
+
+    static func register(productId: String, title: String, subtitle: String) {
+        byProduct[productId] = Crown(title: title, subtitle: subtitle)
+    }
+    /// Tek kullanımlık: okunca silinir (bir sonraki generic alım eski offer'ı taşımaz).
+    static func consume(productId: String) -> Crown? {
+        defer { byProduct[productId] = nil }
+        return byProduct[productId]
+    }
+}
+
 @MainActor
 final class OffersRailViewModel: ObservableObject {
     static let shared = OffersRailViewModel()
