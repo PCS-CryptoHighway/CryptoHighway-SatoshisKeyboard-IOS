@@ -46,6 +46,29 @@ struct StreakHeroCard: View {
         Double(streak % 7) / 7.0
     }
 
+    // GERÇEK all-time streak rekoru — server'da kalıcı (birikim). currentStreak'i
+    // oyuncunun KENDİ zirvesiyle ilişkilendirmenin çekirdeği.
+    private var longestStreak: Int { signalVM.signalProgress?.longestStreak ?? 0 }
+
+    /// Bağlama-uyarlanır streak satırı — TEK satır, en motive edici mesaj (clutter
+    /// yok). Üç durum, ikisi kişisel-rekor bağı (gerçek-veri + birikim + anlatı):
+    ///  • Rekoru KOVALIYORSAN (current < longest): kendi hayaletin — somut mesafe.
+    ///  • Uzun rekor YAZIYORSAN (current >= longest, >7d): her gün tarih.
+    ///  • Yeni/kısa streak: combo çarpanı yönü (mekanik eğitim hook'u korunur).
+    /// isRecord=true olan iki durum accent'le vurgulanır (kimlik), diğeri muted (yön).
+    private var streakContext: (text: String, isRecord: Bool) {
+        if longestStreak > streak, streak > 0 {
+            return ("\(longestStreak - streak)d to your record · \(longestStreak)d", true)
+        }
+        if streak >= longestStreak, streak > 7 {
+            return ("◆ your longest yet · \(streak)d and counting", true)
+        }
+        if streak > 0 {
+            return ("next · \(nextMilestone)d → combo ×\(nextMilestone)", false)
+        }
+        return ("first chain today → day 1", false)
+    }
+
     var body: some View {
         HStack(spacing: normalizeWidth(16)) {
             ringWithStreak
@@ -192,22 +215,16 @@ struct StreakHeroCard: View {
                 .opacity(contentOpacity)
             }
 
-            // P11 — mesafe microcopy'si: ödül değil YÖN görselleşir.
-            // Dalga 4 (eleştirmen): streak==0 boş hali yönsüz bırakmaz —
-            // yeni oyuncuya ilk adımın pusulası (baskısız davet).
-            if streak > 0 {
-                Text("next · \(nextMilestone)d → combo ×\(nextMilestone)")
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(0.8)
-                    .opacity(contentOpacity)
-            } else {
-                Text("first chain today → day 1")
-                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .tracking(0.8)
-                    .opacity(contentOpacity)
-            }
+            // Bağlama-uyarlanır tek satır: kişisel rekor bağı (kovala/yaz) ya da
+            // yeni oyuncuya combo yönü. isRecord accent'le vurgulanır (kimlik),
+            // yön muted kalır (baskısız). streak==0 → "first chain" daveti.
+            Text(streakContext.text)
+                .font(.system(size: normalize(9), weight: streakContext.isRecord ? .bold : .medium, design: .monospaced))
+                .foregroundStyle(streakContext.isRecord ? accent.opacity(0.72) : .colorTextDark.opacity(0.4))
+                .tracking(0.8)
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+                .opacity(contentOpacity)
         }
     }
 
