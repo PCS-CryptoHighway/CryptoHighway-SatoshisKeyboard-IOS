@@ -237,7 +237,7 @@ private struct AchievementCelebrationOverlay: View {
                     // rozetin ardından dışa fırlar; opaklık sin(π·p) ile
                     // görün→parla→sön (tek atış, easeOut, sonra static). Doktrin
                     // accent'i (categoryColor) = karakterin ışığı. repeatForever YOK.
-                    if payload.isMilestone {
+                    if payload.isMilestone && EffectsSettings.flashesOn {
                         ForEach(0..<16, id: \.self) { i in
                             Capsule()
                                 .fill(Color(hex: payload.categoryColor))

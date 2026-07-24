@@ -11,7 +11,7 @@ import SwiftUI
 
 enum FpsDebug {
     /// Ekranda fps sayacını göster. Perf doğrulaması bitince false yap / dosyayı sil.
-    static let on = true
+    static let on = false
 }
 
 final class FpsTracker: ObservableObject {
