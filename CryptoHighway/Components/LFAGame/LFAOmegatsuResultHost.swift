@@ -89,6 +89,10 @@ struct LFAOmegatsuResultHost: View {
     @State private var chainTitleAccent: Color = .brandCyan
     // Session Ascension Heat — üst üste kazanç bandı ("×3 ASCENDING"); nil = soğuk.
     @State private var heatBand: String? = nil
+    // MVP / PERSONAL BEST (MLBB Dalga 3) — bu zincir tüm-zamanların skor rekorunu
+    // kırdıysa true; settle vuruşunda "NEW PEAK · MVP" bandı gösterir. Yalnız gerçek
+    // rekorda → nadir/anlamlı; her result başında sıfırlanır.
+    @State private var isNewPeak: Bool = false
     @State private var dropRowVisible = false
 
     // Dalga 7 fix (çakışma denetimi) — 3.2s auto-dismiss artık iptal
@@ -209,6 +213,7 @@ struct LFAOmegatsuResultHost: View {
         }
         .onChange(of: lfaStore.omegatsuResult) { _, result in
             guard let result else { return }
+            isNewPeak = false  // her yeni result — settle'da gerçek rekorda set edilir.
 
             // Plan §41 — tier-specific celebration intensity. Eski binary
             // (rare/normal) yerine 5 tier ayrı feedback. Primal/Ancient için
@@ -513,6 +518,19 @@ struct LFAOmegatsuResultHost: View {
                             .foregroundStyle(chainTitleAccent)
                             .tracking(3)
                             .transition(.scale(scale: 1.3).combined(with: .opacity))
+                    }
+
+                    // MVP / PERSONAL BEST (MLBB Dalga 3) — bu zincir tüm-zamanların
+                    // skor rekoruysa taçlandır. Yalnız GERÇEK rekorda → nadir/anlamlı;
+                    // brandGold DEĞİL (5/5-only kanon) → tier accent'i.
+                    if titleStampVisible, isNewPeak {
+                        Text("◆ NEW PEAK · MVP ◆")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(chainTitleAccent)
+                            .tracking(2.5)
+                            .shadow(color: chainTitleAccent.opacity(0.6), radius: normalize(5))
+                            .transition(.scale(scale: 1.3).combined(with: .opacity))
+                            .padding(.top, normalizeHeight(2))
                     }
 
                     // Session Ascension Heat — üst üste kazanç merdiveni. 1. zincirle
@@ -960,6 +978,10 @@ struct LFAOmegatsuResultHost: View {
         // P2 MUHASEBE TÖRENİ — kolonlar sırayla iner, her inişte hafif tık.
         let scoreFinal = parsedStatNumber(result.displayScore) ?? 0
         let apsFinal = parsedStatNumber(result.peakAPS) ?? 0
+        // MVP / PERSONAL BEST — tüm-zamanların skor rekoru (persisted). Kırıldıysa
+        // yeni rekoru yaz + settle'da taçlandır. Erken dismiss'te bile rekor gerçek.
+        let beatBest = scoreFinal > 0 && scoreFinal > UserDefaults.standard.double(forKey: "lfaAllTimeBestScore")
+        if beatBest { UserDefaults.standard.set(scoreFinal, forKey: "lfaAllTimeBestScore") }
         withAnimation(.easeOut(duration: 0.30).delay(0.35)) { scoreColOpacity = 1 }
         withAnimation(.easeOut(duration: 0.30).delay(0.55)) { apsColOpacity = 1 }
         withAnimation(.easeOut(duration: 0.30).delay(0.75)) { streakColOpacity = 1 }
@@ -1007,6 +1029,7 @@ struct LFAOmegatsuResultHost: View {
             withAnimation(.easeOut(duration: 0.25)) { settleScaleX = 1 }
             withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                 titleStampVisible = true
+                isNewPeak = beatBest  // gerçek rekor kırıldıysa "NEW PEAK · MVP" taçlanır.
             }
             // Ryu Etkisi (Doctrine Apex) — MUGETSU zirvesi KUŞANILAN
             // doktrinin sesiyle mühürlenir (proto-SAVAGE → SAVAGE): kendi
