@@ -146,14 +146,32 @@ class IAPManager: ObservableObject {
     /// Tek bir verification'ı işler: doğrula → backend'e gönder → finish.
     /// Backend fail → finish ETMEZ, Apple otomatik retry yapar.
     private func handleIncoming(_ verification: VerificationResult<StoreKit.Transaction>) async {
+        let transaction: StoreKit.Transaction
         do {
-            let transaction = try checkVerified(verification)
+            transaction = try checkVerified(verification)
+        } catch {
+            iapLog.error("Unverified transaction — ignored")
+            return
+        }
+        do {
             try await notifyBackend(transaction)
             await transaction.finish()
             purchasedProductsID.insert(transaction.productID)
             iapLog.info("Transaction processed + finished: \(transaction.id) productID: \(transaction.productID)")
         } catch {
-            iapLog.error("Transaction dispatch failed: \(error.localizedDescription) — left unfinished for retry")
+            // 409 = backend'de bu transaction ZATEN işlenmiş (abonelik zaten var /
+            // TRANSACTION_ALREADY_CLAIMED). Consumable /purchases idempotent-200 döner
+            // (buraya düşmez); abonelik endpoint'i existing'de 409 fırlatır + renewal
+            // grant'ı webhook'la yapılır → retry ÇÖZMEZ. Finish et; yoksa StoreKit her
+            // açılışta yeniden teslim eder (sonsuz loop + log spam). Yalnız 409'da —
+            // transient hata (network/500) unfinished kalır, StoreKit doğru retry yapar.
+            if let apiError = error as? APIError, case .server(let status, _) = apiError, status == 409 {
+                await transaction.finish()
+                purchasedProductsID.insert(transaction.productID)
+                iapLog.info("Transaction already processed (409) → finished to stop redelivery: \(transaction.id)")
+            } else {
+                iapLog.error("Transaction dispatch failed: \(error.localizedDescription) — left unfinished for retry")
+            }
         }
     }
 
