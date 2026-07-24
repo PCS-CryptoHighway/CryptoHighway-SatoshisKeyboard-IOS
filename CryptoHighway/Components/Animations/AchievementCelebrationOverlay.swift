@@ -118,6 +118,9 @@ struct AchievementCelebrationHost: View {
         // worn yoksa eski .rare (SFX) korunur.
         let worn = IdentitySet(rawValue: identityLineRaw)
         if payload.isMilestone {
+            // TROPHY SLAM — ekran darbesi (impact). screenShakeOn gate + kalite
+            // intensity çarpanı TraumaShakeModifier'da; kapalıysa no-op.
+            NotificationCenter.default.post(name: .screenShake, object: CGFloat(0.5))
             if let worn {
                 SFXManager.shared.playEnhanced(worn.sting, haptic: .heavy)
             } else {
@@ -168,6 +171,9 @@ private struct AchievementCelebrationOverlay: View {
     /// $+5 açılış flash'ı — tek-atış softLight accent opaklığı (canonical RealizePop
     /// dili). Peak → 0, one-shot, repeatForever YOK (settle'da 0, onDisappear gerekmez).
     @State private var flashOpacity: Double = 0
+    /// TROPHY SLAM — milestone "eylemi kazandın" şok halkası (0→1 expand+fade,
+    /// tek-atış). Overlay her achievement'ta yeniden yaratılır → snap gerekmez.
+    @State private var shockwave: CGFloat = 0
 
     /// Açılış flash'ı kuşanılan doktrin accent'iyle konuşur (kimlik bağı — $+5 dili);
     /// doktrin yoksa achievement kategori rengine düşer. Ses zaten worn.sting çaldığı
@@ -240,6 +246,21 @@ private struct AchievementCelebrationOverlay: View {
                                 .rotationEffect(.degrees(Double(i) * 22.5))
                                 .opacity(Double(sin(min(max(burstProgress, 0), 1) * .pi)) * 0.7)
                         }
+                    }
+
+                    // TROPHY SLAM — doktrin renginde tek-atış ŞOK HALKASI: rozet
+                    // "eylemi kazandın" darbesiyle dışa patlar (expand+fade). Yalnız
+                    // milestone + Full-screen Flash açık; kalite intensity ile ölçekli.
+                    // repeatForever YOK (0→1 tek-atış). flashAccent = worn accent.
+                    if payload.isMilestone && shockwave > 0.001 && EffectsSettings.flashesOn {
+                        Circle()
+                            .stroke(
+                                flashAccent.opacity(Double(1 - shockwave) * 0.55),
+                                lineWidth: normalize(2) + (1 - shockwave) * normalize(3)
+                            )
+                            .frame(width: normalize(120), height: normalize(120))
+                            .scaleEffect(0.5 + shockwave * 1.7 * CGFloat(EffectsSettings.intensity))
+                            .allowsHitTesting(false)
                     }
 
                     // Frame-mog: outer ring with tick marks. Eski sustained
@@ -373,7 +394,18 @@ private struct AchievementCelebrationOverlay: View {
             withAnimation(.easeOut(duration: 0.35).delay(0.08)) { flashOpacity = 0 }
             withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) {
                 glowScale = payload.isMilestone ? 1.35 : 1.2
-                badgeScale = payload.isMilestone ? 1.08 : 1.0
+            }
+            if payload.isMilestone {
+                // TROPHY SLAM — badge scale-PUNCH (0.6→1.28 overshoot → 1.08 settle):
+                // "eylemi kazandın" ağırlığı. Ekran darbesi host'ta (.screenShake,
+                // screenShakeOn gate); şok halkası flashesOn ile. beklenti→bırakma.
+                withAnimation(.spring(response: 0.26, dampingFraction: 0.5)) { badgeScale = 1.28 }
+                withAnimation(.spring(response: 0.34, dampingFraction: 0.7).delay(0.13)) { badgeScale = 1.08 }
+                if EffectsSettings.flashesOn {
+                    withAnimation(.easeOut(duration: 0.6).delay(0.04)) { shockwave = 1 }
+                }
+            } else {
+                withAnimation(.spring(response: 0.45, dampingFraction: 0.65)) { badgeScale = 1.0 }
             }
             // T+0.10: outer ring saat yönünde çizilir + tick'ler fade-in.
             // One-shot, 0.85s easeOut. Sustained rotation YOK.
