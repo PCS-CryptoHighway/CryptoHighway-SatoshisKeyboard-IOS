@@ -1305,12 +1305,29 @@ struct LFAPlayView: View {
         if lfaStore.rawCombo != "0",
            let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
            Double.random(in: 0...1) < 0.14 {
-            let senseiLines = [
+            // Jenerik doktrin değil, oyuncunun GERÇEK anına atıf. İki canlı veri,
+            // ikisi de salt OKUNUR (LFA mekaniğine sıfır dokunuş):
+            //  • Şu anki combo tier — lfaStore.localCombo → ComboTier.label. Yalnız
+            //    .high (>=100) ve üzeri eklenir; spark/combo jeneriktir, atıf değil.
+            //  • Son chain streak günü — persisted lfaLastChainStreak (LFAOmegatsu-
+            //    ResultHost yazar). 0 ise satır ÜRETİLMEZ → uydurma sayı yok.
+            var senseiLines: [String] = [
                 "\(worn.title). The path is yours.",
                 worn.doctrineLine,
                 "Again, \(worn.title). Always again.",
                 "The master sees you, \(worn.title).",
             ]
+            let tier = ComboTier.forCombo(lfaStore.localCombo)
+            if tier.rawValue >= ComboTier.high.rawValue {
+                let tierName = tier.label.trimmingCharacters(in: CharacterSet(charactersIn: "◇✦ "))
+                senseiLines.append("Again, \(worn.title) — the chain reached \(tierName).")
+                senseiLines.append("\(tierName). The master saw that, \(worn.title).")
+            }
+            let streakDay = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
+            if streakDay > 0 {
+                senseiLines.append("\(streakDay) days on watch, \(worn.title). Again.")
+                senseiLines.append("Day \(streakDay), \(worn.title). The master remembers.")
+            }
             let p = senseiLines.randomElement() ?? worn.doctrineLine
             showCoachPrompt(p, intensity: .hard, holdSec: 3.2)
             return

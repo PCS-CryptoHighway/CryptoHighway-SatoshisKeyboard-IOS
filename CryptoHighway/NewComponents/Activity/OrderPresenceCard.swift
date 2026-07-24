@@ -40,6 +40,7 @@ struct OrderPresenceCard: View {
     private func card(me: OrderMeDTO, orders: [OrderStandingDTO], feed: [OrderFeedItemDTO]) -> some View {
         let acc = accent(me.order)
         let rank = (orders.firstIndex { $0.order == me.order } ?? 0) + 1
+        let members = orders.first(where: { $0.order == me.order })?.members ?? 0
         let teaser = feed.first
         return Button {
             hapticFeedback()
@@ -62,7 +63,9 @@ struct OrderPresenceCard: View {
                             .tracking(0.5)
                             .lineLimit(1)
                     }
-                    Text("#\(rank) · The Convergence · your \(formatToShortNumber("\(me.points)"))")
+                    Text(members > 0
+                         ? "\(formatToShortNumber("\(members)")) strong · you #\(rank) · your \(formatToShortNumber("\(me.points)"))"
+                         : "#\(rank) · The Convergence · your \(formatToShortNumber("\(me.points)"))")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                     if let teaser {

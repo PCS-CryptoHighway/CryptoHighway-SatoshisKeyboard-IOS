@@ -25,6 +25,11 @@ struct CharacterHeroCard: View {
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
+    // Mastery record — statik unvanı GERÇEK biriken başarıya bağlar
+    // (achievements unlocked). Leaf-local; recompute idempotent (one-shot
+    // @AppStorage guard), AchievementsTeaserCard ile aynı pattern.
+    @StateObject private var achVM = AchievementsViewModel()
+
     @State private var avatarIn: CGFloat = 0.7
     @State private var titleIn = false
     @State private var loadoutIn = false
@@ -62,6 +67,15 @@ struct CharacterHeroCard: View {
         return isEarned ? "◆ THE ◆" : "ASPIRANT"
     }
 
+    /// GERÇEK ustalık kaydı — kaç sınav (achievement) geçildi. Statik unvanı
+    /// "dünya NE YAPTIĞINI bilir"e çıkarır: jenerik etiket değil, oyuncunun
+    /// biriktirdiği spesifik başarı (chains/streak/forge/wealth milestone'ları).
+    /// Kuşanılmış + en az 1 sınav geçilmişse; aksi halde dokunuş yok.
+    private var masteryRecord: String? {
+        guard worn != nil, achVM.totalUnlocked > 0 else { return nil }
+        return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
+    }
+
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
             // Doktrin etiketi + unvan (büyük, karakter kimliği).
@@ -78,6 +92,17 @@ struct CharacterHeroCard: View {
                     .shadow(color: (isEarned ? Color.brandGold : accent).opacity(0.5), radius: normalize(14))
                     .minimumScaleFactor(0.6)
                     .lineLimit(1)
+
+                // GERÇEK ustalık kaydı — "dünya NE YAPTIĞINI bilir": statik
+                // unvanın altında biriken sınav sayısı (achievements unlocked).
+                // brandGold yalnız 5/5 kazanılmışta; aksi halde worn accent.
+                if let masteryRecord {
+                    Text(masteryRecord)
+                        .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                        .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(0.7))
+                        .tracking(2)
+                        .contentTransition(.numericText())
+                }
             }
             .opacity(titleIn ? 1 : 0)
             .offset(y: titleIn ? 0 : normalizeHeight(-6))
@@ -129,6 +154,7 @@ struct CharacterHeroCard: View {
         .onAppear {
             signalVM.fetchSignalProgress()
             userVM.getUserItems()
+            achVM.recompute(userVM: userVM, signalVM: signalVM)
             startEntry()
         }
     }

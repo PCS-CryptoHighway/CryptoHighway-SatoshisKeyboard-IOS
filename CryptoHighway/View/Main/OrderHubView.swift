@@ -47,12 +47,15 @@ struct OrderHubView: View {
     private func content(_ s: OrderStandingsData, orders: [OrderStandingDTO]) -> some View {
         let myOrder = s.me?.order
         let heroAccent = myOrder.map(accent) ?? .brandPurple
+        // Kendi Order'ının GERÇEK üye sayısı (server-authoritative) — aidiyet sayıya döner.
+        let myMembers = myOrder.flatMap { mo in orders.first(where: { $0.order == mo })?.members }
         ScrollView(showsIndicators: false) {
             VStack(spacing: normalizeHeight(18)) {
                 OrderHeroBanner(
                     myOrder: myOrder,
                     accent: heroAccent,
                     crests: s.crests ?? 0,
+                    members: myMembers,
                     doctrineLine: myOrder.flatMap { set($0)?.doctrineLine },
                     peopleName: myOrder.map(people)
                 )
@@ -321,6 +324,7 @@ private struct OrderHeroBanner: View {
     let myOrder: String?
     let accent: Color
     let crests: Int
+    let members: Int?
     let doctrineLine: String?
     let peopleName: String?
 
@@ -369,6 +373,13 @@ private struct OrderHeroBanner: View {
                             .italic()
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(28))
+                    }
+                    if let members, members > 0 {
+                        Text("\(formatToShortNumber("\(members)")) STAND THIS WEEK")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.9))
+                            .tracking(1.5)
+                            .padding(.top, normalizeHeight(1))
                     }
                     if crests > 0 {
                         HStack(spacing: 4) {

@@ -183,6 +183,21 @@ struct DailyReturnSceneView: View {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
     }
 
+    /// Ryu Etkisi — dünyanın oyuncunun NE YAPTIĞINI bildiği an: statik
+    /// "The STORMBORN Returns" yerine GERÇEK ardışık-dönüş nöbet günüyle
+    /// spesifik selam. streak.current server-authoritative (kozmetik seri;
+    /// ödül matematiğine girmez, streakSection ile aynı kaynak). Guard >= 2:
+    /// tek/sıfır günde henüz "nöbet" yolculuğu yok → jenerik selam korunur
+    /// (uydurma/anlamsız gün YOK).
+    private var headerTitle: String {
+        guard let worn = wornSet else { return "Today's Return" }
+        let vigil = vm.home?.streak?.current ?? 0
+        if vigil >= 2 {
+            return "Day \(vigil) of your vigil, \(worn.title)"
+        }
+        return "The \(worn.title) Returns"
+    }
+
     // MARK: Header
 
     private var header: some View {
@@ -208,9 +223,10 @@ struct DailyReturnSceneView: View {
                 .foregroundStyle(wornSet?.accent ?? Color.brandGold)
                 .tracking(3)
 
-            Text(wornSet.map { "The \($0.title) Returns" } ?? "Today's Return")
+            Text(headerTitle)
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.white)
+                .multilineTextAlignment(.center)
         }
     }
 
