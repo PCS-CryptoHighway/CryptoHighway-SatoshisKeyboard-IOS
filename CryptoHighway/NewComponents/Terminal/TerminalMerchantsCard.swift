@@ -42,6 +42,13 @@ struct TerminalMerchantsCard: View {
             : (userItem?.itemCode ?? pair.baseItemCode)
     }
 
+    /// Kuşanılan doktrin accent'i — terminal'in en çok bakılan non-yapısal
+    /// yüzeyi (sticky pair kartı) her an kimlik bağını taşısın. Kuşanma yoksa
+    /// nil → çerçeve yok (nötr parite, sıfır ek iz).
+    private var wornAccent: Color? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+    }
+
     var body: some View {
         Button(action: {
             SFXManager.shared.playEnhanced(.tab)
@@ -153,6 +160,14 @@ struct TerminalMerchantsCard: View {
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))
                     .fill(.colorBlack.opacity(0.2))
+            )
+            // Kuşanılan doktrinin imza hairline'ı — pro terminal'in kalıcı
+            // pair yüzeyinde sessiz kimlik bağı. Statik 1pt strokeBorder;
+            // kuşanma yoksa .clear (nötr, sıfır ek iz). ShowcaseHeroCard ile
+            // aynı gramer (static accent çizgi, animasyonsuz).
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .strokeBorder((wornAccent ?? .clear).opacity(0.28), lineWidth: 1)
             )
         }
         .buttonStyle(LFAPressStyle())

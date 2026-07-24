@@ -19,6 +19,11 @@ struct ToastMessageView: View {
     var icon: String = "info.circle"
     var accentColor: Color = .brand
 
+    // Kuşanılan doktrin = ince kimlik imzası; kuşanma yoksa NÖTR (strip yok,
+    // sıfır ek iz). Kanonik okuma deseni (IdentityTitleNameplate emsali).
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
     var body: some View {
         HStack(spacing: normalizeWidth(10)) {
             // Compact icon — 16pt regular, sits inline
@@ -58,6 +63,19 @@ struct ToastMessageView: View {
                 .shadow(color: accentColor.opacity(0.10), radius: 16, y: 4)
                 .shadow(color: .black.opacity(0.30), radius: 8, y: 2)
         )
+        // Kuşanılan doktrin imzası: ince sol accent şeridi (statik, inset hairline).
+        // İçerik layout'unu kaydırmaz, semantik accentColor'ı (hata rengi vb.) ezmez.
+        // worn == nil ise render YOK → NÖTR, ek iz sıfır.
+        .overlay(alignment: .leading) {
+            if let worn {
+                Capsule(style: .continuous)
+                    .fill(worn.accent.opacity(0.5))
+                    .frame(width: normalize(2.5))
+                    .padding(.vertical, normalizeHeight(7))
+                    .padding(.leading, normalizeWidth(5))
+                    .allowsHitTesting(false)
+            }
+        }
         .padding(.horizontal, normalizeWidth(20))
         .padding(.top, normalizeHeight(6))
     }

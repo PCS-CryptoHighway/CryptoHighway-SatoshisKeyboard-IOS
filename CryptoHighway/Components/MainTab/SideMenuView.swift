@@ -507,8 +507,18 @@ struct CollapsibleMenuSection<Content: View>: View {
 
             if isExpanded {
                 HStack(spacing: 0) {
+                    // Ryu Etkisi — açık (seçili) kategorinin sol kılavuz çizgisi
+                    // düz değil, tepeden inen worn-accent gradient: kimliğin
+                    // (sağ kenar spine) açtığın kategorinin içine süzülür. Statik
+                    // fill — animasyon/flash/glow YOK; yapısal nav rengine dokunmaz,
+                    // yalnız dekoratif indent kılavuzu. Worn yoksa accent=brandCyan → nötr.
                     Rectangle()
-                        .fill(accent.opacity(0.25))
+                        .fill(
+                            LinearGradient(
+                                colors: [accent.opacity(0.5), accent.opacity(0.08)],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        )
                         .frame(width: 1)
                         .padding(.leading, normalizeWidth(16))
 

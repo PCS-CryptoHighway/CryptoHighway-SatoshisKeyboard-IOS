@@ -21,6 +21,12 @@ struct ItemDetailView: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var itemsVM: ItemsViewModel
 
+    // MONEY IN — Caravan kimlik bağı: kuşanılan doktrin, item vitrinini
+    // "House provisions" gibi çerçeveler (ItemView omurgası DNA'sı). Kuşanma
+    // yoksa nötr (mevcut görünüm BİREBİR — sıfır ek iz). Statik, gate'siz.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var wornAccent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+
     var body: some View {
         ZStack(alignment: .top) {
             Color.colorBackgroundDark
@@ -71,6 +77,13 @@ struct ItemDetailView: View {
                             .frame(maxHeight: normalizeHeight(260))
                             .padding(normalize(20))
                         }
+                        // Doktrin çerçevesi — yalnız kuşanılıyken (unworn → sıfır,
+                        // birebir eski). ItemView omurgası ile aynı aksan dili.
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(16))
+                                .strokeBorder((wornAccent ?? .clear).opacity(wornAccent != nil ? 0.22 : 0),
+                                              lineWidth: wornAccent != nil ? 1 : 0)
+                        )
                         .padding(.horizontal, normalizeWidth(16))
                         
                         //MARK: - Title & Price Section
