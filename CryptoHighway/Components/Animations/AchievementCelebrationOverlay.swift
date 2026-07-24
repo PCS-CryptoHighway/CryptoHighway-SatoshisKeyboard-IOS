@@ -113,6 +113,7 @@ struct AchievementCelebrationHost: View {
             return
         }
         current = payload
+        CelebrationExclusion.achievementActive = true  // PACK reveal ile karşılıklı gate.
         // Doktrin sesi (worn) → zirve senin davulunla mühürlenir; şiddet-ölçek:
         // kilometre taşı ağır + ikinci katman (winner şölen), normal başarı sade.
         // worn yoksa eski .rare (SFX) korunur.
@@ -149,6 +150,7 @@ struct AchievementCelebrationHost: View {
         dismissTask?.cancel()
         dismissTask = nil
         current = nil
+        CelebrationExclusion.achievementActive = false  // gate temizle → PACK reveal ilerleyebilir.
     }
 }
 

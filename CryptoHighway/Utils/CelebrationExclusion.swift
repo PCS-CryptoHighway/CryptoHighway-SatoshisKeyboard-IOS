@@ -56,6 +56,13 @@ enum CelebrationExclusion {
     /// sahneleri bekler (aynı anda ikinci tam-genişlik kutlama açılmasın).
     static var packRevealActive = false
 
+    /// Denetim fix (build 201) — achievement kutlaması (AchievementCelebrationHost)
+    /// aktif. PACK reveal ile KARŞILIKLI gate: ikisi de .purchaseAscensionEnded
+    /// ekseninde replay ediyordu → satın-alma bir achievement açınca çift
+    /// sting/haptic/shake (guardrail "çift sting yok" ihlali). PackRevealHost bunu
+    /// bekler; achievement açıkken teslim töreni ertelenir.
+    static var achievementActive = false
+
     /// Auto-present için ortam sakin mi? (on kapının da negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking

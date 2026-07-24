@@ -118,7 +118,10 @@ struct PackRevealHost: View {
         // Overlay-exclusion (guardrail): omegatsu modalı / drop popup penceresinde
         // teslim töreni AÇILMAZ (LFA kutlama önceliği). Bounded retry — purchase
         // LFA ile eş zamanlı olmadığından pratikte hiç tetiklenmez.
-        if CelebrationExclusion.omegatsuActive || CelebrationExclusion.dropPopupActive {
+        if CelebrationExclusion.omegatsuActive || CelebrationExclusion.dropPopupActive
+            || CelebrationExclusion.achievementActive {
+            // Denetim fix — achievement kutlaması da aynı .purchaseAscensionEnded
+            // ekseninde replay ediyor; teslim töreni onu BEKLER (çift sting/shake yok).
             guard attempt < 12 else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { present(p, attempt: attempt + 1) }
             return
