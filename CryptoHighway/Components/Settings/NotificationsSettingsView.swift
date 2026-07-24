@@ -27,6 +27,10 @@ struct NotificationsSettingsView: View {
     // Backend topic değil, client-side LFAStreakReminderScheduler flag'i.
     @AppStorage("lfaStreakRemindersEnabled") private var streakRemindersEnabled: Bool = true
 
+    // Daily Return reset reminder — client-side DailyReturnReminderScheduler
+    // flag'i (backend topic değil). Kapatınca bekleyen reminder iptal edilir.
+    @AppStorage("dailyReturnRemindersEnabled") private var dailyReturnRemindersEnabled: Bool = true
+
     @State private var showSettingsAlert = false
 
     var action: () -> Void = {}
@@ -155,6 +159,43 @@ extension NotificationsSettingsView {
                                 }
                             } else {
                                 LFAStreakReminderScheduler.cancel()
+                            }
+                        }
+                    )
+                )
+                .tint(.brand)
+            }
+            .padding(.vertical, normalizeHeight(20))
+            .padding(.horizontal, normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(24))
+                    .foregroundStyle(.colorBlack.opacity(0.2))
+            )
+
+            HStack(alignment: .center) {
+                VStack(alignment: .leading) {
+                    Text("Daily Return")
+                        .font(.dmSans(normalize(16), weight: .bold))
+                        .foregroundStyle(.colorTextDark)
+
+                    Text("At reset — \"your next reward is ready\"")
+                        .font(.dmSans(normalize(12), weight: .regular))
+                        .foregroundStyle(.colorTextMutedDark)
+                }
+
+                Toggle(
+                    "",
+                    isOn: Binding(
+                        get: { dailyReturnRemindersEnabled },
+                        set: { newValue in
+                            dailyReturnRemindersEnabled = newValue
+                            if newValue {
+                                // Bugün claim edilmişse mevcut home'dan reset
+                                // reminder'ı yeniden kur (sonraki claim de kurar).
+                                DailyReturnViewModel.shared
+                                    .rescheduleReturnReminderFromCurrentState()
+                            } else {
+                                DailyReturnReminderScheduler.cancel()
                             }
                         }
                     )

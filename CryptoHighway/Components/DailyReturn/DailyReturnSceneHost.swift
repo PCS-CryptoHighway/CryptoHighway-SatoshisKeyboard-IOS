@@ -41,12 +41,18 @@ struct DailyReturnSceneHost: View {
         .animation(.easeOut(duration: 0.25), value: vm.isScenePresented)
         .onAppear {
             vm.fetchIfStale()
+            // Sezon-home cache'ini ISIT — claimed-state Highway Pass proximity
+            // nudge'ı (leaf, imperatif okuma) claim anına kadar veriye sahip olsun.
+            // Throttle'lı tek-atış; OBSERVATION EKLEMEZ (host'un observation-yok
+            // kuralı ve LFA tap-frekans invariant'ı korunur).
+            HighwayPassViewModel.shared.fetchIfStale()
             armAutoPresent(after: 0.8)
         }
         .onReceive(
             NotificationCenter.default.publisher(for: UIApplication.willEnterForegroundNotification)
         ) { _ in
             vm.fetchIfStale()
+            HighwayPassViewModel.shared.fetchIfStale()
             armAutoPresent(after: 1.0)
         }
         .onChange(of: vm.home) { _, _ in armAutoPresent(after: 0.6) }
@@ -106,6 +112,10 @@ struct DailyReturnSceneHost: View {
 /// Tam-ekran "Günün Ödülü" — RDL; tüm takvim TAM görünür (loot box yok).
 /// 120Hz: repeatForever sıfır; kutlama tek geçişli (~0.8s) koreografi.
 struct DailyReturnSceneView: View {
+    // Router — proximity nudge tap'i sahneyi kapatıp Highway Pass'e götürür
+    // (money-in conversion). Router yalnız tab/nav değişiminde yayınlar (nadir —
+    // host'la aynı kabul; lfaStore/tap frekansı DEĞİL). Host environment'tan iner.
+    @EnvironmentObject var router: MainFlowRouter
     @ObservedObject private var vm = DailyReturnViewModel.shared
     /// Burst yalnız 1.4s canlı — sahne açık kaldıkça (claimedAt non-nil)
     /// TimelineView'ın boş 60Hz tick'lerini akıtmasın diye süre dolunca unmount.
@@ -165,6 +175,12 @@ struct DailyReturnSceneView: View {
             try? await Task.sleep(nanoseconds: 1_400_000_000)
             showBurst = false
         }
+        // YÜKÜMLÜLÜK — footer'daki Order-gerçeği satırından önce standings'i
+        // imperatif tazele (45s throttle, ucuz; observation YOK, yalnız metot
+        // çağrısı). Sahne yalnız günlük dönüşte açıldığı için fetch dar-kapsamlı;
+        // standings genelde Activity'nin OrderPresenceCard'ından zaten sıcak,
+        // boşsa footer jenerik kalır (sıfır regresyon).
+        .onAppear { OrdersViewModel.shared.fetchIfStale() }
     }
 
     private func burstIntensity(_ day: Int) -> Int {
@@ -215,6 +231,34 @@ struct DailyReturnSceneView: View {
             return "The \(title) has answered the call \(n) times."
         }
         return "You have answered the call \(n) times."
+    }
+
+    /// YÜKÜMLÜLÜK (Octalysis Core 5) — kozmetik Order kelimelerini (header
+    /// "◇ THE ORDER AWAITS ◇", returnMemoryLine "Your Order holds your seat")
+    /// nihayet GERÇEK Convergence verisiyle destekler. OrdersViewModel.shared
+    /// IMPERATİF okunur (wornSet deseni; @ObservedObject YOK → host'un
+    /// no-observation invariant'ı korunur — standings @Published ama
+    /// property-wrapper'sız erişim SwiftUI'da bağımlılık kaydetmez, tap
+    /// frekansında invalidation üretmez). Order'ın Convergence rank'i
+    /// SERVER-SIRALI orders dizisinin index'inden türer (OrderPresenceCard /
+    /// OrderHubView ile AYNI kaynak); me.rank DEĞİL — o oyuncunun kişisel
+    /// leaderboard rank'i, Order'ın Convergence sırası değil. Veri yok /
+    /// available değil / Order eşleşmiyor → nil → GİZLİ: mevcut jenerik footer
+    /// aynen kalır (sıfır regresyon, DÜRÜST — veri yoksa hiç konuşmaz).
+    private var orderObligation: (text: String, accent: Color)? {
+        guard
+            let s = OrdersViewModel.shared.standings, s.available,
+            let me = s.me, let orders = s.orders,
+            let idx = orders.firstIndex(where: { $0.order == me.order })
+        else { return nil }
+        let set = IdentitySet(rawValue: me.order.lowercased())
+        let name = set?.title ?? "ORDER"
+        let accent = set?.accent ?? .brandCyan
+        let rank = idx + 1
+        let text = rank == 1
+            ? "The \(name) hold the lead — defend it today."
+            : "The \(name) sit #\(rank) — they need you today."
+        return (text, accent)
     }
 
     // MARK: Header
@@ -374,6 +418,15 @@ struct DailyReturnSceneView: View {
                     .background(Capsule().fill(Color.white.opacity(0.06)))
             }
 
+            // MONEY IN — günlük habit → GÖRÜNÜR pass momentum köprüsü. Leaf: Highway
+            // Pass VM OBSERVE EDİLMEZ (imperatif .shared.home). Karanlık/veri-yok/max →
+            // hiç çizilmez (nötr). Tap: sahneyi kapat + Highway Pass'e git (conversion).
+            HighwayPassProximityNudge {
+                SFXManager.shared.playEnhanced(.step, haptic: .light)
+                vm.dismissScene()
+                router.pushHighwayPass()
+            }
+
             Button {
                 SFXManager.shared.playEnhanced(.step, haptic: .light)
                 vm.dismissScene()
@@ -424,6 +477,18 @@ struct DailyReturnSceneView: View {
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.white.opacity(0.5))
 
+            // YÜKÜMLÜLÜK — GERÇEK Order-gerçeği tek satır: "Order'ın bugün sana
+            // muhtaç." Server-authoritative Convergence standings'ten okunur;
+            // veri yoksa GİZLİ (koşullu render → sıfır regresyon). Peak dönüş
+            // anında DailyReturn → Orders → LFA döngüsünü tek nefeste kurar;
+            // sahnenin kozmetik Order kelimelerini nihayet Order GERÇEĞİYLE
+            // eşler (mevcut durum aslında daha az dürüst — Order der, göstermez).
+            if let ob = orderObligation {
+                Text(ob.text)
+                    .font(.inter(normalize(10), weight: .semibold))
+                    .foregroundStyle(ob.accent.opacity(0.85))
+            }
+
             // Ryu — ustanın kendi sözü seni dönüşte karşılar (aidiyet;
             // kuşanılan doktrinin doctrineLine'ı, worn accent). Statik metin,
             // yeni efekt yok; aşağıdaki transparency satırı guardrail korunur.
@@ -441,5 +506,149 @@ struct DailyReturnSceneView: View {
         .multilineTextAlignment(.center)
         .padding(.horizontal, normalizeWidth(24))
         .padding(.top, normalizeHeight(4))
+    }
+}
+
+// MARK: - Highway Pass proximity nudge (günlük dönüş → görünür sezon momentum)
+//
+// Ryu / MONEY IN — günlük dönüş habit'ini GÖRÜNÜR pass ilerlemesine (Core 2:
+// tier momentum) ve KAPANAN sezon penceresine (Core 6) bağlar; premium pass
+// conversion pull'unu günlük ritme köprüler. Leaf: HighwayPassViewModel OBSERVE
+// EDİLMEZ — `.shared.home` IMPERATİF okunur (düz property read subscription
+// kurmaz; MainTabView tap re-render invariant'ı + host'un observation-yok kuralı
+// korunur). Host onAppear/foreground fetchIfStale ile cache'i ısıtır → claim
+// round-trip'i veriyi hazır eder. Yeni full-screen host YOK → karşılıklı
+// exclusion gate gerekmez (inline card).
+//
+// DÜRÜSTLÜK: tüm değerler server-gerçeği (progress.tier / xpIntoTier /
+// xpForNextTier / season.endsAt / tiers). Daily-return claim HXP GRANT ETMEZ —
+// DailyReturnReward DTO'sunda HXP alanı yok — bu yüzden "Today's return +X HXP"
+// satırı GÖSTERİLMEZ (yanıltıcı olurdu); yalnız dürüst durum/proximity nudge'ı.
+// brandGold satılana KULLANILMAZ → accent kuşanılan doktrin ya da amber.
+// Karanlık/veri-yok/max-out → hiç çizilmez (nötr, sıfır regresyon).
+private struct HighwayPassProximityNudge: View {
+    let onOpen: () -> Void
+
+    private struct Nudge { let icon: String; let line: String; let sub: String; let accent: Color }
+
+    var body: some View {
+        Group {
+            if let model = resolve() {
+                Button(action: onOpen) {
+                    HStack(spacing: normalizeWidth(9)) {
+                        Image(systemName: model.icon)
+                            .font(.system(size: normalize(13), weight: .bold))
+                            .foregroundStyle(model.accent)
+                            .frame(width: normalize(18))
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(model.sub)
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                .foregroundStyle(model.accent.opacity(0.85))
+                                .tracking(1.5)
+                            Text(model.line)
+                                .font(.inter(normalize(11), weight: .semibold))
+                                .foregroundStyle(.white.opacity(0.9))
+                                .multilineTextAlignment(.leading)
+                                .fixedSize(horizontal: false, vertical: true)
+                        }
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: normalize(11), weight: .bold))
+                            .foregroundStyle(.white.opacity(0.4))
+                    }
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(11))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Color.white.opacity(0.05))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .strokeBorder(model.accent.opacity(0.35), lineWidth: 0.8)
+                            )
+                    )
+                }
+                .buttonStyle(ScaleButtonStyle())
+            }
+        }
+    }
+
+    // MARK: Resolve — imperatif (HighwayPassViewModel OBSERVE EDİLMEZ)
+
+    /// Kuşanılan doktrin accent'i (worn) ya da amber — brandGold DEĞİL (earned-only).
+    private var accent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandAmber
+    }
+
+    private func resolve() -> Nudge? {
+        guard let home = HighwayPassViewModel.shared.home, home.available,
+              let season = home.season, season.maxTier > 0,
+              let progress = home.progress
+        else { return nil }
+        let ac = accent
+
+        // 1) Sezon GERÇEKTEN kapanıyor (endsAt ≤48h & >0) — HighwayPassView.isFinalWindow
+        //    aynası; dürüst aciliyet: claim edilmemiş tier'lar reset'te kilitlenir.
+        if let closeText = closingText(season.endsAt) {
+            return Nudge(
+                icon: "hourglass",
+                line: "Highway Pass closes \(closeText) — your Tier \(progress.tier) rewards lock at reset.",
+                sub: "SEASON CLOSING",
+                accent: ac
+            )
+        }
+
+        // 2) Premium proximity — bir üst tier'da (progress.tier+1) sahip olunmayan
+        //    PREMIUM ödül varsa "1 tier from X" (server tiers'tan gerçek ödül adı).
+        if season.hasPremium, !progress.premium,
+           let reward = premiumRewardName(home.tiers, at: progress.tier + 1) {
+            return Nudge(
+                icon: "lock.open.fill",
+                line: "You're 1 tier from \(reward) on the premium lane.",
+                sub: "HIGHWAY PASS",
+                accent: ac
+            )
+        }
+
+        // 3) Tier momentum — görünür ilerleme (default; sezon aktifken hep).
+        if progress.tier >= season.maxTier || progress.xpForNextTier <= 0 {
+            return Nudge(
+                icon: "flag.checkered",
+                line: "You're at Tier \(progress.tier) — the top of the Highway Pass.",
+                sub: "HIGHWAY PASS",
+                accent: ac
+            )
+        }
+        let remaining = max(0, progress.xpForNextTier - progress.xpIntoTier)
+        return Nudge(
+            icon: "chevron.up.circle.fill",
+            line: "You're Tier \(progress.tier) on the Highway Pass · \(remaining) HXP to Tier \(progress.tier + 1).",
+            sub: "HIGHWAY PASS",
+            accent: ac
+        )
+    }
+
+    /// endsAt ≤48h & >0 iken dürüst kalan-süre metni; değilse nil (HighwayPassView
+    /// isFinalWindow ile aynı 48h eşiği). <1h → "within the hour", <24h → "in Xh",
+    /// değilse → "in Nd" (yukarı yuvarlanır: 1 veya 2). Sahte tarih/uzatma yok.
+    private func closingText(_ iso: String) -> String? {
+        let withFractional = ISO8601DateFormatter()
+        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return nil }
+        let secs = end.timeIntervalSinceNow
+        guard secs > 0, secs <= 48 * 3600 else { return nil }
+        if secs < 3600 { return "within the hour" }
+        if secs < 86400 { return "in \(Int(secs / 3600))h" }
+        return "in \(Int((secs / 86400).rounded(.up)))d"
+    }
+
+    /// progress.tier+1'deki sahip-olunmayan PREMIUM ödülün kısa adı (server tiers;
+    /// node görselindeki gösterimle aynı öncelik: +Gold > label > yok).
+    private func premiumRewardName(_ tiers: [SeasonTierDTO]?, at tier: Int) -> String? {
+        guard let t = tiers?.first(where: { $0.tier == tier && $0.track == "PREMIUM" }),
+              !t.claimed else { return nil }
+        if t.deltaGold > 0 { return "+\(t.deltaGold) Gold" }
+        if let label = t.label, !label.isEmpty { return label }
+        return nil
     }
 }

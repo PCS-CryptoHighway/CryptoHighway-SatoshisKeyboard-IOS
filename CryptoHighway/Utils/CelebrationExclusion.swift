@@ -56,6 +56,11 @@ enum CelebrationExclusion {
     /// sahneleri bekler (aynı anda ikinci tam-genişlik kutlama açılmasın).
     static var packRevealActive = false
 
+    /// KALP döngüsü — Dōjō dönüş kartı görünür (likidasyon sonrası hurt→train
+    /// daveti; alttan kayan bottom-card, DojoReturnCardHost). Diğer auto-present
+    /// sahneler üstüne binmesin (simetrik gate — FounderPeak/Daily ile aynı desen).
+    static var dojoReturnActive = false
+
     /// Denetim fix (build 201) — achievement kutlaması (AchievementCelebrationHost)
     /// aktif. PACK reveal ile KARŞILIKLI gate: ikisi de .purchaseAscensionEnded
     /// ekseninde replay ediyordu → satın-alma bir achievement açınca çift
@@ -68,6 +73,6 @@ enum CelebrationExclusion {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
-            && !walletMilestoneActive && !packRevealActive
+            && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
     }
 }

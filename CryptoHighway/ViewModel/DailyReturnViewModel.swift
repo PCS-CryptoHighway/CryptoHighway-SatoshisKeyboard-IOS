@@ -40,6 +40,11 @@ final class DailyReturnViewModel: ObservableObject {
     /// Server saati − cihaz saati (fetch anında) — countdown server-authoritative.
     private var serverOffset: TimeInterval = 0
 
+    /// Cold-start bildirim tap'i sahneyi açmak ister ama `home` henüz yüklü
+    /// değilse kaynağı burada tutar; fetch tamamlanınca available guard'ıyla
+    /// tek-atış açılır (yalnız notif deep-link yolu bu dalı kullanır).
+    private var pendingPresentationSource: String?
+
     private var cancellables = Set<AnyCancellable>()
     private var lastFetch: Date?
 
@@ -119,6 +124,12 @@ final class DailyReturnViewModel: ObservableObject {
                 if let longest = response.data.streak?.longest {
                     MantraVault.refreshStreakUnlock(longest: longest)
                 }
+                // Bekleyen bildirim-tap sunumu (cold-start) — home artık yüklü,
+                // available guard'ıyla sahneyi aç (tek-atış).
+                if let src = self.pendingPresentationSource {
+                    self.pendingPresentationSource = nil
+                    self.requestPresentation(source: src)
+                }
             }
             .store(in: &cancellables)
     }
@@ -127,7 +138,14 @@ final class DailyReturnViewModel: ObservableObject {
 
     /// Sahneyi açma isteği — available guard'lı; auto/manuel/deep-link hepsi buraya düşer.
     func requestPresentation(source: String) {
-        guard home?.available == true else { return }
+        // Cold-start bildirim tap'i: home henüz yoksa kaynağı sakla + fetch;
+        // yüklenip available doğrulanınca fetch receiveValue burayı tekrar çağırır.
+        guard let home else {
+            pendingPresentationSource = source
+            fetch()
+            return
+        }
+        guard home.available else { return }
         guard !isScenePresented else { return }
         // Omegatsu modalı üstüne sahne açılmaz (manuel yol dahil — §overlay
         // exclusion); coachmark spotlight'ı da aynı kural.
@@ -217,6 +235,21 @@ final class DailyReturnViewModel: ObservableObject {
                 "daily_return_claim",
                 props: ["day": String(r.day), "streak": String(r.streak.current)]
             )
+            // Daily Return reset reminder — geri-dönüş için tek-atış local
+            // bildirim. Tetik GERÇEK UTC reset (r.nextClaimAt); body server
+            // gerçeğinden örülür (streak.current + nextCycleDay + yarının track
+            // ödülü + kuşanılan Order unvanı). Toggle gate'li; izin yoksa sessiz
+            // noop. removePending ile tek slot değiştirilir (her claim tazeler).
+            let returnRemindersOn =
+                (UserDefaults.standard.object(forKey: "dailyReturnRemindersEnabled") as? Bool) ?? true
+            if returnRemindersOn {
+                DailyReturnReminderScheduler.schedule(
+                    nextClaimAt: r.nextClaimAt,
+                    streakCurrent: r.streak.current,
+                    nextCycleDay: r.nextCycleDay,
+                    rewardHint: rewardHint(forCycleDay: r.nextCycleDay)
+                )
+            }
             playClaimCeremony(day: r.day, milestone: r.milestone)
             // MONEY IN — Ryu: sahne kapanışında TEK taç (streak > cycle önceliği).
             // (a) NADİR ardışık-dönüş milestone'u (30/60/100/200/365 KESİNTİSİZ) →
@@ -303,6 +336,34 @@ final class DailyReturnViewModel: ObservableObject {
                 SFXManager.shared.playEnhanced(ActionSound.equipParagon, haptic: .medium)
             }
         }
+    }
+
+    // MARK: - Return Reset Reminder (geri-dönüş local notification)
+
+    /// nextCycleDay'in track ödülünden kısa DÜRÜST metin ipucu — yalnız gerçek
+    /// gold miktarı (item isimleri koda gömülü; yanlış etiketleme riski → atlanır).
+    /// Track yoksa / gold 0 ise nil (bildirim ipucusuz kurulur).
+    private func rewardHint(forCycleDay day: Int) -> String? {
+        guard let entry = home?.track?.first(where: { $0.day == day }), entry.gold > 0
+        else { return nil }
+        return "+\(entry.gold)g waiting"
+    }
+
+    /// Ayarlardaki reminder toggle'ı AÇILINCA çağrılır — mevcut home'dan (bugün
+    /// claim edilmişse) tek-atış reset reminder'ı yeniden kurar. Home yüklü
+    /// değilse / bugün hâlâ claimable ise sessiz atlar (sonraki claim kurar).
+    func rescheduleReturnReminderFromCurrentState() {
+        guard let today = home?.today, today.claimed,
+              let nextClaimAt = today.nextClaimAt,
+              let streak = home?.streak else { return }
+        let cycleCount = home?.track?.count ?? 28
+        let nextCycleDay = (today.cycleDay % cycleCount) + 1
+        DailyReturnReminderScheduler.schedule(
+            nextClaimAt: nextClaimAt,
+            streakCurrent: streak.current,
+            nextCycleDay: nextCycleDay,
+            rewardHint: rewardHint(forCycleDay: nextCycleDay)
+        )
     }
 
     // MARK: - Countdown (yalnız kozmetik)

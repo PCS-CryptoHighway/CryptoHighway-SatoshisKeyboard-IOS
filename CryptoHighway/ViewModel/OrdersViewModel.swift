@@ -86,7 +86,14 @@ final class OrdersViewModel: ObservableObject {
                 categoryColor: color,
                 icon: "flame.fill",
                 headerLabel: "◇  THE \(people) RISE  ◇",
-                isMilestone: true
+                isMilestone: true,
+                // Zirve-duyguda geri-dönüş hook'u — CONTINUE bir VARIŞ olur:
+                // aidiyet salonuna yürü, yeni Crest'ini gör. Gerçek server-truth
+                // yüzeyi (Order Hub); uydurma yok. checkVictory zaten data.available
+                // guard'ının içinde → asla boş/kapalı hub'a yönlendirmez. Yalnız bu
+                // zafer payload'ı set eder (diğer tüm achievement'lar nötr).
+                ctaRoute: .orderHub,
+                ctaLabel: "ENTER THE HALL →"
             )
         )
     }

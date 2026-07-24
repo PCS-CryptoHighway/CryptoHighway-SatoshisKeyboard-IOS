@@ -34,6 +34,11 @@ extension Notification.Name {
 
     /// Kârlı pozisyon kapanışı — peak-end hunisinin tetik sinyali.
     static let founderFirstWinCandidate = Notification.Name("founderFirstWinCandidate")
+
+    /// KALP döngüsü — likidasyon (THE HURT) overlay'i söndükten SONRA dōjō dönüş
+    /// kartı adayı (hurt→train linki). object: Bool (firstHurt → daha güçlü copy).
+    /// DojoReturnCardHost dinler; yalnız GERÇEK likidasyonda post edilir.
+    static let dojoReturnCandidate = Notification.Name("dojoReturnCandidate")
 }
 
 // MARK: - PnL payload (değişmedi — 6 yayıncı bunu gönderir)
@@ -339,6 +344,14 @@ struct RealizePopHost: View {
             guard token == dismissToken else { return }  // yeni pop devraldı
             currentSpec = nil
             if let p = spec.founderPnL { maybeShowFounderNudge(for: p) }
+            // KALP döngüsü — hurt→train linki. Likidasyon (THE HURT) söndükten
+            // SONRA dōjō dönüş kartı adayı. spec.dramatic == isLiq (fromPnL yalnız
+            // LIQUIDATION'da set eder; fromPayload daima false) → disiplinli/manuel
+            // kayıp tetiklemez, hurtShake ile aynı dürüst eşik. object: firstHurt →
+            // ilk düşüşte daha güçlü copy. Sunum kararı DojoReturnCardHost'ta.
+            if spec.dramatic && spec.tone == .loss {
+                NotificationCenter.default.post(name: .dojoReturnCandidate, object: spec.firstHurt)
+            }
         }
     }
 

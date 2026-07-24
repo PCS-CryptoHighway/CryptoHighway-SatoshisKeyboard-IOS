@@ -14,6 +14,18 @@ import SwiftUI
 
 extension Notification.Name {
     static let achievementUnlocked = Notification.Name("achievementUnlocked")
+    /// Achievement overlay CONTINUE butonu bir ctaRoute ile "varış" hook'una
+    /// dönüştüğünde post edilir (object = AchievementCTA). MainTabView observe
+    /// eder ve ilgili router push'unu yapar. ctaRoute nil → HİÇ post edilmez.
+    static let achievementCTA = Notification.Name("achievementCTA")
+}
+
+/// Achievement kutlamasının CONTINUE'sunu bir VARIŞA bağlayan opsiyonel yön.
+/// Zirve-duyguda geri-dönüş hook'u = bağın en güçlü kaldıracı. Şimdilik yalnız
+/// Convergence zaferi → Order Hub (aidiyet salonu). Yeni CTA hedefleri buraya
+/// eklenir + MainTabView.onReceive(.achievementCTA)'de route edilir.
+enum AchievementCTA {
+    case orderHub
 }
 
 struct AchievementUnlockPayload {
@@ -30,6 +42,11 @@ struct AchievementUnlockPayload {
     /// 365-gün, Primal forge) 3-gün 'Spark' ile AYNI hissetmez: şiddet-ölçekli
     /// ses+haptik (heavy + ikinci katman), daha uzun dwell, MILESTONE eyebrow.
     let isMilestone: Bool
+    /// Opsiyonel "varış" yönü — set edilirse CONTINUE butonu label+aksiyonu
+    /// değişir (Convergence zaferi → "ENTER THE HALL →", Order Hub). nil →
+    /// CONTINUE aynen kalır (tüm diğer achievement'lar sıfır regresyon).
+    let ctaRoute: AchievementCTA?
+    let ctaLabel: String?
 
     init(
         id: String,
@@ -38,7 +55,9 @@ struct AchievementUnlockPayload {
         categoryColor: String,
         icon: String,
         headerLabel: String = "◇  ACHIEVEMENT UNLOCKED  ◇",
-        isMilestone: Bool = false
+        isMilestone: Bool = false,
+        ctaRoute: AchievementCTA? = nil,
+        ctaLabel: String? = nil
     ) {
         self.id = id
         self.title = title
@@ -47,6 +66,8 @@ struct AchievementUnlockPayload {
         self.icon = icon
         self.headerLabel = headerLabel
         self.isMilestone = isMilestone
+        self.ctaRoute = ctaRoute
+        self.ctaLabel = ctaLabel
     }
 }
 
@@ -355,8 +376,19 @@ private struct AchievementCelebrationOverlay: View {
 
                 Spacer().frame(height: normalizeHeight(20))
 
-                Button(action: onDismiss) {
-                    Text("CONTINUE")
+                Button(action: {
+                    // Convergence zaferi gibi ctaRoute set edilmiş payload'larda
+                    // CONTINUE bir VARIŞ olur: aidiyet salonuna yürü. .achievementCTA
+                    // → MainTabView router.pushOrderHub(); ardından onDismiss overlay'i
+                    // kapatır (exclusion gate temizlenir) — navigasyon dismiss'ten SONRA,
+                    // çift kutlama yok. ctaRoute nil → yalnız dismiss (tüm diğer
+                    // achievement'lar birebir eski davranış, sıfır regresyon).
+                    if let route = payload.ctaRoute {
+                        NotificationCenter.default.post(name: .achievementCTA, object: route)
+                    }
+                    onDismiss()
+                }) {
+                    Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? "CONTINUE") : "CONTINUE")
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color(hex: payload.categoryColor))

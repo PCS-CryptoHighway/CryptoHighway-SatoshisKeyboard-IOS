@@ -49,6 +49,11 @@ struct OrderLastWinDTO: Decodable {
 struct OrderStandingsData: Decodable {
     let available: Bool
     let weekKey: String?
+    /// ISO8601 deadline when the current weekKey's Convergence settles
+    /// (server-authoritative). Nil ⇒ no real close-window → the
+    /// forward-urgency surfaces stay dark (çift karanlık; never a
+    /// fabricated or stale countdown).
+    let settlementAt: String?
     let orders: [OrderStandingDTO]?
     let me: OrderMeDTO?
     let feed: [OrderFeedItemDTO]?

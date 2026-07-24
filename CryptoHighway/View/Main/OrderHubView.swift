@@ -54,7 +54,6 @@ struct OrderHubView: View {
                 OrderHeroBanner(
                     myOrder: myOrder,
                     accent: heroAccent,
-                    crests: s.crests ?? 0,
                     members: myMembers,
                     doctrineLine: myOrder.flatMap { set($0)?.doctrineLine },
                     peopleName: myOrder.map(people)
@@ -68,6 +67,26 @@ struct OrderHubView: View {
                         weekKey: s.weekKey ?? "",
                         crests: s.crests ?? 0,
                         myRank: me.rank
+                    )
+                }
+                if s.me != nil {
+                    CrestHall(
+                        crests: s.crests ?? 0,
+                        accent: heroAccent,
+                        latestWeekKey: s.lastWin?.weekKey
+                    )
+                }
+                if let me = s.me,
+                   let settlementAt = s.settlementAt,
+                   let closesIn = convergenceClosingWindow(settlementAt),
+                   let race = convergenceRace(orders: orders, myOrder: me.order) {
+                    OrderConvergenceUrgencyCard(
+                        accent: accent(me.order),
+                        behind: race.behind,
+                        gapPct: race.gapPct,
+                        myPeople: people(me.order),
+                        rivalPeople: people(race.rivalOrder),
+                        closesIn: closesIn
                     )
                 }
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
@@ -99,9 +118,21 @@ struct OrderHubView: View {
                     .foregroundStyle(Color.brandGold.opacity(0.85))
                     .tracking(2)
                 Spacer()
-                Text("This week")
-                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
+                if let closes = convergenceCloseText(weekKey: weekKey) {
+                    HStack(spacing: normalizeWidth(3)) {
+                        Image(systemName: "hourglass")
+                            .font(.system(size: normalize(7), weight: .bold))
+                        Text(closes)
+                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .tracking(0.5)
+                            .lineLimit(1)
+                    }
+                    .foregroundStyle(Color.brandAmber)
+                } else {
+                    Text("This week")
+                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                }
             }
             .padding(.horizontal, normalizeWidth(16))
 
@@ -111,6 +142,8 @@ struct OrderHubView: View {
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
+
+            convergenceObligation(orders: orders, myOrder: myOrder)
 
             Text("Ranked by per-capita discipline — every Order can win, no matter its size.")
                 .font(.inter(normalize(9), weight: .medium))
@@ -172,6 +205,142 @@ struct OrderHubView: View {
         )
     }
 
+    // MARK: - Convergence obligation (Core 5 — server-truth per-capita margin)
+
+    /// Pasif sıralamayı "sen olmazsan Order bu hafta kaybeder" yükümlülüğüne çeviren
+    /// TEK satır. orders array-order = görünen rank (backend computeOrderTotals
+    /// perCapita-desc sort'u); aynı diziden türetilir → tablonun rank'leriyle asla
+    /// çelişmez. Fark = komşu-rank perCapita basit çıkarması (server-authoritative,
+    /// uydurma yok). myOrder nil / bulunamaz / margin 0 → nil (satır GİZLİ).
+    private func obligationLine(orders: [OrderStandingDTO], myOrder: String?) -> (text: String, leading: Bool)? {
+        guard let myOrder, let idx = orders.firstIndex(where: { $0.order == myOrder }) else { return nil }
+        let mine = orders[idx]
+        if idx == 0 {
+            guard orders.count > 1 else { return nil }
+            let margin = mine.perCapita - orders[1].perCapita
+            guard margin > 0 else { return nil }
+            return ("Leading by \(formatToShortNumber("\(margin)")) / member. Hold the line.", true)
+        } else {
+            let ahead = orders[idx - 1]
+            let margin = ahead.perCapita - mine.perCapita
+            guard margin > 0 else { return nil }
+            return ("\(peopleTitle(myOrder)) sit #\(idx + 1) \u{00B7} \(formatToShortNumber("\(margin)")) / member behind \(people(ahead.order)). Close it.", false)
+        }
+    }
+
+    /// people() "the Stormborn" → cümle başı "The Stormborn".
+    private func peopleTitle(_ order: String) -> String {
+        let p = people(order)
+        return p.prefix(1).uppercased() + p.dropFirst()
+    }
+
+    /// Convergence obligation strip — doktrin aksanı (kazanılmış kimlik rengi;
+    /// brandGold DEĞİL). Veri yoksa hiç render olmaz (sıfır regresyon).
+    @ViewBuilder
+    private func convergenceObligation(orders: [OrderStandingDTO], myOrder: String?) -> some View {
+        if let ob = obligationLine(orders: orders, myOrder: myOrder), let mo = myOrder {
+            let acc = accent(mo)
+            HStack(alignment: .top, spacing: normalizeWidth(7)) {
+                Image(systemName: ob.leading ? "shield.lefthalf.filled" : "flame.fill")
+                    .font(.system(size: normalize(11), weight: .bold))
+                    .foregroundStyle(acc)
+                    .padding(.top, normalize(1))
+                Text(ob.text)
+                    .font(.inter(normalize(11), weight: .semibold))
+                    .foregroundStyle(.colorTextDark)
+                    .fixedSize(horizontal: false, vertical: true)
+                Spacer(minLength: 0)
+            }
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(9))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(12))
+                    .fill(acc.opacity(0.1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .strokeBorder(acc.opacity(0.32), lineWidth: 1)
+                    )
+            )
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(2))
+        }
+    }
+
+    /// weekKey = haftanın Pazartesi-UTC ISO tarihi "YYYY-MM-DD" (backend utcWeekKey,
+    /// orders.service.ts). Convergence bir sonraki Pazartesi 00:00 UTC'de kapanır
+    /// (hafta Pzt→Pzt, UTC — settlement rollover'ı bu sınırda). "CLOSES IN 2d 6h".
+    /// Parse edilemez / geçmiş sınır → nil (statik "This week" fallback, uydurma
+    /// deadline yok). Render-anında hesaplanır (gün-uzaklıkta 1Hz timer israfı yok).
+    private func convergenceCloseText(weekKey: String?) -> String? {
+        guard let weekKey, let close = convergenceCloseDate(weekKey: weekKey) else { return nil }
+        let secs = Int(close.timeIntervalSinceNow)
+        guard secs > 0 else { return nil }
+        let days = secs / 86400
+        let hours = (secs % 86400) / 3600
+        if days > 0 { return "CLOSES IN \(days)d \(hours)h" }
+        let mins = (secs % 3600) / 60
+        return "CLOSES IN \(hours)h \(mins)m"
+    }
+
+    /// "YYYY-MM-DD" (Pazartesi-UTC) → bir sonraki Pazartesi 00:00 UTC (kapanış anı).
+    private func convergenceCloseDate(weekKey: String) -> Date? {
+        let parts = weekKey.split(separator: "-")
+        guard parts.count == 3,
+              let y = Int(parts[0]), let m = Int(parts[1]), let d = Int(parts[2]),
+              let utc = TimeZone(identifier: "UTC") else { return nil }
+        var cal = Calendar(identifier: .gregorian)
+        cal.timeZone = utc
+        var c = DateComponents()
+        c.year = y; c.month = m; c.day = d
+        c.hour = 0; c.minute = 0; c.second = 0
+        guard let monday = cal.date(from: c) else { return nil }
+        return cal.date(byAdding: .day, value: 7, to: monday)
+    }
+
+    // MARK: - Forward urgency helpers (server-truth close-window + close race)
+
+    /// Human "closes in Nh" label from the server's REAL settlement deadline —
+    /// only within the closing window (future, <=48h). Nil otherwise, so the
+    /// forward-urgency card never shows a fabricated or stale countdown.
+    private func convergenceClosingWindow(_ settlementAt: String) -> String? {
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let deadline = iso.date(from: settlementAt) ?? plain.date(from: settlementAt) else { return nil }
+        let secs = deadline.timeIntervalSinceNow
+        guard secs > 0, secs <= 48 * 60 * 60 else { return nil }
+        let hours = secs / 3600
+        return hours < 1 ? "UNDER 1H" : "\(Int(hours.rounded()))H"
+    }
+
+    /// Real per-capita race summary for the forward-urgency card. Returns a
+    /// value ONLY when my Order is within striking distance (<=15% per-capita)
+    /// of the Crest — chasing the leader, or defending a thin lead. Pure server
+    /// truth: no fabricated closeness. Nil when the race isn't genuinely close.
+    private func convergenceRace(orders: [OrderStandingDTO], myOrder: String) -> ConvergenceRace? {
+        guard orders.count >= 2,
+              let mine = orders.first(where: { $0.order == myOrder }) else { return nil }
+        let sorted = orders.sorted { $0.perCapita > $1.perCapita }
+        guard let leader = sorted.first else { return nil }
+        let strikingFraction = 0.15
+        if leader.order == myOrder {
+            // I lead — is a rival within striking distance behind me?
+            let rival = sorted[1]
+            let lead = mine.perCapita - rival.perCapita
+            guard lead >= 0 else { return nil }
+            let frac = Double(lead) / Double(max(1, mine.perCapita))
+            guard frac <= strikingFraction else { return nil }
+            return ConvergenceRace(behind: false, gapPct: max(1, Int((frac * 100).rounded())), rivalOrder: rival.order)
+        } else {
+            // I chase — am I within striking distance of the lead?
+            let gap = leader.perCapita - mine.perCapita
+            guard gap > 0 else { return nil }
+            let frac = Double(gap) / Double(max(1, leader.perCapita))
+            guard frac <= strikingFraction else { return nil }
+            return ConvergenceRace(behind: true, gapPct: max(1, Int((frac * 100).rounded())), rivalOrder: leader.order)
+        }
+    }
+
     // MARK: - Senin standing'in
 
     private func myStanding(_ me: OrderMeDTO, accent: Color) -> some View {
@@ -226,34 +395,92 @@ struct OrderHubView: View {
 
             VStack(spacing: normalizeHeight(4)) {
                 ForEach(vanguard) { v in
-                    HStack(spacing: normalizeWidth(10)) {
-                        Image(systemName: v.rank == 1 ? "crown.fill" : "shield.fill")
-                            .font(.system(size: normalize(11), weight: .bold))
-                            .foregroundStyle(v.rank == 1 ? Color.brandGold : accent.opacity(0.7))
-                            .frame(width: normalizeWidth(18))
-                        Text(v.name)
-                            .font(.inter(normalize(12), weight: .semibold))
-                            .foregroundStyle(v.isMe ? accent : .colorTextDark)
-                            .lineLimit(1)
-                        if v.isMe {
-                            Text("YOU")
-                                .font(.system(size: normalize(7), weight: .black, design: .monospaced))
-                                .foregroundStyle(accent).tracking(0.8)
+                    VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                        HStack(spacing: normalizeWidth(10)) {
+                            Image(systemName: v.rank == 1 ? "crown.fill" : "shield.fill")
+                                .font(.system(size: normalize(11), weight: .bold))
+                                .foregroundStyle(v.rank == 1 ? Color.brandGold : accent.opacity(0.7))
+                                .frame(width: normalizeWidth(18))
+                            Text(v.name)
+                                .font(.inter(normalize(12), weight: .semibold))
+                                .foregroundStyle(v.isMe ? accent : .colorTextDark)
+                                .lineLimit(1)
+                            if v.isMe {
+                                Text("YOU")
+                                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                                    .foregroundStyle(accent).tracking(0.8)
+                            }
+                            Spacer()
+                            Text(formatToShortNumber("\(v.points)"))
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(.colorTextDark)
                         }
-                        Spacer()
-                        Text(formatToShortNumber("\(v.points)"))
-                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(.colorTextDark)
+                        .padding(.horizontal, normalizeWidth(12))
+                        .padding(.vertical, normalizeHeight(7))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(10))
+                                .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
+                        )
+                        if v.isMe {
+                            vanguardRivalCallout(vanguard, accent: accent)
+                        }
                     }
-                    .padding(.horizontal, normalizeWidth(12))
-                    .padding(.vertical, normalizeHeight(7))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(10))
-                            .fill(v.isMe ? accent.opacity(0.1) : Color.deepNavy.opacity(0.4))
-                    )
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // MARK: - Vanguard komşu rakip (isMe satırının hemen altı — çift yönlü bağ)
+
+    /// isMe satırının hemen altında: GERÇEK vanguard puan farkından TÜRETİLMİŞ,
+    /// isimli komşu rakip(ler). Bir üstteki koltuk (rank-1) → imrenme→eylem; bir
+    /// alttaki takipçi (rank+1) → kayıp-kaçınma (koltuğunu savun). Sadece server-
+    /// truth çıkarma; isMe vanguard'da yoksa ya da pozitif komşu farkı yoksa satır
+    /// YOK (uydurma sosyal-kanıt yok). Chat'siz görünür karşılıklı-bağ (ban-proof).
+    /// Yeni veri/host/animasyon yok — düz koşullu copy.
+    @ViewBuilder
+    private func vanguardRivalCallout(_ vanguard: [OrderVanguardItemDTO], accent: Color) -> some View {
+        if let me = vanguard.first(where: { $0.isMe }) {
+            let above = vanguard.first(where: { $0.rank == me.rank - 1 })
+            let below = vanguard.first(where: { $0.rank == me.rank + 1 })
+            let aheadGap = above.map { $0.points - me.points } ?? 0
+            let behindGap = below.map { me.points - $0.points } ?? 0
+            if (above != nil && aheadGap > 0) || (below != nil && behindGap > 0) {
+                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
+                    if let above, aheadGap > 0 {
+                        vanguardRivalRow(
+                            icon: "arrow.up.forward",
+                            text: "\(above.name) is \(formatToShortNumber("\(aheadGap)")) ahead \u{2014} one more chain takes their seat.",
+                            accent: accent
+                        )
+                    }
+                    if let below, behindGap > 0 {
+                        vanguardRivalRow(
+                            icon: "shield.fill",
+                            text: "\(below.name) is \(formatToShortNumber("\(behindGap)")) behind you \u{2014} hold your rank.",
+                            accent: accent
+                        )
+                    }
+                }
+                .padding(.horizontal, normalizeWidth(12))
+                .padding(.top, normalizeHeight(1))
+            }
+        }
+    }
+
+    private func vanguardRivalRow(icon: String, text: String, accent: Color) -> some View {
+        HStack(alignment: .center, spacing: normalizeWidth(6)) {
+            Image(systemName: icon)
+                .font(.system(size: normalize(9), weight: .bold))
+                .foregroundStyle(accent.opacity(0.85))
+                .frame(width: normalizeWidth(14))
+            Text(text)
+                .font(.inter(normalize(9), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .lineLimit(1)
+                .minimumScaleFactor(0.75)
+            Spacer(minLength: 0)
         }
     }
 
@@ -474,6 +701,254 @@ private struct OrderHomecomingBanner: View {
     }
 }
 
+// MARK: - The Crest Hall (kalıcı zafer rafı — Convergence Crest'leri biriker)
+
+/// Order sisteminin TACI: haftalık Convergence zaferinin TEK kalıcı ödülü olan
+/// Crest'ler, görünmez bir INTEGER yerine biriken bir trophy rafı olarak durur
+/// (Monopoly Go "görünür dünya inşa et" biriktirme çengeli + Core 4 sahiplik +
+/// Core 6 boş-plinth aspirasyonu). Dönüşte (ve ileride ENTER THE HALL tap'inde)
+/// ilk bakılan yer — "inşa ettiğim dünya".
+///
+/// DÜRÜST: yalnız server-truth render edilir — `crests` COUNT + kuşanılan Order
+/// accent'i. Sahip olmadığımız per-hafta history UYDURULMAZ: N özdeş kazanılmış
+/// Crest dizilir, yalnız EN YENİ token server `latestWeekKey` (lastWin.weekKey)
+/// ile işaretlenir; o da yoksa tümü özdeş kalır. brandGold KULLANILMAZ (token
+/// accent'te — kazanılmamış altın ihlali yok). En yeni token'a, o hafta daha önce
+/// görülmediyse (orderWinCelebrated deseni: UserDefaults weekKey key'i) ilk görüşte
+/// TEK-ATIŞ ember bloom (0->1 genişleyip söner, opacity 1-bloom — bu dosyadaki
+/// OrderHeroBanner.bloom precedent'i; repeatForever YOK → onDisappear snap GEREKMEZ).
+/// crests==0 → gravür boş plinth. Leaf-izole; full-screen host DEĞİL (exclusion
+/// gate gerekmez); ses YOK (zafer sting'i checkVictory achievement host'unun).
+private struct CrestHall: View {
+    let crests: Int
+    let accent: Color
+    /// En yeni kazanılmış Crest'in hafta anahtarı (server lastWin.weekKey) —
+    /// YALNIZ bu token işaretlenir/ember alır; nil/boş ise tümü özdeş kalır.
+    let latestWeekKey: String?
+
+    @State private var reveal = false
+    @State private var emberBloom: CGFloat = 0
+    @State private var appeared = false
+
+    /// Ember'ı gören son hafta — yeni zafer başına TEK-ATIŞ (orderWinCelebrated deseni).
+    private let kEmberSeen = "crestHallEmberWeekKey"
+
+    private var hasLatest: Bool { !(latestWeekKey ?? "").isEmpty }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            header
+            if crests > 0 {
+                LazyVGrid(
+                    columns: [GridItem(.adaptive(minimum: normalize(46), maximum: normalize(60)), spacing: normalizeWidth(8))],
+                    spacing: normalizeHeight(8)
+                ) {
+                    ForEach(0..<crests, id: \.self) { i in
+                        token(isNewest: hasLatest && i == crests - 1)
+                    }
+                }
+            } else {
+                emptyPlinth
+            }
+        }
+        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(accent.opacity(0.06))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(0.2), lineWidth: 1)
+                )
+        )
+        .padding(.horizontal, normalizeWidth(16))
+        .opacity(reveal ? 1 : 0)
+        .offset(y: reveal ? 0 : normalizeHeight(8))
+        .onAppear(perform: computeOnce)
+    }
+
+    private var header: some View {
+        HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: "shield.lefthalf.filled")
+                .font(.system(size: normalize(13), weight: .bold))
+                .foregroundStyle(accent)
+            VStack(alignment: .leading, spacing: 1) {
+                Text("THE CREST HALL")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.9))
+                    .tracking(2)
+                Text(crests > 0
+                     ? "\(crests) Convergence\(crests == 1 ? "" : "s") won \u{2014} yours to keep"
+                     : "The permanent record of your Order's victories")
+                    .font(.inter(normalize(9), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+            }
+            Spacer(minLength: 0)
+            if crests > 0 {
+                Text("\(crests)")
+                    .font(.system(size: normalize(18), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+            }
+        }
+    }
+
+    /// Tek Crest token'ı — kuşanılan Order accent'inde shield sigil. En yeni
+    /// (isNewest) olan hafif vurgulu + arkasında ilk-görüş ember bloom'u.
+    private func token(isNewest: Bool) -> some View {
+        ZStack {
+            if isNewest {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [accent.opacity(0.5), accent.opacity(0.12), .clear],
+                            center: .center, startRadius: 0, endRadius: normalize(26)
+                        )
+                    )
+                    .frame(width: normalize(52), height: normalize(52))
+                    .scaleEffect(0.5 + emberBloom)
+                    .opacity(Double(1 - emberBloom))
+                    .allowsHitTesting(false)
+            }
+            Image(systemName: "shield.lefthalf.filled")
+                .font(.system(size: normalize(20), weight: .bold))
+                .foregroundStyle(accent)
+                .shadow(color: accent.glowShadow(), radius: normalize(isNewest ? 6 : 3))
+        }
+        .frame(width: normalize(44), height: normalize(44))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(10))
+                .fill(accent.opacity(isNewest ? 0.14 : 0.07))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .strokeBorder(accent.opacity(isNewest ? 0.45 : 0.2), lineWidth: isNewest ? 1 : 0.5)
+                )
+        )
+    }
+
+    /// crests==0 — gravür boş plinth (Core 6 aspirasyon, sahte kıtlık DEĞİL).
+    private var emptyPlinth: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            Image(systemName: "shield")
+                .font(.system(size: normalize(30), weight: .light))
+                .foregroundStyle(accent.opacity(0.3))
+            Text("Win a Convergence to claim your first Crest")
+                .font(.inter(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.center)
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.vertical, normalizeHeight(18))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(12))
+                .fill(Color.deepNavy.opacity(0.35))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(accent.opacity(0.22), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                )
+        )
+    }
+
+    /// Oturumda tek kez: reveal + (yeni zafer ise) newest token ember bloom'u.
+    /// Ember 0->1 giderken söner (opacity 1-bloom) — tek-atış, repeatForever yok.
+    private func computeOnce() {
+        guard !appeared else { return }
+        appeared = true
+        withAnimation(.easeOut(duration: 0.5).delay(0.05)) { reveal = true }
+
+        guard crests > 0, let latestWeekKey, !latestWeekKey.isEmpty else { return }
+        let d = UserDefaults.standard
+        guard d.string(forKey: kEmberSeen) != latestWeekKey else { return }
+        d.set(latestWeekKey, forKey: kEmberSeen)
+        withAnimation(.easeOut(duration: 1.1).delay(0.35)) { emberBloom = 1 }
+    }
+}
+
+// MARK: - Forward urgency card (the week is closing — one-shot, server-truth)
+
+/// Descriptor for a genuinely close Convergence race (per-capita). `behind`:
+/// I chase the leader; else I defend a thin lead. `gapPct`: whole-percent
+/// per-capita gap. `rivalOrder`: the Order on the other side of that gap.
+private struct ConvergenceRace {
+    let behind: Bool
+    let gapPct: Int
+    let rivalOrder: String
+}
+
+/// The Convergence's FORWARD pull (Core 5 belonging + Core 6 scarcity + Core 8
+/// loss): when the server hands in a REAL, near settlement deadline AND a
+/// genuinely close per-capita race, this card frames what THIS week still
+/// decides — "you are 4% from the Crest, the week closes in 9h." Pure server
+/// truth (the caller renders it only when both real signals are present; never
+/// fabricated). Worn accent, one-shot reveal, no repeatForever. Leaf-isolated;
+/// an inline card (not a full-screen host) so it needs no celebration-exclusion.
+private struct OrderConvergenceUrgencyCard: View {
+    let accent: Color
+    let behind: Bool
+    let gapPct: Int
+    let myPeople: String
+    let rivalPeople: String
+    let closesIn: String
+
+    @State private var reveal = false
+
+    private var headline: String {
+        behind ? "\(myPeople.uppercased()) NEAR THE CREST" : "HOLD THE CREST"
+    }
+    private var detail: String {
+        behind
+            ? "You are \(gapPct)% from the lead — your discipline this week decides it."
+            : "\(rivalPeople) are \(gapPct)% behind — hold the line, the week is almost sealed."
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "hourglass")
+                    .font(.system(size: normalize(15), weight: .bold))
+                    .foregroundStyle(accent)
+                    .shadow(color: accent.glowShadow(), radius: normalize(5))
+                Text(headline)
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+                    .tracking(1.2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                Spacer(minLength: normalizeWidth(6))
+                Text("CLOSES IN \(closesIn)")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(0.8)
+                    .fixedSize()
+            }
+            Text(detail)
+                .font(.inter(normalize(10), weight: .medium))
+                .foregroundStyle(.colorTextDark)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(accent.opacity(0.1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                )
+                .shadow(color: accent.glowShadow(), radius: normalize(6))
+        )
+        .padding(.horizontal, normalizeWidth(16))
+        .opacity(reveal ? 1 : 0)
+        .offset(y: reveal ? 0 : normalizeHeight(10))
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
+        }
+    }
+}
+
 // MARK: - Hero banner (girişte tek-atış bloom + karakter selamı)
 
 /// Aidiyet salonuna GİRİŞTE doktrin seni KARŞILAR (DI ana-ekran karşılaması +
@@ -485,7 +960,6 @@ private struct OrderHomecomingBanner: View {
 private struct OrderHeroBanner: View {
     let myOrder: String?
     let accent: Color
-    let crests: Int
     let members: Int?
     let doctrineLine: String?
     let peopleName: String?
@@ -543,20 +1017,7 @@ private struct OrderHeroBanner: View {
                             .tracking(1.5)
                             .padding(.top, normalizeHeight(1))
                     }
-                    if crests > 0 {
-                        HStack(spacing: 4) {
-                            Image(systemName: "shield.lefthalf.filled")
-                                .font(.system(size: normalize(9), weight: .bold))
-                            Text("\(crests) CREST\(crests == 1 ? "" : "S") WON")
-                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                                .tracking(1)
-                        }
-                        .foregroundStyle(accent)
-                        .padding(.vertical, normalizeHeight(3))
-                        .padding(.horizontal, normalizeWidth(8))
-                        .brandChipBackground(accent: accent)
-                        .padding(.top, normalizeHeight(2))
-                    }
+                    // Crest count elevated to THE CREST HALL (scroll section, member path).
                 } else {
                     Text("THE THREE ORDERS")
                         .font(.dmSans(normalize(20), weight: .bold))

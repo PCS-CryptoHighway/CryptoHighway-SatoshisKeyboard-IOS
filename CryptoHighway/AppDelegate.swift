@@ -110,6 +110,26 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         }
         completionHandler([])
     }
+
+    // Bildirime DOKUNULUNCA (app arka planda/kapalı) — deep-link route.
+    // Yalnız yerel Daily Return reset reminder'ı işlenir (userInfo deeplink);
+    // FCM/uzak bildirimler eskisi gibi varsayılan davranışta kalır (no-op).
+    func userNotificationCenter(
+        _ center: UNUserNotificationCenter,
+        didReceive response: UNNotificationResponse,
+        withCompletionHandler completionHandler: @escaping () -> Void
+    ) {
+        let userInfo = response.notification.request.content.userInfo
+        if userInfo["deeplink"] as? String == "daily_return" {
+            // Sahne auto-present akışını aç. Cold-start'ta home henüz yüklü
+            // olmayabilir; requestPresentation kaynağı saklayıp fetch tetikler
+            // ve yüklenince available guard'ıyla tek-atış açar.
+            Task { @MainActor in
+                DailyReturnViewModel.shared.requestPresentation(source: "notif")
+            }
+        }
+        completionHandler()
+    }
 }
 
 extension Notification.Name {

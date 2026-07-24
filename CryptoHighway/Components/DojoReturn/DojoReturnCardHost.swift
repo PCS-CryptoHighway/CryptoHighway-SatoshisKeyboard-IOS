@@ -1,0 +1,235 @@
+//
+//  DojoReturnCardHost.swift
+//  CryptoHighway
+//
+//  KALP döngüsü — hurt→train linki. CryptoMarket'te GERÇEK likidasyon (THE HURT)
+//  overlay'i söndükten SONRA alttan kayan "The Dōjō Waits" dönüş kartı. Acı bir
+//  çıkışsız (dead-end) değil; oyuncuyu eğitim döngüsünün kalbine — LFA dōjō'suna —
+//  geri çağırır (eli bile).
+//
+//  Vizyon: LFA'da eğitil → CryptoMarket'te test → ACI → LFA'ya DÖN → tekrar.
+//  Bu kart o son oku (ACI→DÖN) ilk kez GERÇEK navigasyonla kapatır. PnLCelebration
+//  zaten "the dōjō was for this" DER ama şimdiye kadar hiçbir yere route etmiyordu.
+//
+//  Kurallar (FounderPeakCardHost DNA'sı — birebir):
+//  - Leaf host; yüksek-frekans store OBSERVE ETMEZ (LFA tap invariant'ı). Yalnız
+//    .dojoReturnCandidate bildirimini dinler (nadir); gate'ler deneme ANINDA imperatif.
+//  - DÜRÜST: sahte aciliyet/kıtlık YOK. Yalnız GERÇEK likidasyonda tetiklenir
+//    (server closeReason == LIQUIDATION → RealizePopHost). Dōjō, blowup'ı önleyecek
+//    disiplini GERÇEKTEN eğitir → eğitici toparlanma daveti, harcama dürtüsü DEĞİL
+//    (para yolu yok — yalnız tab-switch). "True Mind Education" + "trading is risky"
+//    ile birebir hizalı.
+//  - Dark pattern YOK: backdrop-tap + swipe-down + "Not now" üçü de kapatır.
+//  - Bottom-card = full-screen replay host DEĞİL → replay sting exclusion'ı GEREKMEZ;
+//    ama quietForAutoPresent'e tabi (omegatsu/daily/founder/purchase ile çakışmaz) +
+//    kendi dojoReturnActive bayrağını yakar (simetrik gate).
+//  - Kuşanmasız → nötr (brandCyan dōjō aksanı, sıfır regresyon). brandGold YOK.
+//
+
+import SwiftUI
+
+struct DojoReturnCardHost: View {
+    @EnvironmentObject var router: MainFlowRouter
+    @State private var isPresented = false
+    @State private var firstHurt = false
+    @State private var retryBudget = 0
+
+    var body: some View {
+        ZStack(alignment: .bottom) {
+            if isPresented {
+                // Backdrop — tap ile kapanır (dark pattern yok).
+                Color.black.opacity(0.45)
+                    .ignoresSafeArea()
+                    .onTapGesture { dismiss(reason: "backdrop") }
+                    .transition(.opacity)
+
+                card
+                    .transition(.move(edge: .bottom).combined(with: .opacity))
+                    .zIndex(1)
+            }
+        }
+        .animation(.spring(response: 0.42, dampingFraction: 0.85), value: isPresented)
+        .onReceive(
+            NotificationCenter.default.publisher(for: .dojoReturnCandidate)
+        ) { note in
+            // Kart görünürken yeni likidasyon gelirse copy'yi ortada değiştirme.
+            guard !isPresented else { return }
+            firstHurt = (note.object as? Bool) ?? false
+            retryBudget = 12
+            schedulePresentAttempt(after: 0.6)
+        }
+    }
+
+    // MARK: - Kart
+
+    private var card: some View {
+        let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+        // Dōjō/LFA aksanı — kuşanılıysa doktrin sesi, yoksa marka cyan. brandGold DEĞİL
+        // (kazanılmadı); brandRed DEĞİL (acı geçti, bu sakin toparlanma daveti).
+        let accent = worn?.accent ?? .brandCyan
+        let line = Self.returnLine(worn: worn, firstHurt: firstHurt)
+
+        return VStack(spacing: normalizeHeight(12)) {
+            // Tutamaç çizgisi (swipe ipucu)
+            Capsule()
+                .fill(Color.white.opacity(0.2))
+                .frame(width: normalizeWidth(36), height: 4)
+
+            // Başlık şeridi
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "scope")
+                    .font(.system(size: normalize(14), weight: .black))
+                Text("THE DŌJŌ WAITS")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .tracking(1.4)
+            }
+            .foregroundStyle(accent)
+
+            // Tek satır dönüş daveti (worn doktrin aksanı / firstHurt varyantı).
+            Text(line)
+                .font(.inter(normalize(13), weight: .semibold))
+                .foregroundStyle(.white.opacity(0.82))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(8))
+
+            // Worn unvan mührü (kuşanılıysa — "eli bile" o kimliğin sesiyle).
+            if let worn {
+                Text(worn.title)
+                    .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
+                    .tracking(3)
+                    .foregroundStyle(accent.opacity(0.7))
+            }
+
+            // CTA — dōjō'ya GERÇEK route (tek buton, KANITLANMIŞ tab-switch).
+            Button {
+                enterDojo()
+            } label: {
+                Text("Enter the Dōjō")
+                    .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, normalizeHeight(14))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .fill(accent)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+
+            // Kolay çıkış — dark pattern yok.
+            Button {
+                dismiss(reason: "later")
+            } label: {
+                Text("Not now")
+                    .font(.inter(normalize(13), weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.55))
+                    .padding(.vertical, normalizeHeight(6))
+            }
+            .buttonStyle(ScaleButtonStyle())
+        }
+        .padding(.horizontal, normalizeWidth(20))
+        .padding(.top, normalizeHeight(18))
+        .padding(.bottom, normalizeHeight(28))
+        .frame(maxWidth: .infinity)
+        .background(
+            UnevenRoundedRectangle(
+                topLeadingRadius: normalize(24),
+                topTrailingRadius: normalize(24)
+            )
+            .fill(Color.deepNavy)
+            .overlay(
+                UnevenRoundedRectangle(
+                    topLeadingRadius: normalize(24),
+                    topTrailingRadius: normalize(24)
+                )
+                .strokeBorder(accent.opacity(0.35), lineWidth: 1.2)
+            )
+        )
+        .gesture(
+            DragGesture(minimumDistance: 24)
+                .onEnded { value in
+                    if value.translation.height > 40 {
+                        dismiss(reason: "swipe")
+                    }
+                }
+        )
+    }
+
+    // MARK: - Present gating (imperatif — observation YOK)
+
+    private func schedulePresentAttempt(after delay: TimeInterval) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+            tryPresent()
+        }
+    }
+
+    private func tryPresent() {
+        guard !isPresented else { return }
+
+        let disclaimerPending =
+            !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
+        let busy = !CelebrationExclusion.quietForAutoPresent
+        let dailySceneOpen = DailyReturnViewModel.shared.isScenePresented
+        // Zaten dōjō'daysa (LFA = .streak tab) davete gerek yok — likidasyon WS ile
+        // LFA'dayken de gelebilir; o an oyuncu zaten evde.
+        let alreadyInDojo = router.selectedBottomTab == .streak
+
+        if disclaimerPending || busy || dailySceneOpen || alreadyInDojo {
+            retryScheduleIfBudget()
+            return
+        }
+
+        CelebrationExclusion.dojoReturnActive = true
+        SFXManager.shared.haptic(.light)
+        isPresented = true
+    }
+
+    private func retryScheduleIfBudget() {
+        guard retryBudget > 0 else { return }
+        retryBudget -= 1
+        schedulePresentAttempt(after: 2.0)
+    }
+
+    // MARK: - Actions
+
+    private func dismiss(reason: String) {
+        CelebrationExclusion.dojoReturnActive = false
+        isPresented = false
+    }
+
+    private func enterDojo() {
+        hapticFeedback()
+        CelebrationExclusion.dojoReturnActive = false
+        isPresented = false
+        // KANITLANMIŞ tab-switch (DailyChallenge "Take Today's Position" deseni:
+        // selectedBottomTab + activeTab). .streak = LFAPlayView = dōjō. Path'i
+        // temizle → LFAPlayView kökünde (eğitim ekranı) aç.
+        router.streakPath.removeAll()
+        router.selectedBottomTab = .streak
+        router.activeTab = .streak
+    }
+
+    // MARK: - Copy (doktrin sesi — aidiyet/eğitim, güç değil; statik metin)
+
+    /// Dōjō dönüş daveti. firstHurt (ilk likidasyon = vizyonun öğretme anı) daha
+    /// açık/güçlü; sonraki düşüşler sade. Kuşanılan doktrinin sesiyle (kanon unvan
+    /// tonlarıyla uyumlu); sahte aciliyet/güç/değer iddiası YOK — yalnız çağrı.
+    private static func returnLine(worn: IdentitySet?, firstHurt: Bool) -> String {
+        if firstHurt {
+            switch worn {
+            case .bushido: return "The still hand is trained, not born. Return to the dōjō and sharpen it."
+            case .tempest: return "The storm broke you. In the dōjō you learn to become it. Return."
+            case .tetsu:   return "Iron is folded by the hammer that hurt it. Return to the forge."
+            case nil:      return "Out here it costs. That is why the dōjō exists — go sharpen the hand."
+            }
+        }
+        switch worn {
+        case .bushido: return "Sharpen the hand. Stillness is speed."
+        case .tempest: return "Sharpen the hand. Be the storm."
+        case .tetsu:   return "Sharpen the hand at the forge."
+        case nil:      return "Sharpen the hand. The dōjō waits."
+        }
+    }
+}

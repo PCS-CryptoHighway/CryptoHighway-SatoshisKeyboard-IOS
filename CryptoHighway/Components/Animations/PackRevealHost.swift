@@ -43,6 +43,13 @@ struct PackRevealPayload: Equatable {
     let gold: Int
     let accentHex: String
     let items: [PackRevealItem]
+    /// Bu teslim töreni FİİLEN bir LFA buff grant ediyor mu? (yalnız subscription
+    /// Premium/Pro/Ultimate first-grant). true ise reveal kapanınca dojo hand-off
+    /// (.dojoHandoff) post edilir → oyuncu edge'i hissedeceği yere (LFA) çağrılır.
+    /// Basic buff vermez (compare-strip "—") + founder pack items/gold verir, buff
+    /// level DEĞİL → default false → hand-off HİÇ yok (dürüst; uydurma "edge" yok).
+    /// `var`+default: FounderOfferViewModel memberwise call site KIRILMAZ.
+    var grantsLFABuff: Bool = false
 }
 
 extension PackRevealPayload {
@@ -62,13 +69,16 @@ extension PackRevealPayload {
                          items: rep(["ITM_001", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]))
         case .premium:
             return .init(gold: 10_000, accentHex: accent,
-                         items: rep(["ITM_001", "ITM_002", "ITM_003", "ITM_004", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]))
+                         items: rep(["ITM_001", "ITM_002", "ITM_003", "ITM_004", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]),
+                         grantsLFABuff: true)
         case .pro:
             return .init(gold: 100_000, accentHex: accent,
-                         items: rep(["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]))
+                         items: rep(["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]),
+                         grantsLFABuff: true)
         case .ultimate:
             return .init(gold: 10_000_000, accentHex: accent,
-                         items: rep(["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"]))
+                         items: rep(["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"]),
+                         grantsLFABuff: true)
         }
     }
 }
@@ -196,6 +206,15 @@ struct PackRevealHost: View {
                 shownItemCount = 0
             }
             CelebrationExclusion.packRevealActive = false
+            // MONEY IN — DÖNGÜ KAPANIŞI (Ryu). Yalnız FİİLEN LFA buff grant eden
+            // teslim töreninde (subscription Premium/Pro/Ultimate): satın alınan
+            // edge artık live → oyuncuyu dojo'ya (LFA tab) çağıran TEK, non-blocking,
+            // kolay-yok-say nudge. DojoHandoffHost alır; ortam sakinse alttan CTA
+            // sunar, zaten dojo kökündeyse hiç açmaz. Basic/founder → grantsLFABuff
+            // false → hiç post edilmez (dürüst; uydurma "edge" yok). Saf navigasyon.
+            if p.grantsLFABuff {
+                NotificationCenter.default.post(name: .dojoHandoff, object: nil)
+            }
         }
     }
 

@@ -66,6 +66,13 @@ struct MainTabView: View {
     // No signalVM observer needed (perf-safe: @AppStorage updates are rare).
     @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
     @AppStorage("lfaLastChainStreak") private var lastChainStreak: Int = 0
+    // İlk-oturum hook — brand-new kullanıcı sinyali (RootView onboarding
+    // bitişinde `welcomeCarouselPending=true` yazar; carousel finish'te false)
+    // + landing'in exactly-once bayrağı. İkisi birlikte: YALNIZ yeni oyuncu,
+    // YALNIZ bir kez açılış tab'ını ilk-tap'e (LFAPlayView) indirir. Mevcut
+    // kullanıcıda pending=false → tetiklenmez (sıfır regresyon).
+    @AppStorage("welcomeCarouselPending") private var welcomeCarouselPending: Bool = false
+    @AppStorage("firstSessionLanded") private var firstSessionLanded: Bool = false
 
     /// `true` when the user has an active streak but hasn't completed
     /// today's Omegatsu yet — show "!" badge on the Streak tab.
@@ -87,6 +94,10 @@ struct MainTabView: View {
     /// Default LFA tab — Main-Navigator merkez "oyunun kalbi".
     /// 2026-05-02 — Activity tab eklendi (sol-en-sol). Default landing
     /// Terminal (.main) — kullanıcı "oyunun merkezi terminal" dedi.
+    /// İlk-oturum istisnası: brand-new oyuncu (welcomeCarouselPending) oyunu ilk
+    /// kez açtığında onAppear bu değeri BİR defalık `.streak`e (LFAPlayView)
+    /// çevirir (firstSessionLanded exactly-once). 2. oturumdan itibaren `.main`
+    /// korunur; tab bar ile çıkış her an serbest — zorlama huni yok.
     @State private var selectedTab: BottomTab = .main
     @State private var lastTabTapTime: Date = .distantPast
     @State private var lastTappedTab: BottomTab? = nil
@@ -394,6 +405,17 @@ struct MainTabView: View {
             // Fires on first-crossing of any milestone.
             AchievementCelebrationHost()
         }
+        .onReceive(NotificationCenter.default.publisher(for: .achievementCTA)) { note in
+            // Convergence zaferi gibi ctaRoute'lu kutlamalarda CONTINUE bir VARIŞ:
+            // aidiyet salonuna (Order Hub) yürü — zirve-duyguda geri-dönüş hook'u.
+            // Router bu view'da ZATEN observe ediliyor → yeni observation eklenmez;
+            // yeni full-screen host YOK (mevcut kutlama elevated). ctaRoute nil olan
+            // tüm achievement'lar hiç post etmez → sıfır regresyon.
+            guard let route = note.object as? AchievementCTA else { return }
+            switch route {
+            case .orderHub: router.pushOrderHub()
+            }
+        }
         .overlay(alignment: .center) {
             // Kanonik feedback host — PnL realize ($+5) + oyundaki her genel
             // feedback (.realizePop). Tek merkez, tek animasyon dili.
@@ -411,6 +433,14 @@ struct MainTabView: View {
             PackRevealHost()
         }
         .overlay(alignment: .bottom) {
+            // MONEY IN — DÖNGÜ KAPANIŞI. LFA buff grant eden teslim töreni
+            // (subscription Premium/Pro/Ultimate) bitince alttan TEK, non-blocking
+            // dojo hand-off CTA'sı: "Your edge is live — return to the dojo." Saf
+            // navigasyon + copy (LFA mekaniğine temas YOK). Leaf host;
+            // quietForAutoPresent gate'ler, zaten dojo kökündeyse hiç açmaz.
+            DojoHandoffHost()
+        }
+        .overlay(alignment: .bottom) {
             // Community — Order katkı momentum chip'i (leaf host; LFA'ya temas
             // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).
             OrderContributionToastHost()
@@ -423,6 +453,12 @@ struct MainTabView: View {
             // MONEY IN peak-end — ilk kârlı kapanışta alttan kayan Founder
             // kartı. Leaf host; MainTabView'e observation EKLENMEZ.
             FounderPeakCardHost()
+        }
+        .overlay(alignment: .bottom) {
+            // KALP döngüsü — likidasyon (THE HURT) sonrası alttan kayan dōjō
+            // dönüş kartı (hurt→train linki: acı çıkışsız değil). Leaf host;
+            // MainTabView'e observation EKLENMEZ. FounderPeak DNA'sı + üç çıkış.
+            DojoReturnCardHost()
         }
         .overlay(alignment: .center) {
             // FAZ-2 — Daily Return sahnesi. Kendi VM'ini observe eden leaf;
@@ -584,6 +620,21 @@ struct MainTabView: View {
             }
         }
         .onAppear {
+            // İlk-oturum hook (Core 1 Epic / Core 2 Accomplishment / Core 3
+            // empowerment) — onboarding'in "LFA = oyunun KALBİ" vaadini İLK
+            // eylemle kapatır: brand-new oyuncu ilk oturumda Terminal'e (pazar)
+            // değil, LFAPlayView'a iner → ilk eylem = ilk tap = ilk dopamin.
+            // Kapsam: YALNIZ welcomeCarouselPending (brand-new cohort → mevcut
+            // kullanıcı ETKİLENMEZ) VE bir kez firstSessionLanded (force-quit'e
+            // karşı exactly-once; carousel bitmese bile 2. oturumda re-land yok).
+            // Doğrudan @State ataması tabBinding.set'i çağırmaz → sessiz landing.
+            // Mekanik/gesture/combo temassız; yalnız başlangıç tab seçimi.
+            if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
+                firstSessionLanded = true
+                selectedTab = .streak
+                router.activeTab = .streak
+                router.selectedBottomTab = .streak
+            }
             configureTabBarAppearance()
             // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
             RemoteConfigManager.shared.refresh()

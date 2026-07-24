@@ -15,6 +15,16 @@
 import Foundation
 import UserNotifications
 
+/// Server-truth override for the streak reminder's copy. Built ONLY when the
+/// Orders standings report a REAL, near settlement deadline AND a genuinely
+/// close per-capita race (see OrdersViewModel.convergenceReminderOverride).
+/// A nil override leaves the canonical streak reminder untouched (zero
+/// regression) — the Order-variant never fabricates urgency.
+struct ConvergenceReminderOverride {
+    let title: String
+    let body: String
+}
+
 enum LFAStreakReminderScheduler {
 
     private static let identifier = "lfa.streak.reminder"
@@ -22,7 +32,10 @@ enum LFAStreakReminderScheduler {
     /// Schedule a one-time reminder N seconds from now. Cancels the previous
     /// pending reminder so the timer always tracks the latest chain.
     /// Default: 22 hours — gives the user a 2-hour grace before the day flips.
-    static func schedule(afterSeconds seconds: TimeInterval = 22 * 60 * 60) {
+    static func schedule(
+        afterSeconds seconds: TimeInterval = 22 * 60 * 60,
+        orderOverride: ConvergenceReminderOverride? = nil
+    ) {
         let center = UNUserNotificationCenter.current()
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized
@@ -33,8 +46,12 @@ enum LFAStreakReminderScheduler {
             center.removePendingNotificationRequests(withIdentifiers: [identifier])
 
             let content = UNMutableNotificationContent()
-            content.title = "Your streak is at risk"
-            content.body = "Complete one Omegatsu today to keep the streak alive."
+            // Order-variant copy fires ONLY when the caller passes a server-truth
+            // Convergence override (real near settlement + real close race).
+            // Otherwise the canonical streak reminder stands, unchanged — and it
+            // reuses this single reminder slot, so there is never a double alert.
+            content.title = orderOverride?.title ?? "Your streak is at risk"
+            content.body = orderOverride?.body ?? "Complete one Omegatsu today to keep the streak alive."
             content.sound = .default
             content.threadIdentifier = "lfa.streak"
 

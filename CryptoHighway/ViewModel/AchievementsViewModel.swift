@@ -311,6 +311,15 @@ final class AchievementsViewModel: ObservableObject {
         // aynı hissetmez: şiddet-ölçekli şölen alır (host'ta heavy + ikinci
         // katman + uzun dwell + MILESTONE eyebrow). 'Başka boyuta geçiş' anları.
         let milestoneIds: Set<String> = [
+            // İlk Omegatsu = kalbin İLK-apex anı (session-1 hook). Grind-peak
+            // değil ama onboarding zirvesi — 'First Spark'la aynı hissetmemeli:
+            // milestone-grade seremoni (heavy haptik + worn.sting + MILESTONE
+            // eyebrow + uzun dwell + shockwave). Server-truth: achievement
+            // chains>0'da açılır (chain==1 = ilk-ever); baseline app-launch'ta
+            // chains==0'la mühürlendiği için YALNIZ gerçek ilk tamamlamada
+            // ateşlenir — returning user'a sahte 'ilk' yok. Chain Complete modal
+            // kapandıktan sonra pending kuyruğuyla sıralı sunulur (çift full-screen yok).
+            "combat-first-omegatsu",
             "combat-chains-500", "combat-chains-1000",
             "streak-100", "streak-365",
             "forge-primal", "wealth-p1x-1b", "collector-master-3",
