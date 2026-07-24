@@ -176,6 +176,13 @@ struct DailyReturnSceneView: View {
         }
     }
 
+    /// Kuşanılan doktrin — imperatif okuma (observation YOK; sahne yalnız
+    /// vm observe eder, DailyReturnActivityCard deseni). Aidiyet sesi:
+    /// günlük dönüş = "Order'ın / ustan seni bekliyordu" anı.
+    private var wornSet: IdentitySet? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
+
     // MARK: Header
 
     private var header: some View {
@@ -196,12 +203,12 @@ struct DailyReturnSceneView: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(8))
 
-            Text("◇  DAILY RETURN  ◇")
+            Text(wornSet != nil ? "◇  THE ORDER AWAITS  ◇" : "◇  DAILY RETURN  ◇")
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .foregroundStyle(Color.brandGold)
+                .foregroundStyle(wornSet?.accent ?? Color.brandGold)
                 .tracking(3)
 
-            Text("Today's Return")
+            Text(wornSet.map { "The \($0.title) Returns" } ?? "Today's Return")
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.white)
         }
@@ -375,9 +382,20 @@ struct DailyReturnSceneView: View {
 
     private var footer: some View {
         VStack(spacing: normalizeHeight(4)) {
-            Text("Return tomorrow. The chain continues.")
+            Text(wornSet != nil
+                 ? "Return tomorrow. Your Order holds your seat."
+                 : "Return tomorrow. The chain continues.")
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.white.opacity(0.5))
+
+            // Ryu — ustanın kendi sözü seni dönüşte karşılar (aidiyet;
+            // kuşanılan doktrinin doctrineLine'ı, worn accent). Statik metin,
+            // yeni efekt yok; aşağıdaki transparency satırı guardrail korunur.
+            if let worn = wornSet {
+                Text(worn.doctrineLine)
+                    .font(.inter(normalize(10), weight: .semibold))
+                    .foregroundStyle(worn.accent.opacity(0.75))
+            }
 
             // Şeffaflık satırı — deterministik tablo, sürpriz yok (guardrail).
             Text("All 28 rewards are shown up front. No chance, no surprises.")

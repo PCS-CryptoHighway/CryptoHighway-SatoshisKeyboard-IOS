@@ -928,6 +928,41 @@ private struct SubscriptionTierCard: View {
     }
 }
 
+// MARK: - Vault Provision Line (Ryu — topup-provision belonging voice)
+//
+// GOLD VAULT hero'sunun satın-alma ÖNCESİ kimlik eşiği. Kimlik KAZANILDIĞINDA
+// (5/5 set → LFA dominant → identityAmbienceLine) Vault, kuşanılan Order'ın
+// unvanıyla selamlar ve "yolunu donat" der. Bu bir TANINMA/aidiyet dokunuşudur
+// — GÜÇ, DEĞER, İNDİRİM ya da acele İDDİASI DEĞİL: fiyat/miktar/oran framing'i
+// değişmez, yalnız ses kişiselleşir. Kimlik yoksa hiçbir şey render etmez
+// (sıfır regresyon — nötr Vault birebir korunur). Statik metin: animasyon,
+// glow ya da repeatForever YOK (EffectsSettings gate gerekmez). accent =
+// worn.accent (doktrin hex); brandGold DEĞİL — altın yalnız 5/5 kazanımın dili,
+// satın-alınan Gold'a "kazanıldı" görseli verilmez (dürüst).
+private struct VaultProvisionLine: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    var body: some View {
+        if let worn {
+            (
+                Text("The Order stocks the Vault for the ")
+                    .foregroundColor(.colorTextMutedDark2)
+                + Text(worn.title)
+                    .foregroundColor(worn.accent)
+                + Text(" — provision your path.")
+                    .foregroundColor(.colorTextMutedDark2)
+            )
+            .font(.inter(normalize(10), weight: .medium))
+            .multilineTextAlignment(.center)
+            .lineLimit(2)
+            .padding(.horizontal, normalizeWidth(24))
+            .padding(.top, normalizeHeight(2))
+            .allowsHitTesting(false)
+        }
+    }
+}
+
 // MARK: - Gold Content
 
 private struct GoldContent: View {
@@ -1006,6 +1041,13 @@ private struct GoldContent: View {
                 Text("Fuel the Forge. Trade the market.")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
+
+                // MONEY IN — satın-alma ÖNCESİ aidiyet dokunuşu (Coronation
+                // satın-alma SONRASI; bu onun eşiği). Kuşanılan doktrin Vault'u
+                // KAZANILMIŞ ADIYLA karşılar: "Order seni sağlar / yolunu donat".
+                // Leaf-izole (yalnız identity'e bağlı) — büyük GoldContent gövdesi
+                // kimlik değişiminde yeniden değerlenmez.
+                VaultProvisionLine()
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(18))

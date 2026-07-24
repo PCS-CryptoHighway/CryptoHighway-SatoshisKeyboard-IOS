@@ -166,6 +166,45 @@ private struct FounderPeakCardView: View {
             .foregroundStyle(.colorTextMutedDark2)
             .multilineTextAlignment(.center)
 
+        // MONEY IN — Ryu: pre-purchase AİDİYET vaadi. Kuşanılan doktrin varsa,
+        // Founder claim'in ne anlama geldiğini o kimliğin sesiyle söyler: bu bir
+        // işlem değil, adın kuruluşa kazınması. Coronation (rank-3 taç, "The first
+        // wave stands.") bu vaadi TESLİM eder — kart onu ÖNCEDEN söyler. GÜÇ/DEĞER/
+        // İNDİRİM/aciliyet iddiası YOK; yalnız tanınma. accent = worn.accent
+        // (doktrin hex), brandGold DEĞİL (kazanılmış-altın dokunulmaz). Statik —
+        // yeni efekt yok (EffectsSettings gate gerekmez). Kimlik yoksa render
+        // olmaz (sıfır regresyon — anonim kart aynen korunur).
+        if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+            VStack(spacing: normalizeHeight(3)) {
+                HStack(spacing: normalizeWidth(5)) {
+                    Image(systemName: "signature")
+                        .font(.system(size: normalize(9), weight: .black))
+                    Text("NAMED AMONG THE FIRST WAVE")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(1)
+                }
+                .foregroundStyle(worn.accent)
+
+                (Text(worn.title).foregroundColor(worn.accent)
+                    + Text("  ·  \(Self.foundingVow(worn))").foregroundColor(worn.accent.opacity(0.55)))
+                    .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
+                    .tracking(0.6)
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+            }
+            .padding(.vertical, normalizeHeight(6))
+            .padding(.horizontal, normalizeWidth(12))
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: normalize(10))
+                    .fill(worn.accent.opacity(0.08))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .strokeBorder(worn.accent.opacity(0.25), lineWidth: 1)
+                    )
+            )
+        }
+
         // GERÇEK geri sayım — server-authoritative pencere.
         TimelineView(.periodic(from: .now, by: 1)) { context in
             let remaining = founderVM.remainingSeconds(now: context.date) ?? 0
@@ -232,6 +271,16 @@ private struct FounderPeakCardView: View {
         .buttonStyle(ScaleButtonStyle())
     }
 
-    // MARK: Başarı sahnesi (tek geçişli — repeatForever yok)
+    // MARK: Kuruluş vaadi (doktrin sesi — aidiyet, güç değil)
 
+    /// Kuşanılan doktrine göre Founder claim'in AİDİYET anlamı. Kanon unvan
+    /// sesleriyle uyumlu (STILL HAND / STORMBORN / UNBROKEN); güç/değer/indirim
+    /// iddiası içermez — yalnız tanınma/kuruluşa kazınma. Statik metin.
+    private static func foundingVow(_ set: IdentitySet) -> String {
+        switch set {
+        case .bushido: return "the still hand is carved into the founding"
+        case .tempest: return "the storm remembers who stood first"
+        case .tetsu:   return "the forge marks its founders in iron"
+        }
+    }
 }

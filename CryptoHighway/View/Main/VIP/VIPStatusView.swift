@@ -42,6 +42,13 @@ struct VIPStatusView: View {
         return .brandPurple
     }
 
+    // Kuşanılan doktrin — tahtı sahibinin Order'ına bağlar ("THRONE OF THE
+    // STORMBORN"). Kuşanılmamışsa nil → aidiyet satırı render EDİLMEZ (uydurma
+    // aidiyet yok). Kanonik IdentitySet accessor'ı (DoctrineAtmosphere ile aynı key).
+    private var wornDoctrine: IdentitySet? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
+
     private func frameTier(_ motif: String?) -> ItemTier {
         switch motif {
         case "paragon": return .paragon
@@ -147,6 +154,27 @@ struct VIPStatusView: View {
 
                 // Kazınmış rank — taşa oyulmuş çift-metin (inset derinlik).
                 engravedText(s.tierName ?? "Standard", size: 20)
+
+                // Aidiyet — taht sahibinin Order'ına oturur. Kuşanılan doktrin
+                // varsa taht ISİMLENDİRİLİR ("THRONE OF THE STORMBORN") + ustanın
+                // sözü sessizce altında. Order'ın kendi accent'i (VIP tier rengi
+                // DEĞİL, brandGold DEĞİL). Statik, leaf-izole, tap-zone'a temassız.
+                if let d = wornDoctrine {
+                    VStack(spacing: normalizeHeight(3)) {
+                        Text("THRONE OF THE \(d.title)")
+                            .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                            .foregroundStyle(d.accent)
+                            .tracking(2.5)
+                            .shadow(color: d.accent.opacity(0.5), radius: normalize(5))
+                        Text(d.doctrineLine)
+                            .font(.inter(normalize(9), weight: .medium))
+                            .foregroundStyle(.colorTextMutedDark2)
+                            .multilineTextAlignment(.center)
+                    }
+                    .padding(.top, normalize(5))
+                    .padding(.horizontal, normalizeWidth(24))
+                    .allowsHitTesting(false)
+                }
             }
         }
         .onAppear {

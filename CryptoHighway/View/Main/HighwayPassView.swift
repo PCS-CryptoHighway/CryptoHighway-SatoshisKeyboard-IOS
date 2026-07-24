@@ -86,6 +86,18 @@ struct HighwayPassView: View {
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
 
+                // MONEY IN — Ryu: pass yolculuğu KUŞANILAN doktrinin YOLU/seferi.
+                // Statik kimlik dokunuşu — aksan worn (brandGold DEĞİL, earned-only);
+                // doktrin yoksa satır hiç çizilmez. Efekt/repeatForever/ses YOK, saf copy.
+                if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                    Text(doctrineRoadLine(worn))
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(worn.accent)
+                        .tracking(1.5)
+                        .multilineTextAlignment(.center)
+                        .padding(.horizontal, normalizeWidth(24))
+                }
+
                 Text(remainingText(season.endsAt))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
@@ -311,6 +323,19 @@ struct HighwayPassView: View {
     // spring ile oturur. Sahte tarih/geri sayım YOK — dürüst bekleyiş.
     private var unavailableState: some View {
         SeasonPromiseState()
+    }
+
+    // MARK: - Doctrine road line (worn kimlik → pass = doktrinin seferi; statik copy)
+
+    // Pass ekranının pre/journey aidiyet dokunuşu: yol, kuşanılan order'ı ismiyle
+    // tanır. Ödül/fiyat/buton YOK — sadece "bu yol senin" tanıması. Order başına
+    // ayrı satır (üç doktrin ayrık kalır); brandGold kullanılmaz, aksan worn.accent.
+    private func doctrineRoadLine(_ worn: IdentitySet) -> String {
+        switch worn {
+        case .bushido: return "\(worn.title) · the road keeps no hurry"
+        case .tempest: return "\(worn.title) · the road remembers your climb"
+        case .tetsu:   return "\(worn.title) · every mile forged, not given"
+        }
     }
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)
