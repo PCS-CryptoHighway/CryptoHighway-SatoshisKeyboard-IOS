@@ -174,6 +174,23 @@ final class FounderOfferViewModel: ObservableObject {
                             rank: 3
                         )
                     )
+                    // MONEY IN — TESLİM TÖRENİ (Ryu): taç töreninin ARDINDAN
+                    // (PurchaseAscensionHost .purchaseAscensionEnded post edince)
+                    // paketin BİLİNEN içeriği onurla iner — önce satın alınan Gold
+                    // amber count-up, sonra her item kendi tier çerçevesinde stagger
+                    // pop. Mystery-box DEĞİL (içerik satın almadan önce kartta yazılı);
+                    // yeni ürün/StoreKit/grant YOK — yalnız grant edilmiş içeriğin reveal'i.
+                    let revealItems = pack.items.map { item -> PackRevealItem in
+                        PackRevealItem(
+                            code: item.itemCode,
+                            quantity: item.quantity,
+                            tier: TierDisplayInfo.from(internalLevel: item.level ?? 0).tier
+                        )
+                    }
+                    NotificationCenter.default.post(
+                        name: .packReveal,
+                        object: PackRevealPayload(gold: pack.gold, accentHex: ascHex, items: revealItems)
+                    )
                     // available:false döner → rail kendiliğinden kapanır.
                     fetch()
                     onSuccess?()

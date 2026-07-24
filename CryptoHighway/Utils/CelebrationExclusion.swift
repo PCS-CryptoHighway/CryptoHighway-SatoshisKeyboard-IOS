@@ -51,12 +51,16 @@ enum CelebrationExclusion {
     /// Dalga 8 — Cüzdan servet kilometre taşı reveal'i görünür (~1.4s,
     /// non-blocking, subtle). Diğer auto-present sahneler üstüne binmesin.
     static var walletMilestoneActive = false
+    /// MONEY IN — Teslim töreni (PackRevealHost) görünür: satın alınan paketin
+    /// BİLİNEN içeriği coronation'dan sonra iner. Bu pencerede auto-present
+    /// sahneleri bekler (aynı anda ikinci tam-genişlik kutlama açılmasın).
+    static var packRevealActive = false
 
     /// Auto-present için ortam sakin mi? (on kapının da negatifi)
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
-            && !walletMilestoneActive
+            && !walletMilestoneActive && !packRevealActive
     }
 }

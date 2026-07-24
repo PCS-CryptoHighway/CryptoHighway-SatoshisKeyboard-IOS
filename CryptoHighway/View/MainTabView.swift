@@ -404,6 +404,13 @@ struct MainTabView: View {
             PurchaseAscensionHost()
         }
         .overlay(alignment: .bottom) {
+            // MONEY IN — TESLİM TÖRENİ. Taç töreninin ARDINDAN (.purchaseAscensionEnded)
+            // satın alınan paketin BİLİNEN içeriği iner: Gold amber count-up + her item
+            // kendi tier çerçevesinde stagger pop. Leaf host; non-blocking, one-shot,
+            // .packReveal ile tetiklenir (founder + subscription aynı motoru paylaşır).
+            PackRevealHost()
+        }
+        .overlay(alignment: .bottom) {
             // Community — Order katkı momentum chip'i (leaf host; LFA'ya temas
             // yok, omegatsu WS event'ini gözler; Order yoksa/kapalıysa sıfır iz).
             OrderContributionToastHost()

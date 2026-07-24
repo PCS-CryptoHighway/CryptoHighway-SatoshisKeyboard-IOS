@@ -431,6 +431,11 @@ private struct SubscriptionsContent: View {
                 let a = productID.ascension
                 let asc = PurchaseAscensionPayload(title: a.title, subtitle: a.subtitle, accentHex: a.accentHex, rank: a.rank)
                 NotificationCenter.default.post(name: .purchaseAscension, object: asc)
+                // MONEY IN — TESLİM TÖRENİ: abonelik first-grant'i AYNI cascade
+                // motorunu (PackRevealHost) paylaşır. Taç töreninin ardından Gold
+                // amber count-up + temsilî item ikonları tier çerçevede stagger pop
+                // (içerik kartta önceden yazılı → mystery-box değil, teslim töreni).
+                NotificationCenter.default.post(name: .packReveal, object: PackRevealPayload.forSubscription(productID))
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     purchasedTier = productID
                 }
