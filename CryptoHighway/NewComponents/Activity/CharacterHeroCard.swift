@@ -64,6 +64,19 @@ struct CharacterHeroCard: View {
     private var title: String { worn?.title ?? "RONIN" }
     /// 5/5 set — unvan KAZANILDI (brandGold conferral; guardrail 2 kilidi).
     private var isEarned: Bool { worn != nil && ownedCount == 5 }
+
+    /// Set-Progress Bridge — kuşandığın doktrini KAZANMAYA ne kadar YAKINSIN
+    /// (yaklaşma anticipation'ı — Investiture'ın tersi: varış değil, EŞİĞE
+    /// yaklaşma). GERÇEK ownedCount + worn.title; 3-4/5'te "N relics from THE X"
+    /// ile investiture seremonisine ÇEKER. worn accent (KAZANILMAMIŞ → brandGold
+    /// DEĞİL, compliance). 5/5 earned ya da <3/5 → mevcut discovery hint (nötr).
+    private var loadoutFooter: (text: String, isBridge: Bool) {
+        if let worn, ownedCount >= 3, ownedCount < 5 {
+            let remain = 5 - ownedCount
+            return ("◇  \(remain) RELIC\(remain == 1 ? "" : "S") FROM \(worn.title)  ◇", true)
+        }
+        return ("EQUIP TO CHANGE YOUR PATH", false)
+    }
     /// Rank standing: kuşanmamış → UNSWORN; kuşanmış ama eksik → ASPIRANT
     /// (mantoyu henüz kazanmadın); 5/5 → ◆ THE ◆ (dünya adını bilir).
     private var rankEyebrow: String {
@@ -336,9 +349,10 @@ struct CharacterHeroCard: View {
                     }
                 }
 
-                Text("EQUIP TO CHANGE YOUR PATH")
-                    .font(.system(size: normalize(7.5), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
+                // Yakınken investiture'a çeken anticipation; aksi halde discovery.
+                Text(loadoutFooter.text)
+                    .font(.system(size: normalize(7.5), weight: loadoutFooter.isBridge ? .black : .bold, design: .monospaced))
+                    .foregroundStyle(loadoutFooter.isBridge ? accent.opacity(0.85) : .colorTextMutedDark2.opacity(0.7))
                     .tracking(1.5)
                     .opacity(loadoutIn ? 1 : 0)
             }
