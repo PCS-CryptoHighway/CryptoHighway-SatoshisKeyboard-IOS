@@ -316,6 +316,12 @@ struct RealizePopView: View {
     private var effectiveGlow: CGFloat {
         EffectsSettings.glowOn ? spec.magnitude.glowRadius * CGFloat(fxIntensity) : 0
     }
+    /// Deed Stamp — kuşanılan doktrinin finisher JEST'i (recolor DEĞİL imza):
+    /// BUSHIDŌ tek keskin çapraz (katana), TEMPEST çatallı (bolt), TETSU ağır
+    /// yatay slam (örs). nil → çapraz (marka).
+    private var wornGesture: IdentitySet? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
 
     var body: some View {
         ZStack {
@@ -330,21 +336,46 @@ struct RealizePopView: View {
                 lossContent
             }
 
-            // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış,
-            // plusLighter, hit-test kapalı — repeatForever YOK).
+            // .massive kâr FİNISHER'ı — DEED STAMP: kuşanılan doktrinin JEST'i
+            // (tek atış, plusLighter, hit-test kapalı — repeatForever YOK).
+            // flashesOn kapalıysa finisherSweep -1.0'da kalır → hiç render edilmez.
             if finisherSweep > -0.95 {
-                LinearGradient(
-                    colors: [.clear, spec.accent.opacity(0.5), .clear],
-                    startPoint: UnitPoint(x: finisherSweep - 0.4, y: 1),
-                    endPoint: UnitPoint(x: finisherSweep + 0.4, y: 0)
-                )
-                .ignoresSafeArea()
-                .blendMode(.plusLighter)
-                .allowsHitTesting(false)
+                doctrineFinisher
+                    .ignoresSafeArea()
+                    .blendMode(.plusLighter)
+                    .allowsHitTesting(false)
             }
         }
         .offset(x: shakeOffset)
         .onAppear { startAnimation() }
+    }
+
+    /// Deed Stamp — doktrin JEST'i (aynı finisherSweep -1→1 sürer; tek-atış).
+    /// BUSHIDŌ/default: tek keskin çapraz (katana kesiği). TEMPEST: iki ayrık dik
+    /// bant (çatallı bolt). TETSU: geniş yatay bant aşağı slam (örs darbesi).
+    @ViewBuilder private var doctrineFinisher: some View {
+        let s = finisherSweep
+        switch wornGesture {
+        case .tempest:
+            ZStack {
+                LinearGradient(colors: [.clear, spec.accent.opacity(0.5), .clear],
+                    startPoint: UnitPoint(x: s - 0.22, y: 1.0),
+                    endPoint: UnitPoint(x: s + 0.10, y: 0.0))
+                LinearGradient(colors: [.clear, spec.accent.opacity(0.32), .clear],
+                    startPoint: UnitPoint(x: s + 0.16, y: 1.0),
+                    endPoint: UnitPoint(x: s - 0.02, y: 0.0))
+            }
+        case .tetsu:
+            // Örs — geniş yatay bant, s ile yukarıdan aşağı slam (dikey gradient).
+            LinearGradient(colors: [.clear, spec.accent.opacity(0.55), .clear],
+                startPoint: UnitPoint(x: 0.5, y: s - 0.32),
+                endPoint: UnitPoint(x: 0.5, y: s + 0.32))
+        default:
+            // BUSHIDŌ / marka — tek keskin çapraz katana kesiği (mevcut).
+            LinearGradient(colors: [.clear, spec.accent.opacity(0.5), .clear],
+                startPoint: UnitPoint(x: s - 0.4, y: 1.0),
+                endPoint: UnitPoint(x: s + 0.4, y: 0.0))
+        }
     }
 
     /// Üst şerit etiketi (LIQUIDATED / TAKE PROFIT / STOP LOSS / özel).
