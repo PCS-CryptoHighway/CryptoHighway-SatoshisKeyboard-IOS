@@ -59,6 +59,17 @@ struct OrderHubView: View {
                     doctrineLine: myOrder.flatMap { set($0)?.doctrineLine },
                     peopleName: myOrder.map(people)
                 )
+                if let me = s.me, let mine = orders.first(where: { $0.order == me.order }) {
+                    OrderHomecomingBanner(
+                        accent: accent(me.order),
+                        peopleName: people(me.order),
+                        collectivePoints: mine.points,
+                        members: mine.members,
+                        weekKey: s.weekKey ?? "",
+                        crests: s.crests ?? 0,
+                        myRank: me.rank
+                    )
+                }
                 convergence(orders: orders, myOrder: myOrder, weekKey: s.weekKey)
                 if let me = s.me {
                     myStanding(me, accent: accent(me.order))
@@ -309,6 +320,155 @@ struct OrderHubView: View {
 
     private var unavailableState: some View {
         OrderDarkPromise()
+    }
+}
+
+// MARK: - The Return (dönüş anlatısı — sen yokken dünya hareket etti)
+
+/// Aidiyet salonuna DÖNÜŞTE dünyanın SEN YOKKEN hareket ettiğini anlatır. En son
+/// ne zaman geldiğin (UserDefaults snapshot) ile şu anki server-authoritative Order
+/// durumu karşılaştırılır; fark, oyuncunun kendi yokluğu üzerinden örülür:
+/// "THE STORMBORN RETURN · away 3 days · your Order stood without you" + kolektif
+/// puan/üye/Convergence/Crest/rank deltaları. Her ziyarette snapshot yenilenir
+/// (birikim). >=1 gün ayrılık VE en az bir gerçek delta yoksa SIFIR iz (uydurma yok).
+/// Leaf-izole; repeatForever yok (tek-atış reveal).
+private struct OrderHomecomingBanner: View {
+    let accent: Color
+    let peopleName: String
+    let collectivePoints: Int
+    let members: Int
+    let weekKey: String
+    let crests: Int
+    let myRank: Int?
+
+    @State private var lines: [String] = []
+    @State private var daysAway: Int = 0
+    @State private var appeared = false
+    @State private var reveal = false
+
+    private let kSeen = "ordersHomecomingLastSeen"
+    private let kPoints = "ordersHomecomingCollectivePoints"
+    private let kMembers = "ordersHomecomingMembers"
+    private let kWeek = "ordersHomecomingWeekKey"
+    private let kCrests = "ordersHomecomingCrests"
+    private let kRank = "ordersHomecomingMyRank"
+
+    var body: some View {
+        Group {
+            if !lines.isEmpty {
+                banner
+            } else {
+                Color.clear.frame(height: 0)
+            }
+        }
+        .onAppear(perform: computeOnce)
+    }
+
+    private var banner: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+            HStack(spacing: normalizeWidth(8)) {
+                Image(systemName: "flame.circle.fill")
+                    .font(.system(size: normalize(18), weight: .bold))
+                    .foregroundStyle(accent)
+                    .shadow(color: accent.glowShadow(), radius: normalize(5))
+                VStack(alignment: .leading, spacing: 1) {
+                    Text("\(peopleName.uppercased()) RETURN")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent)
+                        .tracking(1.2)
+                    Text("Away \(daysAway) day\(daysAway == 1 ? "" : "s") \u{00B7} your Order stood without you")
+                        .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                }
+                Spacer(minLength: 0)
+            }
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                ForEach(Array(lines.enumerated()), id: \.offset) { _, line in
+                    HStack(alignment: .top, spacing: normalizeWidth(7)) {
+                        Circle().fill(accent.opacity(0.7))
+                            .frame(width: normalize(4), height: normalize(4))
+                            .padding(.top, normalize(5))
+                        Text(line)
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                }
+            }
+            Text("Welcome back. Take your place.")
+                .font(.inter(normalize(9), weight: .semibold))
+                .foregroundStyle(accent.opacity(0.85))
+                .italic()
+        }
+        .padding(.horizontal, normalizeWidth(14))
+        .padding(.vertical, normalizeHeight(12))
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(
+            RoundedRectangle(cornerRadius: normalize(14))
+                .fill(accent.opacity(0.1))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(14))
+                        .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                )
+                .shadow(color: accent.glowShadow(), radius: normalize(6))
+        )
+        .padding(.horizontal, normalizeWidth(16))
+        .opacity(reveal ? 1 : 0)
+        .offset(y: reveal ? 0 : normalizeHeight(10))
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
+        }
+    }
+
+    /// Snapshot diff — önceki ziyaretten bu yana gerçek deltaları anlatıya çevir,
+    /// sonra snapshot'ı bir sonraki dönüş için güncelle. Oturumda tek kez.
+    private func computeOnce() {
+        guard !appeared else { return }
+        appeared = true
+        let d = UserDefaults.standard
+        let prevSeen = d.object(forKey: kSeen) as? Double
+
+        // Snapshot'ı her ziyarette güncelle (gelecekteki dönüşler için taban).
+        defer {
+            d.set(Date().timeIntervalSince1970, forKey: kSeen)
+            d.set(collectivePoints, forKey: kPoints)
+            d.set(members, forKey: kMembers)
+            d.set(weekKey, forKey: kWeek)
+            d.set(crests, forKey: kCrests)
+            if let myRank { d.set(myRank, forKey: kRank) } else { d.removeObject(forKey: kRank) }
+        }
+
+        guard let prevSeen else { return } // ilk ziyaret → sadece tohumla, banner yok
+        let last = Date(timeIntervalSince1970: prevSeen)
+        let away = Calendar.current.dateComponents([.day], from: last, to: Date()).day ?? 0
+        guard away >= 1 else { return } // aynı gün → dönüş anlatısı yok
+
+        var out: [String] = []
+        let prevWeek = d.string(forKey: kWeek)
+        if let prevWeek, !prevWeek.isEmpty, prevWeek != weekKey {
+            out.append("A new Convergence began while you were away.")
+        }
+        let dp = collectivePoints - d.integer(forKey: kPoints)
+        if dp > 0 {
+            out.append("The collective pressed on \u{2014} +\(formatToShortNumber("\(dp)")) discipline earned without you.")
+        }
+        let dm = members - d.integer(forKey: kMembers)
+        if dm > 0 {
+            out.append("+\(dm) more took the doctrine while you were gone.")
+        }
+        let dc = crests - d.integer(forKey: kCrests)
+        if dc > 0 {
+            out.append("Your Order won \(dc) Crest\(dc == 1 ? "" : "s") in your absence.")
+        }
+        if let myRank, let prevRank = d.object(forKey: kRank) as? Int, myRank > prevRank {
+            out.append("Others pressed on \u{2014} you slipped to #\(myRank). Reclaim your standing.")
+        }
+
+        guard !out.isEmpty else { return } // gerçek değişim yoksa uydurma yok → gizli
+        daysAway = away
+        lines = Array(out.prefix(3))
     }
 }
 

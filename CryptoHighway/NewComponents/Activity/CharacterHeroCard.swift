@@ -25,6 +25,10 @@ struct CharacterHeroCard: View {
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
+    // Mastery strand kimliği — oyuncunun İLK yerleşmiş dominant strand'ı (origin).
+    // Dominant davranış zamanla kayarsa yolculuğu anlatmak için hatırlanır (birikim).
+    @AppStorage("mastery.originStrand.v1") private var originStrandRaw: String = ""
+
     // Mastery record — statik unvanı GERÇEK biriken başarıya bağlar
     // (achievements unlocked). Leaf-local; recompute idempotent (one-shot
     // @AppStorage guard), AchievementsTeaserCard ile aynı pattern.
@@ -67,13 +71,70 @@ struct CharacterHeroCard: View {
         return isEarned ? "◆ THE ◆" : "ASPIRANT"
     }
 
-    /// GERÇEK ustalık kaydı — kaç sınav (achievement) geçildi. Statik unvanı
-    /// "dünya NE YAPTIĞINI bilir"e çıkarır: jenerik etiket değil, oyuncunun
-    /// biriktirdiği spesifik başarı (chains/streak/forge/wealth milestone'ları).
-    /// Kuşanılmış + en az 1 sınav geçilmişse; aksi halde dokunuş yok.
+    // Strand kimlik epithet'leri — her strand'ın achievement DNA'sından türer
+    // (chain/flame/forge/vault/relic). Jenerik sayaç değil, davranışın ADI.
+    private var strandEpithet: [AchievementCategory: String] {
+        [.combat: "MASTER OF THE CHAIN",
+         .streak: "KEEPER OF THE FLAME",
+         .forge:  "HAND OF THE FORGE",
+         .wealth: "LORD OF THE VAULT",
+         .collector: "KEEPER OF RELICS"]
+    }
+    // Yolculuk anlatısı için kısa strand adı (origin → now).
+    private var strandShort: [AchievementCategory: String] {
+        [.combat: "THE CHAIN", .streak: "THE FLAME", .forge: "THE FORGE",
+         .wealth: "THE VAULT", .collector: "RELICS"]
+    }
+
+    /// Dominant strand — oyuncunun EN ÇOK sınav geçtiği kategori (çok-sinyal:
+    /// 5 strand karşılaştırılır). Tie-break sabit öncelik (combat>streak>forge>
+    /// wealth>collector) ile deterministik. 0 açıksa nil.
+    private var dominantStrand: (cat: AchievementCategory, count: Int)? {
+        let order: [AchievementCategory] = [.combat, .streak, .forge, .wealth, .collector]
+        var best: (AchievementCategory, Int)? = nil
+        for cat in order {
+            let c = achVM.unlockedCount(for: cat)
+            if c > (best?.1 ?? 0) { best = (cat, c) }
+        }
+        guard let best, best.1 > 0 else { return nil }
+        return (cat: best.0, count: best.1)
+    }
+
+    /// GERÇEK ustalık kimliği — jenerik sayaç DEĞİL, oyuncunun DAVRANIŞINI adlandırır.
+    /// Çok-sinyal (dominant strand = 5 kategori karşılaştırması) + anlatı (davranışın
+    /// epithet'i) + birikim (dominant strand İLK origin'inden kaydıysa yolculuğu
+    /// hatırlar → "dünya SENİN HİKÂYENİ bilir + HATIRLAR"). Dominant strand ≥2 sınav
+    /// olmadan "usta" değilsin → jenerik ilerleme (milestone hissi korunur).
     private var masteryRecord: String? {
         guard worn != nil, achVM.totalUnlocked > 0 else { return nil }
-        return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
+        guard let dom = dominantStrand, dom.count >= 2,
+              let epithet = strandEpithet[dom.cat] else {
+            return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
+        }
+        // Origin kayıtlı ve dominant KAYDIYSA → yolculuk (dünya nereden yükseldiğini
+        // hatırlar); aksi halde saf ustalık unvanı.
+        if let origin = AchievementCategory(rawValue: originStrandRaw),
+           origin != dom.cat,
+           let from = strandShort[origin], let now = strandShort[dom.cat] {
+            return "ROSE AS \(from) · NOW \(now)"
+        }
+        return epithet
+    }
+
+    /// GERÇEK deeds ledger — kimliğin biriken HİKÂYESİ tek yüzeyde. Statik unvanı
+    /// oyuncunun kendi yüksek-su-işaretlerine bağlar: en uzun nöbet, en derin
+    /// chain, zirve efor, toplam oyun. Dördü de all-time rekor (yalnız yükselir) →
+    /// "dünya SENİN HİKÂYENİ hatırlar". Her segment yalnız gerçek backend değeri
+    /// >0 ise (signalProgress); veri yoksa segment yok. Çok-sinyal birikim = tek
+    /// stat değil bir sicil. Backend alanları StreakHubView ile aynı kaynak.
+    private var chronicle: [String] {
+        guard worn != nil, let sp = signalVM.signalProgress else { return [] }
+        var deeds: [String] = []
+        if sp.longestStreak > 0 { deeds.append("\(sp.longestStreak)-DAY WATCH") }
+        if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
+        if let a = sp.bestPeakAps, a > 0 { deeds.append("PEAK \(Int(a.rounded())) APS") }
+        if sp.totalExecutions > 0 { deeds.append("\(formatToShortNumber(sp.totalExecutions)) PLAYS") }
+        return deeds
     }
 
     var body: some View {
@@ -124,6 +185,28 @@ struct CharacterHeroCard: View {
             }
             .opacity(titleIn ? 1 : 0)
 
+            // THE CHRONICLE — kimliğin biriken deeds sicili tek yerde: en uzun
+            // nöbet · en derin chain · zirve efor · toplam oyun. Her biri all-time
+            // yüksek-su-işareti; "dünya SENİN HİKÂYENİ hatırlar". >=2 gerçek deed
+            // varsa dokunur (tek stat 'rekor' hissi vermez).
+            if chronicle.count >= 2 {
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("THE CHRONICLE")
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(0.7))
+                        .tracking(3)
+                    Text(chronicle.joined(separator: "   ·   "))
+                        .font(.system(size: normalize(9.5), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.72))
+                        .tracking(0.5)
+                        .multilineTextAlignment(.center)
+                        .lineSpacing(normalizeHeight(3))
+                        .padding(.horizontal, normalizeWidth(16))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .opacity(titleIn ? 1 : 0)
+            }
+
             // Loadout — kuşandığın item'lar (Ryu-skin) + set ilerlemesi.
             if worn != nil {
                 loadoutRow
@@ -155,6 +238,7 @@ struct CharacterHeroCard: View {
             signalVM.fetchSignalProgress()
             userVM.getUserItems()
             achVM.recompute(userVM: userVM, signalVM: signalVM)
+            stampOriginStrandIfNeeded()
             startEntry()
         }
     }
@@ -317,6 +401,14 @@ struct CharacterHeroCard: View {
             )
             .shadow(color: accent.opacity(0.18), radius: normalize(18), y: normalize(8))
             .shadow(color: Color.black.opacity(0.35), radius: normalize(12), y: normalize(5))
+    }
+
+    /// Origin strand'ı tek sefer stamp'ler — dominant davranış yerleştiğinde
+    /// (≥2 sınav) "nereden yükseldiğini" kaydeder. Sonradan dominant kayarsa
+    /// masteryRecord yolculuğu anlatır. Idempotent (bir kez yazılır).
+    private func stampOriginStrandIfNeeded() {
+        guard originStrandRaw.isEmpty, let dom = dominantStrand, dom.count >= 2 else { return }
+        originStrandRaw = dom.cat.rawValue
     }
 
     private func startEntry() {

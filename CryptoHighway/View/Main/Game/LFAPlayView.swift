@@ -200,6 +200,16 @@ struct LFAPlayView: View {
     /// .realizePop) gider — eski floating combat text pool kaldırıldı.
     @State private var lastComboValue: Int = 0
 
+    // 2026-07-24 — Sensei Memory. Usta bir ÖNCEKİ zirveyi hatırlar (oturumlar
+    // arası HAFIZA). runningPeak = bu oturumun en yüksek combo'su (gerçek veri;
+    // salt in-memory, per-tap disk yazımı YOK — onDisappear'da lfaPeakCombo'ya
+    // flush). senseiRememberedPeak = session başında snapshot'lanan persisted
+    // rekor, oturum boyu SABİT → 'last time' referansı. surpassRitualShown =
+    // rekoru bu oturumda İLK KEZ geçince tetiklenen ritüel için tek-atış kilit.
+    @State private var runningPeak: Int = 0
+    @State private var senseiRememberedPeak: Int = 0
+    @State private var surpassRitualShown: Bool = false
+
     private let haptic = UIImpactFeedbackGenerator(style: .medium)
     private let heavyHaptic = UIImpactFeedbackGenerator(style: .heavy)
 
@@ -418,6 +428,15 @@ struct LFAPlayView: View {
             lastComboValue = Int(lfaStore.rawCombo) ?? 0
             lastComboTier = ComboTier.forCombo(lastComboValue)
 
+            // Sensei Memory — persisted zirve rekorunu bu oturumun SABİT
+            // hafızasına al (gerçek veri: kaydedilmiş en yüksek combo). runningPeak
+            // mevcut combo ile rekorun max'ından başlar → rekor asla düşmez.
+            // surpassRitualShown: zaten rekorun ÜSTÜNDE girildiyse (combo persist
+            // etti) bu oturumda 'geçmedin' → ritüeli bastır (anlatı-bütünlüğü).
+            senseiRememberedPeak = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
+            runningPeak = max(lastComboValue, senseiRememberedPeak)
+            surpassRitualShown = lastComboValue > senseiRememberedPeak
+
             if lfaStore.items.isEmpty {
                 lfaVM.getLfaItems {
                     lfaStore.setItems(lfaVM.items)
@@ -461,6 +480,11 @@ struct LFAPlayView: View {
             // baseline'a snap (no-animation transaction). Yoksa SwiftUI loop
             // state'i view ağacında survive ediyor, hızlı tab geçişlerinde
             // ghost loop'lar birikip 120Hz ProMotion bütçesini düşürüyor.
+            // Sensei Memory flush — bu oturumun zirvesi kalıcı rekoru geçtiyse
+            // yaz (birikim). Salt çıkışta; per-tap disk yazımı yok.
+            if runningPeak > UserDefaults.standard.integer(forKey: "lfaPeakCombo") {
+                UserDefaults.standard.set(runningPeak, forKey: "lfaPeakCombo")
+            }
             var snap = Transaction()
             snap.disablesAnimations = true
             withTransaction(snap) {
@@ -520,6 +544,15 @@ struct LFAPlayView: View {
             lastComboValue = v
             handleComboTierChange(newTier: ComboTier.forCombo(v))
             if delta > 0 { spawnDamageBurst(amount: delta) }
+            // Sensei Memory — oturum zirvesi birikimi (salt in-memory).
+            if v > runningPeak { runningPeak = v }
+            // Ritüel — bir önceki oturumun rekorunu İLK KEZ geçince tek-atış
+            // (anlatı anı). coachVisible boşsa fire; doluysa sonraki tap'te.
+            if !surpassRitualShown, !coachVisible,
+               senseiRememberedPeak >= 100, v > senseiRememberedPeak {
+                surpassRitualShown = true
+                fireSurpassRitual(newPeak: v)
+            }
         }
         .onChange(of: lfaStore.canUltimate) { _, can in
             // 2026-05-07 — Sustained `repeatForever` pulse Plan §58 + Liquid
@@ -1242,6 +1275,26 @@ struct LFAPlayView: View {
     }
 
     /// Coach prompt'u görünür kılar; cooldown içerirken görmezden gelir.
+    /// Sensei Memory ritüeli — oyuncu bir önceki oturumun rekorunu geçtiği an
+    /// bir kez (anlatı kapanışı). Eski + yeni somut rakamı birlikte anar; usta
+    /// bu 'yeni mark'ı hatırlar. Salt COPY — showCoachPrompt zaten var olan coach
+    /// metin sistemi; tap-zone/mekaniğe/tap-frekansa SIFIR dokunuş (LFA-freeze).
+    private func fireSurpassRitual(newPeak: Int) {
+        let peakStr = NumberFormatter.localizedString(
+            from: NSNumber(value: newPeak), number: .decimal)
+        let prevStr = NumberFormatter.localizedString(
+            from: NSNumber(value: senseiRememberedPeak), number: .decimal)
+        let title = IdentitySet(
+            rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.title
+        let line: String
+        if let title {
+            line = "\(peakStr). You passed \(prevStr), \(title). The master keeps this one."
+        } else {
+            line = "\(peakStr). A new mark. Past \(prevStr)."
+        }
+        showCoachPrompt(line, intensity: .hard, holdSec: 3.6)
+    }
+
     private func showCoachPrompt(
         _ text: String,
         intensity: CoachIntensity,
@@ -1327,6 +1380,16 @@ struct LFAPlayView: View {
             if streakDay > 0 {
                 senseiLines.append("\(streakDay) days on watch, \(worn.title). Again.")
                 senseiLines.append("Day \(streakDay), \(worn.title). The master remembers.")
+            }
+            // Usta önceki zirveyi hatırlar — SOMUT rakama atıf (session-başı
+            // snapshot senseiRememberedPeak, gerçek persisted rekor). Yalnız
+            // rekor anlamlı (>=100) ve HENÜZ geçilmemişken → 'surpass it' bayat
+            // olmaz. Geçilince ritüel bloğu devralır.
+            if senseiRememberedPeak >= 100, lfaStore.localCombo <= senseiRememberedPeak {
+                let peakStr = NumberFormatter.localizedString(
+                    from: NSNumber(value: senseiRememberedPeak), number: .decimal)
+                senseiLines.append("Last time the chain reached \(peakStr). Surpass it, \(worn.title).")
+                senseiLines.append("The master remembers \(peakStr), \(worn.title). Go past it.")
             }
             let p = senseiLines.randomElement() ?? worn.doctrineLine
             showCoachPrompt(p, intensity: .hard, holdSec: 3.2)
