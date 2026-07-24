@@ -128,6 +128,10 @@ final class CaravanViewModel: ObservableObject {
         guard !isPurchasing else { return }
         isPurchasing = true
 
+        // Recovery/pending yolu (IAPManager.notifyBackend) direct ile AYNI kanonik
+        // isteği göndersin: appleProductId → (ITEM, backend UUID) route'unu persist et.
+        IAPManager.rememberRoute(appleProductId: item.appleProductId, type: "ITEM", backendId: item.id)
+
         Task {
             do {
                 // 1. Apple Satın Alımı

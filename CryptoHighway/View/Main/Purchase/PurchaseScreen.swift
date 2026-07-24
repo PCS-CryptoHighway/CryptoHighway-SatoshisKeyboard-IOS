@@ -1284,8 +1284,11 @@ private struct PacksContent: View {
                                 return // User cancelled
                             }
                             // Backend'e bildir — fail olursa unfinished kalır, StoreKit retry yapar.
-                            try await PurchaseService.shared.purchaseItemAsync(
-                                caravanItemId: starterPackProductID,
+                            // Starter Pack = PACK (com.cryptohighway.pack.starter). Direct yol
+                            // PACK göndermeli ki recovery/notifyBackend (pack-prefix → purchasePackAsync)
+                            // ile AYNI kontrat olsun (eski ITEM/PACK çelişkisi → çift-grant/non-delivery).
+                            try await PurchaseService.shared.purchasePackAsync(
+                                packProductId: starterPackProductID,
                                 transactionId: String(transaction.id)
                             )
                             // Backend onayladı — şimdi Apple'a "teslim edildi" de.

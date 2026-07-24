@@ -157,9 +157,36 @@ class IAPManager: ObservableObject {
         }
     }
 
-    /// ProductID prefix'ine göre doğru backend endpoint'ine yönlendirir.
-    /// Backend (provider, transactionId) üzerinden idempotent — aynı transaction
-    /// birden fazla kez POST edilirse ENTITY_ALREADY_EXISTS döner, sorun yaratmaz.
+    // MARK: - Grant Route (recovery/pending yolu = direct ile AYNI kanonik istek)
+    //
+    // notifyBackend consumable (ITEM/TOPUP) için Apple productID → (backend UUID,
+    // type) haritasına ihtiyaç duyar: recovery yolu (Transaction.updates /
+    // .unfinished / currentEntitlements) TESTED direct yolun AYNI isteğini
+    // göndersin. Aksi halde Apple ID yanlış identifier + TOPUP branch eksik →
+    // grant fail → "kullanıcı ödedi, ürün almadı" + sonsuz retry. VM'ler
+    // satın-alma başlatılırken rememberRoute çağırır. (Sub/pack prefix'le netleşir
+    // + backend appleProductId çözer → route gerekmez.)
+    struct GrantRoute: Codable { let type: String; let backendId: String }
+    private static let grantRoutesKey = "iap.grantRoutes.v1"
+
+    static func rememberRoute(appleProductId: String, type: String, backendId: String) {
+        var map = grantRoutes()
+        map[appleProductId] = GrantRoute(type: type, backendId: backendId)
+        if let data = try? JSONEncoder().encode(map) {
+            UserDefaults.standard.set(data, forKey: grantRoutesKey)
+        }
+    }
+
+    static func grantRoutes() -> [String: GrantRoute] {
+        guard let data = UserDefaults.standard.data(forKey: grantRoutesKey),
+              let map = try? JSONDecoder().decode([String: GrantRoute].self, from: data)
+        else { return [:] }
+        return map
+    }
+
+    /// ProductID prefix'i + persist edilen route ile doğru backend endpoint'ine
+    /// yönlendirir. Backend (provider, transactionId) üzerinden idempotent — aynı
+    /// transaction birden fazla kez POST edilirse ENTITY_ALREADY_EXISTS, sorun yok.
     private func notifyBackend(_ transaction: StoreKit.Transaction) async throws {
         let productID = transaction.productID
         let transactionId = String(transaction.id)
@@ -170,12 +197,28 @@ class IAPManager: ObservableObject {
                 transactionId: transactionId
             )
         } else if productID.hasPrefix("com.cryptohighway.pack.") {
-            // FAZ-1 — çok-içerikli paketler (Genesis Founder vb.).
+            // FAZ-1 — çok-içerikli paketler; backend appleProductId ile çözer.
             try await PurchaseService.shared.purchasePackAsync(
                 packProductId: productID,
                 transactionId: transactionId
             )
+        } else if let route = Self.grantRoutes()[productID] {
+            // Consumable (ITEM/TOPUP) — direct ile AYNI istek: backend UUID + type.
+            switch route.type {
+            case "TOPUP":
+                try await PurchaseService.shared.purchaseTopupAsync(
+                    topupId: route.backendId,
+                    transactionId: transactionId
+                )
+            default: // "ITEM"
+                try await PurchaseService.shared.purchaseItemAsync(
+                    caravanItemId: route.backendId,
+                    transactionId: transactionId
+                )
+            }
         } else {
+            // Route bilinmiyor (route persist edilmeden önceki eski tx / edge) —
+            // eski davranış korunur (en azından eskisi kadar; regresyon yok).
             try await PurchaseService.shared.purchaseItemAsync(
                 caravanItemId: productID,
                 transactionId: transactionId

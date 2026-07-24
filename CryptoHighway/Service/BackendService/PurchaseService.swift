@@ -105,6 +105,23 @@ final class PurchaseService {
         )
     }
 
+    /// POST /purchases type: TOPUP (async) — recovery/pending yolu için.
+    /// Direct topup CaravanTopupsService kullanır; notifyBackend buradan AYNI
+    /// /purchases type:TOPUP + topupId(UUID) isteğini gönderir (recovery = direct).
+    func purchaseTopupAsync(
+        topupId: String,
+        transactionId: String
+    ) async throws {
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let _: PurchaseVerificationResponse = try await Self.firstValue(
+            purchaseTopup(
+                topupId: topupId,
+                transactionId: transactionId,
+                bearerToken: token
+            )
+        )
+    }
+
     /// POST /purchases type: PACK (async) — backend appleProductId ile
     /// PackDefinition'ı bulur, EconomyService fasadından idempotent grant eder.
     func purchasePackAsync(
@@ -179,6 +196,30 @@ final class PurchaseService {
         let body = ItemPurchaseRequest(
             receipt: transactionId,
             caravanItemId: caravanItemId
+        )
+
+        let endpoint = Endpoint(
+            path: "/purchases",
+            method: .POST
+        )
+
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+        )
+    }
+
+    /// POST /purchases (type: TOPUP) — CaravanTopupsService ile aynı kontrat
+    /// (CaravanTopupPurchaseRequest: type TOPUP, provider APPLE, receipt, topupId).
+    func purchaseTopup(
+        topupId: String,
+        transactionId: String,
+        bearerToken: String
+    ) -> AnyPublisher<PurchaseVerificationResponse, APIError> {
+        let body = CaravanTopupPurchaseRequest(
+            receipt: transactionId,
+            topupId: topupId
         )
 
         let endpoint = Endpoint(
