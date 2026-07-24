@@ -50,10 +50,15 @@ class IAPManager: ObservableObject {
             // App Store'a soruyoruz: "Bu ID'lere sahip ürünler var mı?"
             let storeProducts = try await Product.products(for: ids)
 
-            // Gelen ürünleri fiyata göre sıralayalım (Düşükten yükseğe)
-            self.products = storeProducts.sorted(by: { $0.price < $1.price })
+            // MERGE (replace DEĞİL) — loadProducts 3 AYRIK ID setinden çağrılıyor
+            // (abonelik+starter / GOLD-USD topup / caravan item). Düz atama önceki
+            // set'in Product'larını SİLİYORDU → o sekmede satın-alma "product not
+            // found" ile başarısız. id'ye göre upsert + fiyata göre sırala.
+            var merged = Dictionary(self.products.map { ($0.id, $0) }, uniquingKeysWith: { _, new in new })
+            for p in storeProducts { merged[p.id] = p }
+            self.products = merged.values.sorted(by: { $0.price < $1.price })
 
-            iapLog.info("Loaded \(self.products.count) products")
+            iapLog.info("Loaded \(storeProducts.count) products (merged total \(self.products.count))")
 
         } catch {
             iapLog.error("Failed to load products: \(error.localizedDescription)")

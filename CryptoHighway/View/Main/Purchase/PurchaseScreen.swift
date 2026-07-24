@@ -356,6 +356,7 @@ private struct SubscriptionsContent: View {
     @EnvironmentObject var iapManager: IAPManager
     @EnvironmentObject var userVM: UserViewModel
     @StateObject private var subscriptionVM = SubscriptionStatusViewModel()
+    @State private var isRestoring = false
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
@@ -453,7 +454,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .brand,
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "$0.99",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
                 description: "New Operator essentials. 14 days of grinding — instant.",
                 firstPurchase: [
                     "1,000 Gold",
@@ -485,7 +486,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierPremium,
                 streakBadge: "LV2 IN 14 DAYS",
                 title: "Commander's Legacy",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "$1.99",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "—",
                 description: "378 days of streaks. Nearly a year — or one subscription.",
                 firstPurchase: [
                     "10,000 Gold",
@@ -519,7 +520,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierPro,
                 streakBadge: "LV3 IN 14 DAYS",
                 title: "Market Founder",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "$8.99",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
                 description: "840 days. Every Item at Paragon +1. Market Capacity included.",
                 firstPurchase: [
                     "100,000 Gold",
@@ -554,7 +555,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierUltimate,
                 streakBadge: "INSTANT MAX BUFF",
                 title: "Satoshi's Sword",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "$44.99",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "—",
                 description: "3.5 years of streaks. Every Item at Paragon 1000. The endgame.",
                 firstPurchase: [
                     "10,000,000 Gold",
@@ -598,21 +599,35 @@ private struct SubscriptionsContent: View {
             // ile tactile feedback (PurchaseScreen üçüncü critical IAP path).
             Button {
                 hapticFeedback()
+                guard !isRestoring else { return }
+                isRestoring = true
                 Task {
                     await iapManager.restorePurchases()
+                    // Restore sonrası abonelik durumunu tazele (paywall 'ACTIVE'
+                    // rozeti subscriptionVM.subscription'dan türüyor → yenilenmezse
+                    // geri yüklenen abonelik ekranda görünmez).
+                    subscriptionVM.fetchActiveSubscription()
+                    isRestoring = false
                 }
             } label: {
-                Text("Restore Purchases")
-                    .font(.inter(normalize(13), weight: .semibold))
-                    .foregroundStyle(.brand)
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(12))
-                    .background(
-                        RoundedRectangle(cornerRadius: normalize(12))
-                            .stroke(.brand.opacity(0.3), lineWidth: 1)
-                    )
+                Group {
+                    if isRestoring {
+                        ProgressView().tint(.brand)
+                    } else {
+                        Text("Restore Purchases")
+                            .font(.inter(normalize(13), weight: .semibold))
+                            .foregroundStyle(.brand)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(.brand.opacity(0.3), lineWidth: 1)
+                )
             }
             .buttonStyle(LFAPressStyle())
+            .disabled(isRestoring)
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
@@ -1299,7 +1314,7 @@ private struct PacksContent: View {
                         }
                     }
                 } label: {
-                    Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "$4.99")
+                    Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "—")
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTabBar)
                         .frame(maxWidth: .infinity)
