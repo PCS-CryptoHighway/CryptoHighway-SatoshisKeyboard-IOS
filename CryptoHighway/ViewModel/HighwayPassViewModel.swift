@@ -152,7 +152,8 @@ final class HighwayPassViewModel: ObservableObject {
                 title: "HIGHWAY PASS UNLOCKED",
                 subtitle: "The premium lane is yours.",
                 accentHex: ascHex,
-                rank: 2
+                rank: 2,
+                isSpend: true  // satın alınmış premium'un taçlanması — Order-witness
             )
         )
     }

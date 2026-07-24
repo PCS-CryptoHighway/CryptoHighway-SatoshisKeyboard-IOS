@@ -180,7 +180,8 @@ final class CaravanTopupsViewModel: ObservableObject {
                                     title: crown?.title ?? (isGold ? "GOLD SECURED" : "\(item.currency.uppercased()) SECURED"),
                                     subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : item.currency)",
                                     accentHex: isGold ? "FBBF24" : "A78BFA",
-                                    rank: rank
+                                    rank: rank,
+                                    isSpend: true  // gerçek harcama — Order-witness
                                 )
                             )
                             onSuccess?()

@@ -167,7 +167,8 @@ final class CaravanViewModel: ObservableObject {
                                     title: crown?.title ?? item.name.uppercased(),
                                     subtitle: crown?.subtitle ?? "Secured to your arsenal.",
                                     accentHex: "FBBF24",
-                                    rank: 1
+                                    rank: 1,
+                                    isSpend: true  // gerçek harcama — Order-witness satırı görünebilir
                                 )
                             )
                             onSuccess?()

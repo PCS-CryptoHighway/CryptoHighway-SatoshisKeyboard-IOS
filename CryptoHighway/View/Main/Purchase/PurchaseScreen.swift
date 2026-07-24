@@ -429,7 +429,7 @@ private struct SubscriptionsContent: View {
                 // haptik ascension overlay'inde (worn.sting davulu) — çift ses yok.
                 // Coronation payload'ı = browse çerçevesiyle AYNI tablo (tek kaynak).
                 let a = productID.ascension
-                let asc = PurchaseAscensionPayload(title: a.title, subtitle: a.subtitle, accentHex: a.accentHex, rank: a.rank)
+                let asc = PurchaseAscensionPayload(title: a.title, subtitle: a.subtitle, accentHex: a.accentHex, rank: a.rank, isSpend: true)
                 NotificationCenter.default.post(name: .purchaseAscension, object: asc)
                 // MONEY IN — TESLİM TÖRENİ: abonelik first-grant'i AYNI cascade
                 // motorunu (PackRevealHost) paylaşır. Taç töreninin ardından Gold

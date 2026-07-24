@@ -27,6 +27,11 @@ struct PurchaseAscensionPayload {
     let subtitle: String     // "Commander's Legacy"
     let accentHex: String    // tier rengi (hex)
     let rank: Int            // 0 Basic · 1 Premium · 2 Ultimate · 3 Founder — şiddet
+    /// GERÇEK harcama mı? (subscription/founder/topup/item/pack). Order-witness
+    /// satırı YALNIZ gerçek spend zirvesinde görünür; ad-tribute gibi non-spend
+    /// coronation'larda görünmez. `var`+default false → mevcut TÜM call-site'lar
+    /// derlenir ve witness kapalı başlar (opt-in, sıfır regresyon).
+    var isSpend: Bool = false
 }
 
 // MARK: - Host
@@ -86,8 +91,29 @@ private struct PurchaseAscensionOverlay: View {
     @State private var crownScale: CGFloat = 0.4
     @State private var crownOpacity: Double = 0
     @State private var textOpacity: Double = 0
+    @State private var witnessOpacity: Double = 0
 
     private var accent: Color { Color(hex: payload.accentHex) }
+
+    /// Core 5 — Order-TANIKLIK satırı (yalnız GERÇEK spend zirvesinde). Server-truth:
+    /// worn kimlik + me.order == worn + gerçek üye sayısı; vanguard'daysa terfi eder.
+    /// Uydurma sosyal-kanıt YOK; veri eksikse nil → nötr coronation birebir korunur.
+    /// DÜRÜST çerçeve: TANINMA ("witness/marked among"), güç/katkı iddiası DEĞİL —
+    /// satın-alma Order puanı üretmez. RENK worn.accent (payload accent DEĞİL —
+    /// topup/item yollarında accentHex brandGold'dur; satın-alınan ana kazanılmış-altın
+    /// dili sızamaz, kanon).
+    private var witnessLine: (text: String, color: Color)? {
+        guard payload.isSpend,
+              let worn = IdentitySet(rawValue: wornRaw),
+              let s = OrdersViewModel.shared.standings, s.available,
+              let me = s.me, me.order.lowercased() == worn.rawValue else { return nil }
+        if s.vanguard?.contains(where: { $0.isMe }) == true {
+            return ("THE VANGUARD WITNESSES THIS ASCENSION", worn.accent)
+        }
+        guard let members = s.orders?.first(where: { $0.order == me.order })?.members,
+              members > 0 else { return nil }
+        return ("MARKED AMONG THE \(formatToShortNumber(members)) \(worn.title)", worn.accent)
+    }
     private var rays: Int { payload.rank >= 2 ? 24 : 16 }
     private var isSupernova: Bool { payload.rank >= 2 }
 
@@ -148,6 +174,17 @@ private struct PurchaseAscensionOverlay: View {
                         .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color(hex: "E8E0CD").opacity(0.9))
                         .tracking(2)
+
+                    // Order-TANIKLIK (Core 5) — zirve-duyguda aidiyet: "yalnız değilsin,
+                    // görüyorlar". Yalnız gerçek spend + worn + server-truth; worn.accent.
+                    if let witness = witnessLine {
+                        Text(witness.text)
+                            .font(.system(size: normalize(9.5), weight: .black, design: .monospaced))
+                            .foregroundStyle(witness.color.opacity(0.85))
+                            .tracking(1.6)
+                            .padding(.top, normalizeHeight(6))
+                            .opacity(witnessOpacity)
+                    }
                 }
                 .position(x: w * 0.5, y: h * 0.42)
                 .opacity(textOpacity)
@@ -181,5 +218,10 @@ private struct PurchaseAscensionOverlay: View {
 
         // Pillar + bloom sönümlenir (tören oturur).
         withAnimation(.easeIn(duration: 0.9).delay(0.7)) { pillar = 0.22 }
+
+        // Order-tanıklık beati — taç oturduktan SONRA (T+0.85) tek-atış fade-in:
+        // önce taç (bireysel zirve), sonra tanıklık (kolektif kabul). Ek ses YOK
+        // (sting zaten çaldı — çift-sting yasağı); yalnız görsel katman.
+        withAnimation(.easeOut(duration: 0.45).delay(0.85)) { witnessOpacity = 1 }
     }
 }

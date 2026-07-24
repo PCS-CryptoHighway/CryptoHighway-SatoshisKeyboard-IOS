@@ -171,7 +171,8 @@ final class FounderOfferViewModel: ObservableObject {
                             title: "GENESIS FOUNDER",
                             subtitle: "The first wave stands.",
                             accentHex: ascHex,
-                            rank: 3
+                            rank: 3,
+                            isSpend: true  // gerçek harcama — Order-witness
                         )
                     )
                     // MONEY IN — TESLİM TÖRENİ (Ryu): taç töreninin ARDINDAN

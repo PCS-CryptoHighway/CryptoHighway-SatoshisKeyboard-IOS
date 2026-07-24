@@ -154,7 +154,12 @@ extension NotificationsSettingsView {
                                     let elapsed = Date().timeIntervalSince1970 - lastTs
                                     let remaining = 22.0 * 60 * 60 - elapsed
                                     if remaining > 60 {
-                                        LFAStreakReminderScheduler.schedule(afterSeconds: remaining)
+                                        let convergenceOverride = OrdersViewModel.shared
+                                            .convergenceReminderOverride(fireInSeconds: remaining)
+                                        LFAStreakReminderScheduler.schedule(
+                                            afterSeconds: remaining,
+                                            orderOverride: convergenceOverride
+                                        )
                                     }
                                 }
                             } else {

@@ -288,7 +288,8 @@ struct LiveEventDetailView: View {
                         title: "ARENA PACK SECURED",
                         subtitle: "The tournament is yours to seize.",
                         accentHex: ascHex,
-                        rank: 1
+                        rank: 1,
+                        isSpend: true  // gerçek harcama — Order-witness
                     )
                 )
             } catch {

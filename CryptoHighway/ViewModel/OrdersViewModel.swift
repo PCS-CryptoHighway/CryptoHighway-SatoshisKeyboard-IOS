@@ -97,4 +97,64 @@ final class OrdersViewModel: ObservableObject {
             )
         )
     }
+
+    /// Streak reminder'ının Convergence override'ı — server-truth OLMADAN ASLA:
+    /// (1) oyuncu bir Order'da, (2) server GERÇEK settlement deadline bildiriyor
+    /// (standings.settlementAt), (3) reminder'ın ateşleneceği an deadline'dan
+    /// ÖNCE ve ona ≤24h mesafede (teslimde "closes soon" hâlâ doğru — haftalık
+    /// settlement sabittir, kaymaz), (4) per-capita yarışı GERÇEKTEN yakın (≤%15
+    /// fark: lider kovalanıyor ya da ince fark savunuluyor). Eksik sinyal ⇒ nil ⇒
+    /// kanonik streak reminder aynen kalır. Uydurma aciliyet YOK.
+    func convergenceReminderOverride(fireInSeconds seconds: TimeInterval) -> ConvergenceReminderOverride? {
+        guard let s = standings, s.available,
+              let me = s.me, let orders = s.orders,
+              let settlementAt = s.settlementAt else { return nil }
+
+        // Gerçek settlement deadline (ISO8601 — fractional + düz format).
+        let iso = ISO8601DateFormatter()
+        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let deadline = iso.date(from: settlementAt) ?? plain.date(from: settlementAt) else { return nil }
+
+        // Reminder now+seconds'ta ateşlenir; deadline'dan ÖNCE ve ≤24h yakınında
+        // olmalı ki "closes soon" teslim anında dürüstçe doğru olsun.
+        let fireTime = Date().addingTimeInterval(seconds)
+        let leadBeforeDeadline = deadline.timeIntervalSince(fireTime)
+        guard leadBeforeDeadline > 0, leadBeforeDeadline <= 24 * 60 * 60 else { return nil }
+
+        // Gerçekten yakın per-capita yarışı (lideri kovala ya da ince farkı savun).
+        // Yakın yarış yoksa uydurma "Order'ın sana ihtiyacı var" YOK.
+        guard orders.count >= 2,
+              let mine = orders.first(where: { $0.order == me.order }) else { return nil }
+        let sorted = orders.sorted { $0.perCapita > $1.perCapita }
+        guard let leader = sorted.first else { return nil }
+        let strikingFraction = 0.15
+        let closeRace: Bool = {
+            if leader.order == me.order {
+                let rival = sorted[1]
+                let lead = mine.perCapita - rival.perCapita
+                guard lead >= 0 else { return false }
+                return Double(lead) / Double(max(1, mine.perCapita)) <= strikingFraction
+            } else {
+                let gap = leader.perCapita - mine.perCapita
+                guard gap > 0 else { return false }
+                return Double(gap) / Double(max(1, leader.perCapita)) <= strikingFraction
+            }
+        }()
+        guard closeRace else { return nil }
+
+        let people: String = {
+            switch IdentitySet(rawValue: me.order.lowercased()) {
+            case .bushido: return "the Still Hand"
+            case .tempest: return "the Stormborn"
+            case .tetsu: return "the Unbroken"
+            case .none: return "your Order"
+            }
+        }()
+
+        return ConvergenceReminderOverride(
+            title: "The Convergence closes soon",
+            body: "\(people)'s week is nearly settled — every chain still counts."
+        )
+    }
 }

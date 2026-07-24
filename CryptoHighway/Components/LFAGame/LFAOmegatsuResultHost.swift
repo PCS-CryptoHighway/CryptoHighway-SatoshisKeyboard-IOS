@@ -294,7 +294,12 @@ struct LFAOmegatsuResultHost: View {
                 let remindersEnabled =
                     (UserDefaults.standard.object(forKey: "lfaStreakRemindersEnabled") as? Bool) ?? true
                 if remindersEnabled {
-                    LFAStreakReminderScheduler.schedule()
+                    // Order-variant copy YALNIZ canlı standings gerçek yakın
+                    // settlement + gerçekten yakın yarış bildirdiğinde; aksi
+                    // halde nil → kanonik streak reminder aynen kalır.
+                    let convergenceOverride = OrdersViewModel.shared
+                        .convergenceReminderOverride(fireInSeconds: 22 * 60 * 60)
+                    LFAStreakReminderScheduler.schedule(orderOverride: convergenceOverride)
                 }
                 UserDefaults.standard.set(Date().timeIntervalSince1970, forKey: "lfaLastChainTs")
                 UserDefaults.standard.set(streak, forKey: "lfaLastChainStreak")
