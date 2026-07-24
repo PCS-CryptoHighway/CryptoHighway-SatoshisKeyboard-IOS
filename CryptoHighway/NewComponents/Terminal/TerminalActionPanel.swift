@@ -19,7 +19,18 @@ struct TerminalActionPanel: View {
     var onTradeSuccess: () -> Void
 
     var body: some View {
-        VStack(spacing: 0) {
+        // COMMIT AĞIRLIĞI (MLBB Dalga 3, teamfight-öncesi taahhüt tartısı) — girilen
+        // miktar MAX'a yaklaştıkça Buy/Sell butonu görünür AĞIRLAŞIR: hafif şişme +
+        // yüklü glow oranla artar. Girmeden önce "bu önemli" hissi — DÜRÜST (gecikme/
+        // friction/dark-pattern YOK), ağırlık gerçek pozisyon büyüklüğüyle ORANTILI.
+        let maxV = vm.calculateMaxNumpadValue(
+            snapshot: marketplaceVM.pairSnapshot,
+            wallet: userVM.wallet
+        )
+        let entered = Double(vm.numpadValue.filter { $0.isNumber || $0 == "." }) ?? 0
+        let commitRatio = maxV > 0 ? min(1.0, entered / Double(maxV)) : 0
+        let commitColor: Color = vm.isBuyMode ? .brandGreen : .brandRed
+        return VStack(spacing: 0) {
             NewActionButton(
                 name: vm.isBuyMode ? "Buy" : "Sell",
                 // Maximinimalist semantic trading renkleri (Color.swift token):
@@ -49,15 +60,16 @@ struct TerminalActionPanel: View {
                     }
                 }
             )
+            // Ağırlık oranla biner (statik, gecikmesiz); MAX'a yakın alım görünür ağır.
+            .scaleEffect(1 + 0.02 * commitRatio)
+            .shadow(color: commitColor.opacity(0.5 * commitRatio), radius: normalize(4 + 12 * commitRatio))
+            .animation(.easeOut(duration: 0.25), value: commitRatio)
             .padding(.horizontal, normalizeWidth(16))
             .padding(.bottom, normalizeHeight(10))
 
             TerminalNumpad(
                 input: $vm.numpadValue,
-                maxValue: vm.calculateMaxNumpadValue(
-                    snapshot: marketplaceVM.pairSnapshot,
-                    wallet: userVM.wallet
-                )
+                maxValue: maxV
             )
             .padding(.horizontal, normalizeWidth(16))
         }
