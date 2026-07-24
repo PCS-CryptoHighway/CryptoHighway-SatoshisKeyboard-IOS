@@ -412,9 +412,25 @@ struct MainTabView: View {
             // yeni full-screen host YOK (mevcut kutlama elevated). ctaRoute nil olan
             // tüm achievement'lar hiç post etmez → sıfır regresyon.
             guard let route = note.object as? AchievementCTA else { return }
-            switch route {
-            case .orderHub: router.pushOrderHub()
+            // Denetim fix — Side-Navigator açıksa route menünün ARKASINA gömülürdü;
+            // önce menüyü kapat (SideMenuView.handleAction zamanlaması), sonra yürü.
+            if showSidebar {
+                withAnimation(.easeInOut(duration: 0.3)) { showSidebar = false }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+                    switch route {
+                    case .orderHub: router.pushOrderHub()
+                    }
+                }
+            } else {
+                switch route {
+                case .orderHub: router.pushOrderHub()
+                }
             }
+        }
+        // Denetim fix — drawer açıkken auto-present kartlar (DojoReturn/Handoff/
+        // FounderPeak/Daily) üstüne binmesin: sideMenuActive aynası.
+        .onChange(of: showSidebar) { _, open in
+            CelebrationExclusion.sideMenuActive = open
         }
         .overlay(alignment: .center) {
             // Kanonik feedback host — PnL realize ($+5) + oyundaki her genel

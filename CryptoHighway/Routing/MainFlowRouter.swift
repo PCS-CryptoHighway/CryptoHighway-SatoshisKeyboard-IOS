@@ -397,6 +397,9 @@ final class MainFlowRouter: ObservableObject {
     }
 
     func pushOrderHub() {
+        // Denetim fix — dedup guard (standart desen): Convergence-victory
+        // "ENTER THE HALL" CTA'sı Hub zaten üstteyken çift push yapmasın.
+        if activePath.last == .orderHub { return }
         triggerNavLoading()
         activePath.append(.orderHub)
     }

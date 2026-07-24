@@ -1168,12 +1168,11 @@ private struct OrderStandingStrand: View {
                             .truncationMode(.tail)
                     }
 
-                    // Ascension → saf TANINMA (güç/rank-yükseliş DEĞİL — satın-alma
-                    // Order puanı üretmez). Order seni GÖRÜR, adını BİLİR.
-                    Text("Ascend, and \(peopleLower(me.order)) will know your name.")
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(accent.opacity(0.7))
-                        .fixedSize(horizontal: false, vertical: true)
+                    // Denetim fix — "will know your name" satın-almaya SOSYAL TANIMA
+                    // vaadiydi (server böyle bir kalıcı tanıma üretmez → dürüst değil).
+                    // Vaat KALDIRILDI: aidiyet değeri zaten üstteki GERÇEK members +
+                    // Vanguard satırlarında; coronation Order-witness'ı kendi anında
+                    // yalnız gerçekleşeni söyler.
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(.top, normalizeHeight(4))

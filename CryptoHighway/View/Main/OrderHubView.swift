@@ -451,7 +451,9 @@ struct OrderHubView: View {
                     if let above, aheadGap > 0 {
                         vanguardRivalRow(
                             icon: "arrow.up.forward",
-                            text: "\(above.name) is \(formatToShortNumber("\(aheadGap)")) ahead \u{2014} one more chain takes their seat.",
+                            // Denetim fix — "one more chain takes their seat" koşulsuz
+                            // VAADDİ (gap>chain-değeriyse yanlış); server-truth-only copy.
+                            text: "\(above.name) is \(formatToShortNumber("\(aheadGap)")) ahead \u{2014} close the gap.",
                             accent: accent
                         )
                     }

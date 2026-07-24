@@ -120,6 +120,18 @@ struct AchievementCelebrationHost: View {
                 }
             }
         }
+        // Denetim fix (HIGH, build 205) — Daily Return sahnesi OPAK; açıkken
+        // sunulan kutlama (özellikle haftalık Convergence zaferi + ENTER THE HALL)
+        // sahnenin ALTINDA görünmez yanıp o hafta için kayboluyordu (hayalet
+        // ses/shake dahil). Sahne kapanınca ertelenen payload replay edilir.
+        .onReceive(NotificationCenter.default.publisher(for: .dailyReturnSceneDismissed)) { _ in
+            if let queued = pendingPayload {
+                pendingPayload = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.30) {
+                    present(queued)
+                }
+            }
+        }
     }
 
     private func present(_ payload: AchievementUnlockPayload) {
@@ -127,9 +139,11 @@ struct AchievementCelebrationHost: View {
         // çakışması olur (red flash + badge glow). Pending'e at, modal
         // kapandığında onChange present'i tetikler.
         guard lfaStore.omegatsuResult == nil,
-              !CelebrationExclusion.purchaseAscensionActive else {
-            // Omegatsu VEYA Purchase Ascension töreni açıkken ERTELE — iki
-            // full-screen sahne üst üste binmesin (grant milestone çakışması).
+              !CelebrationExclusion.purchaseAscensionActive,
+              !DailyReturnViewModel.shared.isScenePresented else {
+            // Omegatsu / Purchase Ascension / AÇIK Daily Return sahnesi —
+            // ERTELE: opak sahne altında görünmez kutlama YAKILMAZ; ilgili
+            // replay ekseni (onChange / ascensionEnded / sceneDismissed) oynatır.
             pendingPayload = payload
             return
         }
@@ -383,10 +397,13 @@ private struct AchievementCelebrationOverlay: View {
                     // kapatır (exclusion gate temizlenir) — navigasyon dismiss'ten SONRA,
                     // çift kutlama yok. ctaRoute nil → yalnız dismiss (tüm diğer
                     // achievement'lar birebir eski davranış, sıfır regresyon).
+                    // Denetim fix — sıra yorumla hizalandı: ÖNCE dismiss (exclusion
+                    // gate temizlenir), SONRA navigasyon post'u → route, kutlama
+                    // kapanmışken gerçekleşir (senkron post/route yarışı yok).
+                    onDismiss()
                     if let route = payload.ctaRoute {
                         NotificationCenter.default.post(name: .achievementCTA, object: route)
                     }
-                    onDismiss()
                 }) {
                     Text(payload.ctaRoute != nil ? (payload.ctaLabel ?? "CONTINUE") : "CONTINUE")
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))

@@ -68,11 +68,25 @@ enum CelebrationExclusion {
     /// bekler; achievement açıkken teslim töreni ertelenir.
     static var achievementActive = false
 
-    /// Auto-present için ortam sakin mi? (on kapının da negatifi)
+    /// Denetim fix (build 205) — dojo hand-off pill'i (DojoHandoffHost) görünür.
+    /// Exclusion önceden TEK yönlüydü (pill başkalarını bekliyordu ama kendini
+    /// İLAN ETMİYORDU) → pill açıkken başka auto-present üstüne binebilirdi.
+    static var dojoHandoffActive = false
+
+    /// Denetim fix (build 205) — Side-Navigator (drawer) açık. Auto-present
+    /// kartlar (DojoReturn/Handoff/FounderPeak/Daily) menünün üstüne binmesin /
+    /// menü arkasına route etmesin; MainTabView showSidebar onChange yazar.
+    static var sideMenuActive = false
+
+    /// Auto-present için ortam sakin mi? (kapıların negatifi)
+    /// Denetim fix (HIGH, build 205): achievementActive de dahil — Daily Return
+    /// sahnesi (ve diğer auto-present'ler) ÇALIŞAN full-screen kutlamanın üstüne
+    /// açılıp onu görünmez gömemez (Convergence zaferi sahne altında yanıyordu).
     static var quietForAutoPresent: Bool {
         !omegatsuActive && !coachmarkActive && !welcomeCarouselBlocking
             && !founderPeakActive && !setCeremonyActive && !identityRevealActive
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
             && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
+            && !dojoHandoffActive && !sideMenuActive && !achievementActive
     }
 }

@@ -58,6 +58,22 @@ struct DojoReturnCardHost: View {
             retryBudget = 12
             schedulePresentAttempt(after: 0.6)
         }
+        // Denetim fix — kart açıkken achievement kutlaması gelirse (full-screen,
+        // yüksek öncelik) kart SESSİZCE kapanır; üst üste iki sunum olmaz.
+        // Yeni notification yok (.achievementUnlocked mevcut eksen).
+        .onReceive(
+            NotificationCenter.default.publisher(for: .achievementUnlocked)
+        ) { _ in
+            if isPresented { dismiss(reason: "achievement") }
+        }
+        // Denetim fix — host sökülürse (nadir: force-logout vb.) statik bayrak
+        // sızmasın; auto-present kapıları kilitli kalmasın.
+        .onDisappear {
+            if isPresented {
+                CelebrationExclusion.dojoReturnActive = false
+                isPresented = false
+            }
+        }
     }
 
     // MARK: - Kart
@@ -168,15 +184,22 @@ struct DojoReturnCardHost: View {
     private func tryPresent() {
         guard !isPresented else { return }
 
+        // Denetim fix (HIGH, build 205) — zaten dōjō'daysa davet GEREKSİZ ve
+        // retry ile "LFA'dan çıkınca takip eden kart" olurdu (davet→takip,
+        // dark-pattern kokusu). Retry DEĞİL, adayı DÜŞÜR.
+        if router.selectedBottomTab == .streak { return }
+
         let disclaimerPending =
             !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
+        // Denetim fix (HIGH) — coronation + achievement quietForAutoPresent'te
+        // DEĞİL (replay-eksenli ayrı flag'ler); DojoHandoffHost ile aynı hizada
+        // açıkça bekle → taç töreni/achievement üstüne bottom-card binmez.
         let busy = !CelebrationExclusion.quietForAutoPresent
+            || CelebrationExclusion.purchaseAscensionActive
+            || CelebrationExclusion.achievementActive
         let dailySceneOpen = DailyReturnViewModel.shared.isScenePresented
-        // Zaten dōjō'daysa (LFA = .streak tab) davete gerek yok — likidasyon WS ile
-        // LFA'dayken de gelebilir; o an oyuncu zaten evde.
-        let alreadyInDojo = router.selectedBottomTab == .streak
 
-        if disclaimerPending || busy || dailySceneOpen || alreadyInDojo {
+        if disclaimerPending || busy || dailySceneOpen {
             retryScheduleIfBudget()
             return
         }

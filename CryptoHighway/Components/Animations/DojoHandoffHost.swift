@@ -60,6 +60,13 @@ struct DojoHandoffHost: View {
             retryBudget = 12
             schedulePresent(after: 0.35)
         }
+        // Denetim fix (simetri) — host sökülürse statik bayrak sızmasın.
+        .onDisappear {
+            if visible {
+                CelebrationExclusion.dojoHandoffActive = false
+                visible = false
+            }
+        }
     }
 
     // MARK: - Present / dismiss (imperatif gate — observation YOK)
@@ -72,16 +79,21 @@ struct DojoHandoffHost: View {
         guard !visible else { return }
         // Zaten dojo kökündeyse hand-off gereksiz — "return" derken oradaysan hayır.
         if router.selectedBottomTab == .streak && router.streakPath.isEmpty { return }
-        // Ortam sakin mi? Başka kutlama / coronation / reveal / achievement üstüne asla.
+        // Ortam sakin mi? Başka kutlama / coronation / reveal / achievement /
+        // AÇIK Daily Return sahnesi (denetim fix — kardeş gate) üstüne asla.
         let busy = !CelebrationExclusion.quietForAutoPresent
             || CelebrationExclusion.purchaseAscensionActive
             || CelebrationExclusion.achievementActive
+            || DailyReturnViewModel.shared.isScenePresented
         if busy {
             guard retryBudget > 0 else { return }
             retryBudget -= 1
             schedulePresent(after: 2.0)
             return
         }
+        // Denetim fix — exclusion artık ÇİFT yönlü: pill kendini de İLAN eder
+        // (dojoHandoffActive → quietForAutoPresent) → başka auto-present üstüne binmez.
+        CelebrationExclusion.dojoHandoffActive = true
         withAnimation(.spring(response: 0.42, dampingFraction: 0.85)) { visible = true }
         SFXManager.shared.haptic(.light)
         // Kolay-yok-say: otomatik kapanır (dark-pattern yok).
@@ -93,6 +105,7 @@ struct DojoHandoffHost: View {
     private func dismiss() {
         dismissWork?.cancel()
         dismissWork = nil
+        CelebrationExclusion.dojoHandoffActive = false
         withAnimation(.easeIn(duration: 0.28)) { visible = false }
     }
 
@@ -121,7 +134,10 @@ struct DojoHandoffHost: View {
                     .font(.system(size: normalize(20), weight: .bold))
                     .foregroundStyle(a)
                 VStack(alignment: .leading, spacing: normalizeHeight(2)) {
-                    Text("YOUR EDGE IS LIVE")
+                    // Denetim fix — "YOUR EDGE IS LIVE" tier'a göre yanlış iddia
+                    // olabilirdi (buff aktivasyonu tier'a bağlı); "PROVISIONS LANDED"
+                    // her buff-grant'te %100 server-truth (teslim backend-onaylı).
+                    Text("PROVISIONS LANDED")
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(a)
                         .tracking(2)

@@ -17,6 +17,12 @@ import Combine
 import Foundation
 import SwiftUI
 
+extension Notification.Name {
+    /// Daily Return sahnesi kapandı — opak sahne yüzünden ertelenen kutlamalar
+    /// (AchievementCelebrationHost pendingPayload) bu eksende replay edilir.
+    static let dailyReturnSceneDismissed = Notification.Name("dailyReturnSceneDismissed")
+}
+
 @MainActor
 final class DailyReturnViewModel: ObservableObject {
     static let shared = DailyReturnViewModel()
@@ -164,6 +170,9 @@ final class DailyReturnViewModel: ObservableObject {
         SFXManager.shared.haptic(.light)
         // Cüzdan/envanter server-gerçeğine tazelensin (claim olduysa toast burada patlar).
         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+        // Denetim fix (HIGH) — sahne kapandı: opak sahne yüzünden ertelenen
+        // achievement kutlaması (ör. haftalık Convergence zaferi) replay edilsin.
+        NotificationCenter.default.post(name: .dailyReturnSceneDismissed, object: nil)
         // MONEY IN — bekleyen taç (streak sadakat VEYA döngü apex) sahne KAPANDIKÇA
         // patlar (in-scene burst'le çakışmaz). streakGuard varsa en-yüksek-taçlanan
         // yazılır (tek-atış). accentHex worn / amber (brandGold earned-only). Statü.

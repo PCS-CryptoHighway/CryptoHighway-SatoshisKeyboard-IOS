@@ -88,7 +88,10 @@ struct DailyReturnSceneHost: View {
         //    bekle (CelebrationExclusion aynası — modal GLOBAL overlay'dir,
         //    tab değişse de görünür kalır; tab gate'i tek başına yetmez).
         // 3) İlk-kurulum disclaimer'ı henüz kabul edilmediyse bekle.
-        let onLfaTab = router.selectedBottomTab == .lfa
+        // Denetim fix — görünür LFA gameplay tab'ı `.streak` (showLfaTab=false →
+        // `.lfa` tag'i kullanılmıyor); eski `.lfa` guard'ı fiilen ölüydü ve
+        // first-session LFA landing ile sahne oyunun ÜSTÜNE açılabilirdi.
+        let onLfaTab = router.selectedBottomTab == .streak || router.selectedBottomTab == .lfa
         let celebrationBusy = !CelebrationExclusion.quietForAutoPresent
         let disclaimerPending =
             !UserDefaults.standard.bool(forKey: "hasSeenFirstLaunchDisclaimer")
