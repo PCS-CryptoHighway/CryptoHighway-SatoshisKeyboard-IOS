@@ -408,7 +408,20 @@ struct LFAPlayView: View {
                         .contains { $0.hasPrefix("BUSHIDO_") || $0.hasPrefix("TEMPEST_") || $0.hasPrefix("TETSU_") }
                     guard ownsIdentityLine else { return }
                     Self.dojoRitualShownThisSession = true
-                    dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
+                    // Köprü (MLBB Dalga 3) — ara sıra (~%22) LFA→CryptoMarket TRANSFER
+                    // satırı: dojo güvenli, dışarısı bedelli ("it will hurt more"). Bu,
+                    // Dalga 2 likidasyon ders satırının ("the dōjō was for this") giriş-
+                    // tarafı eşidir → duygusal kas-hafızası döngüsü. MantraVault
+                    // küratörlü KALIR (pool'a eklenmez); yalnız override.
+                    if Double.random(in: 0...1) < 0.22 {
+                        dojoMantraText = [
+                            "Here it is safe. Out there it costs.",
+                            "The dōjō forgives. The market does not.",
+                            "Train the hand now — it will hurt more out there.",
+                        ].randomElement() ?? MantraVault.baseMantra
+                    } else {
+                        dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
+                    }
                     // P8 — ritüel SESİ de kuşanılan doktrinin davulunda (TETSU
                     // sahibi örs, tempest fırtına); eskiden hep bushido taiko idi.
                     let ritualSting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.bushidoTaiko

@@ -451,6 +451,14 @@ struct CryptoView: View {
             attackType = payload.isShort ? .bear : .bull
             attackLeverage = payload.leverage
             attackTriggerID = UUID()
+            // ORDER FILL = DARBE (MLBB Dalga 3, heavy-attack impact) — leverage'a
+            // ölçekli tek-atış dünya-sarsıntısı: ağır pozisyon = ağır darbe. Fill'i
+            // contained overlay'den tüm-ekran beden-olayına yükseltir. TraumaShake
+            // reuse (screenShakeOn+reduceMotion gate'li); win/likidasyondan hafif kalır.
+            NotificationCenter.default.post(
+                name: .screenShake,
+                object: CGFloat(min(0.5, 0.16 + Double(payload.leverage) / 1000.0))
+            )
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
         .pageTitle("Crypto Market")
