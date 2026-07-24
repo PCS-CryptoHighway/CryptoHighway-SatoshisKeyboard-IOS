@@ -195,17 +195,19 @@ struct RealizeSpec: Identifiable {
         let header: String? = isLiq ? "LIQUIDATED"
             : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil)
         let duration: TimeInterval = isLiq ? 1.8 : (isProfit ? 1.4 : 1.2)
-        // MULTI-KILL TRANSFER — kârı ŞİMDİ say, SONRA bandı oku (band bu kazancı
-        // yansıtsın); registerHeat=false çünkü register burada yapıldı.
-        let heatBand: String? = {
-            guard isProfit else { return nil }
-            _ = SessionHeatTracker.shared.registerWin()
-            return SessionHeatTracker.shared.bandLabel
-        }()
-        // THE HURT — yalnız likidasyon (disiplinsiz blowup) dünyayı sarsar; risk-
-        // ölçekli (büyük % wipe = daha pervasız kaldıraç = daha ağır). Disiplinli/
-        // manuel kayıp (TPSL/USER) sarsmaz. Eğitici-dürüst ağırlık, dark-pattern DEĞİL.
-        let hurtShake: CGFloat = isLiq ? CGFloat(min(0.72, 0.45 + abs(p.pnlPercent) / 300.0)) : 0
+        // MULTI-KILL TRANSFER — bandı MUTASYON-SUZ önizle (projectedBandLabel = level+1);
+        // gerçek sayım render'da (registerHeat=isProfit → startAnimation'da registerWin).
+        // Böylece omegatsu penceresinde superseded/gösterilmeyen kâr pop'u heat'i
+        // şişirmez (denetim: heat over-count fix; fabrika saf kalır).
+        let heatBand: String? = isProfit ? SessionHeatTracker.shared.projectedBandLabel : nil
+        // THE HURT — risk-ölçekli. pnlPercent likidasyonda DAİMA ~%100 wipe (backend
+        // 0.995·margin eşiği → sabit, gradyan veremez); onun yerine pozisyon BÜYÜKLÜĞÜ
+        // (pnlUsd = mutlak risk edilen) ekseninde ölçekle: büyük pozisyon likidasyonu
+        // daha ağır iner. Yalnız likidasyon; disiplinli/manuel kayıp sarsmaz. Dürüst-
+        // eğitici ağırlık (dark-pattern DEĞİL); ölçek (/4000) cihazda tunable.
+        let hurtShake: CGFloat = isLiq
+            ? CGFloat(min(0.72, 0.45 + min(0.27, abs(p.pnlUsd) / 4000.0)))
+            : 0
         let lessonLine: String? = isLiq ? "Leverage cuts both ways — the dōjō was for this." : nil
         return RealizeSpec(
             heroText: hero,
@@ -216,7 +218,7 @@ struct RealizeSpec: Identifiable {
             accent: accent,
             dramatic: isLiq,
             sound: isProfit ? .pnlGain : .pnlLoss,
-            registerHeat: false,
+            registerHeat: isProfit,   // render'da say (startAnimation) — superseded spec heat'i şişirmez.
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
             duration: duration,

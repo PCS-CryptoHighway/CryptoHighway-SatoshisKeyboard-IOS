@@ -562,8 +562,11 @@ struct LFAPlayView: View {
             let v = Int(newValue) ?? 0
             let delta = v - lastComboValue
             lastComboValue = v
-            handleComboTierChange(newTier: ComboTier.forCombo(v))
-            if delta > 0 { spawnDamageBurst(amount: delta) }
+            let didBanner = handleComboTierChange(newTier: ComboTier.forCombo(v))
+            // Tier bannerı postlandıysa o frame'in tap-pop'unu ATLA — ikisi aynı
+            // tek-slot RealizePopHost'a aynı runloop'ta yazılınca coalesce olup
+            // banner hiç render olmuyordu (denetim: medium). Banner o anın kutlaması.
+            if delta > 0 && !didBanner { spawnDamageBurst(amount: delta) }
             // Sensei Memory — oturum zirvesi birikimi (salt in-memory).
             if v > runningPeak { runningPeak = v }
             // Ritüel — bir önceki oturumun rekorunu İLK KEZ geçince tek-atış
@@ -1432,10 +1435,16 @@ struct LFAPlayView: View {
     /// geçince (örn. 999 → 1000), comboTierPulse 1.0 → 1.18 → 1.0 spring
     /// animasyonuyla pop yapar. iOS 120Hz GPU compositor pass; main thread 0.
     /// Body içinde onChange handler bu fonksiyonu çağırır.
-    fileprivate func handleComboTierChange(newTier: ComboTier) {
-        guard newTier != lastComboTier else { return }
+    /// Dönüş: MASSIVE+ tier bannerı (.realizePop) postlandıysa true → çağıran o
+    /// frame'in tap-pop'unu (spawnDamageBurst) ATLAR. Yoksa banner + tap-pop AYNI
+    /// tek-slot RealizePopHost'a aynı runloop'ta yazılıp SwiftUI tarafından coalesce
+    /// edilir ve banner HİÇ render olmazdı (announcer'ın bel kemiği görseli).
+    @discardableResult
+    fileprivate func handleComboTierChange(newTier: ComboTier) -> Bool {
+        guard newTier != lastComboTier else { return false }
         let oldTier = lastComboTier
         lastComboTier = newTier
+        var didPostBanner = false
         // Rapid spring pop — milestone celebration
         withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
             comboTierPulse = 1.18
@@ -1503,8 +1512,10 @@ struct LFAPlayView: View {
                         sound: .silent
                     )
                 )
+                didPostBanner = true
             }
         }
+        return didPostBanner
     }
 
     // MARK: - D3 Floating Combat Text Spawn

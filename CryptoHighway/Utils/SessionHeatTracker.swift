@@ -55,6 +55,18 @@ final class SessionHeatTracker {
         return nil
     }
 
+    /// registerWin() ETKİSİ OLMADAN, bir sonraki kazançtaki bandı ÖNİZLER (level+1;
+    /// coolWindow her iki durumda doğru). Saf fabrikaların (fromPnL) sayacı ARTIRMADAN
+    /// "yaklaşan" bandı okuması için → gösterilmeyen/superseded spec'ler heat'i şişirmez
+    /// (gerçek sayım render'da registerWin ile bir kez). Denetim: heat over-count fix.
+    var projectedBandLabel: String? {
+        let n = level + 1
+        if n >= 8 { return "×\(n)  UNSTOPPABLE" }
+        if n >= 5 { return "×\(n)  UNCHAINED" }
+        if n >= 3 { return "×\(n)  ASCENDING" }
+        return nil
+    }
+
     /// Kutlama şiddeti boost'u (0 → ~0.4) — tier-flash/glow'u yükseltir.
     var intensityBoost: CGFloat {
         min(0.4, CGFloat(max(0, level - 2)) * 0.06)
