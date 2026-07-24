@@ -44,7 +44,32 @@ final class OffersRailViewModel: ObservableObject {
     private var sentViewCodes = Set<String>()
     private var cancellables = Set<AnyCancellable>()
 
+    /// Server saati − cihaz saati (fetch anında) — rail endsAt sayaçları
+    /// server-authoritative; cihaz saatini kaydırarak pencere uzatılamaz
+    /// (FounderOfferViewModel.serverOffset ile aynı disiplin).
+    private var serverOffset: TimeInterval = 0
+
+    private static let iso: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return f
+    }()
+
     private init() {}
+
+    /// Bir teklifin kalan penceresi (sn) — server endsAt'ına göre. Server
+    /// endsAt GÖNDERMEDİYSE (evergreen teklif) nil döner → sayaç HİÇ çizilmez
+    /// (sıfır sahte kıtlık). Pencere kapandıysa <= 0.
+    func remainingSeconds(endsAt: String?, now: Date = Date()) -> TimeInterval? {
+        guard let endsAt, let end = Self.iso.date(from: endsAt) else { return nil }
+        return end.timeIntervalSince(now.addingTimeInterval(serverOffset))
+    }
+
+    /// Pencere dolunca teklifi raydan gizler (available:false disiplini) —
+    /// bir sonraki /rail fetch'i zaten göndermez; istemci saniyesinde uyar.
+    func expire(code: String) {
+        offers.removeAll { $0.code == code }
+    }
 
     func fetchIfStale() {
         if let lastFetch, Date().timeIntervalSince(lastFetch) < 60 { return }
@@ -64,7 +89,14 @@ final class OffersRailViewModel: ObservableObject {
             .sink { _ in
                 // Sessiz düş — ray kritik yol değil; statik fallback yaşar.
             } receiveValue: { [weak self] response in
-                self?.offers = response.data.offers.sorted { $0.priority < $1.priority }
+                guard let self else { return }
+                // Dürüst sayaç için server saatini yakala — rail endsAt'ları
+                // OffersRailViewModel.serverOffset üzerinden değerlendirilir
+                // (cihaz saati kaydırmak işe yaramaz; Founder deseniyle aynı).
+                if let serverNow = Self.iso.date(from: response.data.serverNow) {
+                    self.serverOffset = serverNow.timeIntervalSinceNow
+                }
+                self.offers = response.data.offers.sorted { $0.priority < $1.priority }
             }
             .store(in: &cancellables)
     }

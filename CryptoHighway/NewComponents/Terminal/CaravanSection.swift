@@ -283,7 +283,10 @@ struct CaravanSection: View {
             line: offer.line ?? "",
             price: price ?? "VIEW",
             analyticsKey: offer.code,
-            anchorLine: anchorLine
+            anchorLine: anchorLine,
+            // endsAt yalnız server GERÇEK kişisel pencere yazdıysa dolu gelir →
+            // kart altında canlı "HH:MM:SS LEFT"; evergreen'de nil → sayaç yok.
+            endsAt: offer.endsAt
         ) {
             offersVM.trackTap(offer.code)
             // MONEY IN — kişiselleştirilmiş taç: bu teklifin crafted adı + satırı,
@@ -337,6 +340,9 @@ struct CaravanSection: View {
         price: String,
         analyticsKey: String,
         anchorLine: String? = nil,
+        // Server GERÇEK kişisel pencere gönderdiyse dolu (evergreen'de nil) —
+        // dolu ise fiyat chip'inin altına canlı kalan-süre leaf'i çizilir.
+        endsAt: String? = nil,
         action: @escaping () -> Void
     ) -> some View {
         Button {
@@ -373,7 +379,22 @@ struct CaravanSection: View {
                     }
                 }
 
-                BrandChip(price, accent: accent, size: .regular)
+                // Fiyat chip + (yalnız server GERÇEK kişisel pencere gönderdiyse)
+                // altında ince amber "HH:MM:SS LEFT" leaf'i. Evergreen teklifte
+                // endsAt yok → sayaç HİÇ çizilmez (sıfır sahte kıtlık). 1Hz yalnız
+                // bu tek satırda yaşar; kart gövdesi statik (P7 dersi korunur).
+                VStack(alignment: .trailing, spacing: normalizeHeight(3)) {
+                    BrandChip(price, accent: accent, size: .regular)
+                    if let endsAt {
+                        RailOfferCountdownLabel(offersVM: offersVM, endsAt: endsAt) {
+                            // Pencere dolunca teklifi raydan gizle (available:false
+                            // disiplini). Server cards'ta analyticsKey == offer.code.
+                            withAnimation(.easeOut(duration: 0.25)) {
+                                offersVM.expire(code: analyticsKey)
+                            }
+                        }
+                    }
+                }
             }
             .padding(.horizontal, normalizeWidth(12))
             .padding(.vertical, normalizeHeight(10))

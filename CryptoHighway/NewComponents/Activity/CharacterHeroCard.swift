@@ -140,13 +140,26 @@ struct CharacterHeroCard: View {
     /// "dünya SENİN HİKÂYENİ hatırlar". Her segment yalnız gerçek backend değeri
     /// >0 ise (signalProgress); veri yoksa segment yok. Çok-sinyal birikim = tek
     /// stat değil bir sicil. Backend alanları StreakHubView ile aynı kaynak.
-    private var chronicle: [String] {
+    private var chronicle: [Deed] {
         guard worn != nil, let sp = signalVM.signalProgress else { return [] }
-        var deeds: [String] = []
-        if sp.longestStreak > 0 { deeds.append("\(sp.longestStreak)-DAY WATCH") }
-        if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
-        if let a = sp.bestPeakAps, a > 0 { deeds.append("PEAK \(Int(a.rounded())) APS") }
-        if sp.totalExecutions > 0 { deeds.append("\(formatToShortNumber(sp.totalExecutions)) PLAYS") }
+        var deeds: [Deed] = []
+        if sp.longestStreak > 0 {
+            deeds.append(Deed(key: "watch", icon: "flame.fill",
+                              value: "\(sp.longestStreak)", label: "DAY WATCH", raw: sp.longestStreak))
+        }
+        if let c = sp.longestChainCount, c > 0 {
+            deeds.append(Deed(key: "chains", icon: "link",
+                              value: "\(c)", label: "CHAINS", raw: c))
+        }
+        if let a = sp.bestPeakAps, a > 0 {
+            let ap = Int(a.rounded())
+            deeds.append(Deed(key: "aps", icon: "bolt.fill",
+                              value: "\(ap)", label: "PEAK APS", raw: ap))
+        }
+        if sp.totalExecutions > 0 {
+            deeds.append(Deed(key: "plays", icon: "circle.hexagongrid.fill",
+                              value: formatToShortNumber(sp.totalExecutions), label: "PLAYS", raw: sp.totalExecutions))
+        }
         return deeds
     }
 
@@ -203,21 +216,8 @@ struct CharacterHeroCard: View {
             // yüksek-su-işareti; "dünya SENİN HİKÂYENİ hatırlar". >=2 gerçek deed
             // varsa dokunur (tek stat 'rekor' hissi vermez).
             if chronicle.count >= 2 {
-                VStack(spacing: normalizeHeight(4)) {
-                    Text("THE CHRONICLE")
-                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                        .foregroundStyle((isEarned ? Color.brandGold : accent).opacity(0.7))
-                        .tracking(3)
-                    Text(chronicle.joined(separator: "   ·   "))
-                        .font(.system(size: normalize(9.5), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.72))
-                        .tracking(0.5)
-                        .multilineTextAlignment(.center)
-                        .lineSpacing(normalizeHeight(3))
-                        .padding(.horizontal, normalizeWidth(16))
-                        .fixedSize(horizontal: false, vertical: true)
-                }
-                .opacity(titleIn ? 1 : 0)
+                DeedsMonument(deeds: chronicle, accent: accent, isEarned: isEarned)
+                    .opacity(titleIn ? 1 : 0)
             }
 
             // Loadout — kuşandığın item'lar (Ryu-skin) + set ilerlemesi.
@@ -431,5 +431,156 @@ struct CharacterHeroCard: View {
         withAnimation(.easeOut(duration: 0.9)) { bloom = 1 }
         withAnimation(.easeOut(duration: 0.4).delay(0.12)) { titleIn = true }
         withAnimation(.easeOut(duration: 0.4).delay(0.3)) { loadoutIn = true }
+    }
+}
+
+/// Tek kazıma nişanı — GERÇEK all-time yüksek-su-işaretinden türer
+/// (signalProgress). Satın-alınan hiçbir şey nişan eklemez. raw = snapshot
+/// diff için tam sayı (yeni rekor tespiti).
+private struct Deed {
+    let key: String    // kalıcı snapshot anahtarı (watch/chains/aps/plays)
+    let icon: String   // rune (SF Symbol)
+    let value: String  // taşa oyulan değer
+    let label: String  // nişan adı
+    let raw: Int       // snapshot diff için tam sayı yüksek-su değeri
+}
+
+/// THE CHRONICLE — statik metin string'i yerine büyüyen bir DEEDS ANITI. Her
+/// all-time yüksek-su-işareti (en uzun nöbet · en derin chain · zirve efor ·
+/// toplam oyun) taş kaide üstünde kazınmış bir nişan olur; deed sayısı arttıkça
+/// anıt fiziksel olarak BÜYÜR (daha çok kazıma bandı = daha uzun panel + daha
+/// geniş kaide). Yeni bir rekor kırıldığında (UserDefaults per-deed snapshot
+/// diff — ThroneReignLedger disiplini) ilgili nişan tek-atış 'çizilme' + accent
+/// parıltısıyla oturur (EffectsSettings.glowOn gate; repeatForever YOK →
+/// onDisappear snap). 5/5 kuşanılmışta (isEarned) anıt brandGold gild olur;
+/// aksi halde worn accent (satın-alınana ASLA gold). İlk ziyaret yalnız tabanı
+/// tohumlar (sahte 'yeni rekor' patlaması yok). Leaf-izole, tap-zone'a temassız.
+private struct DeedsMonument: View {
+    let deeds: [Deed]
+    let accent: Color
+    let isEarned: Bool
+
+    // Yeni yüksek-su-işaretinde tek-atış çizilme — hangi deed yükseldi + parıltı.
+    @State private var carveKey: String?
+    @State private var carveGlow: CGFloat = 0
+    @State private var appeared = false
+
+    private let kPrefix = "chronicle.hw."   // per-deed all-time snapshot tabanı
+    private var monumentColor: Color { isEarned ? .brandGold : accent }
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(6)) {
+            Text("THE CHRONICLE")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(monumentColor.opacity(0.7))
+                .tracking(3)
+
+            VStack(spacing: 0) {
+                // Kazıma bantları — taş panelde yükselen sütun (deed = kazınmış nişan).
+                VStack(spacing: 0) {
+                    ForEach(Array(deeds.enumerated()), id: \.element.key) { i, deed in
+                        if i > 0 {
+                            IdentityCircuitLine()
+                                .stroke(monumentColor.opacity(0.16),
+                                        style: StrokeStyle(lineWidth: 1, dash: isEarned ? [] : [2, 3]))
+                                .frame(height: 1)
+                                .padding(.horizontal, normalizeWidth(10))
+                        }
+                        band(deed)
+                    }
+                }
+                .padding(.vertical, normalizeHeight(9))
+                .padding(.horizontal, normalizeWidth(14))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                        .fill(
+                            LinearGradient(
+                                colors: [Color.deepNavy.opacity(0.5), monumentColor.opacity(isEarned ? 0.12 : 0.06)],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        )
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
+                                .strokeBorder(monumentColor.opacity(isEarned ? 0.5 : 0.28), lineWidth: 1)
+                        )
+                )
+                // Anıt altın yanar (yalnız 5/5 kazanımda — statik glow, repeatForever YOK).
+                .shadow(color: monumentColor.opacity(isEarned ? 0.28 : 0), radius: normalize(10))
+
+                // Taş kaide — anıtın oturduğu temel; deed sayısıyla GENİŞLER
+                // (nişan biriktikçe anıt fiziksel olarak büyür). ThronePlinth DNA.
+                ThronePlinth()
+                    .fill(
+                        LinearGradient(
+                            colors: [Color.deepNavy.opacity(0.9), monumentColor.opacity(isEarned ? 0.2 : 0.12)],
+                            startPoint: .bottom, endPoint: .top
+                        )
+                    )
+                    .overlay(ThronePlinth().stroke(monumentColor.opacity(isEarned ? 0.45 : 0.24), lineWidth: 1))
+                    .frame(width: normalize(72 + CGFloat(deeds.count) * 20), height: normalize(9))
+                    .offset(y: -normalize(1))
+            }
+            .padding(.horizontal, normalizeWidth(16))
+        }
+        .onAppear(perform: detectNewCarveOnce)
+        .onDisappear {
+            // Ekran dışında tek-atış parıltı takılı kalmasın (snap).
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { carveGlow = 0; carveKey = nil }
+        }
+    }
+
+    // Tek kazıma bandı — rune + taşa oyulmuş değer + nişan adı. Yeni rekorsa
+    // accent çizilme parıltısıyla oturur (tek-atış).
+    private func band(_ deed: Deed) -> some View {
+        let lit = deed.key == carveKey
+        return HStack(spacing: normalizeWidth(8)) {
+            Image(systemName: deed.icon)
+                .font(.system(size: normalize(9), weight: .black))
+                .foregroundStyle(monumentColor.opacity(lit ? 0.95 : 0.6))
+                .frame(width: normalize(14))
+            // Taşa oyulmuş değer — alt-ofset gölge + üst katman (VIP engravedText DNA).
+            ZStack {
+                Text(deed.value).foregroundStyle(Color.black.opacity(0.5)).offset(y: 1)
+                Text(deed.value).foregroundStyle(.colorTextDark.opacity(0.92))
+            }
+            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+            Text(deed.label)
+                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
+                .tracking(1)
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, normalizeHeight(3.5))
+        .padding(.horizontal, normalizeWidth(4))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(6))
+                .fill(monumentColor.opacity(0.22 * Double(carveGlow)))
+                .opacity(lit ? 1 : 0)
+                .allowsHitTesting(false)
+        )
+        .shadow(color: lit ? monumentColor.opacity(0.45 * Double(carveGlow)) : .clear, radius: normalize(5))
+    }
+
+    /// Snapshot diff — her deed için kayıtlı all-time tabana karşı büyüme varsa
+    /// yeni yüksek-su-işareti demektir → tek-atış çizilme (yalnız ilk yükseleni
+    /// yakarız: sakin, minimalist). Sonra tabanı all-time'a tazele. İlk ziyaret
+    /// yalnız tohumlar (sahte 'rekor' yok). EffectsSettings.glowOn kapalıysa
+    /// animasyon yok — değer yine dürüstçe görünür. Tek kez.
+    private func detectNewCarveOnce() {
+        guard !appeared else { return }
+        appeared = true
+        let d = UserDefaults.standard
+        var risen: String?
+        for deed in deeds {
+            let key = kPrefix + deed.key
+            let prev = d.object(forKey: key) as? Int
+            if let prev, deed.raw > prev, risen == nil { risen = deed.key }
+            d.set(deed.raw, forKey: key)   // tabanı all-time'a çek
+        }
+        guard let risen, EffectsSettings.glowOn else { return }
+        carveKey = risen
+        carveGlow = 1
+        withAnimation(.easeOut(duration: 1.1)) { carveGlow = 0 }
     }
 }

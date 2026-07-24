@@ -15,6 +15,11 @@ struct VIPStatusView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
     @ObservedObject private var vm = VIPViewModel.shared
+    // Court standing — kuşanılan doktrinin Order'ındaki GERÇEK yerin (server-
+    // authoritative rank/members/vanguard). Taht bireysel VIP-puanını gösterir;
+    // bu satır onun üstüne kolektif içindeki tanınmayı bindirir (Core 5). Order
+    // karanlık / me yok / worn≠me.order ise hiç render edilmez — taht korunur.
+    @ObservedObject private var ordersVM = OrdersViewModel.shared
     // Girişte crown presence — tek-atış frame scale-in (DI legendary-item reveal
     // damarı). repeatForever YOK. igniteFlash = perkler off→on olunca tahtın
     // ISINMASI (resubscribe anı) — tek-atış, ses YOK, coronation'la gate'li.
@@ -34,7 +39,10 @@ struct VIPStatusView: View {
             }
         }
         .pageTitle("VIP")
-        .onAppear { vm.fetchIfStale() }
+        .onAppear {
+            vm.fetchIfStale()
+            ordersVM.fetchIfStale()
+        }
     }
 
     private func tierColor(_ s: VipStatusData) -> Color {
@@ -176,6 +184,11 @@ struct VIPStatusView: View {
                             doctrineLine: d.doctrineLine,
                             accent: d.accent
                         )
+                        // Court standing — bireysel VIP-puanının üstüne kolektif
+                        // içindeki GERÇEK yeri bindirir (Core 5: aidiyet +
+                        // aspirasyon). Order karanlık / me yok / worn≠me.order /
+                        // rank yoksa hiç render edilmez (taht birebir korunur).
+                        throneCourtStanding(d)
                     }
                     .padding(.top, normalize(5))
                     .padding(.horizontal, normalizeWidth(24))
@@ -198,6 +211,33 @@ struct VIPStatusView: View {
                 .foregroundStyle(.colorTextDark)
         }
         .font(.dmSans(normalize(size), weight: .bold))
+    }
+
+    /// Court standing — taht bireysel VIP-puanını gösterir; bu satır onun üstüne
+    /// KOLEKTİF içindeki gerçek yerini bindirir (Core 5: aidiyet + aspirasyon).
+    /// Tüm veri OrdersViewModel server-gerçeğinden (me.rank / members /
+    /// vanguard.isMe). Order karanlık, me yok, kuşanılan doktrin me.order'a
+    /// eşleşmiyor ya da rank yoksa HİÇ render edilmez → mevcut taht birebir
+    /// korunur. Worn==me.order gate'i taht başlığı ile rank-Order'ının
+    /// çelişmesini de önler. Statik, leaf-izole; parent'ın
+    /// allowsHitTesting(false)'ı miras alınır (tap-zone'a temassız).
+    @ViewBuilder
+    private func throneCourtStanding(_ d: IdentitySet) -> some View {
+        if let s = ordersVM.standings, s.available,
+           let me = s.me, me.order.lowercased() == d.rawValue,
+           let rank = me.rank,
+           let members = s.orders?.first(where: { $0.order == me.order })?.members,
+           members > 0 {
+            let vanguard = s.vanguard ?? []
+            ThroneCourtStanding(
+                rank: rank,
+                members: members,
+                peopleTitle: d.title,
+                inVanguard: vanguard.contains(where: { $0.isMe }),
+                hasVanguard: !vanguard.isEmpty,
+                accent: d.accent
+            )
+        }
     }
 
     private func lifetimeCard(_ s: VipStatusData, accent: Color) -> some View {
@@ -426,9 +466,56 @@ private struct ThroneReignLedger: View {
     }
 }
 
+/// Court standing — VIP tahtının bireysel VIP-puanı çerçevesine KOLEKTİF içindeki
+/// gerçek yeri ekler (Core 5 aspirasyon/imrenme): kuşanılan doktrinin Order'ındaki
+/// server-authoritative rank + kaç kişinin ayakta olduğu + Vanguard tanınması.
+/// Vanguard'daysan kazanılmış statü rozeti; değilsen GERÇEK vanguard listesinden
+/// türeyen dürüst aspirasyon satırı (uydurma "N izliyor" yok; sahte kıtlık yok).
+/// Tümüyle statik (animasyon/ses/repeatForever YOK → cleanup gerekmez); d.accent
+/// tonunda (brandGold DEĞİL — o yalnız kazanılmış 5/5). Parent allowsHitTesting(false).
+private struct ThroneCourtStanding: View {
+    let rank: Int
+    let members: Int
+    let peopleTitle: String
+    let inVanguard: Bool
+    let hasVanguard: Bool
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(3)) {
+            // Kolektif içindeki yerin — GERÇEK server rank'ı (me.rank / members).
+            Text("#\(rank) OF \(formatToShortNumber("\(members)")) \(peopleTitle)")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .foregroundStyle(accent.opacity(0.85))
+                .tracking(1.5)
+            if inVanguard {
+                // Kazanılmış tanınma — bu hafta o puanı gerçekten sen kazandın.
+                HStack(spacing: normalizeWidth(4)) {
+                    Image(systemName: "shield.lefthalf.filled")
+                        .font(.system(size: normalize(7), weight: .black))
+                    Text("IN THE VANGUARD")
+                        .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                        .tracking(1.2)
+                }
+                .foregroundStyle(accent)
+                .padding(.vertical, normalize(2))
+                .padding(.horizontal, normalizeWidth(7))
+                .brandChipBackground(accent: accent)
+            } else if hasVanguard {
+                // Dürüst aspirasyon — Vanguard'daki isimler o statüyü kazandı.
+                Text("the Vanguard rises above you")
+                    .font(.inter(normalize(8.5), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .italic()
+            }
+        }
+        .padding(.top, normalize(2))
+    }
+}
+
 /// Taht kaidesi — üst kenar dar, alt kenar geniş, köşeleri yumuşatılmış taş
 /// trapez. Avatar frame'in altına oturur → "tahta çıkmış" anıt hissi.
-private struct ThronePlinth: Shape {
+struct ThronePlinth: Shape {
     func path(in rect: CGRect) -> Path {
         var p = Path()
         let inset = rect.width * 0.16

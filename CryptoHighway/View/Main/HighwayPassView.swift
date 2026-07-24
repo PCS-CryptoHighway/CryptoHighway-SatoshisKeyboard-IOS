@@ -44,12 +44,17 @@ struct HighwayPassView: View {
     @ViewBuilder
     private func content(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
         let hasClaimable = tiers.contains { $0.claimable }
+        // Sezon GERÇEKTEN kapanıyor mu (server endsAt ≤48h & >0)? Kapanış anı =
+        // dürüst aciliyet: claim edilmemiş tier'lar reset'te kilitlenir, premium
+        // lane kapanır. Aksan kuşanılan doktrin; yoksa amber (brandGold DEĞİL).
+        let finalWindow = isFinalWindow(season.endsAt)
+        let closingAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandAmber
         ScrollView(showsIndicators: false) {
             VStack(spacing: normalizeHeight(18)) {
-                header(season: season, progress: progress)
+                header(season: season, progress: progress, finalWindow: finalWindow, closingAccent: closingAccent)
 
                 if season.hasPremium && !progress.premium {
-                    premiumCTA
+                    premiumCTA(finalWindow: finalWindow, accent: closingAccent)
                 }
 
                 if hasClaimable {
@@ -66,7 +71,7 @@ struct HighwayPassView: View {
     // MARK: - Header (starfield + title + countdown + XP bar)
 
     @ViewBuilder
-    private func header(season: SeasonInfoDTO, progress: SeasonProgressDTO) -> some View {
+    private func header(season: SeasonInfoDTO, progress: SeasonProgressDTO, finalWindow: Bool, closingAccent: Color) -> some View {
         ZStack(alignment: .center) {
             StarfieldBackdrop(starCount: 46, height: normalizeHeight(176), accent: Color.brandGold)
 
@@ -96,10 +101,17 @@ struct HighwayPassView: View {
                     RoadLedgerLine(tier: progress.tier, seasonCode: season.code, worn: worn)
                 }
 
-                Text(remainingText(season.endsAt))
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(.colorTextMutedDark2)
-                    .tracking(1)
+                if finalWindow {
+                    // Sezon GERÇEKTEN kapanıyor — nötr gri sayaç yerine 1Hz canlı
+                    // aciliyet leaf'i + GERÇEK kayıp çerçevesi (server endsAt'ten).
+                    SeasonClosingLabel(endsAt: season.endsAt, accent: closingAccent)
+                } else {
+                    // >48h — mevcut nötr gri metin AYNEN (sıfır regresyon).
+                    Text(remainingText(season.endsAt))
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .tracking(1)
+                }
 
                 xpBar(season: season, progress: progress)
                     .padding(.horizontal, normalizeWidth(28))
@@ -129,7 +141,7 @@ struct HighwayPassView: View {
 
     // MARK: - Premium CTA + Claim All
 
-    private var premiumCTA: some View {
+    private func premiumCTA(finalWindow: Bool, accent: Color) -> some View {
         VStack(spacing: normalizeHeight(6)) {
             GradientButton(
                 title: "Unlock Premium Pass",
@@ -139,9 +151,14 @@ struct HighwayPassView: View {
                 SFXManager.shared.playEnhanced(ActionSound.select)
                 router.pushPurchase(tab: .packs)
             }
-            Text("Premium unlocks the top lane — Gold & items only, never P1X.")
+            // Kapanış penceresinde copy dürüst aciliyete döner: premium satın alım
+            // retro-unlock kaskadını açar → kazanılmış premium tier'ları reset
+            // KİLİTLEMEDEN önce claim edebilirsin. Dışında mevcut nötr copy korunur.
+            Text(finalWindow
+                 ? "Claim the top lane before it closes — Gold & items only, never P1X."
+                 : "Premium unlocks the top lane — Gold & items only, never P1X.")
                 .font(.inter(normalize(10), weight: .medium))
-                .foregroundStyle(.colorTextMutedDark2)
+                .foregroundStyle(finalWindow ? accent : Color.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(24))
         }
@@ -329,13 +346,25 @@ struct HighwayPassView: View {
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)
 
-    private func remainingText(_ iso: String) -> String {
+    /// Server endsAt'ten kalan saniye (nil = parse edilemedi). Tek kaynak —
+    /// remainingText + isFinalWindow buradan türer (çıktı davranışı birebir aynı).
+    private func remainingSeconds(_ iso: String) -> Int? {
         let withFractional = ISO8601DateFormatter()
         withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         let plain = ISO8601DateFormatter()
-        let end = withFractional.date(from: iso) ?? plain.date(from: iso)
-        guard let end else { return "" }
-        let secs = Int(end.timeIntervalSinceNow)
+        guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return nil }
+        return Int(end.timeIntervalSinceNow)
+    }
+
+    /// Sezon GERÇEKTEN kapanış penceresinde mi: server endsAt'e ≤48h VE >0.
+    /// Kalıcı/uzatılmış teklife asla true dönmez (yalnız gerçek son pencere).
+    private func isFinalWindow(_ iso: String) -> Bool {
+        guard let secs = remainingSeconds(iso) else { return false }
+        return secs > 0 && secs <= 48 * 3600
+    }
+
+    private func remainingText(_ iso: String) -> String {
+        guard let secs = remainingSeconds(iso) else { return "" }
         if secs <= 0 { return "Season ended" }
         let days = secs / 86400
         let hours = (secs % 86400) / 3600
@@ -432,6 +461,58 @@ private struct RoadLedgerLine: View {
         case .tempest: return "\(worn.title) · the road remembers your climb"
         case .tetsu:   return "\(worn.title) · every mile forged, not given"
         }
+    }
+}
+
+// MARK: - Season closing label (final-window honest urgency — 1Hz live leaf)
+
+/// Sezon endsAt'e GERÇEKTEN ≤48h kaldığında header'ın nötr gri sayacının yerini
+/// alır. Kayıp gerçek + server-authoritative: claim edilmemiş tier ödülleri
+/// reset'te kilitlenir, premium lane kapanır. Sahte tarih/uzatma YOK — süre
+/// server endsAt'ten türer; dolunca "SEASON ENDED"e düşer (parent refetch eder).
+/// TimelineView SADECE ticking satırı sarar (FounderCountdownLabel P7 dersi:
+/// 1Hz tüm header'ı re-render etmesin) ve unmount'ta kendini temizler — bu yüzden
+/// repeatForever/onDisappear snap gerekmez. Aksan çağıran taraftan gelir
+/// (worn.accent varsa o, yoksa brandAmber — brandGold DEĞİL, satılana altın yok).
+private struct SeasonClosingLabel: View {
+    let endsAt: String
+    let accent: Color
+
+    var body: some View {
+        VStack(spacing: normalizeHeight(3)) {
+            TimelineView(.periodic(from: .now, by: 1)) { ctx in
+                let secs = Self.secondsRemaining(endsAt, now: ctx.date)
+                HStack(spacing: normalizeWidth(4)) {
+                    Image(systemName: "hourglass")
+                        .font(.system(size: normalize(9), weight: .bold))
+                    Text(secs > 0 ? "SEASON CLOSING · \(Self.hms(secs))" : "SEASON ENDED")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .tracking(1)
+                }
+                .foregroundStyle(accent)
+            }
+            Text("Unclaimed tiers lock at reset · premium lane closes")
+                .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                .foregroundStyle(Color.colorTextMutedDark2)
+                .tracking(0.5)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(20))
+        }
+    }
+
+    private static func secondsRemaining(_ iso: String, now: Date) -> Int {
+        let withFractional = ISO8601DateFormatter()
+        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let plain = ISO8601DateFormatter()
+        guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return 0 }
+        return Int(end.timeIntervalSince(now))
+    }
+
+    private static func hms(_ secs: Int) -> String {
+        let h = secs / 3600
+        let m = (secs % 3600) / 60
+        let s = secs % 60
+        return String(format: "%dh %02dm %02ds", h, m, s)
     }
 }
 

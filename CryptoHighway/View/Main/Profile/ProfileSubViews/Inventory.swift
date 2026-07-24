@@ -317,22 +317,34 @@ struct Inventory: View {
                             gilded: owned.isGilded
                         )
                     } else {
-                        // UNFORGED silüet — %12 opaklık + kesikli çerçeve.
-                        VStack(spacing: 3) {
-                            ItemIcon(itemCode: code, imageUrl: nil, size: normalize(40))
-                                .opacity(0.12)
-                                .overlay(
-                                    RoundedRectangle(cornerRadius: normalize(8))
-                                        .stroke(
-                                            set.accent.opacity(0.25),
-                                            style: StrokeStyle(lineWidth: 1, dash: [3, 3])
-                                        )
-                                )
-                            Text("UNFORGED")
-                                .font(.system(size: normalize(6), weight: .bold, design: .monospaced))
-                                .foregroundStyle(.white.opacity(0.25))
-                                .tracking(0.5)
+                        // UNFORGED silüet → TAP: parçanın GERÇEK kaynağına
+                        // götürür. Kimlik relic'leri DROP-ONLY (LFA Omegatsu —
+                        // doğrulanmış tek kaynak: Caravan Items "Coming Soon",
+                        // hiçbir pack bunları grant etmez) → pushLFA. Sahte
+                        // satın-alma yolu YOK. Album'ın "tutkalı": görünür
+                        // boşluk artık onu doldurma yolunun kendisi.
+                        Button {
+                            hapticFeedback()
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                            router.pushLFA()
+                        } label: {
+                            VStack(spacing: 3) {
+                                ItemIcon(itemCode: code, imageUrl: nil, size: normalize(40))
+                                    .opacity(0.12)
+                                    .overlay(
+                                        RoundedRectangle(cornerRadius: normalize(8))
+                                            .stroke(
+                                                set.accent.opacity(0.25),
+                                                style: StrokeStyle(lineWidth: 1, dash: [3, 3])
+                                            )
+                                    )
+                                Text("UNFORGED")
+                                    .font(.system(size: normalize(6), weight: .bold, design: .monospaced))
+                                    .foregroundStyle(.white.opacity(0.25))
+                                    .tracking(0.5)
+                            }
                         }
+                        .buttonStyle(LFAPressStyle())
                     }
                 }
                 Spacer(minLength: 0)
@@ -345,6 +357,37 @@ struct Inventory: View {
                     style: StrokeStyle(lineWidth: 1, dash: complete ? [] : [2, 3])
                 )
                 .frame(height: 1)
+
+            // Edinme köprüsü — DÜRÜST kaynak + yakınlık. Eksik sette silüetler
+            // LFA drop'undan gelir (doğrulanmış tek gerçek kaynak; sahte
+            // satın-alma yolu YOK). 3-4/5'te CharacterHeroCard köprü diliyle
+            // birebir tutarlı eşik-yakınlığı; <3/5'te nötr keşif. accent
+            // (kazanılmamış → brandGold DEĞİL). Tek-atış, statik, repeatForever
+            // yok. Silüet dolduğunda mevcut SetCompletionHost töreni ateşlenir.
+            if !complete {
+                let remaining = set.codes.filter { !ownedCodes.contains($0) }.count
+                let nearing = (set.codes.count - remaining) >= 3
+                Button {
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                    router.pushLFA()
+                } label: {
+                    HStack(spacing: normalizeWidth(5)) {
+                        Text(nearing
+                             ? "◇  \(remaining) RELIC\(remaining == 1 ? "" : "S") FROM \(set.title)  ◇"
+                             : "WON IN LFA · OMEGATSU DROPS")
+                            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                            .foregroundStyle(set.accent.opacity(nearing ? 0.9 : 0.55))
+                            .tracking(1)
+                        Spacer(minLength: 0)
+                        Image(systemName: "chevron.right")
+                            .font(.system(size: normalize(7), weight: .bold))
+                            .foregroundStyle(set.accent.opacity(0.5))
+                    }
+                    .padding(.top, normalizeHeight(2))
+                }
+                .buttonStyle(LFAPressStyle())
+            }
         }
         .padding(.vertical, normalizeHeight(4))
     }

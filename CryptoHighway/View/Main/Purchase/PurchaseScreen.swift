@@ -835,16 +835,12 @@ private struct SubscriptionTierCard: View {
 
             // First Purchase
             SectionLabel(icon: "gift.fill", text: "FIRST PURCHASE")
-            // Dalga 4 P3c — grant içeriği ilk bakışta GÖRÜNÜR: temsilî
-            // pixel-art ikon şeridi (statik, max 6; envanter zaten cache'li).
+            // Dalga 4 P3c → Core 4 sahiplik: grant içeriği ilk bakışta GÖRÜNÜR
+            // AMA oyuncunun KENDİ envanterine bağlı — sahip olduğu soluk+checkmark
+            // (receded), eksik olan parlak+tier-accent ring; altında "FILLS N NEW
+            // SLOTS" dürüst koleksiyon-boşluğu aynası (Monopoly Go albüm mantığı).
             if !grantIcons.isEmpty {
-                HStack(spacing: normalizeWidth(6)) {
-                    ForEach(grantIcons, id: \.self) { code in
-                        ItemIcon(itemCode: code, imageUrl: nil, size: normalize(22))
-                    }
-                    Spacer(minLength: 0)
-                }
-                .padding(.vertical, 2)
+                GrantCollectionStrip(grantIcons: grantIcons, accent: tierColor)
             }
             ForEach(firstPurchase, id: \.self) { item in
                 BulletRow(text: item, color: .brand)
@@ -924,6 +920,82 @@ private struct SubscriptionTierCard: View {
         .onAppear {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
                 revealed = true
+            }
+        }
+    }
+}
+
+// MARK: - Grant Collection Strip (Core 4 — sahiplik görselleştirmesi)
+//
+// grantIcons şeridini oyuncunun KENDİ envanterine bağlar (Monopoly Go "albümünü
+// doldur" mantığı): sahip olunan ikon SOLUK + nötr checkmark (receded — 'zaten
+// sende'), eksik ikon TAM PARLAK + ince tier-accent ring (bu paketin dolduracağı
+// GERÇEK boşluk). Altında tek dürüst satır: "FILLS N NEW SLOTS IN YOUR COLLECTION"
+// (N = envanterde OLMAYAN ikon sayısı, gerçek diff); hepsi zaten sahipse dürüst
+// downgrade "YOU OWN THESE — renews your stock". brandGold YOK — satın-alınan/
+// sahip-olunan ikona 'kazanıldı' yaldızı verilmez (nötr işaret; altın yalnız 5/5
+// kazanımın dili). Statik: kendi animasyonu YOK — kartın mevcut reveal spring'iyle
+// (parent opacity/scale) girer; repeatForever/onDisappear gerekmez. Leaf-izole:
+// yalnız userVM.userItems'e bağlı → büyük tier kartı gövdesi envanter değişiminde
+// yeniden değerlenmez. Uydurma sayı YOK: owned = envanter cache'inde itemCode
+// presence; cache boşsa hepsi "new" (dürüst under-informed default, sahte kıtlık değil).
+private struct GrantCollectionStrip: View {
+    let grantIcons: [String]
+    let accent: Color
+    @EnvironmentObject var userVM: UserViewModel
+
+    private func owned(_ code: String) -> Bool {
+        userVM.userItems.contains { $0.itemCode == code }
+    }
+
+    private var newCount: Int {
+        grantIcons.filter { !owned($0) }.count
+    }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            HStack(spacing: normalizeWidth(6)) {
+                ForEach(grantIcons, id: \.self) { code in
+                    let isOwned = owned(code)
+                    ItemIcon(itemCode: code, imageUrl: nil, size: normalize(22))
+                        .opacity(isOwned ? 0.4 : 1)
+                        // Eksik ikon = bu paketin dolduracağı boşluk: ince tier-accent
+                        // ring (brandGold DEĞİL — 'kazanıldı' değil, 'kazanacaksın' vurgusu).
+                        .overlay {
+                            if !isOwned {
+                                RoundedRectangle(cornerRadius: normalize(5))
+                                    .strokeBorder(accent.opacity(0.75), lineWidth: 1)
+                            }
+                        }
+                        // Sahip olunan = nötr checkmark (receded; ItemIcon gilded-star
+                        // deseni: legibility için shadow). brandGold yaldız YOK.
+                        .overlay(alignment: .topTrailing) {
+                            if isOwned {
+                                Image(systemName: "checkmark.circle.fill")
+                                    .font(.system(size: normalize(9), weight: .black))
+                                    .foregroundStyle(.white.opacity(0.75))
+                                    .shadow(color: .black.opacity(0.9), radius: 1)
+                                    .offset(x: normalize(3), y: -normalize(3))
+                                    .allowsHitTesting(false)
+                            }
+                        }
+                }
+                Spacer(minLength: 0)
+            }
+            .padding(.vertical, 2)
+
+            if newCount > 0 {
+                Text(newCount == 1
+                     ? "FILLS 1 NEW SLOT IN YOUR COLLECTION"
+                     : "FILLS \(newCount) NEW SLOTS IN YOUR COLLECTION")
+                    .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent.opacity(0.9))
+                    .tracking(0.8)
+            } else {
+                Text("YOU OWN THESE — renews your stock")
+                    .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
+                    .foregroundStyle(.white.opacity(0.45))
+                    .tracking(0.8)
             }
         }
     }
@@ -1429,6 +1501,14 @@ private struct PacksContent: View {
                 Text("Everything you need to start forging and competing.")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.white.opacity(0.6))
+
+                // Core 4 sahiplik — starter pack'in KENDİ envanterinde dolduracağı
+                // gerçek boşluk (sahip olduğun soluk+checkmark, eksik parlak+ring;
+                // "FILLS N NEW SLOTS" dürüst aynası). ITM_001 + iki refinement scroll.
+                GrantCollectionStrip(
+                    grantIcons: ["ITM_001", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
+                    accent: .brandAmber
+                )
 
                 // Items list
                 VStack(alignment: .leading, spacing: 8) {
