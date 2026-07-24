@@ -287,6 +287,11 @@ struct SubscriptionStatus: View {
             let d = UserDefaults.standard
             let tenureDays = max(0, Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0)
 
+            // Same-day abone (tenureDays==0): "kept your place 0 days" garip durur —
+            // evergreen kimlik cümlesine düş (gerçek-veri henüz anlamlı değil). Bu
+            // noktada peak/milestone yazımı zaten no-op (max(peak,0), reached=0).
+            guard tenureDays >= 1 else { snapshot = nil; return }
+
             // All-time yüksek-su-işareti: mevcut duruş < kayıtlı zirve ise lapse olmuş.
             let priorPeak = d.integer(forKey: kPeak)
             let longestStand = priorPeak > tenureDays ? priorPeak : nil

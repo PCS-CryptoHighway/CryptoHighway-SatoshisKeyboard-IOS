@@ -354,11 +354,13 @@ private struct OrderHomecomingBanner: View {
     private let kRank = "ordersHomecomingMyRank"
 
     var body: some View {
+        // Homecoming yokken else-Color.clear DEĞİL optional-nil view döndür:
+        // parent VStack explicit spacing'i (18pt) boş bir sıfır-yükseklik
+        // slot'una da uygulayıp hero→convergence boşluğunu 2 katına çıkarıyordu
+        // (üye ziyaretlerinin çoğu banner'sız). Investiture deseniyle tutarlı.
         Group {
             if !lines.isEmpty {
                 banner
-            } else {
-                Color.clear.frame(height: 0)
             }
         }
         .onAppear(perform: computeOnce)

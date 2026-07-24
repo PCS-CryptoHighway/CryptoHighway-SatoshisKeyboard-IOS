@@ -954,6 +954,11 @@ private struct PathLedger: View {
     // bu yana" diff'i. İlk duruşta gösterilmez (yalnız 2. duruştan itibaren).
     @AppStorage("pathVowLastStreak") private var lastSeenStreak: Int = 0
     @State private var gained: Int = 0
+    // Tek-atış — kardeş defterlerdeki (OrderHomecoming/Caravan/Road/Throne) desen.
+    // Yoksa NavigationStack push→pop retained view'ın onAppear'ını tekrar
+    // tetikliyor: koşul false iken `gained` sıfırlanmadığından bayat +N kalıcı
+    // görünüyordu (gerçek delta 0 iken hâlâ "+3" → uydurma-sayı guardrail'i ihlali).
+    @State private var appeared = false
 
     private var hasSignal: Bool {
         streak > 0 || peakCombo > 0 || (ordersVM.available && ordersVM.standings?.me?.rank != nil)
@@ -990,8 +995,11 @@ private struct PathLedger: View {
         }
         .onAppear {
             ordersVM.fetchIfStale()
-            // Birikim diff: yalnız daha önce duran oyuncuda (lastSeenStreak > 0),
-            // seri arttıysa farkı göster; sonra su-işaretini güncelle.
+            // Birikim diff SADECE bir kez (tek-atış) — re-appear'da bayat +N tekrarı yok.
+            guard !appeared else { return }
+            appeared = true
+            // Yalnız daha önce duran oyuncuda (lastSeenStreak > 0), seri arttıysa
+            // farkı göster; sonra su-işaretini güncelle.
             let s = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
             if lastSeenStreak > 0, s > lastSeenStreak { gained = s - lastSeenStreak }
             lastSeenStreak = s

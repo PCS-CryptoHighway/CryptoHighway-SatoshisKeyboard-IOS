@@ -774,32 +774,24 @@ struct CaravanSection: View {
     }
 }
 
-// MARK: - Doctrine Offers Eyebrow (Ryu — offers-rail voice + tenure ledger)
+// MARK: - Doctrine Offers Eyebrow (Ryu — offers-rail kimlik sesi)
 //
-// OFFERS rayının başlığı kuşanılan kimliğin diliyle konuşur — ARTIK statik
-// bir cümle değil, oyuncunun KENDİ persist rekorunu okuyan bir DEFTER.
-// Kimlik KAZANILDIĞINDA (5/5 set → LFA dominant → identityAmbienceLine) ray o
-// doktrinin unvanı + GERÇEK-VERİ tanınma satırıyla selamlar:
-//   • lfaPeakCombo — tüm-zamanların combo zirvesi (LFAPlayView yalnız rekor
-//     kırılınca yazar; burada SALT-OKUNUR, LFA mekaniğine SIFIR dokunuş).
-//   • lfaLastChainStreak — son Omegatsu nöbet günü (2. gerçek sinyal).
-//   • caravanLedgerAckPeak — bu yüzeyin en son SELAMLADIĞI zirve (birikim/diff:
-//     rekor ilk tanındığında "a new peak stands", sonra sabit "peak N stands").
-// Bu bir TANINMA/aidiyet dokunuşu — GÜÇ, DEĞER, İNDİRİM, FİYAT/ORAN/PENCERE
-// ya da acele İDDİASI DEĞİL: satın alma framing'i değişmez, yalnız "dünya
-// senin hikâyeni hatırlıyor". Veri yoksa (peak<100 & nöbet 0) mevcut statik
-// doktrin sesine düşer; kimlik yoksa yalnız nötr "OFFERS" (sıfır regresyon).
-// Leaf izolasyon: gövde yalnız @AppStorage anahtarlarına bağlı; büyük
-// CaravanSection kimlik/rekor değişiminde yeniden değerlenmez. Statik —
-// animasyon yok (EffectsSettings gate gerekmez). accent = worn.accent
-// (doktrin hex), brandGold DEĞİL (kazanılmış-altın dokunulmaz).
+// OFFERS rayının başlığı kuşanılan kimliğin diliyle konuşur: doktrinin unvanı +
+// o doktrine özgü aidiyet cümlesi ("the storm remembers those who stayed"). Bir
+// TANINMA/aidiyet dokunuşu — GÜÇ/DEĞER/İNDİRİM/FİYAT/ORAN/acele İDDİASI DEĞİL.
+//
+// Coherence (2026-07-24): combat sicili (all-time combo zirvesi + Omegatsu nöbet
+// günü + birikim diff'i) AYNI TerminalCaravanView ekranındaki header ledger'da
+// (CaravanLedgerLine) zaten var. Eyebrow bu iki sayıyı TEKRAR ETMEZ — yoksa çift
+// ledger + iki ayrı snapshot key'inden çelişen "+N since last" olurdu. İş bölümü:
+// header = combat rekoru, eyebrow = kimlik sesi. Kimlik yoksa yalnız nötr "OFFERS"
+// (sıfır regresyon). Leaf izolasyon: gövde yalnız @AppStorage'a bağlı, statik —
+// animasyon yok. accent = worn.accent (doktrin hex), brandGold DEĞİL.
 private struct DoctrineOffersEyebrow: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     // GERÇEK-VERİ kaynakları — hepsi SALT-OKUNUR (LFA-freeze korunur):
     @AppStorage("lfaPeakCombo") private var peakCombo: Int = 0
     @AppStorage("lfaLastChainStreak") private var chainStreak: Int = 0
-    // Birikim ack — yalnız BU yüzey yazar (offer bakışı), LFA mekaniği DEĞİL.
-    @AppStorage("caravanLedgerAckPeak") private var ackedPeak: Int = 0
 
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
@@ -836,30 +828,20 @@ private struct DoctrineOffersEyebrow: View {
     /// Ledger satırını GERÇEK persist veriden türet + birikim ack'ini yaz.
     private func buildLedger() {
         guard let worn else { ledgerLine = nil; return }
-        // Diff: bu zirve daha önce SELAMLANMADIYSA → "yeni zirve" tanınması.
-        let isNewHigh = peakCombo >= 100 && peakCombo > ackedPeak
-        ledgerLine = Self.recognition(worn, peak: peakCombo, watch: chainStreak, isNewHigh: isNewHigh)
-        // Birikim: bu zirveyi tanıdık → sonraki ziyarette "hâlâ ayakta"ya döner.
-        if peakCombo > ackedPeak { ackedPeak = peakCombo }
+        // Coherence — combat sicili (peak/nöbet) header ledger'ının işi; eyebrow
+        // yalnız doktrin sesini taşır (aynı ekranda tekrar/çelişen diff olmasın).
+        ledgerLine = Self.recognition(worn, peak: peakCombo, watch: chainStreak, isNewHigh: false)
     }
 
     /// Doktrine özgü TANINMA satırı — oyuncunun KENDİ persist rekorundan türer
     /// (combo zirvesi + nöbet günü). Güç/değer/fiyat iddiası YOK. Veri yoksa
     /// mevcut statik doktrin sesine düşer (sıfır regresyon).
     private static func recognition(_ set: IdentitySet, peak: Int, watch: Int, isNewHigh: Bool) -> String {
-        // 1) Anlamlı zirve (>=100, LFA sensei eşiğiyle hizalı) → oyuncunun KENDİ
-        //    rekoruna atıf; ilk tanındığında "a new peak stands", sonra sabit.
-        if peak >= 100 {
-            let p = NumberFormatter.localizedString(from: NSNumber(value: peak), number: .decimal)
-            let peakClause = isNewHigh ? "a new peak stands · \(p)" : "peak \(p) stands"
-            // ÇOK-SİNYAL: zirve + nöbet günü (ikisi de gerçek, varsa birlikte).
-            return watch > 0 ? "\(peakClause) · \(watch)d on watch" : peakClause
-        }
-        // 2) Zirve yok ama nöbet var → süre tanınması (tek gerçek sinyal).
-        if watch > 0 {
-            return "\(watch) days on watch"
-        }
-        // 3) Hiç LFA verisi yok → mevcut statik doktrin sesi (sıfır regresyon).
+        // Coherence (2026-07-24): combat sicili (peak combo + nöbet günü) aynı
+        // TerminalCaravanView ekranındaki header CaravanLedgerLine'da ZATEN var →
+        // offers eyebrow AYNI iki sayıyı tekrar etmez (çift ledger + çelişen +N
+        // diff'i olurdu). Eyebrow saf DOKTRİN sesini taşır; combat rekoru header'ın
+        // işi. peak/watch salt-okuma kaynağı kaldı ama artık satıra girmiyor.
         return voice(set)
     }
 
