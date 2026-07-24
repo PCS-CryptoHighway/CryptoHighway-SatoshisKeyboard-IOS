@@ -1298,6 +1298,24 @@ struct LFAPlayView: View {
             return
         }
 
+        // SENSEI SPEAKS — kuşanılan doktrinin ustası oyuncuyu KAZANILMIŞ UNVANIYLA
+        // tanır (Ryu bağı: "usta seni tanıyor, adını biliyor"). Yalnız kuşanılıyken,
+        // active combo'da, seyrek (~%14). Salt COPY/görsel — coach zaten var olan
+        // metin sistemi; tap-zone/mekaniğe/tap-frekansa SIFIR dokunuş (LFA-freeze).
+        if lfaStore.rawCombo != "0",
+           let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""),
+           Double.random(in: 0...1) < 0.14 {
+            let senseiLines = [
+                "\(worn.title). The path is yours.",
+                worn.doctrineLine,
+                "Again, \(worn.title). Always again.",
+                "The master sees you, \(worn.title).",
+            ]
+            let p = senseiLines.randomElement() ?? worn.doctrineLine
+            showCoachPrompt(p, intensity: .hard, holdSec: 3.2)
+            return
+        }
+
         let isIdle = lfaStore.rawCombo == "0"
         if isIdle {
             let p = coachIdlePrompts.randomElement() ?? "ask. how?"
