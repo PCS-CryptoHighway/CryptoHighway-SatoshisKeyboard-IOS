@@ -163,6 +163,15 @@ struct RealizeSpec: Identifiable {
     /// MUAF (popsOn/flashesOn/glowOn/intensity ne olursa olsun HER ZAMAN tam gösterilir).
     /// Yalnız genel .realizePop çağıranları (LFA/ödül) ayarlara tabidir.
     var bypassGates: Bool = false
+    /// THE HURT (2026-07-24 · MLBB Dalga 2) — CryptoMarket likidasyonunda dürüst
+    /// eğitici DERS satırı (kuşanılıysa kimlik sesi; "the dōjō was for this").
+    var lessonLine: String? = nil
+    /// THE HURT — risk-ÖLÇEKLİ dünya-sarsıntısı: yalnız likidasyon (disiplinsiz
+    /// blowup), % wipe büyüdükçe ağırlaşır. Disiplinli/manuel kayıp = 0 (sarsmaz).
+    var hurtShake: CGFloat = 0
+    /// MULTI-KILL TRANSFER — kârlı kapanışta LFA heat bandı (×N ASCENDING...) →
+    /// dojo'nun bağımlılık dili CryptoMarket kazancına taşınır.
+    var heatBand: String? = nil
 
     // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
     static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
@@ -186,6 +195,18 @@ struct RealizeSpec: Identifiable {
         let header: String? = isLiq ? "LIQUIDATED"
             : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil)
         let duration: TimeInterval = isLiq ? 1.8 : (isProfit ? 1.4 : 1.2)
+        // MULTI-KILL TRANSFER — kârı ŞİMDİ say, SONRA bandı oku (band bu kazancı
+        // yansıtsın); registerHeat=false çünkü register burada yapıldı.
+        let heatBand: String? = {
+            guard isProfit else { return nil }
+            _ = SessionHeatTracker.shared.registerWin()
+            return SessionHeatTracker.shared.bandLabel
+        }()
+        // THE HURT — yalnız likidasyon (disiplinsiz blowup) dünyayı sarsar; risk-
+        // ölçekli (büyük % wipe = daha pervasız kaldıraç = daha ağır). Disiplinli/
+        // manuel kayıp (TPSL/USER) sarsmaz. Eğitici-dürüst ağırlık, dark-pattern DEĞİL.
+        let hurtShake: CGFloat = isLiq ? CGFloat(min(0.72, 0.45 + abs(p.pnlPercent) / 300.0)) : 0
+        let lessonLine: String? = isLiq ? "Leverage cuts both ways — the dōjō was for this." : nil
         return RealizeSpec(
             heroText: hero,
             subtitle: sub,
@@ -195,12 +216,15 @@ struct RealizeSpec: Identifiable {
             accent: accent,
             dramatic: isLiq,
             sound: isProfit ? .pnlGain : .pnlLoss,
-            registerHeat: isProfit,
+            registerHeat: false,
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
             duration: duration,
             founderPnL: isProfit ? p : nil,
-            bypassGates: true  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
+            bypassGates: true,  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
+            lessonLine: lessonLine,
+            hurtShake: hurtShake,
+            heatBand: heatBand
         )
     }
 
@@ -411,6 +435,20 @@ struct RealizePopView: View {
                     .foregroundStyle(spec.accent.opacity(0.75))
             }
 
+            // MULTI-KILL TRANSFER — LFA heat bandı (×N ASCENDING/UNCHAINED/UNSTOPPABLE)
+            // kârlı kapanışta da görünür → dojo'nun "on fire" bağımlılık dili CryptoMarket
+            // kazancına taşınır (LFAOmegatsuResultHost kapsül diliyle birebir).
+            if let band = spec.heatBand {
+                Text(band)
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(spec.accent)
+                    .tracking(2)
+                    .padding(.horizontal, normalizeWidth(10))
+                    .padding(.vertical, normalizeHeight(3))
+                    .background(Capsule().fill(spec.accent.opacity(0.14)))
+                    .padding(.top, normalizeHeight(4))
+            }
+
             // .massive worn unvan damgası (STORMBORN vb.) — zafer kimliğinle mühürlenir.
             if let stamp = spec.titleStamp {
                 Text(stamp)
@@ -438,6 +476,19 @@ struct RealizePopView: View {
                 Text(sub)
                     .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                     .foregroundStyle(spec.accent.opacity(0.75))
+            }
+
+            // THE HURT — likidasyonda tek DÜRÜST eğitici ders satırı ("trading is
+            // risky" ile hizalı; manipülatif kayıp-baskısı DEĞİL). Kaybı LFA
+            // eğitimine bağlar: "the dōjō was for this" → duygusal kas-hafızası köprüsü.
+            if let lesson = spec.lessonLine {
+                Text(lesson)
+                    .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                    .foregroundStyle(Color.brandRed.opacity(0.7))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, normalizeHeight(6))
+                    .padding(.horizontal, normalizeWidth(24))
             }
         }
         .scaleEffect(textScale)
@@ -501,6 +552,14 @@ struct RealizePopView: View {
     private func lossAnimation() {
         let flashPeak: Double = (spec.bypassGates || EffectsSettings.flashesOn) ? (spec.dramatic ? 0.55 : 0.35) * fxIntensity : 0
         let shakeAmp: CGFloat = spec.dramatic ? 12 : 6
+
+        // THE HURT — likidasyonda DÜNYA bir kez çöker (risk-ölçekli hurtShake;
+        // TraumaShake reuse, screenShakeOn+reduceMotion gate'li, tek-atış). Kazanç
+        // odayı sarsıyorsa (gainAnimation 0.6) disiplinsiz blowup da sarsmalı —
+        // LFA→CryptoMarket duygusal kas-hafızası köprüsü. Disiplinli kayıp (0) sarsmaz.
+        if spec.hurtShake > 0 {
+            NotificationCenter.default.post(name: .screenShake, object: spec.hurtShake)
+        }
 
         withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
         withAnimation(.easeOut(duration: 0.4).delay(0.08)) { flashOpacity = 0 }
