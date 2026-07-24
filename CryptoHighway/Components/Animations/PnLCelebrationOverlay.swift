@@ -159,6 +159,10 @@ struct RealizeSpec: Identifiable {
     var titleStamp: String? = nil       // .massive worn unvan damgası
     var duration: TimeInterval = 1.4
     var founderPnL: PnLClosePayload? = nil  // dismiss sonrası founder dürtmesi
+    /// İMZA/REFERANS efekt (PnL $+5) — kullanıcının EN SEVDİĞİ; efekt ayarlarından
+    /// MUAF (popsOn/flashesOn/glowOn/intensity ne olursa olsun HER ZAMAN tam gösterilir).
+    /// Yalnız genel .realizePop çağıranları (LFA/ödül) ayarlara tabidir.
+    var bypassGates: Bool = false
 
     // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
     static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
@@ -195,7 +199,8 @@ struct RealizeSpec: Identifiable {
             showFinisher: isProfit && mag == .massive && worn != nil,
             titleStamp: (isProfit && mag == .massive) ? worn?.title : nil,
             duration: duration,
-            founderPnL: isProfit ? p : nil
+            founderPnL: isProfit ? p : nil,
+            bypassGates: true  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
         )
     }
 
@@ -263,8 +268,9 @@ struct RealizePopHost: View {
     }
 
     private func present(_ spec: RealizeSpec) {
-        // Ayarlardan "Realize Pops" kapalıysa hiç gösterme.
-        guard EffectsSettings.popsOn else { return }
+        // Ayarlardan "Realize Pops" kapalıysa gösterme — AMA $+5 referans efekt
+        // (bypassGates) muaf: ayar ne olursa olsun her zaman gösterilir.
+        guard spec.bypassGates || EffectsSettings.popsOn else { return }
         // RDL §overlay exclusion — Omegatsu açıkken flash chain tier renkleriyle
         // çakışır. Pending'e at (en son gelen kazanır).
         guard lfaStore.omegatsuResult == nil else {
@@ -312,9 +318,10 @@ struct RealizePopView: View {
 
     // Ayar-duyarlı efekt değerleri (EffectsSettings): glow/flash kapatılabilir +
     // kalite intensity çarpanı.
-    private var fxIntensity: Double { EffectsSettings.intensity }
+    // $+5 referans efekt (bypassGates) ayarlardan MUAF — her zaman tam intensity + glow.
+    private var fxIntensity: Double { spec.bypassGates ? 1.0 : EffectsSettings.intensity }
     private var effectiveGlow: CGFloat {
-        EffectsSettings.glowOn ? spec.magnitude.glowRadius * CGFloat(fxIntensity) : 0
+        (spec.bypassGates || EffectsSettings.glowOn) ? spec.magnitude.glowRadius * CGFloat(fxIntensity) : 0
     }
     /// Deed Stamp — kuşanılan doktrinin finisher JEST'i (recolor DEĞİL imza):
     /// BUSHIDŌ tek keskin çapraz (katana), TEMPEST çatallı (bolt), TETSU ağır
@@ -454,8 +461,8 @@ struct RealizePopView: View {
     }
 
     private func gainAnimation() {
-        // Flash ayarlardan kapatılabilir + kalite intensity çarpanı.
-        let flashPeak = EffectsSettings.flashesOn ? spec.magnitude.flashPeak * fxIntensity : 0
+        // Flash ayarlardan kapatılabilir + kalite intensity çarpanı ($+5 muaf).
+        let flashPeak = (spec.bypassGates || EffectsSettings.flashesOn) ? spec.magnitude.flashPeak * fxIntensity : 0
 
         // Foundations of Feel — dev an ekranı fiziksel SARSAR (.massive). LFA/genel
         // dahil dünya sarsılır (kullanıcı: "diğer her şey omegatsu arkasında shake
@@ -466,7 +473,7 @@ struct RealizePopView: View {
         }
 
         // .massive kâr FİNISHER'ı — doktrin çapraz süpürme (tek atış, sonra snap).
-        if spec.showFinisher && EffectsSettings.flashesOn {
+        if spec.showFinisher && (spec.bypassGates || EffectsSettings.flashesOn) {
             finisherSweep = -1.0
             withAnimation(.easeOut(duration: 0.7)) { finisherSweep = 1.0 }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
@@ -492,7 +499,7 @@ struct RealizePopView: View {
     }
 
     private func lossAnimation() {
-        let flashPeak: Double = EffectsSettings.flashesOn ? (spec.dramatic ? 0.55 : 0.35) * fxIntensity : 0
+        let flashPeak: Double = (spec.bypassGates || EffectsSettings.flashesOn) ? (spec.dramatic ? 0.55 : 0.35) * fxIntensity : 0
         let shakeAmp: CGFloat = spec.dramatic ? 12 : 6
 
         withAnimation(.easeOut(duration: 0.08)) { flashOpacity = flashPeak }
