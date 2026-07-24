@@ -172,6 +172,9 @@ struct RealizeSpec: Identifiable {
     /// MULTI-KILL TRANSFER — kârlı kapanışta LFA heat bandı (×N ASCENDING...) →
     /// dojo'nun bağımlılık dili CryptoMarket kazancına taşınır.
     var heatBand: String? = nil
+    /// İLK LİKİDASYON — vizyonun öğretme anı (tek-sefer, "THE FIRST FALL"). true iken
+    /// render (startAnimation) hasSeenFirstLiquidation flag'ini yazar (superseded spec değil).
+    var firstHurt: Bool = false
 
     // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
     static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
@@ -192,9 +195,15 @@ struct RealizeSpec: Identifiable {
         let sign = isProfit ? "+" : ""
         let hero = "\(sign)$\(formatToShortNumber(String(format: "%.2f", p.pnlUsd)))"
         let sub = "\(sign)\(String(format: "%.1f", p.pnlPercent))%"
-        let header: String? = isLiq ? "LIQUIDATED"
+        // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
+        // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ
+        // hissettiği pivotal an; tek-sefer persisted → daha uzun + daha açık ders beat'i.
+        // Flag SALT-OKUNUR burada (fabrika saf) — render'da set edilir (startAnimation),
+        // superseded/gösterilmeyen spec "ilk düşüş" anını tüketmesin (heat fix ile aynı desen).
+        let firstHurt = isLiq && !UserDefaults.standard.bool(forKey: "hasSeenFirstLiquidation")
+        let header: String? = isLiq ? (firstHurt ? "THE FIRST FALL" : "LIQUIDATED")
             : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil)
-        let duration: TimeInterval = isLiq ? 1.8 : (isProfit ? 1.4 : 1.2)
+        let duration: TimeInterval = firstHurt ? 2.6 : (isLiq ? 1.8 : (isProfit ? 1.4 : 1.2))
         // MULTI-KILL TRANSFER — bandı MUTASYON-SUZ önizle (projectedBandLabel = level+1);
         // gerçek sayım render'da (registerHeat=isProfit → startAnimation'da registerWin).
         // Böylece omegatsu penceresinde superseded/gösterilmeyen kâr pop'u heat'i
@@ -208,7 +217,11 @@ struct RealizeSpec: Identifiable {
         let hurtShake: CGFloat = isLiq
             ? CGFloat(min(0.72, 0.45 + min(0.27, abs(p.pnlUsd) / 4000.0)))
             : 0
-        let lessonLine: String? = isLiq ? "Leverage cuts both ways — the dōjō was for this." : nil
+        let lessonLine: String? = isLiq
+            ? (firstHurt
+                ? "This is what the dōjō was preparing you for. Out here, it costs."
+                : "Leverage cuts both ways — the dōjō was for this.")
+            : nil
         return RealizeSpec(
             heroText: hero,
             subtitle: sub,
@@ -226,7 +239,8 @@ struct RealizeSpec: Identifiable {
             bypassGates: true,  // $+5 referans efekt — ayarlardan muaf, HER ZAMAN tam.
             lessonLine: lessonLine,
             hurtShake: hurtShake,
-            heatBand: heatBand
+            heatBand: heatBand,
+            firstHurt: firstHurt
         )
     }
 
@@ -504,6 +518,11 @@ struct RealizePopView: View {
         if spec.registerHeat {
             // Session Ascension Heat — kârlı kapanış cross-surface heat besler.
             SessionHeatTracker.shared.registerWin()
+        }
+        // İLK LİKİDASYON flag'i RENDER'da yazılır (superseded spec değil) — "THE FIRST
+        // FALL" öğretme anı yalnız gerçekten gösterildiğinde tüketilir.
+        if spec.firstHurt {
+            UserDefaults.standard.set(true, forKey: "hasSeenFirstLiquidation")
         }
         if spec.tone == .gain {
             gainAnimation()
