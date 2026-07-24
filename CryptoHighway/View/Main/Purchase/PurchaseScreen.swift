@@ -472,6 +472,10 @@ private struct SubscriptionsContent: View {
                 // zirve combo + Order rank). Hiç sinyal yoksa (yeni oyuncu) mevcut
                 // jenerik ANDa döner → sıfır regresyon.
                 PathLedger(accent: set.accent, title: set.title)
+                // MONEY IN — Core 5 (Sosyal Etki, en güçlü anti-churn): bireysel
+                // PathLedger'ın ALTINA KOLEKTİF aidiyeti bindir (GERÇEK Order verisi).
+                // Kuşanmasız/Order'sız hiç render etmez → nötr paywall birebir korunur.
+                OrderStandingStrand(accent: set.accent)
                 Text(set.doctrineLine)
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
@@ -1093,6 +1097,89 @@ private struct PathLedger: View {
                 .foregroundStyle(.white.opacity(0.42))
                 .tracking(0.6)
         }
+    }
+}
+
+// MARK: - Order Standing Strand (Ryu — Core 5 belonging/aspiration at conversion)
+//
+// PathLedger BİREYSEL yolu aynalar; bu şerit onun ALTINA KOLEKTİF aidiyeti bindirir
+// (Octalysis Core 5 — Sosyal Etki, en güçlü anti-churn): oyuncu bağlanırken YALNIZ
+// değil, Order'ıyla durur. GERÇEK-VERİ (OrdersViewModel server-authoritative): kaç
+// kişi bu hafta ayakta (members) + Vanguard lideri (aspirasyon — başkasının KAZANILMIŞ
+// statüsü). Ascension KOLEKTİFE bağlanır ama TANINMA olarak — GÜÇ DEĞİL: satın-alma
+// server'da Order puanı ÜRETMEZ, sahte "+N katkı" DENMEZ. Denetim salvage (build 202):
+// (1) rank "#N" ÇIKARILDI — PathLedger zaten "#N ORDER RANK" gösteriyor (dilüsyon);
+// (2) ascension "standing rise" → saf TANINMA ("will know your name"), rank-yükseliş
+// iması yok (satın-alma rank üretmez). Kuşanmasız/Order'sız HİÇ render etmez → nötr
+// paywall birebir. accent = worn.accent (brandGold DEĞİL). Statik, leaf-izole.
+private struct OrderStandingStrand: View {
+    let accent: Color
+    @ObservedObject private var ordersVM = OrdersViewModel.shared
+
+    private func set(_ order: String) -> IdentitySet? { IdentitySet(rawValue: order.lowercased()) }
+    private func peopleUpper(_ order: String) -> String {
+        switch set(order) {
+        case .bushido: return "STILL HAND"
+        case .tempest: return "STORMBORN"
+        case .tetsu: return "UNBROKEN"
+        case .none: return "ORDER"
+        }
+    }
+    private func peopleLower(_ order: String) -> String {
+        switch set(order) {
+        case .bushido: return "the Still Hand"
+        case .tempest: return "the Stormborn"
+        case .tetsu: return "the Unbroken"
+        case .none: return "your Order"
+        }
+    }
+
+    // Aspirasyon — Vanguard lideri KAZANILMIŞ statü (gerçek isim). Rank "#N" YOK
+    // (PathLedger sahibi → dilüsyon önlendi); "rise to meet them" imrenme/hedef.
+    private func vanguardLine(leader: OrderVanguardItemDTO, order: String) -> String {
+        if leader.isMe { return "You lead \(peopleLower(order)) this week." }
+        return "\(leader.name.uppercased()) leads the Vanguard — rise to meet them."
+    }
+
+    var body: some View {
+        Group {
+            if ordersVM.available, let me = ordersVM.standings?.me {
+                let members = ordersVM.standings?.orders?.first(where: { $0.order == me.order })?.members
+                let leader = ordersVM.standings?.vanguard?.first
+                VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                    Text("◇ YOU ARE NOT ALONE")
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent.opacity(0.85))
+                        .tracking(1.4)
+
+                    if let members, members > 0 {
+                        Text("\(formatToShortNumber(members)) \(peopleUpper(me.order)) stand this week — you among them.")
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(.white.opacity(0.82))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+
+                    if let leader {
+                        Text(vanguardLine(leader: leader, order: me.order))
+                            .font(.system(size: normalize(9.5), weight: .bold, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.9))
+                            .tracking(0.4)
+                            .lineLimit(1)
+                            .truncationMode(.tail)
+                    }
+
+                    // Ascension → saf TANINMA (güç/rank-yükseliş DEĞİL — satın-alma
+                    // Order puanı üretmez). Order seni GÖRÜR, adını BİLİR.
+                    Text("Ascend, and \(peopleLower(me.order)) will know your name.")
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(accent.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, normalizeHeight(4))
+            }
+        }
+        .onAppear { ordersVM.fetchIfStale() }
     }
 }
 
