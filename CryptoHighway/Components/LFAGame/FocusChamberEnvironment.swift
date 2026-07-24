@@ -84,6 +84,14 @@ struct FocusChamberEnvironment: View {
     /// (isOmegatsuActive), "hazır bekleme"den ayrı. true iken dünya dilate olur:
     /// tünel vignette + halkalar merkeze çekilir + accent doygunlaşır.
     var bossActive: Bool = false
+    /// Anticipation — pre-fire "tutulan nefes". Omegatsu BİR TAP UZAKTA (canOmegatsu)
+    /// AMA boss fazına GİRMEDEN önce (!isOmegatsuActive). bossActive'in "DURING"
+    /// dilasyonundan ÖNCE gelen eksik "BEFORE" beat'i: dünya kısa bir an nefesini
+    /// TUTAR — accent glow/energy dimlenir + vignette hafif sıkışır (an daha parlak
+    /// değil daha GERGİN olur), pencere kapanınca ya da Omegatsu ateşlenince Transaction
+    /// snap ile bırakır. State-driven COARSE bayrak (tap-frekansı DEĞİL); repeatForever
+    /// YOK. LFA-only sinyal; diğer call-site'larda default false.
+    var anticipating: Bool = false
     /// İçine-giriş (drive-into) YALNIZ LFA + Activity'de (attack/skill anı). Heater
     /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true
     /// iken; tetik `.chwWarpPulse` notification'ı (LFAPlayView + InstantComboView post eder).
@@ -99,6 +107,7 @@ struct FocusChamberEnvironment: View {
     @State private var flash: CGFloat = 0      // faz-YUKARI ödül parlaması (tek atış)
     @State private var investiture: CGFloat = 0 // SAHNE GİRİŞ TÖRENİ (tek atış, .doctrineArenaIgnite)
     @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
+    @State private var heldBreath: CGFloat = 0  // TUTULAN NEFES (anticipating: easeOut inhale, snap release)
 
     private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
 
@@ -135,6 +144,20 @@ struct FocusChamberEnvironment: View {
                 bossDilate = active ? 1 : 0
             }
         }
+        .onChange(of: anticipating) { _, active in
+            // BEFORE beat — Omegatsu bir tap uzakta (canOmegatsu) ama boss fazına
+            // GİRMEDEN önce: dünya nefesini TUTAR. IN = kısa easeOut inhale (glow/energy
+            // dimlenir + vignette sıkışır, sonra TUTULUR — repeatForever YOK, sabit
+            // kalır). OUT = pencere kapanır ya da Omegatsu ateşlenir → Transaction snap
+            // ile bırak (strik anında tutulan nefes kırılır, bossDilate DURING devralır).
+            // COARSE state-driven, per-tap DEĞİL.
+            if active {
+                withAnimation(.easeOut(duration: 0.35)) { heldBreath = 1 }
+            } else {
+                var t = Transaction(); t.disablesAnimations = true
+                withTransaction(t) { heldBreath = 0 }
+            }
+        }
         .onChange(of: wornRaw) { _, _ in
             // Doktrin mount SONRASI kuşanılırsa (onAppear'da activeWorn nil'di →
             // startAmbient guard erken döndü) dünya STATİK kalıyordu; ayrıca
@@ -164,7 +187,11 @@ struct FocusChamberEnvironment: View {
     private func world(_ cfg: WorldConfig, w: CGFloat, h: CGFloat) -> some View {
         // İdle'da bile canlı, peak'te dolu; GİRİŞ TÖRENİ anında SURGE eder;
         // BOSS penceresinde accent doygunluğu tavana çıkar (do-or-die).
-        let energy = min(1.0, 0.35 + 0.65 * intensity + 0.5 * investiture + 0.28 * bossDilate)
+        // heldBreath (pre-fire "tutulan nefes") accent enerjisini kısa süre DİMLER →
+        // glow/motif/particles içe çekilir: an daha PARLAK değil daha GERGİN olur.
+        // Base renk-derecelendirmesi (intensity-tabanlı) etkilenmez → dünya kararmaz.
+        // Ateşlenince heldBreath snap 0 → boss döneminde dim sızıntısı yok.
+        let energy = min(1.0, 0.35 + 0.65 * intensity + 0.5 * investiture + 0.28 * bossDilate) * (1 - 0.22 * heldBreath)
 
         ZStack {
             // 1) Taban renk-derecelendirmesi — coşkuyla ısınır.
@@ -201,9 +228,9 @@ struct FocusChamberEnvironment: View {
             // 6) Kenar vinyet — odağı merkeze çeker (coşkuda hafifler). BOSS'ta
             //    tünel görüş: kenarlar kararır + iç yarıçap içe çekilir (dilasyon).
             RadialGradient(
-                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity + 0.30 * bossDilate)],
+                colors: [.clear, .clear, Color.black.opacity(0.58 - 0.18 * intensity + 0.30 * bossDilate + 0.14 * heldBreath)],
                 center: .center,
-                startRadius: min(w, h) * (0.22 + 0.06 * intensity - 0.11 * bossDilate),
+                startRadius: min(w, h) * (0.22 + 0.06 * intensity - 0.11 * bossDilate - 0.05 * heldBreath),
                 endRadius: max(w, h) * (0.78 - 0.13 * bossDilate)
             )
 
@@ -383,7 +410,7 @@ struct FocusChamberEnvironment: View {
 
     private func stopAmbient() {
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0 }
+        withTransaction(t) { breath = 0; drift = 0; flicker = 0; investiture = 0; bossDilate = 0; heldBreath = 0 }
     }
 }
 

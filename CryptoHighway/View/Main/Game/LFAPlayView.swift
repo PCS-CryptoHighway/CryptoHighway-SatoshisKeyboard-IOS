@@ -229,6 +229,13 @@ struct LFAPlayView: View {
                 // (isOmegatsuActive), "hazır bekleme"den (canOmegatsu) ayrı:
                 // true iken dünya dilate olur (tünel vignette + halka çekimi + doygunluk).
                 bossActive: lfaStore.isOmegatsuActive,
+                // Anticipation (pre-fire "tutulan nefes"): Omegatsu bir tap uzakta
+                // (canOmegatsu) AMA boss fazına GİRMEDEN önce (!isOmegatsuActive) —
+                // bossActive'in DURING dilasyonundan ÖNCEki eksik BEFORE beat'i. Dünya
+                // nefesini tutar (glow dimler + kadraj sıkışır); ateşlenince ya da
+                // pencere kapanınca snap bırakır. COARSE pencere bayrağı (tap-frekansı
+                // DEĞİL), LFA mekaniğine temassız.
+                anticipating: lfaStore.canOmegatsu && !lfaStore.isOmegatsuActive,
                 // TAP-DRIVEN — her tap/swipe: logo ring 2&3 yön çevirir + tap-hızıyla
                 // İÇİNE girer (video animasyonu). Tetik .chwWarpPulse (triggerPump'ta
                 // post; chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
@@ -1440,6 +1447,49 @@ struct LFAPlayView: View {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { numeralSheen = -1.0 }
+            }
+        }
+        // İLAN KATMANI (2026-07-24 · MLBB announcer ladder) — merdiven tırmandıkça
+        // DÜNYA daha çok tepki verir (Double→Savage→Legendary). tierRing/numeralSheen
+        // ile AYNI value-türevi hook: yalnız tier-UP, per-tap DEĞİL → tap-frekans
+        // yasağına uygun. LFA mekaniğine (tap/gesture/combo/drop) SIFIR dokunuş — salt
+        // kutlama ÇIKTISI. Omegatsu seremonisi sırasında sus (worn.sting çift-çalma +
+        // çift full-screen; RealizePopHost zaten omegatsu-gate'ler ama sesi de kesiyoruz).
+        if newTier.rawValue > oldTier.rawValue,
+           newTier.rawValue >= ComboTier.combo.rawValue,
+           lfaStore.omegatsuResult == nil,
+           !lfaStore.isOmegatsuActive {
+            // 1) SES/HAPTİK merdiveni — tier yükseldikçe daha yoğun ilan (havuzdan O(1)).
+            switch newTier {
+            case .massive:
+                SFXManager.shared.playEnhanced(.success, haptic: .successPop)
+            case .legendary, .primal, .mythic, .godlike, .transcendent, .absolute:
+                SFXManager.shared.playEnhanced(.rare, haptic: .heavy)
+                // Zirve ilanı kuşanılan kimlik davulu/örsüyle mühürlenir (leitmotif).
+                if let sting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
+                        SFXManager.shared.playEnhanced(sting)
+                    }
+                }
+            default: // combo / high — alçak ilan tıkı
+                SFXManager.shared.playEnhanced(.combo, haptic: .medium)
+            }
+            // 2) MASSIVE+ (1K+) → merkez tier PROKLAMASYON bannerı (kanonik .realizePop
+            //    motoru; SES YOK — ses merdiveni zaten çaldı). Tier label + tier glow;
+            //    magnitude tier'la tırmanır (primal+ = .massive → RealizePopView otomatik
+            //    world-shake + worn finisher biner). RealizePopHost queue/exclusion korur.
+            if newTier.rawValue >= ComboTier.massive.rawValue {
+                let mag: RealizeMagnitude = newTier.rawValue >= ComboTier.primal.rawValue ? .massive : .strong
+                NotificationCenter.default.post(
+                    name: .realizePop,
+                    object: RealizePayload(
+                        heroText: newTier.label,
+                        magnitude: mag,
+                        tone: .gain,
+                        accent: newTier.glow,
+                        sound: .silent
+                    )
+                )
             }
         }
     }
