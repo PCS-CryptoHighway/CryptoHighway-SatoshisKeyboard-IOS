@@ -356,6 +356,9 @@ private struct SubscriptionsContent: View {
     @EnvironmentObject var iapManager: IAPManager
     @EnvironmentObject var userVM: UserViewModel
     @StateObject private var subscriptionVM = SubscriptionStatusViewModel()
+    // MONEY IN — kuşanılan doktrin (Ryu): paywall'ı "yolunu sahiplen" ANDı
+    // olarak çerçeveler. Kuşanılmamışsa nil → nötr paywall BİREBİR korunur.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var isRestoring = false
     @State private var purchaseError: String?
     @State private var showError = false
@@ -447,8 +450,46 @@ private struct SubscriptionsContent: View {
         }
     }
 
+    // MONEY IN — pre-purchase KİMLİK çerçevesi (Ryu "yolunu sahiplen" ANDı).
+    // Kuşanılan doktrin varsa abonelik bir işlem DEĞİL, yolun sahiplenme andı:
+    // usta sesi (worn.title + doctrineLine) + EARNED doktrin accent'i. Statik —
+    // yeni efekt/repeatForever YOK. Kuşanılmamışsa hiç render edilmez → nötr korunur.
+    @ViewBuilder
+    private var pathVow: some View {
+        if let set = IdentitySet(rawValue: wornRaw) {
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                Text("THE \(set.title)'S PATH")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(set.accent)
+                    .tracking(2)
+                Text("Not a purchase — your commitment to the path. Ascend, and the world learns your name.")
+                    .font(.inter(normalize(12), weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.82))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(set.doctrineLine)
+                    .font(.inter(normalize(11), weight: .medium))
+                    .italic()
+                    .foregroundStyle(set.accent.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(normalizeWidth(16))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(set.accent.opacity(0.06))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(set.accent.opacity(0.28), lineWidth: 1)
+                    )
+            )
+        }
+    }
+
     var body: some View {
         VStack(spacing: normalizeHeight(16)) {
+            // Ryu — kuşanılan doktrinde paywall "yolunu sahiplen" andıyla açılır.
+            pathVow
+
             SubscriptionTierCard(
                 tier: "BASIC",
                 tierColor: .brand,

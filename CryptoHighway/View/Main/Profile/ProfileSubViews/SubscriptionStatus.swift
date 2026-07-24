@@ -81,6 +81,8 @@ struct SubscriptionStatus: View {
 
             Divider().background(.colorTextDark.opacity(0.1))
 
+            patronStanding()
+
             if isEarlyAdopter {
                 // Early adopter grant has no Apple transaction, no expiry,
                 // and no auto-renew. Replace expiry/auto-renew rows with a
@@ -173,6 +175,58 @@ struct SubscriptionStatus: View {
                         .stroke(Color.brand.opacity(0.2), lineWidth: 1)
                 )
         )
+    }
+
+    // MARK: - Patron Standing (aidiyet, işlem değil)
+
+    /// Kuşanılan doktrin — aidiyet marker'ının kimliği. Kuşanma yoksa marker
+    /// HİÇ render olmaz: bir Order'a ait olmak, önce o yolda durmayı gerektirir.
+    private var wornOrder: IdentitySet? {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
+
+    /// Destek = işlem değil, AİDİYET: aktif üyelik + kuşanılan doktrin, oyuncuyu
+    /// Order'ının TANIDIĞI bir Patron yapar. Kalıcı KOZMETİK kimlik marker'ı
+    /// (üyelik aktif oldukça durur). Güç YOK; VIP lifetime-rank ile ÇAKIŞMAZ —
+    /// bu rank değil, Order aidiyeti: "Order senin yerini tutuyor." Renk = doktrin
+    /// accent'i (brandGold DEĞİL — altın yalnız 5/5 kazanımın rengi).
+    @ViewBuilder
+    private func patronStanding() -> some View {
+        if let order = wornOrder {
+            let glow = EffectsSettings.glowOn
+            VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("[\(order.title)]")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(order.accent)
+                        .tracking(1.5)
+                    Text("PATRON")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                        .tracking(2)
+                }
+                Text("Your place among the \(order.title.capitalized) holds while your membership stands.")
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.7))
+                    .fixedSize(horizontal: false, vertical: true)
+                Text(order.doctrineLine)
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(order.accent.opacity(0.75))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(normalize(12))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(14))
+                    .fill(order.accent.opacity(0.06))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(14))
+                            .strokeBorder(order.accent.opacity(0.28), lineWidth: 1)
+                    )
+                    // Aidiyet aksanı — statik (repeatForever yok); glow ayarına tabi.
+                    .shadow(color: order.accent.opacity(glow ? 0.22 : 0), radius: glow ? normalize(8) : 0)
+            )
+        }
     }
 
     // MARK: - No Subscription Card

@@ -238,11 +238,12 @@ struct CaravanSection: View {
     @ViewBuilder
     private var offersMiniRail: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text("OFFERS")
-                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark.opacity(0.45))
-                .tracking(2)
-                .padding(.horizontal, normalizeWidth(16))
+            // Dalga X — OFFERS rayı kuşanılan doktrinin SESİYLE selamlar:
+            // kimlik giyiliyse eyebrow'a doktrin unvanı + aidiyet satırı
+            // (accent tinted). Ryu "dünyanın adını bildiği an" — ray artık
+            // anonim bir vitrin değil, yolunu tanıyan bir ses. Leaf: yalnız
+            // identityAmbienceLine'a bağlı; kimlik değişimi nadir + izole.
+            DoctrineOffersEyebrow()
 
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(10)) {
@@ -770,5 +771,51 @@ struct CaravanSection: View {
             .padding(.top, normalizeHeight(16))
         }
         .buttonStyle(ScaleButtonStyle())
+    }
+}
+
+// MARK: - Doctrine Offers Eyebrow (Ryu — offers-rail voice)
+//
+// OFFERS rayının başlığı kuşanılan kimliğin diliyle konuşur. Kimlik
+// KAZANILDIĞINDA (5/5 set → LFA dominant → identityAmbienceLine) ray o
+// doktrinin unvanı + aidiyet satırıyla selamlar. Bu bir TANINMA/aidiyet
+// dokunuşudur — GÜÇ, DEĞER, İNDİRİM ya da acele İDDİASI DEĞİL: satın alma
+// framing'i değişmez, yalnız ses kişiselleşir. Kimlik yoksa yalnız nötr
+// "OFFERS" (sıfır regresyon). Leaf izolasyon: gövde yalnız identity'e bağlı,
+// büyük CaravanSection kimlik değişiminde yeniden değerlenmez. Statik —
+// animasyon yok (EffectsSettings gate gerekmez). accent = worn.accent
+// (doktrin hex), brandGold DEĞİL (kazanılmış-altın dokunulmaz).
+private struct DoctrineOffersEyebrow: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+            Text("OFFERS")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.45))
+                .tracking(2)
+
+            if let worn {
+                // Unvan (accent) + aidiyet satırı (muted accent) — tek satır,
+                // tanınma dili. Fiyat/oran/pencere iddiası içermez.
+                (Text(worn.title).foregroundColor(worn.accent)
+                    + Text("  ·  \(Self.voice(worn))").foregroundColor(worn.accent.opacity(0.5)))
+                    .font(.system(size: normalize(8), weight: .heavy, design: .monospaced))
+                    .tracking(0.8)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    /// Doktrine özgü aidiyet/tanınma satırı — güç/değer değil, "yolunu
+    /// tanıyan ses". Kanon unvanla (STILL HAND / STORMBORN / UNBROKEN) uyumlu.
+    private static func voice(_ set: IdentitySet) -> String {
+        switch set {
+        case .bushido: return "the path offers what the still hand has earned"
+        case .tempest: return "the storm remembers those who stayed"
+        case .tetsu:   return "the forge greets its own"
+        }
     }
 }

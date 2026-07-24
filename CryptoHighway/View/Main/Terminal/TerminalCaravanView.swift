@@ -303,13 +303,24 @@ private struct CaravanThresholdHeader: View {
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
             }
-            if worn != nil {
-                // Kuşanılan House bu kervanı SAĞLIYOR — doktrin kimliği eşiğe basar.
-                HStack(spacing: normalizeWidth(6)) {
+            if let worn {
+                // Kuşanılan House bu kervanı SAĞLIYOR — tüccar kuşanılan doktrini
+                // KAZANILMIŞ ADIYLA tanır ve ona seslenir (aidiyet anı; transaction
+                // değil). Rozet = nameplate (badge); altındaki cümle = tanınma (voice).
+                // Unvan accent'te söylenir — brandGold DEĞİL (yalnız 5/5 kazanımda gold).
+                VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                     IdentityTitleNameplate(size: 10, showRules: true)
-                    Text("· Provisioned by the House")
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
+                    (
+                        Text("The House provisions the ")
+                            .foregroundColor(.colorTextMutedDark2)
+                        + Text(worn.title)
+                            .foregroundColor(worn.accent)
+                        + Text(" — take what your path has earned.")
+                            .foregroundColor(.colorTextMutedDark2)
+                    )
+                    .font(.inter(normalize(10), weight: .medium))
+                    .lineLimit(2)
+                    .allowsHitTesting(false)
                 }
             }
         }
