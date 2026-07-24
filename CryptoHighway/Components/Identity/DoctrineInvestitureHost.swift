@@ -203,6 +203,26 @@ struct DoctrineInvestitureHost: View {
                 .padding(.horizontal, normalizeWidth(24))
                 .opacity(textIn ? 1 : 0)
 
+            // GERÇEK yolculuk tanıması — investiture herkese aynı şeyi söylemesin.
+            // Doktrin (evrensel) → SENİN yolun (kişisel, somut) → kazanılmış unvan
+            // daralması. Kalıcı yüksek-su-işaretleri (salt-okuma, environment
+            // dependency YOK); veri yoksa satır çizilmez (yeni oyuncu → nötr,
+            // sıfır regresyon). Mevcut textIn stagger'ına katılır → koreografi bozulmaz.
+            if let journey = journeyLine() {
+                VStack(spacing: normalizeHeight(3)) {
+                    Text("THE ROAD THAT NAMED YOU")
+                        .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                        .foregroundStyle(line.accent.opacity(0.5))
+                        .tracking(2)
+                    Text(journey)
+                        .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
+                        .foregroundStyle(Color(hex: "E5E7EB").opacity(0.8))
+                        .tracking(0.5)
+                        .multilineTextAlignment(.center)
+                }
+                .opacity(textIn ? 1 : 0)
+            }
+
             // 5/5 tamamlanmışsa kazanılmış unvan da görünür (brandGold kanon).
             if line.isComplete(in: userVM.userItems) {
                 Text(line.title)
@@ -248,5 +268,19 @@ struct DoctrineInvestitureHost: View {
         case .tempest: return "TEMPEST"
         case .tetsu:   return "TETSU"
         }
+    }
+
+    /// GERÇEK yolculuk — bu kimliği KAZANDIRAN somut yolun yüksek-su-işaretleri.
+    /// Kalıcı UserDefaults (LFAOmegatsuResultHost streak'i, LFAPlayView zirve
+    /// combo'yu yazar); salt-okuma, environment dependency YOK → investiture
+    /// host'unun leaf-izolasyonu korunur. Hiç sinyal yoksa nil → satır çizilmez.
+    private func journeyLine() -> String? {
+        let streak = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
+        let peak = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
+        var parts: [String] = []
+        if streak > 0 { parts.append("\(streak) days of watch") }
+        if peak > 0 { parts.append("a chain of \(peak)") }
+        guard !parts.isEmpty else { return nil }
+        return parts.joined(separator: "  ·  ")
     }
 }
