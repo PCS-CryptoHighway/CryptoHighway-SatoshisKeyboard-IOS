@@ -175,6 +175,9 @@ struct RealizeSpec: Identifiable {
     /// İLK LİKİDASYON — vizyonun öğretme anı (tek-sefer, "THE FIRST FALL"). true iken
     /// render (startAnimation) hasSeenFirstLiquidation flag'ini yazar (superseded spec değil).
     var firstHurt: Bool = false
+    /// İLK ANLAMLI KAZANÇ — "THE FIRST EDGE" (fall'ın simetriği). true iken render
+    /// hasSeenFirstTriumph flag'ini yazar.
+    var firstTriumph: Bool = false
 
     // MARK: PnL adapter — mevcut $+5 davranışı BİREBİR korunur.
     static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
@@ -198,12 +201,18 @@ struct RealizeSpec: Identifiable {
         // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
         // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ
         // hissettiği pivotal an; tek-sefer persisted → daha uzun + daha açık ders beat'i.
-        // Flag SALT-OKUNUR burada (fabrika saf) — render'da set edilir (startAnimation),
-        // superseded/gösterilmeyen spec "ilk düşüş" anını tüketmesin (heat fix ile aynı desen).
+        // Flag'ler SALT-OKUNUR burada (fabrika saf) — render'da set edilir (startAnimation),
+        // superseded/gösterilmeyen spec "ilk" anları tüketmesin (heat fix ile aynı desen).
         let firstHurt = isLiq && !UserDefaults.standard.bool(forKey: "hasSeenFirstLiquidation")
+        // İLK KAZANÇ (anlamlı, >=strong ≈ >=%50) — THE FIRST EDGE: eğitilen elin gerçek
+        // pazarda İLK KEZ karşılığını bulduğu an. THE FIRST FALL'ın SİMETRİĞİ: fall+rise =
+        // eğitim→bedel/ödül arkı. Küçük scalp tetiklemesin diye >=strong eşiği.
+        let firstTriumph = isProfit && (mag == .strong || mag == .massive)
+            && !UserDefaults.standard.bool(forKey: "hasSeenFirstTriumph")
         let header: String? = isLiq ? (firstHurt ? "THE FIRST FALL" : "LIQUIDATED")
-            : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil)
-        let duration: TimeInterval = firstHurt ? 2.6 : (isLiq ? 1.8 : (isProfit ? 1.4 : 1.2))
+            : (firstTriumph ? "THE FIRST EDGE"
+               : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil))
+        let duration: TimeInterval = (firstHurt || firstTriumph) ? 2.6 : (isLiq ? 1.8 : (isProfit ? 1.4 : 1.2))
         // MULTI-KILL TRANSFER — bandı MUTASYON-SUZ önizle (projectedBandLabel = level+1);
         // gerçek sayım render'da (registerHeat=isProfit → startAnimation'da registerWin).
         // Böylece omegatsu penceresinde superseded/gösterilmeyen kâr pop'u heat'i
@@ -217,11 +226,11 @@ struct RealizeSpec: Identifiable {
         let hurtShake: CGFloat = isLiq
             ? CGFloat(min(0.72, 0.45 + min(0.27, abs(p.pnlUsd) / 4000.0)))
             : 0
-        let lessonLine: String? = isLiq
-            ? (firstHurt
-                ? "This is what the dōjō was preparing you for. Out here, it costs."
-                : "Leverage cuts both ways — the dōjō was for this.")
-            : nil
+        let lessonLine: String? = firstHurt
+            ? "This is what the dōjō was preparing you for. Out here, it costs."
+            : firstTriumph
+                ? "The hand you trained found its edge. This one is real."
+                : (isLiq ? "Leverage cuts both ways — the dōjō was for this." : nil)
         return RealizeSpec(
             heroText: hero,
             subtitle: sub,
@@ -240,7 +249,8 @@ struct RealizeSpec: Identifiable {
             lessonLine: lessonLine,
             hurtShake: hurtShake,
             heatBand: heatBand,
-            firstHurt: firstHurt
+            firstHurt: firstHurt,
+            firstTriumph: firstTriumph
         )
     }
 
@@ -474,6 +484,18 @@ struct RealizePopView: View {
                     .shadow(color: spec.accent.opacity(0.6), radius: normalize(8))
                     .padding(.top, normalizeHeight(6))
             }
+
+            // THE FIRST EDGE — ilk anlamlı kazançta eğitim-payoff satırı (THE FIRST
+            // FALL'ın simetriği). lessonLine gain tarafında yalnız firstTriumph'ta dolu.
+            if let lesson = spec.lessonLine {
+                Text(lesson)
+                    .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                    .foregroundStyle(spec.accent.opacity(0.8))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, normalizeHeight(6))
+                    .padding(.horizontal, normalizeWidth(24))
+            }
         }
         .scaleEffect(textScale)
         .opacity(textOpacity)
@@ -519,10 +541,13 @@ struct RealizePopView: View {
             // Session Ascension Heat — kârlı kapanış cross-surface heat besler.
             SessionHeatTracker.shared.registerWin()
         }
-        // İLK LİKİDASYON flag'i RENDER'da yazılır (superseded spec değil) — "THE FIRST
-        // FALL" öğretme anı yalnız gerçekten gösterildiğinde tüketilir.
+        // İLK anlar RENDER'da yazılır (superseded spec değil) — "THE FIRST FALL/EDGE"
+        // yalnız gerçekten gösterildiğinde tüketilir.
         if spec.firstHurt {
             UserDefaults.standard.set(true, forKey: "hasSeenFirstLiquidation")
+        }
+        if spec.firstTriumph {
+            UserDefaults.standard.set(true, forKey: "hasSeenFirstTriumph")
         }
         if spec.tone == .gain {
             gainAnimation()
