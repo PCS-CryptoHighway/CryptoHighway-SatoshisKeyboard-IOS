@@ -93,6 +93,10 @@ struct FounderPeakCardHost: View {
 // MARK: - Kart
 
 private struct FounderPeakCardView: View {
+    // Leaf-host invariant'ı korunur: signalVM YALNIZ kart view'de (host değil),
+    // kart yalnız present iken var → MainTabView observation'ı büyümez, LFA tap
+    // re-render'ı etkilenmez. signalProgress LFA tap frekansında değişmez.
+    @EnvironmentObject private var signalVM: SignalViewModel
     @ObservedObject private var peakVM = FounderPeakViewModel.shared
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
 
@@ -137,6 +141,10 @@ private struct FounderPeakCardView: View {
                     }
                 }
         )
+        // GERÇEK founding sicilini garanti et — kart nadir açılır; tek GET,
+        // silent-fail (CharacterHeroCard ile aynı desen). Yükleniyse fallback
+        // vow gösterilir, veri dönünce sicil satırına yükselir.
+        .onAppear { signalVM.fetchSignalProgress() }
     }
 
     // MARK: Teklif içeriği
@@ -166,15 +174,19 @@ private struct FounderPeakCardView: View {
             .foregroundStyle(.colorTextMutedDark2)
             .multilineTextAlignment(.center)
 
-        // MONEY IN — Ryu: pre-purchase AİDİYET vaadi. Kuşanılan doktrin varsa,
-        // Founder claim'in ne anlama geldiğini o kimliğin sesiyle söyler: bu bir
-        // işlem değil, adın kuruluşa kazınması. Coronation (rank-3 taç, "The first
-        // wave stands.") bu vaadi TESLİM eder — kart onu ÖNCEDEN söyler. GÜÇ/DEĞER/
-        // İNDİRİM/aciliyet iddiası YOK; yalnız tanınma. accent = worn.accent
-        // (doktrin hex), brandGold DEĞİL (kazanılmış-altın dokunulmaz). Statik —
-        // yeni efekt yok (EffectsSettings gate gerekmez). Kimlik yoksa render
-        // olmaz (sıfır regresyon — anonim kart aynen korunur).
+        // MONEY IN — Ryu: pre-purchase AİDİYET vaadi, artık GERÇEK SİCİL ile.
+        // Kuşanılan doktrin varsa Founder claim boş bir slogan değil — o kimliğin
+        // sesiyle oyuncunun KENDİ biriken rekorunu kuruluşa mühürler: en uzun
+        // nöbet · en derin chain · zirve efor · toplam oyun (hepsi all-time
+        // yüksek-su-işareti, signalVM.signalProgress; StreakHub/Chronicle ile aynı
+        // kaynak). ≥2 gerçek deed varsa sicil satırı çizilir ("dünya SENİN
+        // hikâyeni founding'e kazır"); veri fakirse statik vow'a düşer (sıfır
+        // regresyon). GÜÇ/DEĞER/İNDİRİM/aciliyet iddiası YOK; yalnız tanınma.
+        // accent = worn.accent (doktrin hex), brandGold DEĞİL. Statik metin —
+        // yeni efekt yok. Kimlik yoksa render olmaz (anonim kart aynen korunur).
         if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+            let ledger = Self.foundingLedger(signalVM.signalProgress)
+            let record = ledger.count >= 2 ? ledger.joined(separator: "  ·  ") : Self.foundingVow(worn)
             VStack(spacing: normalizeHeight(3)) {
                 HStack(spacing: normalizeWidth(5)) {
                     Image(systemName: "signature")
@@ -186,7 +198,7 @@ private struct FounderPeakCardView: View {
                 .foregroundStyle(worn.accent)
 
                 (Text(worn.title).foregroundColor(worn.accent)
-                    + Text("  ·  \(Self.foundingVow(worn))").foregroundColor(worn.accent.opacity(0.55)))
+                    + Text("  ·  \(record)").foregroundColor(worn.accent.opacity(0.55)))
                     .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
                     .tracking(0.6)
                     .multilineTextAlignment(.center)
@@ -282,5 +294,20 @@ private struct FounderPeakCardView: View {
         case .tempest: return "the storm remembers who stood first"
         case .tetsu:   return "the forge marks its founders in iron"
         }
+    }
+
+    /// GERÇEK founding sicili — kuşanılan kimliğin biriken HİKÂYESİ. Statik vow
+    /// yerine oyuncunun KENDİ all-time yüksek-su-işaretlerini founding'e mühürler:
+    /// en uzun nöbet · en derin chain · zirve efor · toplam oyun. Her segment
+    /// yalnız gerçek backend değeri >0 ise eklenir (signalProgress; veri yoksa
+    /// segment yok). CharacterHeroCard "chronicle" ile aynı alanlar/kaynak.
+    private static func foundingLedger(_ sp: SignalProgress?) -> [String] {
+        guard let sp else { return [] }
+        var deeds: [String] = []
+        if sp.longestStreak > 0 { deeds.append("\(sp.longestStreak)-DAY WATCH") }
+        if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
+        if let a = sp.bestPeakAps, a > 0 { deeds.append("PEAK \(Int(a.rounded())) APS") }
+        if sp.totalExecutions > 0 { deeds.append("\(formatToShortNumber(sp.totalExecutions)) PLAYS") }
+        return deeds
     }
 }

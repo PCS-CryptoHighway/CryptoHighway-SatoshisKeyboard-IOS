@@ -49,6 +49,43 @@ final class DailyReturnViewModel: ObservableObject {
         return f
     }()
 
+    // MARK: - Return Tenure Ledger (BİRİKİM — oturumlar-arası kalıcı dönüş hafızası)
+    //
+    // Ryu Etkisi — bu yüzey "oyuncu GİTTİ ve GERİ DÖNDÜ" ritüelidir; wave-1
+    // gerçek-veri + çok-sinyal + anlatı getirdi ama tek eksik KALICI HAFIZAYDI.
+    // Ledger her SERVER-ONAYLI claim'de +1 artar (istemci-tahmini DEĞİL) ve
+    // UserDefaults'ta yaşar. streak KOPUNCA sıfırlanmaz — "Day 1" cezasını
+    // oyuncunun tüm sadakat geçmişiyle telafi eder. İlk gözlemde gerçek TABANLA
+    // (longest/current alt sınırı) seed edilir; asla abartmaz, yalnız artar.
+    private static let ledgerKey = "dailyReturnLifetimeCount"
+    private static let ledgerSeededKey = "dailyReturnLifetimeSeeded"
+
+    /// Tüm zamanlar toplam dönüş (kalıcı; sahne footer'ı okur). Alt sınır —
+    /// oyuncunun gerçek sadakatini asla abartmaz. wornSet gibi imperatif okunur.
+    var lifetimeReturns: Int { UserDefaults.standard.integer(forKey: Self.ledgerKey) }
+
+    /// İlk gözlemde gerçek TABANLA seed — veteran oyuncuya "1. dönüş" gösterme.
+    /// claim ÖNCESİ home.streak: claimable iken current bugünü İÇERMEZ, o yüzden
+    /// max(current, longest) geçerli bir alt sınırdır (veri yoksa seed YOK).
+    private func seedLedgerIfNeeded(from streak: DailyReturnStreak?) {
+        guard !UserDefaults.standard.bool(forKey: Self.ledgerSeededKey) else { return }
+        guard let streak else { return }
+        UserDefaults.standard.set(max(streak.current, streak.longest), forKey: Self.ledgerKey)
+        UserDefaults.standard.set(true, forKey: Self.ledgerSeededKey)
+    }
+
+    /// Server-onaylı dönüşü kalıcı ledger'a işler. fetch'ten önce claim edilmiş
+    /// nadir yol için (henüz seed yok) güvenli taban (current-1) yazar — post-claim
+    /// current bugünü içerir, o yüzden -1 önceki dönüş alt sınırıdır.
+    private func recordConfirmedReturn(newStreakCurrent: Int) {
+        if !UserDefaults.standard.bool(forKey: Self.ledgerSeededKey) {
+            UserDefaults.standard.set(max(0, newStreakCurrent - 1), forKey: Self.ledgerKey)
+            UserDefaults.standard.set(true, forKey: Self.ledgerSeededKey)
+        }
+        let led = UserDefaults.standard.integer(forKey: Self.ledgerKey)
+        UserDefaults.standard.set(led + 1, forKey: Self.ledgerKey)
+    }
+
     // MARK: - Fetch
 
     /// Ekran görünümlerinde/foreground dönüşünde çağrılır — 60sn throttle.
@@ -72,6 +109,9 @@ final class DailyReturnViewModel: ObservableObject {
             } receiveValue: { [weak self] response in
                 guard let self else { return }
                 self.home = response.data
+                // BİRİKİM — ilk gözlemde ledger'ı gerçek streak tabanıyla seed et
+                // (claim öncesi; veteran oyuncuya "1. dönüş" göstermemek için).
+                self.seedLedgerIfNeeded(from: response.data.streak)
                 if let serverNow = Self.iso.date(from: response.data.serverNow) {
                     self.serverOffset = serverNow.timeIntervalSinceNow
                 }
@@ -161,6 +201,9 @@ final class DailyReturnViewModel: ObservableObject {
 
         if r.claimed {
             justClaimedDay = r.day
+            // Return Tenure Ledger — SERVER-ONAYLI dönüş +1 (BİRİKİM). Yalnız
+            // r.claimed dalı; alreadyClaimed'e girmez → çift sayım yok.
+            recordConfirmedReturn(newStreakCurrent: r.streak.current)
             let burstStart = Date()
             claimedAt = burstStart
             // Patlama one-shot: 1.4s süre + pay → referans temizlenir ki

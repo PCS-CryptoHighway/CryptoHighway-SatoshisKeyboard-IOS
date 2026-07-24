@@ -462,10 +462,11 @@ private struct SubscriptionsContent: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(set.accent)
                     .tracking(2)
-                Text("Not a purchase — your commitment to the path. Ascend, and the world learns your name.")
-                    .font(.inter(normalize(12), weight: .semibold))
-                    .foregroundStyle(.white.opacity(0.82))
-                    .fixedSize(horizontal: false, vertical: true)
+                // MONEY IN — jenerik ANT satırı yerine GERÇEK-VERİ aynası: oyuncu
+                // bağlanmadan KENDİ yürüdüğü yolu görür (kalıcı seri + tüm-zaman
+                // zirve combo + Order rank). Hiç sinyal yoksa (yeni oyuncu) mevcut
+                // jenerik ANDa döner → sıfır regresyon.
+                PathLedger(accent: set.accent, title: set.title)
                 Text(set.doctrineLine)
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
@@ -924,6 +925,88 @@ private struct SubscriptionTierCard: View {
             withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) {
                 revealed = true
             }
+        }
+    }
+}
+
+// MARK: - Path Ledger (Ryu — commitment threshold: the path already walked)
+//
+// pathVow'un jenerik "yolunu sahiplen" cümlesini GERÇEK-VERİ aynasına çevirir:
+// oyuncu bağlanmadan önce KENDİ yürüdüğü yolu görür — kalıcı seri
+// (lfaLastChainStreak), tüm-zaman zirve combo (lfaPeakCombo yüksek-su-işareti)
+// ve — Order açıksa — dünyanın zaten bildiği rank (OrdersViewModel.me). "Son
+// duruşundan bu yana +N" snapshot diff'i (pathVowLastStreak) birikim ekler.
+// Uydurma sayı YOK: veri yoksa satır render edilmez (koşullu); hiç sinyal
+// yoksa jenerik ANDa döner (yeni oyuncu — sıfır regresyon). Statik metin:
+// animasyon/glow YOK (120Hz güvenli, cleanup gerekmez). accent = worn.accent
+// (doktrin hex) — brandGold DEĞİL; satın-alınan değere "kazanıldı" boyası yok.
+private struct PathLedger: View {
+    let accent: Color
+    let title: String
+    @ObservedObject private var ordersVM = OrdersViewModel.shared
+
+    // Kalıcı gerçek-veri (grep-doğrulandı): LFAOmegatsuResultHost chain'de güncel
+    // seriyi, LFAPlayView tüm-zaman zirve combo'yu yazar. Salt-okuma.
+    private var streak: Int { UserDefaults.standard.integer(forKey: "lfaLastChainStreak") }
+    private var peakCombo: Int { UserDefaults.standard.integer(forKey: "lfaPeakCombo") }
+
+    // Birikim — bu paywall'ı en son gördüğünde kaydedilen seri; "son duruşundan
+    // bu yana" diff'i. İlk duruşta gösterilmez (yalnız 2. duruştan itibaren).
+    @AppStorage("pathVowLastStreak") private var lastSeenStreak: Int = 0
+    @State private var gained: Int = 0
+
+    private var hasSignal: Bool {
+        streak > 0 || peakCombo > 0 || (ordersVM.available && ordersVM.standings?.me?.rank != nil)
+    }
+
+    var body: some View {
+        Group {
+            if hasSignal {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    Text("Not a purchase — the path the \(title) has already walked. The world remembers it.")
+                        .font(.inter(normalize(12), weight: .semibold))
+                        .foregroundStyle(.white.opacity(0.82))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    HStack(spacing: normalizeWidth(16)) {
+                        if streak > 0 {
+                            ledgerStat("\(streak)", gained > 0 ? "DAY STREAK · +\(gained)" : "DAY STREAK")
+                        }
+                        if peakCombo > 0 {
+                            ledgerStat("\(peakCombo)", "PEAK COMBO")
+                        }
+                        if ordersVM.available, let me = ordersVM.standings?.me, let rank = me.rank {
+                            ledgerStat("#\(rank)", "\(me.order) RANK")
+                        }
+                    }
+                }
+            } else {
+                // Yeni oyuncu — hiç sinyal yok: mevcut jenerik ANT birebir korunur.
+                Text("Not a purchase — your commitment to the path. Ascend, and the world learns your name.")
+                    .font(.inter(normalize(12), weight: .semibold))
+                    .foregroundStyle(.white.opacity(0.82))
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .onAppear {
+            ordersVM.fetchIfStale()
+            // Birikim diff: yalnız daha önce duran oyuncuda (lastSeenStreak > 0),
+            // seri arttıysa farkı göster; sonra su-işaretini güncelle.
+            let s = UserDefaults.standard.integer(forKey: "lfaLastChainStreak")
+            if lastSeenStreak > 0, s > lastSeenStreak { gained = s - lastSeenStreak }
+            lastSeenStreak = s
+        }
+    }
+
+    private func ledgerStat(_ value: String, _ label: String) -> some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(value)
+                .font(.system(size: normalize(16), weight: .black, design: .monospaced))
+                .foregroundStyle(accent)
+            Text(label)
+                .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
+                .foregroundStyle(.white.opacity(0.42))
+                .tracking(0.6)
         }
     }
 }

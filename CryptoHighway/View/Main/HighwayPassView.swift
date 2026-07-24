@@ -86,16 +86,14 @@ struct HighwayPassView: View {
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
 
-                // MONEY IN — Ryu: pass yolculuğu KUŞANILAN doktrinin YOLU/seferi.
-                // Statik kimlik dokunuşu — aksan worn (brandGold DEĞİL, earned-only);
-                // doktrin yoksa satır hiç çizilmez. Efekt/repeatForever/ses YOK, saf copy.
+                // MONEY IN — Ryu: pass yolculuğu KUŞANILAN doktrinin YOLU/seferi, ama
+                // artık STATİK felsefe değil — GERÇEK tırmanış hafızası. RoadLedgerLine
+                // kalıcı sinyalleri birleştirir: kuşanılan doktrin adı + bu sezonun tier'ı
+                // + TÜM sezonlar boyu en yüksek tier (high-water mark) + "sen yokken"
+                // tırmandığın tier farkı. Veri yoksa (cold start) doktrin baseline'a düşer;
+                // doktrin yoksa satır hiç çizilmez. Aksan worn (brandGold DEĞİL, earned-only).
                 if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
-                    Text(doctrineRoadLine(worn))
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(worn.accent)
-                        .tracking(1.5)
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, normalizeWidth(24))
+                    RoadLedgerLine(tier: progress.tier, seasonCode: season.code, worn: worn)
                 }
 
                 Text(remainingText(season.endsAt))
@@ -325,18 +323,9 @@ struct HighwayPassView: View {
         SeasonPromiseState()
     }
 
-    // MARK: - Doctrine road line (worn kimlik → pass = doktrinin seferi; statik copy)
-
-    // Pass ekranının pre/journey aidiyet dokunuşu: yol, kuşanılan order'ı ismiyle
-    // tanır. Ödül/fiyat/buton YOK — sadece "bu yol senin" tanıması. Order başına
-    // ayrı satır (üç doktrin ayrık kalır); brandGold kullanılmaz, aksan worn.accent.
-    private func doctrineRoadLine(_ worn: IdentitySet) -> String {
-        switch worn {
-        case .bushido: return "\(worn.title) · the road keeps no hurry"
-        case .tempest: return "\(worn.title) · the road remembers your climb"
-        case .tetsu:   return "\(worn.title) · every mile forged, not given"
-        }
-    }
+    // MARK: - Road ledger
+    // doctrineRoadLine (statik felsefe) → dosya sonundaki RoadLedgerLine
+    // (gerçek-veri tırmanış hafızası) ile değiştirildi; baseline oraya taşındı.
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)
 
@@ -353,6 +342,96 @@ struct HighwayPassView: View {
         if days > 0 { return "Ends in \(days)d \(hours)h" }
         let mins = (secs % 3600) / 60
         return "Ends in \(hours)h \(mins)m"
+    }
+}
+
+// MARK: - Road ledger line (worn kimlik + GERÇEK tırmanış hafızası → "yol seni hatırlar")
+
+/// doctrineRoadLine'ın (statik felsefe cümlesi) yerine geçen gerçek-veri mekanizması.
+/// Battle-pass'te oyuncunun KENDİ hikâyesi = tırmanışıdır; bu satır onu ismiyle VE
+/// sayısıyla hatırlar. Kalıcı sinyaller birleşir:
+///  (1) kuşanılan doktrin adı  (worn.title — kazanılmış unvan),
+///  (2) bu sezonun tier'ı      (progress.tier — server-authoritative),
+///  (3) TÜM sezonlar boyu en yüksek tier (high-water mark; UserDefaults, yalnız yükselir),
+///  (+) "sen yokken": bu sezon önceki ziyaretten bu yana tırmandığın tier farkı.
+/// Sahte sayı YOK — hafıza boşken (ilk sezon/ilk tırmanış) doktrin baseline'a düşer
+/// (checkTierUp'ın "ilk görüş = sessiz seed" deseni). Kalıcılık yazımı SADECE onAppear'da
+/// (body saf). checkTierUp'ın highwaySeenTier.<code> anahtarına DOKUNMAZ (ayrı anahtarlar).
+private struct RoadLedgerLine: View {
+    let tier: Int
+    let seasonCode: String
+    let worn: IdentitySet
+
+    // Kalıcı hafıza — doctrine celebration anahtarlarından bağımsız.
+    private static let peakKey = "highwayPeakTierAllTime"                 // tüm sezonlar high-water mark
+    private static func visitKey(_ code: String) -> String { "highwayLedgerLastTier.\(code)" }
+
+    @State private var line: String = ""
+    @State private var didLoad = false
+
+    var body: some View {
+        // Satır çözülene kadar (ilk frame) hiçbir şey çizme — flash/zıplama yok.
+        Group {
+            if !line.isEmpty {
+                Text(line)
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(worn.accent)
+                    .tracking(1.5)
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(24))
+            }
+        }
+        .onAppear(perform: resolve)
+    }
+
+    /// Kalıcı hafızayı oku/güncelle + duruma göre satırı seç. YALNIZ onAppear (body saf).
+    private func resolve() {
+        guard !didLoad else { return }
+        didLoad = true
+        let d = UserDefaults.standard
+
+        // (3) All-time peak — yalnız yükselir; bu ziyaret önceki rekoru geçti mi?
+        let storedPeak = d.integer(forKey: Self.peakKey)          // hiç yoksa 0
+        let isNewPeak = storedPeak > 0 && tier > storedPeak
+        let peak = max(storedPeak, tier)
+        if peak != storedPeak { d.set(peak, forKey: Self.peakKey) }
+
+        // (+) "sen yokken" — bu sezon önceki ziyaretten bu yana tırmanış farkı.
+        let vKey = Self.visitKey(seasonCode)
+        let firstVisitThisSeason = d.object(forKey: vKey) == nil
+        let lastTier = d.integer(forKey: vKey)
+        let climbed = firstVisitThisSeason ? 0 : max(0, tier - lastTier)
+        d.set(tier, forKey: vKey)                                  // yeni snapshot (sessiz seed)
+
+        line = pick(isNewPeak: isNewPeak, peak: peak, climbed: climbed)
+    }
+
+    /// Öncelik: yeni all-time rekor → dönüş farkı → rekorun altında → doktrin baseline.
+    private func pick(isNewPeak: Bool, peak: Int, climbed: Int) -> String {
+        let who = worn.title
+        // 1) Bu ziyaret yeni bir all-time rekor kurdu (önceki peak'i AŞTI).
+        if isNewPeak {
+            return "\(who) · Tier \(tier) — a new farthest"
+        }
+        // 2) Sen yokken tırmandın (bu sezon önceki ziyaretten ileri).
+        if climbed > 0 {
+            return "\(who) · +\(climbed) tiers since you last drove"
+        }
+        // 3) Rekorun altında koşuyorsun — yol geçmişini tutar (kimlik + peak + current).
+        if peak > tier {
+            return "\(who) · peak Tier \(peak) · this run \(tier)"
+        }
+        // 4) Cold start / henüz hikâye yok → doktrin baseline (eski satır).
+        return baseline
+    }
+
+    /// Eski doctrineRoadLine felsefesi — YALNIZ hafıza boşken (ilk sezon/ilk tırmanış).
+    private var baseline: String {
+        switch worn {
+        case .bushido: return "\(worn.title) · the road keeps no hurry"
+        case .tempest: return "\(worn.title) · the road remembers your climb"
+        case .tetsu:   return "\(worn.title) · every mile forged, not given"
+        }
     }
 }
 

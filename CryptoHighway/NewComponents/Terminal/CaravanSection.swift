@@ -774,20 +774,39 @@ struct CaravanSection: View {
     }
 }
 
-// MARK: - Doctrine Offers Eyebrow (Ryu — offers-rail voice)
+// MARK: - Doctrine Offers Eyebrow (Ryu — offers-rail voice + tenure ledger)
 //
-// OFFERS rayının başlığı kuşanılan kimliğin diliyle konuşur. Kimlik
-// KAZANILDIĞINDA (5/5 set → LFA dominant → identityAmbienceLine) ray o
-// doktrinin unvanı + aidiyet satırıyla selamlar. Bu bir TANINMA/aidiyet
-// dokunuşudur — GÜÇ, DEĞER, İNDİRİM ya da acele İDDİASI DEĞİL: satın alma
-// framing'i değişmez, yalnız ses kişiselleşir. Kimlik yoksa yalnız nötr
-// "OFFERS" (sıfır regresyon). Leaf izolasyon: gövde yalnız identity'e bağlı,
-// büyük CaravanSection kimlik değişiminde yeniden değerlenmez. Statik —
+// OFFERS rayının başlığı kuşanılan kimliğin diliyle konuşur — ARTIK statik
+// bir cümle değil, oyuncunun KENDİ persist rekorunu okuyan bir DEFTER.
+// Kimlik KAZANILDIĞINDA (5/5 set → LFA dominant → identityAmbienceLine) ray o
+// doktrinin unvanı + GERÇEK-VERİ tanınma satırıyla selamlar:
+//   • lfaPeakCombo — tüm-zamanların combo zirvesi (LFAPlayView yalnız rekor
+//     kırılınca yazar; burada SALT-OKUNUR, LFA mekaniğine SIFIR dokunuş).
+//   • lfaLastChainStreak — son Omegatsu nöbet günü (2. gerçek sinyal).
+//   • caravanLedgerAckPeak — bu yüzeyin en son SELAMLADIĞI zirve (birikim/diff:
+//     rekor ilk tanındığında "a new peak stands", sonra sabit "peak N stands").
+// Bu bir TANINMA/aidiyet dokunuşu — GÜÇ, DEĞER, İNDİRİM, FİYAT/ORAN/PENCERE
+// ya da acele İDDİASI DEĞİL: satın alma framing'i değişmez, yalnız "dünya
+// senin hikâyeni hatırlıyor". Veri yoksa (peak<100 & nöbet 0) mevcut statik
+// doktrin sesine düşer; kimlik yoksa yalnız nötr "OFFERS" (sıfır regresyon).
+// Leaf izolasyon: gövde yalnız @AppStorage anahtarlarına bağlı; büyük
+// CaravanSection kimlik/rekor değişiminde yeniden değerlenmez. Statik —
 // animasyon yok (EffectsSettings gate gerekmez). accent = worn.accent
 // (doktrin hex), brandGold DEĞİL (kazanılmış-altın dokunulmaz).
 private struct DoctrineOffersEyebrow: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    // GERÇEK-VERİ kaynakları — hepsi SALT-OKUNUR (LFA-freeze korunur):
+    @AppStorage("lfaPeakCombo") private var peakCombo: Int = 0
+    @AppStorage("lfaLastChainStreak") private var chainStreak: Int = 0
+    // Birikim ack — yalnız BU yüzey yazar (offer bakışı), LFA mekaniği DEĞİL.
+    @AppStorage("caravanLedgerAckPeak") private var ackedPeak: Int = 0
+
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    // Ledger satırı onAppear/onChange'de GERÇEK veriden BİR KEZ türetilir ve
+    // @State'e sabitlenir; ack yazımı body'yi mid-render değiştirip flash
+    // yapamaz (leaf-safe, RDL animation-lifecycle uyumlu).
+    @State private var ledgerLine: String?
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(2)) {
@@ -796,21 +815,56 @@ private struct DoctrineOffersEyebrow: View {
                 .foregroundStyle(.colorTextDark.opacity(0.45))
                 .tracking(2)
 
-            if let worn {
-                // Unvan (accent) + aidiyet satırı (muted accent) — tek satır,
-                // tanınma dili. Fiyat/oran/pencere iddiası içermez.
+            if let worn, let ledgerLine {
+                // Unvan (accent) + GERÇEK-VERİ tanınma satırı (muted accent) —
+                // tek satır. Fiyat/oran/pencere iddiası İÇERMEZ.
                 (Text(worn.title).foregroundColor(worn.accent)
-                    + Text("  ·  \(Self.voice(worn))").foregroundColor(worn.accent.opacity(0.5)))
+                    + Text("  ·  \(ledgerLine)").foregroundColor(worn.accent.opacity(0.5)))
                     .font(.system(size: normalize(8), weight: .heavy, design: .monospaced))
                     .tracking(0.8)
                     .lineLimit(1)
+                    .minimumScaleFactor(0.85)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
+        .onAppear { buildLedger() }
+        // Oyuncu LFA'da rekoru kırıp Terminal'e dönerse (mount survive etse
+        // bile) defter tazelensin — @AppStorage gözlemli, tek güncelleme.
+        .onChange(of: peakCombo) { _, _ in buildLedger() }
     }
 
-    /// Doktrine özgü aidiyet/tanınma satırı — güç/değer değil, "yolunu
-    /// tanıyan ses". Kanon unvanla (STILL HAND / STORMBORN / UNBROKEN) uyumlu.
+    /// Ledger satırını GERÇEK persist veriden türet + birikim ack'ini yaz.
+    private func buildLedger() {
+        guard let worn else { ledgerLine = nil; return }
+        // Diff: bu zirve daha önce SELAMLANMADIYSA → "yeni zirve" tanınması.
+        let isNewHigh = peakCombo >= 100 && peakCombo > ackedPeak
+        ledgerLine = Self.recognition(worn, peak: peakCombo, watch: chainStreak, isNewHigh: isNewHigh)
+        // Birikim: bu zirveyi tanıdık → sonraki ziyarette "hâlâ ayakta"ya döner.
+        if peakCombo > ackedPeak { ackedPeak = peakCombo }
+    }
+
+    /// Doktrine özgü TANINMA satırı — oyuncunun KENDİ persist rekorundan türer
+    /// (combo zirvesi + nöbet günü). Güç/değer/fiyat iddiası YOK. Veri yoksa
+    /// mevcut statik doktrin sesine düşer (sıfır regresyon).
+    private static func recognition(_ set: IdentitySet, peak: Int, watch: Int, isNewHigh: Bool) -> String {
+        // 1) Anlamlı zirve (>=100, LFA sensei eşiğiyle hizalı) → oyuncunun KENDİ
+        //    rekoruna atıf; ilk tanındığında "a new peak stands", sonra sabit.
+        if peak >= 100 {
+            let p = NumberFormatter.localizedString(from: NSNumber(value: peak), number: .decimal)
+            let peakClause = isNewHigh ? "a new peak stands · \(p)" : "peak \(p) stands"
+            // ÇOK-SİNYAL: zirve + nöbet günü (ikisi de gerçek, varsa birlikte).
+            return watch > 0 ? "\(peakClause) · \(watch)d on watch" : peakClause
+        }
+        // 2) Zirve yok ama nöbet var → süre tanınması (tek gerçek sinyal).
+        if watch > 0 {
+            return "\(watch) days on watch"
+        }
+        // 3) Hiç LFA verisi yok → mevcut statik doktrin sesi (sıfır regresyon).
+        return voice(set)
+    }
+
+    /// Doktrine özgü statik aidiyet sesi — GERÇEK rekor henüz yokken (fallback).
+    /// Kanon unvanla (STILL HAND / STORMBORN / UNBROKEN) uyumlu.
     private static func voice(_ set: IdentitySet) -> String {
         switch set {
         case .bushido: return "the path offers what the still hand has earned"

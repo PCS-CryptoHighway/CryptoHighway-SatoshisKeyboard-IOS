@@ -166,10 +166,16 @@ struct VIPStatusView: View {
                             .foregroundStyle(d.accent)
                             .tracking(2.5)
                             .shadow(color: d.accent.opacity(0.5), radius: normalize(5))
-                        Text(d.doctrineLine)
-                            .font(.inter(normalize(9), weight: .medium))
-                            .foregroundStyle(.colorTextMutedDark2)
-                            .multilineTextAlignment(.center)
+                        // Reign Ledger — statik doktrin satırını GERÇEK-VERİ
+                        // birikimine yükseltir: lifetimePoints (all-time) snapshot
+                        // diff'i "sen yokken taht durdu, +N taşa oyuldu" anlatısı.
+                        // Büyüme yok / ilk ziyaret / aynı gün → doctrineLine'a düşer.
+                        ThroneReignLedger(
+                            lifetimePoints: s.lifetimePoints ?? 0,
+                            tierName: s.tierName,
+                            doctrineLine: d.doctrineLine,
+                            accent: d.accent
+                        )
                     }
                     .padding(.top, normalize(5))
                     .padding(.horizontal, normalizeWidth(24))
@@ -348,6 +354,75 @@ struct VIPStatusView: View {
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
         }
+    }
+}
+
+/// Reign Ledger — tahtın statik doktrin satırını GERÇEK-VERİ birikimine
+/// yükseltir. lifetimePoints (server-authoritative, monoton all-time) her
+/// ziyarette UserDefaults'a snapshot'lanır; dönüşte önceki tabana karşı diff
+/// alınıp "sen yokken taht durdu, +N taşa oyuldu" anlatısı örülür — kanonik
+/// OrderHomecomingBanner disipliniyle birebir. İlk ziyaret / aynı gün / büyüme
+/// yoksa doktrin satırına düşer (uydurma yok). Leaf-izole; repeatForever YOK
+/// (tek-atış reveal → onDisappear cleanup gerekmez); tap-zone'a temassız.
+private struct ThroneReignLedger: View {
+    let lifetimePoints: Int
+    let tierName: String?
+    let doctrineLine: String
+    let accent: Color
+
+    @State private var reignLine: String?
+    @State private var appeared = false
+    @State private var reveal = false
+
+    private let kSeen = "vipReignLastSeen"
+    private let kPoints = "vipReignLifetimePoints"
+
+    var body: some View {
+        Group {
+            if let reignLine {
+                // Dönüş anlatısı — taht senin süregelen hikayeni kaydetti.
+                Text(reignLine)
+                    .font(.inter(normalize(9), weight: .semibold))
+                    .foregroundStyle(accent.opacity(0.9))
+                    .multilineTextAlignment(.center)
+                    .shadow(color: accent.opacity(0.35), radius: normalize(4))
+                    .opacity(reveal ? 1 : 0)
+            } else {
+                // Yerleşik hükümdar / ilk ziyaret — doktrin sözü (statik flavor korunur).
+                Text(doctrineLine)
+                    .font(.inter(normalize(9), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .multilineTextAlignment(.center)
+            }
+        }
+        .onAppear(perform: computeOnce)
+    }
+
+    /// Snapshot diff — önceki ziyaretten bu yana lifetimePoints büyümesini
+    /// anlatıya çevir, sonra snapshot'ı bir sonraki dönüş için tazele. Tek kez.
+    private func computeOnce() {
+        guard !appeared else { return }
+        appeared = true
+        let d = UserDefaults.standard
+        let prevSeen = d.object(forKey: kSeen) as? Double
+
+        // Snapshot'ı her ziyarette güncelle (gelecekteki dönüşler için taban).
+        defer {
+            d.set(Date().timeIntervalSince1970, forKey: kSeen)
+            d.set(lifetimePoints, forKey: kPoints)
+        }
+
+        guard let prevSeen else { return }               // ilk ziyaret → yalnız tohumla
+        let away = Calendar.current.dateComponents(
+            [.day], from: Date(timeIntervalSince1970: prevSeen), to: Date()
+        ).day ?? 0
+        guard away >= 1 else { return }                  // aynı gün → dönüş anlatısı yok
+        let delta = lifetimePoints - d.integer(forKey: kPoints)
+        guard delta > 0 else { return }                  // büyüme yoksa uydurma yok → doktrin satırı
+
+        let throne = (tierName?.isEmpty == false) ? "\(tierName!) throne" : "throne"
+        reignLine = "Your \(throne) stood while you were away \u{2014} +\(formatToShortNumber("\(delta)")) carved into the stone."
+        withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
     }
 }
 

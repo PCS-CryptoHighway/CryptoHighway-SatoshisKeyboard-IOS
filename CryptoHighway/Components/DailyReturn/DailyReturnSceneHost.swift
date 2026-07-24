@@ -198,6 +198,25 @@ struct DailyReturnSceneView: View {
         return "The \(worn.title) Returns"
     }
 
+    /// BİRİKİM — kalıcı dönüş hafızası (Return Tenure Ledger). streak KOPSA da
+    /// yaşar: header'ın "Day 1" cezasını oyuncunun TÜM sadakat geçmişiyle telafi
+    /// eder — dünya kaç kez döndüğünü bilir + hatırlar (ANLATI). n < 2 → henüz
+    /// hikâye yolculuğu yok, jenerik dönüş-yarını korunur (uydurma sayı YOK,
+    /// koşullu render). streakSection'daki BEST(longest) ile duplikasyon yok:
+    /// bu ardışık current DEĞİL, en-uzun-run DEĞİL — tüm-zamanlar TOPLAM dönüş.
+    private var returnMemoryLine: String {
+        let n = vm.lifetimeReturns
+        guard n >= 2 else {
+            return wornSet != nil
+                ? "Return tomorrow. Your Order holds your seat."
+                : "Return tomorrow. The chain continues."
+        }
+        if let title = wornSet?.title {
+            return "The \(title) has answered the call \(n) times."
+        }
+        return "You have answered the call \(n) times."
+    }
+
     // MARK: Header
 
     private var header: some View {
@@ -398,9 +417,10 @@ struct DailyReturnSceneView: View {
 
     private var footer: some View {
         VStack(spacing: normalizeHeight(4)) {
-            Text(wornSet != nil
-                 ? "Return tomorrow. Your Order holds your seat."
-                 : "Return tomorrow. The chain continues.")
+            // BİRİKİM — jenerik "return tomorrow" satırı yerine kalıcı dönüş
+            // hafızası (Return Tenure Ledger). "Return tomorrow" nudge'ı zaten
+            // claimedState + countdown pill'de var; bu slot artık geçmişi taşır.
+            Text(returnMemoryLine)
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.white.opacity(0.5))
 

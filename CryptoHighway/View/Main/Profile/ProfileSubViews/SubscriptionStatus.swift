@@ -81,7 +81,10 @@ struct SubscriptionStatus: View {
 
             Divider().background(.colorTextDark.opacity(0.1))
 
-            patronStanding()
+            // Patron aidiyeti + SÜRE — worn Order kuşanılmışsa gerçek-veri tenure defteri.
+            if let order = wornOrder {
+                PatronTenureBadge(order: order, startsAt: sub.startsAt)
+            }
 
             if isEarlyAdopter {
                 // Early adopter grant has no Apple transaction, no expiry,
@@ -185,14 +188,34 @@ struct SubscriptionStatus: View {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
     }
 
-    /// Destek = işlem değil, AİDİYET: aktif üyelik + kuşanılan doktrin, oyuncuyu
-    /// Order'ının TANIDIĞI bir Patron yapar. Kalıcı KOZMETİK kimlik marker'ı
-    /// (üyelik aktif oldukça durur). Güç YOK; VIP lifetime-rank ile ÇAKIŞMAZ —
-    /// bu rank değil, Order aidiyeti: "Order senin yerini tutuyor." Renk = doktrin
-    /// accent'i (brandGold DEĞİL — altın yalnız 5/5 kazanımın rengi).
-    @ViewBuilder
-    private func patronStanding() -> some View {
-        if let order = wornOrder {
+    // MARK: - Patron Tenure Ledger (Season Tenure Ledger)
+
+    /// Destek = işlem değil, AİDİYET + SÜRE. Bu marker iki BAĞIMSIZ gerçek sinyali
+    /// birleştirir: kuşanılan doktrin (worn Order) + üyelik başlangıcı (sub.startsAt).
+    /// Oturumlar arası hafıza taşır — all-time en uzun duruş (yüksek-su-işareti) ve
+    /// yeni geçilen tenure kilometre taşının TEK SEFERLİK tanınması. Uydurma sayı YOK:
+    /// startsAt parse edilemezse tenure hiç gösterilmez (koşullu render → kimlik
+    /// cümlesine düşer). Güç YOK; VIP lifetime-rank ile ÇAKIŞMAZ — bu rank değil,
+    /// "Order senin yerini NE KADARDIR tutuyor" hafızası. Renk = doktrin accent'i
+    /// (brandGold DEĞİL). Salt okuma/kozmetik; LFA mekaniğine sıfır dokunuş.
+    private struct PatronTenureBadge: View {
+        let order: IdentitySet
+        let startsAt: String?
+
+        // Oturumlar arası hafıza — cihaz-global (mevcut lfaPeakCombo/identityAmbienceLine deseni).
+        private let kPeak = "patronTenurePeakDays"
+        private let kMilestone = "patronTenureMilestoneShown"
+
+        @State private var snapshot: Snapshot?
+
+        struct Snapshot {
+            let tenureDays: Int
+            let sinceLabel: String       // "May 2026"
+            let recognition: String?     // yeni geçilen kilometre taşı (oturumlar arası diff)
+            let longestStand: Int?       // lapse sonrası all-time yüksek-su-işareti
+        }
+
+        var body: some View {
             let glow = EffectsSettings.glowOn
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
                 HStack(spacing: normalizeWidth(6)) {
@@ -205,10 +228,35 @@ struct SubscriptionStatus: View {
                         .foregroundStyle(.colorTextDark)
                         .tracking(2)
                 }
-                Text("Your place among the \(order.title.capitalized) holds while your membership stands.")
-                    .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.7))
-                    .fixedSize(horizontal: false, vertical: true)
+
+                if let snap = snapshot {
+                    // Gerçek-veri tenure: server-authoritative startsAt'ten türetilmiş.
+                    Text("The \(order.title.capitalized) has kept your place \(snap.tenureDays) \(snap.tenureDays == 1 ? "day" : "days") — since \(snap.sinceLabel).")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+
+                    if let rec = snap.recognition {
+                        // Yeni kilometre taşı tanınması — non-blocking, izole ses YOK.
+                        Text(rec)
+                            .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
+                            .foregroundStyle(order.accent)
+                            .fixedSize(horizontal: false, vertical: true)
+                    } else if let peak = snap.longestStand {
+                        // Üyelik kesilip döndüyse: all-time en uzun duruşu hafıza hatırlar.
+                        Text("Your longest stand reached \(peak) days.")
+                            .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
+                            .foregroundStyle(order.accent.opacity(0.7))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                } else {
+                    // startsAt yok/parse edilemedi → gerçek-veri yok → kimlik cümlesi (fallback).
+                    Text("Your place among the \(order.title.capitalized) holds while your membership stands.")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .fixedSize(horizontal: false, vertical: true)
+                }
+
                 Text(order.doctrineLine)
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(order.accent.opacity(0.75))
@@ -226,6 +274,71 @@ struct SubscriptionStatus: View {
                     // Aidiyet aksanı — statik (repeatForever yok); glow ayarına tabi.
                     .shadow(color: order.accent.opacity(glow ? 0.22 : 0), radius: glow ? normalize(8) : 0)
             )
+            .onAppear(perform: resolve)
+        }
+
+        /// Saf OKUMA + tek seferlik commit. snapshot @State'e alınır: body tekrar
+        /// render olsa da milestone tanınması aynı oturumda sabit kalır (flicker yok).
+        private func resolve() {
+            guard let start = Self.parseISO(startsAt) else {
+                snapshot = nil
+                return
+            }
+            let d = UserDefaults.standard
+            let tenureDays = max(0, Calendar.current.dateComponents([.day], from: start, to: Date()).day ?? 0)
+
+            // All-time yüksek-su-işareti: mevcut duruş < kayıtlı zirve ise lapse olmuş.
+            let priorPeak = d.integer(forKey: kPeak)
+            let longestStand = priorPeak > tenureDays ? priorPeak : nil
+            d.set(max(priorPeak, tenureDays), forKey: kPeak)
+
+            // Yeni geçilen tenure kilometre taşı — oturumlar arası snapshot diff.
+            let milestones = [7, 30, 90, 180, 365, 730]
+            let reached = milestones.last(where: { $0 <= tenureDays }) ?? 0
+            let priorShown = d.integer(forKey: kMilestone)
+            var recognition: String? = nil
+            if reached > priorShown {
+                recognition = "◇  " + Self.milestoneLine(reached, order: order)
+                d.set(reached, forKey: kMilestone)
+            }
+
+            snapshot = Snapshot(
+                tenureDays: tenureDays,
+                sinceLabel: Self.monthYear(start),
+                recognition: recognition,
+                longestStand: longestStand
+            )
+        }
+
+        /// startsAt ISO8601 — fractional-second'lı ve düz format ikisini de dener.
+        private static func parseISO(_ raw: String?) -> Date? {
+            guard let raw, !raw.isEmpty else { return nil }
+            let withFrac = ISO8601DateFormatter()
+            withFrac.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+            if let date = withFrac.date(from: raw) { return date }
+            let plain = ISO8601DateFormatter()
+            plain.formatOptions = [.withInternetDateTime]
+            return plain.date(from: raw)
+        }
+
+        private static func monthYear(_ date: Date) -> String {
+            let f = DateFormatter()
+            f.locale = Locale(identifier: "en_US_POSIX")
+            f.dateFormat = "MMM yyyy"
+            return f.string(from: date)
+        }
+
+        /// Kilometre taşı tanınma cümlesi — integrity/care tonu, agresif dil yok.
+        private static func milestoneLine(_ days: Int, order: IdentitySet) -> String {
+            let name = order.title.capitalized
+            switch days {
+            case 7:   return "One week standing with the \(name)."
+            case 30:  return "A full month at the \(name)'s side."
+            case 90:  return "A full season carried with the \(name)."
+            case 180: return "Half a year standing with the \(name)."
+            case 365: return "One year with the \(name) — a founding line."
+            default:  return "Two years standing. The \(name) remembers."
+            }
         }
     }
 

@@ -310,22 +310,121 @@ private struct CaravanThresholdHeader: View {
                 // Unvan accent'te söylenir — brandGold DEĞİL (yalnız 5/5 kazanımda gold).
                 VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                     IdentityTitleNameplate(size: 10, showRules: true)
-                    (
-                        Text("The House provisions the ")
-                            .foregroundColor(.colorTextMutedDark2)
-                        + Text(worn.title)
-                            .foregroundColor(worn.accent)
-                        + Text(" — take what your path has earned.")
-                            .foregroundColor(.colorTextMutedDark2)
-                    )
-                    .font(.inter(normalize(10), weight: .medium))
-                    .lineLimit(2)
-                    .allowsHitTesting(false)
+                    // Provisioner's Ledger — düz provision cümlesi GERÇEK-VERİ
+                    // tanımayla DEĞİŞİR (upgrade, clutter değil): worn unvanı +
+                    // persisted combo zirvesi + streak günü + ziyaretler-arası
+                    // snapshot diff. Veri/eşik yoksa mevcut nötr cümleye düşer.
+                    // Detay aşağıdaki CaravanLedgerLine'da.
+                    CaravanLedgerLine(worn: worn)
                 }
             }
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.top, normalizeHeight(32))
+    }
+}
+
+/// MONEY IN — Provisioner's Ledger: kuşanılan House'un düz "provisions the
+/// STORMBORN" cümlesini GERÇEK-VERİ tanımayla yükseltir (yeni blok değil, aynı
+/// satırın yerine geçer → clutter yok). Üç canlı sinyal, hepsi salt OKUNUR
+/// (LFA-freeze — tap-zone/mekaniğe/tap-frekansa SIFIR dokunuş):
+///   • worn.title/accent — kuşanılan House unvanı (IdentitySet).
+///   • lfaPeakCombo — tüm-zamanların combo zirvesi (LFAPlayView persist eder;
+///     yüksek-su-işareti). Eşik-altıysa SAYI GÖSTERİLMEZ → mevcut provision
+///     cümlesine düşer (uydurma yok, koşullu render).
+///   • lfaLastChainStreak — son streak günü (LFAOmegatsuResultHost persist eder).
+/// BİRİKİM: caravanLedgerSeenPeak snapshot'ı — House'un GEÇEN ziyarette deftere
+/// işlediği zirve. Bu ziyarette artış varsa "since you last stocked here +N"
+/// olarak anlatıya döner, sonra snapshot bir sonraki dönüş için güncellenir
+/// (OrderHomecomingBanner deseni). İlk ziyaret sessizce tohumlar. Leaf-izole,
+/// repeatForever yok — tek-atış, per-instance computeOnce.
+private struct CaravanLedgerLine: View {
+    let worn: IdentitySet
+
+    // Salt OKUMA — LFA gameplay'in persist ettiği gerçek rekorlar (yazılmaz).
+    @AppStorage("lfaPeakCombo") private var peakCombo: Int = 0
+    @AppStorage("lfaLastChainStreak") private var chainStreak: Int = 0
+
+    // Anlamlı bir run eşiği — küçük/silik sayı "X-combo hand" olarak saçma
+    // durmasın (sensei ritüelindeki >=100 disiplininin hafif sürümü).
+    private let peakFloor = 50
+    private let kSeen = "caravanLedgerSeenPeak"
+
+    @State private var climb: Int = 0
+    @State private var computed = false
+
+    var body: some View {
+        Group {
+            if peakCombo >= peakFloor {
+                recognition
+            } else {
+                // Veri yok/eşik altı → mevcut nötr provision cümlesi (uydurma yok).
+                (
+                    Text("The House provisions the ")
+                        .foregroundColor(.colorTextMutedDark2)
+                    + Text(worn.title)
+                        .foregroundColor(worn.accent)
+                    + Text(" — take what your path has earned.")
+                        .foregroundColor(.colorTextMutedDark2)
+                )
+                .font(.inter(normalize(10), weight: .medium))
+                .lineLimit(2)
+            }
+        }
+        .allowsHitTesting(false)
+        .onAppear(perform: computeOnce)
+    }
+
+    private var recognition: some View {
+        let peakStr = NumberFormatter.localizedString(
+            from: NSNumber(value: peakCombo), number: .decimal)
+        return VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+            // Birincil tanıma — unvan + gerçek zirve (+ varsa gün sayısı).
+            (
+                Text("The House keeps a ledger for the ")
+                    .foregroundColor(.colorTextMutedDark2)
+                + Text(worn.title)
+                    .foregroundColor(worn.accent)
+                + Text(" — a \(peakStr)-combo hand")
+                    .foregroundColor(.colorTextDark)
+                + Text(chainStreak > 0
+                       ? ", \(chainStreak) day\(chainStreak == 1 ? "" : "s") on the road."
+                       : ".")
+                    .foregroundColor(.colorTextMutedDark2)
+            )
+            .font(.inter(normalize(10), weight: .medium))
+            .lineLimit(2)
+
+            // BİRİKİM payoff — yalnız geçen ziyaretten bu yana zirve arttıysa.
+            if climb > 0 {
+                let climbStr = NumberFormatter.localizedString(
+                    from: NSNumber(value: climb), number: .decimal)
+                (
+                    Text("The ledger notes ")
+                        .foregroundColor(.colorTextMutedDark2)
+                    + Text("+\(climbStr)")
+                        .foregroundColor(worn.accent)
+                    + Text(" since you last stocked here.")
+                        .foregroundColor(.colorTextMutedDark2)
+                )
+                .font(.inter(normalize(9), weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.85)
+            }
+        }
+    }
+
+    /// Snapshot diff — House'un deftere işlediği önceki zirveyle karşılaştır,
+    /// artışı anlatıya çevir, sonra bir sonraki dönüş için güncelle. Tek kez.
+    private func computeOnce() {
+        guard !computed else { return }
+        computed = true
+        let d = UserDefaults.standard
+        let seen = d.integer(forKey: kSeen)   // 0 = ilk kez (sessiz tohum)
+        if seen > 0, peakCombo > seen {
+            climb = peakCombo - seen
+        }
+        d.set(peakCombo, forKey: kSeen)
     }
 }
 
