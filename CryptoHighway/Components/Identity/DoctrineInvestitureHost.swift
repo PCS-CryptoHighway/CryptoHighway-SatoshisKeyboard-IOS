@@ -102,7 +102,8 @@ struct DoctrineInvestitureHost: View {
         // Doktrinin sesi — Ryu anı: kimlik zirvede KONUŞUR (heavy haptic).
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             guard isPresented else { return }
-            SFXManager.shared.playEnhanced(line.sting, haptic: .successPop)
+            SFXManager.shared.playEnhanced(line.sting)
+            signatureHaptic(for: line)
         }
         AnalyticsManager.shared.track("doctrine_invested", props: ["line": line.rawValue])
 
@@ -111,6 +112,29 @@ struct DoctrineInvestitureHost: View {
         let work = DispatchWorkItem { dismiss() }
         dismissWorkItem = work
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.4, execute: work)
+    }
+
+    /// İmza haptik dili (Ryu Etkisi — worn ritual DOKUNUŞ leitmotif'i).
+    /// sting SES'i taşır; bu doktrinin HAPTİK parmak izini kuşanma anına basar.
+    /// Yalnız bu investiture anında çağrılır; mevcut haptik çağrılarına dokunmaz.
+    /// SFXManager.haptic() içinde hapticEnabled guard'ı var — sessiz/haptik
+    /// toggle'a birebir saygılı; yeni GÖRSEL efekt değil (EffectsSettings dışı).
+    private func signatureHaptic(for line: IdentitySet) {
+        let m = SFXManager.shared
+        switch line {
+        case .bushido:
+            // Keskin/tek — tek net darbe (stillness is speed).
+            m.haptic(.heavy)
+        case .tempest:
+            // Çatallı/ardışık — ana vuruş + iki hızlı dallanma (şimşek çatallanır).
+            m.haptic(.heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.09) { m.haptic(.light) }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.17) { m.haptic(.light) }
+        case .tetsu:
+            // Ağır — örs iki kez oturur (it is going to hurt more).
+            m.haptic(.heavy)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { m.haptic(.heavy) }
+        }
     }
 
     private func dismiss() {

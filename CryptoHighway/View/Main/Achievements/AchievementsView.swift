@@ -113,6 +113,21 @@ struct AchievementsView: View {
                 .foregroundStyle(Color.brandPurple)
                 .tracking(2.5)
 
+            // Kuşanılmış doktrin varsa kazanılmış ustalık unvanı sergiyi taçlandırır:
+            // sergi = oyuncunun kimlik duvarı, sadece rozet ızgarası değil. Statik,
+            // worn accent (brandGold TOKEN'ı DEĞİL — unvan yalnız 5/5 set kuşanınca
+            // gelir, kazanılmış). Kuşanma yoksa hiç render edilmez → nötr. Ek motion
+            // yok; heroSection'ın tek-atış reveal'ine (entered opacity/offset) dahil.
+            if let worn = IdentitySet(rawValue: wornRaw) {
+                Text(worn.title)
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(worn.accent)
+                    .tracking(3)
+                    .shadow(color: worn.accent.opacity(0.35), radius: normalize(6))
+                    .padding(.top, normalizeHeight(2))
+                    .accessibilityLabel("Mastery title: \(worn.title)")
+            }
+
             Text("\(vm.totalUnlocked) / \(vm.totalCount) unlocked")
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)

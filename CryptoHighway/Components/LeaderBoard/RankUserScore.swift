@@ -26,6 +26,17 @@ struct RankUserScore: View {
     var vipFrameMotif: String? = nil
     /// Community Order Crest sayısı (kazanılan zafer onuru) — satır kozmetiği.
     var orderCrests: Int? = nil
+    /// leaderboard-identity — bu satır oyuncunun KENDİSİ mi? true ise worn
+    /// doktrin aksanıyla kenar şeridi + "YOU" işareti ("kendini tanı"). Statik
+    /// satır kozmetiği; skora/sıralamaya ASLA etki etmez. Backend title yoksa
+    /// bile kendi satırında local worn IdentitySet aksanı kullanılır.
+    var isCurrentUser: Bool = false
+
+    /// Kendi satırı vurgusu için kuşanılan doktrin aksanı (yoksa nötr marka
+    /// cyan — brandGold DEĞİL; gold yalnız kazanılmış 5/5 dili). Statik.
+    private var selfAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandCyan
+    }
 
     /// VIP tier rengi (server hex). tier yoksa nil → hiçbir VIP süsü çizilmez.
     private var vipAccent: Color? {
@@ -192,6 +203,24 @@ struct RankUserScore: View {
                             .lineLimit(1)
                             .fixedSize()
                     }
+
+                    // leaderboard-identity — kendi satırın kimlik işareti
+                    // ("kendini tanı"). worn doktrin aksanı, yoksa nötr cyan;
+                    // brandGold DEĞİL. Yalnız isCurrentUser satırında çizilir.
+                    if isCurrentUser {
+                        Text("YOU")
+                            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                            .tracking(0.8)
+                            .foregroundStyle(selfAccent)
+                            .padding(.horizontal, normalizeWidth(4))
+                            .padding(.vertical, 1.5)
+                            .background(
+                                Capsule()
+                                    .fill(selfAccent.opacity(0.12))
+                                    .overlay(Capsule().stroke(selfAccent.opacity(0.7), lineWidth: 1))
+                            )
+                            .fixedSize()
+                    }
                 }
                 Text(username)
                     .font(.inter(normalize(11), weight: .regular))
@@ -212,17 +241,36 @@ struct RankUserScore: View {
         .padding(.horizontal, normalizeWidth(16))
         .padding(.bottom, normalizeHeight(12))
         .background(
-            // Top-3 podium subtle gradient highlight
-            isPodium
-                ? AnyView(
+            ZStack {
+                // Top-3 podium subtle gradient highlight
+                if isPodium {
                     LinearGradient(
                         colors: [Color(hex: rankAccent).opacity(0.08), .clear],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
-                )
-                : AnyView(Color.clear)
+                }
+                // leaderboard-identity — kendi satırın worn aksanla hafif
+                // yıkanır ("kendini tanı"). Statik; skora/sıralamaya etkisiz.
+                if isCurrentUser {
+                    LinearGradient(
+                        colors: [selfAccent.opacity(0.14), selfAccent.opacity(0.03)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                }
+            }
         )
+        // leaderboard-identity — kendi satırın sol kenarında worn aksan şeridi.
+        .overlay(alignment: .leading) {
+            if isCurrentUser {
+                RoundedRectangle(cornerRadius: 2)
+                    .fill(selfAccent)
+                    .frame(width: normalize(3))
+                    .padding(.vertical, normalizeHeight(8))
+                    .shadow(color: selfAccent.opacity(0.55), radius: 3)
+            }
+        }
         .overlay(alignment: .bottom) {
             Rectangle()
                 .frame(height: 0.5)

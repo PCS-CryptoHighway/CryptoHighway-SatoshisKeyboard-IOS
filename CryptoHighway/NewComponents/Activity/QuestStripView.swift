@@ -50,9 +50,16 @@ struct QuestStripView: View {
     private func questRow(_ quest: QuestEntryDTO) -> some View {
         let ratio = quest.target > 0
             ? min(Double(quest.progress) / Double(quest.target), 1.0) : 0
+        // Ryu Etkisi — claim-hazır quest'in accent'i (halka + kenarlık +
+        // mevcut statik glow) kuşanılan doktrine göre kişiselleşir: STORMBORN
+        // fırtına-cyan, STILL HAND altın, UNBROKEN köz. Board bitmeden ÖNCE,
+        // her tekil 'ödülün hazır' anında kimlik imzası. Kuşanma yoksa nötr
+        // Gold (readyAccent = brandGold) — davranış birebir korunur. '+Ng'
+        // etiketleri ve CLAIM butonu (Gold para) DOKUNULMAZ.
+        let readyAccent: Color = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold
         let accent: Color = quest.claimed
             ? .brandMuted
-            : (quest.completed ? Color.brandGold : Color.brandCyan)
+            : (quest.completed ? readyAccent : Color.brandCyan)
 
         HStack(spacing: normalizeWidth(10)) {
             // Progress halkası — statik trim (Achievements eşik dili).

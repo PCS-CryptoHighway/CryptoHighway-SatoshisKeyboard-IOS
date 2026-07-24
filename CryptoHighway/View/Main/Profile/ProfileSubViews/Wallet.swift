@@ -411,7 +411,7 @@ struct Wallet: View {
             // Ryu-bond hazine ışığı — girişte tek-atış bloom (treasureBloom);
             // dinlenmede hafif kalır. Kuşanılmamışsa walletAccent = brandCyan (nötr).
             Circle()
-                .fill(Color.brandCyan.opacity(0.16 * treasureBloom))
+                .fill(walletAccent.opacity(0.16 * treasureBloom))
                 .frame(width: normalizeWidth(230), height: normalizeWidth(230))
                 .blur(radius: 72)
                 .offset(y: -normalizeHeight(30))

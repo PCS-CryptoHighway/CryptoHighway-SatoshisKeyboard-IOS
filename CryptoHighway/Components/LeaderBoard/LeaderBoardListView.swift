@@ -3,7 +3,16 @@ import SwiftUI
 struct LeaderBoardListView: View {
     @EnvironmentObject var leaderBoardVM: LeaderBoardViewModel
     @EnvironmentObject var router: MainFlowRouter
+    @EnvironmentObject var authVM: AuthViewModel
     let module: LBModule
+
+    /// leaderboard-identity — bu satır oyuncunun kendisi mi? id ya da username
+    /// (case-insensitive) eşleşir. Yalnız kendi satırını vurgulamak için.
+    private func isSelf(_ row: LeaderBoardData) -> Bool {
+        guard let me = authVM.user else { return false }
+        if row.id == me.id { return true }
+        return row.username.caseInsensitiveCompare(me.username) == .orderedSame
+    }
 
     private func formatScore(_ scoreText: String) -> String {
         switch module {
@@ -59,7 +68,8 @@ struct LeaderBoardListView: View {
                                     vipTier: row.vipTier,
                                     vipColor: row.vipColor,
                                     vipFrameMotif: row.vipFrameMotif,
-                                    orderCrests: row.orderCrests
+                                    orderCrests: row.orderCrests,
+                                    isCurrentUser: isSelf(row)
                                 )
                                 .onAppear {
                                     if index == leaderBoardVM.items.count - 1 {
