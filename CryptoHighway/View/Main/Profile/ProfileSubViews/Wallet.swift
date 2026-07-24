@@ -165,10 +165,10 @@ struct Wallet: View {
                     HStack(spacing: normalizeWidth(6)) {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
-                            .foregroundStyle(Color.brandCyan)
+                            .foregroundStyle(walletAccent)
                         Text("WALLET")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandCyan)
+                            .foregroundStyle(walletAccent)
                             .tracking(2.5)
                         Spacer()
                     }
@@ -387,14 +387,14 @@ struct Wallet: View {
             .clipShape(RoundedRectangle(cornerRadius: normalize(20)))
             .opacity(0.85)
 
-            // Holo border with corner brackets
+            // Holo border with corner brackets — walletAccent (worn=nil → brandCyan, birebir nötr)
             RoundedRectangle(cornerRadius: normalize(20))
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color.brandCyan.opacity(0.5),
+                            walletAccent.opacity(0.5),
                             Color.brandBlue.opacity(0.3),
-                            Color.brandCyan.opacity(0.2)
+                            walletAccent.opacity(0.2)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -422,14 +422,14 @@ struct Wallet: View {
                 // Brand glyph — LFA-aligned (was cat placeholder)
                 ZStack {
                     Circle()
-                        .stroke(Color.brandCyan.opacity(0.35), lineWidth: 1.5)
+                        .stroke(walletAccent.opacity(0.35), lineWidth: 1.5)
                         .frame(width: normalize(80), height: normalize(80))
 
                     Image(systemName: "scope")
                         .font(.system(size: normalize(40), weight: .light))
                         .foregroundStyle(
                             LinearGradient(
-                                colors: [Color.brandCyan, Color.brandBlue],
+                                colors: [walletAccent, Color.brandBlue],
                                 startPoint: .top,
                                 endPoint: .bottom
                             )
@@ -479,7 +479,7 @@ struct Wallet: View {
         VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Circle()
-                    .fill(Color.brandCyan)
+                    .fill(walletAccent)
                     .frame(width: normalize(8), height: normalize(8))
 
                 Text(title)
@@ -517,7 +517,7 @@ struct Wallet: View {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(spacing: normalizeWidth(6)) {
                     Circle()
-                        .fill(Color.brandCyan)
+                        .fill(walletAccent)
                         .frame(width: normalize(8), height: normalize(8))
 
                     Text("Item")
@@ -603,7 +603,7 @@ struct Wallet: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             HStack(spacing: normalizeWidth(6)) {
                 Circle()
-                    .fill(Color.brandCyan)
+                    .fill(walletAccent)
                     .frame(width: normalize(8), height: normalize(8))
 
                 Text("CryptoMarket")

@@ -134,14 +134,19 @@ struct ProSearchView: View {
             InsufficientBalanceSheet(
                 itemPrice: item.price,
                 yourBalance: userVM.wallet?.usdBalance ?? "0",
-                bidAskText: $bidAskText
-            ) {
-                if !bidAskText.isEmpty {
-                    storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
-                        activeSheet = nil
+                bidAskText: $bidAskText,
+                action: {
+                    if !bidAskText.isEmpty {
+                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                            activeSheet = nil
+                        }
                     }
+                },
+                addFunds: {
+                    activeSheet = nil
+                    router.pushPurchase(tab: .gold)
                 }
-            }
+            )
             .presentationDragIndicator(.visible)
             .onAppear { userVM.getUserWallet() }
         default:

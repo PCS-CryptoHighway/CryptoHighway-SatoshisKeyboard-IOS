@@ -56,6 +56,7 @@ struct ScoreHeading: View, Equatable {
                 } ?? "-",
                 color: .colorPrimary2
             )
+            .overlay { GoldChipIdentityHairline() }
             .onTapGesture {
                 router.pushPurchase(tab: .gold)
             }
@@ -81,6 +82,26 @@ struct ScoreHeading: View, Equatable {
                 userVM.getUserWallet()
                 userVM.getUserItems()
             }
+        }
+    }
+}
+
+/// GOLD çipine kuşanılan doktrinin ince statik accent hairline'ı — her
+/// ekranda görünen satın-alma girişine kimlik dokunuşu. brandGold DEĞİL:
+/// satın-alınan Gold'a kazanılmış altın rengi verilmez, renk kaynağı
+/// worn.accent (doktrin). Leaf @AppStorage: kimlik değişimi nadir + izole,
+/// statik (repeatForever yok). worn=nil → hairline görünmez, çipin nötr
+/// hali birebir korunur. .allowsHitTesting(false) tap rotasını korur.
+private struct GoldChipIdentityHairline: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+
+    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+
+    var body: some View {
+        if let accent {
+            Rectangle()
+                .strokeBorder(accent.opacity(0.30), lineWidth: normalizeWidth(1))
+                .allowsHitTesting(false)
         }
     }
 }

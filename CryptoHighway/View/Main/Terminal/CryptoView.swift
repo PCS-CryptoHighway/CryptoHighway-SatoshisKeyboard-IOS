@@ -488,7 +488,10 @@ struct CryptoView: View {
     private var uPnlBar: some View {
         let pnl = realTimeVM.unrealizedPnl
         let isPositive = pnl >= 0
-        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
+        // Kâr = kuşanılan doktrinin accent'i (statik renk kaynağı); zarar/nötr kanonik.
+        // Kuşansız (worn=nil) → .colorPrimary1 ile birebir eski nötr hal (sıfır regresyon).
+        let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+        let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? (wornAccent ?? .colorPrimary1) : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
         let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
 

@@ -72,16 +72,16 @@ struct ForgeAnimationOverlay: View {
                             colors: [newTier.nameColor.opacity(0.6), .clear],
                             center: .center,
                             startRadius: 0,
-                            endRadius: 200
+                            endRadius: normalize(100)
                         )
                     )
-                    .frame(width: 400, height: 400)
+                    .frame(width: normalize(200), height: normalize(200))
                     .scaleEffect(showParticles ? 1.5 : 0.1)
             }
 
             // Particles
             if showParticles {
-                ForgeParticles(color: newTier.nameColor, count: isTierUpgrade ? 30 : 12)
+                ForgeParticles(color: newTier.nameColor, count: isTierUpgrade ? 8 : 6)
             }
 
             // P3 — şok dalgası halkası (yeni tier renginde, one-shot expand+fade).

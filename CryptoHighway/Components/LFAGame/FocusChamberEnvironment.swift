@@ -135,6 +135,13 @@ struct FocusChamberEnvironment: View {
                 bossDilate = active ? 1 : 0
             }
         }
+        .onChange(of: wornRaw) { _, _ in
+            // Doktrin mount SONRASI kuşanılırsa (onAppear'da activeWorn nil'di →
+            // startAmbient guard erken döndü) dünya STATİK kalıyordu; ayrıca
+            // doktrin→doktrin geçişte tempest flicker hiç başlamıyordu. worn
+            // değişince ambient'i (yeniden) başlat, çıkarılınca nötr snap ile temizle.
+            if activeWorn != nil { startAmbient() } else { stopAmbient() }
+        }
         .onDisappear { stopAmbient() }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
             igniteInvestiture()

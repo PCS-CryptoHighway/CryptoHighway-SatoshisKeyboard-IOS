@@ -12,6 +12,7 @@ struct InsufficientBalanceSheet: View {
     var yourBalance: String = "3800 P1X"
     @Binding var bidAskText: String
     var action: () -> Void = {}
+    var addFunds: () -> Void = {}
     var body: some View {
         ZStack{
             Color.colorSurfaceDark
@@ -52,6 +53,23 @@ struct InsufficientBalanceSheet: View {
                     .padding(.top, normalizeHeight(16))
                     .padding(.horizontal, normalizeWidth(24))
 
+                if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
+                    (
+                        Text("The Order stocks the Vault for the ")
+                            .foregroundColor(.colorTextMutedDark2)
+                        + Text(worn.title)
+                            .foregroundColor(worn.accent)
+                        + Text(" — provision your path.")
+                            .foregroundColor(.colorTextMutedDark2)
+                    )
+                    .font(.dmSans(normalize(10), weight: .medium))
+                    .multilineTextAlignment(.center)
+                    .lineLimit(2)
+                    .padding(.top, normalizeHeight(16))
+                    .padding(.horizontal, normalizeWidth(24))
+                    .allowsHitTesting(false)
+                }
+
                 Spacer()
             }
         }
@@ -61,20 +79,26 @@ struct InsufficientBalanceSheet: View {
             HStack{
                 BidAskButton(bidAskText: $bidAskText)
                 Spacer()
+                let isAddFunds: Bool = bidAskText
+                    .trimmingCharacters(in: .whitespacesAndNewlines)
+                    .isEmpty
+                let wornAccent: Color? = IdentitySet(
+                    rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
+                )?.accent
                 Button {
-                    //MARK: BUY Button
-                    action()
+                    //MARK: BUY / Add Funds Button
+                    if isAddFunds {
+                        addFunds()
+                    } else {
+                        action()
+                    }
                 } label: {
                     ZStack {
                         RoundedRectangle(cornerRadius: normalize(8))
                             .frame(width: normalizeWidth(148), height: normalizeHeight(42))
-                            .foregroundStyle(.colorSurfaceDark3)
+                            .foregroundStyle(isAddFunds ? (wornAccent ?? Color.colorSurfaceDark3) : Color.colorSurfaceDark3)
 
-                        let actionTitle: String = bidAskText
-                            .trimmingCharacters(in: .whitespacesAndNewlines)
-                            .isEmpty ? "Add Funds" : "BID/ASK"
-
-                        Text(actionTitle)
+                        Text(isAddFunds ? "Add Funds" : "BID/ASK")
                             .font(.dmSans(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }

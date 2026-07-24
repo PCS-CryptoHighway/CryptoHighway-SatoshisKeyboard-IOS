@@ -162,12 +162,15 @@ final class FounderOfferViewModel: ObservableObject {
                     // PurchaseScreen yerel success rozetleri inert (çift kutlama yok).
                     FounderPeakViewModel.shared.dismiss(reason: "purchased")
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                    // accentHex worn doktrin / amber — kuşanmasız FACC15 nötr korunur
+                    // (DailyReturn/HighwayPass money-in seremonileriyle aynı desen).
+                    let ascHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "FACC15"
                     NotificationCenter.default.post(
                         name: .purchaseAscension,
                         object: PurchaseAscensionPayload(
                             title: "GENESIS FOUNDER",
                             subtitle: "The first wave stands.",
-                            accentHex: "FACC15",
+                            accentHex: ascHex,
                             rank: 3
                         )
                     )

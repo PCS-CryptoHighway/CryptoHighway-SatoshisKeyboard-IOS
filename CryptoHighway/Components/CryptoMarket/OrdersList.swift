@@ -115,6 +115,16 @@ struct OrdersList: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
+        // b2 — OrdersList kendi orderVM'ini yükler. CryptoView/Market kendi
+        // (refreshed) orderVM'iyle boş-gate kontrolü yapıp OrdersList'i render
+        // eder; buradaki ayrı @StateObject hiç refreshOrders çağrılmadığı için
+        // orders=[] kalıyor ve pending order varken liste boş görünüyordu.
+        // refreshOrders cache-first (OrdersRepository 30s TTL, parent'ın
+        // doldurduğu PENDING/MARKET anahtarına HIT → ek network yok) + isRefreshing
+        // guard'lı, mode zaten mevcut property ("MARKET").
+        .onAppear {
+            orderVM.refreshOrders(targetStatus: "PENDING", mode: mode)
+        }
     }
 }
 

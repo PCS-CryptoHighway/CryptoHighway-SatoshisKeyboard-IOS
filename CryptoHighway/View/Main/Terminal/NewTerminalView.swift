@@ -22,6 +22,12 @@ struct NewTerminalView: View {
     /// yukarı çekilir, terminale yer açılır. Scroll yukarı geri gelince
     /// numpad re-appear.
     @State private var scrollOffset: CGFloat = 0
+    /// Trade-success sheet için işlem miktarı — reset'ten ÖNCE yakalanır.
+    /// Trade tamamlanınca handlePairSelection→reset() numpadValue'yu senkron
+    /// "0"lıyor; .sheet(item:) içeriği lazy kurulduğunda numpadValue zaten
+    /// sıfırlanmış oluyordu (quantity=0 → count-up görünmez). Success anında
+    /// buraya dondurulur, sheet bu değeri okur.
+    @State private var lastTradeQuantity: Int = 0
 
     var body: some View {
         applySheetListeners(
@@ -496,6 +502,10 @@ struct NewTerminalView: View {
     }
 
     private func handleTradeSuccess() {
+        // Miktarı reset'ten ÖNCE dondur: handlePairSelection→reset()
+        // numpadValue'yu "0"lıyor. Trade-success sheet bu dondurulmuş değeri
+        // okur (aksi halde lazy present'te quantity=0 → count-up görünmez).
+        lastTradeQuantity = Int(vm.numpadValue) ?? 0
         if let current = vm.selectedPair {
             handlePairSelection(current)
         }
@@ -570,7 +580,7 @@ struct NewTerminalView: View {
         TradeSuccessSheetView(
             itemCode: vm.selectedPair?.baseItemCode,
             title: vm.isBuyMode ? "Item bought!" : "Item sold!",
-            quantity: Int(vm.numpadValue) ?? 0
+            quantity: lastTradeQuantity
         )
         .presentationDetents([.height(220)])
         .presentationDragIndicator(.visible)

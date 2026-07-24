@@ -423,8 +423,8 @@ struct SideMenuView: View {
             LargeActionButton(
                 icon: "comet",
                 title: "Purchase",
-                iconColor: .brandTunes500,
-                textColor: .brandTunes500,
+                iconColor: activeLine?.accent ?? .brandTunes500,
+                textColor: activeLine?.accent ?? .brandTunes500,
                 backgroundColor: .brand.opacity(0.1),
                 paddingEdge: .leading
             ) {

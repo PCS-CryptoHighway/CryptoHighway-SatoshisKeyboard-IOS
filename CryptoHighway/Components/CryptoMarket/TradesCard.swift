@@ -56,6 +56,22 @@ struct TradesCard: View {
         }
     }
 
+    // Living record — kapanan trade kimliğinin mührünü taşır. Kâr = kuşandığın
+    // doktrinin rengi, zarar = kırmızı; heat final realize PnL%'ten türer
+    // (0→1, ~+300%'te dolu). Kuşanılmamışsa (worn=nil) rim çizilmez → BİREBİR
+    // mevcut nötr kart. Static (heat-derived), repeatForever YOK.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var pnlHeat: CGFloat {
+        let pct = abs(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))
+        return min(1.0, CGFloat(pct) / 300.0)   // 0→1, ~+300%'te dolu
+    }
+    /// Kuşanılmamışsa nil → rim görünmez (sıfır regresyon). Kuşanılmışsa
+    /// kâr = doktrin accent'i, zarar = kırmızı.
+    private var edgeAccent: Color? {
+        guard let worn = IdentitySet(rawValue: wornRaw)?.accent else { return nil }
+        return isLoss ? .colorError : worn
+    }
+
 
     var body: some View {
         VStack(spacing: 0) {
@@ -211,6 +227,18 @@ struct TradesCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
                 Color(hex: "020E14")
+            )
+            // Living record — kapanan trade kuşanılan doktrinin mührünü taşır:
+            // kâr = doktrin rengi / zarar = kırmızı, yoğunluk final PnL%'ten.
+            // Kuşanılmamışsa rim görünmez (BİREBİR mevcut nötr kart, sıfır
+            // regresyon). Static (heat-derived), repeatForever YOK; uzun geçmiş
+            // listesinde perf için shadow/blur yok — sadece strokeBorder.
+            .overlay(
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .strokeBorder(
+                        (edgeAccent ?? .clear).opacity(0.14 + 0.52 * Double(pnlHeat)),
+                        lineWidth: normalize(0.8 + 1.6 * pnlHeat)
+                    )
             )
         )
         .padding(.top, normalizeHeight(12))

@@ -27,7 +27,7 @@ struct HighwayPassView: View {
             DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
 
             if let home = vm.home, home.available,
-               let season = home.season, let progress = home.progress, let tiers = home.tiers {
+               let season = home.season, season.maxTier > 0, let progress = home.progress, let tiers = home.tiers {
                 content(season: season, progress: progress, tiers: tiers)
             } else if vm.isLoading {
                 ProgressView().tint(Color.brandGold)

@@ -84,7 +84,7 @@ struct TabBarItem: View {
 
     /// Seçili tab tint'i: doktrin kuşanıldıysa onun accent'i (MLBB main-hero presence),
     /// değilse mevcut nötr renk.
-    private var selectedTint: Color { Color.brandCyan }
+    private var selectedTint: Color { wornAccent ?? Color.brandCyan }
 
     var body: some View {
         Button(action: {
@@ -130,7 +130,7 @@ struct TabBarItem: View {
             .overlay(alignment: .bottom) {
                 if isSelected, wornAccent != nil {
                     Capsule()
-                        .fill(Color.brandCyan)
+                        .fill(selectedTint)
                         .frame(
                             width: normalizeWidth(22),
                             height: normalizeHeight(2.5)
@@ -138,7 +138,7 @@ struct TabBarItem: View {
                         .scaleEffect(x: 1 + 0.35 * bloom, anchor: .center)
                         .opacity(0.85 + 0.15 * bloom)
                         .shadow(
-                            color: Color.brandCyan.glowShadow(),
+                            color: selectedTint.glowShadow(),
                             radius: normalize(3 + 7 * bloom)
                         )
                         .offset(y: normalizeHeight(6))

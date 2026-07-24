@@ -20,18 +20,26 @@ struct AchievementsTeaserCard: View {
     @StateObject private var vm = AchievementsViewModel()
     let onTap: () -> Void
 
+    // Worn kimlik hattı accent'i teaser'a sızar (StreakHeroCard P8 dili);
+    // hat yoksa brandPurple → kuşanmasız hal birebir korunur. @AppStorage
+    // yalnız equip'te yazılır — tap-frekans yükü yok, ek animasyon yok.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color {
+        IdentitySet(rawValue: wornRaw)?.accent ?? Color.brandPurple
+    }
+
     var body: some View {
         Button(action: onTap) {
             HStack(spacing: normalizeWidth(14)) {
                 // Sci-fi badge slot — purple ring + rosette glyph
                 ZStack {
                     Circle()
-                        .stroke(Color.brandPurple.opacity(0.4), lineWidth: 1)
+                        .stroke(accent.opacity(0.4), lineWidth: 1)
                         .frame(width: normalize(46), height: normalize(46))
                     Circle()
                         .fill(
                             RadialGradient(
-                                colors: [Color.brandPurple.opacity(0.3), .clear],
+                                colors: [accent.opacity(0.3), .clear],
                                 center: .center,
                                 startRadius: 0,
                                 endRadius: normalize(22),
@@ -52,7 +60,7 @@ struct AchievementsTeaserCard: View {
                         Spacer()
                         Text("\(vm.totalUnlocked) / \(vm.totalCount)")
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                            .foregroundStyle(Color.brandPurple)
+                            .foregroundStyle(accent)
                             .tracking(1)
                             .contentTransition(.numericText())
                     }
@@ -65,7 +73,7 @@ struct AchievementsTeaserCard: View {
                             Capsule()
                                 .fill(
                                     LinearGradient(
-                                        colors: [Color.brandPurple, Color.brandBlue],
+                                        colors: [accent, Color.brandBlue],
                                         startPoint: .leading, endPoint: .trailing,
                                     )
                                 )
@@ -108,7 +116,7 @@ struct AchievementsTeaserCard: View {
                     .fill(Color.colorBackgroundDark.opacity(0.45))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(14))
-                            .stroke(Color.brandPurple.accentBorder(), lineWidth: 0.5)
+                            .stroke(accent.accentBorder(), lineWidth: 0.5)
                     )
             )
         }

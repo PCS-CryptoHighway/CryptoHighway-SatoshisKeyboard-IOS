@@ -43,9 +43,15 @@ struct ActiveSubscription: Codable, Identifiable {
 
     var expiryDate: Date? {
         guard let expiresAt else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return formatter.date(from: expiresAt)
+        // Fractional-second'lı VE düz format ikisini de dene — server fraksiyonel
+        // saniyeyi garanti etmiyor; yalnız fractional denenirse ödeme yapan
+        // abonenin 'Expires' satırı sessizce kaybolurdu (kardeş parser deseni:
+        // PatronTenureBadge.parseISO / HighwayPass.remainingText).
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        if let d = f.date(from: expiresAt) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: expiresAt)
     }
 
     var isActive: Bool {

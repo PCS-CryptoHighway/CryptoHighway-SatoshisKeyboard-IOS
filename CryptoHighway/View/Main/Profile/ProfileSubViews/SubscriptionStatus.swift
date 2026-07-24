@@ -350,20 +350,25 @@ struct SubscriptionStatus: View {
     // MARK: - No Subscription Card
 
     private var noSubscriptionCard: some View {
-        VStack(spacing: normalizeHeight(20)) {
-            // Hero — sci-fi crown with orbital rings
+        // Kuşanılan doktrin — worn ise hero çemberi + eyebrow o Order'ın
+        // kimliğinde konuşur. worn=nil → accent tierAncient'e düşer, kart
+        // BİREBİR nötr hal. brandGold taç + compliance satırı değişmez.
+        let worn = wornOrder
+        let accent = worn?.accent ?? Color.tierAncient
+        return VStack(spacing: normalizeHeight(20)) {
+            // Hero — sci-fi crown with orbital rings (worn ise doktrin aksanı)
             VStack(spacing: normalizeHeight(8)) {
                 ZStack {
                     Circle()
-                        .stroke(Color.tierAncient.accentBorder(), lineWidth: 0.8)
+                        .stroke(accent.accentBorder(), lineWidth: 0.8)
                         .frame(width: normalize(120), height: normalize(120))
                     Circle()
-                        .stroke(Color.tierAncient.opacity(0.3), lineWidth: 1)
+                        .stroke(accent.opacity(0.3), lineWidth: 1)
                         .frame(width: normalize(86), height: normalize(86))
                     Circle()
                         .fill(
                             RadialGradient(
-                                colors: [Color.tierAncient.opacity(0.4), .clear],
+                                colors: [accent.opacity(0.4), .clear],
                                 center: .center,
                                 startRadius: 0,
                                 endRadius: normalize(40)
@@ -382,9 +387,11 @@ struct SubscriptionStatus: View {
                         .shadow(color: Color.tierAncient.opacity(0.6), radius: 8)
                 }
 
-                Text("TIER UPGRADE")
+                // Eyebrow — worn ise doktrin çerçevesi ([STORMBORN] gibi), değilse
+                // jenerik etiket. Renk accent (worn=nil → tierAncient, birebir nötr).
+                Text(worn.map { "[\($0.title)]" } ?? "TIER UPGRADE")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.tierAncient)
+                    .foregroundStyle(accent)
                     .tracking(2.5)
 
                 Text("Speed up your progression")
@@ -397,6 +404,18 @@ struct SubscriptionStatus: View {
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(8))
+
+                // worn.doctrineLine subline — Order kuşanılmışsa hero'yu doktrin
+                // mührüyle kapatır (statik, repeatForever yok). worn=nil → hiç
+                // render olmaz, nötr hal birebir korunur.
+                if let worn {
+                    Text(worn.doctrineLine)
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(worn.accent.opacity(0.75))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .padding(.horizontal, normalizeWidth(12))
+                }
             }
 
             // Tier preview row
