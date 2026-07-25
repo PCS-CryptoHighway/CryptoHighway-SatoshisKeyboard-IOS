@@ -31,27 +31,15 @@ enum DamageBurstEmitter {
     /// InstantComboView) otomatik kapsanır.
     static var suppressUntil: Date = .distantPast
 
-    /// KULLANICI KARARI (build 209→210) — GLITCH KANALI, HAM/BUGLANMIŞ:
-    /// Kullanıcı "direkt buglanmış istiyorum — Matrix ekranı, Reader-Keyboard
-    /// yazıları, o sırada buglar... konsept animasyon gibiydi (uzayzihin)."
-    /// Muhteşem hissi veren şey TEK sterile pop değil, art arda tick'lerin
-    /// ÜST ÜSTE patlamasıydı; 0.28s coalesce penceresi o kaosu evcilleştiriyordu.
-    /// Bu yüzden spawn = THROTTLE'SIZ doğrudan post: her delta ANINDA ayrı pop;
-    /// tek-slot RealizePopHost ezerek yeniler → hızlı-yenilenen patlama dizisi
-    /// (glitch estetiği). Remount toplam-pop'u + çift-kaynak (LFAPlay+ICV) dahil.
-    /// Yalnız banner penceresi korunur (suppressUntil — proklamasyon ezilmesin).
+    /// KULLANICI KARARI (build 209, feel-test 211'de MÜHÜRLENDİ) — spawn CANLI,
+    /// emit'e delege (coalesce'li). Kullanıcı, InstantComboView'in unseeded
+    /// remount toplam-pop'unu ("Activity'e dönüşte birikmiş TOPLAM + massive
+    /// shake + Reader-Keyboard loading combine") BİLEREK istiyor — "orijinal
+    /// eskisi gibi". Build 210'da denenen THROTTLE'SIZ ham kanal (her delta
+    /// ayrı pop, coalesce yok) kullanıcı feel-testinde REDDEDİLDİ ("bir önceki
+    /// daha iyiydi") — 0.28s coalesce penceresi deneyimin PARÇASI, geri gelmez.
     static func spawn(amount: Int) {
-        guard amount > 0 else { return }
-        guard Date() >= suppressUntil else { return }
-        NotificationCenter.default.post(
-            name: .realizePop,
-            object: RealizePayload(
-                heroText: "+\(formatBurst(amount))",
-                amount: amount,
-                tone: .gain,
-                sound: .silent   // tap zone kendi sesini çalıyor
-            )
-        )
+        emit(amount: amount)
     }
 
     /// Deltalar toplanır, throttle'lı merkez $+5 pop'u olarak yayınlanır.
