@@ -37,6 +37,8 @@ struct TierAnnouncerWatcher: View {
     /// (LFAPlayView + InstantComboView) kendi delta'larını basınca pop 2× şişiyordu
     /// + Activity unseeded ilk delta tüm combo'yu basıyordu. nil = sessiz-seed bekliyor.
     @State private var lastTotal: Int? = nil
+    /// Homecoming Combo Pop (deneme b208) — oturumda BİR kez (süreç-ömürlü).
+    fileprivate static var homecomingComboShown = false
 
     var body: some View {
         Color.clear
@@ -51,6 +53,25 @@ struct TierAnnouncerWatcher: View {
                 if v > 0 {
                     lastTier = ComboTier.forCombo(v)
                     lastTotal = v
+                    // Warm-seed yolunda da homecoming (deneme b208) — cold yol
+                    // onChange'te; iki yol da oturum-tekil flag ile korunur.
+                    if !Self.homecomingComboShown {
+                        Self.homecomingComboShown = true
+                        if CelebrationExclusion.quietForAutoPresent,
+                           !CelebrationExclusion.purchaseAscensionActive,
+                           !CelebrationExclusion.achievementActive {
+                            NotificationCenter.default.post(
+                                name: .realizePop,
+                                object: RealizePayload(
+                                    heroText: "+\(DamageBurstEmitter.formatBurst(v))",
+                                    subtitle: "YOUR CHAIN",
+                                    amount: v,
+                                    tone: .gain,
+                                    sound: .silent
+                                )
+                            )
+                        }
+                    }
                 }
             }
             .onChange(of: lfaStore.rawCombo) { _, newValue in
@@ -61,6 +82,27 @@ struct TierAnnouncerWatcher: View {
                 if let prev = lastTotal {
                     let delta = v - prev
                     if delta > 0 { DamageBurstEmitter.emit(amount: delta) }
+                } else if v > 0, !Self.homecomingComboShown {
+                    // HOMECOMING COMBO POP (deneme, build 208) — VARYANT B: eskinin
+                    // (≤206 unseeded ilk-pop) BİREBİR hissi, ama kasıtlı/oturum-tekil/
+                    // deterministik: ilk gerçek combo gözleminde TOPLAM bir kez basılır.
+                    // Gerçek forAmount ladder → 1M+ .massive → world-shake doğal;
+                    // loading (Reader-Keyboard) geçişiyle combine WS timing'den doğal gelir.
+                    Self.homecomingComboShown = true
+                    if CelebrationExclusion.quietForAutoPresent,
+                       !CelebrationExclusion.purchaseAscensionActive,
+                       !CelebrationExclusion.achievementActive {
+                        NotificationCenter.default.post(
+                            name: .realizePop,
+                            object: RealizePayload(
+                                heroText: "+\(DamageBurstEmitter.formatBurst(v))",
+                                subtitle: "YOUR CHAIN",
+                                amount: v,
+                                tone: .gain,
+                                sound: .silent
+                            )
+                        )
+                    }
                 }
                 lastTotal = v
 
