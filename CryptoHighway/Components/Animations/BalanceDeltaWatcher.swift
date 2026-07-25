@@ -52,42 +52,10 @@ struct BalanceDeltaWatcher: View {
 
     // MARK: - P1X
 
-    /// HOMECOMING VAULT POP (deneme, build 208) — kullanıcının sevdiği kayıp an:
-    /// build ≤206'da Activity'e dönüşte unseeded ilk-pop TOPLAMI basıyordu
-    /// (+shake) ve loading geçişiyle "combine" oluyordu; 207'de bug diye kalktı.
-    /// Kasıtlı/dürüst geri getiriş — VARYANT A: cüzdan TOPLAMI, oturumda BİR kez,
-    /// ilk gözlemde. Gerçek forAmount ladder (1M+ → .massive → world-shake doğal).
-    /// Süreç-ömürlü flag: remount'ta tekrar yok. 0.9s gecikme: Varyant B (combo)
-    /// önce oynar, tek-slot host'ta üst üste binmez.
-    private static var homecomingVaultShown = false
-
     private func handleP1xChange(_ raw: String) {
         guard let next = Decimal(string: raw) else { return }
         defer { lastSeenP1x = next }
-        guard let last = lastSeenP1x else {
-            // first observation — sessiz-seed korunur; deneme: oturum-tekil vault pop.
-            if !Self.homecomingVaultShown, next >= 1 {
-                Self.homecomingVaultShown = true
-                let pretty = formatToShortNumber(NSDecimalNumber(decimal: next).stringValue)
-                let amount = NSDecimalNumber(decimal: next).intValue
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.9) {
-                    guard CelebrationExclusion.quietForAutoPresent,
-                          !CelebrationExclusion.purchaseAscensionActive,
-                          !CelebrationExclusion.achievementActive else { return }
-                    NotificationCenter.default.post(
-                        name: .realizePop,
-                        object: RealizePayload(
-                            heroText: "$\(pretty)",
-                            subtitle: "YOUR VAULT",
-                            amount: amount,
-                            tone: .gain,
-                            sound: .confirm
-                        )
-                    )
-                }
-            }
-            return
-        }
+        guard let last = lastSeenP1x else { return } // first observation
         let delta = next - last
         guard delta >= p1xMinDelta else { return }
         pendingP1x += delta

@@ -33,12 +33,11 @@ struct TierAnnouncerWatcher: View {
     @EnvironmentObject var lfaStore: LFAStore
     /// Son ilan edilen tier — nil = henüz seed edilmedi (ilk gözlem SESSİZ).
     @State private var lastTier: ComboTier? = nil
-    /// Denetim fix (HIGH) — tap-pop delta'sının TEK kaynağı da burası: iki yüzey
-    /// (LFAPlayView + InstantComboView) kendi delta'larını basınca pop 2× şişiyordu
-    /// + Activity unseeded ilk delta tüm combo'yu basıyordu. nil = sessiz-seed bekliyor.
-    @State private var lastTotal: Int? = nil
-    /// Homecoming Combo Pop (deneme b208) — oturumda BİR kez (süreç-ömürlü).
-    fileprivate static var homecomingComboShown = false
+    // NOT (build 209, kullanıcı kararı): tap-pop delta üretimi bu watcher'dan
+    // ÇIKARILDI ve eski yerlerine (LFAPlayView + InstantComboView onChange)
+    // geri döndü — kullanıcı InstantComboView'in unseeded remount toplam-pop
+    // deneyimini ("bazen çift dahil, orijinali") bilerek istiyor. Bu watcher
+    // artık YALNIZ tier announcer/banner'dır.
 
     var body: some View {
         Color.clear
@@ -52,60 +51,10 @@ struct TierAnnouncerWatcher: View {
                 let v = Int(lfaStore.rawCombo) ?? 0
                 if v > 0 {
                     lastTier = ComboTier.forCombo(v)
-                    lastTotal = v
-                    // Warm-seed yolunda da homecoming (deneme b208) — cold yol
-                    // onChange'te; iki yol da oturum-tekil flag ile korunur.
-                    if !Self.homecomingComboShown {
-                        Self.homecomingComboShown = true
-                        if CelebrationExclusion.quietForAutoPresent,
-                           !CelebrationExclusion.purchaseAscensionActive,
-                           !CelebrationExclusion.achievementActive {
-                            NotificationCenter.default.post(
-                                name: .realizePop,
-                                object: RealizePayload(
-                                    heroText: "+\(DamageBurstEmitter.formatBurst(v))",
-                                    subtitle: "YOUR CHAIN",
-                                    amount: v,
-                                    tone: .gain,
-                                    sound: .silent
-                                )
-                            )
-                        }
-                    }
                 }
             }
             .onChange(of: lfaStore.rawCombo) { _, newValue in
                 let v = Int(newValue) ?? 0
-
-                // TAP-POP delta (tek kaynak) — ilk gözlem SESSİZ seed (unseeded
-                // dev pop yok); sonrası gerçek geçiş delta'sı → emitter throttle.
-                if let prev = lastTotal {
-                    let delta = v - prev
-                    if delta > 0 { DamageBurstEmitter.emit(amount: delta) }
-                } else if v > 0, !Self.homecomingComboShown {
-                    // HOMECOMING COMBO POP (deneme, build 208) — VARYANT B: eskinin
-                    // (≤206 unseeded ilk-pop) BİREBİR hissi, ama kasıtlı/oturum-tekil/
-                    // deterministik: ilk gerçek combo gözleminde TOPLAM bir kez basılır.
-                    // Gerçek forAmount ladder → 1M+ .massive → world-shake doğal;
-                    // loading (Reader-Keyboard) geçişiyle combine WS timing'den doğal gelir.
-                    Self.homecomingComboShown = true
-                    if CelebrationExclusion.quietForAutoPresent,
-                       !CelebrationExclusion.purchaseAscensionActive,
-                       !CelebrationExclusion.achievementActive {
-                        NotificationCenter.default.post(
-                            name: .realizePop,
-                            object: RealizePayload(
-                                heroText: "+\(DamageBurstEmitter.formatBurst(v))",
-                                subtitle: "YOUR CHAIN",
-                                amount: v,
-                                tone: .gain,
-                                sound: .silent
-                            )
-                        )
-                    }
-                }
-                lastTotal = v
-
                 let newTier = ComboTier.forCombo(v)
                 guard let old = lastTier else { lastTier = newTier; return }
                 guard newTier != old else { return }
