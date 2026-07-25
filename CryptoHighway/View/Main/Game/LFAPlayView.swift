@@ -1482,58 +1482,12 @@ struct LFAPlayView: View {
                 withTransaction(t) { numeralSheen = -1.0 }
             }
         }
-        // İLAN KATMANI (2026-07-24 · MLBB announcer ladder) — merdiven tırmandıkça
-        // DÜNYA daha çok tepki verir (Double→Savage→Legendary). tierRing/numeralSheen
-        // ile AYNI value-türevi hook: yalnız tier-UP, per-tap DEĞİL → tap-frekans
-        // yasağına uygun. LFA mekaniğine (tap/gesture/combo/drop) SIFIR dokunuş — salt
-        // kutlama ÇIKTISI. Omegatsu seremonisi sırasında sus (worn.sting çift-çalma +
-        // çift full-screen; RealizePopHost zaten omegatsu-gate'ler ama sesi de kesiyoruz).
-        // Denetim fix (HIGH, build 206) — !isOmegatsuActive KALDIRILDI: 1K+ combo'ya
-        // (MASSIVE, bannerın eşiği) ulaşmanın TEK pratik yolu Omegatsu fazı ve ilan
-        // fazda bastırılıyordu → banner FİİLEN HİÇ görünmüyordu. Faz sırasında ilan
-        // serbest (MLBB tarzı — zirve anında announcer); yalnız RESULT MODALI açıkken
-        // (omegatsuResult != nil) sus (worn.sting çakışması; RealizePopHost da gate'ler).
-        if newTier.rawValue > oldTier.rawValue,
-           newTier.rawValue >= ComboTier.combo.rawValue,
-           lfaStore.omegatsuResult == nil {
-            // 1) SES/HAPTİK merdiveni — tier yükseldikçe daha yoğun ilan (havuzdan O(1)).
-            switch newTier {
-            case .massive:
-                SFXManager.shared.playEnhanced(.success, haptic: .successPop)
-            case .legendary, .primal, .mythic, .godlike, .transcendent, .absolute:
-                SFXManager.shared.playEnhanced(.rare, haptic: .heavy)
-                // Zirve ilanı kuşanılan kimlik davulu/örsüyle mühürlenir (leitmotif).
-                if let sting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.14) {
-                        SFXManager.shared.playEnhanced(sting)
-                    }
-                }
-            default: // combo / high — alçak ilan tıkı
-                SFXManager.shared.playEnhanced(.combo, haptic: .medium)
-            }
-            // 2) MASSIVE+ (1K+) → merkez tier PROKLAMASYON bannerı (kanonik .realizePop
-            //    motoru; SES YOK — ses merdiveni zaten çaldı). Tier label + tier glow;
-            //    magnitude tier'la tırmanır (primal+ = .massive → RealizePopView otomatik
-            //    world-shake + worn finisher biner). RealizePopHost queue/exclusion korur.
-            if newTier.rawValue >= ComboTier.massive.rawValue {
-                let mag: RealizeMagnitude = newTier.rawValue >= ComboTier.primal.rawValue ? .massive : .strong
-                // Denetim fix (HIGH) — banner'ı tap-pop'lardan KORU: sonraki 1.5s
-                // emitter susturulur (trailing coalesce dahil; InstantComboView yolu
-                // da kapsanır) → banner tek-slot host'ta tam süresini yaşar.
-                DamageBurstEmitter.suppressUntil = Date().addingTimeInterval(1.5)
-                NotificationCenter.default.post(
-                    name: .realizePop,
-                    object: RealizePayload(
-                        heroText: newTier.label,
-                        magnitude: mag,
-                        tone: .gain,
-                        accent: newTier.glow,
-                        sound: .silent
-                    )
-                )
-                didPostBanner = true
-            }
-        }
+        // İLAN KATMANI (announcer ladder) — build 207'de GLOBAL TierAnnouncerWatcher'a
+        // DEVREDİLDİ (MainTabView leaf): Activity/InstantComboView yüzeyi de kapsansın
+        // (lfaPeakCombo dersiyle aynı sınıf — tek-yüzeyli çıktı, çok-yüzeyli oyunda
+        // eksik kalıyordu). ÇİFT-POST YASAK → burada yalnız view-local görseller
+        // (pulse/ring/sheen) kaldı; ses merdiveni + MASSIVE+ banner watcher'da.
+        _ = didPostBanner  // (imza geriye-uyumu; watcher devrinden sonra hep false)
         return didPostBanner
     }
 
@@ -1552,7 +1506,10 @@ struct LFAPlayView: View {
 /// renk/glow/scale ölçeği yükselir; her tier'ın kendi label'ı var (idle →
 /// COMBO → MASSIVE → LEGENDARY → PRIMAL → MYTHIC → GODLIKE → TRANSCENDENT
 /// → ABSOLUTE). Each tier crossing scale pulse trigger eder (handleComboTierChange).
-fileprivate enum ComboTier: Int, Equatable {
+// Denetim fix (HIGH, build 207) — fileprivate→internal: tier ANNOUNCER artık
+// global TierAnnouncerWatcher'da yaşıyor (Activity/InstantComboView yüzeyi de
+// kapsansın); enum tanımı burada kalır, yalnız erişim düzeyi genişledi.
+enum ComboTier: Int, Equatable {
     case idle           // 0
     case spark          // 1-9
     case combo          // 10-99

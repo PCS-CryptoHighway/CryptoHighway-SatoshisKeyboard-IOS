@@ -435,6 +435,12 @@ struct MainTabView: View {
         // Denetim fix — menü açıkken MainTabView sökülürse (logout) statik bayrak
         // sızıp sonraki oturumun auto-present'lerini süresiz kilitlemesin.
         .onDisappear { CelebrationExclusion.sideMenuActive = false }
+        .background {
+            // GLOBAL tier announcer (build 207) — LFA combo ilanı artık HER
+            // yüzeyden (LFA Play + Activity/InstantComboView) tetiklenir; sıfır
+            // boyutlu leaf kendi observe eder (RealizePopHost emsali).
+            TierAnnouncerWatcher()
+        }
         .overlay(alignment: .center) {
             // Kanonik feedback host — PnL realize ($+5) + oyundaki her genel
             // feedback (.realizePop). Tek merkez, tek animasyon dili.
