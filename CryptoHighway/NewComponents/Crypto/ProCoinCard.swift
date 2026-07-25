@@ -37,6 +37,17 @@ struct ProCoinCard: View {
         }
     }
 
+    // Canlı nabız — CoinValue "Live Pulse" grameriyle aynı (kanıtlı desen):
+    // PriceTickService 500ms tick'inde yön saptanır, tek-atış glow söner.
+    // Sticky kart scroll'da chart'ı kaybetsen de "piyasa canlı" der.
+    // Tick-driven → repeatForever YOK.
+    @State private var tickFlash: CGFloat = 0
+    @State private var tickUp: Bool = true
+    @State private var lastTickPrice: Double = 0
+    private var tickColor: Color {
+        tickUp ? Color.brandCyan : Color.colorError.opacity(0.85)
+    }
+
     var body: some View {
         Button(action: action) {
             HStack {
@@ -76,16 +87,32 @@ struct ProCoinCard: View {
                             .font(.system(size: normalize(12), weight: .medium, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark)
                             .contentTransition(.numericText())
+                            // Roll — contentTransition animasyonsuz değişimde
+                            // ÇALIŞMAZ; 500ms tick'te rakamlar artık yuvarlanır.
+                            .animation(.easeOut(duration: 0.25), value: price)
+                            // Tek-atış tick glow — yön renginde ışır, söner.
+                            .shadow(color: tickColor.opacity(0.45 * tickFlash), radius: normalize(4))
 
                         Text(changeText)
                             .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
                             .foregroundStyle(changeColor)
                             .contentTransition(.numericText())
+                            .animation(.easeOut(duration: 0.25), value: dayChangePct)
                     }
                 }
 
                 Spacer()
             }
+            // Tick yönü — fiyat her değişimde tek-atış nabız (CoinValue ile
+            // birebir aynı guard zinciri; ilk değer nabız üretmez).
+            .onChange(of: price) { old, new in
+                guard new != old, old != 0 else { lastTickPrice = new; return }
+                tickUp = new >= lastTickPrice
+                lastTickPrice = new
+                tickFlash = 1
+                withAnimation(.easeOut(duration: 0.45)) { tickFlash = 0 }
+            }
+            .onAppear { lastTickPrice = price }
             .padding(normalizeWidth(12))
             .background(
                 RoundedRectangle(cornerRadius: normalize(12))

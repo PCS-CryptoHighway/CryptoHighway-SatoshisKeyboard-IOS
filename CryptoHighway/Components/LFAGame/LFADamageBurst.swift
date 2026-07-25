@@ -24,6 +24,13 @@ enum DamageBurstEmitter {
     private static var lastFire: Date = .distantPast
     private static var trailingToken: Int = 0
 
+    /// Denetim fix (HIGH, build 206) — tier PROKLAMASYON bannerı postlandığında
+    /// tap-pop'lar bu ana kadar SUSTURULUR (tek-slot RealizePopHost'ta banner'ı
+    /// ezmesinler; trailing coalesce DAHİL — pending de düşürülür). Banner'ı
+    /// postlayan yüzey set eder; her iki emitter çağıranı (LFAPlayView +
+    /// InstantComboView) otomatik kapsanır.
+    static var suppressUntil: Date = .distantPast
+
     /// Her combo deltası için çağrılır (LFAPlayView + InstantComboView).
     /// Deltalar toplanır, throttle'lı merkez $+5 pop'u olarak yayınlanır.
     static func spawn(amount: Int) {
@@ -43,6 +50,9 @@ enum DamageBurstEmitter {
     }
 
     private static func fire() {
+        // Banner suppress penceresi — birikmiş delta da düşer (pencere sonunda
+        // dev bir gecikmiş pop banner'ın üstüne binmesin; sayı zaten combo'da).
+        guard Date() >= suppressUntil else { pendingDelta = 0; return }
         let total = pendingDelta
         pendingDelta = 0
         lastFire = Date()

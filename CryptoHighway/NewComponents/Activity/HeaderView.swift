@@ -395,22 +395,22 @@ struct StreakIndicator: View {
 private struct CompactTitleSigil: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var drawn = false
-    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+    /// Kuşanılmamışta NÖTR chrome brandCyan (yapısal chrome = APP rengi,
+    /// ActivitySectionLabel emsali) — sweep-in tek-atış HER oyuncuda görünür;
+    /// doktrin yalnız rengi + glow'u devralır (kimlik iddiası earned kalır).
+    private var accent: Color { worn?.accent ?? .brandCyan }
 
     var body: some View {
-        Group {
-            if let accent {
-                Capsule(style: .continuous)
-                    .fill(accent.opacity(0.9))
-                    .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
-                    .shadow(color: accent.glowShadow(), radius: normalize(2))
-                    .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
-                    .opacity(drawn ? 1 : 0)
-                    .onAppear {
-                        withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
-                    }
+        Capsule(style: .continuous)
+            .fill(accent.opacity(worn != nil ? 0.9 : 0.5))
+            .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
+            .shadow(color: worn != nil ? accent.glowShadow() : .clear, radius: normalize(2))
+            .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
+            .opacity(drawn ? 1 : 0)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
             }
-        }
     }
 }
 

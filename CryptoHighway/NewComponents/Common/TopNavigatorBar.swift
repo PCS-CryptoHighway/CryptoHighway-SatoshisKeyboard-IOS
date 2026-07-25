@@ -235,8 +235,12 @@ private struct PageTitleView: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var drawn: Bool = false
 
-    /// Kuşanılan doktrin accent'i (sahiplikten türer). Yoksa nötr.
-    private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
+    /// Kuşanılan doktrin accent'i (sahiplikten türer). Kuşanılmamışta NÖTR
+    /// yapısal chrome brandCyan (ActivitySectionLabel emsali: yapısal chrome
+    /// doktrin değil APP rengidir) — sigil rule HER oyuncuda tek-atış çizilir,
+    /// doktrin yalnız rengi + glow'u devralır. Giriş yaşamı ilk açılışta görünür.
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+    private var isWorn: Bool { IdentitySet(rawValue: wornRaw) != nil }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(5)) {
@@ -245,20 +249,18 @@ private struct PageTitleView: View {
                 .foregroundStyle(.colorTextDark)
                 .tracking(2)
 
-            if let accent {
-                Capsule(style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [accent, accent.opacity(0)],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
+            Capsule(style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [accent.opacity(isWorn ? 1 : 0.55), accent.opacity(0)],
+                        startPoint: .leading,
+                        endPoint: .trailing
                     )
-                    .frame(width: normalizeWidth(46), height: normalizeHeight(2))
-                    .shadow(color: accent.glowShadow(), radius: normalize(3))
-                    .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
-                    .opacity(drawn ? 1 : 0)
-            }
+                )
+                .frame(width: normalizeWidth(46), height: normalizeHeight(2))
+                .shadow(color: isWorn ? accent.glowShadow() : .clear, radius: normalize(3))
+                .scaleEffect(x: drawn ? 1 : 0, anchor: .leading)
+                .opacity(drawn ? 1 : 0)
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(12))

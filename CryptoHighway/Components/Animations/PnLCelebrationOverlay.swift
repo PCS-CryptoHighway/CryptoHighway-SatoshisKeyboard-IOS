@@ -602,7 +602,10 @@ struct RealizePopView: View {
         withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) {
             textScale = 1.0
         }
-        withAnimation(.easeIn(duration: 0.4).delay(0.8)) {
+        // Denetim fix (HIGH, build 206) — fade delay'i spec.duration'a bağlı:
+        // THE FIRST EDGE'in 2.6s dwell'i hardcoded 0.8 yüzünden ölüydü (metin
+        // 0.8'de sönüyordu). Formül default 1.4s'te BİREBİR eski davranış (0.8).
+        withAnimation(.easeIn(duration: 0.4).delay(max(0.8, spec.duration - 0.6))) {
             textOpacity = 0
             textOffsetY = -30
         }
@@ -638,7 +641,9 @@ struct RealizePopView: View {
             }
         }
 
-        withAnimation(.easeIn(duration: 0.3).delay(spec.dramatic ? 1.3 : 0.7)) {
+        // Denetim fix — THE FIRST FALL'un 2.6s dwell'i de aynı sınıftaydı; formül
+        // default'larda birebir eski (loss 0.7 / dramatic 1.3), firstHurt'ta 2.0.
+        withAnimation(.easeIn(duration: 0.3).delay(max(spec.dramatic ? 1.3 : 0.7, spec.duration - 0.6))) {
             textOpacity = 0
         }
     }

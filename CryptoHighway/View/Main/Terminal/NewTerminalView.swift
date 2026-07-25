@@ -277,6 +277,16 @@ struct NewTerminalView: View {
                         handlePairSelection(first)
                     }
                 }
+                // PAZAR HAVASI (kök-neden) — sticky pair kartı DONUKTU: 5sn'lik
+                // getPairs yenilemesi vm.selectedPair KOPYASINA hiç işlenmiyordu;
+                // fiyat/24h çipi seçim anında ne ise öyle kalıyordu. Aynı id'li
+                // güncel kaydı yerine koy. handlePairSelection ÇAĞRILMAZ —
+                // numpad/seçim/snapshot resetlenmez, yalnız görünen veri tazelenir.
+                if let sel = vm.selectedPair,
+                   let updated = pairs.first(where: { $0.id == sel.id }),
+                   updated != sel {
+                    vm.selectedPair = updated
+                }
             }
             .onChange(of: marketplaceVM.errorMessage) { _, msg in
                 // getPairs hatası sessiz kalmasın: pair listesi boşken fetch

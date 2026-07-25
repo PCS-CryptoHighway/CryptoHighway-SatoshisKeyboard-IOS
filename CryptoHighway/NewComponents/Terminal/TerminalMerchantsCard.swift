@@ -49,6 +49,13 @@ struct TerminalMerchantsCard: View {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
     }
 
+    // Canlı tick nabzı — CoinValue "Live Pulse" grameri (kanıtlı desen):
+    // fiyat her DEĞİŞTİĞİNDE yön saptanır, tek-atış glow söner. Veri-tetikli
+    // → repeatForever YOK; fiyat değişmiyorsa sıfır iş (120Hz bütçe-dostu).
+    @State private var tickFlash: CGFloat = 0
+    @State private var tickUp: Bool = true
+    private var tickColor: Color { tickUp ? .colorPrimary1 : .colorError }
+
     var body: some View {
         Button(action: {
             SFXManager.shared.playEnhanced(.tab)
@@ -132,6 +139,11 @@ struct TerminalMerchantsCard: View {
                             .foregroundStyle(.colorTextDark)
                             .monospacedDigit()
                             .contentTransition(.numericText())
+                            // Roll animasyonu — contentTransition animasyonsuz
+                            // değişimde ÇALIŞMAZ; canlı fiyat artık yuvarlanır.
+                            .animation(.easeOut(duration: 0.3), value: lastPrice)
+                            // Tek-atış tick glow — yön renginde ışır, söner.
+                            .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
 
                         Text("\(pair.priceChange24h)%")
                             .font(.inter(normalize(10), weight: .bold))
@@ -150,6 +162,16 @@ struct TerminalMerchantsCard: View {
                             )
                     }
                 }
+            }
+            // Tick yönü — 5sn'lik pairs yenilemesinde fiyat değiştiyse tek-atış
+            // nabız (yeşil↑/kırmızı↓). Pazar havası: kart gezinirken nefes alır.
+            .onChange(of: pair?.lastPrice) { old, new in
+                guard let new, let newV = Double(new),
+                      let old, let oldV = Double(old),
+                      oldV > 0, newV != oldV else { return }
+                tickUp = newV >= oldV
+                tickFlash = 1
+                withAnimation(.easeOut(duration: 0.5)) { tickFlash = 0 }
             }
             // 2026-05-04 — Pro/LFA pair-card pattern parite.
             // 12pt all-side padding, full 12pt corner, semi-transparent

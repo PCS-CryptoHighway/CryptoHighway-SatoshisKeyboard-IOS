@@ -432,6 +432,9 @@ struct MainTabView: View {
         .onChange(of: showSidebar) { _, open in
             CelebrationExclusion.sideMenuActive = open
         }
+        // Denetim fix — menü açıkken MainTabView sökülürse (logout) statik bayrak
+        // sızıp sonraki oturumun auto-present'lerini süresiz kilitlemesin.
+        .onDisappear { CelebrationExclusion.sideMenuActive = false }
         .overlay(alignment: .center) {
             // Kanonik feedback host — PnL realize ($+5) + oyundaki her genel
             // feedback (.realizePop). Tek merkez, tek animasyon dili.

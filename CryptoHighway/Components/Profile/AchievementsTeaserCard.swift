@@ -124,6 +124,14 @@ struct AchievementsTeaserCard: View {
         .onAppear {
             vm.recompute(userVM: userVM, signalVM: signalVM)
         }
+        // Denetim fix (build 206) — async veri gelince yeniden hesapla (soğuk
+        // açılışta sayaç 0 kalmasın; recompute idempotent).
+        .onChange(of: signalVM.signalProgress?.currentStreak ?? -1) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
+        .onChange(of: userVM.userItems.count) { _, _ in
+            vm.recompute(userVM: userVM, signalVM: signalVM)
+        }
     }
 
     private var progress: Double {

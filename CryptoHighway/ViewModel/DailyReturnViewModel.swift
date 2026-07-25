@@ -50,6 +50,9 @@ final class DailyReturnViewModel: ObservableObject {
     /// değilse kaynağı burada tutar; fetch tamamlanınca available guard'ıyla
     /// tek-atış açılır (yalnız notif deep-link yolu bu dalı kullanır).
     private var pendingPresentationSource: String?
+    /// Denetim fix — pending damgası: fetch başarısız olup pending temizlenmezse
+    /// saatler sonra alakasız bir fetch'te sahne aniden pop olmasın (60s bayatlar).
+    private var pendingPresentationAt: Date = .distantPast
 
     private var cancellables = Set<AnyCancellable>()
     private var lastFetch: Date?
@@ -134,7 +137,11 @@ final class DailyReturnViewModel: ObservableObject {
                 // available guard'ıyla sahneyi aç (tek-atış).
                 if let src = self.pendingPresentationSource {
                     self.pendingPresentationSource = nil
-                    self.requestPresentation(source: src)
+                    // Denetim fix — 60s'ten bayat pending DÜŞER (kullanıcı bildirime
+                    // saat önce dokunduysa sahne şimdi aniden pop olmaz).
+                    if Date().timeIntervalSince(self.pendingPresentationAt) <= 60 {
+                        self.requestPresentation(source: src)
+                    }
                 }
             }
             .store(in: &cancellables)
@@ -148,14 +155,23 @@ final class DailyReturnViewModel: ObservableObject {
         // yüklenip available doğrulanınca fetch receiveValue burayı tekrar çağırır.
         guard let home else {
             pendingPresentationSource = source
+            pendingPresentationAt = Date()  // denetim fix — bayatlama damgası
             fetch()
             return
         }
         guard home.available else { return }
         guard !isScenePresented else { return }
-        // Omegatsu modalı üstüne sahne açılmaz (manuel yol dahil — §overlay
-        // exclusion); coachmark spotlight'ı da aynı kural.
-        guard CelebrationExclusion.quietForAutoPresent else { return }
+        // Denetim fix (build 206) — MANUEL yol (kart tap / bildirim tap) genişleyen
+        // quietForAutoPresent'e (achievement/sideMenu/dojo kartları...) takılıp
+        // SESSİZCE yutuluyordu; kullanıcının açık niyeti yalnız GERÇEK engelleyicilere
+        // (omegatsu modalı + coachmark spotlight) tabi olmalı. Auto yol aynen quiet.
+        let isManual = source == "activity_card" || source == "notif"
+        if isManual {
+            guard !CelebrationExclusion.omegatsuActive,
+                  !CelebrationExclusion.coachmarkActive else { return }
+        } else {
+            guard CelebrationExclusion.quietForAutoPresent else { return }
+        }
         isScenePresented = true
         errorMessage = nil
         AnalyticsManager.shared.track("daily_return_scene_open", props: ["source": source])

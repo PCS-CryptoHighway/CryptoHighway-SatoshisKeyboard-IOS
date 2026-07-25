@@ -455,9 +455,12 @@ struct CryptoView: View {
             // ölçekli tek-atış dünya-sarsıntısı: ağır pozisyon = ağır darbe. Fill'i
             // contained overlay'den tüm-ekran beden-olayına yükseltir. TraumaShake
             // reuse (screenShakeOn+reduceMotion gate'li); win/likidasyondan hafif kalır.
+            // Denetim fix (build 206) — eski formül tipik 5-50x'te algı eşiğinin
+            // altındaydı (~1.5px). Yeni: 5x→~5.6px, 50x→~8.3px, 100x+→~11px
+            // (24px master taban ile); likidasyon/coronation'dan hafif kalır.
             NotificationCenter.default.post(
                 name: .screenShake,
-                object: CGFloat(min(0.5, 0.16 + Double(payload.leverage) / 1000.0))
+                object: CGFloat(min(0.55, 0.22 + Double(payload.leverage) / 400.0))
             )
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır

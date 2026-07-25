@@ -239,7 +239,10 @@ struct LFAPlayView: View {
                 // TAP-DRIVEN — her tap/swipe: logo ring 2&3 yön çevirir + tap-hızıyla
                 // İÇİNE girer (video animasyonu). Tetik .chwWarpPulse (triggerPump'ta
                 // post; chamberFlash "dünya cevabı" emsali); tap-zone'a temassız.
-                driveEnabled: true
+                driveEnabled: true,
+                // Kuşanmasız oyuncu düz colorTabBar DEĞİL nötr yaşayan oda görür
+                // (motifsiz marka-cyan chamber) — dünya ilk saniyeden canlı.
+                neutralWorld: true
             )
             .ignoresSafeArea()
 
@@ -511,6 +514,7 @@ struct LFAPlayView: View {
                 glowBreath = 0.10
                 idleSubtitleBreath = 0.45
                 tierRing = 0
+                comboTierPulse = 1.0
             }
         }
         .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
@@ -654,6 +658,13 @@ struct LFAPlayView: View {
             comboDisplay
                 .scaleEffect(pumpScale)
                 .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)
+                // D3 tier-geçiş pop'u — handleComboTierChange'in animasyonladığı
+                // comboTierPulse İLK KEZ bir view'a bağlandı (ölü @State idi →
+                // 10/100/1K eşik pop'u HİÇ render olmuyordu). Bilerek pumpScale
+                // .animation modifier'ının DIŞINDA: yalnız explicit withAnimation
+                // transaction'ları sürer. Transform-only GPU; tier-geçişi kapılı
+                // (per-tap DEĞİL) → tap-frekans yasağına uygun.
+                .scaleEffect(comboTierPulse)
 
             Spacer()
         }
@@ -1477,10 +1488,14 @@ struct LFAPlayView: View {
         // yasağına uygun. LFA mekaniğine (tap/gesture/combo/drop) SIFIR dokunuş — salt
         // kutlama ÇIKTISI. Omegatsu seremonisi sırasında sus (worn.sting çift-çalma +
         // çift full-screen; RealizePopHost zaten omegatsu-gate'ler ama sesi de kesiyoruz).
+        // Denetim fix (HIGH, build 206) — !isOmegatsuActive KALDIRILDI: 1K+ combo'ya
+        // (MASSIVE, bannerın eşiği) ulaşmanın TEK pratik yolu Omegatsu fazı ve ilan
+        // fazda bastırılıyordu → banner FİİLEN HİÇ görünmüyordu. Faz sırasında ilan
+        // serbest (MLBB tarzı — zirve anında announcer); yalnız RESULT MODALI açıkken
+        // (omegatsuResult != nil) sus (worn.sting çakışması; RealizePopHost da gate'ler).
         if newTier.rawValue > oldTier.rawValue,
            newTier.rawValue >= ComboTier.combo.rawValue,
-           lfaStore.omegatsuResult == nil,
-           !lfaStore.isOmegatsuActive {
+           lfaStore.omegatsuResult == nil {
             // 1) SES/HAPTİK merdiveni — tier yükseldikçe daha yoğun ilan (havuzdan O(1)).
             switch newTier {
             case .massive:
@@ -1502,6 +1517,10 @@ struct LFAPlayView: View {
             //    world-shake + worn finisher biner). RealizePopHost queue/exclusion korur.
             if newTier.rawValue >= ComboTier.massive.rawValue {
                 let mag: RealizeMagnitude = newTier.rawValue >= ComboTier.primal.rawValue ? .massive : .strong
+                // Denetim fix (HIGH) — banner'ı tap-pop'lardan KORU: sonraki 1.5s
+                // emitter susturulur (trailing coalesce dahil; InstantComboView yolu
+                // da kapsanır) → banner tek-slot host'ta tam süresini yaşar.
+                DamageBurstEmitter.suppressUntil = Date().addingTimeInterval(1.5)
                 NotificationCenter.default.post(
                     name: .realizePop,
                     object: RealizePayload(
@@ -1565,7 +1584,7 @@ fileprivate enum ComboTier: Int, Equatable {
     var label: String {
         switch self {
         case .idle:         return "◇  TAP TO START  ◇"
-        case .spark:        return "◇  COMBO  ◇"
+        case .spark:        return "◇  SPARK  ◇"
         case .combo:        return "◇  COMBO  ◇"
         case .high:         return "◇  HIGH COMBO  ◇"
         case .massive:      return "◇  MASSIVE  ◇"

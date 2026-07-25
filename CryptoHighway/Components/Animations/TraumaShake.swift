@@ -51,7 +51,12 @@ struct TraumaShakeModifier: ViewModifier {
                 // Ayarlardan kapatılabilir + kalite intensity çarpanı.
                 guard !reduceMotion, EffectsSettings.screenShakeOn else { return }
                 let mag = min(1.0, max(0.1, (note.object as? CGFloat) ?? 0.4))
-                travel = mag * normalize(10) * CGFloat(EffectsSettings.intensity)
+                // Denetim fix (HIGH, build 206) — master taban 10px ile en şiddetli
+                // olay bile ~7px tepe yapıyordu (MLBB 10-30px sınıfının ALTINDA →
+                // "dünya sarsılır" fiilen hissedilmiyordu). 24px: likidasyon 0.72 →
+                // ~14.5px, coronation 0.85 → ~17px, order-fill hafif kalır. Merdiven
+                // sırası değişmedi; reduce-motion + screenShakeOn gate'leri aynen.
+                travel = mag * normalize(24) * CGFloat(EffectsSettings.intensity)
                 // Anında sıfırla (snap), sonra tek-atış decay sür.
                 var t = Transaction(); t.disablesAnimations = true
                 withTransaction(t) { phase = 0 }

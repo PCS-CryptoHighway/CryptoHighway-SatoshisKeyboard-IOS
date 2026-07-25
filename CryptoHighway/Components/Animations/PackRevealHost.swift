@@ -122,6 +122,13 @@ struct PackRevealHost: View {
             // Taç fade'i (~0.35s) bitsin, sonra teslim töreni insin.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) { present(p) }
         }
+        // Denetim fix — host sökülürse statik bayrak sızmasın (auto-present kilidi).
+        .onDisappear {
+            if payload != nil {
+                CelebrationExclusion.packRevealActive = false
+                payload = nil
+            }
+        }
     }
 
     private func present(_ p: PackRevealPayload, attempt: Int = 0) {
@@ -196,6 +203,9 @@ struct PackRevealHost: View {
             cardOffset = 20
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.32) {
+            // Denetim fix (build 206) — re-guard: bu 0.32s içinde YENİ tören
+            // present edildiyse (payload değişti) eski kapanış onu yıkmasın.
+            guard payload == p else { return }
             // onDisappear snap — kalan sürücüler bir sonraki tören için temiz.
             var tx = Transaction(); tx.disablesAnimations = true
             withTransaction(tx) {

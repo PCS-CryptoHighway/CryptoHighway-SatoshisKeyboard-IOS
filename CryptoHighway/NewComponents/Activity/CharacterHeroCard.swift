@@ -119,7 +119,9 @@ struct CharacterHeroCard: View {
     /// hatırlar → "dünya SENİN HİKÂYENİ bilir + HATIRLAR"). Dominant strand ≥2 sınav
     /// olmadan "usta" değilsin → jenerik ilerleme (milestone hissi korunur).
     private var masteryRecord: String? {
-        guard worn != nil, achVM.totalUnlocked > 0 else { return nil }
+        // Kuşanılmamışta da görünür (RONIN altında nötr accent) — "dünya NE
+        // YAPTIĞINI bilir" doktrin şartına bağlı değil; veri GERÇEK achievement.
+        guard achVM.totalUnlocked > 0 else { return nil }
         guard let dom = dominantStrand, dom.count >= 2,
               let epithet = strandEpithet[dom.cat] else {
             return "\(achVM.totalUnlocked) OF \(achVM.totalCount) TRIALS PASSED"
@@ -141,7 +143,9 @@ struct CharacterHeroCard: View {
     /// >0 ise (signalProgress); veri yoksa segment yok. Çok-sinyal birikim = tek
     /// stat değil bir sicil. Backend alanları StreakHubView ile aynı kaynak.
     private var chronicle: [Deed] {
-        guard worn != nil, let sp = signalVM.signalProgress else { return [] }
+        // Kuşanılmamışta da görünür — deeds GERÇEK signalProgress rekorları;
+        // anıt nötr brandCyan (accent fallback), gold yalnız 5/5 (isEarned).
+        guard let sp = signalVM.signalProgress else { return [] }
         var deeds: [Deed] = []
         if sp.longestStreak > 0 {
             deeds.append(Deed(key: "watch", icon: "flame.fill",
@@ -253,6 +257,18 @@ struct CharacterHeroCard: View {
             achVM.recompute(userVM: userVM, signalVM: signalVM)
             stampOriginStrandIfNeeded()
             startEntry()
+        }
+        // Denetim fix (HIGH, build 206) — recompute yalnız onAppear'daydı ve async
+        // fetch'lerden ÖNCE koşuyordu: soğuk açılışta strand epithet / masteryRecord /
+        // origin-stamp BOŞ kalıyordu. Veri gelince yeniden hesapla (recompute
+        // idempotent — per-id one-shot guard kutlama tekrarını zaten engelliyor).
+        .onChange(of: signalVM.signalProgress?.currentStreak ?? -1) { _, _ in
+            achVM.recompute(userVM: userVM, signalVM: signalVM)
+            stampOriginStrandIfNeeded()
+        }
+        .onChange(of: userVM.userItems.count) { _, _ in
+            achVM.recompute(userVM: userVM, signalVM: signalVM)
+            stampOriginStrandIfNeeded()
         }
     }
 

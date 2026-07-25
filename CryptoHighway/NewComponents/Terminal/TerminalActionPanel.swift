@@ -61,8 +61,23 @@ struct TerminalActionPanel: View {
                 }
             )
             // Ağırlık oranla biner (statik, gecikmesiz); MAX'a yakın alım görünür ağır.
-            .scaleEffect(1 + 0.02 * commitRatio)
-            .shadow(color: commitColor.opacity(0.5 * commitRatio), radius: normalize(4 + 12 * commitRatio))
+            // GÜÇLENDİRİLDİ — 1.02 cihazda okunmuyordu: %3.5 şişme + daha yüklü
+            // glow + butonun alt kenarında oranla DOLAN 2pt taahhüt çizgisi.
+            // DÜRÜST: üçü de entered/max oranının doğrudan fonksiyonu; gecikme/
+            // friction yok. ratio 0 → çizgi görünmez (nötr parite).
+            .overlay(alignment: .bottom) {
+                GeometryReader { geo in
+                    Capsule()
+                        .fill(.white.opacity(0.85))
+                        .frame(width: geo.size.width * commitRatio, height: normalizeHeight(2))
+                        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+                }
+                .padding(.horizontal, normalizeWidth(14))
+                .padding(.bottom, normalizeHeight(5))
+                .allowsHitTesting(false)
+            }
+            .scaleEffect(1 + 0.035 * commitRatio)
+            .shadow(color: commitColor.opacity(0.55 * commitRatio), radius: normalize(4 + 14 * commitRatio))
             .animation(.easeOut(duration: 0.25), value: commitRatio)
             .padding(.horizontal, normalizeWidth(16))
             .padding(.bottom, normalizeHeight(10))

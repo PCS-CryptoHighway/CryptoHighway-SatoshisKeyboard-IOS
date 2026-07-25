@@ -96,6 +96,11 @@ struct FocusChamberEnvironment: View {
     /// vb. yalnız zıt-dönen logoyu gösterir (derinlik yok). Video animasyonu bu true
     /// iken; tetik `.chwWarpPulse` notification'ı (LFAPlayView + InstantComboView post eder).
     var driveEnabled: Bool = false
+    /// Kuşanmasız NÖTR yaşayan oda — true iken doktrin yokken düz colorTabBar
+    /// yerine motifsiz marka-cyan chamber render edilir (dünya ilk saniyeden
+    /// canlı). YALNIZ LFA Play opt-in; Activity/Terminal default false → birebir
+    /// eski görünüm. Kazanılmış motif/unvan YOK — earned-only çizgisi korunur.
+    var neutralWorld: Bool = false
 
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -109,14 +114,17 @@ struct FocusChamberEnvironment: View {
     @State private var bossDilate: CGFloat = 0  // BOSS DİLASYONU (bossActive onChange animate)
     @State private var heldBreath: CGFloat = 0  // TUTULAN NEFES (anticipating: easeOut inhale, snap release)
 
-    private var cfg: WorldConfig? { activeWorn.map(WorldConfig.init) }
+    private var cfg: WorldConfig? {
+        if let set = activeWorn { return WorldConfig(set) }
+        return neutralWorld ? .neutral : nil
+    }
 
     var body: some View {
         GeometryReader { geo in
             let w = geo.size.width, h = geo.size.height
             ZStack {
                 if let cfg { world(cfg, w: w, h: h) }
-                else { Color.colorTabBar }
+                else { neutralChamber(w: w, h: h) }
             }
             .frame(width: w, height: h)
         }
@@ -163,7 +171,14 @@ struct FocusChamberEnvironment: View {
             // startAmbient guard erken döndü) dünya STATİK kalıyordu; ayrıca
             // doktrin→doktrin geçişte tempest flicker hiç başlamıyordu. worn
             // değişince ambient'i (yeniden) başlat, çıkarılınca nötr snap ile temizle.
-            if activeWorn != nil { startAmbient() } else { stopAmbient() }
+            // neutralWorld: çıkarınca oda yaşamaya devam eder — önce snap (tempest
+            // flicker artığı sızmaz), sonra temiz restart.
+            if activeWorn != nil {
+                startAmbient()
+            } else {
+                stopAmbient()
+                if neutralWorld { startAmbient() }
+            }
         }
         .onDisappear { stopAmbient() }
         .onReceive(NotificationCenter.default.publisher(for: .doctrineArenaIgnite)) { _ in
@@ -267,6 +282,44 @@ struct FocusChamberEnvironment: View {
         }
     }
 
+    // MARK: - Nötr oda (kuşanılmamış — UNSWORN da bir dünyada yaşar)
+
+    /// Kuşanılmamış oyuncunun odası — düz colorTabBar yerine ölçülü NÖTR
+    /// CryptoHighway dünyası: derin zemin gradyanı + marka amblemi (mevcut
+    /// ChwWarpEmblem — her tap ring 2&3 yön çevirir, dünya İLK dokunuştan
+    /// itibaren yanıt verir) + odak vinyeti. Doktrin rengi YOK — nötr chrome
+    /// brandCyan (ActivitySectionLabel emsali), parçacık YOK, repeatForever
+    /// YOK. Amblem kuşanılı dünyaların zaten ödediği leaf-izole maliyet;
+    /// EffectsSettings.ambientOn kapalıysa hiç render edilmez (statik
+    /// katmanlar kalır). Davet edici, sessiz: RONIN nötrlüğü ama BOŞLUK değil.
+    @ViewBuilder
+    private func neutralChamber(w: CGFloat, h: CGFloat) -> some View {
+        ZStack {
+            Color.colorTabBar
+            // Hafif derinlik gradyanı — düz renk yerine "oda" hissi (statik).
+            LinearGradient(
+                colors: [Color.brandCyan.opacity(0.05), .clear, Color.deepNavy.opacity(0.4)],
+                startPoint: .top, endPoint: .bottom
+            )
+            // Marka amblemi — kuşanılı dünyalarla AYNI leaf (parity-safe), düşük enerji.
+            if EffectsSettings.ambientOn {
+                ChwWarpEmblem(
+                    accent: .brandCyan, energy: 0.16,
+                    base: w * 0.92, lineWidth: normalize(1.4),
+                    driveEnabled: driveEnabled
+                )
+                .position(x: w * 0.5, y: h * 0.4)
+            }
+            // Odak vinyeti — kuşanılı dünyaların sakin ucuyla aynı dil (statik).
+            RadialGradient(
+                colors: [.clear, .clear, Color.black.opacity(0.42)],
+                center: .center,
+                startRadius: min(w, h) * 0.28,
+                endRadius: max(w, h) * 0.8
+            )
+        }
+    }
+
     // MARK: - İmza motif
 
     @ViewBuilder
@@ -342,6 +395,12 @@ struct FocusChamberEnvironment: View {
                 // CryptoHighway amblemi — sayıyı çerçeveler (intro birebir).
                 chwEmblem(cfg, w: w, h: h, energy: energy)
             }
+
+        case .chamber:
+            // Kuşanmasız NÖTR oda — kazanılmış doktrin motifi YOK (ensō/şimşek/
+            // örs earned-only); yalnız herkese ait CryptoHighway amblemi sayıyı
+            // çerçeveler (intro dili). Dünya canlı, kimlik iddiası sıfır.
+            chwEmblem(cfg, w: w, h: h, energy: energy)
         }
     }
 
@@ -400,7 +459,7 @@ struct FocusChamberEnvironment: View {
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
 
     private func startAmbient() {
-        guard activeWorn != nil else { return }
+        guard activeWorn != nil || neutralWorld else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
         if activeWorn?.rawValue == "tempest" {
@@ -417,7 +476,7 @@ struct FocusChamberEnvironment: View {
 // MARK: - Dünya konfigürasyonu
 
 private struct WorldConfig {
-    enum Motif { case enso, storm, forge }
+    enum Motif { case enso, storm, forge, chamber }
     let top: Color, mid: Color, bottom: Color, accent: Color
     let motif: Motif
     let glowCenter: UnitPoint
@@ -437,6 +496,21 @@ private struct WorldConfig {
             motif = .forge; glowCenter = UnitPoint(x: 0.5, y: 0.82); moteCount = 26
         }
     }
+
+    /// Kuşanmasız NÖTR oda — derin lacivert chamber + marka-cyan (LFA idle
+    /// chamberAccent diliyle aynı kaynak). Motif .chamber = doktrin iddiası yok.
+    private init(top: Color, mid: Color, bottom: Color, accent: Color,
+                 motif: Motif, glowCenter: UnitPoint, moteCount: Int) {
+        self.top = top; self.mid = mid; self.bottom = bottom
+        self.accent = accent; self.motif = motif
+        self.glowCenter = glowCenter; self.moteCount = moteCount
+    }
+
+    static let neutral = WorldConfig(
+        top: Color(hex: "020617"), mid: Color(hex: "0A1526"), bottom: Color(hex: "020617"),
+        accent: Color.brandCyan, motif: .chamber,
+        glowCenter: UnitPoint(x: 0.5, y: 0.4), moteCount: 12
+    )
 }
 
 // MARK: - Parçacık (index-hash seeded — deterministik, Canvas yok)

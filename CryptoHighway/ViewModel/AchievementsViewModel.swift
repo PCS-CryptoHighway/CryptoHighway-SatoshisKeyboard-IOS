@@ -280,7 +280,12 @@ final class AchievementsViewModel: ObservableObject {
             ),
         ]
         // Fire unlock celebrations for first-time crossings.
-        detectAndFireUnlocks(achievements)
+        // Denetim fix (build 206) — hasData: async fetch'ler dönmeden (soğuk
+        // açılış) baseline BOŞ veriyle mühürlenirse, veri gelince tüm eski
+        // achievement'lar "yeni unlock" gibi patlar (10+ overlay yığını —
+        // baseline'ın önlemek istediği şeyin ta kendisi). Veri yokken mühürleme.
+        let hasData = signalVM.signalProgress != nil || !userVM.userItems.isEmpty
+        detectAndFireUnlocks(achievements, hasData: hasData)
     }
 
     /// Detects achievements unlocked AT FIRST CROSSING and fires
@@ -291,9 +296,14 @@ final class AchievementsViewModel: ObservableObject {
     /// from inside `.onChange` (AchievementWatcher) was triggering
     /// SwiftUI AttributeGraph cycle warnings because the celebration
     /// host re-rendered during the parent's update pass.
-    private func detectAndFireUnlocks(_ list: [Achievement]) {
+    private func detectAndFireUnlocks(_ list: [Achievement], hasData: Bool) {
         let defaults = UserDefaults.standard
         let baselineDone = defaults.bool(forKey: Self.baselineKey)
+
+        // Veri henüz yüklenmediyse (soğuk açılış ilk recompute) NE mühürle NE
+        // ateşle — yanlış-boş baseline da yanlış kutlama da üretme; veri gelince
+        // onChange recompute'u doğru yoldan geçer.
+        guard hasData || baselineDone else { return }
 
         if !baselineDone {
             // First recompute on this device — silently stamp every

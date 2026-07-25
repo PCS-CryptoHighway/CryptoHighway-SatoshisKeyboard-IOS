@@ -93,6 +93,9 @@ struct LFAOmegatsuResultHost: View {
     // kırdıysa true; settle vuruşunda "NEW PEAK · MVP" bandı gösterir. Yalnız gerçek
     // rekorda → nadir/anlamlı; her result başında sıfırlanır.
     @State private var isNewPeak: Bool = false
+    /// Global combo high-water (in-memory) — HER yüzeyden (LFA Play + Activity/
+    /// InstantComboView) rawCombo izlenir; chain-complete'te lfaPeakCombo'ya flush.
+    fileprivate static var globalPeakWatch: Int = 0
     @State private var dropRowVisible = false
 
     // Dalga 7 fix (çakışma denetimi) — 3.2s auto-dismiss artık iptal
@@ -211,8 +214,22 @@ struct LFAOmegatsuResultHost: View {
                 .zIndex(100)
             }
         }
+        // Denetim fix (HIGH, build 206) — lfaPeakCombo'nun tek yazarı
+        // LFAPlayView.onDisappear'dı: Activity'de (InstantComboView) oynayan
+        // oyuncuda süresiz 0 kalır → PathLedger PEAK COMBO / Investiture journey /
+        // caravan sensei hepsi boş. Bu host HER ZAMAN mount + lfaStore'u ZATEN
+        // observe ediyor → global high-water burada izlenir (in-memory, per-tap
+        // DİSK YAZIMI YOK) ve chain-complete'te (nadir) flush edilir.
+        .onChange(of: lfaStore.rawCombo) { _, v in
+            let n = Int(v) ?? 0
+            if n > Self.globalPeakWatch { Self.globalPeakWatch = n }
+        }
         .onChange(of: lfaStore.omegatsuResult) { _, result in
             guard let result else { return }
+            // Global peak flush — chain tamamlandı (nadir an, disk yazımı güvenli).
+            if Self.globalPeakWatch > UserDefaults.standard.integer(forKey: "lfaPeakCombo") {
+                UserDefaults.standard.set(Self.globalPeakWatch, forKey: "lfaPeakCombo")
+            }
             isNewPeak = false  // her yeni result — settle'da gerçek rekorda set edilir.
 
             // Plan §41 — tier-specific celebration intensity. Eski binary
@@ -529,13 +546,20 @@ struct LFAOmegatsuResultHost: View {
                     // skor rekoruysa taçlandır. Yalnız GERÇEK rekorda → nadir/anlamlı;
                     // brandGold DEĞİL (5/5-only kanon) → tier accent'i.
                     if titleStampVisible, isNewPeak {
+                        // Denetim fix (build 206) — 9pt fısıltıydı (heat band ile aynı,
+                        // MVP anı ayrışmıyordu); nadir gerçek-rekor anı GÖRÜNÜR taçlanır.
                         Text("◆ NEW PEAK · MVP ◆")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
-                            .tracking(2.5)
-                            .shadow(color: chainTitleAccent.opacity(0.6), radius: normalize(5))
-                            .transition(.scale(scale: 1.3).combined(with: .opacity))
-                            .padding(.top, normalizeHeight(2))
+                            .tracking(3)
+                            .shadow(color: chainTitleAccent.opacity(0.8), radius: normalize(9))
+                            .padding(.horizontal, normalizeWidth(10))
+                            .padding(.vertical, normalizeHeight(3))
+                            .background(
+                                Capsule().strokeBorder(chainTitleAccent.opacity(0.55), lineWidth: 1)
+                            )
+                            .transition(.scale(scale: 1.35).combined(with: .opacity))
+                            .padding(.top, normalizeHeight(4))
                     }
 
                     // Session Ascension Heat — üst üste kazanç merdiveni. 1. zincirle
@@ -985,8 +1009,13 @@ struct LFAOmegatsuResultHost: View {
         let apsFinal = parsedStatNumber(result.peakAPS) ?? 0
         // MVP / PERSONAL BEST — tüm-zamanların skor rekoru (persisted). Kırıldıysa
         // yeni rekoru yaz + settle'da taçlandır. Erken dismiss'te bile rekor gerçek.
-        let beatBest = scoreFinal > 0 && scoreFinal > UserDefaults.standard.double(forKey: "lfaAllTimeBestScore")
-        if beatBest { UserDefaults.standard.set(scoreFinal, forKey: "lfaAllTimeBestScore") }
+        // Denetim fix (build 206) — İLK gözlemde SESSİZ-SEED: rekor tabanı hiç
+        // yazılmamışken (0) ilk skor daima "rekor" olur ve her güncelleme sonrası
+        // ilk Omegatsu sahte-MVP taçlanırdı. İlk gözlem tabanı yazar, taç YOK;
+        // MVP yalnız GERÇEK aşımda (nadir/anlamlı kalır — baseline sessiz-seed kanonu).
+        let priorBest = UserDefaults.standard.double(forKey: "lfaAllTimeBestScore")
+        let beatBest = priorBest > 0 && scoreFinal > priorBest
+        if scoreFinal > priorBest { UserDefaults.standard.set(scoreFinal, forKey: "lfaAllTimeBestScore") }
         withAnimation(.easeOut(duration: 0.30).delay(0.35)) { scoreColOpacity = 1 }
         withAnimation(.easeOut(duration: 0.30).delay(0.55)) { apsColOpacity = 1 }
         withAnimation(.easeOut(duration: 0.30).delay(0.75)) { streakColOpacity = 1 }

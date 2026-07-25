@@ -61,9 +61,19 @@ final class OffersRailViewModel: ObservableObject {
     /// endsAt GÖNDERMEDİYSE (evergreen teklif) nil döner → sayaç HİÇ çizilmez
     /// (sıfır sahte kıtlık). Pencere kapandıysa <= 0.
     func remainingSeconds(endsAt: String?, now: Date = Date()) -> TimeInterval? {
-        guard let endsAt, let end = Self.iso.date(from: endsAt) else { return nil }
+        // Denetim fix (build 206) — yalnız-fractional parse: server düz-ISO
+        // gönderirse sayaç + expire sessizce ölürdü. Kardeş parser deseni
+        // (SubscriptionStatusService/PatronTenure): fractional → düz fallback.
+        guard let endsAt else { return nil }
+        guard let end = Self.iso.date(from: endsAt) ?? Self.isoPlain.date(from: endsAt) else { return nil }
         return end.timeIntervalSince(now.addingTimeInterval(serverOffset))
     }
+
+    private static let isoPlain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
 
     /// Pencere dolunca teklifi raydan gizler (available:false disiplini) —
     /// bir sonraki /rail fetch'i zaten göndermez; istemci saniyesinde uyar.
