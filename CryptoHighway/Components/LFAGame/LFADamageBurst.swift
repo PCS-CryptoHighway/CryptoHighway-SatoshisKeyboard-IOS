@@ -31,14 +31,27 @@ enum DamageBurstEmitter {
     /// InstantComboView) otomatik kapsanır.
     static var suppressUntil: Date = .distantPast
 
-    /// KULLANICI KARARI (build 209) — 207'deki "tek-kaynak" değişikliği GERİ ALINDI:
-    /// spawn yeniden CANLI. Kullanıcı, InstantComboView'in unseeded remount
-    /// toplam-pop'unu ("Activity'e dönüşte birikmiş TOPLAM + massive shake +
-    /// loading-combine") BİLEREK istiyor — "bazen çift olması dahil, orijinal
-    /// eskisi gibi olsun". Bu artık bug değil, korunan deneyim: delta üretimi
-    /// eski yerlerinde (LFAPlayView + InstantComboView onChange'leri).
+    /// KULLANICI KARARI (build 209→210) — GLITCH KANALI, HAM/BUGLANMIŞ:
+    /// Kullanıcı "direkt buglanmış istiyorum — Matrix ekranı, Reader-Keyboard
+    /// yazıları, o sırada buglar... konsept animasyon gibiydi (uzayzihin)."
+    /// Muhteşem hissi veren şey TEK sterile pop değil, art arda tick'lerin
+    /// ÜST ÜSTE patlamasıydı; 0.28s coalesce penceresi o kaosu evcilleştiriyordu.
+    /// Bu yüzden spawn = THROTTLE'SIZ doğrudan post: her delta ANINDA ayrı pop;
+    /// tek-slot RealizePopHost ezerek yeniler → hızlı-yenilenen patlama dizisi
+    /// (glitch estetiği). Remount toplam-pop'u + çift-kaynak (LFAPlay+ICV) dahil.
+    /// Yalnız banner penceresi korunur (suppressUntil — proklamasyon ezilmesin).
     static func spawn(amount: Int) {
-        emit(amount: amount)
+        guard amount > 0 else { return }
+        guard Date() >= suppressUntil else { return }
+        NotificationCenter.default.post(
+            name: .realizePop,
+            object: RealizePayload(
+                heroText: "+\(formatBurst(amount))",
+                amount: amount,
+                tone: .gain,
+                sound: .silent   // tap zone kendi sesini çalıyor
+            )
+        )
     }
 
     /// Deltalar toplanır, throttle'lı merkez $+5 pop'u olarak yayınlanır.
