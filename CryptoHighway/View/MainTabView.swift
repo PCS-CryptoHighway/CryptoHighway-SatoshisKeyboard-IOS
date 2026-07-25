@@ -448,10 +448,12 @@ struct MainTabView: View {
         }
         .overlay(alignment: .topTrailing) {
             // FPS sayacı (Settings → Graphics & Performance) — dokunuşa görünmez
-            // tanı HUD'u; ayar kapalıyken hiç mount olmaz (sıfır maliyet).
+            // tanı HUDu; ayar kapalıyken hiç mount olmaz (sıfır maliyet).
+            // Sim doğrulaması (build 212→213): top 4'te sayaç page-title şeridinin
+            // ("… · STREAK Xd") üstüne biniyordu — şeridin ALTINA indirildi.
             FPSCounterHUD()
                 .padding(.trailing, normalizeWidth(10))
-                .padding(.top, normalizeHeight(4))
+                .padding(.top, normalizeHeight(48))
         }
         .overlay(alignment: .center) {
             // MONEY IN — her gerçek satın alma taç giyme töreni (.purchaseAscension).
