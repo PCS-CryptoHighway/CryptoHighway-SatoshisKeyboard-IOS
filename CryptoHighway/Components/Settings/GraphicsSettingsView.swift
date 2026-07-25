@@ -131,6 +131,9 @@ struct GraphicsSettingsView: View {
                     }
                     .tint(.brand)
                     .onChange(of: fxFPSCounter) { _, on in
+                        // Sayaç ayrı UIWindow'da yaşar (build 214 kuralı) —
+                        // durumu doğrudan pencere yöneticisine yansıt.
+                        FPSCounterWindow.sync()
                         if on { SFXManager.shared.haptic(.light) }
                     }
                 }

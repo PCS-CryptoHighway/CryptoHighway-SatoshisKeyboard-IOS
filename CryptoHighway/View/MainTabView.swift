@@ -446,15 +446,6 @@ struct MainTabView: View {
             // feedback (.realizePop). Tek merkez, tek animasyon dili.
             RealizePopHost()
         }
-        .overlay(alignment: .topTrailing) {
-            // FPS sayacı (Settings → Graphics & Performance) — dokunuşa görünmez
-            // tanı HUDu; ayar kapalıyken hiç mount olmaz (sıfır maliyet).
-            // Sim doğrulaması (build 212→213): top 4'te sayaç page-title şeridinin
-            // ("… · STREAK Xd") üstüne biniyordu — şeridin ALTINA indirildi.
-            FPSCounterHUD()
-                .padding(.trailing, normalizeWidth(10))
-                .padding(.top, normalizeHeight(48))
-        }
         .overlay(alignment: .center) {
             // MONEY IN — her gerçek satın alma taç giyme töreni (.purchaseAscension).
             PurchaseAscensionHost()
@@ -670,6 +661,10 @@ struct MainTabView: View {
                 router.selectedBottomTab = .streak
             }
             configureTabBarAppearance()
+            // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
+            // hiyerarşisine reaktif HUD monte edilemez; push render'ını kırar).
+            // Statik senkronizasyon çağrısı — reaktif bağ değil.
+            FPSCounterWindow.sync()
             // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
             RemoteConfigManager.shared.refresh()
             ExperimentManager.shared.refresh()
