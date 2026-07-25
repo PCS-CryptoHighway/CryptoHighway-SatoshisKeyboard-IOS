@@ -647,10 +647,15 @@ private struct ChwWarpEmblem: View {
     private let spinSpeed: Double = 82      // °/s (halka dönüş hızı)
     private let decayTau: Double = 0.22     // s (içine-giriş hızlı sönüm)
 
+    // Graphics ayarı — ambient FPS tavanı (0 = native). Sürekli dönen amblem
+    // Frame Rate Limit'in birincil dojo hedefi; reaktif bağ (ayar değişince
+    // schedule yeniden kurulur).
+    @AppStorage(EffectsSettings.kMaxFPS) private var fxMaxFPS: Int = 0
+
     var body: some View {
         // TimelineView — sürekli dönüş + her tap YÖN DEĞİŞTİRME (flip) + içine-giriş
         // parlaklık. Bu özellik geri getirildi (kullanıcı: "eksiltme değil"). Leaf-izole.
-        TimelineView(.animation) { ctx in
+        TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(maxFPS: fxMaxFPS))) { ctx in
             let now = ctx.date
             let angle = rotBase + spinDir * spinSpeed * now.timeIntervalSince(lastFlip)
             let depth: CGFloat = driveEnabled

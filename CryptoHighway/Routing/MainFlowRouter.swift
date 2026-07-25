@@ -108,6 +108,7 @@ final class MainFlowRouter: ObservableObject {
         case historyDetail(params: HistoryDetailParams)
         case pnlAnalysis
         case notificationsSettings
+        case graphicsSettings
         case chooseLanguage
         case updatePassword
         case privacyPolicy
@@ -279,6 +280,11 @@ final class MainFlowRouter: ObservableObject {
     func pushNotificationsSettings(){
         triggerNavLoading()
         activePath.append(.notificationsSettings)
+    }
+
+    func pushGraphicsSettings(){
+        triggerNavLoading()
+        activePath.append(.graphicsSettings)
     }
 
     func pushChooseLanguage(){
@@ -466,6 +472,7 @@ final class MainFlowRouter: ObservableObject {
             case .historyDetail(let params): HistoryDetailView(params: params)
             case .pnlAnalysis: PnlAnalysisView()
             case .notificationsSettings: NotificationsSettingsView()
+            case .graphicsSettings: GraphicsSettingsView()
             case .chooseLanguage: ChooseLanguageView()
             case .updatePassword: UpdatePasswordView()
             case .privacyPolicy: PrivacyPolicySheet()

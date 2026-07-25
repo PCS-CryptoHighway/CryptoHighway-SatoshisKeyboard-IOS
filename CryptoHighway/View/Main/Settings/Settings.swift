@@ -23,14 +23,9 @@ struct Settings: View {
     @AppStorage("sfxEnabled") private var sfxEnabled: Bool = true
     @AppStorage("hapticEnabled") private var hapticEnabled: Bool = true
     @AppStorage("ambienceEnabled") private var ambienceEnabled: Bool = true
-    // Görsel efekt kontrolleri — kalite preset'i + bireysel aç/kapa (EffectsSettings).
+    // Görsel efekt kontrolleri Graphics & Performance paneline taşındı (push);
+    // burada yalnız mevcut preset adı subtitle olarak gösterilir.
     @AppStorage(EffectsSettings.kQuality) private var fxQuality: String = EffectQuality.max.rawValue
-    @AppStorage(EffectsSettings.kPops) private var fxPops: Bool = true
-    @AppStorage(EffectsSettings.kFlashes) private var fxFlashes: Bool = true
-    @AppStorage(EffectsSettings.kScreenShake) private var fxShake: Bool = true
-    @AppStorage(EffectsSettings.kGlow) private var fxGlow: Bool = true
-    @AppStorage(EffectsSettings.kSlash) private var fxSlash: Bool = true
-    @AppStorage(EffectsSettings.kAmbient) private var fxAmbient: Bool = true
     // UpgradeBadge kullanıcı X ile kapatınca gizlenir (audit: butonlar ölüydü).
     @AppStorage("upgradeBadgeDismissed") private var upgradeBadgeDismissed: Bool = false
     // Ryu Etkisi — kuşanılan doktrin Settings girişinde present olur (WR hesap
@@ -176,54 +171,19 @@ extension Settings {
                     }
                 }
 
-                // Görsel efektler — kalite preset'i (5) + her efekt tek tek aç/kapa.
-                SettingsSectionTitle(title: "Visual Effects")
+                // Görsel efektler + performans — profesyonel panele push (FPS limiti,
+                // render scale, FPS sayacı, preset spec dökümleri, bireysel kanallar).
+                SettingsSectionTitle(title: "Visuals")
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
-                    // Kalite preset'i — seçince tüm toggle'ları + intensity'yi yazar.
-                    HStack {
-                        Image(systemName: "sparkles")
-                            .font(.system(size: normalize(15), weight: .semibold))
-                            .foregroundStyle(.brand)
-                            .frame(width: normalize(20))
-                        Text("Quality")
-                            .font(.inter(normalize(15), weight: .semibold))
-                            .foregroundStyle(.colorTextDark)
-                        Spacer()
-                        Picker("Quality", selection: $fxQuality) {
-                            ForEach(EffectQuality.allCases) { q in
-                                Text(q.title).tag(q.rawValue)
-                            }
-                        }
-                        .pickerStyle(.menu)
-                        .tint(.brand)
-                        .onChange(of: fxQuality) { _, new in
-                            if let q = EffectQuality(rawValue: new) {
-                                EffectsSettings.apply(q)
-                                SFXManager.shared.haptic(.selectionChange)
-                            }
-                        }
+                    SettingsSectionRow(
+                        title: "Graphics & Performance",
+                        subtitle: EffectQuality(rawValue: fxQuality)?.title
+                            ?? (fxQuality == EffectQuality.customRaw ? "Custom" : EffectQuality.max.title)
+                    ) {
+                        router.pushGraphicsSettings()
                     }
-                    if let q = EffectQuality(rawValue: fxQuality) {
-                        Text(q.subtitle)
-                            .font(.inter(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-
-                    SettingsDivider()
-                    effectToggleRow(icon: "plus.circle.fill", title: "Realize Pops", isOn: $fxPops)
-                    SettingsDivider()
-                    effectToggleRow(icon: "rays", title: "Full-screen Flash", isOn: $fxFlashes)
-                    SettingsDivider()
-                    effectToggleRow(icon: "waveform.path.ecg", title: "Screen Shake", isOn: $fxShake)
-                    SettingsDivider()
-                    effectToggleRow(icon: "sun.max.fill", title: "Glow", isOn: $fxGlow)
-                    SettingsDivider()
-                    effectToggleRow(icon: "scribble.variable", title: "Slash FX", isOn: $fxSlash)
-                    SettingsDivider()
-                    effectToggleRow(icon: "circle.hexagongrid.fill", title: "Ambient World", isOn: $fxAmbient)
                 }
 
                 SettingsSectionTitle(title: "Account & Security")
@@ -306,25 +266,6 @@ extension Settings {
             .padding(.top, normalizeHeight(20))
         }
         .padding(.horizontal, normalizeWidth(20))
-    }
-
-    /// Görsel efekt aç/kapa satırı — ikon rengi durumla değişir (audio toggle deseni).
-    private func effectToggleRow(icon: String, title: String, isOn: Binding<Bool>) -> some View {
-        HStack {
-            Image(systemName: icon)
-                .font(.system(size: normalize(15), weight: .semibold))
-                .foregroundStyle(isOn.wrappedValue ? .brand : .colorTextDark.opacity(0.4))
-                .frame(width: normalize(20))
-            Toggle(isOn: isOn) {
-                Text(title)
-                    .font(.inter(normalize(15), weight: .semibold))
-                    .foregroundStyle(.colorTextDark)
-            }
-            .tint(.brand)
-            .onChange(of: isOn.wrappedValue) { _, on in
-                if on { SFXManager.shared.haptic(.light) }
-            }
-        }
     }
 
     struct SettingsSectionCard<Content: View>: View {

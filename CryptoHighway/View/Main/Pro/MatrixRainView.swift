@@ -43,9 +43,20 @@ struct MatrixRainView: View {
         return chars
     }()
 
+    // Graphics ayarı — Render Scale: tam-ekran Canvas'ın İÇ çözünürlüğü.
+    // Kompozisyon world-koordinatta (orijinal mantıksal boyut) kurulur, context
+    // scale ile s×'te rasterize edilir, scaleEffect geriye büyütür → piksel
+    // sayısı s² oranında düşer, kolon dizilimi/hızı birebir aynı kalır.
+    @AppStorage(EffectsSettings.kRenderScale) private var renderScale: Double = 1.0
+
     var body: some View {
-        TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
+        GeometryReader { geo in
+            let s = CGFloat(Swift.max(0.5, Swift.min(1.0, renderScale)))
+            TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             Canvas { context, size in
+                // world = orijinal mantıksal boyut; tüm çizim world'de yapılır.
+                let world = CGSize(width: size.width / s, height: size.height / s)
+                context.scaleBy(x: s, y: s)
                 // Sürekli dünya saati (saatlik mod — CGFloat hassasiyeti için
                 // küçük tutulur; perde 700ms görünür, sıçrama fark edilmez).
                 let elapsed = CGFloat(
@@ -55,19 +66,19 @@ struct MatrixRainView: View {
                 // Matrix dokusunda karakter değişim temposu: ~2 adım/sn.
                 let charStep = Int(elapsed * 2)
 
-                let columnCount = max(1, Int(size.width / 18))
+                let columnCount = max(1, Int(world.width / 18))
                 for i in 0..<columnCount {
-                    let config = Self.config(for: i, columnCount: columnCount, size: size)
+                    let config = Self.config(for: i, columnCount: columnCount, size: world)
                     let trailHeight = CGFloat(config.trailLength) * config.fontSize * 1.2
                     // Sarmal döngü: ekran + kuyruk + tampon kadar yol alıp başa döner.
-                    let cycle = size.height + trailHeight + 300
+                    let cycle = world.height + trailHeight + 300
                     let headY = -trailHeight
                         + (config.initialOffset + config.speed * elapsed)
                             .truncatingRemainder(dividingBy: cycle)
 
                     for index in 0..<config.trailLength {
                         let charY = headY - CGFloat(index) * config.fontSize * 1.2
-                        guard charY > -config.fontSize && charY < size.height + config.fontSize else { continue }
+                        guard charY > -config.fontSize && charY < world.height + config.fontSize else { continue }
 
                         // Marka kolonları cümleyi SABİT dizilimle taşır (harfler
                         // kolonla birlikte düşer, karışmaz); trail index yukarı
@@ -111,6 +122,9 @@ struct MatrixRainView: View {
                     }
                 }
             }
+            }
+            .frame(width: geo.size.width * s, height: geo.size.height * s)
+            .scaleEffect(1.0 / s, anchor: .topLeading)
         }
     }
 

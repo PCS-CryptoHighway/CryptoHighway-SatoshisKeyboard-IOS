@@ -73,8 +73,12 @@ struct FightBoutView: View {
 
     // MARK: - Sahne
 
+    // Graphics ayarı — ambient FPS tavanı (0 = native); arena per-frame sahnesi
+    // sürekli çalışan katman sınıfında (Frame Rate Limit kapsamı).
+    @AppStorage(EffectsSettings.kMaxFPS) private var fxMaxFPS: Int = 0
+
     private var stage: some View {
-        TimelineView(.animation) { timeline in
+        TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(maxFPS: fxMaxFPS))) { timeline in
             let nowMs = Int(timeline.date.timeIntervalSince(boutStart) * 1000)
 
             ZStack {

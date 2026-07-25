@@ -35,7 +35,11 @@ struct ReaderLoadingView: View {
             // Reader silüeti — küçük, kartsız, glow'suz. Yağmurdan ayrışması
             // için sadece yumuşak radyal karartma (kenarlıklı kutu değil).
             VStack(spacing: normalizeHeight(12)) {
-                TimelineView(.animation(minimumInterval: 1.0 / 60.0)) { timeline in
+                // Graphics ayarı — kendi 60fps tabanı + kullanıcının Frame Rate
+                // Limit'i (hangisi gevşekse o). Perde transient — statik okuma yeterli.
+                TimelineView(.animation(minimumInterval: EffectsSettings.ambientMinInterval(
+                    maxFPS: EffectsSettings.maxFPS, floor: 1.0 / 60.0
+                ))) { timeline in
                     let t = timeline.date.timeIntervalSinceReferenceDate
                     ReaderCanvas(time: t, accent: accent)
                         .frame(
