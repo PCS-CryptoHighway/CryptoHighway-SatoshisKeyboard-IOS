@@ -570,29 +570,60 @@ private struct OrderHomecomingBanner: View {
     let crests: Int
     let myRank: Int?
 
-    @State private var lines: [String] = []
-    @State private var daysAway: Int = 0
-    @State private var appeared = false
+    /// Denetim fix (HIGH, build 207) — ÖLÜ onAppear: build 205'te else-Color.clear
+    /// kaldırılınca (spacing fix'i doğruydu) Group boş kaldığında EmptyView üretir
+    /// ve .onAppear HİÇ ateşlenmez → computeOnce hiç koşmaz → banner HİÇBİR ZAMAN
+    /// çıkamaz + snapshot hiç tazelenmezdi. Hesap artık INIT'te, oturum-tekil
+    /// session-cache ile (idempotent UserDefaults yazımı bir kez/oturum; render-safe).
+    private let result: (lines: [String], daysAway: Int)
+
     @State private var reveal = false
 
-    private let kSeen = "ordersHomecomingLastSeen"
-    private let kPoints = "ordersHomecomingCollectivePoints"
-    private let kMembers = "ordersHomecomingMembers"
-    private let kWeek = "ordersHomecomingWeekKey"
-    private let kCrests = "ordersHomecomingCrests"
-    private let kRank = "ordersHomecomingMyRank"
+    init(accent: Color, peopleName: String, collectivePoints: Int,
+         members: Int, weekKey: String, crests: Int, myRank: Int?) {
+        self.accent = accent
+        self.peopleName = peopleName
+        self.collectivePoints = collectivePoints
+        self.members = members
+        self.weekKey = weekKey
+        self.crests = crests
+        self.myRank = myRank
+        self.result = Self.sessionResult(
+            collectivePoints: collectivePoints, members: members,
+            weekKey: weekKey, crests: crests, myRank: myRank
+        )
+    }
+
+    private var lines: [String] { result.lines }
+    private var daysAway: Int { result.daysAway }
 
     var body: some View {
-        // Homecoming yokken else-Color.clear DEĞİL optional-nil view döndür:
-        // parent VStack explicit spacing'i (18pt) boş bir sıfır-yükseklik
-        // slot'una da uygulayıp hero→convergence boşluğunu 2 katına çıkarıyordu
-        // (üye ziyaretlerinin çoğu banner'sız). Investiture deseniyle tutarlı.
+        // Homecoming yokken optional-nil view (slot yok — build 205 spacing fix'i
+        // korunur); banner render edildiğinde kendi onAppear'ı reveal'i sürer.
         Group {
             if !lines.isEmpty {
                 banner
             }
         }
-        .onAppear(perform: computeOnce)
+    }
+
+    // MARK: - Oturum-tekil hesap (statik cache; parent her render'da init etse
+    // de diff/snapshot BİR kez koşar — bayrak süreç-ömürlü).
+
+    private static var sessionComputed = false
+    private static var sessionCache: (lines: [String], daysAway: Int) = ([], 0)
+
+    private static func sessionResult(
+        collectivePoints: Int, members: Int, weekKey: String,
+        crests: Int, myRank: Int?
+    ) -> (lines: [String], daysAway: Int) {
+        guard !sessionComputed else { return sessionCache }
+        sessionComputed = true
+        sessionCache = computeDiff(
+            collectivePoints: collectivePoints, members: members,
+            weekKey: weekKey, crests: crests, myRank: myRank
+        )
+        return sessionCache
     }
 
     private var banner: some View {
@@ -654,10 +685,18 @@ private struct OrderHomecomingBanner: View {
     }
 
     /// Snapshot diff — önceki ziyaretten bu yana gerçek deltaları anlatıya çevir,
-    /// sonra snapshot'ı bir sonraki dönüş için güncelle. Oturumda tek kez.
-    private func computeOnce() {
-        guard !appeared else { return }
-        appeared = true
+    /// sonra snapshot'ı bir sonraki dönüş için güncelle. Oturumda tek kez
+    /// (sessionResult çağırır; init-time — dead-onAppear fix'i).
+    private static func computeDiff(
+        collectivePoints: Int, members: Int, weekKey: String,
+        crests: Int, myRank: Int?
+    ) -> (lines: [String], daysAway: Int) {
+        let kSeen = "ordersHomecomingLastSeen"
+        let kPoints = "ordersHomecomingCollectivePoints"
+        let kMembers = "ordersHomecomingMembers"
+        let kWeek = "ordersHomecomingWeekKey"
+        let kCrests = "ordersHomecomingCrests"
+        let kRank = "ordersHomecomingMyRank"
         let d = UserDefaults.standard
         let prevSeen = d.object(forKey: kSeen) as? Double
 
@@ -671,14 +710,16 @@ private struct OrderHomecomingBanner: View {
             if let myRank { d.set(myRank, forKey: kRank) } else { d.removeObject(forKey: kRank) }
         }
 
-        guard let prevSeen else { return } // ilk ziyaret → sadece tohumla, banner yok
+        guard let prevSeen else { return ([], 0) } // ilk ziyaret → tohumla, banner yok
         let last = Date(timeIntervalSince1970: prevSeen)
         let away = Calendar.current.dateComponents([.day], from: last, to: Date()).day ?? 0
-        guard away >= 1 else { return } // aynı gün → dönüş anlatısı yok
+        guard away >= 1 else { return ([], 0) } // aynı gün → dönüş anlatısı yok
 
         var out: [String] = []
         let prevWeek = d.string(forKey: kWeek)
-        if let prevWeek, !prevWeek.isEmpty, prevWeek != weekKey {
+        // Denetim fix — weekKey "" sentineli (server nil) yanlış "new Convergence"
+        // tetiklemesin: iki taraf da DOLU ve farklıysa gerçek hafta değişimi.
+        if let prevWeek, !prevWeek.isEmpty, !weekKey.isEmpty, prevWeek != weekKey {
             out.append("A new Convergence began while you were away.")
         }
         let dp = collectivePoints - d.integer(forKey: kPoints)
@@ -697,9 +738,8 @@ private struct OrderHomecomingBanner: View {
             out.append("Others pressed on \u{2014} you slipped to #\(myRank). Reclaim your standing.")
         }
 
-        guard !out.isEmpty else { return } // gerçek değişim yoksa uydurma yok → gizli
-        daysAway = away
-        lines = Array(out.prefix(3))
+        guard !out.isEmpty else { return ([], 0) } // gerçek değişim yoksa uydurma yok → gizli
+        return (Array(out.prefix(3)), away)
     }
 }
 

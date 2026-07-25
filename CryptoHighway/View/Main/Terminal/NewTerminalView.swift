@@ -260,6 +260,13 @@ struct NewTerminalView: View {
             .onChange(of: marketplaceVM.isSellAnItemError) { _, val in
                 handleError(val)
             }
+            // Denetim fix (CRITICAL, build 207) — SELL = LIMIT = createOrder;
+            // failure'da onSuccess çağrılmıyor + onError yoktu → isTrading SONSUZA
+            // kilitleniyordu (spinner + tüm tap'ler yutulur). Kardeş listener
+            // deseni: handleError isTrading'i resetler + hata sheet'ini sunar.
+            .onChange(of: marketplaceVM.isCreateOrderError) { _, val in
+                handleError(val)
+            }
             .onChange(of: marketplaceVM.pairs) { _, pairs in
                 // Dalga 7 fix — deep-link beklerken restore atlanır: iki
                 // handlePairSelection yarışı bayat snapshot'ın seçili
@@ -444,13 +451,15 @@ struct NewTerminalView: View {
     }
 
     private func handleError(_ msg: String?) {
+        // Denetim fix (build 207) — nil geçişi (istek-başı error-state temizliği)
+        // isTrading'i UÇUŞ ORTASINDA sıfırlayıp çift-submit penceresi açıyordu;
+        // yalnız GERÇEK hatada resetle (başarı yolu isTrading'i VM'de kapatır).
+        guard let msg else { return }
         vm.isTrading = false
-        if let msg = msg {
-            SFXManager.shared.playEnhanced(ActionSound.error)
-            HapticManager.fire(.error)
-            vm.errorText = msg
-            vm.showErrorSheet = true
-        }
+        SFXManager.shared.playEnhanced(ActionSound.error)
+        HapticManager.fire(.error)
+        vm.errorText = msg
+        vm.showErrorSheet = true
     }
 
     /// Identity Lines / reveal kartından gelen pair deep-link'ini çözer:

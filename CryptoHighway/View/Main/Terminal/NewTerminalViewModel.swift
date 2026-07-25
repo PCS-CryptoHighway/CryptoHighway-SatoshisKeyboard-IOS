@@ -182,11 +182,17 @@ class NewTerminalViewModel: ObservableObject {
         onSuccess: @escaping () -> Void
     ) {
         guard let qty = Int(numpadValue), qty > 0,
-            let tradePairId = marketplaceVM.pairSnapshot?.tradePairId
+            let pair = selectedPair,
+            let snapshot = marketplaceVM.pairSnapshot,
+            // Denetim fix (build 207) — STALE-SNAPSHOT guard: pair değişiminde
+            // eski snapshot'la YANLIŞ pair'e trade atılabiliyordu; snapshot,
+            // seçili pair'e ait değilse işlem reddedilir (yeni fetch bekler).
+            snapshot.tradePairId == pair.id
         else {
             isTrading = false
             return
         }
+        let tradePairId = snapshot.tradePairId
 
         let completion = {
             userVM.getUserWallet(forceRefresh: true) {

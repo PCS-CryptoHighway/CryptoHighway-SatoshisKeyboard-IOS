@@ -31,9 +31,21 @@ enum DamageBurstEmitter {
     /// InstantComboView) otomatik kapsanır.
     static var suppressUntil: Date = .distantPast
 
-    /// Her combo deltası için çağrılır (LFAPlayView + InstantComboView).
-    /// Deltalar toplanır, throttle'lı merkez $+5 pop'u olarak yayınlanır.
+    /// Denetim fix (HIGH, build 207) — spawn artık NO-OP: LFAPlayView ve
+    /// InstantComboView İKİSİ de aynı rawCombo geçişinden spawn çağırınca pop
+    /// 2× şişik sayı gösteriyordu (dürüstlük ihlali) + InstantComboView unseeded
+    /// ilk delta TÜM persisted combo'yu tek pop'ta basıyordu ("+12.3K"). Delta
+    /// üretimi tek kaynağa taşındı: TierAnnouncerWatcher (global leaf) rawCombo
+    /// geçişinden GERÇEK delta'yı hesaplar ve emit(amount:) çağırır. İmza,
+    /// dondurulmuş call-site'lar (InstantComboView — dosyaya dokunulmaz) derlensin
+    /// diye korunur; gövde zararsız.
     static func spawn(amount: Int) {
+        _ = amount  // no-op — tek kaynak: TierAnnouncerWatcher → emit(amount:)
+    }
+
+    /// TEK yetkili giriş — global watcher'ın hesapladığı gerçek delta.
+    /// Deltalar toplanır, throttle'lı merkez $+5 pop'u olarak yayınlanır.
+    static func emit(amount: Int) {
         guard amount > 0 else { return }
         pendingDelta += amount
         let since = Date().timeIntervalSince(lastFire)

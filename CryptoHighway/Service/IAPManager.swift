@@ -165,10 +165,20 @@ class IAPManager: ObservableObject {
             // grant'ı webhook'la yapılır → retry ÇÖZMEZ. Finish et; yoksa StoreKit her
             // açılışta yeniden teslim eder (sonsuz loop + log spam). Yalnız 409'da —
             // transient hata (network/500) unfinished kalır, StoreKit doğru retry yapar.
-            if let apiError = error as? APIError, case .server(let status, _) = apiError, status == 409 {
-                await transaction.finish()
-                purchasedProductsID.insert(transaction.productID)
-                iapLog.info("Transaction already processed (409) → finished to stop redelivery: \(transaction.id)")
+            if let apiError = error as? APIError, case .server(let status, let msg) = apiError, status == 409 {
+                // Denetim fix (CRITICAL, build 207) — 409 iki farklı şeydi:
+                // "zaten işlendi" (finish doğru) vs "abonelik BAŞKA hesapta"
+                // (SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT — finish YANLIŞ: kullanıcı
+                // doğru hesaba girince Apple yeniden teslim etmeli). Backend artık
+                // upgrade/replay'i 200 idempotent dönüyor; kalan 409'lar finish
+                // edilir, YALNIZ owned-by-other unfinished bırakılır.
+                if msg?.localizedCaseInsensitiveContains("another account") == true {
+                    iapLog.error("Subscription owned by another account (409) → left unfinished: \(transaction.id)")
+                } else {
+                    await transaction.finish()
+                    purchasedProductsID.insert(transaction.productID)
+                    iapLog.info("Transaction already processed (409) → finished to stop redelivery: \(transaction.id)")
+                }
             } else {
                 iapLog.error("Transaction dispatch failed: \(error.localizedDescription) — left unfinished for retry")
             }

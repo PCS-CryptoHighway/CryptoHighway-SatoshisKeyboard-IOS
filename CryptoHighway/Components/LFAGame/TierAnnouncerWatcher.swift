@@ -33,17 +33,37 @@ struct TierAnnouncerWatcher: View {
     @EnvironmentObject var lfaStore: LFAStore
     /// Son ilan edilen tier — nil = henüz seed edilmedi (ilk gözlem SESSİZ).
     @State private var lastTier: ComboTier? = nil
+    /// Denetim fix (HIGH) — tap-pop delta'sının TEK kaynağı da burası: iki yüzey
+    /// (LFAPlayView + InstantComboView) kendi delta'larını basınca pop 2× şişiyordu
+    /// + Activity unseeded ilk delta tüm combo'yu basıyordu. nil = sessiz-seed bekliyor.
+    @State private var lastTotal: Int? = nil
 
     var body: some View {
         Color.clear
             .frame(width: 0, height: 0)
             .allowsHitTesting(false)
             .onAppear {
-                // SESSİZ-SEED — mevcut combo baseline (ilan yok).
-                lastTier = ComboTier.forCombo(Int(lfaStore.rawCombo) ?? 0)
+                // SESSİZ-SEED — YALNIZ gerçek değer varsa (denetim fix: cold-start'ta
+                // rawCombo henüz "0" iken 0-seed edersek İLK WS snapshot'ı [ör. 12K]
+                // idle→LEGENDARY sahte ilanı patlatırdı). "0" ise nil bırak → ilk
+                // onChange (WS gerçek değeri) sessiz-seed olur.
+                let v = Int(lfaStore.rawCombo) ?? 0
+                if v > 0 {
+                    lastTier = ComboTier.forCombo(v)
+                    lastTotal = v
+                }
             }
             .onChange(of: lfaStore.rawCombo) { _, newValue in
                 let v = Int(newValue) ?? 0
+
+                // TAP-POP delta (tek kaynak) — ilk gözlem SESSİZ seed (unseeded
+                // dev pop yok); sonrası gerçek geçiş delta'sı → emitter throttle.
+                if let prev = lastTotal {
+                    let delta = v - prev
+                    if delta > 0 { DamageBurstEmitter.emit(amount: delta) }
+                }
+                lastTotal = v
+
                 let newTier = ComboTier.forCombo(v)
                 guard let old = lastTier else { lastTier = newTier; return }
                 guard newTier != old else { return }

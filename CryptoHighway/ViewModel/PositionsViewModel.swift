@@ -391,7 +391,15 @@ final class PositionsViewModel: ObservableObject {
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     onSuccess?()
                 case .failure(let error):
-                    self.openPositions.insert(removedPosition, at: index)
+                    // Denetim fix (build 207) — kör rollback: eşzamanlı refresh
+                    // pozisyonu zaten geri getirdiyse çift ID + index taşması
+                    // olabiliyordu; dedupe + clamp'li geri-al.
+                    if !self.openPositions.contains(where: { $0.id == removedPosition.id }) {
+                        self.openPositions.insert(
+                            removedPosition,
+                            at: min(index, self.openPositions.count)
+                        )
+                    }
                     let appError = ErrorMapper.toAppError(error)
                     self.closePositionError = appError.localizedMessage
                 }
