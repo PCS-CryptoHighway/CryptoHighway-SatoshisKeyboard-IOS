@@ -40,7 +40,8 @@ struct PositionsList: View {
                             pnlUsd: pnl,
                             pnlPercent: pct,
                             symbol: position.symbol,
-                            side: position.side
+                            side: position.side,
+                            positionId: position.id   // WS detail ile çift pop dedup
                         )
                     )
                 }

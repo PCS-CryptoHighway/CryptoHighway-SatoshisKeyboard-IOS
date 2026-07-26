@@ -616,7 +616,8 @@ final class PositionsViewModel: ObservableObject {
                     pnlPercent: pct,
                     symbol: pos.symbol,
                     side: pos.side,
-                    closeReason: reason
+                    closeReason: reason,
+                    positionId: pos.id   // WS detail ile çift pop'u dedup eder
                 )
             )
         }

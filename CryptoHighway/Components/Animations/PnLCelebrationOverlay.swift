@@ -52,19 +52,68 @@ struct PnLClosePayload {
     /// "USER", "LIQUIDATION", "TPSL". Overlay bu değere göre dramatize edilir.
     /// Eski call-site'lar nil geçse de geriye uyumlu (default USER davranışı).
     let closeReason: String?
+    /// 2026-07-26 (çift-pop fix) — kapanan pozisyonun kimliği. AYNI kapanış iki
+    /// bağımsız kaynaktan yayınlanıyordu: WS `positionClosedDetail` (anlık) ve
+    /// view/VM close akışı → aynı $+X iki kez patlıyordu. Host bu id ile dedup
+    /// eder. Toplu (close-all) yayınlarda nil — orada aggregate koruması işler.
+    let positionId: String?
 
     init(
         pnlUsd: Double,
         pnlPercent: Double,
         symbol: String,
         side: String,
-        closeReason: String? = nil
+        closeReason: String? = nil,
+        positionId: String? = nil
     ) {
         self.pnlUsd = pnlUsd
         self.pnlPercent = pnlPercent
         self.symbol = symbol
         self.side = side
         self.closeReason = closeReason
+        self.positionId = positionId
+    }
+}
+
+// MARK: - Kapanış pop'u dedup (tek merkez)
+
+/// Aynı pozisyon kapanışının iki kaynaktan (WS detail + view/VM close callback)
+/// çift pop üretmesini engeller. Kural:
+///  • positionId varsa: 30s içinde aynı id bir daha kutlanmaz (ilk gelen kazanır).
+///  • Toplu "ALL" realize pop'u geldiyse 2.5s boyunca PER-POZİSYON pop'ları
+///    susturulur (close-all'da 1 toplam + N tek pop yağmuru olmaz).
+///  • LİKİDASYON ASLA susturulmaz — THE HURT her zaman hissedilir.
+@MainActor
+enum ClosePopDedup {
+    private static var seen: [String: Date] = [:]
+    private static var aggregateUntil: Date = .distantPast
+    private static let ttl: TimeInterval = 30
+    private static let aggregateWindow: TimeInterval = 2.5
+
+    static func shouldSkip(_ p: PnLClosePayload) -> Bool {
+        let now = Date()
+        let isLiquidation = (p.closeReason ?? "").uppercased() == "LIQUIDATION"
+
+        // Toplu realize (close-all) — pencereyi aç, kendisi her zaman geçer.
+        if p.positionId == nil && p.symbol.uppercased() == "ALL" {
+            aggregateUntil = now.addingTimeInterval(aggregateWindow)
+            return false
+        }
+
+        guard let id = p.positionId else { return false }   // id yok → dedup edilemez
+
+        // TTL temizliği (sözlük sınırsız büyümesin).
+        seen = seen.filter { now.timeIntervalSince($0.value) < ttl }
+
+        if let last = seen[id], now.timeIntervalSince(last) < ttl {
+            return true                                     // aynı kapanış, ikinci kaynak
+        }
+        if !isLiquidation && now < aggregateUntil {
+            seen[id] = now                                  // toplu pop'un parçası
+            return true
+        }
+        seen[id] = now
+        return false
     }
 }
 
@@ -306,6 +355,9 @@ struct RealizePopHost: View {
         .allowsHitTesting(false)
         .onReceive(NotificationCenter.default.publisher(for: .positionClosed)) { note in
             guard let p = note.object as? PnLClosePayload else { return }
+            // Çift-pop fix (2026-07-26) — aynı kapanış WS detail + close callback
+            // olarak iki kez geliyordu; likidasyon muaf (THE HURT susturulmaz).
+            guard !ClosePopDedup.shouldSkip(p) else { return }
             present(RealizeSpec.fromPnL(p))
         }
         .onReceive(NotificationCenter.default.publisher(for: .realizePop)) { note in

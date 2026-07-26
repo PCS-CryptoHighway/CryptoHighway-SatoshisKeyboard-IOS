@@ -851,7 +851,10 @@ public final class RealTimeService: NSObject {
                         pnlPercent: pct,
                         symbol: (payload["symbol"] as? String) ?? "",
                         side: (payload["side"] as? String) ?? "",
-                        closeReason: payload["closeReason"] as? String
+                        closeReason: payload["closeReason"] as? String,
+                        // Çift-pop dedup anahtarı — backend zaten gönderiyordu,
+                        // iOS okumuyordu (aynı kapanış iki kez patlıyordu).
+                        positionId: payload["positionId"] as? String
                     )
                     NotificationCenter.default.post(
                         name: .positionClosed,
