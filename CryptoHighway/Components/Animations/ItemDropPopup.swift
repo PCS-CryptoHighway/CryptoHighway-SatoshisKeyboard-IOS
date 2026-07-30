@@ -52,6 +52,14 @@ struct ItemDropPopup: View {
     // mutate edilirse jitter + double onDismiss fire olur. Tek seferlik.
     @State private var didDismiss: Bool = false
 
+    // CHAOS SPLIT-REVEAL (Brawl Stars 2025 "Chaos Drop", minimalist-Ryu cildi)
+    // — reveal'dan önce ikon KARALTI (silhouette), ortasında kapı aralığından
+    // sızan tier-ışık dikişi; reveal'da dikiş ikiye açılır ve karaltı yanar.
+    // Tamamı tek-atış; celebrationsOn kapalıysa faz atlanır (eski davranış).
+    @State private var silhouetteActive = false
+    @State private var seamOpacity: Double = 0
+    @State private var seamSplit: CGFloat = 0
+
     var body: some View {
         ZStack {
             // 2026-06-11 — Backdrop tap-to-dismiss (Blade & Soul). Önceki
@@ -247,15 +255,41 @@ struct ItemDropPopup: View {
                 .opacity(tierLabelOpacity)
 
                 // Item visual frame — nadirlikten 0.4s SONRA görünür (P1).
+                // CHAOS SPLIT-REVEAL — karaltı fazı: colorMultiply alfa korur,
+                // renkleri söndürür; reveal tek modifier'la yakar (.white).
                 TierFrameView(tier: tier, size: isPrimal ? .hero : .large) {
-                    if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
-                        // Düşen item'ın KENDİSİ kutlamanın yıldızı olsun.
-                        ItemIcon(itemCode: itemCode, imageUrl: nil, contentMode: .fit)
-                            .padding(normalize(6))
-                    } else {
-                        Image(systemName: isPrimal ? "flame.fill" : "sparkle")
-                            .font(.system(size: normalize(isPrimal ? 36 : 26), weight: .regular))
-                            .foregroundStyle(accent)
+                    Group {
+                        if let itemCode, ItemIcon.localAsset(for: itemCode) != nil {
+                            // Düşen item'ın KENDİSİ kutlamanın yıldızı olsun.
+                            ItemIcon(itemCode: itemCode, imageUrl: nil, contentMode: .fit)
+                                .padding(normalize(6))
+                        } else {
+                            Image(systemName: isPrimal ? "flame.fill" : "sparkle")
+                                .font(.system(size: normalize(isPrimal ? 36 : 26), weight: .regular))
+                                .foregroundStyle(accent)
+                        }
+                    }
+                    .colorMultiply(silhouetteActive ? Color(white: 0.22) : .white)
+                    // Karaltı koyu zeminde okunabilsin — accent rim (yalnız fazda).
+                    .shadow(color: accent.opacity(silhouetteActive ? 0.35 : 0), radius: 6)
+                }
+                .overlay {
+                    // Tier-ışık dikişi — kapalı kapının aralığından sızan ışık.
+                    // Reveal'da scaleX ile İKİYE AÇILIR (split ışık süpürmesi).
+                    if seamOpacity > 0 {
+                        Rectangle()
+                            .fill(
+                                LinearGradient(
+                                    colors: [accent.opacity(0), accent, accent.opacity(0)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .frame(width: 1.5)
+                            .scaleEffect(x: 1 + seamSplit * 24, y: 1)
+                            .blendMode(.plusLighter)
+                            .opacity(seamOpacity)
+                            .allowsHitTesting(false)
                     }
                 }
                 .scaleEffect(itemScale)
@@ -407,6 +441,9 @@ struct ItemDropPopup: View {
         iconOpacity = 0
         beamScale = 0
         beamOpacity = 0
+        seamOpacity = 0
+        seamSplit = 0
+        silhouetteActive = false
 
         withAnimation(.easeIn(duration: 0.28)) {
             overlayOpacity = overlay
@@ -439,26 +476,130 @@ struct ItemDropPopup: View {
         withAnimation(.easeOut(duration: 0.6).delay(0.15)) {
             glowOpacity = 1.0
         }
-        // T+0.55: "ne düştü" — ikon anticipation aralığından sonra iner.
+        // CHAOS SPLIT-REVEAL (Brawl Stars 2025) — beklenti anı. İkon önce
+        // KARALTI olarak iner (ne olduğu okunmaz), tier-ışık dikişi kademe
+        // kademe parlar (ses merdiveni), reveal'da dikiş İKİYE AÇILIR ve
+        // karaltı tek modifier'la yanar. celebrationsOn kapalıysa
+        // anticipation = 0 → birebir eski zaman çizelgesi.
+        let anticipation = anticipationHold()
+        let revealAt = 0.55 + anticipation
+        let fxI = min(EffectsSettings.intensity, 1.0)
+
+        silhouetteActive = anticipation > 0
         withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
             itemScale = 1.0
-            showParticles = true
         }
         withAnimation(.easeOut(duration: 0.30).delay(0.55)) {
             iconOpacity = 1.0
         }
-        // T+0.75: isim en son — hiyerarşi tamamlanır.
-        withAnimation(.easeOut(duration: 0.35).delay(0.75)) {
+
+        if anticipation > 0 {
+            // Ses merdiveni + dikiş kademeleri (tier'a göre 1-3 basamak).
+            for (i, step) in seamSteps(anticipation: anticipation).enumerated() {
+                withAnimation(.easeOut(duration: 0.16).delay(step.at)) {
+                    seamOpacity = step.opacity * fxI
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + step.at) {
+                    guard !didDismiss else { return }
+                    switch i {
+                    case 0:  SFXManager.shared.play(.tap, haptic: .light)
+                    case 1:  SFXManager.shared.play(.combo, haptic: .selectionChange)
+                    default: SFXManager.shared.play(.combo, haptic: .medium)
+                    }
+                }
+            }
+            // Primal — vuruştan önceki nefes: reveal'den hemen önce glow kısılır
+            // (reveal nefesi flashesOn'la aynı gate'te geri getirir).
+            if dropType == .primalAncient && EffectsSettings.flashesOn {
+                withAnimation(.easeIn(duration: 0.10).delay(revealAt - 0.12)) {
+                    glowOpacity = 0.7
+                }
+            }
+            // REVEAL — dikiş ikiye açılır, karaltı yanar, partiküller ŞİMDİ doğar.
+            // Ancient/Primal'ın mevcut +1.2s/+1.4s follow-up haptikleri (yukarıda,
+            // startAnimation) bu anlarla birebir çakışır — reveal vuruşu onlar.
+            DispatchQueue.main.asyncAfter(deadline: .now() + revealAt) {
+                guard !didDismiss else { return }
+                withAnimation(.easeOut(duration: 0.26)) {
+                    seamSplit = 1.0
+                    seamOpacity = 0
+                }
+                withAnimation(.easeOut(duration: 0.22)) {
+                    silhouetteActive = false
+                }
+                withAnimation(.spring(response: 0.38, dampingFraction: 0.68)) {
+                    itemScale = 1.04
+                    showParticles = true
+                }
+                withAnimation(.spring(response: 0.32, dampingFraction: 0.80).delay(0.16)) {
+                    itemScale = 1.0
+                }
+                if EffectsSettings.flashesOn {
+                    // Tek-atış glow nefesi — sonra baseline'a döner.
+                    withAnimation(.easeIn(duration: 0.10)) {
+                        glowOpacity = 1.0 + 0.3 * fxI
+                    }
+                    withAnimation(.easeOut(duration: 0.35).delay(0.12)) {
+                        glowOpacity = 1.0
+                    }
+                }
+            }
+        } else {
+            // Eski davranış — partiküller ikonla birlikte (sıfır-değişim yolu).
+            withAnimation(.spring(response: 0.55, dampingFraction: 0.72).delay(0.55)) {
+                showParticles = true
+            }
+        }
+
+        // İsim reveal'DAN SONRA — karaltı fazında isim spoiler olmasın
+        // (anticipation = 0 iken 0.75 = eski zamanlama).
+        withAnimation(.easeOut(duration: 0.35).delay(revealAt + 0.20)) {
             textOpacity = 1.0
         }
-        // T+1.10: corner gems land last (Paragon+ only)
+        // Corner gems — reveal'a göreli (anticipation = 0 iken 1.10 = eski).
         if gemTargetOpacity > 0 {
-            withAnimation(.easeOut(duration: 0.35).delay(1.10)) {
+            withAnimation(.easeOut(duration: 0.35).delay(revealAt + 0.55)) {
                 cornerGemOpacity = gemTargetOpacity
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + autoDismiss) {
+        // Auto-dismiss beklenti kadar uzar — gerçek item'ın ekran süresi sabit.
+        DispatchQueue.main.asyncAfter(deadline: .now() + autoDismiss + anticipation) {
             dismissNow()
+        }
+    }
+
+    // MARK: - CHAOS SPLIT-REVEAL yardımcıları (BS 2025 → minimalist-Ryu)
+
+    /// Beklenti aralığı — nadirlik arttıkça kapı daha uzun aralanır.
+    /// celebrationsOn kapalıysa 0 → birebir eski zaman çizelgesi
+    /// (EffectsSettings gate'i; set edilmemişse default açık).
+    private func anticipationHold() -> Double {
+        guard EffectsSettings.celebrationsOn else { return 0 }
+        switch dropType {
+        case .basic:         return 0
+        case .normal:        return 0.25
+        case .paragon:       return 0.45
+        case .ancient:       return 0.65
+        case .primalAncient: return 0.85
+        }
+    }
+
+    /// Dikiş kademeleri — (zaman, hedef opacity). İlk basamak karaltıyla aynı
+    /// anda (T+0.55); sonrakiler beklenti aralığına yayılır (tırmanış).
+    private func seamSteps(anticipation: Double) -> [(at: Double, opacity: Double)] {
+        switch dropType {
+        case .basic:
+            return []
+        case .normal:
+            return [(0.55, 0.45)]
+        case .paragon:
+            return [(0.55, 0.30), (0.55 + anticipation * 0.55, 0.65)]
+        case .ancient, .primalAncient:
+            return [
+                (0.55, 0.25),
+                (0.55 + anticipation * 0.40, 0.55),
+                (0.55 + anticipation * 0.75, 0.90),
+            ]
         }
     }
 
@@ -474,6 +615,7 @@ struct ItemDropPopup: View {
             iconOpacity = 0
             beamOpacity = 0
             glowOpacity = 0
+            seamOpacity = 0
             showContent = false
         }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.28) {
