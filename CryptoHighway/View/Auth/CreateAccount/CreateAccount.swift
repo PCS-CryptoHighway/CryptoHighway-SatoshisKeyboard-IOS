@@ -30,18 +30,22 @@ struct CreateAccount: View {
                 Color.colorTabBar
                     .ignoresSafeArea()
 
+                // REGRESYON FIX (build 220) — scaledToFill frame'siz kullanılınca
+                // görselin ideal genişliği ZStack'i itiyor ve TÜM içerik sağa
+                // taşıyordu (Apple butonu ekran dışı, yazılar kesik). Kural:
+                // scaledToFill DAİMA geo-frame + clipped ile kafeslenir.
                 Image("startBG")
                     .resizable()
                     .scaledToFill()
-                    .ignoresSafeArea()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
                     .overlay(alignment: .top) {
                         LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
-                            .ignoresSafeArea()
                     }
                     .overlay(alignment: .bottom) {
                         LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
-                            .ignoresSafeArea()
                     }
+                    .ignoresSafeArea()
                     .allowsHitTesting(false)
 
                 VStack(spacing: 0) {
