@@ -209,6 +209,11 @@ struct CryptoView: View {
                         .padding(.bottom, normalizeHeight(10))
                         .id("proAction")
 
+                        // REFORGE TRIAL — sahiplik-yolu SESSİZ köprüsü
+                        // ("OWNED · TRADE AT TERMINAL" emsali): buton yok,
+                        // baskı yok; yalnız bilgi. Leaf kendi observe eder.
+                        ReforgeTrialBridgeLine()
+
                         Color.clear.frame(height: 0).id("listAnchor")
 
                         ///Sticky section
@@ -305,6 +310,10 @@ struct CryptoView: View {
                     // 2026-05-03 — Initial sync: Main-Navigator Pro tab tint'i
                     // başlangıçtaki coin'e (BTC default) göre renk alabilsin.
                     router.proSelectedCoin = selectedCoin
+
+                    // REFORGE TRIAL — durum ısıtma (60s throttle; imperatif
+                    // singleton çağrı — CryptoView gövdesi observe ETMEZ).
+                    ReforgeTrialViewModel.shared.fetchIfStale()
 
                     // 2026-05-05 — DailyChallenge tap'i bizden ÖNCE armed
                     // edilmişse (router.proPendingMarketOffer set edildi sonra

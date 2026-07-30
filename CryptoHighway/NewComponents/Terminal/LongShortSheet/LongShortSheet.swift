@@ -18,6 +18,8 @@ struct LongShortSheet: View {
     /// Klavye takılı değilken giyme ekranına yönlendirme (2026-07-05 UX).
     @EnvironmentObject var router: MainFlowRouter
     @StateObject private var orderVM = OrderViewModel()
+    /// REFORGE TRIAL — server-driven durum (leaf observe; kök temiz).
+    @ObservedObject private var trialVM = ReforgeTrialViewModel.shared
     @Environment(\.dismiss) var dismiss
 
     @State private var isShort: Bool
@@ -50,6 +52,23 @@ struct LongShortSheet: View {
     /// fetchAllBadgeSlots ile race kapatıldı.
     private var leverageMultiplier: Int? {
         lfaVM.cryptoKeyboardLevel.map { $0 + 1 }
+    }
+
+    /// REFORGE TRIAL — server-authoritative geçici yüksek-tier etki.
+    /// Display türetimi: max(gerçek klavye, trial). İstemci hiçbir leverage'ı
+    /// FORGE EDEMEZ — server createOrder'da aynı max'i kendisi çözer; bu
+    /// değerler yalnız gösterim + animasyon payload'u.
+    private var trialLeverage: Int? {
+        guard trialVM.status?.active == true else { return nil }
+        return trialVM.status?.leverage
+    }
+    private var trialElevated: Bool {
+        guard let t = trialLeverage else { return false }
+        return t > (leverageMultiplier ?? 1)
+    }
+    private var effectiveLeverage: Int? {
+        guard let t = trialLeverage else { return leverageMultiplier }
+        return max(leverageMultiplier ?? 1, t)
     }
 
     /// 2026-07-05 — Klavye takılı değilse pozisyon açılamaz (backend 403
@@ -85,6 +104,12 @@ struct LongShortSheet: View {
             if keyboardMissing {
                 keyboardRequiredCard
                     .padding(.top, normalizeHeight(16))
+            } else if !lfaVM.badgeSlots.isEmpty {
+                // REFORGE TRIAL — klavye takılıyken (gate sağlam) tadım yüzeyi.
+                // available/eligible/uses TAMAMEN server; istemci dumb-render.
+                // Doğrulayıcı fix'i: badgeSlots cache'i boşken hiçbir kart
+                // render edilmez (keyboardMissing'in defansif deseniyle simetrik).
+                reforgeTrialCard
             }
 
             // MARK: Reinforce / Attack toggle
@@ -194,7 +219,12 @@ struct LongShortSheet: View {
                     // badgeSlots cache hazırsa post edilir. Cache yoksa skip:
                     // pozisyon backend tarafında doğru leverage ile oluşur,
                     // anim atlanır (1x default'una düşmek yerine sessiz).
-                    let snapshotLeverage = leverageMultiplier
+                    // REFORGE TRIAL — payload server'ın uyguladığı EFEKTİF
+                    // değeri taşır (max(klavye, trial)): "bu his 11011x'ti"
+                    // sarsıntı/overlay ölçeği otomatik doğru. Sayaç server'da
+                    // düştü → status tazele (dumb-render).
+                    let snapshotLeverage = effectiveLeverage
+                    if trialElevated { trialVM.refresh() }
                     usdAmountInput = "0"
                     DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
                         dismiss()
@@ -259,6 +289,8 @@ struct LongShortSheet: View {
             if lfaVM.cryptoEquippedItems.isEmpty {
                 lfaVM.fetchCryptoEquippedItems()
             }
+            // REFORGE TRIAL — durum ısıtma (60s throttle; server-driven).
+            trialVM.fetchIfStale()
             if selectedOrderType == .limit {
                 limitPriceInput = String(Int(marketVM.lastPrice))
             }
@@ -346,6 +378,77 @@ struct LongShortSheet: View {
                 .fill(Color.brandCyan.opacity(0.06))
                 .stroke(Color.brandCyan.opacity(0.25), lineWidth: 1)
         )
+    }
+
+    /// REFORGE TRIAL — "TASTE THE FORGE" giriş kartı + aktif sayaç satırı.
+    /// Server-driven (eligible/active/uses hepsi status'tan); LOOT BOX değil:
+    /// içerik önceden görünür (Nx, M kullanım), şans yok. Amber = geçici
+    /// pencere dili (altın yalnız kazanılana). Statik — repeatForever YOK.
+    @ViewBuilder
+    private var reforgeTrialCard: some View {
+        if let s = trialVM.status, s.available {
+            if s.eligible, let lev = s.leverage, let uses = s.usesTotal {
+                VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                    HStack(spacing: normalizeWidth(8)) {
+                        Image(systemName: "flame")
+                            .font(.system(size: normalize(14), weight: .semibold))
+                            .foregroundStyle(Color.brandAmber)
+                        Text("TASTE THE FORGE")
+                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .tracking(1.5)
+                            .foregroundStyle(.colorTextDark)
+                        Spacer()
+                        Text("\(uses) TRADES")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.5))
+                    }
+                    Text("Trade at \(lev)x — the \(s.tierLabel ?? "top-tier") Keyboard feel, \(uses) uses. Simulated — virtual currency only.")
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Button {
+                        hapticFeedback()
+                        trialVM.start()
+                    } label: {
+                        Text(trialVM.isStarting ? "..." : "TASTE \(lev)x")
+                            .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                            .tracking(1)
+                            .foregroundStyle(.colorTabBar)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(9))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(10))
+                                    .fill(Color.brandAmber)
+                            )
+                    }
+                }
+                .padding(normalize(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .fill(Color.brandAmber.opacity(0.06))
+                        .stroke(Color.brandAmber.opacity(0.25), lineWidth: 1)
+                )
+                .padding(.top, normalizeHeight(12))
+            } else if s.active, let lev = s.leverage, let left = s.usesRemaining, let total = s.usesTotal {
+                HStack(spacing: normalizeWidth(6)) {
+                    Image(systemName: "flame.fill")
+                        .font(.system(size: normalize(10), weight: .bold))
+                        .foregroundStyle(Color.brandAmber)
+                    Text("TRIAL ACTIVE · \(lev)x · \(left)/\(total) TASTES LEFT")
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(Color.brandAmber)
+                    Spacer()
+                }
+                .padding(.vertical, normalizeHeight(6))
+                .padding(.horizontal, normalizeWidth(10))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .fill(Color.brandAmber.opacity(0.08))
+                )
+                .padding(.top, normalizeHeight(10))
+            }
+        }
     }
 
     private var orderTypeCoinRow: some View {
@@ -525,9 +628,17 @@ struct LongShortSheet: View {
                 Spacer()
                 // 2026-05-04 — Leverage equipped en yüksek level'lı klavyeden
                 // otomatik. User input yok (LFA equipment ekranında değişir).
-                Text(leverageMultiplier.map { "\($0)x" } ?? "—")
-                    .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                // REFORGE TRIAL — geçici güç amber'la işaretli (altın yalnız
+                // kazanılana; trial kazanılmış değil, tadım). Statik, animasyonsuz.
+                if trialElevated, let eff = effectiveLeverage {
+                    Text("\(eff)x · TRIAL")
+                        .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                        .foregroundStyle(Color.brandAmber)
+                } else {
+                    Text(leverageMultiplier.map { "\($0)x" } ?? "—")
+                        .font(.inter(normalize(12), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                }
             }
 
             // 2026-07-08 minimalizm: "Liq. Price" satırı kaldırıldı — hiçbir
