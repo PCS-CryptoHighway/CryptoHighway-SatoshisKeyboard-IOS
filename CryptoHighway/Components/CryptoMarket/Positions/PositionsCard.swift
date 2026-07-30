@@ -81,16 +81,20 @@ struct PositionsCard: View {
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
 
-                Text(derivedKeyboardLabel)
+                // Authenticity D1 (yasa 1,4) — pozisyonun yönü kartta HİÇ
+                // görünmüyordu ve sideColor hiç kullanılmıyordu: pill'e
+                // '· LONG/SHORT' soneki + rengi sideColor'dan (Short artık
+                // yeşil pill'de durmaz — TradesCard dürüstlüğü buraya geldi).
+                Text("\(derivedKeyboardLabel) · \(side.uppercased())")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(sideColor)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .padding(.vertical, normalizeHeight(3.5))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorPrimary1.opacity(0.1))
+                            .foregroundStyle(sideColor.opacity(0.1))
                     )
 
                 // Apple 3.1.5(a) — simüle pozisyon işareti.
@@ -129,7 +133,9 @@ struct PositionsCard: View {
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("Entry / Mark Price")
+                    // Authenticity D1 (yasa 1,4) — etiket iki değer vaat edip
+                    // yalnız entry basıyordu; gerçeğe hizalandı: 'Entry Price'.
+                    Text("Entry Price")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))

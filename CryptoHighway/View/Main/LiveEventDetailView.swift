@@ -52,6 +52,15 @@ struct LiveEventDetailView: View {
             VStack(spacing: normalizeHeight(16)) {
                 header(detail, accent: accent)
 
+                // Authenticity D1 (yasa 1,4) — event bitip settle olduktan sonra
+                // oyuncu final rank'ini ve settle edilen Gold'u bu ekrandan asla
+                // öğrenemiyordu. Eldeki detail verisinden (rank + rewardConfig
+                // eşleşmesi) türetilen tek mono satır; yeni endpoint YOK, gold
+                // tier eşleşmesi yoksa yalnız RANK basılır.
+                if detail.status == "ENDED", detail.enrolled, let rank = detail.rank {
+                    finalResultLine(detail, rank: rank, accent: accent)
+                }
+
                 if detail.status == "ACTIVE" && !detail.enrolled {
                     enrollButton(detail, accent: accent)
                 }
@@ -152,6 +161,34 @@ struct LiveEventDetailView: View {
                 .overlay(RoundedRectangle(cornerRadius: normalize(14)).strokeBorder(accent.opacity(0.35), lineWidth: 1))
         )
         .padding(.horizontal, normalizeWidth(16))
+    }
+
+    // Authenticity D1 (yasa 1,4) — ENDED sonrası sonuç teyidi: tamamen
+    // server-truth türetme. Gold, rank'in düştüğü rewardConfig aralığından
+    // okunur; eşleşme yoksa yalnız RANK kısmı basılır (uydurma ödül yok).
+    private func finalResultLine(_ detail: EventDetailData, rank: Int, accent: Color) -> some View {
+        let gold = detail.rewardConfig
+            .first(where: { rank >= $0.rankStart && rank <= $0.rankEnd })?
+            .gold ?? 0
+        let text = gold > 0
+            ? "FINAL — RANK #\(rank) · +\(formatToShortNumber("\(gold)")) GOLD SETTLED"
+            : "FINAL — RANK #\(rank)"
+        return Text(text)
+            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+            .foregroundStyle(accent)
+            .tracking(1)
+            .padding(.horizontal, normalizeWidth(14))
+            .padding(.vertical, normalizeHeight(9))
+            .frame(maxWidth: .infinity)
+            .background(
+                RoundedRectangle(cornerRadius: normalize(10))
+                    .fill(accent.opacity(0.1))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .strokeBorder(accent.opacity(0.35), lineWidth: 1)
+                    )
+            )
+            .padding(.horizontal, normalizeWidth(16))
     }
 
     private func rewardTable(_ detail: EventDetailData, accent: Color) -> some View {
@@ -322,6 +359,16 @@ struct LiveEventDetailView: View {
                 VStack(spacing: normalizeHeight(4)) {
                     ForEach(lb.entries) { entry in
                         leaderboardRow(entry, accent: accent)
+                    }
+                    // Authenticity D1 (yasa 1,2) — tek-satır (yalnız ben) tablo
+                    // boş dünyayı ifşa ediyordu: altına onurlu tekil mono satır;
+                    // uydurma rakip asla eklenmez.
+                    if lb.entries.count == 1, lb.entries[0].isMe {
+                        Text("The board is open — your score stands first")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextMutedDark2)
+                            .tracking(0.8)
+                            .padding(.top, normalizeHeight(4))
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))

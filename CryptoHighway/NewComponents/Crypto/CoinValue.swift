@@ -74,13 +74,15 @@ struct CoinValue: View {
                     .shadow(color: tickColor.opacity(0.38 * tickFlash), radius: normalize(6))
 
                 HStack {
-                    Text(change == 0 ? "$-" : "\(isPositive ? "+" : "")\(formatPrice(change))")
+                    // Authenticity D1 (yasa 2,1) — sıfır hali '—' (yüzdeye dolar
+                    // işareti basan '$-' bitti).
+                    Text(change == 0 ? "—" : "\(isPositive ? "+" : "")\(formatPrice(change))")
                         .font(.inter(normalize(13), weight: .regular))
                         .foregroundStyle(changeColor)
                         .contentTransition(.numericText())
                         .animation(.easeInOut(duration: 0.3), value: change)
 
-                    Text(changePct == 0 ? "$-" : String(format: "%@%.2f%%", isPositive ? "+" : "", changePct))
+                    Text(changePct == 0 ? "—%" : String(format: "%@%.2f%%", isPositive ? "+" : "", changePct))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(changeColor)
                         .padding(.vertical, normalizeHeight(2))
@@ -130,26 +132,22 @@ struct CoinValue: View {
         formatPrice(value).replacingOccurrences(of: "$", with: "")
     }
 
+    // Authenticity D1 (yasa 2,1) — virgül-hack kaldırıldı ('90,18' aynı ekrandaki
+    // ProCoinCard/LongShortSheet'in nokta lehçesiyle çelişiyordu); fiyat biçimi
+    // ortak formattedPrice (SymbolFormatting) helper'ına bağlandı. Sıfır hali '—'.
     private func formatPrice(_ value: Double) -> String {
-        guard value != 0 else { return "$-" }
-        let decimals: Int
-        if value >= 1 { decimals = 2 }
-        else if value >= 0.01 { decimals = 4 }
-        else { decimals = 6 }
-        let formatted = String(format: "$%.\(decimals)f", value)
-        return formatted.replacingOccurrences(of: ".", with: ",")
+        guard value != 0 else { return "—" }
+        return "$\(formattedPrice(value))"
     }
 
     private func formatVol(_ value: Double) -> String {
-        guard value != 0 else { return "$-" }
-        let formatted: String
+        guard value != 0 else { return "—" }
         switch value {
-        case 1_000_000_000...: formatted = String(format: "$%.1fB", value / 1_000_000_000)
-        case 1_000_000...:     formatted = String(format: "$%.0fM", value / 1_000_000)
-        case 1_000...:         formatted = String(format: "$%.0fK", value / 1_000)
-        default:               formatted = String(format: "$%.0f", value)
+        case 1_000_000_000...: return String(format: "$%.1fB", value / 1_000_000_000)
+        case 1_000_000...:     return String(format: "$%.0fM", value / 1_000_000)
+        case 1_000...:         return String(format: "$%.0fK", value / 1_000)
+        default:               return String(format: "$%.0f", value)
         }
-        return formatted.replacingOccurrences(of: ".", with: ",")
     }
 }
 

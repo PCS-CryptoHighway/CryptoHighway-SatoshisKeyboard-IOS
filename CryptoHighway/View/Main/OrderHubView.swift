@@ -378,8 +378,12 @@ struct OrderHubView: View {
     // MARK: - Vanguard (grup içi tanınma)
 
     private func vanguardSection(_ vanguard: [OrderVanguardItemDTO], accent: Color) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text("VANGUARD · THIS WEEK")
+        // Authenticity D1 (yasa 1,2) — tek-girişli hal (yalnız ben): boş yarışta
+        // kendine taç takma utancı yerine tekil nöbet dili; taç yalnız gerçek
+        // çok-kişili yarışta görünür.
+        let solo = vanguard.count == 1 && vanguard.first?.isMe == true
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+            Text(solo ? "YOUR WATCH · THIS WEEK" : "VANGUARD · THIS WEEK")
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
                 .tracking(2)
@@ -389,9 +393,9 @@ struct OrderHubView: View {
                 ForEach(vanguard) { v in
                     VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                         HStack(spacing: normalizeWidth(10)) {
-                            Image(systemName: v.rank == 1 ? "crown.fill" : "shield.fill")
+                            Image(systemName: (v.rank == 1 && !solo) ? "crown.fill" : "shield.fill")
                                 .font(.system(size: normalize(11), weight: .bold))
-                                .foregroundStyle(v.rank == 1 ? Color.brandGold : accent.opacity(0.7))
+                                .foregroundStyle((v.rank == 1 && !solo) ? Color.brandGold : accent.opacity(0.7))
                                 .frame(width: normalizeWidth(18))
                             Text(v.name)
                                 .font(.inter(normalize(12), weight: .semibold))
@@ -1044,8 +1048,17 @@ private struct OrderHeroBanner: View {
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(28))
                     }
-                    if let members, members > 0 {
+                    // Authenticity D1 (yasa 1,2) — az-nüfus hali: '1 STAND THIS
+                    // WEEK' tek-kullanıcılı dünyayı ifşa ediyordu. members<3 iken
+                    // sayaç yerine onurlu tekil copy; sayı asla uydurulmaz.
+                    if let members, members >= 3 {
                         Text("\(formatToShortNumber("\(members)")) STAND THIS WEEK")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(accent.opacity(0.9))
+                            .tracking(1.5)
+                            .padding(.top, normalizeHeight(1))
+                    } else if let members, members > 0 {
+                        Text("You hold the watch — the first to stand")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
                             .tracking(1.5)

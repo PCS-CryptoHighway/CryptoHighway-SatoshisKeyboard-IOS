@@ -228,7 +228,11 @@ struct CaravanSection: View {
     }
 
     private var starterDisplayPrice: String {
-        iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "$4.99"
+        // Authenticity D1 (yasa 1,4) — hardcoded "$4.99" fallback kaldırıldı:
+        // TR/EU storefront'ta gördüğün ≠ ödediğin oluyordu. StoreKit ürünü
+        // yüklenmeden serverOfferCard'ın "VIEW" chip deseniyle aynı dile düşer;
+        // gerçek yerelleştirilmiş fiyat yalnız StoreKit'ten basılır.
+        iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "VIEW"
     }
 
     /// Yatay teklif rayı — Dalga 10: server-driven (offer-engine /rail);

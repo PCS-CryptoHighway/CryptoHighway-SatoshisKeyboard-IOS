@@ -28,24 +28,36 @@ struct MerchantItems: View {
             } else if let error = storeItemsVM.itemsError,
                 storeItemsVM.items.isEmpty
             {
-                VStack(spacing: normalizeHeight(16)) {
-                    Text(error)
-                        .font(.dmSans(normalize(14), weight: .medium))
-                        .foregroundStyle(.colorError)
-                        .multilineTextAlignment(.center)
-
-                    Button("Retry") {
+                // Authenticity D1 (yasa 2,3,5) — stilsiz default text-button Retry
+                // yerine QuantumForgeView emptyState iskeleti (ikon + başlık +
+                // açıklama + LFAPressStyle'lı RDL aksiyon).
+                marketStateView(
+                    icon: "antenna.radiowaves.left.and.right",
+                    title: "Signal Lost",
+                    message: error,
+                    actionLabel: "RETRY",
+                    action: { updateFilterAndLoad(force: true) }
+                )
+            } else if storeItemsVM.items.isEmpty {
+                // Authenticity D1 (yasa 2,3,5) — tek satır soluk 'No Items Found'
+                // yerine dünya-anlatılı, dürüst boş-pazar sahnesi (QuantumForge
+                // emptyState kalıbı): ikon + başlık + neden + RDL aksiyon.
+                marketStateView(
+                    icon: "shippingbox.fill",
+                    title: "The Caravan Is Restocking",
+                    message: hasActiveFilters
+                        ? "No listings match this search. Clear the filters — the floor is yours to open."
+                        : "No listings on the floor right now. The floor is yours to open — list an item, or return shortly.",
+                    actionLabel: hasActiveFilters ? "CLEAR FILTERS" : "REFRESH THE FLOOR",
+                    action: {
+                        if hasActiveFilters {
+                            searchText = ""
+                            sort = ""
+                            selectedSearchIndex = 0
+                        }
                         updateFilterAndLoad(force: true)
                     }
-                    .font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
-                }
-                .padding(.top, normalizeHeight(24))
-            } else if storeItemsVM.items.isEmpty {
-                Text("No Items Found")
-                    .font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextMutedDark)
-                    .padding(.top, normalizeHeight(50))
+                )
             } else {
                 LazyVStack(spacing: normalizeHeight(8)) {
                     ForEach(storeItemsVM.items) { item in
@@ -107,6 +119,73 @@ struct MerchantItems: View {
                 updateFilterAndLoad()
             }
         }
+    }
+
+    // Authenticity D1 (yasa 2) — aktif filtre var mı? (boş-pazar copy'si ve
+    // aksiyonu buna göre dürüstçe ayrışır: filtre sıfırla vs. tazele)
+    private var hasActiveFilters: Bool {
+        !searchText.isEmpty || selectedSearchIndex != 0 || !sort.isEmpty
+    }
+
+    // Authenticity D1 (yasa 2,3,5) — QuantumForgeView emptyState kalıbının
+    // Merchant Zone uyarlaması: ikon (kervan amber'i) + başlık + açıklama +
+    // LFAPressStyle'lı aksiyon. Hata ve boş-pazar aynı iskeleti paylaşır.
+    private func marketStateView(
+        icon: String,
+        title: String,
+        message: String,
+        actionLabel: String,
+        action: @escaping () -> Void
+    ) -> some View {
+        VStack(spacing: normalizeHeight(16)) {
+            Spacer().frame(height: normalizeHeight(28))
+
+            Image(systemName: icon)
+                .font(.system(size: normalize(44)))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [Color.brandAmber, Color.brandGold],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
+
+            Text(title)
+                .font(.inter(normalize(17), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+
+            Text(message)
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, normalizeWidth(28))
+
+            Button {
+                hapticFeedback()
+                action()
+            } label: {
+                Text(actionLabel)
+                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(Color(hex: "020E14"))
+                    .padding(.horizontal, normalizeWidth(22))
+                    .padding(.vertical, normalizeHeight(11))
+                    .background(
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [Color.brandAmber, Color.brandGold],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                )
+                            )
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+        }
+        .frame(maxWidth: .infinity)
+        .padding(.top, normalizeHeight(12))
     }
 
     private func updateFilterAndLoad(force: Bool = false) {

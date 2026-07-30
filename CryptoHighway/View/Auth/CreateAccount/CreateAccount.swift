@@ -24,18 +24,43 @@ struct CreateAccount: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
+                // Authenticity D1 (yasa 2) — düz colorTabBar zemin yerine
+                // StartView'ın atmosfer dili (startBG + üst/alt gradient perde);
+                // kayıt ekranı ilk-60-saniye yüzeyinde jenerik form gibi durmaz.
                 Color.colorTabBar
                     .ignoresSafeArea()
+
+                Image("startBG")
+                    .resizable()
+                    .scaledToFill()
+                    .ignoresSafeArea()
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
+                            .ignoresSafeArea()
+                    }
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
+                            .ignoresSafeArea()
+                    }
+                    .allowsHitTesting(false)
 
                 VStack(spacing: 0) {
                     Arrow_Header(title: NSLocalizedString("Create a new account", comment: "")){
                         router.pop()
                     }
 
+                    // Authenticity D1 (yasa 2) — RDL mono eyebrow hiyerarşisi
+                    // (StartView'ın 'WELCOME TO CRYPTOHIGHWAY' dili).
+                    Text("JOIN THE HIGHWAY")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandCyan.opacity(0.85))
+                        .tracking(2.5)
+                        .padding(.top, normalizeHeight(16))
+
                     Text(LocalizedStringKey("Create your CryptoHighway account."))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .padding(.top, normalizeHeight(16))
+                        .padding(.top, normalizeHeight(6))
 
                     CustomTextInput(
                         input: $email,
@@ -60,7 +85,10 @@ struct CreateAccount: View {
                                     router.isOAuthFlow = true
                                     router.pushCreateUsername()
                                 },
-                                onError: { _ in }
+                                // Authenticity D1 (yasa 3) — OAuth hatası sessizce
+                                // yutuluyordu (SignIn'deki audit fix'i buraya taşındı):
+                                // mesaj errorMessage'a akar, alert tetiklenir.
+                                onError: { message in authVM.errorMessage = message }
                             )
                         }
                         SignInWithCircleButton(iconName: "apple-light") {
@@ -75,7 +103,10 @@ struct CreateAccount: View {
                                     router.isOAuthFlow = true
                                     router.pushCreateUsername()
                                 },
-                                onError: { _ in }
+                                // Authenticity D1 (yasa 3) — OAuth hatası sessizce
+                                // yutuluyordu (SignIn'deki audit fix'i buraya taşındı):
+                                // mesaj errorMessage'a akar, alert tetiklenir.
+                                onError: { message in authVM.errorMessage = message }
                             )
                         }
                     }
@@ -109,13 +140,15 @@ struct CreateAccount: View {
                 })
                 .padding(.horizontal, normalizeWidth(20))
             }
+            // Authenticity D1 (yasa 2) — SignIn'in düzeltilmiş hata sunumu
+            // birebir: errorMessage akışı → başlıklı alert, OK temizler.
             .alert(isPresented: Binding<Bool>(
                 get: { authVM.errorMessage != nil },
                 set: { if !$0 { authVM.errorMessage = nil } }
             )) {
                 Alert(
-                    title: Text("Error"),
-                    message: Text(authVM.errorMessage ?? ""),
+                    title: Text("Sign-Up Failed"),
+                    message: Text(authVM.errorMessage ?? "Unknown error"),
                     dismissButton: .default(Text("OK"))
                 )
             }

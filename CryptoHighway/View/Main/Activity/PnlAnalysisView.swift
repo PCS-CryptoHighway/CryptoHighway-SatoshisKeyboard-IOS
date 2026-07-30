@@ -11,10 +11,6 @@ struct PnlAnalysisView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var pnlStatsVM: PnlStatsViewModel
     @EnvironmentObject var authVM: AuthViewModel
-    @State private var selectedPeriod: Int = 0
-    var periodOptions = [("", "All Time"), ("", "24H"), ("", "7D"), ("", "1M")]
-    @State private var selectedPositionOption: Int = 0
-    var positionOptions = [("", "All"), ("", "Open"), ("", "Closed")]
     let columns = [GridItem(.flexible()), GridItem(.flexible())]
     var body: some View {
         ZStack(alignment: .top) {
@@ -23,12 +19,16 @@ struct PnlAnalysisView: View {
             VStack(alignment: .leading, spacing: 0) {
                 HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
-                StrokeImageTextPicker(
-                    selection: $selectedPeriod,
-                    items: periodOptions
-                )
-                .padding(.top, normalizeHeight(20))
-                .padding(.bottom, normalizeHeight(22))
+                // Authenticity D1 (yasa 1,4) — dekoratif periyot picker'ı
+                // kaldırıldı: seçim API'ye hiç gitmiyordu, '24H' seçen kullanıcı
+                // all-time sayıları 24 saatlik sanıyordu. Backend period
+                // parametresi bağlanana kadar tek dürüst pencere: ALL TIME.
+                Text("ALL TIME")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .tracking(2.5)
+                    .padding(.top, normalizeHeight(20))
+                    .padding(.bottom, normalizeHeight(22))
 
                 if let analysis = pnlStatsVM.pnlAnalysis {
                     LazyVGrid(columns: columns, spacing: normalizeHeight(12)) {
@@ -62,54 +62,15 @@ struct PnlAnalysisView: View {
                         .padding(.vertical, normalizeHeight(24))
                 }
 
-//                StrokeImageTextPicker(
-//                    selection: $selectedPositionOption,
-//                    items: positionOptions
-//                )
-//                .padding(.top, normalizeHeight(34))
-//                .padding(.bottom, normalizeHeight(26))
-//
-//                HStack(spacing: normalizeWidth(32)) {
-//                    Text("Tokens")
-//                        .font(.inter(normalize(11), weight: .light))
-//                        .foregroundStyle(.colorTextDark.opacity(0.4))
-//
-//                    Spacer()
-//
-//                    Text("Balance")
-//                        .font(.inter(normalize(11), weight: .light))
-//                        .foregroundStyle(.colorTextDark.opacity(0.4))
-//
-//                    Text("Total PnL")
-//                        .font(.inter(normalize(11), weight: .light))
-//                        .foregroundStyle(.colorTextDark.opacity(0.4))
-//                }
-//                .padding(.horizontal, normalizeWidth(16))
-//
-//                ScrollView(showsIndicators: false) {
-//                    LazyVStack(spacing: normalizeHeight(8)) {
-//                        ForEach(1..<10) { _ in
-//                            PositionInfoCard()
-//                        }
-//                    }
-//                }
-//                .padding(.top, normalizeHeight(12))
+                // Authenticity D1 (yasa 1) — yorumlu PositionInfoCard bloğu
+                // silindi: açılırsa hardcoded sahte pozisyon listesi canlıya
+                // sızacaktı (latent sahte-veri).
 
                 Spacer()
             }
-            .safeAreaInset(
-                edge: .bottom,
-                content: {
-                    CustomButton(
-                        title: "Share",
-                        bgColor: .brandTunes500,
-                        textColor: .brandTunes950,
-                        cornerRadius: normalize(12)
-                    ) {
-                        //Share Action
-                    }
-                }
-            )
+            // Authenticity D1 (yasa 3,4) — ölü 'Share' CTA'sı tamamen kaldırıldı:
+            // action'ı boştu, ekranın en belirgin butonu ölü pikseldi
+            // (erteleme-yok disiplini: ya çalışır ya yoktur).
             .padding(.horizontal, normalizeWidth(16))
             .onAppear {
                 pnlStatsVM.getPnlAnalysis()

@@ -25,6 +25,9 @@ struct TradesList: View {
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,
+                        // Authenticity D1 (yasa 1) — gerçek liquidationPrice geçirilir;
+                        // yoksa boş string → kart satırı hiç render etmez (sahte '1234' bitti).
+                        liquidationPrice: position.liquidationPrice ?? "",
                         entryPrice: position.entryPrice,
                         closePrice: position.closePrice ?? "",
                         closeReason: position.closeReason ?? "",

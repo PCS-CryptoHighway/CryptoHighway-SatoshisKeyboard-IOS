@@ -750,28 +750,35 @@ struct LFAOmegatsuResultHost: View {
 
             // Chain count counter — UI tek source of truth (Plan §42.11).
             // Pixel-art compact capsule, sharp border 1px.
-            HStack(spacing: normalizeWidth(5)) {
-                Image(systemName: "link")
-                    .font(.system(size: normalize(9), weight: .bold))
-                    .foregroundStyle(cyan.opacity(0.75))
-                Text("chain #\(resolvedChainCount())")
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(cyan)
-                    .tracking(1)
-                    .contentTransition(.numericText())
+            // Authenticity D1 (yasa 1) — resolvedChainCount()==0 iken kapsül
+            // gizli: az önce chain tamamlamış oyuncuya 'chain #0' basmak gerçek
+            // dışıydı (WS payload nil + cache boş yarışı). SADECE görünürlük
+            // koşulu — sayaç/mekanik hesabına sıfır dokunuş; veri gelince
+            // contentTransition ile zaten dolar.
+            if resolvedChainCount() > 0 {
+                HStack(spacing: normalizeWidth(5)) {
+                    Image(systemName: "link")
+                        .font(.system(size: normalize(9), weight: .bold))
+                        .foregroundStyle(cyan.opacity(0.75))
+                    Text("chain #\(resolvedChainCount())")
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(cyan)
+                        .tracking(1)
+                        .contentTransition(.numericText())
+                }
+                .padding(.horizontal, normalizeWidth(10))
+                .padding(.vertical, normalizeHeight(4))
+                .background(
+                    Capsule()
+                        .fill(cyan.opacity(0.12))
+                        .overlay(
+                            Capsule()
+                                .strokeBorder(lineAccent.opacity(0.4), lineWidth: 0.5)
+                        )
+                )
+                .scaleEffect(tryAgainCounterReveal ? 1.0 : 0.85)
+                .opacity(tryAgainCounterReveal ? 1.0 : 0.0)
             }
-            .padding(.horizontal, normalizeWidth(10))
-            .padding(.vertical, normalizeHeight(4))
-            .background(
-                Capsule()
-                    .fill(cyan.opacity(0.12))
-                    .overlay(
-                        Capsule()
-                            .strokeBorder(lineAccent.opacity(0.4), lineWidth: 0.5)
-                    )
-            )
-            .scaleEffect(tryAgainCounterReveal ? 1.0 : 0.85)
-            .opacity(tryAgainCounterReveal ? 1.0 : 0.0)
         }
     }
 

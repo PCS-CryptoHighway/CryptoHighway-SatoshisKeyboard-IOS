@@ -327,17 +327,24 @@ struct StreakHubView: View {
     private struct ActivityPhase {
         let label: String
         let color: Color
+        // Authenticity D1 (yasa 1,4) — broken faz işareti: ödül önizlemesi
+        // bu bayraktan dürüst hesap yapar (backend streak henüz resetlenmemiş
+        // olabilir; broken'da gerçek yarınki ödül 1K'dır).
+        var broken: Bool = false
     }
 
     @ViewBuilder
     private func tomorrowRewardPreview(currentStreak: Int) -> some View {
-        let nextStreak = currentStreak + 1
+        // Authenticity D1 (yasa 1,4) — streak kırıkken (currentStreak+1)×1K
+        // vaadi gerçek dışıydı; broken fazda nextStreak=1 ile hesapla.
+        let broken = computeActivityPhase().broken
+        let nextStreak = broken ? 1 : currentStreak + 1
         let rewardK = nextStreak // streak × 1000 P1X → K cinsinden = streak
         HStack(spacing: normalizeWidth(4)) {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(StreakPalette.laserCyan.opacity(0.7))
-            Text("Tomorrow's chain: ")
+            Text(broken ? "Restart chain: " : "Tomorrow's chain: ")
                 .font(.dmSans(normalize(11), weight: .medium))
                 .foregroundStyle(StreakPalette.textMuted)
             Text("+\(rewardK)K P1X")
@@ -362,7 +369,8 @@ struct StreakHubView: View {
         } else if days == 1 {
             return ActivityPhase(label: "Play today to keep your streak", color: StreakPalette.focusHeat)
         } else {
-            return ActivityPhase(label: "Streak broken — restart today", color: StreakPalette.flameRed)
+            // Authenticity D1 (yasa 1) — broken bayrağı ödül önizlemesini besler.
+            return ActivityPhase(label: "Streak broken — restart today", color: StreakPalette.flameRed, broken: true)
         }
     }
 

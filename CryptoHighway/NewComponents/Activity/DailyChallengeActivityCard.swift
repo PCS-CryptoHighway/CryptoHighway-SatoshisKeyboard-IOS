@@ -33,15 +33,29 @@ struct DailyChallengeActivityCard: View {
     private let dark  = Color(hex: "020E14")
 
     var body: some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            topRow
-            footerRow
-        }
-        .padding(normalize(14))
-        .holoFrame(accent: .orange, label: "DAILY OP")
-        .contentShape(Rectangle())
-        .onAppear {
-            vm.fetchToday()
+        // Authenticity D1 (yasa 1,5) — kardeş kartların (DailyReturn/Quest/
+        // Order/GameModules) self-gating deseni: vm.challenge nil iken
+        // (fetch yavaş/başarısız) kart render OLMAZ — 'Today's Mission' +
+        // jenerik açıklama + '—' countdown sahte görev gibi görünüyordu.
+        // Fetch tetikleyicisi sıfır-boyut görünmez leaf'te yaşar.
+        if vm.challenge != nil {
+            VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+                topRow
+                footerRow
+            }
+            .padding(normalize(14))
+            .holoFrame(accent: .orange, label: "DAILY OP")
+            .contentShape(Rectangle())
+            // Mevcut davranış korunur: her görünüşte tazele (gün dönümü).
+            .onAppear {
+                vm.fetchToday()
+            }
+        } else {
+            Color.clear
+                .frame(width: 0, height: 0)
+                .onAppear {
+                    vm.fetchToday()
+                }
         }
     }
 

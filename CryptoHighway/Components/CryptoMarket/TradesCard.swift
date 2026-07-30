@@ -16,7 +16,8 @@ struct TradesCard: View {
     var sizeUsd: String = "2381.52"
     var marginUsd: String = "2381.52"
     var pnlUsd: String = "999.16"
-    var liquidationPrice: String = "1234"
+    // Authenticity D1 (yasa 1) — sahte '1234' placeholder kaldırıldı; boş = satır gizli.
+    var liquidationPrice: String = ""
     var entryPrice: String = "114300.01"
     var closePrice: String = "118000"
     var closeReason: String = "MANUAL"
@@ -138,12 +139,19 @@ struct TradesCard: View {
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
 
-                    Text("Entry / Mark Price")
+                    // Authenticity D1 (yasa 1,4) — 'Entry / Mark' etiketi tek değer
+                    // basıyordu; kapanmış trade'de gerçek olan Entry / Close ikilisidir.
+                    // closePrice boşsa (legacy veri) yalnız 'Entry Price' + tek değer.
+                    Text(closePrice.isEmpty ? "Entry Price" : "Entry / Close")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(entryPrice))")
+                    Text(
+                        closePrice.isEmpty
+                            ? "$\(formattedPrice(entryPrice))"
+                            : "$\(formattedPrice(entryPrice)) / $\(formattedPrice(closePrice))"
+                    )
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
@@ -186,15 +194,19 @@ struct TradesCard: View {
                             )
                     }
                     
-                    Text("Liq. Price")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .padding(.top, normalizeHeight(12))
+                    // Authenticity D1 (yasa 1) — Liq. Price yalnız GERÇEK veri varsa
+                    // basılır; placeholder'lı sahte '$1,234' satırı tamamen gitti.
+                    if !liquidationPrice.isEmpty {
+                        Text("Liq. Price")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(liquidationPrice))")
-                        .font(.inter(normalize(11), weight: .medium))
-                        .foregroundStyle(Color(hex: "FF8900"))
-                        .contentTransition(.numericText())
+                        Text("$\(formattedPrice(liquidationPrice))")
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(Color(hex: "FF8900"))
+                            .contentTransition(.numericText())
+                    }
                     
                     Text("")
                         .font(.inter(normalize(10), weight: .regular))

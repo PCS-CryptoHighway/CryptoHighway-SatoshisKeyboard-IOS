@@ -58,12 +58,18 @@ struct LFAGame: View {
                             VStack(spacing: normalizeHeight(16)) {
                                 statsHeader
                                 HStack {
+                                    // Authenticity D1 (yasa 1,4) — etiketler gerçeğe
+                                    // hizalandı: kutularda CANLI displayScore/displayCombo
+                                    // akıyor; 'Best Score'/'Last Score' etiketi gösterilen
+                                    // veriyle uyuşmuyordu. Yalnız etiket metni değişti —
+                                    // LFA mekaniğine sıfır dokunuş.
                                     LFAScoreView(
+                                        title: "SCORE",
                                         rank: "-",
                                         score: lfaStore.displayScore
                                     )
                                     LFAScoreView(
-                                        title: "Last Score",
+                                        title: "COMBO",
                                         colors: [.lfaFirstPurple, .lfaSecondPurple, .lfaThirdPurple],
                                         showSun: false,
                                         rank: "-",
