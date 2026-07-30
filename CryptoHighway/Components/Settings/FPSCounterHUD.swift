@@ -86,6 +86,11 @@ private struct FPSCounterOverlayRoot: View {
 final class FPSMonitor: ObservableObject {
     @Published var fps: Double = 0
     @Published var frameMs: Double = 0
+    /// Denetim fix (MEDIUM) — anlık NOMİNAL kadans (sistemin o an verdiği tavan).
+    /// Low Power Mode / termal kısıtlamada panel 60Hz'e kilitlenir; sabit
+    /// UIScreen tavanına (120) karşı ölçmek kusursuz 60fps'i AMBER gösterirdi.
+    /// targetTimestamp-timestamp'ten türetilir, yalnız 0.5s flush'ında yayınlanır.
+    @Published var expectedFPS: Double = 0
 
     private var link: CADisplayLink?
     private var frames: Int = 0
@@ -117,6 +122,7 @@ final class FPSMonitor: ObservableObject {
         guard span >= 0.5 else { return }
         fps = Double(frames) / span
         frameMs = span * 1000.0 / Double(frames)
+        expectedFPS = 1.0 / max(l.targetTimestamp - l.timestamp, 1e-6)
         frames = 0
         windowStart = now
     }
@@ -130,9 +136,12 @@ private struct FPSCounterBody: View {
     private var maxHz: Double { Double(UIScreen.main.maximumFramesPerSecond) }
 
     private var statusColor: Color {
-        if monitor.fps >= maxHz * 0.92 { return Color(hex: "34D399") }   // tam akıcı
-        if monitor.fps >= 55 { return Color(hex: "FBBF24") }             // orta
-        return Color(hex: "F87171")                                      // bütçe aşımı
+        // Anlık nominal kadansa göre ölç (Low Power Mode 60Hz kilidi = 60'ta
+        // YEŞİL; sabit panel tavanına karşı değil). Fallback: UIScreen tavanı.
+        let nominal = monitor.expectedFPS > 0 ? monitor.expectedFPS : maxHz
+        if monitor.fps >= nominal * 0.92 { return Color(hex: "34D399") }  // tam akıcı
+        if monitor.fps >= nominal * 0.75 { return Color(hex: "FBBF24") }  // orta
+        return Color(hex: "F87171")                                       // bütçe aşımı
     }
 
     var body: some View {

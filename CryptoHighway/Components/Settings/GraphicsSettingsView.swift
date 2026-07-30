@@ -38,7 +38,13 @@ struct GraphicsSettingsView: View {
     /// Preset apply() toplu yazımı sırasında onChange'lerin "Custom" işaretlemesini
     /// önleyen zaman-damgalı koruma (async-sıralama varsayımı yok — sağlam).
     @State private var applyGuardUntil: Date = .distantPast
+    /// Denetim fix (MEDIUM) — LAYOUT SABİTLİĞİ: kalite "Custom"a düşünce seçili
+    /// kartın spec dökümü ÇÖKÜYORDU (~150pt, parmak altındaki toggle/slider
+    /// kayıyordu). Son seçili preset'in dökümü custom'da da AÇIK tutulur.
+    @State private var expandedPreset: String? = nil
 
+    // HeaderView avatarı (kardeş push ekranları deseni — NotificationsSettings).
+    @EnvironmentObject var authVM: AuthViewModel
     // Ryu Etkisi — kuşanılan doktrin accent'i başlık hairline'larında.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -49,6 +55,12 @@ struct GraphicsSettingsView: View {
     var body: some View {
         ZStack {
             DoctrineAtmosphere(worn: worn)
+
+            VStack(spacing: 0) {
+            // Denetim fix (MEDIUM) — kardeş push ekranları gibi HeaderView:
+            // .pageTitle("Graphics") artık görünür + geri affordance'ı var
+            // (önceden başlıksız/gerisiz ekranda kullanıcı sıkışabiliyordu).
+            HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
             ScrollView(showsIndicators: false) {
                 VStack(spacing: 0) {
@@ -61,10 +73,16 @@ struct GraphicsSettingsView: View {
                 .padding(.top, normalizeHeight(16))
                 .padding(.bottom, normalizeHeight(40))
             }
+            }
         }
         .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle("Graphics")
         .onAppear {
+            // Layout sabitliği — mevcut preset'in dökümü, custom'a geçişte de
+            // açık kalsın diye ANCHOR olarak kaydedilir (uzlaştırmadan ÖNCE).
+            if EffectQuality(rawValue: fxQuality) != nil {
+                expandedPreset = fxQuality
+            }
             // Denetim fix (HIGH, build 215) — pre-212 preset seçimi göçsüz kaldı:
             // kQuality "lowPower" derken yeni fps/scale anahtarları default'ta
             // (NATIVE/%100) → seçili kart çipleri enum'dan "30 FPS · 50%" diyor,
@@ -232,8 +250,12 @@ struct GraphicsSettingsView: View {
 
     private func presetCard(_ q: EffectQuality) -> some View {
         let selected = fxQuality == q.rawValue
+        // Döküm görünürlüğü: seçiliyken VEYA custom'a düşülmüşken son seçilen
+        // kartta — layout çökmesi yok (denetim fix, MEDIUM).
+        let showSpec = selected || (isCustom && expandedPreset == q.rawValue)
         return Button {
             applyGuardUntil = Date().addingTimeInterval(0.6)
+            expandedPreset = q.rawValue
             EffectsSettings.apply(q)
             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
         } label: {
@@ -254,7 +276,7 @@ struct GraphicsSettingsView: View {
                         .foregroundStyle(selected ? .brand : .colorTextDark.opacity(0.25))
                 }
 
-                if selected {
+                if showSpec {
                     // Spec çipleri — preset'in sayısal omurgası.
                     HStack(spacing: normalizeWidth(6)) {
                         specChip("INTENSITY", "\(Int((q.intensity * 100).rounded()))%")

@@ -105,6 +105,13 @@ struct FocusChamberEnvironment: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var activeWorn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
+    // Denetim fix (HIGH, build 216) — panel dürüstlüğü: "Ambient World" ayarı
+    // artık YAŞAYAN DÜNYAYI da kapsar (motif/parçacık/repeatForever sürücüleri).
+    // Önceden yalnız amblem kapanıyordu; Low Power "ambient disabled" derken
+    // doktrin dünyası native hızda animasyona devam ediyordu. Anahtar yokluğu
+    // default TRUE → dokunulmamış kullanıcıda sıfır davranış değişimi.
+    @AppStorage(EffectsSettings.kAmbient) private var fxAmbientOn: Bool = true
+
     @State private var breath: CGFloat = 0     // ambient nefes (repeatForever)
     @State private var drift: CGFloat = 0      // parçacık sürüklenmesi (repeatForever)
     @State private var flicker: CGFloat = 0    // TEMPEST şimşek (repeatForever)
@@ -133,6 +140,11 @@ struct FocusChamberEnvironment: View {
         .onAppear {
             intensity = phase.level
             startAmbient()
+        }
+        // Ayar canlı değişirse dünya anında uyar (aç → sürücüler başlar; kapa →
+        // stopAmbient snap'i temiz durdurur). COARSE, kullanıcı-eylemi frekansı.
+        .onChange(of: fxAmbientOn) { _, on in
+            if on { startAmbient() } else { stopAmbient() }
         }
         .onChange(of: phase) { old, new in
             // Faz geçişinde dünya coşar/durulur — COARSE, tap-frekansı değil.
@@ -230,11 +242,12 @@ struct FocusChamberEnvironment: View {
                 endRadius: max(w, h) * (0.5 + 0.14 * energy + 0.06 * breath)
             )
 
-            // 3) İmza motif — ensō / şimşek / örs ısısı (coşkuyla erupts).
-            motif(cfg, w: w, h: h, energy: energy)
-
-            // 4) Ambient parçacıklar — coşkuyla parlar/hızlanır.
-            particles(cfg, w: w, h: h, energy: energy)
+            // 3+4) İmza motif + ambient parçacıklar — "Ambient World" ayarına tabi
+            // (panel dürüstlüğü: kapalıyken yaşayan dünya katmanları çizilmez).
+            if fxAmbientOn {
+                motif(cfg, w: w, h: h, energy: energy)
+                particles(cfg, w: w, h: h, energy: energy)
+            }
 
             // 5) [KALDIRILDI] convergence (peak ikinci amblem) — kullanıcı isteği +
             //    perf: peak'te 6 dönen stroke + drawingGroup offscreen pass idi.
@@ -459,6 +472,8 @@ struct FocusChamberEnvironment: View {
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
 
     private func startAmbient() {
+        // "Ambient World" kapalı → repeatForever sürücüleri hiç başlamaz (şarj sözü).
+        guard EffectsSettings.ambientOn else { return }
         guard activeWorn != nil || neutralWorld else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
