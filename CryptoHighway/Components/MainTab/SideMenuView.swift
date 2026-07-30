@@ -16,6 +16,9 @@ struct SideMenuView: View {
     @ObservedObject private var eventsVM = LiveEventsViewModel.shared
     @ObservedObject private var vipVM = VIPViewModel.shared
     @ObservedObject private var ordersVM = OrdersViewModel.shared
+    // PULSE — satir isaretleri tek merkezden (dusuk frekans; kaynak VM'lerin
+    // fetch sonuclarindan turetilir, yeni istek uretmez).
+    @ObservedObject private var pulse = PulseLedger.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
     @State private var isDragging: Bool = false
@@ -100,7 +103,12 @@ struct SideMenuView: View {
                             // kategoriler görünür, kalabalık yok.
                             VStack(alignment: .leading, spacing: 0) {
                                 CollapsibleMenuSection(title: "Activity-Hub", accent: accent) {
-                                    MenuRowButton(icon: "bolt.horizontal.circle", title: "Activity") {
+                                    // PULSE — Activity'de yerinde toplanan claim'ler (DailyReturn
+                                    // + Quest) tek sayiya katlanir; rota = satirin kendisi.
+                                    MenuRowButton(
+                                        icon: "bolt.horizontal.circle", title: "Activity",
+                                        pulseCount: pulse.activityFoldCount, pulseKind: .claim
+                                    ) {
                                         handleAction { router.pushActivity() }
                                     }
                                 }
@@ -175,13 +183,21 @@ struct SideMenuView: View {
                                     // FAZ-3 — Highway Pass; yalnız aktif sezon varsa görünür
                                     // (server available:false → satır yok, çift karanlık).
                                     if seasonVM.available {
-                                        MenuRowButton(icon: "flag.checkered", title: "Highway-Pass") {
+                                        // PULSE — claim-hazir tier sayisi (server `claimable`).
+                                        MenuRowButton(
+                                            icon: "flag.checkered", title: "Highway-Pass",
+                                            pulseCount: pulse.count(.seasonTiers), pulseKind: .claim
+                                        ) {
                                             handleAction { router.pushHighwayPass() }
                                         }
                                     }
                                     // FAZ-4 — Live Events; yalnız aktif etkinlik varsa görünür.
                                     if eventsVM.available {
-                                        MenuRowButton(icon: "calendar.badge.clock", title: "Live-Events") {
+                                        // PULSE — katilabilir etkinlik (kazanilmamis → notice).
+                                        MenuRowButton(
+                                            icon: "calendar.badge.clock", title: "Live-Events",
+                                            pulseCount: pulse.count(.liveEventJoin), pulseKind: .notice
+                                        ) {
                                             handleAction { router.pushLiveEvents() }
                                         }
                                     }
@@ -300,6 +316,9 @@ struct SideMenuView: View {
                 eventsVM.fetchIfStale()
                 vipVM.fetchIfStale()
                 ordersVM.fetchIfStale()
+                // PULSE — satir isaretleri icin kalan kaynaklari da tazele
+                // (DailyReturn + Quest; her biri kendi 60s throttle'inda).
+                PulseLedger.shared.refresh()
                 openReveal()
             } else {
                 // Kapanışta sıfırla → sonraki açılışta tekrar oynar.
@@ -544,6 +563,11 @@ struct MenuRowButton: View {
     /// Kuşanılan doktrin aksanı — kilitli satır "ölü gri" değil, bu renkte
     /// ayrılmış-koltuk gibi durur (Ryu etkisi; CR locked-card kimliği).
     var accent: Color = .brandCyan
+    /// PULSE — satir sonunda "toplanacak sey" isareti; 0 = isaret yok.
+    /// Statik (ekonomi-guard: hareketli pulse yasak); rota = satirin kendisi
+    /// (yeni gesture EKLENMEZ, mevcut Button action'i varistir).
+    var pulseCount: Int = 0
+    var pulseKind: PulseMark.Kind = .claim
     let action: () -> Void
 
     // CR "kilitli-kart ışıldaması" — satır göründüğünde (kategori açılınca)
@@ -576,6 +600,11 @@ struct MenuRowButton: View {
                 }
 
                 Spacer()
+
+                // PULSE — trailing isaret; kilitli satirda gosterilmez.
+                if pulseCount > 0, !isLocked {
+                    PulseMark(count: pulseCount, kind: pulseKind)
+                }
             }
             .padding(.vertical, normalizeHeight(7))
             .padding(.horizontal, normalizeWidth(20))

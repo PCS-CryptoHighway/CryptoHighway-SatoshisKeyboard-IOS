@@ -66,6 +66,11 @@ struct MainTabView: View {
     // No signalVM observer needed (perf-safe: @AppStorage updates are rare).
     @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
     @AppStorage("lfaLastChainStreak") private var lastChainStreak: Int = 0
+    // PULSE — Activity tab'ina katlanan claim sayisi. Yazici: PulseLedger
+    // (yalniz deger DEGISINCE yazar → dusuk frekans; lfaLastChainTs emsali).
+    // MainTabView hicbir VM observe etmez (build 214 kurali korunur).
+    // Anahtar literal'i PulseLedger.activityBadgeKey ile birebir aynidir.
+    @AppStorage("pulseActivityClaims") private var activityPulseCount: Int = 0
     // İlk-oturum hook — brand-new kullanıcı sinyali (RootView onboarding
     // bitişinde `welcomeCarouselPending=true` yazar; carousel finish'te false)
     // + landing'in exactly-once bayrağı. İkisi birlikte: YALNIZ yeni oyuncu,
@@ -80,6 +85,15 @@ struct MainTabView: View {
         guard lastChainStreak > 0, lastChainTs > 0 else { return false }
         let last = Date(timeIntervalSince1970: lastChainTs)
         return !Calendar.current.isDateInToday(last)
+    }
+
+    /// PULSE — tab bar'da her an TEK yeni rozet (ekonomi-guard #1):
+    /// bugunun zinciri bekliyorsa "!" onceliklidir ve Activity sayisi
+    /// BASTIRILIR; zincir bitince "!" soner, claim sayisi belirir →
+    /// "oyunu bitir → topla" turu (MLBB cikis-dongusunun RDL karsiligi).
+    private var activityPulseText: String? {
+        guard !streakAtRisk, activityPulseCount > 0 else { return nil }
+        return "\(min(activityPulseCount, 9))"
     }
     var selectedColorScheme: ColorScheme? {
         switch themePreference {
@@ -257,6 +271,7 @@ struct MainTabView: View {
                         Image(uiImage: Self.tabAssetImage("Logo"))
                         Text("Activity")
                     }
+                    .badge(activityPulseText)
                     .tag(BottomTab.activity)
                 }
 
@@ -672,6 +687,9 @@ struct MainTabView: View {
             AmbienceManager.shared.transition(to: Self.ambience(for: selectedTab))
             notificationsVM.requestPermissionAndRegister()
             checkEarlySupporterWelcome()
+            // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
+            // degil; tum watcher'lar PulseLedger sinifinin icinde yasar).
+            PulseLedger.shared.activate()
             // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
             // hemen bildir; sonraki tab değişimleri .onChange handler'da.
             PriceTickService.shared.setProTabVisible(router.activeTab == .pro)
