@@ -430,6 +430,10 @@ struct RealizePopView: View {
     // Doctrine Signature Strike — .massive kâr FİNISHER'ı: doktrin renginde
     // çapraz süpürme (zafer darbesi), tek atış. -1→1 süpürür, sonra kapalı.
     @State private var finisherSweep: CGFloat = -1.0
+    // HEAT BREATH — heat bandı kapsülünün tek-atış nabzı (MLBB kill-streak
+    // sıcaklık merdiveni). repeatForever YOK; view spec.id ile yeniden
+    // yaratıldığından state pop başına sıfırlanır → cleanup gerekmez.
+    @State private var bandPulse: CGFloat = 1.0
 
     // Ayar-duyarlı efekt değerleri (EffectsSettings): glow/flash kapatılabilir +
     // kalite intensity çarpanı.
@@ -443,6 +447,39 @@ struct RealizePopView: View {
     /// yatay slam (örs). nil → çapraz (marka).
     private var wornGesture: IdentitySet? {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
+    }
+
+    // MARK: Heat Breath (SessionHeatTracker bandı — MLBB multi-kill sıcaklık merdiveni)
+
+    /// Band tier'ı METİNDEN türetilir (×3 ASCENDING=1, ×5 UNCHAINED=2, ×8 UNSTOPPABLE=3).
+    /// Tracker body'de OKUNMAZ: registerWin startAnimation'da (ilk render'dan SONRA)
+    /// çalışır → render-zamanı level okuması bir-eksik olurdu. Band metni fabrikada
+    /// projectedBandLabel'dan geldi; tek gerçek kaynak spec'in kendisi. Etiketler
+    /// değişirse tier 0'a düşer → kapsül bugünkü statik haliyle render olur (güvenli).
+    private var heatTier: Int {
+        guard let band = spec.heatBand else { return 0 }
+        if band.hasSuffix("UNSTOPPABLE") { return 3 }
+        if band.hasSuffix("UNCHAINED")   { return 2 }
+        if band.hasSuffix("ASCENDING")   { return 1 }
+        return 0
+    }
+
+    /// Renk sıcaklığı — ×3-4 kuşanılan doktrin aksanında kalır (kimlik çekirdeği),
+    /// ×5+ ambere ISINIR, ×8+ köz turuncusuna TUTUŞUR. brandRed ASLA (kayıp dili —
+    /// THE HURT sözlüğü kazanç tarafına sızmaz).
+    private var heatBandColor: Color {
+        switch heatTier {
+        case 3:  return Color(hex: "FF6B2C")   // köz — UNSTOPPABLE
+        case 2:  return .brandAmber            // ısınıyor — UNCHAINED
+        default: return spec.accent            // doktrin aksanı — değişmez
+        }
+    }
+
+    /// Kapsül glow'u — yalnız ×5+ ve glowOn açıkken. Yeni efekt: $+5 referansının
+    /// bypassGates muafiyetine DAHİL DEĞİL (kapalıysa bugünkü statik kapsül birebir).
+    private var heatGlowRadius: CGFloat {
+        guard heatTier >= 2, EffectsSettings.glowOn else { return 0 }
+        return normalize(CGFloat(heatTier) * 3) * CGFloat(EffectsSettings.intensity)
     }
 
     var body: some View {
@@ -532,11 +569,22 @@ struct RealizePopView: View {
             if let band = spec.heatBand {
                 Text(band)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                    .foregroundStyle(spec.accent)
-                    .tracking(2)
+                    .foregroundStyle(heatBandColor)
+                    .tracking(2 + CGFloat(heatTier) * 0.6)   // nefes: harf aralığı sıcaklıkla açılır
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.vertical, normalizeHeight(3))
-                    .background(Capsule().fill(spec.accent.opacity(0.14)))
+                    .background(
+                        Capsule().fill(heatBandColor.opacity(heatTier >= 2 ? 0.18 : 0.14))
+                            // ×8+ — LFAOmegatsuResultHost kapsülünün hairline lehçesi
+                            // (iki host en üst basamakta aynı dili konuşur).
+                            .overlay(
+                                Capsule().strokeBorder(
+                                    heatBandColor.opacity(heatTier >= 3 ? 0.5 : 0),
+                                    lineWidth: 0.8)
+                            )
+                    )
+                    .shadow(color: heatBandColor.opacity(0.55), radius: heatGlowRadius)
+                    .scaleEffect(bandPulse)
                     .padding(.top, normalizeHeight(4))
             }
 
@@ -653,6 +701,19 @@ struct RealizePopView: View {
         }
         withAnimation(.spring(response: 0.25, dampingFraction: 0.7).delay(0.15)) {
             textScale = 1.0
+        }
+        // HEAT BREATH — kapsülün tek-atış nabzı: hero yerine oturduktan hemen sonra
+        // (0.22) sıcaklıkla ölçekli tek vuruş, 0.58'de sükûnete döner. flashesOn
+        // gate'li (yeni efekt — $+5 bypassGates muafiyetine dahil değil); kapalıysa
+        // kapsül bugünkü gibi tamamen statik. repeatForever YOK — iki tek-atış.
+        if heatTier >= 1 && EffectsSettings.flashesOn {
+            let peak = 1.0 + 0.04 * CGFloat(heatTier)   // ×3:1.04  ×5:1.08  ×8:1.12
+            withAnimation(.spring(response: 0.28, dampingFraction: 0.55).delay(0.22)) {
+                bandPulse = peak
+            }
+            withAnimation(.easeOut(duration: 0.35).delay(0.58)) {
+                bandPulse = 1.0
+            }
         }
         // Denetim fix (HIGH, build 206) — fade delay'i spec.duration'a bağlı:
         // THE FIRST EDGE'in 2.6s dwell'i hardcoded 0.8 yüzünden ölüydü (metin
