@@ -376,18 +376,11 @@ struct LiveEventDetailView: View {
     }
 
     private func headerTiming(_ detail: EventDetailData) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
         let target = detail.status == "SCHEDULED" ? detail.startsAt : detail.endsAt
-        guard let date = f.date(from: target) ?? plain.date(from: target) else { return "" }
-        let secs = Int(date.timeIntervalSinceNow)
-        let prefix = detail.status == "SCHEDULED" ? "Starts in " : (secs <= 0 ? "" : "Ends in ")
+        guard let secs = TimeWindow.secondsRemaining(iso: target) else { return "" }
+        // SETTLING dürüstlüğü: süre bitti + hâlâ ACTIVE → skorlar mühürleniyor.
         if secs <= 0 { return detail.status == "ACTIVE" ? "Settling…" : "Ended" }
-        let days = secs / 86400
-        let hours = (secs % 86400) / 3600
-        if days > 0 { return "\(prefix)\(days)d \(hours)h" }
-        let mins = (secs % 3600) / 60
-        return "\(prefix)\(hours)h \(mins)m"
+        let prefix = detail.status == "SCHEDULED" ? "Starts in " : "Ends in "
+        return prefix + TimeWindow.ledger(secs)
     }
 }

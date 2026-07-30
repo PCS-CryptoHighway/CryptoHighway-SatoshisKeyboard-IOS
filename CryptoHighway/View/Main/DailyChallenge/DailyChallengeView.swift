@@ -24,8 +24,8 @@ struct DailyChallengeView: View {
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
     private var identityAccent: Color { Color.brandCyan }
 
-    @State private var countdownTick: String = ""
-    private let countdownTimer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    // Sayaç tik'i countdownCard içindeki 1Hz TimelineView LEAF'inde (P7 dersi:
+    // yalnız Text tiklar, ekran gövdesi statik). Timer.publish + @State kaldırıldı.
 
     var body: some View {
         ZStack {
@@ -77,12 +77,8 @@ struct DailyChallengeView: View {
         .onAppear {
             vm.fetchToday()
             vm.fetchStatus()
-            countdownTick = vm.resetCountdown ?? "—"
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
             router.pageTitle = "Daily Challenge"
-        }
-        .onReceive(countdownTimer) { _ in
-            countdownTick = vm.resetCountdown ?? "—"
         }
         .onReceive(NotificationCenter.default.publisher(for: .gameActionPerformed)) { _ in
             vm.fetchStatus()
@@ -349,10 +345,13 @@ struct DailyChallengeView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue.opacity(0.8))
                     .tracking(2)
-                Text(countdownTick)
-                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+                // 1Hz leaf — yalnız bu Text tiklar (kanonik TimeWindow deseni).
+                TimelineView(.periodic(from: .now, by: 1)) { _ in
+                    Text(vm.resetCountdown ?? "—")
+                        .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
+                }
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {

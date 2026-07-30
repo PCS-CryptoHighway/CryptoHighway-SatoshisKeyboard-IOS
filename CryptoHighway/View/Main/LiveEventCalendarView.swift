@@ -218,16 +218,8 @@ struct LiveEventCalendarView: View {
     }
 
     private func relative(_ iso: String) -> String {
-        let f = ISO8601DateFormatter()
-        f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        guard let date = f.date(from: iso) ?? plain.date(from: iso) else { return "" }
-        let secs = Int(date.timeIntervalSinceNow)
+        guard let secs = TimeWindow.secondsRemaining(iso: iso) else { return "" }
         if secs <= 0 { return "now" }
-        let days = secs / 86400
-        let hours = (secs % 86400) / 3600
-        if days > 0 { return "in \(days)d \(hours)h" }
-        let mins = (secs % 3600) / 60
-        return "in \(hours)h \(mins)m"
+        return "in \(TimeWindow.ledger(secs))"
     }
 }

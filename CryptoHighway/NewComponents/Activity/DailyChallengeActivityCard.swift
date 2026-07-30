@@ -25,8 +25,8 @@ import SwiftUI
 
 struct DailyChallengeActivityCard: View {
     @StateObject private var vm = DailyChallengeViewModel()
-    @State private var countdown: String = "—"
-    private let timer = Timer.publish(every: 1, on: .main, in: .common).autoconnect()
+    // Sayaç tik'i countdownPill içindeki 1Hz TimelineView LEAF'inde — kart
+    // gövdesi artık saniyede bir yeniden kurulmaz (Activity scroll bütçesi).
 
     private let amber = Color.brandAmber
     private let gold  = Color.brandGold
@@ -42,10 +42,6 @@ struct DailyChallengeActivityCard: View {
         .contentShape(Rectangle())
         .onAppear {
             vm.fetchToday()
-            countdown = vm.resetCountdown ?? "—"
-        }
-        .onReceive(timer) { _ in
-            countdown = vm.resetCountdown ?? "—"
         }
     }
 
@@ -145,10 +141,12 @@ struct DailyChallengeActivityCard: View {
             Image(systemName: "timer")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(amber)
-            Text(countdown)
-                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
-                .contentTransition(.numericText())
+            TimelineView(.periodic(from: .now, by: 1)) { _ in
+                Text(vm.resetCountdown ?? "—")
+                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark)
+                    .contentTransition(.numericText())
+            }
             Text("UTC")
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))

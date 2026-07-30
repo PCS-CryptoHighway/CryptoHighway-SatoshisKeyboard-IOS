@@ -130,15 +130,7 @@ final class DailyChallengeViewModel: ObservableObject {
     /// label in DailyChallengeView. Returns nil if no challenge fetched.
     var resetCountdown: String? {
         guard let challenge = challenge else { return nil }
-        let formatter = ISO8601DateFormatter()
-        formatter.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        guard let resetDate = formatter.date(from: challenge.resetsAt)
-            ?? ISO8601DateFormatter().date(from: challenge.resetsAt)
-        else { return nil }
-        let interval = max(0, resetDate.timeIntervalSince(Date()))
-        let h = Int(interval) / 3600
-        let m = (Int(interval) % 3600) / 60
-        let s = Int(interval) % 60
-        return String(format: "%02d:%02d:%02d", h, m, s)
+        guard let secs = TimeWindow.secondsRemaining(iso: challenge.resetsAt) else { return nil }
+        return TimeWindow.clock(secs)
     }
 }

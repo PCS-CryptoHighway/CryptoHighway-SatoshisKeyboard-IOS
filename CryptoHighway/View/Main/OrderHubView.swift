@@ -275,11 +275,7 @@ struct OrderHubView: View {
         guard let weekKey, let close = convergenceCloseDate(weekKey: weekKey) else { return nil }
         let secs = Int(close.timeIntervalSinceNow)
         guard secs > 0 else { return nil }
-        let days = secs / 86400
-        let hours = (secs % 86400) / 3600
-        if days > 0 { return "CLOSES IN \(days)d \(hours)h" }
-        let mins = (secs % 3600) / 60
-        return "CLOSES IN \(hours)h \(mins)m"
+        return "CLOSES IN \(TimeWindow.ledger(secs))"
     }
 
     /// "YYYY-MM-DD" (Pazartesi-UTC) → bir sonraki Pazartesi 00:00 UTC (kapanış anı).
@@ -303,13 +299,9 @@ struct OrderHubView: View {
     /// only within the closing window (future, <=48h). Nil otherwise, so the
     /// forward-urgency card never shows a fabricated or stale countdown.
     private func convergenceClosingWindow(_ settlementAt: String) -> String? {
-        let iso = ISO8601DateFormatter()
-        iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        guard let deadline = iso.date(from: settlementAt) ?? plain.date(from: settlementAt) else { return nil }
-        let secs = deadline.timeIntervalSinceNow
-        guard secs > 0, secs <= 48 * 60 * 60 else { return nil }
-        let hours = secs / 3600
+        guard let secs = TimeWindow.secondsRemaining(iso: settlementAt),
+              secs > 0, secs <= TimeWindow.liveThreshold else { return nil }
+        let hours = Double(secs) / 3600
         return hours < 1 ? "UNDER 1H" : "\(Int(hours.rounded()))H"
     }
 

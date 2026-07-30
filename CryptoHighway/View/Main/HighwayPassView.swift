@@ -349,11 +349,8 @@ struct HighwayPassView: View {
     /// Server endsAt'ten kalan saniye (nil = parse edilemedi). Tek kaynak —
     /// remainingText + isFinalWindow buradan türer (çıktı davranışı birebir aynı).
     private func remainingSeconds(_ iso: String) -> Int? {
-        let withFractional = ISO8601DateFormatter()
-        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return nil }
-        return Int(end.timeIntervalSinceNow)
+        // Kanonik kaynak — TimeWindow (parse + kalan-saniye tek yerde).
+        TimeWindow.secondsRemaining(iso: iso)
     }
 
     /// Sezon GERÇEKTEN kapanış penceresinde mi: server endsAt'e ≤48h VE >0.
@@ -366,11 +363,7 @@ struct HighwayPassView: View {
     private func remainingText(_ iso: String) -> String {
         guard let secs = remainingSeconds(iso) else { return "" }
         if secs <= 0 { return "Season ended" }
-        let days = secs / 86400
-        let hours = (secs % 86400) / 3600
-        if days > 0 { return "Ends in \(days)d \(hours)h" }
-        let mins = (secs % 3600) / 60
-        return "Ends in \(hours)h \(mins)m"
+        return "Ends in \(TimeWindow.ledger(secs))"
     }
 }
 
@@ -480,17 +473,14 @@ private struct SeasonClosingLabel: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(3)) {
-            TimelineView(.periodic(from: .now, by: 1)) { ctx in
-                let secs = Self.secondsRemaining(endsAt, now: ctx.date)
-                HStack(spacing: normalizeWidth(4)) {
-                    Image(systemName: "hourglass")
-                        .font(.system(size: normalize(9), weight: .bold))
-                    Text(secs > 0 ? "SEASON CLOSING · \(Self.hms(secs))" : "SEASON ENDED")
-                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
-                        .tracking(1)
-                }
-                .foregroundStyle(accent)
-            }
+            TimeWindowLabel(
+                remaining: { now in TimeWindow.secondsRemaining(iso: endsAt, now: now) },
+                format: .hms,
+                prefix: "SEASON CLOSING ·",
+                expiredText: "SEASON ENDED",
+                accent: accent,
+                fontSize: 10
+            )
             Text("Unclaimed tiers lock at reset · premium lane closes")
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(Color.colorTextMutedDark2)
@@ -500,20 +490,7 @@ private struct SeasonClosingLabel: View {
         }
     }
 
-    private static func secondsRemaining(_ iso: String, now: Date) -> Int {
-        let withFractional = ISO8601DateFormatter()
-        withFractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        let plain = ISO8601DateFormatter()
-        guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return 0 }
-        return Int(end.timeIntervalSince(now))
-    }
-
-    private static func hms(_ secs: Int) -> String {
-        let h = secs / 3600
-        let m = (secs % 3600) / 60
-        let s = secs % 60
-        return String(format: "%dh %02dm %02ds", h, m, s)
-    }
+    // secondsRemaining/hms → TimeWindow.secondsRemaining / TimeWindow.hms (kanonik kaynak).
 }
 
 // MARK: - Hero XP bar (animasyonlu dolum + tek-atış shimmer sweep)

@@ -134,11 +134,7 @@ final class FounderOfferViewModel: ObservableObject {
 
     /// Kalan pencere: 71:59:59 formatı (saat toplam — aciliyet okunur).
     static func countdownText(_ remaining: TimeInterval) -> String {
-        let total = max(0, Int(remaining))
-        let hours = total / 3600
-        let minutes = (total % 3600) / 60
-        let seconds = total % 60
-        return String(format: "%02d:%02d:%02d", hours, minutes, seconds)
+        TimeWindow.clock(Int(remaining))
     }
 
     /// Apple purchase → backend PACK doğrulaması → finish → cüzdan tazele.
