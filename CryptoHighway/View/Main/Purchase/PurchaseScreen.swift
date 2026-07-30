@@ -1359,6 +1359,32 @@ private struct GoldContent: View {
                 }
             }
 
+            // Denetim fix (MEDIUM) — Gold tab'ın hata yüzeyi YOKTU: StoreKit ürün
+            // bulunamadı / backend verify düştü → kullanıcı sessizlikte kalıyordu
+            // (Apple ücreti çekilmişken bile). VM errorMessage'ı zaten üretiyor;
+            // burada gösterilir. Integrity: net, suçlamasız, yeniden-dene dili.
+            if let goldErr = caravanTopupsVM.errorMessage {
+                HStack(spacing: normalizeWidth(8)) {
+                    Image(systemName: "exclamationmark.triangle.fill")
+                        .font(.system(size: normalize(12), weight: .bold))
+                        .foregroundStyle(Color(hex: "F87171"))
+                    Text(goldErr)
+                        .font(.inter(normalize(11), weight: .semibold))
+                        .foregroundStyle(.colorTextDark.opacity(0.85))
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 0)
+                }
+                .padding(normalize(10))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .fill(Color(hex: "F87171").opacity(0.08))
+                        .overlay(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .stroke(Color(hex: "F87171").opacity(0.3), lineWidth: 1)
+                        )
+                )
+            }
+
             ForEach(Array(goldPacks.enumerated()), id: \.element.id) { index, pack in
                 GoldTierRow(
                     name: packName(index),

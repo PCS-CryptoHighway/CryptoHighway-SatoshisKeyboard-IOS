@@ -88,5 +88,9 @@ enum CelebrationExclusion {
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
             && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
             && !dojoHandoffActive && !sideMenuActive && !achievementActive
+            // Denetim fix (MEDIUM) — TAÇ TÖRENİ de sessizlik gerektirir: coronation
+            // sırasında FounderPeak/Daily/DojoReturn gibi auto-present kartlar
+            // açılamaz (her host'un tek tek hatırlaması yerine tek merkez kural).
+            && !purchaseAscensionActive
     }
 }
