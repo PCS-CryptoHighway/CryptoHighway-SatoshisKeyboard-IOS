@@ -680,6 +680,25 @@ struct MainTabView: View {
             // hiyerarşisine reaktif HUD monte edilemez; push render'ını kırar).
             // Statik senkronizasyon çağrısı — reaktif bağ değil.
             FPSCounterWindow.sync()
+            #if DEBUG
+            // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
+            // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
+            // simctl launch <sim> com.pcs.cryptohighway -uiProbe inventory
+            // Reaktif kaynak DEĞİL (tek imperatif, build 214 kuralı korunur).
+            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+               ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+                let probe = ProcessInfo.processInfo.arguments[ix + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    switch probe {
+                    case "inventory": router.pushInventory()
+                    case "settings":  router.pushSettings()
+                    case "graphics":  router.pushGraphicsSettings()
+                    case "highwaypass": router.pushHighwayPass()
+                    default: break
+                    }
+                }
+            }
+            #endif
             // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
             RemoteConfigManager.shared.refresh()
             ExperimentManager.shared.refresh()

@@ -135,6 +135,13 @@ struct ShowcaseManagement: View {
         .pageTitle("Showcase")
     }
 
+    /// Vitrin-1 — sergi item'ını envanterdeki gerçek kayda bağlar: ShowcaseItem
+    /// DTO'sunda itemCode yok; pixel-art/tier/yaldız UserItem'dan çözülür.
+    /// Eşleşme yoksa nil → çağıran eski görünüme düşer (kırılmaz).
+    private func ownedUserItem(for showcaseItem: ShowcaseItem) -> UserItem? {
+        userVM.userItems.first { $0.id == showcaseItem.id || $0.itemId == showcaseItem.itemId }
+    }
+
     // MARK: - Current Showcase Preview
 
     private var currentShowcasePreview: some View {
@@ -143,8 +150,26 @@ struct ShowcaseManagement: View {
                 if index < showcaseVM.showcaseItems.count {
                     let item = showcaseVM.showcaseItems[index]
                     VStack(spacing: normalizeHeight(4)) {
-                        ItemIcon(itemCode: nil, imageUrl: item.imageUrl, size: normalizeWidth(48))
-                        .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
+                        // Vitrin-1 — sergi önizlemesi artık pixel-art + tier
+                        // çerçevesiyle (itemCode geçilmiyordu → sanat bypass
+                        // oluyordu). Envanter kaydı yoksa eski görünüm birebir.
+                        if let owned = ownedUserItem(for: item) {
+                            TierFrameView(
+                                tier: owned.tierInfo.tier,
+                                size: .small,
+                                motif: TierFrameMotif.forItemCode(owned.itemCode)
+                            ) {
+                                ItemIcon(
+                                    itemCode: owned.itemCode,
+                                    imageUrl: item.imageUrl.isEmpty ? nil : item.imageUrl,
+                                    tier: owned.tierInfo.tier,
+                                    gilded: owned.isGilded
+                                )
+                            }
+                        } else {
+                            ItemIcon(itemCode: nil, imageUrl: item.imageUrl, size: normalizeWidth(48))
+                                .clipShape(RoundedRectangle(cornerRadius: normalize(8)))
+                        }
 
                         Text(item.name)
                             .font(.inter(normalize(10), weight: .medium))

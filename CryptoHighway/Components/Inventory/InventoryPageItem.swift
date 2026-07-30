@@ -4,6 +4,13 @@
 //
 //  Created by Mahmut Özkan on 2.10.2025.
 //
+//  Vitrin-1 — mini-sahne satırı: relic kendi tier ışığının zemin havuzunda
+//  durur (statik RadialGradient, blur YOK), sol kenarda rarity fitili yanar,
+//  üstte RDL monospaced künye (stageTag), isim yanında mono ×adet + taze-dövme
+//  ▲ izi (createdAt gerçeği) + kazanılmış mastery mührü (brandGold kanon).
+//  Hairline tier ile kalınlaşır (Diablo ağırlığı). Standard sessizdir —
+//  ağırlık kazanılır, hediye edilmez.
+//
 
 import Kingfisher
 import SwiftUI
@@ -17,18 +24,72 @@ struct InventoryPageItem: View {
     var itemCode: String? = nil
     /// Veteran yaldızı (kullanımla kazanılır — brandGold yıldız).
     var gilded: Bool = false
+    /// Takılıyken biten Omegatsu chain sayısı (mastery mührü); nil/0 → gizli.
+    var masteryCount: Int? = nil
+    /// FIRST MARKS izi (▲) — createdAt'ten türetilen DÜRÜST tazelik.
+    var isNew: Bool = false
+
     var body: some View {
         HStack {
-            TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small, motif: TierFrameMotif.forItemCode(itemCode)) {
-                // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
-                // yoksa imageName (imageUrl) fallback; boşsa cube.
-                ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName, tier: tierInfo?.tier, gilded: gilded)
+            // Mini-sahne: relic kendi zemin ışığında durur (statik radyal,
+            // blur YOK — 120Hz scroll bütçesi; Standard'da sessiz).
+            ZStack {
+                if let tier = tierInfo?.tier, tier != .standard {
+                    Ellipse()
+                        .fill(
+                            RadialGradient(
+                                colors: [tier.frameBorderColor.opacity(0.28), .clear],
+                                center: .center,
+                                startRadius: 0,
+                                endRadius: normalize(24)
+                            )
+                        )
+                        .frame(width: normalize(48), height: normalize(12))
+                        .offset(y: normalize(19))
+                        .allowsHitTesting(false)
+                }
+                TierFrameView(tier: tierInfo?.tier ?? .standard, size: .small, motif: TierFrameMotif.forItemCode(itemCode)) {
+                    // ItemIcon: bilinen itemCode (GOLD dahil) → yerel pixel-art SVG;
+                    // yoksa imageName (imageUrl) fallback; boşsa cube.
+                    ItemIcon(itemCode: itemCode, imageUrl: imageName.isEmpty ? nil : imageName, tier: tierInfo?.tier, gilded: gilded)
+                }
             }
 
-            VStack(alignment: .leading) {
-                Text("\(title) x\(quantity)")
-                    .font(.dmSans(normalize(14), weight: .medium))
-                    .foregroundStyle(tierInfo?.tier.nameColor ?? .colorTextDark)
+            VStack(alignment: .leading, spacing: normalizeHeight(2)) {
+                // RDL monospaced mikro-künye — tier'ı satırda karakter yapar
+                // (Standard sessiz; tek kaynak: TierDisplayInfo.stageTag).
+                if let info = tierInfo, !info.stageTag.isEmpty {
+                    Text(info.stageTag)
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .foregroundStyle(info.tier.nameColor.opacity(0.85))
+                        .tracking(1.5)
+                }
+
+                HStack(spacing: normalizeWidth(6)) {
+                    Text(title)
+                        .font(.dmSans(normalize(14), weight: .medium))
+                        .foregroundStyle(tierInfo?.tier.nameColor ?? .colorTextDark)
+                        .lineLimit(1)
+                    Text("×\(quantity)")
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                    if isNew {
+                        // FIRST MARKS — taze dövülmüş relic (createdAt gerçeği).
+                        Text("▲")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandCyan)
+                    }
+                    if let m = masteryCount, m > 0 {
+                        // Mastery mührü — kullanımla KAZANILIR (brandGold kanon).
+                        HStack(spacing: 2) {
+                            Image(systemName: "seal.fill")
+                                .font(.system(size: normalize(7), weight: .black))
+                            Text("\(m)")
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        }
+                        .foregroundStyle(Color.brandGold.opacity(0.85))
+                    }
+                }
 
                 Text(description)
                     .font(.dmSans(normalize(12), weight: .regular))
@@ -40,16 +101,59 @@ struct InventoryPageItem: View {
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(14))
         .padding(.vertical, normalizeHeight(10))
-        // RDL kart reçetesi — radius 4→12 + tier-aksanlı hairline (envanterin
-        // ana tekrarlanan satırı; her scroll'da köşeli-düz görünüyordu).
+        // Mini-sahne zemini: RDL kart reçetesi (radius 12 + tier hairline —
+        // kalınlık tier ile artar) + soldan süzülen tier ışığı + rarity kenar
+        // fitili (hepsi statik; Standard'da nötr — eski görünüm birebir).
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
                 .foregroundStyle(.colorSurfaceDark2)
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .stroke(tierInfo?.tier.frameBorderColor ?? Color.white.opacity(0.08), lineWidth: 0.5)
+                        .fill(
+                            LinearGradient(
+                                colors: [stageTint.opacity(0.12), .clear],
+                                startPoint: .leading,
+                                endPoint: .center
+                            )
+                        )
                 )
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(tierInfo?.tier.frameBorderColor ?? Color.white.opacity(0.08), lineWidth: hairlineWidth)
+                )
+                .overlay(alignment: .leading) {
+                    if let tier = tierInfo?.tier, tier != .standard {
+                        Capsule()
+                            .fill(
+                                LinearGradient(
+                                    colors: [tier.frameBorderColor.opacity(0.9), tier.frameBorderColor.opacity(0.1)],
+                                    startPoint: .top,
+                                    endPoint: .bottom
+                                )
+                            )
+                            .frame(width: normalize(3))
+                            .padding(.vertical, normalizeHeight(9))
+                            .offset(x: normalize(1.5))
+                    }
+                }
         )
         .padding(.horizontal, normalizeWidth(16))
+    }
+
+    /// Kart zemin ışığının rengi — Standard'da .clear (görünmez), diğer
+    /// tier'larda çerçeve imza rengi. Tek kaynak: ItemTier.frameBorderColor.
+    private var stageTint: Color {
+        guard let tier = tierInfo?.tier, tier != .standard else { return .clear }
+        return tier.frameBorderColor
+    }
+
+    /// Diablo ağırlığı — hairline tier ile kalınlaşır (ucuz fiziksel hiyerarşi;
+    /// layout kaymaz, satır boyu sabit kalır).
+    private var hairlineWidth: CGFloat {
+        switch tierInfo?.tier {
+        case .ancient:       return 1
+        case .primalAncient: return 1.5
+        default:             return 0.5
+        }
     }
 }

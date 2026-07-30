@@ -10,6 +10,14 @@ import SwiftUI
 
 // MARK: - TierFrameView
 
+/// Vitrin-1 — sahneleme dili. `.inline` (default) mevcut davranışın birebir
+/// aynısı (tüm eski call-site'lar değişmeden derlenir); `.display` = Diablo
+/// DURUŞU: dövülmüş-metal bevel + oturma gölgesi. Statik — animasyon yok.
+enum TierFrameStaging {
+    case inline
+    case display
+}
+
 /// B5 — kimlik hattı çerçeve motifi (Ryu Etkisi). Statik, one-shot; 120Hz
 /// bütçesine sıfır etki. Bushidō = ensō fırça halkası + kırmızı mühür.
 enum TierFrameMotif {
@@ -43,22 +51,37 @@ struct TierFrameView<Content: View>: View {
     let tier: ItemTier
     let size: TierFrameSize
     let motif: TierFrameMotif?
+    let staging: TierFrameStaging
     let content: () -> Content
 
     init(
         tier: ItemTier,
         size: TierFrameSize = .medium,
         motif: TierFrameMotif? = nil,
+        staging: TierFrameStaging = .inline,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.tier = tier
         self.size = size
         self.motif = motif
+        self.staging = staging
         self.content = content
     }
 
     var body: some View {
         ZStack {
+            // Vitrin-1 .display — oturma gölgesi (DURUŞ): relic zeminde
+            // durur, havada asılı değil. Statik, animasyonsuz; yalnız
+            // sahne yüzeyinde render edilir (scroll satırlarında asla).
+            if staging == .display {
+                Ellipse()
+                    .fill(Color.black.opacity(0.55))
+                    .frame(width: size.dim * 0.95, height: size.dim * 0.2)
+                    .blur(radius: size.glowRadius)
+                    .offset(y: size.dim / 2 + size.gemSize + 2)
+                    .allowsHitTesting(false)
+            }
+
             // Glow layer (behind everything)
             if tier != .standard {
                 RoundedRectangle(cornerRadius: size.cornerRadius + 2)
@@ -79,6 +102,22 @@ struct TierFrameView<Content: View>: View {
 
             // Border
             borderLayer
+
+            // Vitrin-1 .display — dövülmüş metal bevel: üstten ışık, alttan
+            // gölge alan statik hairline. Metalin kendisi her tier'da vardır.
+            if staging == .display {
+                RoundedRectangle(cornerRadius: size.cornerRadius)
+                    .stroke(
+                        LinearGradient(
+                            colors: [.white.opacity(0.35), .clear, .black.opacity(0.45)],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        ),
+                        lineWidth: max(1, borderW * 0.5)
+                    )
+                    .frame(width: size.dim, height: size.dim)
+                    .allowsHitTesting(false)
+            }
 
             // Corner gems (Paragon+)
             if tier == .paragon || tier == .ancient {
@@ -325,6 +364,7 @@ enum TierFrameSize: Equatable {
     case medium     // Picker list icon
     case large      // Inventory / detail
     case hero       // Forge main item
+    case stage      // Vitrin-1 — ItemStageView tam ekran sahne boyutu
 
     var dim: CGFloat {
         switch self {
@@ -332,6 +372,7 @@ enum TierFrameSize: Equatable {
         case .medium: return 44
         case .large:  return 60
         case .hero:   return 100
+        case .stage:  return 148
         }
     }
 
@@ -341,6 +382,7 @@ enum TierFrameSize: Equatable {
         case .medium: return 8
         case .large:  return 10
         case .hero:   return 12
+        case .stage:  return 16
         }
     }
 
@@ -350,6 +392,7 @@ enum TierFrameSize: Equatable {
         case .medium: return 6
         case .large:  return 10
         case .hero:   return 14
+        case .stage:  return 18
         }
     }
 
@@ -359,6 +402,7 @@ enum TierFrameSize: Equatable {
         case .medium: return 7
         case .large:  return 9
         case .hero:   return 11
+        case .stage:  return 13
         }
     }
 }

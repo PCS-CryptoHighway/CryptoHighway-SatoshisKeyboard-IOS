@@ -111,6 +111,21 @@ extension ItemTier {
     }
 }
 
+// MARK: - Stage Tag (Vitrin-1 — RDL monospaced künye)
+
+extension TierDisplayInfo {
+    /// RDL monospaced künye: "PARAGON +3" / "ANCIENT +12" / "PRIMAL ANCIENT · MAX".
+    /// Standard'da boş string — Standard sahnede sessizdir (künye takmaz).
+    /// Tek kaynak: satır mikro-etiketi + vitrin banner'ı buradan okur.
+    var stageTag: String {
+        if isPrimalAncient { return "PRIMAL ANCIENT · MAX" }
+        guard !prefix.isEmpty else { return "" }
+        var tag = prefix.uppercased()
+        if let dl = displayLevel { tag += " +\(dl)" }
+        return tag
+    }
+}
+
 // MARK: - Item Name Formatting
 
 func formatItemName(_ name: String, level: Int) -> String {
