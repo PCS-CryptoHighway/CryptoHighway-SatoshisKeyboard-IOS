@@ -17,8 +17,6 @@ struct OpenMerchant: View {
     var cancelAction: () -> Void = {}
     var listForSaleAction: () -> Void = {}
 
-    // sonsuz döngüyü önleyen kilit
-    @State private var isUpdating = false
     @State private var isFailed: Bool = false
 
     var body: some View {
@@ -187,25 +185,27 @@ struct OpenMerchant: View {
     // MARK: - Hesap fonksiyonları
 
     private func recalcFromPriceAndAmount() {
-        guard !isUpdating else { return }
-        isUpdating = true
+        // Denetim fix (MEDIUM) — isUpdating senkron set/reset onChange'leri
+        // KİLİTLEMİYORDU (onChange bir sonraki update pass'te koşar; bayrak o
+        // anda çoktan false). Gerçek koruma: değer-eşitliği — hedef alan yalnız
+        // DEĞİŞECEKSE yazılır; sabit noktada onChange hiç tetiklenmez, ping-pong
+        // deterministik olarak söner (zamanlama varsayımı yok).
         let p = Double(price) ?? 0
         let a = Double(quantity) ?? 0
         if p > 0 && a > 0 {
-            total = String(format: "%.0f", p * a)
+            let newTotal = String(format: "%.0f", p * a)
+            if total != newTotal { total = newTotal }
         }
-        isUpdating = false
     }
 
     private func recalcFromTotalAndAmount() {
-        guard !isUpdating else { return }
-        isUpdating = true
+        // Değer-eşitliği koruması (yukarıdaki fix ile aynı desen).
         let t = Double(total) ?? 0
         let a = Double(quantity) ?? 0
         if t > 0 && a > 0 {
-            price = String(format: "%.0f", t / a)
+            let newPrice = String(format: "%.0f", t / a)
+            if price != newPrice { price = newPrice }
         }
-        isUpdating = false
     }
 }
 

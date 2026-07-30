@@ -424,13 +424,19 @@ private struct SubscriptionsContent: View {
                 // AchievementWatcher recomputes (subscription may unlock
                 // milestones).
                 AnalyticsManager.shared.track("purchase_success")
-                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — düz checkmark yerine TAÇ GİYME TÖRENİ (Ryu). Ses +
                 // haptik ascension overlay'inde (worn.sting davulu) — çift ses yok.
                 // Coronation payload'ı = browse çerçevesiyle AYNI tablo (tek kaynak).
                 let a = productID.ascension
                 let asc = PurchaseAscensionPayload(title: a.title, subtitle: a.subtitle, accentHex: a.accentHex, rank: a.rank, isSpend: true)
                 NotificationCenter.default.post(name: .purchaseAscension, object: asc)
+                // Denetim fix (MEDIUM) — sıra düzeltildi: ÖNCE coronation post'u
+                // (host senkron observe edip purchaseAscensionActive'i kaldırır),
+                // SONRA gameActionPerformed. Aksi halde recompute'un tetiklediği
+                // achievement kutlaması taç töreninden önce fırlayıp üstüne
+                // biniyordu; şimdi guard'a takılır, pending'e düşer, taç bitince
+                // replay eksenlerinden oynar.
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — TESLİM TÖRENİ: abonelik first-grant'i AYNI cascade
                 // motorunu (PackRevealHost) paylaşır. Taç töreninin ardından Gold
                 // amber count-up + temsilî item ikonları tier çerçevede stagger pop

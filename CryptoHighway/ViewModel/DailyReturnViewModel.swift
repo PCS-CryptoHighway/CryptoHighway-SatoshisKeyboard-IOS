@@ -197,14 +197,25 @@ final class DailyReturnViewModel: ObservableObject {
             if let g = c.streakGuard { UserDefaults.standard.set(g, forKey: "dailyReturnCrownedStreak") }
             let wornHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "F59E0B"
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) {
-                NotificationCenter.default.post(
-                    name: .purchaseAscension,
-                    object: PurchaseAscensionPayload(
-                        title: c.title, subtitle: c.subtitle, accentHex: wornHex, rank: c.rank
-                    )
-                )
+                Self.postCrownWhenClear(PurchaseAscensionPayload(
+                    title: c.title, subtitle: c.subtitle, accentHex: wornHex, rank: c.rank
+                ))
             }
         }
+    }
+
+    /// Denetim fix (MEDIUM) — bekleyen taç, sahne kapanışında REPLAY EDİLEN bir
+    /// achievement kutlamasının (ör. Convergence zaferi — sceneDismissed tam da
+    /// onun replay tetikleyicisi) ÜSTÜNE binmesin: achievement aktifse sınırlı
+    /// tekrar denemeyle bekle (5 × 1.2s), sonra yine de post et (taç kaybolmaz).
+    private static func postCrownWhenClear(_ payload: PurchaseAscensionPayload, attempt: Int = 0) {
+        if CelebrationExclusion.achievementActive && attempt < 5 {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                postCrownWhenClear(payload, attempt: attempt + 1)
+            }
+            return
+        }
+        NotificationCenter.default.post(name: .purchaseAscension, object: payload)
     }
 
     // MARK: - Claim
