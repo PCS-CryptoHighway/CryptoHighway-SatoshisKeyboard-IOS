@@ -64,6 +64,29 @@ struct GraphicsSettingsView: View {
         }
         .preference(key: TabBarHiddenKey.self, value: true)
         .pageTitle("Graphics")
+        .onAppear {
+            // Denetim fix (HIGH, build 215) — pre-212 preset seçimi göçsüz kaldı:
+            // kQuality "lowPower" derken yeni fps/scale anahtarları default'ta
+            // (NATIVE/%100) → seçili kart çipleri enum'dan "30 FPS · 50%" diyor,
+            // üstteki canlı kontroller "NATIVE · 100%" gösteriyordu (panel kendi
+            // içinde çelişiyordu). Sessiz göç YASAK (davranış değişmez) — yalnız
+            // ETİKET uzlaştırılır: canlı değerler preset spec'iyle eşleşmiyorsa
+            // kalite "Custom" olur; kullanıcı karta dokununca preset tam uygulanır.
+            if let q = EffectQuality(rawValue: fxQuality), !liveMatches(q) {
+                fxQuality = EffectQuality.customRaw
+            }
+        }
+    }
+
+    /// Canlı @AppStorage değerleri preset spec'iyle birebir eşleşiyor mu?
+    private func liveMatches(_ q: EffectQuality) -> Bool {
+        let c = q.config
+        return fxPops == c.pops && fxFlashes == c.flashes && fxShake == c.screenShake
+            && fxGlow == c.glow && fxSlash == c.slash && fxAmbient == c.ambient
+            && fxCelebrations == c.celebrations
+            && abs(fxIntensity - q.intensity) < 0.001
+            && fxMaxFPS == q.maxFPS
+            && abs(fxRenderScale - q.renderScale) < 0.001
     }
 
     // MARK: - DISPLAY (cihaz spec'i + FPS limit + render scale + FPS sayacı)

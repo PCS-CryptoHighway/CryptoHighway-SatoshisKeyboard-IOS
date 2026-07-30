@@ -43,6 +43,20 @@ final class FounderOfferViewModel: ObservableObject {
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
         return f
     }()
+    /// Denetim fix (MEDIUM) — kesirli-saniyeSİZ ISO fallback'i. Backend
+    /// `2026-07-26T21:00:00Z` gönderdiğinde tek-formatlı parse nil dönüyordu →
+    /// windowEnd nil → geri sayım hiç görünmüyordu (teklif penceresi sessizce
+    /// kayboluyordu). İki formatı sırayla dene.
+    private static let isoPlain: ISO8601DateFormatter = {
+        let f = ISO8601DateFormatter()
+        f.formatOptions = [.withInternetDateTime]
+        return f
+    }()
+
+    /// Her iki ISO biçimini kabul eden tek giriş noktası.
+    private static func parseISO(_ s: String) -> Date? {
+        iso.date(from: s) ?? isoPlain.date(from: s)
+    }
 
     /// Ekran görünümlerinde çağrılır — 60sn içinde tekrar sormaz.
     func fetchIfStale() {
@@ -70,10 +84,10 @@ final class FounderOfferViewModel: ObservableObject {
 
     private func apply(_ data: FounderOfferData) {
         offer = data
-        if let serverNow = Self.iso.date(from: data.serverNow) {
+        if let serverNow = Self.parseISO(data.serverNow) {
             serverOffset = serverNow.timeIntervalSinceNow
         }
-        windowEnd = data.windowEndsAt.flatMap { Self.iso.date(from: $0) }
+        windowEnd = data.windowEndsAt.flatMap { Self.parseISO($0) }
         guard data.available, let pack = data.pack else { return }
         AnalyticsManager.shared.track("founder_offer_view", props: ["pack": pack.key])
         Task { await loadProduct(id: pack.appleProductId) }

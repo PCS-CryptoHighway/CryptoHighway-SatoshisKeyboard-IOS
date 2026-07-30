@@ -140,6 +140,10 @@ struct AchievementCelebrationHost: View {
         // kapandığında onChange present'i tetikler.
         guard lfaStore.omegatsuResult == nil,
               !CelebrationExclusion.purchaseAscensionActive,
+              // Denetim fix (MEDIUM) — KARŞILIKLILIĞIN diğer yarısı: PACK reveal
+              // achievementActive'i bekliyordu ama biz packRevealActive'i
+              // beklemiyorduk → teslim töreni kaskadının üstüne biniyordu.
+              !CelebrationExclusion.packRevealActive,
               !DailyReturnViewModel.shared.isScenePresented else {
             // Omegatsu / Purchase Ascension / AÇIK Daily Return sahnesi —
             // ERTELE: opak sahne altında görünmez kutlama YAKILMAZ; ilgili
