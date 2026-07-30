@@ -285,7 +285,21 @@ final class AchievementsViewModel: ObservableObject {
         // achievement'lar "yeni unlock" gibi patlar (10+ overlay yığını —
         // baseline'ın önlemek istediği şeyin ta kendisi). Veri yokken mühürleme.
         let hasData = signalVM.signalProgress != nil || !userVM.userItems.isEmpty
-        detectAndFireUnlocks(achievements, hasData: hasData)
+        let achievementFired = detectAndFireUnlocks(achievements, hasData: hasData) > 0
+
+        // FIRST MARKS — Brawl Stars Masteries→Records erken-rekor katmanı.
+        // Mevcut debounce'lu recompute kuyruğu (yeni watcher YOK — MainTabView'e
+        // reaktif kaynak eklenmez, build 214 dersi). Salt-okuma türetme:
+        // lfaPeakCombo (Sensei Memory) + signalProgress; LFA-freeze korunur.
+        RecordsLedger.evaluate(
+            comboPeak: UserDefaults.standard.integer(forKey: "lfaPeakCombo"),
+            chains: chains,
+            aps: bestPeakAps,
+            plays: signalVM.signalProgress?.totalExecutions ?? 0,
+            watch: signalVM.signalProgress?.longestStreak ?? 0,
+            hasData: hasData,
+            achievementJustFired: achievementFired
+        )
     }
 
     /// Detects achievements unlocked AT FIRST CROSSING and fires
@@ -296,14 +310,15 @@ final class AchievementsViewModel: ObservableObject {
     /// from inside `.onChange` (AchievementWatcher) was triggering
     /// SwiftUI AttributeGraph cycle warnings because the celebration
     /// host re-rendered during the parent's update pass.
-    private func detectAndFireUnlocks(_ list: [Achievement], hasData: Bool) {
+    @discardableResult
+    private func detectAndFireUnlocks(_ list: [Achievement], hasData: Bool) -> Int {
         let defaults = UserDefaults.standard
         let baselineDone = defaults.bool(forKey: Self.baselineKey)
 
         // Veri henüz yüklenmediyse (soğuk açılış ilk recompute) NE mühürle NE
         // ateşle — yanlış-boş baseline da yanlış kutlama da üretme; veri gelince
         // onChange recompute'u doğru yoldan geçer.
-        guard hasData || baselineDone else { return }
+        guard hasData || baselineDone else { return 0 }
 
         if !baselineDone {
             // First recompute on this device — silently stamp every
@@ -314,7 +329,7 @@ final class AchievementsViewModel: ObservableObject {
                 defaults.set(true, forKey: Self.storageKeyPrefix + ach.id)
             }
             defaults.set(true, forKey: Self.baselineKey)
-            return
+            return 0
         }
 
         // Ryu/altın-standart — kilometre taşları (zirve başarılar) 'Spark'la
@@ -351,7 +366,7 @@ final class AchievementsViewModel: ObservableObject {
                 ),
             )
         }
-        guard !payloads.isEmpty else { return }
+        guard !payloads.isEmpty else { return 0 }
         DispatchQueue.main.async {
             // Stagger multi-unlock posts so the celebration host can
             // play them in sequence (3.5s auto-dismiss each).
@@ -361,6 +376,7 @@ final class AchievementsViewModel: ObservableObject {
                 }
             }
         }
+        return payloads.count
     }
 
     /// Counts unlocked achievements per category.

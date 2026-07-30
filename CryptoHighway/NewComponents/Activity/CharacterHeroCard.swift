@@ -155,6 +155,14 @@ struct CharacterHeroCard: View {
             deeds.append(Deed(key: "chains", icon: "link",
                               value: "\(c)", label: "CHAINS", raw: c))
         }
+        // SENSEI MEMORY → CHRONICLE — tüm-zamanların combo zirvesi (lfaPeakCombo;
+        // LFAPlayView/LFAOmegatsuResultHost yazar, burada SALT-OKUNUR — LFA-freeze
+        // korunur). Erken oyuncunun İLK kırılabilir rekoru anıtta görünür olur.
+        let combo = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
+        if combo > 0 {
+            deeds.append(Deed(key: "combo", icon: "scope",
+                              value: formatToShortNumber(combo), label: "PEAK COMBO", raw: combo))
+        }
         if let a = sp.bestPeakAps, a > 0 {
             let ap = Int(a.rounded())
             deeds.append(Deed(key: "aps", icon: "bolt.fill",
@@ -565,6 +573,19 @@ private struct DeedsMonument: View {
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.85))
                 .tracking(1)
+            // FIRST MARKS izi — bu nişanın rekoru son 72 saatte kutlandıysa
+            // "▲ NEW" mühürü (statik, animasyonsuz; kırılma ANI zaten tek-atış
+            // carve glow + achievement-host seremonisinde yaşandı).
+            if RecordsLedger.isFresh(deed.key) {
+                Text("▲ NEW")
+                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .foregroundStyle(monumentColor.opacity(0.9))
+                    .tracking(1)
+                    .padding(.horizontal, normalizeWidth(4))
+                    .padding(.vertical, normalizeHeight(1.5))
+                    .background(Capsule().fill(monumentColor.opacity(0.12)))
+                    .allowsHitTesting(false)
+            }
             Spacer(minLength: 0)
         }
         .padding(.vertical, normalizeHeight(3.5))
