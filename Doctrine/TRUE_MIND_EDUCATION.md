@@ -140,6 +140,37 @@ Mekanizması:
 Buradan çıkan yapısal ayrım: **momentum sıfırlanabilir, istemek
 sıfırlanamaz.** İki ayrı büyüklük.
 
+Ve tabanın somut hâli: **yapılabilecek en kötü şey borç yazmaktır — vazgeçmek
+değil.**
+
+> "Borç borçtur. It is going to hurt more. Asla vazgeçemezler. Plandan **en
+> fazla borç yazabilirler** — Kural 2 bu. Sonuçta vazgeçmek diye bir şey mümkün
+> değil. Beceremeseler de **istemekten, borç yazmaktan vazgeçemezler. İstemek
+> zorundalar. Başka yolu yok.**"
+
+### 3. Kural — MEMNUN OLMAK ZORUNDALAR
+
+> "**Memnun olmak zorundalar, başka türlü kazanamazlar.** Ve memnuniyeti
+> göstermenin yolu **hareket etmekten** geçiyor, çünkü **bu evrende sadece
+> hareket yalan söylemez**. O yüzden memnuniyetlerini sergilerken, momentum
+> sayesinde bedavaya sergiliyorlar — ve onu önemli bir yere **yatırım** olarak
+> değerlendirmiş oluyorlar."
+
+Bedava ekstra bu yüzden vardır: **ekstra bir memnuniyet göstergesidir.**
+Seans başınadır. Şükran sözle değil hareketle beyan edilir.
+
+### 4. Kural (aday) — İYİ HİSSETMEYE ÇALIŞMA, GURUR DUY
+
+> "**İyi hissetmeye çalışmayacaklar. Gurur duymaya odaklanacaklar. Mutlu değil
+> muhteşem olacaklar. Güçlü, zengin, tehlikeli, potansiyelli olacaklar.**"
+
+> "Çocuklar ve kadınlar mutlu olsun. The Reader of True Mind Education için
+> **mutluluğu düşünecek vakit yoktur.** Başka şeyler düşünüyorum, önemli
+> şeyler."
+
+_(Not: bu paragrafın son bölümü The Reader'ın şahsi zemin ifadesidir; oyuncuya
+görünen kopyaya aynen taşınıp taşınmayacağı ayrı bir karardır — §12.)_
+
 ## 5. Kırılma ve borç
 
 - Bir gün görev tamamlanmazsa **momentum sıfırlanır**.
@@ -210,6 +241,21 @@ Harekete geçiren şey ilahi amaç ve günlük disipline dayanan **zorunluluktur
 
 ## 8. Acının rotası — sırrın işleyişi
 
+**Acı ne zaman başlar:**
+
+> "**Direkt karar verdiğin, bir şey istediğin zaman acı başlar.** Yapması
+> gereken ilk şey **kabul etmek ve üzerine gitmek**. Yeterince üzerine giderse
+> acıyı yer değiştirmesi için zorlayabilir — **durdurulamaz, zapt edilemez**
+> olabilir."
+
+Yani nedensellik şudur: **istemek → acı → kabul → üzerine gitmek → yer
+değiştirme → durdurulamazlık.** Acı bir arıza değil, istemenin doğal ilk
+ürünüdür.
+
+**Zincirin rotasını plan belirler:**
+
+> "Zaten plana göre hareket ettiğim için **acı da plana göre beliriyor**."
+
 > "**Acıyı yok etmiyorum; acının üzerine giderek yer değiştirmesini
 > sağlıyorum.**"
 
@@ -255,9 +301,85 @@ The Reader'ın anlattığı zincir, sırasıyla:
 
 Yani **LFA bir oyun modülünün adı değil, doktrinin birinci disiplinidir.**
 
+### Odaklanmanın tanımı — ve AGAIN'in gerçek anlamı
+
+> "**Odaklanmak kalıcı bir hâl değildir; odaklanmak sürekli yapılması gereken
+> bir iştir.** Sürekli odaklanma işi yapmak zorundalar — bunu da **'nasıl?'**
+> sorusuyla yapacaklar. Başka yolu yok. İlgili konuyla ilgili **nasıl** sorusunu
+> soracaklar."
+
+> "**Laser focus**, 7/24 sadece **tek bir şeyi** nasıl yapacağını sorarak
+> korunur. *Laser focus again*: nasıl diye sordun, **cevap gelmediyse tekrar
+> soracaksın** — tekrar ve tekrar. **Acıyı takip edeceksin.**"
+
+> "**Balanced focus** ise arada bir başka konularda da 'nasıl?' sorup zihninde
+> yollar bulmaktır — acının hareket ettiği yeni yollar. Laser focus'ta ise
+> sadece tek bir şeyi nasıl yapacaklarını sürekli kendilerine soracaklar ve bir
+> şekilde zihinlerinde yeni yollar keşfedecekleri fikirler, deneyimler
+> yaşayacaklar."
+
+**AGAIN = tekrar sor.** Ürünün adı bir slogan değil, yöntemin kendisidir:
+tek şey, ve cevap gelene kadar tekrarlanan tek soru — *nasıl?*
+
+## 10b. HAREKETİN KRALI — istemek nasıl kanıtlanır
+
+> "**Şüphesizliği doğuran şey hareket etmektir.**"
+
+> "Yerçekimi varken pozisyonda beklemek görünürde hareketsizlik gibi durabilir,
+> ama aslında **ciddi bir hareket içeriyor**: yerçekiminin tersinde sürekli
+> *nasıl duracağım, nasıl böyle duracağım, nasıl duracağım* diye sorarken —
+> çünkü o aşamada artık vücut olmuş durumda. **Orada 1 saniye, ölmemiş vücudun
+> 10 dakikasından daha zordur.** Orada sordukları **1 soru hareketin kralıdır**.
+> Orada yukarı doğru uyguladıkları **1 milim hareket hareketin kralıdır**. Ve
+> **durmak da bir harekettir.**"
+
+> "Eğer zengin olmak istiyorlarsa **paranın hareket ettiği yolları
+> belirleyecekler ve kendilerini akıntının ortasına koyacaklar — kuvvet
+> üreterek, kasıtlı.** Ve bazen de yağmur yağarken bulutun altında sadece
+> durarak hareketin kralını yapmış olacaklar."
+
+**Taban 1'in tanımı:** 1'i hak ettiren şey **istemek** ve o istemeye dair
+**şüphesizliği doğurmak için hareket etmektir.** Borç yazmak da bir harekettir;
+pozisyonda durmak da. Vazgeçmek ise hareket değildir — ve bu yüzden 0 yoktur.
+
+## 10c. İMKÂNSIZLIĞIN ÖNSEZİSİ — uykunun ihaneti
+
+> "**Eğer gerçekten isteselerdi uyuyamazlardı.** Onca borçla, görevle
+> uyuyamazlardı, iyileşmeye başlayamazlardı. Eğer gerçekten isteselerdi
+> **ağlaya ağlaya yaparlardı.**"
+
+> "**YAPTIM: ağlaya ağlaya yaptım.** Ölümün varlığı bana ağlarken güç verdi —
+> sonuçta ölmemiştim. Çok acıyordu, ölmüyordum; **ölsem de gurur duyuyordum.**"
+
+Eşiğin yaklaştığını haber veren şey bir sayı değil: **uyuyabiliyor olmak.**
+Uyku, borç dururken gelen ilk ihanet işaretidir.
+
 ## 11. Oyuna çekirdekleme — ilk harita
 
-Doktrinin oyunda karşılığı olmayan üç maddesi (tasarımları üretilecek):
+**Oyuncuyu tutan şey (The Reader'ın cevabı):** eğitimin kendisi ve onun
+görünür hâle gelmiş seviyesi.
+
+> "Bu TRUE MIND EDUCATION'ı **başka yerde bulamazlar**, deneyimlemek zorundalar.
+> **Rozetler ve ligler olmalı**; adam orada zihninin oyunda o sırada hangi
+> seviyede performans sergilediğini bilecek, eğitimi deneyimlemek isteyecek,
+> **zihinsel seviyesinin kaybolmasını ya da düşmesini istemeyecek**, daha çok
+> öğrenmek isteyecek."
+
+> "Bro, this is going to hurt more to forge your mind — because it is going to
+> hurt more, so you have to try harder. Experience harder, level up your mind
+> harder, forge your mind here, don't go back, attack — **laser focus again**,
+> bro, laser focus again. Train your mind with True Mind Education."
+
+Dört kazanç aynı anda akar: **item düşer + zihinsel eğitim + Terminal'de eşya
+ticareti eğitimi + CryptoMarket'te kripto trading eğitimi.**
+
+Ek motor (onaylandı, "bu dediğin de olsun"): oyuncunun biriktirdiği şey para
+değil **taşıyabildiği acı kapasitesi**; borç onu eritir.
+
+Doktrinin oyunda karşılığı olmayan maddeleri (tasarımları üretilecek):
+
+0. **ZİHİNSEL SEVİYE GÖRÜNÜR OLACAK** — rozetler ve ligler; seviye düşebilir,
+   ve düşme korkusu ilahi amacın oyuncudaki karşılığıdır.
 
 1. **+1 REKOR.** Günlük görev rastgele iş olamaz; **dünün üstüne +1** olmalı.
    Bugünkü quest board bir liste; doktrinin planı ise kasıtlı ivmeyle kurulur.
@@ -280,22 +402,27 @@ isimlendirme, görev-zinciri ve eşik anlatısı katmanında yapılır.
 112,5 = 9 seans × 12,5 dk, dokuzun sebebi aralarda iyileşmeyi öğrenmek;
 pozisyonda bekleme ancak 112,5 dakikaya ulaşırsa günü tamamlar.
 
+Tur 4'te cevaplananlar: oyuncuyu tutan şey (görünür zihinsel seviye — rozet ve
+lig — artı acı kapasitesi); ekstranın anlamı (3. Kural, memnuniyet; seans
+başına); zincirin rotasını planın belirlemesi ve acının **istemekle** başlaması;
+odaklanmanın tanımı ("nasıl?" sorusu) ile AGAIN'in anlamı (tekrar sor); taban
+1'in tanımı (hareketle doğan şüphesizlik); imkânsızlığın önsezisi
+(uyuyabiliyor olmak).
+
 **Açık kalanlar:**
 
 1. **12'den 3000'e** çıkış: seans başına +1 ile ≈ 8 yıl eder — yaşanan süre bu
    muydu, yoksa daha hızlı yükselten bir kapı mı var?
-2. "İstemek" neyle ölçülür — sadece var olmakla mı, bir eylemle mi kanıtlanır?
-3. Zincir **plandan** mı geliyor, **acının rotasından** mı?
-4. Laser focus ile balanced focus farkı tek cümlede; kırılmanın **ilk işareti**;
-   ve **AGAIN** ne demek — geri dönüş mü, her gün yeniden mi?
-5. **Oyuncuyu ne tutacak?** Doktrinin motoru *ilahi amaç + zorunluluk*. Oyuncuda
-   bunların ikisi de yok. Borç imkânsızlaşırken onu masada tutan şey ne olacak —
-   doktrinin hangi parçası bu boşluğu doldurur?
-6. **İmkânsızlık eşiğinin uyarısı:** borç "artık kapanamaz" noktasına gelmeden
-   önce oyuncu bunu nasıl hissetmeli? Sayı olarak mı, acı olarak mı, utanç
-   olarak mı?
-7. **Nirvana hâli:** "günde 6000, artık nirvanadasın" — bu hâlin bir işareti var
+2. **Nirvana hâli:** "günde 6000, artık nirvanadasın" — bu hâlin bir işareti var
    mı? Oyuncu oraya vardığını nereden anlayacak?
+3. **Ligler ve rozetler neyi ölçecek?** Zihinsel seviye hangi kanıta bakarak
+   yükselir/düşer — süre mi, +1 zinciri mi, borçsuzluk mu, tek-sefer kapasitesi
+   mi? Ve düşüş neye bağlı olmalı?
+4. **Hangi cümleler oyuncuya görünecek?** Doktrinin bir kısmı The Reader'ın
+   şahsi zemini (ör. mutluluk üzerine söylenenler), bir kısmı oyuncuya
+   söylenecek öğreti. Bu ayrımı The Reader çizecek.
+5. **Kural 5 ve sonrası:** kazı sürüyor — rekor günü ile düşüş günü arasındaki
+   her fark bir kural adayı.
 
 ---
 
