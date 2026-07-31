@@ -13,37 +13,46 @@ struct ChartErrorView: View {
     
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
-            Image(systemName: "exclamationmark.triangle.fill")
-                .font(.system(size: 32))
-                .foregroundColor(.red)
+            // Sahne karardığında panik değil sakin terminal sesi: SIGNAL LOST.
+            Text("SIGNAL LOST")
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .tracking(2)
+                .foregroundStyle(Color.colorError.opacity(0.85))
             
-            Text("Couldn't load chart")
-                .font(.dmSans(normalize(20), weight: .bold))
-                .foregroundColor(.colorTextDark)
+            Text("The chart feed dropped. Your balance and positions are untouched — re-read when ready.")
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
             
             Text(message)
-                .font(.dmSans(normalize(20), weight: .bold))
-                .foregroundColor(.colorTextMutedDark)
+                .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.4))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal)
             
             Button(action: onRetry) {
-                Text("Try Again")
-                    .font(.dmSans(normalize(20), weight: .bold))
-                    .padding(.horizontal, 24)
-                    .padding(.vertical, 8)
-                    .background(Color.colorPrimary1.opacity(0.2))
-                    .foregroundColor(.colorPrimary1)
-                    .cornerRadius(8)
+                Text("RE-READ THE TAPE")
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .tracking(1.2)
+                    .foregroundStyle(Color.brand)
+                    .padding(.horizontal, normalizeWidth(20))
+                    .padding(.vertical, normalizeHeight(9))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .fill(Color.brand.opacity(0.05))
+                            .stroke(Color.brand.opacity(0.12), lineWidth: 0.5)
+                    )
             }
+            .buttonStyle(LFAPressStyle())
         }
         .frame(height: normalizeHeight(250))
         .frame(maxWidth: .infinity)
-        .background(Color.colorBackgroundDark.opacity(0.5))
+        .background(Color(hex: "020E14"))
         .cornerRadius(normalize(12))
         .overlay(
             RoundedRectangle(cornerRadius: normalize(12))
-                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                .stroke(Color.colorError.opacity(0.14), lineWidth: 1)
         )
     }
 }

@@ -62,6 +62,8 @@ struct TradesCard: View {
     // (0→1, ~+300%'te dolu). Kuşanılmamışsa (worn=nil) rim çizilmez → BİREBİR
     // mevcut nötr kart. Static (heat-derived), repeatForever YOK.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    /// ENGRAVE tek-atış ikon morph state'i (repeatForever YOK; snap-back Transaction'lı).
+    @State private var etched = false
     private var pnlHeat: CGFloat {
         let pct = abs(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))
         return min(1.0, CGFloat(pct) / 300.0)   // 0→1, ~+300%'te dolu
@@ -222,14 +224,41 @@ struct TradesCard: View {
             .padding(.top, normalizeHeight(16))
             
             HStack{
+                // The Ledger Remembers — yalnız LIQUIDATION kaydı sessiz ağırlık taşır
+                // (seremoni kapanış ANINDA RealizePop'ta yaşandı; kayıt anıt dili taşır,
+                // ceza estetiği değil). Statik — animasyon yok, ses yok.
+                if closeReason == "LIQUIDATION" {
+                    Text("THE LEDGER REMEMBERS")
+                        .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                }
+
                 Spacer()
                 
+                // İŞLEV — ölü export tuşu → ENGRAVE: kapanmış SIMULATED sicil
+                // panoya kazınır; tek-atış checkmark morph, Transaction snap-back.
                 Button {
-                    //
                     hapticFeedback()
+                    UIPasteboard.general.string =
+                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValueText) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
+                    HapticManager.fire(.success)
+                    withAnimation(.easeInOut(duration: 0.18)) { etched = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        var t = Transaction()
+                        t.disablesAnimations = true
+                        withTransaction(t) { etched = false }
+                    }
                 } label: {
-                    Image("export")
-                        .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    if etched {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: normalize(14), weight: .semibold))
+                            .foregroundStyle(Color.brand)
+                            .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    } else {
+                        Image("export")
+                            .frame(width: normalizeWidth(16), height: normalizeWidth(16))
+                    }
                 }
             }
 

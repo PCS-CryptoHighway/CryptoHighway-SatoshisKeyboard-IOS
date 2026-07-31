@@ -33,6 +33,12 @@ struct MarketAttackOverlay: View {
     // leverage-RGB tint korunur. (Ses değişmez — mevcut trade sesi çift olmasın.)
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
 
+    /// Vuruş künyesi — kademe bilgisi mevcut merdivenden (TierDisplayInfo) türetilir;
+    /// payload zaten server'ın EFEKTİF leverage'ını taşır (trial dahil).
+    private var stageInfo: TierDisplayInfo {
+        TierDisplayInfo.from(internalLevel: max(0, leverage - 1))
+    }
+
     // Renk Hesaplama
     private var themeColor: Color {
         if let worn = IdentitySet(rawValue: wornRaw) { return worn.accent }
@@ -73,6 +79,19 @@ struct MarketAttackOverlay: View {
                         .shadow(color: themeColor.opacity(0.75), radius: 16)
                         .scaleEffect(textScale)
                         .opacity(textOpacity)
+                    // Vuruş künyesi — "bu his ANCIENT'tı": NX altında kademe adı.
+                    // Aynı textScale/textOpacity state'leri paylaşılır — YENİ state/
+                    // animasyon yok. Standard'da stageTag boş → satır çizilmez.
+                    if !stageInfo.stageTag.isEmpty {
+                        Text(stageInfo.stageTag)
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .tracking(2)
+                            .foregroundStyle(stageInfo.tier.nameColor)
+                            .shadow(color: stageInfo.tier.nameColor.opacity(0.5), radius: 8)
+                            .scaleEffect(textScale)
+                            .opacity(textOpacity)
+                            .padding(.top, normalizeHeight(2))
+                    }
                     Spacer().frame(height: 40)
                 }
             }

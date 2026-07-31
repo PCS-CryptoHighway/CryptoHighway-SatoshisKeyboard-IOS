@@ -10,6 +10,11 @@ import SwiftUI
 struct EmptyListView: View {
     var title: String
     var subtitle: String
+    /// Dürüst "ulaşılamıyor" modu — network hatasında yalancı boş-durum yerine
+    /// hata durumu (glyph kırmızı) + RE-READ retry. Additive default'lar mevcut
+    /// call-site'ları aynen korur.
+    var isError: Bool = false
+    var retry: (() -> Void)? = nil
 
     // Ryu Etkisi — kuşanılan doktrin boş listede sessizce bekler (kanonik okuma
     // deseni). Semantik Info glyph'i worn accent'te yanar; alt-satırda kazanılmış
@@ -24,7 +29,11 @@ struct EmptyListView: View {
                 Image("Info")
                     .resizable()
                     .renderingMode(.template)
-                    .foregroundStyle(worn?.accent.opacity(0.9) ?? .colorTextDark)
+                    .foregroundStyle(
+                        isError
+                            ? Color.colorError.opacity(0.9)
+                            : (worn?.accent.opacity(0.9) ?? Color.colorTextDark)
+                    )
                     .frame(
                         width: normalizeWidth(16),
                         height: normalizeWidth(16)
@@ -38,6 +47,31 @@ struct EmptyListView: View {
             Text(subtitle)
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(24))
+
+            // RE-READ — dökme-tuş kenarı grameri (TerminalNumpad hairline dili).
+            // Yalnız retry verilmişse çizilir; statik, tek atış.
+            if let retry {
+                Button {
+                    hapticFeedback()
+                    retry()
+                } label: {
+                    Text("RE-READ")
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .tracking(1.2)
+                        .foregroundStyle(Color.brand)
+                        .padding(.vertical, normalizeHeight(8))
+                        .padding(.horizontal, normalizeWidth(18))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(8))
+                                .fill(Color.brand.opacity(0.05))
+                                .stroke(Color.brand.opacity(0.12), lineWidth: 0.5)
+                        )
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(14))
+            }
 
             // Boş an ustanın sesiyle dolar ("usta seni bekliyor"). Statik.
             if let worn {

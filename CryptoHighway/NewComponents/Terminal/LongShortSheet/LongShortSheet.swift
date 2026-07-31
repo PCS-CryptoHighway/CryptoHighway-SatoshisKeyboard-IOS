@@ -357,6 +357,31 @@ struct LongShortSheet: View {
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
 
+            // TAT MERDİVENİ HARİTASI — kapı değil YOL: 4 durak, ItemTier renk
+            // anayasasından (brandGold YOK — kazanılmamış). Statik, sıfır state,
+            // flag'ten tamamen bağımsız.
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                Text("THE ROAD OF THE KEYBOARD")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                HStack(spacing: normalizeWidth(6)) {
+                    ForEach(Array([("1x", ItemTier.standard), ("11x", ItemTier.paragon), ("1011x", ItemTier.ancient), ("11011x", ItemTier.primalAncient)].enumerated()), id: \.offset) { idx, stop in
+                        if idx > 0 {
+                            Rectangle()
+                                .fill(Color.colorTextDark.opacity(0.15))
+                                .frame(width: normalizeWidth(10), height: 0.5)
+                        }
+                        Text(stop.0)
+                            .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                            .foregroundStyle(stop.1.nameColor)
+                    }
+                    Spacer()
+                }
+            }
+            .padding(.top, normalizeHeight(2))
+
             Button {
                 goToEquipScreen()
             } label: {
@@ -421,6 +446,16 @@ struct LongShortSheet: View {
                                     .fill(Color.brandAmber)
                             )
                     }
+                    // İŞLEV — TASTE fail'i sessizdi ("..." dönüp hiçlik). Tek
+                    // dürüst satır + tek atış warning haptic; buton retry kalır.
+                    if trialVM.startFailed {
+                        Text("THE FORGE DID NOT ANSWER — TRY AGAIN")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .tracking(1)
+                            .foregroundStyle(Color.colorError.opacity(0.8))
+                            .frame(maxWidth: .infinity, alignment: .center)
+                            .onAppear { HapticManager.fire(.warning) }
+                    }
                 }
                 .padding(normalize(12))
                 .background(
@@ -434,10 +469,12 @@ struct LongShortSheet: View {
                     Image(systemName: "flame.fill")
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(Color.brandAmber)
-                    Text("TRIAL ACTIVE · \(lev)x · \(left)/\(total) TASTES LEFT")
+                    Text("TRIAL ACTIVE · \(lev)x\(s.tierLabel.map { " · \($0.uppercased())" } ?? "") · \(left)/\(total) TASTES LEFT")
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .tracking(1)
                         .foregroundStyle(Color.brandAmber)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                     Spacer()
                 }
                 .padding(.vertical, normalizeHeight(6))
@@ -634,8 +671,25 @@ struct LongShortSheet: View {
                     Text("\(eff)x · TRIAL")
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandAmber)
+                } else if let lev = leverageMultiplier {
+                    // TAT MERDİVENİ — leverage bir sayı değil bir KADEME: mevcut
+                    // TierDisplayInfo merdiveni leverage'a giydirilir (yeni tier
+                    // sistemi İCAT EDİLMEZ). Standard'da künye boş → yalnız Nx.
+                    // Statik, animasyonsuz; flag-karanlıkta da tam yaşar (lfaVM).
+                    let info = TierDisplayInfo.from(internalLevel: max(0, lev - 1))
+                    HStack(spacing: normalizeWidth(6)) {
+                        if !info.stageTag.isEmpty {
+                            Text(info.stageTag)
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .tracking(1.2)
+                                .foregroundStyle(info.tier.nameColor)
+                        }
+                        Text("\(lev)x")
+                            .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                            .foregroundStyle(info.stageTag.isEmpty ? Color.colorTextDark.opacity(0.6) : info.tier.nameColor)
+                    }
                 } else {
-                    Text(leverageMultiplier.map { "\($0)x" } ?? "—")
+                    Text("—")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                 }

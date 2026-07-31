@@ -19,6 +19,8 @@ final class ReforgeTrialViewModel: ObservableObject {
 
     @Published private(set) var status: ReforgeTrialStatusData?
     @Published private(set) var isStarting = false
+    /// start() fail işareti — yüzey tek dürüst satır basar; yeni denemede sıfırlanır.
+    @Published private(set) var startFailed = false
 
     private var lastFetch: Date?
     private var cancellables = Set<AnyCancellable>()
@@ -67,6 +69,7 @@ final class ReforgeTrialViewModel: ObservableObject {
     /// İdempotent başlatma — server unique grant; çift tap zararsız.
     func start() {
         guard !isStarting, status?.eligible == true else { return }
+        startFailed = false
         isStarting = true
         FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
@@ -76,7 +79,10 @@ final class ReforgeTrialViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] completion in
+                // İŞLEV — start fail artık SESSİZ değil: kart tek dürüst satır
+                // gösterir ("THE FORGE DID NOT ANSWER"); buton retry olarak kalır.
+                if case .failure = completion { self?.startFailed = true }
                 self?.isStarting = false
             } receiveValue: { [weak self] response in
                 self?.status = response.data

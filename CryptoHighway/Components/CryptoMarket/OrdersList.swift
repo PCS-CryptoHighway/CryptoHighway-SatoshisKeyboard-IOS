@@ -85,6 +85,7 @@ struct OrdersList: View {
             stopLoss = ""
         } content: { order in
             TpSlSheet(
+                orderVM: orderVM,
                 selectedOrder: $selectedOrder,
                 takeProfit: $takeProfit,
                 stopLoss: $stopLoss,
@@ -95,11 +96,17 @@ struct OrdersList: View {
                 }
             )
         }
+        // İŞLEV — cancelOrderError SESSİZDİ: iptal fail'inde satır sessizce geri
+        // beliriyordu. Mevcut editOrderError sheet'i tek birleşik kaynağa genişler
+        // (yeni overlay YOK); copy integrity dilinde. Tek atış error SFX.
         .sheet(
             isPresented: Binding<Bool>(
-                get: { orderVM.editOrderError != nil },
+                get: { orderVM.editOrderError != nil || orderVM.cancelOrderError != nil },
                 set: { presented in
-                    if !presented { orderVM.editOrderError = nil }
+                    if !presented {
+                        orderVM.editOrderError = nil
+                        orderVM.cancelOrderError = nil
+                    }
                 }
             ),
             onDismiss: {
@@ -110,10 +117,14 @@ struct OrdersList: View {
         ) {
             Image_TextSheet(
                 imageName: "error",
-                text: (orderVM.editOrderError ?? "Unknown Error")
+                text: (orderVM.editOrderError
+                    ?? (orderVM.cancelOrderError != nil
+                        ? "Cancel didn't reach the ledger — the order still stands. Try again."
+                        : "Unknown Error"))
             )
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
+            .onAppear { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
         }
         // b2 — OrdersList kendi orderVM'ini yükler. CryptoView/Market kendi
         // (refreshed) orderVM'iyle boş-gate kontrolü yapıp OrdersList'i render

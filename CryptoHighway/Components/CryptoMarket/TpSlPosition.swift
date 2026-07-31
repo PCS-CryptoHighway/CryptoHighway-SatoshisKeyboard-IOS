@@ -129,9 +129,21 @@ struct TpSlPosition: View {
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
+                    // Çift-submit kapısı — istek uçarken Save kilitli (rollback
+                    // penceresi kapanır); server yine son otorite.
+                    .disabled(positionsVM.isAddingPosition)
+                    .opacity(positionsVM.isAddingPosition ? 0.5 : 1)
 
                 }
                 .padding(.top, normalizeHeight(30))
+
+                // Apple 3.1.5(a) — simüle ticaret işareti (TpSlSheet paritesi;
+                // pozisyon TP/SL formunda sim işareti eksikti).
+                Text("Simulated — no real trading or money.")
+                    .font(.dmSans(normalize(10), weight: .regular))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(16))
 
                 Spacer()
             }
@@ -145,7 +157,8 @@ struct TpSlPosition: View {
                 selectedPosition?.stopLossPrice ?? ""
             )
         })
-        .presentationDetents([.height(normalizeHeight(212))])
+        // Sim satırı eklendi — TpSlSheet ile aynı detent (252).
+        .presentationDetents([.height(normalizeHeight(252))])
         .presentationDragIndicator(.visible)
     }
 }

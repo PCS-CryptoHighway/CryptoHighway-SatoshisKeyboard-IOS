@@ -17,6 +17,8 @@ struct OrdersCard: View {
     var limitPrice: String = "90000"
     var tpSl: () -> Void = {}
     var cancelOrder: () -> Void = {}
+    /// ENGRAVE tek-atış ikon morph state'i (repeatForever YOK; snap-back Transaction'lı).
+    @State private var etched = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -28,14 +30,17 @@ struct OrdersCard: View {
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
 
+                // Authenticity — pill sideColor'ı yok sayıp hardcoded yeşil
+                // basıyordu: Short order YEŞİL görünüyordu. PositionsCard D1
+                // dürüstlüğü buraya geldi: renk = yön.
                 Text("\(leverage)x \(side)")
                     .font(.inter(normalize(11), weight: .medium))
-                    .foregroundStyle(.colorPrimary1)
+                    .foregroundStyle(sideColor)
                     .padding(.vertical, normalizeHeight(3.5))
                     .padding(.horizontal, normalizeWidth(8))
                     .background(
                         RoundedRectangle(cornerRadius: normalize(8))
-                            .foregroundStyle(.colorPrimary1.opacity(0.1))
+                            .foregroundStyle(sideColor.opacity(0.1))
                     )
 
                 // Apple 3.1.5(a) — simüle order işareti.
@@ -51,15 +56,36 @@ struct OrdersCard: View {
 
                 Spacer()
 
+                // İŞLEV — ölü export tuşu → ENGRAVE: bekleyen SIMULATED emir sicili
+                // panoya kazınır; tek-atış checkmark morph, Transaction snap-back.
                 Button {
                     hapticFeedback()
+                    UIPasteboard.general.string =
+                        "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE $\(formattedPrice(sizeUsd)) · RESTING · SIMULATED — CryptoHighway"
+                    HapticManager.fire(.success)
+                    withAnimation(.easeInOut(duration: 0.18)) { etched = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        var t = Transaction()
+                        t.disablesAnimations = true
+                        withTransaction(t) { etched = false }
+                    }
                 } label: {
-                    Image("export")
-                        .resizable()
-                        .frame(
-                            width: normalizeWidth(16),
-                            height: normalizeWidth(16)
-                        )
+                    if etched {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: normalize(14), weight: .semibold))
+                            .foregroundStyle(Color.brand)
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    } else {
+                        Image("export")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    }
                 }
 
             }
@@ -99,6 +125,26 @@ struct OrdersCard: View {
                 .padding(.top, normalizeHeight(16))
 
                 Spacer()
+
+                // RESTING kimliği — bekleyen emir "post tutan kervan": boş sağ
+                // kolon bekleme karakteri kazanır. Amber = geçici pencere anayasası
+                // (pending order tam olarak budur). Statik.
+                VStack(alignment: .trailing) {
+                    Text("Status")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+
+                    Text("RESTING")
+                        .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(Color.brandAmber)
+
+                    Text("waits for price")
+                        .font(.inter(normalize(10), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .padding(.top, normalizeHeight(2))
+                }
+                .padding(.top, normalizeHeight(16))
 
             }
 
@@ -144,6 +190,12 @@ struct OrdersCard: View {
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
                 .foregroundStyle(Color(hex: "020E14"))
+                // Bekleme rimi — living-edge ailesine katılım: statik amber
+                // hairline (shadow yok, heat yok, repeatForever YOK).
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .strokeBorder(Color.brandAmber.opacity(0.14), lineWidth: normalize(0.8))
+                )
         )
         .padding(.top, normalizeHeight(12))
         .padding(.horizontal, normalizeWidth(16))

@@ -221,7 +221,19 @@ struct CryptoView: View {
                             Group {
                                 switch selectedOption {
                                 case "Positions":
-                                    if positionsVM.openPositions.isEmpty
+                                    // İŞLEV — yalancı boş-durum: fetch hatasında
+                                    // "No positions found" demek en tehlikeli yalan.
+                                    // Hata-öncelikli dal: dürüst "ulaşılamıyor" + RE-READ.
+                                    if positionsVM.getPositionsError != nil
+                                        && positionsVM.openPositions.isEmpty
+                                    {
+                                        EmptyListView(
+                                            title: "The ledger is out of reach.",
+                                            subtitle: "Your positions are safe on the server — this list just can't see them right now.",
+                                            isError: true,
+                                            retry: { handleRefresh(isForced: true) }
+                                        )
+                                    } else if positionsVM.openPositions.isEmpty
                                         && !positionsVM.isLoadingOpen
                                     {
                                         EmptyListView(
@@ -233,7 +245,16 @@ struct CryptoView: View {
                                         PositionsList()
                                     }
                                 case "Open Orders":
-                                    if orderVM.orders.isEmpty
+                                    if orderVM.getOrderError != nil
+                                        && orderVM.orders.isEmpty
+                                    {
+                                        EmptyListView(
+                                            title: "The ledger is out of reach.",
+                                            subtitle: "Your orders are safe on the server — this list just can't see them right now.",
+                                            isError: true,
+                                            retry: { handleRefresh(isForced: true) }
+                                        )
+                                    } else if orderVM.orders.isEmpty
                                         && !orderVM.isRefreshing
                                     {
                                         EmptyListView(
@@ -245,7 +266,16 @@ struct CryptoView: View {
                                         OrdersList()
                                     }
                                 default:
-                                    if positionsVM.closedPositions.isEmpty
+                                    if positionsVM.getPositionsError != nil
+                                        && positionsVM.closedPositions.isEmpty
+                                    {
+                                        EmptyListView(
+                                            title: "The ledger is out of reach.",
+                                            subtitle: "Your history is safe on the server — this list just can't see it right now.",
+                                            isError: true,
+                                            retry: { handleRefresh(isForced: true) }
+                                        )
+                                    } else if positionsVM.closedPositions.isEmpty
                                         && !positionsVM.isLoadingClosed
                                     {
                                         EmptyListView(
@@ -428,7 +458,14 @@ struct CryptoView: View {
                     .presentationDragIndicator(.visible)
                     .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
                 }
-                .sheet(isPresented: $showRealizeSheet) {
+                .sheet(
+                    isPresented: $showRealizeSheet,
+                    onDismiss: {
+                        // İŞLEV — hüküm bandı state'i sheet kapanınca temizlenir;
+                        // yeniden açılışta bayat hata konuşmaz.
+                        positionsVM.closeAllPositionsError = nil
+                    }
+                ) {
                     realizeSheet
                         .presentationDetents([.medium])
                         .presentationDragIndicator(.visible)
@@ -599,6 +636,32 @@ struct CryptoView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
+
+            // İŞLEV — closeAllPositionsError SIFIR observer'dı: fail'de sheet
+            // açık kalıp buton sessizce geri aktifleşiyordu. Dürüst hüküm bandı;
+            // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
+            if positionsVM.closeAllPositionsError != nil {
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("THE LEDGER HELD")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.colorError.opacity(0.85))
+                    Text("Nothing was closed. Your positions stand — try again.")
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(Color.colorError.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .fill(Color.colorError.opacity(0.08))
+                        .stroke(Color.colorError.opacity(0.25), lineWidth: 0.5)
+                )
+                .padding(.horizontal, normalizeWidth(32))
+                .onAppear { HapticManager.fire(.warning) }
+            }
 
             CustomButton(
                 title: positionsVM.isClosingAllPositions ? "Realizing..." : "Yes, Realize All",

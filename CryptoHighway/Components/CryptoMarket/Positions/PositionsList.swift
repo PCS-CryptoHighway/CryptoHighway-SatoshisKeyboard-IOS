@@ -94,6 +94,25 @@ struct PositionsList: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
+        // İŞLEV — closePositionError SIFIR observer'dı: optimistic rollback'te
+        // kart sessizce geri beliriyordu ("hayalet kart" güven kırığı).
+        // addPositionError sheet deseninin birebir ikizi; tek atış error SFX.
+        .sheet(
+            isPresented: Binding<Bool>(
+                get: { positionsVM.closePositionError != nil },
+                set: { presented in
+                    if !presented { positionsVM.closePositionError = nil }
+                }
+            )
+        ) {
+            Image_TextSheet(
+                imageName: "error",
+                text: "The close didn't reach the ledger — your position stands, untouched. Try again."
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+            .onAppear { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+        }
     }
 }
 

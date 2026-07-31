@@ -8,7 +8,10 @@
 import SwiftUI
 
 struct TpSlSheet: View {
-    @StateObject private var orderVM = OrderViewModel()
+    // İŞLEV — kırık hata zinciri onarımı: kendi görünmez VM'i yerine OrdersList'in
+    // instance'ı inject edilir. editOrder fail'i artık OrdersList'in MEVCUT hata
+    // sheet'inde yüzeye çıkar; başarıdaki refreshOrders GÖRÜNÜR listeyi tazeler.
+    @ObservedObject var orderVM: OrderViewModel
     @Binding var selectedOrder: Order?
     @Binding var takeProfit: String
     @FocusState private var takeProfitFocused: Bool

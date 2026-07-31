@@ -63,8 +63,19 @@ struct PositionsCard: View {
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     private var pnlHeat: CGFloat {
         let pct = abs(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))
+        // Zarar skalası düzeltmesi — likidasyon ~%100 margin kaybında gelir;
+        // /300 skalasında zarar rimi ASLA dolmuyordu (max ~0.33, silik).
+        // Zarar: /100 → likidasyona yaklaştıkça rim gerçekten dolar.
+        // Kâr: /300 KUPA davranışı BİREBİR korunur. Continuous, repeatForever YOK.
+        if isLoss { return min(1.0, CGFloat(pct) / 100.0) }
         return min(1.0, CGFloat(pct) / 300.0)   // 0→1, ~+300%'te dolu
     }
+    /// Margin Burn — zararda yanan teminat yüzdesi (0-100). Dürüst gerçek veri.
+    private var marginBurn: Int {
+        min(100, Int(abs(pnlPercent(pnlUsd: pnlUsd, marginUsd: marginUsd))))
+    }
+    /// ENGRAVE tek-atış ikon morph state'i (repeatForever YOK; snap-back Transaction'lı).
+    @State private var etched = false
     private var edgeAccent: Color {
         if isLoss { return .colorError }
         return IdentitySet(rawValue: wornRaw)?.accent ?? .colorPrimary1
@@ -110,15 +121,37 @@ struct PositionsCard: View {
 
                 Spacer()
 
+                // İŞLEV — ölü export tuşu → ENGRAVE ("Dönüştür, Silme"): SIMULATED
+                // sicil panoya kazınır; 1.2s checkmark morph tek atış, Transaction
+                // snap-back. SIMULATED ibaresi metnin İÇİNDE (Apple 3.1.5(a)).
                 Button {
                     hapticFeedback()
+                    UIPasteboard.general.string =
+                        "\(prettySymbol(coinName)) · \(derivedKeyboardLabel) · \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice)) · PNL \(pnlValueText) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
+                    HapticManager.fire(.success)
+                    withAnimation(.easeInOut(duration: 0.18)) { etched = true }
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                        var t = Transaction()
+                        t.disablesAnimations = true
+                        withTransaction(t) { etched = false }
+                    }
                 } label: {
-                    Image("export")
-                        .resizable()
-                        .frame(
-                            width: normalizeWidth(16),
-                            height: normalizeWidth(16)
-                        )
+                    if etched {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: normalize(14), weight: .semibold))
+                            .foregroundStyle(Color.brand)
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    } else {
+                        Image("export")
+                            .resizable()
+                            .frame(
+                                width: normalizeWidth(16),
+                                height: normalizeWidth(16)
+                            )
+                    }
                 }
 
             }
@@ -193,14 +226,30 @@ struct PositionsCard: View {
                         .foregroundStyle(Color(hex: "FF8900"))
                         .contentTransition(.numericText())
 
-                    Text("")
-                        .font(.inter(normalize(10), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
-                        .padding(.top, normalizeHeight(12))
+                    // Margin Burn — ölü dolgu gerçek veriye döndü: zararda yanan
+                    // teminat yüzdesi (likidasyon ~%100'de). Kârda iskelet aynen
+                    // boş kalır — layout/hiza sıfır risk. Dürüst veri, ceza estetiği yok.
+                    if isLoss {
+                        Text("Margin Burn")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .padding(.top, normalizeHeight(12))
 
-                    Text("")
-                        .font(.inter(normalize(11), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        Text("\(marginBurn)%")
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .monospacedDigit()
+                            .foregroundStyle(marginBurn >= 60 ? Color.colorError : Color(hex: "FF8900"))
+                            .contentTransition(.numericText())
+                    } else {
+                        Text("")
+                            .font(.inter(normalize(10), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .padding(.top, normalizeHeight(12))
+
+                        Text("")
+                            .font(.inter(normalize(11), weight: .semibold))
+                            .foregroundStyle(.colorTextDark.opacity(0.6))
+                    }
                 }
             }
 
