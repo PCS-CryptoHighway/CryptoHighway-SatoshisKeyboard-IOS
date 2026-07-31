@@ -45,6 +45,22 @@ final class SessionManager: ObservableObject {
 
         // Uygulama açılışında da bir kez değerlendir
         evaluate(user: Auth.auth().currentUser)
+
+        #if DEBUG
+        // Sim-doğrulama altyapısı (uiProbe'un kardeşi): '-fbCustomToken <tok>'
+        // launch-arg'ı Firebase custom-token oturumu kurar. Token'ı backend
+        // scripts/mint-sim-token.sh üretir (1 saat geçerli); yalnız Debug
+        // build'de derlenir, cihaz/Release davranışına etkisizdir.
+        if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-fbCustomToken"),
+           ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+            let token = ProcessInfo.processInfo.arguments[ix + 1]
+            Auth.auth().signIn(withCustomToken: token) { [weak self] result, _ in
+                if let email = result?.user.email {
+                    self?.markEmailAsVerified(email: email)
+                }
+            }
+        }
+        #endif
     }
 
     deinit {
@@ -211,10 +227,15 @@ final class SessionManager: ObservableObject {
             }
         }
 
-        if forceReload {
-            user.reload { error in
-                if error != nil {
-                    // reload failed, sign out
+        // 2026-07-31 oturum-koruma fix — reload HERHANGİ bir hatada signOut
+        // ediyordu; soğuk açılışta ağ stack'i hazır değilken gelen GEÇİCİ
+        // network hatası bile oturumu kalıcı yakıyordu (sim'lerde ve cihazda
+        // rastgele logout'un kök nedeni). signOut yalnız oturumun GERÇEKTEN
+        // geçersiz olduğu hatalarda; geçici hatada cached user ile devam
+        // (splash-fix'in degraded-açılış felsefesiyle aynı).
+        user.reload { error in
+            if let error {
+                if Self.isTerminalAuthError(error) {
                     do {
                         try Auth.auth().signOut()
                         if let email = user.email {
@@ -228,28 +249,20 @@ final class SessionManager: ObservableObject {
                 } else {
                     finish(user)
                 }
-            }
-        } else {
-            // İlk değerlendirmede de çoğu zaman reload etmek güvenli bir varsayımdır
-            // çünkü kullanıcı emaili az önce doğrulamış olabilir.
-            user.reload { error in
-                if error != nil {
-                    // reload failed, force sign out
-                    do {
-                        try Auth.auth().signOut()
-                        if let email = user.email {
-                            VerificationStore.shared.remove(email: email)
-                        }
-                    } catch {
-                        // force sign out failed silently
-                    }
-                    self.phase = .signedOut
-                    RealTimeCenter.shared.disconnect()
-                } else {
-                    finish(user)
-                }
+            } else {
+                finish(user)
             }
         }
+    }
+
+    /// Oturumun kendisinin geçersiz olduğunu kanıtlayan hatalar — yalnız
+    /// bunlar signOut'u hak eder; gerisi (network, internal, quota) geçicidir.
+    private static func isTerminalAuthError(_ error: Error) -> Bool {
+        let code = (error as NSError).code
+        return code == AuthErrorCode.invalidUserToken.rawValue
+            || code == AuthErrorCode.userTokenExpired.rawValue
+            || code == AuthErrorCode.userNotFound.rawValue
+            || code == AuthErrorCode.userDisabled.rawValue
     }
 
     private func checkBackendUser(
