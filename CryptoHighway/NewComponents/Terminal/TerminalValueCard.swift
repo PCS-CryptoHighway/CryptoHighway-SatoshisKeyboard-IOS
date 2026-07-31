@@ -41,24 +41,41 @@ struct TerminalValueCard: View {
             VStack {
                 Text(valueText)
                     .font(.inter(28, weight: .bold))
+                    .monospacedDigit()
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
+                    // Ölü fitil ateşlendi — contentTransition animasyonsuz
+                    // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
+                    // her dokunuş artık yuvarlanarak cevap verir.
+                    .animation(.easeOut(duration: 0.25), value: valueText)
                 
                 if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
                     let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText))\(quoteUnit)"
                     
                     Text(text)
                         .font(.inter(12, weight: .medium))
+                        .monospacedDigit()
                         .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .contentTransition(.numericText())
+                        .animation(.easeOut(duration: 0.25), value: text)
                         .redacted(reason: isLoading ? .placeholder : [])
                         .shimmering(active: isLoading)
                 }
 
                 // Apple 3.1.5(a) — simüle değer işareti.
+                // Apple 3.1.5(a) etiketi — metin BİREBİR korunur; duruşu
+                // dövülmüş künye mührüne çekildi (hairline kapsül + tracking).
                 Text("SIMULATED")
-                    .font(.inter(8, weight: .bold))
+                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .tracking(2)
                     .foregroundStyle(.colorTextDark.opacity(0.35))
-                    .padding(.top, normalizeHeight(2))
+                    .padding(.horizontal, normalizeWidth(6))
+                    .padding(.vertical, normalizeHeight(2))
+                    .overlay(
+                        Capsule()
+                            .strokeBorder(.colorTextDark.opacity(0.18), lineWidth: 0.5)
+                    )
+                    .padding(.top, normalizeHeight(4))
             }
             .padding(.vertical, normalizeHeight(40))
         }

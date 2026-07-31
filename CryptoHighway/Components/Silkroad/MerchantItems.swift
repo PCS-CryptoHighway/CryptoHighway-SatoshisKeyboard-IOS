@@ -103,8 +103,18 @@ struct MerchantItems: View {
                 updateFilterAndLoad()
             }
         }
-        .onChange(of: searchText) { _, newValue in
-            storeItemsVM.searchText = newValue.isEmpty ? nil : newValue
+        // İŞLEV #8 — arama debounce: her tuş vuruşu network isteği atmaz;
+        // .task(id:) yeni vuruşta öncekini otomatik iptal eder. Boş metin
+        // (temizleme) beklemeden akar; VM imzaları aynen.
+        .task(id: searchText) {
+            let newValue = searchText
+            if !newValue.isEmpty {
+                try? await Task.sleep(nanoseconds: 350_000_000)
+                if Task.isCancelled { return }
+            }
+            let normalized = newValue.isEmpty ? nil : newValue
+            guard storeItemsVM.searchText != normalized else { return }
+            storeItemsVM.searchText = normalized
             storeItemsVM.refresh()
         }
         .onChange(of: sort) { _, newValue in

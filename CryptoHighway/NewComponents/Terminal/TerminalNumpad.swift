@@ -72,16 +72,31 @@ struct TerminalNumpad: View {
                             cornerRadius: normalize(getItemRadius(item))
                         )
                         .fill(getBackgroundColor(for: item))
+                        // "Dökme tuş" kenarı — aksiyon tuşlarında 0.5pt hairline
+                        // (düz boya değil, kesilmiş kenar; statik, state'siz).
+                        .overlay(
+                            RoundedRectangle(
+                                cornerRadius: normalize(getItemRadius(item))
+                            )
+                            .strokeBorder(
+                                Color.brand.opacity(hasHairline(item) ? 0.12 : 0),
+                                lineWidth: 0.5
+                            )
+                        )
 
                         switch item {
                         case .text(let str):
+                            // Machined-key tipografisi — rakamlar tabular
+                            // (optik merkez sabit), aksiyonlar mikro-caps.
                             Text(str)
                                 .font(
                                     .inter(
-                                        isActionBtn(str) ? 14 : 32,
-                                        weight: isActionBtn(str) ? .semibold : .medium
+                                        isActionBtn(str) ? 13 : 32,
+                                        weight: isActionBtn(str) ? .bold : .medium
                                     )
                                 )
+                                .monospacedDigit()
+                                .tracking(isActionBtn(str) ? 1.2 : 0)
                                 .foregroundStyle(textColor(for: str))
 
                         case .icon(let iconName):
@@ -104,6 +119,14 @@ struct TerminalNumpad: View {
     }
 
     // MARK: - Helpers
+
+    /// Hairline kenar alan yüzeyler — aksiyon tuşları + delete.
+    private func hasHairline(_ item: KeypadItem) -> Bool {
+        switch item {
+        case .text(let str): return isActionBtn(str)
+        case .icon: return true
+        }
+    }
 
     private func isActionBtn(_ str: String) -> Bool {
         let maxTitle = maxButton?.title ?? "MAX"

@@ -37,14 +37,18 @@ struct InsufficientBalanceSheet: View {
                     .multilineTextAlignment(.center)
                     .padding(.top, normalizeHeight(32))
                 
-                Text("Item Price: \(itemPrice)")
-                    .font(.dmSans(normalize(12), weight: .regular))
+                // Mono ledger satırı — ASKING künyesi (kervan defter dili).
+                Text("ASKING  \(itemPrice)")
+                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                    .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(24))
                 
-                Text("Your Balance: \(yourBalance)")
-                    .font(.dmSans(normalize(12), weight: .regular))
+                Text("YOUR PURSE  \(yourBalance)")
+                    .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
+                    .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)
+                    .padding(.top, normalizeHeight(4))
 
                 Text("Virtual content only — no real-world value.")
                     .font(.dmSans(normalize(9), weight: .medium))

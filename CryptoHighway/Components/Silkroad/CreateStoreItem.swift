@@ -30,9 +30,19 @@ struct CreateStoreItem: View {
                     }
                 
                 if userVM.isLoading{
-                    ProgressView()
-                        .padding(.top, normalizeHeight(20))
-                        .controlSize(.large)
+                    // Tasarlanmış loading — çıplak spinner yerine satır-şekilli
+                    // skeleton (SelectPairSheet iskelet grameri; yalnız loading
+                    // ömrü kadar yaşar, repeatForever eklenmez).
+                    VStack(spacing: normalizeHeight(8)) {
+                        ForEach(0..<4, id: \.self) { _ in
+                            RoundedRectangle(cornerRadius: normalize(10))
+                                .fill(Color.colorSurfaceDark3.opacity(0.6))
+                                .frame(height: normalizeHeight(56))
+                                .shimmering(active: true)
+                        }
+                    }
+                    .padding(.horizontal, normalizeWidth(16))
+                    .padding(.top, normalizeHeight(32))
                 }else if userVM.userItems.isEmpty{
                     ZStack{
                         

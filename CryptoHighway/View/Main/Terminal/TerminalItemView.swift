@@ -66,10 +66,6 @@ struct ItemSectionContent: View {
                     HapticManager.fire(.tap)
                     priceInfoSheet = true
                 },
-                onMarketModeSelected: {
-                    HapticManager.fire(.selectionChanged)
-                    vm.isLimitMode = false
-                },
                 onSetTap: {
                     HapticManager.fire(.selectionChanged)
                     vm.isLimitMode = true

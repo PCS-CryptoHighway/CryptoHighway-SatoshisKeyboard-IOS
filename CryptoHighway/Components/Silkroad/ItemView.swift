@@ -45,13 +45,16 @@ struct ItemView: View {
                 
                 HStack(spacing: normalizeHeight(2)) {
                     Text("\(formatToShortNumber(item.price)) " + "\(item.currency)")
-                        .font(.inter(normalize(14), weight: .semibold))
+                        .font(.system(size: normalize(13), weight: .semibold, design: .monospaced))
+                        .tracking(0.3)
                         .foregroundStyle(.colorTextDark)
                 }
             }
             .padding(.vertical, normalizeHeight(14))
             .padding(.horizontal, normalizeWidth(16))
-            .background(Color(hex: "031D2B"))
+            // Token fix — hardcoded hex zemin bölge standardına çekildi
+            // (altta DoctrineAtmosphere nefes alır).
+            .background(Color.colorBlack.opacity(0.2))
             .clipShape(RoundedRectangle(cornerRadius: normalize(14)))
             // Doktrin kenarı — yalnız kuşanılıyken (unworn → sıfır, birebir eski).
             .overlay(

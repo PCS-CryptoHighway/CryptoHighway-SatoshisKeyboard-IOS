@@ -131,9 +131,15 @@ struct ProSearchView: View {
                 }
             }
         case .insufficientBalance(let item):
+            // İŞLEV #6 — currency-aware künye (TerminalCaravanView T7 aynası):
+            // fiyat kendi para birimiyle; bakiye USD ilanında cüzdan USD'si,
+            // item-currency (GOLD vb.) ilanında o item'ın gerçek adedi.
+            let purseText: String = item.currency == "USD"
+                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD"
+                : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
             InsufficientBalanceSheet(
-                itemPrice: item.price,
-                yourBalance: userVM.wallet?.usdBalance ?? "0",
+                itemPrice: "\(formatToShortNumber(item.price)) \(item.currency)",
+                yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {
                     if !bidAskText.isEmpty {

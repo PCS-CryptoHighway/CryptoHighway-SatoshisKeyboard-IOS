@@ -76,19 +76,32 @@ struct OpenMerchant: View {
     // MARK: - Parçalar
 
     private var header: some View {
-        Text("Open Merchant")
-            .font(.dmSans(normalize(16), weight: .semibold))
-            .foregroundStyle(.colorTextDark)
-            .padding(.top, normalizeHeight(30))
-            .padding(.bottom, normalizeHeight(10))
-            .overlay(alignment: .bottom) {
-                RoundedRectangle(cornerRadius: 100)
-                    .frame(
-                        width: normalizeWidth(170),
-                        height: normalizeHeight(1)
-                    )
-                    .foregroundStyle(.colorPrimary1)
-            }
+        VStack(spacing: normalizeHeight(4)) {
+            // Kâtip masası eyebrow'u — kanonik isim ("Open Merchant") korunur,
+            // defter sesi eklenir (CaravanLedgerLine anlatısıyla aynı dünya).
+            Text("CARAVAN LEDGER · LISTING")
+                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                .tracking(1.5)
+                .foregroundStyle(.colorTextMutedDark2)
+            Text("Open Merchant")
+                .font(.inter(normalize(16), weight: .semibold))
+                .foregroundStyle(.colorTextDark)
+        }
+        .padding(.top, normalizeHeight(30))
+        .padding(.bottom, normalizeHeight(10))
+        .overlay(alignment: .bottom) {
+            RoundedRectangle(cornerRadius: 100)
+                .frame(
+                    width: normalizeWidth(170),
+                    height: normalizeHeight(1)
+                )
+                .foregroundStyle(headerAccent)
+        }
+    }
+
+    /// Kuşanılan doktrin hairline'ı — kuşanma yoksa mevcut colorPrimary1 (parite).
+    private var headerAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .colorPrimary1
     }
 
     private var itemSummary: some View {

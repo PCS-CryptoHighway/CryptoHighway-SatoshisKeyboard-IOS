@@ -5,7 +5,6 @@ struct TerminalCashCardInfo: View {
     var snapshot: PairSnapshotData?
     var overridePriceText: String? = nil
     var onMarketTap: () -> Void = {}
-    var onMarketModeSelected: (() -> Void)? = nil
     var onSetTap: (() -> Void)
     var isLoading: Bool = false
     var lastTimerTriggerDate: Date
@@ -33,6 +32,14 @@ struct TerminalCashCardInfo: View {
             return pair.lastPrice ?? ""
         }
         return "-"
+    }
+
+    /// İŞLEV #2 (görünür yüz) — bayatlık türetilir (prop plumbing YOK):
+    /// taze snapshot seçili pair'e ait değilse fiyat "son bilinen"dir.
+    /// override (limit fiyatı) bayat sayılmaz; pair yoksa rozet yok.
+    private var isStalePrice: Bool {
+        guard overridePriceText == nil, let pair else { return false }
+        return snapshot == nil || snapshot?.tradePairId != pair.id
     }
 
     private var baseName: String {
@@ -128,7 +135,25 @@ struct TerminalCashCardInfo: View {
                             "1 \(baseName) = \(formattedPrice(lastPriceText)) \(quoteAsset) · sim"
                         )
                         .font(.inter(12, weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .foregroundStyle(
+                            .colorTextDark.opacity(isStalePrice ? 0.45 : 0.6)
+                        )
+
+                        // İŞLEV #2 (görünür yüz) — bayat fiyat BAYAT diye
+                        // künyelenir ("LAST KNOWN"): dürüst mikro-rozet.
+                        if isStalePrice {
+                            Text("LAST KNOWN")
+                                .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                                .tracking(1.2)
+                                .foregroundStyle(Color.brandAmber.opacity(0.7))
+                                .padding(.horizontal, normalizeWidth(5))
+                                .padding(.vertical, 1)
+                                .overlay(
+                                    Capsule()
+                                        .strokeBorder(Color.brandAmber.opacity(0.35), lineWidth: 0.5)
+                                )
+                                .padding(.leading, normalizeWidth(4))
+                        }
                     }
                 }
                 .redacted(reason: isLoading ? .placeholder : [])

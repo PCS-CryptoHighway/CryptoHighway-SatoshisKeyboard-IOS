@@ -266,6 +266,15 @@ struct NewTerminalView: View {
             .onChange(of: marketplaceVM.isCreateOrderError) { _, val in
                 handleError(val)
             }
+            // İŞLEV #2 — snapshot/quote hatası sessiz kalmaz: 5sn timer zaten
+            // kendini onarır (retry motoru); burada yalnız kullanıcıya dürüstçe
+            // söylenir ("kopukum, bağlanıyorum"). 30sn throttle — spam yok.
+            .onChange(of: marketplaceVM.isGetPairSnapshotError) { _, msg in
+                notifySignalLoss(msg)
+            }
+            .onChange(of: marketplaceVM.isGetMarketQuoteError) { _, msg in
+                notifySignalLoss(msg)
+            }
             .onChange(of: marketplaceVM.pairs) { _, pairs in
                 // Dalga 7 fix — deep-link beklerken restore atlanır: iki
                 // handlePairSelection yarışı bayat snapshot'ın seçili
@@ -314,7 +323,7 @@ struct NewTerminalView: View {
 
     /// Terminal'in olası sheet'leri — TEK sunum kapısı (aşağıya bak).
     private enum TerminalSheetKind: String, Identifiable {
-        case selectPair, tradeSuccess, orderSuccess, tradeError, priceInfo
+        case selectPair, tradeSuccess, tradeError, priceInfo
         var id: String { rawValue }
     }
 
@@ -328,7 +337,6 @@ struct NewTerminalView: View {
             get: {
                 if showSelectPairState || vm.showSelectPairSheet { return .selectPair }
                 if vm.showSuccessSheet { return .tradeSuccess }
-                if vm.showOrderSuccessSheet { return .orderSuccess }
                 if vm.showErrorSheet { return .tradeError }
                 if priceInfoSheet { return .priceInfo }
                 return nil
@@ -338,7 +346,6 @@ struct NewTerminalView: View {
                     showSelectPairState = false
                     vm.showSelectPairSheet = false
                     vm.showSuccessSheet = false
-                    vm.showOrderSuccessSheet = false
                     vm.showErrorSheet = false
                     priceInfoSheet = false
                 }
@@ -365,11 +372,6 @@ struct NewTerminalView: View {
                     // pixel-art ikonu + miktar count-up. Dismiss/reset akışı
                     // statusSheet ile birebir aynı.
                     tradeSuccessSheet
-                case .orderSuccess:
-                    statusSheet(
-                        image: "success-2",
-                        text: "Order created successfully!"
-                    )
                 case .tradeError:
                     statusSheet(image: "error", text: vm.errorText)
                 case .priceInfo:
@@ -447,6 +449,27 @@ struct NewTerminalView: View {
             wallet: userVM.wallet
         )
         requestMarketQuote()
+    }
+
+    /// İŞLEV #2 — sinyal kaybı dürüstlüğü. Toast global host'ta render edilir
+    /// (MainTabView); 30sn throttle 5sn refresh timer'ının hata döngüsünde
+    /// toast yağmurunu engeller. Retry eklenmez — 5sn timer zaten dener.
+    @State private var lastSignalToastAt: Date = .distantPast
+
+    private func notifySignalLoss(_ msg: String?) {
+        guard msg != nil, vm.selectedPair != nil else { return }
+        guard Date().timeIntervalSince(lastSignalToastAt) > 30 else { return }
+        lastSignalToastAt = Date()
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": "Live pricing stalled",
+                "message": "Signal re-syncing — showing the last known price.",
+                "icon": "antenna.radiowaves.left.and.right",
+                "color": "FFB86C",
+            ]
+        )
     }
 
     private func handleError(_ msg: String?) {

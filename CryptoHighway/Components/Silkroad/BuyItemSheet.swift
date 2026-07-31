@@ -18,10 +18,18 @@ struct BuyItemModal: View {
     @State private var isFailed: Bool = false
     @State private var showDetail: Bool = false
 
+    /// Kuşanılan doktrin accent'i — sahne ışığı + lore rengi (nötr → brandCyan;
+    /// TradeSuccessSheetView wornAccent grameriyle aynı).
+    private var stageAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
+    }
+
     var body: some View {
         NavigationStack {
             ZStack {
-                Color.colorSurfaceDark
+                // Katedral zemin — Silkroad'un düz eski zemini bölge diliyle
+                // (DoctrineAtmosphere) değişti; kuşanma yoksa nötr parite.
+                DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
                     .ignoresSafeArea()
                 VStack {
                     VStack {
@@ -59,27 +67,53 @@ struct BuyItemModal: View {
                                 imageUrl: imageUrl,
                                 size: normalizeWidth(108)
                             )
+                            // Oturma ışığı — relic zemine oturur (ItemStageView
+                            // zemin-ışığı motifinin tek hafif katmanı; statik).
+                            .background(
+                                Ellipse()
+                                    .fill(stageAccent.opacity(0.10))
+                                    .frame(
+                                        width: normalizeWidth(150),
+                                        height: normalizeWidth(60)
+                                    )
+                                    .blur(radius: 8)
+                                    .offset(y: normalizeHeight(38))
+                            )
                             .padding(.top, normalizeHeight(12))
                         }
 
                         HStack {
                             Text(itemText)
-                                .font(.dmSans(normalize(14), weight: .bold))
+                                .font(.inter(normalize(15), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
 
+                            // Fiyat plakası — mono tabular (terminal rakam ailesi).
                             Text(
                                 "\(formatToShortNumber(itemPrice))"
                                     + " \(itemCurrency)"
                             )
-                            .font(.dmSans(normalize(14), weight: .regular))
+                            .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
+                            .tracking(0.5)
                             .foregroundStyle(.colorTextDark)
 
                         }
                         .padding(.top, normalizeHeight(8))
 
+                        // RelicLore — bilinen item'a tek satır kazınmış kimlik;
+                        // bilinmeyen kodda nil = dürüst sessizlik (satır çizilmez).
+                        if let code = itemCode, let lore = RelicLore.line(for: code) {
+                            Text(lore)
+                                .font(.inter(normalize(11), weight: .medium))
+                                .italic()
+                                .foregroundStyle(stageAccent.opacity(0.8))
+                                .multilineTextAlignment(.center)
+                                .padding(.horizontal, normalizeWidth(40))
+                                .padding(.top, normalizeHeight(10))
+                        }
+
                         Text(description)
-                            .font(.dmSans(normalize(12), weight: .regular))
-                            .foregroundStyle(.colorTextDark)
+                            .font(.inter(normalize(12), weight: .regular))
+                            .foregroundStyle(.colorTextDark.opacity(0.85))
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(50))
                             .padding(.top, normalizeHeight(16))
@@ -164,10 +198,11 @@ struct BuyItemModal: View {
                                     .isEmpty ? "BUY" : "BID/ASK"
 
                             Text(LocalizedStringKey(actionTitle))
-                                .font(.dmSans(normalize(14), weight: .bold))
+                                .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                         }
                     }
+                    .buttonStyle(LFAPressStyle())
                 }
                 .padding(.horizontal, normalizeWidth(30))
                 .padding(.vertical, normalizeHeight(10))

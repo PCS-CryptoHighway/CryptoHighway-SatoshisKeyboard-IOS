@@ -26,7 +26,6 @@ class NewTerminalViewModel: ObservableObject {
     @Published var showSelectPairSheet: Bool = false
     @Published var showPriceSheet: Bool = false
     @Published var showSuccessSheet: Bool = false
-    @Published var showOrderSuccessSheet: Bool = false
     @Published var showErrorSheet: Bool = false
     @Published var errorText: String = ""
 
@@ -176,6 +175,23 @@ class NewTerminalViewModel: ObservableObject {
         }
     }
 
+    /// İŞLEV #1 — guard düşüşleri konuşur: hafif haptik + toast (üç-duyu
+    /// error seremonisi DEĞİL; azar değil, yol gösterme — integrity dili).
+    /// Toast global host'ta render edilir (MainTabView .showInAppToast).
+    private func postTradeGuardToast(title: String, message: String) {
+        HapticManager.fire(.warning)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": title,
+                "message": message,
+                "icon": "scalemass.fill",
+                "color": "FFB86C",
+            ]
+        )
+    }
+
     private func executeInstantTrade(
         marketplaceVM: MarketPlaceViewModel,
         userVM: UserViewModel,
@@ -189,6 +205,23 @@ class NewTerminalViewModel: ObservableObject {
             // seçili pair'e ait değilse işlem reddedilir (yeni fetch bekler).
             snapshot.tradePairId == pair.id
         else {
+            // İŞLEV #1 — sessiz no-op yasak: buy sesi çalıp hiçlik dönmesi
+            // güven kırar. Kullanıcı-hatası ağır error-sheet değil, dürüst
+            // toast + self-heal (gerçek server hataları handleError'da kalır).
+            if (Int(numpadValue) ?? 0) <= 0 {
+                postTradeGuardToast(
+                    title: "Set an amount first",
+                    message: "The ledger records nothing at zero — name a quantity."
+                )
+            } else {
+                postTradeGuardToast(
+                    title: "Price signal is syncing",
+                    message: "Market data is being re-read. One breath, then try again."
+                )
+                if let pair = selectedPair {
+                    marketplaceVM.getPairSnapshot(pairId: pair.id)
+                }
+            }
             isTrading = false
             return
         }
@@ -224,6 +257,11 @@ class NewTerminalViewModel: ObservableObject {
         userVM: UserViewModel
     ) {
         guard let pair = selectedPair else {
+            // İŞLEV #1 — pair yokken sessiz dönüş yerine yol gösterme.
+            postTradeGuardToast(
+                title: "Select a pair first",
+                message: "The caravan needs a route before an order can stand."
+            )
             isTrading = false
             return
         }
@@ -237,6 +275,18 @@ class NewTerminalViewModel: ObservableObject {
 
         guard let price, !price.isEmpty, let qty = Int(numpadValue), qty > 0
         else {
+            // İŞLEV #1 — limit guard'ları da konuşur (qty=0 / fiyat boş ayrımı).
+            if (Int(numpadValue) ?? 0) <= 0 {
+                postTradeGuardToast(
+                    title: "Set an amount first",
+                    message: "The ledger records nothing at zero — name a quantity."
+                )
+            } else {
+                postTradeGuardToast(
+                    title: "Set the price first",
+                    message: "The caravan does not guess — set a limit price."
+                )
+            }
             isTrading = false
             return
         }

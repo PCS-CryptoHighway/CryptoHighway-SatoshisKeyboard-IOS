@@ -75,17 +75,23 @@ struct TerminalCaravanView: View {
                     sort: $sort,
                     selectedItem: $selectedItem
                 )
-                // Buy/bid hatası → InsufficientBalance sheet (ProSearchView
-                // kanonik deseni; error=nil reset'lerinde guard sessiz geçer).
+                // İŞLEV #6 — hata dürüstlüğü: yalnız GERÇEK bakiye hatası
+                // InsufficientBalance sheet'i açar; diğer her hata (network
+                // dahil) gerçek mesajıyla toast olur — kullanıcı asla yanlış
+                // "paran yetmedi" duymaz (error=nil reset'lerinde guard sessiz).
                 .onReceive(storeItemsVM.$buyStoreError) { error in
-                    if error != nil, let item = selectedItem {
-                        activeSheet = .insufficientBalance(item: item)
-                    }
+                    routePurchaseError(error)
                 }
                 .onReceive(storeItemsVM.$bidStoreError) { error in
-                    if error != nil, let item = selectedItem {
-                        activeSheet = .insufficientBalance(item: item)
-                    }
+                    routePurchaseError(error)
+                }
+                // İŞLEV #3 — listeleme/silme başarısızlığı sessiz kalmaz:
+                // sheet açık kalır (alanlar durur, retry doğal), hata söylenir.
+                .onReceive(storeItemsVM.$createStoreItemError) { error in
+                    notifyLedgerRefusal(error, title: "Listing didn't settle")
+                }
+                .onReceive(storeItemsVM.$deleteStoreItemError) { error in
+                    notifyLedgerRefusal(error, title: "Delisting didn't settle")
                 }
             }
             .padding(.horizontal, normalizeWidth(16))
@@ -108,10 +114,20 @@ struct TerminalCaravanView: View {
                     searchFocused = false
                 }
             }
-            .onChange(of: selectedSearchIndex, handleSearchChange)
+            // İŞLEV #5 — çift-ateş kaldırıldı: filtre değişiminde yüklemeyi
+            // MerchantItems (child, gerçek game id ile) tek başına yapar.
             .onChange(of: selectedItem, handleItemSelection)
             .scrollDismissesKeyboard(.immediately)
-            .sheet(item: $activeSheet, onDismiss: { selectedItem = nil }) { sheetType in
+            .sheet(item: $activeSheet, onDismiss: {
+                // İŞLEV #4 — temiz tezgah: bayat bid/fiyat state'i bir sonraki
+                // sheet'e sızmaz (A'ya bid yaz→vazgeç→B'ye tek tap senaryosu ölür).
+                selectedItem = nil
+                bidAskText = ""
+                note = ""
+                price = ""
+                quantity = "1"
+                total = ""
+            }) { sheetType in
                 sheetContent(for: sheetType)
             }
 
@@ -187,6 +203,38 @@ struct TerminalCaravanView: View {
         .background(.clear)
     }
 
+    /// İŞLEV #6 — buy/bid hata yönlendirme: metin gerçekten bakiye hatasıysa
+    /// InsufficientBalance sheet'i; değilse dürüst toast (Add Funds CTA'sı
+    /// yalnız gerçek bakiye kıtlığında görünür — integrity).
+    private func routePurchaseError(_ error: String?) {
+        guard let error, let item = selectedItem else { return }
+        if error.localizedCaseInsensitiveContains("balance")
+            || error.localizedCaseInsensitiveContains("insufficient") {
+            activeSheet = .insufficientBalance(item: item)
+        } else {
+            notifyLedgerRefusal(error, title: "The trade didn't settle")
+        }
+    }
+
+    /// İŞLEV #3 — sessiz başarısızlık yasak: hata SFX + haptik + toast
+    /// (NewTerminalView handleError'ın üç-duyu grameri). Sheet kapatılmaz —
+    /// kullanıcı alanları düzeltip yeniden dener.
+    private func notifyLedgerRefusal(_ error: String?, title: String) {
+        guard let error else { return }
+        SFXManager.shared.playEnhanced(ActionSound.error)
+        HapticManager.fire(.error)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": title,
+                "message": error,
+                "icon": "exclamationmark.triangle.fill",
+                "color": "FF6467",
+            ]
+        )
+    }
+
     private func setupView() {
         DispatchQueue.main.async {
             caravanVM.getCurrentCaravanRotation()
@@ -197,18 +245,14 @@ struct TerminalCaravanView: View {
         }
     }
 
+    /// İŞLEV #5 — tek source-of-truth: gerçek oyun id'si GamesViewModel'den
+    /// türetilir (MerchantItems.updateFilterAndLoad ile aynı mantık). 8sn
+    /// timer artık filtreyi hardcoded id'ye/All'a EZEMEZ; 3+ oyunda da doğru.
     func gameIdForCurrentIndex() -> String? {
-        switch selectedSearchIndex {
-        case 1: return "game-1"
-        case 2: return "game-2"
-        case 3: return "game-3"
-        default: return nil
-        }
-    }
-
-    private func handleSearchChange(_ old: Int, _ new: Int) {
-        storeItemsVM.gameId = gameIdForCurrentIndex()
-        storeItemsVM.refresh()
+        guard selectedSearchIndex >= 1,
+              gamesVM.games.indices.contains(selectedSearchIndex - 1)
+        else { return nil }
+        return gamesVM.games[selectedSearchIndex - 1].id
     }
 
     private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {
@@ -298,6 +342,19 @@ struct TerminalCaravanView: View {
                                 activeSheet = nil
                                 userVM.getUserWallet(forceRefresh: true)
                                 userVM.getUserItems(forceRefresh: true)
+                                // Merchant dolum anı — kanonik RealizePop
+                                // (ORDER CREATED emsalinin birebir grameri).
+                                HapticManager.fire(.success)
+                                NotificationCenter.default.post(
+                                    name: .realizePop,
+                                    object: RealizePayload(
+                                        heroText: item.name.uppercased(),
+                                        subtitle: "JOINED YOUR CARAVAN",
+                                        magnitude: .medium,
+                                        tone: .gain,
+                                        sound: .reward
+                                    )
+                                )
                             }
                         }
                     }
@@ -314,9 +371,15 @@ struct TerminalCaravanView: View {
             .presentationDragIndicator(.visible)
 
         case .insufficientBalance(let item):
+            // İŞLEV #6 — currency-aware künye: fiyat kendi para birimiyle;
+            // bakiye USD ilanında cüzdan USD'si, item-currency (GOLD vb.)
+            // ilanında o item'ın gerçek adedi (yanlış bakiye gösterimi biter).
+            let purseText: String = item.currency == "USD"
+                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD"
+                : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
             InsufficientBalanceSheet(
-                itemPrice: item.price,
-                yourBalance: userVM.wallet?.usdBalance ?? "0",
+                itemPrice: "\(formatToShortNumber(item.price)) \(item.currency)",
+                yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {
                     if !bidAskText.isEmpty {

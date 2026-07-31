@@ -109,14 +109,28 @@ struct TerminalMerchantsCard: View {
                                     )
                                 )
                                 .font(.inter(normalize(11), weight: .regular))
+                                .monospacedDigit()
                                 .foregroundStyle(.colorTextDark)
+                                // Dolumun ele düşüşü — trade sonrası bakiye
+                                // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).
+                                .contentTransition(.numericText())
+                                .animation(
+                                    .easeOut(duration: 0.35),
+                                    value: userVM.wallet?.usdBalance
+                                )
                             } else {
                                 // Item ise UserItem'dan gelen adedi göster
                                 Text("\(userItem?.availableQuantity ?? 0)")
                                     .font(
                                         .inter(11, weight: .regular)
                                     )
+                                    .monospacedDigit()
                                     .foregroundStyle(.colorTextDark)
+                                    .contentTransition(.numericText())
+                                    .animation(
+                                        .easeOut(duration: 0.35),
+                                        value: userItem?.availableQuantity
+                                    )
                             }
                         } else {
                             Text("Select Pair")
@@ -147,6 +161,7 @@ struct TerminalMerchantsCard: View {
 
                         Text("\(pair.priceChange24h)%")
                             .font(.inter(normalize(10), weight: .bold))
+                            .monospacedDigit()
                             .foregroundStyle(
                                 pair.priceChange24h.contains("-")
                                     ? Color.colorError : Color.colorPrimary1
