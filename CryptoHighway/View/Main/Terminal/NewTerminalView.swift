@@ -145,11 +145,10 @@ struct NewTerminalView: View {
                                 .padding(.top, normalizeHeight(14))
 
                             // 3) Store — IAP CTA + marketplace listesi
-                            TerminalCaravanView(
-                                onItemTap: { item in
-                                    handleStoreItemTap(item, proxy: proxy)
-                                }
-                            )
+                            // VITRIN-1 — al-sat onarımı: tap delegasyonu
+                            // kaldırıldı; TerminalCaravanView owner→delete /
+                            // non-owner→BuyItemModal sheet'lerini kendi açar.
+                            TerminalCaravanView()
                             .id("storeSection")
                             .padding(.top, normalizeHeight(16))
                             .coachmarkAnchor("terminal.store")
@@ -529,22 +528,6 @@ struct NewTerminalView: View {
             handlePairSelection(current)
         }
         requestMarketQuote()
-    }
-
-    /// Marketplace item tap → StoreItem.itemId üzerinden TradePair (USD market)
-    /// bul → pair seç + scroll Item bölgesine.
-    private func handleStoreItemTap(_ item: StoreItem, proxy: ScrollViewProxy) {
-        guard let pair = marketplaceVM.pairs.first(where: {
-            $0.baseItemId == item.itemId && $0.quoteAsset == "USD"
-        }) else {
-            HapticManager.fire(.warning)
-            return
-        }
-        HapticManager.fire(.rigid)
-        handlePairSelection(pair)
-        withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) {
-            proxy.scrollTo("itemSection", anchor: .top)
-        }
     }
 
     // MARK: - Sheet Content (TerminalItemView'den taşındı)

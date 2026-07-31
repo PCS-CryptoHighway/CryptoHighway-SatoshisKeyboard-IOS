@@ -22,10 +22,32 @@ struct ItemStageView: View {
     let item: UserItem
     @Environment(\.dismiss) private var dismiss
 
-    // Tek-atış giriş kademeleri (sahne ışığı → relic → sicil bandı).
+    // VITRIN-1 işlev kapanışı — sergi sahnesi aksiyon kazanır. Equip/unequip
+    // MEVCUT LFAViewModel servisleri, listeleme MEVCUT OpenMerchant akışı.
+    // App-level EnvironmentObject'ler — fullScreenCover environment'ı miras alır
+    // (AppCoordinator kökten enjekte ediyor).
+    @EnvironmentObject private var lfaVM: LFAViewModel
+    @EnvironmentObject private var storeItemsVM: StoreItemsViewModel
+    @EnvironmentObject private var userVM: UserViewModel
+
+    // Tek-atış giriş kademeleri (sahne ışığı → relic → sicil bandı → aksiyon).
     @State private var lit = false
     @State private var heroIn = false
     @State private var bandIn = false
+    @State private var actionsIn = false
+
+    // Aksiyon bandı durumu — hepsi SERVİS DÖNÜŞÜNE göre (optimistic-UI yok).
+    private enum EquipGame { case dojo, market }
+    @State private var showSlotDialog = false
+    @State private var slotDialogGame: EquipGame? = nil
+    @State private var sealPulse = false
+    @State private var inlineError: String? = nil
+    @State private var showListSheet = false
+    @State private var listPrice = ""
+    @State private var listQuantity = "1"
+    @State private var listTotal = ""
+    @State private var listNote = ""
+    @State private var listed = false
 
     /// Item bir kimlik hattına aitse hattı (sahne aksanı + doktrin + sting).
     private var line: IdentitySet? {
@@ -59,9 +81,77 @@ struct ItemStageView: View {
                 stageBlock
                 Spacer(minLength: normalizeHeight(12))
                 bottomPanel
+                actionBand
             }
         }
-        .onAppear { enter() }
+        .onAppear {
+            enter()
+            // Üyelik + slot durumu SERVER'dan okunur (client'ta itemCode→oyun
+            // haritası YOK): item hangi oyun listesindeyse o slota kuşanılır.
+            lfaVM.fetchEquippedItems()
+            lfaVM.fetchAvailableItems()
+            lfaVM.fetchCryptoEquippedItems()
+            lfaVM.fetchCryptoAvailableItems()
+            // FightBout deseni — cover açıkken auto-present sahneleri görünmez
+            // sunulup tek-atım bayraklarını yakmasın (CelebrationExclusion).
+            CelebrationExclusion.modalSheetActive = true
+        }
+        .onDisappear { CelebrationExclusion.modalSheetActive = false }
+        // Cover açıkken MainTab toast overlay'i GÖRÜNMEZ (kesif-3 §7) —
+        // Equip/Unequip hatası bandın kendi satırında gösterilir.
+        .onReceive(NotificationCenter.default.publisher(for: .showInAppToast)) { notif in
+            guard let title = notif.userInfo?["title"] as? String,
+                  title.hasSuffix("Failed"),
+                  let message = notif.userInfo?["message"] as? String else { return }
+            withAnimation(.easeOut(duration: 0.25)) { inlineError = message }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 4) {
+                withAnimation(.easeOut(duration: 0.3)) { inlineError = nil }
+            }
+        }
+        // Tüm slotlar doluysa hangi slot değişecek — dojo confirmationDialog dili.
+        .confirmationDialog(
+            "All slots are worn — choose one to swap",
+            isPresented: $showSlotDialog,
+            titleVisibility: .visible
+        ) {
+            ForEach(1...3, id: \.self) { slot in
+                let current = slotDialogGame == .market
+                    ? lfaVM.cryptoEquippedItem(forSlot: slot)
+                    : lfaVM.equippedItem(forSlot: slot)
+                Button("Slot \(slot) — \(current?.displayName ?? "Empty")") {
+                    if let game = slotDialogGame { equip(game, slot: slot) }
+                }
+            }
+            Button("Cancel", role: .cancel) {}
+        }
+        // LIST ON TERMINAL — MEVCUT OpenMerchant + createStoreItem akışının
+        // ön-dolu sürümü (envanter picker'ı atlanır; sahiplik dili).
+        .sheet(isPresented: $showListSheet) {
+            OpenMerchant(
+                item: item,
+                price: $listPrice,
+                quantity: $listQuantity,
+                total: $listTotal,
+                note: $listNote,
+                cancelAction: { showListSheet = false },
+                listForSaleAction: {
+                    storeItemsVM.createStoreItem(
+                        userItemId: item.id,
+                        price: listPrice,
+                        quantity: Int(listQuantity) ?? 1,
+                        note: listNote
+                    ) {
+                        showListSheet = false
+                        userVM.getUserItems(forceRefresh: true)
+                        // Terminal listeleme akışıyla birebir aynı kasa sesi.
+                        SFXManager.shared.playEnhanced(.sell)
+                        HapticManager.fire(.success)
+                        withAnimation(.easeOut(duration: 0.3)) { listed = true }
+                    }
+                }
+            )
+            .presentationDragIndicator(.visible)
+        }
     }
 
     // MARK: - Header
@@ -144,6 +234,24 @@ struct ItemStageView: View {
                 }
                 .scaleEffect(heroIn ? 1 : 0.9)
                 .opacity(heroIn ? 1 : 0)
+
+                // VITRIN-1 — kuşanma mührü: servis başarısında TEK-ATIŞ
+                // (repeatForever YOK; ses/haptik zaten VM'de — çift-sting yok).
+                if sealPulse {
+                    VStack(spacing: normalizeHeight(4)) {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: normalize(28), weight: .bold))
+                        Text("WORN")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .tracking(2)
+                    }
+                    .foregroundStyle(accent)
+                    .padding(normalize(14))
+                    .background(Circle().fill(Color.colorBackgroundDark.opacity(0.72)))
+                    .overlay(Circle().stroke(accent.opacity(0.6), lineWidth: 1))
+                    .transition(.scale(scale: 0.6).combined(with: .opacity))
+                    .allowsHitTesting(false)
+                }
             }
 
             VStack(spacing: normalizeHeight(6)) {
@@ -259,6 +367,153 @@ struct ItemStageView: View {
         )
     }
 
+    // MARK: - Action Band (VITRIN-1 işlev kapanışı)
+
+    /// Üyelik testi SERVER listeleriyle (kanonik): item LFA listesindeyse dojo,
+    /// crypto listesindeyse market. Statik client haritası yok.
+    private var isDojoRelic: Bool {
+        lfaVM.availableItems.contains { $0.id == item.id }
+            || lfaVM.equippedItems.contains { $0.id == item.id }
+    }
+    private var isMarketRelic: Bool {
+        lfaVM.cryptoAvailableItems.contains { $0.id == item.id }
+            || lfaVM.cryptoEquippedItems.contains { $0.id == item.id }
+    }
+    /// Gerçek takılılık: yalnız equippedSlot != nil (backend havuz semantiği).
+    private var dojoEquippedSlot: Int? {
+        lfaVM.equippedItems.first { $0.id == item.id && $0.equippedSlot != nil }?.equippedSlot
+    }
+    private var marketEquippedSlot: Int? {
+        lfaVM.cryptoEquippedItems.first { $0.id == item.id && $0.equippedSlot != nil }?.equippedSlot
+    }
+    /// CreateStoreItem envanter filtresiyle birebir aynı satılabilirlik kuralı.
+    private var isSellable: Bool {
+        item.availableQuantity > 0 && item.itemCode != "GOLD"
+    }
+
+    private var actionBand: some View {
+        VStack(spacing: normalizeHeight(8)) {
+            if let msg = inlineError {
+                Text(msg)
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .foregroundStyle(Color(hex: "FF6467"))
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+
+            if item.consumable {
+                // Dürüst durum — tüketilebilir relic slot taşımaz.
+                bandStatus("CONSUMED IN THE FORGE — CARRIES NO SLOT")
+            } else if let slot = dojoEquippedSlot {
+                HStack(spacing: normalizeWidth(8)) {
+                    bandStatus("EQUIPPED · DOJO SLOT \(slot)", color: accent)
+                    bandButton("UNEQUIP", prominent: false) {
+                        inlineError = nil
+                        lfaVM.unequipItem(slot: slot)
+                    }
+                    .frame(width: normalizeWidth(110))
+                }
+            } else if let slot = marketEquippedSlot {
+                HStack(spacing: normalizeWidth(8)) {
+                    bandStatus("EQUIPPED · MARKET SLOT \(slot)", color: accent)
+                    bandButton("UNEQUIP", prominent: false) {
+                        inlineError = nil
+                        lfaVM.unequipCryptoItem(slot: slot)
+                    }
+                    .frame(width: normalizeWidth(110))
+                }
+            } else if isDojoRelic {
+                bandButton("EQUIP TO DOJO", prominent: true) { requestEquip(.dojo) }
+            } else if isMarketRelic {
+                bandButton("EQUIP TO MARKET", prominent: true) { requestEquip(.market) }
+            }
+            // Üyelik henüz çözülmediyse (listeler yükleniyor) İDDİA YOK —
+            // bant yalnız kanıtlanmış aksiyonu gösterir.
+
+            if isSellable {
+                bandButton(listed ? "LISTED ON TERMINAL" : "LIST ON TERMINAL", prominent: false) {
+                    showListSheet = true
+                }
+                .disabled(listed)
+                .opacity(listed ? 0.55 : 1)
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+        .padding(.bottom, normalizeHeight(24))
+        .opacity(actionsIn ? 1 : 0)
+        .offset(y: actionsIn ? 0 : normalizeHeight(10))
+    }
+
+    private func bandButton(_ title: String, prominent: Bool, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Text(title)
+                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                .tracking(1.5)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .foregroundStyle(prominent ? Color.colorBackgroundDark : accent)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .fill(prominent ? accent : accent.opacity(0.10))
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(10))
+                        .stroke(accent.opacity(prominent ? 0 : 0.45), lineWidth: 1)
+                )
+        }
+        .buttonStyle(LFAPressStyle())
+        .disabled(lfaVM.isEquipActionLoading)
+    }
+
+    private func bandStatus(_ text: String, color: Color = Color.white.opacity(0.4)) -> some View {
+        Text(text)
+            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+            .tracking(1.5)
+            .lineLimit(2)
+            .minimumScaleFactor(0.8)
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity)
+    }
+
+    /// İlk boş slot (1...3); hepsi doluysa slot-değişim dialog'u (dojo deseni).
+    private func requestEquip(_ game: EquipGame) {
+        inlineError = nil
+        let occupant: (Int) -> EquippedGameItem? = game == .dojo
+            ? lfaVM.equippedItem(forSlot:)
+            : lfaVM.cryptoEquippedItem(forSlot:)
+        if let free = (1...3).first(where: { occupant($0) == nil }) {
+            equip(game, slot: free)
+        } else {
+            slotDialogGame = game
+            showSlotDialog = true
+        }
+    }
+
+    /// MEVCUT servisler — tier/itemCode geçilir (seremoni doğru tier'da; dojo
+    /// picker imzasıyla birebir). Başarı feedback zinciri zaten VM'de.
+    private func equip(_ game: EquipGame, slot: Int) {
+        switch game {
+        case .dojo:
+            lfaVM.equipItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier, itemCode: item.itemCode) {
+                fireSeal()
+            }
+        case .market:
+            lfaVM.equipCryptoItem(userItemId: item.id, slot: slot, tier: item.tierInfo.tier, itemCode: item.itemCode) {
+                fireSeal()
+            }
+        }
+    }
+
+    /// Tek-atış mühür — servis DÖNÜŞÜNDE; kendi kapanışını planlar.
+    private func fireSeal() {
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) { sealPulse = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) {
+            withAnimation(.easeOut(duration: 0.4)) { sealPulse = false }
+        }
+    }
+
     // MARK: - Derived
 
     private var levelLabel: String {
@@ -280,6 +535,7 @@ struct ItemStageView: View {
         withAnimation(.easeOut(duration: 0.35)) { lit = true }
         withAnimation(.spring(response: 0.45, dampingFraction: 0.8).delay(0.15)) { heroIn = true }
         withAnimation(.easeOut(duration: 0.4).delay(0.35)) { bandIn = true }
+        withAnimation(.easeOut(duration: 0.4).delay(0.5)) { actionsIn = true }
     }
 }
 
@@ -294,4 +550,7 @@ struct ItemStageView: View {
         masteryCount: 12,
         gildedAt: "2026-06-01T10:00:00.000Z"
     ))
+    .environmentObject(LFAViewModel())
+    .environmentObject(StoreItemsViewModel())
+    .environmentObject(UserViewModel())
 }

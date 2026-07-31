@@ -6,9 +6,10 @@
 //  bloğu + Merchant Zone başlığı + arama/filtre + marketplace listesi).
 //  Item bölgesinin altında, parent NewTerminalView'in scroll'una embed edilir.
 //
-//  Marketplace item tap'i NewTerminalView'a delege edilir (`onItemTap`):
-//  parent pair lookup + scrollTo("itemSection") yapar. Owner item'lar için
-//  delete sheet hâlâ default davranış olarak korunur (callback yoksa).
+//  VITRIN-1 işlev kapanışı: marketplace item tap'i ARTIK delege edilmez —
+//  owner item DeleteItemSheet, başkasının item'ı BuyItemModal (buy/bid) açar
+//  (ProSearchView'deki kanonik akışın birebir taşınması). "+" (listeleme) ve
+//  arama tek-akışta da canlıdır.
 //
 
 import SwiftUI
@@ -21,11 +22,6 @@ struct TerminalCaravanView: View {
     @EnvironmentObject var storeItemsVM: StoreItemsViewModel
     @EnvironmentObject var userVM: UserViewModel
     @EnvironmentObject var authVM: AuthViewModel
-
-    /// Marketplace item tap delegate. nil ise legacy davranış (kendi item ise
-    /// delete sheet) çalışır. Tek-akış'ta NewTerminalView bu callback'i set
-    /// edip pair seçimi + scroll yönlendirmesini üstlenir.
-    var onItemTap: ((StoreItem) -> Void)? = nil
 
     @State private var selectedSearchIndex: Int = 0
     @State private var searchText: String = ""
@@ -40,6 +36,7 @@ struct TerminalCaravanView: View {
     @State private var quantity: String = "1"
     @State private var total: String = ""
     @State private var note: String = ""
+    @State private var bidAskText: String = ""
 
     @FocusState private var searchFocused: Bool
 
@@ -51,6 +48,15 @@ struct TerminalCaravanView: View {
                         .padding(.top, normalizeHeight(20))
 
                     CaravanThresholdHeader()
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                } else {
+                    // VITRIN-1 — arama onarımı: input alanı tek-akışta hiç
+                    // render edilmiyordu (safeAreaInset legacy-only guard'ı;
+                    // parent'ta vaat edilen search implementasyonu yoktu).
+                    // Scroll-embed'de safeAreaInset ekrana pinlenmez — bar
+                    // bölge başında inline gelir.
+                    searchBar
+                        .padding(.top, normalizeHeight(12))
                         .transition(.move(edge: .top).combined(with: .opacity))
                 }
 
@@ -69,20 +75,24 @@ struct TerminalCaravanView: View {
                     sort: $sort,
                     selectedItem: $selectedItem
                 )
+                // Buy/bid hatası → InsufficientBalance sheet (ProSearchView
+                // kanonik deseni; error=nil reset'lerinde guard sessiz geçer).
+                .onReceive(storeItemsVM.$buyStoreError) { error in
+                    if error != nil, let item = selectedItem {
+                        activeSheet = .insufficientBalance(item: item)
+                    }
+                }
+                .onReceive(storeItemsVM.$bidStoreError) { error in
+                    if error != nil, let item = selectedItem {
+                        activeSheet = .insufficientBalance(item: item)
+                    }
+                }
             }
             .padding(.horizontal, normalizeWidth(16))
             .frame(maxWidth: .infinity, alignment: .top)
             // Tüccar/Merchant bölgesi — düz %60 nötr veil doktrin atmosferini
             // örtüp "kırık" gösteriyordu (kullanıcı raporu); doktrine döner.
             .background { DoctrineAtmosphere() }
-            .safeAreaInset(edge: .bottom) {
-                if showSearch && onItemTap == nil {
-                    // Legacy mode: search bar safeArea'da. Tek-akış'ta parent
-                    // NewTerminalView search'i kendi seviyesinde yönetir
-                    // (numpad fade-out ile çakışmaması için).
-                    searchBar
-                }
-            }
             .onAppear { setupView() }
             .onDisappear { showSearch = false }
             .onReceive(refreshTimer) { _ in
@@ -105,7 +115,10 @@ struct TerminalCaravanView: View {
                 sheetContent(for: sheetType)
             }
 
-            if !showSearch && onItemTap == nil {
+            // VITRIN-1 — "+" onarımı: eski `onItemTap == nil` guard'ı canlı
+            // tek-akış Terminal'de butonu HİÇ render etmiyordu (legacy rota
+            // ölüydü) → dükkan açma girişi kayıptı.
+            if !showSearch {
                 FloatingPlusButton(color: .brand) {
                     HapticManager.fire(.tap)
                     activeSheet = .inventory
@@ -200,21 +213,11 @@ struct TerminalCaravanView: View {
 
     private func handleItemSelection(_ old: StoreItem?, _ new: StoreItem?) {
         guard let item = new else { return }
-
-        // Tek-akış mode: parent (NewTerminalView) tap'i alır → pair seç + scroll.
-        if let onItemTap {
-            DispatchQueue.main.async { selectedItem = nil }
-            onItemTap(item)
-            return
-        }
-
-        // Legacy mode (destination push'tan açılınca): kendi item'ım ise
-        // delete sheet, başkasının pasif (Apple anti-fraud).
-        if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
-            activeSheet = .itemDetail(item: item)
-        } else {
-            DispatchQueue.main.async { selectedItem = nil }
-        }
+        // VITRIN-1 — al-sat onarımı: tap sheet makinesine gider. Owner →
+        // delete sheet (mevcut davranış korunur), değilse → BuyItemModal
+        // (buy/bid). selectedItem sheet kapanana dek dolu kalır —
+        // insufficient-balance onReceive'i ve onDismiss temizliği onu okur.
+        activeSheet = .itemDetail(item: item)
     }
 
     @ViewBuilder
@@ -256,19 +259,51 @@ struct TerminalCaravanView: View {
             .presentationDragIndicator(.visible)
 
         case .itemDetail(let item):
-            DeleteItemSheet(
-                title: "Delete Listing?",
-                description:
-                    "This will remove your listing from the market.\n You can't undo this action.",
-                action: {
-                    HapticManager.fire(.heavy)
-                    storeItemsVM.deleteStoreItem(id: item.id) {
-                        activeSheet = nil
-                        storeItemsVM.loadFirstPage(forceRefresh: true)
-                        userVM.getUserItems(forceRefresh: true)
+            if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
+                DeleteItemSheet(
+                    title: "Delete Listing?",
+                    description:
+                        "This will remove your listing from the market.\n You can't undo this action.",
+                    action: {
+                        HapticManager.fire(.heavy)
+                        storeItemsVM.deleteStoreItem(id: item.id) {
+                            activeSheet = nil
+                            storeItemsVM.loadFirstPage(forceRefresh: true)
+                            userVM.getUserItems(forceRefresh: true)
+                        }
                     }
+                )
+            } else {
+                // VITRIN-1 — satın alma: MEVCUT buyStoreItem/bidStoreItem
+                // servisleri; UI deseni ProSearchView'den birebir taşındı.
+                NavigationStack {
+                    BuyItemModal(
+                        itemId: item.itemId,
+                        bidAskText: $bidAskText,
+                        imageUrl: item.imageUrl,
+                        itemCode: item.itemCode,
+                        itemText: item.name,
+                        itemPrice: item.price,
+                        itemCurrency: item.currency,
+                        description: item.description,
+                        note: $note
+                    ) {
+                        if !bidAskText.isEmpty {
+                            storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                                activeSheet = nil
+                                selectedItem = nil
+                            }
+                        } else {
+                            storeItemsVM.buyStoreItem(id: item.id) {
+                                activeSheet = nil
+                                userVM.getUserWallet(forceRefresh: true)
+                                userVM.getUserItems(forceRefresh: true)
+                            }
+                        }
+                    }
+                    .toolbar(.hidden, for: .navigationBar)
                 }
-            )
+            }
 
         case .success:
             Image_TextSheet(
@@ -278,8 +313,25 @@ struct TerminalCaravanView: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
 
-        case .insufficientBalance:
-            EmptyView()
+        case .insufficientBalance(let item):
+            InsufficientBalanceSheet(
+                itemPrice: item.price,
+                yourBalance: userVM.wallet?.usdBalance ?? "0",
+                bidAskText: $bidAskText,
+                action: {
+                    if !bidAskText.isEmpty {
+                        storeItemsVM.bidStoreItem(id: item.id, bid: bidAskText) {
+                            activeSheet = nil
+                        }
+                    }
+                },
+                addFunds: {
+                    activeSheet = nil
+                    router.pushPurchase(tab: .gold)
+                }
+            )
+            .presentationDragIndicator(.visible)
+            .onAppear { userVM.getUserWallet() }
         }
     }
 }
