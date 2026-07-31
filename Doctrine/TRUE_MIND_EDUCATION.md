@@ -168,8 +168,31 @@ Seans başınadır. Şükran sözle değil hareketle beyan edilir.
 > **mutluluğu düşünecek vakit yoktur.** Başka şeyler düşünüyorum, önemli
 > şeyler."
 
-_(Not: bu paragrafın son bölümü The Reader'ın şahsi zemin ifadesidir; oyuncuya
-görünen kopyaya aynen taşınıp taşınmayacağı ayrı bir karardır — §12.)_
+Duyguların yeri nettir — yoktur:
+
+> "True Mind Education doesn't care what is happening to my feelings. **The
+> Reader is LASER FOCUSED.** Do you understand? **I don't care if I cry or
+> not.** I only care what I have laser focused, and keep asking how to get it —
+> **because I want it.**"
+
+Ağlamak ne izinlidir ne yasak; **konu dışıdır**. Doktrin duyguyu yönetmez,
+odağı yönetir.
+
+### 5. Kural (aday) — "NASIL VAZGEÇMEM?" ve ölümün bilinçli çağrılması
+
+Ölüm bilinci kendiliğinden gelen bir hâl değil, **bilinçle çağrılan bir
+araçtır**:
+
+> "**Bilinçli çağırıyorum.** Çünkü çok zor durumda diyorum ki 'ya vazgeçeyim',
+> sonra diyorum ki 'hayır' — çünkü odaklanmak böyle bir şey, sürekli yeniden
+> odaklanacaksın, **'nasıl?' sorusu ile**. Vazgeçeyim mi diye düşünürken
+> **'nasıl vazgeçmem?' sorusunu patlatıyorum** ve diyorum ki: *bro, vazgeçip
+> keyfime baksam ne olacak sanki — zaten öleceksin, ölüm var, uzatma, keyfine
+> başlatma, iş gör ve **gurur duyarak öl**.*"
+
+Teknik olarak bu, 4. bölümdeki "nasıl?" yönteminin **vazgeçme düşüncesinin
+kendisine** uygulanmasıdır: soru tersine çevrilir, ve ölümün kesinliği
+ertelemenin anlamsızlığını kanıtlar.
 
 ## 5. Kırılma ve borç
 
@@ -376,10 +399,62 @@ ticareti eğitimi + CryptoMarket'te kripto trading eğitimi.**
 Ek motor (onaylandı, "bu dediğin de olsun"): oyuncunun biriktirdiği şey para
 değil **taşıyabildiği acı kapasitesi**; borç onu eritir.
 
-Doktrinin oyunda karşılığı olmayan maddeleri (tasarımları üretilecek):
+### Ölçülecek şey — DAILY TRUE MIND EDUCATION STREAK (The Reader'ın kararı)
 
-0. **ZİHİNSEL SEVİYE GÖRÜNÜR OLACAK** — rozetler ve ligler; seviye düşebilir,
-   ve düşme korkusu ilahi amacın oyuncudaki karşılığıdır.
+> "**Sarsılmaz amaç.** They are training True Mind Education — learning item
+> trade (profiting from selling IRL item, simulated in game, which name is
+> Terminal) and learning CryptoMarket. But **mainly they are training True Mind
+> Education**. So ölçülecek şey, onların **sarsılmaz amaç içerisindeki günlük
+> disiplini** olacak: günlük görev tamamlama, **daily streak** seviyesi.
+> **DAILY True Mind Education STREAK** seviyesi onların **momentumlarının**
+> seviyesini, momentumları **hızlarını**, hızları **zihinsel seviyelerini**
+> rozetleyecek."
+
+Zincir nettir: **günlük görev → streak → momentum → hız → zihinsel seviye →
+rozet ve lig.**
+
+### Ticaretin öğretisi — ACIYI TAKİP ET, PARAYA YAKLAŞ
+
+> "**Acıyı takip ediyorum. Çünkü para istiyorum** — dolayısıyla beni acıtan
+> şeyler, paranın hareket ettiği yolları gösteren şeyler. **I track the pain so
+> I go near to money.**"
+
+Paranın yolu, paranın hareket ettiği yollara bakarak belirlenir. Ve iki iş
+birbirinden ayrıdır:
+
+> "**Akıntının ortasına koymak** ile **kuvvet üretmek** ayrı iki iştir. Görev
+> zincirinde acının yer değiştirmesi için üzerine gidiyorsun; sonra acı yer
+> değiştiriyor."
+
+_(Bağlantı: bu, bu projede zaten uygulanan **"Near to Money"** çalışma
+prensibinin kaynağıdır — iş sırasını acının/paranın yakınlığı belirler.)_
+
+### Nirvana — varış ve işareti
+
+> "Ben gerçekten **The Reader** olmuştum. Artık deneyimlediğim **zihinsel
+> becerilerin sınırı yok, fiziksel becerilerin sınırı yok. Her şey için yeterli
+> zaman var. Zamanın üzerinde performans sergiliyorum.**"
+
+Oyuncunun varışını bildirecek cümle (birebir korunacak):
+
+> **"Infinite Time balanced with intentional momentum makes The Mind a devised
+> illuminator in any realm, of eternity witness."**
+
+### Görünen ve gizli — karar
+
+> "Bence **sözleri okuyup deneyimlediği şeyi tespit etmeliler.** Çünkü
+> **feedback makes them good at things, not practice.** Also **they need to
+> practice to have a feedback.** So both critical."
+
+Yani öğreti metni oyuncuya **gösterilir** — ama öğretmek için değil,
+**yaşadığını tanımlaması** için. Pratik olmadan geri bildirim hak edilmez;
+geri bildirim olmadan pratik ustalaştırmaz. İkisi de zorunludur.
+
+### Doktrinin oyunda karşılığı olmayan maddeleri (tasarımları üretilecek)
+
+0. **ZİHİNSEL SEVİYE GÖRÜNÜR OLACAK** — DAILY TME STREAK'e bağlı rozetler ve
+   ligler; seviye düşebilir, ve düşme korkusu ilahi amacın oyuncudaki
+   karşılığıdır.
 
 1. **+1 REKOR.** Günlük görev rastgele iş olamaz; **dünün üstüne +1** olmalı.
    Bugünkü quest board bir liste; doktrinin planı ise kasıtlı ivmeyle kurulur.
