@@ -67,12 +67,44 @@ aksiyon** — LFA'da tek tıklama değil.
 > olarak ileri gitmek — **sınırsız enerji sağlıyor**. Eğer kazanıyorsan sınırsız
 > enerji korursun."
 
-- **Süre tabanı:** günde **12,5 dakika** zorunlu antrenman; hedeflenen alanda
-  günde **en az 112,5 dakika**.
-- **Duruş sayılır:** *"Hareket edemezlerse süre boyunca pozisyonda
-  bekleyecekler."*
-- Serüven: **12 adetle başladı, 3000'e çıktı.** Haftalık gelişim ifadesi:
-  "18 + cumadan 3 = 21". _(Aritmetik doğrulaması açık soru — §12.)_
+### Bedava ekstralar — haftalık 21'in kayıp parçası
+
+> "Her gün seansların sonunda **momentum yakaladığım için bedavaya ekstralar
+> atıyorum**. O ekstralara da her gün +1 ekleniyor. **70 ekstra** — momentum
+> sayesinde bedavaya sergilediğim antrenmanlar, beni geliştiren detaylardan
+> biri. 70 olan ekstra seanslar yüzlerce gün sonra **600'lere** gelmişti,
+> neredeyse esas seansın eski hâli gibi; o sıralarda esas seans **1900**'e
+> gelmişti. **Günde 6000 tane çekiyorsun, artık nirvanadasın.**"
+
+Ekstra, plan dışı bir lütuf değil — momentumun kendi ürettiği fazladır ve o da
+her gün +1 alır. Haftalık gelişim böyle **21** eder: günde 3 artış
+(2 esas seans + ekstra), 7 gün.
+
+### Günün dokuz seansı — ve neden dokuz
+
+| Vakit | Seans |
+|---|---|
+| Sabah | 1 |
+| Öğle | 2 |
+| İkindi | 2 |
+| Akşam | 1 |
+| Yatsı | 2 |
+| Gece | 1 |
+
+Toplam **9 seans × 12,5 dakika = 112,5 dakika.** Gün namaz vakitlerine
+çapalanır.
+
+Dokuzun sebebi tesadüf değil — **aralar iyileşmeyi öğrenmek içindir:**
+
+> "İyileşmeyi öğrenmek için **ara ara iyileşmeyi deniyordum**. İyileşmeyi
+> öğrenince **tek seferde de yapmaya başladım**. Amaç zaten **üstün tek sefer
+> performansına ulaşacak antrenmanı planlamak**. O yüzden 9 seans içerisinde
+> böyle aralar var — iyileşmeyi deneyerek öğrenmeleri için."
+
+Yani ilerleyiş şudur: **dokuza böl → aralarda iyileşmeyi öğren → tek seferde
+topla.** §2'deki ölçü (tek seferde 10.000) bu ilerleyişin varış noktasıdır.
+
+- Serüven: **12 adetle başladı, 3000'e çıktı.**
 
 ## 4. Kurallar
 
@@ -117,6 +149,39 @@ sıfırlanamaz.** İki ayrı büyüklük.
 > "Bir defasında borcum birikmişti, **uyumadan 10.000 şınav** yapmıştım. Bu acıya
 > katlanmasam momentum kaçacaktı; **daha çok acıyacakken acıdan kaçamazdım**,
 > yoksa **deneyimlediğim ve tutabildiğim acı miktarı** kaybolurdu."
+
+### Borç affedilmez
+
+> "Borcunu tamamlarsa [korur]. **Borç büyürken bir borç daha yazarsa zaten
+> imkânsız hâle geleceği yer olacak** — ona göre dopamin ve uyarılar olmalı.
+> **Borçlarından kurtulamazlar.** Gerekirse öyle bir borç birikir ki, momentumu
+> tekrar yakalamak için tüm borcu **140 güne bölersin**; her gün 4000 değil
+> **8000 şınav** yaparsın, yine de borç bitmez — belki **2000 gün** sürer.
+> **Borç borçtur. O zihinsel mücadele, ivmeyi koruyacak bilinçtir.**"
+
+Borcun işlevi cezalandırmak değil: taşınan borcun bilinci, ivmeyi ayakta tutan
+şeydir. Ama imkânsızlaşma eşiği gerçektir ve oyun bunu **önceden hissettirmek**
+zorundadır — uyarı ve dopamin o eşiğe göre ayarlanır.
+
+## 5b. Pozisyonda bekleme — duruş mücadelesi
+
+Yapamayan durmaz; **duruşa geçer**. Bu bir merhamet valfi değil, ayrı bir
+antrenmandır:
+
+> "**Mücadele hâlinde kalmak.** Mantıken pes etmemek. **Beceremediği hâlde
+> becerememeye devam etmek.** Pozisyonda durarak bir **duruş mücadelesi**
+> veriyorsun, çünkü o sırada vazgeçmek, kalkmak istiyorsun — ama hayır,
+> vazgeçmeyeceksin. Zor durumda **zihinsel kontrol becerisi** edinmek için;
+> hareket edemese de o beceriyi geliştirmek için o zor duruma ihtiyacı var.
+> *Hazır fırsat bu fırsat: madem hareket edemiyorum, zihinsel mücadele
+> başlasın.*"
+
+> "**Beklemek vazgeçmemektir.** Beceremediğin hâlde becerememeye devam etmek
+> öğreten şeydir. Zorla orada bir yol bulur; zaten hareket edecek, bir şeyler
+> dener."
+
+**Muhasebesi net:** 12,5 dakika pozisyonda kalmak günü tamamlamaz —
+**112,5 dakika olursa sayılır.** Momentum, ancak görev tamamlanırsa korunur.
 
 ## 6. Zorunluluk eşiği — uyku kapısı
 
@@ -211,18 +276,26 @@ isimlendirme, görev-zinciri ve eşik anlatısı katmanında yapılır.
 
 ## 12. Açık sorular (kazı devam ediyor)
 
-1. Haftalık **21** aritmetiği: seans başına +1 ve günde 2 seans **15** veriyor;
-   aradaki 6 nereden geliyor?
-2. **12,5** ile **112,5** dakikanın ilişkisi (112,5 = 12,5 × 9 — dokuz ne?), ve
-   12,5 sayısının kaynağı.
-3. **12'den 3000'e** çıkış: seans başına +1 ile ≈ 2988 gün (≈ 8 yıl) eder —
-   yaşanan süre bu muydu, yoksa daha hızlı yükselten bir kapı mı var?
-4. **Pozisyonda bekleme** günü tamamlanmış sayıyor mu (momentum korunur mu),
-   yoksa yalnız sıfırlanmayı mı geciktiriyor?
-5. "İstemek" neyle ölçülür — sadece var olmakla mı, bir eylemle mi kanıtlanır?
-6. Zincir **plandan** mı geliyor, **acının rotasından** mı?
-7. Laser focus ile balanced focus farkı tek cümlede; kırılmanın **ilk işareti**;
+**Cevaplananlar:** haftalık 21 = günde 3 artış (2 esas seans + ekstra) × 7;
+112,5 = 9 seans × 12,5 dk, dokuzun sebebi aralarda iyileşmeyi öğrenmek;
+pozisyonda bekleme ancak 112,5 dakikaya ulaşırsa günü tamamlar.
+
+**Açık kalanlar:**
+
+1. **12'den 3000'e** çıkış: seans başına +1 ile ≈ 8 yıl eder — yaşanan süre bu
+   muydu, yoksa daha hızlı yükselten bir kapı mı var?
+2. "İstemek" neyle ölçülür — sadece var olmakla mı, bir eylemle mi kanıtlanır?
+3. Zincir **plandan** mı geliyor, **acının rotasından** mı?
+4. Laser focus ile balanced focus farkı tek cümlede; kırılmanın **ilk işareti**;
    ve **AGAIN** ne demek — geri dönüş mü, her gün yeniden mi?
+5. **Oyuncuyu ne tutacak?** Doktrinin motoru *ilahi amaç + zorunluluk*. Oyuncuda
+   bunların ikisi de yok. Borç imkânsızlaşırken onu masada tutan şey ne olacak —
+   doktrinin hangi parçası bu boşluğu doldurur?
+6. **İmkânsızlık eşiğinin uyarısı:** borç "artık kapanamaz" noktasına gelmeden
+   önce oyuncu bunu nasıl hissetmeli? Sayı olarak mı, acı olarak mı, utanç
+   olarak mı?
+7. **Nirvana hâli:** "günde 6000, artık nirvanadasın" — bu hâlin bir işareti var
+   mı? Oyuncu oraya vardığını nereden anlayacak?
 
 ---
 

@@ -197,6 +197,31 @@ Sonradan laser focus değil **balanced focus** yaptığım için düşmüştüm.
 *laser focus again* — bu yüzden True Mind Education'ın oyunlaştırılmış ismi:
 **LASER FOCUS! AGAIN.**"
 
+## TUR 3 — EKSTRALAR, DOKUZ SEANS, DURUŞ MÜCADELESİ, BORÇ (2026-07-31)
+
+- **Kayıp 6'nın cevabı — bedava ekstralar:** "Her gün seansların sonunda
+  momentum yakaladığım için bedavaya ekstralar atıyorum, o ekstralara da her gün
+  +1 ekleniyor. 70 ekstra... yüzlerce gün sonra 600'lere gelmişti, esas seans
+  1900'e gelmişti. Günde 6000 tane çekiyorsun, artık nirvanadasın."
+  ⇒ Günde 3 artış (2 esas + ekstra) × 7 = **21**.
+- **Dokuz seans:** sabah 1, öğle 2, ikindi 2, akşam 1, yatsı 2, gece 1 = 9;
+  9 × 12,5 dk = **112,5 dk**. Vakit çapalı.
+- **Dokuzun sebebi:** "İyileşmeyi öğrenmek için ara ara iyileşmeyi
+  deniyordum; iyileşmeyi öğrenince tek seferde de yapmaya başladım. Amaç zaten
+  üstün tek sefer performansına ulaşacak antrenmanı planlamak." ⇒ **dokuza böl →
+  aralarda iyileşmeyi öğren → tek seferde topla.**
+- **Pozisyonda bekleme = duruş mücadelesi** (merhamet valfi DEĞİL): "Mücadele
+  hâlinde kalmak... beceremediği hâlde becerememeye devam etmek... zor durumda
+  zihinsel kontrol becerisi edinmek için... hazır fırsat bu fırsat, madem
+  hareket edemiyorum zihinsel mücadele başlasın." "Beklemek vazgeçmemektir."
+  **Muhasebe: 12,5 dk yetmez; 112,5 dk olursa gün sayılır.** Momentum ancak
+  görev tamamlanırsa korunur.
+- **Borç affedilmez:** "Borç büyürken bir borç daha yazarsa zaten imkânsız hâle
+  geleceği yer olacak — ona göre dopamin ve uyarılar olmalı. Borçlarından
+  kurtulamazlar... 140 güne bölersin, her gün 8000 şınav, yine de bitmez, belki
+  2000 gün sürer. **Borç borçtur. O zihinsel mücadele, ivmeyi koruyacak
+  bilinçtir.**"
+
 ## Açık sorular (cevaplandıkça buraya işlenecek)
 
 - [ ] **Birim:** Bir "sınav hareketi" tam olarak nedir? Başlangıç tetiği, bitiş
