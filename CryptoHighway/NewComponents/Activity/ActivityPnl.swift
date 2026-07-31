@@ -14,8 +14,8 @@ struct ActivityPnl: View, Equatable {
     let pnl7d: Double
     let isLoading: Bool
 
-    // Animasyon için state (Skeleton efekti için)
-    @State private var isLoadingAnimation: Bool = false
+    // Skeleton animasyon state'i söküldü — loading artık statik placeholder
+    // (repeatForever yasağı; veri gelince contentTransition zaten canlandırır).
 
     static func == (lhs: ActivityPnl, rhs: ActivityPnl) -> Bool {
         return lhs.pnl24h == rhs.pnl24h
@@ -75,29 +75,15 @@ struct ActivityPnl: View, Equatable {
             .padding(.vertical, normalizeHeight(14))
             .padding(.horizontal, normalizeWidth(16))
             .background(
-                TransparentBlurView(removeAllFilters: true)
-                    .blur(radius: 4, opaque: true)
-                    .background(.white.opacity(0.05))
+                // RDL kart reçetesi — bölgedeki son blur zemin söküldü
+                // (120Hz scroll bütçesi + kardeş kartlarla tek kap dili).
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .fill(Color.deepNavy.opacity(0.44))
+                    .overlay(
+                        RoundedRectangle(cornerRadius: normalize(16))
+                            .strokeBorder(Color.brandCyan.opacity(0.15), lineWidth: 1)
+                    )
             )
-            .clipShape(.rect(cornerRadius: normalize(16)))
-            .onAppear {
-                // Skeleton animasyonunu başlat
-                withAnimation(
-                    .easeInOut(duration: 1.0).repeatForever(autoreverses: true)
-                ) {
-                    isLoadingAnimation = true
-                }
-            }
-            .onDisappear {
-                isLoadingAnimation = false
-            }
-            .onChange(of: isLoading) { _, loading in
-                if !loading {
-                    withAnimation(.default) {
-                        isLoadingAnimation = false
-                    }
-                }
-            }
         }
 
     }
@@ -122,11 +108,11 @@ struct ActivityPnl: View, Equatable {
     @ViewBuilder
     func PnlValueView(value: Double) -> some View {
         if isLoading {
-            // Loading State (Skeleton)
-            RoundedRectangle(cornerRadius: 4)
-                .fill(Color.gray.opacity(0.3))
-                .frame(width: normalizeWidth(40), height: normalizeHeight(12))
-                .opacity(isLoadingAnimation ? 0.3 : 0.7)
+            // Tasarlanmış sessiz placeholder — repeatForever yok; veri gelince
+            // contentTransition(.numericText) geçişi zaten canlandırır.
+            Text("--.--")
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+                .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
         } else {
             let color: Color =
                 value < 0

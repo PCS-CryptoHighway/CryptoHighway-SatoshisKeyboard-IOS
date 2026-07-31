@@ -135,8 +135,22 @@ final class LiveEventDetailViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] completion in
                 self?.isEnrolling = false
+                if case .failure = completion {
+                    // İŞLEV #9 — enroll sessiz düşmez: kapı duruyor, tekrar dene.
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": "The arena gate didn't open",
+                            "message": "Enrollment didn't reach the arena. The gate stands — try again.",
+                            "icon": "seal",
+                            "color": "FFB86C",
+                        ]
+                    )
+                }
             } receiveValue: { [weak self] response in
                 self?.isEnrolling = false
                 if response.data.enrolled {

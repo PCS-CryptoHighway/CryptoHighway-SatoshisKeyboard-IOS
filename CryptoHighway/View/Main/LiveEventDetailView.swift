@@ -127,7 +127,12 @@ struct LiveEventDetailView: View {
         ) {
             guard !vm.isEnrolling else { return }
             hapticFeedback()
-            vm.enroll(code: code) { userVM.refreshAfterAction() }
+            vm.enroll(code: code) {
+                userVM.refreshAfterAction()
+                // İŞLEV #5 — 30s throttle tuzağını atla: takvim throttle'sız
+                // tazelenir → PulseLedger.liveEventJoin recompute → notice söner.
+                LiveEventsViewModel.shared.fetch()
+            }
         }
     }
 

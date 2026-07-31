@@ -291,7 +291,10 @@ struct MainTabView: View {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA")
                     }
-                    .badge(streakAtRisk ? "!" : nil)
+                    // PULSE — görünür tüketici: '!' (bugünün zinciri) öncelikli;
+                    // zincir bitince Activity claim fold sayısı belirir
+                    // (activityPulseText streakAtRisk'te kendini zaten bastırır).
+                    .badge(streakAtRisk ? "!" : activityPulseText)
                     .tag(BottomTab.streak)
                 }
 

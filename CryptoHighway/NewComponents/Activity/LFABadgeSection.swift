@@ -7,8 +7,9 @@ import SwiftUI
 
 struct LFABadgeSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
+    @EnvironmentObject var router: MainFlowRouter
 
-    @State private var glowPhase: Bool = false
+    // glowPhase söküldü — setComplete glow artık statik (repeatForever yasağı).
 
 
     var body: some View {
@@ -37,6 +38,17 @@ struct LFABadgeSection: View {
     /// 0/3 hâli — artık gri kilitli satır değil, doktrin renginde davetkâr
     /// yolculuk adımı ("his kayboluyor" düzeltmesi): 3 boş yuva + çağrı.
     private var coldFoldedRow: some View {
+        Button {
+            hapticFeedback()
+            SFXManager.shared.playEnhanced(ActionSound.select)
+            router.pushLFACoreSettings()   // chevron'un sözü tutulur: equip ekranı
+        } label: {
+            coldFoldedLabel
+        }
+        .buttonStyle(ScaleButtonStyle())
+    }
+
+    private var coldFoldedLabel: some View {
         HStack(spacing: normalizeWidth(10)) {
             HStack(spacing: normalizeWidth(5)) {
                 ForEach(0..<3, id: \.self) { _ in
@@ -77,14 +89,16 @@ struct LFABadgeSection: View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             // Progress header
             HStack {
-                Text("Set Bonus")
-                    .font(.inter(normalize(14), weight: .bold))
-                    .foregroundStyle(.colorTextDark)
+                // Tek tipografi — coldFoldedRow ile AYNI mono eyebrow grameri.
+                Text("SET BONUS")
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.85))
+                    .tracking(1.5)
 
                 Spacer()
 
                 Text("\(badge.equippedCount)/3")
-                    .font(.inter(normalize(13), weight: .bold))
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(badge.setComplete ? Color.brandGold : .colorTextDark.opacity(0.5))
             }
 
@@ -123,27 +137,21 @@ struct LFABadgeSection: View {
                     RoundedRectangle(cornerRadius: normalize(14))
                         .strokeBorder(Color.brandCyan.opacity(0.2), lineWidth: 1)
                 )
-                // Set-complete altın glow AYRI üst katman (mekanik korunur).
+                // Set-complete altın katman — STATİK kazanılmış glow (QuestStrip/
+                // DailyReturn claim-glow paritesi; repeatForever söküldü,
+                // EffectsSettings gate — Low Power'da gerçek 0 radius).
                 .overlay(
                     badge.setComplete
                         ? RoundedRectangle(cornerRadius: normalize(14))
-                            .stroke(
-                                Color.brandGold.opacity(glowPhase ? 0.5 : 0.15),
-                                lineWidth: 1.5
-                            )
-                            .animation(.easeInOut(duration: 1.5).repeatForever(autoreverses: true), value: glowPhase)
+                            .stroke(Color.brandGold.opacity(0.4), lineWidth: 1.5)
                         : nil
                 )
+                .shadow(
+                    color: badge.setComplete ? Color.brandGold.glowShadow() : .clear,
+                    radius: (badge.setComplete && EffectsSettings.glowOn)
+                        ? normalize(7) * CGFloat(EffectsSettings.intensity) : 0
+                )
         )
-        .onAppear {
-            if badge.setComplete { glowPhase = true }
-        }
-        // R1 — set-complete altın glow'u ekran dışında dönmeye devam etmesin.
-        .onDisappear {
-            var t = Transaction()
-            t.disablesAnimations = true
-            withTransaction(t) { glowPhase = false }
-        }
     }
 
     // MARK: - Progress Bar
@@ -171,9 +179,17 @@ struct LFABadgeSection: View {
     // MARK: - Set Item Chip
     private func setItemChip(_ item: BadgeStatus.SetItem) -> some View {
         HStack(spacing: normalizeWidth(4)) {
-            Image(systemName: item.equipped ? "checkmark.circle.fill" : "xmark.circle")
-                .font(.system(size: normalize(12)))
-                .foregroundStyle(item.equipped ? Color.brandCyan : .colorTextDark.opacity(0.3))
+            // coldFoldedRow yuva dili — eksik parça 'hata' (xmark) değil,
+            // 'henüz dövülmedi' (kesikli boş yuva): 0/3→3/3 aynı yuvalar dolar.
+            if item.equipped {
+                Image(systemName: "checkmark.circle.fill")
+                    .font(.system(size: normalize(12)))
+                    .foregroundStyle(Color.brandCyan)
+            } else {
+                RoundedRectangle(cornerRadius: normalize(3))
+                    .strokeBorder(Color.brandCyan.opacity(0.35), style: StrokeStyle(lineWidth: 1, dash: [3, 2]))
+                    .frame(width: normalize(11), height: normalize(11))
+            }
 
             Text(item.displayName)
                 .font(.inter(normalize(10), weight: .semibold))
@@ -241,9 +257,17 @@ struct LFABadgeSection: View {
                 .font(.system(size: normalize(16)))
                 .foregroundStyle(.colorTextDark.opacity(0.25))
 
-            Text("Complete set to unlock: Ultimate Master Badge")
-                .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.35))
+            VStack(alignment: .leading, spacing: 2) {
+                // RelicLore tonu — dürüst, baskısız; ödül şeffaf kalır.
+                Text("Three relics, one rite — the set stands incomplete.")
+                    .font(.inter(normalize(11), weight: .medium))
+                    .italic()
+                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                Text("UNLOCKS: ULTIMATE MASTER BADGE")
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.3))
+                    .tracking(1.2)
+            }
         }
         .padding(.top, normalizeHeight(4))
     }
@@ -262,6 +286,7 @@ struct LFABadgeSection: View {
         Color.colorTabBar.ignoresSafeArea()
         LFABadgeSection()
             .environmentObject(LFAViewModel())
+            .environmentObject(MainFlowRouter())
             .padding()
     }
 }

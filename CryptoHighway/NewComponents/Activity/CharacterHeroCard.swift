@@ -207,7 +207,15 @@ struct CharacterHeroCard: View {
             .offset(y: titleIn ? 0 : normalizeHeight(-6))
 
             // Avatar — doktrin halkasında, aura ile (karakter present).
-            avatar
+            // İŞLEV #6 — portre ölü yüzey değil: tap → Profile.
+            Button {
+                hapticFeedback()
+                SFXManager.shared.playEnhanced(.tab, haptic: .light)
+                router.pushProfile(context: .terminal)
+            } label: {
+                avatar
+            }
+            .buttonStyle(ScaleButtonStyle())
 
             // @username
             Text(username.isEmpty ? " " : "@\(username)")
@@ -218,8 +226,25 @@ struct CharacterHeroCard: View {
 
             // Stats — streak + P1X (yolculuk).
             HStack(spacing: normalizeWidth(20)) {
-                statPill(icon: "flame.fill", value: "\(streak)", unit: "DAYS")
-                statPill(icon: "seal.fill", value: p1x, unit: "P1X")
+                // İŞLEV #6 — kimlik kartının kapıları: her stat kendi salonuna
+                // götürür (DNA'ya dokunulmaz — yalnız gesture katmanı).
+                Button {
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.tab, haptic: .light)
+                    router.pushStreakHub()
+                } label: {
+                    statPill(icon: "flame.fill", value: "\(streak)", unit: "DAYS")
+                }
+                .buttonStyle(ScaleButtonStyle())
+
+                Button {
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.tab, haptic: .light)
+                    router.pushWallet()
+                } label: {
+                    statPill(icon: "seal.fill", value: p1x, unit: "P1X")
+                }
+                .buttonStyle(ScaleButtonStyle())
             }
             .opacity(titleIn ? 1 : 0)
 
@@ -228,8 +253,17 @@ struct CharacterHeroCard: View {
             // yüksek-su-işareti; "dünya SENİN HİKÂYENİ hatırlar". >=2 gerçek deed
             // varsa dokunur (tek stat 'rekor' hissi vermez).
             if chronicle.count >= 2 {
-                DeedsMonument(deeds: chronicle, accent: accent, isEarned: isEarned)
-                    .opacity(titleIn ? 1 : 0)
+                // İŞLEV #6 — Chronicle anıtı kayıt salonuna açılır. Button dış
+                // sarmalayıcıdır; kazıma DNA'sına ve iç hit-testing'e dokunulmaz.
+                Button {
+                    hapticFeedback()
+                    SFXManager.shared.playEnhanced(.tab, haptic: .light)
+                    router.pushUserStats()
+                } label: {
+                    DeedsMonument(deeds: chronicle, accent: accent, isEarned: isEarned)
+                }
+                .buttonStyle(ScaleButtonStyle())
+                .opacity(titleIn ? 1 : 0)
             }
 
             // Loadout — kuşandığın item'lar (Ryu-skin) + set ilerlemesi.

@@ -24,9 +24,18 @@ struct QuestStripView: View {
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .tracking(2)
                     Spacer()
-                    Text("\(quests.filter(\.claimed).count)/\(quests.count)")
-                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                    if quests.allSatisfy(\.claimed) {
+                        // Board temiz — günün geri kalanında sessiz gurur mührü
+                        // (kazanılmış → worn accent / brandGold kanon; statik).
+                        Text("✓ CLEARED")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .tracking(1)
+                            .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
+                    } else {
+                        Text("\(quests.filter(\.claimed).count)/\(quests.count)")
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.4))
+                    }
                 }
                 .padding(.horizontal, normalizeWidth(16))
 

@@ -51,7 +51,7 @@ struct DailyReturnActivityCard: View {
                         Text(
                             today.claimable
                                 ? "Day \(today.cycleDay) is ready for you."
-                                : "Claimed — resets 00:00 UTC"
+                                : "Sealed for today — the gate reopens 00:00 UTC"
                         )
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
@@ -119,6 +119,17 @@ struct DailyReturnActivityCard: View {
             }
             .buttonStyle(ScaleButtonStyle())
             .padding(.horizontal, normalizeWidth(16))
+            // Hayalet-boşluk fix: üst padding call-site'tan (ActivityView) buraya
+            // taşındı — karanlık/else dalında padding de render olmaz (sıfır iz).
+            .padding(.top, normalizeHeight(20))
+            // İŞLEV #8 — kartın kendi fetch nabzı (QuestStripView paritesi):
+            // tek sessiz fetch düşüşü giriş yüzeyini kalıcı yok edemez.
+            .onAppear { vm.fetchIfStale() }
+        } else {
+            // Karanlık/boş — yalnız fetch dener, iz bırakmaz (self-gating korunur).
+            Color.clear
+                .frame(height: 0)
+                .onAppear { vm.fetchIfStale() }
         }
     }
 }

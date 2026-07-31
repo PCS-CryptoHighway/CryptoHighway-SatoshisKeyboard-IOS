@@ -158,6 +158,22 @@ final class HighwayPassViewModel: ObservableObject {
         )
     }
 
+    /// İŞLEV #9 — sessiz claim düşüşleri konuşur (guard-toast grameri):
+    /// azar yok, kayıp iması yok; global .showInAppToast host'u reuse edilir.
+    private static func postClaimGuardToast(title: String, message: String) {
+        HapticManager.fire(.warning)
+        NotificationCenter.default.post(
+            name: .showInAppToast,
+            object: nil,
+            userInfo: [
+                "title": title,
+                "message": message,
+                "icon": "seal",
+                "color": "FFB86C",
+            ]
+        )
+    }
+
     private func colorHex(_ set: IdentitySet) -> String {
         switch set {
         case .bushido: return "D9A441"
@@ -180,8 +196,14 @@ final class HighwayPassViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] completion in
                 self?.claimingKey = nil
+                if case .failure = completion {
+                    Self.postClaimGuardToast(
+                        title: "The vault didn't answer",
+                        message: "Your tier is safe — nothing was spent. Try again in a moment."
+                    )
+                }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
                 self.claimingKey = nil
@@ -220,8 +242,14 @@ final class HighwayPassViewModel: ObservableObject {
                     .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
-            .sink { [weak self] _ in
+            .sink { [weak self] completion in
                 self?.claimingKey = nil
+                if case .failure = completion {
+                    Self.postClaimGuardToast(
+                        title: "The vault didn't answer",
+                        message: "Your tiers are safe — nothing was spent. Try again in a moment."
+                    )
+                }
             } receiveValue: { [weak self] response in
                 guard let self else { return }
                 self.claimingKey = nil

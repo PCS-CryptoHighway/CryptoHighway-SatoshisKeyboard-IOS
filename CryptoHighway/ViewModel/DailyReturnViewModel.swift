@@ -167,8 +167,14 @@ final class DailyReturnViewModel: ObservableObject {
         // (omegatsu modalı + coachmark spotlight) tabi olmalı. Auto yol aynen quiet.
         let isManual = source == "activity_card" || source == "notif"
         if isManual {
+            // Guard korunur (by-design) — yalnız sessizlik tek duyulur nabza
+            // döner: "duyuldu, şu an değil" (toast YOK; Omegatsu/spotlight
+            // ekranın sahibi — görsel yarış Overlay Exclusion'ı ihlal ederdi).
             guard !CelebrationExclusion.omegatsuActive,
-                  !CelebrationExclusion.coachmarkActive else { return }
+                  !CelebrationExclusion.coachmarkActive else {
+                HapticManager.fire(.warning)
+                return
+            }
         } else {
             guard CelebrationExclusion.quietForAutoPresent else { return }
         }

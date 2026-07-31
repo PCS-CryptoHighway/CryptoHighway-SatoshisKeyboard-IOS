@@ -92,7 +92,11 @@ struct IdentityLinesRail: View {
             // Hedef: hattın vitrin item'ı (sahip olunan en yüksek, yoksa amiral).
             router.pendingPairItemCode = heroCode(set)
             if switchesToTerminal {
+                // İŞLEV #1 — kanonik iki-alan deseni: selectedBottomTab tek başına
+                // activeTab'ı güncellemez (tabBinding.set programatik değişimde
+                // koşmaz) → Terminal push'ları görünmez stack'e giderdi.
                 router.selectedBottomTab = .main
+                router.activeTab = .main
             }
         } label: {
             HStack(spacing: normalizeWidth(10)) {

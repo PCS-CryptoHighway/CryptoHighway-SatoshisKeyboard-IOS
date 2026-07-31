@@ -13,9 +13,12 @@ struct PnlInfoCard: View {
     var description: String
     var body: some View {
         VStack(alignment: .leading) {
-            Text(title)
-                .font(.inter(normalize(14), weight: .medium))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
+            // Mikro-künye eyebrow (Vitrin-1 stageTag grameri) — kahraman
+            // datum ledger kaydı ağırlığı kazanır.
+            Text(title.uppercased())
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextDark.opacity(0.55))
+                .tracking(1.5)
 
             // Kahraman datum — etiketten net biçimde baskın (14→22pt bold) +
             // mono readout (PnLCelebration altın standardı ile hizalı; rakam
@@ -36,7 +39,11 @@ struct PnlInfoCard: View {
         
         .background(
             RoundedRectangle(cornerRadius: normalize(12))
-                .foregroundStyle(.colorTextDark.opacity(0.05))
+                .fill(Color.deepNavy.opacity(0.44))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .strokeBorder(Color.brandCyan.opacity(0.12), lineWidth: 1)
+                )
                 
         )
     }

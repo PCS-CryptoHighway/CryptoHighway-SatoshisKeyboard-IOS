@@ -61,6 +61,19 @@ final class QuestHomeViewModel: ObservableObject {
             .sink { [weak self] result in
                 if case .failure = result {
                     self?.claimingCode = nil
+                    // İŞLEV #3 — sessiz yutma yerine dürüst degraded sinyal
+                    // (guard-toast grameri; azar yok, kayıp iması yok).
+                    SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                    NotificationCenter.default.post(
+                        name: .showInAppToast,
+                        object: nil,
+                        userInfo: [
+                            "title": "The ledger didn't answer",
+                            "message": "Your reward stands untouched — the claim holds. Try again in a moment.",
+                            "icon": "seal",
+                            "color": "FFB86C",
+                        ]
+                    )
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }

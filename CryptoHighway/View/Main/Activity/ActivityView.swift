@@ -144,11 +144,20 @@ struct ActivityView: View {
             if !showing { coachmark.startIfNeeded(.activity) }
         }
         .refreshable {
-            DispatchQueue.main.async {
-                userVM.getUserItems()
-                userVM.getUserWallet()
+            // İŞLEV #4 — dürüst çek-yenile: ekranın gerçek içerikleri tazelenir
+            // (quest/daily/badge/pulse dahil), force'lu cüzdan+item. Combine
+            // VM'leri await edilemediğinden spinner'a minimum gerçek-iş vuruşu.
+            await MainActor.run {
+                userVM.getUserItems(forceRefresh: true)
+                userVM.getUserWallet(forceRefresh: true)
                 lfaVM.fetchEquippedItems()
+                lfaVM.fetchBadgeStatus()
+                lfaVM.fetchAllBadgeSlots()
+                QuestHomeViewModel.shared.fetch()
+                DailyReturnViewModel.shared.fetch()
+                PulseLedger.shared.refresh()
             }
+            try? await Task.sleep(nanoseconds: 600_000_000)
         }
     }
 }
@@ -348,9 +357,9 @@ private struct ActivityExtrasNavSection: View {
                 .padding(.top, normalizeHeight(16))
 
             // FAZ-2 — Daily Return kartı (self-gating: server available:false
-            // iken EmptyView, layout'ta sıfır iz — dark-launch).
+            // iken EmptyView, layout'ta sıfır iz — dark-launch). Üst padding
+            // kartın İÇİNDE (available dalı) — karanlıkta hayalet boşluk kalmaz.
             DailyReturnActivityCard()
-                .padding(.top, normalizeHeight(20))
 
             // Dalga 12 (FAZ-2 quest) — günlük görev şeridi (self-gating,
             // QUESTS_ENABLED kapalıyken sıfır iz).
