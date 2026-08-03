@@ -848,3 +848,151 @@ anı, tören **"THE ROAD WAS OPENED FOR YOU."**; aylık eski hesap → tören
 _Bu belge Faz 1 land edilene kadar tasarım otoritesidir. Her faz sonunda
 "land edilenler" bölümü eklenir; kapsam dışı listesi (§8) yalnız The
 Reader'ın açık kararıyla küçültülebilir._
+
+---
+
+## 12. FAZ 1 — LAND EDİLENLER (iOS-only, backend YOK, tören YOK)
+
+Denetim blokerleri (F1–F6) uygulanmış hâliyle. Dokunulan dosyalar:
+`NewComponents/Activity/HeaderView.swift` ·
+`NewComponents/Terminal/MarketProvenanceLine.swift` (yeni) ·
+`View/Main/Terminal/CryptoView.swift` (tek mount) ·
+`Model/PulseLedger.swift`. Build: `xcodebuild … BUILD SUCCEEDED`.
+
+| # | İş | Durum |
+|---|---|---|
+| 1.1 | Kapsama okuması — `LFA(TERMINAL(MARKET))` | **LANDED (F3 ile daraltıldı)** |
+| 1.2 | ZERO LAW | **ÖNCEDEN LANDED** (commit `4492eaa` + `689d4dc`); doğrulandı, tekrar edilmedi |
+| 1.3 | Derinlik sigili — 3 segment | **LANDED (yeniden temellendirildi)** |
+| 1.4 | LFA tab tint = worn accent | **ERTELENDİ** — `MainTabView` koruma listesinde |
+| 1.5 | Yön-ölçekli geçiş haptiği | **ERTELENDİ** — aynı sebep |
+| 1.6 | Sekme etiketi `Pro` → `MARKET` | **ERTELENDİ** — aynı sebep + §11 Soru 2 açık |
+| 1.7 | Günün ilk inişi | **ERTELENDİ** — aynı sebep + §11 Soru 1 açık |
+| 1.8 | **BUG** — PULSE ölü rotası | **LANDED** |
+| 1.9 | **BUG** — bayat toast | **ERTELENDİ** — string `MainTabView` içinde (koruma listesi) |
+| 1.10 | `MarketProvenanceLine` | **LANDED (F1/F2/F4 ile yeniden kuruldu)** |
+| 1.11 | Coachmark son adım copy'si | **ERTELENDİ** — F6 didaktik duvar yasağı |
+
+### 12.1 F1 — provenance satırı ÜÇ imzalı
+
+Taslak satır gücü yalnız LFA'ya yazıyordu; L1'in kendi tanımı gereği Market'in
+dıştakisi **Terminal**'dir. Satır iki whisper'a çıkarıldı ve üç halka da imzalı:
+
+```
+YOUR EDGE · KEYBOARD +12 · 13×
+DŌJŌ DROPS IT · TERMINAL RAISES IT · +13 COSTS 13 GOLD · 13B P1X
+```
+- **MARKET** imzası: `13×` — `LFAViewModel.keyboardLeverage` (tek
+  source-of-truth; `highestEquippedCryptoLeverage` dersi korunur).
+- **DŌJŌ** imzası: klavyeyi düşüren yer (`lfa.drop.ts` `resolveTieredDrop`).
+- **TERMINAL** imzası: bir üst basamağın GOLD bedeli
+  (`refinement.service.ts:53-61`; istemci aynası `RefinementViewModel.swift:204-210`).
+
+Diğer daller: klavye yokken
+`YOUR EDGE · NOT YET` / `THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM`;
+Primal'de `… PRIMAL · NO RUNG ABOVE`; REFORGE TRIAL yükseltmişken
+`YOUR EDGE · N× ON TRIAL` (server `max(klavye, trial)` ile hizalı).
+
+### 12.2 F2 — uydurma sayı yok
+
+`SignalProgress.currentChainCount` **terk edildi** (`SignalProgress.swift:20-22`:
+streak bozulunca 1'e reset → +1010 klavyeli oyuncu "1 CHAINS" okurdu).
+Lifetime sayaç sunucudan gelmediği için **"EARNED IN" ibaresi tümüyle
+çıkarıldı**.
+
+Aynı disiplin GOLD'a da uygulandı ve taslağın önerdiği "yakılan GOLD"
+**reddedildi**: `lfa.drop.ts` `TIER_LEVEL_MAP` bir klavyeyi doğrudan Ancient
+(1010) veya Primal (11010) seviyesinde düşürebilir → **klavye seviyesi yakılan
+GOLD'un kanıtı değildir.** Satır oyuncunun geçmişi hakkında hiçbir toplam
+iddia etmez; yalnız merdivenin kesin ve bilinen bedelini okur.
+
+Bayrak gemisi ölü doğmasın diye leaf-local, tek-atış, yalnız-cache-boşken
+`fetchAllBadgeSlots()` eklendi (`LongShortSheet.swift:289-290` emsali); cache
+boşken satır **hiç render edilmez** (R6).
+
+### 12.3 F3 — breadcrumb duvar kâğıdı olmuyor
+
+İki daraltma:
+1. **Whitelist.** `ChainNesting.surface(for:)` yalnız zincir yüzeylerini tanır
+   (LFA Play / LFA / LFA Equipment · Terminal / Item Detail / Quantum Forge ·
+   Crypto Market / Crypto Equipment / BTC-ETH-SOL Detail). Tanınmayan başlıkta
+   `nil` döner → Settings, ChooseLanguage, UpdatePassword, Leaderboard,
+   Profile, Friends, Rewards ve diğer ~29 mount'ta **mevcut tek başlık aynen
+   korunur.** Güvenli düşüş: başlık değişirse breadcrumb kaybolur, yanlış
+   basmaz.
+2. **Yürünmemiş yol iddiası kaldırıldı.** `›` ayıracı (güzergâh) yerine
+   doktrinin **kendi parantez notasyonu** kullanılıyor:
+   `LFA(TERMINAL(MARKET))` bir rota değil bir **kapsama** ifadesidir — yandan
+   tek tap ile gelen oyuncuya "içinden geldin" demez. Dar ekran fallback'i
+   `LFA(T(M(KEYBOARD)))` (26 karakter bütçesi, asla sarmaz — R5).
+
+Sigil de aynı sebeple yeniden temellendirildi: taslağın "bugün hangi halka
+hareket etti" yayları için **yazan yoktu** (denetim Engel 3) ve uydurma gün
+bayrağı üretmek F2 ihlali olurdu. Üç segment artık **bulunduğun yüzeyin
+derinliğini** okur: dış segment her zaman yanar (Taban 1), rakam yok
+(6. Kural), ayak izi 24pt ile birebir aynı, yeni animasyon yok.
+
+### 12.4 F4 — copy dürüstleşti
+
+`resolveTieredDrop` düzgün rastgele seçim yapıyor; klavye **kura** ile gelir.
+"It asks for the hand you trained" **yazılmadı**; yerine
+`THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM`.
+Terminal GOLD'u ile klavyeye deterministik yol → **FAZ 2** (§13).
+
+### 12.5 F5 — PULSE rotası + CharacterHeroCard
+
+`PulseKey.route` `.dailyReturn`/`.questBoard` dalı bar'dan kaldırılmış
+`.activity` tab'ına geçiyordu (sessiz no-op) → `router.pushActivity()`
+(canlı kullanıcının yolu ile aynı varış, idempotent, yeni gesture yok).
+Varış ekranındaki `CharacterHeroCard.swift:236` sıfırı ZERO LAW süpürmesinde
+zaten kapanmış (`0 DAYS` → `DAY ONE`) — **doğrulandı, tekrar edilmedi.**
+
+### 12.6 F6 — didaktik duvar yok
+
+Faz 1'de tek bir öğretici cümle eklenmedi. `1.11` (coachmark son adım
+body'leri) **uygulanmadı**: geniş zaman + ikinci tekil + oyuncu henüz hiç drop
+almamışken tutorial içinde veriliyordu. Zincirin isimlendirilmesi olayın
+kendi anında kalır — `ItemDropPopup.swift:311` `OWNED · TRADE AT TERMINAL`
+kanondur ve zaten doğrudur.
+
+---
+
+## 13. FAZ 2 — ERTELENDİ
+
+**(a) Terminal GOLD'u ile klavyeye DETERMİNİSTİK yol** — F4'ün ikinci yarısı ve
+zincirin en ağır maddesi. Bugün Ring II → Ring III nedenselliği **kura**
+üzerinden kuruluyor; Terminal'den kazanılan GOLD ile klavyeye garantili bir
+yol açmak bu nedenselliği GERÇEK yapar ve tüm zincir anlatısını kurtarır.
+Yeni gate DEĞİL — mevcut rastgele yola **ek** bir kazanım yolu (erişim artar).
+Backend işi (yeni satın-alma/craft ucu + ekonomi dengesi) → Faz 2+.
+
+**(b) Tören / server-truth halka damgası** — `UserRingState`, `GET /rings/state`,
+`ringCrossed` drop alanı, geriye dönük damgalama, iki vuruşlu tören
+(`ctaRoute: nil`). Cihaz-yerel bayrakla "ilk" iddiası RED (§8 D-7); tören
+yalnız server `crossedNow` ile. Faz 1'de tören **yok** — kural korundu.
+
+**(c) Halka adları tablosu (`THE HAND` / `THE LEDGER` / `THE DEEP`)** —
+40+ yüzeye yayılmadan önce iki çakışma çözülmeli: `THE HAND` hem Ring I hem
+Ring III'ün klavye adımı; `THE LEDGER` canlı kodda zaten Market'in pozisyon
+listesini anlatıyor (`CryptoView.swift` `"The ledger is out of reach."`).
+Faz 1 bu adları **hiç kullanmadı** — sözlük kilitlenmeden yüzeye çıkmaz.
+§11 Soru 3 açık.
+
+**(d) `MainTabView` maddeleri** — 1.4 (LFA tint = worn accent), 1.5 (yön-ölçekli
+haptik; `hapticFeedback()` şu an `set`'in en başında koşulsuz → davranış
+değişikliği, tek satır değil), 1.6 (`Pro` → `MARKET`; §11 Soru 2 + SIMULATED
+maruziyet notu), 1.7 (günün ilk inişi; §11 Soru 1 + açık-pozisyon muafiyeti +
+timezone çapası), 1.9 (bayat toast: *"Open the Streak tab to begin."* →
+*"Open LFA. Everything else is inside it."*). Hepsi tek dosyada toplanır ve
+tek turda, cihaz doğrulamasıyla gider.
+
+**(e) Faz 2 gövdesi (§7 tablosu)** — eşik kartı dili + pozisyonlu merdiven,
+Barbell kapalıyken sheet'in açılması, Ring II/III boş-durum eşik satırları,
+`KeyboardBridgeLine`, `FALLS TRACKED N · REALIZED $X`, `nearmoney` mantrası,
+DojoReturn orta basamağı. **2.6 THE DEPARTURE CARD RED** (§8'e D-13 olarak
+geçer): seansın tepe anında dōjō'dan çıkışı teklif etmek balanced focus
+üretir — ürünün adı LASER FOCUS AGAIN iken imza mekaniğin inkârıdır.
+
+**(f) POZİSYONDA BEKLEME (doktrin §5b) — ayrı mercek, ERTELENDİ.** Doktrinin en
+özgün maddesi ("beceremediği hâlde becerememeye devam etmek") bu belgenin
+kapsama merceğinde hiç geçmiyor. Sessizce düşmemesi için buraya kaydedildi.
