@@ -178,6 +178,33 @@ Duyguların yeri nettir — yoktur:
 Ağlamak ne izinlidir ne yasak; **konu dışıdır**. Doktrin duyguyu yönetmez,
 odağı yönetir.
 
+### 6. KURAL — SAYMA YOK, GÖRSEL ÖLÇEKLENDİRME VAR
+
+The Reader'ın kendi vurgusu: *"bu çok ciddi bir kural."*
+
+> "**Sayma yok, görsel ölçeklendirme var.** Örneğin 13 noktalı bir daire düşün:
+> her bir noktada tüm noktaları tamamlıyorsun ve 2. noktaya geçiyorsun. Böylece
+> 13 noktalı dairede **13×13 çekmiş oluyorsun ve bunu 1 sayıyorsun**. Beynini
+> hipnoz ediyorsun; zihinsel olarak **1 şınav tamamlamak**, fiziksel olarak
+> 13×13 şınav demek oluyor. Yani 10 sınav çekeceksem 13×13×10 şınav çekiyorum.
+> Kendimi öyle hipnoz ediyorum: *alt tarafı 3 şınav kaldı, abartma* — o sırada
+> fiziksel olarak 13×13×3 şınav kalmışken."
+
+> "İş dünyasında da böyle: **400 bin TL demek yerine 400 lira demek** gibi.
+> **10 bin dolar yerine 10K demek** gibi."
+
+> "**Sayarak limitleri aşamazsın. Limit aşmak istiyorsan saymayacaksın.**
+> Sonradan, kontrol etmek ve öğrenmek için, **performans tamamlanınca**
+> sayabilirsin. Performans esnasında hesap kitap yok — *bilgisiz, damarları
+> kopmuş bir ceylanın hâlâ koşmaya devam etmesi gibi.* Performansı
+> tamamladıktan sonra analiz yapılmalı, **feedback alınmalı**."
+
+> "Sayı kaybedince **aşağı yuvarlıyorum**."
+
+Bu kural §6'daki pedagojiyle birleşir: *feedback ustalaştırır, pratik feedback'i
+hak ettirir* — ama **feedback performanstan SONRA gelir.** Performans sırasında
+sayı, zihni limitin altında tutan bir çıpadır.
+
 ### 5. Kural (aday) — "NASIL VAZGEÇMEM?" ve ölümün bilinçli çağrılması
 
 Ölüm bilinci kendiliğinden gelen bir hâl değil, **bilinçle çağrılan bir
@@ -236,6 +263,75 @@ antrenmandır:
 
 **Muhasebesi net:** 12,5 dakika pozisyonda kalmak günü tamamlamaz —
 **112,5 dakika olursa sayılır.** Momentum, ancak görev tamamlanırsa korunur.
+
+### Duruşun ÖLÇÜSÜ — pozisyon (2026-08-03, sorunun cevabı)
+
+> "Kalkamadığım yerde deniyorum ama **kalkamamaya devam ediyorum**; inemediğim
+> yerde duruyorum ama **denemeye devam ediyorum**. **Çabasız bir bekleyiş yok**
+> — o sırada istemekten ve denemekten vazgeçmiyorum, asla pes etmiyorum.
+> Gerekirse 25 dakika kalkamam, ama kalkmak istemeye ve denemeye devam ederim."
+
+> "**Sayaç düşmez — kaçtaysam ordayımdır. Ama pozisyon bozulduysa 0'dan
+> başlarım.**"
+
+Ölçü zamanla değil **pozisyonla** tutulur. İki yasa çıkar:
+1. **Çabasız bekleyiş duruş değildir** — duruş, başaramazken denemeye devam
+   etmektir. Boşta durmak ödüllendirilemez.
+2. **Sayaç düşmez; pozisyon bozulursa sıfırlanır.** Mücadele hâlinde ilerleme
+   korunur; pozisyon terk edilirse ilerleme değil — **oturuş** sıfırlanır.
+
+### Oturuşun şekli — beş faz
+
+> "Önce **stabil** başlıyorum, bildiğin yavaş. Daha sonra acı yer değiştirdikçe
+> **vücut hızlanıyor**; değişime güvenerek acının üzerine daha hızlı gidiyorum.
+> Bu süreç kesintisiz ilerliyor. Sonra **ilk duruş** gerçekleşiyor. Sonra bir
+> **patlama** gerçekleşiyor ve **mining mono loop**'a giriyor."
+
+**STABİL → HIZLANMA → İLK DURUŞ → PATLAMA → MONO LOOP.**
+
+> "Bu **çiğ acı loop'u** iş dünyasında da **para olarak** konumlandırılmalı.
+> Şınavda acıyı takip ediyorsun; iş dünyasında parayı — yani acıyı. **Paraya
+> yaklaşıyorsun, acıya yaklaşıyorsun.**"
+
+### Zincirin çapası — ihtiyaç
+
+İlk tekrardan önceki saniyede zihinde olan şey bir motivasyon değil, bir
+**zorunluluk zinciri**:
+
+> "Yapmak zorundayım, çünkü **yemek yemek zorundayım**. Zincir kurmuşum:
+> yemekten önce duş, duştan önce edit, editten önce video, videodan önce şınav.
+> Özümde yemek yemek istediğim için zorla o zincirleme göreve giriyorum."
+
+Zincirin ucunda bir ödül değil bir **ihtiyaç** durur; onu isteyen kişi zincirin
+tamamını yapmak zorunda kalır.
+
+### Nefes
+
+> "Acı yer değiştirdiğinde zaten **nefese vuruyor**; en çok acıyan yerim nefes
+> darlığı hâline geliyor. Daha sonra **gözlerim akciğerlerimden daha çok
+> acıyor** — yine yer değiştirmiş oluyor. Nefesin içinde bilinçli bir çaba var
+> ama bazen ritim kaçıyor. **Nefes ciddi bir araç**; bilinçli nefes sayesinde
+> daha iyi performans sergileniyor."
+
+### 10.000 gecesi
+
+> "Görevi tamamlayana kadar **başka hiçbir şey düşünmedim**, hatırlamıyorum.
+> Tek hatırladığım: **iyileşip iyileşip hemen tekrar şınava girmeye başlamak.**"
+
+### Sakatlık — ve acı seviyesinin momentum oluşu
+
+> "Evet sakatlandım. **Ellerim parçalandı**, dirseklerim sürekli — hâlâ sakat.
+> Ama olay da bu: **pes etmemek zorundayım.** İş dünyasında da sorunlar
+> çıkacak, vazgeçmemek zorundalar. Ellerim parçalandı, **yumrukla çektim**;
+> dirseklerim gitti, iyice acının üzerine gittim, **yeni acı seviyeleri
+> öğrendim** — artık daha da sarsılmazım."
+
+> "Öyle çok acıyla tanışacaksın ki, ve **1 gün bile ara vermeyeceksin** ki, **o
+> acı seviyesini (momentumu) kaybetmeden** ilerleyebilmelisin."
+
+**Acı seviyesi = momentum.** Yeni bir acı seviyesi öğrenmek sarsılmazlığı
+büyütür; bir gün ara vermek o seviyeyi kaybettirir. Oyuncunun biriktirdiği
+şeyin para değil **taşıyabildiği acı kapasitesi** olması kararı buradan gelir.
 
 ## 6. Zorunluluk eşiği — uyku kapısı
 
