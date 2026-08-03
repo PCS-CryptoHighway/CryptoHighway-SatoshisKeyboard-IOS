@@ -103,7 +103,10 @@ extension Signal {
                 }
 
                 TruePositionCard(
-                    positionName: signal.truePositionLabel ?? "",
+                    // YÖN SÖZLÜĞÜ — ham DB kelimesi ("ATTACK"/"REINFORCE")
+                    // burada formatSide'ı atlayarak UI'a sızıyordu; artık
+                    // kanonik sözlükten geçer ("Long"/"Short").
+                    positionName: formatSide(signal.truePositionLabel ?? ""),
                     imageName: "Check",
                     rows: rows,
                     description: signal.description,

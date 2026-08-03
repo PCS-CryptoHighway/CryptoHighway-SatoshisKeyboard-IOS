@@ -218,11 +218,15 @@ struct Market: View {
                 items: ["Positions", "Orders", "Trades"]
             )
 
-            // Plan §57 PASS 2 ROLLBACK — backend deploy olmadan request body
-            // legacy ATTACK/REINFORCE. UI text "Short/Long" Apple-safe görünür.
-            closeButton(side: "REINFORCE", text: "Close\nShort")
-            closeButton(side: "ATTACK", text: "Close\nLong")
-            closeButton(side: nil, text: "Close\nAll")
+            // Kapatılacak kova YÖN ile seçilir; tel değeri HAM ENUM'dur
+            // (TradeDirection.wireValue). Eski backend'in close-all'ı yalnız
+            // ham enum kabul ediyor ("SHORT" gönderilse 400) — App Review
+            // penceresi bu yüzden ham enumla kapatıldı.
+            // DÜZELTME: eskiden "Close Short" REINFORCE (= long) kovasını
+            // kapatıyordu; artık gerçekten short olan kovayı kapatıyor.
+            closeButton(direction: .short, text: "Close\nShort")
+            closeButton(direction: .long, text: "Close\nLong")
+            closeButton(direction: nil, text: "Close\nAll")
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))
@@ -230,12 +234,21 @@ struct Market: View {
     }
 
     // Close Button Helper
-    private func closeButton(side: String?, text: String) -> some View {
-        CloseBearBullButton(
+    private func closeButton(direction: TradeDirection?, text: String) -> some View {
+        let side = direction?.wireValue
+        return CloseBearBullButton(
             action: {
-                let positions = side != nil
-                    ? positionsVM.openPositions.filter { $0.side == side }
-                    : positionsVM.openPositions
+                // BUG FIX: burada ham enum ile sunucunun sanitize edilmiş
+                // değeri karşılaştırılıyordu ("ATTACK" vs "LONG") ⇒ filtre HER
+                // ZAMAN boş ⇒ kapanış kutlaması PnL/yüzde olarak DAİMA 0
+                // gösteriyordu. Karşılaştırma artık kelimeye değil ÇÖZÜLMÜŞ
+                // YÖNE göre (SideFormatter tek karar noktası).
+                let positions: [Position] = {
+                    guard let direction else { return positionsVM.openPositions }
+                    return positionsVM.openPositions.filter {
+                        resolveDirection(direction: $0.direction, side: $0.side) == direction
+                    }
+                }()
                 let totalPnl = positions.compactMap { Double($0.pnlUsd) }.reduce(0, +)
                 let totalMargin = positions.compactMap { Double($0.marginUsd) }.reduce(0, +)
                 let pct = totalMargin > 0 ? (totalPnl / totalMargin) * 100 : 0
@@ -246,7 +259,9 @@ struct Market: View {
                             pnlUsd: totalPnl,
                             pnlPercent: pct,
                             symbol: "ALL",
-                            side: side ?? "REALIZE"
+                            // Kutlama etiketi — davranış etkilemez, ham enum
+                            // yerine kullanıcı kelimesi gider.
+                            side: direction?.displayName.uppercased() ?? "REALIZE"
                         )
                     )
                 }
@@ -301,11 +316,12 @@ struct Market: View {
 extension Market {
 
     // Action Button Logic - Short
-    // Plan §57 PASS 2 ROLLBACK — request body legacy REINFORCE (backend deploy
-    // olmadan z.nativeEnum sadece eski enum kabul eder). UI label "Short"
-    // korunur. Backend deploy olunca preprocess SHORT→REINFORCE otomatik.
+    // HAM ENUM gönderilir: ATTACK = (entry − current) = düşüşten kazanır.
+    // Eskiden burada REINFORCE gönderiliyordu, yani "Short" butonu LONG
+    // açıyordu. "SHORT" kelimesi GÖNDERİLMEZ — eski backend onu REINFORCE'a
+    // çevirir, yeni backend ATTACK'a; ham enum her iki sürümde de aynıdır.
     private func createShortOrder() {
-        vm.createOrder(side: "REINFORCE", orderVM: orderVM) {
+        vm.createOrder(side: TradeDirection.short.wireValue, orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",
@@ -316,9 +332,9 @@ extension Market {
     }
 
     // Action Button Logic - Long
-    // Plan §57 PASS 2 ROLLBACK — request body legacy ATTACK (yukardaki not)
+    // HAM ENUM: REINFORCE = (current − entry) = yükselişten kazanır.
     private func createLongOrder() {
-        vm.createOrder(side: "ATTACK", orderVM: orderVM) {
+        vm.createOrder(side: TradeDirection.long.wireValue, orderVM: orderVM) {
             userVM.getUserWallet(forceRefresh: true)
             positionsVM.refreshPositions(
                 targetStatus: "OPEN",

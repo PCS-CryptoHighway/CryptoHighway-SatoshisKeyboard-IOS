@@ -130,12 +130,10 @@ class MarketScreenViewModel: ObservableObject {
         orderVM: OrderViewModel,
         onSuccess: @escaping () -> Void
     ) {
-        // Plan §57 PASS 2 ROLLBACK backward-compat — eski REINFORCE + yeni SHORT
-        if side == "SHORT" || side == "REINFORCE" {
-            attackType = .bear
-        } else {
-            attackType = .bull
-        }
+        // bear/bull animasyonu YÖNE bağlı: düşüşten kazanan taraf (ATTACK)
+        // bear, diğeri bull. `side` burada gönderilecek HAM ENUM'dur; legacy
+        // tablo "ATTACK"i doğru şekilde short çözer (SideFormatter).
+        attackType = resolveDirection(direction: nil, side: side).isShort ? .bear : .bull
         currentLeverage = 1
         attackTriggerID = UUID()
 

@@ -28,10 +28,13 @@ struct PositionsListCore: View {
                 PositionsCard(
                     coinName: position.symbol,
                     leverage: position.leverage ?? 1,
-                    // Plan §60 — formatSide unified UI text "Long"/"Short"
-                    side: formatSide(position.side),
-                    sideColor: isLongSide(position.side)
-                        ? .colorPrimary1 : .colorError,
+                    // Yön additive `direction` alanından okunur; eski backend
+                    // onu göndermezse donmuş `side`den türetilir (SideFormatter).
+                    side: formatSide(direction: position.direction, side: position.side),
+                    sideColor: resolveDirection(
+                        direction: position.direction,
+                        side: position.side
+                    ).isShort ? .colorError : .colorPrimary1,
                     // 2026-05-11 — Backend snapshot. Null ise legacy pozisyon
                     // (migration öncesi açılmış); PositionsCard "Nx side"
                     // fallback'ine düşer (sahte tier üretmez).

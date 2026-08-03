@@ -24,10 +24,12 @@ struct OrdersList: View {
                 OrdersCard(
                     coinName: prettySymbol(order.symbol),
                     leverage: order.leverage ?? 1,
-                    // Plan §60 — formatSide unified UI text
-                    side: formatSide(order.side),
-                    sideColor: isLongSide(order.side)
-                    ? .colorPrimary1 : .colorError,
+                    // Yön additive `direction` alanından; yoksa donmuş `side`den.
+                    side: formatSide(direction: order.direction, side: order.side),
+                    sideColor: resolveDirection(
+                        direction: order.direction,
+                        side: order.side
+                    ).isShort ? .colorError : .colorPrimary1,
                     sizeUsd: formattedPrice(order.sizeUsd),
                         marginUsd: formattedPrice(order.marginUsd),
                     limitPrice: formattedPrice(order.price),

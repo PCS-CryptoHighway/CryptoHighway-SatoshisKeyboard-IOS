@@ -69,6 +69,23 @@ final class OrderService {
     private let client = APIClient()
     private init() {}
 
+    /// SÖZLÜK İŞARETİ — bu build'in `side` dağarcığını sunucuya bildirir.
+    ///
+    /// Bu build "Long" için `REINFORCE` yazar (matematiğin doğru tarafı,
+    /// bkz. SideFormatter.swift). Eski build "Long" için `ATTACK` yazardı.
+    /// Aynı enum iki build'de ZIT niyet demek; sunucu LIMIT emrinin hangi
+    /// tarafta bekleyeceğine bu işarete bakarak karar verir. İşaret olmadan
+    /// bu build'in Long limiti (piyasanın ALTINA konur) sunucunun eski
+    /// kuralında `mid ≥ limit` ile ANINDA dolardı.
+    ///
+    /// Neden BAŞLIK, gövde alanı değil: create-order gövde şeması sunucuda
+    /// `.strict()` — yeni bir gövde alanı ESKİ sunucuda 400 üretir ve
+    /// "yeni iOS + eski backend" (App Review) penceresini kırardı. Bilinmeyen
+    /// bir başlık ise her iki sunucu sürümünde de sessizce yok sayılır.
+    ///
+    /// YALNIZ emir oluşturmada gönderilir; başka uç nokta bu başlığı okumaz.
+    private static let sideSemanticsHeader = ["X-Side-Semantics": "2"]
+
     //MARK: Create Order
     func createOrder(
         symbol: String,
@@ -93,6 +110,7 @@ final class OrderService {
             endpoint,
             body: body,
             additionalHeaders: ["Authorization": "Bearer \(bearerToken)"]
+                .merging(Self.sideSemanticsHeader) { current, _ in current }
         )
     }
 

@@ -2,13 +2,17 @@ import SwiftUI
 
 // MARK: - LongShortSheet
 //
-// Plan §60 PASS 5 (2026-04-27) — Flag semantic clarification.
-// Eski `isLong` flag adı yanıltıcıydı: aslında SHORT-semantik taşıyordu
-// (Plan §57 PASS 2 not'u: "isLong → previously REINFORCE → now SHORT").
-// Rename `isLong` → `isShort`, semantik açık:
-//   isShort=true  → SHORT pozisyon → backend "REINFORCE" (legacy enum)
-//   isShort=false → LONG pozisyon  → backend "ATTACK"    (legacy enum)
-// CryptoView call site `tradeIsLong` → `tradeIsShort` parite ile rename.
+// DOĞRULANMIŞ SÖZLÜK. Kaynak: backend `src/utils/p1xelScore.ts:5-16`
+// (paranın hesaplandığı tek yer)
+//   ATTACK    = (entry − current) ⇒ düşüşten kazanır ⇒ SHORT
+//   REINFORCE = (current − entry) ⇒ yükselişten kazanır ⇒ LONG
+// Bu dosyanın eski başlık yorumu ("isShort=false → LONG → ATTACK") YANLIŞTI:
+// yeşil/bullish buton, fiyat DÜŞERSE kazanan emri gönderiyordu.
+//   isShort=false → LONG  pozisyon → payload "REINFORCE"
+//   isShort=true  → SHORT pozisyon → payload "ATTACK"
+// Payload HAM ENUM'dur: "LONG"/"SHORT" kelimeleri eski ve yeni backend'de ZIT
+// satır üretir; ham enum her iki sürümde de aynıdır (bkz. SideFormatter.swift).
+// Renk sözleşmesi korunur: LONG yeşil (colorPrimary1), SHORT kırmızı (colorError).
 struct LongShortSheet: View {
     let coinName: String
 
@@ -112,17 +116,18 @@ struct LongShortSheet: View {
                 reforgeTrialCard
             }
 
-            // MARK: Reinforce / Attack toggle
-            // 2026-05-03 — User direktifi: UI label "Long" → "Reinforce",
-            // "Short" → "Attack" (Pro sayfası ProActionPanel A/R nomenklatür
-            // uyumu). Internal state (isShort) ve backend payload (ATTACK /
-            // REINFORCE legacy enum) AYNEN korunur — sadece display rename.
-            // Reinforce (green) sol = isShort=false; Attack (red) sağ = isShort=true.
+            // MARK: Long / Short toggle
+            // YÖN SÖZLÜĞÜ — kart/geçmiş/liste "Long"/"Short" gösterirken
+            // emir açan yüzeyin RPG lehçesi (Reinforce/Attack) tek uygulamada
+            // ikinci bir sözlük yaratıyordu; hatayı gizleyen şey buydu. Tek
+            // kelime = tek hakikat. A/R kimliği ProActionPanel glifinde,
+            // seslerde ve bull/bear patlamasında yaşamaya devam eder.
+            // Long (green) sol = isShort=false; Short (red) sağ = isShort=true.
             HStack(spacing: normalizeWidth(6)) {
                 ForEach(
                     [
-                        (label: "Reinforce", sideIsShort: false),
-                        (label: "Attack",    sideIsShort: true)
+                        (label: "Long",  sideIsShort: false),
+                        (label: "Short", sideIsShort: true)
                     ],
                     id: \.label
                 ) { entry in
@@ -185,10 +190,10 @@ struct LongShortSheet: View {
                 .padding(.top, normalizeHeight(20))
 
             // MARK: Action Button
-            // 2026-05-03 — Display rename: "LONG"→"REINFORCE", "SHORT"→"ATTACK".
-            // Trading-standard color preserved: Reinforce (green) / Attack (red).
+            // YÖN SÖZLÜĞÜ — buton kelimesi pozisyon kartındaki kelimeyle
+            // AYNI. Trading-standard renk korunur: LONG (green) / SHORT (red).
             CustomButton(
-                title: orderVM.isLoadingCreate ? "..." : (isShort ? "ATTACK" : "REINFORCE"),
+                title: orderVM.isLoadingCreate ? "..." : (isShort ? "SHORT" : "LONG"),
                 bgColor: isShort ? .colorError : .colorPrimary1,
                 textColor: .colorTextDark,
                 cornerRadius: 12
@@ -201,12 +206,10 @@ struct LongShortSheet: View {
                     : nil
                 orderVM.createOrder(
                     symbol: backendSymbol,
-                    // Plan §60 PASS 5 — Backward-compat: ATTACK/REINFORCE legacy
-                    // enum hem legacy backend (z.nativeEnum) hem yeni backend
-                    // (z.preprocess) tarafından kabul edilir. Display "Long"/
-                    // "Short" SideFormatter ile unified — backend response form
-                    // bağımsız. Semantik: isShort=true → SHORT → REINFORCE.
-                    side: isShort ? "REINFORCE" : "ATTACK",
+                    // HAM ENUM — her backend sürümünde aynı satırı üretir.
+                    // Eski gönderim yeşil butonda "ATTACK" yolluyordu, yani
+                    // Long butonu SHORT açıyordu; düzelen şey bu eşleme.
+                    side: TradeDirection.from(isShort: isShort).wireValue,
                     type: selectedOrderType == .limit ? "LIMIT" : "MARKET",
                     mode: "MARKET",
                     marginUsd: usdAmountInput,

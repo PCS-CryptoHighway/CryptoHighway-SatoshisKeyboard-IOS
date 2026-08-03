@@ -11,7 +11,10 @@ struct Order: Decodable, Identifiable{
     let id: String
     let userId: String
     let symbol: String
+    /// DONMUŞ tel kelimesi — bkz. SideFormatter.swift.
     let side: String
+    /// ADDITIVE doğru yön; eski backend göndermez (nil → `side` fallback'i).
+    let direction: String?
     let type: String
     let status: String
     let price: String?

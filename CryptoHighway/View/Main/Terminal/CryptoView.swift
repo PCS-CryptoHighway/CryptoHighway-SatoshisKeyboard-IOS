@@ -173,6 +173,11 @@ struct CryptoView: View {
                         //  Sol  A    → Short (attack, red)
                         //  Mid  Action → Harvest (realize PnL, cyan)
                         //  Sağ  R    → Long (reinforce, green)
+                        // YÖN SÖZLÜĞÜ — bu eşleme artık
+                        // DOĞRULANMIŞTIR: A → isShort=true → payload "SHORT"
+                        // → DB ATTACK = (entry−current) = düşüşten kazanır.
+                        // R → isShort=false → "LONG" → REINFORCE. Kod değişmedi;
+                        // düzelen şey sheet'in gönderdiği kelimeydi.
                         // Terminal BUY (NewActionButton) ile aynı ebat:
                         // 14pt vertical padding, 12pt corner radius, 16pt
                         // semibold font. Padding mirror: top 8 / bottom 10 /
@@ -726,8 +731,11 @@ struct CryptoView: View {
         if selectedCoin != offer.coin {
             selectedCoin = offer.coin
         }
-        // Side pre-fill: ATTACK = short, REINFORCE = long.
-        tradeIsShort = (offer.side == .attack)
+        // Teklifin çözülmüş yönü doğrudan taşınır (additive `direction` varsa
+        // o, yoksa ham `side`). Eskiden ATTACK → tradeIsShort=true → sheet
+        // "REINFORCE" gönderiyordu, yani sunucunun teklif ettiği yönün TERSİ
+        // emir açılıyordu (çift terslik).
+        tradeIsShort = offer.isShort
 
         // Barbell strategy gate (existing Pro flow ile aynı kontrol).
         if userVM.wallet?.isBarbellActive == true {

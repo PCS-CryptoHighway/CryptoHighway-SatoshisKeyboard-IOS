@@ -158,14 +158,19 @@ final class PositionsViewModel: ObservableObject {
             let margin = Double(pos.marginUsd) ?? 0
 
             let priceDiff: Double
-            // Plan §57 PASS 2 ROLLBACK — backward-compat. Backend deploy
-            // edilmediği sürece eski "REINFORCE" string'i de gelir; her iki
-            // form da aynı SHORT semantic'i taşır. iOS hem yeni hem eski
-            // backend response ile uyumlu çalışır.
-            if pos.side == "SHORT" || pos.side == "REINFORCE" {
-                priceDiff = (currentPrice - entryPrice) / entryPrice
-            } else {
+            // Dal artık kelimeye değil ÇÖZÜLMÜŞ YÖNE bağlı: additive
+            // `direction` varsa o, yoksa donmuş `side` (SideFormatter).
+            //
+            // İSPAT — mevcut satırların hesabı DEĞİŞMEZ: bir ATTACK satırı
+            // eski backend'de telde "LONG" gelir → `direction` yok → legacy
+            // tablo "LONG" ⇒ short → (entry−current). Eski kodun `else` dalı da
+            // (entry−current) veriyordu. Yeni backend'de aynı satır
+            // `direction: "SHORT"` ile gelir → yine (entry−current).
+            // Üç durumda da AYNI sayı, AYNI işaret.
+            if resolveDirection(direction: pos.direction, side: pos.side).isShort {
                 priceDiff = (entryPrice - currentPrice) / entryPrice
+            } else {
+                priceDiff = (currentPrice - entryPrice) / entryPrice
             }
 
             let pnl = priceDiff * margin * leverage

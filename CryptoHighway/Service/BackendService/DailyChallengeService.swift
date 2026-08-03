@@ -26,34 +26,47 @@ struct DailyChallengeData: Decodable, Equatable {
     /// servis ediyor. iOS "Take Today's Position" CTA'sını bu alana göre
     /// gösterir; nil ise fallback "Play Today's Challenge" CTA'sı.
     let marketOffer: MarketOffer?
-}
 
-/// Daily market position offer. Admin panel post-launch DB'den okuyacak;
-/// şimdilik backend deterministik üretiyor (BTC/ETH/SOL daily rotation,
-/// ATTACK↔REINFORCE alternat). Sheet'te oyuncu side flip edebilir.
-struct MarketOffer: Decodable, Equatable {
-    enum Side: String, Decodable {
-        case attack = "ATTACK"
-        case reinforce = "REINFORCE"
-
-        var displayName: String {
-            switch self {
-            case .attack:    return "ATTACK"
-            case .reinforce: return "REINFORCE"
-            }
-        }
-
-        /// Karşı side — sheet'te toggle butonu için.
-        var flipped: Side {
-            self == .attack ? .reinforce : .attack
-        }
+    private enum CodingKeys: String, CodingKey {
+        case date, modifier, resetsAt, serverTime, marketOffer
     }
 
+    /// DAYANIKLI DECODE. `marketOffer.side` sunucu/admin
+    /// tarafından yazılan serbest bir string; sözlük değişirse (ya da admin
+    /// beklenmedik bir kelime girerse) katı enum decode'u THROW edip TÜM daily
+    /// challenge yanıtını çöpe atıyordu (ekran boş kalırdı). Artık yalnız
+    /// teklif düşer: `marketOffer = nil` → fallback "Play Today's Challenge".
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        date = try c.decode(String.self, forKey: .date)
+        modifier = try c.decode(DailyChallengeModifier.self, forKey: .modifier)
+        resetsAt = try c.decode(String.self, forKey: .resetsAt)
+        serverTime = try c.decode(String.self, forKey: .serverTime)
+        marketOffer = try? c.decodeIfPresent(MarketOffer.self, forKey: .marketOffer)
+    }
+}
+
+/// Daily market position offer. Admin panel DB'den okuyor.
+///
+/// Backend bu uçta `side` alanını HAM bırakıyor ("ATTACK"/"REINFORCE") —
+/// bilerek: sahadaki eski sürüm o alanı katı bir enum ile decode ediyor,
+/// başka bir kelime TÜM daily-challenge yanıtını düşürürdü. Doğru yön
+/// additive `direction` alanıyla iniyor. Burada ikisi de tolere edilir.
+struct MarketOffer: Decodable, Equatable {
     let coin: String       // "BTC" | "ETH" | "SOL"
-    let side: Side
+    /// Donmuş/ham kelime — doğrudan gösterilmez.
+    let side: String
+    /// ADDITIVE doğru yön ("LONG"/"SHORT"); eski backend göndermez.
+    let direction: String?
     let sizeP1x: Double
     let leverage: Int
     let note: String?
+
+    /// Teklifin çözülmüş yönü — tek karar noktası (SideFormatter.swift).
+    var resolved: TradeDirection { resolveDirection(direction: direction, side: side) }
+    /// UI kelimesi — ham DB kelimesi ("ATTACK") hiçbir yüzeye sızmaz.
+    var displayName: String { resolved.displayName }
+    var isShort: Bool { resolved.isShort }
 }
 
 private struct DailyChallengeWrapper: Decodable {

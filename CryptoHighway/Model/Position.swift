@@ -12,7 +12,14 @@ struct Position: Decodable, Identifiable {
     let orderId: String?
     let userId: String
     let symbol: String
+    /// DONMUŞ tel kelimesi (ATTACK satırı için "LONG"). Doğrudan gösterilmez —
+    /// `direction` yoksa yön bundan türetilir. Bkz. SideFormatter.swift.
     let side: String
+    /// ADDITIVE, backend'in yeni alanı ("LONG"/"SHORT" — doğru semantik).
+    /// Eski backend bu alanı göndermez → nil → `side` fallback'i devreye girer.
+    /// (Swift `Decodable` bilmediği JSON anahtarlarını yok sayar, eksik
+    /// opsiyonel anahtarı `decodeIfPresent` ile nil okur.)
+    let direction: String?
     let leverage: Int?
     /// 2026-05-11 — Keyboard snapshot at position-creation time. Cap'lenmemiş
     /// gerçek internal level; UI tier/level'i bundan derive eder. Legacy

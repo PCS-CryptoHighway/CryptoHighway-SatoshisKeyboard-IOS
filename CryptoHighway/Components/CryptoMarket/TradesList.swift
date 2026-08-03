@@ -18,10 +18,12 @@ struct TradesList: View {
                     TradesCard(
                         coinName: position.symbol,
                         leverage: position.leverage ?? 1,
-                        // Plan §60 — formatSide unified UI text
-                        side: formatSide(position.side),
-                        sideColor: isLongSide(position.side)
-                            ? .colorPrimary1 : .colorError,
+                        // Yön additive `direction` alanından; yoksa donmuş `side`den.
+                        side: formatSide(direction: position.direction, side: position.side),
+                        sideColor: resolveDirection(
+                            direction: position.direction,
+                            side: position.side
+                        ).isShort ? .colorError : .colorPrimary1,
                         sizeUsd: position.sizeUsd,
                         marginUsd: position.marginUsd,
                         pnlUsd: position.pnlUsd,
