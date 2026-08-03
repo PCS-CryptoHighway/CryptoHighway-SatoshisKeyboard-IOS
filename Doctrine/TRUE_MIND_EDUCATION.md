@@ -495,6 +495,26 @@ ticareti eğitimi + CryptoMarket'te kripto trading eğitimi.**
 Ek motor (onaylandı, "bu dediğin de olsun"): oyuncunun biriktirdiği şey para
 değil **taşıyabildiği acı kapasitesi**; borç onu eritir.
 
+### ZİNCİRİN YAPISI — LFA( ItemTerminal( CryptoMarket ) )
+
+The Reader'ın 2026-08-03 direktifi, üç eğitimin ilişkisini bir kez ve kesin
+olarak tanımlıyor:
+
+> **LFA( ItemTerminal( CryptoMarket ) ) — authenticity is True Power.**
+
+Bu bir liste değil bir **iç içe geçme**dir. Üç eğitim yan yana duran üç sekme
+değil; biri diğerini KAPSAR:
+
+- **LFA en dışta** — zihin eğitiminin kendisi. Her şey onun içinde olur; diğer
+  ikisi onun test alanıdır (bkz. "önce odak, sonra ticaret").
+- **ItemTerminal ortada** — kazanılan odağın somut eşya ticaretinde sınandığı
+  katman. Zincirin ortası: LFA'nın içinde, CryptoMarket'i kapsar.
+- **CryptoMarket en içte** — en derin ve en çok acıtan test ("it hurts more").
+
+Ürün sonucu: oyun bu üçünü **paralel sekmeler** gibi sunduğu sürece zincir
+kırıktır. Yüzeyler, ilerleyiş ve anlatı bu kapsamayı yansıtmak zorundadır —
+oyuncu CryptoMarket'e LFA'nın ve Terminal'in İÇİNDEN varmalı, yanından değil.
+
 ### Ölçülecek şey — DAILY TRUE MIND EDUCATION STREAK (The Reader'ın kararı)
 
 > "**Sarsılmaz amaç.** They are training True Mind Education — learning item
