@@ -12,10 +12,14 @@ struct SignIn: View {
     @StateObject private var vm = AuthViewModel()
     @StateObject private var signInVM = SignInViewModel()
 
+    // D-3 — Firebase dönünce vm.isLoading false oluyor ama navigasyonu
+    // checkBackendUser yapıyor; arada buton yeniden aktif → çift trySignIn.
+    // Bu bayrak o kör pencereyi kapatır.
+    @State private var isOpeningGate = false
+
     var body: some View {
         ZStack {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            ThresholdBackdrop()
 
             VStack(spacing: 0) {
 
@@ -36,11 +40,15 @@ struct SignIn: View {
             }
 
         }
+        // DENETİM FIX 1 — ThresholdBackdrop kök seviyede temassız DEĞİL, ama
+        // klavye-dismiss'in her boşlukta çalıştığını garanti altına al.
+        .contentShape(Rectangle())
         .onTapGesture {
             hideKeyboard()
         }
         .onChange(of: vm.errorMessage) { _, newValue in
             if newValue != nil {
+                isOpeningGate = false
                 signInVM.showAlert = true
             }
         }
@@ -55,6 +63,8 @@ struct SignIn: View {
     }
 
     private func trySignIn() {
+        isOpeningGate = true
+        armGateWatchdog()
         vm.signIn {
             // Sign in başarılı, şimdi email verification durumunu kontrol et
             let email = vm.email.lowercased()
@@ -71,8 +81,28 @@ struct SignIn: View {
                 // Email doğrulanmamış, verify ekranına yönlendir
                 router.verifyEmail = email
                 router.createEmail = email
-                router.pushVerifyEmail()
+                // D-1 FIX — ekran "We've sent a 4-digit code" diyor; kod
+                // GERÇEKTEN gönderilsin. İmza aynen (email:onSuccess:); hata
+                // yolunda vm.errorMessage zaten "Login Failed" alert'ini
+                // tetikliyor → başarısızlık sessiz değil.
+                vm.sendVerificationCode(email: email) {
+                    isOpeningGate = false
+                    router.pushVerifyEmail()
+                }
             }
+        }
+    }
+
+    /// DENETİM BLOCKER FIX — `isOpeningGate`'in KALICI kilitlenmesini kırar.
+    /// Kanıt: `checkBackendUser` `.incomplete`/`.notFound` dönerse phase
+    /// `.signingUp` olur ve AppCoordinator auth akışı görünürken hiçbir şey
+    /// yapmaz (view yıkılmaz) → `username.count < 6` popülasyonu sonsuza
+    /// kilitlenirdi. Tek-atış guard, StartView watchdog deseniyle birebir.
+    /// SessionManager'a DOKUNULMAZ — yalnız kendi butonunun kilidi.
+    private func armGateWatchdog() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12.0) {
+            guard isOpeningGate else { return }
+            isOpeningGate = false
         }
     }
 }
@@ -85,10 +115,13 @@ extension SignIn {
             router.pop()
         }
 
+        ThresholdEyebrow(.ret)
+            .padding(.top, normalizeHeight(16))
+
         Text(LocalizedStringKey("Sign in to your CryptoHighway account."))
             .foregroundStyle(.colorTextDark.opacity(0.4))
             .font(.inter(normalize(13), weight: .medium))
-            .padding(.top, normalizeHeight(16))
+            .padding(.top, normalizeHeight(6))
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.leading, normalizeWidth(52))
     }
@@ -99,7 +132,9 @@ extension SignIn {
             input: $vm.email,
             placeholder: signInVM.emailPlaceholder,
             iconName: "email",
-            error: signInVM.showAlert
+            error: signInVM.showAlert,
+            keyboard: .emailAddress,
+            submit: .continue
         )
         .padding(.top, normalizeHeight(32))
 
@@ -148,11 +183,16 @@ extension SignIn {
     @ViewBuilder
     private var signInButtonSection: some View {
         Spacer()
-        if vm.isLoading {
-            ProgressView()
-                .tint(.colorTextDark)
-                .frame(width: normalizeWidth(350), height: normalizeHeight(60))
-                .padding(.top, normalizeHeight(42))
+        if vm.isLoading || isOpeningGate {
+            VStack(spacing: normalizeHeight(8)) {
+                ProgressView().tint(.brandCyan)
+                Text("THE GATE IS OPENING")
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandCyan.opacity(0.7))
+                    .tracking(2.5)
+            }
+            .frame(width: normalizeWidth(350), height: normalizeHeight(60))
+            .padding(.top, normalizeHeight(42))
         } else {
             CustomButton(
                 title: signInVM.signIn,

@@ -1,0 +1,98 @@
+//
+//  ThresholdBackdrop.swift
+//  CryptoHighway
+//
+//  VİTRİN — GİRİŞ ZİNCİRİ (THE THRESHOLD) · T1
+//
+//  Giriş zincirinin TEK gökyüzü. Kuşanılmış doktrin varsa dünya kendi rengine
+//  döner (DoctrineAtmosphere); yoksa CreateAccount'un birebir startBG dili.
+//
+
+import SwiftUI
+
+/// Zincirin 9 ekranının ortak zemini.
+///
+/// DEMİR KURAL — `scaledToFill` DAİMA geo-frame + `clipped()` ile kafeslenir.
+/// (build 219→220 regresyonu: kafessiz scaledToFill ideal genişliğiyle ZStack'i
+/// itiyor, TÜM içerik sağa taşıyordu.) Kafes bu dosyada BİR KEZ yazılır.
+///
+/// DENETİM FIX 1 (YÜKSEK) — kök seviyede `.allowsHitTesting(false)` YOKTUR.
+/// Bir ZStack'in dokunma bölgesi çocuklarının BİRLEŞİMİdir; bugün boş alana
+/// dokununca `hideKeyboard()` çalışmasının sebebi tam-ekran, dokunulabilir
+/// `Color.colorTabBar` katmanıdır (CreateAccount:30 bunu ALTTA tutuyor, :49'daki
+/// görselde `allowsHitTesting(false)` var). Bu yüzden burada da yalnız
+/// görsel/atmosfer katmanları dokunulmaz; `Color.colorTabBar` DOKUNULABİLİR
+/// kalır ki call-site'lardaki `.onTapGesture { hideKeyboard() }` ölmesin.
+struct ThresholdBackdrop: View {
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
+
+    var body: some View {
+        GeometryReader { geo in
+            ZStack {
+                // DOKUNULABİLİR katman — klavye-dismiss'in taşıyıcısı.
+                Color.colorTabBar
+
+                if worn != nil {
+                    // DoctrineAtmosphere kendi içinde allowsHitTesting(false).
+                    DoctrineAtmosphere(intensity: 0.85)
+                } else {
+                    Image("startBG")
+                        .resizable()
+                        .scaledToFill()
+                        // KAFES — DEMİR KURAL, tek geçit.
+                        .frame(width: geo.size.width, height: geo.size.height)
+                        .clipped()
+                        .overlay(alignment: .top) {
+                            LinearGradient(
+                                colors: [Color(hex: "#031822"), .clear],
+                                startPoint: .bottom, endPoint: .top
+                            )
+                        }
+                        .overlay(alignment: .bottom) {
+                            LinearGradient(
+                                colors: [Color(hex: "#031822").opacity(0.6), .clear],
+                                startPoint: .top, endPoint: .bottom
+                            )
+                        }
+                        // Yalnız GÖRSEL katman temassız — zemin rengi değil.
+                        .allowsHitTesting(false)
+                }
+            }
+        }
+        .ignoresSafeArea()
+    }
+}
+
+/// Zincirin kapı adları — tek kaynak. Sırayla okunduğunda tören metni çıkar.
+/// `join` ve `welcome` MEVCUT ÇAPALAR: metinleri aynen korunur.
+///
+/// Dil notu: mono eyebrow'lar zincirde zaten EN-only marka ritüel dilidir
+/// (`JOIN THE HIGHWAY` — CreateAccount:58, `WELCOME TO CRYPTOHIGHWAY` —
+/// StartView:54). Bu enum o iki çapayı büyütür; TR/EN lock-step yükümlülüğü
+/// düzyazı cümlelerde (Localizable.strings) karşılanır.
+enum ThresholdGate: String {
+    case arrive  = "THE THRESHOLD"              // AuthOptions
+    case ret     = "THE HIGHWAY REMEMBERS YOU"  // SignIn
+    case join    = "JOIN THE HIGHWAY"           // CreateAccount (mevcut çapa)
+    case proof   = "THE FIRST PROOF"            // VerifyEmail
+    case name    = "THE NAME YOU CARRY"         // CreateName
+    case handle  = "THE NAME THEY WILL SAY"     // CreateUsername
+    case key     = "THE KEY IS YOURS ALONE"     // CreatePassword
+    case face    = "THE FACE YOU WEAR"          // AvatarSelection
+    case welcome = "WELCOME TO CRYPTOHIGHWAY"   // StartView (mevcut çapa)
+}
+
+/// Kanonik RDL mono eyebrow — StartView/CreateAccount/Onboarding ile birebir
+/// aynı format (10pt black monospaced, tracking 2.5, brandCyan 0.85).
+struct ThresholdEyebrow: View {
+    let gate: ThresholdGate
+    init(_ gate: ThresholdGate) { self.gate = gate }
+
+    var body: some View {
+        Text(gate.rawValue)
+            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+            .foregroundStyle(Color.brandCyan.opacity(0.85))
+            .tracking(2.5)
+    }
+}

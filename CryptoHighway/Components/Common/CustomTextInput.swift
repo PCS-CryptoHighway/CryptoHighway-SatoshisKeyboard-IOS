@@ -13,6 +13,18 @@ struct CustomTextInput: View {
     var placeholder: String
     var iconName: String
     var error: Bool = false
+    // T3(b) — hepsi VARSAYILANLI: mevcut çağrı yerleri (ForgotPassword:44,
+    // SignIn:98, CreateUsername:30, CreateAccount:69) kırılmaz. `contentType`
+    // varsayılanı bugünkü hardcoded `.emailAddress` davranışıdır.
+    var keyboard: UIKeyboardType = .default
+    var contentType: UITextContentType? = .emailAddress
+    var submit: SubmitLabel = .return
+    var onSubmit: (() -> Void)? = nil
+
+    // T3(a) — odak stroke'u jenerik beyaz yerine kuşanılan doktrinin rengi.
+    // Yeni kullanıcıda sessizce brandCyan → regresyon yok; error DAİMA kazanır.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
 
     var body: some View {
         ZStack {
@@ -36,7 +48,10 @@ struct CustomTextInput: View {
                     }
 
                     TextField("", text: $input)
-                        .textContentType(.emailAddress)
+                        .textContentType(contentType)
+                        .keyboardType(keyboard)
+                        .submitLabel(submit)
+                        .onSubmit { onSubmit?() }
                         .font(.inter(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .focused($isFocused)
@@ -51,11 +66,14 @@ struct CustomTextInput: View {
             .padding(.vertical, normalizeHeight(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(16))
-                    .stroke(error ? Color.colorError : (!isFocused ? .clear : Color.colorTextDark), lineWidth: 1)
-                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1) :.colorTextDark.opacity(0.05))
+                    .stroke(error ? Color.colorError : (!isFocused ? .clear : accent),
+                            lineWidth: isFocused && !error ? 1.5 : 1)
+                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1)
+                                : (isFocused ? accent.opacity(0.06) : .colorTextDark.opacity(0.05)))
             )
 
         }
+        .animation(.easeOut(duration: 0.16), value: isFocused)
     }
 }
 

@@ -22,7 +22,7 @@ struct AvatarSelection: View {
     var body: some View {
         //
         ZStack(alignment: .top) {
-            DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""))
+            ThresholdBackdrop()
             VStack(spacing: 0) {
                 HStack {
                     Arrow_Header(title: "Pick an avatar") {
@@ -30,15 +30,28 @@ struct AvatarSelection: View {
                     }
                     Spacer()
 
+                    // D-12 — "Skip" bugün router.pop() yapıyordu: "atla" diyen
+                    // buton kullanıcıyı BİR ÖNCEKİ ekrana atıyordu, avatarsız
+                    // ilerlemek İMKÂNSIZDI. Artık gerçekten ilerler.
                     Button {
-                        router.pop()
+                        // Boş = uygulamanın kanonik "avatar yok" sentinel'i
+                        // (Avatar.swift:21-23 → isValidUrl false → human_1
+                        // fallback). StartView de artık bunu deterministik
+                        // çiziyor (DENETİM FIX 4).
+                        router.selectedAvatarUrl = ""
+                        router.pushStart()
                     } label: {
-                        Text("Skip")
+                        // Çıkış değil erteleme — alttaki "You can change your
+                        // avatar anytime." ile aynı sözü söyler.
+                        Text(LocalizedStringKey("Later"))
                             .font(.inter(normalize(13), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.6))
                     }
 
                 }
+
+                ThresholdEyebrow(.face)
+                    .padding(.top, normalizeHeight(12))
 
                 // Seçili Büyük Profil Resmi
                 ZStack {
@@ -106,8 +119,14 @@ struct AvatarSelection: View {
 
                 // GRID VIEW (API Data ile)
                 if avatarVM.isLoading {
-                    ProgressView()
-                        .padding(.top, normalizeHeight(50))
+                    VStack(spacing: normalizeHeight(8)) {
+                        ProgressView().tint(.brandCyan)
+                        Text("SUMMONING FACES")
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandCyan.opacity(0.7))
+                            .tracking(2)
+                    }
+                    .padding(.top, normalizeHeight(50))
                 } else {
                     ScrollView {
                         ImageGridView(
@@ -124,17 +143,20 @@ struct AvatarSelection: View {
                 edge: .bottom,
                 content: {
                     VStack {
+                        // D-13 — iki uç netleşir: seç → onayla, seçme → Later.
                         CustomButton(
                             title: "Choose Avatar",
-                            bgColor: .brand,
+                            bgColor: selectedAvatarUrl.isEmpty ? .brand.opacity(0.1) : .brand,
                             textColor: .brandTunes950
                         ) {
+                            guard !selectedAvatarUrl.isEmpty else { return }
                             SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                             router.selectedAvatarUrl = selectedAvatarUrl
                             router.pushStart()
                         }
                         .padding(.top, normalizeHeight(16))
-                        .disabled(authVM.isLoading)
+                        .disabled(selectedAvatarUrl.isEmpty || authVM.isLoading)
+                        .opacity(selectedAvatarUrl.isEmpty ? 0.5 : 1)
 
                         Text(
                             "You can change your avatar anytime."

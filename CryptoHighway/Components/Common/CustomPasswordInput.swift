@@ -16,6 +16,12 @@ struct CustomPasswordInput: View {
 
     @State private var isSecure: Bool = true
 
+    // T4 — CustomTextInput ile aynı aile: aynı köşe (16), aynı accent stroke.
+    // SignIn bu iki alanı üst üste diziyor; 12 vs 16 farkı "iki ayrı aile"
+    // sinyali veriyordu.
+    @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
+    private var accent: Color { IdentitySet(rawValue: wornRaw)?.accent ?? .brandCyan }
+
     var body: some View {
         ZStack {
             HStack(spacing: normalizeWidth(8)) {
@@ -27,7 +33,7 @@ struct CustomPasswordInput: View {
                         width: normalizeWidth(20),
                         height: normalizeWidth(20)
                     )
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
 
                 // Text/Secure field
                 Group {
@@ -66,7 +72,7 @@ struct CustomPasswordInput: View {
                             width: normalizeWidth(20),
                             height: normalizeWidth(20)
                         )
-                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
                         .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
@@ -75,11 +81,14 @@ struct CustomPasswordInput: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.vertical, normalizeHeight(16))
             .background(
-                RoundedRectangle(cornerRadius: normalize(12))
-                    .stroke(error ? Color.colorError : (!isFocused ? .clear : Color.colorTextDark), lineWidth: 1)
-                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1) :.colorTextDark.opacity(0.05))
+                RoundedRectangle(cornerRadius: normalize(16))
+                    .stroke(error ? Color.colorError : (!isFocused ? .clear : accent),
+                            lineWidth: isFocused && !error ? 1.5 : 1)
+                    .fill(error ? Color(hex: "#FB2C36").opacity(0.1)
+                                : (isFocused ? accent.opacity(0.06) : .colorTextDark.opacity(0.05)))
             )
         }
+        .animation(.easeOut(duration: 0.16), value: isFocused)
     }
 }
 

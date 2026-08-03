@@ -11,15 +11,23 @@ struct CreateAccount: View {
     @EnvironmentObject private var router: AuthFlowRouter
     @StateObject private var authVM = AuthViewModel()
 
-    @State private var name: String = ""
     @State private var email: String = ""
-    @State private var password: String = ""
-    @State private var confirmPassword: String = ""
+    // D-4 — onSuccess yarışına ikinci kilit (ekran geri gelince sıfırlanır).
+    @State private var didPush = false
 
     var createNewAccount: String = "Register"
-    var namePlaceHolder: String = "Name"
-    var emailPlaceHolder: String = "Email or phone"
+    // T7(b) — backend YALNIZ email kabul ediyor; "phone" vaadi yalandı.
+    // "Email address" anahtarı en/tr Localizable.strings'te zaten var.
+    var emailPlaceHolder: String = "Email address"
     var createYourAccount: String = "Create Your Account"
+
+    // D-4 — authVM.isLoading zaten set ediliyordu, UI hiç okumuyordu:
+    // hızlı çift tap 2 kod isteği + 2 push doğuruyordu.
+    private var canSubmit: Bool {
+        !email.trimmingCharacters(in: .whitespaces).isEmpty
+            && email.contains("@") && email.contains(".")
+            && !authVM.isLoading
+    }
 
     var body: some View {
         GeometryReader { geo in
@@ -61,7 +69,10 @@ struct CreateAccount: View {
                         .tracking(2.5)
                         .padding(.top, normalizeHeight(16))
 
-                    Text(LocalizedStringKey("Create your CryptoHighway account."))
+                    // T7(a) — RelicLore aforizma grameri. Anahtar EN/TR
+                    // Localizable.strings'te (lock-step; eski anahtarın TR
+                    // çevirisi kaybolmasın diye yenisi iki dilde de yazıldı).
+                    Text(LocalizedStringKey("Every name here was typed, not wished."))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(6))
@@ -69,7 +80,9 @@ struct CreateAccount: View {
                     CustomTextInput(
                         input: $email,
                         placeholder: emailPlaceHolder,
-                        iconName: "email"
+                        iconName: "email",
+                        keyboard: .emailAddress,
+                        submit: .continue
                     )
                     .padding(.top, normalizeHeight(28))
 
@@ -95,6 +108,7 @@ struct CreateAccount: View {
                                 onError: { message in authVM.errorMessage = message }
                             )
                         }
+                        .disabled(authVM.isLoading)
                         SignInWithCircleButton(iconName: "apple-light") {
                             authVM.handleAppleSignIn(
                                 onSuccess: {
@@ -113,24 +127,34 @@ struct CreateAccount: View {
                                 onError: { message in authVM.errorMessage = message }
                             )
                         }
+                        .disabled(authVM.isLoading)
                     }
                     .padding(.top, normalizeHeight(36))
-                    
+
                     Spacer()
-                    
-                    CustomButton(title: createYourAccount, bgColor: email.isEmpty ? .brand.opacity(0.1) : .brandTunes500, textColor: email.isEmpty ? .colorTextDark.opacity(0.4) : .brandTunes950) {
+
+                    CustomButton(
+                        title: authVM.isLoading ? "Sending code…" : createYourAccount,
+                        bgColor: canSubmit ? .brandTunes500 : .brand.opacity(0.1),
+                        textColor: canSubmit ? .brandTunes950 : .colorTextDark.opacity(0.4)
+                    ) {
+                        guard canSubmit, !didPush else { return }
                         router.verifyEmail = email
                         router.createEmail = email
                         authVM.sendVerificationCode(email: router.verifyEmail) {
+                            guard !didPush else { return }
+                            didPush = true
                             router.pushVerifyEmail()
                         }
                     }
                     .padding(.top, normalizeHeight(66))
-                    .disabled(email.isEmpty)
-                    .opacity(email.isEmpty ? 0.5 : 1)
+                    .disabled(!canSubmit)
+                    .opacity(canSubmit ? 1 : 0.5)
 
-                    
+
                 }
+                // R5 — geri gelindiğinde Register ölmesin.
+                .onAppear { didPush = false }
                 .safeAreaInset(edge: .bottom, content: {
                     FooterButton(
                         firstText: "Already have an account?",

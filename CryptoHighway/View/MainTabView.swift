@@ -831,36 +831,114 @@ struct MainTabView: View {
     /// Idempotent across app launches via @AppStorage flag.
     private func checkEarlySupporterWelcome() {
         guard !earlySupporterToastShown else { return }
+        guard let userId = FirebaseAuthService.shared.currentUser?.uid else { return }
 
         earlySupporterCancellable = FirebaseAuthService.shared.getTokenAsync()
             .mapError { $0 as Error }
-            .flatMap { token in
-                SubscriptionStatusService.shared
+            .flatMap { token -> AnyPublisher<(ActiveSubscriptionResponse, Bool), Error> in
+                let subscription = SubscriptionStatusService.shared
                     .getActiveSubscription(bearerToken: token)
                     .mapError { $0 as Error }
+
+                // DENETİM BLOKER 3 — klavye iddiası artık GERÇEK envantere
+                // bağlı. `isEarlyAdopterGrant` klavyeyi KANITLAMAZ: backend'in
+                // backfill/self-heal dalı (early-user-reward.service.ts:281
+                // `grantBasicSubscriptionOnly`) YALNIZ Basic subscription +
+                // tier grant yazar, welcome item döngüsünü (KEYBOARD dahil)
+                // ÇALIŞTIRMAZ. O daldaki oyuncuya "KEYBOARD EQUIPPED" basmak
+                // yalan olurdu. Tek doğru sinyal: crypto slotlarında gerçekten
+                // takılı item listesi. Hata → false (yalan basmaktansa sus).
+                let keyboardEquipped = LFAService.shared
+                    .getCryptoEquippedItems(userId: userId, bearerToken: token)
+                    .map { equipped in
+                        equipped.data.contains { $0.itemCode == "KEYBOARD" }
+                    }
+                    .replaceError(with: false)
+                    .setFailureType(to: Error.self)
+                    .eraseToAnyPublisher()
+
+                return Publishers.Zip(subscription, keyboardEquipped)
+                    .eraseToAnyPublisher()
             }
             .receive(on: DispatchQueue.main)
             .sink(
                 receiveCompletion: { _ in },
-                receiveValue: { response in
+                receiveValue: { response, isKeyboardEquipped in
                     guard let sub = response.data,
                           sub.isActive,
                           sub.isEarlyAdopterGrant
                     else { return }
 
-                    earlySupporterToastShown = true
-                    NotificationCenter.default.post(
-                        name: .showInAppToast,
-                        object: nil,
-                        userInfo: [
-                            "title": "Welcome — Early Supporter",
-                            "message": "Basic subscription is yours. Open the Streak tab to begin.",
-                            "icon": "sparkles",
-                            "color": "2DD4A8",
-                        ]
+                    presentEarlySupporterPop(
+                        attempt: 0,
+                        isKeyboardEquipped: isKeyboardEquipped
                     )
                 }
             )
+    }
+
+    /// T15 — oyuncunun aldığı İLK GERÇEK TAT (ömür boyu bir hediye) bugün
+    /// disclaimer + carousel + coachmark trafiğinin altında kaybolan gri bir
+    /// bildirimdi; üstelik copy yalan söylüyordu ("Open the Streak tab to
+    /// begin" — first-session landing hook oyuncuyu ZATEN .streak'e indiriyor).
+    /// Kanonik dile (RealizePop) taşınır.
+    ///
+    /// SINIR: MainTabView köküne HİÇBİR reaktif kaynak eklenmez — bu ayrı,
+    /// imperatif bir helper'dır; kök body / overlay hiyerarşisi ve
+    /// AchievementCTA enum'u TEMASSIZ. RealizePopHost zaten kökte monteli.
+    private func presentEarlySupporterPop(attempt: Int, isKeyboardEquipped: Bool) {
+        guard !earlySupporterToastShown else { return }
+        // Sakin değilse flag YAKILMAZ (WelcomeCarouselHost'un retry bütçesi
+        // deseni) → bütçe dolarsa sonraki açılışta tekrar denenir.
+        guard CelebrationExclusion.quietForAutoPresent else {
+            guard attempt < 10 else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
+                presentEarlySupporterPop(
+                    attempt: attempt + 1,
+                    isKeyboardEquipped: isKeyboardEquipped
+                )
+            }
+            return
+        }
+        earlySupporterToastShown = true
+        NotificationCenter.default.post(
+            name: .realizePop,
+            object: RealizePayload(
+                heroText: "EARLY SUPPORTER",
+                subtitle: "BASIC — YOURS FOR LIFE",
+                header: "◇  THE FIRST TEN THOUSAND  ◇",
+                magnitude: .massive,
+                tone: .gain,
+                sound: .reward
+            )
+        )
+        // İKİNCİ VURUŞ — backend'in SESSİZCE taktığı KEYBOARD duyurulur
+        // (CryptoMarket'in kapısı). .medium bilinçli: ilk pop'u gölgelemez,
+        // devam cümlesidir. 2.2s = ilk pop duration'ı + nefes payı (tek-slot host).
+        //
+        // DENETİM BLOKER 3 — iki düzeltme:
+        //  1) Klavye TAKILI DEĞİLSE pop HİÇ basılmaz (yukarıdaki envanter
+        //     doğrulaması). İlk pop (Basic subscription) `sub` yanıtıyla zaten
+        //     kanıtlı olduğu için etkilenmez.
+        //  2) `heroText: "1x"` KALDIRILDI. Kaldıraç = klavye level + 1, ama
+        //     `/users/:id/items/equipped/crypto` yanıtı level ALANINI DÖNMÜYOR
+        //     (user.item.service.ts:666-676 map'i level'ı dışarıda bırakır) →
+        //     yükseltilmiş klavyesi olan oyuncuya "1x" demek ikinci bir yalan
+        //     olurdu. Yalnız DOĞRULANABİLİR olan söylenir: klavye takılı.
+        guard isKeyboardEquipped else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+            NotificationCenter.default.post(
+                name: .realizePop,
+                object: RealizePayload(
+                    heroText: "KEYBOARD",
+                    subtitle: "EQUIPPED — THE DEEP OPENS",
+                    header: "THE ROAD OF THE KEYBOARD",
+                    magnitude: .medium,
+                    tone: .gain,
+                    sound: .silent
+                )
+            )
+        }
     }
 
     // MARK: - In-App Notification FIFO Drain

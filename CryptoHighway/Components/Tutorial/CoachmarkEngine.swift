@@ -93,11 +93,11 @@ struct CoachmarkStep: Identifiable {
 enum CoachmarkText {
     static let tr: [String: (title: String, body: String)] = [
         // LFA Play
-        "lfa.game": ("Odak Odası", "Saldırmak için ekranda herhangi bir yere dokun (+1 combo). Kaydırarak dash yap (+3). Combo'nu olabildiğince yükselt."),
+        "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
         "lfa.tap": ("Saldır", "Ortadaki buton dokunuşun. Her basış combo'na +1 ekler."),
         "lfa.ulti": ("Ultimate", "Hazır olunca sol buton parlar. Ateşlemek için dokun — combo'nu harcar, ödül verir."),
         "lfa.omeg": ("Omegatsu", "Ultimate'tan sonra sağ buton parlar — boss fazına girmek için dokun. Dışındayken Onegetsu anında +10 combo verir (1M P1X)."),
-        "lfa.score": ("Skor & Drop", "Combo, aksiyon ve zamanlama skorunu büyütür — yüksek combo daha nadir item düşürür."),
+        "lfa.score": ("Skor & Drop", "Skor koşudan SONRA kendini okur. Derin combo daha nadir drop çeker."),
         // Terminal
         "terminal.pair": ("Çiftini Seç", "Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."),
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
@@ -156,7 +156,11 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "lfa.game",
                     title: "Focus Chamber",
-                    body: "Tap anywhere to attack (+1 combo). Swipe to dash (+3). Build your combo as high as you can."
+                    // 6. KURAL — performans ÖNCESİ sayı verilmez ("+1"/"+3"
+                    // doğrudan tersiydi). "Ask how, then ask again" ürünün
+                    // adının kendisidir (LASER FOCUS AGAIN = tekrar sor) ve
+                    // LFAPlayView'ın +1.0s'te bastığı "ask. how?" ile aynı ses.
+                    body: "Tap anywhere. Swipe to dash. Don't count — the chamber counts for you. Ask how, then ask again."
                 ),
                 CoachmarkStep(
                     anchorID: "lfa.tap",
@@ -176,7 +180,8 @@ enum CoachmarkScreen: String, CaseIterable {
                 CoachmarkStep(
                     anchorID: "lfa.score",
                     title: "Score & Drops",
-                    body: "Your combo, actions and timing build your score — and higher combos drop rarer items."
+                    // Feedback performanstan SONRA gelir (6. Kural).
+                    body: "The score reads itself after the run. Deeper combos pull rarer drops."
                 ),
             ]
         case .terminal:
@@ -551,10 +556,16 @@ struct CoachmarkOverlayView: View {
                         .frame(width: normalizeWidth(6), height: normalizeWidth(6))
                 }
                 Spacer(minLength: 0)
+                // Adım sayacı stepIndex + 1 → zaten 1'den başlıyor (ZERO LAW
+                // uyumlu, ek geçit gerekmiyor). Salt stil: mono/tracked,
+                // doktrin accent'inde.
                 Text("\(coachmark.stepIndex + 1)/\(coachmark.steps.count)")
-                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
-                    .foregroundStyle(Color.brandMuted)
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .tracking(2)
+                    .monospacedDigit()
+                    .foregroundStyle(coachAccent.opacity(0.7))
             }
+            .animation(.easeOut(duration: 0.18), value: coachmark.stepIndex)
 
             Text(step.displayTitle)
                 .font(.inter(normalize(15), weight: .bold))

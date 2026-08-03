@@ -33,7 +33,16 @@ struct ConfirmVerificationCodeResponse: Decodable {
 //MARK: Create Auth User
 struct CreateAuthUserRequest: Encodable {
     let platform: String
-    let avatarUrl: String
+    /// SÖZLEŞME DÜZELTMESİ (denetim BLOKER 1) — non-optional `String` idi ve
+    /// "Later" (avatarsız) yolu buraya BOŞ STRING sokuyordu. Sunucu şeması:
+    ///   user.schema.ts:18 → `avatarUrl: z.string().url().optional()`
+    /// `""` bir URL DEĞİLDİR → `validator(createUserSchema)` (user.route.ts:76)
+    /// isteği `400 body.avatarUrl: Invalid url` ile reddeder; kayıt akışı ölür.
+    /// Anahtar HİÇ gönderilmezse sunucu kendi varsayılanını yazar:
+    ///   user.service.ts:29 → `avatarUrl: data.avatarUrl ?? getDefaultAvatar`
+    /// Swift'in sentezlediği Encodable, Optional alan için `encodeIfPresent`
+    /// üretir → `nil` olduğunda anahtar JSON gövdesine HİÇ girmez.
+    let avatarUrl: String?
     let username: String
     let name: String
     let birthDate: String
@@ -115,9 +124,16 @@ final class AuthService {
     ) -> AnyPublisher<CreateAuthUserResponse, APIError> {
         let endpoint = Endpoint(path: "/users", method: .POST)
         let formatter = ISO8601DateFormatter()
+        // "Later" yolu `router.selectedAvatarUrl`'i "" bırakır
+        // (AvatarSelection.swift:41). Boş/whitespace = "avatar seçilmedi":
+        // anahtarı GÖNDERME, sunucu `getDefaultAvatar` koysun. Akış mantığı
+        // değişmedi — yalnız gövde sözleşmesi düzeltildi (çağıran imza aynı).
+        let trimmedAvatarUrl = avatarUrl.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        )
         let body = CreateAuthUserRequest(
             platform: platform,
-            avatarUrl: avatarUrl,
+            avatarUrl: trimmedAvatarUrl.isEmpty ? nil : trimmedAvatarUrl,
             username: username,
             name: name,
             birthDate: formatter.string(from: birthDate)

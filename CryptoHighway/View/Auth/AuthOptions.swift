@@ -9,11 +9,24 @@ import SwiftUI
 
 struct AuthOptions: View {
     @EnvironmentObject private var router: AuthFlowRouter
-    @StateObject private var authVM = AuthViewModel()
     @State private var currentPage = 0
     @State private var dragOffset: CGFloat = 0
     var signIn: String = "Sign in"
     var createAccount: String = "Register"
+
+    // T5(a) — sayfa-türevli tek satır. SAF türetim: @State yok, onAppear yok
+    // (Canvas-stateless kuralının aynısı). Anahtarlar Localizable.strings'te
+    // EN/TR olarak var (lock-step).
+    // DENETİM BLOKER 2 — üçüncü satır "Nothing is bought that isn't earned."
+    // idi. YALAN: oyunda gerçek satın almalar var (PACK, Genesis Founder,
+    // Highway Pass premium, VIP). App Store'un ilk gördüğü yüzeyde satın
+    // almayı inkâr eden bir cümle duramaz. Doktrinin 4. kuralı ile
+    // değiştirildi — aynı "hak etme" damarı, ama DOĞRU.
+    private static let gateLines = [
+        "Focus is the only currency here.",
+        "It is going to hurt more. That is the point.",
+        "Don't try to feel good. Earn the right to feel proud.",
+    ]
 
     var body: some View {
         GeometryReader { geo in
@@ -60,11 +73,22 @@ struct AuthOptions: View {
                 VStack(spacing: 0) {
                     Spacer().frame(height: imageHeight + safeTop)
 
+                    ThresholdEyebrow(.arrive)
+                        .padding(.top, normalizeHeight(20))
+
                     Text(LocalizedStringKey("welcome_message"))
                         .font(.inter(normalize(34), weight: .bold))
                         .multilineTextAlignment(.center)
-                        .foregroundStyle(LinearGradient(colors: [Color(hex: "00F5A0"), Color(hex: "00D9F5")], startPoint: .topTrailing, endPoint: .bottomLeading))
+                        .foregroundStyle(LinearGradient(colors: [Color.brandTunes500, Color.brandCyan], startPoint: .topTrailing, endPoint: .bottomLeading))
                         .padding(.horizontal, normalizeWidth(16))
+
+                    Text(LocalizedStringKey(Self.gateLines[min(max(currentPage, 0), 2)]))
+                        .font(.inter(normalize(13), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                        .multilineTextAlignment(.center)
+                        .padding(.top, normalizeHeight(10))
+                        .padding(.horizontal, normalizeWidth(28))
+                        .animation(.easeInOut(duration: 0.25), value: currentPage)
 
                     Spacer()
 

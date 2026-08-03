@@ -11,6 +11,12 @@
 import SwiftUI
 
 struct ReaderLoadingView: View {
+    // T14 — perdenin üçüncü satırı kuşanılan doktrinin UNVANIdır; nötr
+    // oyuncuda (worn == nil) hiç çizilmiyordu, yani markanın imza perdesi ilk
+    // görüldüğü an en zayıf hâlinde. `note` o boşluğu doldurur ve unvan
+    // kazanılınca yerini unvana bırakır. Default nil → GlobalLoadingOverlayHost
+    // çağrısı bit-for-bit aynı, sıfır regresyon.
+    var note: String? = nil
     // Doctrine threads the chrome — loading duraklaması kuşandığın doktrinin
     // rengiyle çizilir (silüet + klavye ışığı). Yoksa brandCyan (nötr).
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
@@ -63,6 +69,12 @@ struct ReaderLoadingView: View {
                         .font(.inter(normalize(9), weight: .heavy))
                         .tracking(4)
                         .foregroundStyle(accent.opacity(0.85))
+                        .shadow(color: .black.opacity(0.85), radius: 3)
+                } else if let note {
+                    Text(note)
+                        .font(.system(size: normalize(9), weight: .heavy, design: .monospaced))
+                        .tracking(3)
+                        .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .shadow(color: .black.opacity(0.85), radius: 3)
                 }
             }

@@ -198,6 +198,20 @@ struct LongShortSheet: View {
                 textColor: .colorTextDark,
                 cornerRadius: 12
             ) {
+                // T16 — SESSİZ ÖLÜ TAP YOK. Buton hâlâ soluk görünür ama artık
+                // konuşur: gate MANTIĞI temassız (goToEquipScreen / 403 alert /
+                // tier renkleri aynen), yalnız reddin sesi var. Bu yüzey
+                // post-auth olduğu için toast host'u (MainTabView) ÇALIŞIR.
+                guard !keyboardMissing else {
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                        "title": "The road starts at 1x",
+                        "message": "Equip a Keyboard to the Crypto slot to open a position.",
+                        "icon": "keyboard",
+                        "color": "FFB86C",
+                    ])
+                    return
+                }
                 guard !orderVM.isLoadingCreate else {
                     return
                 }
@@ -246,7 +260,9 @@ struct LongShortSheet: View {
                 }
             }
             .padding(.top, normalizeHeight(14))
-            .disabled(usdAmountInput == "0" || keyboardMissing)
+            // T16 — keyboardMissing artık .disabled'da DEĞİL (sessiz ölü tap
+            // yerine guard-toast); opacity aynen kalır, buton soluk görünür.
+            .disabled(usdAmountInput == "0")
             .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)
 
             // MARK: Numpad
@@ -348,7 +364,11 @@ struct LongShortSheet: View {
                     .font(.system(size: normalize(14), weight: .semibold))
                     .foregroundStyle(Color.brandCyan)
 
-                Text("Keyboard required to trade")
+                // T16 — kartın altındaki THE ROAD OF THE KEYBOARD merdiveni
+                // zaten YOLU çiziyordu; bürokratik başlık o yolu inkâr
+                // ediyordu. Oyuncu "engellendim" değil "başlangıçtayım"
+                // hissiyle çıkar. Alt satır (leverage + compliance) aynen kalır.
+                Text("The road starts at 1x")
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 

@@ -82,8 +82,8 @@
 
 //Start View
 "accept_terms_and_privacy" = "By pressing the start button; You are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
-"welcome_user" = "**Welcome to** CryptoHighway **%@**";
-"start_description" = "Now it's time to\n start having fun and winning!";
+"welcome_user" = "**Welcome to CryptoHighway**\n%@";
+"start_description" = "Nothing here is real money.\nEverything here is earned.";
 "Start" = "Start";
 
 //Forgot Password View
@@ -855,3 +855,21 @@
 "errors.tpsl.signalLocked" = "Signal positions are managed by the signal — TP/SL can't be set here.";
 "errors.tpsl.positionStateChanged" = "This position already closed — nothing was changed.";
 "errors.trade.priceFeedUnavailable" = "Price feed is unavailable right now — your position is untouched. Try again in a moment.";
+
+//MARK: - THE THRESHOLD (giriş zinciri — VITRIN_GIRIS_ZINCIRI FAZ 1/1B)
+"Focus is the only currency here." = "Focus is the only currency here.";
+"It is going to hurt more. That is the point." = "It is going to hurt more. That is the point.";
+"Don't try to feel good. Earn the right to feel proud." = "Don't try to feel good. Earn the right to feel proud.";
+"Every name here was typed, not wished." = "Every name here was typed, not wished.";
+"Sending code…" = "Sending code…";
+"Checking the code…" = "Checking the code…";
+"Sending a new code…" = "Sending a new code…";
+"This wait is free. The rest will not be." = "This wait is free. The rest will not be.";
+"This is the name the leaderboard will carry." = "This is the name the leaderboard will carry.";
+"Couldn't reach the registry. Try again." = "Couldn't reach the registry. Try again.";
+"Six characters or more." = "Six characters or more.";
+"FORGE YOUR KEY" = "FORGE YOUR KEY";
+"At least 8 characters." = "At least 8 characters.";
+"Later" = "Later";
+"Opening the gate…" = "Opening the gate…";
+"The gate didn't open. Check your connection and tap Start again." = "The gate didn't open. Check your connection and tap Start again.";

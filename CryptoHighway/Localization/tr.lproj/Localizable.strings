@@ -83,7 +83,7 @@
 //Start View
 "accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
 "welcome_user" = "CryptoHighway'e\n**Hoşgeldin %@**";
-"start_description" = "Şimdi eğlenmeye ve kazanmaya\nbaşlama zamanı!";
+"start_description" = "Burada gerçek para yok.\nBuradaki her şey kazanılır.";
 "Start" = "Başla";
 
 //Forgot Password View
@@ -851,3 +851,21 @@
 "errors.tpsl.signalLocked" = "Sinyal pozisyonları sinyal tarafından yönetilir — TP/SL burada ayarlanamaz.";
 "errors.tpsl.positionStateChanged" = "Bu pozisyon zaten kapandı — hiçbir şey değişmedi.";
 "errors.trade.priceFeedUnavailable" = "Fiyat akışı şu an yok — pozisyonun olduğu gibi duruyor. Birazdan tekrar dene.";
+
+//MARK: - THE THRESHOLD (giriş zinciri — VITRIN_GIRIS_ZINCIRI FAZ 1/1B)
+"Focus is the only currency here." = "Buradaki tek para birimi odaktır.";
+"It is going to hurt more. That is the point." = "Daha çok acıyacak. Zaten mesele bu.";
+"Don't try to feel good. Earn the right to feel proud." = "İyi hissetmeye çalışma. Gurur duymayı hak et.";
+"Every name here was typed, not wished." = "Buradaki her isim dilenmedi, yazıldı.";
+"Sending code…" = "Kod gönderiliyor…";
+"Checking the code…" = "Kod kontrol ediliyor…";
+"Sending a new code…" = "Yeni kod gönderiliyor…";
+"This wait is free. The rest will not be." = "Bu bekleyiş bedava. Gerisi olmayacak.";
+"This is the name the leaderboard will carry." = "Liderlik tablosunun taşıyacağı isim bu.";
+"Couldn't reach the registry. Try again." = "Kayıt defterine ulaşılamadı. Tekrar dene.";
+"Six characters or more." = "Altı karakter ya da daha fazla.";
+"FORGE YOUR KEY" = "ANAHTARINI DÖV";
+"At least 8 characters." = "En az 8 karakter.";
+"Later" = "Sonra";
+"Opening the gate…" = "Kapı açılıyor…";
+"The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar bas.";

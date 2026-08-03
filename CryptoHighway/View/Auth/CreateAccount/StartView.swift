@@ -18,6 +18,11 @@ struct StartView: View {
     @State private var showPrivacyPolicy: Bool = false
     @State private var isOldEnough: Bool = true
     @State private var errorMessage: String? = nil
+    // D-14 — çift tap 2× signUp yapıyordu; ikincisi "email already in use" ile
+    // BAŞARILI kayıttan SONRA hata alert'i basıyordu.
+    @State private var isSubmitting = false
+    // D-15 watchdog tek-atış guard'ı.
+    @State private var didSettle = false
 
     var body: some View {
         ZStack(alignment: .top){
@@ -28,7 +33,12 @@ struct StartView: View {
                     .padding(.top, normalizeHeight(16))
                 
                 Group{
-                    if isFailed {
+                    // DENETİM FIX 4 — "Later" yolunda selectedAvatarUrl boş
+                    // geliyordu; URL(string:"") nil olduğu için Kingfisher
+                    // .onFailure'ın ateşleyeceği GARANTİ değildi → doğuş
+                    // ekranında KALICI ProgressView riski. Boş = human_1,
+                    // koşulsuz (uygulamanın kanonik sentinel'i, Avatar.swift:21).
+                    if isFailed || router.selectedAvatarUrl.isEmpty {
                         fallbackImage
                     }else{
                         KFImage(URL(string: router.selectedAvatarUrl))
@@ -98,8 +108,15 @@ struct StartView: View {
                 }
                 .padding(.top, normalizeHeight(16))
 
-                CustomButton(title: "Start", bgColor: isOldEnough ? .brand : .gray, textColor: .brandTunes950) {
-                    guard isOldEnough else { return }
+                CustomButton(
+                    title: isSubmitting ? "Opening the gate…" : "Start",
+                    bgColor: (isOldEnough && !isSubmitting) ? .brand : .gray,
+                    textColor: .brandTunes950
+                ) {
+                    guard isOldEnough, !isSubmitting else { return }
+                    isSubmitting = true
+                    didSettle = false
+                    armGateWatchdog()
                     if router.isOAuthFlow {
                         authVM.createAuthUser(
                             platform: "IOS",
@@ -108,6 +125,13 @@ struct StartView: View {
                             name: router.createName,
                             birthDate: router.birthDate
                         ) {
+                            // DENETİM FIX 2 — watchdog'u BAŞARI dalında da
+                            // silahsızlandır. Aşağıdaki izin diyaloğu SİSTEM
+                            // diyaloğudur ve sınırsız süre bekler; 12sn'den
+                            // uzun süren oyuncu SAHTE hata görüyordu.
+                            // isSubmitting true KALIR → perde AppCoordinator
+                            // pencere swap'ine kadar durur.
+                            didSettle = true
                             let email = router.createEmail.lowercased()
                             SessionManager.shared.markEmailAsVerified(
                                 email: email
@@ -115,6 +139,8 @@ struct StartView: View {
                             SessionManager.shared.completeSignupFlow()
                             requestNotificationPermissionThenRegisterDevice()
                         } onError: { msg in
+                            didSettle = true
+                            isSubmitting = false
                             self.errorMessage = msg
                         }
                     } else {
@@ -129,6 +155,8 @@ struct StartView: View {
                                     name: router.createName,
                                     birthDate: router.birthDate
                                 ) {
+                                    // DENETİM FIX 2 — bkz. yukarı.
+                                    didSettle = true
                                     let email = router.createEmail.lowercased()
                                     SessionManager.shared.markEmailAsVerified(
                                         email: email
@@ -136,6 +164,8 @@ struct StartView: View {
                                     SessionManager.shared.completeSignupFlow()
                                     requestNotificationPermissionThenRegisterDevice()
                                 } onError: { msg in
+                                    didSettle = true
+                                    isSubmitting = false
                                     self.errorMessage = msg
                                 }
                             },
@@ -143,13 +173,16 @@ struct StartView: View {
                                 // 2026-06-12 — Firebase signUp fail (email zaten
                                 // kayıtlı vb.) View'a açıkça raporlanır → alert
                                 // tetiklenir, kullanıcı sebebini anlar.
+                                didSettle = true
+                                isSubmitting = false
                                 self.errorMessage = msg
                             }
                         )
                     }
                 }
                 .padding(.top, normalizeHeight(40))
-                
+                .disabled(!isOldEnough || isSubmitting)
+
                 Spacer()
             }
             .safeAreaInset(edge: .bottom) {
@@ -169,6 +202,15 @@ struct StartView: View {
                     })
             }
             .padding(.horizontal, normalizeWidth(20))
+
+            // D-15 — başarı sonrası 0-9sn KÖR pencere kapanır: markanın imza
+            // perdesi. Başarı dalında KAPATILMAZ; AppCoordinator phase
+            // .signedIn'de pencereyi swap edince StartView zaten yıkılır.
+            if isSubmitting {
+                ReaderLoadingView(note: "FORGING YOUR RECORD")
+                    .transition(.opacity)
+                    .zIndex(999)
+            }
         }
         .alert(isPresented: Binding<Bool>(
             get: { errorMessage != nil },
@@ -182,18 +224,23 @@ struct StartView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(alignment: .top) {
-            Image("startBG")
-                .resizable()
-                .scaledToFill()
-                .ignoresSafeArea()
-                .overlay(alignment: .top) {
-                    LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
-                        .ignoresSafeArea()
-                }
-                .overlay(alignment: .bottom) {
-                    LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
-                        .ignoresSafeArea()
-                }
+            // D-16 — DEMİR KURAL: scaledToFill DAİMA geo-frame + clipped ile
+            // kafeslenir (build 219→220 regresyonunun tek sebebi). Burada
+            // .background içinde olduğu için bugün patlamıyordu; kafeslendi.
+            GeometryReader { geo in
+                Image("startBG")
+                    .resizable()
+                    .scaledToFill()
+                    .frame(width: geo.size.width, height: geo.size.height)
+                    .clipped()
+                    .overlay(alignment: .top) {
+                        LinearGradient(colors: [Color(hex: "#031822"), .clear], startPoint: .bottom, endPoint: .top)
+                    }
+                    .overlay(alignment: .bottom) {
+                        LinearGradient(colors: [Color(hex: "#031822").opacity(0.6), .clear], startPoint: .top, endPoint: .bottom)
+                    }
+            }
+            .ignoresSafeArea()
         }
         .fullScreenCover(isPresented: $showPrivacyPolicy) {
             PrivacyPolicySheet()
@@ -232,6 +279,26 @@ struct StartView: View {
     private var fallbackImage: some View {
         Image("human_1")
             .resizable()
+    }
+
+    /// D-15 — sessiz takılmanın kırılması. SessionManager'ın kendi 8sn
+    /// completeOnce deseninin aynısı; tek-atış guard. Mevcut `errorMessage`
+    /// state'i + `.alert` bloğu kullanılır, yeni sunum yüzeyi icat edilmez.
+    /// SessionManager'a DOKUNULMAZ: phase makinesi, reload/signOut kararları,
+    /// checkBackendUser temassız.
+    private func armGateWatchdog() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 12.0) {
+            guard isSubmitting, !didSettle else { return }
+            didSettle = true
+            isSubmitting = false
+            // DENETİM FIX 2 — başarı dalı artık didSettle yazdığı için bu
+            // mesaj yalnız çağrı HİÇ dönmediğinde görünür; "hesabın açıldı"
+            // iddiası (yanlış tavsiye) kaldırıldı.
+            errorMessage = NSLocalizedString(
+                "The gate didn't open. Check your connection and tap Start again.",
+                comment: ""
+            )
+        }
     }
     
     func requestNotificationPermissionThenRegisterDevice() {

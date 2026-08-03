@@ -13,13 +13,15 @@ struct CreateUsername: View {
     @State private var username: String = ""
 
     var isButtonDisabled: Bool {
-        username.isEmpty || authVM.isCheckUsernameLoading
+        // D-11 — SessionManager `username.count < 6` → `.incomplete` → phase
+        // `.signingUp`'ta kalıyor → HATASIZ SONSUZ SIGNUP. Kapı UI'da,
+        // SessionManager'a DOKUNMADAN kapanır (eşdeğer sayı, katı değil).
+        username.count < 6 || authVM.isCheckUsernameLoading
     }
 
     var body: some View {
         ZStack(alignment: .top) {
-            Color.colorTabBar
-                .ignoresSafeArea()
+            ThresholdBackdrop()
 
             VStack(spacing: 0) {
 
@@ -27,11 +29,24 @@ struct CreateUsername: View {
                     router.pop()
                 }
 
+                ThresholdEyebrow(.handle)
+                    .padding(.top, normalizeHeight(18))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
+                Text(LocalizedStringKey("This is the name the leaderboard will carry."))
+                    .font(.inter(normalize(13), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .padding(.top, normalizeHeight(6))
+                    .frame(maxWidth: .infinity, alignment: .leading)
+
                 CustomTextInput(
                     input: $username,
                     placeholder: "@username",
                     iconName: "password",
-                    error: false
+                    error: false,
+                    keyboard: .asciiCapable,
+                    contentType: .username,
+                    submit: .continue
                 )
                 .onChange(of: username) { _, newValue in
                     let trimmed = String(newValue.prefix(20))
@@ -70,26 +85,27 @@ struct CreateUsername: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
                     // Onay statik belirmesin — minik pop (value-based animation).
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
+                } else if authVM.isUsernameAvailable == false {
+                    // D-10 — GERÇEKTEN alınmış isim.
+                    AuthGuardLine(.fault, "Username already taken")
+                        .padding(.top, normalizeHeight(16))
                 } else if authVM.isCheckUsernameError != nil {
-                    Label {
-                        Text("Username already taken")
-                            .font(.inter(normalize(13), weight: .medium))
-                            .foregroundStyle(.colorError)
-                    } icon: {
-                        Image("danger")
-                            .resizable()
-                            .frame(
-                                width: normalizeWidth(16),
-                                height: normalizeWidth(16)
-                            )
-                    }
-                    .padding(.top, normalizeHeight(16))
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // D-10 — ağ hatası "bu isim alınmış" YALANI basıyordu
+                    // (checkUsername failure'da isUsernameAvailable nil kalır,
+                    // yalnız isCheckUsernameError dolar).
+                    AuthGuardLine(.guidance, "Couldn't reach the registry. Try again.")
+                        .padding(.top, normalizeHeight(16))
+                } else if !username.isEmpty && username.count < 6 {
+                    // Sayaç değil cümle — "0/6" tipi efor sayacı ZERO LAW ile çakışır.
+                    AuthGuardLine(.guidance, "Six characters or more.")
+                        .padding(.top, normalizeHeight(16))
                 }
 
                 Spacer()
 
             }
+            // Mevcut .transition'ı sürecek animasyon yoktu → hiç görünmüyordu.
+            .animation(.spring(response: 0.32, dampingFraction: 0.7), value: authVM.isUsernameAvailable)
             .safeAreaInset(
                 edge: .bottom,
                 content: {
@@ -105,6 +121,13 @@ struct CreateUsername: View {
                     ) {
                         guard !isButtonDisabled else { return }
                         authVM.isCheckUsernameError = nil
+                        // DENETİM FIX 6 — checkUsername girişte
+                        // isUsernameAvailable'ı NİL'LEMİYOR: aynı username'e
+                        // ikinci basışta ağ hatası gelirse stale `false`
+                        // yüzünden yine "Username already taken" yalanı basılır.
+                        // §4 AuthViewModel'e dokunmayı yasakladığı için reset
+                        // burada, çağrı yerinde.
+                        authVM.isUsernameAvailable = nil
 
                         authVM.checkUsername(username: username) {
                             if authVM.isUsernameAvailable == true {
@@ -125,6 +148,11 @@ struct CreateUsername: View {
                 }
             )
             .padding(.horizontal, normalizeWidth(16))
+        }
+        // Bu ekranda klavye-dismiss HİÇ yoktu.
+        .contentShape(Rectangle())
+        .onTapGesture {
+            hideKeyboard()
         }
     }
 }
