@@ -23,9 +23,16 @@ struct PnlInfoCard: View {
             // Kahraman datum — etiketten net biçimde baskın (14→22pt bold) +
             // mono readout (PnLCelebration altın standardı ile hizalı; rakam
             // yüzeyleri tek okunuş dili). Etiket/açıklama Inter kalır.
-            Text(formatToShortNumber(value))
+            // SAYI POLİTİKASI §7b.2 — çağıran ZATEN biçimlenmiş FACT string'i
+            // veriyor (TrueScale). Buradaki ikinci `formatToShortNumber(value)`
+            // çağrısı hem gereksiz hem tehlikeliydi: ham bir sayı geçen her yeni
+            // çağıranın para değerini sessizce kısaltırdı. Kart artık verilen
+            // string'i AYNEN basar; sığmazsa rakam silmez, ölçekler.
+            Text(value)
                 .font(.system(size: normalize(22), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .padding(.top, normalizeHeight(12))
 
             Text(description)

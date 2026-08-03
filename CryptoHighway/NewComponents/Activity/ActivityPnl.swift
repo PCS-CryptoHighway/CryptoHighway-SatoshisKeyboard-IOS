@@ -89,19 +89,16 @@ struct ActivityPnl: View, Equatable {
     }
 
     // MARK: - PnL Short Format
+    /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX.
+    /// Eski gövde `String(format: "%.1fK", abs/1000)` ile HALF-UP yuvarlıyor **ve**
+    /// bunu MUTLAK değer üzerinde yapıyordu: −1.250,00 zarar ekranda "−1.2K"
+    /// görünüyordu (kayıp oyuncunun LEHİNE hafifletilmiş). Kanonik
+    /// `formatToShortNumber` floor'u İŞARETLİ değer üzerinde uygular:
+    /// −1.250 → "−1.3K" (zarar asla küçük görünmez), +1.250 → "1.2K".
+    /// Bu satır R1'dir (özet çip); TAM değer bir dokunuş ötede
+    /// `PnlAnalysisView`'da (R2) ve `accessibilityValue`'da daima tamdır.
     private func formatPnlShort(_ v: Double) -> String {
-        let abs = Swift.abs(v)
-        let sign = v < 0 ? "-" : ""
-        if abs >= 1_000_000_000 {
-            return "\(sign)\(String(format: "%.1fB", abs / 1_000_000_000))"
-        }
-        if abs >= 1_000_000 {
-            return "\(sign)\(String(format: "%.1fM", abs / 1_000_000))"
-        }
-        if abs >= 1_000 {
-            return "\(sign)\(String(format: "%.1fK", abs / 1_000))"
-        }
-        return String(format: "%.2f", v)
+        formatToShortNumber(v)
     }
 
     // MARK: - Helper View (Değer veya Loading Gösterir)
@@ -124,6 +121,9 @@ struct ActivityPnl: View, Equatable {
                 .foregroundStyle(color)
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
+                // §7b.3 — R1 yüzeyi TAM değeri taşımak ZORUNDA
+                // ("gizleme değil, basmama"). VoiceOver daima tam okur.
+                .accessibilityValue("\(TrueScale.exactMoney(value)) USD")
                 .contentTransition(
                     .numericText(countsDown: value < 0)
                 )

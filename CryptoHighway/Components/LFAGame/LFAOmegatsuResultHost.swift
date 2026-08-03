@@ -832,15 +832,12 @@ struct LFAOmegatsuResultHost: View {
 
     // MARK: - Helpers
 
-    /// Daily streak P1X bonus için kompakt format (1.5K, 12K, 1.2M).
+    /// SAYI POLİTİKASI §7b.2 FACT-6 — bir BAKİYEYE yazılacak ödül miktarı.
+    /// Kısaltma kaldırıldı: eski `%.0fK` half-up ile 1.500 P1X'i "2K", 12.499'u
+    /// "12K" gösteriyordu (oyuncu ne aldığını YANLIŞ biliyordu). Burası ayrıca
+    /// performans SONRASI yüzeydir (§7b.3 R2) — tam sayı zorunlu.
     private func formatP1xReward(_ value: Double) -> String {
-        if value >= 1_000_000 {
-            return String(format: "%.1fM", value / 1_000_000)
-        } else if value >= 1_000 {
-            return String(format: "%.0fK", value / 1_000)
-        } else {
-            return String(format: "%.0f", value)
-        }
+        TrueScale.exactAmount(value)
     }
 
     private func tierColor(_ tier: String) -> Color {

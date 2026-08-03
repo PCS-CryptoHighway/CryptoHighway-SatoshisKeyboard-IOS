@@ -32,26 +32,32 @@ struct PnlAnalysisView: View {
 
                 if let analysis = pnlStatsVM.pnlAnalysis {
                     LazyVGrid(columns: columns, spacing: normalizeHeight(12)) {
+                        // SAYI POLİTİKASI §7b.2 (FACT-1 bakiye, FACT-3 PnL) +
+                        // §7b.3 R2: burası PERFORMANS SONRASI analiz ekranıdır —
+                        // "ledger" register'ı. Eski hâl her dördünü de
+                        // `formatToShortNumber` ile kısaltıyordu (12.340,50 →
+                        // "12.3K"): bakiyeden ve zarardan rakam siliniyordu.
+                        // Artık tam, gruplu, 2 hane.
                         PnlInfoCard(
                             title: "Balance",
-                            value: "\(formatToShortNumber(analysis.data.balance.value))",
+                            value: TrueScale.exact(analysis.data.balance.value),
                             description:
-                                "\(formatToShortNumber(analysis.data.balance.goldValue)) GOLD"
+                                "\(TrueScale.exact(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
                             title: "Total PnL",
-                            value: "\(formatToShortNumber(analysis.data.totalPnl.value))",
+                            value: TrueScale.exactMoney(analysis.data.totalPnl.value),
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))"
                         )
                         PnlInfoCard(
                             title: "Unrealized PnL",
-                            value: "\(formatToShortNumber(analysis.data.unrealizedPnl.value))",
+                            value: TrueScale.exactMoney(analysis.data.unrealizedPnl.value),
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))"
                         )
                         PnlInfoCard(
                             title: "Realized PnL",
-                            value: "\(formatToShortNumber(analysis.data.realizedPnl.value))",
+                            value: TrueScale.exactMoney(analysis.data.realizedPnl.value),
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))"
                         )

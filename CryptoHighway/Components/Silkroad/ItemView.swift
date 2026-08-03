@@ -44,9 +44,14 @@ struct ItemView: View {
                 Spacer()
                 
                 HStack(spacing: normalizeHeight(2)) {
-                    Text("\(formatToShortNumber(item.price)) " + "\(item.currency)")
+                    // SAYI POLİTİKASI §7b.2 FACT-4 — vitrindeki FİYAT ETİKETİ
+                    // daima tam. "12.3K" bir satın alma kararını yanlış
+                    // besliyordu (12.300 mü 12.349 mu?). Sığmazsa ölçeklenir.
+                    Text("\(TrueScale.exactAmount(item.price)) " + "\(item.currency)")
                         .font(.system(size: normalize(13), weight: .semibold, design: .monospaced))
                         .tracking(0.3)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
                         .foregroundStyle(.colorTextDark)
                 }
             }

@@ -42,8 +42,13 @@ struct PositionsCard: View {
         pnlUsd.hasPrefix("-")
     }
 
+    /// SAYI POLİTİKASI §7b.2 FACT-3 — PnL bir KARAR sayısıdır: asla kısaltılmaz.
+    /// Eski hâli `"$\(formatToShortNumber(pnlUsd))"` idi ve iki ayrı bug taşıyordu:
+    /// (1) $12,340.50 → "$12.3K" (40 dolar ekrandan siliniyordu),
+    /// (2) <1000 dalında ham Double sızıntısı ("$12.340000000000002").
+    /// Artık tam, gruplu, 2 hane. Aynı string ENGRAVE panosuna da gider (FACT-7).
     private var pnlValueText: String {
-        return "$\(formatToShortNumber(pnlUsd))"
+        return "$\(TrueScale.exactMoney(pnlUsd))"
     }
 
     private var pnlPercentText: String {
@@ -200,6 +205,10 @@ struct PositionsCard: View {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(pnlPercentColor)
+                            // Tam sayı artık daha uzun — kısaltmak yerine ölçekle
+                            // (§7b: rakam gizlenmez, sığdırılır).
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
 
                         Text("\(pnlPercentText)")

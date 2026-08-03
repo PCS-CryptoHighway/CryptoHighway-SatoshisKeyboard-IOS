@@ -137,8 +137,10 @@ struct ProSearchView: View {
             let purseText: String = item.currency == "USD"
                 ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD"
                 : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
+            // SAYI POLİTİKASI §7b.2 FACT-4 (maliyet) + FACT-8 (yetersiz bakiye
+            // uyarısı) — TerminalCaravanView ile aynı kural, aynı fix.
             InsufficientBalanceSheet(
-                itemPrice: "\(formatToShortNumber(item.price)) \(item.currency)",
+                itemPrice: "\(TrueScale.exactAmount(item.price)) \(item.currency)",
                 yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {

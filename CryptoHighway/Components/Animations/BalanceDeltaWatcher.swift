@@ -82,7 +82,11 @@ struct BalanceDeltaWatcher: View {
         pendingP1x = 0
         lastP1xFire = Date()
         guard total >= p1xMinDelta else { return }
-        let pretty = formatToShortNumber(NSDecimalNumber(decimal: total).stringValue)
+        // SAYI POLİTİKASI §7b.2 FACT-6 — bakiyeye YAZILAN kredi. Kısaltma
+        // kaldırıldı: "+1.2K P1X" oyuncuya cüzdanına düşenden farklı bir sayı
+        // gösteriyordu. Kanonik payload örneği zaten "+1,240 P1X" (bkz.
+        // RealizePayload.heroText yorumu) — bu satır ona hizalandı.
+        let pretty = TrueScale.exactAmount(NSDecimalNumber(decimal: total).stringValue)
         let amount = NSDecimalNumber(decimal: total).intValue
         // Async hop — .onChange içinden senkron post AttributeGraph cycle üretir.
         DispatchQueue.main.async {
@@ -129,7 +133,8 @@ struct BalanceDeltaWatcher: View {
         pendingGold = 0
         lastGoldFire = Date()
         guard total >= goldMinDelta else { return }
-        let pretty = formatToShortNumber("\(total)")
+        // SAYI POLİTİKASI §7b.2 FACT-6 — bakiyeye yazılan Gold kredisi, tam.
+        let pretty = TrueScale.exact(total)
         DispatchQueue.main.async {
             NotificationCenter.default.post(
                 name: .realizePop,

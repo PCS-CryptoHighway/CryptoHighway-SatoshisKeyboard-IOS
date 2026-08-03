@@ -140,14 +140,14 @@ struct CoinValue: View {
         return "$\(formattedPrice(value))"
     }
 
+    /// SAYI POLİTİKASI §7b.5 + §7b.6 — HALF-UP İHLALİ FIX.
+    /// 24s hacim bir KARAR sayısı değildir (fiyat/kotasyon değil), bu yüzden R1
+    /// kısaltması KALIR; ama `String(format: "$%.0fM", …)` HALF-UP yuvarlıyordu
+    /// (1.499.999 → "$1M", 1.500.000 → "$2M": %33 sapma). Kanonik
+    /// `formatToShortNumber` floor uygular ve tek geçittir.
     private func formatVol(_ value: Double) -> String {
         guard value != 0 else { return "—" }
-        switch value {
-        case 1_000_000_000...: return String(format: "$%.1fB", value / 1_000_000_000)
-        case 1_000_000...:     return String(format: "$%.0fM", value / 1_000_000)
-        case 1_000...:         return String(format: "$%.0fK", value / 1_000)
-        default:               return String(format: "$%.0f", value)
-        }
+        return "$\(formatToShortNumber(value))"
     }
 }
 

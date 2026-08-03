@@ -277,7 +277,10 @@ struct CaravanSection: View {
         let anchorLine: String? = {
             guard let g = offer.payload?.anchorGold, g > 0 else { return nil }
             let label = offer.payload?.anchorLabel ?? "Content value"
-            return "\(label): \(formatToShortNumber("\(g)")) Gold"
+            // SAYI POLİTİKASI §7b.2 FACT-4 — anchor DEĞER satırı bir IAP
+            // teklifinin yanında duruyor; satın alma kararını besleyen her
+            // rakam tam olmak zorundadır ("1.2K Gold" → "1,240 Gold").
+            return "\(label): \(TrueScale.exact(g)) Gold"
         }()
 
         offerCard(

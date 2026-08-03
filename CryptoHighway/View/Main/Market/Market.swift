@@ -280,7 +280,10 @@ struct Market: View {
             DeleteItemSheet(
                 title: "Harvest Gains",
                 description:
-                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(formatToShortNumber((positionsVM.harvestPreviewData?.totalProfitUsd ?? "0"))) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
+                    // SAYI POLİTİKASI §7b.2 FACT-5/FACT-6 — bu bir ONAY
+                    // diyaloğu: oyuncunun onayladığı miktar tam olmalı.
+                    // "12.3K P1X earned" gerçekte 12.349 olabiliyordu.
+                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(TrueScale.exactAmount(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0")) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
                 actionButtonName: "Confirm"
             ) {
                 positionsVM.postHarvestProfits {

@@ -152,6 +152,20 @@ func formattedLocalDate(_ isoDate: String) -> String {
 
 // MARK: - Short Number Formatting
 
+/// `formatToShortNumber`'ın <1000 dalı için sınırlı-hassasiyet formatter'ı.
+/// Gruplama YOK (eski `String(num)` davranışıyla aynı şekil), en fazla 2 hane,
+/// `.floor` yuvarlama (§7b.5 — hiçbir yuvarlama oyuncunun lehine olamaz).
+private let shortDecimalFormatter: NumberFormatter = {
+    let nf = NumberFormatter()
+    nf.locale = Locale(identifier: "en_US_POSIX")
+    nf.numberStyle = .decimal
+    nf.usesGroupingSeparator = false
+    nf.minimumFractionDigits = 0
+    nf.maximumFractionDigits = 2
+    nf.roundingMode = .floor
+    return nf
+}()
+
 func formatToShortNumber(_ num: Int) -> String {
     formatToShortNumber(Double(num))
 }
@@ -178,7 +192,15 @@ func formatToShortNumber(_ num: Double) -> String {
     if absVal < 1000 {
         // 15.0 gibi durumları 15 yapmak için basit format
         let isInteger = floor(num) == num
-        return isInteger ? String(Int(num)) : String(num)
+        if isInteger { return String(Int(num)) }
+        // SAYI POLİTİKASI §7b.6 — HAM DOUBLE SIZINTISI FIX.
+        // Eski davranış `String(num)` idi: backend "12.340000000000002"
+        // gönderdiğinde ekrana AYNEN düşüyordu (PositionsCard PnL yolunda
+        // canlıydı). Artık sınırlı hassasiyet + `.floor` (−∞) yuvarlama:
+        // hiçbir yuvarlama oyuncunun lehine olamaz (§7b.5), yani zarar
+        // asla olduğundan küçük görünmez.
+        return shortDecimalFormatter.string(from: NSNumber(value: num))
+            ?? String(format: "%.2f", num)
     }
     
     let suffixes = [

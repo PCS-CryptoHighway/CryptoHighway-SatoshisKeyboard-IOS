@@ -28,8 +28,12 @@ struct TradesCard: View {
         pnlUsd.hasPrefix("-")
     }
 
+    /// SAYI POLİTİKASI §7b.2 FACT-3 — kapanmış trade'in PnL'i bitmiş bir OLGUDUR
+    /// ve bir karar sayısıdır: asla kısaltılmaz. `PositionsCard` ile aynı bug'ın
+    /// tarih kartındaki kopyasıydı (`$12,340.50` → `$12.3K` + ham Double sızıntısı).
+    /// Aynı string ENGRAVE panosuna gider (FACT-7 → dışa aktarılan kayıt tam).
     private var pnlValueText: String {
-        return "$\(formatToShortNumber(pnlUsd))"
+        return "$\(TrueScale.exactMoney(pnlUsd))"
     }
 
     private var pnlPercentText: String {
@@ -180,6 +184,9 @@ struct TradesCard: View {
                         Text("\(pnlValueText)")
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(pnlPercentColor)
+                            // Tam sayı daha uzun — kısaltmak yerine ölçekle.
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
 
                         Text("\(pnlPercentText)")

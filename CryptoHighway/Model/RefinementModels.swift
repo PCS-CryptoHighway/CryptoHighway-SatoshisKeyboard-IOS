@@ -41,20 +41,13 @@ struct RefinementPreviewResponse: Decodable {
         currentTier != nextTier
     }
 
+    /// SAYI POLİTİKASI §7b.2 FACT-4 — ÖDENECEK MALİYET. Asla kısaltılmaz.
+    /// Eski hâl `$%.0fM` half-up ile 1.499.999 P1X'lik maliyeti "$1M",
+    /// 1.500.000'lik maliyeti "$2M" gösteriyordu; oyuncu Quantum Forge'da
+    /// ne ödeyeceğini yanlış biliyordu. Artık tam, gruplu.
+    /// (Baştaki "$" QuantumForgeView tarafından strip ediliyor — sözleşme korundu.)
     var formattedP1xCost: String {
-        let value = p1xCost
-        if value >= 1_000_000_000_000 {
-            return String(format: "$%.2fT", value / 1_000_000_000_000)
-        } else if value >= 1_000_000_000 {
-            return String(format: "$%.0fB", value / 1_000_000_000)
-        } else if value >= 1_000_000 {
-            return String(format: "$%.0fM", value / 1_000_000)
-        } else {
-            let formatter = NumberFormatter()
-            formatter.numberStyle = .decimal
-            formatter.maximumFractionDigits = 0
-            return "$\(formatter.string(from: NSNumber(value: value)) ?? "\(Int(value))")"
-        }
+        "$\(TrueScale.exactAmount(p1xCost))"
     }
 
     var formattedGoldCost: String {

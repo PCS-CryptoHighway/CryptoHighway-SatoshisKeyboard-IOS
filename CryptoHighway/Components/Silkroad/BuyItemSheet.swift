@@ -88,12 +88,16 @@ struct BuyItemModal: View {
                                 .foregroundStyle(.colorTextDark)
 
                             // Fiyat plakası — mono tabular (terminal rakam ailesi).
+                            // SAYI POLİTİKASI §7b.2 FACT-4/FACT-5 — bu bir SATIN
+                            // ALMA ONAY yüzeyi: ödenecek rakam asla kısaltılmaz.
                             Text(
-                                "\(formatToShortNumber(itemPrice))"
+                                "\(TrueScale.exactAmount(itemPrice))"
                                     + " \(itemCurrency)"
                             )
                             .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
                             .tracking(0.5)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.6)
                             .foregroundStyle(.colorTextDark)
 
                         }

@@ -24,12 +24,12 @@ struct RewardCampaign: Codable, Identifiable {
     let description: String?
     let createdAt: String?
 
+    /// SAYI POLİTİKASI §7b.2 FACT-6 — ilan edilen ödül miktarı. Asla kısaltılmaz.
+    /// Eski `%.0fK P1X` half-up idi: 1.500 P1X'lik kampanya "2K P1X" ilan
+    /// ediyordu (oyuncunun lehine ŞİŞİRİLMİŞ vaat).
     var formattedReward: String {
         guard let totalPotentialRewardUsd else { return "-" }
-        let value = Double(totalPotentialRewardUsd) ?? 0
-        if value >= 1_000_000 { return String(format: "%.0fM P1X", value / 1_000_000) }
-        if value >= 1_000 { return String(format: "%.0fK P1X", value / 1_000) }
-        return String(format: "%.0f P1X", value)
+        return "\(TrueScale.exactAmount(totalPotentialRewardUsd)) P1X"
     }
 
     var participantProgress: String {

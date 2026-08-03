@@ -35,11 +35,11 @@ struct TycoonHarvestResult: Codable {
         Double(amount) ?? 0
     }
 
+    /// SAYI POLİTİKASI §7b.2 FACT-6 — hasat edilip BAKİYEYE yazılan P1X.
+    /// Eski `%.1fK` half-up yuvarlıyordu (1.250 → "1.3K"); oyuncu cüzdanına
+    /// düşenden farklı bir sayı görüyordu. Artık tam, gruplu.
     var formattedAmount: String {
-        let value = amountDouble
-        if value >= 1_000_000 { return String(format: "%.1fM", value / 1_000_000) }
-        if value >= 1_000 { return String(format: "%.1fK", value / 1_000) }
-        return String(format: "%.0f", value)
+        TrueScale.exactAmount(amountDouble)
     }
 
     var formattedHours: String {

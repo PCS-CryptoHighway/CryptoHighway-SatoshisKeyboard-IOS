@@ -139,15 +139,14 @@ struct CoinStatsCard: View {
         value >= 0 ? .colorPrimary1 : .colorError
     }
 
+    /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).
+    /// Eski gövde half-up'ı MUTLAK değer üzerinde uyguluyordu: net hacim
+    /// −1.250 → "−$1.2K" (negatif akış olduğundan KÜÇÜK). Kanonik
+    /// `formatToShortNumber` floor'u işaretli değer üzerinde uygular
+    /// (−1.250 → "−1.3K"); "−" ile "$" sırası eskisiyle birebir korunur.
     private func formatShort(_ value: Double) -> String {
-        let abs = Swift.abs(value)
-        let sign = value < 0 ? "-" : ""
-        switch abs {
-        case 1_000_000_000...: return "\(sign)$\(String(format: "%.1f", abs / 1_000_000_000))B"
-        case 1_000_000...:     return "\(sign)$\(String(format: "%.1f", abs / 1_000_000))M"
-        case 1_000...:         return "\(sign)$\(String(format: "%.1f", abs / 1_000))K"
-        default:               return "\(sign)$\(String(format: "%.0f", abs))"
-        }
+        let s = formatToShortNumber(value)
+        return s.hasPrefix("-") ? "-$\(s.dropFirst())" : "$\(s)"
     }
 
     private func formatCount(_ value: Int) -> String {

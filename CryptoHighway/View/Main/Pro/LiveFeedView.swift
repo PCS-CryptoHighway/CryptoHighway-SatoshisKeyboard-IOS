@@ -87,12 +87,10 @@ struct LiveFeedView: View {
         return "$\(String(format: "%.\(decimals)f", value))"
     }
 
+    /// SAYI POLİTİKASI §7b.5 — HALF-UP İHLALİ FIX (piyasa verisi, R1).
+    /// `$%.1fK` half-up yuvarlıyordu; kanonik `formatToShortNumber` floor uygular.
     private func formatShort(_ value: Double) -> String {
-        switch value {
-        case 1_000_000...: return String(format: "$%.1fM", value / 1_000_000)
-        case 1_000...:     return String(format: "$%.1fK", value / 1_000)
-        default:           return String(format: "$%.0f", value)
-        }
+        "$\(formatToShortNumber(value))"
     }
 
     private func formatQty(_ value: Double) -> String {

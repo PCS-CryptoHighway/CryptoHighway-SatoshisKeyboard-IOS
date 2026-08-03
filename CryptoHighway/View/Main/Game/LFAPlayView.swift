@@ -1115,22 +1115,11 @@ struct LFAPlayView: View {
         .buttonStyle(ScaleButtonStyle())
     }
 
-    /// Backend lfa.waterfall.ts comboMultiplier ile birebir.
-    /// combo > 1B → 1M cap; combo == 0 → 1; aksi halde combo × 0.0001 (min 1).
-    private func computeLiveComboMul(_ combo: Double) -> Double {
-        guard combo.isFinite, combo >= 0 else { return 1 }
-        if combo > 1_000_000_000 { return 1_000_000 }
-        if combo == 0 { return 1 }
-        return max(1, combo * 0.0001)
-    }
-
-    /// Multiplier kısa format: ×1, ×42, ×1.2K, ×3.4M, ×1.2B.
-    private func formatBigMul(_ value: Double) -> String {
-        if value >= 1_000_000_000 { return String(format: "%.1fB", value / 1_000_000_000) }
-        if value >= 1_000_000     { return String(format: "%.1fM", value / 1_000_000) }
-        if value >= 1_000         { return String(format: "%.1fK", value / 1_000) }
-        return "\(Int(value))"
-    }
+    // SAYI POLİTİKASI §7b.7(a) — ÖLÜ KOD SİLİNDİ (2026-08-03).
+    // `computeLiveComboMul` ve `formatBigMul` yalnızca TANIM olarak vardı;
+    // repo genelinde tek bir çağrı yoktu. `formatBigMul` ayrıca half-up
+    // kısaltma yapan bir kopyaydı — denetim yüzeyini boşuna büyütüyordu.
+    // LFA mekaniği ETKİLENMEZ: hiçbir çağrı noktası yoktu.
 
     private func triggerPump() {
         // 2026-05-05 — Faz 1.1: high-APS freeze fix. Eski guard
