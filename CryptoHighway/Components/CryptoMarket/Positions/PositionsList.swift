@@ -94,6 +94,25 @@ struct PositionsList: View {
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)
         }
+        // ZATEN GEÇİLMİŞ SEVİYE — kaydedildi ve bir sonraki tick'te kapanacak.
+        // Reddetmek yerine SÖYLEMEK: "buradaysa çıkar" meşru bir niyettir,
+        // ama pozisyonun sessizce kaybolması haber değildir. Mevcut
+        // addPositionError sheet deseninin birebir ikizi (yeni tasarım dili yok).
+        .sheet(
+            isPresented: Binding<Bool>(
+                get: { positionsVM.addPositionNotice != nil },
+                set: { presented in
+                    if !presented { positionsVM.addPositionNotice = nil }
+                }
+            )
+        ) {
+            Image_TextSheet(
+                imageName: "error",
+                text: (positionsVM.addPositionNotice ?? "")
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+        }
         // İŞLEV — closePositionError SIFIR observer'dı: optimistic rollback'te
         // kart sessizce geri beliriyordu ("hayalet kart" güven kırığı).
         // addPositionError sheet deseninin birebir ikizi; tek atış error SFX.

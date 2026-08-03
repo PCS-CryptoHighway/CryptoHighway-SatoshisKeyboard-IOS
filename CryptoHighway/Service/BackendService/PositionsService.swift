@@ -25,13 +25,29 @@ struct AddOrderRequest: Encodable {
 //MARK: Add Order Response
 struct AddOrderResponse: Decodable {
     let data: AddOrderData
-    
+
     struct AddOrderData: Decodable {
         let positionId: String
         let takeProfitPrice: String?
         let stopLossPrice: String?
+        /// Sunucunun kabul ettiği aralık — yazma sonrası taze hâli.
+        let band: TpSlBand?
+        /// Seviye ŞU AN zaten geçilmişse true. Fiyat ölçülemediğinde sunucu bu
+        /// alanı HİÇ göndermez (bilinmiyor ≠ false) → nil.
+        let willTriggerImmediately: Bool?
     }
 }
+
+/// TP/SL gövde sözleşmesinin sürüm işareti.
+///
+/// Sunucu bu başlık olmadan TP/SL yazmaz ve "uygulamayı güncelle" der. Sebep:
+/// eski binary sheet'i yuvarlanmış + binlik ayırıcılı metinle dolduruyor ve
+/// `.current` locale ile parse ediyordu; tr_TR'de parse başarısız olunca alan
+/// gövdeye hiç girmiyor ve TAM DEĞİŞTİRME semantiğiyle stop SESSİZCE
+/// siliniyordu. Bu uygulama artık ham sunucu değerini `en_US_POSIX` ile
+/// taşıyor — başlık tam olarak bunu beyan eder.
+let TP_SL_SEMANTICS_HEADER = "X-TpSl-Semantics"
+let TP_SL_SEMANTICS_VALUE = "2"
 
 //MARK: Close Position Response
 struct ClosePositionsResponse: Decodable {
@@ -94,8 +110,15 @@ final class PositionsService {
     func addOrder(id: String, takeProfitPrice: String?, stopLossPrice: String?, bearerToken: String)->AnyPublisher<AddOrderResponse, APIError>{
         let endpoint = Endpoint(path: "/active-intel/\(id)", method: .PUT)
         let body = AddOrderRequest(takeProfitPrice: takeProfitPrice, stopLossPrice: stopLossPrice)
-        
-        return client.send(endpoint, body: body, additionalHeaders: ["Authorization": "Bearer \(bearerToken)"])
+
+        return client.send(
+            endpoint,
+            body: body,
+            additionalHeaders: [
+                "Authorization": "Bearer \(bearerToken)",
+                TP_SL_SEMANTICS_HEADER: TP_SL_SEMANTICS_VALUE,
+            ]
+        )
     }
     
     //MARK: Close Position

@@ -237,7 +237,13 @@ struct RealizeSpec: Identifiable {
     static func fromPnL(_ p: PnLClosePayload) -> RealizeSpec {
         let isProfit = p.pnlUsd >= 0
         let isLiq = p.closeReason == "LIQUIDATION"
+        // closeReason EŞLEMESİ (çekirdek değişmedi, yalnız sözlük genişledi):
+        // backend `TAKE_PROFIT` / `STOP_LOSS` üretir; `"TPSL"` bu backend'de
+        // ASLA üretilmez ve eşleşme hiç tutmuyordu ⇒ TP/SL kapanışında başlık
+        // basılmıyordu. Legacy değer tolerans olarak korunur.
         let isTPSL = p.closeReason == "TPSL"
+            || p.closeReason == "TAKE_PROFIT"
+            || p.closeReason == "STOP_LOSS"
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
         let accent: Color = isLiq ? .brandRed
             : (isProfit ? (worn?.accent ?? .brandCyan) : .brandRed)

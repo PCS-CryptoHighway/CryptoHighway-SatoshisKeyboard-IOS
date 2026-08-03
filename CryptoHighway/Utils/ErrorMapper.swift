@@ -146,6 +146,35 @@ struct ErrorMapper {
                 code: .insufficientItem,
                 key: "errors.refinement.insufficientItem"
             ),
+
+            // TP/SL — sunucu RAKAMLI bir cümle döner (bant sınırları mesajın
+            // İÇİNDEDİR; `details` tele hiç çıkmaz). `fromAPIError` mapped
+            // dalda da `dynamicMessage` taşıdığı için o rakamlar KAYBOLMAZ;
+            // buradaki anahtar yalnız fallback'tir.
+            "TP_SL_INVALID_LEVEL": (
+                code: .validationError, key: "errors.tpsl.invalidLevel"
+            ),
+            "STOP_LOSS_OUT_OF_BAND": (
+                code: .validationError, key: "errors.tpsl.stopLossOutOfBand"
+            ),
+            "TAKE_PROFIT_OUT_OF_BAND": (
+                code: .validationError, key: "errors.tpsl.takeProfitOutOfBand"
+            ),
+            "STOP_LOSS_UNAVAILABLE": (
+                code: .validationError, key: "errors.tpsl.stopLossUnavailable"
+            ),
+            "TP_SL_CLIENT_OUTDATED": (
+                code: .operationNotAllowed, key: "errors.tpsl.clientOutdated"
+            ),
+            "SIGNAL_POSITION_LOCKED": (
+                code: .operationNotAllowed, key: "errors.tpsl.signalLocked"
+            ),
+            "POSITION_STATE_CHANGED": (
+                code: .operationNotAllowed, key: "errors.tpsl.positionStateChanged"
+            ),
+            "PRICE_FEED_UNAVAILABLE": (
+                code: .operationNotAllowed, key: "errors.trade.priceFeedUnavailable"
+            ),
         ]
 
     // MARK: - Fallback

@@ -30,6 +30,10 @@ final class PositionsViewModel: ObservableObject {
     // Errors
     @Published var getPositionsError: String?
     @Published var addPositionError: String?
+    /// TP/SL yazıldı ve seviye ŞU AN zaten geçilmiş — pozisyon bir sonraki
+    /// tick'te kapanacak. Sunucu bunu yalnız ÖLÇÜLMÜŞ fiyatla söyler; fiyat
+    /// bilinmiyorsa alanı hiç göndermez (bilinmiyor ≠ false) ⇒ uyarı da yok.
+    @Published var addPositionNotice: String?
     @Published var closePositionError: String?
     @Published var isAddingPosition = false
     @Published var isClosingPosition = false
@@ -423,6 +427,7 @@ final class PositionsViewModel: ObservableObject {
         onSuccess: (() -> Void)? = nil
     ) {
         addPositionError = nil
+        addPositionNotice = nil
         isAddingPosition = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -451,7 +456,15 @@ final class PositionsViewModel: ObservableObject {
                     let appError = ErrorMapper.toAppError(error)
                     self.addPositionError = appError.localizedMessage
                 }
-            } receiveValue: { _ in
+            } receiveValue: { [weak self] response in
+                guard let self else { return }
+                // Zaten geçilmiş seviye REDDEDİLMEZ ("buradaysa çıkar" meşru
+                // bir niyettir) ama SÖYLENİR: pozisyonun sessizce kaybolması
+                // haber değildir.
+                if response.data.willTriggerImmediately == true {
+                    self.addPositionNotice =
+                        "This level is already reached — your position will close on the next tick."
+                }
             }
             .store(in: &cancellables)
     }

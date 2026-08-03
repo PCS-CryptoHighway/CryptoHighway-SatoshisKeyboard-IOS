@@ -841,3 +841,13 @@
 // Graphics & Performance paneli (build 216)
 "Visuals" = "Görseller";
 "Graphics & Performance" = "Grafik & Performans";
+
+// TP/SL — yalnız FALLBACK metinleri (sunucunun rakamlı cümlesi önceliklidir).
+"errors.tpsl.invalidLevel" = "Düz bir sayı gir — binlik ayırıcı yok, en fazla 6 ondalık.";
+"errors.tpsl.stopLossOutOfBand" = "Bu zarar durdur seviyesi pozisyonun izin verdiği aralığın dışında.";
+"errors.tpsl.takeProfitOutOfBand" = "Bu kar al seviyesi pozisyonun izin verdiği aralığın dışında.";
+"errors.tpsl.stopLossUnavailable" = "Bu kaldıraçta likidasyonun içinde stop için yer yok.";
+"errors.tpsl.clientOutdated" = "TP/SL ayarlamak için uygulamayı güncelle.";
+"errors.tpsl.signalLocked" = "Sinyal pozisyonları sinyal tarafından yönetilir — TP/SL burada ayarlanamaz.";
+"errors.tpsl.positionStateChanged" = "Bu pozisyon zaten kapandı — hiçbir şey değişmedi.";
+"errors.trade.priceFeedUnavailable" = "Fiyat akışı şu an yok — pozisyonun olduğu gibi duruyor. Birazdan tekrar dene.";

@@ -108,6 +108,59 @@ func formattedPriceOrEmpty(_ s: String?) -> String {
     return formattedPrice((dec as NSDecimalNumber).doubleValue)
 }
 
+// MARK: - TP/SL tetik seviyeleri — KANONİK METİN
+//
+// TP/SL alanları `formattedPrice` KULLANMAZ. İki somut arıza vardı:
+//
+//  1. PRECISION KAYBI — `formattedPrice` 2 ondalığa yuvarlar: saklı
+//     `100000.123456` bir TP, sheet açılıp Save'lendiğinde `100000.12` olarak
+//     geri yazılırdı. Oyuncunun DOKUNMADIĞI seviye sessizce değişir.
+//  2. LOCALE KIRILMASI — aynı fonksiyon binlik ayırıcı ekler ("100,000.00");
+//     `payloadString` ise `.current` locale ile parse eder. tr_TR'de ',' ondalık
+//     ayırıcıdır ⇒ parse `nil` döner ⇒ alan gövdeye hiç girmez ⇒ TAM
+//     DEĞİŞTİRME semantiğiyle sunucu NULL yazar: stop SESSİZCE SİLİNİR.
+//
+// Bu yüzden seviyeler tel üzerinde geldiği gibi, `en_US_POSIX` ile, binlik
+// ayırıcısız ve TAM hassasiyetle taşınır.
+
+/// Sunucudan gelen ham seviyeyi kullanıcıya gösterilecek metne çevirir —
+/// yuvarlama YOK, gruplama YOK. Sondaki gereksiz sıfırlar temizlenir
+/// (`101000.000000` → `101000`), değer korunur.
+func canonicalLevelText(_ raw: String?) -> String {
+    guard let raw, !raw.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+          Decimal(string: raw, locale: Locale(identifier: "en_US_POSIX")) != nil
+    else { return "" }
+    var s = raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    if s.contains(".") {
+        while s.hasSuffix("0") { s.removeLast() }
+        if s.hasSuffix(".") { s.removeLast() }
+    }
+    return s.isEmpty ? "" : s
+}
+
+/// Kullanıcı metnini gövdeye girecek KANONİK sayıya çevirir.
+/// `nil` = "bu metin bir seviye DEĞİL" (boş kutu ile karıştırılmamalıdır —
+/// çağıran ikisini ayırt etmek zorundadır, aksi hâlde yazım hatası bir stop'u
+/// sessizce siler).
+func canonicalLevelPayload(from userText: String) -> String? {
+    let s = userText.trimmingCharacters(in: .whitespacesAndNewlines)
+    guard !s.isEmpty else { return nil }
+    // Yalnız işaretsiz ondalık; bilimsel gösterim / binlik ayırıcı / işaret
+    // sunucuda da reddedilir — aynı kabul sınırı burada da geçerlidir.
+    let pattern = "^[0-9]+([.][0-9]{1,6})?$"
+    guard s.range(of: pattern, options: .regularExpression) != nil else { return nil }
+    guard let dec = Decimal(string: s, locale: Locale(identifier: "en_US_POSIX")), dec > 0
+    else { return nil }
+    return s
+}
+
+/// Metnin sayısal karşılığı (bant karşılaştırmaları için). Kanonik olmayan
+/// metin için `nil`.
+func canonicalLevelDecimal(from userText: String) -> Decimal? {
+    guard let s = canonicalLevelPayload(from: userText) else { return nil }
+    return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
+}
+
 func payloadString(from userText: String, locale: Locale = .current) -> String?
 {
     let s = userText.trimmingCharacters(in: .whitespacesAndNewlines)

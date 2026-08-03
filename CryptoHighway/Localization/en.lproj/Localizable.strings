@@ -843,3 +843,15 @@
 // Graphics & Performance paneli (build 216)
 "Visuals" = "Visuals";
 "Graphics & Performance" = "Graphics & Performance";
+
+// TP/SL — yalnız FALLBACK metinleri. Sunucu bu kodlarla birlikte RAKAMLI bir
+// cümle döner ve `AppError.localizedMessage` onu tercih eder; buradaki
+// karşılıklar yalnız mesaj gelmediğinde görünür.
+"errors.tpsl.invalidLevel" = "Enter a plain number — no commas, no symbols, up to 6 decimals.";
+"errors.tpsl.stopLossOutOfBand" = "That stop loss sits outside the range this position allows.";
+"errors.tpsl.takeProfitOutOfBand" = "That take profit sits outside the range this position allows.";
+"errors.tpsl.stopLossUnavailable" = "At this leverage there is no room for a stop inside liquidation.";
+"errors.tpsl.clientOutdated" = "Please update the app to set take profit / stop loss.";
+"errors.tpsl.signalLocked" = "Signal positions are managed by the signal — TP/SL can't be set here.";
+"errors.tpsl.positionStateChanged" = "This position already closed — nothing was changed.";
+"errors.trade.priceFeedUnavailable" = "Price feed is unavailable right now — your position is untouched. Try again in a moment.";

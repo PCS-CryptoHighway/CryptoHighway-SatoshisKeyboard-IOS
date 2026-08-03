@@ -7,6 +7,18 @@
 
 import SwiftUI
 
+/// EMİR (bekleyen order) TP/SL formu — **GEÇİCİ OLARAK KAPALI.**
+///
+/// Neden kapalı: backend'de `editOrder(orderId, userId, {})` gövdeyi HİÇ
+/// okumuyor ve `Deployment` modelinde TP/SL kolonu YOK. Yani bu form "kaydet"
+/// diyor, 200 alıyor ve hiçbir şey yazılmıyordu — pozisyon tarafında kapatılan
+/// yalanın birebir ikizi.
+///
+/// Pozisyon tarafı bu dalgada GERÇEKTEN çalışır hâle geldi. İki form görsel
+/// olarak aynı; biri uygularken diğerinin sessizce yutması, ikisi de bozukken
+/// olduğundan DAHA KÖTÜDÜR: oyuncu "TP/SL burada çalışıyor" öğrenip
+/// genelliyor. Bu yüzden alanlar, emir tarafı da uygulanana kadar devre dışı
+/// ve NEDEN'i yazıyor. Silinmedi — dönüştürüldü.
 struct TpSlSheet: View {
     // İŞLEV — kırık hata zinciri onarımı: kendi görünmez VM'i yerine OrdersList'in
     // instance'ı inject edilir. editOrder fail'i artık OrdersList'in MEVCUT hata
@@ -45,6 +57,8 @@ struct TpSlSheet: View {
                             textAlignment: .leading,
                             height: 32
                         )
+                        .disabled(true)
+                        .opacity(0.4)
                     }
 
                     Spacer(minLength: normalizeWidth(40))
@@ -63,9 +77,23 @@ struct TpSlSheet: View {
                             width: 152,
                             height: 32
                         )
+                        .disabled(true)
+                        .opacity(0.4)
                     }
                 }
                 .padding(.top, normalizeHeight(20))
+
+                // Kapalı olduğunu ve NEREDE çalıştığını söyler; sessiz bir
+                // devre dışı alan da bir yalandır.
+                Text(
+                    "Order-level TP/SL isn't live yet — it would be saved and never fire. Set it on the position after the order fills; there it is enforced by the server."
+                )
+                .font(.dmSans(normalize(10), weight: .regular))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.top, normalizeHeight(10))
 
                 HStack {
                     Button {
@@ -130,6 +158,11 @@ struct TpSlSheet: View {
                                 .foregroundStyle(.colorBackgroundDark)
                         }
                     }
+                    // Emir tarafı sunucuda uygulanana kadar yazma YOK: 200
+                    // dönüp hiçbir şey yazmayan bir "kaydet" tuşu, kapatmaya
+                    // çalıştığımız yalanın ta kendisi.
+                    .disabled(true)
+                    .opacity(0.4)
 
                 }
                 .padding(.top, normalizeHeight(30))
@@ -146,12 +179,12 @@ struct TpSlSheet: View {
             .padding(.horizontal, normalizeWidth(24))
         }
         .onAppear(perform: {
-            takeProfit = formattedPriceOrEmpty(
-                selectedOrder?.takeProfitPrice ?? ""
-            )
-            stopLoss = formattedPriceOrEmpty(selectedOrder?.stopLossPrice ?? "")
+            // Prefill kanonik metinden (yuvarlama/locale kırılması yok) —
+            // alanlar salt-okunur olsa da gösterilen değer DOĞRU olmalı.
+            takeProfit = canonicalLevelText(selectedOrder?.takeProfitPrice)
+            stopLoss = canonicalLevelText(selectedOrder?.stopLossPrice)
         })
-        .presentationDetents([.height(normalizeHeight(252))])
+        .presentationDetents([.height(normalizeHeight(300))])
         .presentationDragIndicator(.visible)
     }
 }

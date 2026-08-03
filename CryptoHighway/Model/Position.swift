@@ -42,4 +42,41 @@ struct Position: Decodable, Identifiable {
     let source: String
     let signalLocked: Bool?
     let actioned: Bool
+    /// Sunucudan gelen GEÇERLİ TP/SL bandı (additive). Eski backend göndermez →
+    /// nil → sheet bandı göstermez; doğrulama HER HÂLDE sunucuda kalır.
+    let tpSlBand: TpSlBand?
+}
+
+/// TP/SL için sunucunun kabul ettiği aralık. Sayılar sunucudan gelir; istemci
+/// hiçbir sınırı kendi hesaplamaz (aksi hâlde gösterilen ile kabul edilen
+/// ayrışır — bandın tek kaynağı `tp-sl.band.ts`).
+struct TpSlBand: Decodable, Equatable {
+    /// **OTORİTE YÖN.** Donuk `Position.side` kelimesi matematiğin TERSİDİR
+    /// (ATTACK satırı "LONG" taşır); yön sorusunun cevabı burasıdır.
+    let direction: String?
+    let entryPrice: String?
+    let liquidationPrice: String?
+    let stopLossMin: String?
+    let stopLossMax: String?
+    let stopLossAvailable: Bool?
+    /// Stop odası yüzdesi = 100 / kaldıraç.
+    let stopLossRoomPct: Double?
+    let takeProfitMin: String?
+    /// LONG'da üst sınır yoktur → nil.
+    let takeProfitMax: String?
+    /// Dolum, seviye DEĞİL tetikleyen tick fiyatıdır (§dolum dürüstlüğü).
+    let fillIsTickPrice: Bool?
+
+    private static func decimal(_ s: String?) -> Decimal? {
+        guard let s, !s.isEmpty else { return nil }
+        return Decimal(string: s, locale: Locale(identifier: "en_US_POSIX"))
+    }
+
+    var slMin: Decimal? { Self.decimal(stopLossMin) }
+    var slMax: Decimal? { Self.decimal(stopLossMax) }
+    var tpMin: Decimal? { Self.decimal(takeProfitMin) }
+    var tpMax: Decimal? { Self.decimal(takeProfitMax) }
+    var slAvailable: Bool { stopLossAvailable ?? true }
+    /// Dar bant uyarısı eşiği — bant hâlâ KULLANILABİLİR ama tek tick atlayabilir.
+    var isNarrow: Bool { (stopLossRoomPct ?? 100) < 0.5 }
 }

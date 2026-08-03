@@ -23,6 +23,9 @@ struct TradesCard: View {
     var closeReason: String = "MANUAL"
     var closedAt: String = "2025-11-04T10:18:09.509Z"
     var isActioned: Bool = false
+    /// TP/SL ile kapanmış satırda oyuncunun KOYDUĞU seviye (ham sunucu metni).
+    /// Dolum sapmasını yazabilmek için; yoksa satır hiç render edilmez.
+    var triggerLevel: String? = nil
 
     private var isLoss: Bool {
         pnlUsd.hasPrefix("-")
@@ -48,10 +51,19 @@ struct TradesCard: View {
     /// 2026-05-11 — History card closeReason badge. Backend
     /// ActiveMissionCloseReason enum'undan: USER / LIQUIDATION / TPSL.
     /// Sahte tier üretmek yerine dürüst kapanma sebebi gösterimi.
+    ///
+    /// DÜZELTME: backend enum'u `TAKE_PROFIT` / `STOP_LOSS` üretir; `"TPSL"`
+    /// bu backend'de ASLA üretilmez. Eşleşme hiç tutmadığı için TP/SL ile
+    /// kapanan her trade rozetsiz kalıyordu. Legacy `"TPSL"` dalı tolerans
+    /// olarak korunur (eski satırlar).
     private var closeReasonBadge: (text: String, color: Color)? {
         switch closeReason {
         case "LIQUIDATION":
             return ("Liquidated", .brandRed)
+        case "TAKE_PROFIT":
+            return ("TP", .brandAmber)
+        case "STOP_LOSS":
+            return ("SL", .brandAmber)
         case "TPSL":
             return (isLoss ? "SL" : "TP", .brandAmber)
         case "USER", "MANUAL":
@@ -59,6 +71,25 @@ struct TradesCard: View {
         default:
             return nil
         }
+    }
+
+    /// DOLUM DÜRÜSTLÜĞÜ — tetik seviyesi ile GERÇEKLEŞEN dolum arasındaki
+    /// sapma. Seviye bir eşiktir: boşluklu bir tick'te dolum seviyenin
+    /// ötesinde olur (lehe de olabilir, aleyhe de). Sapmayı İSTEYEREK
+    /// gösteriyoruz; slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
+    /// hazırlar. %0,1'in altındaki fark gürültüdür, basılmaz.
+    private var fillDeviationLine: String? {
+        guard closeReason == "TAKE_PROFIT" || closeReason == "STOP_LOSS" || closeReason == "TPSL"
+        else { return nil }
+        guard !closePrice.isEmpty,
+              let level = triggerLevel, !level.isEmpty,
+              let fillValue = Double(closePrice),
+              let levelValue = Double(level),
+              levelValue != 0
+        else { return nil }
+        let deviation = abs(fillValue - levelValue) / abs(levelValue) * 100
+        guard deviation >= 0.1 else { return nil }
+        return "Filled at \(formattedPrice(closePrice)) — your level was \(formattedPrice(level))."
     }
 
     // Living record — kapanan trade kimliğinin mührünü taşır. Kâr = kuşandığın
@@ -230,6 +261,15 @@ struct TradesCard: View {
             }
             .padding(.top, normalizeHeight(16))
             
+            if let fillDeviationLine {
+                Text(fillDeviationLine)
+                    .font(.inter(normalize(9), weight: .regular))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.top, normalizeHeight(8))
+            }
+
             HStack{
                 // The Ledger Remembers — yalnız LIQUIDATION kaydı sessiz ağırlık taşır
                 // (seremoni kapanış ANINDA RealizePop'ta yaşandı; kayıt anıt dili taşır,

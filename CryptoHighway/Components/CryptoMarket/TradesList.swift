@@ -34,7 +34,12 @@ struct TradesList: View {
                         closePrice: position.closePrice ?? "",
                         closeReason: position.closeReason ?? "",
                         closedAt: position.closedAt ?? "",
-                        isActioned: position.actioned
+                        isActioned: position.actioned,
+                        // Dolum dürüstlüğü — kapanışı tetikleyen seviye.
+                        // TP kapanışında TP, SL kapanışında SL seviyesi.
+                        triggerLevel: position.closeReason == "STOP_LOSS"
+                            ? position.stopLossPrice
+                            : position.takeProfitPrice
                     )
                     .id(position.id)
                     .onAppear {
