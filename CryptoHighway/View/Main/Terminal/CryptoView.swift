@@ -219,6 +219,13 @@ struct CryptoView: View {
                         // baskı yok; yalnız bilgi. Leaf kendi observe eder.
                         ReforgeTrialBridgeLine()
 
+                        // L1 TÜREV — kapsamanın bayrak gemisi: buradaki gücün
+                        // ÜÇ imzası (Market kaldıracı · dōjō drop'u · Terminal'in
+                        // ödediği basamak). Aynı sessiz lehçe; leaf kendi
+                        // observe eder, CryptoView gövdesine observation
+                        // EKLENMEZ. Salt okunur — hiçbir erişimi koşullamaz.
+                        MarketProvenanceLine()
+
                         Color.clear.frame(height: 0).id("listAnchor")
 
                         ///Sticky section

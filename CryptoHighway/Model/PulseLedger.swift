@@ -39,9 +39,14 @@ enum PulseKey: String, CaseIterable {
     func route(_ router: MainFlowRouter) {
         switch self {
         case .dailyReturn, .questBoard:
-            // Kanonik tab-switch deseni (SideMenuView.swift:147-148).
-            router.selectedBottomTab = .activity
-            router.activeTab = .activity
+            // OLU ROTA FIX — eski satirlar `.activity` tab'ina geciyordu, ama o
+            // tab bar'dan kaldirilmis durumda (MainTabView `showActivityTab =
+            // false`): defterin isaret ettigi yuzeyi kabuk kaldirmisti, cagri
+            // SESSIZ NO-OP oluyordu. Activity artik push destination; canli
+            // kullanicinin yolu da bu (MainTabView `navigateToDepthScreen`
+            // → `router.pushActivity()`). Rota o TEK dogru varisa baglandi;
+            // idempotent (ust uste cagri no-op) ve yeni gesture EKLENMEZ.
+            router.pushActivity()
         case .seasonTiers:
             router.pushHighwayPass()
         case .liveEventJoin:

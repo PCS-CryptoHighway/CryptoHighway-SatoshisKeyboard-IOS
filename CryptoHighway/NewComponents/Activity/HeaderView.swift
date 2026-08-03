@@ -49,6 +49,12 @@ struct HeaderView: View {
         let streak = p?.currentStreak ?? 0
         let online = realTimeVM.onlineCount
         let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
+        // KAPSAMA OKUMASI (L3) — zincir yüzeylerinde başlık, doktrinin kendi
+        // notasyonunu basar: LFA( ItemTerminal( CryptoMarket ) ). Zincir DIŞI
+        // ekranlarda (Settings, Profile, Leaderboard, Update Password…) mevcut
+        // tek başlık AYNEN korunur — kapsama beyanı banner'a dönüşmez.
+        let chain = ChainNesting.surface(for: title)
+        let headline = ChainNesting.headline(for: title)
         // ZERO LAW (Doktrin 2. Kural) — oyunun HER ekranının tepesinde duran
         // satır yeni oyuncuya "STREAK 0d" diyordu; vazgeçmenin glifi chrome'a
         // kazınmıştı. Sayaç henüz başlamadıysa rakam değil KELİME basılır.
@@ -62,14 +68,14 @@ struct HeaderView: View {
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(3)) {
-                Text("\(title) · \(online) ONLINE · \(streakSegment)")
+                Text("\(headline) · \(online) ONLINE · \(streakSegment)")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .tracking(0.5)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
 
-                CompactTitleSigil()
+                CompactTitleSigil(depth: chain?.ring.rawValue)
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, normalizeHeight(6))
@@ -403,9 +409,97 @@ struct StreakIndicator: View {
     }
 }
 
+// MARK: - KAPSAMA OKUMASI — LFA( ItemTerminal( CryptoMarket ) )
+//
+// Doktrin (TRUE_MIND_EDUCATION.md §11 "ZİNCİRİN YAPISI") üç eğitimi bir LİSTE
+// değil bir İÇ İÇE GEÇME olarak tanımlar. Bu tip o kapsamanın TEK okuma
+// kapısıdır — hiçbir erişimi koşullamaz, hiçbir yüzeyi geri almaz; yalnız
+// başlık satırının hangi halkanın içinde durduğunu SÖYLER.
+//
+// İKİ DEMİR SINIR:
+//
+//  1) YALNIZ ZİNCİR YÜZEYLERİ. `HeaderView` zincirle alakasız ~29 ekranda
+//     (Settings, ChooseLanguage, UpdatePassword, Leaderboard, Profile,
+//     Friends, Rewards…) mount ediliyor. "Update Password" tepesinde bir
+//     kapsama beyanı bir beyan değil BANNER'dır ve banner okunmaz. Tablo bu
+//     yüzden bir WHITELIST'tir: tanımadığı başlıkta `nil` döner ve mevcut tek
+//     başlık aynen korunur (güvenli düşüş).
+//
+//  2) YÜRÜNMEMİŞ YOL İDDİA EDİLMEZ. Oyuncu Market'e yandan tek tap ile de
+//     gelebilir; ona "Terminal'in İÇİNDEN geldin" demek yalandır (§5.1 N-1:
+//     metin YAŞANANI isimlendirir). Bu yüzden ayıraç `›` (yürünmüş yol)
+//     DEĞİL, doktrinin kendi parantez notasyonudur: `LFA(TERMINAL(MARKET))`
+//     bir güzergâh değil bir KAPSAMA ifadesidir — oyuncunun rotası hakkında
+//     hiçbir şey iddia etmez, yalnız nerede durduğunu gösterir.
+enum ChainRing: Int {
+    case hand = 1      // LFA          — dōjō, zihin eğitiminin kendisi
+    case ledger = 2    // ItemTerminal — eşya ticareti
+    case deep = 3      // CryptoMarket — en derin ve en çok acıtan test
+}
+
+enum ChainNesting {
+    /// Uzun form segmentleri (dıştan içe).
+    private static let long = ["LFA", "TERMINAL", "MARKET"]
+    /// Dar ekran fallback'i — asla sarmaz, kısalır (R5).
+    private static let short = ["LFA", "T", "M"]
+    /// Uzun form bu eşiği aşarsa kısa forma düşer (iPhone SE genişliği).
+    private static let widthBudget = 26
+
+    /// Zincir yüzeyi mi? `router.pageTitle.uppercased()` → (halka, iç etiket).
+    /// Tanınmayan başlık = zincir dışı ekran → `nil`.
+    static func surface(for title: String) -> (ring: ChainRing, leaf: String?)? {
+        switch title {
+        // ── Halka I — THE HAND (LFA)
+        case "LFA PLAY", "LFA":      return (.hand, nil)
+        case "LFA EQUIPMENT":        return (.hand, "EQUIPMENT")
+        // ── Halka II — ItemTerminal
+        case "TERMINAL":             return (.ledger, nil)
+        case "ITEM DETAIL":          return (.ledger, "ITEM")
+        case "QUANTUM FORGE":        return (.ledger, "FORGE")
+        // ── Halka III — CryptoMarket
+        case "CRYPTO MARKET":        return (.deep, nil)
+        case "CRYPTO EQUIPMENT":     return (.deep, "KEYBOARD")
+        case "BTC DETAIL":           return (.deep, "BTC")
+        case "ETH DETAIL":           return (.deep, "ETH")
+        case "SOL DETAIL":           return (.deep, "SOL")
+        default:                     return nil
+        }
+    }
+
+    /// Zincir yüzeyinde kapsama ifadesi, dışında başlığın kendisi.
+    static func headline(for title: String) -> String {
+        guard let surface = surface(for: title) else { return title }
+        let full = nest(segments(long, surface))
+        guard full.count > widthBudget else { return full }
+        return nest(segments(short, surface))
+    }
+
+    private static func segments(_ names: [String], _ surface: (ring: ChainRing, leaf: String?)) -> [String] {
+        var parts = Array(names.prefix(surface.ring.rawValue))
+        if let leaf = surface.leaf { parts.append(leaf) }
+        return parts
+    }
+
+    /// ["LFA","TERMINAL","MARKET"] → "LFA(TERMINAL(MARKET))"
+    private static func nest(_ parts: [String]) -> String {
+        guard let first = parts.first else { return "" }
+        guard parts.count > 1 else { return first }
+        return first + "(" + nest(Array(parts.dropFirst())) + ")"
+    }
+}
+
 /// Compact top-nav için sigil rule: merkez-anchor tek-atış sweep-in.
 /// Kuşanılan doktrin accent'i yoksa nötr (görünmez).
+///
+/// `depth` verildiğinde (zincir yüzeyleri) tek kapsül ÜÇ EŞ segmente ayrılır:
+/// dış = LFA, orta = Terminal, iç = Market. Bulunduğun halkaya kadar olan
+/// segmentler yanar, altındakiler sönük durur. Hiçbir segmentte RAKAM yoktur
+/// (6. Kural: performans sırasında sayma yok) ve dış segment HER ZAMAN yanar
+/// (Taban 1 — istemek sıfırlanamaz). Ölçü bir GÜN İDDİASI değil, bulunduğun
+/// yüzeyin derinliğidir: uydurulmuş bir sayaç yerine yaşanan konum.
+/// Zincir dışı ekranlarda `depth == nil` → mevcut tek kapsül birebir korunur.
 private struct CompactTitleSigil: View {
+    var depth: Int? = nil
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var drawn = false
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
@@ -413,17 +507,36 @@ private struct CompactTitleSigil: View {
     /// ActivitySectionLabel emsali) — sweep-in tek-atış HER oyuncuda görünür;
     /// doktrin yalnız rengi + glow'u devralır (kimlik iddiası earned kalır).
     private var accent: Color { worn?.accent ?? .brandCyan }
+    private var litOpacity: Double { worn != nil ? 0.9 : 0.5 }
 
     var body: some View {
-        Capsule(style: .continuous)
-            .fill(accent.opacity(worn != nil ? 0.9 : 0.5))
-            .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
-            .shadow(color: worn != nil ? accent.glowShadow() : .clear, radius: normalize(2))
-            .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
-            .opacity(drawn ? 1 : 0)
-            .onAppear {
-                withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
+        Group {
+            if let depth {
+                // 7×3 + 1.5×2 = 24pt — tek kapsülle BİREBİR aynı ayak izi.
+                HStack(spacing: normalizeWidth(1.5)) {
+                    ForEach(1...3, id: \.self) { ring in
+                        let lit = ring <= depth
+                        Capsule(style: .continuous)
+                            .fill(accent.opacity(lit ? litOpacity : 0.12))
+                            .frame(width: normalizeWidth(7), height: normalizeHeight(1.5))
+                            .shadow(
+                                color: (lit && worn != nil) ? accent.glowShadow() : .clear,
+                                radius: normalize(2)
+                            )
+                    }
+                }
+            } else {
+                Capsule(style: .continuous)
+                    .fill(accent.opacity(litOpacity))
+                    .frame(width: normalizeWidth(24), height: normalizeHeight(1.5))
+                    .shadow(color: worn != nil ? accent.glowShadow() : .clear, radius: normalize(2))
             }
+        }
+        .scaleEffect(x: drawn ? 1 : 0)      // .center anchor (default) → simetrik
+        .opacity(drawn ? 1 : 0)
+        .onAppear {
+            withAnimation(.easeOut(duration: 0.4).delay(0.06)) { drawn = true }
+        }
     }
 }
 

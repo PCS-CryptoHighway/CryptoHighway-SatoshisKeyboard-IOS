@@ -1,0 +1,208 @@
+//
+//  MarketProvenanceLine.swift
+//  CryptoHighway
+//
+//  L1 — TÜREV (Derivation). CryptoMarket'te elindeki gücün NEREDEN geldiğini
+//  söyleyen sessiz satır. Kanonik lehçe `ReforgeTrialBridge.swift`:
+//  9pt mono, %35 opacity, tracking 2, buton yok, baskı yok, geri sayım yok.
+//  LEAF: CryptoView gövdesi bu VM'leri observe ETMEZ; yalnız bu satır eder.
+//
+//  ─── ÜÇ İMZA (denetim bulgusu F1) ─────────────────────────────────────────
+//  Zincir LFA( ItemTerminal( CryptoMarket ) ). İçteki katmanın güç sayısı
+//  DIŞTAKİNİN imzasını taşımak zorundadır — ve Market'in dıştakisi LFA değil
+//  TERMINAL'dir. Gücü yalnız dōjō'ya yazmak, tam da reddedilen düzleştirmeyi
+//  bayrak gemisinde yapmak olurdu. Satır bu yüzden üç imzalıdır:
+//    • MARKET  — kaldıraç (klavye seviyesi + 1), bu ekranın kendi sayısı
+//    • DŌJŌ    — klavyeyi düşüren yer (lfa.drop.ts resolveTieredDrop)
+//    • TERMINAL— bir üst basamağın GOLD bedeli (refinement.service.ts:53-61)
+//
+//  ─── UYDURMA SAYI YASAĞI (denetim bulgusu F2) ─────────────────────────────
+//  Tasarım taslağı "EARNED IN {chains} CHAINS" diyordu; kaynağı
+//  `SignalProgress.currentChainCount` — kendi tanımıyla "aktif streak boyunca
+//  biriken Omegatsu sayısı, streak bozulunca 1'e reset" (SignalProgress.swift:20-22).
+//  Yani +1010 klavyeli ama streak'i kırılmış oyuncu "EARNED IN 1 CHAINS"
+//  okurdu: `highestEquippedCryptoLeverage` dersinin (iki kaynak ayrıştı → UI
+//  yalan söyledi) birebir tekrarı. LIFETIME bir sayaç sunucudan GELMEDİĞİ için
+//  "EARNED IN" ibaresi tümüyle ÇIKARILDI. Uydurma sayı basılmaz.
+//
+//  Aynı disiplin "yakılan GOLD" için de geçerlidir: klavye seviyesi yakılan
+//  GOLD'un kanıtı DEĞİLDİR — `lfa.drop.ts` TIER_LEVEL_MAP bir klavyeyi
+//  doğrudan Ancient (1010) ya da Primal (11010) seviyesinde düşürebilir, yani
+//  tek bir GOLD yakmadan. Bu yüzden satır oyuncunun GEÇMİŞİ hakkında hiçbir
+//  toplam iddia etmez; yalnız merdivenin BİLİNEN bedelini okur.
+//
+//  ─── EKSİK FİYAT YASAĞI (denetim bulgusu F5 — en ağırı) ───────────────────
+//  Satırın ilk hâli "+N COSTS N GOLD · NB P1X" diyordu; bu, bedelin YALNIZ
+//  İKİ kalemini TAMMIŞ gibi basmaktı. `refinement.service.ts` doğrulandı —
+//  bir basamağın GERÇEK bedeli DÖRT kalem + bir rulodur:
+//    1) GOLD      = targetLevel               (calcGoldCost:64, burn:362)
+//    2) P1X       = targetLevel × 1e9         (calcP1xCost:63, withdraw:336)
+//    3) KURBAN    = aynı item'ın ikinci kopyası (:221-297). Standard'da tam
+//       aynı seviye (:261-270); Paragon/Ancient'te tier tabanı VEYA aynı
+//       seviye (:271-293, aynı seviye +50 şans). Copy Scroll yalnız Standard
+//       ve +9→+10 DIŞINDA kurbanın yerine geçer (:188-197) — yani her koşulda
+//       "bir kopya" gider: ya item ya scroll. Satır bu yüzden COPY der.
+//    4) REFINE MASTER = seviyesi mevcut seviyeden KÜÇÜKSE 400
+//       REFINE_MASTER_INSUFFICIENT (:162-178). Tüketilmez ama ELDE OLMAK
+//       ZORUNDA; bedelin parçasıdır. Satır MASTER der.
+//    5) RULO      = calcBaseChance (:73-79). level < 10 → %100; 10'dan
+//       itibaren 99'dan başlayıp %25'e inen şans. BAŞARISIZLIKTA GOLD + P1X
+//       + kurban YİNE YANAR (deduct :336/362 → roll :370 → fail dalı :395).
+//  Tek satırlık bütçede beş kalemi de sayamayan bir metin YALAN olurdu; bu
+//  yüzden fiil ayrımı taşır: %100 dalda TAKES (alınır, basamak kesin gelir),
+//  <%100 dalda RISKS (aynı bedel yanar, basamak gelmeyebilir). Eşit-seviye
+//  kurban + boost scroll şansı 100'e geri çıkarabilir (:367) — ama o EK bedel
+//  ödeyerek olur, yani "RISKS" varsayılan hâli dürüstçe adlandırır.
+//
+//  ─── TEK KAYNAK (denetim bulgusu F6) ──────────────────────────────────────
+//  Kaldıraç sunucuda `deployment.service.ts:52-67` ile çözülür: crypto
+//  slotunda YALNIZ itemCode == KEYBOARD olan item'ın seviyesi + 1. Slot 3
+//  üç item taşır (`v3-badge/badge.service.ts:75-89` sırasız findMany), yani
+//  `equippedItems.first` KLAVYE OLMAYABİLİR. Bu satır kendi türetimini
+//  sunucununkiyle birebir hizalar (`keyboardLevel` — itemCode filtreli).
+//
+//  ─── DÜRÜST EŞİK DİLİ (denetim bulgusu F4) ────────────────────────────────
+//  "It asks for the hand you trained" YALANDIR: `resolveTieredDrop` tüm
+//  non-consumable item'lar arasından DÜZGÜN RASTGELE seçer — klavye
+//  antrenmanla değil KURA ile gelir. Klavyesiz oyuncuya bu yüzden dürüst
+//  cümle basılır: THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM.
+//  (Terminal GOLD'u ile klavyeye DETERMİNİSTİK yol = FAZ 2 tasarım maddesi.)
+//
+//  Kilit/kapı/geri alma YOK: satır salt okunur, hiçbir erişimi koşullamaz.
+//
+
+import SwiftUI
+
+struct MarketProvenanceLine: View {
+    @EnvironmentObject private var lfaVM: LFAViewModel
+    /// Aynı ekrandaki `ReforgeTrialBridgeLine` ile aynı singleton; fetch'i
+    /// CryptoView.onAppear zaten yapıyor (CryptoView.swift:351) — bu leaf
+    /// yalnız OKUR, yeni istek üretmez.
+    @ObservedObject private var trialVM = ReforgeTrialViewModel.shared
+
+    /// Primal Ancient — üstünde basamak yok (refinement.service.ts ANCIENT_MAX).
+    private let maxLevel = 11010
+    /// `refinement.service.ts` STANDARD_MAX — altında `calcBaseChance` %100.
+    private let guaranteedBelow = 10
+    /// `deployment.service.ts:33` KEYBOARD_ITEM_CODE — sunucunun filtresi.
+    private let keyboardItemCode = "KEYBOARD"
+
+    // MARK: - Sunucu aynası (denetim bulgusu F6)
+
+    /// Klavye seviyesi — `deployment.service.ts:52-67` ile BİREBİR aynı türetim:
+    /// crypto slotundaki (slot 3) item'lar arasından YALNIZ `itemCode ==
+    /// KEYBOARD` olanın seviyesi. Kaynak `LFAViewModel.cryptoKeyboardLevel`
+    /// filtresizdir (`equippedItems.first`) — slotta klavye dışında bir item
+    /// varsa yanlış kaldıraç verir. Kaynağı düzeltmek BURAYA AİT DEĞİL: aynı
+    /// property `isKeyboardEquipped` üzerinden ticaret butonunu kapatan
+    /// gate'leri besliyor (MarketBottomControls.swift:44, LongShortSheet.swift:84);
+    /// salt-gösterim bir satırın ödevi erişim davranışını değiştirmek olamaz.
+    /// Bu yüzden düzeltme burada, satırın KENDİ türetiminde yapılır.
+    private var keyboardLevel: Int? {
+        lfaVM.badgeSlot(forSlot: 3)?
+            .equippedItems
+            .first { $0.itemCode == keyboardItemCode }?
+            .level
+    }
+
+    /// Sunucudaki `leverage = cappedLevel + 1` (deployment.service.ts:93).
+    /// Klavye yokken sunucu 403 KEYBOARD_REQUIRED döner → kaldıraç YOK,
+    /// bu yüzden 1× varsayılmaz (trial karşılaştırması da bunu kullanır).
+    private var keyboardLeverage: Int? {
+        keyboardLevel.map { $0 + 1 }
+    }
+
+    var body: some View {
+        Group {
+            if lfaVM.badgeSlots.isEmpty {
+                // R6 defansif deseni (LongShortSheet.swift:79-81 emsali):
+                // cache boşken SATIR YOK — "klavyen yok" demek yanlış-negatif
+                // olurdu. Sıfır boyutlu kap, onAppear'ın çalışması için durur.
+                Color.clear.frame(height: 0)
+            } else {
+                VStack(spacing: normalizeHeight(3)) {
+                    whisper(edgeLine)
+                    whisper(provenanceLine)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.horizontal, normalizeWidth(16))
+                .padding(.bottom, normalizeHeight(8))
+                .allowsHitTesting(false)
+            }
+        }
+        .onAppear {
+            // Bayrak gemisi soğuk girişte ÖLÜ DOĞMASIN: `fetchAllBadgeSlots`
+            // CryptoView'dan hiç çağrılmıyordu (LFA equipment'a uğramadan
+            // Market'e giren oyuncu satırı hiç görmezdi). Leaf-local, tek
+            // atış, yalnız cache boşken (LongShortSheet.swift:289-290 emsali).
+            if lfaVM.badgeSlots.isEmpty { lfaVM.fetchAllBadgeSlots() }
+        }
+    }
+
+    // MARK: - Satır 1 — bu ekranın kendi sayısı (MARKET imzası)
+
+    private var edgeLine: String {
+        // REFORGE TRIAL — server `max(gerçek klavye, trial)` çözüyor
+        // (deployment.service.ts:115-119). Trial yükseltmişken klavye sayısını
+        // "senin edge'in" diye basmak, gücü olduğundan küçük göstermek olurdu;
+        // satır neyin geçerli olduğunu söyler.
+        // Trial KLAVYE YERİNE GEÇMEZ: `resolveKeyboardMultiplier` 403
+        // KEYBOARD_REQUIRED'ı trial'dan ÖNCE atar (deployment.service.ts:108-119),
+        // yani klavyesiz oyuncunun trial'ı olsa da edge'i yoktur — o dalda
+        // satır aşağıdaki dürüst hâle düşer.
+        if let own = keyboardLeverage, let trial = trialVM.activeLeverage, trial > own {
+            return "YOUR EDGE · \(trial)× ON TRIAL"
+        }
+        guard let level = keyboardLevel else {
+            // ZERO LAW (N-4) — sayaç kımıldamadıysa rakam değil KELİME.
+            // "1×" basmak ayrıca yalan olurdu: klavye yokken sunucu
+            // 403 KEYBOARD_REQUIRED döner, yani ortada bir edge yoktur.
+            return "YOUR EDGE · \(ZeroLaw.notYet)"
+        }
+        // ZERO LAW (2. kural) — TEK GEÇİT. Taban klavye (level 0) ekrana
+        // "KEYBOARD +0" basıyordu: erken-kullanıcı ödülüyle klavye alan HER
+        // oyuncunun ilk gördüğü hâl, tam da bayrak gemisinde sıfır glifi.
+        // `ZeroLaw.count` sayaç kımıldamadığında KELİME döner; sahte seviye
+        // uydurulmaz. Kaldıraç (level + 1) GÜÇ değeridir, kelimeye düşmez:
+        // taban klavye sunucuda gerçekten 1× ve o klavyeyle ticaret açılır.
+        let rung = ZeroLaw.count(level, empty: ZeroLaw.notYet)
+        let stamp = ZeroLaw.isWord(rung) ? "KEYBOARD \(rung) RAISED" : "KEYBOARD +\(rung)"
+        return "YOUR EDGE · \(stamp) · \(level + 1)×"
+    }
+
+    // MARK: - Satır 2 — üç imza (DŌJŌ · TERMINAL · merdivenin bedeli)
+
+    private var provenanceLine: String {
+        guard let level = keyboardLevel else {
+            return "THE DEEP ASKS FOR A KEYBOARD · THE DŌJŌ DROPS THEM"
+        }
+        guard level < maxLevel else {
+            return "DŌJŌ → TERMINAL · PRIMAL · NO RUNG ABOVE"
+        }
+        let next = level + 1
+        let p1x = formatToShortNumber(Double(next) * 1_000_000_000)
+        // Fiil = rulonun dürüst adı. `calcBaseChance` level < 10'da %100
+        // (bedel alınır, basamak kesin gelir) → TAKES. 10'dan itibaren şans
+        // 99'dan başlayıp %25'e iner ve BAŞARISIZLIKTA da GOLD + P1X + kopya
+        // yanar → RISKS. İki dal da aynı DÖRT kalemi sayar; hiçbir dal eksik
+        // fiyatı tam fiyat diye basmaz.
+        let verb = level < guaranteedBelow ? "TAKES" : "RISKS"
+        // İmza sırası korunur: DŌJŌ (düşüren) → TERMINAL (yükselten) → bedel.
+        // Kısaltılmış ok lehçesi ReforgeTrialBridge'den ("REFINE MASTER →
+        // KEYBOARD"): Ancient/Primal basamaklarında 6 haneli sayılar tek
+        // satıra sığsın diye — kelime kesilirse dürüstlük de kesilir.
+        return "DŌJŌ → TERMINAL · +\(next) \(verb) \(next) GOLD · \(p1x) P1X · COPY · MASTER"
+    }
+
+    // MARK: - Lehçe (ReforgeTrialBridgeLine ile birebir)
+
+    private func whisper(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+            .foregroundStyle(.colorTextDark.opacity(0.35))
+            .tracking(2)
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .frame(maxWidth: .infinity)
+    }
+}
