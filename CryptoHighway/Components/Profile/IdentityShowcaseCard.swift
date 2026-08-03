@@ -172,7 +172,10 @@ struct IdentityShowcaseCard: View {
                         }
 
                         // KAZANILAN dil — brandGold kanon (parayla alınamaz).
-                        Text("MANTRAS EARNED \(earnedMantraCount)/\(MantraVault.earnable.count)")
+                        // ZERO LAW (Doktrin 2. Kural) — "MANTRAS EARNED 0/N"
+                        // yerine hedefe bakan biçim; kazanım sayacı sıfır
+                        // basmaz, hedef görünür kalır.
+                        Text("MANTRAS EARNED \(earnedMantraCount > 0 ? "\(earnedMantraCount)/\(MantraVault.earnable.count)" : ZeroLaw.toTarget(MantraVault.earnable.count))")
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(0.8)

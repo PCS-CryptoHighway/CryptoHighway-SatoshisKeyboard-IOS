@@ -93,10 +93,18 @@ struct GamesHubView: View {
 
                 HStack(spacing: normalizeWidth(8)) {
                     if let daily = arenaVM.home?.daily {
-                        Text("TODAY \(min(daily.fullSlotsUsed, daily.fullSlots))/\(daily.fullSlots) FULL-REWARD BOUTS")
+                        // ZERO LAW (Doktrin 2. Kural) — "TODAY 0/3" yerine
+                        // durumun kendisi: hepsi açık. Sayı uydurulmaz,
+                        // yalnız sıfır glifi kalkar.
+                        let used = min(daily.fullSlotsUsed, daily.fullSlots)
+                        Text(used > 0
+                             ? "TODAY \(used)/\(daily.fullSlots) FULL-REWARD BOUTS"
+                             : "TODAY ALL \(daily.fullSlots) FULL-REWARD BOUTS OPEN")
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
                             .tracking(0.8)
+                            .lineLimit(1)
+                            .minimumScaleFactor(0.7)
                     }
                     Spacer()
                     HStack(spacing: 4) {

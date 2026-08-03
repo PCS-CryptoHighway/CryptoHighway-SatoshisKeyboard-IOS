@@ -247,8 +247,16 @@ struct VIPStatusView: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
-                Text(formatToShortNumber("\(s.lifetimePoints ?? 0)"))
-                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                // ZERO LAW (Doktrin 2. Kural) — tahtın "CARVED · LIFETIME"
+                // anıtı yeni oyuncuda kocaman bir "0" oyuyordu. Sayaç
+                // kımıldamadıysa kelime kazınır; sahte puan uydurulmaz.
+                // (VIP puanı bir efor/birikim sayacıdır, para bakiyesi DEĞİL.)
+                let lifetime = s.lifetimePoints ?? 0
+                Text(lifetime > 0 ? formatToShortNumber("\(lifetime)") : ZeroLaw.notYet)
+                    .font(.system(size: normalize(lifetime > 0 ? 22 : 14), weight: .black, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.countVoice(lifetime, label: "lifetime VIP points"))
                     .foregroundStyle(accent)
                     // Prestige — lifetime points digit-roll (kalıcı statü canlı sayar).
                     .contentTransition(.numericText())
@@ -279,7 +287,10 @@ struct VIPStatusView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                 Spacer()
-                Text("\(formatToShortNumber("\(next.pointsNeeded)")) pts to go")
+                // ZERO LAW — eşikteyken "0 pts to go" değil, varış bildirimi.
+                Text(next.pointsNeeded > 0
+                     ? "\(formatToShortNumber("\(next.pointsNeeded)")) pts to go"
+                     : "TIER READY")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
             }

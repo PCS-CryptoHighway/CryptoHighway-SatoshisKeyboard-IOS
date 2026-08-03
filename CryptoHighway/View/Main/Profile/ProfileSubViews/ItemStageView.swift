@@ -291,14 +291,16 @@ struct ItemStageView: View {
     private var bottomPanel: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
             HStack(spacing: normalizeWidth(8)) {
-                statCell("OWNED", "×\(item.quantity)")
+                // ZERO LAW (Doktrin 2. Kural) — tükenmiş relic "×0" basmaz.
+                statCell("OWNED", item.quantity > 0 ? "×\(item.quantity)" : ZeroLaw.notYet)
                 statCell("LEVEL", levelLabel)
                 if let m = item.masteryCount, m > 0 {
                     statCell("MASTERY", "\(m)")
                 }
             }
             HStack(spacing: normalizeWidth(8)) {
-                statCell("FORGED", RelicTime.stampLabel(item.createdAt) ?? "—")
+                // ZERO LAW — tarih çözülemezse "—" yokluk işareti değil, mühür dili.
+                statCell("FORGED", RelicTime.stampLabel(item.createdAt) ?? ZeroLaw.unmarked)
                 if item.isGilded {
                     // Yaldız KAZANILIR (kullanımla) → brandGold kanon dili.
                     statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
@@ -519,7 +521,10 @@ struct ItemStageView: View {
     private var levelLabel: String {
         let info = item.tierInfo
         if info.isPrimalAncient { return "MAX" }
-        return "+\(info.displayLevel ?? 0)"
+        // ZERO LAW (Doktrin 2. Kural) — dövülmemiş relic "+0" basmaz; taban
+        // seviyesi kendi adıyla söylenir (uydurma seviye YOK).
+        let lvl = info.displayLevel ?? 0
+        return lvl > 0 ? "+\(lvl)" : "BASE"
     }
 
     // MARK: - Entrance (tek atış)

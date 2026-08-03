@@ -231,8 +231,14 @@ struct RankUserScore: View {
             Spacer()
 
             // Score with mono numerics — sci-fi readout feel
+            // ZERO LAW notu: sıfır bastırma burada YAPILMAZ — bu view hem efor
+            // (.lfa/.streak/.dailyChallenge/.achievements) hem PARA
+            // (.market/.wallet) modüllerini render eder. Ayrım LeaderBoardListView
+            // .formatScore içinde, modül bazında yapılır.
             Text(score)
-                .font(.system(size: normalize(15), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(ZeroLaw.isWord(score) ? 11 : 15), weight: .black, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(isPodium ? Color(hex: rankAccent) : .brand)
                 .shadow(color: isPodium ? Color(hex: rankAccent).opacity(0.4) : .clear, radius: 3)
                 .contentTransition(.numericText())

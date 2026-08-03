@@ -525,10 +525,17 @@ struct Wallet: View {
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                 }
 
-                Text("\(totalItemCount) Items")
-                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
+                // ZERO LAW (Doktrin 2. Kural) — koleksiyon sayacı ("0 Items")
+                // bir para bakiyesi değildir; sıfırken kelime basar.
+                // (Yanındaki USD/GOLD/P1X bakiyeleri PARA yüzeyi — dokunulmaz.)
+                Text(totalItemCount > 0 ? "\(totalItemCount) Items" : ZeroLaw.notYet)
+                    .font(.system(size: normalize(totalItemCount > 0 ? 28 : 18),
+                                  weight: .bold, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
+                    .accessibilityLabel(ZeroLaw.countVoice(totalItemCount, label: "items"))
             }
             .padding(.bottom, normalizeHeight(12))
 
@@ -799,8 +806,9 @@ struct Wallet: View {
 
             Spacer()
 
-            Text("x\(quantity)")
-                .font(.inter(normalize(14), weight: .semibold))
+            // ZERO LAW — tükenmiş item satırı "x0" basmaz.
+            Text(quantity > 0 ? "x\(quantity)" : ZeroLaw.notYet)
+                .font(.inter(normalize(quantity > 0 ? 14 : 11), weight: .semibold))
                 .foregroundStyle(.colorTextDark)
         }
     }

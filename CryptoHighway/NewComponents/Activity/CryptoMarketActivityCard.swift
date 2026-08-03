@@ -158,9 +158,17 @@ struct CryptoMarketActivityCard: View {
             Image(systemName: "chart.bar.fill")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(cyan)
-            Text("\(positionsVM.openPositions.count)")
-                .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+            // ZERO LAW (Doktrin 2. Kural) — pozisyon SAYISI bir para değeri
+            // değil, bir etkinlik sayacıdır: "0 OPEN" yerine "NOT YET OPEN".
+            // (Pozisyonun kendi $ değeri/PnL'i para yüzeyidir, dokunulmaz.)
+            Text(positionsVM.openPositions.count > 0
+                 ? "\(positionsVM.openPositions.count)"
+                 : ZeroLaw.notYet)
+                .font(.system(size: normalize(positionsVM.openPositions.count > 0 ? 13 : 10),
+                              weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .contentTransition(.numericText())
             Text("OPEN")
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))

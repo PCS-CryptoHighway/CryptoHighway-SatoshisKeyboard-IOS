@@ -153,7 +153,8 @@ struct RewardsView: View {
 
             // Info row — mono numerics for sci-fi readout feel
             HStack {
-                if let duration = campaign.durationDays {
+                // ZERO LAW (Doktrin 2. Kural) — "0d" süre çipi basılmaz.
+                if let duration = campaign.durationDays, duration > 0 {
                     infoChip(label: "DURATION", value: "\(duration)d")
                 }
 

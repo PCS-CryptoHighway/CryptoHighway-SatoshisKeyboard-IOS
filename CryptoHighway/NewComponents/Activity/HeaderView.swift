@@ -49,6 +49,11 @@ struct HeaderView: View {
         let streak = p?.currentStreak ?? 0
         let online = realTimeVM.onlineCount
         let title = router.pageTitle.isEmpty ? "TERMINAL" : router.pageTitle.uppercased()
+        // ZERO LAW (Doktrin 2. Kural) — oyunun HER ekranının tepesinde duran
+        // satır yeni oyuncuya "STREAK 0d" diyordu; vazgeçmenin glifi chrome'a
+        // kazınmıştı. Sayaç henüz başlamadıysa rakam değil KELİME basılır.
+        // Sahte sayı YOK: streak 1 gösterilmez, "DAY ONE" denir.
+        let streakSegment = streak > 0 ? "STREAK \(streak)d" : ZeroLaw.dayOne
 
         return Button {
             hapticFeedback()
@@ -57,7 +62,7 @@ struct HeaderView: View {
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(3)) {
-                Text("\(title) · \(online) ONLINE · STREAK \(streak)d")
+                Text("\(title) · \(online) ONLINE · \(streakSegment)")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .tracking(0.5)
@@ -71,6 +76,7 @@ struct HeaderView: View {
             .padding(.horizontal, normalizeWidth(12))
         }
         .buttonStyle(LFAPressStyle())
+        .accessibilityLabel("\(title), \(online) online, \(ZeroLaw.daysVoice(streak))")
     }
 
     // MARK: - LEGACY layout (no longer rendered, kept as latent reference)
@@ -364,11 +370,18 @@ struct StreakIndicator: View {
                 .stroke(.brand, style: StrokeStyle(lineWidth: 2, lineCap: .round))
                 .frame(width: 20, height: 20)
                 .rotationEffect(.degrees(-90))
-            Text("\(streak)")
-                .font(.inter(8, weight: .bold))
+            // ZERO LAW (Doktrin 2. Kural) — 20pt halkanın içine kelime sığmaz;
+            // "DAY ONE" mührünün sıkı biçimi basılır. Uydurma sayı DEĞİL:
+            // streak yokken "1" yazılmaz, gün-bir mührü gösterilir.
+            Text(streak > 0 ? "\(streak)" : ZeroLaw.dayOneTight)
+                .font(.inter(streak > 0 ? 8 : 7, weight: .bold))
                 .foregroundStyle(.white.opacity(0.8))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
         }
         .frame(width: normalizeWidth(40), height: normalizeHeight(22))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ZeroLaw.daysVoice(streak))
     }
 
     private func streakFraction() -> CGFloat {

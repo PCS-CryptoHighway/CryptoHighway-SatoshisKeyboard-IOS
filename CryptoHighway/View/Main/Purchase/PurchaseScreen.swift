@@ -258,11 +258,18 @@ struct PurchaseScreen: View {
                                 backgroundColor: Color.colorSurfaceDark
                             ))
                             .frame(width: normalizeWidth(150))
-                        Text("\(formatToShortNumber("\(next.pointsNeeded)")) pts to \(next.name)")
+                        // ZERO LAW (Doktrin 2. Kural) — "0 pts to X" / "0 lifetime
+                        // pts" basılmaz; VIP puanı efor sayacıdır, para değil.
+                        Text(next.pointsNeeded > 0
+                             ? "\(formatToShortNumber("\(next.pointsNeeded)")) pts to \(next.name)"
+                             : "\(next.name.uppercased()) READY")
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                     } else {
-                        Text("\(formatToShortNumber("\(s.lifetimePoints ?? 0)")) lifetime pts · MAX")
+                        let lifetime = s.lifetimePoints ?? 0
+                        Text(lifetime > 0
+                             ? "\(formatToShortNumber("\(lifetime)")) lifetime pts · MAX"
+                             : "\(ZeroLaw.notYet) · lifetime pts")
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                     }

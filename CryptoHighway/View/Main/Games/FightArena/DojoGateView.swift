@@ -243,8 +243,14 @@ struct DojoGateView: View {
                                 .font(.system(size: normalize(15), weight: .black, design: .monospaced))
                                 .foregroundStyle(bandColor(band))
                         } else {
-                            Text("—")
-                                .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
+                            // ZERO LAW (Doktrin 2. Kural) — henüz kuşak
+                            // kazanılmadıysa "—" yokluk işareti değil, mühür
+                            // dili: rekor işaretlenmedi.
+                            Text(ZeroLaw.unmarked)
+                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .tracking(1)
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .foregroundStyle(.colorTextDark.opacity(0.25))
                         }
                         Text("\(kata.eventCount) STRIKES · \(kata.durationMs / 1000)s")

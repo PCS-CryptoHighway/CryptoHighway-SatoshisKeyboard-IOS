@@ -231,7 +231,11 @@ struct SubscriptionStatus: View {
 
                 if let snap = snapshot {
                     // Gerçek-veri tenure: server-authoritative startsAt'ten türetilmiş.
-                    Text("The \(order.title.capitalized) has kept your place \(snap.tenureDays) \(snap.tenureDays == 1 ? "day" : "days") — since \(snap.sinceLabel).")
+                    // ZERO LAW (Doktrin 2. Kural) — abone olunan GÜN "0 days"
+                    // diyordu. Gün sayacı henüz dolmadıysa eşik dili konuşur.
+                    Text(snap.tenureDays > 0
+                         ? "The \(order.title.capitalized) has kept your place \(snap.tenureDays) \(snap.tenureDays == 1 ? "day" : "days") — since \(snap.sinceLabel)."
+                         : "The \(order.title.capitalized) has kept your place since \(snap.sinceLabel) — day one.")
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
@@ -242,7 +246,8 @@ struct SubscriptionStatus: View {
                             .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
                             .foregroundStyle(order.accent)
                             .fixedSize(horizontal: false, vertical: true)
-                    } else if let peak = snap.longestStand {
+                    // ZERO LAW — "longest stand reached 0 days" basılmaz.
+                    } else if let peak = snap.longestStand, peak > 0 {
                         // Üyelik kesilip döndüyse: all-time en uzun duruşu hafıza hatırlar.
                         Text("Your longest stand reached \(peak) days.")
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))

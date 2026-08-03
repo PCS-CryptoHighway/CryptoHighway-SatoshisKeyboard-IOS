@@ -233,7 +233,16 @@ struct CharacterHeroCard: View {
                     SFXManager.shared.playEnhanced(.tab, haptic: .light)
                     router.pushStreakHub()
                 } label: {
-                    statPill(icon: "flame.fill", value: "\(streak)", unit: "DAYS")
+                    // ZERO LAW (Doktrin 2. Kural) — kimlik kartının yolculuk
+                    // pili yeni oyuncuda "0 DAYS" diyordu. Sayaç başlamadıysa
+                    // rakam değil kelime: "DAY ONE". Aynı iki-parçalı layout
+                    // (value + unit) kullanıldığı için sıçrama yok; sahte
+                    // sayı da yok (streak 1 gösterilmiyor).
+                    statPill(icon: "flame.fill",
+                             value: streak > 0 ? "\(streak)" : "DAY",
+                             unit: streak > 0 ? "DAYS" : "ONE")
+                        .accessibilityElement(children: .ignore)
+                        .accessibilityLabel(ZeroLaw.daysVoice(streak))
                 }
                 .buttonStyle(ScaleButtonStyle())
 
@@ -390,9 +399,13 @@ struct CharacterHeroCard: View {
                         .tracking(2)
                     Spacer()
                     // Doktrin değiştirmenin keşfi — "equip → change your path".
-                    Text("\(ownedCount)/5")
+                    // ZERO LAW — koleksiyon hiç başlamadıysa "0/5" değil kelime.
+                    Text(ownedCount > 0 ? "\(ownedCount)/5" : ZeroLaw.notYet)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(ownedCount == 5 ? Color.brandGold : .colorTextMutedDark2)
+                        .accessibilityLabel(ownedCount > 0
+                            ? "\(ownedCount) of 5 relics owned"
+                            : "No relics yet, not started")
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(8), weight: .bold))
                         .foregroundStyle(accent.opacity(0.6))

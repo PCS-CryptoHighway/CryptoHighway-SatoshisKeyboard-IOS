@@ -177,8 +177,12 @@ struct SignalLeaderboardSheet: View {
             Spacer()
 
             // Value
-            Text("\(entry.value)")
-                .font(.inter(normalize(15), weight: .semibold))
+            // ZERO LAW (Doktrin 2. Kural) — Days/Count sütunu bir EFOR
+            // sayacıdır; sıfır satır "0" değil kelime basar.
+            Text(entry.value > 0 ? "\(entry.value)" : ZeroLaw.notYet)
+                .font(.inter(normalize(entry.value > 0 ? 15 : 11), weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(isCurrentUser ? selfAccent : .brand)
                 .contentTransition(.numericText())
         }
@@ -214,9 +218,11 @@ struct SignalLeaderboardSheet: View {
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
 
-                        Text("#\(userRank.rank)")
+                        // ZERO LAW — sıralanmamışta "#0" değil mühür dili.
+                        Text(ZeroLaw.rank(userRank.rank))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(selfAccent)
+                            .accessibilityLabel(ZeroLaw.rankVoice(userRank.rank))
                             .contentTransition(.numericText())
                     }
                     .padding(.top, normalizeHeight(4))

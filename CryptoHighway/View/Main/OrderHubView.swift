@@ -175,7 +175,9 @@ struct OrderHubView: View {
                         .brandChipBackground(accent: acc)
                 }
                 Spacer()
-                Text("\(formatToShortNumber("\(o.perCapita)")) / member")
+                // ZERO LAW (Doktrin 2. Kural) — henüz puan üretmemiş Order
+                // "0 / member" basmaz; disiplin sayacı kelimeyle konuşur.
+                Text("\(o.perCapita > 0 ? formatToShortNumber("\(o.perCapita)") : ZeroLaw.notYet) / member")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
             }
@@ -342,8 +344,13 @@ struct OrderHubView: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
-                Text(formatToShortNumber("\(me.points)"))
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                // ZERO LAW (Doktrin 2. Kural) — haftalık Convergence reset'inden
+                // sonra katkı "0" basıyordu; sıralanmamış üye "—" görüyordu.
+                Text(me.points > 0 ? formatToShortNumber("\(me.points)") : ZeroLaw.notYet)
+                    .font(.system(size: normalize(me.points > 0 ? 20 : 13), weight: .black, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.countVoice(me.points, label: "contribution points"))
                     .foregroundStyle(accent)
             }
             Spacer()
@@ -352,8 +359,12 @@ struct OrderHubView: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
-                Text(me.rank.map { "#\($0)" } ?? "—")
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                let rankText = ZeroLaw.rank(me.rank)
+                Text(rankText)
+                    .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 13 : 20), weight: .black, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.rankVoice(me.rank))
                     .foregroundStyle(.colorTextDark)
             }
         }
@@ -407,8 +418,11 @@ struct OrderHubView: View {
                                     .foregroundStyle(accent).tracking(0.8)
                             }
                             Spacer()
-                            Text(formatToShortNumber("\(v.points)"))
-                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            // ZERO LAW — Vanguard satırı "0" basmaz.
+                            Text(v.points > 0 ? formatToShortNumber("\(v.points)") : ZeroLaw.notYet)
+                                .font(.system(size: normalize(v.points > 0 ? 11 : 9), weight: .black, design: .monospaced))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .foregroundStyle(.colorTextDark)
                         }
                         .padding(.horizontal, normalizeWidth(12))

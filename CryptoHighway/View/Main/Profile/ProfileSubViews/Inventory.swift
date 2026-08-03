@@ -188,7 +188,14 @@ struct Inventory: View {
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(1.5)
-                Text("\(filteredItems.count) shown · \(totalCount) total")
+                // ZERO LAW (Doktrin 2. Kural) — "0 shown" basılmaz. Filtre boşsa
+                // ya da envanter hiç başlamadıysa kelime konuşur; gerçek toplam
+                // korunur (veri uydurulmaz, yalnız sıfır glifi kaldırılır).
+                Text(totalCount > 0
+                     ? (filteredItems.count > 0
+                        ? "\(filteredItems.count) shown · \(totalCount) total"
+                        : "\(ZeroLaw.notYet) in this tier · \(totalCount) total")
+                     : "\(ZeroLaw.notYet) — your first relic awaits")
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
             }
@@ -360,7 +367,9 @@ struct Inventory: View {
                         .background(Capsule().fill(Color.brandGold))
                 }
                 Spacer()
-                Text("\(set.codes.filter { ownedCodes.contains($0) }.count)/\(set.codes.count)")
+                // ZERO LAW — CODEX satırı hiç toplanmamışta "0/5" yerine hedef.
+                let setOwned = set.codes.filter { ownedCodes.contains($0) }.count
+                Text(setOwned > 0 ? "\(setOwned)/\(set.codes.count)" : ZeroLaw.toTarget(set.codes.count))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.white.opacity(0.4))
             }

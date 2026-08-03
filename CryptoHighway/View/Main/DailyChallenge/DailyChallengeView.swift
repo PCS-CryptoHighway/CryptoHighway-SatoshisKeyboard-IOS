@@ -170,13 +170,17 @@ struct DailyChallengeView: View {
                         .foregroundStyle(.colorTextDark)
                 }
                 Spacer()
-                Text("+\(Int(modifier.bonusMultiplier * 100))%")
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color.brandGold)
-                    .contentTransition(.numericText())
-                    .padding(.horizontal, normalizeWidth(8))
-                    .padding(.vertical, normalizeHeight(4))
-                    .brandChipBackground(accent: Color.brandGold)
+                // ZERO LAW (Doktrin 2. Kural) — "+0%" bir rozet değildir;
+                // bonus yoksa çip hiç basılmaz.
+                if Int(modifier.bonusMultiplier * 100) > 0 {
+                    Text("+\(Int(modifier.bonusMultiplier * 100))%")
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .foregroundStyle(Color.brandGold)
+                        .contentTransition(.numericText())
+                        .padding(.horizontal, normalizeWidth(8))
+                        .padding(.vertical, normalizeHeight(4))
+                        .brandChipBackground(accent: Color.brandGold)
+                }
             }
 
             Text(modifier.description)
@@ -184,20 +188,24 @@ struct DailyChallengeView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.75))
                 .fixedSize(horizontal: false, vertical: true)
 
-            HStack(spacing: 6) {
-                Image(systemName: "scope")
-                    .font(.system(size: normalize(11), weight: .bold))
-                    .foregroundStyle(Color.brandCyan)
-                Text("TARGET CHAIN")
-                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark.opacity(0.5))
-                    .tracking(1.5)
-                Text("\(modifier.targetScore)")
-                    .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+            // ZERO LAW (Doktrin 2. Kural) — hedefsiz (0) bir "TARGET CHAIN"
+            // satırı basılmaz; hedef yoksa satır hiç görünmez.
+            if modifier.targetScore > 0 {
+                HStack(spacing: 6) {
+                    Image(systemName: "scope")
+                        .font(.system(size: normalize(11), weight: .bold))
+                        .foregroundStyle(Color.brandCyan)
+                    Text("TARGET CHAIN")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.5))
+                        .tracking(1.5)
+                    Text("\(modifier.targetScore)")
+                        .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
+                }
+                .padding(.top, normalizeHeight(2))
             }
-            .padding(.top, normalizeHeight(2))
         }
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
@@ -224,10 +232,19 @@ struct DailyChallengeView: View {
                     .tracking(2)
                 Spacer()
                 if let s = vm.status {
-                    Text("\(s.currentChain) / \(s.targetChain)")
+                    // ZERO LAW (Doktrin 2. Kural) — günün başında "0 / 12"
+                    // değil; hedef korunur, sıfır glifi basılmaz.
+                    Text(s.currentChain > 0
+                         ? "\(s.currentChain) / \(s.targetChain)"
+                         : "\(ZeroLaw.notYet) / \(s.targetChain)")
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
+                        .accessibilityLabel(s.currentChain > 0
+                            ? "\(s.currentChain) of \(s.targetChain) chains"
+                            : "No chains yet, target \(s.targetChain)")
                 }
             }
 
@@ -347,8 +364,11 @@ struct DailyChallengeView: View {
                     .tracking(2)
                 // 1Hz leaf — yalnız bu Text tiklar (kanonik TimeWindow deseni).
                 TimelineView(.periodic(from: .now, by: 1)) { _ in
-                    Text(vm.resetCountdown ?? "—")
+                    // ZERO LAW — saat çözülene kadar "—" değil durum.
+                    Text(vm.resetCountdown ?? "SYNCING")
                         .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
                 }

@@ -131,8 +131,14 @@ struct FightBoutView: View {
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .tracking(2)
-                Text("\(matched.count)/\(bout.kata.events.count)")
+                // ZERO LAW (Doktrin 2. Kural) — bout başında "0/N" değil,
+                // hedefe bakan sıkı biçim; ilk vuruşta sayıya döner.
+                Text(matched.count > 0
+                     ? "\(matched.count)/\(bout.kata.events.count)"
+                     : ZeroLaw.toTarget(bout.kata.events.count))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(stance.accent.opacity(0.8))
             }
 

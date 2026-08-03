@@ -128,9 +128,15 @@ struct AchievementsView: View {
                     .accessibilityLabel("Mastery title: \(worn.title)")
             }
 
-            Text("\(vm.totalUnlocked) / \(vm.totalCount) unlocked")
+            // ZERO LAW (Doktrin 2. Kural) — sınav duvarının tepesi yeni
+            // oyuncuda "0 / 42 unlocked" diyordu. Sayaç kımıldamadıysa rakam
+            // değil kelime; hedef korunur, sahte ilerleme uydurulmaz.
+            Text(vm.totalUnlocked > 0
+                 ? "\(vm.totalUnlocked) / \(vm.totalCount) unlocked"
+                 : "\(ZeroLaw.notYet) / \(vm.totalCount) unlocked")
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: "achievements unlocked"))
 
             ProgressView(value: vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
                 .tint(Color.brandPurple)
@@ -162,7 +168,8 @@ struct AchievementsView: View {
             withAnimation(.easeOut(duration: 0.18)) { selectedCategory = nil }
         } label: {
             let isActive = selectedCategory == nil
-            Text("All  ·  \(vm.totalUnlocked)/\(vm.totalCount)")
+            // ZERO LAW — çip sayacı sıfırken ileri bakan sıkı biçim ("TO 42").
+            Text("All  ·  \(vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)/\(vm.totalCount)" : ZeroLaw.toTarget(vm.totalCount))")
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                 .foregroundStyle(isActive ? .colorBackgroundDark : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
@@ -184,7 +191,10 @@ struct AchievementsView: View {
             HStack(spacing: 6) {
                 Image(systemName: cat.icon)
                     .font(.system(size: normalize(11), weight: .semibold))
-                Text("\(cat.rawValue)  ·  \(vm.unlockedCount(for: cat))/\(vm.totalCount(for: cat))")
+                // ZERO LAW — kategori çipi "Combat · 0/6" yerine "Combat · TO 6".
+                let catUnlocked = vm.unlockedCount(for: cat)
+                let catTotal = vm.totalCount(for: cat)
+                Text("\(cat.rawValue)  ·  \(catUnlocked > 0 ? "\(catUnlocked)/\(catTotal)" : ZeroLaw.toTarget(catTotal))")
                     .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
             }
             .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: cat.color))
@@ -283,11 +293,18 @@ struct AchievementsView: View {
                     .foregroundStyle(color)
                     .tracking(1)
             } else {
-                Text("\(ach.progress)/\(ach.threshold)")
+                // ZERO LAW — kilitli rozet ızgarası bir "0/N" duvarıydı.
+                // Dokunulmamış rozet hedefini gösterir: "TO 10".
+                Text(ach.progress > 0 ? "\(ach.progress)/\(ach.threshold)" : ZeroLaw.toTarget(ach.threshold))
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .foregroundStyle(
                         nearThreshold ? color.opacity(0.85) : .colorTextDark.opacity(0.45)
                     )
+                    .accessibilityLabel(ach.progress > 0
+                        ? "\(ach.progress) of \(ach.threshold)"
+                        : "Not started, target \(ach.threshold)")
             }
         }
         .frame(maxWidth: .infinity)

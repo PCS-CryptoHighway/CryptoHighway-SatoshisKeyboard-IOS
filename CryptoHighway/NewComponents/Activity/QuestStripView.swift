@@ -32,9 +32,15 @@ struct QuestStripView: View {
                             .tracking(1)
                             .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
                     } else {
-                        Text("\(quests.filter(\.claimed).count)/\(quests.count)")
+                        // ZERO LAW (Doktrin 2. Kural) — board sabahleyin "0/3"
+                        // basıyordu. Hiç talep edilmemişse rakam değil kelime.
+                        let claimedCount = quests.filter(\.claimed).count
+                        Text(claimedCount > 0 ? "\(claimedCount)/\(quests.count)" : ZeroLaw.notYet)
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
+                            .accessibilityLabel(claimedCount > 0
+                                ? "\(claimedCount) of \(quests.count) quests claimed"
+                                : "No quests claimed yet, not started")
                     }
                 }
                 .padding(.horizontal, normalizeWidth(16))
@@ -84,9 +90,18 @@ struct QuestStripView: View {
                         .font(.system(size: normalize(9), weight: .black))
                         .foregroundStyle(Color.brandMuted)
                 } else {
-                    Text("\(quest.progress)/\(quest.target)")
+                    // ZERO LAW — 28pt halkanın içine kelime sığmaz; ileri bakan
+                    // sıkı biçim ("TO 5") hedefi korur, sıfır glifini basmaz.
+                    Text(quest.progress > 0
+                         ? "\(quest.progress)/\(quest.target)"
+                         : ZeroLaw.toTarget(quest.target))
                         .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .accessibilityLabel(quest.progress > 0
+                            ? "\(quest.progress) of \(quest.target)"
+                            : "Not started, target \(quest.target)")
                 }
             }
             .frame(width: normalize(28), height: normalize(28))

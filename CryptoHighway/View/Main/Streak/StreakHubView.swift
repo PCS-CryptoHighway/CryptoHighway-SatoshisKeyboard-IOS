@@ -269,18 +269,40 @@ struct StreakHubView: View {
         let color: Color = streak > 0 ? (worn?.accent ?? StreakPalette.focusHeat) : StreakPalette.textMuted
 
         return VStack(spacing: normalizeHeight(10)) {
-            Text("\(streak)")
-                .font(.system(size: normalize(80), weight: .black, design: .monospaced))
-                .foregroundStyle(StreakPalette.textBright)
-                .contentTransition(.numericText())
-                .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: streakPulse ? 28 : 14)
-                .scaleEffect(streakPulse ? 1.08 : 1.0)
+            // ZERO LAW (Doktrin 2. Kural) — oyundaki EN BÜYÜK sıfır buradaydı:
+            // yeni oyuncu bu ekranı açtığında ortada 80pt siyah mono bir "0"
+            // duruyordu, yani vazgeçmenin glifi. Sayaç henüz başlamadıysa
+            // rakam değil KELİME basılır.
+            // Veri uydurma YOK: streak gerçekten 0 iken "1" yazılmaz —
+            // "DAY ONE" der, ki bu bir skor iddiası değil bir eşik bildirimi.
+            // Tipografi: kelime 34pt + tracking ile rakam kadar ağır durur;
+            // sabit yükseklikli kap (96pt) 0→1 geçişinde layout sıçratmaz.
+            Group {
+                if streak > 0 {
+                    Text("\(streak)")
+                        .font(.system(size: normalize(80), weight: .black, design: .monospaced))
+                        .contentTransition(.numericText())
+                } else {
+                    Text(ZeroLaw.dayOne)
+                        .font(.system(size: normalize(34), weight: .black, design: .monospaced))
+                        .tracking(normalize(7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                }
+            }
+            .frame(height: normalize(96))
+            .foregroundStyle(StreakPalette.textBright)
+            .shadow(color: color.opacity(streak > 0 ? 0.35 : 0.0), radius: streakPulse ? 28 : 14)
+            .scaleEffect(streakPulse ? 1.08 : 1.0)
+            .accessibilityLabel(ZeroLaw.daysVoice(streak))
 
             // 2026-05-05 — Streak tier badge: 1d→T7 entry, 76d+→T1 legendary.
             // Hero page'de büyük (48pt) + halo, achievement signature.
             StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
 
-            Text("day streak")
+            // ZERO LAW — hero kelimeye düştüğünde alt başlık "DAY ONE / DAY
+            // STREAK" tekrarına düşmesin; eşik dili konuşur.
+            Text(streak > 0 ? "day streak" : "the chain starts here")
                 .font(.inter(normalize(13), weight: .semibold))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(2)
@@ -357,7 +379,9 @@ struct StreakHubView: View {
         guard let dateString = signalVM.signalProgress?.lastActiveDate,
               let lastActive = Self.iso8601Formatter.date(from: dateString)
                   ?? Self.fallbackDateFormatter.date(from: dateString) else {
-            return ActivityPhase(label: "Never active", color: StreakPalette.textMuted)
+            // ZERO LAW — "Never active" bir yokluk damgasıdır ("hiç"), doktrin
+            // dilinde vazgeçmenin akrabası. Eşik dili: henüz başlamadın.
+            return ActivityPhase(label: "Day one — begin today", color: StreakPalette.textMuted)
         }
 
         let today = Self.gregorian.startOfDay(for: Date())
@@ -392,31 +416,43 @@ struct StreakHubView: View {
         let longestChains = signalVM.signalProgress?.longestChainCount ?? 0
         let bestPeakAps = signalVM.signalProgress?.bestPeakAps ?? 0
 
+        // ZERO LAW (Doktrin 2. Kural) — chains 0 → "NOT YET", ölçüm alınmadıysa
+        // "UNMEASURED", rekor işaretlenmediyse "UNMARKED". Eski "—" de bir
+        // yokluk işaretiydi; kelime hem dürüst hem de vazgeçme glifi taşımıyor.
         return HStack(spacing: normalizeWidth(10)) {
             metricTile(
                 label: "CHAINS",
-                value: "\(chains)",
-                hint: longestChains > 0 ? "best \(longestChains)" : "—"
+                value: ZeroLaw.count(chains),
+                hint: longestChains > 0 ? "best \(longestChains)" : ZeroLaw.unmarked,
+                voice: ZeroLaw.countVoice(chains, label: "chains")
             )
             metricTile(
                 label: "EFFORT",
                 value: formatPeakAps(bestPeakAps),
-                hint: bestPeakAps > 0 ? "APS MR" : "—"
+                hint: bestPeakAps > 0 ? "APS MR" : ZeroLaw.unmarked,
+                voice: ZeroLaw.measureVoice(bestPeakAps, label: "peak effort")
             )
         }
     }
 
     /// Single mono-cyan metric tile — minimalist sci-fi.
     /// Tek renk paleti (cyan) — gökkuşağı gürültüsü yerine sessiz HUD görünümü.
-    private func metricTile(label: String, value: String, hint: String) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+    /// ZERO LAW: değer kelimeye düştüğünde punto küçülür + tracking açılır;
+    /// sabit yükseklikli satır (34pt) kelime→rakam geçişinde sıçrama yapmaz.
+    private func metricTile(label: String, value: String, hint: String, voice: String? = nil) -> some View {
+        let isWord = ZeroLaw.isWord(value)
+        return VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             Text(label)
                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(2)
             Text(value)
-                .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(isWord ? 15 : 28), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
+                .tracking(isWord ? 1.5 : 0)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(height: normalize(34), alignment: .leading)
                 .contentTransition(.numericText())
             Text(hint)
                 .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
@@ -425,38 +461,56 @@ struct StreakHubView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .authenticCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(voice ?? "\(label) \(value)")
     }
 
     /// Peak APS formatı — int-stable display (örn. 47, 153). Anti-cheat cap = 35.
+    /// ZERO LAW: ölçüm hiç alınmadıysa "—" değil UNMEASURED.
     private func formatPeakAps(_ value: Double) -> String {
-        if value <= 0 { return "—" }
-        return "\(Int(value.rounded()))"
+        ZeroLaw.measure(value)
     }
 
     // MARK: - Stats Row (longest, total executions, level)
 
     private var statsRow: some View {
-        HStack(spacing: normalizeWidth(10)) {
-            compactStatTile(label: "LONGEST",     value: "\(signalVM.signalProgress?.longestStreak ?? 0)")
-            compactStatTile(label: "TOTAL PLAYS", value: "\(signalVM.signalProgress?.totalExecutions ?? 0)")
+        // ZERO LAW (Doktrin 2. Kural) — LONGEST bir all-time rekordur
+        // (UNMARKED), TOTAL PLAYS bir ilerleme sayacıdır (NOT YET). LEVEL
+        // zaten 1 tabanlıdır, dokunulmaz.
+        let longest = signalVM.signalProgress?.longestStreak ?? 0
+        let plays = signalVM.signalProgress?.totalExecutions ?? 0
+        return HStack(spacing: normalizeWidth(10)) {
+            compactStatTile(label: "LONGEST",     value: ZeroLaw.record(longest),
+                            voice: ZeroLaw.recordVoice(longest, label: "longest streak"))
+            compactStatTile(label: "TOTAL PLAYS", value: ZeroLaw.count(plays),
+                            voice: ZeroLaw.countVoice(plays, label: "plays"))
             compactStatTile(label: "LEVEL",       value: "\(signalVM.signalProgress?.signalLevel ?? 1)")
         }
     }
 
     /// Mono-cyan compact stat tile — eski multi-color (cyan/blue/purple)
     /// gökkuşağı yerine sessiz, tek-renk HUD strip.
-    private func compactStatTile(label: String, value: String) -> some View {
-        VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+    /// ZERO LAW: kelimeye düşen değer küçük puntoda basılır, satır yüksekliği
+    /// sabit (28pt) → rakam geldiğinde layout sıçraması olmaz.
+    private func compactStatTile(label: String, value: String, voice: String? = nil) -> some View {
+        let isWord = ZeroLaw.isWord(value)
+        return VStack(alignment: .leading, spacing: normalizeHeight(4)) {
             Text(label)
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted)
                 .tracking(1.8)
             Text(value)
-                .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                .font(.system(size: normalize(isWord ? 11 : 22), weight: .black, design: .monospaced))
                 .foregroundStyle(StreakPalette.textBright)
+                .tracking(isWord ? 1 : 0)
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+                .frame(height: normalize(28), alignment: .leading)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .authenticCard()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(voice ?? "\(label) \(value)")
     }
 
     // MARK: - Drop Rate Analysis (detaylı bonus drop tier breakdown)

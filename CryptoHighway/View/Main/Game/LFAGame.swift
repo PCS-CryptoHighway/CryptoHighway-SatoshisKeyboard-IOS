@@ -337,12 +337,11 @@ struct LFAGame: View {
     // MARK: - MR Box
 
     /// MR (Match Rating) — kullanıcının en yüksek peak APS değeri (effort metric).
-    /// signalVM.signalProgress.bestPeakAps WS sync ile güncel kalır; veri yoksa "—".
+    /// signalVM.signalProgress.bestPeakAps WS sync ile güncel kalır.
+    /// ZERO LAW (Doktrin 2. Kural) — ölçüm hiç alınmadıysa "—" yokluk işareti
+    /// değil UNMEASURED. Yalnız GÖSTERİM; LFA mekaniğine/sayısına temas YOK.
     private var mrValue: String {
-        guard let best = signalVM.signalProgress?.bestPeakAps, best > 0 else {
-            return "—"
-        }
-        return "\(Int(best.rounded()))"
+        ZeroLaw.measure(signalVM.signalProgress?.bestPeakAps ?? 0)
     }
 
     private var mrBox: some View {
@@ -359,7 +358,12 @@ struct LFAGame: View {
             }
 
             Text(mrValue)
-                .font(.dmSans(normalize(18), weight: .bold))
+                // ZERO LAW — kelimeye düşerse punto küçülür, kutu sıçramaz.
+                .font(.dmSans(normalize(ZeroLaw.isWord(mrValue) ? 8 : 18), weight: .bold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .frame(height: normalize(22))
+                .accessibilityLabel(ZeroLaw.measureVoice(signalVM.signalProgress?.bestPeakAps ?? 0, label: "match rating"))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [

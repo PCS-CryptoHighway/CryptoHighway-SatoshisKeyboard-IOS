@@ -72,15 +72,20 @@ struct SignalStreakBar: View {
 
     // MARK: - Subviews
     private var streakPill: some View {
-        HStack(spacing: normalizeWidth(4)) {
-            Text("\(progress.currentStreak)")
+        // ZERO LAW (Doktrin 2. Kural) — "0 day" yerine "DAY ONE"; aynı
+        // iki-parçalı kapsül düzeni korunur, sahte gün uydurulmaz.
+        let s = progress.currentStreak
+        return HStack(spacing: normalizeWidth(4)) {
+            Text(s > 0 ? "\(s)" : "DAY")
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
-            Text("day")
+            Text(s > 0 ? "day" : "ONE")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
         }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(ZeroLaw.daysVoice(s))
         .padding(.horizontal, normalizeWidth(10))
         .padding(.vertical, normalizeHeight(6))
         .background(
@@ -112,8 +117,11 @@ struct SignalStreakBar: View {
             Image(systemName: "bolt.fill")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(Color.brandAmber.opacity(0.9))
-            Text("\(progress.signalXp) XP")
+            // ZERO LAW — birikim sayacı "0 XP" basmaz.
+            Text(progress.signalXp > 0 ? "\(progress.signalXp) XP" : "\(ZeroLaw.notYet) XP")
                 .font(.inter(normalize(11), weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .contentTransition(.numericText())
         }

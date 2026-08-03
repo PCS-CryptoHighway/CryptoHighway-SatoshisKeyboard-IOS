@@ -143,8 +143,14 @@ struct LiveEventDetailView: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
-                Text(detail.rank.map { "#\($0)" } ?? "—")
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                // ZERO LAW (Doktrin 2. Kural) — kayıt olmuş ama henüz skor
+                // üretmemiş oyuncu "—" rank + "0" skor görüyordu.
+                let rankText = ZeroLaw.rank(detail.rank)
+                Text(rankText)
+                    .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 13 : 20), weight: .black, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.rankVoice(detail.rank))
                     .foregroundStyle(accent)
             }
             Spacer()
@@ -153,8 +159,11 @@ struct LiveEventDetailView: View {
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
-                Text(formatToShortNumber("\(detail.score)"))
-                    .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                Text(detail.score > 0 ? formatToShortNumber("\(detail.score)") : ZeroLaw.notYet)
+                    .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: "event score"))
                     .foregroundStyle(.colorTextDark)
             }
         }
@@ -411,8 +420,11 @@ struct LiveEventDetailView: View {
 
             Spacer()
 
-            Text(formatToShortNumber("\(entry.score)"))
-                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+            // ZERO LAW — sıfır skorlu katılımcı satırı "0" basmaz.
+            Text(entry.score > 0 ? formatToShortNumber("\(entry.score)") : ZeroLaw.notYet)
+                .font(.system(size: normalize(entry.score > 0 ? 12 : 9), weight: .black, design: .monospaced))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
                 .foregroundStyle(.colorTextDark)
         }
         .padding(.horizontal, normalizeWidth(12))

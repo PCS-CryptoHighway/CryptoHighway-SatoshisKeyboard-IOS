@@ -148,7 +148,9 @@ struct LiveEventCalendarView: View {
                         HStack(spacing: 3) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(8), weight: .bold))
-                            Text("ENTERED\(event.hasScore ? " · \(formatToShortNumber("\(event.score)")) pts" : "")")
+                            // ZERO LAW (Doktrin 2. Kural) — "ENTERED · 0 pts"
+                            // basılmaz; puan henüz yoksa çip sade kalır.
+                            Text("ENTERED\(event.hasScore && event.score > 0 ? " · \(formatToShortNumber("\(event.score)")) pts" : "")")
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                 .tracking(0.5)
                         }

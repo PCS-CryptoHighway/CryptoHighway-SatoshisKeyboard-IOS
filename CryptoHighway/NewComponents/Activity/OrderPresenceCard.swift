@@ -66,9 +66,15 @@ struct OrderPresenceCard: View {
                     // Dürüstlük fix (denetim, MEDIUM): `rank` ORDER'ın Convergence
                     // sıralaması — oyuncunun kişisel sırası DEĞİL. "you #1" her
                     // üyeye kendini birinci sanma yanılgısı veriyordu.
+                    // ZERO LAW (Doktrin 2. Kural) — haftalık reset sonrası satır
+                    // "your 0" basıyordu. Katkı sayacı kımıldamadıysa rakam
+                    // değil ileri bakan eşik cümlesi; sahte puan uydurulmaz.
+                    let mine = me.points > 0
+                        ? "your \(formatToShortNumber("\(me.points)"))"
+                        : "your first mark awaits"
                     Text(members > 0
-                         ? "\(formatToShortNumber("\(members)")) strong · your order #\(rank) · your \(formatToShortNumber("\(me.points)"))"
-                         : "your order #\(rank) · The Convergence · your \(formatToShortNumber("\(me.points)"))")
+                         ? "\(formatToShortNumber("\(members)")) strong · your order #\(rank) · \(mine)"
+                         : "your order #\(rank) · The Convergence · \(mine)")
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                     if let teaser {

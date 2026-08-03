@@ -87,7 +87,9 @@ struct DailyChallengeActivityCard: View {
 
             Spacer(minLength: 0)
 
-            if let m = vm.challenge?.modifier {
+            // ZERO LAW (Doktrin 2. Kural) — bonus yoksa "+0% BONUS" çipi
+            // basılmaz; sıfırlık bir rozet olarak sergilenemez.
+            if let m = vm.challenge?.modifier, Int(m.bonusMultiplier * 100) > 0 {
                 bonusChip(percent: Int(m.bonusMultiplier * 100))
             }
         }
@@ -156,7 +158,9 @@ struct DailyChallengeActivityCard: View {
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(amber)
             TimelineView(.periodic(from: .now, by: 1)) { _ in
-                Text(vm.resetCountdown ?? "—")
+                // ZERO LAW — "—" bir yokluk işareti; saat henüz çözülmediyse
+                // durumu söyle. (Bu bir efor sayacı değil, yükleme hâlidir.)
+                Text(vm.resetCountdown ?? "SYNCING")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())

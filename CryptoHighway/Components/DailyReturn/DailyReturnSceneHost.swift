@@ -306,17 +306,28 @@ struct DailyReturnSceneView: View {
                 showHalo: true
             )
 
+            // ZERO LAW (Doktrin 2. Kural) — "DAY 0" / "BEST 0" yerine kelime.
+            // Sahte sayı YOK: sayaç kımıldamadıysa gün-bir eşiği bildirilir.
+            let cur = vm.home?.streak?.current ?? 0
+            let best = vm.home?.streak?.longest ?? 0
+
             VStack(alignment: .leading, spacing: 2) {
-                Text("RETURN STREAK — DAY \(vm.home?.streak?.current ?? 0)")
+                Text(cur > 0 ? "RETURN STREAK — DAY \(cur)" : "RETURN STREAK — \(ZeroLaw.dayOne)")
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(.white)
                     .tracking(1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
+                    .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: "day return streak"))
 
-                Text("BEST \(vm.home?.streak?.longest ?? 0)")
+                Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandGold.opacity(0.8))
                     .tracking(1)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .accessibilityLabel(ZeroLaw.recordVoice(best, label: "best return streak"))
             }
             Spacer()
         }

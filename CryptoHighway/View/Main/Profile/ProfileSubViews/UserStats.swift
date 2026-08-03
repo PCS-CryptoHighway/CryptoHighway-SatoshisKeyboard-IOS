@@ -148,9 +148,20 @@ struct UserStats: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .tracking(1.5)
-                    Text(info.rank != nil ? "#\(info.rank!)" : "—")
-                        .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    // ZERO LAW (Doktrin 2. Kural) — sıralanmamış kariyerde 28pt
+                    // bir "—" duruyordu. Yokluk işareti yerine mühür dili:
+                    // UNSEALED. Kelimede punto düşer, satır yüksekliği sabit
+                    // kalır → rank geldiğinde layout sıçraması olmaz.
+                    let rankText = ZeroLaw.rank(info.rank)
+                    Text(rankText)
+                        .font(.system(size: normalize(ZeroLaw.isWord(rankText) ? 15 : 28),
+                                      weight: .black, design: .monospaced))
+                        .tracking(ZeroLaw.isWord(rankText) ? 1.5 : 0)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(height: normalize(34), alignment: .leading)
                         .foregroundStyle(.colorTextDark)
+                        .accessibilityLabel(ZeroLaw.rankVoice(info.rank))
                 }
 
                 Spacer()
@@ -160,8 +171,16 @@ struct UserStats: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .tracking(1.5)
-                    Text(info.formattedScore)
-                        .font(.system(size: normalize(28), weight: .black, design: .monospaced))
+                    // ZERO LAW — kariyer skoru hiç işaretlenmediyse ("-" / "0")
+                    // rekor dili: UNMARKED. Sahte skor uydurulmaz.
+                    let scoreText = ZeroLaw.count(formatted: info.formattedScore, empty: ZeroLaw.unmarked)
+                    Text(scoreText)
+                        .font(.system(size: normalize(ZeroLaw.isWord(scoreText) ? 15 : 28),
+                                      weight: .black, design: .monospaced))
+                        .tracking(ZeroLaw.isWord(scoreText) ? 1.5 : 0)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                        .frame(height: normalize(34), alignment: .trailing)
                         .foregroundStyle(Color.brandGold)
                         .shadow(color: Color.brandGold.glowShadow(), radius: 4)
                 }
@@ -211,8 +230,11 @@ struct UserStats: View {
                             Text(entry.formattedPeriod)
                                 .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
-                            Text(entry.formattedScore)
+                            // ZERO LAW — geçmiş dönem satırı "0" basmaz.
+                            Text(ZeroLaw.count(formatted: entry.formattedScore, empty: ZeroLaw.unmarked))
                                 .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                                .lineLimit(1)
+                                .minimumScaleFactor(0.7)
                                 .foregroundStyle(.colorTextDark)
                         }
                         .padding(.leading, normalizeWidth(4))

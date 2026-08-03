@@ -1,0 +1,150 @@
+//
+//  ZeroLaw.swift
+//  CryptoHighway
+//
+//  DOKTRİN — 2. KURAL: SIFIR YOK.
+//
+//    "0 yok, asla yok. Zihinleri yontulmalı: 0'ı — yani vazgeçmeyi —
+//     kafalarında bir daha var etmemeleri gerekiyor."
+//     (Doctrine/TRUE_MIND_EDUCATION.md §4 — 2. Kural)
+//
+//  Bu dosya o kuralın TEK GÖSTERİM kapısıdır. Efor / ilerleme / birikim
+//  sayaçları ekranda sıfırken RAKAM basmaz, KELİME basar.
+//
+//  ─── KAPSAM SINIRI (kritik) ────────────────────────────────────────────
+//  ZERO LAW yalnız EFOR ve İLERLEME sayaçları içindir: streak günü, chain
+//  sayısı, oyun sayısı, rekor, rank, sınav/quest ilerlemesi, koleksiyon.
+//
+//  PARA YÜZEYLERİNE UYGULANMAZ. Bakiye, fiyat, PnL, USD/GOLD/P1X tutarı,
+//  ücret, emir defteri, numpad girdisi — oralarda 0 GERÇEK BİR DEĞERDİR ve
+//  olduğu gibi kalır. 0 bakiyeyi kelimeyle örtmek yalan olurdu; doktrin
+//  yalan istemiyor, vazgeçmeyi istemiyor.
+//
+//  ─── VERİ UYDURMA YASAĞI (The Reader onayına gidecek daraltma) ─────────
+//  Doktrin "en kötü durumda skorları 1 olacak" diyor — ama o 1, İSTEMEKTEN
+//  gelen bir skordur. El değmemiş bir sayacı ekranda "1" göstermek, oyuncu
+//  adına bir iddia uydurmak olurdu. Bu yüzden burada seçilen çözüm SAHTE
+//  SAYI değil KELİME: sayaç dürüstçe "henüz başlamadı" der, ama ekranda
+//  vazgeçmenin glifi (0) hiçbir yerde belirmez. İki şartı da karşılar.
+//  NOT: bu daraltma The Reader'ın onayına sunulacaktır.
+//
+//  ─── SÖZLÜK (beş kelime, her biri ayrı anlam) ──────────────────────────
+//    DAY ONE     — gün sayacı henüz başlamadı (streak)
+//    NOT YET     — ilerleme sayacı henüz kımıldamadı (chain, oyun, puan)
+//    UNSEALED    — henüz bir sıralama/mevki mühürlenmedi (rank)
+//    UNMARKED    — henüz bir all-time rekor işaretlenmedi (best/longest)
+//    UNMEASURED  — henüz bir ölçüm alınmadı (peak APS, zirve efor)
+//
+//  Kelimeler İngilizce, mono/tracked HUD diline uygun, RDL token'larıyla
+//  boyanır (çağıran taraf renk verir — bu dosya yalnız METİN üretir).
+//
+
+import Foundation
+import CoreGraphics
+
+enum ZeroLaw {
+
+    // MARK: - Sözlük
+
+    /// Gün sayacı henüz başlamadı.
+    static let dayOne = "DAY ONE"
+    /// İlerleme sayacı henüz kımıldamadı.
+    static let notYet = "NOT YET"
+    /// Henüz bir sıralama mühürlenmedi.
+    static let unsealed = "UNSEALED"
+    /// Henüz bir all-time rekor işaretlenmedi.
+    static let unmarked = "UNMARKED"
+    /// Henüz bir ölçüm alınmadı.
+    static let unmeasured = "UNMEASURED"
+
+    /// Dar rozetler için DAY ONE'ın sıkı biçimi (≤20pt yuvarlak/kapsül).
+    /// Uydurma sayı DEĞİL — "day one" mührünün kısaltması.
+    static let dayOneTight = "D1"
+
+    /// Kesir (X/N) yüzeylerinde pay sıfırken kullanılan İLERİ BAKAN biçim:
+    /// "TO 42" = hedefe doğru. Yokluk işareti DEĞİL; hedefi korur, sıfır
+    /// glifini basmaz. Halka/çip/grid gibi dar yerlerde NOT YET'in yerine.
+    static func toTarget(_ target: Int) -> String { "TO \(target)" }
+
+    // MARK: - Sayaç → metin
+
+    /// Gün sayacı (streak). 0 → `DAY ONE`.
+    static func days(_ value: Int) -> String {
+        value > 0 ? "\(value)" : dayOne
+    }
+
+    /// Genel ilerleme sayacı. 0 → verilen kelime (varsayılan `NOT YET`).
+    static func count(_ value: Int, empty: String = notYet) -> String {
+        value > 0 ? "\(value)" : empty
+    }
+
+    /// Önceden formatlanmış sayaç metni ("1.2K" gibi). Sayısal içerik
+    /// taşımıyorsa ya da tümü sıfırsa kelimeye düşer.
+    static func count(formatted text: String, empty: String = notYet) -> String {
+        let digits = text.filter { $0.isNumber }
+        guard !digits.isEmpty, digits.contains(where: { $0 != "0" }) else { return empty }
+        return text
+    }
+
+    /// All-time rekor. 0 → `UNMARKED`.
+    static func record(_ value: Int) -> String {
+        value > 0 ? "\(value)" : unmarked
+    }
+
+    /// Ölçüm (peak APS vb.). ≤0 → `UNMEASURED`.
+    static func measure(_ value: Double) -> String {
+        value > 0 ? "\(Int(value.rounded()))" : unmeasured
+    }
+
+    /// Sıralama. nil / ≤0 → `UNSEALED`, aksi halde `#N`.
+    static func rank(_ value: Int?) -> String {
+        guard let value, value > 0 else { return unsealed }
+        return "#\(value)"
+    }
+
+    // MARK: - Erişilebilirlik
+    //
+    // VoiceOver sessizce kelimeye düşmemeli: hem durumu hem yasayı söyler.
+    // "0" telaffuzu hiçbir efor sayacında duyulmaz.
+
+    /// Streak gün sayacının VoiceOver metni.
+    static func daysVoice(_ value: Int, noun: String = "day streak") -> String {
+        value > 0 ? "\(value) \(noun)" : "No streak yet, day one"
+    }
+
+    /// Genel sayaç VoiceOver metni. `label` sayacın adı ("chains", "plays").
+    static func countVoice(_ value: Int, label: String) -> String {
+        value > 0 ? "\(value) \(label)" : "No \(label) yet, not started"
+    }
+
+    /// Rekor VoiceOver metni.
+    static func recordVoice(_ value: Int, label: String) -> String {
+        value > 0 ? "\(label) record \(value)" : "\(label) record not marked yet"
+    }
+
+    /// Ölçüm VoiceOver metni.
+    static func measureVoice(_ value: Double, label: String) -> String {
+        value > 0 ? "\(label) \(Int(value.rounded()))" : "\(label) not measured yet"
+    }
+
+    /// Sıralama VoiceOver metni.
+    static func rankVoice(_ value: Int?) -> String {
+        guard let value, value > 0 else { return "No rank yet, unsealed" }
+        return "Rank \(value)"
+    }
+
+    // MARK: - Tipografi yardımcısı
+    //
+    // Rakam yerine kelime basıldığında punto düşer (80pt bir rakam kadar yer
+    // kaplayan 7 harfli kelime yok). Layout sıçramasını çağıran taraf sabit
+    // yükseklikli bir kap ile önler; oran burada tek yerden verilir.
+
+    /// Kelime hâli için punto oranı — rakam puntosunun bu katı kullanılır.
+    /// (80 → 34, 28 → 15, 22 → 11 gibi; her yüzeyde ayrıca clamp'lenir.)
+    static let wordScale: CGFloat = 0.42
+
+    /// Metin sayısal mı? (kelimeye düşülüp düşülmediğini anlamak için)
+    static func isWord(_ text: String) -> Bool {
+        !(text.first?.isNumber ?? false)
+    }
+}

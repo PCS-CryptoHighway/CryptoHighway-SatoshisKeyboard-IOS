@@ -14,12 +14,17 @@ struct LeaderBoardListView: View {
         return row.username.caseInsensitiveCompare(me.username) == .orderedSame
     }
 
+    /// ZERO LAW (Doktrin 2. Kural) — EFOR modüllerinde sıfır skor "0" basmaz.
+    /// .market ve .wallet PARA yüzeyleridir: oradaki 0 gerçek bir değerdir ve
+    /// olduğu gibi kalır (bakiye/PnL asla kelimeyle örtülmez).
     private func formatScore(_ scoreText: String) -> String {
         switch module {
         case .market:
             return formatMarketScore(scoreText)
-        case .lfa, .streak, .dailyChallenge, .achievements, .wallet:
+        case .wallet:
             return formatToShortNumber(scoreText)
+        case .lfa, .streak, .dailyChallenge, .achievements:
+            return ZeroLaw.count(formatted: formatToShortNumber(scoreText))
         }
     }
 

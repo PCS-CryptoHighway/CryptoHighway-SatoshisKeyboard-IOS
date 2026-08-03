@@ -58,7 +58,11 @@ struct AchievementsTeaserCard: View {
                             .font(.dmSans(normalize(15), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
-                        Text("\(vm.totalUnlocked) / \(vm.totalCount)")
+                        // ZERO LAW (Doktrin 2. Kural) — "0 / 42" yerine hedefe
+                        // bakan sıkı biçim; sahte ilerleme uydurulmaz.
+                        Text(vm.totalUnlocked > 0
+                             ? "\(vm.totalUnlocked) / \(vm.totalCount)"
+                             : ZeroLaw.toTarget(vm.totalCount))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(accent)
                             .tracking(1)
@@ -98,7 +102,8 @@ struct AchievementsTeaserCard: View {
                             Image(systemName: "arrow.right.circle")
                                 .font(.system(size: normalize(9)))
                                 .foregroundStyle(.colorTextDark.opacity(0.45))
-                            Text("Next: \(nextUp.title) · \(nextUp.progress)/\(nextUp.threshold)")
+                            // ZERO LAW — "· 0/10" yerine hedefe bakan biçim.
+                            Text("Next: \(nextUp.title) · \(nextUp.progress > 0 ? "\(nextUp.progress)/\(nextUp.threshold)" : ZeroLaw.toTarget(nextUp.threshold))")
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                                 .lineLimit(1)

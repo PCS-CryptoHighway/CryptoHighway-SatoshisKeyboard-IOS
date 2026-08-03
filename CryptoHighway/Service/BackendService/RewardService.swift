@@ -32,9 +32,12 @@ struct RewardCampaign: Codable, Identifiable {
         return "\(TrueScale.exactAmount(totalPotentialRewardUsd)) P1X"
     }
 
+    /// ZERO LAW (Doktrin 2. Kural) — katılımcı sayacı bir efor/kalabalık
+    /// göstergesidir; kimse katılmamışsa "0/500" değil hedefe bakan biçim.
+    /// GÖSTERİM-ONLY: max/current değerleri olduğu gibi kalır.
     var participantProgress: String {
         guard let max = maxParticipants, let current = currentParticipants else { return "" }
-        return "\(current)/\(max)"
+        return current > 0 ? "\(current)/\(max)" : ZeroLaw.toTarget(max)
     }
 }
 

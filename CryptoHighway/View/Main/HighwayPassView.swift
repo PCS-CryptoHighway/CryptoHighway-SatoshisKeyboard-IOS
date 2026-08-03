@@ -127,13 +127,22 @@ struct HighwayPassView: View {
         let fraction = atMax ? 1.0 : min(1.0, Double(progress.xpIntoTier) / Double(max(1, progress.xpForNextTier)))
         VStack(spacing: normalizeHeight(4)) {
             HStack {
-                Text("TIER \(progress.tier)")
+                // ZERO LAW (Doktrin 2. Kural) — sezona yeni giren oyuncu
+                // "TIER 0" + "0 / 500 HXP" görüyordu. Sayaç kımıldamadıysa
+                // rakam değil ileri bakan dil; hedef HXP korunur.
+                Text(progress.tier > 0 ? "TIER \(progress.tier)" : "APPROACHING TIER 1")
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
                 Spacer()
-                Text(atMax ? "MAX" : "\(progress.xpIntoTier) / \(progress.xpForNextTier) HXP")
+                Text(atMax
+                     ? "MAX"
+                     : "\(progress.xpIntoTier > 0 ? "\(progress.xpIntoTier)" : ZeroLaw.notYet) / \(progress.xpForNextTier) HXP")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
             }
             HeroXPBar(fraction: fraction)
         }

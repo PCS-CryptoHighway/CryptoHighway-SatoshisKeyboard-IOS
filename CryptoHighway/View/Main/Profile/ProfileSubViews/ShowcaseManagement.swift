@@ -43,7 +43,11 @@ struct ShowcaseManagement: View {
                             .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
-                        Text("\(showcaseVM.selectedItemIds.count) / 3")
+                        // ZERO LAW (Doktrin 2. Kural) — hiç seçilmemişte "0 / 3"
+                        // değil, hedefe bakan biçim.
+                        Text(showcaseVM.selectedItemIds.count > 0
+                             ? "\(showcaseVM.selectedItemIds.count) / 3"
+                             : ZeroLaw.toTarget(3))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .padding(.horizontal, normalizeWidth(10))
@@ -240,7 +244,9 @@ struct ShowcaseManagement: View {
                             Text(item.displayName)
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark)
-                            Text("x\(item.quantity)")
+                            // ZERO LAW — bu seçici userItems'ı filtrelemiyor;
+                            // tükenmiş relic "x0" basardı.
+                            Text(item.quantity > 0 ? "x\(item.quantity)" : ZeroLaw.notYet)
                                 .font(.dmSans(normalize(11), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                         }

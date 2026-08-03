@@ -148,14 +148,21 @@ struct LFAEquipmentSection: View {
 
                 // Paragon or count — completion uses gold (frameColor),
                 // active uses accent cyan (premium hierarchy).
+                // ZERO LAW (Doktrin 2. Kural) — kuşanmamış oyuncuda üç slot
+                // kartı da "0/3" basıyordu; paragon'suz tam sette "P.0".
+                // Sıfır glifi yerine ileri bakan hedef / durum kelimesi.
                 if isComplete {
-                    Text("P.\(paragon)")
-                        .font(.dmSans(normalize(9), weight: .bold))
+                    Text(paragon > 0 ? "P.\(paragon)" : "COMPLETE")
+                        .font(.dmSans(normalize(paragon > 0 ? 9 : 8), weight: .bold))
                         .foregroundStyle(Color(hex: frameColor))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 } else {
-                    Text("\(equippedCount)/3")
+                    Text(equippedCount > 0 ? "\(equippedCount)/3" : ZeroLaw.toTarget(3))
                         .font(.dmSans(normalize(9), weight: .bold))
                         .foregroundStyle(accent.opacity(0.7))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
                 }
             }
             .frame(width: normalizeWidth(80))
