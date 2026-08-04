@@ -586,9 +586,12 @@ struct NewTerminalView: View {
     }
 
     private func getQuoteUnit() -> String {
-        guard let pair = vm.selectedPair else { return "USD" }
+        // PARA İŞARETİ (P1XSymbol.swift) — backend'in yumuşak para kodu "USD",
+        // oyuncunun birimi P1X. Gösterim adı tek geçitten geçer; filtre/istek
+        // hâlâ ham `quoteAsset` ile çalışır.
+        guard let pair = vm.selectedPair else { return P1XSymbol.code }
         return pair.quoteAsset == "USD"
-            ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
     }
 
     private func statusSheet(image: String, text: String) -> some View {

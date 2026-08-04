@@ -298,7 +298,9 @@ struct Market: View {
                     // SAYI POLİTİKASI §7b.2 FACT-5/FACT-6 — bu bir ONAY
                     // diyaloğu: oyuncunun onayladığı miktar tam olmalı.
                     // "12.3K P1X earned" gerçekte 12.349 olabiliyordu.
-                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(TrueScale.exactAmount(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0")) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0). Proceed?",
+                    // Ücret BİRİMSİZ basıyordu ("Fee: 3.") — aynı cümlede kazanç
+                    // P1X diye künyeliyken oyuncu neyi ödediğini bilmiyordu.
+                    "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(TrueScale.exactAmount(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0")) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0) GOLD. Proceed?",
                 actionButtonName: "Confirm"
             ) {
                 positionsVM.postHarvestProfits {

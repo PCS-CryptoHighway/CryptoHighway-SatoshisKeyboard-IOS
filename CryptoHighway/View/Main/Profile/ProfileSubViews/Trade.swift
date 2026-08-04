@@ -259,9 +259,11 @@ struct Trade: View {
                             imageName: item.storeItemImageUrl,
                             tradeText:
                                 item.storeItemName,
+                            // PARA İŞARETİ (P1XSymbol.swift) — teklif künyesi
+                            // ham backend kodunu ("USD") basıyordu.
                             price:
-                                "\(item.storeItemPrice) \(item.storeItemCurrency)",
-                            requestPrice: "\(item.bid) \(item.currency)",
+                                "\(item.storeItemPrice) \(P1XSymbol.displayCode(item.storeItemCurrency))",
+                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))",
                             acceptAction: {
                                 acceptSelectedBid = item
                             },
@@ -345,8 +347,8 @@ struct Trade: View {
                             tradeText:
                                 item.storeItemName,
                             price:
-                                "\(item.storeItemPrice) \(item.storeItemCurrency)",
-                            requestPrice: "\(item.bid) \(item.currency)"
+                                "\(item.storeItemPrice) \(P1XSymbol.displayCode(item.storeItemCurrency))",
+                            requestPrice: "\(item.bid) \(P1XSymbol.displayCode(item.currency))"
                         )
                         .onAppear {
                             DispatchQueue.main.async {

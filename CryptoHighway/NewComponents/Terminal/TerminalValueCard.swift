@@ -50,7 +50,9 @@ struct TerminalValueCard: View {
                     .animation(.easeOut(duration: 0.25), value: valueText)
                 
                 if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
-                    let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText))\(quoteUnit)"
+                    // Boşluk eksikti — "12,340.00P1X" birimi rakama yapıştırıyordu
+                    // (placeholder dalı zaten boşlukluydu).
+                    let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText)) \(quoteUnit)"
                     
                     Text(text)
                         .font(.inter(12, weight: .medium))
@@ -94,6 +96,6 @@ struct TerminalValueCard: View {
         valueText: "123",
         baseImageUrl: "",
         estimatedText: "123",
-        quoteUnit: "USD"
+        quoteUnit: "P1X"
     )
 }

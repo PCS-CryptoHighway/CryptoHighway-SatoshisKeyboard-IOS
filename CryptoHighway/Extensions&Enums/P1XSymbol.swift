@@ -102,6 +102,32 @@ enum P1XSymbol {
         "\(formatted) \(code)"
     }
 
+    /// Önekli (± işaretli) hazır metni DOĞRU SIRAYLA işaretler.
+    /// `mark()` körce başa yapıştırdığı için "-1.3K" → "X⃒-1.3K" gibi bozuk
+    /// dizilim üretiyordu; burada işaret önde kalır: "-X⃒1.3K".
+    /// Sayıya dokunmaz (TrueScale sözleşmesi korunur).
+    static func markSigned(_ formatted: String) -> String {
+        guard let first = formatted.first,
+              first == "-" || first == "\u{2212}" || first == "+"
+        else { return mark(formatted) }
+        return mark(sign: String(first), String(formatted.dropFirst()))
+    }
+
+    // MARK: - Birim ADI geçidi (backend kodu → oyuncunun gördüğü ad)
+
+    /// Backend'in yumuşak para birimi KODU tarihsel olarak `"USD"`tir
+    /// (`UserWallet.usdBalance` yalnızca `p1xBalance`'ın takma adıdır — bkz.
+    /// UserWallet.swift). Bu kod ekranda AYNEN basıldığında oyuncuya yanlış
+    /// BİRİM söylenir: item fiyatı, pair kotasyonu, cüzdan künyesi ve satın
+    /// alma onayları "1,240 USD" diyordu. Sayı doğruydu, birim yanlıştı.
+    ///
+    /// Bu geçit YALNIZ GÖSTERİM adını çevirir; filtreleme/eşleştirme/istek
+    /// gövdesi hâlâ ham kodu kullanır (davranış değişmez).
+    /// ITEM tarafındaki birimler (GOLD, KEYBOARD…) kendi adlarıyla geçer.
+    static func displayCode(_ backendCode: String) -> String {
+        backendCode.uppercased() == "USD" ? code : backendCode
+    }
+
     // MARK: - TrueScale köprüsü (yeni çağrı yerleri için)
 
     /// Tam para (2 hane, gruplu, floor) + işaret. FACT-1/2/3.

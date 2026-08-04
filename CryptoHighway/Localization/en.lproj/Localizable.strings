@@ -306,7 +306,7 @@
 "errors.backend.internal" = "An internal server error occurred";
 "errors.backend.expiredToken" = "Your session has expired. Please login again";
 "errors.backend.limitReached" = "You have reached the limit for this operation";
-"errors.backend.insufficientUSD" = "Your resources are insufficient for this operation!";
+"errors.backend.insufficientUSD" = "Not enough P1X for this operation";
 "errors.backend.insufficientGold" = "Not enough Gold for this operation";
 "errors.backend.keyboardRequired" = "Equip a Keyboard to use this feature";
 
@@ -711,7 +711,7 @@
 "Party" = "Party";
 "Passive Earnings" = "Passive Earnings";
 "Passive Harvest" = "Passive Harvest";
-"Pay in USD" = "Pay in USD";
+"Pay in P1X" = "Pay in P1X";
 "Platform" = "Platform";
 "Play Laser Focus Again" = "Play Laser Focus Again";
 "Play Today's Challenge" = "Play Today's Challenge";

@@ -22,7 +22,11 @@ struct ForgeTutorialView: View {
                     VStack(spacing: normalizeHeight(20)) {
                         heroBlock
                         sectionView(title: "Cost Formula", subtitle: "Always known up-front", items: [
-                            ("dollarsign.circle.fill", "2DD4A8", "P1X cost", "Target level × 1,000,000,000 P1X. Earned only by playing."),
+                            // PARA İŞARETİ (P1XSymbol.swift) — "P1X cost"
+                            // satırının ikonu dollarsign.circle.fill idi:
+                            // gerçek para YOK, dolar glifi de olmamalı.
+                            // x.circle.fill = P1X'in kendi harfi.
+                            ("x.circle.fill", "2DD4A8", "P1X cost", "Target level × 1,000,000,000 P1X. Earned only by playing."),
                             ("circle.grid.cross.fill", "FFD700", "Gold cost", "Target level Gold. Earnable in-game OR as a virtual pack."),
                         ])
                         sectionView(title: "Success Rate", subtitle: "Probability shown before commit", items: [

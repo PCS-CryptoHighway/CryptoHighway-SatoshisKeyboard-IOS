@@ -91,8 +91,10 @@ struct BuyItemModal: View {
                             // SAYI POLİTİKASI §7b.2 FACT-4/FACT-5 — bu bir SATIN
                             // ALMA ONAY yüzeyi: ödenecek rakam asla kısaltılmaz.
                             Text(
+                                // PARA İŞARETİ (P1XSymbol.swift) — SATIN ALMA
+                                // ONAY yüzeyi; ödenen birim P1X, "USD" değil.
                                 "\(TrueScale.exactAmount(itemPrice))"
-                                    + " \(itemCurrency)"
+                                    + " \(P1XSymbol.displayCode(itemCurrency))"
                             )
                             .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
                             .tracking(0.5)

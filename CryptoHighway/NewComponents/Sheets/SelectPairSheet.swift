@@ -17,7 +17,9 @@ struct SelectPairSheet: View {
     
     @State private var selectedTab: Int = 0
     @State private var searchText: String = ""
-    private let tabs = ["Owned", "All", "USD", "ITEM"]
+    // PARA İŞARETİ (P1XSymbol.swift) — sekme ETİKETİ; filtre aşağıda hâlâ ham
+    // `quoteAsset.contains("USD")` ile çalışır (davranış değişmez).
+    private let tabs = ["Owned", "All", P1XSymbol.code, "ITEM"]
     
     init(isBuyMode: Bool = true, onSelect: @escaping (PairData) -> Void) {
         self.isBuyMode = isBuyMode

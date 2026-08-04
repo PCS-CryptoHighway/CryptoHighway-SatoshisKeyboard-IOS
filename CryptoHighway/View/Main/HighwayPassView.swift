@@ -294,7 +294,10 @@ struct HighwayPassView: View {
             .frame(height: normalize(28))
 
             if tier.deltaGold > 0 {
-                Text("+\(formatToShortNumber("\(tier.deltaGold)"))")
+                // Ödül düğümü BİRİMSİZ basıyordu ("+120") — hemen yanındaki
+                // kardeş düğüm ITEM ikonu; kompakt "g" soneki (DailyReturn
+                // grid'inin kanonik dili) hangi kabı verdiğini söyler.
+                Text("+\(formatToShortNumber("\(tier.deltaGold)"))g")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
             } else if let label = tier.label {

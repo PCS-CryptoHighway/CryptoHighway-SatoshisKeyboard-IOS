@@ -25,9 +25,10 @@ struct TerminalCashCard: View {
     var onSelectPair: (() -> Void)? = nil
 
     private var quoteUnit: String {
-        guard let pair = pair else { return "USD" }
+        // PARA İŞARETİ (P1XSymbol.swift) — "USD" backend kodudur, ekranda P1X.
+        guard let pair = pair else { return P1XSymbol.code }
         if pair.quoteAsset == "USD" {
-            return "USD"
+            return P1XSymbol.code
         } else {
             return pair.quoteItemName ?? pair.quoteAsset
         }
@@ -54,8 +55,10 @@ struct TerminalCashCard: View {
                     Text(
                         isBuyMode
                             ? (pair?.baseItemName ?? "Select Pair")
-                            : (pair?.quoteItemName ?? pair?.quoteAsset
-                                ?? "Select Pair")
+                            // PARA İŞARETİ — ham "USD" kodu başlığa sızıyordu.
+                            : P1XSymbol.displayCode(
+                                pair?.quoteItemName ?? pair?.quoteAsset
+                                    ?? "Select Pair")
                     )
                     .font(.inter(13, weight: .semibold))
                     .foregroundStyle(.colorTextDark)
@@ -76,11 +79,15 @@ struct TerminalCashCard: View {
                             : (pair.quoteItemName ?? pair.quoteAsset)
 
                         if assetToShow == "USD" {
-                            Text(
-                                formattedPrice(userVM.wallet?.usdBalance ?? "-")
-                            )
-                            .font(.inter(11, weight: .regular))
-                            .foregroundStyle(.colorTextDark)
+                            // Cüzdan satırı birimsizdi — yanındaki dal ITEM
+                            // ADEDİ basıyor; hangi kap olduğu ancak işaretle
+                            // ayrılır (P1XSymbol.swift).
+                            let bal = formattedPrice(
+                                userVM.wallet?.usdBalance ?? "-")
+                            Text(P1XSymbol.mark(bal))
+                                .font(.inter(11, weight: .regular))
+                                .foregroundStyle(.colorTextDark)
+                                .p1xVoice(P1XSymbol.mark(bal))
                         } else {
                             Text("\(userItem?.availableQuantity ?? 0)")
                                 .font(.inter(11, weight: .regular))
@@ -108,7 +115,9 @@ struct TerminalCashCard: View {
                     let text =
                         (estimatedText == nil || estimatedText!.isEmpty)
                         ? "0000.00 \(quoteUnit)"
-                        : "\(formattedPrice(estimatedText))\(quoteUnit)"
+                        // Boşluk eksikti — "12,340.00P1X" birimi rakama
+                        // yapıştırıyordu; placeholder dalı zaten boşlukluydu.
+                        : "\(formattedPrice(estimatedText)) \(quoteUnit)"
 
                     Text(text)
                         .font(

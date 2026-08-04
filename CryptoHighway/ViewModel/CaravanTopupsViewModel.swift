@@ -177,8 +177,11 @@ final class CaravanTopupsViewModel: ObservableObject {
                             NotificationCenter.default.post(
                                 name: .purchaseAscension,
                                 object: PurchaseAscensionPayload(
-                                    title: crown?.title ?? (isGold ? "GOLD SECURED" : "\(item.currency.uppercased()) SECURED"),
-                                    subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : item.currency)",
+                                    // PARA İŞARETİ (P1XSymbol.swift) — taç metni
+                                    // ham backend kodunu basıyordu ("USD
+                                    // SECURED" / "+1000 USD"); verilen birim P1X.
+                                    title: crown?.title ?? (isGold ? "GOLD SECURED" : "\(P1XSymbol.displayCode(item.currency).uppercased()) SECURED"),
+                                    subtitle: crown?.subtitle ?? "+\(item.amount) \(isGold ? "Gold" : P1XSymbol.displayCode(item.currency))",
                                     accentHex: isGold ? "FBBF24" : "A78BFA",
                                     rank: rank,
                                     isSpend: true  // gerçek harcama — Order-witness

@@ -18,8 +18,10 @@ struct TerminalMerchantsCard: View {
     private var displayAsset: String? {
         guard let pair = pair else { return nil }
         if isBuyMode {
-            // Quote tarafını göster - önce quoteItemName, yoksa quoteAsset
-            return pair.quoteItemName ?? pair.quoteAsset
+            // Quote tarafını göster - önce quoteItemName, yoksa quoteAsset.
+            // PARA İŞARETİ (P1XSymbol.swift) — ham "USD" kodu sticky pair
+            // başlığına sızıyordu; oyuncunun birimi P1X.
+            return P1XSymbol.displayCode(pair.quoteItemName ?? pair.quoteAsset)
         } else {
             // Base tarafını göster
             return pair.baseItemName
@@ -102,15 +104,17 @@ struct TerminalMerchantsCard: View {
                                 : pair.baseItemName
 
                             if assetToShow == "USD" {
-                                // USD ise Wallet'tan gelen string'i göster
-                                Text(
-                                    formattedPrice(
-                                        userVM.wallet?.usdBalance ?? "-"
-                                    )
+                                // Wallet'tan gelen string — PARA İŞARETİ
+                                // (P1XSymbol.swift): kardeş dal ITEM ADEDİ
+                                // basıyor, iki kap ancak işaretle ayrılır.
+                                let bal = formattedPrice(
+                                    userVM.wallet?.usdBalance ?? "-"
                                 )
+                                Text(P1XSymbol.mark(bal))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .monospacedDigit()
                                 .foregroundStyle(.colorTextDark)
+                                .p1xVoice(P1XSymbol.mark(bal))
                                 // Dolumun ele düşüşü — trade sonrası bakiye
                                 // ışınlanmaz, yuvarlanır (veri-tetikli tek-atış).
                                 .contentTransition(.numericText())

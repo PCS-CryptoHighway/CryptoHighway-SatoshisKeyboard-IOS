@@ -445,11 +445,23 @@ struct Wallet: View {
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(2)
 
-                // Balance — primary display
-                Text("\(formattedPrice(totalBalance))")
-                    .font(.inter(normalize(34), weight: .black))
-                    .foregroundStyle(.colorTextDark)
-                    .contentTransition(.numericText())
+                // Balance — primary display.
+                // PARA İŞARETİ (P1XSymbol.swift) — ekranın EN BÜYÜK rakamı
+                // işaretsiz basıyordu, oysa hemen altındaki kategori kartları
+                // glif taşıyor. Hero punto → ÇİZİLMİŞ glif (aynı reçete).
+                HStack(alignment: .firstTextBaseline, spacing: 0) {
+                    P1XGlyph(
+                        size: normalize(34),
+                        font: .inter(normalize(34), weight: .black)
+                    )
+                    Text(formattedPrice(totalBalance))
+                        .contentTransition(.numericText())
+                }
+                .font(.inter(normalize(34), weight: .black))
+                .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
+                .p1xVoiceGroup(formattedPrice(totalBalance))
 
                 // Compliance footnote — gameplay-only currency
                 Text("Earned only by playing — never sold.")

@@ -47,7 +47,9 @@ struct ItemView: View {
                     // SAYI POLİTİKASI §7b.2 FACT-4 — vitrindeki FİYAT ETİKETİ
                     // daima tam. "12.3K" bir satın alma kararını yanlış
                     // besliyordu (12.300 mü 12.349 mu?). Sığmazsa ölçeklenir.
-                    Text("\(TrueScale.exactAmount(item.price)) " + "\(item.currency)")
+                    // PARA İŞARETİ (P1XSymbol.swift) — vitrin etiketi "1,240 USD"
+                    // diyordu; backend kodu USD, oyuncunun birimi P1X.
+                    Text("\(TrueScale.exactAmount(item.price)) " + "\(P1XSymbol.displayCode(item.currency))")
                         .font(.system(size: normalize(13), weight: .semibold, design: .monospaced))
                         .tracking(0.3)
                         .lineLimit(1)

@@ -117,13 +117,16 @@ struct ActivityPnl: View, Equatable {
                 : (value > 0 ? .colorPrimary1 : .colorTextMutedDark2)
             // 2026-05-02 — Number short format (1128421.27 → 1.1M).
             // Eski %.2f format taşan büyük sayıları olduğu gibi gösteriyordu.
-            Text(formatPnlShort(value))
+            // PARA İŞARETİ (P1XSymbol.swift) — bu çip P1X kâr/zararıdır ve
+            // birimsiz basıyordu; işaret ± önekinin ARDINA girer ("-X⃒1.3K").
+            Text(P1XSymbol.markSigned(formatPnlShort(value)))
                 .foregroundStyle(color)
                 .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                 .monospacedDigit()
                 // §7b.3 — R1 yüzeyi TAM değeri taşımak ZORUNDA
                 // ("gizleme değil, basmama"). VoiceOver daima tam okur.
-                .accessibilityValue("\(TrueScale.exactMoney(value)) USD")
+                // Birim düzeltildi: değer P1X'tir, USD DEĞİL.
+                .accessibilityValue(P1XSymbol.plain(TrueScale.exactMoney(value)))
                 .contentTransition(
                     .numericText(countsDown: value < 0)
                 )

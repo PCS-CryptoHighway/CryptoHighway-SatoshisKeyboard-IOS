@@ -524,7 +524,7 @@ struct PriceSheet: View {
     PriceSheet(
         isBuyMode: false,
         triggerTitle: "Buy when",
-        quoteAssetName: "USD",
+        quoteAssetName: "P1X",
         currentPrice: "123",
         initialPrice: "123",
         baseImageUrl: nil,

@@ -38,26 +38,30 @@ struct PnlAnalysisView: View {
                         // `formatToShortNumber` ile kısaltıyordu (12.340,50 →
                         // "12.3K"): bakiyeden ve zarardan rakam siliniyordu.
                         // Artık tam, gruplu, 2 hane.
+                        // PARA İŞARETİ (P1XSymbol.swift) — dört kahraman datum
+                        // da BİRİMSİZ basıyordu; yanlarındaki GOLD alt satırı
+                        // birimliyken oyuncu hangi kabı okuduğunu bilmiyordu.
+                        // İşaret ± önekinin ardına girer (markSigned).
                         PnlInfoCard(
                             title: "Balance",
-                            value: TrueScale.exact(analysis.data.balance.value),
+                            value: P1XSymbol.markSigned(TrueScale.exact(analysis.data.balance.value)),
                             description:
                                 "\(TrueScale.exact(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
                             title: "Total PnL",
-                            value: TrueScale.exactMoney(analysis.data.totalPnl.value),
+                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.totalPnl.value)),
                             description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))"
                         )
                         PnlInfoCard(
                             title: "Unrealized PnL",
-                            value: TrueScale.exactMoney(analysis.data.unrealizedPnl.value),
+                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.unrealizedPnl.value)),
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))"
                         )
                         PnlInfoCard(
                             title: "Realized PnL",
-                            value: TrueScale.exactMoney(analysis.data.realizedPnl.value),
+                            value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.realizedPnl.value)),
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))"
                         )

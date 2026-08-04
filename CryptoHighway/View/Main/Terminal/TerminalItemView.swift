@@ -84,9 +84,10 @@ struct ItemSectionContent: View {
     }
 
     private func getQuoteUnit() -> String {
-        guard let pair = vm.selectedPair else { return "USD" }
+        // PARA İŞARETİ (P1XSymbol.swift) — "USD" backend kodudur, ekranda P1X.
+        guard let pair = vm.selectedPair else { return P1XSymbol.code }
         return pair.quoteAsset == "USD"
-            ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+            ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
     }
 
     private var estimatedTotalText: String? {

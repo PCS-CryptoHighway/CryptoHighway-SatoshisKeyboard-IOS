@@ -1490,7 +1490,10 @@ private struct GoldTierRow: View {
                             .frame(width: 40, height: 40)
                             .offset(x: CGFloat(i - coinTier) * 5)
                     }
-                    Text("$")
+                    // PARA İŞARETİ (P1XSymbol.swift) — yığın GOLD sikkesidir,
+                    // üstündeki '$' onu dolar sanılır kılıyordu (fiyat zaten
+                    // satırın sağında, StoreKit'in yerelleştirilmiş hâliyle).
+                    Text("G")
                         .font(.inter(normalize(20), weight: .black))
                         .foregroundStyle(.colorTabBar)
                 }

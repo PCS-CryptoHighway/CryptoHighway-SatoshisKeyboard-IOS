@@ -305,7 +305,7 @@
 "errors.backend.internal" = "Sunucu hatası oluştu";
 "errors.backend.expiredToken" = "Oturumunuzun süresi doldu. Lütfen tekrar giriş yapın";
 "errors.backend.limitReached" = "Bu işlem için limite ulaştınız";
-"errors.backend.insufficientUSD" = "Kaynaklarınız bu işlem için yetersiz!";
+"errors.backend.insufficientUSD" = "Bu işlem için yeterli P1X yok";
 "errors.backend.insufficientGold" = "Bu işlem için yeterli Gold yok";
 "errors.backend.keyboardRequired" = "Bu özellik için Klavye giymelisin";
 
@@ -709,7 +709,7 @@
 "Party" = "Parti";
 "Passive Earnings" = "Pasif Kazanç";
 "Passive Harvest" = "Pasif Hasat";
-"Pay in USD" = "USD ile Öde";
+"Pay in P1X" = "P1X ile Öde";
 "Platform" = "Platform";
 "Play Laser Focus Again" = "Laser Focus Again Oyna";
 "Play Today's Challenge" = "Bugünün Görevini Oyna";

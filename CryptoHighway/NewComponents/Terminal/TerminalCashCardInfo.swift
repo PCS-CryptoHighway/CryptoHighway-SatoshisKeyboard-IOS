@@ -47,9 +47,11 @@ struct TerminalCashCardInfo: View {
     }
 
     private var quoteAsset: String {
-        guard let pair else { return "USD" }
+        // PARA İŞARETİ (P1XSymbol.swift) — "1 X = Y USD · sim" satırı yanlış
+        // BİRİM söylüyordu; kotasyon P1X cinsindendir.
+        guard let pair else { return P1XSymbol.code }
         if pair.quoteAsset == "USD" {
-            return "USD"
+            return P1XSymbol.code
         }
         return pair.quoteItemName ?? pair.quoteAsset
     }
@@ -225,7 +227,7 @@ struct TerminalCashCardInfo: View {
         baseItemName: "BTC",
         baseItemImageUrl: "",
         baseItemCode: nil,
-        quoteAsset: "USD",
+        quoteAsset: "P1X",
         quoteItemId: nil,
         quoteItemName: nil,
         quoteItemImageUrl: nil,

@@ -134,13 +134,15 @@ struct ProSearchView: View {
             // İŞLEV #6 — currency-aware künye (TerminalCaravanView T7 aynası):
             // fiyat kendi para birimiyle; bakiye USD ilanında cüzdan USD'si,
             // item-currency (GOLD vb.) ilanında o item'ın gerçek adedi.
+            // PARA İŞARETİ (P1XSymbol.swift) — künyedeki BİRİM adı; backend
+            // kodu "USD" ama oyuncunun cüzdanı P1X.
             let purseText: String = item.currency == "USD"
-                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) USD"
+                ? "\(formattedPrice(userVM.wallet?.usdBalance ?? "0")) \(P1XSymbol.code)"
                 : "\(userVM.userItems.first(where: { $0.itemCode == item.currency })?.availableQuantity ?? 0) \(item.currency)"
             // SAYI POLİTİKASI §7b.2 FACT-4 (maliyet) + FACT-8 (yetersiz bakiye
             // uyarısı) — TerminalCaravanView ile aynı kural, aynı fix.
             InsufficientBalanceSheet(
-                itemPrice: "\(TrueScale.exactAmount(item.price)) \(item.currency)",
+                itemPrice: "\(TrueScale.exactAmount(item.price)) \(P1XSymbol.displayCode(item.currency))",
                 yourBalance: purseText,
                 bidAskText: $bidAskText,
                 action: {

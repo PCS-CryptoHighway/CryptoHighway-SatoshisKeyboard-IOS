@@ -350,7 +350,9 @@ class NewTerminalViewModel: ObservableObject {
         }
         
         let baseName = pair.baseItemName
-        let quoteName = (pair.quoteAsset == "USD") ? "USD" : (pair.quoteItemName ?? pair.quoteAsset)
+        // PARA İŞARETİ (P1XSymbol.swift) — rate/minReceived satırlarının BİRİMİ.
+        // "1 CHAOS BLADE = 12,000 USD" yanlış birim söylüyordu; hesap aynı.
+        let quoteName = (pair.quoteAsset == "USD") ? P1XSymbol.code : (pair.quoteItemName ?? pair.quoteAsset)
         
         let priceString = pairSnapShot?.lastPrice ?? pair.lastPrice ?? "0"
         

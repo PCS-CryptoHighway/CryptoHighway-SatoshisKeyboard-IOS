@@ -91,7 +91,10 @@ extension Signal {
                     let percentageText = "%\(asset.percentage)"
                     let label: String
                     if asset.symbol.uppercased() == "USDT" {
-                        label = "$ CASH"
+                        // PARA İŞARETİ (P1XSymbol.swift) — burada gerçek para
+                        // YOK: bu bir simüle dağılım satırı. '$' süs olarak
+                        // duruyordu ve sınırı bulanıklaştırıyordu.
+                        label = "CASH"
                     } else {
                         label = "Spot \(asset.symbol)"
                     }

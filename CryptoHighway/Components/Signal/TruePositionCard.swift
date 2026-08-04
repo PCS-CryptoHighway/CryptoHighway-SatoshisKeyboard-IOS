@@ -131,7 +131,8 @@ struct TruePositionCard: View {
             rows: [
                 TruePositionRow(percentage: "%22", label: "Spot $BTC"),
                 TruePositionRow(percentage: "%18", label: "Spot $ETH"),
-                TruePositionRow(percentage: "%60", label: "Cash $")
+                // Üretimdeki etiketle hizalı — '$' kaldırıldı (P1XSymbol.swift).
+                TruePositionRow(percentage: "%60", label: "CASH")
             ],
             description: "Streak Description"
         )
