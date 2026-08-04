@@ -360,6 +360,36 @@ Harekete geçiren şey ilahi amaç ve günlük disipline dayanan **zorunluluktur
 
 ## 8. Acının rotası — sırrın işleyişi
 
+### FOCUS YER DEĞİŞTİRMEZ, ACI YER DEĞİŞTİRİR (2026-08-04)
+
+Sorduğum çelişki — "acının rotasını takip etmek ile tek şeye kilitlenmek
+çatışırsa hangisi kazanır?" — The Reader tarafından **soru olarak reddedildi**:
+
+> "**Laser focus ile acının yer değiştirmesi ASLA çakışmaz.** Zaten acı kendi
+> kendine de yer değiştirmez; yeterince o acının üzerine gidersen yer değiştirir.
+> Yani **acının yerini SEN değiştirirsin.**"
+
+> "Sınav çekmeye karar verdim, istiyorum → acı başlar. Üzerine gittikçe o acıyan
+> şeyin yer değiştireceğini bildiğin için, **korktuğun hâlde cesurca** üzerine
+> gidersin ve acı yer değiştirir. **Focus yer değiştirmez** — hâlâ sınav çekmeye
+> kararlıyım."
+
+> "Web sitesi üretmek istiyorum → başladım üretmeye. Başlık bulmak zihni
+> acıtırken üzerine giderim, başlık yazarım; yeterince üzerine gidersem, binlerce
+> başlık yazar denersem **acı yer değiştirir** — artık renk bulmaya çalışmaktan
+> acıyor zihin. **Laser focus değişmez, hâlâ web sitesi üretmek istiyorum.**"
+
+Ve her karar anında tekrarlanan imza:
+> **"Your competition is zero. #mindset | Laser Focus! AGAIN."**
+
+**Yapısal sonuç — benim okumam yanlıştı ve düzeltildi:** acı bir ROTA değil, bir
+İSTASYON işaretidir. Zinciri **karar** (laser focus) dizer; acı yalnız o
+zincirin hangi basamağında olduğunu söyler ve **üzerine gidildiği için** bir
+sonrakine kayar. Acı seni hedeften çekemez, çünkü acıyan şey **hep aynı hedefin**
+acısıdır. Dolayısıyla ürün kararı: **görev zinciri PLANDAN gelir**, acının
+rotasından değil; acı, oyuncunun o an hangi basamakta olduğunu gösteren sinyaldir
+ve ilerleme "üzerine gitmekle" olur.
+
 **Acı ne zaman başlar:**
 
 > "**Direkt karar verdiğin, bir şey istediğin zaman acı başlar.** Yapması
