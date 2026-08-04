@@ -70,7 +70,9 @@ struct LeverageLimitMarket: View {
                         value: $marginUsdInput,
                         placeholder: "\(Int(coinValue))",
                         isFocused: $isCoinFocused,
-                        suffix: "$"
+                        // PARA İŞARETİ (P1XSymbol.swift) — girilen teminat
+                        // P1X'tir (slider max = wallet.usdBalance = P1X).
+                        suffix: P1XSymbol.symbol
                     )
                     .onChange(of: marginUsdInput) {
                         _,

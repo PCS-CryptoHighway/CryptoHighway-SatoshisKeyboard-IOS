@@ -45,9 +45,12 @@ struct RefinementPreviewResponse: Decodable {
     /// Eski hâl `$%.0fM` half-up ile 1.499.999 P1X'lik maliyeti "$1M",
     /// 1.500.000'lik maliyeti "$2M" gösteriyordu; oyuncu Quantum Forge'da
     /// ne ödeyeceğini yanlış biliyordu. Artık tam, gruplu.
-    /// (Baştaki "$" QuantumForgeView tarafından strip ediliyor — sözleşme korundu.)
+    /// PARA İŞARETİ (P1XSymbol.swift) — bu bir P1X maliyetidir, gerçek para
+    /// değildir: baştaki "$" P1X'in kendi işaretiyle değişti.
+    /// (İşaret QuantumForgeView tarafından strip ediliyor — orada mono "P1X"
+    /// etiketi zaten var; sözleşme korundu.)
     var formattedP1xCost: String {
-        "$\(TrueScale.exactAmount(p1xCost))"
+        P1XSymbol.amount(p1xCost)
     }
 
     var formattedGoldCost: String {

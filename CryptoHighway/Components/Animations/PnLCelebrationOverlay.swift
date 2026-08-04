@@ -256,7 +256,13 @@ struct RealizeSpec: Identifiable {
             return .massive
         }()
         let sign = isProfit ? "+" : ""
-        let hero = "\(sign)$\(formatToShortNumber(String(format: "%.2f", p.pnlUsd)))"
+        // SEMBOL SINIRI (2026-08-04) — bu tutar P1X'tir, dolar DEĞİL. Oyunun
+        // en görünür rakamının "$" demesi, kurduğumuz tek kuralı en yüksek
+        // sesle çiğniyordu: dolar işareti gördüğün yerde GERÇEK para vardır,
+        // başka hiçbir yerde yoktur. Kutlamanın DNA'sı (merkezi konum,
+        // şiddet ölçeği, süre, renk, ses) DEĞİŞMEDİ — yalnız birim doğru
+        // söyleniyor. Kısaltma da kalktı: para ölçeklenmez (TrueScale yasası).
+        let hero = "\(sign)\(P1XSymbol.symbol)\(TrueScale.exactMoney(p.pnlUsd))"
         let sub = "\(sign)\(String(format: "%.1f", p.pnlPercent))%"
         // İLK LİKİDASYON — vizyonun ÖĞRETME ANI ("bir şeyi fark etmelerini istiyorum:
         // it is going to hurt more"). Oyuncu LFA'da disiplin eğitip gerçek kaybı İLK KEZ

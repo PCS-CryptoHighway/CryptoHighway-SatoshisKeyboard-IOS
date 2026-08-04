@@ -575,14 +575,28 @@ struct LongShortSheet: View {
             // simulation/gambling alignment: "USD" label'ı virtual olduğunu
             // belirten "(virtual)" suffix ile birlikte. Hiçbir gerçek para
             // değişmez; in-game P1X→virtual USD trade pair.
-            Text("Pay in USD (virtual)")
+            // SEMBOL SINIRI — altındaki tutar artık P1X işaretli basılıyor;
+            // etiketin "USD" demesi hem yanlış hem de tam ters yönde risk
+            // (gerçek dolar iması). Oyunun para birimi P1X'tir ve parayla
+            // satın alınamaz. "(virtual)" ibaresi gereksizleşti: sembolün
+            // kendisi zaten oyun parası olduğunu söylüyor.
+            Text("Pay in P1X")
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 
-            Text("$\(formattedPrice(Double(usdAmountInput) ?? 0))")
-                .font(.inter(normalize(30), weight: .bold))
-                .foregroundStyle(isLimitPriceActive ? .colorTextDark.opacity(0.4) : .colorTextDark)
-                .padding(.top, normalizeHeight(8))
+            // PARA İŞARETİ (P1XSymbol.swift) — ödenen tutar P1X'tir (hemen
+            // altındaki bakiye `marketAvailableBalance` = P1X). Hero punto
+            // olduğu için ÇİZİLMİŞ glif: çizgi kalınlığı bold gövdeye uyar.
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                P1XGlyph(size: normalize(30), font: .inter(normalize(30), weight: .bold))
+                Text(formattedPrice(Double(usdAmountInput) ?? 0))
+                    .font(.inter(normalize(30), weight: .bold))
+            }
+            .foregroundStyle(isLimitPriceActive ? .colorTextDark.opacity(0.4) : .colorTextDark)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .padding(.top, normalizeHeight(8))
+            .p1xVoiceGroup(formattedPrice(Double(usdAmountInput) ?? 0))
 
             Spacer()
 
@@ -591,9 +605,13 @@ struct LongShortSheet: View {
                     .resizable()
                     .frame(width: normalizeWidth(12), height: normalizeWidth(12))
 
-                Text("$\(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0))")
+                // PARA İŞARETİ (P1XSymbol.swift) — kullanılabilir bakiye P1X.
+                Text(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                    .p1xVoice(P1XSymbol.mark(formattedPrice(userVM.wallet?.marketAvailableBalance ?? 0)))
             }
             .padding(.vertical, normalizeHeight(4))
             .padding(.horizontal, normalizeWidth(8))

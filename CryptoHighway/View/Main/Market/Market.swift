@@ -457,7 +457,9 @@ extension Market {
             return (
                 title: "Insufficient Funds",
                 description:
-                    "Insufficient balance to open this position. You have $\(currentUSD).",
+                    // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X.
+                    // Uyarı gövdesi düz metindir (alert) → sade birim adı.
+                    "Insufficient balance to open this position. You have \(P1XSymbol.plain(currentUSD)).",
                 buttonTitle: "Top Up",
                 action: {
                     onOpenTerminal()

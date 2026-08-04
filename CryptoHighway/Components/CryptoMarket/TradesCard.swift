@@ -35,8 +35,16 @@ struct TradesCard: View {
     /// ve bir karar sayısıdır: asla kısaltılmaz. `PositionsCard` ile aynı bug'ın
     /// tarih kartındaki kopyasıydı (`$12,340.50` → `$12.3K` + ham Double sızıntısı).
     /// Aynı string ENGRAVE panosuna gider (FACT-7 → dışa aktarılan kayıt tam).
+    /// PARA İŞARETİ (P1XSymbol.swift) — PnL P1X cinsindendir, gerçek para
+    /// değildir: "$" P1X'in kendi işaretiyle değişti. Sayı aynen TrueScale.
     private var pnlValueText: String {
-        return "$\(TrueScale.exactMoney(pnlUsd))"
+        return P1XSymbol.mark(TrueScale.exactMoney(pnlUsd))
+    }
+
+    /// ENGRAVE (pano) sürümü — dışa aktarılan metinde birleştirici karakter
+    /// yok, birimin adı var. FACT-7 sayısı aynı kalır.
+    private var pnlValuePlain: String {
+        return P1XSymbol.plain(TrueScale.exactMoney(pnlUsd))
     }
 
     private var pnlPercentText: String {
@@ -171,10 +179,14 @@ struct TradesCard: View {
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
-                    Text("$\(formattedPrice(marginUsd))")
+                    // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
+                    Text(P1XSymbol.mark(formattedPrice(marginUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
 
                     // Authenticity D1 (yasa 1,4) — 'Entry / Mark' etiketi tek değer
                     // basıyordu; kapanmış trade'de gerçek olan Entry / Close ikilisidir.
@@ -198,10 +210,14 @@ struct TradesCard: View {
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(sizeUsd))")
+                    // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
+                    Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(P1XSymbol.mark(formattedPrice(sizeUsd)))
                 }
 
                 Spacer()
@@ -219,6 +235,7 @@ struct TradesCard: View {
                             .lineLimit(1)
                             .minimumScaleFactor(0.6)
                             .contentTransition(.numericText())
+                            .p1xVoice(pnlValueText)
 
                         Text("\(pnlPercentText)")
                             .font(.inter(normalize(11), weight: .medium))
@@ -288,7 +305,9 @@ struct TradesCard: View {
                 Button {
                     hapticFeedback()
                     UIPasteboard.general.string =
-                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValueText) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
+                        // PARA İŞARETİ (P1XSymbol.swift) — ENTRY/CLOSE kripto
+                        // KOTASYONU (dolar), PNL ise P1X (pano için sade ad).
+                        "\(coinName) · \(leverage)x \(side.uppercased()) · ENTRY $\(formattedPrice(entryPrice))\(closePrice.isEmpty ? "" : " · CLOSE $\(formattedPrice(closePrice))") · PNL \(pnlValuePlain) (\(pnlPercentText)) · SIMULATED — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(.easeInOut(duration: 0.18)) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {

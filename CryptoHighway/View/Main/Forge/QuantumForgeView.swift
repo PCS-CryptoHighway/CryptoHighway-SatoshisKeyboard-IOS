@@ -425,7 +425,7 @@ struct QuantumForgeView: View {
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(1)
-                    Text(preview.formattedP1xCost.replacingOccurrences(of: "$", with: ""))
+                    Text(preview.formattedP1xCost.replacingOccurrences(of: P1XSymbol.symbol, with: ""))
                         .font(.system(size: normalize(14), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark)
                 }

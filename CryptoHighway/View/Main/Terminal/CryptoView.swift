@@ -562,7 +562,11 @@ struct CryptoView: View {
         let wornAccent = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
         let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? (wornAccent ?? .colorPrimary1) : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        // PARA İŞARETİ (P1XSymbol.swift) — uPNL P1X cinsindendir.
+        let pnlString = P1XSymbol.mark(
+            sign: pnlSign,
+            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        )
 
         return HStack(spacing: normalizeWidth(8)) {
             Text("uPNL · sim")
@@ -574,6 +578,9 @@ struct CryptoView: View {
                 .foregroundStyle(pnlColor)
                 .contentTransition(.numericText(countsDown: pnl < 0))
                 .animation(.easeInOut(duration: 0.3), value: pnl)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                .p1xVoice(pnlString)
 
             Spacer()
 
@@ -600,7 +607,11 @@ struct CryptoView: View {
         let isPositive = pnl >= 0
         let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
+        let pnlString = P1XSymbol.mark(
+            sign: pnlSign,
+            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        )
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {
@@ -634,6 +645,9 @@ struct CryptoView: View {
                     Text(pnlString)
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(pnlColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(pnlString)
                 }
             }
             .padding(normalizeWidth(16))

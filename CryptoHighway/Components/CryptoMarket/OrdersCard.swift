@@ -61,7 +61,10 @@ struct OrdersCard: View {
                 Button {
                     hapticFeedback()
                     UIPasteboard.general.string =
-                        "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE $\(formattedPrice(sizeUsd)) · RESTING · SIMULATED — CryptoHighway"
+                        // PARA İŞARETİ (P1XSymbol.swift) — LIMIT bir kripto
+                        // KOTASYONU (dolar), SIZE ise P1X. Panoya giden metin
+                        // birleştirici karakter taşımaz: birimin adı yazılır.
+                        "\(prettySymbol(coinName)) · \(leverage)x \(side.uppercased()) · LIMIT $\(formattedPrice(limitPrice)) · SIZE \(P1XSymbol.plain(formattedPrice(sizeUsd))) · RESTING · SIMULATED — CryptoHighway"
                     HapticManager.fire(.success)
                     withAnimation(.easeInOut(duration: 0.18)) { etched = true }
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
@@ -96,10 +99,14 @@ struct OrdersCard: View {
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
-                    Text("$\(formattedPrice(marginUsd))")
+                    // PARA İŞARETİ (P1XSymbol.swift) — teminat P1X'tir.
+                    Text(P1XSymbol.mark(formattedPrice(marginUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(P1XSymbol.mark(formattedPrice(marginUsd)))
 
                     Text("Limit Price")
                         .font(.inter(normalize(10), weight: .regular))
@@ -116,10 +123,14 @@ struct OrdersCard: View {
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
 
-                    Text("$\(formattedPrice(sizeUsd))")
+                    // PARA İŞARETİ (P1XSymbol.swift) — pozisyon büyüklüğü P1X'tir.
+                    Text(P1XSymbol.mark(formattedPrice(sizeUsd)))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .contentTransition(.numericText())
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(P1XSymbol.mark(formattedPrice(sizeUsd)))
 
                 }
                 .padding(.top, normalizeHeight(16))

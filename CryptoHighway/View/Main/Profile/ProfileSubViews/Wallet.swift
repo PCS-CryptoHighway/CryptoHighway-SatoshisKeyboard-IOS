@@ -491,10 +491,21 @@ struct Wallet: View {
                     .foregroundStyle(Color.brandCyan.opacity(0.6))
             }
 
-            Text("$\(formattedPrice(balance))")
-                .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
-                .contentTransition(.numericText())
+            // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X'tir.
+            // Hero punto → ÇİZİLMİŞ glif (mono gövdeyle uyumlu çizgi).
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                P1XGlyph(
+                    size: normalize(28),
+                    font: .system(size: normalize(28), weight: .bold, design: .monospaced)
+                )
+                Text(formattedPrice(balance))
+                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
+                    .contentTransition(.numericText())
+            }
+            .foregroundStyle(.colorTextDark)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .p1xVoiceGroup(formattedPrice(balance))
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, normalizeWidth(16))
@@ -636,15 +647,29 @@ struct Wallet: View {
                 }
             }
 
-            Text("$\(formattedPrice(cryptoBalance))")
-                .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
-                .contentTransition(.numericText())
+            // PARA İŞARETİ (P1XSymbol.swift) — CryptoMarket havuzu P1X'tir.
+            HStack(alignment: .firstTextBaseline, spacing: 0) {
+                P1XGlyph(
+                    size: normalize(28),
+                    font: .system(size: normalize(28), weight: .bold, design: .monospaced)
+                )
+                Text(formattedPrice(cryptoBalance))
+                    .font(.system(size: normalize(28), weight: .bold, design: .monospaced))
+                    .contentTransition(.numericText())
+            }
+            .foregroundStyle(.colorTextDark)
+            .lineLimit(1)
+            .minimumScaleFactor(0.5)
+            .p1xVoiceGroup(formattedPrice(cryptoBalance))
 
             // uPNL mini bar if positions exist
             if hasPositions {
                 let pnlSign = isPositive && pnl != 0 ? "+" : ""
-                let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+                // PARA İŞARETİ (P1XSymbol.swift) — uPNL P1X cinsindendir.
+                let pnlString = P1XSymbol.mark(
+                    sign: pnlSign,
+                    String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+                )
 
                 HStack(spacing: normalizeWidth(6)) {
                     Text("uPNL")
@@ -656,6 +681,9 @@ struct Wallet: View {
                         .foregroundStyle(pnlColor)
                         .contentTransition(.numericText(countsDown: pnl < 0))
                         .animation(.easeInOut(duration: 0.3), value: pnl)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(pnlString)
                 }
                 .padding(.top, normalizeHeight(2))
             }
@@ -685,7 +713,11 @@ struct Wallet: View {
         let isPositive = pnl >= 0
         let pnlColor: Color = pnl == 0 ? .colorTextDark.opacity(0.5) : (isPositive ? .colorPrimary1 : .colorError)
         let pnlSign = isPositive && pnl != 0 ? "+" : ""
-        let pnlString = String(format: "%@$%.2f", pnlSign, NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        // PARA İŞARETİ (P1XSymbol.swift) — realize edilecek PnL P1X cinsindendir.
+        let pnlString = P1XSymbol.mark(
+            sign: pnlSign,
+            String(format: "%.2f", NSDecimalNumber(decimal: abs(pnl)).doubleValue)
+        )
         let count = positionsVM.openPositions.count
 
         return VStack(spacing: normalizeHeight(20)) {
@@ -716,9 +748,13 @@ struct Wallet: View {
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
-                    Text("$\(formattedPrice(cryptoBalance))")
+                    // PARA İŞARETİ (P1XSymbol.swift) — havuz bakiyesi P1X.
+                    Text(P1XSymbol.mark(formattedPrice(cryptoBalance)))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.white)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(P1XSymbol.mark(formattedPrice(cryptoBalance)))
                 }
 
                 Divider().background(.colorTextDark.opacity(0.1))
@@ -731,6 +767,9 @@ struct Wallet: View {
                     Text(pnlString)
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(pnlColor)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .p1xVoice(pnlString)
                 }
             }
             .padding(normalizeWidth(16))
