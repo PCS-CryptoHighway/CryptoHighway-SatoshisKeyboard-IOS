@@ -138,6 +138,7 @@ struct StartView: View {
                             )
                             SessionManager.shared.completeSignupFlow()
                             requestNotificationPermissionThenRegisterDevice()
+                            armPostCreationWatchdog()
                         } onError: { msg in
                             didSettle = true
                             isSubmitting = false
@@ -298,6 +299,30 @@ struct StartView: View {
                 "The gate didn't open. Check your connection and tap Start again.",
                 comment: ""
             )
+        }
+    }
+
+    /// SONSUZ PERDE (denetim bulgusu 2026-08-05) — başarı dalının son çaresi.
+    ///
+    /// `POST /users` BAŞARILI olsa bile hemen ardından çalışan
+    /// `completeSignupFlow` → `checkBackendUser` 8 sn'de dönmezse
+    /// (`.unreachable`) ya da 403/404 verirse faz `.signingUp`'ta kalır. O
+    /// durumda AppCoordinator pencereyi hiç değiştirmez ve "FORGING YOUR
+    /// RECORD" perdesi (zIndex 999) SONSUZA KADAR durur: buton yok, hata yok,
+    /// çıkış yok. Hesap gerçekte AÇILMIŞTIR — kullanıcı bunu bilmelidir.
+    ///
+    /// Bu nöbetçi 12 sn'lik olanın yerine geçmez; yalnız başarı dalında ve
+    /// daha uzun bir süreyle kurulur, çünkü burada beklenen şey sunucu
+    /// çağrısı değil faz geçişidir.
+    private func armPostCreationWatchdog() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 15.0) {
+            guard isSubmitting else { return }
+            if case .signedIn = SessionManager.shared.phase { return }
+            isSubmitting = false
+            AuthTelemetry.shared.report(
+                .gateWatchdog, code: "client.phase_stuck_after_create")
+            errorMessage = NSLocalizedString(
+                "auth.fault.accountCreatedNotOpened", comment: "")
         }
     }
     

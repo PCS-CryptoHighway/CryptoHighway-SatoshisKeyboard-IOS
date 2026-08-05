@@ -285,6 +285,10 @@
 //Auth funnel faults — ADIMI BİLEN dil. Genel hata haritası burada yanlış şey
 //söylüyordu (OTP hatası "oturumunuz doldu" diyordu). Her satır ne olduğunu VE
 //şimdi ne yapılacağını söyler.
+"auth.fault.usernameRule" = "That username isn't allowed. Start with a letter; use letters, numbers, dot or underscore.";
+"auth.fault.ageGate" = "You need to be at least 17 to play. Check the birth date you entered.";
+"auth.fault.accountExists" = "An account already exists for this email. Sign in instead.";
+"auth.fault.accountCreatedNotOpened" = "Your account was created, but we couldn't open the gate. Sign in to continue.";
 "auth.fault.codeRejected" = "That code isn't right, or it expired. Tap Resend to get a new one.";
 "auth.fault.tooManyCodeAttempts" = "Too many tries. Request a new code to continue.";
 "auth.fault.codeNotSent" = "We couldn't send the code to that address. Check the spelling and try again.";

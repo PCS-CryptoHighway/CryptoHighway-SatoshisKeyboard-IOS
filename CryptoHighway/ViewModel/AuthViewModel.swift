@@ -245,11 +245,48 @@ final class AuthViewModel: ObservableObject {
         }
 
         let appError = ErrorMapper.toAppError(error)
+
+        // SUNUCUNUN SÖYLEDİĞİ SEBEBİ ÇÖPE ATMA (denetim bulgusu, 2026-08-05).
+        // Bu fonksiyonun ilk sürümü her zaman genel anahtarı tercih ediyordu;
+        // sonuç: POST /users "Username must start with a letter" derken
+        // kullanıcı ekranda "Geçersiz istek" görüyordu — yani neyi
+        // düzelteceğini öğrenmesi İMKÂNSIZDI. Genel bir cümle, spesifik bir
+        // sebebi asla bastıramaz.
+        //
+        // Kural: 400/403 gibi "senin girdinde bir şey var" hatalarında sunucu
+        // somut bir cümle verdiyse O KONUŞUR. Yerelleştirme kaybı, sebebin
+        // kaybından iyidir. Sık görülenlerin Türkçesi aşağıda ayrıca var.
+        if let serverReason = appError.dynamicMessage?.trimmingCharacters(
+            in: .whitespacesAndNewlines
+        ), !serverReason.isEmpty,
+            let status = classified.status,
+            (400...403).contains(status)
+        {
+            if let known = Self.knownServerReason(serverReason) { return known }
+            return serverReason
+        }
+
         let localized = NSLocalizedString(appError.key, comment: "")
         // NSLocalizedString eşleşme bulamazsa anahtarın KENDİSİNİ döner —
         // ekranda "errors.http.serverError" görmek kabul edilemez.
         if localized != appError.key { return localized }
         return appError.localizedMessage
+    }
+
+    /// Sunucunun sık dönen doğrulama cümlelerinin yerelleştirilmiş karşılığı.
+    /// Eşleşme yoksa sunucunun kendi cümlesi kullanılır — sessizlik değil.
+    private static func knownServerReason(_ raw: String) -> String? {
+        let text = raw.lowercased()
+        if text.contains("username must start with a letter") || text.contains("username") {
+            return NSLocalizedString("auth.fault.usernameRule", comment: "")
+        }
+        if text.contains("17 years") || text.contains("at least 17") {
+            return NSLocalizedString("auth.fault.ageGate", comment: "")
+        }
+        if text.contains("already exists") || text.contains("already in use") {
+            return NSLocalizedString("auth.fault.accountExists", comment: "")
+        }
+        return nil
     }
 
     func confirmVerificationCode(
@@ -622,8 +659,10 @@ final class AuthViewModel: ObservableObject {
                             dispatch("The server is temporarily having trouble. Please try again shortly.")
                         case .unauthorized:
                             // Token reddedildi — yeniden sign-in
-                            SessionManager.shared.refresh()
-                            try? Auth.auth().signOut()
+                            // Doğrudan Auth.signOut() SessionManager'ın
+                            // fazını `.signingUp`'ta bırakıyordu ve hata `try?`
+                            // ile yutuluyordu. Oturumu SAHİBİ kapatmalı.
+                            SessionManager.shared.signOut()
                             dispatch("Authentication expired. Please sign in again.")
                         case .other:
                             SessionManager.shared.refresh()
@@ -634,7 +673,11 @@ final class AuthViewModel: ObservableObject {
             } else {
                 await MainActor.run {
                     self.isLoading = false
-                    SessionManager.shared.refresh()
+                    // KİLİT AÇ: startSignupFlow() sheet açılmadan çağrıldı ve
+                    // faz `.signingUp`'a alındı. refresh() bu fazda erken
+                    // döndüğü için kilit ASLA açılmıyordu — kullanıcı vazgeçince
+                    // uygulama sessizce ölüyordu.
+                    SessionManager.shared.abortSignupFlow()
                     // errorMessage nil ⇒ kullanıcı OAuth sheet'ini KENDİSİ
                     // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
                     // burada "Unknown error" basılıyordu.
@@ -872,8 +915,10 @@ final class AuthViewModel: ObservableObject {
                             SessionManager.shared.refresh()
                             dispatch("The server is temporarily having trouble. Please try again shortly.")
                         case .unauthorized:
-                            SessionManager.shared.refresh()
-                            try? Auth.auth().signOut()
+                            // Doğrudan Auth.signOut() SessionManager'ın
+                            // fazını `.signingUp`'ta bırakıyordu ve hata `try?`
+                            // ile yutuluyordu. Oturumu SAHİBİ kapatmalı.
+                            SessionManager.shared.signOut()
                             dispatch("Authentication expired. Please sign in again.")
                         case .other:
                             SessionManager.shared.refresh()
@@ -884,7 +929,11 @@ final class AuthViewModel: ObservableObject {
             } else {
                 await MainActor.run {
                     self.isLoading = false
-                    SessionManager.shared.refresh()
+                    // KİLİT AÇ: startSignupFlow() sheet açılmadan çağrıldı ve
+                    // faz `.signingUp`'a alındı. refresh() bu fazda erken
+                    // döndüğü için kilit ASLA açılmıyordu — kullanıcı vazgeçince
+                    // uygulama sessizce ölüyordu.
+                    SessionManager.shared.abortSignupFlow()
                     // errorMessage nil ⇒ kullanıcı OAuth sheet'ini KENDİSİ
                     // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
                     // burada "Unknown error" basılıyordu.

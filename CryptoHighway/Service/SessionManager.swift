@@ -119,6 +119,23 @@ final class SessionManager: ObservableObject {
         phase = .signingUp
     }
 
+    /// Kayıt denemesi TAMAMLANMADAN bırakıldığında çağrılır (OAuth sheet'ini
+    /// kapatmak, sağlayıcı hatası, iptal).
+    ///
+    /// SESSİZ KİLİT (denetim bulgusu 2026-08-05): `startSignupFlow()` OAuth
+    /// sheet'i AÇILMADAN çağrılıyor ve iptal dalı yalnız `refresh()` diyordu.
+    /// Ama `evaluate` ilk satırda `if case .signingUp = phase { return }` ile
+    /// erken dönüyor — yani faz SONSUZA KADAR `.signingUp` kalıyordu. Sonuç:
+    /// kullanıcı vazgeçip e-posta/parola ile giriş yapsa Firebase kabul
+    /// ediyor ama navigasyonun tamamı faza bağlı olduğu için EKRANDA HİÇBİR
+    /// ŞEY OLMUYOR. Tek çıkış uygulamayı öldürmekti.
+    func abortSignupFlow() {
+        lastBackendUserStatus = nil
+        // Kapıyı aç: `.signingUp` erken dönüşü kalksın, sonra gerçek duruma bak.
+        phase = .signedOut
+        evaluate(user: Auth.auth().currentUser)
+    }
+
     /// Signup flow tamamlandığında çağrılır
     func completeSignupFlow() {
         guard let user = Auth.auth().currentUser else { return }
@@ -341,7 +358,17 @@ final class SessionManager: ObservableObject {
                 }
             } receiveValue: { response in
                 let user = response.data
-                if user.username.isEmpty || user.username.count < 6 {
+                // KALICI KİLİT (denetim bulgusu 2026-08-05): eşik 6'ydı, ama
+                // SUNUCUNUN kuralı 3 (`user.schema.ts` username min(3)). Yani
+                // 3-5 karakterlik geçerli bir kullanıcı adına sahip herkes
+                // her açılışta `.incomplete` → `.signingUp` → kayıt ekranı
+                // görüyordu; kayıt olmayı denerse "email already in use"
+                // alıyordu. Kendi hesabına BİR DAHA ASLA giremiyordu — üstelik
+                // `.incomplete` kurtarma yolundan da BİLEREK dışlanmış.
+                // Uygulamanın ürün tercihi (yeni isimlerde 6) girişi kesemez;
+                // istemci sunucudan DAHA KATI olamaz.
+                let serverMinimumUsernameLength = 3
+                if user.username.count < serverMinimumUsernameLength {
                     completeOnce(.incomplete)
                 } else {
                     completeOnce(.complete)  // Backend'de user var

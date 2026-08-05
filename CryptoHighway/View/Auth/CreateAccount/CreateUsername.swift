@@ -49,11 +49,31 @@ struct CreateUsername: View {
                     submit: .continue
                 )
                 .onChange(of: username) { _, newValue in
-                    let trimmed = String(newValue.prefix(20))
-                    // "@" filtrele: placeholder "@username" yüzünden kullanıcı "@"
-                    // yazınca username "@öz" oluyor, display "@\(username)" → "@@öz".
-                    // Username asla "@" içermemeli (prefix UI'da ekleniyor).
-                    let filtered = trimmed.filter { !$0.isWhitespace && $0 != "@" }
+                    // KALICI KİLİT (denetim bulgusu 2026-08-05): burada yalnız
+                    // boşluk ve "@" süzülüyordu. Sunucu ise POST /users'ta
+                    // `/^[a-zA-Z][a-zA-Z0-9_.]*$/` dayatıyor ve check-username
+                    // ucunda bu regex YOK — yani "1234567" ya da "ömer.k"
+                    // ekranda YEŞİL "Available" alıyor, kullanıcı tüm huniyi
+                    // bitiriyor, Firebase hesabı AÇILIYOR, sonra POST /users
+                    // 400 veriyor. StartView'da geri butonu olmadığı için
+                    // username düzeltilemiyor; tekrar denemek "email already
+                    // in use" veriyor. E-posta yanıyor, hesap kalıcı kilitli.
+                    //
+                    // Çözüm kuralı sunucudan KOPYALAMAK değil, ONA UYMAK:
+                    // izin verilmeyen karakter zaten yazılamaz, o yüzden
+                    // geçersiz bir isim hiç doğmaz.
+                    let allowed = String(
+                        newValue.filter { ch in
+                            ch.isASCII && (ch.isLetter || ch.isNumber || ch == "_" || ch == ".")
+                        }
+                    )
+                    // İlk karakter HARF olmak zorunda — baştaki rakam/nokta/alt
+                    // çizgi düşer (kullanıcı yazmaya harfle başlar).
+                    var normalized = allowed
+                    while let first = normalized.first, !first.isLetter {
+                        normalized.removeFirst()
+                    }
+                    let filtered = String(normalized.prefix(20))
                     if username != filtered {
                         username = filtered
                     }

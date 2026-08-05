@@ -285,6 +285,10 @@
 //Auth hunisi arızaları — ADIMI BİLEN dil. Genel hata haritası burada yanlış
 //şey söylüyordu (OTP hatası "oturumunuz doldu" diyordu). Her satır ne olduğunu
 //VE şimdi ne yapılacağını söyler.
+"auth.fault.usernameRule" = "Bu kullanıcı adı kabul edilmiyor. Harfle başla; harf, rakam, nokta ve alt çizgi kullan.";
+"auth.fault.ageGate" = "Oynamak için en az 17 yaşında olmalısın. Girdiğin doğum tarihini kontrol et.";
+"auth.fault.accountExists" = "Bu e-posta için zaten bir hesap var. Giriş yap.";
+"auth.fault.accountCreatedNotOpened" = "Hesabın oluşturuldu ama kapı açılamadı. Devam etmek için giriş yap.";
 "auth.fault.codeRejected" = "Kod doğru değil ya da süresi dolmuş. Yeni kod için Tekrar Gönder'e dokun.";
 "auth.fault.tooManyCodeAttempts" = "Çok fazla deneme yapıldı. Devam etmek için yeni bir kod iste.";
 "auth.fault.codeNotSent" = "Kodu bu adrese gönderemedik. Yazımı kontrol edip tekrar dene.";
