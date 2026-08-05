@@ -31,7 +31,10 @@ struct AuthOptions: View {
     var body: some View {
         GeometryReader { geo in
             let safeTop = geo.safeAreaInsets.top
-            let imageHeight = normalizeWidth(482)
+            // 482 idi — o yükseklik tam-genişlik bir GÖRSEL içindi. Marka
+            // kilidi daha az yer tutuyor; artan alan aşağıdaki karşılama
+            // bloğuna gidiyor, ekranın ortasında delik kalmıyor.
+            let imageHeight = normalizeWidth(408)
 
             ZStack(alignment: .top) {
                 Color.colorTabBar
@@ -39,19 +42,64 @@ struct AuthOptions: View {
 
                
 
-                // Carousel: DragGesture ile paging, TabView kullanılmıyor
-                ZStack {
-                    ForEach(0..<3, id: \.self) { index in
-                        Image("authoptions\(index + 1)")
-                            .resizable()
-                            .scaledToFill()
-                            .frame(width: geo.size.width, height: imageHeight + safeTop)
-                            .clipped()
-                            .offset(x: CGFloat(index - currentPage) * geo.size.width + dragOffset)
+                // MARKA KAPISI — eski üç stok görselin yerine.
+                //
+                // Kaldırılanlar (2026-08-05) ve NEDENİ:
+                //   authoptions1 → "Pro / Ultra / DRiP / Studio / Portfolio /
+                //     Lend / Stake / Perps" — hiçbiri bu uygulamada YOK.
+                //   authoptions3 → başka bir borsanın (Jupiter) pazarlama
+                //     görseli: gerçek token'lar, gerçek dolar fiyatları,
+                //     "New Proposal: DAO Resolution / Vote Now".
+                // İkisi de üçüncü tarafın markasını izinsiz taşıyordu ve
+                // "burada gerçek para yok" çerçevesini daha ilk ekranda
+                // yalanlıyordu. Yerine KENDİ işaretimiz + künyemiz geçti.
+                //
+                // Kaydırma jesti korunur: değişen şey görsel değil, aşağıdaki
+                // doktrin satırı. Kimlik sabit kalır, söz döner.
+                VStack(spacing: 0) {
+                    Spacer(minLength: 0)
+
+                    BrandGateMark(size: normalizeWidth(152))
+
+                    // Wordmark BİLEREK kısık: hemen altındaki karşılama
+                    // başlığı zaten adı yüksek sesle söylüyor. Bu bir logo
+                    // kilidi, bir manşet değil — ikisi yarışırsa ikisi de
+                    // kaybeder.
+                    Text("CRYPTOHIGHWAY")
+                        .font(.inter(normalize(14), weight: .semibold))
+                        .tracking(normalize(5.5))
+                        .foregroundStyle(.colorTextDark.opacity(0.72))
+                        .padding(.top, normalizeHeight(20))
+
+                    // KÜNYE işaretin ALTINDA, ondan kopuk değil: ikisi tek bir
+                    // kimlik kilidi. Önceki denemede araya Spacer girmişti ve
+                    // ekranın ortasında boş bir delik açıyordu.
+                    Spacer().frame(height: normalizeHeight(34))
+
+                    // Dürüst atıf. "Powered by Binance" DEMİYORUZ:
+                    // ortaklık/onay/lisans ima eder, öyle bir ilişki yok.
+                    // Olan şey Binance'ın HERKESE AÇIK piyasa verisini
+                    // okumamız — cümle tam olarak onu söyler.
+                    VStack(spacing: normalizeHeight(6)) {
+                        Rectangle()
+                            .fill(Color.colorTextDark.opacity(0.10))
+                            .frame(width: normalizeWidth(52), height: 1)
+                            .padding(.bottom, normalizeHeight(4))
+
+                        Text("MARKET DATA · BINANCE PUBLIC API")
+                        Text("BUILT BY PCS YAZILIM ORGANIZASYON")
                     }
+                    .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                    .tracking(normalize(1.2))
+                    .foregroundStyle(.colorTextDark.opacity(0.32))
+                    .multilineTextAlignment(.center)
+
+                    Spacer(minLength: 0)
                 }
                 .frame(width: geo.size.width, height: imageHeight + safeTop)
+                .padding(.top, safeTop)
                 .clipped()
+                .contentShape(Rectangle())
                 .gesture(
                     DragGesture()
                         .onChanged { value in

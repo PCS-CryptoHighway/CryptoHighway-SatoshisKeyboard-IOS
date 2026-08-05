@@ -110,6 +110,7 @@ final class DisclaimerViewModel: ObservableObject {
                 "• P1X is the primary in-game reward currency and is earned ONLY through gameplay (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.",
                 "• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system and the player marketplace.",
                 "• Cryptocurrency names and price data (such as BTC, ETH, SOL) are sourced from the Binance public WebSocket API and shown only as aesthetic context for simulated gameplay. Price data is provided via public market data feeds (e.g. Binance) — no real trading, transfer, custody, or mining takes place in this app.",
+                "• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by, or licensed by Binance. We only read their publicly available market data.",
                 "• Prices update live and in real time, and the simulated trading mechanics mirror those of a real exchange — so the focus, decision-making and skills you practice here are authentic. Everything remains a simulation played with virtual currency: there is no real money, no real trades, and no deposits or withdrawals.",
                 "• The Quantum Forge upgrade system shows the exact success probability before every attempt. Committing maximum resources (equal-level sacrifice + 5 Boost Scrolls) yields a deterministic 100% guaranteed upgrade — there is always a non-random path forward.",
                 "• Subscriptions unlock in-game items that carry cosmetic passive effects. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple ID → Subscriptions.",
@@ -136,6 +137,7 @@ final class DisclaimerViewModel: ObservableObject {
                 "• P1X birincil oyun-içi ödül para birimidir ve YALNIZCA oynanışla (LFA combo döngüleri, Omegatsu ödülleri) kazanılır. P1X asla satılmaz ve hiçbir abonelik veya uygulama-içi satın almaya dahil değildir.",
                 "• Gold ikincil bir oyun-içi para birimidir; oynanışla kazanılabilir veya sanal içerik olarak satın alınabilir. Quantum Forge yükseltme sistemi ve oyuncu pazarında kullanılır.",
                 "• Kripto para isimleri ve fiyat verileri (BTC, ETH, SOL gibi) Binance herkese açık WebSocket API'sinden alınır ve yalnızca simüle oynanış için estetik bağlam olarak gösterilir. Fiyat verisi kamuya açık piyasa veri akışlarından sağlanır (ör. Binance) — bu uygulamada gerçek ticaret, transfer, saklama veya madencilik GERÇEKLEŞMEZ.",
+                "• Binance, sahibinin ticari markasıdır. CryptoHighway, Binance ile bağlantılı, Binance tarafından onaylanmış, desteklenmiş veya lisanslanmış DEĞİLDİR. Yalnızca kamuya açık piyasa verisini okuruz.",
                 "• Fiyatlar canlı ve gerçek zamanlı güncellenir; simüle ticaret mekanikleri gerçek bir borsanınkilerle aynı çalışır — yani burada geliştirdiğin odak, karar verme ve beceriler otantiktir. Yine de her şey sanal para ile oynanan bir simülasyondur: gerçek para, gerçek işlem, para yatırma veya çekme yoktur.",
                 "• Quantum Forge yükseltme sistemi her denemeden önce kesin başarı olasılığını gösterir. Maksimum kaynak (eşit-seviye kurban + 5 Boost Scroll) deterministik %100 garantili yükseltme verir — her zaman rastlantısal olmayan bir yol vardır.",
                 "• Abonelikler, kozmetik pasif etkiler taşıyan oyun-içi eşyaların kilidini açar. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler'den iptal edebilirsin.",
@@ -145,7 +147,10 @@ final class DisclaimerViewModel: ObservableObject {
             acceptLabel: "Anladım"
         ),
         tradingFooter: DisclaimerData.TradingFooter(
-            text: "Fiyatlar yalnızca oynanış için simüledir. Gerçek işlem yapılmaz. Fiyat verisi Binance ile sağlanır."
+            // "Binance ile sağlanır" TEDARİK/İŞ BİRLİĞİ gibi okunuyordu ve
+            // İngilizce muadilinden ("via public market data feeds") sapıyordu.
+            // Böyle bir ilişki yok: yalnız herkese açık veriyi okuyoruz.
+            text: "Fiyatlar yalnızca oynanış için simüledir. Gerçek işlem yapılmaz. Fiyat verisi kamuya açık piyasa veri akışlarından alınır (ör. Binance)."
         ),
         priceTag: "Simüle",
         currencySymbol: "P1X",

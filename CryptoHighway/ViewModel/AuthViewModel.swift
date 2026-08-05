@@ -71,6 +71,7 @@ final class AuthViewModel: ObservableObject {
                 case .finished:
                     break
                 case .failure(let error):
+                    AuthTelemetry.shared.report(.checkUsername, error: error)
                     let appError = ErrorMapper.toAppError(error)
                     self.isCheckUsernameError = appError.localizedDescription
                 }
@@ -106,6 +107,8 @@ final class AuthViewModel: ObservableObject {
                 guard let self = self else { return }
                 self.isLoading = false
                 if case .failure(let err) = completion {
+                    AuthTelemetry.shared.report(
+                        .firebaseSignIn, error: err, provider: "password")
                     self.errorMessage = self.mapFirebaseError(err)
                 }
             } receiveValue: { [weak self] user in
@@ -156,6 +159,8 @@ final class AuthViewModel: ObservableObject {
                     // authVM.errorMessage doluyor, kullanıcı sessizce takılıyor
                     // ("neden ilerlemiyorum"). onError callback ile View'ın
                     // kendi @State errorMessage'ı set edilir → alert görünür.
+                    AuthTelemetry.shared.report(
+                        .firebaseSignUp, error: err, provider: "password")
                     let msg = self.mapFirebaseError(err)
                     self.errorMessage = msg
                     SessionManager.shared.refresh()
@@ -169,22 +174,30 @@ final class AuthViewModel: ObservableObject {
     }
 
     func sendVerificationCode(email: String, onSuccess: (() -> Void)? = nil) {
-        guard !email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
-        else {
+        // KAYIT KATİLİ (2026-08-05): kodu GÖNDERİRKEN ham e-posta gidiyordu,
+        // ONAYLARKEN ise lowercase edilmiş hâli. Sunucu Redis anahtarını
+        // e-postadan birebir kuruyor (utils/redisKey.ts) → "Ahmet@Gmail.com"
+        // ile gönderilen kod "ahmet@gmail.com" altında aranıyor, hiç bulunamıyor.
+        // E-postasında TEK bir büyük harf olan kullanıcı kayıt olamıyordu ve
+        // gördüğü mesaj yalan söylüyordu ("kodun süresi doldu"). Autofill,
+        // şifre yöneticisi, kopyala-yapıştır ve Kişiler önerisi klavyedeki
+        // .never autocapitalization ayarını atlar — yani nadir bir durum değil.
+        let target = Self.normalizedEmail(email)
+        guard !target.isEmpty else {
             errorMessage = "Please enter an email."
             return
         }
         isLoading = true
         errorMessage = nil
 
-        AuthService.shared.sendVerificationCode(email: email)
+        AuthService.shared.sendVerificationCode(email: target)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
                 self.isLoading = false
                 if case .failure(let e) = completion {
-                    let msg = e.errorDescription ?? e.localizedDescription
-                    self.errorMessage = msg
+                    AuthTelemetry.shared.report(.sendVerificationCode, error: e)
+                    self.errorMessage = Self.funnelMessage(.sendVerificationCode, e)
                 }
             } receiveValue: { resp in
                 onSuccess?()
@@ -192,14 +205,59 @@ final class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// E-posta kimliğinin TEK normalleştirme noktası. Huninin her adımı bunu
+    /// kullanır; iki adımın farklı yazımla aynı kimliği araması kayıt kilidi
+    /// üretir (bkz. sendVerificationCode).
+    static func normalizedEmail(_ raw: String) -> String {
+        raw.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+    }
+
+    /// Auth hunisinin hata dili. Bugüne dek buradaki hatalar sunucunun HAM
+    /// İngilizce metnini gösteriyordu (`e.errorDescription`) — Türkçe
+    /// kullanan bir kullanıcı da "Invalid or expired verification code"
+    /// okuyordu. Genel ErrorMapper de yardım etmiyor: OTP hatası
+    /// `EXPIRED_TOKEN`'a düşüyor ve "oturumunuz doldu, tekrar giriş yapın"
+    /// diyor — yanlış şey söylüyor, kullanıcıyı olmayan bir ekrana yolluyor.
+    ///
+    /// Bu yüzden huniye özel, ADIMI BİLEN bir çözümleyici: ne olduğunu ve
+    /// ŞİMDİ NE YAPILACAĞINI söyler. Tanımadığı durumda genel haritaya düşer,
+    /// yani hiçbir hata sessizleşmez.
+    static func funnelMessage(_ step: AuthStep, _ error: Error) -> String {
+        let classified = AuthTelemetry.classify(error)
+
+        switch (step, classified.code, classified.status) {
+        case (.confirmVerificationCode, _, 429):
+            return NSLocalizedString("auth.fault.tooManyCodeAttempts", comment: "")
+        case (.confirmVerificationCode, _, 400):
+            return NSLocalizedString("auth.fault.codeRejected", comment: "")
+        case (.sendVerificationCode, _, 500):
+            return NSLocalizedString("auth.fault.codeNotSent", comment: "")
+        case (.sendVerificationCode, _, 429):
+            return NSLocalizedString("auth.fault.codeTooSoon", comment: "")
+        default:
+            break
+        }
+
+        // Ağ yokluğu her adımda aynı şeyi söyler — ve bunu SUNUCU değil cihaz
+        // bilir, o yüzden sunucu mesajı beklemeden söylenir.
+        if classified.code.hasPrefix("urlerror.") || classified.code == "firebase.17020" {
+            return NSLocalizedString("auth.fault.offline", comment: "")
+        }
+
+        let appError = ErrorMapper.toAppError(error)
+        let localized = NSLocalizedString(appError.key, comment: "")
+        // NSLocalizedString eşleşme bulamazsa anahtarın KENDİSİNİ döner —
+        // ekranda "errors.http.serverError" görmek kabul edilemez.
+        if localized != appError.key { return localized }
+        return appError.localizedMessage
+    }
+
     func confirmVerificationCode(
         code: String,
         type: String,
         email: String? = nil
     ) {
-        let target = (email ?? self.email).trimmingCharacters(
-            in: .whitespacesAndNewlines
-        ).lowercased()
+        let target = Self.normalizedEmail(email ?? self.email)
         isLoading = true
         errorMessage = nil
 
@@ -213,8 +271,8 @@ final class AuthViewModel: ObservableObject {
             guard let self = self else { return }
             self.isLoading = false
             if case .failure(let e) = completion {
-                let msg = e.errorDescription ?? e.localizedDescription
-                self.errorMessage = msg
+                AuthTelemetry.shared.report(.confirmVerificationCode, error: e)
+                self.errorMessage = Self.funnelMessage(.confirmVerificationCode, e)
             }
         } receiveValue: { resp in
             self.verificationSucceeded = true
@@ -233,9 +291,7 @@ final class AuthViewModel: ObservableObject {
     ) {
         isResetPasswordError = nil
         isResetPasswordLoading = true
-        let target = (email ?? self.email).trimmingCharacters(
-            in: .whitespacesAndNewlines
-        ).lowercased()
+        let target = Self.normalizedEmail(email ?? self.email)
 
         AuthService.shared.resetPassword(
             password: password,
@@ -252,8 +308,8 @@ final class AuthViewModel: ObservableObject {
             case .finished:
                 onSuccess?()
             case .failure(let error):
-                let appError = ErrorMapper.toAppError(error)
-                self.isResetPasswordError = appError.localizedDescription
+                AuthTelemetry.shared.report(.resetPassword, error: error)
+                self.isResetPasswordError = Self.funnelMessage(.resetPassword, error)
             }
         } receiveValue: { _ in
             //
@@ -289,7 +345,8 @@ final class AuthViewModel: ObservableObject {
                 guard let self = self else { return }
                 if case .failure(let error) = completion {
                     self.isLoading = false
-                    let errorMsg = error.localizedDescription
+                    AuthTelemetry.shared.report(.idToken, error: error)
+                    let errorMsg = Self.funnelMessage(.idToken, error)
                     self.errorMessage = errorMsg
                     onError?(errorMsg)
                 }
@@ -334,8 +391,8 @@ final class AuthViewModel: ObservableObject {
             self.isLoading = false
 
             if case .failure(let error) = completion {
-                let errorMsg =
-                    error.errorDescription ?? error.localizedDescription
+                AuthTelemetry.shared.report(.createUser, error: error)
+                let errorMsg = Self.funnelMessage(.createUser, error)
                 self.errorMessage = errorMsg
                 onError?(errorMsg)
             }
@@ -403,7 +460,18 @@ final class AuthViewModel: ObservableObject {
         getAuthUserError = nil
 
         guard let uid = FirebaseAuthService.shared.currentUser?.uid else {
+            // SESSİZ KİLİT (2026-08-05): bu dal onSuccess/onError/onErrorKind'ın
+            // HİÇBİRİNİ çağırmıyordu. handleGoogleSignIn ve handleAppleSignIn
+            // buraya düştüğünde isLoading true kalıyor ve SignIn ekranı
+            // "THE GATE IS OPENING" spinner'ında SONSUZA KADAR asılı kalıyordu
+            // — çıkış yok, sebep yok, kullanıcı uygulamayı öldürmek zorunda.
+            // Firebase oturumu ile bu çağrı arasındaki yarış nadir ama gerçek.
             isGetAuthUserLoading = false
+            let msg = NSLocalizedString("auth.fault.sessionVanished", comment: "")
+            getAuthUserError = msg
+            AuthTelemetry.shared.report(.getAuthUser, code: "client.no_current_user")
+            onErrorKind?(.unauthorized, msg)
+            onError?(msg)
             return
         }
 
@@ -421,7 +489,8 @@ final class AuthViewModel: ObservableObject {
             case .finished:
                 onSuccess?()
             case .failure(let error):
-                let msg = error.localizedDescription
+                AuthTelemetry.shared.report(.getAuthUser, error: error)
+                let msg = Self.funnelMessage(.getAuthUser, error)
                 let kind = AuthViewModel.classifyAuthError(error)
                 self.getAuthUserError = msg
                 onError?(msg)
@@ -452,6 +521,13 @@ final class AuthViewModel: ObservableObject {
             let window = windowScene.windows.first,
             let rootViewController = window.rootViewController
         else {
+            // Bu dal errorMessage YAZMADAN false dönüyordu; çağıran taraf
+            // `onError(self.errorMessage ?? "Unknown error")` yaptığı için
+            // kullanıcı ya "Unknown error" ya da ÖNCEKİ hatanın bayat metnini
+            // görüyordu — yani yanlış şey söyleniyordu.
+            errorMessage = NSLocalizedString("auth.fault.noWindow", comment: "")
+            AuthTelemetry.shared.report(
+                .oauth, code: "client.no_window", provider: "google")
             return false
         }
 
@@ -471,7 +547,15 @@ final class AuthViewModel: ObservableObject {
             _ = try await Auth.auth().signIn(with: credential)
             return true
         } catch {
-            errorMessage = error.localizedDescription
+            // Sheet'i kapatmak KENDİ KARARIDIR, arıza değil. Bugüne dek
+            // kullanıcı vazgeçtiğinde "Sign-Up Failed" uyarısı alıyordu —
+            // kendi kararı ona bir arıza gibi gösteriliyordu.
+            if AuthTelemetry.isUserCancellation(error) {
+                errorMessage = nil
+                return false
+            }
+            AuthTelemetry.shared.report(.oauth, error: error, provider: "google")
+            errorMessage = Self.funnelMessage(.oauth, error)
             return false
         }
     }
@@ -551,7 +635,11 @@ final class AuthViewModel: ObservableObject {
                 await MainActor.run {
                     self.isLoading = false
                     SessionManager.shared.refresh()
-                    onError(self.errorMessage ?? "Unknown error")
+                    // errorMessage nil ⇒ kullanıcı OAuth sheet'ini KENDİSİ
+                    // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
+                    // burada "Unknown error" basılıyordu.
+                    guard let msg = self.errorMessage else { return }
+                    onError(msg)
                 }
             }
         }
@@ -722,7 +810,13 @@ final class AuthViewModel: ObservableObject {
             _ = try await Auth.auth().signIn(with: credential)
             return true
         } catch {
-            errorMessage = error.localizedDescription
+            // Apple sheet'ini kapatmak da arıza değildir (bkz. Google dalı).
+            if AuthTelemetry.isUserCancellation(error) {
+                errorMessage = nil
+                return false
+            }
+            AuthTelemetry.shared.report(.oauth, error: error, provider: "apple")
+            errorMessage = Self.funnelMessage(.oauth, error)
             return false
         }
     }
@@ -791,7 +885,11 @@ final class AuthViewModel: ObservableObject {
                 await MainActor.run {
                     self.isLoading = false
                     SessionManager.shared.refresh()
-                    onError(self.errorMessage ?? "Unknown error")
+                    // errorMessage nil ⇒ kullanıcı OAuth sheet'ini KENDİSİ
+                    // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
+                    // burada "Unknown error" basılıyordu.
+                    guard let msg = self.errorMessage else { return }
+                    onError(msg)
                 }
             }
         }

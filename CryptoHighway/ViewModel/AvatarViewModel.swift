@@ -34,8 +34,11 @@ final class AvatarViewModel: ObservableObject {
                 case .finished:
                     break
                 case .failure(let error):
-                    // Hata mesajını kullanıcı dostu hale getirebilirsiniz
-                    self.errorMessage = error.localizedDescription
+                    // Kayıt hunisinin sondan bir önceki adımı: buradaki hata
+                    // ekranda hiç görünmüyordu ve sunucuya da raporlanmıyordu.
+                    AuthTelemetry.shared.report(.avatarList, error: error)
+                    self.errorMessage = AuthViewModel.funnelMessage(
+                        .avatarList, error)
                 }
             } receiveValue: { [weak self] items in
                 guard let self = self else { return }

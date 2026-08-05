@@ -61,7 +61,7 @@ Bu cümle landing page'in kalbidir: **oyun bir anlatım aracı değil, bir deney
 
 **Kurucu:** Yusuf İslam Aydın — kendini **"The Reader of True Mind Education"** olarak konumlandırır.
 **Doktrin belgesi:** `ROOT/Doctrine/TRUE_MIND_EDUCATION.md` (603 satır, canlı belge, ilk kayıt 31 Temmuz 2026, her sorgu turunda büyür).
-**İşletme kimliği:** PCS YAZILIM ORGANIZASYON LIMITED SIRKETI (İstanbul, Türkiye) — App Store yayıncısı.
+**İşletme kimliği:** PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ (İstanbul, Türkiye) — App Store yayıncısı.
 
 ### Doktrin nedir, ne değildir
 
@@ -625,7 +625,7 @@ Abonelikler oyun içi GOLD, ekipman ve pasif bonuslar verir. **Hiçbiri P1X verm
 
 > **Bu bölüm pazarlıksızdır. Bir ihlal App Store submission'ını riske atar ve kullanıcı güvenini bozar.**
 > App Store kategorisi: **Games → Simulation** (ikincil: Casual). Yaş sınıflandırması: **17+**.
-> Bundle: `com.pcs.cryptohighway` · Yayıncı: PCS YAZILIM ORGANIZASYON LIMITED SIRKETI.
+> Bundle: `com.pcs.cryptohighway` · Yayıncı: PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ.
 
 ### 11.1 SİMÜLASYON ÇERÇEVESİ (ihlal edilemez)
 

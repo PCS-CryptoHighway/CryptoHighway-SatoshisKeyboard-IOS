@@ -115,7 +115,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "2.",
                 title: "DATA COLLECTED",
-                content: "In line with our Data Safety declaration we collect:\n\nA. Personal Information\n• Name and Email Address: collected for Account Management and App Functionality.\n• User Identifiers: unique identifiers tied to your account.\n• Other Information: details you provide in your profile.\n\nB. Device or Other Identifiers\n• Device IDs: collected for App Functionality, security, and push notification delivery."
+                content: "In line with our Data Safety declaration we collect:\n\nA. Personal Information\n• Name and Email Address: collected for Account Management and App Functionality.\n• User Identifiers: unique identifiers tied to your account.\n• Other Information: details you provide in your profile.\n\nB. Device or Other Identifiers\n• Device IDs: collected for App Functionality, security, and push notification delivery.\n\nC. Diagnostic Records (anonymous)\n• When sign-up or sign-in fails, the app sends a short technical record to our own servers: the step that failed, a fixed error code, the HTTP status, app and iOS version, and language.\n• This record carries NO account identifier and is not linked to you. It never contains your email address, password, name, verification code, or any server text.\n• It includes a random installation ID that is created on your device and deleted when you delete the app — it is not an advertising or device identifier.\n• Purpose: so a sign-up that fails on your phone is visible to us and can be fixed."
             ),
             PolicySection(
                 number: "3.",
@@ -163,7 +163,7 @@ struct PrivacyPolicySheet: View {
             PolicySection(
                 number: "2.",
                 title: "TOPLANAN VERİLER",
-                content: "Veri Güvenliği beyanımıza uygun olarak aşağıdaki veri türlerini toplamaktayız:\n\nA. Kişisel Bilgiler\n• Ad ve E-posta Adresi: Hesap Yönetimi ve Uygulama İşlevselliği için toplanır.\n• Kullanıcı Kimlikleri: Hesabınızla ilişkilendirilen benzersiz tanımlayıcılar.\n• Diğer Bilgiler: Profiliniz için sağladığınız ek bilgiler.\n\nB. Cihaz veya Diğer Kimlikler\n• Cihaz Kimlikleri: Uygulama İşlevselliği, güvenlik ve bildirim gönderimi için toplanır."
+                content: "Veri Güvenliği beyanımıza uygun olarak aşağıdaki veri türlerini toplamaktayız:\n\nA. Kişisel Bilgiler\n• Ad ve E-posta Adresi: Hesap Yönetimi ve Uygulama İşlevselliği için toplanır.\n• Kullanıcı Kimlikleri: Hesabınızla ilişkilendirilen benzersiz tanımlayıcılar.\n• Diğer Bilgiler: Profiliniz için sağladığınız ek bilgiler.\n\nB. Cihaz veya Diğer Kimlikler\n• Cihaz Kimlikleri: Uygulama İşlevselliği, güvenlik ve bildirim gönderimi için toplanır.\n\nC. Tanı Kayıtları (anonim)\n• Kayıt ya da giriş başarısız olduğunda uygulama kendi sunucumuza kısa bir teknik kayıt gönderir: hangi adımın başarısız olduğu, sabit bir hata kodu, HTTP durumu, uygulama ve iOS sürümü, dil.\n• Bu kayıt HİÇBİR hesap kimliği taşımaz ve size bağlanmaz. E-posta adresinizi, şifrenizi, adınızı, doğrulama kodunuzu ya da sunucudan gelen metni asla içermez.\n• İçinde cihazınızda üretilen ve uygulamayı sildiğinizde kaybolan rastgele bir kurulum kimliği bulunur — reklam ya da cihaz kimliği değildir.\n• Amacı: telefonunuzda başarısız olan bir kaydın bizim tarafımızdan görülebilmesi ve düzeltilebilmesi."
             ),
             PolicySection(
                 number: "3.",

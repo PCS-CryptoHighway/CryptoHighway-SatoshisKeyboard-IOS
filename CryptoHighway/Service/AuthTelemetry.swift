@@ -1,0 +1,383 @@
+//
+//  AuthTelemetry.swift
+//  CryptoHighway
+//
+//  AUTH HUNİSİ — İSTEMCİ TARAFI GÖRÜNÜRLÜK. TEK GÖNDERİM NOKTASI.
+//
+//  NEDEN VAR: 2026-08-05 canlı teşhisi — bir kullanıcı kayıt olmayı denedi ve
+//  HATA aldı; sunucu loglarında (5000 satır) test IP'si dışında TEK BİR auth
+//  isteği yoktu. Yani hata istemcide ya da bağlantıda öldü ve BİZ GÖREMEDİK.
+//  Google/X çıtasında her başarısız kayıt denemesi ölçülür; bugüne dek bu
+//  uygulamada auth hunisinden sunucuya raporlanan hata sayısı SIFIRDI.
+//
+//  NEDEN /analytics/events DEĞİL: o uç authenticator'ın ARKASINDA
+//  (CryptoHighwayServer/src/app.ts:184; analytics.route.ts:52 → userId yoksa
+//  401) ve AnalyticsManager buffer'ı yalnız BELLEKTE. Oturum açamamış — yani
+//  tam da görmek istediğimiz — kullanıcıdan yapısal olarak hiç event gelmez.
+//
+//  KANAL: POST /logs/error — backend'de HAZIR ve PUBLIC. app.ts:141'de
+//  mount ediliyor, `app.use(authenticator)` app.ts:174'te; yani token
+//  İSTEMEZ. Şema `.strict()` (ui-log.schema.ts:3-16): yalnız
+//  message / stack / url / userAgent / appVersion / locale / meta / userId
+//  anahtarları kabul edilir, fazlası 400 döner.
+//
+//  ────────────────────────────────────────────────────────────────────────
+//  GİZLİLİK SÖZLEŞMESİ — DEĞİŞMEZ
+//
+//  GÖNDERİLİR : olay adı, huni adımı, hata kodu/sınıfı, HTTP status,
+//               sağlayıcı (password/google/apple), app sürümü + build,
+//               iOS sürümü, dil, çevrimiçi/çevrimdışı, anonim kurulum kimliği.
+//
+//  GÖNDERİLMEZ: e-posta, şifre, kullanıcı adı, isim, doğum tarihi, avatar
+//               URL'i, Firebase uid, ID token, OTP kodu, reset token, sunucu
+//               ham gövdesi, hata mesajı metni (localizedDescription),
+//               IDFA/IDFV, konum, kişiler, cihaz seri/model kimliği.
+//
+//  `userId` alanı BİLEREK hiç yazılmaz ve istek Authorization header'ı
+//  TAŞIMAZ → sunucu tarafında da uid null kalır (ui-log.service.ts:19:
+//  `finalUserId = requestUserId || userId || null`). Böylece kayıt tamamen
+//  anonimdir; kişiye bağlanamaz.
+//
+//  Kurulum kimliği (install_id): UserDefaults'ta duran rastgele UUID.
+//  Reklam kimliği DEĞİL, cihaz kimliği DEĞİL (IDFV/IDFA kullanılmaz);
+//  uygulama silinince kaybolur. Amacı yalnız "aynı cihazda 5 kez denedi mi"
+//  sorusunu cevaplamak. UserDefaults erişimi PrivacyInfo.xcprivacy'de
+//  zaten beyanlı (CA92.1).
+//
+//  Beyan uyumu: PrivacyInfo.xcprivacy'ye NSPrivacyCollectedDataTypeOther-
+//  DiagnosticData (Linked: false — bu kanal hiçbir kullanıcı kimliği
+//  taşımaz) ve NSPrivacyCollectedDataTypeDeviceID eklendi. DeviceID tipi
+//  Linked: TRUE beyan edilir; çünkü aynı tipin ikinci kullanımı olan push
+//  jetonu hesaba bağlıdır — install_id'nin kendisi bağlı değildir, ama
+//  tip düzeyinde sıkı olanı beyan etmek dürüst olandır. Tracking her ikisinde
+//  de false. Gizlilik politikasının anonim tanı akışını AÇIKÇA anlatan
+//  cümlesi de eklendi (privacy-policy.html + PrivacyPolicySheet EN/TR).
+//  ────────────────────────────────────────────────────────────────────────
+//
+//  DAYANIKLILIK: hata çoğu zaman TAM DA ÇEVRİMDIŞIYKEN olur. Bu yüzden
+//  rapor önce diske (UserDefaults, en fazla 20 kayıt) yazılır, sonra
+//  gönderilmeye çalışılır; gönderilemezse kuyrukta kalır ve uygulama öne
+//  geldiğinde tekrar denenir. Raporlamanın KENDİ hatası asla raporlanmaz
+//  (özyineleme yasağı).
+//
+
+import Foundation
+import UIKit
+
+/// Auth hunisinin adımları. Sunucuda `meta.step` olarak görünür.
+enum AuthStep: String {
+    case sendVerificationCode = "send_verification_code"
+    case confirmVerificationCode = "confirm_verification_code"
+    case checkUsername = "check_username"
+    case firebaseSignUp = "firebase_signup"
+    case firebaseSignIn = "firebase_signin"
+    case createUser = "create_user"
+    case getAuthUser = "get_auth_user"
+    case oauth = "oauth"
+    case resetPassword = "reset_password"
+    case avatarList = "avatar_list"
+    case idToken = "id_token"
+    case gateWatchdog = "gate_watchdog"
+    case notificationPermission = "notification_permission"
+    case signOut = "sign_out"
+    case apnsRegister = "apns_register"
+}
+
+final class AuthTelemetry {
+    static let shared = AuthTelemetry()
+
+    // MARK: - Sabitler
+
+    private static let path = "/logs/error"
+    private static let queueKey = "chw.authTelemetry.pending"
+    private static let installIdKey = "chw.installId"
+    private static let maxQueued = 20
+    private static let maxPerSession = 30
+
+    // MARK: - Durum (hepsi `worker` üzerinde)
+
+    private let worker = DispatchQueue(label: "app.cryptohighway.authTelemetry", qos: .utility)
+    private let defaults = UserDefaults.standard
+    private var sentThisSession = 0
+    private var isFlushing = false
+
+    private init() {
+        NotificationCenter.default.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: nil
+        ) { [weak self] _ in
+            self?.flush()
+        }
+    }
+
+    // MARK: - Gövde
+
+    /// `.strict()` şemasıyla BİREBİR: fazladan anahtar 400 döndürür.
+    /// Optional alanlar nil ise Swift `encodeIfPresent` üretir → anahtar
+    /// gövdeye hiç girmez. `stack`, `url` ve `userId` BİLEREK yok.
+    private struct Envelope: Codable {
+        let message: String
+        let appVersion: String?
+        let locale: String?
+        let userAgent: String?
+        let meta: [String: String]
+    }
+
+    // MARK: - Genel API
+
+    /// Bir `Error`'ı sınıflandırıp raporlar. Kullanıcı iptali (OAuth sheet'ini
+    /// kapatmak) HATA DEĞİLDİR — sessizce atlanır.
+    func report(
+        _ step: AuthStep,
+        error: Error,
+        provider: String? = nil,
+        extra: [String: String] = [:]
+    ) {
+        guard !AuthTelemetry.isUserCancellation(error) else { return }
+        let classified = AuthTelemetry.classify(error)
+        report(
+            step,
+            code: classified.code,
+            status: classified.status,
+            provider: provider,
+            extra: extra
+        )
+    }
+
+    /// Sınıflandırılmış kodla raporlar. `code` DAİMA sabit bir sözlükten
+    /// gelir; serbest metin / sunucu gövdesi / kullanıcı verisi GEÇMEZ.
+    func report(
+        _ step: AuthStep,
+        code: String,
+        status: Int? = nil,
+        provider: String? = nil,
+        extra: [String: String] = [:]
+    ) {
+        let safeCode = AuthTelemetry.sanitize(code)
+        var meta: [String: String] = [
+            "event": "auth_fail",
+            "step": step.rawValue,
+            "code": safeCode,
+            "platform": "ios",
+            "os": AuthTelemetry.osVersion,
+            "online": NetworkMonitor.shared.isConnected ? "1" : "0",
+            "build": AuthTelemetry.appBuild ?? "?",
+        ]
+        if let status { meta["http_status"] = String(status) }
+        if let provider { meta["provider"] = AuthTelemetry.sanitize(provider) }
+        // `extra` DIŞARIDAN gelir; burada karakter değiştirme YAPILMAZ.
+        // Değiştirseydik "ad@ornek.com" → "ad_ornek.com" olur, yani tam
+        // tanımlanabilir bir e-posta tele çıkardı. Kural: güvenli sözlüğe
+        // uymayan çift SESSİZCE DÜŞÜRÜLÜR, kırpılıp gönderilmez.
+        for (key, value) in extra {
+            guard let safeKey = AuthTelemetry.acceptToken(key),
+                let safeValue = AuthTelemetry.acceptToken(value)
+            else { continue }
+            meta[safeKey] = safeValue
+        }
+
+        worker.async { [weak self] in
+            guard let self else { return }
+            meta["install_id"] = self.installId
+
+            let envelope = Envelope(
+                message: "auth_fail step=\(step.rawValue) code=\(safeCode)",
+                appVersion: AuthTelemetry.appVersion,
+                locale: Locale.current.identifier,
+                userAgent: AuthTelemetry.userAgent,
+                meta: meta
+            )
+            self.enqueue(envelope)
+            self.drain()
+        }
+    }
+
+    /// Uygulama öne geldiğinde bekleyen raporları tekrar dener.
+    func flush() {
+        worker.async { [weak self] in self?.drain() }
+    }
+
+    // MARK: - Kuyruk (worker üzerinde)
+
+    private func enqueue(_ envelope: Envelope) {
+        guard let data = try? JSONEncoder().encode(envelope) else { return }
+        var pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+        pending.append(data)
+        if pending.count > Self.maxQueued {
+            pending.removeFirst(pending.count - Self.maxQueued)
+        }
+        defaults.set(pending, forKey: Self.queueKey)
+    }
+
+    private func drain() {
+        guard !isFlushing else { return }
+        guard sentThisSession < Self.maxPerSession else { return }
+        let pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+        guard let next = pending.first else { return }
+
+        isFlushing = true
+        send(next) { [weak self] ok in
+            guard let self else { return }
+            self.worker.async {
+                self.isFlushing = false
+                guard ok else { return }  // ağ yok → kuyrukta kalsın, sonra denenir
+                self.sentThisSession += 1
+                var current = self.defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+                if !current.isEmpty { current.removeFirst() }
+                self.defaults.set(current, forKey: Self.queueKey)
+                if !current.isEmpty { self.drain() }
+            }
+        }
+    }
+
+    /// Ham `URLSession` — BİLEREK `APIClient` değil: bu yol asla Authorization
+    /// header'ı taşımamalı ve raporlamanın kendi hatası hiçbir yere akmamalı
+    /// (özyineleme yasağı). `APIConfig` tek base-URL kaynağı olarak korunur.
+    private func send(_ body: Data, completion: @escaping (Bool) -> Void) {
+        var request = URLRequest(
+            url: APIConfig.baseURL.appendingPathComponent(Self.path),
+            timeoutInterval: APIConfig.timeout
+        )
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.httpBody = body
+
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            if error != nil { return completion(false) }
+            guard let http = response as? HTTPURLResponse else {
+                return completion(false)
+            }
+            // 4xx = gövde/şema hatası; tekrar denemek sonsuza kadar takılır.
+            // Kuyruktan düşür (başarı sayılır), 5xx'te tekrar dene.
+            completion(http.statusCode < 500)
+        }.resume()
+    }
+
+    private var installId: String {
+        if let existing = defaults.string(forKey: Self.installIdKey), !existing.isEmpty {
+            return existing
+        }
+        let fresh = UUID().uuidString
+        defaults.set(fresh, forKey: Self.installIdKey)
+        return fresh
+    }
+
+    // MARK: - Sınıflandırma
+
+    /// Hatayı SABİT bir kod dizesine indirger. Buradan asla serbest metin
+    /// çıkmaz: `localizedDescription` hiçbir dalda okunmaz (sunucu mesajı
+    /// kullanıcı e-postasını yankılayabilir).
+    static func classify(_ error: Error) -> (code: String, status: Int?) {
+        if let api = error as? APIError {
+            switch api {
+            case .invalidURL:
+                return ("client.invalid_url", nil)
+            case .network(let urlError):
+                return ("urlerror.\(urlError.errorCode)", nil)
+            case .server(let status, let message):
+                if let backendCode = backendCode(from: message) {
+                    return ("backend.\(backendCode)", status)
+                }
+                return ("http.\(status)", status)
+            case .decoding:
+                return ("client.decoding", nil)
+            case .emptyResponse:
+                return ("client.empty_response", nil)
+            case .unknown(let inner):
+                return classify(inner)
+            }
+        }
+
+        let ns = error as NSError
+        switch ns.domain {
+        case "FIRAuthErrorDomain":
+            return ("firebase.\(ns.code)", nil)
+        case NSURLErrorDomain:
+            return ("urlerror.\(ns.code)", nil)
+        case googleSignInDomain:
+            return ("gid.\(ns.code)", nil)
+        case appleAuthDomain:
+            return ("apple.\(ns.code)", nil)
+        case webAuthDomain:
+            return ("webauth.\(ns.code)", nil)
+        default:
+            return (sanitize("\(ns.domain).\(ns.code)"), nil)
+        }
+    }
+
+    /// Sunucu gövdesinden YALNIZ `code` alanı okunur (VALIDATION_ERROR gibi
+    /// sabit bir enum). Mesaj metni okunmaz.
+    private static func backendCode(from message: String?) -> String? {
+        guard let message,
+            let data = message.data(using: .utf8),
+            let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+            let code = json["code"] as? String
+        else { return nil }
+        return sanitize(code)
+    }
+
+    // MARK: - Kullanıcı iptali
+
+    private static let googleSignInDomain = "com.google.GIDSignIn"
+    private static let appleAuthDomain = "com.apple.AuthenticationServices.AuthorizationError"
+    private static let webAuthDomain = "com.apple.AuthenticationServices.WebAuthenticationSession"
+
+    /// OAuth sheet'ini kapatmak HATA DEĞİLDİR. Bugün kullanıcı iptal edince
+    /// "Sign-Up Failed / The user canceled the sign-in flow." alert'i
+    /// görüyordu — kendi kararı ona arıza gibi gösteriliyordu.
+    static func isUserCancellation(_ error: Error) -> Bool {
+        let ns = error as NSError
+        if ns.domain == googleSignInDomain, ns.code == -5 { return true }
+        if ns.domain == appleAuthDomain, ns.code == 1001 { return true }
+        if ns.domain == webAuthDomain, ns.code == 1 { return true }
+        if ns.domain == NSURLErrorDomain, ns.code == NSURLErrorCancelled { return true }
+        return false
+    }
+
+    // MARK: - Ortam
+
+    static let appVersion =
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
+    static let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
+
+    private static let osVersion: String = {
+        let v = ProcessInfo.processInfo.operatingSystemVersion
+        return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
+    }()
+
+    /// Cihaz kimliği DEĞİL — yalnız uygulama + platform sürümü.
+    private static let userAgent: String = {
+        "CryptoHighway/\(appVersion ?? "?") (\(appBuild ?? "?"); iOS \(osVersion))"
+    }()
+
+    /// BİZİM ürettiğimiz kod dizeleri için (hata alanları, sağlayıcı adı).
+    /// Girdi zaten sabit sözlükten gelir; bu yalnız kaza güvenliğidir.
+    private static func sanitize(_ raw: String) -> String {
+        let filtered = raw.unicodeScalars.map { scalar -> Character in
+            let ok =
+                CharacterSet.alphanumerics.contains(scalar)
+                || scalar == "." || scalar == "_" || scalar == "-" || scalar == ":"
+            return ok ? Character(scalar) : "_"
+        }
+        return String(filtered.prefix(64))
+    }
+
+    /// ÇAĞIRAN TARAFTAN gelen serbest anahtar/değerler için KAPI.
+    /// Temizlemez — KABUL EDER ya da REDDEDER. Karakter değiştirmek bir PII
+    /// kalkanı değildir: bir e-posta "temizlendiğinde" hâlâ okunabilir kalır.
+    /// Yalnız kısa, sözlüğe benzeyen jetonlar geçer; gerisi düşer.
+    private static func acceptToken(_ raw: String) -> String? {
+        guard !raw.isEmpty, raw.count <= 32 else { return nil }
+        let allowed = CharacterSet.alphanumerics
+            .union(CharacterSet(charactersIn: "._-:"))
+        guard raw.unicodeScalars.allSatisfy({ allowed.contains($0) }) else {
+            return nil
+        }
+        // Nokta içeren uzun jetonlar alan adı/e-posta olabilir — sabit
+        // kodlarımız (ör. "urlerror.-1009") kısa kalır.
+        guard !(raw.contains(".") && raw.count > 24) else { return nil }
+        return raw
+    }
+}

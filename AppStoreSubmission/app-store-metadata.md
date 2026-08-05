@@ -2,7 +2,7 @@
 
 App: **CryptoHighway** — a crypto-trading-THEMED iOS **game** (simulated, virtual currency only).
 Bundle id: `com.pcs.cryptohighway`
-Developer: **PCS YAZILIM ORGANIZASYON LIMITED SIRKETI** — Istanbul, Turkiye
+Developer: **PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ** — Istanbul, Turkiye
 Age rating: **17+** (simulated trading / gambling-like theme)
 Version: **1.0**
 

@@ -17,6 +17,7 @@ struct ForgotPasswordVerify: View {
     @State private var canResend: Bool = false
     @State private var code: String = ""
     @State private var otpStatus: OTPStatus = .none
+    @State private var faultText: String? = nil
 
     private let ticker = Timer.publish(every: 1, on: .main, in: .common)
         .autoconnect()
@@ -32,7 +33,21 @@ struct ForgotPasswordVerify: View {
                 checkEmailContent
 
                 otpInputSection
-                
+
+                // YARI-SESSİZ EKRAN (2026-08-05): hata gelince yalnız kutular
+                // kırmızıya dönüyordu, SEBEP `{ _ in }` ile atılıyordu.
+                // VerifyEmail'de düzeltilen "sessiz kırmızı kutu" deseninin
+                // aynısı burada duruyordu.
+                Group {
+                    if vm.isLoading {
+                        AuthGuardLine(.guidance, "Checking the code…")
+                    } else if let faultText {
+                        AuthGuardLine(.fault, faultText)
+                    }
+                }
+                .padding(.top, normalizeHeight(12))
+                .animation(.easeOut(duration: 0.18), value: faultText)
+
                 Spacer()
 
             }
@@ -54,12 +69,15 @@ struct ForgotPasswordVerify: View {
         .onChange(of: vm.verificationSucceeded) { _, ok in
             if ok {
                 otpStatus = .success
+                faultText = nil
             }
         }
-        .onReceive(vm.$errorMessage.compactMap { $0 }) { _ in
+        .onReceive(vm.$errorMessage.compactMap { $0 }) { msg in
             withAnimation(.easeIn(duration: 0.2)) {
                 otpStatus = .error
+                faultText = msg
             }
+            HapticManager.fire(.warning)
         }
     }
 

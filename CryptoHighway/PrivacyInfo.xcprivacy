@@ -70,6 +70,43 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
+		<!-- Auth hunisi tanı kayıtları (AuthTelemetry.swift): adım adı, sabit
+		     hata kodu, HTTP durumu, uygulama/iOS sürümü, dil. Kullanıcı
+		     kimliğine BAĞLI DEĞİL — istek Authorization header'ı taşımaz ve
+		     userId alanı hiç yazılmaz. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
+		<!-- İKİ kullanım, tek beyan:
+		     (1) FCM/APNs push jetonu — bildirim gönderebilmek için hesaba
+		         BAĞLI olarak saklanır (NotificationsDevicesService).
+		     (2) install_id — uygulama silinince kaybolan rastgele UUID;
+		         IDFA/IDFV DEĞİL, hesaba bağlı DEĞİL, yalnız "aynı kurulum kaç
+		         kez denedi" sorusu için (AuthTelemetry).
+		     Biri hesaba bağlı olduğu için tip Linked=true beyan edilir —
+		     dürüst olan sıkı olanıdır. Push jetonu bugüne dek hiç beyan
+		     edilmemişti; bu açık burada kapanıyor. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeDeviceID</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<true/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+			</array>
+		</dict>
 	</array>
 	<key>NSPrivacyAccessedAPITypes</key>
 	<array>

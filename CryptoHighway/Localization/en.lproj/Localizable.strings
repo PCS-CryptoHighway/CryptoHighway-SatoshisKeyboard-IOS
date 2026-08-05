@@ -282,9 +282,20 @@
 "Ready to test your strategy skills?" = "Ready to test your strategy skills?";
 "Get Started" = "Get Started";
 
+//Auth funnel faults — ADIMI BİLEN dil. Genel hata haritası burada yanlış şey
+//söylüyordu (OTP hatası "oturumunuz doldu" diyordu). Her satır ne olduğunu VE
+//şimdi ne yapılacağını söyler.
+"auth.fault.codeRejected" = "That code isn't right, or it expired. Tap Resend to get a new one.";
+"auth.fault.tooManyCodeAttempts" = "Too many tries. Request a new code to continue.";
+"auth.fault.codeNotSent" = "We couldn't send the code to that address. Check the spelling and try again.";
+"auth.fault.codeTooSoon" = "A code was just sent. Wait for the timer, then try again.";
+"auth.fault.offline" = "No connection to the server. Check your internet and try again.";
+"auth.fault.sessionVanished" = "Your sign-in didn't complete. Please sign in again.";
+"auth.fault.noWindow" = "Sign-in couldn't open. Close the app fully and reopen it.";
+
 //Error Messages - Firebase Auth
 "errors.auth.emailAlreadyInUse" = "This email is already in use";
-"errros.auth.invalidEmail" = "Please enter a valid email address.";
+"errors.auth.invalidEmail" = "Please enter a valid email address.";
 "errors.auth.weakPassword" = "Password is too weak. Please use at least 6 characters.";
 "errors.auth.userDisabled" = "This account has been disabled.";
 "errors.auth.userNotFound" = "No account found with this email.";

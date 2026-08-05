@@ -282,6 +282,17 @@
 "Get Started" = "Başlayın";
 
 //Error Messages - Firebase Auth
+//Auth hunisi arızaları — ADIMI BİLEN dil. Genel hata haritası burada yanlış
+//şey söylüyordu (OTP hatası "oturumunuz doldu" diyordu). Her satır ne olduğunu
+//VE şimdi ne yapılacağını söyler.
+"auth.fault.codeRejected" = "Kod doğru değil ya da süresi dolmuş. Yeni kod için Tekrar Gönder'e dokun.";
+"auth.fault.tooManyCodeAttempts" = "Çok fazla deneme yapıldı. Devam etmek için yeni bir kod iste.";
+"auth.fault.codeNotSent" = "Kodu bu adrese gönderemedik. Yazımı kontrol edip tekrar dene.";
+"auth.fault.codeTooSoon" = "Az önce bir kod gönderildi. Sayaç bitince tekrar dene.";
+"auth.fault.offline" = "Sunucuya bağlanılamıyor. İnternetini kontrol edip tekrar dene.";
+"auth.fault.sessionVanished" = "Girişin tamamlanmadı. Lütfen tekrar giriş yap.";
+"auth.fault.noWindow" = "Giriş ekranı açılamadı. Uygulamayı tamamen kapatıp yeniden aç.";
+
 "errors.auth.emailAlreadyInUse" = "Bu e-posta adresi zaten kullanımda";
 "errors.auth.invalidEmail" = "Lütfen geçerli bir e-posta adresi girin";
 "errors.auth.weakPassword" = "Şifre çok zayıf. Lütfen en az 6 karakter kullanın";

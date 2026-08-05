@@ -139,8 +139,12 @@ struct CreateAccount: View {
                         textColor: canSubmit ? .brandTunes950 : .colorTextDark.opacity(0.4)
                     ) {
                         guard canSubmit, !didPush else { return }
-                        router.verifyEmail = email
-                        router.createEmail = email
+                        // Kimlik daha huniye girerken normalleşir: sonraki her
+                        // adım (doğrulama, Firebase, POST /users) aynı yazımı
+                        // görür. Yazım farkı = kayıt kilidi.
+                        let normalized = AuthViewModel.normalizedEmail(email)
+                        router.verifyEmail = normalized
+                        router.createEmail = normalized
                         authVM.sendVerificationCode(email: router.verifyEmail) {
                             guard !didPush else { return }
                             didPush = true

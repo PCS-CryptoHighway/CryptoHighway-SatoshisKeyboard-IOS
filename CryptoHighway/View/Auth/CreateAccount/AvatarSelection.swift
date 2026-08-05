@@ -127,6 +127,31 @@ struct AvatarSelection: View {
                             .tracking(2)
                     }
                     .padding(.top, normalizeHeight(50))
+                } else if let fault = avatarVM.errorMessage {
+                    // SESSİZ EKRAN (2026-08-05): avatar listesi çekilemediğinde
+                    // `avatarVM.errorMessage` doluyordu ama bu dosyada hiç
+                    // okunmuyordu — kullanıcı BOŞ bir grid görüyor, sebebini
+                    // bilmiyor, tekrar deneme yolu da yok. Kayıt hunisinin
+                    // sondan bir önceki adımı buydu.
+                    VStack(spacing: normalizeHeight(14)) {
+                        AuthGuardLine(.fault, fault)
+                        CustomButton(
+                            title: "Try again",
+                            bgColor: .brandTunes500,
+                            textColor: .brandTunes950
+                        ) {
+                            reloadCurrentCategory()
+                        }
+                    }
+                    .padding(.top, normalizeHeight(40))
+                } else if avatarVM.avatars.isEmpty {
+                    VStack(spacing: normalizeHeight(14)) {
+                        AuthGuardLine(
+                            .guidance,
+                            "No faces in this set. Try another set, or continue with Later."
+                        )
+                    }
+                    .padding(.top, normalizeHeight(40))
                 } else {
                     ScrollView {
                         ImageGridView(
@@ -192,6 +217,15 @@ struct AvatarSelection: View {
 
         // Veriyi Çek
         avatarVM.loadAvatars(kind: kind)
+    }
+
+    /// Hata bandındaki "Try again" — o an açık olan sekmeyi yeniden çeker.
+    private func reloadCurrentCategory() {
+        switch avatarTypeSelection {
+        case 1: selectCategory(kind: "human")
+        case 2: selectCategory(kind: "animal")
+        default: selectCategory(kind: "ai")
+        }
     }
 }
 

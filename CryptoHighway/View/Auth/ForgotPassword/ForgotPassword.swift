@@ -14,9 +14,15 @@ struct ForgotPassword: View {
     @StateObject private var vm = AuthViewModel()
 
     @State private var email: String = ""
+    // SESSİZ EKRAN (2026-08-05): bu ekranda hata hiçbir yere yazılmıyordu —
+    // `vm.errorMessage` doluyor ama dosyada tek bir okuma yoktu. "Send Code"a
+    // basan, şifresini unutmuş bir kullanıcı hiçbir şey görmüyordu: alert yok,
+    // satır yok, spinner yok, çift-dokunuş kilidi yok. Buton basılıyor, ekran
+    // duruyor. Auth ağacının guard grameri (AuthGuardLine) buraya taşındı.
+    @State private var faultText: String? = nil
 
     var emailPlaceholder: String = "Email address"
-    
+
     var isEmailValid: Bool {
         !email.isEmpty && email.contains("@")
     }
@@ -48,25 +54,51 @@ struct ForgotPassword: View {
                 )
                 .padding(.top, normalizeHeight(28))
 
+                // Ya "bakılıyor" ya "sebep" — sessiz no-op yasak.
+                Group {
+                    if vm.isLoading {
+                        AuthGuardLine(.guidance, "Sending the code…")
+                            .padding(.top, normalizeHeight(12))
+                    } else if let faultText {
+                        AuthGuardLine(.fault, faultText)
+                            .padding(.top, normalizeHeight(12))
+                    }
+                }
+                .animation(.easeOut(duration: 0.18), value: faultText)
+
                 Spacer()
             }
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(
-                    title: "Send Code",
+                    title: vm.isLoading ? "Sending code…" : "Send Code",
                     bgColor: isEmailValid ? .brandTunes500 : .brand.opacity(0.1),
                     textColor: isEmailValid ? .brandTunes950 : .colorTextDark.opacity(0.4),
                     action: {
                         //MARK: Send Code Action
-                        vm.sendVerificationCode(email: email) {
-                            router.forgotEmail = email
+                        // In-flight kilidi: hızlı çift dokunuş iki doğrulama
+                        // e-postası gönderiyordu.
+                        guard isEmailValid, !vm.isLoading else { return }
+                        faultText = nil
+                        // Kimlik burada normalleşir — gönderme ve onaylama
+                        // adımlarının farklı yazım kullanması kayıt/kurtarma
+                        // kilidi üretiyordu.
+                        let normalized = AuthViewModel.normalizedEmail(email)
+                        vm.sendVerificationCode(email: normalized) {
+                            router.forgotEmail = normalized
                             router.confirmType = "reset-password"
                             router.pushForgotPasswordVerify()
                         }
                     }
                 )
+                .disabled(!isEmailValid || vm.isLoading)
+                .opacity((!isEmailValid || vm.isLoading) ? 0.5 : 1)
                 .padding(.bottom, normalizeHeight(16))
             })
             .padding(.horizontal, normalizeWidth(16))
+        }
+        .onReceive(vm.$errorMessage.compactMap { $0 }) { msg in
+            withAnimation(.easeIn(duration: 0.2)) { faultText = msg }
+            HapticManager.fire(.warning)
         }
     }
 }

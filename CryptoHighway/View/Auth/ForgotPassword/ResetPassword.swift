@@ -102,6 +102,21 @@ struct ResetPassword: View {
                 )
                 .padding(.top, normalizeHeight(16))
 
+                // SESSİZ EKRAN (2026-08-05): şifre sıfırlama başarısız olunca
+                // `vm.isResetPasswordError` doluyordu ama bu dosyada tek bir
+                // okuma yoktu — kullanıcı "Reset Password"a basıyor, hiçbir şey
+                // olmuyordu. Süresi dolmuş bir reset token ile gelen kullanıcı
+                // sonsuza kadar burada kalıyordu.
+                Group {
+                    if vm.isResetPasswordLoading {
+                        AuthGuardLine(.guidance, "Setting your new password…")
+                    } else if let fault = vm.isResetPasswordError {
+                        AuthGuardLine(.fault, fault)
+                    }
+                }
+                .padding(.top, normalizeHeight(12))
+                .animation(.easeOut(duration: 0.18), value: vm.isResetPasswordError)
+
                 Spacer()
 
             }
@@ -109,7 +124,8 @@ struct ResetPassword: View {
                 edge: .bottom,
                 content: {
                     CustomButton(
-                        title: "Reset Password",
+                        title: vm.isResetPasswordLoading
+                            ? "Setting password…" : "Reset Password",
                         bgColor: isButtonDisabled
                         ? .brand.opacity(0.1)
                         : .brandTunes500,
@@ -117,6 +133,8 @@ struct ResetPassword: View {
                             ? .colorTextDark.opacity(0.4)
                         : .brandTunes950
                     ) {
+                        guard !isButtonDisabled, !vm.isResetPasswordLoading
+                        else { return }
                         vm.resetPassword(
                             password: password,
                             email: router.forgotEmail,
@@ -125,6 +143,10 @@ struct ResetPassword: View {
                             router.pushResetPasswordSuccess()
                         }
                     }
+                    .disabled(isButtonDisabled || vm.isResetPasswordLoading)
+                    .opacity(
+                        (isButtonDisabled || vm.isResetPasswordLoading) ? 0.5 : 1
+                    )
                     .padding(.bottom, normalizeHeight(16))
                 }
             )
