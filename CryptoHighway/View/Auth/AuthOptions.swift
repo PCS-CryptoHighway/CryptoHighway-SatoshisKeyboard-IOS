@@ -96,8 +96,12 @@ struct AuthOptions: View {
 
                     Spacer(minLength: 0)
                 }
+                // Yükseklik aşağıdaki bloğun ayırdığı alanla BİREBİR aynı
+                // olmalı. Ayrıca .padding(.top, safeTop) vermek bloğu
+                // ayrılan alandan safeTop kadar taşırıyordu; büyük ekranda
+                // görünmüyor ama dar ekranda künye alttaki başlığa girerdi.
+                // Çentik boşluğunu Spacer'lar zaten veriyor.
                 .frame(width: geo.size.width, height: imageHeight + safeTop)
-                .padding(.top, safeTop)
                 .clipped()
                 .contentShape(Rectangle())
                 .gesture(
