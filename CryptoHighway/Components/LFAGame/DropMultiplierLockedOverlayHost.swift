@@ -3,8 +3,10 @@
 //  CryptoHighway
 //
 //  Ultimate basıldığı an consumed_combo backend'de lock'landığında dedicated
-//  görsel feedback. Toast'tan daha bilgi-dolu: stacked multiplier + Primal/Ancient/Paragon
-//  tier rates preview. 1.8s'de auto-dismiss; refined minimalist (mono digits, hairline border).
+//  görsel feedback: kilidin GERÇEKLEŞTİĞİ olgu + stacked multiplier.
+//  K4 (2026-08-05) — tier drop oranları bu banner'dan kalktı; zincir sırasında
+//  yüzde okutulmaz (yerleri: StreakHubView "DROP RATE × STREAK").
+//  Refined minimalist (mono digits, hairline border); zincir boyunca fade eder.
 //
 //  LFAOnegetsuOverlayHost pattern — MainTabView leaf, scoped observer.
 //
@@ -62,12 +64,7 @@ struct DropMultiplierLockedOverlayHost: View {
             let snap = LockedSnapshot(
                 comboMul: comboMul,
                 streakMul: 1,
-                stacked: stacked,
-                primal:  min(0.00009 * stacked, 1_000_000),
-                ancient: min(0.0009  * stacked, 1_000_000),
-                paragon: min(0.0099  * stacked, 1_000_000),
-                normal:  min(0.0999  * stacked, 1_000_000),
-                basic:   min(1.00    * stacked, 1_000_000)
+                stacked: stacked
             )
 
             SFXManager.shared.play(.combo, haptic: .selectionChange)
@@ -197,19 +194,14 @@ struct DropMultiplierLockedOverlayHost: View {
                     .tracking(1)
             }
 
-            // Hairline divider
-            Rectangle()
-                .fill(.colorTextDark.opacity(0.08))
-                .frame(height: 0.5)
-
-            // Per-tier preview (top 3 — Primal/Ancient/Paragon)
-            HStack(spacing: 0) {
-                tierCol(label: "PRIMAL",  value: snap.primal,  color: Color.brandRed)
-                tierDivider
-                tierCol(label: "ANCIENT", value: snap.ancient, color: Color.tierAncient)
-                tierDivider
-                tierCol(label: "PARAGON", value: snap.paragon, color: Color.tierParagon)
-            }
+            // K4 (2026-08-05, The Reader kararı) — PRIMAL/ANCIENT/PARAGON drop
+            // oranları zincir sırasında ARTIK HİÇ GÖSTERİLMEZ (erteleme değil,
+            // kaldırma). Neden: zincirin ortasında yüzde okutmak oyuncuyu hesap
+            // yapmaya çağırır; bu odağın zıddıdır. Banner artık yalnız OLGUYU
+            // taşır — kilit gerçekleşti ve şu ağırlıkta. Yüzdeler evlerinde
+            // yaşamaya devam eder: StreakHubView "DROP RATE × STREAK" kartı.
+            // Yüzde kolonlarıyla birlikte onları başlıktan ayıran hairline de
+            // gereksizleşti, o da kaldırıldı.
         }
         .padding(.horizontal, normalizeWidth(14))
         .padding(.vertical, normalizeHeight(10))
@@ -243,29 +235,10 @@ struct DropMultiplierLockedOverlayHost: View {
         )
     }
 
-    private func tierCol(label: String, value: Double, color: Color) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            HStack(spacing: 4) {
-                Circle()
-                    .fill(color)
-                    .frame(width: normalize(4), height: normalize(4))
-                Text(label)
-                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
-                    .foregroundStyle(color)
-                    .tracking(1)
-            }
-            Text(formatRate(value))
-                .font(.system(size: normalize(13), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
-        }
-        .frame(maxWidth: .infinity, alignment: .leading)
-    }
-
-    private var tierDivider: some View {
-        Rectangle()
-            .fill(.colorTextDark.opacity(0.08))
-            .frame(width: 0.5, height: normalize(22))
-    }
+    // K4 — `tierCol` / `tierDivider` / `formatRate` yardımcıları buradan
+    // kaldırıldı: tek çağıranları silinen yüzde kolonlarıydı, ölü kod olarak
+    // bırakmak bir sonraki okuyucuya "bu yüzey geri gelecek" yalanını söylerdi.
+    // Yüzde biçimlendirmesi StreakHubView.formatTierRate'te birebir yaşıyor.
 
     // MARK: - Helpers (backend formula mirrors)
 
@@ -283,26 +256,15 @@ struct DropMultiplierLockedOverlayHost: View {
         return "\(Int(value))"
     }
 
-    private func formatRate(_ v: Double) -> String {
-        if v >= 1_000_000 { return "1M%" }
-        if v >= 1_000     { return String(format: "%.1fK%%", v / 1_000) }
-        if v >= 100       { return String(format: "%.0f%%", v) }
-        if v >= 1         { return String(format: "%.1f%%", v) }
-        if v >= 0.01      { return String(format: "%.2f%%", v) }
-        if v >= 0.0001    { return String(format: "%.4f%%", v) }
-        return "<0.0001%"
-    }
-
     // MARK: - Snapshot
 
     private struct LockedSnapshot: Equatable {
         let comboMul: Double
         let streakMul: Double
         let stacked: Double
-        let primal: Double
-        let ancient: Double
-        let paragon: Double
-        let normal: Double
-        let basic: Double
+        // K4 — tier oran alanları (primal/ancient/paragon/normal/basic)
+        // kaldırıldı: yalnız zincir-içi yüzde kolonlarını besliyorlardı.
+        // Hesapları da tetik bloğundan çıktı; backend formülü (computeComboMul)
+        // ve 1M cap aynen duruyor, yalnız çizilen yüzey azaldı.
     }
 }

@@ -888,3 +888,17 @@
 // Yetim hesap kurtarma — Firebase hesabı var, backend profili yarım kalmış.
 "Finish your profile" = "Profilini tamamla";
 "Your account is here. The profile was left unfinished — let's finish it." = "Hesabın duruyor. Profil yarım kalmış — birlikte tamamlayalım.";
+
+// LFA — K1/K2/K6 kararları (2026-08-05). Yeni oyuncunun gördüğü doktrin metni:
+// EN + TR lock-step. `Text(String)` otomatik localize etmediği için call-site'lar
+// NSLocalizedString kullanır.
+// K6 — idle etiketi: çabayı ÇAĞIRIR, duruş İDDİASINDA bulunmaz ("TAKE THE
+// POSITION" reddedildi: hiç dokunmamış oyuncuya duruş kelimesi verilmez).
+"lfa.tier.idle" = "◇  ÇALIŞMAYA BAŞLA  ◇";
+// K2 — dōjō karşılaması kazanılmadan da açık; ritüel metni artık yeni oyuncuya
+// da görünüyor. "DŌJŌ" bilinçli olarak çevrilmedi: ritüelin özel adı.
+"lfa.dojo.ritual.title" = "◇  DŌJŌ  ◇";
+"lfa.mantra.base" = "Saymayı bırak. Sadece saldır. — The Reader";
+"lfa.dojo.bridge.1" = "Burada güvendesin. Dışarısı bedel ister.";
+"lfa.dojo.bridge.2" = "Dōjō affeder. Piyasa affetmez.";
+"lfa.dojo.bridge.3" = "Eli şimdi eğit — dışarıda daha çok acıtacak.";

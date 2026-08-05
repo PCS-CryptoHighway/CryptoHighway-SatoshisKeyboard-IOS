@@ -190,10 +190,28 @@ class LFAStore: ObservableObject {
         openUltimateWindow()
     }
 
+    // K1 (2026-08-05, The Reader kararı) — GÖSTERİM yuvarlaması AŞAĞI.
+    // Neden: `String(format:"%.1f")` en yakına yuvarlıyordu, yani 12.999 combo
+    // ekrana "13.0K" düşüyordu — oyuncuya SAHİP OLMADIĞI bir sayı gösterilmiş
+    // oluyordu. Uygulamanın kanonik kısa-sayı formatter'ı (SymbolFormatting'teki
+    // formatToShortNumber) bu yasayı zaten uyguluyor ("hiçbir yuvarlama oyuncunun
+    // lehine olamaz"); combo tek istisnaydı, istisna kapatıldı.
+    // Neden ikinci bir formatter açılmadı: tek gerçek kaynağı korumak için.
+    // displayCombo'yu tüketen üç yüzey (InstantComboView, LFAButton, LFAGame
+    // STATS) dokunulmadan doğru yönü alır.
+    // KAPSAM UYARISI: burada YALNIZCA ekrana yazılan metin değişir. rawCombo,
+    // localCombo, comboPhase, drop hesabı, çarpanlar ve eşikler DONUK.
     private func formatCombo(_ value: Int) -> String {
-        if value >= 1_000_000_000 { return String(format: "%.1fB", Double(value) / 1_000_000_000) }
-        if value >= 1_000_000 { return String(format: "%.1fM", Double(value) / 1_000_000) }
-        if value >= 1_000 { return String(format: "%.1fK", Double(value) / 1_000) }
+        // Neden kayan nokta değil tam sayı aritmetiği: `floor(x*10)/10` bazı
+        // değerlerde çift-yuvarlama yüzünden bir ondalığı YUKARI itebilir ve
+        // yasayı sessizce delerdi. Tam sayı bölmesi her zaman aşağı keser.
+        func floored(_ unit: Int, _ suffix: String) -> String {
+            "\(value / unit).\((value % unit) * 10 / unit)\(suffix)"
+        }
+        if value >= 1_000_000_000 { return floored(1_000_000_000, "B") }
+        if value >= 1_000_000 { return floored(1_000_000, "M") }
+        if value >= 1_000 { return floored(1_000, "K") }
+        // 1000 altı çıktı birebir korunur — yeni oyuncu için sıfır değişim.
         return "\(value)"
     }
 

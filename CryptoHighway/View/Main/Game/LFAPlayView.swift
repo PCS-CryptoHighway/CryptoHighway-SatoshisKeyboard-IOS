@@ -185,6 +185,79 @@ struct LFAPlayView: View {
     @State private var dojoMantraText: String = ""
     private static var dojoRitualShownThisSession = false
 
+    /// Dōjō karşılamasını sunar — ENGELLİYSE BAYRAĞA DOKUNMADAN erteler.
+    ///
+    /// DENETİM BULGUSU (2026-08-05, K2 kapısı açılınca doğdu): yepyeni oyuncu
+    /// doğrudan LFA sekmesine iniyor ve Welcome Carousel ile ilk-açılış
+    /// disclaimer'ı t≈0'da ekranı kaplıyor. Ritüel tek atışlık 1.2s gecikmeyle
+    /// bunların ALTINDA ateşleniyordu: metin görünmüyor, ses carousel'in kendi
+    /// sesinin üstüne biniyor ve oturumluk tek-atım bayrağı YANIYORDU. Yani
+    /// K2'nin tam hedef kitlesi karşılamayı ilk oturumda hiç göremiyordu —
+    /// karar tam da o kohort için alınmıştı. Kod tabanında bu zaten
+    /// isimlendirilmiş bir hata sınıfı (CelebrationExclusion: "görünmez
+    /// sunulup tek-atım bayrağını yakma").
+    ///
+    /// Çözüm: engel varken YENİDEN DENE, bayrağı yalnız GERÇEKTEN sunarken yak.
+    /// Deneme sayısı sınırlı — engel hiç kalkmazsa sessizce vazgeçilir, çünkü
+    /// karşılama bir borç değil bir jesttir; oyuncuyu kovalamaz.
+    private func scheduleDojoRitual(attempt: Int) {
+        let maxAttempts = 8
+        guard attempt < maxAttempts, !Self.dojoRitualShownThisSession else { return }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 1.2 : 1.0)) {
+            guard !Self.dojoRitualShownThisSession else { return }
+
+            // Sunulamaz durumdayız: bayrağa DOKUNMA, sonra tekrar bak.
+            let blocked = lfaStore.omegatsuResult != nil
+                || CelebrationExclusion.coachmarkActive
+                || CelebrationExclusion.welcomeCarouselBlocking
+                || disclaimerVM.showFirstLaunchModal
+            if blocked {
+                scheduleDojoRitual(attempt: attempt + 1)
+                return
+            }
+
+            Self.dojoRitualShownThisSession = true
+            presentDojoRitual()
+        }
+    }
+
+    private func presentDojoRitual() {
+        // Köprü (MLBB Dalga 3) — ara sıra (~%22) LFA→CryptoMarket TRANSFER
+        // satırı: dojo güvenli, dışarısı bedelli ("it will hurt more"). Bu,
+        // Dalga 2 likidasyon ders satırının ("the dōjō was for this") giriş-
+        // tarafı eşidir → duygusal kas-hafızası döngüsü. MantraVault
+        // küratörlü KALIR (pool'a eklenmez); yalnız override.
+        // K2 — bu satırlar artık YENİ oyuncuya da görünüyor, bu yüzden
+        // sabit İngilizce metinden EN+TR anahtarlarına geçtiler.
+        if Double.random(in: 0...1) < 0.22 {
+            dojoMantraText = [
+                NSLocalizedString("lfa.dojo.bridge.1", comment: "Dojo ritual bridge — here it is safe, out there it costs"),
+                NSLocalizedString("lfa.dojo.bridge.2", comment: "Dojo ritual bridge — the dojo forgives, the market does not"),
+                NSLocalizedString("lfa.dojo.bridge.3", comment: "Dojo ritual bridge — train now, it hurts more out there"),
+            ].randomElement() ?? MantraVault.baseMantra
+        } else {
+            dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
+        }
+        // P8 — ritüel SESİ kuşanılan doktrinin davulunda (TETSU sahibi örs,
+        // tempest fırtına).
+        // K2 — fallback artık BUSHIDO taiko DEĞİL nötr mantra vuruşu:
+        // kuşanmamış oyuncuya kazanılmamış bir hattın davulu çalınmaz.
+        let ritualSting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.mantra
+        SFXManager.shared.playEnhanced(ritualSting, haptic: .medium)
+        // SAHNE GİRİŞ TÖRENİ — dünya (FocusChamberEnvironment) sting ile
+        // AYNI anda IGNITE olur: "arena eğilir." Görsel + ses + title tek an.
+        NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)
+        withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
+            showDojoRitual = true
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
+            withAnimation(.easeOut(duration: 0.5)) {
+                showDojoRitual = false
+            }
+        }
+    }
+
     /// 2026-05-05 — Omegatsu phase progress (3.7s). isOmegatsuTriggered=true
     /// gelince Date() set, isOmegatsuActive=false olunca clear. TimelineView
     /// ile soldan boşalan hairline strip.
@@ -280,7 +353,10 @@ struct LFAPlayView: View {
                 // tempest cyan / tetsu turuncu); eskiden TETSU sahibi de altın
                 // alıyordu. Statik, hit-test kapalı — gameplay/tap zone dışı.
                 let wornSet = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
-                let ritualAccent: Color = wornSet?.accent ?? Color(hex: "D9A441")
+                // K2 — fallback artık BUSHIDO altını (D9A441) DEĞİL nötr marka
+                // rengi: kuşanmamış oyuncuya kazanılmamış bir hattın rengi
+                // giydirilmez. Unvan satırı zaten koşullu, kimliksizde çıkmaz.
+                let ritualAccent: Color = wornSet?.accent ?? Color.brandCyan
                 VStack(spacing: normalizeHeight(6)) {
                     Text("◇  THE DŌJŌ  ◇")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
@@ -397,50 +473,18 @@ struct LFAPlayView: View {
             haptic.prepare()
             heavyHaptic.prepare()
 
-            // B8 — Dojo ritüeli: seans başında TEK taiko vuruşu + mantra
-            // ("davul günde bir kez vurulur"). Veri yüklensin diye 1.2s
-            // gecikmeli tek deneme; Bushidō sahibi değilse sessiz no-op.
+            // B8 — Dojo ritüeli: seans başında TEK vuruş + mantra
+            // ("davul günde bir kez vurulur").
+            //
+            // K2 (2026-08-05, The Reader kararı) — kimlik hattı sahipliği ARTIK
+            // ŞART DEĞİL. Neden: kazanılmışlık kapıdan İSİM törenine taşındı —
+            // kapı bedava, isim kazanılıyor. Eski `guard ownsIdentityLine` ile
+            // yeni oyuncu dōjō'ya girdiğinde oda onu hiç selamlamıyordu
+            // ("özel değilim" okuması). Kazanılmışlık farkı KORUNUR: unvan
+            // satırı yalnız kuşananda çıkar, renk ve sting nötrdür, dünya daha
+            // düşük genlikte eğilir (FocusChamberEnvironment.igniteInvestiture).
             if !Self.dojoRitualShownThisSession {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    guard !Self.dojoRitualShownThisSession,
-                          lfaStore.omegatsuResult == nil,
-                          !CelebrationExclusion.coachmarkActive
-                    else { return }
-                    let ownsIdentityLine = (lfaVM.equippedItems.map(\.itemCode)
-                        + lfaVM.availableItems.map(\.itemCode))
-                        .contains { $0.hasPrefix("BUSHIDO_") || $0.hasPrefix("TEMPEST_") || $0.hasPrefix("TETSU_") }
-                    guard ownsIdentityLine else { return }
-                    Self.dojoRitualShownThisSession = true
-                    // Köprü (MLBB Dalga 3) — ara sıra (~%22) LFA→CryptoMarket TRANSFER
-                    // satırı: dojo güvenli, dışarısı bedelli ("it will hurt more"). Bu,
-                    // Dalga 2 likidasyon ders satırının ("the dōjō was for this") giriş-
-                    // tarafı eşidir → duygusal kas-hafızası döngüsü. MantraVault
-                    // küratörlü KALIR (pool'a eklenmez); yalnız override.
-                    if Double.random(in: 0...1) < 0.22 {
-                        dojoMantraText = [
-                            "Here it is safe. Out there it costs.",
-                            "The dōjō forgives. The market does not.",
-                            "Train the hand now — it will hurt more out there.",
-                        ].randomElement() ?? MantraVault.baseMantra
-                    } else {
-                        dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
-                    }
-                    // P8 — ritüel SESİ de kuşanılan doktrinin davulunda (TETSU
-                    // sahibi örs, tempest fırtına); eskiden hep bushido taiko idi.
-                    let ritualSting = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.sting ?? ActionSound.bushidoTaiko
-                    SFXManager.shared.playEnhanced(ritualSting, haptic: .medium)
-                    // SAHNE GİRİŞ TÖRENİ — dünya (FocusChamberEnvironment) sting ile
-                    // AYNI anda IGNITE olur: "arena eğilir." Görsel + ses + title tek an.
-                    NotificationCenter.default.post(name: .doctrineArenaIgnite, object: nil)
-                    withAnimation(.spring(response: 0.32, dampingFraction: 0.75)) {
-                        showDojoRitual = true
-                    }
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 2.4) {
-                        withAnimation(.easeOut(duration: 0.5)) {
-                            showDojoRitual = false
-                        }
-                    }
-                }
+                scheduleDojoRitual(attempt: 0)
             }
             // resetGame() KALDIRILDI — LFA 7/24 aktif, combo sunucuda kalıcı.
             // Sayfa açıldığında combo sıfırlanmamalı.
@@ -1529,7 +1573,12 @@ enum ComboTier: Int, Equatable {
 
     var label: String {
         switch self {
-        case .idle:         return "◇  TAP TO START  ◇"
+        // K6 (2026-08-05, The Reader kararı) — idle etiketi sabit
+        // İngilizceydi ve hiç çevrilmemişti. Ayrıca doktrinde duruş
+        // ÇABALI bir hâldir ("çabasız bir bekleyiş yok"); boş duran
+        // oyuncuya duruş iddiası taşıyan bir kelime verilmez. Etiket
+        // çabayı ÇAĞIRIR, duruş iddiasında bulunmaz.
+        case .idle:         return NSLocalizedString("lfa.tier.idle", comment: "LFA idle tier label — calls for effort, claims no stance")
         case .spark:        return "◇  SPARK  ◇"
         case .combo:        return "◇  COMBO  ◇"
         case .high:         return "◇  HIGH COMBO  ◇"

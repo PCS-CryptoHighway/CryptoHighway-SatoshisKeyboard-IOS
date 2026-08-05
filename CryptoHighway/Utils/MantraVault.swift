@@ -30,7 +30,14 @@ enum MantraVault {
     }
 
     /// Kanon taban — her zaman havuzda (Omegatsu mantrası ile aynı damar).
-    static let baseMantra = "Stop counting. Just attack. — The Reader"
+    ///
+    /// K2 (2026-08-05) — dōjō ritüelinin kapısı kimlik hattı olmayan oyuncuya da
+    /// açıldı; bu satır artık YENİ oyuncunun gördüğü ilk mantra. Bu yüzden
+    /// EN+TR lock-step (Localizable.strings). KAZANILMIŞ mantralar (`earnable`)
+    /// bilerek çevrilmedi: onlar yeni oyuncuya görünmez, ustanın sesinde kalır.
+    static var baseMantra: String {
+        NSLocalizedString("lfa.mantra.base", comment: "Canonical base mantra shown in the dojo ritual")
+    }
 
     static let earnable: [EarnableMantra] = [
         EarnableMantra(

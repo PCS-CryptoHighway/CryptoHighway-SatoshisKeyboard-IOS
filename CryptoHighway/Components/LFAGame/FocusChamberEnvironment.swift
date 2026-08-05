@@ -200,11 +200,19 @@ struct FocusChamberEnvironment: View {
 
     /// Sahne giriş töreni — dünya seni karşılamak için IGNITE olur. Tek atış:
     /// accent anında peak'e sıçrar (snap), sonra dışa doğru bloom açılıp söner.
-    /// Yalnız kuşanılıyken. repeatForever YOK; onDisappear'de snap temizlenir.
+    /// repeatForever YOK; onDisappear'de snap temizlenir.
+    ///
+    /// K2 (2026-08-05, The Reader kararı) — kapı KAZANILMADAN da açık: nötr
+    /// dünyada yaşayan (kuşanmamış) oyuncu da karşılanır. Neden: karşılama artık
+    /// kazanılmışlığın bedeli değil; kazanılmışlık kapıdan İSİM törenine taşındı
+    /// (kapı bedava, isim kazanılıyor). Nötr genlik daha DÜŞÜK tutuldu: oda
+    /// eğilir ama kuşanılmış törenin ağırlığını taklit etmez — kazanılmışın
+    /// üstünlüğü görsel olarak da korunur.
     private func igniteInvestiture() {
-        guard activeWorn != nil else { return }
+        guard activeWorn != nil || neutralWorld else { return }
+        let peak: CGFloat = activeWorn != nil ? 1.0 : 0.55
         var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { investiture = 1 }
+        withTransaction(t) { investiture = peak }
         withAnimation(.easeOut(duration: 1.6)) { investiture = 0 }
     }
 

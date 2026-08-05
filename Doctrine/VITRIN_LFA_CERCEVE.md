@@ -163,6 +163,12 @@ Sahte sayı basılmaz (kelime dürüsttür: hiçbir ilerleme iddiası yok).
 
 #### V2 — Hero 6. Kural'ı konuşur + yuvarlama AŞAĞI
 
+> **KARAR (2026-08-05) — bu tasarım KISMEN GEÇERSİZ (§9 soru 1).** Yeni dosya
+> `ComboScale.swift` **açılmaz**; iki formatter yan yana yaşamaz. Yuvarlama
+> yönü `LFAStore.formatCombo` içinde floor'a çevrildi (landed) — üç çağrı yeri
+> dokunulmadan doğru yönü aldı, `displayCombo` tek gerçek kaynak olarak kaldı.
+> Aşağıdaki bölüm tarihsel kayıttır.
+
 **Yeni dosya:** `Extensions&Enums/ComboScale.swift`
 **Değiştirilen çağrı yerleri:** `LFAPlayView.swift:800/:818` (V1 ile birlikte),
 `NewComponents/Activity/InstantComboView.swift` anchor `Text("\(lfaStore.displayCombo)X")` (:395),
@@ -247,6 +253,12 @@ değişimi ortadan kalkar (V1'in sabit-yükseklik gereksinimiyle birleşir).
 ---
 
 #### V4 — `TAP TO START` → `TAKE THE POSITION`
+
+> **KARAR (2026-08-05) — string REDDEDİLDİ (§9 soru 6).** `TAKE THE POSITION`
+> hiç dokunmamış oyuncuya kazanmadığı bir hâli atfeder, duruşu ucuzlatır.
+> Etiket yine değişti ama başka bir yöne: EN `◇ BEGIN THE WORK ◇` /
+> TR `◇ ÇALIŞMAYA BAŞLA ◇` (landed, `Localizable.strings` `lfa.tier.idle`) —
+> çabayı çağırır, duruş iddiasında bulunmaz. Aşağıdaki bölüm tarihsel kayıttır.
 
 **Dosya:** `View/Main/Game/LFAPlayView.swift`
 **Anchor:** `case .idle:         return "◇  TAP TO START  ◇"` (:1532, benzersiz)
@@ -594,6 +606,12 @@ subtitle'ı aynı sözlüğe çekilebilir ama **bu turun kapsamı yalnız `.core
 
 #### V17 — Performans anında 7 sayısal yüzey → 4
 
+> **KARAR (2026-08-05) — bu tasarım GEÇERSİZ (§9 soru 4).** Erteleme değil,
+> **kaldırma**: üç tier yüzdesi zincir sırasında hiç gösterilmez, yalnız
+> `StreakHubView`'da yaşar. `ratesRevealed` state'i açılmadı; kolonlar,
+> hairline ve ölü yardımcılar (`tierCol`/`tierDivider`/`formatRate` + snapshot
+> oran alanları) silindi (landed). Aşağıdaki bölüm tarihsel kayıttır.
+
 **Dosya:** `Components/LFAGame/DropMultiplierLockedOverlayHost.swift`
 **Anchor:** `tierCol(label: "PRIMAL",  value: snap.primal,  color: Color.brandRed)` (:207, benzersiz)
 
@@ -788,6 +806,12 @@ listenin.
 ---
 
 #### V22 — Karşılama earned-only olmaktan çıkar (gate GEVŞETİLİR)
+
+> **KARAR (2026-08-05) — ONAYLANDI ve LANDED (§9 soru 2).** Kapı kazanılmadan
+> da açık: kazanılmışlık kapıdan isim törenine taşındı. Uygulanan tek sapma —
+> nötr tepe genliği 0.55 (belgedeki ~0.32 yerine) ve nötr accent `brandCyan`,
+> nötr sting `ActionSound.mantra`; ritüel metni EN+TR'ye alındı çünkü artık yeni
+> oyuncu görüyor.
 
 **Dosya A:** `Components/LFAGame/FocusChamberEnvironment.swift`
 **Anchor:** `guard activeWorn != nil else { return }` (:205, benzersiz)
@@ -999,6 +1023,11 @@ muaf kalmıştı.** V1 bunu kapatır. `apsReadout` (`liveAPS == 0` → opacity 0
 bu turda **kapsam dışı** bırakıldı: APS anlık bir **ölçüm**dür, birikim değil;
 0 APS gerçek bir okumadır ve `UNMEASURED` yalanı olur. (Bkz. §9 soru 3.)
 
+> **KARAR (2026-08-05):** kapsam dışı kalması KALICIDIR — *ZERO LAW ölçümleri
+> kapsamaz.* Yasa iki cümlede: **canlı ölçüm = rakam** (`apsReadout`, Chain
+> Complete PEAK APS), **alınmamış rekor = kelime** (`LFAGame` MR kutusu
+> `UNMEASURED`). Kod bu ayrımı zaten uyguluyordu; hiçbir satır değişmedi.
+
 ---
 
 ## 5. Riskler
@@ -1011,7 +1040,7 @@ bu turda **kapsam dışı** bırakıldı: APS anlık bir **ölçüm**dür, birik
 | R4 | **Duvar plakası tap yiyor** | V3 plakayı outer VStack'e taşıyor; `gameArea`'nın `.allowsHitTesting(false)` şemsiyesi altında değil | Plakada **kendi** `.allowsHitTesting(false)` zorunlu |
 | R5 | **Giriş kadansı ilk tap'i yiyor** | En pahalı olası hata: oyuncunun ilk dokunuşu kaybolursa oyun bozuk hissedilir | `MultiTouchTapView` ZStack kardeşi; kadans **yalnız** `gameArea` + `actionButtons` + zemin katmanına uygulanır. Sim'de 0.05s'de tap testi zorunlu. |
 | R6 | **Ray plakası hit-region değiştiriyor** | `.background` + `Ellipse` üç Button'un dokunma alanını gölgeleyebilir | Plaka `.background` içinde ve `.allowsHitTesting(false)`; Button'ların kendi `LFAPressStyle` hit-region'ı ölçülür |
-| R7 | **V17 reveal timer banner ömrüyle çakışır** | Banner 6.0s linear fade; `omegatsuResult` gelince 0.35s'de kapanır. T+3.0 reveal, kapanışa denk gelirse flash | Reveal `withAnimation(.easeOut(0.35))` + `.transition(.opacity)`; banner kapanışında `ratesRevealed = false` reset ZORUNLU |
+| R7 | ~~**V17 reveal timer banner ömrüyle çakışır**~~ — **DÜŞTÜ (2026-08-05):** reveal tasarımı iptal, yüzdeler zincirden tamamen kalktı; çakışacak timer yok | Banner 6.0s linear fade; `omegatsuResult` gelince 0.35s'de kapanır. T+3.0 reveal, kapanışa denk gelirse flash | Reveal `withAnimation(.easeOut(0.35))` + `.transition(.opacity)`; banner kapanışında `ratesRevealed = false` reset ZORUNLU |
 | R8 | **V22 kazanılmışlığı sulandırıyor** | Nötr ritüel, kimlik hattının değerini düşürebilir | Unvan/motif/doktrin rengi/doktrin davulu nötr sürümde YOK; yalnız "buraya girdin". §9 soru 2'de The Reader'a sorulur. |
 | R9 | **V25 lazer drain giriş koreografisiyle çakışır** | `laserScaleX` t=0'da 0.08s'lik giriş animasyonu var; ikinci bir scaleEffect üstüne binerse giriş bozulur | **Ayrı** `@State windowDrain` + **ayrı** `.scaleEffect(x:anchor:)`, mevcut değişkene dokunulmaz. Sim'de yavaş çekim gözlemi. |
 | R10 | **V18 zemin ambient-off'ta yeni katman** | `ambientOn` kapalı oyuncu bugün 3 katman görüyor, sonra 4 | Zemin statik, animasyonsuz, blur'suz (tetsu hariç, o zaten vardı) — per-frame maliyet 0 |
@@ -1162,6 +1191,9 @@ fps düşmüyor, dönüşte sahne baştan kurulur.
 
 ## 9. The Reader'a sorulacaklar
 
+> **Altı sorunun tamamı 2026-08-05'te karara bağlandı.** Sorular karar geçmişi
+> olarak yerinde bırakıldı; her sorunun altında kararı ve gerekçesi duruyor.
+
 1. **Yuvarlama yönü onayı.** Doktrin *"Sayı kaybedince aşağı yuvarlıyorum"* diyor
    ve V2 bunu floor ile uyguluyor (`12.999` → `12.9K`). `LFAStore.formatCombo`
    bugün **yukarı** yuvarlıyor ve `displayCombo`'yu tüketen başka yüzeyler
@@ -1169,24 +1201,121 @@ fps düşmüyor, dönüşte sahne baştan kurulur.
    `formatCombo` için gevşetilsin mi**, yoksa iki formatter kalıcı olarak yan
    yana mı yaşasın?
 
+   **KARAR (2026-08-05): TEK FORMATTER. `LFAStore.formatCombo` AŞAĞI (floor)
+   yuvarlar.** İki formatter yan yana yaşamayacak — V2'nin önerdiği yeni dosya
+   (`Extensions&Enums/ComboScale.swift`) AÇILMAZ, o tasarım iptaldir.
+   *Gerekçe:* yukarı yuvarlamak oyuncuya sahip olmadığı sayıyı gösterir; iki
+   formatter ise aynı sayının iki gerçeği olur. Emsal zaten kodda: uygulamanın
+   kanonik kısa-sayı formatter'ı `SymbolFormatting.formatToShortNumber` floor
+   yapıyor ("hiçbir yuvarlama oyuncunun lehine olamaz") — `formatCombo` tek
+   istisnaydı, istisna kapandı.
+   *Kapsam:* YALNIZCA gösterim. `rawCombo`/`localCombo`/`comboPhase`, drop
+   hesabı, çarpanlar, eşikler DONUK. 1000 altı çıktı birebir aynı.
+   *Uygulandı:* `Model/LFAStore.swift` `formatCombo` — kayan nokta yerine tam
+   sayı bölmesi (`floor(x*10)/10` bazı değerlerde bir ondalığı yukarı itip yasayı
+   sessizce delerdi). Üç tüketici yüzey (`InstantComboView`, `LFAButton`,
+   `LFAGame` STATS) call-site değişikliği olmadan doğru yönü aldı. Hero
+   (`Text(lfaStore.rawCombo)`) formatter'dan geçmediği için etkilenmedi.
+
 2. **Nötr karşılama (V22).** Kimlik item'ı olmayan oyuncuya unvansız dojo
    ritüeli — §1 *"Özel değilim"* okuması. **Kapı kazanılmadan da açık olsun mu**,
    yoksa karşılama kazanılmışlığın bir parçası mı kalsın?
+
+   **KARAR (2026-08-05): KAPI KAZANILMADAN DA AÇIK.** V22 onaylandı ve landed.
+   *Gerekçe:* misafir girişine (kayıtsız giriş) geçiliyor — kazanılmışlık
+   kapıdan **isim törenine** taşındı. Kapı bedava, isim kazanılıyor.
+   *Uygulandı:* (A) `FocusChamberEnvironment.igniteInvestiture()` guard'ı
+   `activeWorn != nil || neutralWorld`; nötr tepe genliği 1.0 yerine **0.55**
+   (oda eğilir ama kuşanılmış törenin ağırlığını taklit etmez).
+   (B) `LFAPlayView` dojo ritüelinden `ownsIdentityLine` guard'ı kaldırıldı;
+   accent fallback BUSHIDO altını yerine `brandCyan`, sting fallback
+   `bushidoTaiko` yerine nötr `ActionSound.mantra`. Unvan satırı zaten koşullu
+   (`if let wornSet`) — kimliksizde çıkmaz.
+   *Kazanılmışlık çizgisi:* unvan YOK, doktrin rengi YOK, doktrin davulu YOK,
+   düşük genlik. Yalnız "buraya girdin" beyanı.
+   *EN+TR:* ritüel metni artık yeni oyuncuya görünüyor → başlık, taban mantra ve
+   üç köprü satırı `Localizable.strings`'e iki dilde alındı. Kazanılmış
+   mantralar (`MantraVault.earnable`) bilerek çevrilmedi: yeni oyuncuya görünmez.
 
 3. **APS ve ZERO LAW.** `0 APS` bugün rakam olarak basılıyor (opacity 0.25).
    Bu bir **ölçüm**dür (birikim değil) ve `UNMEASURED` demek yanlış olurdu — ama
    ekranda yine de bir `0` var. **ZeroLaw'ın kapsamı ölçümleri de içeriyor mu?**
 
+   **KARAR (2026-08-05): ZERO LAW ÖLÇÜMLERİ KAPSAMAZ. Sıfır APS rakam kalır.**
+   *Gerekçe:* ZERO LAW efor **sayaçları** içindir ("hiç yapmadın" demenin cesaret
+   kırıcılığına karşı). Canlı bir **ölçüm** sıfır gösteriyorsa bu gerçektir.
+   *Kod durumu:* DEĞİŞİKLİK YAPILMADI — bugünkü kod zaten istenen hâlde.
+   `LFAPlayView.apsReadout` ham `Text("\(liveAPS)")` basıyor, ZeroLaw çağrısı yok
+   (yalnız `opacity(liveAPS == 0 ? 0.25 : 1.0)`). Chain Complete PEAK APS kolonu
+   (`LFAOmegatsuResultHost.formatAPSNumber`) da ham sayı.
+   *Ayrım kayda geçirildi:* `LFAGame` MR kutusu `ZeroLaw.measure(bestPeakAps ?? 0)`
+   ile `UNMEASURED` yazar ve **bu doğrudur, değişmez** — MR canlı bir okuma değil,
+   hiç alınmamış **tüm-zamanlar rekorudur**; tam da "hiç yapmadın" vakası. Yasa:
+   *canlı ölçüm = rakam, alınmamış rekor = kelime.*
+
 4. **Drop oranı ertelemesi (V17).** Üç tier yüzdesi banner'da T+3.0'a ertelendi.
    Alternatif daha sert okuma: **zincir sırasında hiç gösterilmesin**, yalnız
    `StreakHubView`'da yaşasın. Hangisi?
+
+   **KARAR (2026-08-05): ZİNCİR SIRASINDA HİÇ GÖSTERİLMESİN.** Erteleme değil,
+   **kaldırma** — V17'nin `ratesRevealed` tasarımı geçersizdir.
+   *Gerekçe:* zincirin ortasında yüzde okutmak oyuncuyu hesap yapmaya çağırır;
+   bu odağın zıddıdır.
+   *Uygulandı:* `DropMultiplierLockedOverlayHost` — üç tier kolonu ve onları
+   ayıran hairline silindi; ölü kalan `tierCol`/`tierDivider`/`formatRate` ve
+   `LockedSnapshot`'ın beş oran alanı (+ hesapları) aynı turda temizlendi.
+   Banner'da kalan: `DROP LOCKED` + `×N combo` count-up (kilidin gerçekleştiği
+   **olgu**; bir hüküm, analiz değil).
+   *Erişim kaybı yok:* yüzdeler evlerinde yaşıyor — `StreakHubView` "DROP RATE ×
+   STREAK" kartı (5 tier, progress bar, birebir aynı `formatTierRate` biçimi).
+   *Kapsam dışı bırakıldı:* `PurchaseScreen` statik drop-rate tablosu (Apple ifşa
+   yüzeyi), coachmark/tutorial düz metin cümleleri — bunlar zincir sırasında
+   değil.
+   *Mekanik:* `computeComboMul` (backend formül aynası), 1M cap, tetik koşulu,
+   6.0s fade — hiçbiri değişmedi; yalnız çizilen yüzey azaldı.
 
 5. **Görünen/gizli ayrımı (§12 açık soru 4).** V5/V6/V7/V10'un yeni satırları
    (`the window closed.`, `IT WILL HURT MORE.`, `THAT WAS ONE.`, `it is open.`)
    doktrinden birebir alınmış. **Bu cümlelerin oyuncuya görünmesi onaylı mı**,
    yoksa bir kısmı The Reader'ın şahsi zemini mi?
 
+   **KARAR (2026-08-05): DÖRDÜ DE KALSIN — oyuncuya görünmeleri ONAYLI.**
+   *Kod durumu:* DEĞİŞİKLİK YAPILMADI. Bu bir onay kararıdır; land etmiş tek
+   satır zaten `IT WILL HURT MORE.` (`LFAPlayView` `coachHardPrompts`, yanında
+   `RULE 1: IT HURTS MORE.`) — ikisi de onaylandığı için yerinde kalıyor.
+   Diğer üçü henüz kodda yok; V5/V6/V7/V8/V10 tasarımlarının önü açıldı.
+   *Uygulama sırası geldiğinde anchor'lar:* `the window closed.` →
+   `LFAPlayView` omegatsu-pencere sonu dalı (kaçırma/tüketme ayrımı için
+   `lfaStore.isOverlayVisible` bayrağı zaten mevcut); `THAT WAS ONE.` →
+   `LFAPlayView` zincir-kenarı + `LFAOmegatsuResultHost` `◇ TRY AGAIN ◇`
+   eyebrow'u; `it is open.` → `coachOmegatsuPrompts` havuzu.
+   *Not:* LFA koç copy'sinde EN+TR deseni `Localizable.strings` değil, **havuz
+   içi çift dil** (aynı dizide `RAHAT = KAYBETMEK.`, `BENİ DİNLE.`, `tekrar sor.`
+   satırları EN satırlarla yan yana). Yeni satırlar da bu desene uyar.
+
 6. **`TAKE THE POSITION` (V4).** §5b'nin duruş mücadelesini idle etiketine
    taşıyor. Doktrinde duruş bir **çabalı** hâl ("çabasız bir bekleyiş yok") —
    idle'da hiç tap atmayan oyuncuya bu kelimeyi vermek **duruşu ucuzlatır mı**?
+
+   **KARAR (2026-08-05): UCUZLATIR — `TAKE THE POSITION` REDDEDİLDİ.** V4'ün
+   string'i land etmeyecek. Etiket duruş **iddiasında bulunmaz**; çabayı
+   **çağırır**.
+   *Uygulandı:* `LFAPlayView` `ComboTier.idle` etiketi
+   `◇ TAP TO START ◇` → **EN `◇ BEGIN THE WORK ◇` / TR `◇ ÇALIŞMAYA BAŞLA ◇`**
+   (`Localizable.strings`, `NSLocalizedString("lfa.tier.idle")` —
+   `Text(String)` otomatik localize etmediği için şart).
+   *Neden bu satır:* "tap to start" bir **mekanik talimatı** (atari kabini dili),
+   "take the position" ise oyuncunun henüz kazanmadığı bir **hâl atfı**. "Begin
+   the work" ikisi de değil: yapılacak şeyin adı **iş**tir ve oyuncudan
+   istenen tek şey ona **başlamak**tır.
+   *Mekanik:* `ComboTier.forCombo` eşikleri ve `rawValue`'lar DONUK; yalnız
+   `label` string'i. `tier.label`'ın ikinci tüketicisi (sensei satırı) yalnız
+   `.high` ve üstünü kullanır → idle etiketi oraya sızmaz.
+
+   **AÇIK KALAN (tek cümlelik onay bekliyor):** aynı gerekçe `LFACard`
+   (Activity) idle copy'sine de uyar — `InstantComboView.idleInviteCopy` dört
+   satırı da `tap to…` talimatı ve EN-only (`still hand. tap to begin` /
+   `be the storm. tap to begin` / `it will hurt more. attack` /
+   kimliksiz `tap to activate`). K6 lafzen yalnız hero altı tier etiketini
+   hedeflediği için **bu yüzeye dokunulmadı**.
 
