@@ -25,6 +25,29 @@ final class FirebaseAuthService {
         authStateSubject.eraseToAnyPublisher()
     }
 
+    // MARK: - Boş sonuç koruması
+
+    /// SESSİZ ASILMA (denetim bulgusu 2026-08-05): `createUser`/`signIn`
+    /// callback'i `error == nil` VE `result == nil` ile de dönebilir (SDK'nın
+    /// sözleşmesi ikisinin de opsiyonel olmasıdır). O dalda `promise` HİÇ
+    /// çağrılmıyordu; `Future` sonsuza dek beklemede kalıyor, `sink`'in
+    /// completion'ı gelmiyor ve `isLoading` sonsuza kadar `true` kalıyordu.
+    /// Kullanıcı dönen spinner'a bakıyor, hata da görmüyor, ilerleyemiyor da —
+    /// tek çıkış uygulamayı öldürmek. Artık her dal MUTLAKA bir sonuç üretir.
+    ///
+    /// NEDEN GENEL NSError: `ErrorMapper` bilinmeyen hatayı zaten
+    /// "errors.auth.unknown" anahtarına düşürüyor (EN+TR mevcut) — yeni bir
+    /// kullanıcı metni icat etmeye gerek yok, mevcut sözlük kullanılır.
+    private static func emptyAuthResultError() -> NSError {
+        NSError(
+            domain: "FirebaseAuthService",
+            code: 500,
+            userInfo: [
+                NSLocalizedDescriptionKey: "Auth result was empty."
+            ]
+        )
+    }
+
     // MARK: - Sign Up
 
     func signUp(email: String, password: String) -> Future<User, Error> {
@@ -37,6 +60,15 @@ final class FirebaseAuthService {
                 } else if let user = result?.user {
                     promise(.success(user))
                     //                    self.authStateSubject.send(user)
+                } else {
+                    // Sunucuya raporla: bu dal bugüne dek GÖRÜNMEZDİ; kaç kez
+                    // olduğunu ancak ölçerek bilebiliriz.
+                    AuthTelemetry.shared.report(
+                        .firebaseSignUp,
+                        code: "client.empty_auth_result",
+                        provider: "password"
+                    )
+                    promise(.failure(Self.emptyAuthResultError()))
                 }
             }
         }
@@ -54,6 +86,13 @@ final class FirebaseAuthService {
                 } else if let user = result?.user {
                     promise(.success(user))
                     self.authStateSubject.send(user)
+                } else {
+                    AuthTelemetry.shared.report(
+                        .firebaseSignIn,
+                        code: "client.empty_auth_result",
+                        provider: "password"
+                    )
+                    promise(.failure(Self.emptyAuthResultError()))
                 }
             }
         }
@@ -129,18 +168,46 @@ final class FirebaseAuthService {
 
     // MARK: - Token Management
 
-    /// Firebase ID Token'ını asenkron olarak alır (Combine ile)
-    func getTokenAsync() -> Future<String, Error> {
-        return Future { promise in
-            guard let user = Auth.auth().currentUser else {
-                promise(
+    /// ID token'ın TEK kaynağı — hem Combine hem completion sarmalayıcısı
+    /// bunu çağırır. `completion` her dalda tam bir kez çalışır.
+    private func fetchIDToken(
+        completion: @escaping (Result<String, Error>) -> Void
+    ) {
+        guard let user = Auth.auth().currentUser else {
+            completion(
+                .failure(
+                    NSError(
+                        domain: "FirebaseAuthService",
+                        code: 401,
+                        userInfo: [
+                            NSLocalizedDescriptionKey:
+                                "You need to be signed in."
+                        ]
+                    )
+                )
+            )
+            return
+        }
+
+        // FIX (audit HIGH perf/quota): her çağrıda ZORLA refresh ediyordu (14 repo +
+        // 5sn polling). Firebase cache'li token'ı verir, süresi dolmaya yakınsa kendi
+        // otomatik yeniler → false. (Rol/claim değişiminden sonra explicit force gerekirse
+        // ayrı çağrı yapılır.)
+        user.getIDTokenForcingRefresh(false) { token, error in
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+
+            guard let token = token else {
+                completion(
                     .failure(
                         NSError(
                             domain: "FirebaseAuthService",
-                            code: 401,
+                            code: 500,
                             userInfo: [
                                 NSLocalizedDescriptionKey:
-                                    "You need to be signed in."
+                                    "Failed to get ID token."
                             ]
                         )
                     )
@@ -148,53 +215,30 @@ final class FirebaseAuthService {
                 return
             }
 
-            // FIX (audit HIGH perf/quota): her çağrıda ZORLA refresh ediyordu (14 repo +
-            // 5sn polling). Firebase cache'li token'ı verir, süresi dolmaya yakınsa kendi
-            // otomatik yeniler → false. (Rol/claim değişiminden sonra explicit force gerekirse
-            // ayrı çağrı yapılır.)
-            user.getIDTokenForcingRefresh(false) { token, error in
-                if let error = error {
-                    promise(.failure(error))
-                    return
-                }
+            completion(.success(token))
+        }
+    }
 
-                guard let token = token else {
-                    promise(
-                        .failure(
-                            NSError(
-                                domain: "FirebaseAuthService",
-                                code: 500,
-                                userInfo: [
-                                    NSLocalizedDescriptionKey:
-                                        "Failed to get ID token."
-                                ]
-                            )
-                        )
-                    )
-                    return
-                }
-
-                promise(.success(token))
-            }
+    /// Firebase ID Token'ını asenkron olarak alır (Combine ile)
+    func getTokenAsync() -> Future<String, Error> {
+        // `self` singleton (`shared`) — güçlü yakalama döngü üretmez.
+        return Future { promise in
+            self.fetchIDToken(completion: promise)
         }
     }
 
     /// Firebase ID Token'ını completion handler ile alır (mevcut kullanım için backward compatibility)
+    ///
+    /// KARA DELİK (denetim bulgusu 2026-08-05): burada `var cancellables =
+    /// Set<AnyCancellable>()` YEREL bir değişkendi. Fonksiyon dönünce set yok
+    /// oluyor, `AnyCancellable.deinit` abonelığı İPTAL ediyor ve `completion`
+    /// hiç çağrılmayabiliyordu — çağıran taraf sonsuza dek bekler (sessiz
+    /// kilit). Bugün kayıt hunisinde bu yol kullanılmıyor, ama ilk kullanan
+    /// ekran aynı kilidi üretirdi. Çözüm sınıf düzeyinde bir abonelik tutmak
+    /// DEĞİL (o da eşzamanlı çağrılarda birbirini ezerdi): Combine köprüsü
+    /// tamamen kaldırıldı, doğrudan callback API'si çağrılıyor.
     func getIDToken(completion: @escaping (Result<String, Error>) -> Void) {
-        var cancellables = Set<AnyCancellable>()
-
-        getTokenAsync()
-            .sink(
-                receiveCompletion: { completionResult in
-                    if case .failure(let error) = completionResult {
-                        completion(.failure(error))
-                    }
-                },
-                receiveValue: { token in
-                    completion(.success(token))
-                }
-            )
-            .store(in: &cancellables)
+        fetchIDToken(completion: completion)
     }
 
     func getDeviceToken() -> Future<String, Error> {

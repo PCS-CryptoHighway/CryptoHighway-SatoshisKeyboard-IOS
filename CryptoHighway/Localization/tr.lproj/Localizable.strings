@@ -902,3 +902,15 @@
 "lfa.dojo.bridge.1" = "Burada güvendesin. Dışarısı bedel ister.";
 "lfa.dojo.bridge.2" = "Dōjō affeder. Piyasa affetmez.";
 "lfa.dojo.bridge.3" = "Eli şimdi eğit — dışarıda daha çok acıtacak.";
+
+// Çevrimdışı ekranının çıkış kapısı (2026-08-05) — butonsuz ekran kalıcıydı.
+"Try again" = "Tekrar dene";
+"Checking connection…" = "Bağlantı kontrol ediliyor…";
+"Still no connection. Check Wi-Fi or mobile data." = "Bağlantı hâlâ yok. Wi-Fi ya da mobil veriyi kontrol et.";
+
+// Şifre sıfırlama — sunucunun (auth.schema.ts) gerçek kuralları. Kullanıcı
+// kuralı bilmediği için 400 yiyordu; artık ekranda canlı olarak duruyor.
+// "At least 8 characters." anahtarı CreatePassword'dan ORTAK kullanılıyor.
+"Upper and lower case letters." = "Büyük ve küçük harf.";
+"At least one number." = "En az bir rakam.";
+"At least one special character." = "En az bir özel karakter.";

@@ -26,9 +26,55 @@ struct ResetPassword: View {
         }
     }
 
+    // MARK: - Sunucu şifre politikası (auth.schema.ts · resetPasswordSchema)
+    //
+    // KAYIT-ÖLDÜREN UYUŞMAZLIK (denetim bulgusu 2026-08-05): istemci YALNIZ
+    // "en az 8 karakter" istiyordu; sunucu ise min 8 + küçük harf + BÜYÜK harf
+    // + rakam + özel karakter istiyor. Kullanıcı geçerli sandığı şifreyle
+    // "Reset Password"a basıyor ve 400 yiyordu — üstelik ekrandaki "Öneriler"
+    // metni kuralı SÖYLEMİYORDU bile. Şifresini unutmuş kullanıcı, hesabına
+    // geri dönemiyordu. İstemci sunucudan DAHA GEVŞEK olamaz.
+    //
+    // NEDEN ASCII: sunucunun regex'leri `[a-z]` / `[A-Z]` / `\d` — hepsi
+    // ASCII. Swift'in `isLowercase`/`isNumber` Unicode'dur ("ç" küçük harf,
+    // "٣" rakam sayılır). Unicode kullansaydık istemci "geçerli" derken sunucu
+    // yine reddederdi; yani tam da kapattığımız tuzağı yeniden açardık.
+    private var hasMinimumLength: Bool { password.count >= 8 }
+    private var hasLowercase: Bool {
+        password.contains { $0.isASCII && $0.isLowercase }
+    }
+    private var hasUppercase: Bool {
+        password.contains { $0.isASCII && $0.isUppercase }
+    }
+    private var hasDigit: Bool {
+        password.contains { $0.isASCII && $0.isNumber }
+    }
+    /// Sunucu kuralı `[^A-Za-z0-9]`: ASCII harf/rakam OLMAYAN her şey özel
+    /// karakter sayılır (bu yüzden "ç" de geçer — sunucu da öyle sayıyor).
+    private var hasSpecialCharacter: Bool {
+        password.contains { !($0.isASCII && ($0.isLetter || $0.isNumber)) }
+    }
+    /// Ekranda dört satır gösterilir; büyük/küçük harf tek bir satırda
+    /// birleştirilir çünkü kullanıcı için tek bir eylemdir.
+    private var hasBothCases: Bool { hasLowercase && hasUppercase }
+
+    private var meetsServerPolicy: Bool {
+        hasMinimumLength && hasBothCases && hasDigit && hasSpecialCharacter
+    }
+
     var isButtonDisabled: Bool {
-        // FIX (audit HIGH): min uzunluk politikası yoktu. En az 8 karakter zorunlu.
-        error || password.isEmpty || confirmPassword.isEmpty || password.count < 8
+        error || confirmPassword.isEmpty || !meetsServerPolicy
+    }
+
+    /// Tek bir politika satırı. Sağlandığında marka yeşiline döner —
+    /// CreatePassword'daki "At least 8 characters." satırının aynı dili.
+    @ViewBuilder
+    private func ruleLine(_ key: String, isMet: Bool) -> some View {
+        Text(LocalizedStringKey(key))
+            .foregroundStyle(
+                isMet ? Color.brandTunes500 : Color.colorTextDark.opacity(0.6)
+            )
+            .animation(.easeOut(duration: 0.2), value: isMet)
     }
 
     var body: some View {
@@ -89,6 +135,29 @@ struct ResetPassword: View {
                     Text(
                         "2. We recommend that you do not use data such as date of birth, name-surname."
                     )
+
+                    // CANLI KONTROL LİSTESİ — CreatePassword'daki desenin
+                    // aynısı. Kural öğretilmiyor, OLAN isimlendiriliyor:
+                    // sağlanan satır yeşile döner, buton ancak dördü de
+                    // yeşilken açılır. Numaralı önerilerin ALTINDA duruyor ki
+                    // numaralandırma bozulmasın.
+                    //
+                    // Kendi (daha dar) aralığında gruplanıyor: hem tek bir
+                    // kontrol listesi gibi okunuyor, hem de dört satırın küçük
+                    // ekranlarda ürettiği yükseklik baskısı azalıyor.
+                    VStack(alignment: .leading, spacing: normalizeHeight(6)) {
+                        ruleLine(
+                            "At least 8 characters.", isMet: hasMinimumLength)
+                        ruleLine(
+                            "Upper and lower case letters.",
+                            isMet: hasBothCases
+                        )
+                        ruleLine("At least one number.", isMet: hasDigit)
+                        ruleLine(
+                            "At least one special character.",
+                            isMet: hasSpecialCharacter
+                        )
+                    }
                 }
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))

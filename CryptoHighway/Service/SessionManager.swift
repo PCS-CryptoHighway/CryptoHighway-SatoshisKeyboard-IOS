@@ -264,6 +264,41 @@ final class SessionManager: ObservableObject {
             }
         }
 
+        // SESSİZ ASILMA (denetim bulgusu 2026-08-05): `reload` yavaş ya da
+        // yarı-kopuk şebekede Firebase'in KENDİ ~60sn timeout'una kadar
+        // dönmüyor. Dönene kadar `finish()` çağrılmıyor, yani `phase`
+        // `.loading` kalıyor ve AppCoordinator splash'ta bekliyor — mevcut
+        // oturumla soğuk açılışta kullanıcı bir dakikaya varan siyah/splash
+        // ekranı görüyordu. `checkBackendUser`'da ZATEN olan 8sn'lik tek-atış
+        // zamanlayıcı deseninin aynısı buraya da uygulandı: süre dolarsa
+        // CACHED user ile devam edilir. Bu güvenli, çünkü `reload`ın tek işi
+        // `isEmailVerified` tazeliğiydi; bayat değer bir sonraki `refresh()`
+        // çağrısında zaten düzelir. Phase enum'u ve `evaluate` switch'i
+        // DEĞİŞMEDİ (sözleşme korundu).
+        var didSettleReload = false
+        // Yalnız main'de okunur/yazılır — Firebase callback'i ile zamanlayıcı
+        // arasında yarış olmasın.
+        func settleReload(_ action: @escaping () -> Void) {
+            DispatchQueue.main.async {
+                guard !didSettleReload else { return }
+                didSettleReload = true
+                action()
+            }
+        }
+
+        /// Bu değerlendirme HÂLÂ geçerli mi? Zamanlayıcı ya da geç gelen
+        /// `reload` cevabı, arada çıkış yapmış / hesap değiştirmiş kullanıcının
+        /// güncel durumunu EZMEMELİ (`checkBackendUser`'daki `generation`
+        /// guard'ının aynı amaçlı, uid tabanlı karşılığı).
+        func isStillCurrent() -> Bool {
+            Auth.auth().currentUser?.uid == user.uid
+        }
+
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+            guard isStillCurrent() else { return }
+            settleReload { finish(user) }
+        }
+
         // 2026-07-31 oturum-koruma fix — reload HERHANGİ bir hatada signOut
         // ediyordu; soğuk açılışta ağ stack'i hazır değilken gelen GEÇİCİ
         // network hatası bile oturumu kalıcı yakıyordu (sim'lerde ve cihazda
@@ -271,8 +306,15 @@ final class SessionManager: ObservableObject {
         // geçersiz olduğu hatalarda; geçici hatada cached user ile devam
         // (splash-fix'in degraded-açılış felsefesiyle aynı).
         user.reload { error in
-            if let error {
-                if Self.isTerminalAuthError(error) {
+            if let error, Self.isTerminalAuthError(error) {
+                // Oturumun GERÇEKTEN geçersiz olduğu cevap, 8sn'lik kapı
+                // kapandıktan sonra gelse bile UYGULANIR — `checkBackendUser`
+                // içindeki "geç gelen gerçek cevap kararı düzeltir" deseninin
+                // aynısı. Aksi hâlde token'ı ölmüş kullanıcı, her isteği
+                // başarısız olan sahte bir "signed in" durumunda kalırdı.
+                DispatchQueue.main.async {
+                    guard isStillCurrent() else { return }
+                    didSettleReload = true
                     do {
                         try Auth.auth().signOut()
                         if let email = user.email {
@@ -283,10 +325,13 @@ final class SessionManager: ObservableObject {
                     }
                     self.phase = .signedOut
                     RealTimeCenter.shared.disconnect()
-                } else {
-                    finish(user)
                 }
-            } else {
+                return
+            }
+            // Hata yok ya da GEÇİCİ hata → her iki durumda cached user ile
+            // devam (davranış aynı, yalnız tek-atış kapısından geçiyor).
+            settleReload {
+                guard isStillCurrent() else { return }
                 finish(user)
             }
         }

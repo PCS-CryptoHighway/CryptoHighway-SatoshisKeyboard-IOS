@@ -145,19 +145,27 @@ final class AppCoordinator: Coordinator {
     private func showNoInternetView() {
         guard !isShowingNoInternet else { return }
         guard let window = window else { return }
-        
+        // ÇIKIŞSIZLIK KORUMASI (2026-08-05): geri dönülecek bir ekran YOKSA
+        // devralma da yapılmaz. Eskiden root nil iken de devralınıyordu;
+        // `savedViewController` nil kalıyor, `restorePreviousView` guard'ında
+        // düşüyor ve bağlantı geri gelse bile ekran KALICI oluyordu.
+        guard let currentRoot = window.rootViewController else { return }
+
         // Mevcut ViewController'ı sakla
-        savedViewController = window.rootViewController
+        savedViewController = currentRoot
         isShowingNoInternet = true
-        
+
         let maintenanceView = MaintenanceView(
             title: "No Internet Connection",
-            description: "Please check your internet connection and try again."
+            description: "Please check your internet connection and try again.",
+            onRetry: { [weak self] done in
+                self?.retryAfterNoInternet(done)
+            }
         )
         .environment(\.locale, LanguageManager.shared.locale)
-        
+
         let hosting = UIHostingController(rootView: maintenanceView)
-        
+
         UIView.transition(
             with: window,
             duration: 0.35,
@@ -187,6 +195,47 @@ final class AppCoordinator: Coordinator {
                 self?.savedViewController = nil
             }
         )
+    }
+
+    /// "Tekrar dene" — çevrimdışı ekranının çıkış kapısı.
+    ///
+    /// NEDEN MONİTÖRE SORMUYORUZ: ekranı açan `NWPathMonitor` yalnız YOL
+    /// durumunu bildirir. VPN kill-switch'i, kaptif portal ve yol raporu
+    /// takılı kalan kurulumlarda monitör "unsatisfied" derken URLSession
+    /// pekâlâ çalışır — o hâlde monitörün fikrini beklemek kullanıcıyı
+    /// süresiz hapsetmek olurdu. Karar sunucunun cevabına bırakılır.
+    private func retryAfterNoInternet(_ completion: @escaping (Bool) -> Void) {
+        probeConnectivity { [weak self] isReachable in
+            guard let self, isReachable else {
+                completion(false)
+                return
+            }
+            // Önce görünüm durumunu kapat, SONRA ekranı değiştir: sırası ters
+            // olsaydı @State'i kaldırılmakta olan bir host üzerinde
+            // güncellerdik.
+            completion(true)
+            // NetworkMonitor'a BİLEREK dokunulmuyor: `isConnected` false
+            // kalır, gerçek bağlantı geri geldiğinde sink yine
+            // `restorePreviousView()` çağırır ve `isShowingNoInternet`
+            // guard'ı sayesinde zararsız bir no-op olur.
+            self.restorePreviousView()
+        }
+    }
+
+    /// Bağlantının GERÇEK kanıtı: HERHANGİ bir HTTP cevabı (404 dahil) yeter —
+    /// gövde değil, cevabın kendisi aranıyor. Önbellek bilerek atlanır, yoksa
+    /// çevrimdışıyken bile "başarılı" bir cevap dönebilirdi.
+    private func probeConnectivity(completion: @escaping (Bool) -> Void) {
+        var request = URLRequest(
+            url: APIConfig.baseURL,
+            cachePolicy: .reloadIgnoringLocalAndRemoteCacheData,
+            timeoutInterval: 8
+        )
+        request.httpMethod = "HEAD"
+        URLSession.shared.dataTask(with: request) { _, response, _ in
+            let isReachable = (response as? HTTPURLResponse) != nil
+            DispatchQueue.main.async { completion(isReachable) }
+        }.resume()
     }
 
     // Plan §60 PASS 5 (2026-04-27) — Pro tab AKTİF (showProTab=true).
