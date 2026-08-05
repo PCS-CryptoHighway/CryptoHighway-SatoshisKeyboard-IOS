@@ -873,3 +873,7 @@
 "Later" = "Later";
 "Opening the gate…" = "Opening the gate…";
 "The gate didn't open. Check your connection and tap Start again." = "The gate didn't open. Check your connection and tap Start again.";
+
+// Yetim hesap kurtarma — Firebase hesabı var, backend profili yarım kalmış.
+"Finish your profile" = "Finish your profile";
+"Your account is here. The profile was left unfinished — let's finish it." = "Your account is here. The profile was left unfinished — let's finish it.";

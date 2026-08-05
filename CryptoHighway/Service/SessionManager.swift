@@ -8,6 +8,13 @@ final class SessionManager: ObservableObject {
     /// öncekini otomatik cancel eder. Eski dosya-scope global Set sınırsız
     /// büyüyordu ve timeout sonrası subscription'lar yaşamaya devam ediyordu.
     private var backendCheckCancellable: AnyCancellable?
+    /// Tek-uçuşluluğun ZAMANLAYICI tarafı. `backendCheckCancellable` yalnız
+    /// subscription'ı iptal ediyordu; iptal edilen kontrolün 8sn'lik timeout
+    /// zamanlayıcısı yaşamaya devam edip GÜNCEL kararı `.unreachable` ile
+    /// eziyordu (soğuk açılışta `start()` + auth-listener iki kontrol başlatır,
+    /// birincisi hep iptal edilir). Kullanıcıyı 8sn sonra akışından koparan
+    /// sessiz yol buydu.
+    private var backendCheckGeneration: Int = 0
     static let shared = SessionManager()
 
     enum Phase: Equatable {
@@ -19,6 +26,13 @@ final class SessionManager: ObservableObject {
     }
 
     @Published private(set) var phase: Phase = .loading
+
+    /// 2026-08-05 yetim-hesap kurtarma — `checkBackendUser`'ın EN SON verdiği
+    /// karar. Phase makinesinin parçası DEĞİL, yalnız gözlem penceresi:
+    /// `.incomplete` ve `.notFound` ikisi de `phase = .signingUp` ürettiği için
+    /// AppCoordinator "kayıt hiç yok" ile "kayıt var, username eksik" arasını
+    /// phase'e bakarak ayıramıyordu. Yazan tek yer `completeOnce`.
+    private(set) var lastBackendUserStatus: BackendUserStatus?
 
     private var authHandle: AuthStateDidChangeListenerHandle?
     private var isStarted = false
@@ -79,6 +93,8 @@ final class SessionManager: ObservableObject {
         do { try Auth.auth().signOut() } catch {
             // sign out failed silently
         }
+        // Bayat karar taşınmasın: yeni oturumun kendi kararı olacak.
+        lastBackendUserStatus = nil
         // addStateDidChangeListener zaten phase'i güncelleyecek
         phase = .signedOut
         RealTimeCenter.shared.disconnect()
@@ -96,6 +112,10 @@ final class SessionManager: ObservableObject {
 
     /// Signup flow başladığında çağrılır
     func startSignupFlow() {
+        // Yeni bir kayıt denemesi başlıyor — önceki backend kararı geçersiz.
+        // (Bayat `.notFound` yüzünden kurtarma yolunun yanlışlıkla açılmaması
+        // için; OAuth signup'ı bu fonksiyonu oturum AÇILMADAN önce çağırır.)
+        lastBackendUserStatus = nil
         phase = .signingUp
     }
 
@@ -279,17 +299,25 @@ final class SessionManager: ObservableObject {
         // .incomplete/.notFound → signup'a yönlendirme). Geç .unreachable
         // (timeout'un kendisi) yok sayılır.
         var didComplete = false
-        let completeOnce: (BackendUserStatus) -> Void = { status in
+        let completeOnce: (BackendUserStatus) -> Void = { [weak self] status in
             DispatchQueue.main.async {
                 if didComplete {
-                    if status != .unreachable { completion(status) }
+                    if status != .unreachable {
+                        self?.lastBackendUserStatus = status
+                        completion(status)
+                    }
                     return
                 }
                 didComplete = true
+                self?.lastBackendUserStatus = status
                 completion(status)
             }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+        backendCheckGeneration += 1
+        let generation = backendCheckGeneration
+        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) { [weak self] in
+            // Bu kontrol daha yenisiyle DEĞİŞTİRİLDİYSE zamanlayıcı da susar.
+            guard self?.backendCheckGeneration == generation else { return }
             completeOnce(.unreachable)
         }
 
@@ -300,10 +328,16 @@ final class SessionManager: ObservableObject {
                     .mapError { $0 as Error }
             }
             .sink { result in
-                if case .failure = result {
+                if case .failure(let error) = result {
                     // Ağ/sunucu hatası "kullanıcı yok" DEĞİLDİR — outage'da
                     // signed-in kullanıcıyı signup'a düşürmek yanlış akıştı.
-                    completeOnce(.unreachable)
+                    // AMA backend AÇIKÇA "bu uid'nin kaydı yok" diyorsa bu
+                    // ulaşılamama değil, YETİM hesaptır: `.notFound` ile ayrılır
+                    // ki AppCoordinator kurtarma yolunu açabilsin.
+                    completeOnce(
+                        Self.isMissingBackendRecord(error)
+                            ? .notFound : .unreachable
+                    )
                 }
             } receiveValue: { response in
                 let user = response.data
@@ -314,6 +348,27 @@ final class SessionManager: ObservableObject {
                 }
 
             }
+    }
+
+    /// Backend "bu uid'nin kaydı YOK" mu diyor? (yetim hesabın imzası)
+    ///
+    /// GET /users/:uid iki farklı şekilde reddeder:
+    ///   • 404 — `getUser` kaydı bulamadı (`user.service.ts` → HttpError(404)).
+    ///   • 403 — `authenticator` Firebase token'ını doğrular, ama `userRole`
+    ///     tablosu boş olduğu için `requirePermission('user/READ', ['USER'])`
+    ///     düşer (`permission.service.ts` → HttpError(403,'Forbidden')). Kaydı
+    ///     hiç oluşmamış kullanıcının GERÇEKTE aldığı cevap budur.
+    /// ACCOUNT_SUSPENDED 403'ü KAPSAM DIŞI: o kullanıcının kaydı VAR, askıya
+    /// alınmış — "profilini tamamla" demek yalan olurdu.
+    /// Network/timeout/5xx buraya HİÇ girmez → 2026-07-19 degraded-açılış
+    /// davranışı (sunucu kesintisinde oyunu açma) aynen korunur.
+    private static func isMissingBackendRecord(_ error: Error) -> Bool {
+        guard let api = error as? APIError,
+            case .server(let status, let message) = api
+        else { return false }
+        if status == 404 { return true }
+        guard status == 403 else { return false }
+        return !(message ?? "").contains("ACCOUNT_SUSPENDED")
     }
 
     enum BackendUserStatus {

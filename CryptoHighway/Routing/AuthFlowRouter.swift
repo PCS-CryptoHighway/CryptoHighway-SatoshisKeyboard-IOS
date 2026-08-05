@@ -14,6 +14,12 @@ final class AuthFlowRouter: ObservableObject {
     @Published var confirmType: String = ""
     @Published var resetToken: String = ""
     @Published var isOAuthFlow: Bool = false
+    /// 2026-08-05 yetim-hesap kurtarma — Firebase hesabı VAR ve e-posta
+    /// doğrulanmış, ama backend kaydı hiç oluşmamış kullanıcının yolu.
+    /// Baştan kayıt DEĞİL, yarım kalan profilin tamamlanması: e-posta/parola/
+    /// doğrulama adımları atlanır (`isOAuthFlow` ile aynı kuyruk kullanılır,
+    /// StartView doğrudan POST /users çağırır).
+    @Published var isProfileRecovery: Bool = false
 
     enum Screen: Hashable {
         case signIn

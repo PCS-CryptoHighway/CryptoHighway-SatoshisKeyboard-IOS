@@ -85,9 +85,28 @@ final class AppCoordinator: Coordinator {
                     self.isInInitialSignupFlow = false
                     self.startAuthFlow()
                 case .signingUp:
-                    if self.isInInitialSignupFlow || self.isShowingAuthFlow {
+                    // Ekranda AKTİF bir signup var — kullanıcının yazdıklarını
+                    // sıfırlamayız (mevcut davranış, aynen korunur).
+                    if self.isInInitialSignupFlow { break }
+
+                    // YETİM HESAP KURTARMA (2026-08-05, canlı bug):
+                    // Firebase oturumu geçerli + e-posta doğrulanmış, ama
+                    // backend'de kayıt YOK. Bu kullanıcıyı AuthOptions'a atmak
+                    // kalıcı kilit üretiyordu: "Register" → Firebase "email
+                    // already in use", "Sign in" → başarıyla girer ve yine
+                    // AuthOptions. Çıkışsız döngü. Doğru hedef baştan kayıt
+                    // değil, PROFİL TAMAMLAMA.
+                    //
+                    // `isShowingAuthFlow` guard'ından ÖNCE duruyor: kilitli
+                    // kullanıcı çoğu zaman tam da Sign In ekranındayken bu
+                    // phase'e düşüyor ve o guard yüzünden hiçbir şey olmuyordu
+                    // ("giriş yaptım, ekran öylece kaldı").
+                    if self.isPendingProfileRecovery {
+                        self.startAuthFlow(resumeProfile: true)
                         break
                     }
+
+                    if self.isShowingAuthFlow { break }
 
                     self.startAuthFlow()
                 case .needsEmailVerify( _):
@@ -214,7 +233,25 @@ final class AppCoordinator: Coordinator {
         }
     }
 
-    private func startAuthFlow() {
+    /// Kurtarma YALNIZ gerçekten yetim durumda açılır:
+    /// Firebase oturumu var + e-posta doğrulanmış + backend'in son kararı
+    /// `.notFound` (kayıt hiç yok) + token'da e-posta var (POST /users
+    /// `toCreateCommand` e-postasız 400 döner).
+    ///
+    /// `.incomplete` (kayıt VAR, username eksik/kısa) BİLEREK kapsam dışı:
+    /// o kullanıcı için POST /users "already exists" ile düşer, username'i
+    /// güncelleyecek bir uç yok (PUT /users/:id şeması `.strict()` ve username
+    /// kabul etmiyor). Onu bu yola sokmak hatayı gizlemek olurdu — davranışı
+    /// bugünküyle birebir aynı bırakıldı.
+    private var isPendingProfileRecovery: Bool {
+        guard session.lastBackendUserStatus == .notFound else { return false }
+        guard let user = Auth.auth().currentUser, user.isEmailVerified else {
+            return false
+        }
+        return !(user.email ?? "").isEmpty
+    }
+
+    private func startAuthFlow(resumeProfile: Bool = false) {
         isShowingAuthFlow = true
         // CRITICAL FIX: Splash video auth akışına geçince root'tan kaldırılır;
         // bu durumda `AVPlayerItemDidPlayToEndTime` hiç tetiklenmez →
@@ -230,6 +267,23 @@ final class AppCoordinator: Coordinator {
 
         router.onSignupStarted = { [weak self] in
             self?.isInInitialSignupFlow = true
+        }
+
+        if resumeProfile, let user = Auth.auth().currentUser {
+            // Firebase hesabı ZATEN var ve e-posta doğrulanmış → e-posta,
+            // parola ve doğrulama adımları atlanır. Eksik olan tam olarak
+            // backend `POST /users`'ın istedikleri: isim, kullanıcı adı,
+            // avatar (+ yaş kapısı). `isOAuthFlow` deseninin anlamı zaten
+            // budur: StartView Firebase signUp'ı atlar, doğrudan createAuthUser
+            // çağırır. Yeni ekran/uç icat edilmez, mevcut kuyruk kullanılır.
+            router.createEmail = user.email ?? ""
+            router.createName = user.displayName ?? ""
+            router.isOAuthFlow = true
+            router.isProfileRecovery = true
+            router.path.append(AuthFlowRouter.Screen.createName)
+            // Akış ekranda: phase yeniden `.signingUp` üretirse (ör. StartView
+            // retry'ı) bu kez sıfırlanmasın.
+            isInInitialSignupFlow = true
         }
 
         let rootView = RootView()

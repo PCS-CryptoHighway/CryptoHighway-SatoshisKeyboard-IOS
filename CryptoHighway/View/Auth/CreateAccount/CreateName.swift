@@ -30,8 +30,20 @@ struct CreateName: View {
 
                 // D-8 — ok görünüyor, basılıyor, hiçbir şey yapmıyordu
                 // (Arrow+Header.swift:13 → `var action: () -> Void = { }`).
-                Arrow_Header(title: "Create new account") {
-                    router.pop()
+                Arrow_Header(
+                    title: router.isProfileRecovery
+                        ? "Finish your profile" : "Create new account"
+                ) {
+                    if router.isProfileRecovery {
+                        // Kurtarma yolunda "geri" AuthOptions demek değildir —
+                        // orası tam da kullanıcının kilitlendiği yer. Buradaki
+                        // tek anlamlı geri adım oturumu bırakmaktır; çıkış
+                        // temiz olur ve tekrar giriş yapınca kurtarma yeniden
+                        // açılır (kapan değil, kapı).
+                        SessionManager.shared.signOut()
+                    } else {
+                        router.pop()
+                    }
                 }
 
                 ThresholdEyebrow(.name)
@@ -52,13 +64,23 @@ struct CreateName: View {
                 .onSubmit { submit() }
                 .padding(.top, normalizeHeight(24))
 
+                if router.isProfileRecovery {
+                    // Tek satır, dürüst, suçlayıcı değil: hesap duruyor, eksik
+                    // olan profil. Didaktik duvar yok.
+                    AuthGuardLine(
+                        .guidance,
+                        "Your account is here. The profile was left unfinished — let's finish it."
+                    )
+                    .padding(.top, normalizeHeight(16))
+                }
+
                 Spacer()
 
             }
             .safeAreaInset(edge: .bottom) {
                 // D-9 — boş (ya da yalnız boşluk) isimle hesap doğmaz.
                 CustomButton(
-                    title: "Register",
+                    title: router.isProfileRecovery ? "Continue" : "Register",
                     bgColor: trimmedName.isEmpty ? .brand.opacity(0.1) : .brandTunes500,
                     textColor: trimmedName.isEmpty ? .colorTextDark.opacity(0.4) : .brandTunes950
                 ) {
@@ -75,6 +97,13 @@ struct CreateName: View {
             hideKeyboard()
         }
         .onAppear {
+            // Draft state'i ÖN DOLDUR: kurtarma yolunda Firebase displayName
+            // (OAuth/Apple hesapları) buraya taşınır, kullanıcı kendi ismini
+            // yeniden yazmak zorunda kalmaz. Normal signup'ta router.createName
+            // boş olduğu için davranış değişmez.
+            if name.isEmpty, !router.createName.isEmpty {
+                name = router.createName
+            }
             // 0.35s = AppCoordinator crossDissolve süresi; push animasyonuyla
             // klavye çakışmaz. isFocused tanımlıydı ama hiç açılmıyordu.
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {

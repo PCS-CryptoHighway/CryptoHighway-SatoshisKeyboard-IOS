@@ -869,3 +869,7 @@
 "Later" = "Sonra";
 "Opening the gate…" = "Kapı açılıyor…";
 "The gate didn't open. Check your connection and tap Start again." = "Kapı açılmadı. Bağlantını kontrol et ve Başla'ya tekrar bas.";
+
+// Yetim hesap kurtarma — Firebase hesabı var, backend profili yarım kalmış.
+"Finish your profile" = "Profilini tamamla";
+"Your account is here. The profile was left unfinished — let's finish it." = "Hesabın duruyor. Profil yarım kalmış — birlikte tamamlayalım.";
