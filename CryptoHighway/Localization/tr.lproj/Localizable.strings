@@ -289,6 +289,8 @@
 "auth.fault.ageGate" = "Oynamak için en az 17 yaşında olmalısın. Girdiğin doğum tarihini kontrol et.";
 "auth.fault.accountExists" = "Bu e-posta için zaten bir hesap var. Giriş yap.";
 "auth.fault.accountCreatedNotOpened" = "Hesabın oluşturuldu ama kapı açılamadı. Devam etmek için giriş yap.";
+"offer.fault.storeNotReady" = "Mağaza henüz hazır değil. Birazdan tekrar dene.";
+"offer.fault.productUnavailable" = "Bu teklif şu an satın alınamıyor. Bilgilendirildik — hiçbir ücret alınmadı.";
 "auth.fault.codeRejected" = "Kod doğru değil ya da süresi dolmuş. Yeni kod için Tekrar Gönder'e dokun.";
 "auth.fault.tooManyCodeAttempts" = "Çok fazla deneme yapıldı. Devam etmek için yeni bir kod iste.";
 "auth.fault.codeNotSent" = "Kodu bu adrese gönderemedik. Yazımı kontrol edip tekrar dene.";

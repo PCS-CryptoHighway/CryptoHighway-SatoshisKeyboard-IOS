@@ -25,6 +25,11 @@ final class FounderOfferViewModel: ObservableObject {
     @Published private(set) var storeProduct: Product?
     @Published var isPurchasing = false
     @Published var errorMessage: String?
+
+    /// StoreKit'te ürün bulunamayan deneme sayısı. İlk kaçırma geçici olabilir
+    /// (ağ, ilk yükleme); ikincisi kalıcı bir yapılandırma hatasıdır ve öyle
+    /// söylenmelidir. Başarılı bir yüklemede sıfırlanır.
+    private var storeMissCount = 0
     // NOT: Eski "justPurchased" makbuz makinesi (2.2s PurchaseSuccessBadge +
     // acknowledge timer'ları) KALDIRILDI — Founder satın alması artık global
     // rank-3 TAÇ TÖRENİ (PurchaseAscension) ile kutlanır. buy() success'i peak
@@ -141,10 +146,35 @@ final class FounderOfferViewModel: ObservableObject {
     func buy(onSuccess: (() -> Void)? = nil) {
         guard let pack = offer?.pack, !isPurchasing else { return }
         guard let product = storeProduct, product.id == pack.appleProductId else {
-            errorMessage = "Store not ready yet — try again in a moment."
-            Task { await loadProduct(id: pack.appleProductId) }
+            // KALICI HATAYI GEÇİCİ GİBİ GÖSTERME (denetim bulgusu 2026-08-06).
+            //
+            // Buradaki tek mesaj "birazdan tekrar dene" idi. Ama ürün App Store
+            // Connect'te KAYITLI DEĞİLSE `Product.products(for:)` hep boş döner
+            // ve "birazdan" ASLA gelmez: kullanıcı fiyatı görür (displayPrice
+            // backend'den geliyor), butona basar, sonsuza kadar aynı cümleyi
+            // okur. Üstelik telemetri olmadığı için BİZ BUNU HİÇ GÖRMEYİZ.
+            //
+            // Üretimde bugün gerçekten bu risk var: `starter_099` ve sezon
+            // premium paketi AKTİF ama karşılıkları ürün tablosunda YOK.
+            //
+            // Artık ikinci denemeden sonra dil değişiyor ve olay raporlanıyor.
+            storeMissCount += 1
+            if storeMissCount >= 2 {
+                errorMessage = NSLocalizedString(
+                    "offer.fault.productUnavailable", comment: "")
+                AuthTelemetry.shared.report(
+                    .createUser,
+                    code: "iap.product_missing",
+                    extra: ["pack": AuthTelemetry.acceptToken(pack.key) ?? "unknown"]
+                )
+            } else {
+                errorMessage = NSLocalizedString(
+                    "offer.fault.storeNotReady", comment: "")
+                Task { await loadProduct(id: pack.appleProductId) }
+            }
             return
         }
+        storeMissCount = 0
         isPurchasing = true
         errorMessage = nil
         AnalyticsManager.shared.track("founder_offer_purchase_tap", props: ["pack": pack.key])

@@ -289,6 +289,8 @@
 "auth.fault.ageGate" = "You need to be at least 17 to play. Check the birth date you entered.";
 "auth.fault.accountExists" = "An account already exists for this email. Sign in instead.";
 "auth.fault.accountCreatedNotOpened" = "Your account was created, but we couldn't open the gate. Sign in to continue.";
+"offer.fault.storeNotReady" = "The store isn't ready yet. Try again in a moment.";
+"offer.fault.productUnavailable" = "This offer can't be purchased right now. We've been notified — nothing was charged.";
 "auth.fault.codeRejected" = "That code isn't right, or it expired. Tap Resend to get a new one.";
 "auth.fault.tooManyCodeAttempts" = "Too many tries. Request a new code to continue.";
 "auth.fault.codeNotSent" = "We couldn't send the code to that address. Check the spelling and try again.";

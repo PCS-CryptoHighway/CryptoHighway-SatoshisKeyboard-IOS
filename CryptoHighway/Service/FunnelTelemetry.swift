@@ -393,10 +393,22 @@ final class FunnelTelemetry {
     /// sözlüğünden) gider; `reason` metni ve yığın izi GİTMEZ — serbest metin
     /// kullanıcı verisi taşıyabilir.
     private static func recordUncaughtException(_ exception: NSException) {
-        shared.enqueueSynchronously(
-            .uncaughtException,
-            props: ["name": AuthTelemetry.sanitize(exception.name.rawValue)]
-        )
+        // KAPI, FİLTRE DEĞİL (denetim bulgusu 2026-08-06).
+        //
+        // Burası `sanitize` kullanıyordu — o karakter DEĞİŞTİRİR, reddetmez.
+        // Bu dosyanın kendi doktrini bunun tam tersini söylüyor: karakter
+        // değiştirmek PII kalkanı değildir, çünkü "ad@ornek.com" → "ad_ornek.com"
+        // hâlâ okunabilir bir e-postadır. ObjC istisna adları pratikte sabit bir
+        // sözlükten gelir (NSInvalidArgumentException gibi) ve risk düşüktür —
+        // ama `NSException` adı ÇAĞIRAN tarafından serbestçe belirlenebilir ve
+        // bir gün üçüncü taraf bir kütüphane oraya serbest metin koyabilir.
+        // Sözlüğe uymayan ad artık SESSİZCE DÜŞER; olay yine gider, yalnız adı
+        // olmadan — çünkü "çöktü" bilgisi tek başına da değerlidir.
+        var props: [String: String] = [:]
+        if let name = AuthTelemetry.acceptToken(exception.name.rawValue) {
+            props["name"] = name
+        }
+        shared.enqueueSynchronously(.uncaughtException, props: props)
     }
 
     private func enqueueSynchronously(_ event: FunnelEvent, props: [String: String]) {
