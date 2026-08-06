@@ -526,13 +526,27 @@ private struct SubscriptionsContent: View {
             // Ryu — kuşanılan doktrinde paywall "yolunu sahiplen" andıyla açılır.
             pathVow
 
+            // PARA YÜZEYİNDE DOĞRULUK (canlı bildirim, 2026-08-07):
+            // Kartlar "378 days of streaks" / "3.5 years of streaks" diyordu ve
+            // satın alma butonunun yanında bu "bu kadar STREAK alacaksın" diye
+            // okunuyordu — oyunun yazarı bile öyle okudu. Abonelik streak
+            // VERMEZ; streak'in KARŞILIĞI olan item'ları verir. İfade artık
+            // bunu açıkça söylüyor ("Worth X days of grinding").
+            //
+            // Ayrıca İKİ YANLIŞ İDDİA düzeltildi — grant koduyla karşılaştırıldı
+            // (tier-grant.config: seviye 10 = Paragon +0, 1010 = Ancient):
+            //   Ultimate "Every Item at Paragon 1000" → gerçekte Paragon +0
+            //            (Paragon 1000 = seviye 1010 = ANCIENT, apayrı kademe)
+            //   Pro      "Every Item at Paragon +1"   → gerçekte Paragon +0
+            // Her iki kartın kendi madde listesi zaten doğruyu yazıyordu;
+            // çelişen şey başlık cümlesiydi.
             SubscriptionTierCard(
                 tier: "BASIC",
                 tierColor: .brand,
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
-                description: "New Operator essentials. 14 days of grinding — instant.",
+                description: "New Operator essentials. Worth 14 days of grinding — instant.",
                 firstPurchase: [
                     "1,000 Gold",
                     "1 Equipment item ready to forge",
@@ -564,7 +578,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "LV2 IN 14 DAYS",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "—",
-                description: "378 days of streaks. Nearly a year — or one subscription.",
+                description: "Worth 378 days of streak grinding. You get the items, not the days.",
                 firstPurchase: [
                     "10,000 Gold",
                     "Every base Item at +0 — 1x each",
@@ -598,7 +612,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "LV3 IN 14 DAYS",
                 title: "Market Founder",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
-                description: "840 days. Every Item at Paragon +1. Market Capacity included.",
+                description: "Worth 840 days of grinding. Every Item at Paragon +0. Market Capacity included.",
                 firstPurchase: [
                     "100,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -633,7 +647,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "INSTANT MAX BUFF",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "—",
-                description: "3.5 years of streaks. Every Item at Paragon 1000. The endgame.",
+                description: "Worth 3.5 years of grinding. Every Item at Paragon +0. The endgame.",
                 firstPurchase: [
                     "10,000,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
