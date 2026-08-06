@@ -182,8 +182,14 @@ final class FounderOfferViewModel: ObservableObject {
         Task {
             do {
                 if let transaction = try await IAPManager.shared.purchase(product) {
+                    // GERÇEĞİ APPLE SÖYLER (abonelikteki aynı canlı bug).
+                    // `product.id` ekranda seçilen üründür; kuyrukta
+                    // bitirilmemiş eski bir işlem varsa `purchase()` ONU
+                    // döndürür ve etiket yanlış olur → sunucu bütünlük
+                    // kontrolü reddeder, işlem asla bitirilemez, kilit
+                    // kendini besler.
                     try await PurchaseService.shared.purchasePackAsync(
-                        packProductId: product.id,
+                        packProductId: transaction.productID,
                         transactionId: String(transaction.id)
                     )
                     // Backend grant tamam — Apple'a "teslim edildi" de.

@@ -412,10 +412,23 @@ private struct SubscriptionsContent: View {
                     isPurchasing = false
                     return // User cancelled
                 }
-                // Backend'e bildir — başarısız olursa transaction unfinished kalır
-                // ve StoreKit bir sonraki fırsatta Transaction.updates üzerinden retry eder.
+                // GERÇEĞİ APPLE SÖYLER, EKRAN DEĞİL (canlı bug, 2026-08-06).
+                //
+                // Burada `productID.rawValue` gönderiliyordu: yani kullanıcının
+                // DOKUNDUĞU ürün. Ama `purchase()` her zaman o ürünün işlemini
+                // döndürmez — kuyrukta BİTİRİLMEMİŞ eski bir işlem varsa
+                // StoreKit onu teslim eder. Sonuç canlıda görüldü:
+                //   expected: com.cryptohighway.sub.pro      (uygulamanın iddiası)
+                //   received: com.cryptohighway.sub.premium  (Apple'ın makbuzu)
+                // Sunucu bütünlük kontrolü haklı olarak 400 verdi — o kontrol
+                // ucuz alıp pahalı tier istemeyi engelliyor, KALMALI.
+                //
+                // Kilit kendini besliyordu: işlem yanlış etiketlendiği için
+                // hiç bitirilemiyor, bitirilemediği için kuyrukta kalıyor,
+                // kuyrukta kaldığı için bir sonraki denemede yine dönüyordu.
+                // Artık kaynak tek: `transaction.productID`.
                 try await PurchaseService.shared.purchaseSubscriptionAsync(
-                    storeProductId: productID.rawValue,
+                    storeProductId: transaction.productID,
                     transactionId: String(transaction.id)
                 )
                 // Backend onayı alındı — ANCAK ŞİMDİ Apple'a "teslim edildi" de.
@@ -1674,8 +1687,13 @@ private struct PacksContent: View {
                             // Starter Pack = PACK (com.cryptohighway.pack.starter). Direct yol
                             // PACK göndermeli ki recovery/notifyBackend (pack-prefix → purchasePackAsync)
                             // ile AYNI kontrat olsun (eski ITEM/PACK çelişkisi → çift-grant/non-delivery).
+                            // GERÇEĞİ APPLE SÖYLER — burada SABİT bir kimlik
+                            // gönderiliyordu, yani hangi işlem dönerse dönsün
+                            // "starter aldım" deniyordu. Kuyrukta başka bir
+                            // bitirilmemiş işlem varsa bu YANLIŞ ÜRÜNÜ grant
+                            // ettirmeye çalışır ve sunucu haklı olarak reddeder.
                             try await PurchaseService.shared.purchasePackAsync(
-                                packProductId: starterPackProductID,
+                                packProductId: transaction.productID,
                                 transactionId: String(transaction.id)
                             )
                             // Backend onayladı — şimdi Apple'a "teslim edildi" de.
