@@ -46,6 +46,13 @@ struct DisclaimerModal: View {
             // İlk-açılış anı — hafif giriş sting'i (haptik ayrı, çift-tetik değil).
             SFXManager.shared.playEnhanced(.login)
             SFXManager.shared.haptic(.light)
+            // ÖLÇÜM (2026-08-06): ilk oturumun en uzun okuma yükü buradaydı ve
+            // tek satır telemetrisi yoktu — kaç kişi gördü, kaç kişi kabul etti,
+            // kaç kişi tam burada uygulamayı kapattı: bilinmiyordu. Anonim
+            // kanaldan gider (bu ekran auth'tan ÖNCE görülür; AnalyticsManager
+            // yapısal olarak göremez). Akış DEĞİŞMEZ — modal'ın kapatılamaz
+            // oluşu compliance gereği aynen korunur; yalnız gözlemliyoruz.
+            FunnelTelemetry.shared.emit(.disclaimerView, dedupe: "disclaimer_view")
         }
     }
 
@@ -102,6 +109,7 @@ struct DisclaimerModal: View {
             // MARK: Primary CTA
             Button {
                 SFXManager.shared.play(.success, haptic: .successPop)
+                FunnelTelemetry.shared.emit(.disclaimerAccept, dedupe: "disclaimer_accept")
                 withAnimation(.easeOut(duration: 0.22)) { contentVisible = false }
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.22) {
                     disclaimerVM.dismissFirstLaunch()

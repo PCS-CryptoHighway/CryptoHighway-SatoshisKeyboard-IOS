@@ -412,6 +412,7 @@ final class TutorialCoordinator: ObservableObject {
             self.stepIndex = 0
             self.activeScreen = target
             self.scrollToken += 1
+            self.reportStep(target, 0)
         }
     }
 
@@ -420,6 +421,7 @@ final class TutorialCoordinator: ObservableObject {
         stepIndex = 0
         activeScreen = screen
         scrollToken += 1
+        reportStep(screen, 0)
     }
 
     func next() {
@@ -428,19 +430,59 @@ final class TutorialCoordinator: ObservableObject {
             SFXManager.shared.playEnhanced(ActionSound.step)
             stepIndex += 1
             scrollToken += 1
+            reportStep(screen, stepIndex)
         } else {
             complete()
         }
     }
 
     /// Skip = turu bitir + done işaretle (bir daha açılmaz).
-    func skip() { complete() }
+    func skip() {
+        // Yalnız ÖLÇÜM için: "bitirdi" ile "atladı" veride ayrılabilsin.
+        // Davranış aynen korunur (skip hâlâ complete()'e düşer).
+        exitWasSkip = true
+        complete()
+    }
 
     func complete() {
         if activeScreen != nil { SFXManager.shared.playEnhanced(ActionSound.step) }
-        if let screen = activeScreen { setDone(screen) }
+        if let screen = activeScreen {
+            reportDone(screen, stepIndex, skipped: exitWasSkip)
+            setDone(screen)
+        }
+        exitWasSkip = false
         activeScreen = nil
         stepIndex = 0
+    }
+
+    // MARK: - Ölçüm (2026-08-06 — saf gözlem, akış değişmez)
+
+    /// Turun HANGİ ADIMINDA bırakıldığı ilk oturumun en somut drop-off
+    /// sinyallerinden biri; bugüne dek bu dosyada tek satır telemetri yoktu.
+    /// Anonim kanal: tur ilk kez auth sonrası açılıyor olsa da aynı hat
+    /// kullanılır ki huninin tamamı TEK zaman ekseninde okunabilsin.
+    /// İsimlendirme: `coachmark_step_3` değil → `coachmark_step` + `ix`.
+    ///
+    /// YAYINSIZ (`@Published` değil): tur state'ine yeni bir gözlemci bağı
+    /// eklemez, dolayısıyla hiçbir view yeniden çizilmez.
+    private var exitWasSkip = false
+
+    private func reportStep(_ screen: CoachmarkScreen, _ index: Int) {
+        FunnelTelemetry.shared.emit(
+            .coachmarkStep,
+            props: ["screen": screen.rawValue, "ix": String(index)]
+        )
+    }
+
+    private func reportDone(_ screen: CoachmarkScreen, _ index: Int, skipped: Bool) {
+        FunnelTelemetry.shared.emit(
+            .coachmarkDone,
+            props: [
+                "screen": screen.rawValue,
+                "ix": String(index),
+                "how": skipped ? "skip" : "finish",
+            ]
+        )
     }
 
     /// Tüm ekranların done flag'lerini sıfırla (Faz 3 "tekrar izle / skip-all" için).

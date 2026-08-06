@@ -101,6 +101,8 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
+        FunnelTelemetry.shared.authStep(.firebaseSignIn, .enter)
+
         auth.signIn(email: email, password: password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -113,6 +115,7 @@ final class AuthViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] user in
                 guard let self = self else { return }
+                FunnelTelemetry.shared.authStep(.firebaseSignIn, .ok)
                 // remember logic
                 UserDefaults.standard.set(self.rememberMe, forKey: "rememberMe")
                 if self.rememberMe {
@@ -148,6 +151,8 @@ final class AuthViewModel: ObservableObject {
         // SessionManager'a signup flow başladığını bildir
         SessionManager.shared.startSignupFlow()
 
+        FunnelTelemetry.shared.authStep(.firebaseSignUp, .enter)
+
         auth.signUp(email: self.email, password: self.password)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -168,6 +173,7 @@ final class AuthViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] user in
                 guard self != nil else { return }
+                FunnelTelemetry.shared.authStep(.firebaseSignUp, .ok)
                 onSuccess()
             }
             .store(in: &cancellables)
@@ -190,6 +196,10 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
+        // HUNİ PAYDASI (2026-08-06): bugüne dek yalnız DÜŞENLER ölçülüyordu.
+        // Payda olmadan "send_verification_code'da 12 hata" sayısı anlamsız.
+        FunnelTelemetry.shared.authStep(.sendVerificationCode, .enter)
+
         AuthService.shared.sendVerificationCode(email: target)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -200,6 +210,7 @@ final class AuthViewModel: ObservableObject {
                     self.errorMessage = Self.funnelMessage(.sendVerificationCode, e)
                 }
             } receiveValue: { resp in
+                FunnelTelemetry.shared.authStep(.sendVerificationCode, .ok)
                 onSuccess?()
             }
             .store(in: &cancellables)
@@ -298,6 +309,8 @@ final class AuthViewModel: ObservableObject {
         isLoading = true
         errorMessage = nil
 
+        FunnelTelemetry.shared.authStep(.confirmVerificationCode, .enter)
+
         AuthService.shared.confirmVerificationCode(
             code: code,
             type: type,
@@ -312,6 +325,7 @@ final class AuthViewModel: ObservableObject {
                 self.errorMessage = Self.funnelMessage(.confirmVerificationCode, e)
             }
         } receiveValue: { resp in
+            FunnelTelemetry.shared.authStep(.confirmVerificationCode, .ok)
             self.verificationSucceeded = true
             self.resetToken = resp.resetToken
         }
@@ -414,6 +428,7 @@ final class AuthViewModel: ObservableObject {
         onSuccess: @escaping () -> Void,
         onError: ((String) -> Void)? = nil
     ) {
+        FunnelTelemetry.shared.authStep(.createUser, .enter)
         AuthService.shared.createAuthUser(
             platform: platform,
             avatarUrl: avatarUrl,
@@ -435,6 +450,7 @@ final class AuthViewModel: ObservableObject {
             }
         } receiveValue: { [weak self] response in
             guard let self = self else { return }
+            FunnelTelemetry.shared.authStep(.createUser, .ok)
             self.errorMessage = nil
             onSuccess()
         }
@@ -514,6 +530,8 @@ final class AuthViewModel: ObservableObject {
 
         isGetAuthUserLoading = true
 
+        FunnelTelemetry.shared.authStep(.getAuthUser, .enter)
+
         AuthRepository.shared.fetchAuthUser(
             userId: uid,
             forceRefresh: forceRefresh
@@ -524,6 +542,7 @@ final class AuthViewModel: ObservableObject {
             self.isGetAuthUserLoading = false
             switch completion {
             case .finished:
+                FunnelTelemetry.shared.authStep(.getAuthUser, .ok)
                 onSuccess?()
             case .failure(let error):
                 AuthTelemetry.shared.report(.getAuthUser, error: error)
@@ -568,6 +587,8 @@ final class AuthViewModel: ObservableObject {
             return false
         }
 
+        FunnelTelemetry.shared.authStep(.oauth, .enter)
+
         do {
             let userAuthentication = try await GIDSignIn.sharedInstance.signIn(
                 withPresenting: rootViewController
@@ -582,6 +603,7 @@ final class AuthViewModel: ObservableObject {
                 accessToken: accessToken.tokenString
             )
             _ = try await Auth.auth().signIn(with: credential)
+            FunnelTelemetry.shared.authStep(.oauth, .ok)
             return true
         } catch {
             // Sheet'i kapatmak KENDİ KARARIDIR, arıza değil. Bugüne dek
@@ -801,6 +823,7 @@ final class AuthViewModel: ObservableObject {
 
     @MainActor
     func signInWithApple() async -> Bool {
+        FunnelTelemetry.shared.authStep(.oauth, .enter)
         do {
             // 1) Nonce'u EN BAŞTA üret
             let rawNonce = randomNonceString()
@@ -851,6 +874,7 @@ final class AuthViewModel: ObservableObject {
             )
 
             _ = try await Auth.auth().signIn(with: credential)
+            FunnelTelemetry.shared.authStep(.oauth, .ok)
             return true
         } catch {
             // Apple sheet'ini kapatmak da arıza değildir (bkz. Google dalı).

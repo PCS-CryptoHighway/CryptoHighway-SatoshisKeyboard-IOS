@@ -22,6 +22,21 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         didFinishLaunchingWithOptions launchOptions: [UIApplication
             .LaunchOptionsKey: Any]?
     ) -> Bool {
+        // HUNİNİN GİRİŞİ — her şeyden ÖNCE (2026-08-06). Bugüne dek ölçtüğümüz
+        // `app_open` MainTabView.onAppear'daydı, yani auth'tan SONRA: "kaç kişi
+        // uygulamayı açtı" sorusu yapısal olarak cevapsızdı, ölçtüğümüz şey
+        // "kaç kişi oyuna ULAŞTI"ydı. Burası hunini paydası.
+        //
+        // Aynı çağrı bir önceki oturumun temiz kapanıp kapanmadığını da bildirir
+        // (çöküş görünürlüğü, üçüncü taraf SDK olmadan).
+        //
+        // SENKRON AĞ YOK: yalnız birkaç UserDefaults okuması; kuyruğa yazım ve
+        // gönderim .utility kuyruğuna devredilir → 400 ms soğuk açılış bütçesi
+        // korunur. FirebaseApp.configure()'dan ÖNCE çağrılır ki o zincirde
+        // olabilecek bir çöküş bile bir sonraki açılışta görünsün.
+        FunnelTelemetry.shared.beginSession()
+        FunnelTelemetry.shared.installCrashHandlers()
+
         UIRefreshControl.appearance().tintColor = .white
         // Override point for customization after application launch.
         FirebaseApp.configure()

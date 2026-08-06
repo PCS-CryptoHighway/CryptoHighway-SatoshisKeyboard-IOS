@@ -79,6 +79,10 @@ struct MainTabView: View {
     @AppStorage("welcomeCarouselPending") private var welcomeCarouselPending: Bool = false
     @AppStorage("firstSessionLanded") private var firstSessionLanded: Bool = false
 
+    /// `app_open` mükerrerlik kilidi — süreç ömrü boyunca tek atış.
+    /// (LFAPlayView'daki `Self.dojoRitualShownThisSession` ile aynı desen.)
+    private static var appOpenTracked = false
+
     /// `true` when the user has an active streak but hasn't completed
     /// today's Omegatsu yet — show "!" badge on the Streak tab.
     private var streakAtRisk: Bool {
@@ -705,7 +709,19 @@ struct MainTabView: View {
             // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
             RemoteConfigManager.shared.refresh()
             ExperimentManager.shared.refresh()
-            AnalyticsManager.shared.track("app_open")
+            // HUNİNİN ÇIKIŞI (2026-08-06) — "kaç kişi oyuna ULAŞTI".
+            // AppDelegate'teki `app_launch` ile birlikte oran hesaplanabilir
+            // hâle gelir. Tek imperatif satır; reaktif kaynak DEĞİL (kök
+            // seviyede reaktif ölçüm/overlayPreferenceValue YASAK — build
+            // 71-78 AttributeGraph donması dersi). Tek-atış koruması
+            // FunnelTelemetry içindedir: `.onAppear` tek seferlik değildir.
+            FunnelTelemetry.shared.emit(.reachedGame, dedupe: "reached_game")
+            // `.onAppear` view yeniden göründüğünde tekrar çalışır ve sessionId
+            // süreç ömrü boyunca sabittir → mükerrer app_open mümkündü. Kesildi.
+            if !Self.appOpenTracked {
+                Self.appOpenTracked = true
+                AnalyticsManager.shared.track("app_open")
+            }
             AmbienceManager.shared.transition(to: Self.ambience(for: selectedTab))
             notificationsVM.requestPermissionAndRegister()
             checkEarlySupporterWelcome()

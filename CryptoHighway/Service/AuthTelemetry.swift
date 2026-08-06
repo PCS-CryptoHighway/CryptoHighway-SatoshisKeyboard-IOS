@@ -2,7 +2,13 @@
 //  AuthTelemetry.swift
 //  CryptoHighway
 //
-//  AUTH HUNİSİ — İSTEMCİ TARAFI GÖRÜNÜRLÜK. TEK GÖNDERİM NOKTASI.
+//  AUTH HUNİSİ — İSTEMCİ TARAFI GÖRÜNÜRLÜK. HATA GÖNDERİM NOKTASI.
+//
+//  KARDEŞ HAT (2026-08-06): `FunnelTelemetry.swift` — aynı uç, aynı zarf,
+//  aynı gizlilik kapısı, AYRI kuyruk. O hat İLERLEMEYİ taşır (app_launch,
+//  auth_step enter/ok, reached_game, lfa_session_*, unclean_shutdown); bu
+//  dosya BAŞARISIZLIĞI taşır. Ayrı kuyruk kasıtlıdır: huni trafiği bu
+//  dosyanın nadir ve pahalı auth_fail kayıtlarını kuyruktan atamaz.
 //
 //  NEDEN VAR: 2026-08-05 canlı teşhisi — bir kullanıcı kayıt olmayı denedi ve
 //  HATA aldı; sunucu loglarında (5000 satır) test IP'si dışında TEK BİR auth
@@ -251,18 +257,34 @@ final class AuthTelemetry {
             }
             // 4xx = gövde/şema hatası; tekrar denemek sonsuza kadar takılır.
             // Kuyruktan düşür (başarı sayılır), 5xx'te tekrar dene.
-            completion(http.statusCode < 500)
+            // 429 İSTİSNADIR (2026-08-06 düzeltmesi): "şu an fazlasın" demek
+            // "bu kaydı at" demek değildir. Paylaşımlı IP kalkanı
+            // (app.ts networkShieldLimiter) aynı NAT'taki başka bir kullanıcı
+            // yüzünden 429 döndürebilir; o an raporu düşürmek tam da görmek
+            // istediğimiz auth hatasını sessizce yok ederdi.
+            completion(http.statusCode < 500 && http.statusCode != 429)
         }.resume()
     }
 
-    private var installId: String {
-        if let existing = defaults.string(forKey: Self.installIdKey), !existing.isEmpty {
+    /// Kurulum kimliğinin TEK üretim noktası. 2026-08-06 — `FunnelTelemetry`
+    /// ikinci bir hat olarak aynı kimliği okuyor; iki hat ayrı thread'lerde
+    /// "yoksa üret" yapsaydı ilk açılışta İKİ farklı UUID doğabilir ve aynı
+    /// kurulumun olayları iki kimliğe bölünürdü. Kilit bunu imkânsız kılar.
+    private static let installIdLock = NSLock()
+
+    static var installId: String {
+        installIdLock.lock()
+        defer { installIdLock.unlock() }
+        let defaults = UserDefaults.standard
+        if let existing = defaults.string(forKey: installIdKey), !existing.isEmpty {
             return existing
         }
         let fresh = UUID().uuidString
-        defaults.set(fresh, forKey: Self.installIdKey)
+        defaults.set(fresh, forKey: installIdKey)
         return fresh
     }
+
+    private var installId: String { AuthTelemetry.installId }
 
     // MARK: - Sınıflandırma
 
@@ -342,19 +364,19 @@ final class AuthTelemetry {
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
     static let appBuild = Bundle.main.infoDictionary?["CFBundleVersion"] as? String
 
-    private static let osVersion: String = {
+    static let osVersion: String = {
         let v = ProcessInfo.processInfo.operatingSystemVersion
         return "\(v.majorVersion).\(v.minorVersion).\(v.patchVersion)"
     }()
 
     /// Cihaz kimliği DEĞİL — yalnız uygulama + platform sürümü.
-    private static let userAgent: String = {
+    static let userAgent: String = {
         "CryptoHighway/\(appVersion ?? "?") (\(appBuild ?? "?"); iOS \(osVersion))"
     }()
 
     /// BİZİM ürettiğimiz kod dizeleri için (hata alanları, sağlayıcı adı).
     /// Girdi zaten sabit sözlükten gelir; bu yalnız kaza güvenliğidir.
-    private static func sanitize(_ raw: String) -> String {
+    static func sanitize(_ raw: String) -> String {
         let filtered = raw.unicodeScalars.map { scalar -> Character in
             let ok =
                 CharacterSet.alphanumerics.contains(scalar)
@@ -365,10 +387,12 @@ final class AuthTelemetry {
     }
 
     /// ÇAĞIRAN TARAFTAN gelen serbest anahtar/değerler için KAPI.
+    /// (2026-08-06 — `FunnelTelemetry` de bu kapıdan geçer; PII kalkanı tek
+    /// gerçek kaynak olarak burada kalır, iki hat için iki farklı kapı yok.)
     /// Temizlemez — KABUL EDER ya da REDDEDER. Karakter değiştirmek bir PII
     /// kalkanı değildir: bir e-posta "temizlendiğinde" hâlâ okunabilir kalır.
     /// Yalnız kısa, sözlüğe benzeyen jetonlar geçer; gerisi düşer.
-    private static func acceptToken(_ raw: String) -> String? {
+    static func acceptToken(_ raw: String) -> String? {
         guard !raw.isEmpty, raw.count <= 32 else { return nil }
         let allowed = CharacterSet.alphanumerics
             .union(CharacterSet(charactersIn: "._-:"))

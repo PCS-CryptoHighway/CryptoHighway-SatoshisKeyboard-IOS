@@ -1,0 +1,503 @@
+//
+//  FunnelTelemetry.swift
+//  CryptoHighway
+//
+//  İLK OTURUM GÖRÜNÜRLÜĞÜ — İLERLEME OLAYLARI. ANONİM, DAYANIKLI, ÖN-AUTH.
+//
+//  NEDEN VAR: 2026-08-06 — Build 1.2 (228) TestFlight'a çıktı ve testçiler
+//  girmek üzere. Bugün elimizde YALNIZ `AuthTelemetry` var; o da yalnız
+//  BAŞARISIZLIĞI (auth_fail) raporluyor. Yani şu dört sorunun hiçbirinin
+//  cevabı yok:
+//      · kaç kişi uygulamayı açtı → kaç kişi oyuna ulaştı
+//      · ilk oturumda nerede bıraktı
+//      · uygulama çöktü mü / temiz kapandı mı
+//      · oyunu bir kez bile oynadı mı
+//  `AnalyticsManager` bunları YAPISAL OLARAK göremez: buffer'ı yalnız bellekte
+//  (uygulama öldürülürse ilk oturumun tamamı buharlaşır) ve flush() Firebase
+//  token'ı zorunlu koşar (auth'a ulaşamamış kullanıcıdan hiç veri gelmez).
+//  Bu dosya o iki kilidi olmayan İKİNCİ bir hat kurar: hata değil, İLERLEME.
+//
+//  KANAL: POST /logs/error — `AuthTelemetry` ile BİREBİR aynı public uç,
+//  aynı `.strict()` şema (ui-log.schema.ts), aynı zarf. Token İSTEMEZ,
+//  Authorization header'ı TAŞIMAZ. Kanıtlanmış desenin genişletilmesidir;
+//  yeni uç, yeni bağımlılık, üçüncü taraf SDK YOKTUR.
+//
+//  NEDEN AYRI SINIF (AuthTelemetry'ye eklenmedi): kuyruk tavanları. auth_fail
+//  nadir ve pahalıdır (bir kayıt kaybı = görünmeyen bir kayıt hatası);
+//  ilerleme olayları sıktır (~15-20/oturum). Tek kuyrukta paylaşsalardı huni
+//  trafiği ilk auth hatasını kuyruktan atardı. İki kuyruk, iki tavan, tek
+//  gönderim deseni. Gizlilik kapısı (`AuthTelemetry.acceptToken`), install_id
+//  ve zarf biçimi ORTAK — tek gerçek kaynak korunur.
+//
+//  ────────────────────────────────────────────────────────────────────────
+//  GİZLİLİK SÖZLEŞMESİ — DEĞİŞMEZ (AuthTelemetry ile aynı sözleşme)
+//
+//  GÖNDERİLİR : kapalı sözlükten gelen olay adı (FunnelEvent enum'u), huni
+//               adım indeksi/sayacı, ekran/tur adı, oturum içi geçen saniye,
+//               açılış sırası (kaçıncı açılış), app sürümü + build,
+//               iOS sürümü, dil, çevrimiçi/çevrimdışı, süreç-ömrü oturum
+//               kimliği (sid), anonim kurulum kimliği (install_id).
+//
+//  GÖNDERİLMEZ: e-posta, şifre, kullanıcı adı, isim, doğum tarihi, avatar
+//               URL'i, Firebase uid, ID token, OTP kodu, reset token, sunucu
+//               ham gövdesi, hata mesajı metni, çöküş "reason" metni,
+//               yığın izi, IDFA/IDFV, konum, kişiler, cihaz seri/model
+//               kimliği, P1X/Gold bakiyesi, satın alma tutarı.
+//
+//  `userId` alanı BİLEREK hiç yazılmaz ve istek Authorization header'ı
+//  TAŞIMAZ → sunucuda da uid null kalır (ui-log.service.ts:19). Kayıt
+//  tamamen anonimdir; kişiye bağlanamaz.
+//
+//  Olay ADI serbest metin DEĞİLDİR: `FunnelEvent` kapalı enum'undan gelir.
+//  Yeni bir ölçüm noktası açmak bu dosyaya bir `case` eklemeyi gerektirir —
+//  "kazara kullanıcı verisi olay adına sızdı" sınıfı yapısal olarak imkânsız.
+//  props anahtar/değerleri `AuthTelemetry.acceptToken` kapısından geçer:
+//  kapı TEMİZLEMEZ, KABUL EDER ya da REDDEDER (bir e-postayı temizlemek onu
+//  hâlâ okunabilir bırakır).
+//
+//  Beyan uyumu: PrivacyInfo.xcprivacy — NSPrivacyCollectedDataTypeOther-
+//  DiagnosticData (Linked: false) + NSPrivacyCollectedDataTypeDeviceID
+//  (install_id) + NSPrivacyCollectedDataTypeProductInteraction. Üçü de ZATEN
+//  beyanlı; bu hat yeni bir veri TİPİ eklemez, mevcut tiplerin kapsamını
+//  genişletir ve beyan yorumları buna göre güncellenmiştir. Süre ölçümü
+//  `ProcessInfo.systemUptime` iledir → NSPrivacyAccessedAPICategorySystem-
+//  BootTime / 35F9.1 zaten beyanlı ("uygulama içinde gerçekleşen olaylar
+//  arasında geçen süreyi ölçmek"). Kuyruk UserDefaults'tadır → CA92.1
+//  zaten beyanlı. Politika metinleri (legal.route.ts EN+TR,
+//  privacy-policy.html, PrivacyPolicySheet EN+TR) aynı değişiklikte
+//  güncellenmiştir.
+//  ────────────────────────────────────────────────────────────────────────
+//
+//  PERFORMANS: `emit` ana thread'de YALNIZ bir sözlük kopyası + bir uptime
+//  okuması yapar; zarf üretimi, disk yazımı ve ağ .utility qos'lu özel bir
+//  kuyrukta olur. Oyun döngüsüne temas YOKTUR: tap yolunda olay yayınlanmaz
+//  (`noteCoreAction` tek Int artırımı + tek Bool karşılaştırmasıdır, disk
+//  okuması yoktur). LFA sayı/oran/formül/eşik/süresine SIFIR dokunuş.
+//
+//  DAYANIKLILIK: rapor önce diske (UserDefaults) yazılır, sonra gönderilir;
+//  gönderilemezse kuyrukta kalır — uygulama öldürülse bile bir sonraki
+//  açılışta gider. 5xx ve 429 tekrar denenir (429 = "sonra dene", "düşür"
+//  değil); 4xx (şema hatası) kuyruktan düşer, yoksa sonsuza kadar takılır.
+//  Ölçümün KENDİ hatası asla raporlanmaz (özyineleme yasağı).
+//
+
+import Foundation
+import UIKit
+
+/// Huni olaylarının KAPALI sözlüğü. Adlar backend regex'iyle uyumludur
+/// (`/^[a-z][a-z0-9_]*$/`). İsimlendirme kuralı: `coachmark_step_3` gibi
+/// türetilmiş ad ÜRETİLMEZ — `coachmark_step` + `props["ix"] = "3"`.
+enum FunnelEvent: String {
+    // Huninin girişi — auth'tan ÖNCE, AppDelegate'te.
+    case appLaunch = "app_launch"
+    // Oturum bütünlüğü.
+    case uncleanShutdown = "unclean_shutdown"
+    case uncaughtException = "uncaught_exception"
+    // Auth hunisinin PAYDASI (auth_fail zaten AuthTelemetry'de).
+    case authStep = "auth_step"
+    // İlk oturumun okuma yükü.
+    case disclaimerView = "disclaimer_view"
+    case disclaimerAccept = "disclaimer_accept"
+    case onboardingPageView = "onboarding_page_view"
+    case onboardingDone = "onboarding_done"
+    // Huninin çıkışı.
+    case reachedGame = "reached_game"
+    // Rehberli tur.
+    case coachmarkStep = "coachmark_step"
+    case coachmarkDone = "coachmark_done"
+    // Oyunun kalbi.
+    case lfaSessionStart = "lfa_session_start"
+    case lfaSessionEnd = "lfa_session_end"
+    case firstCoreAction = "first_core_action"
+}
+
+/// Auth adımının SONUCU. `fail` burada YOKTUR — başarısızlık zaten
+/// `AuthTelemetry.report` ile hata koduyla birlikte gider. Buradaki iki
+/// değer o sayının PAYDASIDIR: payda olmadan "12 hata" anlamsızdır.
+enum AuthOutcome: String {
+    case enter
+    case ok
+}
+
+final class FunnelTelemetry {
+    static let shared = FunnelTelemetry()
+
+    // MARK: - Sabitler
+
+    private static let path = "/logs/error"
+    private static let queueKey = "chw.funnelTelemetry.pending"
+    private static let sessionOpenKey = "chw.funnel.sessionOpen"
+    private static let lastStageKey = "chw.funnel.lastStage"
+    private static let sessionBuildKey = "chw.funnel.sessionBuild"
+    private static let launchCountKey = "chw.funnel.launchCount"
+    private static let firstCoreActionKey = "chw.funnel.firstCoreActionDone"
+
+    /// auth_fail kuyruğundan (20) daha geniş: ilk oturum ~15-20 olay üretir ve
+    /// tamamı çevrimdışıyken birikebilmeli.
+    private static let maxQueued = 60
+    /// Tek oturumda gönderilecek üst sınır — kaçak bir çağrı noktası ağı
+    /// dövemesin (paylaşımlı IP kalkanı: app.ts networkShieldLimiter).
+    private static let maxPerSession = 120
+    /// Ağ reddettiğinde (429/5xx) tekrar denemeden önceki sessiz süre.
+    private static let retryBackoff: TimeInterval = 30
+
+    // MARK: - Durum
+
+    private let worker = DispatchQueue(label: "app.cryptohighway.funnelTelemetry", qos: .utility)
+    private let defaults = UserDefaults.standard
+
+    // worker üzerinde yaşar
+    private var sentThisSession = 0
+    private var isFlushing = false
+    private var nextRetryAt: TimeInterval = 0
+    private var dedupeSeen: Set<String> = []
+
+    // ana thread üzerinde yaşar (tap yolu + view lifecycle)
+    private static var coreActionCount: Int = 0
+    private static var lfaSessionBaseActions: Int = 0
+    private static var lfaSessionStartedAt: TimeInterval?
+    private static var firstCoreActionDone = false
+    private static var previousExceptionHandler:
+        (@convention(c) (NSException) -> Void)?
+
+    /// Süreç ömrü boyunca sabit. Sunucuda aynı oturumun olaylarını bir araya
+    /// getirmeye yarar; kalıcı DEĞİLDİR, kişiye bağlanamaz.
+    private let sid = String(UUID().uuidString.prefix(8))
+    private let processStart = ProcessInfo.processInfo.systemUptime
+    private var launchNo = 0
+    private var lifecycleObserved = false
+
+    private init() {}
+
+    // MARK: - Zarf
+
+    /// `.strict()` şemasıyla BİREBİR (ui-log.schema.ts). `stack`, `url` ve
+    /// `userId` BİLEREK yok.
+    private struct Envelope: Codable {
+        let message: String
+        let appVersion: String?
+        let locale: String?
+        let userAgent: String?
+        let meta: [String: String]
+    }
+
+    // MARK: - Oturum yaşam döngüsü
+
+    /// AppDelegate `didFinishLaunchingWithOptions` içinden çağrılır.
+    /// SENKRON AĞ YAPMAZ — yalnız birkaç UserDefaults okuması; gönderim
+    /// worker'a devredilir (400 ms soğuk açılış bütçesi korunur).
+    @MainActor
+    func beginSession() {
+        // "Önceki oturum temiz kapandı mı" — üçüncü taraf SDK olmadan çöküş
+        // oranını ölçmenin dürüst yolu. Bayrak ÖN PLANDA açıktır; arka plana
+        // geçişte ve willTerminate'te kapanır. Yani arka planda öldürülmek
+        // (iOS'un normal davranışı) çöküş SAYILMAZ — yanlış pozitif üretmez.
+        // Swift trap'ini, OOM'u, watchdog kill'ini ve donma sonrası zorla
+        // kapatmayı hepsini birden yakalar.
+        let uncleanPrevious = defaults.bool(forKey: Self.sessionOpenKey)
+        let previousStage = defaults.string(forKey: Self.lastStageKey)
+        let previousBuild = defaults.string(forKey: Self.sessionBuildKey)
+        let n = defaults.integer(forKey: Self.launchCountKey) + 1
+        launchNo = n
+
+        defaults.set(n, forKey: Self.launchCountKey)
+        defaults.set(true, forKey: Self.sessionOpenKey)
+        defaults.set(AuthTelemetry.appBuild ?? "?", forKey: Self.sessionBuildKey)
+        defaults.removeObject(forKey: Self.lastStageKey)
+
+        // Ömür-boyu-bir-kez bayrağı BURADA belleğe alınır; tap yolunda
+        // UserDefaults okuması yapılmaz (120 Hz bütçesi).
+        Self.firstCoreActionDone = defaults.bool(forKey: Self.firstCoreActionKey)
+
+        if uncleanPrevious {
+            emit(
+                .uncleanShutdown,
+                props: [
+                    // Önceki oturumun EN SON gördüğü huni adımı = "nerede öldü".
+                    "stage": previousStage ?? "unknown",
+                    "prev_build": Self.clampToken(previousBuild ?? "?"),
+                ]
+            )
+        }
+
+        emit(
+            .appLaunch,
+            props: [
+                "n": String(min(n, 9999)),
+                "first": n == 1 ? "1" : "0",
+            ]
+        )
+
+        observeLifecycle()
+    }
+
+    /// ObjC istisnalarının SINIFINI yakalar. Sinyal handler'ı BİLEREK
+    /// kurulmaz: sinyal bağlamından UserDefaults/Foundation çağırmak
+    /// async-signal-safe değildir ve yanlış yazılmış bir çöküş raporlayıcısı
+    /// çöküşü DERİNLEŞTİRİR. Swift `fatalError`/force-unwrap çöküşleri
+    /// (sinyaldir) buradan geçmez — onları temiz-kapanış bayrağı yakalar.
+    @MainActor
+    func installCrashHandlers() {
+        Self.previousExceptionHandler = NSGetUncaughtExceptionHandler()
+        NSSetUncaughtExceptionHandler { exception in
+            FunnelTelemetry.recordUncaughtException(exception)
+            FunnelTelemetry.previousExceptionHandler?(exception)
+        }
+    }
+
+    private func observeLifecycle() {
+        guard !lifecycleObserved else { return }
+        lifecycleObserved = true
+        let center = NotificationCenter.default
+        center.addObserver(
+            forName: UIApplication.didBecomeActiveNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            // Ön plana dönüş = bayrağı yeniden kur + bekleyenleri dene.
+            self?.defaults.set(true, forKey: Self.sessionOpenKey)
+            self?.flush()
+        }
+        center.addObserver(
+            forName: UIApplication.didEnterBackgroundNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.markCleanExit()
+        }
+        center.addObserver(
+            forName: UIApplication.willTerminateNotification,
+            object: nil,
+            queue: .main
+        ) { [weak self] _ in
+            self?.markCleanExit()
+        }
+    }
+
+    private func markCleanExit() {
+        defaults.set(false, forKey: Self.sessionOpenKey)
+        flush()
+    }
+
+    // MARK: - Genel API
+
+    /// Tek giriş noktası. `dedupe` verilirse aynı anahtar bu SÜREÇ ömründe
+    /// bir kez gider (view `.onAppear`'ları tek seferlik değildir).
+    func emit(_ event: FunnelEvent, props: [String: String] = [:], dedupe: String? = nil) {
+        // Ana thread'de YALNIZ bir uptime okuması + sözlük kopyası. Ağ durumu
+        // ve zarf üretimi bilerek worker'da: `beginSession` soğuk açılış
+        // yolundadır ve NetworkMonitor'un ilk kurulumunu oraya taşımak
+        // 400 ms açılış bütçesini korur.
+        let elapsed = Int(ProcessInfo.processInfo.systemUptime - processStart)
+
+        worker.async { [weak self] in
+            guard let self else { return }
+            let online = NetworkMonitor.shared.isConnected ? "1" : "0"
+            if let dedupe {
+                guard !self.dedupeSeen.contains(dedupe) else { return }
+                self.dedupeSeen.insert(dedupe)
+            }
+
+            var meta: [String: String] = [
+                "event": event.rawValue,
+                "platform": "ios",
+                "os": AuthTelemetry.osVersion,
+                "build": AuthTelemetry.appBuild ?? "?",
+                "online": online,
+                "sid": self.sid,
+                // Süreç başlangıcından bu yana geçen saniye. "Çekirdeğe süre"
+                // ve "aha anına süre" metrikleri bu alandan hesaplanır.
+                "t": String(max(0, min(elapsed, 86_400))),
+                "install_id": AuthTelemetry.installId,
+            ]
+            // props DIŞARIDAN gelir → kapıdan geçer. Kapı temizlemez; uymayan
+            // çift SESSİZCE DÜŞÜRÜLÜR (kırpılıp gönderilmez).
+            for (key, value) in props {
+                guard let safeKey = AuthTelemetry.acceptToken(key),
+                    let safeValue = AuthTelemetry.acceptToken(value)
+                else { continue }
+                meta[safeKey] = safeValue
+            }
+
+            let envelope = Envelope(
+                message: "funnel \(event.rawValue)",
+                appVersion: AuthTelemetry.appVersion,
+                locale: Locale.current.identifier,
+                userAgent: AuthTelemetry.userAgent,
+                meta: meta
+            )
+
+            // "En son nereye kadar geldi" — çöküş sonrası tek ipucu.
+            self.defaults.set(event.rawValue, forKey: Self.lastStageKey)
+            self.enqueue(envelope)
+            self.drain()
+        }
+    }
+
+    func flush() {
+        worker.async { [weak self] in self?.drain() }
+    }
+
+    // MARK: - Auth hunisi (payda)
+
+    /// `AuthTelemetry.report` DÜŞENLERİ sayar; bu ise GİRENLERİ ve
+    /// GEÇENLERİ. İkisi olmadan oran hesaplanamaz.
+    func authStep(_ step: AuthStep, _ outcome: AuthOutcome) {
+        emit(.authStep, props: ["step": step.rawValue, "out": outcome.rawValue])
+    }
+
+    // MARK: - LFA (yalnız gözlem — mekaniğe SIFIR temas)
+
+    @MainActor
+    func lfaSessionStart() {
+        Self.lfaSessionStartedAt = ProcessInfo.processInfo.systemUptime
+        Self.lfaSessionBaseActions = Self.coreActionCount
+        emit(.lfaSessionStart)
+    }
+
+    /// Toplu props ile TEK olay — tap başına olay YASAK (120 Hz bütçesi).
+    @MainActor
+    func lfaSessionEnd(peakCombo: Int) {
+        guard let started = Self.lfaSessionStartedAt else { return }
+        Self.lfaSessionStartedAt = nil
+        let seconds = Int(ProcessInfo.processInfo.systemUptime - started)
+        let taps = Self.coreActionCount - Self.lfaSessionBaseActions
+        emit(
+            .lfaSessionEnd,
+            props: [
+                "sec": String(max(0, min(seconds, 86_400))),
+                "taps": String(max(0, min(taps, 999_999))),
+                "peak": String(max(0, min(peakCombo, 99_999_999))),
+            ]
+        )
+    }
+
+    /// TAP YOLU. Ana thread. Tek `&+=` + tek `Bool` karşılaştırması; disk
+    /// okuması YOK, olay yayını YOK (ilk seferin dışında), gesture YOK,
+    /// tap-frekansına bağlı state YOK. LFA sayı/oran/formül/eşik/süresine
+    /// dokunmaz — yalnız sayar.
+    @MainActor
+    func noteCoreAction() {
+        Self.coreActionCount &+= 1
+        guard !Self.firstCoreActionDone else { return }
+        Self.firstCoreActionDone = true
+        defaults.set(true, forKey: Self.firstCoreActionKey)
+        // props["t"] = süreç başından beri geçen saniye → "aha anına süre".
+        emit(.firstCoreAction, props: ["launch": String(min(launchNo, 9999))])
+    }
+
+    // MARK: - Çöküş (senkron yol)
+
+    /// Süreç ÖLMEK ÜZERE: worker kuyruğuna atmak yetişmez, senkron yazılır.
+    /// YALNIZ istisna SINIFI (NSInvalidArgumentException gibi sabit bir ObjC
+    /// sözlüğünden) gider; `reason` metni ve yığın izi GİTMEZ — serbest metin
+    /// kullanıcı verisi taşıyabilir.
+    private static func recordUncaughtException(_ exception: NSException) {
+        shared.enqueueSynchronously(
+            .uncaughtException,
+            props: ["name": AuthTelemetry.sanitize(exception.name.rawValue)]
+        )
+    }
+
+    private func enqueueSynchronously(_ event: FunnelEvent, props: [String: String]) {
+        var meta: [String: String] = [
+            "event": event.rawValue,
+            "platform": "ios",
+            "os": AuthTelemetry.osVersion,
+            "build": AuthTelemetry.appBuild ?? "?",
+            "sid": sid,
+            "t": String(max(0, min(Int(ProcessInfo.processInfo.systemUptime - processStart), 86_400))),
+            "install_id": AuthTelemetry.installId,
+            "stage": defaults.string(forKey: Self.lastStageKey) ?? "unknown",
+        ]
+        for (key, value) in props {
+            guard let safeKey = AuthTelemetry.acceptToken(key),
+                let safeValue = AuthTelemetry.acceptToken(value)
+            else { continue }
+            meta[safeKey] = safeValue
+        }
+        let envelope = Envelope(
+            message: "funnel \(event.rawValue)",
+            appVersion: AuthTelemetry.appVersion,
+            locale: Locale.current.identifier,
+            userAgent: AuthTelemetry.userAgent,
+            meta: meta
+        )
+        enqueue(envelope)
+        // Süreç birazdan ölecek — diske yazımın ertelenmesini göze alamayız.
+        defaults.synchronize()
+    }
+
+    // MARK: - Kuyruk
+
+    private func enqueue(_ envelope: Envelope) {
+        guard let data = try? JSONEncoder().encode(envelope) else { return }
+        var pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+        pending.append(data)
+        if pending.count > Self.maxQueued {
+            pending.removeFirst(pending.count - Self.maxQueued)
+        }
+        defaults.set(pending, forKey: Self.queueKey)
+    }
+
+    private func drain() {
+        guard !isFlushing else { return }
+        guard sentThisSession < Self.maxPerSession else { return }
+        guard ProcessInfo.processInfo.systemUptime >= nextRetryAt else { return }
+        let pending = defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+        guard let next = pending.first else { return }
+
+        isFlushing = true
+        send(next) { [weak self] ok in
+            guard let self else { return }
+            self.worker.async {
+                self.isFlushing = false
+                guard ok else {
+                    // Ağ yok / 429 / 5xx → kuyrukta kalsın. Sessiz aralık
+                    // koy, yoksa her yeni olay anında yeni bir deneme açar.
+                    self.nextRetryAt =
+                        ProcessInfo.processInfo.systemUptime + Self.retryBackoff
+                    return
+                }
+                self.sentThisSession += 1
+                var current = self.defaults.array(forKey: Self.queueKey) as? [Data] ?? []
+                if !current.isEmpty { current.removeFirst() }
+                self.defaults.set(current, forKey: Self.queueKey)
+                if !current.isEmpty { self.drain() }
+            }
+        }
+    }
+
+    /// Ham `URLSession` — BİLEREK `APIClient` değil: bu yol asla Authorization
+    /// header'ı taşımamalı ve ölçümün kendi hatası hiçbir yere akmamalı
+    /// (özyineleme yasağı).
+    private func send(_ body: Data, completion: @escaping (Bool) -> Void) {
+        var request = URLRequest(
+            url: APIConfig.baseURL.appendingPathComponent(Self.path),
+            timeoutInterval: APIConfig.timeout
+        )
+        request.httpMethod = "POST"
+        request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        request.httpBody = body
+
+        URLSession.shared.dataTask(with: request) { _, response, error in
+            if error != nil { return completion(false) }
+            guard let http = response as? HTTPURLResponse else {
+                return completion(false)
+            }
+            // 4xx = gövde/şema hatası → kuyruktan düş (sonsuza kadar takılmasın).
+            // 429 = "şimdi değil, sonra" → DÜŞÜRME, tekrar dene.
+            // 5xx = sunucu → tekrar dene.
+            completion(http.statusCode < 500 && http.statusCode != 429)
+        }.resume()
+    }
+
+    // MARK: - Yardımcı
+
+    /// Sözlük kapısına takılmayacak hâle getirir (build numarası gibi bizim
+    /// ürettiğimiz kısa değerler için; kullanıcı verisi bu yoldan geçmez).
+    private static func clampToken(_ raw: String) -> String {
+        String(AuthTelemetry.sanitize(raw).prefix(24))
+    }
+}

@@ -31,6 +31,11 @@ struct Onboarding: View {
                     Spacer()
                     if currentPage < totalPages - 1 {
                         Button("Skip") {
+                            FunnelTelemetry.shared.emit(
+                                .onboardingDone,
+                                props: ["how": "skip", "ix": String(currentPage)],
+                                dedupe: "onboarding_done"
+                            )
                             onFinished()
                         }
                         .font(.dmSans(14, weight: .medium))
@@ -78,12 +83,38 @@ struct Onboarding: View {
                     } else {
                         // Oyuna ilk giriş eşiği — enerji sting'i + başarı (winner feeling).
                         SFXManager.shared.playEnhanced(.login, haptic: .successPop)
+                        FunnelTelemetry.shared.emit(
+                            .onboardingDone,
+                            props: ["how": "finish", "ix": String(currentPage)],
+                            dedupe: "onboarding_done"
+                        )
                         onFinished()
                     }
                 }
                 .padding(.horizontal, normalizeWidth(20))
                 .padding(.bottom, normalizeHeight(40))
             }
+        }
+        // ADIM BAŞINA DROP-OFF (2026-08-06). "%70 tamamladı" değil, "%12
+        // üçüncü sayfada düştü". Bu ekran auth'tan ÖNCE görülür → anonim
+        // kanaldan gider (AnalyticsManager yapısal olarak göremez).
+        // İsimlendirme: `onboarding_page_3` gibi türetilmiş ad ÜRETİLMEZ;
+        // tek ad + `ix` parametresi (backend regex kuralı).
+        // Dedupe sayfa başına: geri kaydırma mükerrer satır üretmez, ölçtüğümüz
+        // "en uzağa nereye kadar gitti".
+        .onAppear {
+            FunnelTelemetry.shared.emit(
+                .onboardingPageView,
+                props: ["ix": "0"],
+                dedupe: "onboarding_page:0"
+            )
+        }
+        .onChange(of: currentPage) { _, page in
+            FunnelTelemetry.shared.emit(
+                .onboardingPageView,
+                props: ["ix": String(page)],
+                dedupe: "onboarding_page:\(page)"
+            )
         }
     }
 

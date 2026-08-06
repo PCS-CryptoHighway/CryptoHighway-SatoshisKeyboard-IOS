@@ -473,6 +473,13 @@ struct LFAPlayView: View {
             haptic.prepare()
             heavyHaptic.prepare()
 
+            // ÖLÇÜM (2026-08-06) — oyunun KALBİ bugüne dek sıfır olay
+            // yayınlıyordu: taksonomi `lfa_session_start/end`'i ilan ediyor,
+            // kodda tek çağrı yoktu. Tek imperatif satır; yeni gesture YOK,
+            // tap-frekansına bağlı state YOK, sayı/oran/formül/eşik/süre
+            // DONUK. LFA-FREEZE korunur: olay yayınlamak mekaniği değiştirmez.
+            FunnelTelemetry.shared.lfaSessionStart()
+
             // B8 — Dojo ritüeli: seans başında TEK vuruş + mantra
             // ("davul günde bir kez vurulur").
             //
@@ -552,6 +559,10 @@ struct LFAPlayView: View {
             if runningPeak > UserDefaults.standard.integer(forKey: "lfaPeakCombo") {
                 UserDefaults.standard.set(runningPeak, forKey: "lfaPeakCombo")
             }
+            // Oturum ÖZETİ — TEK olay, toplu props (süre / tap / zirve).
+            // Tap başına olay YASAK (120 Hz / 8.33 ms bütçesi): sayaç zaten
+            // bellekte tutuluyor, burada yalnız okunuyor. Yan etkisiz.
+            FunnelTelemetry.shared.lfaSessionEnd(peakCombo: runningPeak)
             var snap = Transaction()
             snap.disablesAnimations = true
             withTransaction(snap) {

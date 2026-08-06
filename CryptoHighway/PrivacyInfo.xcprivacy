@@ -33,6 +33,11 @@
 				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
+		<!-- Ürün etkileşimi. İki kanaldan gelir: (a) AnalyticsManager (hesaba
+		     BAĞLI), (b) FunnelTelemetry'nin ilerleme olayları (hesaba bağlı
+		     DEĞİL). Tip düzeyinde SIKI olan beyan edilir (Linked: true) —
+		     dürüst olan sıkı olanıdır; ayrı bir unlinked girdi açmak beyanı
+		     gerçekte olduğundan gevşek gösterirdi. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeProductInteraction</string>
@@ -70,10 +75,23 @@
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
 			</array>
 		</dict>
-		<!-- Auth hunisi tanı kayıtları (AuthTelemetry.swift): adım adı, sabit
-		     hata kodu, HTTP durumu, uygulama/iOS sürümü, dil. Kullanıcı
-		     kimliğine BAĞLI DEĞİL — istek Authorization header'ı taşımaz ve
-		     userId alanı hiç yazılmaz. -->
+		<!-- ANONİM TANI + İLK-OTURUM ÖLÇÜMÜ. İki kaynak, tek beyan:
+		     (1) AuthTelemetry.swift — auth hunisi HATA kayıtları: adım adı,
+		         sabit hata kodu, HTTP durumu, uygulama/iOS sürümü, dil.
+		     (2) FunnelTelemetry.swift (2026-08-06) — İLERLEME kayıtları:
+		         kapalı sözlükten olay adı (app_launch, auth_step, onboarding_
+		         page_view, disclaimer_view/accept, coachmark_step/done,
+		         reached_game, lfa_session_start/end, first_core_action),
+		         adım indeksi, oturum içi geçen saniye, kaçıncı açılış olduğu,
+		         ve oturum bütünlüğü sinyalleri (unclean_shutdown,
+		         uncaught_exception — yalnız ObjC istisna SINIFI; "reason"
+		         metni ve yığın izi GÖNDERİLMEZ).
+		     İkisi de kullanıcı kimliğine BAĞLI DEĞİL — istek Authorization
+		     header'ı taşımaz ve userId alanı hiç yazılmaz (Linked: false).
+		     Amaç listesine Analytics eklendi: (2) huni oranlarını ve ilk
+		     oturum davranışını anlamak için toplanıyor, yalnız uygulama
+		     işlevselliği için değil. Veri KENDİ sunucumuza gider; üçüncü
+		     taraf analitik/reklam/izleme SDK'sı YOKTUR. -->
 		<dict>
 			<key>NSPrivacyCollectedDataType</key>
 			<string>NSPrivacyCollectedDataTypeOtherDiagnosticData</string>
@@ -84,6 +102,7 @@
 			<key>NSPrivacyCollectedDataTypePurposes</key>
 			<array>
 				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
 		<!-- İKİ kullanım, tek beyan:
@@ -91,7 +110,9 @@
 		         BAĞLI olarak saklanır (NotificationsDevicesService).
 		     (2) install_id — uygulama silinince kaybolan rastgele UUID;
 		         IDFA/IDFV DEĞİL, hesaba bağlı DEĞİL, yalnız "aynı kurulum kaç
-		         kez denedi" sorusu için (AuthTelemetry).
+		         kez denedi / aynı kurulum huninin neresine kadar geldi"
+		         sorusu için (AuthTelemetry + FunnelTelemetry — TEK üretim
+		         noktası, AuthTelemetry.installId).
 		     Biri hesaba bağlı olduğu için tip Linked=true beyan edilir —
 		     dürüst olan sıkı olanıdır. Push jetonu bugüne dek hiç beyan
 		     edilmemişti; bu açık burada kapanıyor. -->

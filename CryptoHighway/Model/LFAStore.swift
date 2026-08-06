@@ -178,6 +178,12 @@ class LFAStore: ObservableObject {
     /// Tap → Normal (+1 combo). Opens 1.9s Ultimate window.
     /// Tek @Published yazımı — displayCombo/comboPhase/localCombo bu satırdan türüyor.
     func sendNormal() {
+        // ÖLÇÜM (2026-08-06) — "oyunu bir kez bile oynadı mı" sorusunun
+        // paydası. Tek Int artırımı + tek Bool karşılaştırması; disk okuması
+        // YOK (bayrak açılışta belleğe alınır), olay yayını yalnız ömür boyu
+        // İLK dokunuşta. Mekaniğe temas YOK: rawCombo/localCombo/comboPhase,
+        // 1.9 sn penceresi, drop hesabı ve çarpanlar DONUK kalır.
+        FunnelTelemetry.shared.noteCoreAction()
         rawCombo = "\(localCombo + 1)"
         sendRaw(.normal)
         openUltimateWindow()
