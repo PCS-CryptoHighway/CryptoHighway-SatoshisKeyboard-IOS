@@ -145,4 +145,48 @@ final class GuestSession: ObservableObject {
         // Bootstrap TAMAMLANDI işareti — degraded açılış kararı buna bakar.
         UserDefaults.standard.set(true, forKey: Self.bootstrapMarkerKey)
     }
+
+    // MARK: - Bağlama (S7)
+
+    private struct LinkRequestBody: Encodable {}
+
+    struct LinkResponse: Decodable {
+        let data: LinkData?
+        struct LinkData: Decodable {
+            let linked: Bool?
+            let alreadyLinked: Bool?
+        }
+    }
+
+    /// POST /users/me/link — her şey TOKEN'dan; gövde boş. Çağıran sırayı
+    /// LinkAccountSheet yürütür (OTP+işaret ÖNCE, linkWithCredential SONRA,
+    /// bu çağrı EN SON — güvenli sıra, T0-8d yetim onarımıyla çakışmaz).
+    func linkAccount() async throws -> LinkResponse {
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let endpoint = Endpoint(path: "/users/me/link", method: .POST)
+        let response: LinkResponse = try await Self.firstValue(
+            client.send(
+                endpoint,
+                body: LinkRequestBody(),
+                additionalHeaders: ["Authorization": "Bearer \(token)"]
+            )
+        )
+        // Bağlanan oturum artık misafir değil — yayın tazelenir.
+        refreshGuestFlag()
+        return response
+    }
+
+    /// Firebase oturum durumundan isGuest yayınını tazeler (link sonrası
+    /// isAnonymous false'a düşer — linkWithCredential uid'i korur).
+    func refreshGuestFlag() {
+        isGuestSession = Auth.auth().currentUser?.isAnonymous == true
+    }
+
+    /// B6 — "silmek silmektir": hesap silme akışı cihaz işaretlerini de
+    /// temizler; bayat işaret bir SONRAKİ meşru misafirde yanlış degraded
+    /// karar üretmesin.
+    nonisolated static func clearDeviceMarkers() {
+        UserDefaults.standard.removeObject(forKey: bootstrapMarkerKey)
+        UserDefaults.standard.removeObject(forKey: birthDateKey)
+    }
 }

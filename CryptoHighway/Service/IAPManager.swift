@@ -10,6 +10,7 @@
 //  bırakır — Apple StoreKit otomatik retry yapar.
 //
 
+import FirebaseAuth
 import os
 import StoreKit
 import SwiftUI
@@ -71,6 +72,14 @@ class IAPManager: ObservableObject {
     /// backend'i doğruladıktan sonra `finishTransaction(_:)` çağırmalıdır.
     /// Bu kural paranın alınıp ürünün teslim edilememesi riskini ortadan kaldırır.
     func purchase(_ product: Product) async throws -> StoreKit.Transaction? {
+        // MİSAFİR S7/B1 — KAPI TAM BURADA, StoreKit akışı BAŞLAMADAN: misafir
+        // oturum parayla temas edemez; "önce hesabını bağla" çağırana tipli
+        // hatayla söylenir. `nil` DEĞİL `throw` (nil = "iptal", sessizce
+        // yutulur). Teslim/restore yolları (handleIncoming → notifyBackend)
+        // bu kapıdan GEÇMEZ — parası alınmış ürün daima teslim edilir.
+        if Auth.auth().currentUser?.isAnonymous == true {
+            throw StoreError.accountLinkRequired
+        }
         let result = try await product.purchase()
 
         switch result {
@@ -256,7 +265,7 @@ class IAPManager: ObservableObject {
 }
 
 // Basit hata yönetimi için
-enum StoreError: Error {
+enum StoreError: Error, LocalizedError {
     case failedVerification
     /// MİSAFİR S5/B1 — satın alma kapısı İSTEMCİDE durur: misafir oturumda
     /// `purchase(_:)` StoreKit akışını BAŞLATMADAN bu hatayı fırlatır (S7'de
@@ -266,4 +275,15 @@ enum StoreError: Error {
     /// (handleIncoming → notifyBackend) ASLA gate'lenmez: parası alınmış
     /// ürün kimin adına geldiyse ona teslim edilir.
     case accountLinkRequired
+
+    // Altı çağıranın beşi hatayı localizedDescription ile ekrana basıyor —
+    // conformance sayesinde kapı mesajı her yüzeyde bedavaya görünür (R4).
+    var errorDescription: String? {
+        switch self {
+        case .failedVerification:
+            return NSLocalizedString("store.error.failedVerification", comment: "")
+        case .accountLinkRequired:
+            return NSLocalizedString("store.error.accountLinkRequired", comment: "")
+        }
+    }
 }

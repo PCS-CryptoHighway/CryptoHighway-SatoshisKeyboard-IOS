@@ -334,6 +334,9 @@ final class UserViewModel: ObservableObject {
 
     // Yardımcı Fonksiyon: Firebase Silme
     private func deleteFirebaseAccount(onSuccess: (() -> Void)?) {
+        // MİSAFİR B6 — anonim mi, SİLMEDEN ÖNCE okunur (silme başarılıysa
+        // currentUser nil olur, sonradan sorulamaz).
+        let wasAnonymous = FirebaseAuthService.shared.currentUser?.isAnonymous == true
         FirebaseAuthService.shared.deleteAccount()
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
@@ -342,6 +345,13 @@ final class UserViewModel: ObservableObject {
                 switch completion {
                 case .finished:
                     self.isDeleteAuthUserLoading = false
+                    if wasAnonymous {
+                        // B6 — silmek silmektir: bu açılışta otomatik misafir
+                        // yaratımı bastırılır + cihaz işaretleri temizlenir
+                        // (silinen hesap taze 3000 P1X ile DİRİLEMEZ).
+                        GuestSession.isAutoRecoverySuppressed = true
+                        GuestSession.clearDeviceMarkers()
+                    }
                     onSuccess?()
 
                 case .failure(let error):
@@ -351,6 +361,19 @@ final class UserViewModel: ObservableObject {
                     if nsError.code
                         == AuthErrorCode.requiresRecentLogin.rawValue
                     {
+                        // MİSAFİR B6 — anonim dalda reauth sheet AÇILMAZ:
+                        // providerData BOŞTUR, açılan sheet de boştur; Firebase
+                        // hesabı silinemez ama backend satırı ZATEN silinmiştir.
+                        // Doğru davranış: bastır + işaretleri temizle + signOut
+                        // (onSuccess) — hayalet anonim uid sunucuda kaydı
+                        // olmadığı için zararsızdır (R11).
+                        if wasAnonymous {
+                            self.isDeleteAuthUserLoading = false
+                            GuestSession.isAutoRecoverySuppressed = true
+                            GuestSession.clearDeviceMarkers()
+                            onSuccess?()
+                            return
+                        }
                         self.isDeleteAuthUserLoading = false
                         // Provider listesini kaydet; view hangi reauth UI'ını göstereceğine baksın
                         self.reauthProviderIDs = FirebaseAuthService.shared.currentUserProviderIDs

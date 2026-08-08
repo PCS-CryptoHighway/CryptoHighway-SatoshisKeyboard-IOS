@@ -1077,3 +1077,23 @@
 "guest.entry.disabledBody" = "Misafir geçidi şu an açık değil. Hesap aç — kazandığın her şey saklanır.";
 "guest.entry.register" = "Hesap aç";
 "The gate didn't open. Check your connection and tap Set Out again." = "Kapı açılmadı. Bağlantını kontrol et ve Yola Çık'a yeniden dokun.";
+
+/* MİSAFİR S7 — bağlama + satın alma kapısı + misafir çıkış onayı */
+"store.error.failedVerification" = "Satın alma doğrulanamadı. Lütfen tekrar dene.";
+"store.error.accountLinkRequired" = "Satın almak için hesabını bağla. Misafir ilerlemesi önce bir e-postaya bağlanmalı — Profil → Kaydını bağla.";
+"guest.link.title" = "Kalıcılaştır.";
+"guest.link.subtitle" = "Kaydın bağlanana kadar bu cihazda yaşar. Bir e-posta, bir kod — sonra her yerde senin.";
+"guest.link.sendCode" = "Kod gönder";
+"guest.link.sending" = "Gönderiliyor…";
+"guest.link.codeHint" = "E-postana gelen kodu gir. Onaylandığı an ilerlemen bağlanır.";
+"guest.link.confirm" = "Onayla ve bağla";
+"guest.link.linking" = "Bağlanıyor…";
+"guest.link.takenTitle" = "Bu e-postanın hesabı var";
+"guest.link.takenBody" = "Bu e-posta zaten başka bir hesaba ait — misafir ilerlemesi ona birleştirilemez. Farklı bir e-posta kullan.";
+"guest.link.weakPassword" = "Parola çok zayıf — en az 8 karakter kullan.";
+"guest.link.rowTitle" = "Kaydını bağla";
+"guest.link.rowBody" = "Misafir ilerlemesi yalnız bu cihazda yaşar. E-posta bağla, kalıcı olsun.";
+"guest.signout.title" = "Misafir olarak çıkılsın mı?";
+"guest.signout.body" = "Misafir ilerlemesi bu oturuma bağlı. Şimdi çıkarsan geri dönüş yok — önce e-posta bağla, kazandığın her şey kalsın.";
+"guest.signout.linkFirst" = "Önce kaydımı bağla";
+"guest.signout.anyway" = "Yine de çık";

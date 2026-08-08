@@ -295,6 +295,26 @@ final class FirebaseAuthService {
         }
     }
     
+    /// MİSAFİR S7 (§1 Adım 7) — anonim oturuma e-posta/parola kimliği bağlar.
+    /// `link(with:)` uid'i KORUR: bearer-token yolu ve uid-anahtarlı önbellek
+    /// bozulmaz (invalidateAll gerekmez, forceRefresh yeter).
+    func linkEmailCredential(email: String, password: String) -> Future<Void, Error> {
+        return Future { promise in
+            guard let user = self.currentUser else {
+                promise(.failure(NSError(domain: "Auth", code: -1, userInfo: [NSLocalizedDescriptionKey: "User not found"])))
+                return
+            }
+            let credential = EmailAuthProvider.credential(withEmail: email, password: password)
+            user.link(with: credential) { _, error in
+                if let error = error {
+                    promise(.failure(error))
+                } else {
+                    promise(.success(()))
+                }
+            }
+        }
+    }
+
     func reauthenticateAsync(password: String) -> Future<Void, Error>{
         return Future { promise in
             guard let user = self.currentUser, let email = user.email else {

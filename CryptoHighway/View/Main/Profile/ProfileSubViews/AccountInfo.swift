@@ -5,6 +5,7 @@
 //  Created by Mahmut Özkan on 1.10.2025.
 //
 
+import FirebaseAuth
 import SwiftUI
 
 struct AccountInfo: View {
@@ -19,6 +20,10 @@ struct AccountInfo: View {
     @State private var showUpdateAvatar = false
     @State private var selectedAvatarUrl: String = ""
     @State private var reauthPassword: String = ""
+    // MİSAFİR S7 — bağlama girişi + misafir kimliği. Kaynak Firebase oturumu:
+    // backend user modeli isGuest taşımıyor ve taşısa da bayat olabilirdi.
+    @State private var showLinkSheet = false
+    private var isGuestSession: Bool { Auth.auth().currentUser?.isAnonymous == true }
 
     var body: some View {
         ZStack {
@@ -39,11 +44,44 @@ struct AccountInfo: View {
                     }
                     .frame(maxWidth: .infinity)
 
-                    EditItem(
-                        title: "Registration Info",
-                        info: authVM.user?.email ?? ""
-                    )
-                    .padding(.top, normalizeHeight(8))
+                    if isGuestSession {
+                        // Misafirde e-posta YOK — satır yalan söylemesin; yerine
+                        // bağlama çağrısı: ilerlemenin kalıcılaşacağı tek kapı.
+                        Button {
+                            showLinkSheet = true
+                        } label: {
+                            HStack(spacing: normalizeWidth(10)) {
+                                Image(systemName: "link.badge.plus")
+                                    .font(.system(size: normalize(14), weight: .semibold))
+                                    .foregroundStyle(Color.brandCyan)
+                                VStack(alignment: .leading, spacing: 2) {
+                                    Text(LocalizedStringKey("guest.link.rowTitle"))
+                                        .font(.dmSans(normalize(13), weight: .bold))
+                                        .foregroundStyle(.colorTextDark)
+                                    Text(LocalizedStringKey("guest.link.rowBody"))
+                                        .font(.dmSans(normalize(11), weight: .regular))
+                                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                                        .multilineTextAlignment(.leading)
+                                }
+                                Spacer()
+                                Image(systemName: "chevron.right")
+                                    .font(.system(size: normalize(11), weight: .semibold))
+                                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                            }
+                            .padding(normalize(10))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(10))
+                                    .fill(Color.brandCyan.opacity(0.08))
+                            )
+                        }
+                        .padding(.top, normalizeHeight(8))
+                    } else {
+                        EditItem(
+                            title: "Registration Info",
+                            info: authVM.user?.email ?? ""
+                        )
+                        .padding(.top, normalizeHeight(8))
+                    }
                 }
                 .padding(.horizontal, normalizeWidth(10))
                 .padding(.vertical, normalizeHeight(10))
@@ -146,10 +184,19 @@ struct AccountInfo: View {
             }
         }
         .sheet(isPresented: $showAccountSwitch) {
-            SwitchAccountSheet(deleteAccount: {
-                showAccountSwitch = false
-                showDeleteAccountSheet = true
-            })
+            SwitchAccountSheet(
+                deleteAccount: {
+                    showAccountSwitch = false
+                    showDeleteAccountSheet = true
+                },
+                linkAccount: {
+                    showAccountSwitch = false
+                    showLinkSheet = true
+                }
+            )
+        }
+        .sheet(isPresented: $showLinkSheet) {
+            LinkAccountSheet()
         }
         .sheet(isPresented: $showDeleteAccountSheet) {
             DeleteItemSheet(

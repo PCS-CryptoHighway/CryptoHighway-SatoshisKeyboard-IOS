@@ -1004,3 +1004,23 @@
 "guest.entry.disabledBody" = "Guest passage isn't open right now. Create an account — everything you earn is kept.";
 "guest.entry.register" = "Create account";
 "The gate didn't open. Check your connection and tap Set Out again." = "The gate didn't open. Check your connection and tap Set Out again.";
+
+/* MİSAFİR S7 — bağlama + satın alma kapısı + misafir çıkış onayı */
+"store.error.failedVerification" = "Purchase could not be verified. Please try again.";
+"store.error.accountLinkRequired" = "Link your account to purchase. Guest progress must be secured to an e-mail first — Profile → Link your record.";
+"guest.link.title" = "Make it permanent.";
+"guest.link.subtitle" = "Your record stays on this device until it's linked. One e-mail, one code — then it's yours everywhere.";
+"guest.link.sendCode" = "Send code";
+"guest.link.sending" = "Sending…";
+"guest.link.codeHint" = "Enter the code we sent to your e-mail. Your progress links the moment it's confirmed.";
+"guest.link.confirm" = "Confirm & link";
+"guest.link.linking" = "Linking…";
+"guest.link.takenTitle" = "That e-mail has an account";
+"guest.link.takenBody" = "This e-mail already belongs to another account — guest progress can't merge into it. Use a different e-mail.";
+"guest.link.weakPassword" = "Password is too weak — use at least 8 characters.";
+"guest.link.rowTitle" = "Link your record";
+"guest.link.rowBody" = "Guest progress lives on this device only. Link an e-mail to keep it.";
+"guest.signout.title" = "Sign out as guest?";
+"guest.signout.body" = "Guest progress is tied to this session. Sign out now and there is no way back in — link an e-mail first to keep everything you earned.";
+"guest.signout.linkFirst" = "Link my record first";
+"guest.signout.anyway" = "Sign out anyway";

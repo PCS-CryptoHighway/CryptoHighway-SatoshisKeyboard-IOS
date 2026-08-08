@@ -17,6 +17,9 @@ struct LiveEventDetailView: View {
     @EnvironmentObject var iapManager: IAPManager
     @StateObject private var vm = LiveEventDetailViewModel()
     @State private var purchasingPackId: String?
+    // R4 — satın alma hatası SESSİZDİ (yalnız error sesi): misafir kapısı
+    // dahil hiçbir ret görünmüyordu. PurchaseScreen deseni: alert.
+    @State private var purchaseError: String?
     /// Sahne girişi tek-atış reveal bayrağı — hero content fade + hafif ölçek (repeatForever YOK).
     @State private var heroRevealed = false
 
@@ -42,6 +45,14 @@ struct LiveEventDetailView: View {
             }
         }
         .pageTitle("Event")
+        .alert("Purchase", isPresented: Binding(
+            get: { purchaseError != nil },
+            set: { if !$0 { purchaseError = nil } }
+        )) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(purchaseError ?? "")
+        }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
         // SİNYAL AĞI adım 8 — notice hijyeni: detaya BAKAN oyuncu sinyali
         // okudu sayılır; katılmasa bile kırmızı nokta bu etkinlik için bir
@@ -362,6 +373,7 @@ struct LiveEventDetailView: View {
                     )
                 )
             } catch {
+                purchaseError = error.localizedDescription
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             }
         }
