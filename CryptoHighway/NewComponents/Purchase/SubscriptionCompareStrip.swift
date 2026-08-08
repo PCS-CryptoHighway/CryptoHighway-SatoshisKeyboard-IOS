@@ -93,8 +93,9 @@ struct SubscriptionCompareStrip: View {
                     )
             )
 
-            // Grind-atlama kancası — satışın kalbi, tabloda gömülü kalmasın.
-            Text("Free players grind 316–640 day streaks for LFA buffs. Ultimate unlocks MAX instantly.")
+            // Karar dili (as-built hüküm): emek KÜÇÜLTÜLMEZ, kapsam söylenir.
+            // "Free players grind X" kıyası oyuncunun kendi yolunu aşağılıyordu.
+            Text("The climb to MAX is 316–640 day streaks. Ultimate hands you the gear on day one — the climb stays yours.")
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.tierUltimate.opacity(0.9))
         }

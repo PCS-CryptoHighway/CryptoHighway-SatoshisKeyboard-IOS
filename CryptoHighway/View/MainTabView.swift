@@ -922,7 +922,7 @@ struct MainTabView: View {
         NotificationCenter.default.post(
             name: .realizePop,
             object: RealizePayload(
-                heroText: "EARLY SUPPORTER",
+                heroText: "FOUNDER",
                 subtitle: "BASIC — YOURS FOR LIFE",
                 header: "◇  THE FIRST TEN THOUSAND  ◇",
                 magnitude: .massive,

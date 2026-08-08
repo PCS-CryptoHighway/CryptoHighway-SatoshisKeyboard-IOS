@@ -274,7 +274,7 @@ struct CryptoView: View {
                                     {
                                         EmptyListView(
                                             title: NSLocalizedString("empty.orders.title", comment: ""),
-                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
+                                            subtitle: NSLocalizedString("empty.orders.body", comment: ""),
                                             actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
                                             action: { showTradeSheet = true }
                                         )

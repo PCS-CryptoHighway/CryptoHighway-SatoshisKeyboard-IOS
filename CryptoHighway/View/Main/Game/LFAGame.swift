@@ -149,7 +149,11 @@ struct LFAGame: View {
         .listenToLiveEquity(using: userVM)
         .pageTitle("LFA Equipment")
         .sheet(isPresented: $showInfoSheet) {
+            // İnceleme #7 — iki el kitabı kapısı TEK sunum dili (LFAPlayView ile birebir).
             LFATutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .confirmationDialog(
             "Select Badge Passive",

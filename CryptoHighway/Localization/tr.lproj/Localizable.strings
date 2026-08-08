@@ -1032,7 +1032,7 @@
 "pro.zone.short.a11y" = "Attack — short pozisyon aç";
 "pro.zone.realize.a11y" = "Action — tüm açık pozisyonları kapat";
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
-"currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · YALNIZCA KAZANILIR";
+"currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · OYUNDA KAZANILIR";
 "currency.rule.title" = "İki para. Tek kural.";
 "currency.p1x.value" = "ASLA SATILMAZ";
 "currency.p1x.desc" = "Oyunda kazanılır — odaklanarak, gelerek. Asla satılmaz. İstisnasız.";
@@ -1051,3 +1051,16 @@
 "inventory.tiers.a11y" = "Kademeler ne demek?";
 "item.refined.n" = "FORGE'DA %d KEZ DÖVÜLDÜ";
 "item.unforged" = "DÖVÜLMEMİŞ · TABAN";
+
+// As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
+"coachmark.replay.a11y" = "Turu yeniden göster";
+"empty.orders.body" = "Verdiğin emirler burada bekler. A (short) ya da R (long) ile bir tane aç.";
+"carousel.trust.title" = "P1X asla satılmaz.";
+"carousel.trust.body" = "Gold satın alınabilir. P1X oyunda kazanılır — odaklanarak, gelerek. İstisnasız.";
+"carousel.heart.title" = "Odak, becerinin kendisi.";
+"carousel.heart.body" = "Bu şans değil antrenman. Kolaylaşmayacak — sen keskinleşeceksin. Döngüde kal. Saldır.";
+"carousel.tempo.title" = "Temponu kur.";
+"carousel.tempo.body" = "Abonelik tırmanışı hızlandırır — envanter ve LFA buff seviyeleri ilk günden. İsteğe bağlı, daima. Antrenman sonsuza dek ücretsiz.";
+"carousel.cta.start" = "OYNAMAYA BAŞLA";
+"carousel.cta.plans" = "PLANLARI GÖR";
+"genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";

@@ -55,10 +55,10 @@ struct UpgradeBadge: View {
                         .tracking(2)
                         .foregroundStyle(Color(hex: "020E14"))
                 }
-                Text("Skip the grind.")
+                Text("Set your tempo.")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "020E14"))
-                Text("Premium tiers start at $0.99")
+                Text("Subscriptions speed the climb — optional, always.")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color(hex: "020E14").opacity(0.7))
             }

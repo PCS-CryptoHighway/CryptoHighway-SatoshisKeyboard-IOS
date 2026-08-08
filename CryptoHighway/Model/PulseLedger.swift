@@ -131,10 +131,13 @@ final class PulseLedger: ObservableObject {
     /// MainTabView Activity tab rozetinin anahtari.
     /// (MainTabView.swift'teki @AppStorage literal'i ile birebir ayni KALMALI.)
     static let activityBadgeKey = "pulseActivityClaims"
-    /// SideMenu katmani icin dusuk frekans kopru anahtarlari (ayni desen).
+    /// ILERI KOPRU anahtarlari — BUGUN OKUYUCULARI YOK (as-built hüküm #6
+    /// duzeltmesi): SideMenu ve HeaderView/PulseRootDot defteri leaf-izole
+    /// @ObservedObject ile DOGRUDAN observe eder. Bu anahtarlar, MainTabView
+    /// koku gibi "yalniz @AppStorage okuyabilen" GELECEK tuketiciler icin
+    /// yazilir (Pro tab rozeti vb.). Yazim ucuz + redundant-guard'li; anahtar
+    /// eklemek okuyucu eklemek DEGILDIR.
     static let menuBadgeKey = "pulseMenuClaims"
-    /// Kok sinyal turu: 0 = karanlik, 1 = yalniz haber (notice), 2 = ganimet
-    /// (claim). Hamburger noktasinin RENGI bu anahtardan okunur.
     static let rootKindKey = "pulseRootKind"
 
     /// Reforge Trial pulse'i — COMPILE FLAG. Kapali dogar: bedava yuksek-tier

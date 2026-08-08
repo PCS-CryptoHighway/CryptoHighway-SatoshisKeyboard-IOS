@@ -214,7 +214,7 @@ final class FounderOfferViewModel: ObservableObject {
                     NotificationCenter.default.post(
                         name: .purchaseAscension,
                         object: PurchaseAscensionPayload(
-                            title: "GENESIS FOUNDER",
+                            title: "GENESIS",
                             subtitle: "The first wave stands.",
                             accentHex: ascHex,
                             rank: 3,

@@ -249,8 +249,8 @@ private struct WelcomeCarouselView: View {
             icon: "lock.shield.fill",
             tint: .brandCyan,
             eyebrow: "◇  TWO CURRENCIES. ONE RULE.  ◇",
-            title: "P1X is never sold.",
-            body: "Gold can be bought. P1X is earned in play — by focusing, by showing up. No exceptions, ever."
+            title: NSLocalizedString("carousel.trust.title", comment: ""),
+            body: NSLocalizedString("carousel.trust.body", comment: "")
         )
     }
 
@@ -260,8 +260,8 @@ private struct WelcomeCarouselView: View {
             icon: "scope",
             tint: .brandPurple,
             eyebrow: "◇  LFA — LASER FOCUS AGAIN  ◇",
-            title: "Focus is the skill.",
-            body: "This is training, not luck. It won't get easier — you'll get sharper. Stay in the cycle. Attack."
+            title: NSLocalizedString("carousel.heart.title", comment: ""),
+            body: NSLocalizedString("carousel.heart.body", comment: "")
         )
     }
 
@@ -276,8 +276,8 @@ private struct WelcomeCarouselView: View {
             icon: "crown.fill",
             tint: .brandAmber,
             eyebrow: "◇  YOUR TEMPO  ◇",
-            title: "Set your tempo.",
-            body: "Subscriptions speed the climb — inventory and LFA buff levels, instantly. Optional, always. The training is free forever."
+            title: NSLocalizedString("carousel.tempo.title", comment: ""),
+            body: NSLocalizedString("carousel.tempo.body", comment: "")
         )
     }
 }

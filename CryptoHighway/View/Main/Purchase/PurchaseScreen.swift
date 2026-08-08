@@ -546,7 +546,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
-                description: "New Operator essentials. Worth 14 days of grinding — instant.",
+                description: "New Operator essentials. Worth 14 days of grinding — yours from day one.",
                 firstPurchase: [
                     "1,000 Gold",
                     "1 Equipment item ready to forge",
@@ -575,7 +575,7 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "PREMIUM",
                 tierColor: .tierPremium,
-                streakBadge: "LV2 IN 14 DAYS",
+                streakBadge: "FULL BASE SET",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "—",
                 description: "Worth 378 days of streak grinding. You get the items, not the days.",
@@ -609,8 +609,8 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "PRO",
                 tierColor: .tierPro,
-                streakBadge: "LV3 IN 14 DAYS",
-                title: "Market Founder",
+                streakBadge: "PARAGON +0 SET",
+                title: "Market Sovereign",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
                 description: "Worth 840 days of grinding. Every Item at Paragon +0. Market Capacity included.",
                 firstPurchase: [
@@ -644,7 +644,7 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "ULTIMATE",
                 tierColor: .tierUltimate,
-                streakBadge: "INSTANT MAX BUFF",
+                streakBadge: "MAX BUFF — DAY ONE",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "—",
                 description: "Worth 3.5 years of grinding. Every Item at Paragon +0. The endgame.",
@@ -664,7 +664,7 @@ private struct SubscriptionsContent: View {
                 isActive: isTierActive(.ultimate),
                 rank: SubscriptionProductID.ultimate.ascension.rank,
                 isNextAscension: isNextAscension(.ultimate),
-                grindSkipLine: "Instant MAX LFA buff — no streak, no wait",
+                grindSkipLine: "MAX LFA buff from day one",
                 onSubscribe: { purchase(.ultimate) }
             )
             .purchaseSuccessOverlay(
@@ -1675,7 +1675,7 @@ private struct PacksContent: View {
                     PackItem(text: "Chaos Blade (ITM_001) at +0", color: .brand)
                     PackItem(text: "3x Boost Scroll (+5% forge success)", color: .brandAmber)
                     PackItem(text: "3x Copy Scroll (sacrifice replacement)", color: .brandAmber)
-                    PackItem(text: "Instant head start for Quantum Forge", color: .brand)
+                    PackItem(text: "A head start for Quantum Forge — from day one", color: .brand)
                 }
 
                 // Price button
@@ -1803,7 +1803,7 @@ private struct PacksContent: View {
 
                             Spacer()
 
-                            Text("FOUNDERS ONLY")
+                            Text("GENESIS ONLY")
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.white)
                                 .padding(.horizontal, 10)
@@ -2048,7 +2048,7 @@ private struct StoreGuideModal: View {
                         guideSection(
                             title: "P1X (PRIMARY CURRENCY)",
                             items: [
-                                "P1X is earned ONLY through gameplay (Laser Focus Again combos, missions)",
+                                "P1X is earned in play (Laser Focus Again combos, missions)",
                                 "P1X CANNOT be purchased with real money",
                                 "Used for Forge enhancement costs, market deployments"
                             ]
@@ -2067,7 +2067,7 @@ private struct StoreGuideModal: View {
                             title: "SUBSCRIPTIONS",
                             items: [
                                 // Gerçek tier kartlarıyla bire bir (audit: guide kaymış/yanıltıcıydı).
-                                "Basic: 14-day streak rewards instantly + monthly Gold & scrolls",
+                                "Basic: 14-day streak rewards from day one + monthly Gold & scrolls",
                                 "Premium: 378-day streak rewards + all base items + APS Master",
                                 "Pro: 840-day streak rewards + all items at Paragon + 2 Masters",
                                 "Ultimate: 1260-day streak rewards + everything at Paragon + 4 Masters"
@@ -2080,7 +2080,7 @@ private struct StoreGuideModal: View {
                                 "After every 3.7s Mugetsu session, items can drop",
                                 "0.09% chance: Any Item at Standard +0",
                                 "0.009%: Paragon 1000 item (legendary)",
-                                "With a subscription, you skip the grind entirely. Every item delivered on day one."
+                                "A subscription delivers the gear on day one — the discipline is still yours to earn."
                             ]
                         )
 

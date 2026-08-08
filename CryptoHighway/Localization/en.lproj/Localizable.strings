@@ -959,7 +959,7 @@
 "pro.zone.short.a11y" = "Attack — open a short position";
 "pro.zone.realize.a11y" = "Action — close all open positions";
 "pro.zone.long.a11y" = "Reinforce — open a long position";
-"currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED ONLY";
+"currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
 "currency.rule.title" = "Two currencies. One rule.";
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Earned in play — by focusing, by showing up. Never sold. No exceptions.";
@@ -978,3 +978,16 @@
 "inventory.tiers.a11y" = "What do tiers mean?";
 "item.refined.n" = "REFINED %d× IN THE FORGE";
 "item.unforged" = "UNFORGED · BASE";
+
+// As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
+"coachmark.replay.a11y" = "Replay tutorial";
+"empty.orders.body" = "Orders you place wait here. Open one with A (short) or R (long).";
+"carousel.trust.title" = "P1X is never sold.";
+"carousel.trust.body" = "Gold can be bought. P1X is earned in play — by focusing, by showing up. No exceptions, ever.";
+"carousel.heart.title" = "Focus is the skill.";
+"carousel.heart.body" = "This is training, not luck. It won't get easier — you'll get sharper. Stay in the cycle. Attack.";
+"carousel.tempo.title" = "Set your tempo.";
+"carousel.tempo.body" = "Subscriptions speed the climb — inventory and LFA buff levels from day one. Optional, always. The training is free forever.";
+"carousel.cta.start" = "START PLAYING";
+"carousel.cta.plans" = "SEE PLANS";
+"genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";

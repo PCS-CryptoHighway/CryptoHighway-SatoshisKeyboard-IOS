@@ -164,7 +164,7 @@ private struct FounderPeakCardView: View {
             // (mağaza vaadi + early-user grant). Ücretli $4.99 pack'in aynı
             // adı taşıması en ağır güven riskiydi: oyuncu "founder" sözünü
             // iki zıt şeyde okuyordu. Ücretli yüzeyin dili GENESIS.
-            Text("FIRST WIN — GENESIS WINDOW OPEN")
+            Text(LocalizedStringKey("genesis.window.open"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .tracking(1.2)
         }
