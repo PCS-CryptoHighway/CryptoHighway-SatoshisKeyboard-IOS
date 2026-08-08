@@ -142,9 +142,11 @@ struct GraphicsSettingsView: View {
                 Settings.SettingsDivider()
 
                 // RENDER SCALE — ambient canvas iç çözünürlüğü.
+                // %25 + %10 eklendi (build 232, kullanıcı direktifi): merdiven
+                // aşağı uzadı — %10 = aşırı pil koruması (pikselin %1'i).
                 optionHeader(icon: "rectangle.compress.vertical", title: "Render Scale")
                 segmented(
-                    options: [(100, "100%"), (75, "75%"), (50, "50%")],
+                    options: [(100, "100%"), (75, "75%"), (50, "50%"), (25, "25%"), (10, "10%")],
                     selection: Int((fxRenderScale * 100).rounded())
                 ) { picked in
                     fxRenderScale = Double(picked) / 100.0
@@ -205,6 +207,10 @@ struct GraphicsSettingsView: View {
             return "Full-screen ambient canvases (the Matrix curtain) rasterize at 75% internal resolution — about 56% of the pixels — then scale up. Slightly softer glyphs, meaningfully less GPU work."
         case 50:
             return "Ambient canvases rasterize at 50% internal resolution — about 25% of the pixels. Visibly softer, lightest possible GPU load."
+        case 25:
+            return "Ambient canvases rasterize at 25% internal resolution — about 6% of the pixels. Heavily softened; for long sessions on a tight battery."
+        case 10:
+            return "Ambient canvases rasterize at 10% internal resolution — about 1% of the pixels. Glyphs become a blur of light; near-zero GPU cost. UI and text are never affected."
         default:
             return "Ambient canvases rasterize at the panel's full native resolution. Sharpest possible glyph rendering."
         }

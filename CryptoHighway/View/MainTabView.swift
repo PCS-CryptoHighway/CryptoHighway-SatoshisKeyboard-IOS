@@ -219,6 +219,16 @@ struct MainTabView: View {
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
                     router.popToRoot()
+                    // KULLANICI DİREKTİFİ (2026-08-08): "Activity screen
+                    // açılırken side menu de açılacak" — sol tab'a geçiş,
+                    // dünyanın haritasını (çekmece: kategoriler + rollup
+                    // pulse noktaları + oto-açık claim'li kategori) BERABER
+                    // getirir. Tek dokunuş = toplama dünyasının tamamı.
+                    // (İlk-oturum sessiz inişi binding'i çağırmaz → yeni
+                    // oyuncunun LFA inişi çekmecesiz kalır, perde savaşı yok.)
+                    if newTab == .streak {
+                        showSidebar = true
+                    }
                 }
             }
         )
@@ -249,12 +259,11 @@ struct MainTabView: View {
             router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
         case .streak:
-            // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
-            // Activity ekranı açılacak." LFA tab artık sol-en-sol; tek-tap
-            // LFAPlayView (gameplay), tab içindeyken tekrar tap → Activity
-            // (oyuncunun "bana ait" hub sayfası). StreakHub erişimi
-            // Side-Navigator > "LFA Hub" üzerinden korunur.
-            router.pushActivity()
+            // 2026-08-08 direktifi — tab'ın kökü ARTIK Activity; çift-tık
+            // pushActivity anlamsızlaştı (kendi üstüne kopya push ederdi).
+            // Aynı-tab tekrar tap = çekmeceyi aç: "Activity açılırken side
+            // menu de açılır" kuralının aynı-tab hâli.
+            showSidebar = true
         }
     }
 
@@ -286,20 +295,30 @@ struct MainTabView: View {
                 // LFAGame (Equipment) Sidebar > Try-Train > "LFA Equipment"
                 // link'inden erişilir. StreakHubView (Hub) Sidebar > "LFA Hub".
                 if showStreakTab {
+                    // KULLANICI DİREKTİFİ (2026-08-08, build 232): "LFA yazan
+                    // yerde artık açılacak olan Activity yazsın." ETİKET
+                    // AÇTIĞININ ADINI TAŞIR — sol tab'ın kökü artık ActivityView
+                    // (toplama dünyası: LFACore + Daily + Quest + kartlar).
+                    // Eski çift-tık dolambacı bitti: tek tap = Activity, ve
+                    // Activity açılırken SIDE MENU DE AÇILIR (dünyanın haritası
+                    // pulse noktalarıyla birlikte gelir — tabBinding'de).
+                    // LFAPlayView kaybolmaz: ilk-oturum inişi ÜSTÜNE push edilir
+                    // (onAppear), Activity'deki LFACore/Play CTA'ları + side
+                    // menu > Laser Focus Again her an açık.
                     NavigationStack(path: $router.streakPath) {
-                        LFAPlayView()
+                        ActivityView()
                             .withRouterDestinations(router: router)
                             .enableFullSwipeBack()
                     }
                     .toolbar(.visible, for: .tabBar)
                     .tabItem {
-                        Image(uiImage: Self.tabSymbolImage("scope"))
-                        Text("LFA")
+                        Image(uiImage: Self.tabAssetImage("Logo"))
+                        Text("Activity")
                     }
                     // PULSE — görünür tüketici. Öncelik activityPulseText'in
                     // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
-                    // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
-                    // önce "beni bekleyen var"ı görür.
+                    // SAYI (ödül), yoksa streak "!" (görev). Rozet artık tam
+                    // yerinde: claim'lerin YAŞADIĞI sekmenin üstünde.
                     .badge(activityPulseText)
                     .tag(BottomTab.streak)
                 }
@@ -683,6 +702,13 @@ struct MainTabView: View {
                 selectedTab = .streak
                 router.activeTab = .streak
                 router.selectedBottomTab = .streak
+                // 2026-08-08 — tab kökü ActivityView oldu; "ilk oturum OYUNA
+                // iner" vaadi (onboarding S2'nin ödemesi) KORUNUR: LFAPlayView
+                // kökün üstüne push edilir. async: NavigationStack önce otursun.
+                // Geri çıkan oyuncu Activity'ye düşer — dünyası altındadır.
+                DispatchQueue.main.async {
+                    router.pushLFA()
+                }
             }
             configureTabBarAppearance()
             // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
