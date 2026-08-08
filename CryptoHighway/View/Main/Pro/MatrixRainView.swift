@@ -51,9 +51,7 @@ struct MatrixRainView: View {
 
     var body: some View {
         GeometryReader { geo in
-            // Taban 0.1 (build 232, kullanıcı direktifi): %10 iç çözünürlük
-            // seçilebilir — piksel maliyeti s² ile düşer (%10 → %1 piksel).
-            let s = CGFloat(Swift.max(0.1, Swift.min(1.0, renderScale)))
+            let s = CGFloat(Swift.max(0.5, Swift.min(1.0, renderScale)))
             TimelineView(.animation(minimumInterval: 1.0 / 30.0)) { timeline in
             Canvas { context, size in
                 // world = orijinal mantıksal boyut; tüm çizim world'de yapılır.

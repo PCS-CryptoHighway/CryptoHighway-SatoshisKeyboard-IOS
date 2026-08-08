@@ -208,14 +208,11 @@ enum EffectsSettings {
         UserDefaults.standard.integer(forKey: kMaxFPS)
     }
 
-    /// Ambient render scale — set edilmemişse 1.0; [0.1, 1.0] aralığına
-    /// sabitlenir. Taban 0.5→0.1'e indirildi (kullanıcı direktifi, build 232):
-    /// %10 iç çözünürlük = pikselin %1'i — aşırı pil koruması. Yalnız ambient
-    /// canvas'ları etkiler (Matrix perdesi sınıfı); UI/metin katmanları asla.
+    /// Ambient render scale — set edilmemişse 1.0; [0.5, 1.0] aralığına sabitlenir.
     static var renderScale: Double {
         let v = UserDefaults.standard.double(forKey: kRenderScale)
         guard v > 0 else { return 1.0 }
-        return Swift.min(1.0, Swift.max(0.1, v))
+        return Swift.min(1.0, Swift.max(0.5, v))
     }
 
     /// FPS sayacı HUD'u — default KAPALI (diğer flag'lerin aksine opt-in).
