@@ -1064,3 +1064,16 @@
 "carousel.cta.start" = "OYNAMAYA BAŞLA";
 "carousel.cta.plans" = "PLANLARI GÖR";
 "genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";
+
+/* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
+"guest.entry.cta" = "Misafir olarak gir — hesapsız";
+"guest.entry.title" = "İsimsiz gir.";
+"guest.entry.doctrine" = "Antrenman her hâlükârda gerçek. İlk zaferini kazan — sonra ismini talep et.";
+"guest.entry.setOut" = "Yola Çık";
+"guest.entry.opening" = "Kapı açılıyor…";
+"guest.entry.deviceBound" = "Misafir ilerlemesi yalnız bu cihazda yaşar. Uygulamayı silersen kaybolur. Sonradan e-posta bağla, kalıcılaşsın.";
+"guest.entry.back" = "Geri";
+"guest.entry.disabledTitle" = "Misafir kapısı kapalı";
+"guest.entry.disabledBody" = "Misafir geçidi şu an açık değil. Hesap aç — kazandığın her şey saklanır.";
+"guest.entry.register" = "Hesap aç";
+"The gate didn't open. Check your connection and tap Set Out again." = "Kapı açılmadı. Bağlantını kontrol et ve Yola Çık'a yeniden dokun.";

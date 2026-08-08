@@ -39,7 +39,27 @@ final class SessionManager: ObservableObject {
 
     /// E-posta doğrulaması zorunlu mu?
     /// Eğer “doğrulama istemiyorum” dersen bunu false yapabilirsin.
+    /// ASLA false yapılmaz (MİSAFİR tasarımı §3.1): false, kapıyı TÜM
+    /// kullanıcılar için atlar ve ödül-sömürü kapısını sonuna kadar açar.
     var requiresEmailVerification: Bool = true
+
+    /// MİSAFİR S6 — bağlama kilidi (§1 Adım 7): linkWithCredential anında
+    /// Firebase bayrağı hâlâ false'tur; araya giren herhangi bir evaluate
+    /// `.needsEmailVerify` üretir → AppCoordinator startAuthFlow → oyuncu
+    /// oyunun ORTASINDA AuthOptions'a fırlar. `.signingUp` erken dönüşünün
+    /// aynı sınıf koruması: bağlama sürerken auth-state gürültüsü yutulur.
+    private var isLinking = false
+
+    func beginLinking() { isLinking = true }
+
+    func endLinking() {
+        isLinking = false
+        refresh()
+    }
+
+    /// MİSAFİR S6 — yetim-misafir kurtarma bütçesi (açılış başına): bootstrap
+    /// başarılı görünüp satır yine bulunamazsa sonsuz deneme döngüsü olmasın.
+    private var guestRecoveryAttempts = 0
 
     private init() {}
 
@@ -211,6 +231,11 @@ final class SessionManager: ObservableObject {
 
     // MARK: - Core
     private func evaluate(user: User?, forceReload: Bool = false) {
+        // MİSAFİR S6 — bağlama sürerken auth-state gürültüsü yutulur
+        // (`.signingUp` erken dönüşüyle aynı sınıf koruma; §1 Adım 7).
+        if isLinking {
+            return
+        }
         // Signup flow devam ediyorsa auth state değişikliklerini ignore et
         if case .signingUp = phase {
 //            print("⚠️ Phase is .signingUp, ignoring auth state change")
@@ -226,6 +251,37 @@ final class SessionManager: ObservableObject {
         // Bu yüzden oturum değiştiğinde veya kullanıcı Verify ekranından döndüğünde reload et.
         let finish: (User) -> Void = { [weak self] u in
             guard let self else { return }
+            // MİSAFİR S6 — ANONİM DAL (§3.1): e-posta kapısı ATLANIR, çünkü
+            // anonim oturumda e-posta YOKTUR — eski akış `email=""` +
+            // `isEmailVerified=false` ile `.needsEmailVerify("")` üretiyor ve
+            // misafir checkBackendUser'a hiç ulaşamıyordu. E-posta kapısının
+            // kendisi (requiresEmailVerification) TÜM e-postalı kullanıcılar
+            // için AYNEN yürürlükte.
+            if u.isAnonymous {
+                self.checkBackendUser(uid: u.uid) { status in
+                    switch status {
+                    case .complete:
+                        self.phase = .signedIn(user: u)
+                    case .incomplete, .notFound:
+                        // Yetim-misafir (§3.4): AuthOptions'a ATILMAZ —
+                        // "Register" oradaki createUser anonim oturumun yerine
+                        // YENİ uid koyar ve ilerleme yetim kalır. Bootstrap
+                        // yeniden denenir.
+                        self.recoverOrphanGuest(user: u)
+                    case .unreachable:
+                        // Degraded açılış YALNIZ bootstrap'ı bir kez
+                        // tamamlamış misafire açılır; işaret yoksa sunucu
+                        // satırı hiç doğmamış olabilir — degraded içeri almak
+                        // her isteği 403'e çarpan bir oyuncu üretir (§3.1).
+                        if GuestSession.hasCompletedBootstrapMarker {
+                            self.phase = .signedIn(user: u)
+                        } else {
+                            self.phase = .signedOut
+                        }
+                    }
+                }
+                return
+            }
             if self.requiresEmailVerification {
                 let email = u.email ?? ""
 
@@ -333,6 +389,33 @@ final class SessionManager: ObservableObject {
             settleReload {
                 guard isStillCurrent() else { return }
                 finish(user)
+            }
+        }
+    }
+
+    /// MİSAFİR S6 — yetim-misafir kurtarması (§3.4): anonim oturum var ama
+    /// backend satırı yok. Kayıt hunisine YÖNLENDİRİLMEZ; bootstrap saklanan
+    /// doğum tarihiyle yeniden denenir (uç idempotent — B7). Açılış başına
+    /// 2 deneme; sonrası .signedOut → oyuncu GuestEntry'den elle dener.
+    private func recoverOrphanGuest(user: User) {
+        // B6 — silinen hesap kendiliğinden DİRİLMEZ: silme akışı bu bayrağı
+        // kurar ve o açılış boyunca otomatik yaratım bastırılır.
+        guard !GuestSession.isAutoRecoverySuppressed,
+              let birthDate = GuestSession.storedBirthDate,
+              guestRecoveryAttempts < 2
+        else {
+            phase = .signedOut
+            return
+        }
+        guestRecoveryAttempts += 1
+        Task { @MainActor in
+            do {
+                try await GuestSession.shared.bootstrap(birthDate: birthDate)
+                self.refresh()
+            } catch GuestSessionError.alreadyInFlight {
+                // Eş zamanlı meşru bootstrap sürüyor — faz kararı ona kalır.
+            } catch {
+                self.phase = .signedOut
             }
         }
     }

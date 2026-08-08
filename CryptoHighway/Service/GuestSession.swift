@@ -66,6 +66,30 @@ final class GuestSession: ObservableObject {
 
     private init() {}
 
+    // MARK: - Cihaz işaretleri (S6)
+
+    private static let bootstrapMarkerKey = "guest.bootstrapCompleted"
+    private static let birthDateKey = "guest.birthDate"
+
+    /// Degraded açılış kararına YARDIMCI işaret (yetki kaynağı DEĞİL —
+    /// tasarım §3.1): `.unreachable` anında bootstrap'ın daha önce
+    /// tamamlandığını bilmek, misafiri sunucu kesintisinde kilitlememek için.
+    nonisolated static var hasCompletedBootstrapMarker: Bool {
+        UserDefaults.standard.bool(forKey: bootstrapMarkerKey)
+    }
+
+    /// Yetim-misafir kurtarması (§3.4) yeniden-bootstrap için doğum tarihine
+    /// muhtaç: Firebase oturumu doğmuş ama sunucu satırı açılamamış olabilir.
+    nonisolated static var storedBirthDate: Date? {
+        UserDefaults.standard.object(forKey: birthDateKey) as? Date
+    }
+
+    /// B6 — silme çıkmazı: hesap silindikten sonra "anonim oturum + backend
+    /// yok" koşulu kurtarma dalını tetikleyip hesabı taze P1X ile
+    /// DİRİLTİYORDU. Silme akışı bunu true yapar; o AÇILIŞ boyunca otomatik
+    /// misafir yaratımı bastırılır (in-memory: yeniden başlatma sıfırlar).
+    nonisolated(unsafe) static var isAutoRecoverySuppressed = false
+
     /// Publisher'dan İLK değeri async bekler (PurchaseService.firstValue
     /// deseni birebir — AnyCancellable-deinit askıda-kalma sınıfına karşı).
     private static func firstValue<P: Publisher>(_ publisher: P) async throws -> P.Output {
@@ -90,6 +114,11 @@ final class GuestSession: ObservableObject {
         }
         isGuestSession = Auth.auth().currentUser?.isAnonymous == true
 
+        // Doğum tarihi SUNUCU ÇAĞRISINDAN ÖNCE saklanır: Firebase oturumu
+        // doğup sunucu satırı açılamazsa (yetim-misafir) kurtarma dalı bu
+        // tarihle yeniden dener (§3.4).
+        UserDefaults.standard.set(birthDate, forKey: Self.birthDateKey)
+
         // 2. Sunucu satırı: kod adı SUNUCUDAN gelir (K4) — istemci isim
         //    üretmez, istemci yalnız platform + doğum tarihi taşır.
         let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
@@ -112,5 +141,8 @@ final class GuestSession: ObservableObject {
             }
             throw error
         }
+
+        // Bootstrap TAMAMLANDI işareti — degraded açılış kararı buna bakar.
+        UserDefaults.standard.set(true, forKey: Self.bootstrapMarkerKey)
     }
 }

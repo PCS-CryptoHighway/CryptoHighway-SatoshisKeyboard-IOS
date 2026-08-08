@@ -718,7 +718,14 @@ final class AuthViewModel: ObservableObject {
                             // Doğrudan Auth.signOut() SessionManager'ın
                             // fazını `.signingUp`'ta bırakıyordu ve hata `try?`
                             // ile yutuluyordu. Oturumu SAHİBİ kapatmalı.
-                            SessionManager.shared.signOut()
+                            // MİSAFİR S6 (§3.1): anonim oturumda otomatik
+                            // signOut YAPILMAZ — geçici bir 401 misafirin
+                            // ilerlemesini geri dönüşsüz silerdi.
+                            if Auth.auth().currentUser?.isAnonymous == true {
+                                SessionManager.shared.refresh()
+                            } else {
+                                SessionManager.shared.signOut()
+                            }
                             dispatch("Authentication expired. Please sign in again.")
                         case .other:
                             SessionManager.shared.refresh()
@@ -976,7 +983,13 @@ final class AuthViewModel: ObservableObject {
                             // Doğrudan Auth.signOut() SessionManager'ın
                             // fazını `.signingUp`'ta bırakıyordu ve hata `try?`
                             // ile yutuluyordu. Oturumu SAHİBİ kapatmalı.
-                            SessionManager.shared.signOut()
+                            // MİSAFİR S6 (§3.1): anonim oturumda otomatik
+                            // signOut YAPILMAZ (bkz. Google dalı).
+                            if Auth.auth().currentUser?.isAnonymous == true {
+                                SessionManager.shared.refresh()
+                            } else {
+                                SessionManager.shared.signOut()
+                            }
                             dispatch("Authentication expired. Please sign in again.")
                         case .other:
                             SessionManager.shared.refresh()

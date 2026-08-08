@@ -991,3 +991,16 @@
 "carousel.cta.start" = "START PLAYING";
 "carousel.cta.plans" = "SEE PLANS";
 "genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";
+
+/* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
+"guest.entry.cta" = "Enter as guest — no account";
+"guest.entry.title" = "Walk in without a name.";
+"guest.entry.doctrine" = "The training is real either way. Earn your first win — then claim your name.";
+"guest.entry.setOut" = "Set Out";
+"guest.entry.opening" = "Opening the gate…";
+"guest.entry.deviceBound" = "Guest progress lives on this device only. Delete the app and it's gone. Link an e-mail later to make it permanent.";
+"guest.entry.back" = "Back";
+"guest.entry.disabledTitle" = "The guest gate is closed";
+"guest.entry.disabledBody" = "Guest passage isn't open right now. Create an account — everything you earn is kept.";
+"guest.entry.register" = "Create account";
+"The gate didn't open. Check your connection and tap Set Out again." = "The gate didn't open. Check your connection and tap Set Out again.";

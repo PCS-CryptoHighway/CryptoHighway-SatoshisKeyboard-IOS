@@ -39,6 +39,7 @@ final class AuthFlowRouter: ObservableObject {
         case createUsername
         case avatarSelection
         case start
+        case guestEntry
     }
 
     var onSignedIn: () -> Void = {}
@@ -59,6 +60,7 @@ final class AuthFlowRouter: ObservableObject {
     func pushCreateUsername() { path.append(Screen.createUsername) }
     func pushAvatarSelection() { path.append(Screen.avatarSelection) }
     func pushStart() { path.append(Screen.start) }
+    func pushGuestEntry() { path.append(Screen.guestEntry) }
 
     func pop() { if !path.isEmpty { path.removeLast() } }
     func popToRoot() { path = .init() }
@@ -113,6 +115,9 @@ final class AuthFlowRouter: ObservableObject {
                 .navigationBarBackButtonHidden()
         case .start:
             StartView()
+                .navigationBarBackButtonHidden()
+        case .guestEntry:
+            GuestEntryView()
                 .navigationBarBackButtonHidden()
         }
     }

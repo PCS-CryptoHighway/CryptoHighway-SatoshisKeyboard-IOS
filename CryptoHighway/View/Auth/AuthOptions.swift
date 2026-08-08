@@ -179,6 +179,21 @@ struct AuthOptions: View {
                         }
                         .padding(.top, normalizeHeight(8))
                         .padding(.horizontal, normalizeWidth(16))
+
+                        // MİSAFİR S6 — üçüncü eylem (§3.3): üçüncü bir .clear
+                        // CustomButton görsel hiyerarşiyi düzlerdi; düz
+                        // metin-eylem. Asenkron iş bu ekranda DEĞİL —
+                        // GuestEntryView kendi in-flight durumunu taşır.
+                        Button {
+                            router.pushGuestEntry()
+                        } label: {
+                            Text(LocalizedStringKey("guest.entry.cta"))
+                                .font(.inter(normalize(13), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.55))
+                                .underline()
+                        }
+                        .padding(.top, normalizeHeight(10))
+                        .padding(.bottom, normalizeHeight(2))
                     }
                 }
             }
