@@ -667,19 +667,10 @@ struct CoachmarkReplayButton: View {
     @EnvironmentObject var coachmark: TutorialCoordinator
 
     var body: some View {
-        Button {
-            hapticFeedback()
+        // Gövde RDLInfoButton'a taşındı (Adım 0) — tek ⓘ reçetesi; bu sarmalayıcı
+        // yalnız coachmark bağlamını bağlar. Sıfır görsel fark.
+        RDLInfoButton(accessibility: "Replay tutorial") {
             coachmark.start(screen)
-        } label: {
-            // RDL minimal: arka plan/daire YOK; header'ın muted metnine yakın
-            // soluk + ince ikon. Tap alanı 30pt (ikon küçük ama dokunulabilir).
-            Image(systemName: "info.circle")
-                .font(.system(size: normalize(15), weight: .light))
-                .foregroundStyle(Color.colorTextDark.opacity(0.45))
-                .frame(width: normalizeWidth(30), height: normalizeWidth(30))
-                .contentShape(Rectangle())
         }
-        .buttonStyle(LFAPressStyle())
-        .accessibilityLabel("Replay tutorial")
     }
 }

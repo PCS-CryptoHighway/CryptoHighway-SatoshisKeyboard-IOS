@@ -102,12 +102,17 @@ struct SideMenuView: View {
                             // Default: hepsi collapsed → tek bakışta tüm
                             // kategoriler görünür, kalabalık yok.
                             VStack(alignment: .leading, spacing: 0) {
-                                CollapsibleMenuSection(title: "Activity-Hub", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Activity-Hub", accent: accent,
+                                    pulseCount: pulse.count(PulseCategory.activityHub),
+                                    pulseKind: .claim,
+                                    initiallyExpanded: autoExpandCategory == .activityHub
+                                ) {
                                     // PULSE — Activity'de yerinde toplanan claim'ler (DailyReturn
                                     // + Quest) tek sayiya katlanir; rota = satirin kendisi.
                                     MenuRowButton(
                                         icon: "bolt.horizontal.circle", title: "Activity",
-                                        pulseCount: pulse.activityFoldCount, pulseKind: .claim
+                                        pulseCount: pulse.count(PulseCategory.activityHub), pulseKind: .claim
                                     ) {
                                         handleAction { router.pushActivity() }
                                     }
@@ -173,8 +178,19 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true, accent: accent) {}
                                 }
 
-                                CollapsibleMenuSection(title: "Daily", accent: accent) {
-                                    MenuRowButton(icon: "target", title: "Daily-Challenge") {
+                                CollapsibleMenuSection(
+                                    title: "Daily", accent: accent,
+                                    pulseCount: pulse.count(PulseCategory.daily),
+                                    // Kategoride claim varsa altin konusur (claim > notice).
+                                    pulseKind: (pulse.count(.dailyChallenge) + pulse.count(.seasonTiers)) > 0 ? .claim : .notice,
+                                    initiallyExpanded: autoExpandCategory == .daily
+                                ) {
+                                    // PULSE — sinyal aginin buldugu "gercek 8. kaynak":
+                                    // hedef karsilandi && !claimed (server alanlari).
+                                    MenuRowButton(
+                                        icon: "target", title: "Daily-Challenge",
+                                        pulseCount: pulse.count(.dailyChallenge), pulseKind: .claim
+                                    ) {
                                         handleAction { router.pushDailyChallenge() }
                                     }
                                     MenuRowButton(icon: "rosette", title: "Achievements") {
@@ -317,7 +333,8 @@ struct SideMenuView: View {
                 vipVM.fetchIfStale()
                 ordersVM.fetchIfStale()
                 // PULSE — satir isaretleri icin kalan kaynaklari da tazele
-                // (DailyReturn + Quest; her biri kendi 60s throttle'inda).
+                // (DailyReturn + Quest + DailyChallenge; hepsi 60s throttle'li,
+                // refresh() DailyChallenge'i da kapsar).
                 PulseLedger.shared.refresh()
                 openReveal()
             } else {
@@ -326,6 +343,17 @@ struct SideMenuView: View {
                 edgeSweep = 0
             }
         }
+    }
+
+    /// SİNYAL AĞI adım 4 — çekmece açılışında EN FAZLA BİR kategori açık
+    /// doğar: en yüksek öncelikli KAZANILMIŞ (claim) sinyalin kategorisi.
+    /// Notice asla oto-açmaz (haber kapı açtırmaz, ganimet açtırır). Menü alt
+    /// ağacı `if isShowing` içinde — her açılışta yeniden tohumlanır, kalıcı
+    /// durum ve canlı-ağaç animasyonu yok. Görülemeyen rozet bozuk bir
+    /// vaattir; sinyal hafızayı ezer.
+    private var autoExpandCategory: PulseCategory? {
+        guard let key = pulse.topPriorityKey, key.kind == .claim else { return nil }
+        return key.category
     }
 
     /// Açılış "hero-select" seremonisi (tek atış): doktrin aura'sı avatar ardında
@@ -344,15 +372,18 @@ struct SideMenuView: View {
     }
 
     /// Menüyü kapatır ve varsa router işlemi yapar.
+    ///
+    /// CHROME DALGA 1 (build 232) — 300ms EL DEĞİŞİMİ GECİKMESİ SİLİNDİ:
+    /// push artık ANINDA yapılır; çekmece kayarak kapanırken altındaki yeni
+    /// ekran zaten açılıyordur. Dikişsizlik tam olarak budur — perde değil,
+    /// perdenin çekilmesi. Eski toplam: 300ms (burada) + 450ms (koşulsuz
+    /// perde) ≈ 750ms tap→içerik; yeni: anında (perde şartlı, grace 120ms
+    /// içinde hazır sinyaliyle hiç açılmaz).
     func handleAction(extraAction: (() -> Void)? = nil) {
         hapticFeedback()
         guard !isDragging else { return }
         closeMenu()
-        if let extraAction = extraAction {
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3){
-                extraAction()
-            }
-        }
+        extraAction?()
     }
 
     /// Sadece menüyü kapatır (Animasyonlu)
@@ -492,8 +523,36 @@ struct CollapsibleMenuSection<Content: View>: View {
     let title: String
     /// Kuşanılan doktrin aksanı — açık kategori bu renkte yanar (Ryu etkisi).
     var accent: Color = .brandCyan
+    /// SİNYAL AĞI adım 4 — rollup rozeti: kapalı akordiyonun İÇİNDEKİ yaprak
+    /// sinyallerinin toplamı (Σ çocuklar; asla elle atanmaz). Yalnız
+    /// KAPALIYKEN görünür — açılınca nokta çocuklara "iner" (MLBB takip hissi)
+    /// ve aynı sayı asla iki kez basılmaz (rozet enflasyonunun mekanik sebebi).
+    var pulseCount: Int = 0
+    var pulseKind: PulseMark.Kind = .claim
+    /// Çekmece açılışında bu kategori açık mı doğsun (sinyal hafızayı ezer —
+    /// canlı claim'li kategori kapalı kapı ardında bırakılmaz). Menü alt
+    /// ağacı `if isShowing` içinde yaşadığı için @State her açılışta yeniden
+    /// tohumlanır — kalıcı durum yok, canlı ağaçta animasyon yok.
+    var initiallyExpanded: Bool = false
     @ViewBuilder let content: Content
-    @State private var isExpanded: Bool = false
+    @State private var isExpanded: Bool
+
+    init(
+        title: String,
+        accent: Color = .brandCyan,
+        pulseCount: Int = 0,
+        pulseKind: PulseMark.Kind = .claim,
+        initiallyExpanded: Bool = false,
+        @ViewBuilder content: () -> Content
+    ) {
+        self.title = title
+        self.accent = accent
+        self.pulseCount = pulseCount
+        self.pulseKind = pulseKind
+        self.initiallyExpanded = initiallyExpanded
+        self.content = content()
+        _isExpanded = State(initialValue: initiallyExpanded)
+    }
 
     private let mutedTitle = Color(hex: "6D7E82")
 
@@ -501,7 +560,9 @@ struct CollapsibleMenuSection<Content: View>: View {
         VStack(alignment: .leading, spacing: 0) {
             Button {
                 hapticFeedback()
-                withAnimation(.easeInOut(duration: 0.25)) {
+                // RDLMotion sözlüğü: gövde .reveal (0.22) — chrome, .state/.reveal
+                // dışına çıkmaz (kalıcılık ile süre terstir).
+                withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     isExpanded.toggle()
                 }
             } label: {
@@ -513,6 +574,12 @@ struct CollapsibleMenuSection<Content: View>: View {
                         .tracking(1.6)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)
                     Spacer()
+                    // Rollup — mevcut PulseMark aynen (yeni görsel dil YOK);
+                    // yalnız kapalıyken: açık kapıda duran rozet körlük üretir.
+                    if pulseCount > 0, !isExpanded {
+                        PulseMark(count: pulseCount, kind: pulseKind)
+                            .padding(.trailing, normalizeWidth(2))
+                    }
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(10), weight: .black))
                         .foregroundStyle(isExpanded ? accent : mutedTitle.opacity(0.7))
@@ -523,6 +590,12 @@ struct CollapsibleMenuSection<Content: View>: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(LFAPressStyle())
+            .accessibilityLabel(
+                pulseCount > 0
+                    ? String(format: NSLocalizedString("menu.section.a11y.ready", comment: ""),
+                             title, pulseCount)
+                    : title
+            )
 
             if isExpanded {
                 HStack(spacing: 0) {

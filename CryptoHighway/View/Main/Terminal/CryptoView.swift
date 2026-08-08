@@ -248,10 +248,13 @@ struct CryptoView: View {
                                     } else if positionsVM.openPositions.isEmpty
                                         && !positionsVM.isLoadingOpen
                                     {
+                                        // Adım 6 — boş durum altın standarda:
+                                        // sebep (A/R diliyle) + yönlendiren buton.
                                         EmptyListView(
-                                            title: "No positions found.",
-                                            subtitle:
-                                                "Open a trade position now!"
+                                            title: NSLocalizedString("empty.positions.title", comment: ""),
+                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
+                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            action: { showTradeSheet = true }
                                         )
                                     } else {
                                         PositionsList()
@@ -270,9 +273,10 @@ struct CryptoView: View {
                                         && !orderVM.isRefreshing
                                     {
                                         EmptyListView(
-                                            title: "No orders found.",
-                                            subtitle:
-                                                "Open a trade to view orders!"
+                                            title: NSLocalizedString("empty.orders.title", comment: ""),
+                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
+                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            action: { showTradeSheet = true }
                                         )
                                     } else {
                                         OrdersList()
@@ -291,9 +295,10 @@ struct CryptoView: View {
                                         && !positionsVM.isLoadingClosed
                                     {
                                         EmptyListView(
-                                            title: "No trades found.",
-                                            subtitle:
-                                                "Open a trade to view history!"
+                                            title: NSLocalizedString("empty.history.title", comment: ""),
+                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
+                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            action: { showTradeSheet = true }
                                         )
                                     } else {
                                         TradesList()

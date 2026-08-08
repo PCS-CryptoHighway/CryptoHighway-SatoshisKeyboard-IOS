@@ -22,35 +22,97 @@ import Combine
 import Foundation
 import UIKit
 
+/// Agacin IC dugumleri — side menu akordiyonlarinin kendisi (rollup rozetleri
+/// bu kategorilerde toplanir). Kategori sayilari ASLA elle atanmaz:
+/// count(kategori) = Σ(cocuk yapraklar) — red-dot kanonunun yaprak-tek-giris
+/// kurali ("her ust dugum cocuklarinin istatistigidir").
+enum PulseCategory: String, CaseIterable {
+    /// Daily Return + Quest board + Daily Challenge (Activity-Hub akordiyonu).
+    case activityHub
+    /// Highway Pass + Live Events (Daily akordiyonu).
+    case daily
+    /// Reforge Trial (Try-Train akordiyonu) — compile-flag arkasinda.
+    case tryTrain
+}
+
 /// Tek "toplanacak sey" kaynagi — her key bir yuzeye ve tek-tik rotaya bagli.
 enum PulseKey: String, CaseIterable {
     /// Daily Return bugunku odul claim-hazir (Activity karti / sahne).
     case dailyReturn
     /// Quest board'da completed && !claimed gorev(ler) (Activity seridi).
     case questBoard
+    /// Daily Challenge hedefi karsilandi && !claimed (SideMenu + Activity karti).
+    /// Sinyal agi kesfinin buldugu "gercek 8. kaynak": claim alanlari da
+    /// ekranlari da vardi, defteri yoktu.
+    case dailyChallenge
     /// Highway Pass'te server `claimable` tier(lar) (SideMenu > Highway-Pass).
     case seasonTiers
-    /// Katilabilir canli etkinlik: ACTIVE && !enrolled (SideMenu > Live-Events).
+    /// Katilabilir canli etkinlik: ACTIVE && !enrolled && !seen (SideMenu > Live-Events).
     case liveEventJoin
+    /// Reforge Trial hazir — COMPILE-FLAG arkasinda (PulseLedger.showTrialPulse);
+    /// upsell hunisi sayilir mi karari The Reader'in (ekonomi-guard #5 sinari).
+    case reforgeTrial
+
+    /// Sondurme semantigi — kanonun iki turu ASLA karistirilmaz:
+    /// .claim YALNIZ claim'de soner (kazanilmis ganimet "gorulmekle" olmez);
+    /// .notice gorunce/katilinca sonebilir (haber okununca biter).
+    var kind: PulseMark.Kind {
+        switch self {
+        case .dailyReturn, .questBoard, .dailyChallenge, .seasonTiers: return .claim
+        case .liveEventJoin, .reforgeTrial: return .notice
+        }
+    }
+
+    /// Yapragin agactaki ebeveyni. KURAL: kategori = yapragin SATIRININ
+    /// yasadigi akordiyon (agacin ic dugumleri side menu'nun kendisidir) —
+    /// aksi halde kapali akordiyonun rozeti yanlis kapiyi gosterir ve nokta
+    /// takip edilemez. dailyChallenge'in SATIRI "Daily" akordiyonunda; tab
+    /// rozetine katlanmasi (activityFoldCount) ayri bir yuzeydir, celiski degil.
+    var category: PulseCategory {
+        switch self {
+        case .dailyReturn, .questBoard: return .activityHub
+        case .dailyChallenge, .seasonTiers, .liveEventJoin: return .daily
+        case .reforgeTrial: return .tryTrain
+        }
+    }
+
+    /// Rota onceligi — kazanilmis-ve-gunle-sinirli olan ONCE (dusuk = once).
+    var priority: Int {
+        switch self {
+        case .dailyReturn: return 0
+        case .questBoard: return 1
+        case .dailyChallenge: return 2
+        case .seasonTiers: return 3
+        case .liveEventJoin: return 4
+        case .reforgeTrial: return 5
+        }
+    }
 
     /// Tek-tik varis — isaretin oturdugu yuzeyin KENDI tap'i bu rotayi zaten
     /// uygular (yeni gesture EKLENMEZ); programatik kullanim icin tanimli.
     @MainActor
     func route(_ router: MainFlowRouter) {
         switch self {
-        case .dailyReturn, .questBoard:
+        case .dailyReturn, .questBoard, .dailyChallenge:
             // OLU ROTA FIX — eski satirlar `.activity` tab'ina geciyordu, ama o
-            // tab bar'dan kaldirilmis durumda (MainTabView `showActivityTab =
-            // false`): defterin isaret ettigi yuzeyi kabuk kaldirmisti, cagri
-            // SESSIZ NO-OP oluyordu. Activity artik push destination; canli
-            // kullanicinin yolu da bu (MainTabView `navigateToDepthScreen`
-            // → `router.pushActivity()`). Rota o TEK dogru varisa baglandi;
-            // idempotent (ust uste cagri no-op) ve yeni gesture EKLENMEZ.
-            router.pushActivity()
+            // tab bar'dan kaldirilmis durumda: defterin isaret ettigi yuzeyi
+            // kabuk kaldirmisti, cagri SESSIZ NO-OP oluyordu. Activity artik
+            // push destination. dailyChallenge'in kendi ekrani var — dogrudan.
+            if self == .dailyChallenge { router.pushDailyChallenge() } else { router.pushActivity() }
         case .seasonTiers:
             router.pushHighwayPass()
         case .liveEventJoin:
-            router.pushLiveEvents()
+            // TEK katilabilir etkinlik varsa dogrudan DETAYA in (uc dokunusu
+            // bire indirir: nokta → etkinligin icindesin); birden coksa takvim.
+            if let code = PulseLedger.shared.singleJoinableEventCode {
+                router.pushLiveEventDetail(code: code)
+            } else {
+                router.pushLiveEvents()
+            }
+        case .reforgeTrial:
+            // Compile-flag kapali dogar; acilirsa varis Activity uzerinden
+            // (deneme LFA cevresinde yasar — kesin yuzey flag aciliminda).
+            router.pushActivity()
         }
     }
 }
@@ -62,9 +124,23 @@ final class PulseLedger: ObservableObject {
     /// Aktif sinyaller — yalniz count > 0 girer; yuzeyler `count(_:)` okur.
     @Published private(set) var signals: [PulseKey: Int] = [:]
 
+    /// TEK katilabilir etkinligin kodu (birden cok varsa nil) — .liveEventJoin
+    /// rotasinin dogrudan-detay kararini besler. recompute'ta turetilir.
+    private(set) var singleJoinableEventCode: String?
+
     /// MainTabView Activity tab rozetinin anahtari.
     /// (MainTabView.swift'teki @AppStorage literal'i ile birebir ayni KALMALI.)
     static let activityBadgeKey = "pulseActivityClaims"
+    /// SideMenu katmani icin dusuk frekans kopru anahtarlari (ayni desen).
+    static let menuBadgeKey = "pulseMenuClaims"
+    /// Kok sinyal turu: 0 = karanlik, 1 = yalniz haber (notice), 2 = ganimet
+    /// (claim). Hamburger noktasinin RENGI bu anahtardan okunur.
+    static let rootKindKey = "pulseRootKind"
+
+    /// Reforge Trial pulse'i — COMPILE FLAG. Kapali dogar: bedava yuksek-tier
+    /// denemesi "upsell hunisi" sayilir mi karari The Reader'in (ekonomi-guard
+    /// #5). Karar verilmeden defter satis-komsusu sinyal uretmez.
+    static let showTrialPulse = false
 
     private var cancellables = Set<AnyCancellable>()
     private var started = false
@@ -85,7 +161,8 @@ final class PulseLedger: ObservableObject {
             DailyReturnViewModel.shared.objectWillChange.eraseToAnyPublisher(),
             QuestHomeViewModel.shared.objectWillChange.eraseToAnyPublisher(),
             HighwayPassViewModel.shared.objectWillChange.eraseToAnyPublisher(),
-            LiveEventsViewModel.shared.objectWillChange.eraseToAnyPublisher()
+            LiveEventsViewModel.shared.objectWillChange.eraseToAnyPublisher(),
+            DailyChallengeViewModel.shared.objectWillChange.eraseToAnyPublisher()
         )
         .debounce(for: .milliseconds(350), scheduler: DispatchQueue.main)
         .sink { [weak self] _ in self?.recompute() }
@@ -122,15 +199,59 @@ final class PulseLedger: ObservableObject {
         QuestHomeViewModel.shared.fetchIfStale()
         HighwayPassViewModel.shared.fetchIfStale()
         LiveEventsViewModel.shared.fetchIfStale()
+        DailyChallengeViewModel.shared.fetchIfStale()
     }
 
-    // MARK: - Okuma
+    // MARK: - Okuma (agac API'si — kategori sayilari HER ZAMAN turetilir)
 
     func count(_ key: PulseKey) -> Int { signals[key] ?? 0 }
 
-    /// Activity'ye katlanan claim sayisi (DailyReturn + Quest) —
-    /// ekonomi-guard #1: birden cok sinyal TEK sayi rozetine katlanir.
-    var activityFoldCount: Int { count(.dailyReturn) + count(.questBoard) }
+    /// Kategori = Σ(cocuklar). ASLA elle atanmaz — yaprak-tek-giris kurali.
+    func count(_ category: PulseCategory) -> Int {
+        PulseKey.allCases
+            .filter { $0.category == category }
+            .reduce(0) { $0 + count($1) }
+    }
+
+    var total: Int { signals.values.reduce(0, +) }
+
+    /// Kok sinyalin TURU — hamburger noktasi sayi degil renk tasir:
+    /// ganimet (claim) haberden (notice) ustundur; hicbiri yoksa nil = karanlik.
+    var rootKind: PulseMark.Kind? {
+        let lit = signals.filter { $0.value > 0 }.keys
+        if lit.contains(where: { $0.kind == .claim }) { return .claim }
+        if !lit.isEmpty { return .notice }
+        return nil
+    }
+
+    /// Yanan sinyaller icinde en oncelikli yaprak — toplama seridinin ve
+    /// cekmece oto-acilisinin tek karari buradan okunur.
+    var topPriorityKey: PulseKey? {
+        signals.filter { $0.value > 0 }.keys.min(by: { $0.priority < $1.priority })
+    }
+
+    /// Activity'ye katlanan claim sayisi (DailyReturn + Quest + DailyChallenge)
+    /// — ekonomi-guard #1: birden cok sinyal TEK sayi rozetine katlanir.
+    var activityFoldCount: Int {
+        count(.dailyReturn) + count(.questBoard) + count(.dailyChallenge)
+    }
+
+    // MARK: - Notice okuma durumu (yalniz .notice turu icin)
+
+    /// Bakan ama katilmayan oyuncu KALICI kirmizi tasimasin (duvar kagidi =
+    /// guven kaybi). Token event koduna + startsAt'ine baglidir: AYNI etkinlik
+    /// bir daha yakmaz, YENI etkinlik (yeni kod) yeniden yakar.
+    func markSeen(eventCode: String, startsAt: String) {
+        let key = "pulse.seen.event.\(eventCode)"
+        if UserDefaults.standard.string(forKey: key) != startsAt {
+            UserDefaults.standard.set(startsAt, forKey: key)
+            recompute()
+        }
+    }
+
+    private func isSeen(eventCode: String, startsAt: String?) -> Bool {
+        UserDefaults.standard.string(forKey: "pulse.seen.event.\(eventCode)") == (startsAt ?? "")
+    }
 
     // MARK: - Turetme
 
@@ -158,10 +279,27 @@ final class PulseLedger: ObservableObject {
             if ready > 0 { next[.seasonTiers] = ready }
         }
 
+        // Daily Challenge — hedef karsilandi && !claimed (server alanlari).
+        if DailyChallengeViewModel.shared.pulseClaimable {
+            next[.dailyChallenge] = 1
+        }
+
         // Live Events — katilabilir etkinlik (kazanilmis degil → notice turu).
+        // Seen-token filtresi: bakan ama katilmayan oyuncu kalici kirmizi
+        // TASIMAZ (nokta duvar kagidina donerse sinyal olur, guven olmez).
         if let cal = LiveEventsViewModel.shared.calendar, cal.available {
-            let joinable = (cal.now ?? []).filter { $0.status == "ACTIVE" && !$0.enrolled }.count
-            if joinable > 0 { next[.liveEventJoin] = joinable }
+            let joinable = (cal.now ?? []).filter {
+                $0.status == "ACTIVE" && !$0.enrolled && !isSeen(eventCode: $0.code, startsAt: $0.startsAt)
+            }
+            singleJoinableEventCode = joinable.count == 1 ? joinable.first?.code : nil
+            if !joinable.isEmpty { next[.liveEventJoin] = joinable.count }
+        } else {
+            singleJoinableEventCode = nil
+        }
+
+        // Reforge Trial — compile-flag arkasinda (karar The Reader'in).
+        if Self.showTrialPulse, ReforgeTrialViewModel.shared.pulseReady {
+            next[.reforgeTrial] = 1
         }
 
         guard next != signals else { return }
@@ -169,13 +307,29 @@ final class PulseLedger: ObservableObject {
         persistTabBadge()
     }
 
-    /// Activity tab rozeti koprusu — MainTabView VM observe ETMEZ; yalniz bu
-    /// dusuk frekansli anahtari okur. Redundant yazim guard'li.
+    /// Dusuk frekans kopruler — MainTabView/HeaderView VM observe ETMEZ;
+    /// yalniz bu anahtarlari okur. Redundant yazim guard'li.
     private func persistTabBadge() {
-        let fold = activityFoldCount
         let defaults = UserDefaults.standard
+        let fold = activityFoldCount
         if defaults.integer(forKey: Self.activityBadgeKey) != fold {
             defaults.set(fold, forKey: Self.activityBadgeKey)
+        }
+        // SideMenu katmani: yalniz cekmecede yasayan kategoriler (Daily +
+        // Try-Train) — dusuk frekansli kok okuyucular icin kopru.
+        let menuFold = count(PulseCategory.daily) + count(PulseCategory.tryTrain)
+        if defaults.integer(forKey: Self.menuBadgeKey) != menuFold {
+            defaults.set(menuFold, forKey: Self.menuBadgeKey)
+        }
+        // Kok tur: 0 karanlik / 1 haber / 2 ganimet.
+        let rootValue: Int
+        switch rootKind {
+        case .claim: rootValue = 2
+        case .notice: rootValue = 1
+        case nil: rootValue = 0
+        }
+        if defaults.integer(forKey: Self.rootKindKey) != rootValue {
+            defaults.set(rootValue, forKey: Self.rootKindKey)
         }
     }
 }

@@ -95,6 +95,23 @@ struct InventoryPageItem: View {
                     .font(.dmSans(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .lineLimit(2)
+
+                // K5 (Adım 5) — KÖKEN SATIRI: "+N"in anlamı değil KAYNAĞI
+                // söylenir (restatement öğretmez; eksik bilgi sayının nereden
+                // geldiğiydi). Yalnız isNew'de görünür — per-item İLK İZ:
+                // relic'le ilk karşılaşmada isimlendirir, sonra emekliye
+                // ayrılır; 120Hz LazyVStack'te hiçbir satır kalıcı büyümez.
+                // Kalıcı ev ItemStageView'ın tier banner'ıdır (vitrin).
+                if isNew, let info = tierInfo {
+                    Text(
+                        (info.displayLevel ?? 0) > 0
+                            ? String(format: NSLocalizedString("item.refined.n", comment: ""), info.displayLevel ?? 0)
+                            : NSLocalizedString("item.unforged", comment: "")
+                    )
+                    .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(.colorTextDark.opacity(0.32))
+                }
             }
             .padding(.leading, normalizeWidth(16))
         }

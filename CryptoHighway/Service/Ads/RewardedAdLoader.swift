@@ -26,7 +26,7 @@ enum RewardedAdOutcome {
 ///
 /// SDK bağlı DEĞİLKEN proje `StubRewardedAdLoader` ile derlenir (her şey
 /// `.unavailable` → ray/kartlar görünmez; çifte karanlık: ayrıca
-/// `REMOTE_CONFIG` `REWARDED_ADS_ENABLED` flag'i).
+/// `REMOTE_CONFIG` `ADS_ENABLED` flag'i).
 protocol RewardedAdLoader: AnyObject {
     /// Bu placement için gösterime hazır reklam var mı.
     func isReady(for placement: RewardedPlacement) -> Bool

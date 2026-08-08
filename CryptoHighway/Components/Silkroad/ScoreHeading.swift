@@ -32,50 +32,79 @@ struct ScoreHeading: View, Equatable {
     /// Plan §16 — uPNL (Pro tab) ve MTPI/Signal score post-launch
     /// dönüşümünde geri dönecek; o zaman bu view de §16.5'e göre remap
     /// edilmeli (terminology "MTPI" → "Daily Challenge index" vb.).
+    @State private var showCurrencyPrimer = false
+
     var body: some View {
-        HStack(alignment: .top, spacing: 0) {
-            Score(
-                iconName: "ellipse",
-                iconSize: 8,
-                number: "\(formatToShortNumber(realTimeVM.onlineCount))",
-                color: .colorPrimary1
-            )
-            .padding(.top, normalizeHeight(3))
-            .padding(.leading, normalizeWidth(16))
-            .onTapGesture {
-                router.pushLeaderBoard(context: .lfa)
+        // K4 (Adım 4) — PARA KURALI, KALICI: oyunun iki-para dili bugüne dek
+        // yalnız atlanabilir carousel panelinde + legal metindeydi. Bu strip
+        // 4 ekranda yaşıyor (Profile/Market/Home/MineRift) — kural artık
+        // paranın GÖRÜNDÜĞÜ her yerde bir satır altta durur ve tek dokunuş
+        // primer sheet'i açar. Carousel'ı atlamak artık bedava.
+        VStack(spacing: normalizeHeight(3)) {
+            HStack(alignment: .top, spacing: 0) {
+                Score(
+                    iconName: "ellipse",
+                    iconSize: 8,
+                    number: "\(formatToShortNumber(realTimeVM.onlineCount))",
+                    color: .colorPrimary1
+                )
+                .padding(.top, normalizeHeight(3))
+                .padding(.leading, normalizeWidth(16))
+                .onTapGesture {
+                    router.pushLeaderBoard(context: .lfa)
+                }
+                .disabled(leaderBoardButton)
+
+                Spacer()
+
+                WalletCoin(
+                    coinName: "GOLD",
+                    coinValue: userVM.goldItem.map {
+                        formatToShortNumber($0.availableQuantity)
+                    } ?? "-",
+                    color: .colorPrimary2
+                )
+                .overlay { GoldChipIdentityHairline() }
+                .onTapGesture {
+                    router.pushPurchase(tab: .gold)
+                }
+                .disabled(walletButton)
+
+                Rectangle()
+                    .frame(width: normalizeWidth(1), height: normalizeHeight(30))
+
+                WalletCoin(
+                    coinName: "P1X",
+                    coinValue: userVM.wallet.map {
+                        formatToShortNumber($0.p1xBalance)
+                    } ?? "-",
+                    color: .colorTextDark
+                )
+                .onTapGesture {
+                    router.pushWallet()
+                }
+                .disabled(walletButton)
             }
-            .disabled(leaderBoardButton)
 
-            Spacer()
-
-            WalletCoin(
-                coinName: "GOLD",
-                coinValue: userVM.goldItem.map {
-                    formatToShortNumber($0.availableQuantity)
-                } ?? "-",
-                color: .colorPrimary2
-            )
-            .overlay { GoldChipIdentityHairline() }
-            .onTapGesture {
-                router.pushPurchase(tab: .gold)
+            // Kural satırı — 7pt mono, sessiz; tık = primer (2× PnlInfoCard).
+            Button {
+                hapticFeedback()
+                showCurrencyPrimer = true
+            } label: {
+                Text(LocalizedStringKey("currency.rule.strip"))
+                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
             }
-            .disabled(walletButton)
-
-            Rectangle()
-                .frame(width: normalizeWidth(1), height: normalizeHeight(30))
-
-            WalletCoin(
-                coinName: "P1X",
-                coinValue: userVM.wallet.map {
-                    formatToShortNumber($0.p1xBalance)
-                } ?? "-",
-                color: .colorTextDark
-            )
-            .onTapGesture {
-                router.pushWallet()
-            }
-            .disabled(walletButton)
+            .buttonStyle(LFAPressStyle())
+            .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
+        }
+        .sheet(isPresented: $showCurrencyPrimer) {
+            CurrencyPrimerSheet()
         }
         .onAppear {
             DispatchQueue.main.async {

@@ -87,7 +87,11 @@ struct LFATutorialView: View {
             items: [
                 TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Right tap outside boss phase — instant +10 combo, costs 1M P1X."),
                 TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Omegatsu can drop rare items. Higher combo = better odds."),
-                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing.")
+                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing."),
+                // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.
+                // >35 APS eşiği zaten Chain Mechanics'te beyan ediliyordu; burada
+                // sayacın KENDİSİ isimlendirilir.
+                TutorialItem(icon: "speedometer", color: "2DD4A8", title: "APS — Attacks Per Second", description: "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank.")
             ]
         ),
         TutorialSection(
@@ -147,7 +151,7 @@ struct LFATutorialView: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text("How to Play")
+                    Text(NSLocalizedString("How to Play", comment: ""))
                         .font(.dmSans(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
@@ -169,6 +173,12 @@ struct LFATutorialView: View {
                         // 2026-05-03 — LFA universe nav grid (info butonu
                         // sheet'i artık tutorial + tüm LFA sayfalarına shortcut).
                         lfaPagesSection
+
+                        // K2 L3 — COMBO MERDİVENİ: on basamağın tam haritası.
+                        // ForEach(ComboTier.allCases) — hiçbir sayı elle
+                        // yazılmaz (aralıklar ComboTier.range'den gelir; kaynak
+                        // forCombo). Drift imkânsız, LFA mekaniği temassız.
+                        comboLadderSection
 
                         // All sections — direct go to content, no broken hero
                         ForEach(sections, id: \.title) { section in
@@ -241,7 +251,7 @@ struct LFATutorialView: View {
                         .font(.inter(normalize(13), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
-                    Text(entry.subtitle)
+                    Text(NSLocalizedString(entry.subtitle, comment: ""))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .lineLimit(2)
@@ -268,15 +278,62 @@ struct LFATutorialView: View {
         .buttonStyle(LFAPressStyle())
     }
 
+    // MARK: - Combo Ladder (K2 L3)
+
+    /// On basamağın tablosu — tek gerçek ComboTier enum'u (label/range/glow).
+    /// Oyun içindeki "1/10" çipinin tam açılımı; merdiveni gören tırmanır.
+    private var comboLadderSection: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                Text(NSLocalizedString("Combo Ladder", comment: ""))
+                    .font(.inter(normalize(20), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                Text(NSLocalizedString("Ten rungs. The chip in the chamber shows yours.", comment: ""))
+                    .font(.inter(normalize(13), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+            }
+
+            VStack(spacing: normalizeHeight(4)) {
+                ForEach(ComboTier.allCases.filter { $0 != .idle }, id: \.rawValue) { tier in
+                    HStack(spacing: normalizeWidth(10)) {
+                        Text(tier.rung)
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                            .frame(width: normalizeWidth(34), alignment: .leading)
+                        Text(tier.label)
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(tier.glow.opacity(0.9))
+                            .tracking(1)
+                        Spacer()
+                        Text(tier.range)
+                            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                    }
+                    .padding(.horizontal, normalizeWidth(12))
+                    .padding(.vertical, normalizeHeight(6))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(8))
+                            .fill(Color.colorBackgroundDark.opacity(0.4))
+                    )
+                }
+            }
+        }
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
     // MARK: - Section View
 
     private func sectionView(_ section: TutorialSection) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(section.title)
+                // C3 fix (Adım 1) — tutorial yüzeyi TAMAMEN İngilizceydi
+                // (NSLocalizedString sayısı: 0; TR cihaz varsayılanı tr iken).
+                // Anahtar = İngilizce kaynak metin (repo deseni: "Every name
+                // here was typed…"); TR karşılıkları Localizable'da lock-step.
+                Text(NSLocalizedString(section.title, comment: ""))
                     .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(section.subtitle)
+                Text(NSLocalizedString(section.subtitle, comment: ""))
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
@@ -302,10 +359,10 @@ struct LFATutorialView: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(item.title)
+                Text(NSLocalizedString(item.title, comment: ""))
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(item.description)
+                Text(NSLocalizedString(item.description, comment: ""))
                     .font(.inter(normalize(13), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)

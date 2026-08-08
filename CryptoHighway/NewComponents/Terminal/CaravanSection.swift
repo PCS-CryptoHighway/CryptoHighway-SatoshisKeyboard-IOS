@@ -758,7 +758,10 @@ struct CaravanSection: View {
                     .foregroundStyle(.colorTextDark)
                     .tracking(1.5)
 
-                Text("Speed up your progress with a subscription. Tap to view plans.")
+                // Tekilleştirme (inceleme #1) + zahmetsizlik-dili temizliği:
+                // "Speed up your progress" konumlamayla çelişiyordu. Tek
+                // varyant: yol azığı metaforu; CTA zaten "plans"e götürüyor.
+                Text("Provisions for the road ahead.")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

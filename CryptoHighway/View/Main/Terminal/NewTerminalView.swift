@@ -83,6 +83,11 @@ struct NewTerminalView: View {
                             .padding(.trailing, normalizeWidth(12))
                     }
 
+                // SİNYAL AĞI adım 6 — toplama şeridi: varsayılan iniş ekranı
+                // Terminal, MLBB lobisi gibi davranır ("her girişin kapısı ilk
+                // ekranda"). Boşken sıfır iz (kendi içinde dark-launch gate'li).
+                PulseCollectStrip()
+
                 // 2026-05-04 — Sticky pair card (Pro/CryptoView ProCoinCard
                 // pattern'i). ScrollView'ın DIŞINDA → kullanıcı sayfayı
                 // kaydırsa da seçili item kart üstte kalır. Tap → pair

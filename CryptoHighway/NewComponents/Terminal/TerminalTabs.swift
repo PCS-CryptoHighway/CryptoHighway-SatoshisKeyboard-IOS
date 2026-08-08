@@ -147,12 +147,12 @@ struct CaravanTabs: View {
                 withAnimation(.spring(response: 0.35, dampingFraction: 0.65)) {
                     selectedTab = .usd
                 }
-            },
-            TabItem(tab: .items, title: "Items"){
-                withAnimation(.spring(response: 0.35, dampingFraction: 0.65)){
-                    selectedTab = .items
-                }
             }
+            // "Items" sekmesi GİZLENDİ (inceleme kararı #2, build 232 —
+            // a5b1ad2 emsali: AÇILMAMIŞ sistem yüzey/sekme olamaz). Sekme
+            // "Coming Soon" perdesine açılıyordu = kalıcı ölü kapı. Gold
+            // Auction House açıldığında TabItem(tab: .items, title: "Items")
+            // buraya geri eklenir; case + içerik ekranı yerinde duruyor.
         ]
     }
 

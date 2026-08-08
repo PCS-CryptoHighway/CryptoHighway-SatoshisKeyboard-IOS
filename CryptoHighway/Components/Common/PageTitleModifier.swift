@@ -26,6 +26,11 @@ struct PageTitleModifier: ViewModifier {
     func body(content: Content) -> some View {
         content.onAppear {
             router.pageTitle = title
+            // CHROME DALGA 1 — HAZIR SİNYALİ: destination göründü, perdenin
+            // grace penceresi iptal (perde hiç açılmaz) ya da açık perde
+            // kapanır. Bu TEK satır 46 rotanın tamamını 450ms sahte perdeden
+            // kurtarır; gerçekten bekleyenler extendLoading ile geri çağırır.
+            router.dismissNavLoading()
         }
     }
 }

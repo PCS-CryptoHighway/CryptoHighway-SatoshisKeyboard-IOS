@@ -16,6 +16,8 @@ struct Inventory: View {
 
     @State private var selectedFilter: TierFilter = .all
     @State private var detailItem: UserItem? = nil
+    // K5 — tier merdiveni rehberi (summaryHeader ⓘ → TierSystemTutorialView).
+    @State private var showTierGuide = false
 
     // 2026-07-21 — Koleksiyon presence (MLBB koleksiyon bağı): kuşanılan
     // doktrin envanteri "aydınlatır". Kuşanılmamışsa nötr/sessiz — mevcut
@@ -200,6 +202,16 @@ struct Inventory: View {
                     .foregroundStyle(.colorTextDark)
             }
             Spacer()
+            // K5 (Adım 5) — TIER KÖPRÜSÜ: "Ancient +1 Keyboard" bağlamsız
+            // basılıyordu; TierSystemTutorialView VAR ama yalnız TutorialHub'ın
+            // derinliğindeydi (dosyanın kendi yorumu boşluğu itiraf ediyor).
+            // Merdivenin anlatımı artık merdivenin YAŞADIĞI yerden tek dokunuş.
+            RDLInfoButton(accessibility: NSLocalizedString("inventory.tiers.a11y", comment: "")) {
+                showTierGuide = true
+            }
+        }
+        .sheet(isPresented: $showTierGuide) {
+            TierSystemTutorialView()
         }
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))

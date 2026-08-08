@@ -18,7 +18,8 @@ import SwiftUI
 struct DailyChallengeView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var authVM: AuthViewModel
-    @StateObject private var vm = DailyChallengeViewModel()
+    // Sinyal ağı adım 1 — paylaşılan tek gerçek (defter de aynı örneği okur).
+    @ObservedObject private var vm = DailyChallengeViewModel.shared
 
     // Ryu Etkisi — Daily Operation atmosferi kuşanılan doktrinde; yoksa amber.
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""

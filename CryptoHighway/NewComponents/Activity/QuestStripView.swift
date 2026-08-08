@@ -27,10 +27,19 @@ struct QuestStripView: View {
                     if quests.allSatisfy(\.claimed) {
                         // Board temiz — günün geri kalanında sessiz gurur mührü
                         // (kazanılmış → worn accent / brandGold kanon; statik).
-                        Text("✓ CLEARED")
-                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                            .tracking(1)
-                            .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
+                        // + KADANS SATIRI (sinyal ağı adım 7): oyuncu sıradakinin
+                        // NE ZAMAN geleceğini bilir — "sürekli yeni bir şey"
+                        // döngüsünü teslim eden copy tahmin değil takvimdir.
+                        VStack(alignment: .trailing, spacing: 1) {
+                            Text("✓ CLEARED")
+                                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                                .tracking(1)
+                                .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
+                            Text(LocalizedStringKey("quest.strip.cleared.next"))
+                                .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
+                                .tracking(0.8)
+                                .foregroundStyle(.colorTextDark.opacity(0.35))
+                        }
                     } else {
                         // ZERO LAW (Doktrin 2. Kural) — board sabahleyin "0/3"
                         // basıyordu. Hiç talep edilmemişse rakam değil kelime.
@@ -53,8 +62,31 @@ struct QuestStripView: View {
                 .padding(.horizontal, normalizeWidth(16))
             }
             .onAppear { vm.fetchIfStale() }
+        } else if let home = vm.home, home.available {
+            // K6 FIX (sinyal ağı adım 7): sistem AÇIK ama bugün pano BOŞ —
+            // bu, dark-launch ile AYNI görünüm olamaz. Eskiden ikisi de
+            // Color.clear'dı ve oyuncu quest sisteminin VARLIĞINI bile
+            // öğrenmiyordu. Dürüst boş durum: eyebrow + tek sebep satırı,
+            // yeniden açılış saati (ZeroLaw uyumlu, sahte aciliyet yok).
+            VStack(alignment: .leading, spacing: normalizeHeight(4)) {
+                HStack(spacing: normalizeWidth(6)) {
+                    Text("DAILY OPS")
+                        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.55))
+                        .tracking(2)
+                    Spacer()
+                    Text(ZeroLaw.notYet)
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                }
+                Text(LocalizedStringKey("quest.strip.empty.body"))
+                    .font(.inter(normalize(11), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+            }
+            .padding(.horizontal, normalizeWidth(16))
+            .onAppear { vm.fetchIfStale() }
         } else {
-            // Karanlık/boş — yalnız fetch dener, iz bırakmaz.
+            // DARK-LAUNCH sözleşmesi AYNEN: sistem kapalıyken SIFIR iz.
             Color.clear
                 .frame(height: 0)
                 .onAppear { vm.fetchIfStale() }

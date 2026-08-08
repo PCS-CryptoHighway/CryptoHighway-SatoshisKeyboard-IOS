@@ -242,13 +242,15 @@ private struct WelcomeCarouselView: View {
     }
 
     /// Panel A — güven: iki para birimi, tek kural.
+    /// P1X KANONU (inceleme kararı, build 232): kuyruk tek form — "earned in
+    /// play." Dört varyant dolaşıyordu; serbest önek + tek kuyruk kuralı.
     private var trustPanel: some View {
         panel(
             icon: "lock.shield.fill",
             tint: .brandCyan,
             eyebrow: "◇  TWO CURRENCIES. ONE RULE.  ◇",
             title: "P1X is never sold.",
-            body: "Gold can be bought. P1X can only be earned — by playing, by focusing, by showing up. No exceptions, ever."
+            body: "Gold can be bought. P1X is earned in play — by focusing, by showing up. No exceptions, ever."
         )
     }
 
@@ -264,13 +266,18 @@ private struct WelcomeCarouselView: View {
     }
 
     /// Panel C — tempo: abonelik teaser'ı (baskısız).
+    /// KARAR İHLALİ FIX'İ (build 232): "Skip the grind" konumlamanın tam
+    /// tersiydi — bütün pazar zahmetsizlik satarken biz BEDELİ satıyoruz
+    /// ("Gerçek disiplin. It is going to hurt more."). Zahmetsizlik İMA EDEN
+    /// her cümle ihlaldir; tempo cümlesi vaadi hızlandırmaya bağlar,
+    /// emeğin kendisini asla küçültmez.
     private var tempoPanel: some View {
         panel(
             icon: "crown.fill",
             tint: .brandAmber,
             eyebrow: "◇  YOUR TEMPO  ◇",
-            title: "Skip the grind — whenever you're ready.",
-            body: "Subscriptions unlock inventory and LFA buff levels instantly. Optional, always. The training is free forever."
+            title: "Set your tempo.",
+            body: "Subscriptions speed the climb — inventory and LFA buff levels, instantly. Optional, always. The training is free forever."
         )
     }
 }

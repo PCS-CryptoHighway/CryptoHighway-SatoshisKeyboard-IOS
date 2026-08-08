@@ -91,6 +91,12 @@ struct TopNavigatorBar: View {
 
                     Spacer()
 
+                    // SİNYAL AĞI adım 5 — tam barın kök sinyali: chevron'un
+                    // yanında tek PulseMark, TÜM defter tek işarete katlanır
+                    // (9'da doyar). Yaprak-izole (NavPulseSlot) — bar'ın kendisi
+                    // defteri observe ETMEZ (SyncPulseDot ile aynı sebep).
+                    NavPulseSlot()
+
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(10), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.3))
@@ -191,6 +197,21 @@ struct TopNavigatorBar: View {
         if mins < 60 { return "\(mins)m ago" }
         let hours = mins / 60
         return "\(hours)h ago"
+    }
+}
+
+/// SİNYAL AĞI adım 5 — tam barın kök sinyal yuvası. Yaprak-izole: defter
+/// aboneliği yalnız bu 12pt'lik leaf'i invalidate eder, bar'ı asla
+/// (SyncPulseDot'un var oluş sebebiyle aynı). Tüm defter TEK işarete
+/// katlanır; tür rengi taşır (altın=ganimet, kırmızı=haber). 9'da doyar —
+/// PulseMark kendi biçimini seçer (1=nokta, 2+=sayılı kapsül). Yeni gesture
+/// YOK: barın mevcut tap'i zaten çekmece/varış rotasıdır.
+private struct NavPulseSlot: View {
+    @ObservedObject private var pulse = PulseLedger.shared
+    var body: some View {
+        if let kind = pulse.rootKind {
+            PulseMark(count: min(pulse.total, 9), kind: kind)
+        }
     }
 }
 

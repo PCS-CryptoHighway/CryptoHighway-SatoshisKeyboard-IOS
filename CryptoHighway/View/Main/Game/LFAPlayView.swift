@@ -29,6 +29,19 @@ struct LFAPlayView: View {
     // first time the corresponding window opens, then never again.
     @AppStorage("lfaUltimateHintShown") private var ultimateHintShown: Bool = false
     @AppStorage("lfaOmegatsuHintShown") private var omegatsuHintShown: Bool = false
+
+    // K2 İLK İZ (Adım 2) — ömürde-bir isimlendirme kapsülleri (APS + tier).
+    // 120Hz KURALI: tap-frekans yolunda @AppStorage OKUNMAZ/YAZILMAZ; kalıcı
+    // bayrak onAppear'da @State'e tohumlanır, closure'lar İLK atıştan sonra
+    // guard'la ANINDA düşer → sonraki tap'lerde sıfır state mutasyonu,
+    // sıfır body re-eval. Yeni observer YOK — mevcut onChange(rawCombo) ve
+    // handleComboTierChange (zaten tier-geçiş-gated) üstünde yaşarlar.
+    @AppStorage("lfaApsNamedOnce") private var apsNamedStored: Bool = false
+    @AppStorage("lfaTierNamedOnce") private var tierNamedStored: Bool = false
+    @State private var apsNamed: Bool = true      // onAppear gerçek değeri tohumlar
+    @State private var tierNamed: Bool = true
+    @State private var showApsNaming: Bool = false
+    @State private var showTierNaming: Bool = false
     @State private var showUltimateHint: Bool = false
     @State private var showOmegatsuHint: Bool = false
 
@@ -416,7 +429,23 @@ struct LFAPlayView: View {
                     }
 
                 // Sticky LFA mode select header.
+                // K1 (Adım 1) — EL KİTABI KAPISI: showTutorial (:24) tanımlı ve
+                // sheet bağlıydı (:463) ama HİÇBİR yer true yapmıyordu — oyunun
+                // en dolu anlatımı kalp ekranından AÇILAMIYORDU (3 dokunuş + 2
+                // sheet derindeki ikinci kapı — LFAMode.information — açık
+                // kalır: bir el kitabı, iki kapı). Glif AYRIŞIR: header'daki
+                // ⓘ = "turu tekrar göster" (uzamsal), 📖 = "el kitabı"
+                // (sayılar, pencereler, merdiven) — iki özdeş ⓘ 40pt arayla
+                // dururken hangisinin ne olduğu bilinemezdi. Overlay deseni
+                // :412-415 ile birebir; chamber DIŞI, gesture eklenmez.
                 LFAModeStickyHeader(currentMode: .core)
+                    .overlay(alignment: .trailing) {
+                        RDLInfoButton(
+                            systemName: "text.book.closed",
+                            accessibility: NSLocalizedString("lfa.manual.a11y", comment: "")
+                        ) { showTutorial = true }
+                        .padding(.trailing, normalizeWidth(24))
+                    }
 
                 // Kart görseli — chamber bg + combo display. Hit-test off;
                 // boş alanlar altındaki MultiTouchTapView'e tap'i geçirir.
@@ -461,7 +490,12 @@ struct LFAPlayView: View {
         // buglı görüntüsü ortaya çıkıyor.
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showTutorial) {
+            // K1 — dosyadaki diğer sheet'lerle aynı sunum dili (detent +
+            // sürükleme göstergesi + doktrin atmosferi); çıplak sheet kalmaz.
             LFATutorialView()
+                .presentationDetents([.large])
+                .presentationDragIndicator(.visible)
+                .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
         .sheet(isPresented: $showHarvestSheet) {
             PassiveHarvestSheet(tycoonVM: tycoonVM)
@@ -472,6 +506,10 @@ struct LFAPlayView: View {
         .onAppear {
             haptic.prepare()
             heavyHaptic.prepare()
+            // K2 — kalıcı isimlendirme bayrakları @State'e bir kez tohumlanır
+            // (tap yolunda AppStorage okuması yasak).
+            apsNamed = apsNamedStored
+            tierNamed = tierNamedStored
 
             // ÖLÇÜM (2026-08-06) — oyunun KALBİ bugüne dek sıfır olay
             // yayınlıyordu: taksonomi `lfa_session_start/end`'i ilan ediyor,
@@ -628,6 +666,17 @@ struct LFAPlayView: View {
             if delta > 0 && !didBanner { spawnDamageBurst(amount: delta) }
             // Sensei Memory — oturum zirvesi birikimi (salt in-memory).
             if v > runningPeak { runningPeak = v }
+            // K2 İLK İZ (APS) — oyuncu sayacı İLK KEZ gerçekten yaşarken
+            // (APS ≥ 3) tek kapsül: "SANİYEDEKİ VURUŞ". Guard ilk atıştan
+            // sonra kalıcı düşer — tap-frekansında sıfır ek maliyet.
+            if !apsNamed, liveAPS >= 3 {
+                apsNamed = true
+                apsNamedStored = true
+                withAnimation(.easeIn(duration: 0.2)) { showApsNaming = true }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                    withAnimation(.easeOut(duration: 0.25)) { showApsNaming = false }
+                }
+            }
             // Ritüel — bir önceki oturumun rekorunu İLK KEZ geçince tek-atış
             // (anlatı anı). coachVisible boşsa fire; doluysa sonraki tap'te.
             if !surpassRitualShown, !coachVisible,
@@ -724,7 +773,18 @@ struct LFAPlayView: View {
             Spacer()
         }
         .overlay(alignment: .top) { omegatsuPhaseStrip }
-        .overlay(alignment: .topTrailing) { apsReadout }
+        .overlay(alignment: .topTrailing) {
+            // K2 İLK İZ (APS) — kapsül sayacın hemen altında belirir (aynı
+            // köşe, aynı hiza); gameArea zaten hit-test kapalı, kapsül de.
+            VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
+                apsReadout
+                if showApsNaming {
+                    namingCapsule(NSLocalizedString("lfa.name.aps", comment: ""))
+                        .padding(.trailing, normalizeWidth(20))
+                        .transition(.opacity)
+                }
+            }
+        }
     }
 
     // MARK: - Live APS HUD (maximinimalist)
@@ -907,14 +967,33 @@ struct LFAPlayView: View {
 
             // Dynamic tier label — D3 "MASSIVE CRITICAL HIT" pattern.
             // Renk worn accent ($+5 tek dil); tier bilgisi label METNİNDE (MASSIVE…).
-            Text(tier.label)
-                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                .foregroundStyle(wornAccent.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
-                .tracking(tier.tracking)
-                .contentTransition(.opacity)
-                .id(tier.rawValue)   // force fade on tier change
-                .transition(.opacity.combined(with: .scale(scale: 1.05)))
-                .animation(.easeInOut(duration: 0.3), value: tier)
+            // K2 L2 — KALICI basamak çipi: "◇ SPARK ◇ 1/10". Merdivenin
+            // varlığı ve oyuncunun yeri her karede görünür; tamamen statik,
+            // türetilmiş, sıfır yeni state. Idle'da rung boş → çip yok.
+            HStack(spacing: normalizeWidth(5)) {
+                Text(tier.label)
+                    .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                    .foregroundStyle(wornAccent.opacity(comboValue == 0 ? idleSubtitleBreath : 0.85))
+                    .tracking(tier.tracking)
+                if !tier.rung.isEmpty {
+                    Text(tier.rung)
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .foregroundStyle(wornAccent.opacity(0.30))
+                        .tracking(1)
+                }
+            }
+            .contentTransition(.opacity)
+            .id(tier.rawValue)   // force fade on tier change
+            .transition(.opacity.combined(with: .scale(scale: 1.05)))
+            .animation(.easeInOut(duration: 0.3), value: tier)
+
+            // K2 L1 — İLK İZ (tier): ilk idle→spark geçişinde TEK KEZ,
+            // sistemin adı + derinliği (etiket zaten "SPARK" diyor; kapsül
+            // ismi tekrarlamaz, SİSTEMİ isimlendirir). 2sn, hit-test kapalı.
+            if showTierNaming {
+                namingCapsule(NSLocalizedString("lfa.name.tier", comment: ""))
+                    .transition(.opacity)
+            }
         }
     }
 
@@ -1145,30 +1224,32 @@ struct LFAPlayView: View {
         }
     }
 
+    /// K2 L1 primitifi — İSİMLENDİRME KAPSÜLÜ: chainHintLabel'ın alçak-voltaj
+    /// kardeşi. chainHintLabel bir EMİRDİR (dolu aksan kapsülü, koyu mürekkep);
+    /// isimlendirme emir değil ETİKETTİR — PnlInfoCard eyebrow grameri (8pt
+    /// black mono, tracking 1.5) mikro ölçekte. Daima hit-test kapalı.
+    private func namingCapsule(_ text: String) -> some View {
+        Text(text)
+            .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+            .tracking(1.5)
+            .foregroundStyle(wornAccent.opacity(0.9))
+            .padding(.horizontal, normalizeWidth(8))
+            .padding(.vertical, normalizeHeight(3))
+            .background(
+                Capsule()
+                    .fill(Color.deepNavy.opacity(0.88))
+                    .overlay(Capsule().strokeBorder(wornAccent.opacity(0.35), lineWidth: 0.5))
+            )
+            .allowsHitTesting(false)
+    }
+
     // MARK: - Pump Animation
 
-    /// Sub-header icon button — hairline circular bg, accent foreground.
-    private func subHeaderIcon(
-        systemName: String,
-        accent: Color = Color.brandMuted,
-        action: @escaping () -> Void
-    ) -> some View {
-        Button(action: action) {
-            Image(systemName: systemName)
-                .font(.system(size: normalize(14), weight: .regular))
-                .foregroundStyle(accent.opacity(0.85))
-                .frame(width: normalize(30), height: normalize(30))
-                .background(
-                    Circle()
-                        .fill(Color.deepNavy.opacity(0.5))
-                        .overlay(
-                            Circle()
-                                .strokeBorder(accent.opacity(0.18), lineWidth: 0.5)
-                        )
-                )
-        }
-        .buttonStyle(ScaleButtonStyle())
-    }
+    // NOT (Adım 0, C2 keşfi): buradaki eski `subHeaderIcon` yardımcısı ÖLÜ
+    // koddu (repo genelinde tek referansı kendi tanımıydı) ve dolu daire
+    // çizerek canlı ⓘ reçetesiyle (RDLInfoButton — dairesiz, 15pt light,
+    // opacity 0.45) ÇELİŞİYORDU. İki ölü yol bırakmamak için kaldırıldı;
+    // yeni bilgi kapıları RDLInfoButton kullanır.
 
     // SAYI POLİTİKASI §7b.7(a) — ÖLÜ KOD SİLİNDİ (2026-08-03).
     // `computeLiveComboMul` ve `formatBigMul` yalnızca TANIM olarak vardı;
@@ -1500,6 +1581,17 @@ struct LFAPlayView: View {
         let oldTier = lastComboTier
         lastComboTier = newTier
         var didPostBanner = false
+        // K2 İLK İZ (tier) — ilk idle→spark geçişinde TEK KEZ: "COMBO
+        // KADEMESİ · 10 BASAMAK". Bu fonksiyon zaten tier-geçiş-gated (asla
+        // per-tap); guard ilk atıştan sonra kalıcı düşer.
+        if !tierNamed, oldTier == .idle, newTier == .spark {
+            tierNamed = true
+            tierNamedStored = true
+            withAnimation(.easeIn(duration: 0.2)) { showTierNaming = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                withAnimation(.easeOut(duration: 0.25)) { showTierNaming = false }
+            }
+        }
         // Rapid spring pop — milestone celebration
         withAnimation(.spring(response: 0.18, dampingFraction: 0.4)) {
             comboTierPulse = 1.18
@@ -1553,7 +1645,7 @@ struct LFAPlayView: View {
 // Denetim fix (HIGH, build 207) — fileprivate→internal: tier ANNOUNCER artık
 // global TierAnnouncerWatcher'da yaşıyor (Activity/InstantComboView yüzeyi de
 // kapsansın); enum tanımı burada kalır, yalnız erişim düzeyi genişledi.
-enum ComboTier: Int, Equatable {
+enum ComboTier: Int, Equatable, CaseIterable {
     case idle           // 0
     case spark          // 1-9
     case combo          // 10-99
@@ -1600,6 +1692,32 @@ enum ComboTier: Int, Equatable {
         case .godlike:      return "◇  GODLIKE  ◇"
         case .transcendent: return "✦  TRANSCENDENT  ✦"
         case .absolute:     return "✦  ABSOLUTE  ✦"
+        }
+    }
+
+    /// K2 (Adım 2) — MERDİVENDEKİ BASAMAK: "1/10". Oyuncu on basamağı
+    /// kimse anlatmadan GEOMETRİDEN öğrenir (SPARK 1/10 → merdiven var,
+    /// ben en altındayım). SAF GÖSTERİM — hiçbir eşik/oran yeniden
+    /// yazılmıyor, rawValue zaten sıra. Idle sessiz: ZeroLaw, sıfır glifi
+    /// basılmaz.
+    var rung: String { self == .idle ? "" : "\(rawValue)/10" }
+
+    /// K2 L3 — el kitabındaki Combo Merdiveni tablosunun aralık sütunu.
+    /// forCombo'nun eşiklerinin GÖSTERİM kopyası; kaynak forCombo'dur,
+    /// buradaki metin yalnız insan-okur biçim. (Mekanik sayı üretmez.)
+    var range: String {
+        switch self {
+        case .idle:         return "—"
+        case .spark:        return "1–9"
+        case .combo:        return "10–99"
+        case .high:         return "100–999"
+        case .massive:      return "1K–9.9K"
+        case .legendary:    return "10K–99.9K"
+        case .primal:       return "100K–999.9K"
+        case .mythic:       return "1M–9.9M"
+        case .godlike:      return "10M–99.9M"
+        case .transcendent: return "100M–999.9M"
+        case .absolute:     return "1B+"
         }
     }
 

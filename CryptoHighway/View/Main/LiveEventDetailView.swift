@@ -43,6 +43,15 @@ struct LiveEventDetailView: View {
         }
         .pageTitle("Event")
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
+        // SİNYAL AĞI adım 8 — notice hijyeni: detaya BAKAN oyuncu sinyali
+        // okudu sayılır; katılmasa bile kırmızı nokta bu etkinlik için bir
+        // daha yanmaz (yanan nokta duvar kâğıdına dönerse güven ölür).
+        // Token startsAt'e bağlı: YENİ etkinlik (yeni kod/başlangıç) yeniden
+        // yakar. Enroll zaten refetch tetikliyor → claim tarafı doğal sönüyor.
+        .onChange(of: vm.detail?.startsAt) { _, startsAt in
+            guard let startsAt else { return }
+            PulseLedger.shared.markSeen(eventCode: code, startsAt: startsAt)
+        }
     }
 
     @ViewBuilder

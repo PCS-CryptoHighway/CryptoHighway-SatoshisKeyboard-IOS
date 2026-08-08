@@ -928,3 +928,53 @@
 "auth.gate.registeredBody" = "Sign in to continue your record.";
 "auth.gate.signIn" = "Sign in";
 "auth.gate.forgotPassword" = "Forgot password?";
+
+// SİNYAL AĞI (build 232) — toplama şeridi + akordiyon rollup + quest boş durum.
+// Sıfır durumunda şerit HİÇ görünmez ("0 READY" basılmaz — ZeroLaw).
+"pulse.strip.ready" = "%d READY";
+"pulse.strip.a11y" = "%d rewards ready, tap to collect";
+"pulse.source.dailyReturn" = "DAILY RETURN";
+"pulse.source.questBoard" = "DAILY OPS";
+"pulse.source.dailyChallenge" = "DAILY CHALLENGE";
+"pulse.source.seasonTiers" = "HIGHWAY PASS";
+"pulse.source.liveEventJoin" = "LIVE EVENT";
+"pulse.source.reforgeTrial" = "REFORGE TRIAL";
+"quest.strip.empty.body" = "No ops today — the board reopens 00:00 UTC.";
+"quest.strip.cleared.next" = "NEXT BOARD 00:00 UTC";
+"menu.section.a11y.ready" = "%1$@, %2$d ready";
+
+// ANLATIM KATMANI (build 232) — el kitabı anahtarları (anahtar = EN kaynak;
+// EN girdileri lock-step bütünlüğü için, değer=anahtar).
+"lfa.manual.a11y" = "LFA manual — rates, windows, drops";
+"lfa.name.aps" = "ATTACKS PER SECOND";
+"lfa.name.tier" = "COMBO TIER · 10 RUNGS";
+"How to Play" = "How to Play";
+"Combo Ladder" = "Combo Ladder";
+"Ten rungs. The chip in the chamber shows yours." = "Ten rungs. The chip in the chamber shows yours.";
+
+// K3/K4 (build 232) — Pro zone etiketleri + para kuralı (kalıcı sözlük).
+"pro.zone.short" = "SHORT";
+"pro.zone.realize" = "REALIZE";
+"pro.zone.long" = "LONG";
+"pro.zone.short.a11y" = "Attack — open a short position";
+"pro.zone.realize.a11y" = "Action — close all open positions";
+"pro.zone.long.a11y" = "Reinforce — open a long position";
+"currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED ONLY";
+"currency.rule.title" = "Two currencies. One rule.";
+"currency.p1x.value" = "NEVER SOLD";
+"currency.p1x.desc" = "Earned in play — by focusing, by showing up. Never sold. No exceptions.";
+"currency.gold.value" = "BOUGHT OR WON";
+"currency.gold.desc" = "Bought or won. Spent on forging, packs and the market.";
+
+// Adım 6 (build 232) — boş durumlar altın standarda (sebep + yönlendiren buton).
+"empty.positions.title" = "No open positions.";
+"empty.orders.title" = "No open orders.";
+"empty.history.title" = "No trades yet.";
+"empty.positions.body" = "Open one with A (short) or R (long).";
+"empty.positions.cta" = "Open a position";
+"empty.cta.openLFA" = "Open Laser Focus Again";
+"createstore.empty.title" = "Nothing to list yet.";
+"createstore.empty.body" = "Items come from Omegatsu drops in LFA —\nor from other players in the market.";
+"inventory.tiers.a11y" = "What do tiers mean?";
+"item.refined.n" = "REFINED %d× IN THE FORGE";
+"item.unforged" = "UNFORGED · BASE";

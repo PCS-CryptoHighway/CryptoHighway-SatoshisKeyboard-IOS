@@ -6,7 +6,7 @@ import Combine
 /// gösterimi tetikler; ödül sinyalinde ses/haptic + bakiye tazeleme akışını
 /// yönetir. Ödülün KENDİSİ sunucu-otoriter (SSV) — istemci Gold basmaz.
 ///
-/// Karanlık: `RemoteConfigManager` `REWARDED_ADS_ENABLED` KAPALIYKEN (veya SDK
+/// Karanlık: `RemoteConfigManager` `ADS_ENABLED` KAPALIYKEN (veya SDK
 /// bağlı değilken → `StubRewardedAdLoader`) `readyShopPlacements` daima boş →
 /// hiçbir yüzey render etmez.
 @MainActor
@@ -19,7 +19,14 @@ final class RewardedAdManager: ObservableObject {
     /// Mağaza rayında gösterilebilir currency placement'ları (flag açık + hazır).
     @Published private(set) var readyShopPlacements: [RewardedPlacement] = []
 
-    private let flagKey = "REWARDED_ADS_ENABLED"
+    /// SİNYAL AĞI adım 9 (2026-08-08): anahtar `ADS_ENABLED` — sunucunun
+    /// seed'lediği gerçek flag (feature-flag.service.ts PHASE_FLAG_SEED).
+    /// Eski değer `REWARDED_ADS_ENABLED` sunucuda HİÇ VAR OLMADI; bilinmeyen
+    /// anahtar false döndüğü için davranış bugüne dek aynıydı ama istemci
+    /// KALICI karanlıktı — ops flag'i açsa bile bu yüzey asla uyanmazdı.
+    /// Sunucu anahtarı DB'de seed'li olduğundan değişen taraf istemcidir.
+    /// Flag kapalı kalır; açılış ayrı karar (runbook).
+    private let flagKey = "ADS_ENABLED"
 
     private init() {}
 

@@ -9,6 +9,7 @@ import SwiftUI
 
 struct CreateStoreItem: View {
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var router: MainFlowRouter
     var onSelect: (UserItem) -> Void = { _ in }
     @Environment(\.dismiss) private var dismiss
     var body: some View {
@@ -52,18 +53,37 @@ struct CreateStoreItem: View {
                             .frame(width: normalizeWidth(172), height: normalizeWidth(172))
                             .foregroundStyle(.colorSurfaceDark3)
                         
-                        VStack(spacing: normalizeHeight(30)) {
-                            Text("No items in your\n inventory!")
+                        // Adım 6 — ÇELİŞKİ FIX'İ: bu ekran "pazara git" derken
+                        // Inventory "LFA oyna" diyordu; oyuncu iki zıt tavsiye
+                        // arasında kalıyordu. İKİ DOĞRU DA söylenir (item'lar
+                        // Omegatsu dropundan DA pazardan DA gelir) ama buton
+                        // AMAÇLANANA gider: kimlik relic'leri drop-only —
+                        // oyunun niyeti LFA'dır. Buton Inventory altın-standart
+                        // kapsülüyle birebir.
+                        VStack(spacing: normalizeHeight(16)) {
+                            Text(LocalizedStringKey("createstore.empty.title"))
                                 .multilineTextAlignment(.center)
                                 .font(.dmSans(normalize(24), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
                                 .padding(.top, normalizeHeight(10))
-                            
-                            Text("No items yet.\n Explore the market to start trading.")
+
+                            Text(LocalizedStringKey("createstore.empty.body"))
                                 .multilineTextAlignment(.center)
                                 .font(.dmSans(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextDark)
-                                .padding(.top, normalizeHeight(10))
+
+                            Button {
+                                hapticFeedback()
+                                router.pushLFA()
+                            } label: {
+                                Text(LocalizedStringKey("empty.cta.openLFA"))
+                                    .font(.inter(normalize(13), weight: .black))
+                                    .foregroundStyle(Color.colorBackgroundDark)
+                                    .padding(.horizontal, normalizeWidth(18))
+                                    .padding(.vertical, normalizeHeight(12))
+                                    .background(Capsule().fill(Color.brandCyan))
+                            }
+                            .buttonStyle(LFAPressStyle())
                         }
                     }
                     .padding(.top, normalizeHeight(17))

@@ -64,6 +64,9 @@ final class MainFlowRouter: ObservableObject {
     /// GlobalLoadingOverlayHost bu flag'i observe eder → ReaderLoadingView render eder.
     @Published var isLoadingDestination: Bool = false
     private var loadingDismissTask: Task<Void, Never>?
+    /// Chrome Dalga 1 — kurulu grace penceresinin oturumu; dismissNavLoading
+    /// nil'ler → gecikmeli perde açılışı iptal olur (perde hiç görünmez).
+    private var curtainArmedSession: Int?
     /// Her trigger için artan session id; safety-net dispatch'in eski session'a
     /// ait dismiss'i yeni push'un üstüne bindirmesini engeller.
     private var loadingSession: Int = 0
@@ -140,19 +143,39 @@ final class MainFlowRouter: ObservableObject {
     }
 
     // MARK: - Navigation Loading Overlay
-    /// Navigation push yapılacağında siyah ekran + back-chevron race window'unu
-    /// kapatmak için ReaderLoadingView overlay'ini tetikler. Varsayılan 450ms
-    /// sonra otomatik söner — bu süre push commit + first-render için yeterli.
-    /// Async data bekleyen destination'lar `extendLoading(durationMs:)` ile uzatabilir.
+    //
+    // CHROME DALGA 1 (build 232) — PERDE ARTIK ŞARTLI.
+    //
+    // Eski hâl: HER push'ta perde (tam ekran Matrix Rain) KOŞULSUZ 450ms
+    // gösteriliyordu — 46 rota × her geçiş. Ekran çoktan hazırken bile perde
+    // duruyordu: oyunun en büyük takılma kaynağı ve DÜRÜST ihlali (hiçbir
+    // şey yüklenmiyorken yükleme göstergesi). TopNavigatorBar'ın perdeyi
+    // elle bastırması (dismissNavLoading çağrısı) yamaydı; kural buydu.
+    //
+    // Yeni hâl: perde hemen AÇILMAZ — 120ms grace penceresi kurulur. Hedef
+    // ekran bu pencerede hazır sinyali verirse (PageTitleModifier.onAppear →
+    // dismissNavLoading; 46 rotanın tamamını tek satır kurtarır) perde HİÇ
+    // görünmez. 120ms altındaki perde zaten "geçiş" değil TİTREMEdir (HIG
+    // hareket tabanı 100ms). Gerçekten bekleyenler (IAP/HighwayPass/
+    // LiveEvents) extendLoading ile perdeyi KENDİLERİ çağırır — perde artık
+    // geçiş süsü değil BEKLEME göstergesidir.
     func triggerNavLoading(durationMs: Int = 450) {
         loadingDismissTask?.cancel()
         loadingSession += 1
         let mySession = loadingSession
-        isLoadingDestination = true
-        // Soft navigation SFX + light haptic — every push feels "alive"
-        // (billionaire-app polish). Apple system tap sound is muted by
-        // silent switch so it respects user preference.
+        // Ses/haptik ANINDA kalır — dokunuşa cevap hissi perdeye bağlı değil.
         SFXManager.shared.play(.tap, haptic: .light)
+        curtainArmedSession = mySession
+        DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(120)) { [weak self] in
+            guard let self, self.curtainArmedSession == mySession else { return }
+            self.showCurtainNow(durationMs: durationMs, session: mySession)
+        }
+    }
+
+    /// Perdeyi GERÇEKTEN aç (grace penceresi doldu ya da destination bilerek
+    /// bekletiyor). Otomatik sönüş + hard-cap emniyeti aynen korunur.
+    private func showCurtainNow(durationMs: Int, session: Int) {
+        isLoadingDestination = true
         loadingDismissTask = Task { @MainActor in
             try? await Task.sleep(nanoseconds: UInt64(durationMs) * 1_000_000)
             guard !Task.isCancelled else { return }
@@ -160,23 +183,31 @@ final class MainFlowRouter: ObservableObject {
         }
         // Safety net — Task scheduler MainActor bloke olduğunda dismiss kuyruğa
         // alınamayabilir. Bağımsız main-queue dispatch ile en geç hard-cap'te
-        // overlay zorla kapanır. mySession check'i, bu arada yeni bir push
+        // overlay zorla kapanır. session check'i, bu arada yeni bir push
         // başlamışsa onun overlay'ine dokunmamayı garanti eder.
         let capMs = max(durationMs + 1000, 1500)
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(capMs)) { [weak self] in
-            guard let self, self.loadingSession == mySession else { return }
+            guard let self, self.loadingSession == session else { return }
             self.isLoadingDestination = false
         }
     }
 
-    /// Destination view'ın kendi async fetch'i için ek loading süresi ister.
-    /// Örn. PurchaseScreen IAP ürünlerini yüklerken çağırır.
+    /// Destination view'ın kendi async fetch'i için loading perdesi ister.
+    /// Örn. PurchaseScreen IAP ürünlerini yüklerken çağırır. GRACE YOK —
+    /// çağıran GERÇEKTEN beklediğini beyan ediyor; perde anında açılır
+    /// (dürüst bekleme göstergesi).
     func extendLoading(durationMs: Int = 600) {
-        triggerNavLoading(durationMs: durationMs)
+        loadingDismissTask?.cancel()
+        loadingSession += 1
+        curtainArmedSession = nil
+        showCurtainNow(durationMs: durationMs, session: loadingSession)
     }
 
-    /// Destination view ready olduğunda overlay'i manuel kapatır (opsiyonel).
+    /// Destination hazır sinyali — PageTitleModifier.onAppear her rotada
+    /// çağırır: kurulmuş grace penceresi varsa iptal (perde hiç açılmaz),
+    /// açık perde varsa kapanır.
     func dismissNavLoading() {
+        curtainArmedSession = nil
         loadingDismissTask?.cancel()
         isLoadingDestination = false
     }

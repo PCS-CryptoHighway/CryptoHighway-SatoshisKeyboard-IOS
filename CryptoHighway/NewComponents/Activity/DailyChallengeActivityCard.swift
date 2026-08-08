@@ -24,7 +24,8 @@
 import SwiftUI
 
 struct DailyChallengeActivityCard: View {
-    @StateObject private var vm = DailyChallengeViewModel()
+    // Sinyal ağı adım 1 — paylaşılan tek gerçek (defter de aynı örneği okur).
+    @ObservedObject private var vm = DailyChallengeViewModel.shared
     // Sayaç tik'i countdownPill içindeki 1Hz TimelineView LEAF'inde — kart
     // gövdesi artık saniyede bir yeniden kurulmaz (Activity scroll bütçesi).
 

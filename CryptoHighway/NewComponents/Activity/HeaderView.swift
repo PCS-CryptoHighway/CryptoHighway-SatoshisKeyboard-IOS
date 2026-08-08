@@ -82,7 +82,32 @@ struct HeaderView: View {
             .padding(.horizontal, normalizeWidth(12))
         }
         .buttonStyle(LFAPressStyle())
+        // SİNYAL AĞI adım 5 — KÖK NOKTA: kompakt header ~35 ekranda çekmecenin
+        // kapısıdır ve bugüne dek "içeride bir şey var" demiyordu. Nokta SAYI
+        // değil BOOLEAN; rengi semantik taşır (altın=ganimet, kırmızı=haber —
+        // PulseMark kanonu). Zincir tamamlanır: kök noktası → çekmece lit
+        // kategori açık → satır noktası → varış. Yeni gesture YOK — kapının
+        // mevcut tap'i zaten çekmeceyi açıyor.
+        .overlay(alignment: .leading) {
+            PulseRootDot()
+                .padding(.leading, normalizeWidth(10))
+                .allowsHitTesting(false)
+        }
         .accessibilityLabel("\(title), \(online) online, \(ZeroLaw.daysVoice(streak))")
+    }
+
+    /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView
+    /// LFAPlayView dahil tap-frekans ekranlarında render olur; defter
+    /// aboneliği HeaderView'ın KENDİ gövdesine giremez (parent invalidation).
+    /// Ledger 350ms debounce + yalnız değer-değişiminde publish eder —
+    /// rawCombo'dan kat kat düşük frekans; leaf'te güvenli.
+    private struct PulseRootDot: View {
+        @ObservedObject private var pulse = PulseLedger.shared
+        var body: some View {
+            if let kind = pulse.rootKind {
+                PulseMark(count: 1, kind: kind)
+            }
+        }
     }
 
     // MARK: - LEGACY layout (no longer rendered, kept as latent reference)

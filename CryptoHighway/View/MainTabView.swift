@@ -91,13 +91,21 @@ struct MainTabView: View {
         return !Calendar.current.isDateInToday(last)
     }
 
-    /// PULSE — tab bar'da her an TEK yeni rozet (ekonomi-guard #1):
-    /// bugunun zinciri bekliyorsa "!" onceliklidir ve Activity sayisi
-    /// BASTIRILIR; zincir bitince "!" soner, claim sayisi belirir →
-    /// "oyunu bitir → topla" turu (MLBB cikis-dongusunun RDL karsiligi).
+    /// PULSE — tab bar'da her an TEK rozet (ekonomi-guard #1), oncelik
+    /// TERSINE CEVRILDI (sinyal agi adim 3, 2026-08-08): claim sayisi VARSA
+    /// SAYI gosterilir; "!" yalniz toplanacak sey yokken konusur.
+    ///
+    /// Eski hal tam tersiydi ve tam da yanlis kisiyi cezalandiriyordu:
+    /// gunlerdir gelmeyen oyuncu streakAtRisk=true ile acar, onu bekleyen
+    /// 3 claim'i HIC goremez, yalniz "!" gorurdu — odul yerine odev.
+    /// Kanon: kirmizi nokta "burada TOPLANACAK sey var mi" sorusuna cevap
+    /// verir; claim kazanilmis-garantili degerdir, streak ise cozulmemis
+    /// bir gorev. Odul gorevden once gelir. "!" kaybolmaz: sayiya tiklayan
+    /// Activity'ye iner, LFACore zaten oradadir — topla-sonra-oyna dongusu
+    /// kendini kapatir.
     private var activityPulseText: String? {
-        guard !streakAtRisk, activityPulseCount > 0 else { return nil }
-        return "\(min(activityPulseCount, 9))"
+        if activityPulseCount > 0 { return "\(min(activityPulseCount, 9))" }
+        return streakAtRisk ? "!" : nil
     }
     var selectedColorScheme: ColorScheme? {
         switch themePreference {
@@ -262,22 +270,15 @@ struct MainTabView: View {
                 // (P1X balance + LFAEquipment + LFABadge + uPNL).
                 // Side-Navigator destination olarak da erişilebilir kalır
                 // (MainFlowRouter `.activity` case korunur — backward-compat).
-                if showActivityTab {
-                    NavigationStack(path: $router.activityPath) {
-                        ActivityView()
-                            .withRouterDestinations(router: router)
-                            .enableFullSwipeBack()
-                    }
-                    .toolbar(.visible, for: .tabBar)
-                    .tabItem {
-                        // CryptoHighway logosu (Assets.xcassets/Icons/Logo).
-                        // tabAssetImage asset'i 20pt'a sığdırır, SF Symbol değil.
-                        Image(uiImage: Self.tabAssetImage("Logo"))
-                        Text("Activity")
-                    }
-                    .badge(activityPulseText)
-                    .tag(BottomTab.activity)
-                }
+                //
+                // SİNYAL AĞI adım 3 (2026-08-08): buradaki ölü `if
+                // showActivityTab` bloğu (tab + kendi rozeti) SİLİNDİ —
+                // bayrak 2026-05-02'den beri false ve bloğun içindeki rozet
+                // gelecekteki okuyucuya "Activity'nin rozeti var" yalanını
+                // söylüyordu. Activity'nin CANLI yolu: LFA tab çift-tık →
+                // pushActivity() (aşağıda) + Side-Navigator destination.
+                // Yeniden tab yapılacaksa: NavigationStack(activityPath) +
+                // ActivityView + .badge(activityPulseText) + .tag(.activity).
 
                 // MARK: - LFA — Plan §64 (2026-05-02) user direktifi:
                 // "Main-Navigator deki LFA ya basınca LFA sayfası açılsın."
@@ -295,10 +296,11 @@ struct MainTabView: View {
                         Image(uiImage: Self.tabSymbolImage("scope"))
                         Text("LFA")
                     }
-                    // PULSE — görünür tüketici: '!' (bugünün zinciri) öncelikli;
-                    // zincir bitince Activity claim fold sayısı belirir
-                    // (activityPulseText streakAtRisk'te kendini zaten bastırır).
-                    .badge(streakAtRisk ? "!" : activityPulseText)
+                    // PULSE — görünür tüketici. Öncelik activityPulseText'in
+                    // İÇİNDE ve TERSİNE ÇEVRİLMİŞ durumda: claim sayısı varsa
+                    // SAYI (ödül), yoksa streak "!" (görev). Dönen oyuncu artık
+                    // önce "beni bekleyen var"ı görür.
+                    .badge(activityPulseText)
                     .tag(BottomTab.streak)
                 }
 

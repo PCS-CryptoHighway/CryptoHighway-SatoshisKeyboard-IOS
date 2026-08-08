@@ -10,12 +10,34 @@ import Combine
 
 @MainActor
 final class DailyChallengeViewModel: ObservableObject {
+    /// SİNYAL AĞI adım 1 (2026-08-08): iki bağımsız @StateObject kopyası vardı
+    /// (Activity kartı + ekran) — aynı veriye iki istek, ve PulseLedger'ın
+    /// bağlanabileceği TEK gerçek yoktu. Diğer defter kaynaklarıyla aynı desen:
+    /// throttled singleton (DailyReturn/QuestHome/HighwayPass emsali).
+    static let shared = DailyChallengeViewModel()
+    private init() {}
+
     @Published var challenge: DailyChallengeData? = nil
     @Published var status: DailyChallengeStatus? = nil
     @Published var isLoading: Bool = false
     @Published var isClaiming: Bool = false
     @Published var errorMessage: String? = nil
     @Published var claimResult: DailyChallengeClaimResult? = nil
+
+    private var lastFetchAt: Date?
+
+    /// PULSE kaynağı — sunucu alanlarından saf türetme: hedef karşılandı ve
+    /// henüz claim edilmedi. Kural uydurma yok; iki alan da backend'in.
+    var pulseClaimable: Bool { status?.hasMet == true && status?.claimed == false }
+
+    /// Defter tazelemesi için tek kapı — 60 sn pencere; PulseLedger.refresh()
+    /// foreground/claim/gün-dönümünde çağırır, fırtına üretmez.
+    func fetchIfStale() {
+        if let last = lastFetchAt, Date().timeIntervalSince(last) < 60 { return }
+        lastFetchAt = Date()
+        fetchToday()
+        fetchStatus()
+    }
 
     private var cancellables = Set<AnyCancellable>()
 

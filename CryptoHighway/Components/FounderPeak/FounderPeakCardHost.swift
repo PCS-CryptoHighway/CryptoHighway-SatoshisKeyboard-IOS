@@ -159,7 +159,12 @@ private struct FounderPeakCardView: View {
         HStack(spacing: normalizeWidth(6)) {
             Image(systemName: "crown.fill")
                 .font(.system(size: normalize(16), weight: .black))
-            Text("FIRST WIN — FOUNDER WINDOW OPEN")
+            // FOUNDER İSİM ÇARPIŞMASI FIX'İ (inceleme kararı #1, build 232):
+            // "kurucu/founder" YALNIZ ilk-10.000 ÜCRETSİZ hediyesinin adıdır
+            // (mağaza vaadi + early-user grant). Ücretli $4.99 pack'in aynı
+            // adı taşıması en ağır güven riskiydi: oyuncu "founder" sözünü
+            // iki zıt şeyde okuyordu. Ücretli yüzeyin dili GENESIS.
+            Text("FIRST WIN — GENESIS WINDOW OPEN")
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .tracking(1.2)
         }
@@ -249,7 +254,7 @@ private struct FounderPeakCardView: View {
                 if founderVM.isPurchasing {
                     ProgressView().tint(Color(hex: "020E14"))
                 } else {
-                    Text("CLAIM FOUNDER — \(founderVM.displayPrice)")
+                    Text("CLAIM GENESIS — \(founderVM.displayPrice)")
                         .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                         .tracking(1)
                 }
