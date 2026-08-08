@@ -46,6 +46,16 @@ struct SignIn: View {
         .onTapGesture {
             hideKeyboard()
         }
+        // T0-8 köprüsü — "bu e-posta zaten kayıtlı" kapısından gelen kullanıcı
+        // e-postasını YENİDEN YAZMAZ. Tek seferlik tüketim: oku ve boşalt;
+        // sonraki normal açılışlara sızmaz (lastEmail/rememberMe düzenine
+        // dokunulmaz).
+        .onAppear {
+            if !router.prefillSignInEmail.isEmpty {
+                vm.email = router.prefillSignInEmail
+                router.prefillSignInEmail = ""
+            }
+        }
         .onChange(of: vm.errorMessage) { _, newValue in
             if newValue != nil {
                 isOpeningGate = false

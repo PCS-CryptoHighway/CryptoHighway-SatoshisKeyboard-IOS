@@ -5,6 +5,11 @@ final class AuthFlowRouter: ObservableObject {
     @Published var path = NavigationPath()
     @Published var forgotEmail: String = ""
     @Published var verifyEmail: String = ""
+    /// T0-8 köprüsü: "bu e-posta zaten kayıtlı" kapısından Login'e geçen
+    /// kullanıcının e-postası. SignIn onAppear'da TÜKETİR (okur ve boşaltır) —
+    /// kalıcı durum değil, tek seferlik el değişimidir; sonraki normal
+    /// Sign In açılışlarına sızmaz.
+    @Published var prefillSignInEmail: String = ""
     @Published var createName: String = ""
     @Published var createUsername: String = ""
     @Published var createEmail: String = ""

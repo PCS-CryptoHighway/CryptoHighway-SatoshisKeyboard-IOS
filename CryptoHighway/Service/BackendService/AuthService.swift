@@ -11,10 +11,20 @@ import Foundation
 //MARK: Send Verification Code
 struct SendVerificationCodeRequest: Encodable {
     let email: String
+    /// T0-8 kayıt kapısı — 'signup' niyeti. Optional + encodeIfPresent:
+    /// nil'de anahtar gövdeye HİÇ girmez, eski sunucu sözleşmesi bozulmaz.
+    /// YALNIZ kayıt hunisinin İLK adımı gönderir; ForgotPassword ve
+    /// SignIn-doğrulanmamış yolları göndermez (onlar kayıtlı e-postaya
+    /// kod GÖNDERMEK zorundadır).
+    let intent: String?
 }
 
 struct SendVerificationCodeResponse: Decodable {
     let message: String
+    /// 'registered' | 'sent'. Eski sunucu bu alanı dönmez → nil = 'sent'
+    /// varsayılır (kapı yalnız yeni sunucuyla çalışır, asla yanlış pozitif
+    /// üretmez).
+    let status: String?
 }
 
 //MARK: Confirm Code
@@ -89,11 +99,11 @@ final class AuthService {
     private init() {}
 
     //MARK: Send Verification Code
-    func sendVerificationCode(email: String) -> AnyPublisher<
+    func sendVerificationCode(email: String, intent: String? = nil) -> AnyPublisher<
         SendVerificationCodeResponse, APIError
     > {
         let endpoint = Endpoint(path: "/auth/verifications", method: .POST)
-        let body = SendVerificationCodeRequest(email: email)
+        let body = SendVerificationCodeRequest(email: email, intent: intent)
         return client.send(endpoint, body: body)
     }
 

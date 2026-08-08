@@ -131,11 +131,17 @@ final class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
+    /// `onEmailInUse` (T0-8c): Firebase "email-already-in-use" artık ölü uçlu
+    /// genel alert'e düşmez — çağıran köprü çizer (Giriş yap, e-posta dolu).
+    /// Kapı (send adımındaki intent kontrolü) bu durumu normalde İLK adımda
+    /// yakalar; burası yarış artıkları içindir: kapıdan geçtikten sonra aynı
+    /// e-postayla başka cihazda kayıt tamamlanmış olabilir.
     func signUp(
         email: String,
         password: String,
         onSuccess: @escaping () -> Void,
-        onError: ((String) -> Void)? = nil
+        onError: ((String) -> Void)? = nil,
+        onEmailInUse: (() -> Void)? = nil
     ) {
         self.email = email
         self.password = password
@@ -166,9 +172,18 @@ final class AuthViewModel: ObservableObject {
                     // kendi @State errorMessage'ı set edilir → alert görünür.
                     AuthTelemetry.shared.report(
                         .firebaseSignUp, error: err, provider: "password")
+                    SessionManager.shared.refresh()
+                    // T0-8c — "zaten kullanımda" bir hata değil, YANLIŞ KAPI
+                    // bilgisidir. Köprü isteyen çağıran varsa oraya akar;
+                    // genel errorMessage kanalı KİRLETİLMEZ (iki alert'in
+                    // yarışması = hangisi görünür belirsizliği).
+                    if ErrorMapper.toAppError(err).code == .emailInUse,
+                       let onEmailInUse {
+                        onEmailInUse()
+                        return
+                    }
                     let msg = self.mapFirebaseError(err)
                     self.errorMessage = msg
-                    SessionManager.shared.refresh()
                     onError?(msg)
                 }
             } receiveValue: { [weak self] user in
@@ -179,7 +194,19 @@ final class AuthViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    func sendVerificationCode(email: String, onSuccess: (() -> Void)? = nil) {
+    /// `intent: "signup"` + `onRegistered` (T0-8): kayıt hunisinin İLK adımı
+    /// niyetini sunucuya söyler; e-posta zaten kayıtlıysa sunucu kod GÖNDERMEZ
+    /// ve `status: "registered"` döner → `onRegistered` köprüyü çizer (Giriş
+    /// yap / Şifremi unuttum). Çakışmayı 5 ekran sonra Firebase'den öğrenmek
+    /// bu kapının kapattığı canlı vakadır (2026-08-08, yusuf@recla.app).
+    /// intent'siz çağrılar (ForgotPassword, SignIn-doğrulanmamış, Resend)
+    /// birebir eski davranıştır.
+    func sendVerificationCode(
+        email: String,
+        intent: String? = nil,
+        onSuccess: (() -> Void)? = nil,
+        onRegistered: (() -> Void)? = nil
+    ) {
         // KAYIT KATİLİ (2026-08-05): kodu GÖNDERİRKEN ham e-posta gidiyordu,
         // ONAYLARKEN ise lowercase edilmiş hâli. Sunucu Redis anahtarını
         // e-postadan birebir kuruyor (utils/redisKey.ts) → "Ahmet@Gmail.com"
@@ -200,7 +227,7 @@ final class AuthViewModel: ObservableObject {
         // Payda olmadan "send_verification_code'da 12 hata" sayısı anlamsız.
         FunnelTelemetry.shared.authStep(.sendVerificationCode, .enter)
 
-        AuthService.shared.sendVerificationCode(email: target)
+        AuthService.shared.sendVerificationCode(email: target, intent: intent)
             .receive(on: DispatchQueue.main)
             .sink { [weak self] completion in
                 guard let self = self else { return }
@@ -210,6 +237,13 @@ final class AuthViewModel: ObservableObject {
                     self.errorMessage = Self.funnelMessage(.sendVerificationCode, e)
                 }
             } receiveValue: { resp in
+                // Kapı cevabı: kod GİTMEDİ, hesap zaten var. Bu bir hata
+                // değildir (errorMessage'a AKMAZ) — köprü çizilir.
+                if resp.status == "registered" {
+                    FunnelTelemetry.shared.authStep(.sendVerificationCode, .blocked)
+                    onRegistered?()
+                    return
+                }
                 FunnelTelemetry.shared.authStep(.sendVerificationCode, .ok)
                 onSuccess?()
             }

@@ -307,7 +307,7 @@ struct LiveEventDetailView: View {
     }
 
     /// Mevcut ITEM IAP yolu (starter pack deseni): StoreKit purchase → backend
-    /// purchaseItemAsync (caravanItemId = appleProductId) → finish → bakiye tazele.
+    /// purchaseItemAsync → finish → bakiye tazele.
     private func buyPack(_ pack: EventPackDTO) {
         purchasingPackId = pack.caravanItemId
         Task {
@@ -318,8 +318,17 @@ struct LiveEventDetailView: View {
             }
             do {
                 guard let transaction = try await iapManager.purchase(product) else { return } // iptal
+                // T0-6 (H1 sınıfı) — GERÇEĞİ APPLE SÖYLER: backend'e giden ürün
+                // kimliği EKRANIN seçtiği pack.appleProductId değil, imzalı
+                // transaction'ın kendi productID'sidir. Abonelikte yaşanan
+                // zehirli-kuyruk aynen buradaydı: StoreKit kuyruktan FARKLI bir
+                // ürünün bitmemiş transaction'ını döndürürse ekran-kimliğiyle
+                // istek productMismatch yer, transaction asla finish edilmez ve
+                // her açılışta aynı ret döngüsü kurulur. Sunucu tarafı (T0-5)
+                // ürün dizesini gerçek CaravanItem UUID'sine çözüyor — kimlik
+                // buradan, çözüm oradan.
                 try await PurchaseService.shared.purchaseItemAsync(
-                    caravanItemId: pack.appleProductId,
+                    caravanItemId: transaction.productID,
                     transactionId: String(transaction.id)
                 )
                 await iapManager.finishTransaction(transaction)

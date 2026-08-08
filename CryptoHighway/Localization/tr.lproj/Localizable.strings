@@ -916,3 +916,11 @@
 "Upper and lower case letters." = "Büyük ve küçük harf.";
 "At least one number." = "En az bir rakam.";
 "At least one special character." = "En az bir özel karakter.";
+
+// T0-8 kayıt kapısı (2026-08-08) — kayıtlı e-posta kayıt hunisine girince
+// çakışma İLK adımda söylenir ve her sunumda çıkış köprüsü vardır
+// (CreateAccount inline + StartView yarış-artığı alert'i). EN/TR lock-step.
+"auth.gate.registeredTitle" = "Bu e-posta zaten bir hesaba ait";
+"auth.gate.registeredBody" = "Kaydına devam etmek için giriş yap.";
+"auth.gate.signIn" = "Giriş yap";
+"auth.gate.forgotPassword" = "Şifremi unuttum";

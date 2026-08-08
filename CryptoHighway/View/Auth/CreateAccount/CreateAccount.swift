@@ -14,6 +14,9 @@ struct CreateAccount: View {
     @State private var email: String = ""
     // D-4 — onSuccess yarışına ikinci kilit (ekran geri gelince sıfırlanır).
     @State private var didPush = false
+    // T0-8b — kapı cevabı: bu e-posta zaten bir hesabın. Köprü inline çizilir;
+    // e-posta değişince sıfırlanır (kullanıcı yazım hatasını düzeltebilir).
+    @State private var alreadyRegistered = false
 
     var createNewAccount: String = "Register"
     // T7(b) — backend YALNIZ email kabul ediyor; "phone" vaadi yalandı.
@@ -85,6 +88,51 @@ struct CreateAccount: View {
                         submit: .continue
                     )
                     .padding(.top, normalizeHeight(28))
+                    // T0-8b — kapı cevabı BURADA, huninin İLK adımında çizilir.
+                    // Canlı vaka: kayıtlı e-posta kod aldı, 5 ekran doldurdu ve
+                    // EN SON adımda "zaten kullanımda" çıkmazına düştü. Artık
+                    // sunucu kod GÖNDERMEZ, bu köprü görünür: yanlış kapı
+                    // bilgisi + iki çıkış. Alert değil inline — kullanıcı
+                    // e-postayı düzeltebilir de (onChange bayrağı sıfırlar).
+                    .onChange(of: email) { _, _ in alreadyRegistered = false }
+
+                    if alreadyRegistered {
+                        VStack(spacing: normalizeHeight(8)) {
+                            Text(LocalizedStringKey("auth.gate.registeredTitle"))
+                                .font(.inter(normalize(13), weight: .semibold))
+                                .foregroundStyle(.colorTextDark)
+                                .multilineTextAlignment(.center)
+                            HStack(spacing: normalizeWidth(20)) {
+                                Button {
+                                    router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
+                                    router.pushSignIn()
+                                } label: {
+                                    Text(LocalizedStringKey("auth.gate.signIn"))
+                                        .font(.inter(normalize(13), weight: .bold))
+                                        .foregroundStyle(Color.brandCyan)
+                                }
+                                Button {
+                                    router.pushForgotPassword()
+                                } label: {
+                                    Text(LocalizedStringKey("auth.gate.forgotPassword"))
+                                        .font(.inter(normalize(13), weight: .medium))
+                                        .foregroundStyle(.colorTextDark.opacity(0.6))
+                                }
+                            }
+                        }
+                        .padding(.vertical, normalizeHeight(12))
+                        .padding(.horizontal, normalizeWidth(16))
+                        .frame(maxWidth: .infinity)
+                        .background(
+                            RoundedRectangle(cornerRadius: 12)
+                                .fill(Color.brandCyan.opacity(0.08))
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 12)
+                                        .stroke(Color.brandCyan.opacity(0.25), lineWidth: 1)
+                                )
+                        )
+                        .padding(.top, normalizeHeight(12))
+                    }
 
                     orText()
                         .padding(.top, normalizeHeight(36))
@@ -145,11 +193,18 @@ struct CreateAccount: View {
                         let normalized = AuthViewModel.normalizedEmail(email)
                         router.verifyEmail = normalized
                         router.createEmail = normalized
-                        authVM.sendVerificationCode(email: router.verifyEmail) {
-                            guard !didPush else { return }
-                            didPush = true
-                            router.pushVerifyEmail()
-                        }
+                        authVM.sendVerificationCode(
+                            email: router.verifyEmail,
+                            intent: "signup",
+                            onSuccess: {
+                                guard !didPush else { return }
+                                didPush = true
+                                router.pushVerifyEmail()
+                            },
+                            onRegistered: {
+                                alreadyRegistered = true
+                            }
+                        )
                     }
                     .padding(.top, normalizeHeight(66))
                     .disabled(!canSubmit)

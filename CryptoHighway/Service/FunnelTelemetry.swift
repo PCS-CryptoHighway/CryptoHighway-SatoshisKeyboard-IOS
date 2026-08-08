@@ -114,9 +114,14 @@ enum FunnelEvent: String {
 /// Auth adımının SONUCU. `fail` burada YOKTUR — başarısızlık zaten
 /// `AuthTelemetry.report` ile hata koduyla birlikte gider. Buradaki iki
 /// değer o sayının PAYDASIDIR: payda olmadan "12 hata" anlamsızdır.
+///
+/// `blocked` (T0-8): adım hatasız tamamlandı ama huni BİLEREK durduruldu —
+/// kayıtlı e-posta signup kodu isteyince kapı "hesabın var, giriş yap" dedi.
+/// Bu ne hata ne başarı; kapının kaç kişiyi Login'e çevirdiğinin sayısıdır.
 enum AuthOutcome: String {
     case enter
     case ok
+    case blocked
 }
 
 final class FunnelTelemetry {

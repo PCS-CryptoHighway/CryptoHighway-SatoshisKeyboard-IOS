@@ -23,6 +23,11 @@ struct StartView: View {
     @State private var isSubmitting = false
     // D-15 watchdog tek-atış guard'ı.
     @State private var didSettle = false
+    // T0-8c — yarış artığı: kapı (e-posta adımı) geçildikten SONRA aynı
+    // e-postayla kayıt başka yerde tamamlanmış olabilir; Firebase burada
+    // "email-already-in-use" der. Ölü uçlu alert yerine köprü: Giriş yap
+    // (e-posta dolu) ya da vazgeç.
+    @State private var emailInUseBridge = false
 
     var body: some View {
         ZStack(alignment: .top){
@@ -177,6 +182,11 @@ struct StartView: View {
                                 didSettle = true
                                 isSubmitting = false
                                 self.errorMessage = msg
+                            },
+                            onEmailInUse: {
+                                didSettle = true
+                                isSubmitting = false
+                                emailInUseBridge = true
                             }
                         )
                     }
@@ -214,14 +224,30 @@ struct StartView: View {
             }
         }
         .alert(isPresented: Binding<Bool>(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
+            get: { errorMessage != nil || emailInUseBridge },
+            set: { if !$0 { errorMessage = nil; emailInUseBridge = false } }
         )) {
-            Alert(
-                title: Text("Error"),
-                message: Text(errorMessage ?? "An unknown error occurred."),
-                dismissButton: .default(Text("OK"))
-            )
+            // T0-8c — iki alert AYNI kanalda yaşar (iki ayrı .alert aynı
+            // düğümde yarışır ve biri sessizce ölür). Köprü hâli önceliklidir:
+            // "zaten kayıtlı" bir hata değil, yanlış kapı bilgisidir — çıkışı
+            // olan sunum ister.
+            if emailInUseBridge {
+                Alert(
+                    title: Text(LocalizedStringKey("auth.gate.registeredTitle")),
+                    message: Text(LocalizedStringKey("auth.gate.registeredBody")),
+                    primaryButton: .default(Text(LocalizedStringKey("auth.gate.signIn"))) {
+                        router.prefillSignInEmail = router.createEmail
+                        router.returnToSignIn()
+                    },
+                    secondaryButton: .cancel(Text("OK"))
+                )
+            } else {
+                Alert(
+                    title: Text("Error"),
+                    message: Text(errorMessage ?? "An unknown error occurred."),
+                    dismissButton: .default(Text("OK"))
+                )
+            }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(alignment: .top) {
