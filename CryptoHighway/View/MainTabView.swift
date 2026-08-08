@@ -509,6 +509,12 @@ struct MainTabView: View {
             // MainTabView'e observation EKLENMEZ. FounderPeak DNA'sı + üç çıkış.
             DojoReturnCardHost()
         }
+        .overlay {
+            // MİSAFİR S8 — isim töreni sunum kararı. Leaf host (Color.clear +
+            // sheet); MainTabView'e observation EKLENMEZ (tap re-render
+            // invariant'ı). Flag kapalıyken GET enabled:false → hiç sunulmaz.
+            IdentityClaimCeremonyHost()
+        }
         .overlay(alignment: .center) {
             // FAZ-2 — Daily Return sahnesi. Kendi VM'ini observe eden leaf;
             // MainTabView'e store observation EKLENMEZ (tap re-render

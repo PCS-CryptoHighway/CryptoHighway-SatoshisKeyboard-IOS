@@ -1097,3 +1097,17 @@
 "guest.signout.body" = "Misafir ilerlemesi bu oturuma bağlı. Şimdi çıkarsan geri dönüş yok — önce e-posta bağla, kazandığın her şey kalsın.";
 "guest.signout.linkFirst" = "Önce kaydımı bağla";
 "guest.signout.anyway" = "Yine de çık";
+
+/* MİSAFİR S8 — isim töreni */
+"identity.claim.title" = "İsmini talep et.";
+"identity.claim.doctrine" = "Bir tane yaptın. Şimdi kendine bir isim ver.";
+"identity.claim.freeNote" = "İlk ismin kazanılmıştır — bedava. Sonradan değiştirmek Gold'a mal olur.";
+"identity.claim.cta" = "İsmi mühürle";
+"identity.rename.title" = "İsmini değiştir.";
+"identity.rename.cta" = "Öde ve değiştir";
+"identity.claim.working" = "Mühürleniyor…";
+"identity.claim.err.taken" = "Bu isim az önce alındı. Başka bir tane seç.";
+"identity.claim.err.notAllowed" = "Bu isme izin verilmiyor. Başka bir tane seç.";
+"identity.claim.err.gold" = "İsim değişikliği için yeterli Gold yok.";
+"identity.claim.err.notEarned" = "İsimlenme kazanılır — ilk zincirini tamamla ya da ilk pozisyonunu kapat.";
+"identity.claim.err.sealed" = "İsimlenme şu an açık değil.";

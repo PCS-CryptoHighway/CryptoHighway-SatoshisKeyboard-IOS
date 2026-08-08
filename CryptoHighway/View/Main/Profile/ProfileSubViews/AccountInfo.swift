@@ -24,6 +24,12 @@ struct AccountInfo: View {
     // backend user modeli isGuest taşımıyor ve taşısa da bayat olabilirdi.
     @State private var showLinkSheet = false
     private var isGuestSession: Bool { Auth.auth().currentUser?.isAnonymous == true }
+    // MİSAFİR S8 — töreni erteleyen/kaçıran oyuncu için KALICI giriş.
+    // Nadir-yayınlı throttled singleton; AccountInfo push ekranı (MainTabView
+    // kökü değil) — observation güvenli. Flag kapalıyken enabled:false →
+    // giriş görünmez (dark-launch sıfır iz).
+    @ObservedObject private var claimVM = IdentityClaimViewModel.shared
+    @State private var showClaimSheet = false
 
     var body: some View {
         ZStack {
@@ -40,6 +46,18 @@ struct AccountInfo: View {
                         Text(authVM.user?.username ?? "—")
                             .font(.inter(normalize(16), weight: .bold))
                             .foregroundStyle(.colorTextDark)
+                        // S8 kalıcı giriş: isimsizse "ismini talep et", isimliyse
+                        // bedelli değiştirme — ikisi de AYNI sheet, karar sunucuda.
+                        if claimVM.state?.enabled == true,
+                           claimVM.isCeremonyReady || claimVM.isRenameEntryVisible {
+                            Button {
+                                showClaimSheet = true
+                            } label: {
+                                Image(systemName: claimVM.isCeremonyReady ? "seal" : "pencil")
+                                    .font(.system(size: normalize(13), weight: .semibold))
+                                    .foregroundStyle(Color.brandCyan.opacity(0.8))
+                            }
+                        }
                         Spacer()
                     }
                     .frame(maxWidth: .infinity)
@@ -197,6 +215,15 @@ struct AccountInfo: View {
         }
         .sheet(isPresented: $showLinkSheet) {
             LinkAccountSheet()
+        }
+        .sheet(isPresented: $showClaimSheet) {
+            IdentityClaimSheet()
+                .environmentObject(authVM)
+        }
+        .onAppear {
+            // Kalıcı girişin görünürlüğü sunucudan; 60sn throttle — ekran
+            // her açılışta ağı dövmez. Flag kapalıyken tek GET, sıfır iz.
+            claimVM.fetchIfStale()
         }
         .sheet(isPresented: $showDeleteAccountSheet) {
             DeleteItemSheet(

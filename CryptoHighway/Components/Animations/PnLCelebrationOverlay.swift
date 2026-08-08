@@ -423,6 +423,11 @@ struct RealizePopHost: View {
     /// Sunum kararının tamamı FounderPeakCardHost'ta — burada yalnız sinyal.
     @MainActor
     private func maybeShowFounderNudge(for p: PnLClosePayload) {
+        // MİSAFİR S8 — tanık (b): İLK MANUEL KAPANIŞ da isim hakkı doğurur
+        // (kâr/zarar FARK ETMEZ — tasarım §Adım 5; likidasyonu sunucu zaten
+        // saymaz). Ucuz sinyal; karar sunucuda + host'ta.
+        NotificationCenter.default.post(name: .identityClaimCandidate, object: nil)
+
         guard p.pnlUsd > 0 else { return }
         MantraVault.registerFirstWin()  // "Stillness is speed." ilk-kâr milestone'u
         NotificationCenter.default.post(name: .founderFirstWinCandidate, object: nil)

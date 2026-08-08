@@ -381,6 +381,13 @@ struct LFAOmegatsuResultHost: View {
         if ["Primal", "Ancient"].contains(result.dropTier) {
             NotificationCenter.default.post(name: .identityRevealCandidate, object: nil)
         }
+
+        // MİSAFİR S8 — tören adayı sinyali (B8: AchievementCTA'ya case
+        // EKLENMEZ; NotificationCenter deseni). Her Omegatsu kapanışında
+        // ucuz sinyal; hak kararının TAMAMI sunucuda + host'ta (isimlenmiş
+        // oyuncuda GET hasNamed:true → host hiç sunmaz). LFA tap gesture'ına
+        // / animasyonuna hiçbir şey eklenmedi.
+        NotificationCenter.default.post(name: .identityClaimCandidate, object: nil)
     }
 
     // MARK: - Result Overlay (minimalist refined)

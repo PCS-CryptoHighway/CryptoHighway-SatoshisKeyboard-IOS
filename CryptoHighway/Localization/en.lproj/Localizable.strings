@@ -1024,3 +1024,17 @@
 "guest.signout.body" = "Guest progress is tied to this session. Sign out now and there is no way back in — link an e-mail first to keep everything you earned.";
 "guest.signout.linkFirst" = "Link my record first";
 "guest.signout.anyway" = "Sign out anyway";
+
+/* MİSAFİR S8 — isim töreni */
+"identity.claim.title" = "Claim your name.";
+"identity.claim.doctrine" = "You made one. Now name yourself.";
+"identity.claim.freeNote" = "Your first name is earned — it costs nothing. Changing it later costs Gold.";
+"identity.claim.cta" = "Seal the name";
+"identity.rename.title" = "Change your name.";
+"identity.rename.cta" = "Pay & rename";
+"identity.claim.working" = "Sealing…";
+"identity.claim.err.taken" = "That name was just taken. Choose another.";
+"identity.claim.err.notAllowed" = "This name is not allowed. Choose another.";
+"identity.claim.err.gold" = "Not enough Gold for a rename.";
+"identity.claim.err.notEarned" = "The naming is earned — complete your first chain or close your first position.";
+"identity.claim.err.sealed" = "The naming is not open right now.";
