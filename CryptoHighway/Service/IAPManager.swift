@@ -258,4 +258,12 @@ class IAPManager: ObservableObject {
 // Basit hata yönetimi için
 enum StoreError: Error {
     case failedVerification
+    /// MİSAFİR S5/B1 — satın alma kapısı İSTEMCİDE durur: misafir oturumda
+    /// `purchase(_:)` StoreKit akışını BAŞLATMADAN bu hatayı fırlatır (S7'de
+    /// bağlanır; S5'te henüz hiç fırlatılmıyor). `nil` dönmek YASAK: nil
+    /// "kullanıcı iptal etti" demek ve çağıranlar onu sessizce yutuyor —
+    /// oyuncu Satın Al'a basar, hiçbir şey olmaz. Teslim/restore yolları
+    /// (handleIncoming → notifyBackend) ASLA gate'lenmez: parası alınmış
+    /// ürün kimin adına geldiyse ona teslim edilir.
+    case accountLinkRequired
 }

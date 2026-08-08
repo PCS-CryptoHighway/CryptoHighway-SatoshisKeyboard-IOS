@@ -84,34 +84,10 @@ struct StartView: View {
                     .padding(.top, normalizeHeight(16))
                     .multilineTextAlignment(.center)
 
-                // Age Gate — 17+ yaş doğrulaması
-                VStack(spacing: normalizeHeight(6)) {
-                    Text("Date of Birth")
-                        .font(.dmSans(normalize(12), weight: .bold))
-                        .foregroundStyle(.colorTextDark.opacity(0.6))
-
-                    DatePicker(
-                        "",
-                        selection: $router.birthDate,
-                        in: ...Date(),
-                        displayedComponents: .date
-                    )
-                    .datePickerStyle(.compact)
-                    .labelsHidden()
-                    .colorScheme(.dark)
-                    .onChange(of: router.birthDate) { _, newDate in
-                        let age = Calendar.current.dateComponents([.year], from: newDate, to: Date()).year ?? 0
-                        isOldEnough = age >= 17
-                    }
-
-                    if !isOldEnough {
-                        Text("You must be at least 17 years old to use this app.")
-                            .font(.dmSans(normalize(11), weight: .medium))
-                            .foregroundStyle(.red.opacity(0.8))
-                            .multilineTextAlignment(.center)
-                    }
-                }
-                .padding(.top, normalizeHeight(16))
+                // Age Gate — 17+ yaş doğrulaması (S5: blok AgeGateField'a
+                // taşındı — misafir ekranıyla ORTAK tek eşik; davranış aynı).
+                AgeGateField(birthDate: $router.birthDate, isOldEnough: $isOldEnough)
+                    .padding(.top, normalizeHeight(16))
 
                 CustomButton(
                     title: isSubmitting ? "Opening the gate…" : "Start",

@@ -1,0 +1,116 @@
+//
+//  GuestSession.swift
+//  CryptoHighway
+//
+//  MİSAFİR S5 (MISAFIR_GIRIS_TASARIM §1 Adım 3 + §3.2) — İSKELET.
+//
+//  Bu dosya S5'te HİÇBİR YERDEN ÇAĞRILMAZ: sunucu flag'i (GUEST_ENABLED)
+//  kapalı ve UI girişi (AuthOptions üçüncü eylem) S6'da bağlanır. İskeletin
+//  önceden inmesi, S6 diff'ini "yalnız bağlama" boyutunda tutar.
+//
+//  SIRA SÖZLEŞMEDİR (tasarım §1 Adım 3):
+//   1. Auth.auth().signInAnonymously() → anonim Firebase oturumu (uid doğar).
+//   2. POST /users/guest { platform, birthDate } → sunucu kod adını üretir,
+//      satırı açar (201 = doğdu, 200 = idempotent tekrar — B7).
+//   3. SessionManager.refresh() → .signedIn → AppCoordinator ana akışı açar.
+//  Neden bu sıra: backend kaydı yokken evaluate .signingUp'a düşer ve
+//  oyuncu AuthOptions'a fırlar; kayıt ANINDA açılmalı.
+//
+
+import Combine
+import FirebaseAuth
+import Foundation
+
+// MARK: - Sözleşme tipleri
+
+struct GuestBootstrapRequest: Encodable {
+    let platform: String
+    let birthDate: Date
+}
+
+struct GuestBootstrapResponse: Decodable {
+    let data: GuestUserData?
+
+    struct GuestUserData: Decodable {
+        let id: String?
+        let username: String?
+        let isGuest: Bool?
+    }
+}
+
+enum GuestSessionError: Error {
+    /// Sunucu flag'i kapalı (403 GUEST_DISABLED) — istemci kayıt hunisine
+    /// düşer; bu, iOS'un App Store'a sunucudan ÖNCE gitmesini güvenli kılar.
+    case guestEntryDisabled
+    /// Bootstrap zaten uçuşta — ikinci tetik sessizce yutulur.
+    case alreadyInFlight
+}
+
+// MARK: - Servis
+
+/// Anonim giriş + guest bootstrap + tek-uçuş kilidi + isGuest yayını.
+@MainActor
+final class GuestSession: ObservableObject {
+    static let shared = GuestSession()
+
+    /// UI'nin okuyacağı tek gerçek: bu oturum misafir mi. Kaynak backend
+    /// satırı DEĞİL Firebase oturumudur (isAnonymous) — backend'in isGuest
+    /// alanı bağlama (S7) akışında sunucudan tazelenir.
+    @Published private(set) var isGuestSession: Bool = Auth.auth().currentUser?.isAnonymous == true
+
+    /// Tek-uçuş kilidi: "Yola çık" butonuna çift dokunuş iki anonim oturum
+    /// ya da iki bootstrap isteği ÜRETEMEZ.
+    private var bootstrapInFlight = false
+
+    private let client = APIClient()
+
+    private init() {}
+
+    /// Publisher'dan İLK değeri async bekler (PurchaseService.firstValue
+    /// deseni birebir — AnyCancellable-deinit askıda-kalma sınıfına karşı).
+    private static func firstValue<P: Publisher>(_ publisher: P) async throws -> P.Output {
+        for try await value in publisher.values {
+            return value
+        }
+        throw URLError(.cannotParseResponse)
+    }
+
+    /// Misafir doğuşu — S6'da GuestEntryView'dan çağrılacak. Başarıda
+    /// SessionManager.refresh() çağıranın işidir (sıra sözleşmesi adım 3).
+    func bootstrap(birthDate: Date) async throws {
+        guard !bootstrapInFlight else { throw GuestSessionError.alreadyInFlight }
+        bootstrapInFlight = true
+        defer { bootstrapInFlight = false }
+
+        // 1. Anonim Firebase oturumu. Mevcut anonim oturum varsa AYNI uid
+        //    döner (Firebase semantiği) — uç idempotent olduğu için (B7)
+        //    tekrar bootstrap zararsızdır.
+        if Auth.auth().currentUser == nil {
+            _ = try await Auth.auth().signInAnonymously()
+        }
+        isGuestSession = Auth.auth().currentUser?.isAnonymous == true
+
+        // 2. Sunucu satırı: kod adı SUNUCUDAN gelir (K4) — istemci isim
+        //    üretmez, istemci yalnız platform + doğum tarihi taşır.
+        let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
+        let body = GuestBootstrapRequest(platform: "IOS", birthDate: birthDate)
+        let endpoint = Endpoint(path: "/users/guest", method: .POST)
+        do {
+            let _: GuestBootstrapResponse = try await Self.firstValue(
+                client.send(
+                    endpoint,
+                    body: body,
+                    additionalHeaders: ["Authorization": "Bearer \(token)"]
+                )
+            )
+        } catch {
+            // 403 GUEST_DISABLED → tipli hata: çağıran kayıt hunisine düşer.
+            if let apiError = error as? APIError,
+               case .server(let status, let message) = apiError,
+               status == 403, message?.contains("GUEST_DISABLED") == true {
+                throw GuestSessionError.guestEntryDisabled
+            }
+            throw error
+        }
+    }
+}
