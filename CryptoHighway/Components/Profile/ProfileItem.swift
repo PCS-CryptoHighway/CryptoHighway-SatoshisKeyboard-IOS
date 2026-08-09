@@ -198,10 +198,15 @@ struct ProfileItem: View {
                 ProgressView().tint(.colorPrimary2)
                     .padding(.top, normalizeHeight(12))
             } else if storeItemsVM.userStoreItems.isEmpty {
-                Text("No Sales Yet!")
-                    .font(.dmSans(normalize(12), weight: .regular))
-                    .foregroundStyle(.colorTextMutedDark2)
-                    .padding(.top, normalizeHeight(12))
+                // Adım 6 altın standart — "No Sales Yet!" sebepsiz ve çıkışsızdı;
+                // sıfır satışta alttaki "See all" da boş listeye götüren ölü
+                // butondu. Tek yönlendiren buton: pazarı aç.
+                EmptyListView(
+                    title: NSLocalizedString("sales.empty.title", comment: ""),
+                    subtitle: NSLocalizedString("sales.empty.reason", comment: ""),
+                    actionTitle: NSLocalizedString("sales.empty.cta", comment: ""),
+                    action: { router.pushTrade() }
+                )
             } else {
                 ScrollView(.vertical, showsIndicators: false) {
                     LazyVStack(spacing: normalizeHeight(8)) {
@@ -219,8 +224,10 @@ struct ProfileItem: View {
                 }
             }
 
-            UnderlineButton(text: "See all") {
-                router.pushTrade()
+            if !storeItemsVM.userStoreItems.isEmpty {
+                UnderlineButton(text: "See all") {
+                    router.pushTrade()
+                }
             }
         }
     }

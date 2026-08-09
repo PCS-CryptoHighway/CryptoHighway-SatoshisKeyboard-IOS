@@ -242,16 +242,18 @@ struct CryptoEquipmentView: View {
 
             if pickerItems.isEmpty {
                 Spacer()
-                VStack(spacing: 6) {
-                    Text("No items available")
-                        .font(.inter(normalize(14), weight: .semibold))
-                        .foregroundStyle(.colorTextDark.opacity(0.55))
-                    Text("Earn a Keyboard from LFA drops or the marketplace, then equip it here to trade.")
-                        .font(.inter(normalize(12), weight: .regular))
-                        .foregroundStyle(.colorTextDark.opacity(0.35))
-                        .multilineTextAlignment(.center)
-                        .padding(.horizontal, normalizeWidth(28))
-                }
+                // Adım 6 altın standart — boş durum çıkmaz değil kapıdır:
+                // glif → başlık → sebep → yönlendiren buton (Inventory emsali).
+                // Buton sheet'i kapatır ve item'in KAYNAĞINA götürür.
+                EmptyListView(
+                    title: NSLocalizedString("equip.empty.title", comment: ""),
+                    subtitle: NSLocalizedString("equip.empty.reason.keyboard", comment: ""),
+                    actionTitle: NSLocalizedString("equip.empty.cta", comment: ""),
+                    action: {
+                        showPickerSheet = false
+                        router.pushLFA()
+                    }
+                )
                 Spacer()
             } else {
                 ScrollView(showsIndicators: false) {

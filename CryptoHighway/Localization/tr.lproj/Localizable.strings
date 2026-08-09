@@ -1034,6 +1034,13 @@
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · OYUNDA KAZANILIR";
 "currency.rule.wallet" = "Yalnız oynayarak kazanılır — asla satılmaz.";
+"equip.empty.title" = "Takılacak item yok";
+"equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Combo yükseldikçe şans artar.";
+"equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada takıp trade et.";
+"equip.empty.cta" = "Laser Focus Again'i Aç";
+"sales.empty.title" = "Henüz satış yok";
+"sales.empty.reason" = "LFA'da kazandığın item'ler pazara konabilir — satışların burada görünür.";
+"sales.empty.cta" = "Pazarı aç";
 "currency.rule.title" = "İki para. Tek kural.";
 "currency.p1x.value" = "ASLA SATILMAZ";
 "currency.p1x.desc" = "Oyunda kazanılır — odaklanarak, gelerek. Asla satılmaz. İstisnasız.";

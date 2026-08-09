@@ -10,6 +10,8 @@ import Kingfisher
 
 struct LFAItemEquipSection: View {
     @EnvironmentObject var lfaVM: LFAViewModel
+    // Adım 6 — boş durumun yönlendiren butonu odaya push atar.
+    @EnvironmentObject private var router: MainFlowRouter
 
     @State private var selectedSlot: Int? = nil
     @State private var showPickerSheet: Bool = false
@@ -136,9 +138,19 @@ struct LFAItemEquipSection: View {
 
             if pickerItems.isEmpty {
                 Spacer()
-                Text("No items available")
-                    .font(.inter(normalize(14), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
+                // Adım 6 altın standart — çıplak "No items available" yerine
+                // sebep + yönlendiren buton (Inventory emsali, tek kanonik ses:
+                // drop'un kaynağı Omegatsu'dur). Buton sheet'i kapatır, oyuncuyu
+                // odaya götürür.
+                EmptyListView(
+                    title: NSLocalizedString("equip.empty.title", comment: ""),
+                    subtitle: NSLocalizedString("equip.empty.reason", comment: ""),
+                    actionTitle: NSLocalizedString("equip.empty.cta", comment: ""),
+                    action: {
+                        showPickerSheet = false
+                        router.pushLFAPlay()
+                    }
+                )
                 Spacer()
             } else {
                 ScrollView(showsIndicators: false) {

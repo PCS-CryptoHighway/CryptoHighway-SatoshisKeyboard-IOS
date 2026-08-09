@@ -961,6 +961,13 @@
 "pro.zone.long.a11y" = "Reinforce — open a long position";
 "currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
 "currency.rule.wallet" = "Earned only by playing — never sold.";
+"equip.empty.title" = "No items available";
+"equip.empty.reason" = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
+"equip.empty.reason.keyboard" = "Earn a Keyboard from LFA drops or the marketplace, then equip it here to trade.";
+"equip.empty.cta" = "Open Laser Focus Again";
+"sales.empty.title" = "No sales yet";
+"sales.empty.reason" = "Items you earn in LFA can be listed on the market — your sales will appear here.";
+"sales.empty.cta" = "Open the market";
 "currency.rule.title" = "Two currencies. One rule.";
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Earned in play — by focusing, by showing up. Never sold. No exceptions.";
