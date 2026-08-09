@@ -492,9 +492,20 @@ struct SideMenuView: View {
                     .allowsHitTesting(false)
             )
             .overlay(
-                Circle()
-                    .strokeBorder(accent.opacity(activeLine == nil ? 0.25 : 0.7), lineWidth: 1.5)
-                    .frame(width: normalizeWidth(44), height: normalizeWidth(44))
+                // DALGA 4 — çekmece avatar halkası nefesi (izinli 3 noktadan
+                // biri; YALNIZ çekmece açıkken yaşar — menü ağacı `if
+                // isShowing` içinde). Sürücü tek: AmbientBreath (20fps,
+                // kapılar içinde); genlik ±%2 sınıfı opaklık — pil dostu.
+                AmbientBreath(screenKey: "sideMenu.avatarRing") { breath in
+                    Circle()
+                        .strokeBorder(
+                            accent.opacity(
+                                (activeLine == nil ? 0.25 : 0.7) + (breath - 0.5) * 0.14
+                            ),
+                            lineWidth: 1.5
+                        )
+                        .frame(width: normalizeWidth(44), height: normalizeWidth(44))
+                }
             )
 
             VStack(alignment: .leading, spacing: 3) {

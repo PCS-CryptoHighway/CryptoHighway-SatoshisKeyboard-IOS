@@ -561,11 +561,17 @@ struct LFAPlayView: View {
             // thread cost ≈ 0. iPhone Air 120Hz ProMotion bütçesinde.
             // PERF: chamberBreath ÖLÜ repeatForever kaldırıldı (hiçbir view okumuyordu
             // — silinen chamberBorderOpacity kullanıyordu). glowBreath aura'da yaşar.
-            withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
-                glowBreath = 0.22
-            }
-            withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
-                idleSubtitleBreath = 0.85
+            // DALGA 4 — ambient kapıları: EffectsSettings.ambientOn kapalı /
+            // ReduceMotion / LowPower iken idle nefes HİÇ BAŞLAMAZ (baseline
+            // statik değerde kalır — görsel dinlenme hâli; oyun mekaniğine
+            // ve tap zone'a SIFIR temas). Açıkken davranış birebir eski.
+            if AmbientGate.legacyLoopAllowed {
+                withAnimation(.easeInOut(duration: 2.6).repeatForever(autoreverses: true)) {
+                    glowBreath = 0.22
+                }
+                withAnimation(.easeInOut(duration: 2.4).repeatForever(autoreverses: true)) {
+                    idleSubtitleBreath = 0.85
+                }
             }
 
             // Coach welcome — sayfa açılır açılmaz davet.

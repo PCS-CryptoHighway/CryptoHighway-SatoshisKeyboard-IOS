@@ -377,6 +377,22 @@ struct CharacterHeroCard: View {
                     Circle().strokeBorder(strokeStyle, lineWidth: strokeWidth)
                         .frame(width: normalize(112), height: normalize(112))
                 )
+                .overlay(
+                    // DALGA 4 — Activity hero nefesi (izinli 3 noktadan biri):
+                    // halkanın dış aylası 4.0s periyotla ±%2 sınıfında soluk
+                    // alır. Sürücü tek (AmbientBreath, 20fps, kapılar içinde);
+                    // kapalıyken TimelineView hiç kurulmaz — statik ayla.
+                    AmbientBreath(screenKey: "activity.heroRing") { breath in
+                        Circle()
+                            .strokeBorder(
+                                (isPrestige ? Color.brandGold : accent)
+                                    .opacity(0.10 + (breath - 0.5) * 0.10),
+                                lineWidth: 3
+                            )
+                            .frame(width: normalize(120), height: normalize(120))
+                            .allowsHitTesting(false)
+                    }
+                )
                 .shadow(color: (isPrestige ? Color.brandGold : accent).opacity(0.6), radius: normalize(20))
                 .scaleEffect(avatarIn)
         }
