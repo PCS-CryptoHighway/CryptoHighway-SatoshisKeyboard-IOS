@@ -165,7 +165,11 @@ private struct WelcomeCarouselView: View {
                 // CTA'lar
                 VStack(spacing: normalizeHeight(10)) {
                     GradientButton(
-                        title: currentPage == totalPages - 1 ? "START PLAYING" : "Next",
+                        // Hüküm süpürmesi: TR anahtarları hazırdı ama bağlı değildi —
+                        // SEE PLANS abonelik hunisinin girişi TR cihazda EN kalıyordu.
+                        title: currentPage == totalPages - 1
+                            ? NSLocalizedString("carousel.cta.start", comment: "")
+                            : NSLocalizedString("carousel.next", comment: ""),
                         gradientColors: [.brandCyan, .brandBlue]
                     ) {
                         hapticFeedback()
@@ -182,7 +186,7 @@ private struct WelcomeCarouselView: View {
                             hapticFeedback()
                             onSeePlans("plans", currentPage)
                         } label: {
-                            Text("SEE PLANS")
+                            Text(LocalizedStringKey("carousel.cta.plans"))
                                 .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                                 .tracking(1.5)
                                 .foregroundStyle(Color.brandAmber)

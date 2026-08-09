@@ -220,7 +220,7 @@ struct StartView: View {
             } else {
                 Alert(
                     title: Text("Error"),
-                    message: Text(errorMessage ?? "An unknown error occurred."),
+                    message: Text(errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
                     dismissButton: .default(Text("OK"))
                 )
             }

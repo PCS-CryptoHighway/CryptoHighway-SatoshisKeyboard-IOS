@@ -450,12 +450,12 @@ struct CaravanSection: View {
                 .font(.system(size: normalize(40), weight: .semibold))
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
 
-            Text("Earned in Gameplay")
+            Text("Earned in Play")
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
-            Text("P1X is earned by playing — never sold. Play daily to grow.")
+            Text("P1X is earned in play — never sold. Play daily to grow.")
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)

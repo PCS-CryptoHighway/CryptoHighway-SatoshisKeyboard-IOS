@@ -236,7 +236,7 @@ struct Onboarding: View {
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
                 onboardingPoint(icon: "calendar", color: "F97316", text: "Show up every day to keep the flame")
-                onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", text: "Streak compounds your Omegatsu drops")
+                onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", text: "Streak multiplies your combo — bigger combos, richer Omegatsu drops")
                 onboardingPoint(icon: "exclamationmark.triangle.fill", color: "EF4444", text: "Miss a day — back to zero. Discipline matters.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -409,7 +409,9 @@ struct Onboarding: View {
                 .font(.system(size: normalize(18), weight: .semibold))
                 .foregroundStyle(Color(hex: color))
                 .frame(width: normalize(28))
-            Text(text)
+            // Hüküm süpürmesi: literal String localize edilmiyordu — anahtar
+            // lookup'ına çevrildi (anahtar yoksa EN literal aynen görünür).
+            Text(LocalizedStringKey(text))
                 .font(.dmSans(14, weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)

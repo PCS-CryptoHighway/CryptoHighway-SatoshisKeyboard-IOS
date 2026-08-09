@@ -237,7 +237,7 @@ struct CreateAccount: View {
             )) {
                 Alert(
                     title: Text("Sign-Up Failed"),
-                    message: Text(authVM.errorMessage ?? "Unknown error"),
+                    message: Text(authVM.errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
                     dismissButton: .default(Text("OK"))
                 )
             }

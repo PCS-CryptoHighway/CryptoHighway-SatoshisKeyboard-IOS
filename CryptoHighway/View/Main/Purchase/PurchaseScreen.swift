@@ -606,7 +606,7 @@ private struct SubscriptionsContent: View {
                 rank: SubscriptionProductID.premium.ascension.rank,
                 isNextAscension: isNextAscension(.premium),
                 ribbon: "MOST POPULAR",
-                grindSkipLine: "Skip the 316-day grind — buff Lv2 in 14 days",
+                grindSkipLine: "Buff Lv2 in 14 days — the 316-day discipline is still yours to earn.",
                 onSubscribe: { purchase(.premium) }
             )
             .purchaseSuccessOverlay(
@@ -641,7 +641,7 @@ private struct SubscriptionsContent: View {
                 rank: SubscriptionProductID.pro.ascension.rank,
                 isNextAscension: isNextAscension(.pro),
                 ribbon: "BEST VALUE",
-                grindSkipLine: "Skip the 640-day grind — buff Lv3 in 14 days",
+                grindSkipLine: "Buff Lv3 in 14 days — the 640-day discipline is still yours to earn.",
                 onSubscribe: { purchase(.pro) }
             )
             .purchaseSuccessOverlay(
@@ -1863,7 +1863,7 @@ private struct PacksContent: View {
                                 )
                         }
 
-                        Text(pack.description ?? "One-time founder bundle — only in your first hours.")
+                        Text(pack.description ?? "One-time Genesis bundle — only in your first hours.")
                             .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.white.opacity(0.6))
 
@@ -1987,11 +1987,15 @@ private struct LFADropRatesSection: View {
                 .font(.inter(normalize(11), weight: .regular))
                 .foregroundStyle(.white.opacity(0.4))
 
+            // Hüküm süpürmesi: tablo backend gerçeğinden (lfa.config.ts) sapmıştı —
+            // iki tier tek satıra sıkışmış, Primal 10× yanlış basılmıştı. Kanonik
+            // merdiven StreakHub ile birebir; sayı elle değişmez, kaynak tek.
             VStack(spacing: 4) {
                 DropRateRow(tier: "Common", subtitle: "Gold, Scrolls", chance: "100%", color: .gray)
-                DropRateRow(tier: "Rare", subtitle: "Standard +0 Item", chance: "0.09%", color: Color(hex: "C0C0C0"))
-                DropRateRow(tier: "Epic", subtitle: "Any Item at +3 base", chance: "0.009%", color: Color.brandGold)
-                DropRateRow(tier: "Legendary", subtitle: "Ancient / Primal Ancient", chance: "0.0009%", color: Color(hex: "FF4500"))
+                DropRateRow(tier: "Normal", subtitle: "Standard item", chance: "0.0999%", color: Color(hex: "C0C0C0"))
+                DropRateRow(tier: "Paragon", subtitle: "Paragon item", chance: "0.0099%", color: Color.brandGold)
+                DropRateRow(tier: "Ancient", subtitle: "Ancient item", chance: "0.0009%", color: Color(hex: "FF4500"))
+                DropRateRow(tier: "Primal", subtitle: "Primal Ancient item", chance: "0.00009%", color: Color(hex: "FF0000"))
             }
             .padding(normalizeWidth(12))
             .background(

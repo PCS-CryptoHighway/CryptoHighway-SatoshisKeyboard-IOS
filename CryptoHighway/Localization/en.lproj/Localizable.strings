@@ -81,7 +81,7 @@
 "Send code again" = "Send code again";
 
 //Start View
-"accept_terms_and_privacy" = "By pressing the start button; You are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
+"accept_terms_and_privacy" = "By pressing Start, you are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
 "welcome_user" = "**Welcome to CryptoHighway**\n%@";
 "start_description" = "Nothing here is real money.\nEverything here is earned.";
 "Start" = "Start";
@@ -997,6 +997,22 @@
 "carousel.tempo.body" = "Subscriptions speed the climb — inventory and LFA buff levels from day one. Optional, always. The training is free forever.";
 "carousel.cta.start" = "START PLAYING";
 "carousel.cta.plans" = "SEE PLANS";
+"carousel.next" = "Next";
+"Error" = "Error";
+"An unknown error occurred." = "An unknown error occurred.";
+"Sign-Up Failed" = "Sign-Up Failed";
+"Password (min 8)" = "Password (min 8)";
+"Code" = "Code";
+"Tap & swipe to build your combo" = "Tap & swipe to build your combo";
+"Chain into Ultimate, then Omegatsu" = "Chain into Ultimate, then Omegatsu";
+"Complete an Omegatsu — earn rewards" = "Complete an Omegatsu — earn rewards";
+"Show up every day to keep the flame" = "Show up every day to keep the flame";
+"Streak multiplies your combo — bigger combos, richer Omegatsu drops" = "Streak multiplies your combo — bigger combos, richer Omegatsu drops";
+"Miss a day — back to zero. Discipline matters." = "Miss a day — back to zero. Discipline matters.";
+"Always a 100% guaranteed path with max resources" = "Always a 100% guaranteed path with max resources";
+"Probability shown before you commit — no surprises" = "Probability shown before you commit — no surprises";
+"Choose who you\'ll become." = "Choose who you\'ll become.";
+"Wear a doctrine and the whole world answers. Earn one in play — never bought." = "Wear a doctrine and the whole world answers. Earn one in play — never bought.";
 "genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */

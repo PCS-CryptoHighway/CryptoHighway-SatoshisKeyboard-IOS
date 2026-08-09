@@ -32,7 +32,7 @@ struct SubscriptionCompareStrip: View {
         Row(label: "Every month", values: ["200", "2K", "10K", "1M"], highlightLast: false),
         Row(label: "Equipment", values: ["1", "All Std", "Paragon", "Paragon+"], highlightLast: false),
         Row(label: "Masters", values: ["—", "1", "2", "4"], highlightLast: false),
-        Row(label: "LFA buff", values: ["—", "Lv2 · 14d", "Lv3 · 14d", "MAX · NOW"], highlightLast: true),
+        Row(label: "LFA buff", values: ["—", "Lv2 · 14d", "Lv3 · 14d", "MAX · Day 1"], highlightLast: true),
     ]
 
     var body: some View {

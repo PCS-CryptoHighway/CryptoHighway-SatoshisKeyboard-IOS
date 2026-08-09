@@ -194,9 +194,11 @@ private struct FounderPeakCardView: View {
             let record = ledger.count >= 2 ? ledger.joined(separator: "  ·  ") : Self.foundingVow(worn)
             VStack(spacing: normalizeHeight(3)) {
                 HStack(spacing: normalizeWidth(5)) {
-                    Image(systemName: "signature")
+                    Image(systemName: "shoeprints.fill")
                         .font(.system(size: normalize(9), weight: .black))
-                    Text("NAMED AMONG THE FIRST WAVE")
+                    // Hüküm süpürmesi: satın alma 'isminin kaydı' vaadi taşıyamaz —
+                    // şerit zaten YÜRÜNMÜŞ yolu (ledger) gösteriyor; başlık ona döndü.
+                    Text("THE ROAD YOU'VE ALREADY WALKED")
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(1)
                 }

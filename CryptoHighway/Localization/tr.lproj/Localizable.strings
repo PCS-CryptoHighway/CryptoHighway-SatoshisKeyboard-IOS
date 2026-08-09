@@ -876,7 +876,7 @@
 "Sending code…" = "Kod gönderiliyor…";
 "Checking the code…" = "Kod kontrol ediliyor…";
 "Sending a new code…" = "Yeni kod gönderiliyor…";
-"This wait is free. The rest will not be." = "Bu bekleyiş bedava. Gerisi olmayacak.";
+"This wait is free. The rest will not be." = "Bu bekleyiş bedava. Gerisi bedava olmayacak.";
 "This is the name the leaderboard will carry." = "Liderlik tablosunun taşıyacağı isim bu.";
 "Couldn't reach the registry. Try again." = "Kayıt defterine ulaşılamadı. Tekrar dene.";
 "Six characters or more." = "Altı karakter ya da daha fazla.";
@@ -1069,6 +1069,22 @@
 "carousel.tempo.body" = "Abonelik tırmanışı hızlandırır — envanter ve LFA buff seviyeleri ilk günden. İsteğe bağlı, daima. Antrenman sonsuza dek ücretsiz.";
 "carousel.cta.start" = "OYNAMAYA BAŞLA";
 "carousel.cta.plans" = "PLANLARI GÖR";
+"carousel.next" = "İleri";
+"Error" = "Hata";
+"An unknown error occurred." = "Bilinmeyen bir hata oluştu.";
+"Sign-Up Failed" = "Kayıt Başarısız Oldu";
+"Password (min 8)" = "Parola (en az 8 karakter)";
+"Code" = "Kod";
+"Tap & swipe to build your combo" = "Dokun ve kaydır — combonu inşa et";
+"Chain into Ultimate, then Omegatsu" = "Ultimate'e, oradan Omegatsu'ya zincirle";
+"Complete an Omegatsu — earn rewards" = "Bir Omegatsu tamamla — ödülünü kazan";
+"Show up every day to keep the flame" = "Alevi korumak için her gün gel";
+"Streak multiplies your combo — bigger combos, richer Omegatsu drops" = "Streak combonu çarpar — büyük combo, zengin Omegatsu drop'u";
+"Miss a day — back to zero. Discipline matters." = "Bir gün kaçır — sıfıra dön. Disiplin her şeydir.";
+"Always a 100% guaranteed path with max resources" = "Maksimum kaynakla her zaman %100 garantili yol";
+"Probability shown before you commit — no surprises" = "Olasılık taahhütten önce gösterilir — sürpriz yok";
+"Choose who you\'ll become." = "Kim olacağını seç.";
+"Wear a doctrine and the whole world answers. Earn one in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Oyunda kazanılır — asla satın alınmaz.";
 "genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */

@@ -58,7 +58,7 @@ struct UpgradeBadge: View {
                 Text("Set your tempo.")
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "020E14"))
-                Text("Subscriptions speed the climb — optional, always.")
+                Text("Provisions for the road — optional, always.")
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color(hex: "020E14").opacity(0.7))
             }
