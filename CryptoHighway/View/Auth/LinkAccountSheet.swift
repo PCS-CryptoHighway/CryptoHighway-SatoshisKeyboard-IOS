@@ -237,6 +237,9 @@ struct LinkAccountSheet: View {
                             email: normalizedEmail, password: password
                         )
                     )
+                    // Öz-onarım işareti: bu andan adım 4 başarısına kadar hesap
+                    // yarım-bağlıdır; sheet kapatılırsa açılışta onarılır.
+                    GuestSession.markLinkPending()
                 }
                 // 4. Sunucu satırı: kanıt=işaret; Firebase bayrağını da sunucu
                 //    çevirir. Kontenjan/kampanya yolları TAM BURADA açılır.

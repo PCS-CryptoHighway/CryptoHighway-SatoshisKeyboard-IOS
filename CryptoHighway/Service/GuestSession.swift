@@ -168,6 +168,32 @@ final class GuestSession: ObservableObject {
         }
     }
 
+    // ÖZ-ONARIM (akış avı, 2026-08-09): linkWithCredential başarılı ama
+    // POST /me/link düşmüşse kullanıcı YARIM-BAĞLI kalır (Firebase non-anon,
+    // DB isGuest=true — marketplace/tören kapalı). Sheet kapatılırsa bu
+    // durumun tek çıkışı yoktu. İşaret: adım 3 başarısında yazılır, adım 4
+    // başarısında silinir; açılışta tek-atış onarım denenir (pre-verify
+    // işareti TTL içindeyse sessizce tamamlar; 403'te işaret KALIR — OTP
+    // yolu bir sonraki fırsatta aynı bayrağı çevirir).
+    nonisolated static let linkPendingKey = "guest.linkPendingRepair"
+
+    nonisolated static func markLinkPending() {
+        UserDefaults.standard.set(true, forKey: linkPendingKey)
+    }
+
+    func attemptPendingLinkRepair() async {
+        guard UserDefaults.standard.bool(forKey: Self.linkPendingKey),
+              let u = Auth.auth().currentUser, !u.isAnonymous
+        else { return }
+        do {
+            _ = try await linkAccount()
+            AnalyticsManager.shared.track("guest_link_self_repaired")
+        } catch {
+            // 403 EMAIL_PROOF_REQUIRED dahil: işaret kalır, sessiz log.
+            print("[GuestSession] pending link repair failed: " + error.localizedDescription)
+        }
+    }
+
     /// POST /users/me/link — her şey TOKEN'dan; gövde boş. Çağıran sırayı
     /// LinkAccountSheet yürütür (OTP+işaret ÖNCE, linkWithCredential SONRA,
     /// bu çağrı EN SON — güvenli sıra, T0-8d yetim onarımıyla çakışmaz).
@@ -181,7 +207,9 @@ final class GuestSession: ObservableObject {
                 additionalHeaders: ["Authorization": "Bearer \(token)"]
             )
         )
-        // Bağlanan oturum artık misafir değil — yayın tazelenir.
+        // Bağlanan oturum artık misafir değil — yayın tazelenir; yarım-bağlanma
+        // işareti (varsa) kapanır.
+        UserDefaults.standard.removeObject(forKey: Self.linkPendingKey)
         refreshGuestFlag()
         return response
     }
@@ -198,5 +226,6 @@ final class GuestSession: ObservableObject {
     nonisolated static func clearDeviceMarkers() {
         UserDefaults.standard.removeObject(forKey: bootstrapMarkerKey)
         UserDefaults.standard.removeObject(forKey: birthDateKey)
+        UserDefaults.standard.removeObject(forKey: linkPendingKey)
     }
 }

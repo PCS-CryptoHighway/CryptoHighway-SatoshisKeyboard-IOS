@@ -61,7 +61,22 @@ final class SessionManager: ObservableObject {
     /// başarılı görünüp satır yine bulunamazsa sonsuz deneme döngüsü olmasın.
     private var guestRecoveryAttempts = 0
 
-    private init() {}
+    private var repairSink: AnyCancellable?
+
+    private init() {
+        // ÖZ-ONARIM kancası: oturum İLK kez .signedIn olduğunda yarım-bağlanma
+        // işareti varsa tek-atış onarım denenir (GuestSession içi guard'lar
+        // gereksiz çağrıyı sıfır maliyetle düşürür).
+        repairSink = $phase
+            .compactMap { phase -> Bool? in
+                if case .signedIn = phase { return true }
+                return nil
+            }
+            .first()
+            .sink { _ in
+                Task { await GuestSession.shared.attemptPendingLinkRepair() }
+            }
+    }
 
     /// AppCoordinator.start() içinde bir kez çağır:
     func start() {
