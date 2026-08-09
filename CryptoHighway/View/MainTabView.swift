@@ -719,6 +719,12 @@ struct MainTabView: View {
                     case "settings":  router.pushSettings()
                     case "graphics":  router.pushGraphicsSettings()
                     case "highwaypass": router.pushHighwayPass()
+                    // DALGA 5 KARNE rotaları (plan: "-uiProbe'a 6 satır"):
+                    case "activity":  router.pushActivity()
+                    case "orderhub":  router.pushOrderHub()
+                    case "sidemenu":  withAnimation { showSidebar = true }
+                    case "pro":       selectedTab = .pro; router.activeTab = .pro
+                    case "terminal":  selectedTab = .main; router.activeTab = .main
                     default: break
                     }
                 }
