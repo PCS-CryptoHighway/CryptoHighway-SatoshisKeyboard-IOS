@@ -1075,6 +1075,7 @@
 "error.ledger.orders" = "Emirlerin sunucuda güvende — sadece bu liste onları şu an göremiyor.";
 "error.ledger.history" = "Geçmişin sunucuda güvende — sadece bu liste onu şu an göremiyor.";
 "RE-READ" = "YENİDEN OKU";
+"purchase.fault.queuedDelivered" = "Bekleyen eski bir satın alma az önce hesabına teslim edildi. Bunu almak için tekrar dokun.";
 "Error" = "Hata";
 "An unknown error occurred." = "Bilinmeyen bir hata oluştu.";
 "Sign-Up Failed" = "Kayıt Başarısız Oldu";

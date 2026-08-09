@@ -54,6 +54,12 @@ struct LiveEventDetailView: View {
             Text(purchaseError ?? "")
         }
         .onAppear { if vm.detail == nil { vm.load(code: code) } }
+        // AKIŞ AVI: event pack StoreKit ID'lerini hiçbir yüzey yüklemiyordu —
+        // Caravan'a hiç girmemiş kullanıcıda BUY daima ürün-yok dalına düşerdi.
+        .onChange(of: vm.detail?.packs?.map(\.appleProductId) ?? []) { _, ids in
+            guard !ids.isEmpty else { return }
+            Task { await iapManager.loadProducts(ids: ids) }
+        }
         // SİNYAL AĞI adım 8 — notice hijyeni: detaya BAKAN oyuncu sinyali
         // okudu sayılır; katılmasa bile kırmızı nokta bu etkinlik için bir
         // daha yanmaz (yanan nokta duvar kâğıdına dönerse güven ölür).
@@ -333,7 +339,10 @@ struct LiveEventDetailView: View {
         Task {
             defer { purchasingPackId = nil }
             guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
+                // AKIŞ AVI: bu dal yalnız ses çalıyordu — sessiz ölü buton
+                // (a5b1ad2 sınıfı). Ücret alınmadı; sebep artık görünür.
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
                 return
             }
             var paymentTaken = false

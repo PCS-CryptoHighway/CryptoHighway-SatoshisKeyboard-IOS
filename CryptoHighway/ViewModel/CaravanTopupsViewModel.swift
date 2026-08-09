@@ -128,6 +128,9 @@ final class CaravanTopupsViewModel: ObservableObject {
 
     /// Satın alma işlemini başlatır
     func buyItem(_ item: CaravanTopups, onSuccess: (() -> Void)? = nil) {
+        // AKIŞ AVI: bayat 'paidQueued' banner'ı başarılı retry sonrası bile
+        // kalıyordu — her deneme temiz sayfayla başlar.
+        errorMessage = nil
         guard
             let product = iapManager.products.first(where: {
                 $0.id == item.appleProductId
@@ -148,6 +151,19 @@ final class CaravanTopupsViewModel: ObservableObject {
             do {
                 // 1. Apple Satın Alma
                 if let transaction = try await iapManager.purchase(product) {
+
+                    // GERÇEĞİ APPLE SÖYLER (zehirli-kuyruk kilidi, bu yolun ikizi):
+                    // kuyruktaki yabancı işlem teslim edildiyse dokunulan item'ın
+                    // kimliğiyle verify ETME — işlem kendi kimliğiyle teslim edilir,
+                    // kuyruk temizlenir, kullanıcı bilgilendirilir.
+                    if transaction.productID != item.appleProductId {
+                        try await iapManager.deliverForeignTransaction(transaction)
+                        await MainActor.run {
+                            self.isPurchasing = false
+                            self.errorMessage = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                        }
+                        return
+                    }
 
                     // 2. Backend Doğrulama
                     CaravanTopupsRepository.shared.verifyPurchase(
@@ -187,6 +203,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                                     isSpend: true  // gerçek harcama — Order-witness
                                 )
                             )
+                            self?.errorMessage = nil
                             onSuccess?()
                         case .failure(let error):
                             // KALKAN §6-3 — bu dal ödeme SONRASIDIR (StoreKit

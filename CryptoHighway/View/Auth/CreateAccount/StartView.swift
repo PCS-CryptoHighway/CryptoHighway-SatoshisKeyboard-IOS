@@ -145,6 +145,10 @@ struct StartView: View {
                                     )
                                     SessionManager.shared.completeSignupFlow()
                                     requestNotificationPermissionThenRegisterDevice()
+                                    // AKIŞ AVI: OAuth dalıyla PARİTE — checkBackendUser
+                                    // dönmezse perde sonsuzdu; watchdog e-posta yolunda
+                                    // da kurulur (çoğunluk yolu korumasızdı).
+                                    armPostCreationWatchdog()
                                 } onError: { msg in
                                     didSettle = true
                                     isSubmitting = false
@@ -162,6 +166,10 @@ struct StartView: View {
                             onEmailInUse: {
                                 didSettle = true
                                 isSubmitting = false
+                                // AKIŞ AVI: faz .signingUp'ta kalırsa köprüden gelen
+                                // BAŞARILI giriş ekranı asla değiştiremiyordu (evaluate
+                                // erken dönüyor). OAuth iptal dallarıyla aynı desen.
+                                SessionManager.shared.abortSignupFlow()
                                 emailInUseBridge = true
                             }
                         )

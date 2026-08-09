@@ -116,6 +116,7 @@ final class CaravanViewModel: ObservableObject {
 
     /// Satın Al
     func buyItem(_ item: CaravanItem, onSuccess: (() -> Void)? = nil) {
+        errorMessage = nil // bayat banner'la yeni alışverişe başlanmaz
         guard
             let product = iapManager.products.first(where: {
                 $0.id == item.appleProductId
@@ -137,7 +138,16 @@ final class CaravanViewModel: ObservableObject {
                 // 1. Apple Satın Alımı
                 if let transaction = try await iapManager.purchase(product) {
 
-                    // Apple approved, sending to backend
+                    // GERÇEĞİ APPLE SÖYLER (zehirli-kuyruk kilidi — LiveEventDetail
+                    // emsaliyle aynı sınıf): yabancı işlem kendi kimliğiyle teslim edilir.
+                    if transaction.productID != item.appleProductId {
+                        try await iapManager.deliverForeignTransaction(transaction)
+                        await MainActor.run {
+                            self.isPurchasing = false
+                            self.errorMessage = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                        }
+                        return
+                    }
 
                     // 2. Backend Doğrulama (Combine)
                     CaravanRepository.shared.verifyPurchase(

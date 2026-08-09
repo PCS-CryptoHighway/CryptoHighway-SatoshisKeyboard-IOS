@@ -227,6 +227,16 @@ class IAPManager: ObservableObject {
     /// ProductID prefix'i + persist edilen route ile doğru backend endpoint'ine
     /// yönlendirir. Backend (provider, transactionId) üzerinden idempotent — aynı
     /// transaction birden fazla kez POST edilirse ENTITY_ALREADY_EXISTS, sorun yok.
+    /// AKIŞ AVI (2026-08-09) — kuyruktan dönen YABANCI işlemi kendi kimliğiyle
+    /// teslim eder (verify + finish). 2026-08-06 zehirli-kuyruk sınıfının
+    /// Gold-topup/Caravan yollarındaki ikizini kapatmak için: purchase()
+    /// dokunulan ürünün işlemini DEĞİL kuyruktakini döndürdüyse, verify
+    /// dokunulan kimlikle değil işlemin kendi kimliğiyle yapılmalı.
+    func deliverForeignTransaction(_ transaction: StoreKit.Transaction) async throws {
+        try await notifyBackend(transaction)
+        await transaction.finish()
+    }
+
     private func notifyBackend(_ transaction: StoreKit.Transaction) async throws {
         let productID = transaction.productID
         let transactionId = String(transaction.id)

@@ -1498,12 +1498,31 @@ private struct GoldContent: View {
             }
 
             // Katalog henüz yüklenmediyse — hardcoded fiyat ASLA basılmaz.
+            // AKIŞ AVI: katalogun TEK tetiği cold-boot'tu; startup yüklemesi
+            // düşerse burası retry'sız sonsuz 'Loading packs…' idi. Sekme
+            // kendi verisini tazeler; 'Loading' yalnız gerçekten yüklenirken.
             if goldPacks.isEmpty {
-                Text("Loading packs…")
-                    .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(.white.opacity(0.4))
-                    .frame(maxWidth: .infinity)
-                    .padding(.vertical, normalizeHeight(20))
+                if caravanTopupsVM.isLoading {
+                    Text("Loading packs…")
+                        .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                        .foregroundStyle(.white.opacity(0.4))
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(20))
+                } else {
+                    Button {
+                        hapticFeedback()
+                        caravanTopupsVM.load(forceRefresh: true)
+                    } label: {
+                        Text("RE-READ")
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .tracking(1.2)
+                            .foregroundStyle(Color.brand)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(20))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                    .onAppear { caravanTopupsVM.load(forceRefresh: true) }
+                }
             }
 
             // What is Gold?
