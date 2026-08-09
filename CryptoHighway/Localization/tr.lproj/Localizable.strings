@@ -1114,3 +1114,9 @@
 
 /* KALKAN §6-2 — satın alma hata yüzeyleri lock-step */
 "purchase.fault.generic" = "Satın alma başarısız: %@";
+
+/* KALKAN §6-3/4/7 — ödeme anı dürüstlüğü */
+"store.error.purchasePending" = "Onay bekleniyor (Ask to Buy). Onaylandığında teslimat kendiliğinden tamamlanır — yapman gereken bir şey yok.";
+"purchase.fault.paidQueued" = "Ödemen alındı. Teslimat kuyruğa alındı ve bir sonraki açılışta kendiliğinden tamamlanır — hiçbir şey kaybolmaz.";
+"purchase.restore.doneTitle" = "Restore tamamlandı";
+"purchase.restore.doneBody" = "Satın alımların tarandı. Aktif abonelikler ve teslim bekleyenler yeniden işleme alındı.";

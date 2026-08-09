@@ -189,8 +189,13 @@ final class CaravanTopupsViewModel: ObservableObject {
                             )
                             onSuccess?()
                         case .failure(let error):
-                            let appError = ErrorMapper.toAppError(error)
-                            self?.errorMessage = appError.localizedDescription
+                            // KALKAN §6-3 — bu dal ödeme SONRASIDIR (StoreKit
+                            // parayı aldı, backend doğrulaması düştü): korku
+                            // değil güvence — işlem finish edilmedi, kuyruk
+                            // her açılışta yeniden teslim eder, hiçbir şey
+                            // kaybolmaz. Ham hata log'a, oyuncuya gerçek söz.
+                            _ = error
+                            self?.errorMessage = NSLocalizedString("purchase.fault.paidQueued", comment: "")
 //                            print(self?.errorMessage)
                         }
                     } receiveValue: { _ in

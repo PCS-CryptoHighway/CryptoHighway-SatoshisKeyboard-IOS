@@ -336,8 +336,10 @@ struct LiveEventDetailView: View {
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 return
             }
+            var paymentTaken = false
             do {
                 guard let transaction = try await iapManager.purchase(product) else { return } // iptal
+                paymentTaken = true
                 // T0-6 (H1 sınıfı) — GERÇEĞİ APPLE SÖYLER: backend'e giden ürün
                 // kimliği EKRANIN seçtiği pack.appleProductId değil, imzalı
                 // transaction'ın kendi productID'sidir. Abonelikte yaşanan
@@ -373,7 +375,10 @@ struct LiveEventDetailView: View {
                     )
                 )
             } catch {
-                purchaseError = error.localizedDescription
+                // KALKAN §6-3 — para alındıysa doğru söz güvencedir.
+                purchaseError = paymentTaken
+                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    : error.localizedDescription
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             }
         }

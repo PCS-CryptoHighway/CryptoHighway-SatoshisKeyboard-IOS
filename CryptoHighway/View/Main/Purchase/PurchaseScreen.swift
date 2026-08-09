@@ -367,6 +367,8 @@ private struct SubscriptionsContent: View {
     // olarak çerçeveler. Kuşanılmamışsa nil → nötr paywall BİREBİR korunur.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
     @State private var isRestoring = false
+    // KALKAN §6-7 — restore geri bildirimi.
+    @State private var showRestoreDone = false
     @State private var purchaseError: String?
     @State private var showError = false
     @State private var isPurchasing = false
@@ -409,11 +411,16 @@ private struct SubscriptionsContent: View {
                 isPurchasing = false
                 return
             }
+            // KALKAN §6-3 — ödeme-öncesi/sonrası hata AYNI cümleyi taşıyamaz:
+            // para alındıktan sonra düşen backend çağrısında doğru söz korku
+            // değil GÜVENCEDİR (kuyruk her açılışta yeniden teslim eder).
+            var paymentTaken = false
             do {
                 guard let transaction = try await iapManager.purchase(product) else {
                     isPurchasing = false
                     return // User cancelled
                 }
+                paymentTaken = true
                 // GERÇEĞİ APPLE SÖYLER, EKRAN DEĞİL (canlı bug, 2026-08-06).
                 //
                 // Burada `productID.rawValue` gönderiliyordu: yani kullanıcının
@@ -474,10 +481,12 @@ private struct SubscriptionsContent: View {
                 }
                 isPurchasing = false
             } catch {
-                purchaseError = error.localizedDescription
+                purchaseError = paymentTaken
+                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    : error.localizedDescription
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track("purchase_fail")
+                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
                 isPurchasing = false
             }
         }
@@ -701,6 +710,11 @@ private struct SubscriptionsContent: View {
                     // geri yüklenen abonelik ekranda görünmez).
                     subscriptionVM.fetchActiveSubscription()
                     isRestoring = false
+                    // KALKAN §6-7 — restore SESSİZDİ: düğmeye basan oyuncu
+                    // hiçbir şey duymuyordu. Dürüst kapanış cümlesi (tarama
+                    // bitti; sahip olunanlar işleme alındı — consumable'ların
+                    // yapısal sınırı copy'de abartılmaz).
+                    showRestoreDone = true
                 }
             } label: {
                 Group {
@@ -728,6 +742,11 @@ private struct SubscriptionsContent: View {
             subscriptionVM.fetchActiveSubscription()
         }
         .pageTitle("Subscribe")
+        .alert(NSLocalizedString("purchase.restore.doneTitle", comment: ""), isPresented: $showRestoreDone) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(NSLocalizedString("purchase.restore.doneBody", comment: ""))
+        }
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -1694,11 +1713,13 @@ private struct PacksContent: View {
                             isPurchasing = false
                             return
                         }
+                        var paymentTaken = false
                         do {
                             guard let transaction = try await iapManager.purchase(product) else {
                                 isPurchasing = false
                                 return // User cancelled
                             }
+                            paymentTaken = true
                             // Backend'e bildir — fail olursa unfinished kalır, StoreKit retry yapar.
                             // Starter Pack = PACK (com.cryptohighway.pack.starter). Direct yol
                             // PACK göndermeli ki recovery/notifyBackend (pack-prefix → purchasePackAsync)
@@ -1730,10 +1751,12 @@ private struct PacksContent: View {
                             }
                             isPurchasing = false
                         } catch {
-                            purchaseError = error.localizedDescription
+                            purchaseError = paymentTaken
+                                ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                                : error.localizedDescription
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track("purchase_fail")
+                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
                             isPurchasing = false
                         }
                     }

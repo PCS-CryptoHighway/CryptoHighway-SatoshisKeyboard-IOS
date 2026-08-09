@@ -1041,3 +1041,9 @@
 
 /* KALKAN §6-2 — satın alma hata yüzeyleri lock-step */
 "purchase.fault.generic" = "Purchase failed: %@";
+
+/* KALKAN §6-3/4/7 — ödeme anı dürüstlüğü */
+"store.error.purchasePending" = "Waiting for approval (Ask to Buy). Once approved, delivery completes automatically — nothing else to do.";
+"purchase.fault.paidQueued" = "Payment received. Delivery is queued and completes automatically on next launch — nothing is lost.";
+"purchase.restore.doneTitle" = "Restore complete";
+"purchase.restore.doneBody" = "Your purchases were scanned. Active subscriptions and any pending deliveries have been re-queued.";

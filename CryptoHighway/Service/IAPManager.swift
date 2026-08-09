@@ -93,8 +93,11 @@ class IAPManager: ObservableObject {
             return nil
 
         case .pending:
-            // Ask onayı veya SCA sonrası Transaction.updates üzerinden gelecek.
-            return nil
+            // KALKAN §6-4 — .pending ≠ iptal: Ask-to-Buy/SCA onayı bekleyen
+            // işlem sessizce yutuluyordu (çocuk hesabı "hiçbir şey olmadı"
+            // sanıyordu). Haber tipli fırlatılır; teslim onay gelince
+            // Transaction.updates'ten kendiliğinden akar.
+            throw StoreError.purchasePending
 
         @unknown default:
             return nil
@@ -275,6 +278,8 @@ enum StoreError: Error, LocalizedError {
     /// (handleIncoming → notifyBackend) ASLA gate'lenmez: parası alınmış
     /// ürün kimin adına geldiyse ona teslim edilir.
     case accountLinkRequired
+    /// KALKAN §6-4 — Ask-to-Buy/SCA onayı bekliyor: iptal DEĞİL, haber.
+    case purchasePending
 
     // Altı çağıranın beşi hatayı localizedDescription ile ekrana basıyor —
     // conformance sayesinde kapı mesajı her yüzeyde bedavaya görünür (R4).
@@ -284,6 +289,8 @@ enum StoreError: Error, LocalizedError {
             return NSLocalizedString("store.error.failedVerification", comment: "")
         case .accountLinkRequired:
             return NSLocalizedString("store.error.accountLinkRequired", comment: "")
+        case .purchasePending:
+            return NSLocalizedString("store.error.purchasePending", comment: "")
         }
     }
 }
