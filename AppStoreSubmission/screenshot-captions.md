@@ -1,0 +1,28 @@
+# Ekran Görüntüsü Caption'ları — 6'lı Set (EN + TR)
+
+> Kaynak: strategic-marketing skill koşusu (2026-08-09, hasım-denetimli).
+> Kural ailesi: alt başlıkla ("Real prices. Real discipline.") aynı ses —
+> Real/Earn/Kazanılır. Zahmetsizlik iması sıfır; her sayı kod-kaynaklı.
+> Kullanıcıların çoğu açıklamayı okumaz — konumlama yükünü fiilen bu yüzey
+> taşır. Sıra kritik: kart önizlemesinde İLK 3 görünür.
+>
+> Görüntü çekimi USER TASK (cihazda build 232+; caption'lar ASC'de görüntü
+> üzerine ya da altına). Çekimden önce yüzeyin bugünkü haliyle eşleştiğini
+> doğrula.
+
+| # | Ekran (kaynak yüzey) | EN (≤5 kelime) | TR | Taşıdığı eşik |
+|---|---|---|---|---|
+| 1 | LFA oyunu — `NewComponents/Activity/InstantComboView.swift` | LFA. Earn every combo. | LFA. Her combo kazanılır. | arzu (kalp mekanik, kazanılmış güç) |
+| 2 | Terminal — `View/Main/Terminal/` | Live prices. Simulated money. | Canlı fiyat. Sanal para. | kesinlik+güven (gerçek mekanizma + sim çerçevesi) |
+| 3 | P1X anı — `Components/LFAGame/LFAOmegatsuResultHost.swift` | P1X is never sold. | P1X asla satılmaz. | güven (kanun; `tier-grant.config.ts:101`) |
+| 4 | Quantum Forge — `View/Main/Forge/QuantumForgeView.swift` | Forge: odds shown up front. | Forge: olasılık baştan açık. | kesinlik (adil sistem) |
+| 5 | Lider tablosu — `View/Main/LeaderBoard/` | Climb. Every rank earned. | Tırman. Her sıra kazanılmış. | arzu (statü, zahmetsizlik-karşıtı) |
+| 6 | Kurucu hediyesi — `Components/Welcome/WelcomeCarouselHost.swift` | First 10,000: founder gear. | İlk 10.000: kurucu teçhizatı. | arzu/aciliyet (sunucu-sayaçlı kıtlık; `early-user-reward.service.ts:34`) |
+
+## Çekim notları
+- Cihaz: iPhone Air (6.9" gereksinimi için 17 Pro Max sim de kabul); Release
+  build; HUD KAPALI; kimlik kuşanılmış (worn doktrin) — jenerik neon değil.
+- #2 ve #3 SIMULATED çipini görünür kadraja al (compliance kanıtı görselde).
+- #6 için WelcomeCarousel kurucu paneli; sayaç gerçek durumla çelişmemeli.
+- Alt başlık "discipline" der — görüntüler jenerik kalırsa konum tek kartta
+  çöker; caption + görüntü + alt başlık tek aile konuşur.

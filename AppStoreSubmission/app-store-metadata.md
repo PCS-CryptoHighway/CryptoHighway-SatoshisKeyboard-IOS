@@ -35,9 +35,11 @@ CryptoHighway: Trade Sim Game
 
 ### Subtitle (limit 30)
 ```
-Virtual trades, real focus
+Real prices. Real discipline.
 ```
-**26 / 30** — hooks the dual identity: virtual trading wrapper + genuine focus-skill heart.
+**29 / 30** — Aşama-5 karşı-konumlama (skill koşusu, 2026-08-09): 16 rakibin
+hepsi zahmetsizlik satarken tek farklı ses; "Sim Game" çerçevesi başlıkta
+korunur, fark alt başlıkta yaşar. Eski: "Virtual trades, real focus" (savunmacı).
 
 ### Promotional Text (limit 170)
 ```
@@ -47,6 +49,10 @@ Live BTC/ETH/SOL prices, 100% simulated trades. Master the LFA focus game, build
 
 ### Description (limit 4000)
 ```
+Real prices. Fake money. Real discipline.
+Live BTC/ETH/SOL charts, 100% simulated trades - virtual currency only, never real money.
+The heart is LFA, a focus-and-patience skill game. P1X: never sold, only earned. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
+
 CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every chart, every trade and every coin you "own" is 100% simulated and played with in-game virtual currency. Live BTC, ETH and SOL prices (via public market data) flow through the app for an authentic feel - but nothing here is real: no real trades, no deposits, no withdrawals, no cash-out.
 
 THE HEART: LASER FOCUS AGAIN (LFA)
@@ -85,9 +91,11 @@ Age rating: 17+
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-crypto game,trade sim,simulator,focus,tap,idle,combo,leaderboard,virtual,btc,eth,sol,tycoon,clicker
+crypto,bitcoin,paper trading,simulator,focus,tap,combo,idle,clicker,tycoon,btc,eth,sol,leaderboard
 ```
-**99 / 100** — game/sim/genre terms only. Deliberately excludes misleading real-finance terms (no "invest", "exchange", "buy crypto", "earn money").
+**98 / 100** — "trade sim"+"game" başlıkta zaten indeksli (dupe silindi);
+"bitcoin" tam kelime hacmi "btc"den büyük; "paper trading" = yüksek-niyetli
+arama + konumun compliance-safe adı. Misleading finans terimleri yine yok.
 
 ### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
 ```
@@ -130,9 +138,9 @@ CryptoHighway: Borsa Oyunu
 
 ### Subtitle (limit 30)
 ```
-Sanal işlem, gerçek odak
+Gerçek fiyat, gerçek disiplin
 ```
-**24 / 30** — mirrors the EN hook: virtual trades, real focus.
+**29 / 30** — EN karşı-konumlamanın aynası. Eski: "Sanal işlem, gerçek odak".
 
 ### Promotional Text (limit 170)
 ```
@@ -142,6 +150,10 @@ Canlı BTC/ETH/SOL fiyatları, %100 simülasyon işlemler. LFA odak oyununu keş
 
 ### Description (limit 4000)
 ```
+Gerçek fiyatlar. Sahte para. Gerçek disiplin.
+Canlı BTC/ETH/SOL grafikleri, %100 simülasyon işlemler - yalnızca sanal para, asla gerçek para.
+Kalbi LFA: odak-ve-sabır beceri oyunu. P1X asla satılmaz, yalnız kazanılır. İlk 10.000 kurucuya: 3.000 Gold + teçhizat. It is going to hurt more.
+
 CryptoHighway, kripto-ticaret TEMALI bir arcade OYUNDUR - gerçek bir borsa değildir ve gerçek para içermez. Her grafik, her işlem ve "sahip olduğun" her coin %100 simülasyondur ve oyun-içi sanal para ile oynanır. Canlı BTC, ETH ve SOL fiyatları (kamuya açık piyasa verisiyle) otantik bir his için uygulamada akar - ama buradaki hiçbir şey gerçek değildir: gerçek işlem yok, para yatırma yok, para çekme yok, nakite çevirme yok.
 
 KALBİ: LASER FOCUS AGAIN (LFA)
@@ -180,9 +192,10 @@ Yaş sınırı: 17+
 
 ### Keywords (limit 100, comma-separated, no wasted spaces)
 ```
-kripto oyun,sanal borsa,simülasyon,odak,combo,lider tablosu,sanal para,bitcoin,tycoon,tap oyunu
+kripto,bitcoin,simülasyon,sanal,odak,sabır,combo,lider tablosu,tap,idle,tycoon,btc,eth,sol,para
 ```
-**95 / 100** — game/sim terms; no misleading real-finance terms ("yatırım", "para kazan" deliberately excluded).
+**95 / 100** — "oyun/borsa" dupe'ları silindi (başlıkta indeksli); "sabır"
+farklılaşma; misleading finans terimleri yine yok.
 
 ### What's New — v1.2 (limit 4000) — AKTİF SÜRÜM (Build 80)
 ```
