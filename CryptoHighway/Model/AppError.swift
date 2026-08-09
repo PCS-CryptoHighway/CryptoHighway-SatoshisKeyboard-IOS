@@ -79,11 +79,24 @@ struct AppError: Error, Equatable, Identifiable {
     }
 
     /// Localized message from key
+    ///
+    /// BUG-AVI / KALKAN §6-1 (2026-08-09) — SIRA TERSİNE ÇEVRİLDİ: eski hâl
+    /// sunucunun HAM mesajını (dynamicMessage) çeviri anahtarının ÖNÜNDE
+    /// döndürüyordu; ErrorMapper'ın 40+ girişlik EN/TR tablosu satın alma
+    /// yolunda ÖLÜYDÜ — Türkçe cihazdaki oyuncu "Pack not found or inactive"
+    /// görüyordu. Doğru öncelik: tablo KONUŞUYORSA tablo (kopma anında
+    /// oyuncunun dilinde cümle); anahtar çözülmüyorsa sunucu mesajı (ham ama
+    /// bilgili); o da yoksa anahtar. NSLocalizedString anahtarı bulamazsa
+    /// anahtarın kendisini döndürür — karşılaştırma bu sözleşmeye dayanır.
     var localizedMessage: String {
+        let localized = NSLocalizedString(key, comment: "")
+        if localized != key {
+            return localized
+        }
         if let dynamicMessage = dynamicMessage, !dynamicMessage.isEmpty {
             return dynamicMessage
         }
-        return NSLocalizedString(key, comment: "")
+        return localized
     }
 
     static func == (lhs: AppError, rhs: AppError) -> Bool {

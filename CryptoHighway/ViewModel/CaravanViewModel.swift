@@ -187,7 +187,7 @@ final class CaravanViewModel: ObservableObject {
                 }
             } catch {
                 self.errorMessage =
-                    "Purchase failed: \(error.localizedDescription)"
+                    String(format: NSLocalizedString("purchase.fault.generic", comment: ""), error.localizedDescription)
                 self.isPurchasing = false
             }
         }

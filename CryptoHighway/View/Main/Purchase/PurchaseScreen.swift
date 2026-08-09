@@ -400,7 +400,9 @@ private struct SubscriptionsContent: View {
         isPurchasing = true
         Task {
             guard let product = iapManager.products.first(where: { $0.id == productID.rawValue }) else {
-                purchaseError = "Product not available. Please try again later."
+                // KALKAN §6-2 + 2.1 riski: "birazdan gelir" vaadi yalan olabilirdi;
+                // lock-step dürüst anahtar (ücret alınmadı cümlesiyle).
+                purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
@@ -1685,7 +1687,7 @@ private struct PacksContent: View {
                     isPurchasing = true
                     Task {
                         guard let product = iapManager.products.first(where: { $0.id == starterPackProductID }) else {
-                            purchaseError = "Product not available."
+                            purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")

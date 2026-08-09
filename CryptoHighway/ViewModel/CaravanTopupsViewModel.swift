@@ -201,7 +201,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                     isPurchasing = false
                 }
             } catch {
-                self.errorMessage = "Hata: \(error.localizedDescription)"
+                self.errorMessage = String(format: NSLocalizedString("purchase.fault.generic", comment: ""), error.localizedDescription)
                 self.isPurchasing = false
             }
         }

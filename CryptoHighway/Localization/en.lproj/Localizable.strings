@@ -1038,3 +1038,6 @@
 "identity.claim.err.gold" = "Not enough Gold for a rename.";
 "identity.claim.err.notEarned" = "The naming is earned — complete your first chain or close your first position.";
 "identity.claim.err.sealed" = "The naming is sealed.";
+
+/* KALKAN §6-2 — satın alma hata yüzeyleri lock-step */
+"purchase.fault.generic" = "Purchase failed: %@";
