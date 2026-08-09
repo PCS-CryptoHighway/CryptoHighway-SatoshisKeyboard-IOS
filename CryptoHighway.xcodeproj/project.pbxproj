@@ -16,7 +16,6 @@
 		044341532E60931B00E8549E /* FirebaseCore in Frameworks */ = {isa = PBXBuildFile; productRef = 044341522E60931B00E8549E /* FirebaseCore */; };
 		044341552E60931B00E8549E /* FirebaseStorage in Frameworks */ = {isa = PBXBuildFile; productRef = 044341542E60931B00E8549E /* FirebaseStorage */; };
 		044507402EAB512C0066F675 /* LightweightCharts in Frameworks */ = {isa = PBXBuildFile; productRef = 0445073F2EAB512C0066F675 /* LightweightCharts */; };
-		04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */ = {isa = PBXBuildFile; productRef = 04E81BF62E9CD3C20054BB6A /* TweetNacl */; };
 		04FD305A2EEBEE270041F98D /* Lottie in Frameworks */ = {isa = PBXBuildFile; productRef = 04FD30592EEBEE270041F98D /* Lottie */; };
 /* End PBXBuildFile section */
 
@@ -69,7 +68,6 @@
 				0424189F2ECAFF53007AF850 /* FirebaseMessaging in Frameworks */,
 				044507402EAB512C0066F675 /* LightweightCharts in Frameworks */,
 				04FD305A2EEBEE270041F98D /* Lottie in Frameworks */,
-				04E81BF72E9CD3C20054BB6A /* TweetNacl in Frameworks */,
 				0414D9E72EF12CE100D7891B /* Kingfisher in Frameworks */,
 				041FE7412ED4894200B379DB /* GoogleSignInSwift in Frameworks */,
 				044341532E60931B00E8549E /* FirebaseCore in Frameworks */,
@@ -133,7 +131,6 @@
 				044341502E60931B00E8549E /* FirebaseAuth */,
 				044341522E60931B00E8549E /* FirebaseCore */,
 				044341542E60931B00E8549E /* FirebaseStorage */,
-				04E81BF62E9CD3C20054BB6A /* TweetNacl */,
 				0445073F2EAB512C0066F675 /* LightweightCharts */,
 				0424189E2ECAFF53007AF850 /* FirebaseMessaging */,
 				041FE73E2ED4894200B379DB /* GoogleSignIn */,
@@ -172,7 +169,6 @@
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
 				0443414F2E60931B00E8549E /* XCRemoteSwiftPackageReference "firebase-ios-sdk" */,
-				04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */,
 				04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */,
 				04E81BF52E9CD34C0054BB6A /* XCRemoteSwiftPackageReference "LightweightChartsIOS" */,
 				041FE73D2ED4894200B379DB /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
@@ -463,14 +459,6 @@
 				minimumVersion = 12.2.0;
 			};
 		};
-		04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */ = {
-			isa = XCRemoteSwiftPackageReference;
-			repositoryURL = "https://github.com/bitmark-inc/tweetnacl-swiftwrap";
-			requirement = {
-				kind = upToNextMajorVersion;
-				minimumVersion = 1.1.0;
-			};
-		};
 		04E81BF42E9CD32A0054BB6A /* XCRemoteSwiftPackageReference "SVGKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/SVGKit/SVGKit.git";
@@ -536,11 +524,6 @@
 		0445073F2EAB512C0066F675 /* LightweightCharts */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = LightweightCharts;
-		};
-		04E81BF62E9CD3C20054BB6A /* TweetNacl */ = {
-			isa = XCSwiftPackageProductDependency;
-			package = 04E81BF32E9CD3000054BB6A /* XCRemoteSwiftPackageReference "tweetnacl-swiftwrap" */;
-			productName = TweetNacl;
 		};
 		04FD30592EEBEE270041F98D /* Lottie */ = {
 			isa = XCSwiftPackageProductDependency;
