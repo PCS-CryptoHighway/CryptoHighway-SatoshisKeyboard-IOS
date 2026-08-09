@@ -76,6 +76,26 @@ struct Trade: View {
                     storeItemsVM.acceptBid(id: item.id) {
                         acceptSelectedBid = nil
                         storeItemsVM.refreshUserStoreItemsBids()
+                    } onFailure: { message in
+                        // rejectBid fix'inin ikizi — SATIŞ kabulü para anıdır,
+                        // sessiz asılma yasak.
+                        acceptSelectedBid = nil
+                        SFXManager.shared.playEnhanced(ActionSound.error)
+                        HapticManager.fire(.error)
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: [
+                                "title": NSLocalizedString(
+                                    "trade.fault.acceptBid",
+                                    value: "Sale didn't settle",
+                                    comment: "Toast title when accepting a bid fails"
+                                ),
+                                "message": message,
+                                "icon": "exclamationmark.triangle.fill",
+                                "color": "FF6467",
+                            ]
+                        )
                     }
                 }
 
@@ -94,7 +114,29 @@ struct Trade: View {
                 } mainAction: {
                     storeItemsVM.rejectBid(id: item.id) {
                         rejectSelectedBid = nil
-                        storeItemsVM.refreshUserStoreBids()
+                        // Reddedilen teklif userStoreItemsBids listesinde yaşar —
+                        // yanlış liste (refreshUserStoreBids) tazeleniyordu.
+                        storeItemsVM.refreshUserStoreItemsBids()
+                    } onFailure: { message in
+                        // Sessiz asılma yasak: sheet kapanır, hata söylenir
+                        // (notifyLedgerRefusal üç-duyu grameri).
+                        rejectSelectedBid = nil
+                        SFXManager.shared.playEnhanced(ActionSound.error)
+                        HapticManager.fire(.error)
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: [
+                                "title": NSLocalizedString(
+                                    "trade.fault.rejectBid",
+                                    value: "Rejection didn't settle",
+                                    comment: "Toast title when rejecting a bid fails"
+                                ),
+                                "message": message,
+                                "icon": "exclamationmark.triangle.fill",
+                                "color": "FF6467",
+                            ]
+                        )
                     }
                 }
 

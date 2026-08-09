@@ -280,6 +280,13 @@ struct DailyChallengeView: View {
                     claimedFooter(rewardP1x: s.rewardP1x)
                 } else if s.hasMet {
                     claimButton(rewardP1x: s.rewardP1x)
+                    // AKIŞ TUZAĞI FIX (2026-08-09) — claim hatası yalnız
+                    // challenge == nil boş-durum dalında render ediliyordu;
+                    // CLAIM butonu challenge != nil iken yaşadığından
+                    // ErrorMapper metni ölü koddu. Hata butonun dibinde.
+                    if let err = vm.errorMessage {
+                        claimErrorLine(err)
+                    }
                 } else {
                     Text("Reach \(s.targetChain) chains today to unlock the bonus drop.")
                         .font(.inter(normalize(11), weight: .medium))
@@ -331,6 +338,22 @@ struct DailyChallengeView: View {
         }
         .disabled(vm.isClaiming)
         .padding(.top, normalizeHeight(4))
+    }
+
+    /// Claim hatası satırı — dosyanın kendi hata grameri (errorCard minyatürü);
+    /// ödül kaybolmadı, sebep + retry butonu (buton zaten yerinde duruyor).
+    private func claimErrorLine(_ msg: String) -> some View {
+        HStack(alignment: .top, spacing: normalizeWidth(6)) {
+            Image(systemName: "exclamationmark.triangle.fill")
+                .font(.system(size: normalize(11)))
+                .foregroundStyle(.colorError)
+            Text(msg)
+                .font(.inter(normalize(11), weight: .medium))
+                .foregroundStyle(.colorError)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.top, normalizeHeight(2))
+        .transition(.opacity)
     }
 
     private func claimedFooter(rewardP1x: Int) -> some View {

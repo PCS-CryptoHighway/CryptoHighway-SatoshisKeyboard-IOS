@@ -145,7 +145,12 @@ struct GuestEntryView: View {
                 isSubmitting = false
                 guestDisabledBridge = true
             } catch GuestSessionError.alreadyInFlight {
-                // Çift dokunuş — ilk uçuş sürüyor; sessizce yut.
+                // Çift dokunuş — ilk uçuş sürüyor; sonucu o belirler. AMA
+                // perde nöbetçisiz kalamaz: uçuştaki bootstrap (ör. arka
+                // plandaki recoverOrphanGuest'inki) sessizce düşerse
+                // isSubmitting'i indirecek başka yol yok — nöbetçi burada da
+                // kurulur; süresinde .signedIn gelmezse perdeyi indirir.
+                armGateWatchdog()
             } catch {
                 isSubmitting = false
                 errorMessage = NSLocalizedString(

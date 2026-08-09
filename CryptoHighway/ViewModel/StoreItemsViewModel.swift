@@ -578,7 +578,8 @@ final class StoreItemsViewModel: ObservableObject {
                          price: String,
                          quantity: Int?,
                          note: String?,
-                         onSuccess: (() -> Void)? = nil) {
+                         onSuccess: (() -> Void)? = nil,
+                         onFailure: ((String) -> Void)? = nil) {
         createStoreItemError = nil
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -603,6 +604,8 @@ final class StoreItemsViewModel: ObservableObject {
                 case .failure(let err):
                     let appError = ErrorMapper.toAppError(err)
                     self.createStoreItemError = appError.localizedMessage
+                    // Cover/sheet altında toast görünmeyen yüzeyler için doğrudan kanal.
+                    onFailure?(appError.localizedMessage)
 //                    print(createStoreItemError)
                 }
             } receiveValue: { [weak self] resp in
@@ -625,13 +628,16 @@ final class StoreItemsViewModel: ObservableObject {
     }
     
     //MARK: Accept Bid
-    func acceptBid(id: String, onSuccess: (()->Void)? = nil){
+    func acceptBid(id: String, onSuccess: (()->Void)? = nil, onFailure: ((String)->Void)? = nil){
+        // Çift-ateş kilidi — rejectBid ikizi (akış avı: aynı tuzak).
+        guard !isAcceptingBid else { return }
         isAcceptingBid = true
         acceptBidError = nil
         
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
             self.isAcceptingBid = false
             self.acceptBidError = "User Not Logged In"
+            onFailure?("User Not Logged In")
             return
         }
         
@@ -648,6 +654,7 @@ final class StoreItemsViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.acceptBidError = appError.localizedMessage
+                    onFailure?(appError.localizedMessage)
                 } else {
                     // SATTIN — alıcı teklifini kabul ettin, gold geldi.
                     // En saf seller-side 'money in / winner' anı: coin yağmuru.
@@ -662,13 +669,16 @@ final class StoreItemsViewModel: ObservableObject {
     }
     
     //MARK: Reject Bid
-    func rejectBid(id: String, onSuccess: (()->Void)? = nil){
+    func rejectBid(id: String, onSuccess: (()->Void)? = nil, onFailure: ((String)->Void)? = nil){
+        // Çift-ateş kilidi — istek uçuştayken ikinci tap no-op.
+        guard !isRejectingBid else { return }
         isRejectingBid = true
         rejectBidError = nil
-        
+
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
             self.isRejectingBid = false
             self.rejectBidError = "User Not Logged In"
+            onFailure?("User Not Logged In")
             return
         }
         
@@ -685,6 +695,8 @@ final class StoreItemsViewModel: ObservableObject {
                 if case .failure(let error) = completion {
                     let appError = ErrorMapper.toAppError(error)
                     self.rejectBidError = appError.localizedMessage
+                    // Sessiz asılma yasak — başarısızlık çağırana da söylenir.
+                    onFailure?(appError.localizedMessage)
                 } else {
                     // Teklif reddi — nötr soft-pop (negatif ton değil).
                     SFXManager.shared.playEnhanced(.dismiss, haptic: .light)

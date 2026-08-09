@@ -113,20 +113,32 @@ struct AvatarUpdateView: View {
 
                 VStack {
                     Spacer()  // Butonu en alta it
+                    // SESSİZ ASILMA fix (2026-08-09) — update hatası hiçbir
+                    // yüzeyde görünmüyordu; guard grameriyle satır-içi göster.
+                    if let err = authVM.updateAuthUserError {
+                        AuthGuardLine(.fault, err)
+                            .padding(.horizontal, normalizeWidth(16))
+                            .padding(.bottom, normalizeHeight(8))
+                    }
                     CustomButton(
                         title: "Update",
-                        bgColor: .colorPrimary1,
+                        bgColor: authVM.updateAuthUserLoading ? .gray : .colorPrimary1,
                         textColor: .colorBackgroundDark
                     ) {
                         // MARK: Update Avatar
+                        // İstek uçuştayken ikinci istek yok (StartView deseni).
+                        guard !authVM.updateAuthUserLoading else { return }
                         action()
                     }
+                    .disabled(authVM.updateAuthUserLoading)
                     .padding(.horizontal, normalizeWidth(16))
                     .padding(.bottom, normalizeHeight(20))
                 }
             }
             .onAppear {
                 selectCategory(kind: "animal")
+                // Önceki denemenin bayat hatası sheet yeniden açılınca kalmasın.
+                authVM.updateAuthUserError = nil
             }
         }
     }

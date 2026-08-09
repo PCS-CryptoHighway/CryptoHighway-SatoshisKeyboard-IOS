@@ -1004,6 +1004,11 @@
 "error.ledger.history" = "Your history is safe on the server — this list just can't see it right now.";
 "RE-READ" = "RE-READ";
 "purchase.fault.queuedDelivered" = "A previous pending purchase was just delivered to your account. Tap again to buy this one.";
+"auth.gate.usernameTakenTitle" = "That username just got taken";
+"auth.gate.usernameTakenBody" = "Someone claimed it while you were choosing your avatar. Pick another and continue.";
+"auth.gate.changeUsername" = "Change username";
+"trade.fault.rejectBid" = "Rejection didn't settle";
+"trade.fault.acceptBid" = "Sale didn't settle";
 "Error" = "Error";
 "An unknown error occurred." = "An unknown error occurred.";
 "Sign-Up Failed" = "Sign-Up Failed";

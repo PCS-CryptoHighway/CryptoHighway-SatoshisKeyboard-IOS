@@ -269,7 +269,14 @@ struct Wallet: View {
         .sheet(isPresented: $showBarbellInfo) {
             barbellInfoSheet
         }
-        .sheet(isPresented: $showRealizeSheet) {
+        .sheet(
+            isPresented: $showRealizeSheet,
+            onDismiss: {
+                // İŞLEV — hüküm bandı state'i sheet kapanınca temizlenir;
+                // yeniden açılışta bayat hata konuşmaz.
+                positionsVM.closeAllPositionsError = nil
+            }
+        ) {
             cryptoMarketRealizeSheet
                 .presentationDetents([.medium])
                 .presentationDragIndicator(.visible)
@@ -814,6 +821,32 @@ struct Wallet: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(32))
+
+            // İŞLEV — closeAllPositionsError bu yüzeyde SIFIR observer'dı: fail'de
+            // buton sessizce geri aktifleşiyordu. CryptoView hüküm bandının ikizi;
+            // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
+            if positionsVM.closeAllPositionsError != nil {
+                VStack(spacing: normalizeHeight(4)) {
+                    Text("THE LEDGER HELD")
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.colorError.opacity(0.85))
+                    Text("Nothing was closed. Your positions stand — try again.")
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(Color.colorError.opacity(0.85))
+                        .multilineTextAlignment(.center)
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(8))
+                .padding(.horizontal, normalizeWidth(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(8))
+                        .fill(Color.colorError.opacity(0.08))
+                        .stroke(Color.colorError.opacity(0.25), lineWidth: 0.5)
+                )
+                .padding(.horizontal, normalizeWidth(32))
+                .onAppear { HapticManager.fire(.warning) }
+            }
 
             CustomButton(
                 title: positionsVM.isClosingAllPositions ? "Realizing..." : "Yes, Realize All",

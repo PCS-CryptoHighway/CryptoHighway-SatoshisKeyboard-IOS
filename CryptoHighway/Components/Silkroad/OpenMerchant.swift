@@ -14,6 +14,9 @@ struct OpenMerchant: View {
     @Binding var quantity: String
     @Binding var total: String
     @Binding var note: String
+    // Satır-içi kâtip reddi — sheet toast'ları örten yüzeylerde (fullScreenCover)
+    // hata sheet'in KENDİ satırında söylenir; nil'de sıfır iz.
+    var errorText: String? = nil
     var cancelAction: () -> Void = {}
     var listForSaleAction: () -> Void = {}
 
@@ -55,6 +58,13 @@ struct OpenMerchant: View {
                 .clipShape(RoundedRectangle(cornerRadius: normalize(4)))
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(24))
+
+                if let errorText {
+                    // Sessiz no-op yasak — AuthGuardLine grameri (satır-içi arıza).
+                    AuthGuardLine(.fault, errorText)
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(10))
+                }
 
                 actionBar
                     .padding(.horizontal, normalizeWidth(16))

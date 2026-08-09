@@ -74,6 +74,16 @@ final class GuestSession: ObservableObject {
     /// Degraded açılış kararına YARDIMCI işaret (yetki kaynağı DEĞİL —
     /// tasarım §3.1): `.unreachable` anında bootstrap'ın daha önce
     /// tamamlandığını bilmek, misafiri sunucu kesintisinde kilitlememek için.
+    ///
+    /// BİLİNEN SINIR (2026-08-09, akış-tuzağı denetimi): işaret CİHAZ
+    /// kapsamlı, gerçeği ise uid kapsamlı. clearDeviceMarkers yalnız hesap
+    /// SİLME akışından çağrılır; linkAccount başarısında ve signOut'ta işaret
+    /// kalır. Senaryo: misafir A tamamlar (işaret=true), bağlanır/çıkar; aynı
+    /// cihazda YENİ misafir B'nin POST /users/guest'i düşer ve açılışta sunucu
+    /// `.unreachable` ise A'nın bayat işareti B'yi satırsız `.signedIn`e alır
+    /// (her istek 403). Çözüm (uid-anahtarlı işaret + link/signOut temizliği)
+    /// degraded-açılış davranışını değiştirdiği için bilinçli ERTELENDİ —
+    /// şimdilik yalnız belgelendi.
     nonisolated static var hasCompletedBootstrapMarker: Bool {
         UserDefaults.standard.bool(forKey: bootstrapMarkerKey)
     }

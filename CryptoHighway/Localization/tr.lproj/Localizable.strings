@@ -1076,6 +1076,11 @@
 "error.ledger.history" = "Geçmişin sunucuda güvende — sadece bu liste onu şu an göremiyor.";
 "RE-READ" = "YENİDEN OKU";
 "purchase.fault.queuedDelivered" = "Bekleyen eski bir satın alma az önce hesabına teslim edildi. Bunu almak için tekrar dokun.";
+"auth.gate.usernameTakenTitle" = "Bu kullanıcı adı az önce alındı";
+"auth.gate.usernameTakenBody" = "Sen avatarını seçerken başkası bu adı kaydetti. Yeni bir ad seç ve devam et.";
+"auth.gate.changeUsername" = "Kullanıcı adını değiştir";
+"trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
+"trade.fault.acceptBid" = "Satış tamamlanamadı";
 "Error" = "Hata";
 "An unknown error occurred." = "Bilinmeyen bir hata oluştu.";
 "Sign-Up Failed" = "Kayıt Başarısız Oldu";

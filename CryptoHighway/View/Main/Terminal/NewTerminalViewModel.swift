@@ -228,11 +228,14 @@ class NewTerminalViewModel: ObservableObject {
         let tradePairId = snapshot.tradePairId
 
         let completion = {
+            // KALICI-KİLİT fix — reset getUserWallet onSuccess'ine gömülüydü;
+            // cüzdan fetch'i düşerse buton sonsuza kilitli kalıyordu. Kilit
+            // trade cevabı işlendiği anda çözülür; yenilemeler aynen sürer.
+            self.isTrading = false
             userVM.getUserWallet(forceRefresh: true) {
                 userVM.getUserItems(forceRefresh: true)
                 self.showSuccessSheet = true
                 marketplaceVM.getPairs()
-                self.isTrading = false
                 onSuccess()  // View tarafında quote yenileme vb.
             }
         }

@@ -419,7 +419,11 @@ final class AuthViewModel: ObservableObject {
         name: String,
         birthDate: Date,
         onSuccess: @escaping () -> Void,
-        onError: ((String) -> Void)? = nil
+        onError: ((String) -> Void)? = nil,
+        // T0-8c ikizi (2026-08-09) — POST /users 409 = GERÇEK username
+        // çakışması (check'ten sonra başkası kaydetti, yarış). Jenerik onError
+        // StartView'da çıkışsız duvardı; kalıcı-çakışma sınıfı ayrı köprüye akar.
+        onConflict: ((String) -> Void)? = nil
     ) {
         isLoading = true
         errorMessage = nil
@@ -445,7 +449,8 @@ final class AuthViewModel: ObservableObject {
                     birthDate: birthDate,
                     token: token,
                     onSuccess: onSuccess,
-                    onError: onError
+                    onError: onError,
+                    onConflict: onConflict
                 )
             }
             .store(in: &cancellables)
@@ -460,7 +465,8 @@ final class AuthViewModel: ObservableObject {
         birthDate: Date,
         token: String,
         onSuccess: @escaping () -> Void,
-        onError: ((String) -> Void)? = nil
+        onError: ((String) -> Void)? = nil,
+        onConflict: ((String) -> Void)? = nil
     ) {
         FunnelTelemetry.shared.authStep(.createUser, .enter)
         AuthService.shared.createAuthUser(
@@ -480,7 +486,14 @@ final class AuthViewModel: ObservableObject {
                 AuthTelemetry.shared.report(.createUser, error: error)
                 let errorMsg = Self.funnelMessage(.createUser, error)
                 self.errorMessage = errorMsg
-                onError?(errorMsg)
+                // 409 = kalıcı çakışma; retry çözmez. Köprü callback'i varsa
+                // oraya, yoksa eski yol (davranış birebir korunur).
+                if let onConflict,
+                   AuthTelemetry.classify(error).status == 409 {
+                    onConflict(errorMsg)
+                } else {
+                    onError?(errorMsg)
+                }
             }
         } receiveValue: { [weak self] response in
             guard let self = self else { return }
@@ -1021,7 +1034,12 @@ final class AuthViewModel: ObservableObject {
         updateAuthUserError = nil
 
         guard let userId = FirebaseAuthService.shared.currentUser?.uid else {
-            self.updateAuthUserError = "User not logged in."
+            // SESSİZ KİLİT ikizi (2026-08-09, emsal getAuthUser :549-563) —
+            // bu dal loading'i true bırakıyordu; bayrağa bağlanan UI kalıcı
+            // spinner kazanırdı. Mesaj da aynı kanonik anahtardan.
+            updateAuthUserLoading = false
+            self.updateAuthUserError = NSLocalizedString(
+                "auth.fault.sessionVanished", comment: "")
             return
         }
 

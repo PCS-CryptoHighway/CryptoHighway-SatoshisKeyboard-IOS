@@ -62,7 +62,10 @@ struct Market: View {
                         onCreateShort: createShortOrder,
                         onCreateLong: createLongOrder,
                         onHarvestAction: handleHarvestAction,
-                        isLoading: orderVM.isLoadingCreate,
+                        // İŞLEV — Harvest preview uçarken tuş kilitli (aynı
+                        // isLoadingCreate deseni); her tap yeni istek atmaz.
+                        isLoading: orderVM.isLoadingCreate
+                            || positionsVM.isHarvestProfitsPreview,
                         onLeverageInteraction: {
                             vm.checkLeverageWarning()
                         }
@@ -132,11 +135,60 @@ struct Market: View {
                 onDismiss: {
                     vm.showHarvestInfo = false
                     vm.timeMachineAnimation = false
+                    // İŞLEV — hüküm sheet kapanınca temizlenir; yeniden
+                    // açılışta bayat hata konuşmaz.
+                    positionsVM.postHarvestProfitError = nil
                 },
                 content: {
                     harvestInfoContent
                 }
             )
+            // İŞLEV — harvestProfitsPreviewError SIFIR observer'dı: preview
+            // fail'inde ekranda hiçbir şey olmuyordu, kullanıcı tuşu bozuk
+            // sanıyordu. OrdersList hata-sheet ikizi; gösterildiği yüzeyde
+            // tüketilip nil'lenir.
+            .sheet(
+                isPresented: Binding<Bool>(
+                    get: { positionsVM.harvestProfitsPreviewError != nil },
+                    set: { presented in
+                        if !presented {
+                            positionsVM.harvestProfitsPreviewError = nil
+                        }
+                    }
+                )
+            ) {
+                Image_TextSheet(
+                    imageName: "error",
+                    text: positionsVM.harvestProfitsPreviewError
+                        ?? "Unknown Error"
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+                .onAppear { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+            }
+            // İŞLEV — closeAllPositionsError Market'te SIFIR observer'dı:
+            // Close All fail'inde spinner bitip pozisyonlar sebepsiz geri
+            // geliyordu; stale hata Pro realize sheet'inde bayat hüküm
+            // konuşuyordu. Gösterildiği yüzeyde tüketilip nil'lenir
+            // (cross-surface sızıntı kapalı).
+            .sheet(
+                isPresented: Binding<Bool>(
+                    get: { positionsVM.closeAllPositionsError != nil },
+                    set: { presented in
+                        if !presented {
+                            positionsVM.closeAllPositionsError = nil
+                        }
+                    }
+                )
+            ) {
+                Image_TextSheet(
+                    imageName: "error",
+                    text: "Nothing was closed. Your positions stand — try again."
+                )
+                .presentationDetents([.height(normalizeHeight(212))])
+                .presentationDragIndicator(.visible)
+                .onAppear { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+            }
             .sheet(isPresented: $vm.showLeverageWarning) {
                 LeverageWarningSheet {
                     vm.showLeverageWarning = false
@@ -286,7 +338,18 @@ struct Market: View {
     //Harvest Sheet
     @ViewBuilder
     private var harvestInfoContent: some View {
-        if positionsVM.harvestPreviewData?.harvested == 0 {
+        if positionsVM.postHarvestProfitError != nil {
+            // İŞLEV — postHarvestProfitError SESSİZDİ: Confirm fail'inde sheet
+            // açık kalıp hiçbir şey söylenmiyordu. Hüküm aynı sheet içinde
+            // (OrdersList hata dili); dismiss'te temizlenir.
+            Image_TextSheet(
+                imageName: "error",
+                text: positionsVM.postHarvestProfitError ?? "Unknown Error"
+            )
+            .presentationDetents([.height(normalizeHeight(212))])
+            .presentationDragIndicator(.visible)
+            .onAppear { SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning) }
+        } else if positionsVM.harvestPreviewData?.harvested == 0 {
             InfoCloseSheet {
                 vm.showHarvestInfo = false
                 vm.timeMachineAnimation = false
@@ -301,7 +364,8 @@ struct Market: View {
                     // Ücret BİRİMSİZ basıyordu ("Fee: 3.") — aynı cümlede kazanç
                     // P1X diye künyeliyken oyuncu neyi ödediğini bilmiyordu.
                     "Harvest \(positionsVM.harvestPreviewData?.harvested ?? 0) positions for \(TrueScale.exactAmount(positionsVM.harvestPreviewData?.totalProfitUsd ?? "0")) P1X earned. Fee: \(positionsVM.harvestPreviewData?.fee.GOLD ?? 0) GOLD. Proceed?",
-                actionButtonName: "Confirm"
+                actionButtonName: positionsVM.isPostHarvestProfit
+                    ? "Realizing..." : "Confirm"
             ) {
                 positionsVM.postHarvestProfits {
                     vm.showHarvestInfo = false
@@ -310,6 +374,9 @@ struct Market: View {
                     userVM.getUserWallet(forceRefresh: true)
                 }
             }
+            // İŞLEV — çift-submit kapısı: istek uçarken Confirm kilitli
+            // (isLoadingCreate deseni); sunucuya çifte harvest gitmez.
+            .disabled(positionsVM.isPostHarvestProfit)
         }
     }
 }

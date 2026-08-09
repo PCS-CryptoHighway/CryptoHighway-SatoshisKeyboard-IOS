@@ -43,6 +43,9 @@ struct ItemStageView: View {
     @State private var sealPulse = false
     @State private var inlineError: String? = nil
     @State private var showListSheet = false
+    // Listeleme reddi — cover altında MainTab toast'u GÖRÜNMEZ (kesif-3 §7);
+    // hata OpenMerchant'ın kendi satırında gösterilir.
+    @State private var listError: String? = nil
     @State private var listPrice = ""
     @State private var listQuantity = "1"
     @State private var listTotal = ""
@@ -133,8 +136,11 @@ struct ItemStageView: View {
                 quantity: $listQuantity,
                 total: $listTotal,
                 note: $listNote,
+                errorText: listError,
                 cancelAction: { showListSheet = false },
                 listForSaleAction: {
+                    // Yeni deneme — bayat hata satırı temizlenir.
+                    listError = nil
                     storeItemsVM.createStoreItem(
                         userItemId: item.id,
                         price: listPrice,
@@ -147,6 +153,12 @@ struct ItemStageView: View {
                         SFXManager.shared.playEnhanced(.sell)
                         HapticManager.fire(.success)
                         withAnimation(.easeOut(duration: 0.3)) { listed = true }
+                    } onFailure: { message in
+                        // Sheet açık kalır (alanlar durur, retry doğal), hata
+                        // sheet'in içinde söylenir — toast cover altında kalırdı.
+                        SFXManager.shared.playEnhanced(ActionSound.error)
+                        HapticManager.fire(.error)
+                        withAnimation(.easeOut(duration: 0.25)) { listError = message }
                     }
                 }
             )
@@ -434,6 +446,7 @@ struct ItemStageView: View {
 
             if isSellable {
                 bandButton(listed ? "LISTED ON TERMINAL" : "LIST ON TERMINAL", prominent: false) {
+                    listError = nil  // önceki oturumun hatası yeni sheet'e sızmaz
                     showListSheet = true
                 }
                 .disabled(listed)

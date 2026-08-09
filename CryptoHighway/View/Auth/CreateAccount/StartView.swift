@@ -28,6 +28,10 @@ struct StartView: View {
     // "email-already-in-use" der. Ölü uçlu alert yerine köprü: Giriş yap
     // (e-posta dolu) ya da vazgeç.
     @State private var emailInUseBridge = false
+    // AKIŞ TUZAĞI FIX (2026-08-09) — OAuth dalında POST /users 409 (username
+    // yarışta kapıldı): StartView'da geri yol YOKTU, her Start aynı 409'a
+    // çarpıyordu. Köprü: alert primary → pop×2 ile CreateUsername'e dönüş.
+    @State private var usernameConflictBridge = false
 
     var body: some View {
         ZStack(alignment: .top){
@@ -124,6 +128,11 @@ struct StartView: View {
                             didSettle = true
                             isSubmitting = false
                             self.errorMessage = msg
+                        } onConflict: { _ in
+                            // Kalıcı çakışma — jenerik alert değil, çıkışlı köprü.
+                            didSettle = true
+                            isSubmitting = false
+                            usernameConflictBridge = true
                         }
                     } else {
                         authVM.signUp(
@@ -208,8 +217,12 @@ struct StartView: View {
             }
         }
         .alert(isPresented: Binding<Bool>(
-            get: { errorMessage != nil || emailInUseBridge },
-            set: { if !$0 { errorMessage = nil; emailInUseBridge = false } }
+            get: { errorMessage != nil || emailInUseBridge || usernameConflictBridge },
+            set: { if !$0 {
+                errorMessage = nil
+                emailInUseBridge = false
+                usernameConflictBridge = false
+            } }
         )) {
             // T0-8c — iki alert AYNI kanalda yaşar (iki ayrı .alert aynı
             // düğümde yarışır ve biri sessizce ölür). Köprü hâli önceliklidir:
@@ -222,6 +235,19 @@ struct StartView: View {
                     primaryButton: .default(Text(LocalizedStringKey("auth.gate.signIn"))) {
                         router.prefillSignInEmail = router.createEmail
                         router.returnToSignIn()
+                    },
+                    secondaryButton: .cancel(Text("OK"))
+                )
+            } else if usernameConflictBridge {
+                // 409 köprüsü — OAuth akış yığını deterministik:
+                // [... createUsername, avatarSelection, start] → pop×2 tam
+                // CreateUsername'e düşer (recovery yolu da aynı kuyruğu kurar).
+                Alert(
+                    title: Text(LocalizedStringKey("auth.gate.usernameTakenTitle")),
+                    message: Text(LocalizedStringKey("auth.gate.usernameTakenBody")),
+                    primaryButton: .default(Text(LocalizedStringKey("auth.gate.changeUsername"))) {
+                        router.pop()  // start düşer
+                        router.pop()  // avatarSelection düşer → CreateUsername
                     },
                     secondaryButton: .cancel(Text("OK"))
                 )

@@ -87,11 +87,19 @@ struct TerminalCaravanView: View {
                 }
                 // İŞLEV #3 — listeleme/silme başarısızlığı sessiz kalmaz:
                 // sheet açık kalır (alanlar durur, retry doğal), hata söylenir.
-                .onReceive(storeItemsVM.$createStoreItemError) { error in
+                // dropFirst: @Published abonelik anında MEVCUT değeri replay eder;
+                // app-ömürlü VM'deki bayat hata remount'ta hayalet toast atardı.
+                // Gösterim sonrası nil'leme = tüketim (CaravanTopupsViewModel
+                // buyItem başındaki errorMessage=nil deseninin ikizi).
+                .onReceive(storeItemsVM.$createStoreItemError.dropFirst()) { error in
+                    guard error != nil else { return }
                     notifyLedgerRefusal(error, title: "Listing didn't settle")
+                    storeItemsVM.createStoreItemError = nil
                 }
-                .onReceive(storeItemsVM.$deleteStoreItemError) { error in
+                .onReceive(storeItemsVM.$deleteStoreItemError.dropFirst()) { error in
+                    guard error != nil else { return }
                     notifyLedgerRefusal(error, title: "Delisting didn't settle")
+                    storeItemsVM.deleteStoreItemError = nil
                 }
             }
             .padding(.horizontal, normalizeWidth(16))

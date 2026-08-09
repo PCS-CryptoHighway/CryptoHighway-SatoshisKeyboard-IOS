@@ -37,6 +37,13 @@ struct LinkAccountSheet: View {
     @State private var isWorking = false
     @State private var errorMessage: String? = nil
     @State private var registeredBridge = false
+    // Yeniden-deneme köprüsü: kod onayı TEK seferliktir (sunucu başarılı
+    // pre-verify'da kodu siler; tekrar onay 400 üretir) ama işaret TTL boyunca
+    // geçerli — retry'da adım 2 atlanır, akış kaldığı adımdan sürer.
+    @State private var didPreVerify = false
+    // isLinking kilidi bu sheet'te mi? Yarım-bağlanmada kilit bilerek tutulur
+    // (aşağıda catch); sheet kapanırsa sızmasın diye onDisappear çözer.
+    @State private var holdsLinkLock = false
 
     @StateObject private var authVM = AuthViewModel()
 
@@ -137,6 +144,14 @@ struct LinkAccountSheet: View {
         .presentationDetents([.medium])
         .presentationDragIndicator(.visible)
         .interactiveDismissDisabled(isWorking)
+        .onDisappear {
+            // Yarım-bağlanma sonrası kapanış: kilit süresiz tutulamaz —
+            // karar SessionManager'a döner (endLinking → refresh).
+            if holdsLinkLock {
+                holdsLinkLock = false
+                SessionManager.shared.endLinking()
+            }
+        }
         .onReceive(authVM.$errorMessage) { msg in
             if let msg, !msg.isEmpty {
                 errorMessage = msg
@@ -199,16 +214,22 @@ struct LinkAccountSheet: View {
         guard !code.isEmpty, !isWorking else { return }
         isWorking = true
         SessionManager.shared.beginLinking()
+        holdsLinkLock = true
         Task { @MainActor in
             do {
                 // 2. Posta kutusu KANITI: kod onayı işareti yazar; gerçek bir
                 //    yetim varsa temizliği de (doğru şekilde) burada olur —
                 //    misafirin hesabı henüz e-posta taşımadığı için güvende.
-                _ = try await Self.firstValue(
-                    AuthService.shared.confirmVerificationCode(
-                        code: code, type: "pre-verify", email: normalizedEmail
+                //    Yeniden denemede ATLANIR: kod tüketilmiştir, sunucudaki
+                //    işaret TTL boyunca yeter (tekrar onay 400 üretirdi).
+                if !didPreVerify {
+                    _ = try await Self.firstValue(
+                        AuthService.shared.confirmVerificationCode(
+                            code: code, type: "pre-verify", email: normalizedEmail
+                        )
                     )
-                )
+                    didPreVerify = true
+                }
                 // 3. Kimlik bağlama — yeniden denemede (kısmi başarı) atlanır.
                 if Auth.auth().currentUser?.isAnonymous == true {
                     try await Self.firstValue(
@@ -224,10 +245,20 @@ struct LinkAccountSheet: View {
                 SessionManager.shared.markEmailAsVerified(email: normalizedEmail)
                 // Kimlik commit'i — ağır imza (hesabın doğuşuyla aynı sınıf).
                 SFXManager.shared.play(.success, haptic: .heavy)
+                holdsLinkLock = false
                 SessionManager.shared.endLinking()
                 dismiss()
             } catch {
-                SessionManager.shared.endLinking()
+                // Kilit YALNIZ durum tutarlıyken bırakılır (hâlâ anonim).
+                // Yarım-bağlanmada (adım 3 commit, adım 4 düştü) endLinking()
+                // refresh'i .needsEmailVerify üretir → root takası sheet'i ve
+                // retry bağlamını yok ederdi. Kilit tutulur: Confirm aynı
+                // sheet'te adım 4'ü yeniden dener (didPreVerify kodu atlar,
+                // isAnonymous guard'ı bağlamayı atlar).
+                if Auth.auth().currentUser?.isAnonymous == true {
+                    holdsLinkLock = false
+                    SessionManager.shared.endLinking()
+                }
                 isWorking = false
                 errorMessage = Self.friendlyLinkError(error)
             }

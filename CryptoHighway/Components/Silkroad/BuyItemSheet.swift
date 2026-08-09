@@ -17,6 +17,8 @@ struct BuyItemModal: View {
 
     @State private var isFailed: Bool = false
     @State private var showDetail: Bool = false
+    // ⓘ detay çekimi düşerse buton "ölü" hissetmesin — satır-içi arıza.
+    @State private var infoError: String? = nil
 
     /// Kuşanılan doktrin accent'i — sahne ışığı + lore rengi (nötr → brandCyan;
     /// TradeSuccessSheetView wornAccent grameriyle aynı).
@@ -36,22 +38,41 @@ struct BuyItemModal: View {
                         HStack {
                             Spacer()
                             Button {
+                                infoError = nil  // yeni deneme — bayat satır temizlenir
                                 itemsVM.getItemsById(id: itemId) {
                                     showDetail = true
                                 }
                             } label: {
-                                Image("Info")
-                                    .resizable()
-                                    .renderingMode(.template)
-                                    .frame(
-                                        width: normalizeWidth(20),
-                                        height: normalizeWidth(20)
-                                    )
-                                    .foregroundStyle(.colorTextMutedDark2)
+                                if itemsVM.getItemsByIdLoading {
+                                    // İstek uçuşta — kilit + spinner (ölü buton yok).
+                                    ProgressView()
+                                        .tint(.colorTextMutedDark2)
+                                        .frame(
+                                            width: normalizeWidth(20),
+                                            height: normalizeWidth(20)
+                                        )
+                                } else {
+                                    Image("Info")
+                                        .resizable()
+                                        .renderingMode(.template)
+                                        .frame(
+                                            width: normalizeWidth(20),
+                                            height: normalizeWidth(20)
+                                        )
+                                        .foregroundStyle(.colorTextMutedDark2)
+                                }
                             }
+                            .disabled(itemsVM.getItemsByIdLoading)
 
                         }
                         .padding(normalize(16))
+
+                        if let infoError {
+                            // Sessiz no-op yasak — AuthGuardLine grameri.
+                            AuthGuardLine(.fault, infoError)
+                                .padding(.horizontal, normalizeWidth(27))
+                                .padding(.bottom, normalizeHeight(4))
+                        }
 
                         if isFailed {
                             Image("joystick")
@@ -174,6 +195,14 @@ struct BuyItemModal: View {
                         .multilineTextAlignment(.center)
                         .padding(normalize(16))
                 }
+            }
+            // dropFirst: app-ömürlü VM'nin bayat hatası abonelik anında replay
+            // edilmesin; gösterim sonrası nil'leme = tüketim (CaravanTopups deseni).
+            .onReceive(itemsVM.$getItemsByIdError.dropFirst()) { error in
+                guard let error else { return }
+                HapticManager.fire(.error)
+                withAnimation(.easeOut(duration: 0.25)) { infoError = error }
+                itemsVM.getItemsByIdError = nil
             }
             .presentationDetents([.height(normalizeHeight(454))])
             .presentationDragIndicator(.visible)

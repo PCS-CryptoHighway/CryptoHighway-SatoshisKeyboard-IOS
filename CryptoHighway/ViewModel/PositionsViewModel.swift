@@ -509,6 +509,8 @@ final class PositionsViewModel: ObservableObject {
 
     //MARK: Harvest Profits Preview
     func getHarvestProfitsPreview(onSuccess: (() -> Void)? = nil) {
+        // Re-entrancy kapısı — istek uçarken her tap yeni istek atıyordu.
+        guard !isHarvestProfitsPreview else { return }
         isHarvestProfitsPreview = true
         harvestProfitsPreviewError = nil
 
@@ -541,6 +543,8 @@ final class PositionsViewModel: ObservableObject {
 
     //MARK: Post Harvest Profit
     func postHarvestProfits(onSuccess: (() -> Void)? = nil) {
+        // Çift-submit kapısı — Confirm spam'i sunucuya çifte harvest atabiliyordu.
+        guard !isPostHarvestProfit else { return }
         isPostHarvestProfit = true
         postHarvestProfitError = nil
 
