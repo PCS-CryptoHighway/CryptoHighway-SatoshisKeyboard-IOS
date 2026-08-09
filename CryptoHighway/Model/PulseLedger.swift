@@ -140,10 +140,14 @@ final class PulseLedger: ObservableObject {
     static let menuBadgeKey = "pulseMenuClaims"
     static let rootKindKey = "pulseRootKind"
 
-    /// Reforge Trial pulse'i — COMPILE FLAG. Kapali dogar: bedava yuksek-tier
-    /// denemesi "upsell hunisi" sayilir mi karari The Reader'in (ekonomi-guard
-    /// #5). Karar verilmeden defter satis-komsusu sinyal uretmez.
-    static let showTrialPulse = false
+    /// Reforge Trial pulse'i — KARAR (2026-08-09, The Reader "olmasi gerekeni
+    /// yap" delegasyonu; strategic-marketing yargisi): pulse DURUST-FOMO
+    /// sinyalidir, satis yuzeyi DEGIL — pulseReady sunucu gercegi
+    /// (available && eligible), duyurdugu sey KAZANILMIS kullanim hakki,
+    /// vardigi yuzey ucretsiz trial baslatma (MLBB tadim deseni, 1x→10x
+    /// direktifi). Ekonomi-guard #5 ihlali yok: ledger'a satin-alma CTA'si
+    /// girmiyor. Upsell ancak trial deneyiminin ICINDE, baglamiyla dogar.
+    static let showTrialPulse = true
 
     private var cancellables = Set<AnyCancellable>()
     private var started = false
