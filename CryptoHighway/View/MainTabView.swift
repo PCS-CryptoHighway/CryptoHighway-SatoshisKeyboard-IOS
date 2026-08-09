@@ -523,7 +523,12 @@ struct MainTabView: View {
             // MİSAFİR S8 — isim töreni sunum kararı. Leaf host (Color.clear +
             // sheet); MainTabView'e observation EKLENMEZ (tap re-render
             // invariant'ı). Flag kapalıyken GET enabled:false → hiç sunulmaz.
-            IdentityClaimCeremonyHost()
+            // Uzak-push deepLink tüketicisi de aynı overlay'de yaşar — yeni
+            // zincir halkası type-checker'ı taşırıyordu; iki leaf tek ZStack.
+            ZStack {
+                IdentityClaimCeremonyHost()
+                PushDeepLinkHost()
+            }
         }
         .overlay(alignment: .center) {
             // FAZ-2 — Daily Return sahnesi. Kendi VM'ini observe eden leaf;

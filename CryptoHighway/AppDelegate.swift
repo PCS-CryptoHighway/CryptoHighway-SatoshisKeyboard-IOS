@@ -142,6 +142,13 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
             Task { @MainActor in
                 DailyReturnViewModel.shared.requestPresentation(source: "notif")
             }
+        } else if let deepLink = userInfo["deepLink"] as? String {
+            // HÜKÜM SÜPÜRMESİ (2026-08-09): FCM/uzak bildirimlerin deepLink'i
+            // artık işlenir — bildirim metninin adlandırdığı varışa gidilir
+            // (PushDeepLinkHost route sözlüğü; bilinmeyen yol no-op).
+            Task { @MainActor in
+                PushDeepLinkRouter.shared.handle(deepLink)
+            }
         }
         completionHandler()
     }
