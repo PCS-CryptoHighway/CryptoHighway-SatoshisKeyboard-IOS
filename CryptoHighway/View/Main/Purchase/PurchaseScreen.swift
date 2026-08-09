@@ -542,7 +542,8 @@ private struct SubscriptionsContent: View {
             // satın alma butonunun yanında bu "bu kadar STREAK alacaksın" diye
             // okunuyordu — oyunun yazarı bile öyle okudu. Abonelik streak
             // VERMEZ; streak'in KARŞILIĞI olan item'ları verir. İfade artık
-            // bunu açıkça söylüyor ("Worth X days of grinding").
+            // bunu açıkça söylüyor ("Worth X days of climbing" — oyun "grind" diye
+            // ÇERÇEVELENMEZ; değer çıpası kalır, kaçış-satışı dili girmez).
             //
             // Ayrıca İKİ YANLIŞ İDDİA düzeltildi — grant koduyla karşılaştırıldı
             // (tier-grant.config: seviye 10 = Paragon +0, 1010 = Ancient):
@@ -557,7 +558,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
-                description: "New Operator essentials. Worth 14 days of grinding — yours from day one.",
+                description: "New Operator essentials. Worth 14 days of climbing — yours from day one.",
                 firstPurchase: [
                     "1,000 Gold",
                     "1 Equipment item ready to forge",
@@ -623,7 +624,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "PARAGON +0 SET",
                 title: "Market Sovereign",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
-                description: "Worth 840 days of grinding. Every Item at Paragon +0. Market Capacity included.",
+                description: "Worth 840 days of climbing. Every Item at Paragon +0. Market Capacity included.",
                 firstPurchase: [
                     "100,000 Gold",
                     "Every Item at Paragon +0 — 1x each",

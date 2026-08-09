@@ -730,6 +730,9 @@ struct MainTabView: View {
                     case "sidemenu":  withAnimation { showSidebar = true }
                     case "pro":       selectedTab = .pro; router.activeTab = .pro
                     case "terminal":  selectedTab = .main; router.activeTab = .main
+                    // Akış-avı doğrulama rotaları (para yüzeyleri):
+                    case "store":     router.pushPurchase()
+                    case "wallet":    router.pushWallet()
                     default: break
                     }
                 }
