@@ -58,6 +58,8 @@ struct MainTabView: View {
     @State private var barbellFeedbackColor: Color = .brand
 
     @AppStorage("userThemePreference") private var themePreference: String = "dark"
+    // DALGA 6 — kuşanılan doktrin (kök yalnız @AppStorage okur).
+    @AppStorage("identityAmbienceLine") private var wornAmbienceRaw: String = ""
     // Plan §29.2 — show the Early Supporter welcome toast once per device.
     @AppStorage("earlySupporterToastShown") private var earlySupporterToastShown: Bool = false
     @State private var earlySupporterCancellable: AnyCancellable? = nil
@@ -180,6 +182,14 @@ struct MainTabView: View {
         case .main:
             return router.terminalIsBuyMode ? .brandGreen : .brandRed
         default:
+            // CHROME DALGA 6 — native TabView'ın tek bedava kazancı: kuşanılan
+            // doktrin varsa nötr tab'larda tint kimlik rengidir. VERİ RENGİ
+            // KİMLİĞİ YENER (pro coin + terminal BUY/SELL dalları yukarıda —
+            // switch sırası zaten koruyor). Kök @AppStorage-yalnız kuralına
+            // uygun (AttributeGraph dersi): yeni reaktif kaynak YOK.
+            if let worn = IdentitySet(rawValue: wornAmbienceRaw) {
+                return worn.accent
+            }
             return .brandTunes400
         }
     }

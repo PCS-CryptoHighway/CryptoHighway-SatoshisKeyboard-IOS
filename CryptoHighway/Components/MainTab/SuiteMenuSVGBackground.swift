@@ -2,9 +2,11 @@
 //  SuiteMenuSVGBackground.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 3.09.2025.
+//  MÜHÜR (Chrome Dalga 6, 2026-08-09) — ÇAĞRISIZ, SİLİNMEZ (transform-don't-
+//  delete). Çekmecenin eski SVG zemin denemesi; bugünkü zemin LFALaser bgDeep
+//  gradyanı. Ağır Canvas/SVG zemine dönmek isteyen önce 120Hz bütçesine karşı
+//  ölçmek zorundadır. Korunan şey render yolu değil BİLGİ.
 //
-
 import SwiftUI
 
 struct SuiteMenuSVGBackground: Shape {

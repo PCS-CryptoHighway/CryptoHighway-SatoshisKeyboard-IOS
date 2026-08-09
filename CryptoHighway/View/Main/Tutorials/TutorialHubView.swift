@@ -23,7 +23,7 @@ struct TutorialHubView: View {
             icon: "scope",
             color: "2DD4A8",
             title: "Laser Focus Again",
-            subtitle: "Tap, swipe, chain into Omegatsu",
+            subtitle: "Tap, swipe, the Combo Ladder — and the full handbook",
             destination: .lfa
         ),
         TutorialEntry(

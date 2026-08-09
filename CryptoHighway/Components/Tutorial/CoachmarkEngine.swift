@@ -92,6 +92,9 @@ struct CoachmarkStep: Identifiable {
 /// tanımlarıyla lock-step güncellenir; eksik anahtar EN'e düşer.
 enum CoachmarkText {
     static let tr: [String: (title: String, body: String)] = [
+        // Inventory (Adım 7)
+        "inventory.summary": ("Cephaneliğin", "Kazandığın her şey burada yaşar. Tier merdivenini okumak için ⓘ'ye dokun — Standard'dan Primal'a."),
+        "inventory.filters": ("Tier'a Göre Filtrele", "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff kalıntılarındır."),
         // LFA Play
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
         "lfa.tap": ("Saldır", "Ortadaki buton dokunuşun. Her basış combo'na +1 ekler."),
@@ -148,6 +151,14 @@ enum CoachmarkScreen: String, CaseIterable {
     /// 2026-07-05 — Crypto Equipment (giyme) ekranı: klavye nasıl kuşanılır.
     /// Keyboard-required UX'in tutorial ayağı (LongShortSheet → Equip Keyboard).
     case cryptoEquip
+    // ANLATIM ADIM 7 (2026-08-09) — .inventory turu OTOMATİK başlar (K5
+    // köprüsünün yaşadığı ekran; araştırma: tur sayısı değil YERİNDELİK).
+    case inventory
+    // MÜHÜR — .purchase ve .market turları BİLEREK YOK: satın alma ve pazar
+    // yüzeyleri PULL'dur (yalnız ⓘ / RDLInfoButton primer'ları). 2025-26
+    // retention bulgusu: zorunlu coachmark AŞIRI kullanımı bağı DÜŞÜRÜR —
+    // dört yeni zorunlu tur açmak bağ onarımını tersine çevirirdi. Yeni
+    // otomatik tur eklemek isteyen önce bu kararı devirmek zorundadır.
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -335,6 +346,19 @@ enum CoachmarkScreen: String, CaseIterable {
                     title: "Barbell Strategy",
                     body: "Toggle Barbell to enable simulated Pro trading. Off by default.",
                     scrollID: "wallet.barbell"
+                ),
+            ]
+        case .inventory:
+            return [
+                CoachmarkStep(
+                    anchorID: "inventory.summary",
+                    title: "Your Arsenal",
+                    body: "Everything you've earned lives here. Tap the ⓘ to read the tier ladder — Standard to Primal."
+                ),
+                CoachmarkStep(
+                    anchorID: "inventory.filters",
+                    title: "Filter by Tier",
+                    body: "Chips narrow the list by tier. Masters are your permanent buff relics."
                 ),
             ]
         case .cryptoEquip:

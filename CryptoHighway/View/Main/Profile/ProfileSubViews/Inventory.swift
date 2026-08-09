@@ -16,6 +16,9 @@ struct Inventory: View {
 
     @State private var selectedFilter: TierFilter = .all
     @State private var detailItem: UserItem? = nil
+    // ANLATIM ADIM 7 — envanter turu (auto-start; motorun kendi tek-atış
+    // kilidi var: isDone → bir daha başlamaz).
+    @EnvironmentObject var coachmark: TutorialCoordinator
     // K5 — tier merdiveni rehberi (summaryHeader ⓘ → TierSystemTutorialView).
     @State private var showTierGuide = false
 
@@ -161,6 +164,7 @@ struct Inventory: View {
                 } else {
                     summaryHeader
                     filterChips
+                        .coachmarkAnchor("inventory.filters")
                     itemList
                 }
             }
@@ -170,6 +174,12 @@ struct Inventory: View {
             DispatchQueue.main.async { userVM.getUserItems() }
             if !entered {
                 withAnimation(.easeOut(duration: 0.5)) { entered = true }
+            }
+            // ADIM 7 — envanter turu: yalnız DOLU envanterde (boş durumda
+            // anchor'lar render olmaz; tur boşluğa spotlight açamaz). Motorun
+            // tek-atış kilidi tekrarları keser.
+            if !userVM.userItems.isEmpty {
+                coachmark.startIfNeeded(.inventory)
             }
         }
         // Vitrin-1 — MLBB skin vitrini: satıra tık TAM EKRAN SAHNE açar
@@ -213,6 +223,7 @@ struct Inventory: View {
         .sheet(isPresented: $showTierGuide) {
             TierSystemTutorialView()
         }
+        .coachmarkAnchor("inventory.summary")
         .padding(.horizontal, normalizeWidth(16))
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(8))

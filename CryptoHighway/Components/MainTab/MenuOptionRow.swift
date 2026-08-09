@@ -2,9 +2,10 @@
 //  MenuOptionRow.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 3.09.2025.
+//  MÜHÜR (Chrome Dalga 6, 2026-08-09) — ÇAĞRISIZ, SİLİNMEZ (transform-don't-
+//  delete). Akordiyonsuz düz menü satırının kanonik hâli; SideMenu akordiyon
+//  deneyi geri alınırsa dönülecek yer. Korunan şey render yolu değil BİLGİ.
 //
-
 import SwiftUI
 struct MenuOptionRow: View {
     let title: String

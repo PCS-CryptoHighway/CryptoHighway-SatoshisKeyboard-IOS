@@ -2,9 +2,17 @@
 //  CustomTabBar.swift
 //  CryptoHighway
 //
-//  Created by Mahmut Özkan on 3.09.2025.
+//  MÜHÜR (Chrome Dalga 6, 2026-08-09) — ÇAĞRISIZ, SİLİNMEZ (transform-don't-
+//  delete). KARAR: uygulama native TabView'da KALIR — badge, per-tab toolbar
+//  ve erişilebilirlik bedava; LFA tap-zone korumaları ve 120Hz invariantı BU
+//  yüzeye karşı ölçüldü (değiştirmek hepsini yeniden hak etmektir). Native'in
+//  tek bedava kazancı alındı: currentTabTint worn-aksan (MainTabView).
+//  Bu dosyada korunan şey render yolu değil BİLGİ: el yapımı tab bar'ın
+//  anatomisi. İçindeki TabBarItem ise TERFİ ETTİ — app'teki el-yapımı segment
+//  varyantlarının (DoctrineSegmented/UnderlinePicker/CustomSegmented) kanonik
+//  öğesi ilan edildi; ilk benimseme adayı LFA Play navigator şeridi ve YALNIZ
+//  cihazda önce/sonra HUD okumasıyla land edilir (Dalga-5 karne oturumu).
 //
-
 import SwiftUI
 
 private let tabSelectedColor = Color.brandTunes400
