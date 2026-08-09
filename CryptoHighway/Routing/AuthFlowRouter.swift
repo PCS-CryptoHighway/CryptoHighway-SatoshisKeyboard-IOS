@@ -10,6 +10,9 @@ final class AuthFlowRouter: ObservableObject {
     /// kalıcı durum değil, tek seferlik el değişimidir; sonraki normal
     /// Sign In açılışlarına sızmaz.
     @Published var prefillSignInEmail: String = ""
+    // ForgotPassword taşıması — Login/CreateAccount'ta zaten yazılmış e-posta
+    // ikinci kez YAZDIRILMAZ (prefillSignInEmail ile aynı tek-seferlik desen).
+    @Published var prefillForgotPasswordEmail: String = ""
     @Published var createName: String = ""
     @Published var createUsername: String = ""
     @Published var createEmail: String = ""

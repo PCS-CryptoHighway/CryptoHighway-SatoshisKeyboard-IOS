@@ -30,6 +30,14 @@ struct ForgotPassword: View {
     var body: some View {
         ZStack(alignment: .top) {
             DoctrineAtmosphere()
+                // E-posta taşıması — Login/CreateAccount'ta yazılan buraya gelir;
+                // tek seferlik tüketim (oku ve boşalt — prefillSignInEmail deseni).
+                .onAppear {
+                    if email.isEmpty, !router.prefillForgotPasswordEmail.isEmpty {
+                        email = router.prefillForgotPasswordEmail
+                        router.prefillForgotPasswordEmail = ""
+                    }
+                }
 
             VStack {
                 Arrow_Header(title: "Forgot Password") {

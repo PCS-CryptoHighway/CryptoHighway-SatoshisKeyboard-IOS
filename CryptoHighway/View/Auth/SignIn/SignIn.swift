@@ -164,6 +164,8 @@ extension SignIn {
                 //MARK: Forgot Password
                 hapticFeedback()
                 router.confirmType = "reset-password"
+                // Yazılmış e-posta taşınır — kullanıcı ikinci kez yazmaz.
+                router.prefillForgotPasswordEmail = AuthViewModel.normalizedEmail(vm.email)
                 router.pushForgotPassword()
             } label: {
                 HStack {

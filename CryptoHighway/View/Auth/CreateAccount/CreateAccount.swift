@@ -112,6 +112,8 @@ struct CreateAccount: View {
                                         .foregroundStyle(Color.brandCyan)
                                 }
                                 Button {
+                                    // Kapıdaki e-posta taşınır (SignIn köprüsüyle aynı desen).
+                                    router.prefillForgotPasswordEmail = AuthViewModel.normalizedEmail(email)
                                     router.pushForgotPassword()
                                 } label: {
                                     Text(LocalizedStringKey("auth.gate.forgotPassword"))
