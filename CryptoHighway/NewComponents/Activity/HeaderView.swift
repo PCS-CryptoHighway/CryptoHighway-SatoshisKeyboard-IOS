@@ -60,6 +60,10 @@ struct HeaderView: View {
         // kazınmıştı. Sayaç henüz başlamadıysa rakam değil KELİME basılır.
         // Sahte sayı YOK: streak 1 gösterilmez, "DAY ONE" denir.
         let streakSegment = streak > 0 ? "STREAK \(streak)d" : ZeroLaw.dayOne
+        // DALGA 3 (DÜRÜST) — kompakt bar ~29 ekranda koşulsuz "N ONLINE"
+        // basıyordu: socket kopukken sayı bayat/0'dır; kopukken sayı
+        // UYDURULMAZ, çıkarılır (tam barın degraded sözleşmesiyle aynı).
+        let liveSegment = realTimeVM.isSocketConnected ? "\(online) ONLINE" : "RECONNECTING"
 
         return Button {
             hapticFeedback()
@@ -68,7 +72,7 @@ struct HeaderView: View {
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(3)) {
-                Text("\(headline) · \(online) ONLINE · \(streakSegment)")
+                Text("\(headline) · \(liveSegment) · \(streakSegment)")
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .tracking(0.5)

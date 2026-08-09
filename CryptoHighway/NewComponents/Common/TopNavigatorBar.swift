@@ -114,7 +114,11 @@ struct TopNavigatorBar: View {
                     // içerik-genişliğine çöküyordu → "STREAK" ve "ONLINE" etiketleri
                     // bitişik ("STREAKONLINE"). HStack spacing + divider boşluğu ekle.
                     HStack(spacing: normalizeWidth(18)) {
-                        metricCol(label: "streak", value: "\(streak)d")
+                        // DALGA 3 — ZERO LAW tam barda da: "STREAK 0d"
+                        // vazgeçmenin glifidir; sayaç başlamadıysa KELİME.
+                        // streak>0 → 16pt rozet (halo'suz — üst barda ambient
+                        // YASAK) + artışta tek-atış arrive (StreakMetricCol).
+                        StreakMetricCol(streak: streak)
                         divider
                         metricCol(label: "online", value: "\(online)")
                     }
@@ -135,7 +139,10 @@ struct TopNavigatorBar: View {
                     .fill(.ultraThinMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(12), style: .continuous)
-                            .strokeBorder(Color.brandCyan.opacity(0.12), lineWidth: 0.5)
+                            // DALGA 3 — doktrin aksanı: worn'da border kimlik
+                            // rengine döner (STATİK opacity — sıfır kare);
+                            // nötr oyuncuda birebir eski görünüm.
+                            .strokeBorder(wornAccent.opacity(0.16), lineWidth: 0.5)
                     )
                     .shadow(color: .black.opacity(0.25), radius: 8, y: 2)
             )
@@ -155,13 +162,60 @@ struct TopNavigatorBar: View {
                 .foregroundStyle(.colorTextDark)
                 .contentTransition(.numericText())
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
+        // DALGA 3 OKUNABİLİRLİK SÖZLEŞMESİ — üst barda GENİŞLİK değişmez:
+        // 9→10 online / 0d→DAY ONE geçişi komşuyu KAYDIRMAZ (mono + sabit
+        // asgari genişlik; sayı yalnız .numericText ile değişir).
+        .frame(minWidth: normalizeWidth(58), maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// DALGA 3 — STREAK sütunu: ZeroLaw (0 → DAY ONE, rozet YOK) + streak>0
+    /// iken 16pt StreakBadgeView (halo'suz) + ARTIŞTA tek-atış arrive pop
+    /// (leaf @State; günde en fazla bir artış doğal sınırdır). Üst barda
+    /// ambient loop ASLA — canlılığın tamamı bu tek atış.
+    private struct StreakMetricCol: View {
+        let streak: Int
+        @State private var pop: CGFloat = 1
+
+        var body: some View {
+            VStack(alignment: .leading, spacing: 1) {
+                Text("STREAK")
+                    .font(.system(size: normalize(8), weight: .semibold, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.45))
+                    .tracking(1)
+                HStack(spacing: normalizeWidth(4)) {
+                    if streak > 0 {
+                        StreakBadgeView(streak: streak, size: normalize(16), showHalo: false)
+                            .scaleEffect(pop)
+                    }
+                    Text(streak > 0 ? "\(streak)d" : ZeroLaw.dayOne)
+                        .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextDark)
+                        .contentTransition(.numericText())
+                }
+            }
+            .frame(minWidth: normalizeWidth(58), maxWidth: .infinity, alignment: .leading)
+            .onChange(of: streak) { old, new in
+                guard new > old else { return }
+                pop = 1
+                withAnimation(RDLMotion.honest(RDLMotion.arrive)) { pop = 1.25 }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
+                    withAnimation(RDLMotion.honest(RDLMotion.state)) { pop = 1 }
+                }
+            }
+        }
     }
 
     private var divider: some View {
         Rectangle()
-            .fill(.colorTextDark.opacity(0.1))
+            .fill(wornAccent.opacity(0.12))
             .frame(width: 0.5, height: normalize(20))
+    }
+
+    /// DALGA 3 — kuşanılan doktrin aksanı (statik UserDefaults okuması;
+    /// bar zaten düşük frekans render). Worn yoksa nötr brandCyan.
+    private var wornAccent: Color {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
+            ?? Color.brandCyan
     }
 
     // MARK: - Tap action

@@ -21,7 +21,19 @@ struct SideMenuView: View {
     @ObservedObject private var pulse = PulseLedger.shared
     @Binding var isShowing: Bool
     @State private var dragOffset: CGFloat = 0
-    @State private var isDragging: Bool = false
+    // CHROME DALGA 2 — isDragging @State'ten ÇIKTI: drag'in her karesinde
+    // bayrak yazımı re-render tetiklemesin (hot-path hijyeni). Referans kutu
+    // mutasyonu render üretmez; okuma yalnız tap anında (handleAction).
+    private final class DragFlag { var active = false }
+    private let dragFlag = DragFlag()
+    // CHROME DALGA 2 — "bıraktığın yerde açılır": kullanıcının son AÇIK
+    // bıraktığı kategori. SİNYAL HAFIZAYI EZER (autoExpandCategory önce
+    // bakılır); kapalı bırakıldıysa boş = hiçbiri açık doğmaz (NN/g kanıtı:
+    // zorla açık ilk bölüm sayfa yapısını gizler).
+    @AppStorage("sideMenu.lastSection") private var lastSection: String = ""
+    // CHROME DALGA 2 — giriş koreografisi: kategoriler 35ms kademeyle iner
+    // (tavan 6 → 210ms; panel kayması İÇİNDE biter — tek jest hissi).
+    @State private var sectionsIn = false
     // Ryu Etkisi — açılış "hero-select" anı: doktrin aura'sı + kenar ışık
     // süzülmesi (tek atış her açılışta) + karakter selamı (oturumda bir kez).
     @State private var headerAura: CGFloat = 0   // MLBB main-hero presence (avatar ardı bloom)
@@ -106,7 +118,9 @@ struct SideMenuView: View {
                                     title: "Activity-Hub", accent: accent,
                                     pulseCount: pulse.count(PulseCategory.activityHub),
                                     pulseKind: .claim,
-                                    initiallyExpanded: autoExpandCategory == .activityHub
+                                    initiallyExpanded: initialSection == "Activity-Hub",
+                                    onToggle: { open in lastSection = open ? "Activity-Hub" : "" },
+                                    revealIndex: 0, revealOn: sectionsIn
                                 ) {
                                     // PULSE — Activity'de yerinde toplanan claim'ler (DailyReturn
                                     // + Quest) tek sayiya katlanir; rota = satirin kendisi.
@@ -118,7 +132,12 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Account-Management", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Account-Management", accent: accent,
+                                    initiallyExpanded: initialSection == "Account-Management",
+                                    onToggle: { open in lastSection = open ? "Account-Management" : "" },
+                                    revealIndex: 1, revealOn: sectionsIn
+                                ) {
                                     MenuRowButton(icon: "clock.arrow.circlepath", title: "History") {
                                         handleAction { router.pushHistoryView() }
                                     }
@@ -136,7 +155,12 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Try-Train", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Try-Train", accent: accent,
+                                    initiallyExpanded: initialSection == "Try-Train",
+                                    onToggle: { open in lastSection = open ? "Try-Train" : "" },
+                                    revealIndex: 2, revealOn: sectionsIn
+                                ) {
                                     MenuRowButton(icon: "scope", title: "Laser Focus Again") {
                                         handleAction { router.pushLFA() }
                                     }
@@ -163,7 +187,12 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Trade-Forge", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Trade-Forge", accent: accent,
+                                    initiallyExpanded: initialSection == "Trade-Forge",
+                                    onToggle: { open in lastSection = open ? "Trade-Forge" : "" },
+                                    revealIndex: 3, revealOn: sectionsIn
+                                ) {
                                     MenuRowButton(icon: "hammer", title: "Quantum-Forge") {
                                         handleAction { router.pushQuantumForge() }
                                     }
@@ -172,7 +201,12 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Fun-Games", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Fun-Games", accent: accent,
+                                    initiallyExpanded: initialSection == "Fun-Games",
+                                    onToggle: { open in lastSection = open ? "Fun-Games" : "" },
+                                    revealIndex: 4, revealOn: sectionsIn
+                                ) {
                                     MenuRowButton(icon: "square.stack.3d.down.forward", title: "Merge-Fall", isLocked: true, accent: accent) {}
                                     MenuRowButton(icon: "diamond", title: "Mine-Rift", isLocked: true, accent: accent) {}
                                     MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true, accent: accent) {}
@@ -183,7 +217,9 @@ struct SideMenuView: View {
                                     pulseCount: pulse.count(PulseCategory.daily),
                                     // Kategoride claim varsa altin konusur (claim > notice).
                                     pulseKind: (pulse.count(.dailyChallenge) + pulse.count(.seasonTiers)) > 0 ? .claim : .notice,
-                                    initiallyExpanded: autoExpandCategory == .daily
+                                    initiallyExpanded: initialSection == "Daily",
+                                    onToggle: { open in lastSection = open ? "Daily" : "" },
+                                    revealIndex: 5, revealOn: sectionsIn
                                 ) {
                                     // PULSE — sinyal aginin buldugu "gercek 8. kaynak":
                                     // hedef karsilandi && !claimed (server alanlari).
@@ -219,7 +255,12 @@ struct SideMenuView: View {
                                     }
                                 }
 
-                                CollapsibleMenuSection(title: "Marketplace", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Marketplace", accent: accent,
+                                    initiallyExpanded: initialSection == "Marketplace",
+                                    onToggle: { open in lastSection = open ? "Marketplace" : "" },
+                                    revealIndex: 6, revealOn: sectionsIn
+                                ) {
                                     // FAZ-5 — VIP/Membership; yalnız VIP aktifken görünür.
                                     if vipVM.available {
                                         MenuRowButton(icon: "crown", title: "VIP/Membership") {
@@ -229,7 +270,12 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "hammer.circle", title: "Gold-Auction", isLocked: true, accent: accent) {}
                                 }
 
-                                CollapsibleMenuSection(title: "Help", accent: accent) {
+                                CollapsibleMenuSection(
+                                    title: "Help", accent: accent,
+                                    initiallyExpanded: initialSection == "Help",
+                                    onToggle: { open in lastSection = open ? "Help" : "" },
+                                    revealIndex: 7, revealOn: sectionsIn
+                                ) {
                                     MenuRowButton(icon: "book", title: "Tutorials") {
                                         handleAction { router.pushTutorials() }
                                     }
@@ -287,13 +333,17 @@ struct SideMenuView: View {
                             .ignoresSafeArea()
                     }
                     .offset(x: dragOffset)
+                    // DALGA 2 — hot-path korkuluğu: parmak hareketi hiçbir
+                    // miras animasyona takılmadan birebir izlenir; yaylanma
+                    // yalnız bırakınca (aşağıdaki explicit withAnimation).
+                    .animation(nil, value: dragOffset)
                     .simultaneousGesture(
                         DragGesture()
                             .onChanged { value in
                                 if value.translation.width < 0 {
                                     dragOffset = value.translation.width
                                     if abs(dragOffset) > 5 {
-                                        isDragging = true
+                                        dragFlag.active = true
                                     }
                                 }
                             }
@@ -301,7 +351,7 @@ struct SideMenuView: View {
                                 DispatchQueue.main.asyncAfter(
                                     deadline: .now() + 0.1
                                 ) {
-                                    isDragging = false
+                                    dragFlag.active = false
                                 }
 
                                 if -dragOffset > 100 {
@@ -341,6 +391,7 @@ struct SideMenuView: View {
                 // Kapanışta sıfırla → sonraki açılışta tekrar oynar.
                 headerAura = 0
                 edgeSweep = 0
+                sectionsIn = false
             }
         }
     }
@@ -356,6 +407,23 @@ struct SideMenuView: View {
         return key.category
     }
 
+    /// DALGA 2 — açılışta hangi kategori açık doğar: canlı claim sinyali
+    /// HAFIZAYI EZER; sinyal yoksa son açık bırakılan kategori (lastSection).
+    /// En fazla BİR kategori (iki kaynak tek değere katlanır).
+    private var initialSection: String? {
+        if let cat = autoExpandCategory { return Self.sectionTitle(for: cat) }
+        return lastSection.isEmpty ? nil : lastSection
+    }
+
+    private static func sectionTitle(for cat: PulseCategory) -> String {
+        switch cat {
+        case .activityHub: return "Activity-Hub"
+        case .daily: return "Daily"
+        case .tryTrain: return "Try-Train"
+        }
+    }
+
+
     /// Açılış "hero-select" seremonisi (tek atış): doktrin aura'sı avatar ardında
     /// açılıp söner, kenar kimlik çizgisinde yukarıdan aşağı bir ışık süzülür, ve
     /// kuşandığın doktrinin leitmotif'i seni karşılar (oturumda bir kez, spam yok).
@@ -363,6 +431,10 @@ struct SideMenuView: View {
     private func openReveal() {
         headerAura = 0
         edgeSweep = 0
+        // DALGA 2 — kademe: her kategori kendi staggerDelay'iyle iner
+        // (menuReveal value-based animation; tek state, tek jest).
+        sectionsIn = false
+        DispatchQueue.main.async { sectionsIn = true }
         withAnimation(.easeOut(duration: 0.9)) { headerAura = 1 }
         withAnimation(.easeInOut(duration: 0.8).delay(0.08)) { edgeSweep = 1 }
         if let sting = activeLine?.sting, !Self.greetedThisSession {
@@ -381,7 +453,7 @@ struct SideMenuView: View {
     /// içinde hazır sinyaliyle hiç açılmaz).
     func handleAction(extraAction: (() -> Void)? = nil) {
         hapticFeedback()
-        guard !isDragging else { return }
+        guard !dragFlag.active else { return }
         closeMenu()
         extraAction?()
     }
@@ -504,6 +576,10 @@ struct SideMenuView: View {
 
 // MARK: - Reusable Components
 
+/// MÜHÜR (Dalga 2, 2026-08-09) — çağrısız "flat varyant": akordiyonsuz düz
+/// başlık. SİLİNMEZ (transform-don't-delete): akordiyon deneyi geri alınırsa
+/// ya da tek-seviyeli bir menü yüzeyi doğarsa kanonik başlık budur. Korunan
+/// şey render yolu değil BİLGİ.
 struct MenuSectionHeader: View {
     let title: String
 
@@ -534,6 +610,16 @@ struct CollapsibleMenuSection<Content: View>: View {
     /// ağacı `if isShowing` içinde yaşadığı için @State her açılışta yeniden
     /// tohumlanır — kalıcı durum yok, canlı ağaçta animasyon yok.
     var initiallyExpanded: Bool = false
+    /// DALGA 2 — "bıraktığın yerde": kullanıcı eliyle açıp kapatınca üst
+    /// katman lastSection'ı günceller. Varsayılan no-op (başka kullanımlar
+    /// etkilenmez).
+    var onToggle: (Bool) -> Void = { _ in }
+    /// DALGA 2 — giriş kademesi: kategori, çekmece açılırken kendi
+    /// staggerDelay'iyle iner (35ms × index, tavan 6 → 210ms; panel kayması
+    /// içinde biter). revealOn=true sabitse (varsayılan) hiç oynamaz —
+    /// başka kullanım yerleri etkilenmez. repeatForever YOK; tek atış.
+    var revealIndex: Int = 0
+    var revealOn: Bool = true
     @ViewBuilder let content: Content
     @State private var isExpanded: Bool
 
@@ -543,6 +629,9 @@ struct CollapsibleMenuSection<Content: View>: View {
         pulseCount: Int = 0,
         pulseKind: PulseMark.Kind = .claim,
         initiallyExpanded: Bool = false,
+        onToggle: @escaping (Bool) -> Void = { _ in },
+        revealIndex: Int = 0,
+        revealOn: Bool = true,
         @ViewBuilder content: () -> Content
     ) {
         self.title = title
@@ -550,6 +639,9 @@ struct CollapsibleMenuSection<Content: View>: View {
         self.pulseCount = pulseCount
         self.pulseKind = pulseKind
         self.initiallyExpanded = initiallyExpanded
+        self.onToggle = onToggle
+        self.revealIndex = revealIndex
+        self.revealOn = revealOn
         self.content = content()
         _isExpanded = State(initialValue: initiallyExpanded)
     }
@@ -565,8 +657,17 @@ struct CollapsibleMenuSection<Content: View>: View {
                 withAnimation(RDLMotion.honest(RDLMotion.reveal)) {
                     isExpanded.toggle()
                 }
+                onToggle(isExpanded)
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
+                    // DALGA 2 — kapalıyken de 1pt aksan kılavuzu: kapalı kapı
+                    // "ölü" değil, kimlik rengiyle işaretli (worn yoksa accent
+                    // zaten nötr brandCyan). Statik — sıfır kare maliyeti.
+                    if !isExpanded {
+                        Rectangle()
+                            .fill(accent.opacity(0.14))
+                            .frame(width: 1, height: normalizeHeight(12))
+                    }
                     // RDL mono eyebrow — kategori başlığı artık tipografik olarak
                     // net (Inter gri karışıklığı yerine uppercase tracking mono).
                     Text(title.replacingOccurrences(of: "-", with: " ").uppercased())
@@ -584,6 +685,9 @@ struct CollapsibleMenuSection<Content: View>: View {
                         .font(.system(size: normalize(10), weight: .black))
                         .foregroundStyle(isExpanded ? accent : mutedTitle.opacity(0.7))
                         .rotationEffect(.degrees(isExpanded ? 90 : 0))
+                        // DALGA 3 sözleşmesi: durum glifi .state (0.14) ile
+                        // döner — gövde .reveal'ından bağımsız, çıtır tepki.
+                        .animation(RDLMotion.honest(RDLMotion.state), value: isExpanded)
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(15))
@@ -624,6 +728,13 @@ struct CollapsibleMenuSection<Content: View>: View {
                 .transition(.opacity.combined(with: .move(edge: .top)))
             }
         }
+        // DALGA 2 — giriş kademesi (value-based; revealOn sabitse no-op).
+        .opacity(revealOn ? 1 : 0)
+        .offset(y: revealOn ? 0 : -normalizeHeight(4))
+        .animation(
+            RDLMotion.honest(RDLMotion.reveal)?.delay(RDLMotion.staggerDelay(revealIndex)),
+            value: revealOn
+        )
     }
 }
 
