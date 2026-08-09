@@ -1081,6 +1081,8 @@
 "auth.gate.changeUsername" = "Kullanıcı adını değiştir";
 "trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
 "trade.fault.acceptBid" = "Satış tamamlanamadı";
+"account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
+"account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Kimliği → Abonelikler'den yönet.";
 "Error" = "Hata";
 "An unknown error occurred." = "Bilinmeyen bir hata oluştu.";
 "Sign-Up Failed" = "Kayıt Başarısız Oldu";

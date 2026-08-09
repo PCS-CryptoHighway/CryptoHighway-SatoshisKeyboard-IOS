@@ -15,6 +15,9 @@ struct DeleteItemSheet: View {
     var cancelButtonName: String = "Cancel"
     var cancelAction: (() -> Void)? = nil
     var actionButtonName: String = "Delete"
+    // Uzun açıklamalar (ör. hesap silme + abonelik uyarısı) 212'ye sığmaz;
+    // çağıran yer ihtiyacına göre yükseltir, varsayılan davranış değişmez.
+    var sheetHeight: CGFloat = 212
     var action: () -> Void = {}
     var body: some View {
         ZStack {
@@ -88,7 +91,7 @@ struct DeleteItemSheet: View {
 
             }
         }
-        .presentationDetents([.height(normalizeHeight(212))])
+        .presentationDetents([.height(normalizeHeight(sheetHeight))])
         .presentationDragIndicator(.visible)
     }
 }

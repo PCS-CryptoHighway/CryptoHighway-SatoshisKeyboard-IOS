@@ -228,10 +228,22 @@ struct AccountInfo: View {
         .sheet(isPresented: $showDeleteAccountSheet) {
             DeleteItemSheet(
                 title: "Delete Account",
+                // 5.1.1(v) — aktif abonelikler silmeyle İPTAL OLMAZ; onay
+                // metni bunu açıkça söylemek zorunda. Anahtarlar
+                // Localizable.strings'e ayrıca eklenir.
                 description:
-                    "Are you sure you want to delete your account? This action cannot be undone.",
-                actionButtonName: "Apply"
+                    NSLocalizedString("account.delete.confirm.body", comment: "")
+                    + "\n\n"
+                    + NSLocalizedString(
+                        "account.delete.confirm.subscriptionWarning", comment: ""),
+                actionButtonName: "Apply",
+                sheetHeight: 300
             ) {
+                // In-flight kilidi: çift tap çift DELETE atmasın.
+                guard !userVM.isDeleteAuthUserLoading else { return }
+                // Sheet kapanır ki hata alert'i / reauth sheet'i AccountInfo
+                // üzerinde gerçekten sunulabilsin (tek sheet kuralı).
+                showDeleteAccountSheet = false
                 userVM.deleteAuthUser {
                     SessionManager.shared.signOut()
                 }
@@ -302,6 +314,19 @@ struct AccountInfo: View {
             Button("OK", role: .cancel) {}
         } message: {
             Text(userVM.reauthError ?? "")
+        }
+        // Silme hatası (backend/Firebase) sessiz kalmasın — reauthError
+        // alert'iyle aynı desen (5.1.1(v): reviewer silmeyi dener).
+        .alert(
+            "Error",
+            isPresented: Binding<Bool>(
+                get: { userVM.deleteAuthUserError != nil },
+                set: { _ in userVM.deleteAuthUserError = nil }
+            )
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(userVM.deleteAuthUserError ?? "")
         }
         .pageTitle("Account")
     }

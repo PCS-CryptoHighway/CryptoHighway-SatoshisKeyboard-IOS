@@ -19,6 +19,21 @@
 | 5 | Lider tablosu — `View/Main/LeaderBoard/` | Climb. Every rank earned. | Tırman. Her sıra kazanılmış. | arzu (statü, zahmetsizlik-karşıtı) |
 | 6 | Kurucu hediyesi — `Components/Welcome/WelcomeCarouselHost.swift` | First 10,000: founder gear. | İlk 10.000: kurucu teçhizatı. | arzu/aciliyet (sunucu-sayaçlı kıtlık; `early-user-reward.service.ts:34`) |
 
+## Cihaz boyutları + zorunlu kareler
+
+**Cihaz boyutları (ASC upload):**
+- **6.9" ZORUNLU** — iPhone 17 Pro Max (simülatör kabul). ASC'nin istediği
+  zorunlu iPhone boyutu bu; küçük boyutlar 6.9" setinden otomatik ölçeklenebilir.
+- Ayrı küçük-boyut seti opsiyonel; yüklenecekse aynı 6 kare, aynı sıra.
+
+**Her karede zorunlu kontrol (çekim ANI checklist'i):**
+- [ ] **SIMULATED çipi görünür** — özellikle **#2 (Terminal)** ve **#3 (P1X anı)**
+  karelerinde çip/footer kadraj İÇİNDE olmalı (compliance kanıtı görselde).
+- [ ] **Gerçek-para iması YOK** — kazanç/para çekme/yatırım çağrışımı yapan
+  hiçbir öğe, rakam veya metin kadraja girmez.
+- [ ] **EN storefront için EN UI** — cihaz dili English ile çekilir; TR
+  storefront seti ayrıca TR UI ile çekilir (dil karışımı tek karede bile olmaz).
+
 ## Çekim notları
 - Cihaz: iPhone Air (6.9" gereksinimi için 17 Pro Max sim de kabul); Release
   build; HUD KAPALI; kimlik kuşanılmış (worn doktrin) — jenerik neon değil.

@@ -14,7 +14,7 @@ CryptoHighway (bundle id `com.pcs.cryptohighway`, developer **PCS YAZILIM ORGANI
 
 ## 2. Age rating — 17+ (honest justification)
 
-The app is rated **17+** because its theme depicts **simulated trading mechanics that mirror those of a real exchange** (leveraged-style positions, live-price reactions, upgrade-chance mechanics), which is gambling-adjacent in look-and-feel even though it is fully simulated and uses only virtual currency. We deliberately chose the most conservative rating rather than understating the theme. The app **additionally enforces a 17+ age gate in code**: on the final sign-up screen (`StartView.swift`) the user must enter a date of birth, and the **Start button is disabled** unless the computed age is **≥ 17** ("You must be at least 17 years old to use this app."). Note the upgrade system (Quantum Forge) is **not random gambling** — it shows the exact success probability before each attempt and offers a deterministic 100%-guaranteed path (max resources), so there is always a non-random way forward.
+The app is rated **17+** because its theme depicts **simulated trading mechanics that mirror those of a real exchange** (leveraged-style positions, live-price reactions, upgrade-chance mechanics), which is gambling-adjacent in look-and-feel even though it is fully simulated and uses only virtual currency. We deliberately chose the most conservative rating rather than understating the theme. The app **additionally enforces a 17+ age gate in code, on both entry paths**: the final sign-up screen (`View/Auth/CreateAccount/StartView.swift`) and the guest entry screen (`View/Auth/GuestEntryView.swift`) each require a date of birth via the same shared `AgeGateField` component, and the continue button is **disabled** unless the computed age is **≥ 17** ("You must be at least 17 years old to use this app."). The backend independently enforces the same 17+ threshold when a guest account is created. Note the upgrade system (Quantum Forge) is **not random gambling** — it shows the exact success probability before each attempt and offers a deterministic 100%-guaranteed path (max resources), so there is always a non-random way forward.
 
 ---
 
@@ -29,7 +29,7 @@ The app uses **only standard, exempt encryption**: HTTPS / TLS for network calls
 
 ## 4. In-app purchases (StoreKit 2)
 
-All 8 products are **real StoreKit 2 products** and grant **in-game virtual benefits only** — never real money, real crypto, or anything redeemable outside the app. Purchase flow is atomic: the transaction is finished **only after** our backend verifies it (`IAPManager.swift`).
+All 10 products are **real StoreKit 2 products** and grant **in-game virtual benefits only** — never real money, real crypto, or anything redeemable outside the app. Purchase flow is atomic: the transaction is finished **only after** our backend verifies it (`IAPManager.swift`). (Per-product ASC copy lives in the server repo: `docs/asc-product-metadata.md` — starter099 is §9, season pass is §10.)
 
 | Product ID | Type | What it grants (virtual only) |
 |---|---|---|
@@ -37,6 +37,8 @@ All 8 products are **real StoreKit 2 products** and grant **in-game virtual bene
 | `com.cryptohighway.gold_tier2` | Consumable | 5,000 in-game Gold |
 | `com.cryptohighway.gold_tier3` | Consumable | 25,000 in-game Gold |
 | `com.cryptohighway.pack.starter` | One-time (Non-Consumable) | Starter Pack of virtual items |
+| `com.cryptohighway.pack.starter099` | One-time (Non-Consumable) | First Step Pack — 500 Gold + 1 Boost Scroll |
+| `com.cryptohighway.pack.season1_premium_pass` | One-time (Non-Consumable) | Highway Pass — unlocks the Season 1 premium reward track (rewards still earned by playing; no P1X) |
 | `com.cryptohighway.sub.basic` | Auto-renewable (monthly) | LFA Basic tier — cosmetic / passive in-game benefits |
 | `com.cryptohighway.sub.premium` | Auto-renewable (monthly) | LFA Premium tier |
 | `com.cryptohighway.sub.pro` | Auto-renewable (monthly) | LFA Pro tier |
@@ -79,9 +81,11 @@ After login the app opens to `MainTabView`. The bottom tabs are **LFA** (formerl
 
 ---
 
-## 7. Demo account
+## 7. Sign-in paths + demo account
 
-Sign in is via **email + password** on the **Sign in** screen (`AuthOptions → "Sign in"`). (Google OAuth sign-in also exists, but the reviewer should use the provided email/password demo account.)
+Sign in is via **email + password** on the **Sign in** screen (`AuthOptions → "Sign in"`). (Google OAuth and Sign in with Apple also exist, but the reviewer should use the provided email/password demo account.)
+
+**Guest sign-in (live in this build):** `AuthOptions` also offers a guest path. It uses **Firebase Anonymous Auth** plus a backend call (`POST /users/guest`) to create a playable guest account — no email required. The guest path enforces its **own 17+ age gate** (`GuestEntryView.swift`, the same shared `AgeGateField` component as sign-up), and the backend enforces the same threshold again server-side. A guest can later attach an email + password to keep their progress (`LinkAccountSheet.swift`). Guests **cannot place player-marketplace orders** (server-enforced). The guest path is available for a quick look, but we still recommend the **demo account below** for full access (inventory, subscription, all forge tiers).
 
 **Enter these in App Store Connect → App Review Information → Sign-In Information:**
 
@@ -89,6 +93,8 @@ Sign in is via **email + password** on the **Sign in** screen (`AuthOptions → 
 Username (email): [DEMO_EMAIL]
 Password:         [DEMO_PASSWORD]
 ```
+
+> *(user-task: reviewer:setup sonrası doldurulacak — placeholders stay until the demo account is provisioned via the steps below.)*
 
 The demo account is pre-loaded so the reviewer can immediately exercise gameplay, full inventory, every Quantum Forge tier, and an active subscription. It is provisioned by the backend script **`reviewer:setup`**:
 
@@ -106,9 +112,9 @@ The demo account is pre-loaded so the reviewer can immediately exercise gameplay
 
 ---
 
-## 8. Marketplace / P2P — disabled at launch
+## 8. Player marketplace (in-game, virtual-only) — ENABLED
 
-The in-game **player marketplace / P2P trading (Silkroad) is DISABLED at launch**. Although the disclaimer text references a player marketplace as a future Gold sink, there is **no peer-to-peer trading and no real-money or real-asset transfer** between users in this build. (Even when enabled it only ever moves **virtual** Gold inside the game.)
+The in-game **player marketplace ("Silkroad" / Merchant Zone) is ENABLED in this build**. It only ever moves **virtual items and virtual Gold between accounts inside the game** — there is **no real-money or real-asset transfer** of any kind, and nothing bought or sold there can leave the app. At launch the market is stocked by an in-game **vendor account (`caravan_trader`)** listing items across the trading pairs (the vendor never sells Gold), and **player listings are also live**. **Guest accounts cannot place marketplace orders** (server-enforced; a guest must first link a full email + password account).
 
 ---
 
@@ -118,15 +124,15 @@ The in-game **player marketplace / P2P trading (Silkroad) is DISABLED at launch*
 - **No** real money, real crypto, deposits, withdrawals, or cash-out. Virtual currency only.
 - Live BTC/ETH/SOL prices via public Binance API are **cosmetic context** only.
 - IAPs and subscriptions grant **virtual in-game benefits only**; P1X is never sold.
-- **17+** age gate enforced in-app (date-of-birth check, ≥ 17 required).
+- **17+** age gate enforced in-app on **both** sign-up and guest entry (date-of-birth check, ≥ 17 required; shared `AgeGateField`, plus server-side check on the guest path).
 - Mandatory **non-dismissible** first-launch disclaimer (EN/TR).
 - **In-app account deletion** with full cascade.
 - Encryption: standard HTTPS/TLS only — **exempt** (`ITSAppUsesNonExemptEncryption = NO`).
 
 **Hosted legal URLs (no login required):**
-- Privacy Policy: `https://cryptohighway.app/privacy` (Turkish: `?lang=tr`)
-- Terms of Use: `https://cryptohighway.app/terms` (Turkish: `?lang=tr`)
+- Privacy Policy: `https://api.cryptohighway.app/privacy` (Turkish: `?lang=tr`)
+- Terms of Use: `https://api.cryptohighway.app/terms` (Turkish: `?lang=tr`)
 
-*(These are served by the backend `legal.route.ts` and require no auth token; they are also reachable under `api.cryptohighway.app/privacy` and `/terms`.)*
+*(Served by the backend `legal.route.ts`, no auth token required; both verified live, HTTP 200. Note: the bare `cryptohighway.app/privacy` variant is NOT served — always use the `api.` URLs above.)*
 
 **Support / contact:** support@cryptohighway.app

@@ -304,6 +304,9 @@ final class UserViewModel: ObservableObject {
         deleteAuthUserError = nil
 
         guard let id = FirebaseAuthService.shared.currentUser?.uid else {
+            // SESSİZ KİLİT — bayrak true bırakılırsa Apply kilidi sonsuza
+            // dek kapalı kalır (bkz. updateAuthUser emsali).
+            isDeleteAuthUserLoading = false
             return
         }
 
@@ -334,6 +337,34 @@ final class UserViewModel: ObservableObject {
 
     // Yardımcı Fonksiyon: Firebase Silme
     private func deleteFirebaseAccount(onSuccess: (() -> Void)?) {
+        // SIWA REVOCATION (Apple 30 Haziran 2022 / Guideline 5.1.1(v)) —
+        // Apple girişli kullanıcıda Firebase delete'ten ÖNCE Sign in with
+        // Apple grant'ı revoke edilir; aksi hâlde Ayarlar > Apple ID
+        // listesinde grant canlı kalır (reviewer kontrol eder). Non-fatal:
+        // revoke düşerse silme DEVAM eder. Google/email/misafirde kod
+        // olmaz, sessiz atlanır. Kod tek kullanımlık → her iki dalda da
+        // UserDefaults'tan temizlenir.
+        if FirebaseAuthService.shared.currentUserProviderIDs.contains("apple.com"),
+            let authCode = UserDefaults.standard.string(
+                forKey: AuthViewModel.siwaAuthCodeKey)
+        {
+            UserDefaults.standard.removeObject(forKey: AuthViewModel.siwaAuthCodeKey)
+            Auth.auth().revokeToken(withAuthorizationCode: authCode) { [weak self] error in
+                if let error {
+                    // Non-fatal (kod süresi dolmuş olabilir); log yeter.
+                    print("SIWA revoke failed (non-fatal): \(error.localizedDescription)")
+                }
+                Task { @MainActor [weak self] in
+                    self?.performFirebaseDelete(onSuccess: onSuccess)
+                }
+            }
+            return
+        }
+        UserDefaults.standard.removeObject(forKey: AuthViewModel.siwaAuthCodeKey)
+        performFirebaseDelete(onSuccess: onSuccess)
+    }
+
+    private func performFirebaseDelete(onSuccess: (() -> Void)?) {
         // MİSAFİR B6 — anonim mi, SİLMEDEN ÖNCE okunur (silme başarılıysa
         // currentUser nil olur, sonradan sorulamaz).
         let wasAnonymous = FirebaseAuthService.shared.currentUser?.isAnonymous == true
