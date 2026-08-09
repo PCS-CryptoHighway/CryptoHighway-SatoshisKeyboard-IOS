@@ -364,6 +364,12 @@ final class UserViewModel: ObservableObject {
         performFirebaseDelete(onSuccess: onSuccess)
     }
 
+    // KARAR (2026-08-10, submission denetimi MED/low): silme sırası BİLİNÇLİ
+    // backend-önce. Ters sıra (Firebase-önce) daha kötü: Firebase silinip
+    // backend düşerse oturumsuz-ama-DB'li hayalet doğar (T0-8d yetim sınıfı).
+    // Backend-önce düşerse Firebase oturumu durur, kullanıcı hatayı görür
+    // (deleteAuthUserError alert'i) ve yeniden dener; requiresRecentLogin
+    // reauth yolu ayrıca korur. Kabul edilmiş asimetri — değiştirme.
     private func performFirebaseDelete(onSuccess: (() -> Void)?) {
         // MİSAFİR B6 — anonim mi, SİLMEDEN ÖNCE okunur (silme başarılıysa
         // currentUser nil olur, sonradan sorulamaz).
