@@ -1707,6 +1707,15 @@ private struct PacksContent: View {
     // FAZ-1 — Genesis Founder kartı (Caravan rail ile aynı paylaşımlı VM,
     // aynı karanlık kural: server available:false iken sıfır render).
     @ObservedObject private var founderVM = FounderOfferViewModel.shared
+    // SUBMISSION BLOCKER — backend-güdümlü dinamik pack kartları
+    // (starter_099 + season1_premium_pass: satın alma yüzeyi olmayan SKU
+    // Apple reddi). Katalog server-driven; kart YALNIZ StoreKit ürünü
+    // yüklendiyse render edilir (ölü buton yasak).
+    @StateObject private var packCatalogVM = PackCatalogViewModel()
+    /// Dinamik kartlarda in-flight kilidi — aynı anda tek satın alma.
+    @State private var purchasingPackKey: String?
+    /// Dinamik kart grant-reveal sürücüsü (starterPurchased ikizi, key bazlı).
+    @State private var packPurchasedKey: String?
 
     var body: some View {
         VStack(spacing: normalizeHeight(16)) {
@@ -1844,10 +1853,23 @@ private struct PacksContent: View {
                 subtitle: "Items added to inventory.",
                 lines: ["Chaos Blade + 3x Boost + 3x Copy"]
             )
+
+            // Dinamik pack kartları — mevcut kartların ALTINDA. Founder
+            // (genesis_founder) + starter_499 VM tarafında hariç (çift kart
+            // yasak); StoreKit ürünü yüklenmemiş pack hiç görünmez (dürüstlük:
+            // fiyatı/satın alması olmayan kart = ölü buton).
+            ForEach(packCatalogVM.packs) { pack in
+                if let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) {
+                    dynamicPackCard(pack, product: product)
+                }
+            }
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
-        .onAppear { founderVM.fetchIfStale() }
+        .onAppear {
+            founderVM.fetchIfStale()
+            packCatalogVM.fetchIfStale()
+        }
         .alert("Purchase Error", isPresented: $showError) {
             Button("OK", role: .cancel) {}
         } message: {
@@ -1973,6 +1995,177 @@ private struct PacksContent: View {
 
     private func prettyFounderItemName(_ itemCode: String) -> String {
         itemCode.split(separator: "_").map { $0.capitalized }.joined(separator: " ")
+    }
+
+    // MARK: - Dynamic Pack Cards (SUBMISSION BLOCKER)
+    //
+    // Backend kataloğundaki her aktif pack için kart — Starter Pack kartının
+    // gramerinin birebiri (PackItem satırları, StoreKit displayPrice, amber
+    // CTA). Satın alma yolu founder/starter ile AYNI atomik kural: finish
+    // YALNIZ backend grant sonrası; yabancı işlem kendi kimliğiyle teslim
+    // edilir (CaravanTopupsViewModel zehirli-kuyruk kapısının ikizi).
+    @ViewBuilder
+    private func dynamicPackCard(_ pack: PackCatalogPackDTO, product: Product) -> some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(12)) {
+            // Header
+            HStack {
+                Text(pack.name.uppercased())
+                    .font(.inter(normalize(18), weight: .black))
+                    .foregroundStyle(.brand)
+
+                Spacer()
+
+                Text("ONE-TIME")
+                    .font(.inter(normalize(10), weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 4)
+                    .background(
+                        Capsule().fill(.brand.opacity(0.3))
+                    )
+            }
+
+            if let description = pack.description, !description.isEmpty {
+                Text(description)
+                    .font(.inter(normalize(12), weight: .regular))
+                    .foregroundStyle(.white.opacity(0.6))
+            }
+
+            // Items list — içerik server-driven (gold + itemsJson).
+            VStack(alignment: .leading, spacing: 8) {
+                if pack.gold > 0 {
+                    PackItem(text: "\(formattedFounderGold(pack.gold)) Gold", color: .brandAmber)
+                }
+                ForEach(pack.items, id: \.itemCode) { item in
+                    PackItem(
+                        text: item.quantity > 1
+                            ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
+                            : prettyFounderItemName(item.itemCode),
+                        color: .brand
+                    )
+                }
+            }
+
+            // Price button — fiyat DAİMA StoreKit displayPrice (kart yalnız
+            // ürün yüklüyken render edildiği için placeholder gerekmez).
+            Button {
+                buyDynamicPack(pack)
+            } label: {
+                Group {
+                    if purchasingPackKey == pack.key {
+                        ProgressView()
+                            .tint(.colorTabBar)
+                    } else {
+                        Text(product.displayPrice)
+                            .font(.inter(normalize(16), weight: .bold))
+                    }
+                }
+                .foregroundStyle(.colorTabBar)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(14))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .fill(Color.brandAmber)
+                )
+            }
+            .buttonStyle(PrimaryCTAStyle())
+            .disabled(purchasingPackKey != nil)
+        }
+        .padding(normalizeWidth(16))
+        .background(
+            RoundedRectangle(cornerRadius: normalize(16))
+                .fill(.white.opacity(0.04))
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(16))
+                        .stroke(.brand.opacity(0.2), lineWidth: 1)
+                )
+        )
+        .purchaseSuccessOverlay(
+            active: packPurchasedKey == pack.key,
+            accent: .brandAmber,
+            title: "\(pack.name.uppercased()) DELIVERED",
+            subtitle: "Items added to inventory.",
+            lines: [dynamicPackContentsLine(pack)]
+        )
+    }
+
+    /// "5,000 Gold + 3x Boost Scroll" — grant-reveal içerik satırı.
+    private func dynamicPackContentsLine(_ pack: PackCatalogPackDTO) -> String {
+        var parts: [String] = []
+        if pack.gold > 0 {
+            parts.append("\(formattedFounderGold(pack.gold)) Gold")
+        }
+        for item in pack.items {
+            let pretty = prettyFounderItemName(item.itemCode)
+            parts.append(item.quantity > 1 ? "\(item.quantity)x \(pretty)" : pretty)
+        }
+        return parts.joined(separator: " + ")
+    }
+
+    private func buyDynamicPack(_ pack: PackCatalogPackDTO) {
+        hapticFeedback()
+        guard purchasingPackKey == nil else { return }
+        guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
+            // Kart yalnız ürün yüklüyken render edilir — bu dal yarış artığı.
+            purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+            showError = true
+            SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+            AnalyticsManager.shared.track("purchase_fail")
+            return
+        }
+        purchasingPackKey = pack.key
+        Task {
+            var paymentTaken = false
+            do {
+                guard let transaction = try await iapManager.purchase(product) else {
+                    purchasingPackKey = nil
+                    return // User cancelled
+                }
+                paymentTaken = true
+                // GERÇEĞİ APPLE SÖYLER (zehirli-kuyruk kapısı, Caravan/Topup
+                // yolunun ikizi): kuyruktan YABANCI işlem döndüyse dokunulan
+                // pack'in kimliğiyle verify ETME — işlem kendi kimliğiyle
+                // teslim edilir, kuyruk temizlenir, kullanıcı bilgilendirilir.
+                if transaction.productID != pack.appleProductId {
+                    try await iapManager.deliverForeignTransaction(transaction)
+                    purchaseError = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                    showError = true
+                    purchasingPackKey = nil
+                    return
+                }
+                // Backend'e bildir — fail olursa unfinished kalır, StoreKit retry yapar.
+                try await PurchaseService.shared.purchasePackAsync(
+                    packProductId: transaction.productID,
+                    transactionId: String(transaction.id)
+                )
+                // Backend onayladı — şimdi Apple'a "teslim edildi" de.
+                await iapManager.finishTransaction(transaction)
+                // Wallet + items hemen taze görünsün.
+                userVM.getUserWallet(forceRefresh: true)
+                userVM.getUserItems(forceRefresh: true)
+                // MONEY IN — pack purchase dopamine (starter ile aynı).
+                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
+                AnalyticsManager.shared.track("purchase_success")
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    packPurchasedKey = pack.key
+                }
+                DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
+                    withAnimation(.easeOut(duration: 0.3)) {
+                        if packPurchasedKey == pack.key { packPurchasedKey = nil }
+                    }
+                }
+                purchasingPackKey = nil
+            } catch {
+                purchaseError = paymentTaken
+                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    : error.localizedDescription
+                showError = true
+                SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
+                purchasingPackKey = nil
+            }
+        }
     }
 
 }
