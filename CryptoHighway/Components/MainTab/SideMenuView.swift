@@ -157,6 +157,12 @@ struct SideMenuView: View {
 
                                 CollapsibleMenuSection(
                                     title: "Try-Train", accent: accent,
+                                    // REFORGE_TRIAL blokeri 1/3: pulse parametreleri
+                                    // gecilmiyordu — trial hakki dusen oyuncu akordiyon
+                                    // kapaliyken sinyali HIC gormezdi (kirik vaat).
+                                    // showTrialPulse kapaliyken count=0 → gorsel fark sifir.
+                                    pulseCount: pulse.count(PulseCategory.tryTrain),
+                                    pulseKind: .notice,
                                     initiallyExpanded: initialSection == "Try-Train",
                                     onToggle: { open in lastSection = open ? "Try-Train" : "" },
                                     revealIndex: 2, revealOn: sectionsIn

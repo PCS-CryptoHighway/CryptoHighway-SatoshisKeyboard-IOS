@@ -165,7 +165,9 @@ final class PulseLedger: ObservableObject {
             QuestHomeViewModel.shared.objectWillChange.eraseToAnyPublisher(),
             HighwayPassViewModel.shared.objectWillChange.eraseToAnyPublisher(),
             LiveEventsViewModel.shared.objectWillChange.eraseToAnyPublisher(),
-            DailyChallengeViewModel.shared.objectWillChange.eraseToAnyPublisher()
+            DailyChallengeViewModel.shared.objectWillChange.eraseToAnyPublisher(),
+            // REFORGE_TRIAL blokeri 3/3: trial VM degisimi recompute tetiklemiyordu.
+            ReforgeTrialViewModel.shared.objectWillChange.eraseToAnyPublisher()
         )
         .debounce(for: .milliseconds(350), scheduler: DispatchQueue.main)
         .sink { [weak self] _ in self?.recompute() }
@@ -203,6 +205,10 @@ final class PulseLedger: ObservableObject {
         HighwayPassViewModel.shared.fetchIfStale()
         LiveEventsViewModel.shared.fetchIfStale()
         DailyChallengeViewModel.shared.fetchIfStale()
+        // REFORGE_TRIAL blokeri 2/3: trial VM tazelenmiyordu — hak dusse de
+        // defter ogrenemezdi. Flag kapaliyken sunucu available=false doner →
+        // pulse 0; istek 60s throttle'li hafif GET (firtina yok).
+        ReforgeTrialViewModel.shared.fetchIfStale()
     }
 
     // MARK: - Okuma (agac API'si — kategori sayilari HER ZAMAN turetilir)
