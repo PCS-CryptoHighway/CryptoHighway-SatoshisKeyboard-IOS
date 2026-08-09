@@ -1284,6 +1284,7 @@ private struct VaultProvisionLine: View {
 private struct GoldContent: View {
     @EnvironmentObject var caravanTopupsVM: CaravanTopupsViewModel
     @EnvironmentObject var userVM: UserViewModel
+    @EnvironmentObject var iapManagerRef: IAPManager
 
     // Dalga 4 P2 — Gold alımı TAMAMEN sessiz bitiyordu (alert bile yok):
     // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
@@ -1318,18 +1319,24 @@ private struct GoldContent: View {
         return index < names.count ? names[index] : "Gold Pack \(index + 1)"
     }
 
-    /// P3 dürüst BEST RATE — gerçek Gold/USD oranından hesaplanır
-    /// (backend defaultPrice; sahte indirim/kıtlık YOK).
+    /// P3 dürüst BEST RATE — SUBMISSION DENETİMİ (2026-08-09): backend
+    /// defaultPrice seed'de hiç yazılmıyor (0) → rozet ilk pakete keyfî
+    /// düşüyordu. Oran artık STOREKIT fiyatından (kullanıcının gerçek
+    /// storefront'u); StoreKit fiyatı olmayan pakete rozet HİÇ basılmaz.
     private var bestRateID: String? {
-        goldPacks.max {
-            rate(of: $0) < rate(of: $1)
-        }?.id
+        let rated = goldPacks.compactMap { p -> (String, Double)? in
+            guard let r = rate(of: p) else { return nil }
+            return (p.id, r)
+        }
+        guard rated.count == goldPacks.count, !rated.isEmpty else { return nil }
+        return rated.max { $0.1 < $1.1 }?.0
     }
 
-    private func rate(of pack: CaravanTopups) -> Double {
+    private func rate(of pack: CaravanTopups) -> Double? {
         let amount = Double(pack.amount) ?? 0
-        let price = Double(pack.defaultPrice) ?? .infinity
-        guard price > 0, price.isFinite else { return 0 }
+        guard let product = iapManagerRef.products.first(where: { $0.id == pack.appleProductId }) else { return nil }
+        let price = NSDecimalNumber(decimal: product.price).doubleValue
+        guard price > 0, amount > 0 else { return nil }
         return amount / price
     }
 
