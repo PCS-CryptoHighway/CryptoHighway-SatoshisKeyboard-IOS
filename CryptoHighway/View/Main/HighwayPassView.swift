@@ -19,6 +19,9 @@ struct HighwayPassView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var vm = HighwayPassViewModel.shared
+    // EARN HXP kartındaki Arena satırı için — FIGHTARENA_ENABLED karanlıkken
+    // satır GİZLİ (var olmayan kazanım yolu reklam edilmez; GamesHubView deseni).
+    @ObservedObject private var arenaVM = FightArenaViewModel.shared
 
     private enum NodeState { case claimable, claimed, premiumLocked, locked }
 
@@ -36,7 +39,10 @@ struct HighwayPassView: View {
             }
         }
         .pageTitle("Highway Pass")
-        .onAppear { vm.fetchIfStale() }
+        .onAppear {
+            vm.fetchIfStale()
+            arenaVM.fetchIfStale() // yalnız okuma — Arena satırı görünürlüğü
+        }
     }
 
     // MARK: - Content
@@ -62,6 +68,13 @@ struct HighwayPassView: View {
                 }
 
                 otoban(season: season, progress: progress, tiers: tiers)
+
+                // Görsel tur 2026-08 — track'in altı bomboştu ("yarım yüklenmiş").
+                // İki dürüst bölüm: HXP'nin GERÇEK kaynakları (backend XP_CONFIG
+                // birebir) + sıradaki kilometre taşı (server tier verisinden türev).
+                earnHxpCard
+                nextMilestone(season: season, progress: progress, tiers: tiers)
+                seasonEndsRow(season.endsAt)
             }
             .padding(.top, normalizeHeight(8))
             .padding(.bottom, normalizeHeight(48))
@@ -369,6 +382,169 @@ struct HighwayPassView: View {
                 .padding(normalize(4))
         case .claimable, .locked:
             EmptyView()
+        }
+    }
+
+    // MARK: - EARN HXP (gerçek kazanım kaynakları — server XP_CONFIG birebir)
+
+    /// Kaynak kanıtı (backend repo CryptoHighwayServer) — değerler XP_CONFIG'ten
+    /// BİREBİR (src/features/season/season.service.ts:38-44), tick noktaları:
+    ///  · LOGIN            100 HXP, 1×/gün  — src/core/middlewares/auth.ts:89 (günlük giriş)
+    ///  · OMEGATSU_COMPLETE 20 HXP, 50×/gün — src/features/lfa/lfa.socket.ts:220 (Omegatsu tamamlama)
+    ///  · LFA_DROP          30 HXP, 30×/gün — src/features/lfa/lfa.socket.ts:222 (drop kazanımı)
+    ///  · TRADE_COMPLETE    40 HXP, 25×/gün — src/features/marketplace/deployment/market.deployment.service.ts:353 (yalnız MARKET emri)
+    ///  · FIGHTARENA_BOUT   25 HXP, 10×/gün — src/features/fightarena/fightarena.service.ts:416 (skorlu, yenilmemiş bout)
+    /// İstemci HXP HESAPLAMAZ — bu kart yalnız kaynağı söyler (server-authoritative).
+    /// Arena satırı FIGHTARENA_ENABLED karanlıkken gizli (arenaVM.isAvailable).
+    private struct HxpSource: Identifiable {
+        let icon: String
+        let name: String
+        let xp: Int
+        let dailyCap: Int
+        var id: String { icon }
+    }
+
+    private var hxpSources: [HxpSource] {
+        var rows: [HxpSource] = [
+            HxpSource(icon: "sunrise.fill",
+                      name: NSLocalizedString("highway.earn.login", value: "Daily login", comment: "HXP source row: daily login"),
+                      xp: 100, dailyCap: 1),
+            HxpSource(icon: "bolt.fill",
+                      name: NSLocalizedString("highway.earn.omegatsu", value: "Omegatsu complete", comment: "HXP source row: LFA Omegatsu completion"),
+                      xp: 20, dailyCap: 50),
+            HxpSource(icon: "gift.fill",
+                      name: NSLocalizedString("highway.earn.drop", value: "LFA drop", comment: "HXP source row: LFA item drop"),
+                      xp: 30, dailyCap: 30),
+            HxpSource(icon: "arrow.left.arrow.right",
+                      name: NSLocalizedString("highway.earn.trade", value: "Market trade", comment: "HXP source row: completed market trade"),
+                      xp: 40, dailyCap: 25),
+        ]
+        if arenaVM.isAvailable {
+            rows.append(HxpSource(icon: "figure.martial.arts",
+                                  name: NSLocalizedString("highway.earn.arena", value: "Arena bout", comment: "HXP source row: Fight Arena bout"),
+                                  xp: 25, dailyCap: 10))
+        }
+        return rows
+    }
+
+    private var earnHxpCard: some View {
+        VStack(alignment: .leading, spacing: normalizeHeight(10)) {
+            HStack(spacing: 6) {
+                Image(systemName: "bolt.fill")
+                    .font(.system(size: normalize(10), weight: .bold))
+                    .foregroundStyle(Color.brandGold)
+                Text(NSLocalizedString("highway.earn.title", value: "EARN HXP", comment: "Eyebrow title of the HXP sources card"))
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandGold)
+                    .tracking(2.5)
+            }
+
+            VStack(spacing: normalizeHeight(8)) {
+                ForEach(hxpSources) { source in
+                    HStack(spacing: normalizeWidth(10)) {
+                        Image(systemName: source.icon)
+                            .font(.system(size: normalize(12), weight: .semibold))
+                            .foregroundStyle(Color.brandGold.opacity(0.8))
+                            .frame(width: normalize(18))
+                        Text(source.name)
+                            .font(.inter(normalize(11), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                        Spacer()
+                        Text(verbatim: "+\(source.xp)")
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandGold)
+                        Text(String(format: NSLocalizedString("highway.earn.cap", value: "×%d/day", comment: "Daily cap suffix on an HXP source row"), source.dailyCap))
+                            .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
+                            .foregroundStyle(.colorTextMutedDark2)
+                            .frame(width: normalizeWidth(44), alignment: .trailing)
+                    }
+                }
+            }
+        }
+        .padding(normalize(14))
+        .cardStyle(cornerRadius: 12, accent: .brandGold, fill: Color.deepNavy.opacity(0.42))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
+    // MARK: - Next milestone (ilk claim edilmemiş, şeridi açık tier vitrini)
+
+    /// Server tier verisinden TÜREV — yeni endpoint/istek yok. Server sırası
+    /// tier asc + track asc (FREE < PREMIUM) → ilk eşleşme kanonik "sıradaki".
+    /// Şeridi kapalı PREMIUM tier'lar aday değil (oyuncunun ulaşamayacağı ödül
+    /// "sıradaki" diye gösterilmez). Gösterilecek ödül yoksa bölüm HİÇ çizilmez.
+    @ViewBuilder
+    private func nextMilestone(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
+        if let next = tiers.first(where: { !$0.claimed && ($0.track == "FREE" || progress.premium) }),
+           next.items.first != nil || next.deltaGold > 0 || next.label != nil {
+            let accent: Color = next.track == "PREMIUM" ? Color.tierPremium : Color.brandGold
+            // Sahte ilerleme YOK — eşik server xpPerTier'den, fark salt gösterim.
+            let needed = max(0, next.tier * season.xpPerTier - progress.xp)
+            VStack(spacing: normalizeHeight(8)) {
+                Text(NSLocalizedString("highway.milestone.title", value: "NEXT MILESTONE", comment: "Eyebrow title of the next unclaimed tier showcase"))
+                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                    .foregroundStyle(accent)
+                    .tracking(2.5)
+
+                HStack(spacing: normalizeWidth(10)) {
+                    if let first = next.items.first {
+                        ItemIcon(itemCode: first.itemCode, imageUrl: nil, size: normalize(44))
+                    }
+                    if next.deltaGold > 0 {
+                        HStack(spacing: normalizeWidth(5)) {
+                            if next.items.first == nil {
+                                Image(systemName: "circle.hexagongrid.fill")
+                                    .font(.system(size: normalize(26), weight: .bold))
+                                    .foregroundStyle(accent)
+                            }
+                            Text(verbatim: "+\(formatToShortNumber("\(next.deltaGold)"))g")
+                                .font(.system(size: normalize(20), weight: .black, design: .monospaced))
+                                .foregroundStyle(accent)
+                        }
+                    }
+                    if next.items.first == nil, next.deltaGold <= 0, let label = next.label {
+                        Text(label)
+                            .font(.system(size: normalize(14), weight: .black, design: .monospaced))
+                            .foregroundStyle(accent)
+                            .lineLimit(1)
+                    }
+                }
+
+                Text(String(format: NSLocalizedString("highway.milestone.tier", value: "TIER %d", comment: "Tier number caption under the milestone reward"), next.tier))
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1.5)
+
+                if next.claimable {
+                    Text(NSLocalizedString("highway.milestone.ready", value: "READY TO CLAIM", comment: "Milestone status: reward is claimable now"))
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(accent)
+                        .tracking(1.5)
+                } else if needed > 0 {
+                    Text(String(format: NSLocalizedString("highway.milestone.away", value: "%@ HXP TO GO", comment: "Milestone status: HXP remaining to reach the tier"), hxpNumber(needed)))
+                        .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .tracking(1)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(normalize(14))
+            .cardStyle(cornerRadius: 12, accent: accent, fill: Color.deepNavy.opacity(0.42))
+            .padding(.horizontal, normalizeWidth(16))
+        }
+    }
+
+    // MARK: - Season ends (server endsAt — statik satır, sahte sayaç yok)
+
+    /// Header'daki canlı sayacın alt-bölge yankısı — track+kartların altında
+    /// scroll'da bağlam kaybolmasın diye. Statik (1Hz tick YOK; header zaten
+    /// final-window'da canlı). Süre geçtiyse satır hiç çizilmez.
+    @ViewBuilder
+    private func seasonEndsRow(_ endsAt: String) -> some View {
+        if let secs = remainingSeconds(endsAt), secs > 0 {
+            Text(String(format: NSLocalizedString("highway.season.endsIn", value: "SEASON ENDS IN %@", comment: "Static season countdown row under the pass sections"), TimeWindow.ledger(secs).uppercased()))
+                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                .foregroundStyle(.colorTextMutedDark2)
+                .tracking(1.5)
         }
     }
 
