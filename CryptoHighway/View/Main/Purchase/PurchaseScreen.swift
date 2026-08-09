@@ -1288,6 +1288,9 @@ private struct GoldContent: View {
     // satın alınan satırın buy butonu 1.6s checkmark'a morph olur + '+N'
     // mono onay satırı belirir. One-shot, transient @State (id-keyed).
     @State private var purchasedGoldID: String?
+    // K4 tekrar kapısı — Gold sekmesi maksimum karışıklık anı ("Gold
+    // alıyorum, P1X de alabilir miyim?"): kural satırı tık = primer.
+    @State private var showCurrencyPrimer = false
     // 2026-07-21 — Gold Vault "kasa açılışı" tek-atış ışık teatral dokunuşu
     // (CR hazine sunumu DNA: tek varış parıltısı, dönen dürtme değil).
     // Girişte bir kez bloom edip söner; resting statik altın ambiyans korunur.
@@ -1363,6 +1366,25 @@ private struct GoldContent: View {
                 // Leaf-izole (yalnız identity'e bağlı) — büyük GoldContent gövdesi
                 // kimlik değişiminde yeniden değerlenmez.
                 VaultProvisionLine()
+
+                // K4 kural satırı — ScoreHeading reçetesi birebir (7pt mono,
+                // sessiz); Gold satın alma anında iki-para kuralı bir dokunuş.
+                Button {
+                    hapticFeedback()
+                    showCurrencyPrimer = true
+                } label: {
+                    Text(LocalizedStringKey("currency.rule.strip"))
+                        .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                        .tracking(1)
+                        .foregroundStyle(.colorTextDark.opacity(0.35))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                        .frame(maxWidth: .infinity)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(LFAPressStyle())
+                .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
+                .padding(.top, normalizeHeight(2))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(18))
@@ -1412,6 +1434,9 @@ private struct GoldContent: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.45) {
                     withAnimation(.easeInOut(duration: 1.0)) { vaultFlash = false }
                 }
+            }
+            .sheet(isPresented: $showCurrencyPrimer) {
+                CurrencyPrimerSheet()
             }
 
             // Denetim fix (MEDIUM) — Gold tab'ın hata yüzeyi YOKTU: StoreKit ürün

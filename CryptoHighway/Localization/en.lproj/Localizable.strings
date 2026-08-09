@@ -960,6 +960,7 @@
 "pro.zone.realize.a11y" = "Action — close all open positions";
 "pro.zone.long.a11y" = "Reinforce — open a long position";
 "currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
+"currency.rule.wallet" = "Earned only by playing — never sold.";
 "currency.rule.title" = "Two currencies. One rule.";
 "currency.p1x.value" = "NEVER SOLD";
 "currency.p1x.desc" = "Earned in play — by focusing, by showing up. Never sold. No exceptions.";

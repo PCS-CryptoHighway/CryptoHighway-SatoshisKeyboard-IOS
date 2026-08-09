@@ -21,6 +21,9 @@ struct ProfileItem: View {
     let imageSelection: [String] = ["CaretDownFill", "cryptohighway"]
     var badgeCount: Int = 0
     var onTapAction: () -> Void = {}
+    // K4 tekrar kapısı — wallet bölümünde iki para yan yana ilk kez
+    // listelenir; kural satırı tık = CurrencyPrimerSheet.
+    @State private var showCurrencyPrimer = false
 
     var body: some View {
         VStack(spacing: 0) {
@@ -153,9 +156,32 @@ struct ProfileItem: View {
                 .contentTransition(.numericText())
             }
             .padding(.horizontal, normalizeWidth(16))
+
+            // K4 kural satırı — ScoreHeading reçetesi (7pt mono, sessiz):
+            // iki bakiye üst üste listelendi, kural bir dokunuş altında.
+            Button {
+                hapticFeedback()
+                showCurrencyPrimer = true
+            } label: {
+                Text(LocalizedStringKey("currency.rule.strip"))
+                    .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+                    .tracking(1)
+                    .foregroundStyle(.colorTextDark.opacity(0.35))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.8)
+                    .frame(maxWidth: .infinity)
+                    .contentShape(Rectangle())
+            }
+            .buttonStyle(LFAPressStyle())
+            .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
+            .padding(.horizontal, normalizeWidth(16))
+            .padding(.top, normalizeHeight(2))
         }
         .padding(.horizontal, normalizeWidth(10))
         .padding(.bottom, normalizeHeight(10))
+        .sheet(isPresented: $showCurrencyPrimer) {
+            CurrencyPrimerSheet()
+        }
     }
 
     // MARK: - Trade & Ask

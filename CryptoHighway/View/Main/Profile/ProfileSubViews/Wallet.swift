@@ -27,6 +27,9 @@ struct Wallet: View {
     // Baseline ilk açılışta sessizce set → mevcut zengin oyuncu retro-spam almaz.
     @AppStorage("wallet.lastMilestone") private var lastMilestone: Double = -1
     private let walletMilestones: [Double] = [10_000, 100_000, 1_000_000, 10_000_000, 100_000_000]
+    // K4 tekrar kapısı — hero dipnotu tık = iki-para primer'ı.
+    @State private var showCurrencyPrimer = false
+
     @State private var milestoneValue: Double? = nil
     @State private var mFlash: Double = 0
     @State private var mScale: CGFloat = 0.5
@@ -463,14 +466,29 @@ struct Wallet: View {
                 .minimumScaleFactor(0.5)
                 .p1xVoiceGroup(formattedPrice(totalBalance))
 
-                // Compliance footnote — gameplay-only currency
-                Text("Earned only by playing — never sold.")
-                    .font(.inter(normalize(10), weight: .medium))
-                    .foregroundStyle(.colorTextDark.opacity(0.4))
-                    .padding(.bottom, normalizeHeight(18))
+                // Compliance footnote — gameplay-only currency.
+                // K4 tekrar kapısı: cüzdan hero'su paranın EN BÜYÜK göründüğü
+                // yer — kural satırı artık dokunulur, tık = CurrencyPrimerSheet
+                // (ScoreHeading kural satırıyla aynı reçete). EN-hardcoded
+                // metin lock-step'e alındı.
+                Button {
+                    hapticFeedback()
+                    showCurrencyPrimer = true
+                } label: {
+                    Text(LocalizedStringKey("currency.rule.wallet"))
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextDark.opacity(0.4))
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(LFAPressStyle())
+                .accessibilityLabel(Text(LocalizedStringKey("currency.rule.title")))
+                .padding(.bottom, normalizeHeight(18))
             }
         }
         .frame(height: normalizeHeight(240))
+        .sheet(isPresented: $showCurrencyPrimer) {
+            CurrencyPrimerSheet()
+        }
         .onAppear {
             // Hazine presence — girişte tek-atış: bloom yüksel → dinlen.
             treasureBloom = 0

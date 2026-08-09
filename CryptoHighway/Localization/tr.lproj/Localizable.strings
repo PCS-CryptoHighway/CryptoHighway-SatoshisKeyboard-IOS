@@ -1033,6 +1033,7 @@
 "pro.zone.realize.a11y" = "Action — tüm açık pozisyonları kapat";
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · OYUNDA KAZANILIR";
+"currency.rule.wallet" = "Yalnız oynayarak kazanılır — asla satılmaz.";
 "currency.rule.title" = "İki para. Tek kural.";
 "currency.p1x.value" = "ASLA SATILMAZ";
 "currency.p1x.desc" = "Oyunda kazanılır — odaklanarak, gelerek. Asla satılmaz. İstisnasız.";
