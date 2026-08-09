@@ -87,7 +87,10 @@ struct TerminalCashCardInfo: View {
                 .frame(width: normalizeWidth(16), height: normalizeWidth(16))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
 
-            Text(label)
+            // Görsel tur 2 — String parametreli Text lokalize ETMEZ (literal
+            // "Market Price" → "Piyasa Fiyatı" olurken "Limit Price" ham EN
+            // kalıyordu); NSLocalizedString mevcut anahtarlardan geçirir.
+            Text(NSLocalizedString(label, comment: ""))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
 

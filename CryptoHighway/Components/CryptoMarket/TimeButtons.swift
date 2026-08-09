@@ -19,14 +19,17 @@ struct TimeButtons: View {
 
     private let order = ["1s","1m","5m","15m","30m","1h","2h","4h","6h","12h","1D","7D","1W","1M","ALL"]
 
-    /// Display labels: 1s → "Time", 7D → "1w", ALL → "All", others keep their value.
-    /// Display semantik: lowercase week için "1w" (server "7D" expect ediyor,
-    /// sadece kullanıcı yüzü kısaltılmış görür).
+    /// Display labels: 1s → "Time", 7D → "1W", ALL → "All", others keep their value.
+    /// Görsel tur 2 — kasa konvansiyonu: intraday küçük (1m), gün ve üstü
+    /// BÜYÜK (1D, 1W); "1w" ailedeki tek küçük-kasa jetondu. Server hâlâ "7D"
+    /// alır, yalnız kullanıcı yüzü değişir. "Time"/"All" String parametreli
+    /// Text'te lokalize olmuyordu → NSLocalizedString (anahtarlar mevcut:
+    /// "Time"="Süre", "All"="Tümü").
     private func displayLabel(for interval: String) -> String {
         switch interval {
-        case "1s": return "Time"
-        case "7D": return "1w"
-        case "ALL": return "All"
+        case "1s": return NSLocalizedString("Time", comment: "")
+        case "7D": return "1W"
+        case "ALL": return NSLocalizedString("All", comment: "")
         default: return interval
         }
     }

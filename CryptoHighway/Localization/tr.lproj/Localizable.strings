@@ -1082,6 +1082,15 @@
 "trade.fault.rejectBid" = "Ret işlemi tamamlanamadı";
 "trade.fault.acceptBid" = "Satış tamamlanamadı";
 "account.delete.confirm.body" = "Hesabını silmek istediğine emin misin? Bu işlem geri alınamaz.";
+"Open Orders" = "Açık Emirler";
+"Show" = "Göster";
+"Hide" = "Gizle";
+"inventory.summary.count" = "%@ gösterilen · %@ toplam";
+"inventory.summary.emptyTier" = "%@ bu kademede · %@ toplam";
+"inventory.summary.empty" = "%@ — ilk relic'in seni bekliyor";
+"inventory.summary.eyebrow" = "KOLEKSİYON";
+"Feedback" = "Geri Bildirim";
+"Ambience" = "Ortam Sesi";
 "account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Kimliği → Abonelikler'den yönet.";
 "Error" = "Hata";
 "An unknown error occurred." = "Bilinmeyen bir hata oluştu.";

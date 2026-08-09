@@ -1085,9 +1085,20 @@ private struct OrderHeroBanner: View {
                         .foregroundStyle(.colorTextDark)
                 }
             }
+            .padding(.horizontal, normalizeWidth(16))
+            // Görsel tur 2026-08 — parlak starfield parçacığı doktrin sözünün
+            // satır içine düşüyordu ("Don't·measure" izlenimi). Metin bloğunun
+            // altına kenarsız yumuşak radial scrim: arkadaki yıldızları hafifçe
+            // söndürür, starfield kimliği korunur (parçacık dışlama yok — minimal).
+            .background(
+                RadialGradient(
+                    colors: [Color.black.opacity(0.38), .clear],
+                    center: .center, startRadius: 0, endRadius: normalize(130)
+                )
+                .allowsHitTesting(false)
+            )
             .opacity(textIn ? 1 : 0)
             .offset(y: textIn ? 0 : normalizeHeight(8))
-            .padding(.horizontal, normalizeWidth(16))
         }
         .onAppear { entrance() }
     }

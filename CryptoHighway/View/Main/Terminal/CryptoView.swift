@@ -319,6 +319,13 @@ struct CryptoView: View {
                                 .background { DoctrineBarTint() }
                                 .coachmarkAnchor("pro.tabs")
                         }
+
+                        // Görsel tur 2 (HIGH) — boş-durum talimat satırı
+                        // ("A/R ile bir tane aç") disclaimer bandının kenarında
+                        // glif ortasından kesiliyordu: scroll içeriğine bandın
+                        // yüksekliği kadar bottom inset. Talimat pozisyon
+                        // açmanın çekirdek yönergesi — tam görünmeli.
+                        Color.clear.frame(height: normalizeHeight(44))
                     }
                 }
                 // 2026-05-02 — Eski safeAreaInset(.bottom) LONG/SHORT bloğu

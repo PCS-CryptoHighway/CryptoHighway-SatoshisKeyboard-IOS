@@ -51,7 +51,13 @@ struct DoctrineSegmentedControl: View {
                             Image(systemName: icon)
                                 .font(.system(size: normalize(10.5), weight: .semibold))
                         }
-                        Text(item.title)
+                        // Görsel tur 2 — String parametreli Text lokalize ETMEZ:
+                        // sekmeler EN kalırken altındaki boş-durum TR konuşuyordu.
+                        // Gösterim NSLocalizedString'ten geçer; seçim DEĞERİ ham
+                        // title kalır (switch case'leri "Positions"/"Open Orders"/
+                        // "History" ile eşleşmeye devam eder). Anahtar yoksa
+                        // fallback = aynı string (CoinDetailView sekmeleri güvende).
+                        Text(NSLocalizedString(item.title, comment: ""))
                             .font(.inter(normalize(12), weight: isSelected ? .bold : .medium))
                             .lineLimit(1)
                     }

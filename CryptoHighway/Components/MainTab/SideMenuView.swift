@@ -289,8 +289,20 @@ struct SideMenuView: View {
                             }
                             .padding(.top, normalizeHeight(12))
                         }
+                        // Görsel tur 2026-08 — HELP ile alt bar arasındaki
+                        // ölü lacivert alan: kimlik glifi (brand "scope",
+                        // kuşanılan hat aksanında) ile hafif doku. Statik,
+                        // dokunulmaz, veri yok; içerik uzayınca üstünden
+                        // scroll eder (opacity 0.05 — okunurluğu bozmaz).
+                        .overlay(alignment: .bottom) {
+                            Image(systemName: "scope")
+                                .font(.system(size: normalize(120), weight: .ultraLight))
+                                .foregroundStyle(accent.opacity(0.05))
+                                .padding(.bottom, normalizeHeight(16))
+                                .allowsHitTesting(false)
+                        }
 
-                        
+
                     }
                     .frame(maxHeight: .infinity, alignment: .top)
                     .safeAreaInset(edge: .bottom, content: {
@@ -900,7 +912,11 @@ struct LargeActionButton: View {
                                 : AnyShapeStyle(iconColor ?? .white)
                         )
 
-                    Text(LocalizedStringKey(title))
+                    // Görsel tur 2026-08 — çekmece EN-kanonik (ACCOUNT
+                    // MANAGEMENT, HELP, Activity...); LocalizedStringKey
+                    // "Settings"i TR'de "Ayarlar"a çevirip ekrandaki tek TR
+                    // kelimeyi üretiyordu. İki çağrı da kanonik isim → verbatim.
+                    Text(verbatim: title)
                         .font(.inter(normalize(15), weight: .semibold))
                         .foregroundStyle(
                             isStroked && gradient != nil

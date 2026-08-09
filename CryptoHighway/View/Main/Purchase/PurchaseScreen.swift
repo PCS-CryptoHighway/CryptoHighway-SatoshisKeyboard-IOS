@@ -165,8 +165,13 @@ struct PurchaseScreen: View {
                 // Plan §60 PASS 8 — text polish
                 // Apple 3.1.2 — abonelik ödeme ekranı Terms of Use (EULA) +
                 // Privacy Policy'ye fonksiyonel link içermek ZORUNDA.
+                // Görsel tur 2026-08 — (1) şerit Localizable üzerinden TR'ye
+                // düşüyordu; store yüzeyi EN-kanonik (kart copy'leri, butonlar,
+                // rozetler) → şerit de aynı dili takip eder (verbatim EN).
+                // (2) Şeridin arkasında scrim yoktu; kart başlıkları şeridin
+                // gri metnine karışıyordu → tam-genişlik gradient scrim.
                 VStack(spacing: normalizeHeight(4)) {
-                    Text("Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
+                    Text(verbatim: "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.white.opacity(0.3))
                         .multilineTextAlignment(.center)
@@ -176,7 +181,7 @@ struct PurchaseScreen: View {
                             hapticFeedback()
                             showTermsSheet = true
                         } label: {
-                            Text("Terms of Use")
+                            Text(verbatim: "Terms of Use")
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.brand)
                         }
@@ -187,14 +192,28 @@ struct PurchaseScreen: View {
                             hapticFeedback()
                             showPrivacySheet = true
                         } label: {
-                            Text("Privacy Policy")
+                            Text(verbatim: "Privacy Policy")
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.brand)
                         }
                     }
                 }
                 .padding(.horizontal, normalizeWidth(24))
+                .padding(.top, normalizeHeight(8))
                 .padding(.bottom, normalizeHeight(8))
+                .frame(maxWidth: .infinity)
+                .background(
+                    LinearGradient(
+                        colors: [
+                            Color.black.opacity(0),
+                            Color.black.opacity(0.45),
+                            Color.black.opacity(0.6),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                    .ignoresSafeArea(edges: .bottom)
+                )
             }
         }
         .toolbar(.hidden, for: .navigationBar)

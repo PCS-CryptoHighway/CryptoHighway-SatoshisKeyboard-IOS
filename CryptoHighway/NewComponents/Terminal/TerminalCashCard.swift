@@ -89,7 +89,10 @@ struct TerminalCashCard: View {
                                 .foregroundStyle(.colorTextDark)
                                 .p1xVoice(P1XSymbol.mark(bal))
                         } else {
-                            Text("\(userItem?.availableQuantity ?? 0)")
+                            // Tek sayı lehçesi — `Text("\(Int)")` cihaz
+                            // locale'inde gruplar (tr_TR "1.575.962"), kur
+                            // satırı en_US konuşur; formattedQuantity hizalar.
+                            Text(formattedQuantity(userItem?.availableQuantity ?? 0))
                                 .font(.inter(11, weight: .regular))
                                 .foregroundStyle(.colorTextDark)
                         }
@@ -104,20 +107,24 @@ struct TerminalCashCard: View {
             Spacer()
 
             VStack {
-                Text(valueText)
+                // Canlı binlik ayraç — TerminalValueCard ile aynı gösterim.
+                Text(formattedQuantity(valueText))
                     .font(.inter(13, weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
 
-                if isLoading
-                    || (estimatedText != nil && !estimatedText!.isEmpty)
-                {
-                    let text =
-                        (estimatedText == nil || estimatedText!.isEmpty)
-                        ? "0000.00 \(quoteUnit)"
+                // GERÇEK fix (görsel tur 2) — input doluyken satır asla
+                // kaybolmaz/0 basmaz: quote yoksa skeleton (ValueCard ile
+                // birebir aynı kural).
+                let hasEstimate = !(estimatedText ?? "").isEmpty
+                let awaitingQuote = (Int(valueText) ?? 0) > 0 && !hasEstimate
+                if isLoading || awaitingQuote || hasEstimate {
+                    let text = hasEstimate
                         // Boşluk eksikti — "12,340.00P1X" birimi rakama
                         // yapıştırıyordu; placeholder dalı zaten boşlukluydu.
-                        : "\(formattedPrice(estimatedText)) \(quoteUnit)"
+                        ? "\(formattedPrice(estimatedText)) \(quoteUnit)"
+                        : "0000.00 \(quoteUnit)"
+                    let showSkeleton = isLoading || awaitingQuote
 
                     Text(text)
                         .font(
@@ -126,8 +133,8 @@ struct TerminalCashCard: View {
                         .foregroundStyle(
                             Color(hex: "787D8F")
                         )
-                        .redacted(reason: isLoading ? .placeholder : [])
-                        .shimmering(active: isLoading)
+                        .redacted(reason: showSkeleton ? .placeholder : [])
+                        .shimmering(active: showSkeleton)
                 }
             }
         }

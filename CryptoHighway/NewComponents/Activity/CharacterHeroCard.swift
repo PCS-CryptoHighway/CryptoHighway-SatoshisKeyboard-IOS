@@ -238,9 +238,11 @@ struct CharacterHeroCard: View {
                     // rakam değil kelime: "DAY ONE". Aynı iki-parçalı layout
                     // (value + unit) kullanıldığı için sıçrama yok; sahte
                     // sayı da yok (streak 1 gösterilmiyor).
+                    // Görsel tur 2026-08 — tekil/çoğul: "1 DAYS" hero yüzeyinde
+                    // dilbilgisi kusuruydu; 1 → "DAY", n>1 → "DAYS".
                     statPill(icon: "flame.fill",
                              value: streak > 0 ? "\(streak)" : "DAY",
-                             unit: streak > 0 ? "DAYS" : "ONE")
+                             unit: streak > 0 ? (streak == 1 ? "DAY" : "DAYS") : "ONE")
                         .accessibilityElement(children: .ignore)
                         .accessibilityLabel(ZeroLaw.daysVoice(streak))
                 }

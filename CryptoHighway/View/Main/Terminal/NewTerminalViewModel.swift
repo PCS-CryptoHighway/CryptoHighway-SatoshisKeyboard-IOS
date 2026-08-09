@@ -115,6 +115,15 @@ class NewTerminalViewModel: ObservableObject {
     }
 
     func clampNumpad(snapshot: PairSnapshotData?, wallet: UserWallet?) {
+        // GERÇEK fix (görsel tur 2) — BİLİNMEYEN max'a karşı clamp YOK:
+        // snapshot nil ya da seçili pair'e ait değilken max 0 hesaplanıyor ve
+        // kullanıcının yazdığı miktar sessizce "0"a eziliyordu (input dolu +
+        // önizleme 0 + Buy aktif). Bilinmeyen ≠ sıfır. Gerçek sınırlama geçerli
+        // snapshot'la aynen sürer; submit-anı validasyonu (executeInstantTrade
+        // guard'ları) zaten ayrıca korur. Mantık değişmedi — yalnız tetik.
+        guard let snapshot, snapshot.tradePairId == selectedPair?.id else {
+            return
+        }
         let maxVal = calculateMaxNumpadValue(snapshot: snapshot, wallet: wallet)
         let current = Int(numpadValue) ?? 0
         let clamped = min(max(current, 0), maxVal)

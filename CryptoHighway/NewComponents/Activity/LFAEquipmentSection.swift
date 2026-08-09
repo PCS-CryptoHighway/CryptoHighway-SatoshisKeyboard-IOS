@@ -123,9 +123,11 @@ struct LFAEquipmentSection: View {
                         .foregroundStyle(accent)
                         .shadow(color: accent.opacity(0.7), radius: 3)
 
-                    // Soon badge for disabled slots (post-launch).
+                    // Sealed badge for disabled slots (post-launch).
+                    // 'Soon' TR'ye 'Yakında' çevriliyordu (EN yüzeyde tek TR kelime)
+                    // + zımni vaatti — SideMenu hüküm 5 ile aynı sınıf: SEALED.
                     if isDisabled {
-                        Text("Soon")
+                        Text("SEALED")
                             .font(.dmSans(normalize(7), weight: .black))
                             .foregroundStyle(.colorBackgroundDark)
                             .padding(.horizontal, normalizeWidth(4))

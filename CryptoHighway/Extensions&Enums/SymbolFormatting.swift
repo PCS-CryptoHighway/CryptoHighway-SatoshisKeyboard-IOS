@@ -171,6 +171,34 @@ func payloadString(from userText: String, locale: Locale = .current) -> String?
     return NSDecimalNumber(decimal: number.decimalValue).stringValue  // "135000.53"
 }
 
+// MARK: - Tam-sayı adet gösterimi (Terminal yüzeyi — TEK sayı lehçesi)
+//
+// Görsel tur 2 (KUSURSUZ) — aynı kartta iki lehçe karışıyordu: SwiftUI
+// `Text("\(Int)")` interpolasyonu CİHAZ locale'inde gruplar (tr_TR'de
+// "1.575.962") ama kur satırı `formattedPrice` ile en_US konuşur
+// ("60,000.00 Gold"). Adet/giriş gösterimi de aynı en_US lehçesine bağlanır;
+// giriş yazılırken canlı binlik ayraç da buradan geçer ("60000" → "60,000").
+
+private let quantityFormatter: NumberFormatter = {
+    let nf = NumberFormatter()
+    nf.locale = Locale(identifier: "en_US")
+    nf.numberStyle = .decimal
+    nf.usesGroupingSeparator = true
+    nf.maximumFractionDigits = 0
+    return nf
+}()
+
+func formattedQuantity(_ n: Int) -> String {
+    quantityFormatter.string(from: NSNumber(value: n)) ?? String(n)
+}
+
+/// Numpad girişi gibi ham rakam string'leri için — parse edilemezse (savunma)
+/// olduğu gibi döner, asla "0" basmaz.
+func formattedQuantity(_ s: String) -> String {
+    guard let n = Int(s) else { return s }
+    return formattedQuantity(n)
+}
+
 // MARK: - PnL Yüzdesi Hesaplama
 func pnlPercent(pnlUsd: String?, marginUsd: String?) -> Double {
     guard

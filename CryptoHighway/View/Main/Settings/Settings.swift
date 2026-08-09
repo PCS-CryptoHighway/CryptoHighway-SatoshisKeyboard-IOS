@@ -45,6 +45,22 @@ struct Settings: View {
                     height: normalizeHeight(220),
                     accent: Color.brandCyan
                 )
+                // Görsel tur 2026-08 — bandın alt kenarı zeminle sert bir
+                // dikişle buluşuyordu (backdrop kendi bottom rengine fade
+                // ediyor, o renk DoctrineAtmosphere'in o satırdaki rengiyle
+                // aynı değil). Alfa-mask ile alt %25 şeffafa erisin → zemin
+                // ne olursa olsun yumuşak geçiş. Yalnız Settings çağrısı.
+                .mask(
+                    LinearGradient(
+                        stops: [
+                            .init(color: .white, location: 0),
+                            .init(color: .white, location: 0.75),
+                            .init(color: .clear, location: 1),
+                        ],
+                        startPoint: .top,
+                        endPoint: .bottom
+                    )
+                )
                 .allowsHitTesting(false)
                 Spacer()
             }
@@ -52,17 +68,6 @@ struct Settings: View {
 
             settingsContent()
         }
-        .safeAreaInset(
-            edge: .bottom,
-            content: {
-                HStack {
-                    Text("Version") + Text(verbatim: " \(appInfoVM.localAppVersion)")
-                    Text("All Right Reserved")
-                }
-                .font(.inter(normalize(12), weight: .regular))
-                .foregroundStyle(.colorTextDark.opacity(0.6))
-            }
-        )
         .listenToLiveEquity(using: userVM)
         .sheet(isPresented: $showAppVersion) {
             AppVersionSheet()
@@ -262,6 +267,19 @@ extension Settings {
                         }
                     }
                 }
+
+                // Görsel tur 2026-08 — sürüm/telif satırı safeAreaInset'ten
+                // (arka plansız sabit şerit: scroll içeriği altından geçip
+                // metin-üstü-metin çakışması yapıyordu) içeriğin SONUNA taşındı.
+                HStack {
+                    Text("Version") + Text(verbatim: " \(appInfoVM.localAppVersion)")
+                    Text("All Right Reserved")
+                }
+                .font(.inter(normalize(12), weight: .regular))
+                .foregroundStyle(.colorTextDark.opacity(0.6))
+                .frame(maxWidth: .infinity)
+                .padding(.top, normalizeHeight(24))
+                .padding(.bottom, normalizeHeight(12))
             }
             .padding(.top, normalizeHeight(20))
         }

@@ -39,7 +39,9 @@ struct TerminalValueCard: View {
             .padding(.vertical, normalizeHeight(30))
 
             VStack {
-                Text(valueText)
+                // Canlı binlik ayraç — bakiye/kur satırıyla AYNI en_US lehçesi
+                // (formattedQuantity); vm'deki ham değer değişmez, yalnız gösterim.
+                Text(formattedQuantity(valueText))
                     .font(.inter(28, weight: .bold))
                     .monospacedDigit()
                     .foregroundStyle(.colorTextDark)
@@ -48,20 +50,28 @@ struct TerminalValueCard: View {
                     // değişimde ÇALIŞMAZ (MerchantsCard'daki kanıt); numpad'e
                     // her dokunuş artık yuvarlanarak cevap verir.
                     .animation(.easeOut(duration: 0.25), value: valueText)
-                
-                if isLoading || (estimatedText != nil && !estimatedText!.isEmpty) {
+
+                // GERÇEK fix (görsel tur 2) — input doluyken önizleme asla boş
+                // kalmaz / 0 basmaz: quote henüz yoksa (ilk istek, düşen cevap,
+                // bayat pair) skeleton gösterilir; değer gelince gerçek sayı.
+                // Eskiden "yükleme bitti ama quote yok" hali satırı tamamen
+                // gizliyordu — Buy aktifken boş önizleme.
+                let hasEstimate = !(estimatedText ?? "").isEmpty
+                let awaitingQuote = (Int(valueText) ?? 0) > 0 && !hasEstimate
+                if isLoading || awaitingQuote || hasEstimate {
                     // Boşluk eksikti — "12,340.00P1X" birimi rakama yapıştırıyordu
                     // (placeholder dalı zaten boşlukluydu).
-                    let text = (estimatedText == nil || estimatedText!.isEmpty) ? "0000.00 \(quoteUnit)" : "\(formattedPrice(estimatedText)) \(quoteUnit)"
-                    
+                    let text = hasEstimate ? "\(formattedPrice(estimatedText)) \(quoteUnit)" : "0000.00 \(quoteUnit)"
+                    let showSkeleton = isLoading || awaitingQuote
+
                     Text(text)
                         .font(.inter(12, weight: .medium))
                         .monospacedDigit()
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                         .contentTransition(.numericText())
                         .animation(.easeOut(duration: 0.25), value: text)
-                        .redacted(reason: isLoading ? .placeholder : [])
-                        .shimmering(active: isLoading)
+                        .redacted(reason: showSkeleton ? .placeholder : [])
+                        .shimmering(active: showSkeleton)
                 }
 
                 // Apple 3.1.5(a) — simüle değer işareti.

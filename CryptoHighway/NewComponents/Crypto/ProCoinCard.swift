@@ -28,13 +28,10 @@ struct ProCoinCard: View {
 
     private var priceText: String {
         guard price > 0 else { return "—" }
-        if price >= 1000 {
-            return String(format: "$%.0f", price)
-        } else if price >= 1 {
-            return String(format: "$%.2f", price)
-        } else {
-            return String(format: "$%.4f", price)
-        }
+        // Görsel tur 2 — "$65145" ham format, aynı ekrandaki büyük fiyatın
+        // "65,145.00" biçimiyle çelişiyordu; tek kaynak: CoinValue ile aynı
+        // formattedPrice (SymbolFormatting) helper'ı.
+        return "$\(formattedPrice(price))"
     }
 
     // Canlı nabız — CoinValue "Live Pulse" grameriyle aynı (kanıtlı desen):

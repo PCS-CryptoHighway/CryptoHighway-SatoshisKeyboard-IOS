@@ -85,6 +85,48 @@ struct Inventory: View {
         userVM.userItems.reduce(0) { $0 + $1.quantity }
     }
 
+    // Görsel tur 2026-08 — özet sayacı verbatim EN interpolasyondu ("99 shown
+    // · N total"): TR başlık ("ENVANTER") altında EN kelime + ayraçsız ham
+    // sayı. Kalıp lokalize (value: EN fallback), sayı yüzey diline göre
+    // gruplanır. ZeroLaw glifi ("NOT YET") korunan EN — kalıba parametre girer.
+    private func groupedCount(_ n: Int) -> String {
+        let nf = NumberFormatter()
+        nf.numberStyle = .decimal
+        nf.locale = LanguageManager.shared.locale
+        return nf.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
+
+    private var summaryCountText: String {
+        if totalCount > 0 {
+            if filteredItems.count > 0 {
+                return String(
+                    format: NSLocalizedString(
+                        "inventory.summary.count",
+                        value: "%@ shown · %@ total",
+                        comment: "inventory summary: visible count vs total count"
+                    ),
+                    groupedCount(filteredItems.count), groupedCount(totalCount)
+                )
+            }
+            return String(
+                format: NSLocalizedString(
+                    "inventory.summary.emptyTier",
+                    value: "%@ in this tier · %@ total",
+                    comment: "inventory summary: selected tier empty; first arg is ZeroLaw glyph"
+                ),
+                ZeroLaw.notYet, groupedCount(totalCount)
+            )
+        }
+        return String(
+            format: NSLocalizedString(
+                "inventory.summary.empty",
+                value: "%@ — your first relic awaits",
+                comment: "inventory summary: inventory empty; arg is ZeroLaw glyph"
+            ),
+            ZeroLaw.notYet
+        )
+    }
+
     // MARK: - Vitrin-1: tier ağırlık sıralaması (Diablo hiyerarşisi)
 
     /// ForEach kimliği için struct (tuple element keypath desteklenmez).
@@ -196,18 +238,21 @@ struct Inventory: View {
     private var summaryHeader: some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("INVENTORY")
+                // Görsel tur 2026-08 — "INVENTORY/ENVANTER" ~80px arayla iki
+                // kez basılıyordu (HUD başlık + bu eyebrow); eyebrow bilgi
+                // taşıyan etikete çevrildi.
+                Text(NSLocalizedString(
+                    "inventory.summary.eyebrow",
+                    value: "COLLECTION",
+                    comment: "inventory summary card eyebrow (page title already says INVENTORY)"
+                ))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(1.5)
                 // ZERO LAW (Doktrin 2. Kural) — "0 shown" basılmaz. Filtre boşsa
                 // ya da envanter hiç başlamadıysa kelime konuşur; gerçek toplam
                 // korunur (veri uydurulmaz, yalnız sıfır glifi kaldırılır).
-                Text(totalCount > 0
-                     ? (filteredItems.count > 0
-                        ? "\(filteredItems.count) shown · \(totalCount) total"
-                        : "\(ZeroLaw.notYet) in this tier · \(totalCount) total")
-                     : "\(ZeroLaw.notYet) — your first relic awaits")
+                Text(summaryCountText)
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
             }

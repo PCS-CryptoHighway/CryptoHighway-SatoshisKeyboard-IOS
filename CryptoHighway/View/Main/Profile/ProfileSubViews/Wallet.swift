@@ -134,6 +134,36 @@ struct Wallet: View {
         userVM.userItems.reduce(0) { $0 + $1.quantity }
     }
 
+    // Görsel tur 2026-08 — yüzde biçimi tek locale kuralına bağlandı: TR
+    // yüzeyde "%90", EN yüzeyde "90%". Barbell kartının localized "%10"
+    // metniyle aynı ekranda ham EN "90%" biçimi çakışıyordu.
+    private func percentLabel(_ value: Int) -> String {
+        let nf = NumberFormatter()
+        nf.numberStyle = .percent
+        nf.maximumFractionDigits = 0
+        nf.locale = LanguageManager.shared.locale
+        return nf.string(from: NSNumber(value: Double(value) / 100.0)) ?? "\(value)%"
+    }
+
+    // Görsel tur 2026-08 — item sayısı ekrandaki diğer bakiyelerle AYNI
+    // gruplamayı kullanır (formattedPrice = en_US virgül gruplaması),
+    // ondalıksız. "1596732" ham basımı tek ayraçsız sayıydı.
+    private static let countFormatter: NumberFormatter = {
+        let nf = NumberFormatter()
+        nf.locale = Locale(identifier: "en_US")
+        nf.numberStyle = .decimal
+        nf.usesGroupingSeparator = true
+        nf.maximumFractionDigits = 0
+        return nf
+    }()
+
+    private var itemCountLabel: String {
+        let n = Self.countFormatter.string(from: NSNumber(value: totalItemCount)) ?? "\(totalItemCount)"
+        // "Items" Localizable'da mevcut ("Eşyalar") — interpolasyon localization'ı
+        // atlıyordu, TR ekranda EN kelime sızdırıyordu.
+        return "\(n) \(NSLocalizedString("Items", comment: "wallet item count label"))"
+    }
+
     /// User items sorted by quantity descending
     private var sortedItems: [UserItem] {
         userVM.userItems.sorted { $0.quantity > $1.quantity }
@@ -202,7 +232,7 @@ struct Wallet: View {
                         categoryCard(
                             title: "ReaderSignals",
                             balance: terminalBalance,
-                            subtitle: isBarbellOn ? "90%" : "100%"
+                            subtitle: percentLabel(isBarbellOn ? 90 : 100)
                         )
                         .padding(.horizontal, normalizeWidth(16))
 
@@ -471,6 +501,10 @@ struct Wallet: View {
                 .foregroundStyle(.colorTextDark)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
+                // Görsel tur 2026-08 — katrilyon ölçekli bakiye kartın iç
+                // kenarlarına sıfır padding ile dayanıyordu; minimum yatay
+                // nefes garantisi (minimumScaleFactor zaten mevcut).
+                .padding(.horizontal, normalizeWidth(16))
                 .p1xVoiceGroup(formattedPrice(totalBalance))
 
                 // Compliance footnote — gameplay-only currency.
@@ -576,7 +610,7 @@ struct Wallet: View {
                 // ZERO LAW (Doktrin 2. Kural) — koleksiyon sayacı ("0 Items")
                 // bir para bakiyesi değildir; sıfırken kelime basar.
                 // (Yanındaki USD/GOLD/P1X bakiyeleri PARA yüzeyi — dokunulmaz.)
-                Text(totalItemCount > 0 ? "\(totalItemCount) Items" : ZeroLaw.notYet)
+                Text(totalItemCount > 0 ? itemCountLabel : ZeroLaw.notYet)
                     .font(.system(size: normalize(totalItemCount > 0 ? 28 : 18),
                                   weight: .bold, design: .monospaced))
                     .lineLimit(1)
@@ -601,7 +635,11 @@ struct Wallet: View {
 
                     Spacer()
 
-                    Text(showItems ? "Hide" : "Show")
+                    // Görsel tur 2026-08 — String ternary Text(String) init'ine
+                    // düşüyordu (verbatim): TR ekranda "Show"/"Hide" EN kalıyordu.
+                    Text(showItems
+                         ? NSLocalizedString("Hide", comment: "wallet items collapse")
+                         : NSLocalizedString("Show", comment: "wallet items expand"))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                 }
@@ -665,7 +703,7 @@ struct Wallet: View {
                     .font(.inter(normalize(14), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.7))
 
-                Text(isBarbellOn ? "10%" : "0%")
+                Text(percentLabel(isBarbellOn ? 10 : 0))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color.brandCyan.opacity(0.6))
 

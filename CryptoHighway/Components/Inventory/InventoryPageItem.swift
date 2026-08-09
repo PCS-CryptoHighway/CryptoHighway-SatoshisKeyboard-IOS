@@ -103,10 +103,14 @@ struct InventoryPageItem: View {
                 // ayrılır; 120Hz LazyVStack'te hiçbir satır kalıcı büyümez.
                 // Kalıcı ev ItemStageView'ın tier banner'ıdır (vitrin).
                 if isNew, let info = tierInfo {
+                    // Görsel tur 2026-08 — KONVANSİYONA DÖNÜŞ: mono künyeler
+                    // EN-kanonik (aynı karttaki "PRIMAL ANCIENT · MAX" gibi).
+                    // TR çevirisi ("DÖVÜLMEMİŞ · TABAN") tek kart içinde dil
+                    // kırıyordu; ZeroLaw glif sınıfı → verbatim EN.
                     Text(
                         (info.displayLevel ?? 0) > 0
-                            ? String(format: NSLocalizedString("item.refined.n", comment: ""), info.displayLevel ?? 0)
-                            : NSLocalizedString("item.unforged", comment: "")
+                            ? String(format: "REFINED %d× IN THE FORGE", info.displayLevel ?? 0)
+                            : "UNFORGED · BASE"
                     )
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                     .tracking(1)

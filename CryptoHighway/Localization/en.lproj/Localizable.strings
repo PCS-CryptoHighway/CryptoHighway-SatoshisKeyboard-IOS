@@ -1010,6 +1010,15 @@
 "trade.fault.rejectBid" = "Rejection didn't settle";
 "trade.fault.acceptBid" = "Sale didn't settle";
 "account.delete.confirm.body" = "Are you sure you want to delete your account? This action cannot be undone.";
+"Open Orders" = "Open Orders";
+"Show" = "Show";
+"Hide" = "Hide";
+"inventory.summary.count" = "%@ shown · %@ total";
+"inventory.summary.emptyTier" = "%@ in this tier · %@ total";
+"inventory.summary.empty" = "%@ — your first relic awaits";
+"inventory.summary.eyebrow" = "COLLECTION";
+"Feedback" = "Feedback";
+"Ambience" = "Ambience";
 "account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple ID → Subscriptions.";
 "Error" = "Error";
 "An unknown error occurred." = "An unknown error occurred.";

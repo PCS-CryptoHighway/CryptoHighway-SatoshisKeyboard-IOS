@@ -86,7 +86,7 @@ struct HighwayPassView: View {
                         .tracking(2.5)
                 }
 
-                Text(season.title)
+                Text(seasonDisplayTitle(season.title))
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
@@ -136,9 +136,12 @@ struct HighwayPassView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                 Spacer()
-                Text(atMax
+                // Görsel tur 2026-08 — sayaç LocalizedStringKey interpolasyonuna
+                // düşüp cihaz yereliyle "1.000" basıyordu; yüzey EN-kanonik →
+                // EN gruplamalı sabit String ("390 / 1,000 HXP").
+                Text(verbatim: atMax
                      ? "MAX"
-                     : "\(progress.xpIntoTier > 0 ? "\(progress.xpIntoTier)" : ZeroLaw.notYet) / \(progress.xpForNextTier) HXP")
+                     : "\(progress.xpIntoTier > 0 ? hxpNumber(progress.xpIntoTier) : ZeroLaw.notYet) / \(hxpNumber(progress.xpForNextTier)) HXP")
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .lineLimit(1)
@@ -189,20 +192,46 @@ struct HighwayPassView: View {
     @ViewBuilder
     private func otoban(season: SeasonInfoDTO, progress: SeasonProgressDTO, tiers: [SeasonTierDTO]) -> some View {
         let byTier = Dictionary(grouping: tiers, by: { $0.tier })
-        ScrollView(.horizontal, showsIndicators: false) {
-            LazyHStack(spacing: normalizeWidth(10)) {
-                ForEach(1...season.maxTier, id: \.self) { t in
-                    let free = byTier[t]?.first { $0.track == "FREE" }
-                    let premium = byTier[t]?.first { $0.track == "PREMIUM" }
-                    VStack(spacing: normalizeHeight(7)) {
-                        laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
-                        tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
-                        laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
+        // Görsel tur 2026-08 — lane'lerin satır etiketi yoktu; ayrımı yalnız
+        // kilit ikonları taşıyordu. Sol kenara sabit (scroll etmeyen) dikey
+        // mono mini etiketler: PREMIUM üst şerit / FREE alt şerit.
+        HStack(spacing: normalizeWidth(2)) {
+            VStack(spacing: normalizeHeight(7)) {
+                laneTag("PREMIUM", accent: Color.tierPremium)
+                Color.clear.frame(width: 1, height: normalize(24))
+                laneTag("FREE", accent: Color.brandGold)
+            }
+            .padding(.leading, normalizeWidth(4))
+
+            ScrollView(.horizontal, showsIndicators: false) {
+                LazyHStack(spacing: normalizeWidth(10)) {
+                    ForEach(1...season.maxTier, id: \.self) { t in
+                        let free = byTier[t]?.first { $0.track == "FREE" }
+                        let premium = byTier[t]?.first { $0.track == "PREMIUM" }
+                        VStack(spacing: normalizeHeight(7)) {
+                            laneNode(premium, track: "PREMIUM", progress: progress, premiumOwned: progress.premium)
+                            tollMarker(tier: t, currentTier: progress.tier, maxTier: season.maxTier)
+                            laneNode(free, track: "FREE", progress: progress, premiumOwned: progress.premium)
+                        }
                     }
                 }
+                .padding(.leading, normalizeWidth(6))
+                .padding(.trailing, normalizeWidth(16))
             }
-            .padding(.horizontal, normalizeWidth(16))
         }
+    }
+
+    /// Dikey mono lane etiketi — layout genişliği sabit (rotationEffect
+    /// layout'u değiştirmez; fixedSize + dar frame ile ince kolon).
+    private func laneTag(_ text: String, accent: Color) -> some View {
+        Text(verbatim: text)
+            .font(.system(size: normalize(7), weight: .black, design: .monospaced))
+            .tracking(1.5)
+            .foregroundStyle(accent.opacity(0.65))
+            .fixedSize()
+            .rotationEffect(.degrees(-90))
+            .frame(width: normalizeWidth(12), height: normalizeHeight(78))
+            .allowsHitTesting(false)
     }
 
     private func tollMarker(tier: Int, currentTier: Int, maxTier: Int) -> some View {
@@ -355,6 +384,28 @@ struct HighwayPassView: View {
     // MARK: - Road ledger
     // doctrineRoadLine (statik felsefe) → dosya sonundaki RoadLedgerLine
     // (gerçek-veri tırmanış hafızası) ile değiştirildi; baseline oraya taşındı.
+
+    // MARK: - Display helpers (görsel tur 2026-08)
+
+    /// Eyebrow "HIGHWAY PASS" + başlık "HIGHWAY PASS — SEASON 1" aynı ismi
+    /// üst üste basıyordu. Görüntü-düzeyi dedup: başlık eyebrow'la çakışan
+    /// öneki düşürür (backend copy'ye dokunulmaz; önek yoksa birebir aynı).
+    private func seasonDisplayTitle(_ raw: String) -> String {
+        let prefix = "HIGHWAY PASS"
+        var t = raw.trimmingCharacters(in: .whitespaces)
+        guard t.uppercased().hasPrefix(prefix) else { return t }
+        t = String(t.dropFirst(prefix.count))
+        t = t.trimmingCharacters(in: CharacterSet(charactersIn: " -—–·:"))
+        return t.isEmpty ? raw : t
+    }
+
+    /// HXP sayacı EN-kanonik gruplama ("1,000") — yüzeyin tüm copy'si EN.
+    private func hxpNumber(_ n: Int) -> String {
+        let nf = NumberFormatter()
+        nf.locale = Locale(identifier: "en_US")
+        nf.numberStyle = .decimal
+        return nf.string(from: NSNumber(value: n)) ?? "\(n)"
+    }
 
     // MARK: - Countdown helper (server endsAt — honest, no fake timer)
 

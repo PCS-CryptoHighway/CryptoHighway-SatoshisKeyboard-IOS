@@ -123,8 +123,10 @@ struct TerminalMerchantsCard: View {
                                     value: userVM.wallet?.usdBalance
                                 )
                             } else {
-                                // Item ise UserItem'dan gelen adedi göster
-                                Text("\(userItem?.availableQuantity ?? 0)")
+                                // Item ise UserItem'dan gelen adedi göster —
+                                // tek sayı lehçesi (en_US grouping; `\(Int)`
+                                // interpolasyonu cihaz locale'inde gruplardı).
+                                Text(formattedQuantity(userItem?.availableQuantity ?? 0))
                                     .font(
                                         .inter(11, weight: .regular)
                                     )
@@ -152,7 +154,10 @@ struct TerminalMerchantsCard: View {
                 // "Kısa, öz, faydalı bilgi": kullanıcı sheet açmadan piyasayı görür.
                 if let pair = pair, let lastPrice = pair.lastPrice {
                     VStack(alignment: .trailing, spacing: 2) {
-                        Text(lastPrice)
+                        // Görsel tur 2 — ham "60000" kur satırının "60,000.00"
+                        // biçimiyle çelişiyordu (girilen tutar sanılıyordu);
+                        // aynı yüzey = aynı formatter (formattedPrice).
+                        Text(formattedPrice(lastPrice))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                             .monospacedDigit()
