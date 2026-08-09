@@ -109,11 +109,13 @@ final class FounderOfferViewModel: ObservableObject {
         return windowEnd.timeIntervalSince(now.addingTimeInterval(serverOffset))
     }
 
-    /// StoreKit yerelleştirilmiş fiyat; ürün henüz yüklenmediyse backend fallback.
+    /// StoreKit yerelleştirilmiş fiyat. SUBMISSION DENETİMİ (2026-08-09):
+    /// backend USD fallback'i yanlış storefront'ta yanlış fiyat basıyordu
+    /// (gördüğün ≠ ödediğin) — StoreKit yüklenene dek placeholder (IAP
+    /// denetimi build 179 fiyat-placeholder deseni).
     var displayPrice: String {
         if let product = storeProduct { return product.displayPrice }
-        if let usd = offer?.pack?.priceUsd { return "$\(usd)" }
-        return ""
+        return "—"
     }
 
     // MARK: - Paylaşılan sunum helper'ları (Caravan rail + Peak Card)

@@ -136,7 +136,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                 $0.id == item.appleProductId
             })
         else {
-            self.errorMessage = "Ürün App Store'da bulunamadı."
+            self.errorMessage = NSLocalizedString("offer.fault.productUnavailable", comment: "")
             return
         }
 
