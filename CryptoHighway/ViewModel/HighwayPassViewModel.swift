@@ -96,7 +96,10 @@ final class HighwayPassViewModel: ObservableObject {
             case .bushido: return "Tier \(tier). Stillness is speed — you arrived without hurry. New rewards wait on the Highway."
             case .tempest: return "Tier \(tier). The storm climbs with you. New rewards wait on the Highway."
             case .tetsu:   return "Tier \(tier). Forged, not handed. New rewards wait on the Highway."
-            case .none:    return "Tier \(tier) reached. The Highway opens further — new rewards await."
+            // Görsel tur 3 (2026-08-10) — "Tier N reached." gövdeden atıldı:
+            // başlık zaten "Tier N Reached", eyebrow zaten "TIER N"; aynı cümle
+            // art arda üç kez okunuyordu (şablon-kopya pürüzü).
+            case .none:    return "The Highway opens further — new rewards await."
             }
         }()
         let color = worn.map { colorHex($0) } ?? "FFD700"

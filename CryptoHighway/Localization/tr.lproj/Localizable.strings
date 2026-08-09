@@ -1101,6 +1101,9 @@
 "highway.milestone.ready" = "ALMAYA HAZIR";
 "highway.milestone.away" = "%@ HXP KALDI";
 "highway.season.endsIn" = "SEZON BİTİŞİNE %@";
+"forge.fullPathCost" = "Tüm yol maliyeti";
+"forge.hero.title" = "Eşya Rafinasyonu";
+"forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek rafine seviyeleri Master pasiflerini güçlendirir.";
 "Feedback" = "Geri Bildirim";
 "Ambience" = "Ortam Sesi";
 "account.delete.confirm.subscriptionWarning" = "Hesabını silmek aktif abonelikleri İPTAL ETMEZ — Ayarlar → Apple Kimliği → Abonelikler'den yönet.";

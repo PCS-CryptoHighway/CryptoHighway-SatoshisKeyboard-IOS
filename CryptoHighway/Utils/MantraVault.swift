@@ -39,6 +39,13 @@ enum MantraVault {
         NSLocalizedString("lfa.mantra.base", comment: "Canonical base mantra shown in the dojo ritual")
     }
 
+    /// GÖRSEL TUR 3 KARARI (2026-08-10) — denetim, aynı LFA ekranında TR taban
+    /// mantra ("Saymayı bırak...") ile EN kazanılmış mantranın ("Track the
+    /// pain...") eşzamanlı görünmesini LOW dil-karışımı bulgusu olarak raporladı.
+    /// BY-DESIGN ONAYLANDI, değişiklik yapılmadı: taban mantra EN+TR lock-step
+    /// (yeni oyuncunun ilk teması — yukarıdaki K2 notu), kazanılmış mantralar
+    /// BİLEREK çevrilmez — ustanın sesi tek dilde konuşur; kazanılan ve verilen
+    /// aynı dili paylaşmaz. Denetim korunanlar listesine eklenmeli.
     static let earnable: [EarnableMantra] = [
         EarnableMantra(
             id: "zanshin",

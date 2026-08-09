@@ -433,7 +433,11 @@ struct HighwayPassView: View {
                 Image(systemName: "bolt.fill")
                     .font(.system(size: normalize(10), weight: .bold))
                     .foregroundStyle(Color.brandGold)
-                Text(NSLocalizedString("highway.earn.title", value: "EARN HXP", comment: "Eyebrow title of the HXP sources card"))
+                // Görsel tur 2026-08 (tur 3) — mono eyebrow'lar EN-kanonik
+                // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
+                // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
+                // (Günlük giriş vb.) lokalize kalır.
+                Text(verbatim: "EARN HXP")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(2.5)
@@ -480,7 +484,9 @@ struct HighwayPassView: View {
             // Sahte ilerleme YOK — eşik server xpPerTier'den, fark salt gösterim.
             let needed = max(0, next.tier * season.xpPerTier - progress.xp)
             VStack(spacing: normalizeHeight(8)) {
-                Text(NSLocalizedString("highway.milestone.title", value: "NEXT MILESTONE", comment: "Eyebrow title of the next unclaimed tier showcase"))
+                // Görsel tur 2026-08 (tur 3) — eyebrow EN-kanonik (verbatim);
+                // altındaki durum satırları lokalize kalır.
+                Text(verbatim: "NEXT MILESTONE")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
@@ -541,7 +547,8 @@ struct HighwayPassView: View {
     @ViewBuilder
     private func seasonEndsRow(_ endsAt: String) -> some View {
         if let secs = remainingSeconds(endsAt), secs > 0 {
-            Text(String(format: NSLocalizedString("highway.season.endsIn", value: "SEASON ENDS IN %@", comment: "Static season countdown row under the pass sections"), TimeWindow.ledger(secs).uppercased()))
+            // Görsel tur 2026-08 (tur 3) — mono eyebrow satırı EN-kanonik (verbatim).
+            Text(verbatim: "SEASON ENDS IN \(TimeWindow.ledger(secs).uppercased())")
                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)
                 .tracking(1.5)

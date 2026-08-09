@@ -44,9 +44,16 @@ struct RankUserScore: View {
         return Color(hex: hex)
     }
 
+    /// Görsel tur 2026-08 (DÜRÜST) — skor gerçekten kımıldadı mı? ZeroLaw
+    /// kelimesi ("NOT YET" vb.) basan satıra madalya/podium süsü verilmez;
+    /// rütbe görseli yalnız kazanılmış skorla gelir. Rakam içeren her skor
+    /// (negatif market %'si dahil) kazanılmış sayılır.
+    private var hasScore: Bool { score.contains(where: { $0.isNumber }) }
+
     /// Top-3 sci-fi treatment: HUD frame + accent glow + medal color.
-    /// 4-10 mid-tier subtle treatment. 11+ minimal.
+    /// 4-10 mid-tier subtle treatment. 11+ minimal. Skorsuz satır nötr.
     private var rankAccent: String {
+        guard hasScore else { return "94A3B8" }
         switch rank {
         case 1:  return "FFD700"  // gold
         case 2:  return "C0C0C0"  // silver
@@ -65,7 +72,26 @@ struct RankUserScore: View {
         }
     }
 
-    private var isPodium: Bool { rank <= 3 }
+    private var isPodium: Bool { rank <= 3 && hasScore }
+
+    /// Görsel tur 2026-08 — başlıkta gösterilecek isim: display name yoksa
+    /// username. Server'dan üç-nokta ("...") ile kesilmiş gelen adlar tek
+    /// karakter ellipsis'e (…) normalize edilir.
+    private var rawTitle: String {
+        if let name, !name.isEmpty { return name }
+        return username
+    }
+
+    private var displayTitle: String {
+        guard rawTitle.hasSuffix("...") else { return rawTitle }
+        return String(rawTitle.dropLast(3)) + "…"
+    }
+
+    /// Alt satır (username) yalnız başlıktan FARKLI bilgi taşıyorsa çizilir —
+    /// "night_tetsu_37 / night_tetsu_37" tekrarı bilgi değildir.
+    private var showsSubtitle: Bool {
+        rawTitle.caseInsensitiveCompare(username) != .orderedSame
+    }
 
     /// Ryu Etkisi (Witnessed Doctrine) — kuşanılan doktrinin RENGİ. Bugün
     /// unvan çipi herkeste düz brandGold; avatar'a hat aksanında ince halka
@@ -149,7 +175,7 @@ struct RankUserScore: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 HStack(spacing: normalizeWidth(4)) {
-                    Text(name ?? username)
+                    Text(displayTitle)
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(vipAccent ?? .colorTextDark) // VIP isim rengi (kozmetik)
                         .lineLimit(1)
@@ -222,11 +248,17 @@ struct RankUserScore: View {
                             .fixedSize()
                     }
                 }
-                Text(username)
-                    .font(.inter(normalize(11), weight: .regular))
-                    .foregroundStyle(.colorTextDark.opacity(0.45))
-                    .lineLimit(1)
+                if showsSubtitle {
+                    Text(username)
+                        .font(.inter(normalize(11), weight: .regular))
+                        .foregroundStyle(.colorTextDark.opacity(0.45))
+                        .lineLimit(1)
+                }
             }
+            // Görsel tur 2026-08 — ad kolonu genişlikte önceliklidir: skor
+            // zaten minimumScaleFactor(0.7) ile daralabilir; 1. sıradaki adın
+            // "Yusuf İslam…" diye kesilmesi yerine skor sıkışır.
+            .layoutPriority(1)
 
             Spacer()
 

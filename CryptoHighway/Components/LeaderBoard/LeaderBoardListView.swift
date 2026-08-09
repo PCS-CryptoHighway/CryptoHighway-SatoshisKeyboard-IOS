@@ -6,6 +6,12 @@ struct LeaderBoardListView: View {
     @EnvironmentObject var authVM: AuthViewModel
     let module: LBModule
 
+    // Görsel tur 2026-08 — 3 satırlık listede panel tüm ekran boyu koyu boşluk
+    // olarak uzuyordu. ScrollView içeriğinin gerçek yüksekliği ölçülür; panel
+    // içeriğe sarılır (içerik ekranı aşarsa maxHeight zaten parent'ta kırpılır
+    // ve scroll aynen çalışır). Uydurma dolgu/sayı YOK — salt layout.
+    @State private var listContentHeight: CGFloat = 0
+
     /// leaderboard-identity — bu satır oyuncunun kendisi mi? id ya da username
     /// (case-insensitive) eşleşir. Yalnız kendi satırını vurgulamak için.
     private func isSelf(_ row: LeaderBoardData) -> Bool {
@@ -31,18 +37,21 @@ struct LeaderBoardListView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("RANK")
+                // Görsel tur 2026-08 — mono eyebrow konvansiyonu EN-kanonik;
+                // Text("RANK")/("SCORE") LocalizedStringKey'e düşüp TR cihazda
+                // "SIRA · USERNAME · PUAN" karışımı basıyordu → verbatim EN.
+                Text(verbatim: "RANK")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
 
-                Text("USERNAME")
+                Text(verbatim: "USERNAME")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .padding(.leading, normalizeWidth(44))
                 Spacer()
-                Text("SCORE")
+                Text(verbatim: "SCORE")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -87,7 +96,19 @@ struct LeaderBoardListView: View {
                                 ProgressView().padding()
                             }
                         }
+                        .background(
+                            GeometryReader { geo in
+                                Color.clear.preference(
+                                    key: LeaderBoardListHeightKey.self,
+                                    value: geo.size.height
+                                )
+                            }
+                        )
                     }
+                    .onPreferenceChange(LeaderBoardListHeightKey.self) { listContentHeight = $0 }
+                    // İçerik azken panel içeriğe sarılır; içerik taşarsa parent
+                    // yüksekliği sınırlar, scroll davranışı birebir korunur.
+                    .frame(maxHeight: listContentHeight > 0 ? listContentHeight : nil, alignment: .top)
                 }
             }
             .background(
@@ -179,5 +200,13 @@ struct LeaderBoardListView: View {
 
         let text = formatter.string(from: NSNumber(value: value)) ?? normalized
         return text + "%"
+    }
+}
+
+/// Görsel tur 2026-08 — liste içeriğinin gerçek yüksekliği (panel-sarma için).
+private struct LeaderBoardListHeightKey: PreferenceKey {
+    static var defaultValue: CGFloat = 0
+    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) {
+        value = max(value, nextValue())
     }
 }

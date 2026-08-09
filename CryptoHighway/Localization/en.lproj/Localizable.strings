@@ -1029,6 +1029,9 @@
 "highway.milestone.ready" = "READY TO CLAIM";
 "highway.milestone.away" = "%@ HXP TO GO";
 "highway.season.endsIn" = "SEASON ENDS IN %@";
+"forge.fullPathCost" = "Full path cost";
+"forge.hero.title" = "Item Refinement";
+"forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.";
 "Feedback" = "Feedback";
 "Ambience" = "Ambience";
 "account.delete.confirm.subscriptionWarning" = "Active subscriptions are NOT cancelled by deleting your account — manage them in Settings → Apple ID → Subscriptions.";

@@ -54,6 +54,23 @@ struct QuantumForgeView: View {
                             height: normalizeHeight(280),
                             accent: entryAccent
                         )
+                        // Görsel tur 3 (2026-08-10) — bandın alt kenarı hero
+                        // paragrafının ortasından sert bir yatay dikişle
+                        // geçiyordu (backdrop kendi bottom rengine fade ediyor,
+                        // o renk DoctrineAtmosphere'in o satırdaki rengiyle aynı
+                        // değil). Settings'teki desenin ikizi: alfa-mask ile alt
+                        // %25 şeffafa erisin → zemin ne olursa olsun yumuşak geçiş.
+                        .mask(
+                            LinearGradient(
+                                stops: [
+                                    .init(color: .white, location: 0),
+                                    .init(color: .white, location: 0.75),
+                                    .init(color: .clear, location: 1),
+                                ],
+                                startPoint: .top,
+                                endPoint: .bottom
+                            )
+                        )
 
                         VStack(spacing: normalizeHeight(28)) {
                             // Hero — concentric rings + flame icon + monospaced title.
@@ -103,7 +120,11 @@ struct QuantumForgeView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: "list.number")
                                             .font(.system(size: normalize(12), weight: .semibold))
-                                        Text("Full path cost")
+                                        // Görsel tur 3 (2026-08-10) — ikiz link "Nasıl çalışır"
+                                        // TR'ye çevrilirken bu sabit EN kalmıştı (aynı satırda
+                                        // iki dil). Anahtara bağlandı; TR karşılığı
+                                        // "Tüm yol maliyeti" Localizable.strings'e eklenecek.
+                                        Text(NSLocalizedString("forge.fullPathCost", value: "Full path cost", comment: "Text link opening the full refinement path cost sheet"))
                                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                                             .tracking(1.5)
                                     }
@@ -218,12 +239,17 @@ struct QuantumForgeView: View {
                     .foregroundStyle(entryAccent)
                     .tracking(3)
 
-                Text("Item Refinement")
+                // Görsel tur 3 (2026-08-10) — hero başlık + paragraf sabit EN'di;
+                // ekranın alt yarısı TR lokalize (Eşya Seç / Rehberi oku) olunca
+                // üst yarı EN adası kalıyordu. Anahtara bağlandı (EN değer aynı);
+                // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
+                // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
+                Text(NSLocalizedString("forge.hero.title", value: "Item Refinement", comment: "Forge hero title under the QUANTUM FORGE eyebrow"))
                     .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text("Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.")
+                Text(NSLocalizedString("forge.hero.desc", value: "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.", comment: "Forge hero description paragraph"))
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
@@ -239,7 +265,11 @@ struct QuantumForgeView: View {
 
     private var emptyState: some View {
         VStack(spacing: normalizeHeight(20)) {
-            Spacer().frame(height: normalizeHeight(60))
+            // Görsel tur 3 (2026-08-10) — 60pt sabit boşluk + 28pt VStack
+            // spacing'i link satırı ile ikon arasında ~%12-15'lik ölü bant
+            // bırakıyordu; blok kalan alana ortalanmamış duruyordu. Üst boşluk
+            // kısaldı → blok hero altındaki bandın dikey ortasına oturur.
+            Spacer().frame(height: normalizeHeight(32))
 
             // 2026-07-19 görsel denetim — Forge'un çift kimliği birleşti:
             // ekran accent'i cyan iken alakasız turuncu-kırmızı süsler cyan

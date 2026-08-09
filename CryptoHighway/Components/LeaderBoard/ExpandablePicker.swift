@@ -24,9 +24,15 @@ struct ExpandablePicker: View {
     var body: some View {
         HStack(spacing: normalizeWidth(8)) {
 
+            // Görsel tur 2026-08 — "Laser Focus Again" iki satıra sarıp kutuyu
+            // uzatıyor, yan yana iki picker'ın yükseklikleri eşitsiz kalıyordu.
+            // Tek satır + minimumScaleFactor: uzun başlık daralır, iki kutu
+            // aynı yükseklikte kalır.
             Text(title)
                 .font(.dmSans(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
 
             Spacer(minLength: 0)
 

@@ -18,6 +18,15 @@ extension Notification.Name {
     /// dönüştüğünde post edilir (object = AchievementCTA). MainTabView observe
     /// eder ve ilgili router push'unu yapar. ctaRoute nil → HİÇ post edilmez.
     static let achievementCTA = Notification.Name("achievementCTA")
+    /// Görsel tur 3 (2026-08-10) — kutlama GERÇEKTEN sunulduğunda / kapandığında
+    /// yayınlanır. LFAPlayView ambient katmanlarını (dojo mantrası, Reader
+    /// koçluğu, score balonu) overlay açıkken fade-out etmek için dinler:
+    /// backdrop yarı saydam (0.55) olduğu için alttaki metinler overlay
+    /// copy'sinin içinden okunuyordu. .achievementUnlocked pending kuyruğuna
+    /// düşebildiğinden (exclusion erteleme) sunum ANININ ayrı sinyali gerekir.
+    /// Salt görsel katman — gameplay/gesture'a sıfır temas.
+    static let achievementCelebrationBegan = Notification.Name("achievementCelebrationBegan")
+    static let achievementCelebrationEnded = Notification.Name("achievementCelebrationEnded")
 }
 
 /// Achievement kutlamasının CONTINUE'sunu bir VARIŞA bağlayan opsiyonel yön.
@@ -153,6 +162,8 @@ struct AchievementCelebrationHost: View {
         }
         current = payload
         CelebrationExclusion.achievementActive = true  // PACK reveal ile karşılıklı gate.
+        // Görsel tur 3 (2026-08-10) — ambient katman fade sinyali (LFAPlayView).
+        NotificationCenter.default.post(name: .achievementCelebrationBegan, object: nil)
         // Doktrin sesi (worn) → zirve senin davulunla mühürlenir; şiddet-ölçek:
         // kilometre taşı ağır + ikinci katman (winner şölen), normal başarı sade.
         // worn yoksa eski .rare (SFX) korunur.
@@ -188,8 +199,13 @@ struct AchievementCelebrationHost: View {
     private func dismissCurrent() {
         dismissTask?.cancel()
         dismissTask = nil
+        // Görsel tur 3 (2026-08-10) — çift dismiss (backdrop tap + dwell task
+        // yarışı) Ended sinyalini iki kez yayınlamasın; current zaten nil ise
+        // gate de zaten temiz.
+        guard current != nil else { return }
         current = nil
         CelebrationExclusion.achievementActive = false  // gate temizle → PACK reveal ilerleyebilir.
+        NotificationCenter.default.post(name: .achievementCelebrationEnded, object: nil)
     }
 }
 

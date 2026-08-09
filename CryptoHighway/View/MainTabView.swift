@@ -733,6 +733,10 @@ struct MainTabView: View {
                     // Akış-avı doğrulama rotaları (para yüzeyleri):
                     case "store":     router.pushPurchase()
                     case "wallet":    router.pushWallet()
+                    // Tur 3 rotaları:
+                    case "lfa":       selectedTab = .lfa; router.activeTab = .lfa
+                    case "forge":     router.pushQuantumForge()
+                    case "leaderboard": router.pushLeaderBoard(context: .lfa)
                     default: break
                     }
                 }

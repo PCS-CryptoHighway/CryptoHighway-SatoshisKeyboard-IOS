@@ -193,6 +193,15 @@ struct LFAPlayView: View {
     /// (faz başlangıcı) → tap-frequency animasyon yasağına girmez.
     @State private var showReaderMantra: Bool = false
 
+    /// Görsel tur 3 (2026-08-10) — milestone/achievement kutlaması
+    /// (AchievementCelebrationHost, MainTabView; backdrop yarı saydam) açıkken
+    /// ambient metin katmanları (dojo mantrası + Reader koçluğu + score balonu)
+    /// fade-out edilir: mantra metni overlay copy'sinin/glif kartının içinden
+    /// geçiyor, TR "PUAN" çipi tamamı-EN overlay'in içinde okunuyordu. Overlay
+    /// kapanınca geri gelir. SALT GÖRSEL KATMAN: ayrık overlay olayıyla sürülür
+    /// (tap-frekans animasyon yasağına girmez), gesture/mekanik dokunuşu YOK.
+    @State private var celebrationDimsAmbient: Bool = false
+
     // B8 — Dojo session ritüeli (Bushidō sahipleri; oturum başına bir kez).
     @State private var showDojoRitual: Bool = false
     @State private var dojoMantraText: String = ""
@@ -394,6 +403,8 @@ struct LFAPlayView: View {
                         .padding(.top, normalizeHeight(2))
                 }
                 .allowsHitTesting(false)
+                // Görsel tur 3 (2026-08-10) — kutlama overlay'i açıkken sön.
+                .opacity(celebrationDimsAmbient ? 0 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 .offset(y: -normalizeHeight(150))
                 .transition(.opacity.combined(with: .scale(scale: 1.08)))
@@ -414,6 +425,8 @@ struct LFAPlayView: View {
                         .tracking(4)
                 }
                 .allowsHitTesting(false)
+                // Görsel tur 3 (2026-08-10) — kutlama overlay'i açıkken sön.
+                .opacity(celebrationDimsAmbient ? 0 : 1)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
                 .offset(y: -normalizeHeight(120))
                 .transition(.opacity.combined(with: .scale(scale: 1.15)))
@@ -459,8 +472,14 @@ struct LFAPlayView: View {
                     .coachmarkAnchor("lfa.game")
 
                 // Score balonu — kart altında, hit-test off.
+                // Görsel tur 3 (2026-08-10) — kutlama overlay'i açıkken sön:
+                // TR "PUAN" (Text("SCORE") lokalizasyonu) çipi tamamı-EN
+                // milestone overlay'inin gövdesinde okunuyordu. Etiket HXP
+                // YAPILMAZ — bu değer LFA skorudur, Highway Pass HXP'si değil;
+                // yanlış birim basmak dürüstlük ihlali olur.
                 scoreBubble
                     .allowsHitTesting(false)
+                    .opacity(celebrationDimsAmbient ? 0 : 1)
                     .padding(.top, normalizeHeight(8))
                     .coachmarkAnchor("lfa.score")
 
@@ -484,6 +503,15 @@ struct LFAPlayView: View {
         // oyuncuyu yoldan çıkartıyordu. PreferenceKey upward flow → MainTabView
         // root onPreferenceChange ile guard ekledi.
         .preference(key: DisableTabSwipeKey.self, value: true)
+        // Görsel tur 3 (2026-08-10) — kutlama overlay'i aktifken ambient metin
+        // katmanları söner, kapanınca geri gelir. Ayrık overlay olayı (sunum/
+        // kapanış) — tap-frekans animasyon yasağına girmez; gesture eklenmedi.
+        .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationBegan)) { _ in
+            withAnimation(.easeOut(duration: 0.2)) { celebrationDimsAmbient = true }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: .achievementCelebrationEnded)) { _ in
+            withAnimation(.easeOut(duration: 0.35)) { celebrationDimsAmbient = false }
+        }
         // Custom HeaderView üstte kendi chrome'unu çiziyor — system nav bar gizlenir.
         // Bu olmazsa push'lanan LFAPlayView'ın üstünde NavigationStack'in default back chevron'u
         // + transparent toolbar kalıyor ve StreakHubView'a dönünce "black screen with chevron"
