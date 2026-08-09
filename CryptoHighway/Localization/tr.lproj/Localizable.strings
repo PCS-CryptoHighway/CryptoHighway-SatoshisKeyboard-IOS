@@ -455,7 +455,7 @@
 "Every upgrade reachable through gameplay. No purchase required." = "Her upgrade oynayarak ulaşılabilir. Satın alma şart değil.";
 "Nothing converts to real money" = "Hiçbir şey gerçek paraya dönüşmez";
 "P1X is Gameplay-Only" = "P1X Sadece Oyun-İçi";
-"Earned only by playing. Cannot be purchased, traded, or exchanged." = "Sadece oynayarak kazanılır. Satın alınamaz, takas edilemez, değiştirilemez.";
+"Earned in play. Cannot be purchased, traded, or exchanged." = "Oyunda kazanılır. Satın alınamaz, takas edilemez, bozdurulamaz.";
 "Gold is Virtual" = "Gold Sanaldır";
 "Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir veya satın alınabilir. Forge ve marketplace'te kullanılır.";
 "No Real-World Value" = "Gerçek Dünya Değeri Yok";
@@ -467,7 +467,7 @@
 "378 days of streaks. Nearly a year — or one subscription." = "378 gün streak. Neredeyse bir yıl — veya tek abonelik.";
 "840 days. Every Item at Paragon +1. Market Capacity included." = "840 gün. Her Eşya Paragon +1'de. Market Capacity dahil.";
 "3.5 years of streaks. Every Item at Paragon 1000. The endgame." = "3.5 yıl streak. Her Eşya Paragon 1000'de. Endgame.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X yalnız oynayarak kazanılır — asla satılmaz.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X oyunda kazanılır — asla satılmaz.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
 
@@ -649,7 +649,6 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Her UTC günü farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'u kovala.";
 "Each scroll = +5% chance" = "Her scroll = +%5 şans";
 "Each streak day multiplies tier drop rates. Cap 1M%." = "Her streak günü tier drop oranını çarpar. Cap %1M.";
-"Earned only by playing — never sold." = "Sadece oynayarak kazanılır — asla satılmaz.";
 "End your session or permanently delete your account." = "Oturumu bitir veya hesabını kalıcı olarak sil.";
 "Enhance your items to unlock higher tiers" = "Eşyalarını geliştir, daha yüksek tier'ları aç";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Takılı Master'lar siz yokken sessizce P1X biriktirir. 12 saate kadar birikir.";
@@ -1014,7 +1013,6 @@
 "Virtual Only" = "Yalnızca Sanal";
 "Nothing converts to real money" = "Hiçbir şey gerçek paraya dönüşmez";
 "P1X is Gameplay-Only" = "P1X Yalnız Oyunla";
-"Earned only by playing. Cannot be purchased, traded, or exchanged." = "Yalnız oynayarak kazanılır. Satın alınamaz, takas edilemez, bozdurulamaz.";
 "Gold is Virtual" = "Gold Sanaldır";
 "Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir ya da satın alınabilir. Forge ve pazarda kullanılır.";
 "No Real-World Value" = "Gerçek Dünyada Değeri Yok";
@@ -1033,7 +1031,7 @@
 "pro.zone.realize.a11y" = "Action — tüm açık pozisyonları kapat";
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · OYUNDA KAZANILIR";
-"currency.rule.wallet" = "Yalnız oynayarak kazanılır — asla satılmaz.";
+"currency.rule.wallet" = "Oyunda kazanılır — asla satılmaz.";
 "equip.empty.title" = "Takılacak item yok";
 "equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Combo yükseldikçe şans artar.";
 "equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada takıp trade et.";

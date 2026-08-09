@@ -107,7 +107,7 @@ final class DisclaimerViewModel: ObservableObject {
             body: [
                 "Laser Focus Again (LFA) is a simulated sci-fi focus-training game. Before you continue, please review these important notices:",
                 "• All in-game currencies (P1X, Gold, virtual USD used in simulated trade pairs) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.",
-                "• P1X is the primary in-game reward currency and is earned ONLY through gameplay (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.",
+                "• P1X is the primary in-game reward currency and is earned ONLY in play (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.",
                 "• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system and the player marketplace.",
                 "• Cryptocurrency names and price data (such as BTC, ETH, SOL) are sourced from the Binance public WebSocket API and shown only as aesthetic context for simulated gameplay. Price data is provided via public market data feeds (e.g. Binance) — no real trading, transfer, custody, or mining takes place in this app.",
                 "• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by, or licensed by Binance. We only read their publicly available market data.",
@@ -134,7 +134,7 @@ final class DisclaimerViewModel: ObservableObject {
             body: [
                 "Laser Focus Again (LFA), simüle edilmiş bilim-kurgu temalı bir odak-antrenman oyunudur. Devam etmeden önce lütfen bu önemli bildirimleri incele:",
                 "• Oyun içi tüm para birimleri (P1X, Gold, simüle ticaret çiftlerinde kullanılan sanal USD) ve eşyalar tamamen sanaldır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez ve bu uygulamanın dışına aktarılamaz.",
-                "• P1X birincil oyun-içi ödül para birimidir ve YALNIZCA oynanışla (LFA combo döngüleri, Omegatsu ödülleri) kazanılır. P1X asla satılmaz ve hiçbir abonelik veya uygulama-içi satın almaya dahil değildir.",
+                "• P1X birincil oyun-içi ödül para birimidir ve YALNIZCA oyunda (LFA combo döngüleri, Omegatsu ödülleri) kazanılır. P1X asla satılmaz ve hiçbir abonelik veya uygulama-içi satın almaya dahil değildir.",
                 "• Gold ikincil bir oyun-içi para birimidir; oynanışla kazanılabilir veya sanal içerik olarak satın alınabilir. Quantum Forge yükseltme sistemi ve oyuncu pazarında kullanılır.",
                 "• Kripto para isimleri ve fiyat verileri (BTC, ETH, SOL gibi) Binance herkese açık WebSocket API'sinden alınır ve yalnızca simüle oynanış için estetik bağlam olarak gösterilir. Fiyat verisi kamuya açık piyasa veri akışlarından sağlanır (ör. Binance) — bu uygulamada gerçek ticaret, transfer, saklama veya madencilik GERÇEKLEŞMEZ.",
                 "• Binance, sahibinin ticari markasıdır. CryptoHighway, Binance ile bağlantılı, Binance tarafından onaylanmış, desteklenmiş veya lisanslanmış DEĞİLDİR. Yalnızca kamuya açık piyasa verisini okuruz.",

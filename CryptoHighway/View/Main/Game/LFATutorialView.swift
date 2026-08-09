@@ -137,7 +137,7 @@ struct LFATutorialView: View {
             title: "Virtual Only",
             subtitle: "Nothing converts to real money",
             items: [
-                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "Earned only by playing. Cannot be purchased, traded, or exchanged."),
+                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "Earned in play. Cannot be purchased, traded, or exchanged."),
                 TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: "Gold is Virtual", description: "Earnable or purchasable. Used for Forge and marketplace."),
                 TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: "No Real-World Value", description: "All currencies and items stay inside the game.")
             ]

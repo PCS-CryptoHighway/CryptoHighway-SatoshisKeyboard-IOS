@@ -1517,7 +1517,7 @@ private struct GoldContent: View {
                         .foregroundStyle(.white.opacity(0.6))
                 }
 
-                Text("Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold.")
+                Text("Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.")
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.white.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)

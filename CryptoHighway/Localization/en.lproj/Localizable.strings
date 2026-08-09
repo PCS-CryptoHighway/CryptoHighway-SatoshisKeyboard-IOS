@@ -456,7 +456,7 @@
 "Every upgrade reachable through gameplay. No purchase required." = "Every upgrade reachable through gameplay. No purchase required.";
 "Nothing converts to real money" = "Nothing converts to real money";
 "P1X is Gameplay-Only" = "P1X is Gameplay-Only";
-"Earned only by playing. Cannot be purchased, traded, or exchanged." = "Earned only by playing. Cannot be purchased, traded, or exchanged.";
+"Earned in play. Cannot be purchased, traded, or exchanged." = "Earned in play. Cannot be purchased, traded, or exchanged.";
 "Gold is Virtual" = "Gold is Virtual";
 "Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Forge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
@@ -468,7 +468,7 @@
 "378 days of streaks. Nearly a year — or one subscription." = "378 days of streaks. Nearly a year — or one subscription.";
 "840 days. Every Item at Paragon +1. Market Capacity included." = "840 days. Every Item at Paragon +1. Market Capacity included.";
 "3.5 years of streaks. Every Item at Paragon 1000. The endgame." = "3.5 years of streaks. Every Item at Paragon 1000. The endgame.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is earned only by playing — never sold.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
@@ -651,7 +651,6 @@
 "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop." = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
 "Each scroll = +5% chance" = "Each scroll = +5% chance";
 "Each streak day multiplies tier drop rates. Cap 1M%." = "Each streak day multiplies tier drop rates. Cap 1M%.";
-"Earned only by playing — never sold." = "Earned only by playing — never sold.";
 "End your session or permanently delete your account." = "End your session or permanently delete your account.";
 "Enhance your items to unlock higher tiers" = "Enhance your items to unlock higher tiers";
 "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate." = "Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.";
@@ -960,7 +959,7 @@
 "pro.zone.realize.a11y" = "Action — close all open positions";
 "pro.zone.long.a11y" = "Reinforce — open a long position";
 "currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
-"currency.rule.wallet" = "Earned only by playing — never sold.";
+"currency.rule.wallet" = "Earned in play — never sold.";
 "equip.empty.title" = "No items available";
 "equip.empty.reason" = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
 "equip.empty.reason.keyboard" = "Earn a Keyboard from LFA drops or the marketplace, then equip it here to trade.";
