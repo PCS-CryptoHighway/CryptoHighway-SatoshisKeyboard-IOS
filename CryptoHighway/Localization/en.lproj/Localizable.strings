@@ -998,6 +998,11 @@
 "carousel.cta.start" = "START PLAYING";
 "carousel.cta.plans" = "SEE PLANS";
 "carousel.next" = "Next";
+"error.ledger.title" = "The ledger is out of reach.";
+"error.ledger.positions" = "Your positions are safe on the server — this list just can't see them right now.";
+"error.ledger.orders" = "Your orders are safe on the server — this list just can't see them right now.";
+"error.ledger.history" = "Your history is safe on the server — this list just can't see it right now.";
+"RE-READ" = "RE-READ";
 "Error" = "Error";
 "An unknown error occurred." = "An unknown error occurred.";
 "Sign-Up Failed" = "Sign-Up Failed";

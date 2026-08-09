@@ -140,7 +140,7 @@ struct LFAPlayView: View {
     private let coachHardPrompts: [String] = [
         "RAHAT = KAYBETMEK.",
         "IT WILL HURT MORE.",
-        "RULE 1: IT HURTS MORE.",
+        "RULE 1: IT WILL HURT MORE.",
         "BENİ DİNLE.",
         "COMFORT = LOSS.",
         "YOU HAVE TO LOCK IN AGAIN.",

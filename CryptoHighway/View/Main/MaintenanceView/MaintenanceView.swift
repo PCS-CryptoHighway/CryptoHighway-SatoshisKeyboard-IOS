@@ -16,7 +16,7 @@ struct MaintenanceView: View {
 
     var title: String = "System Maintenance"
     var description: String =
-        "We are currently performing scheduled maintenance to improve our platform. We are apologize for the inconvenience and will be back shortly."
+        "We're performing scheduled maintenance to improve the platform. We'll be back shortly."
 
     /// ÇIKIŞSIZLIK (denetim bulgusu 2026-08-05): "No Internet Connection"
     /// ekranında hiçbir buton, hiçbir tekrar-deneme yoktu. Kullanıcı ancak

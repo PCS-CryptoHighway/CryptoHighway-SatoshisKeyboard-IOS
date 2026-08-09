@@ -183,7 +183,7 @@ final class SignalViewModel: ObservableObject {
     }
 
     // MARK: - Signal Progress (Streak, XP, Level)
-    func fetchSignalProgress() {
+    func fetchSignalProgress(onSuccess: (() -> Void)? = nil) {
         isProgressLoading = true
 
         FirebaseAuthService.shared.getTokenAsync()
@@ -200,6 +200,7 @@ final class SignalViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] response in
                 self?.signalProgress = response.data
+                onSuccess?()
             }
             .store(in: &cancellables)
     }

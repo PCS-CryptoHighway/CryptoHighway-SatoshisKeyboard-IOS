@@ -120,7 +120,7 @@ struct TopNavigatorBar: View {
                         // YASAK) + artışta tek-atış arrive (StreakMetricCol).
                         StreakMetricCol(streak: streak)
                         divider
-                        metricCol(label: "online", value: "\(online)")
+                        metricCol(label: "online", value: realTimeVM.isSocketConnected ? "\(online)" : "—")
                     }
                     .scrollTargetLayout()
                 }
@@ -236,8 +236,9 @@ struct TopNavigatorBar: View {
     // MARK: - Sync helpers
 
     private func triggerSync() {
-        signalVM.fetchSignalProgress()
-        lastSyncDate = Date()
+        // SYNCED damgası yalnız BAŞARIDA basılır — istek düşerse
+        // 'SYNCED just now' yalan olurdu (hüküm 8).
+        signalVM.fetchSignalProgress(onSuccess: { lastSyncDate = Date() })
         syncToken += 1
     }
 

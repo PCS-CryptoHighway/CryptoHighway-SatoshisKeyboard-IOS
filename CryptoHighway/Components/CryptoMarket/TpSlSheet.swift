@@ -86,7 +86,7 @@ struct TpSlSheet: View {
                 // Kapalı olduğunu ve NEREDE çalıştığını söyler; sessiz bir
                 // devre dışı alan da bir yalandır.
                 Text(
-                    "Order-level TP/SL isn't live yet — it would be saved and never fire. Set it on the position after the order fills; there it is enforced by the server."
+                    "Order-level TP/SL is sealed — it would be saved and never fire. Set it on the position after the order fills; there the server enforces it."
                 )
                 .font(.dmSans(normalize(10), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)

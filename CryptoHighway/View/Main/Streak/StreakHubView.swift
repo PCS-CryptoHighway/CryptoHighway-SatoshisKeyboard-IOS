@@ -127,7 +127,7 @@ struct StreakHubView: View {
         .onAppear {
             triggerSyncedRefresh()
             // Plan §59 — Page title sol-üst Top-Navigator'un yukarısında.
-            router.pageTitle = "LFA"
+            router.pageTitle = "LFA Hub"
             // Ryu Etkisi — chrome accent'i oturumda TEK kez içeri açılır (yalnız
             // doktrin kuşanılmışsa). Guard !chromeRevealed → tab yeniden
             // göründüğünde tekrar tetiklenmez. Mekaniğe/sayıya temas yok.
@@ -558,7 +558,7 @@ struct StreakHubView: View {
                 }
             }
 
-            Text("Each streak day multiplies tier drop rates. Cap 1M%.")
+            Text("Streak powers your Omegatsu taps — bigger combos push these odds up. Hard-capped.")
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
                 .tracking(0.5)
@@ -751,7 +751,7 @@ struct StreakHubView: View {
             // Drop-rate mekaniği MULTIPLICATIVE (dropTierRow: baseRate * streakMultiplier).
             // Önceki "+5% drop rate" (additive) kopyası kod + dropAnalysisCard:408 ile
             // çelişiyordu (audit: kumar-bitişik yanıltma) — multiplicative'e hizalandı.
-            Text("One Chain a day keeps the streak alive. Higher streak multiplies your tier drop rates. Miss a day — chain resets.")
+            Text("One Chain a day keeps the streak alive. Higher streak, bigger combos, better drops. Miss a day — chain resets.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(StreakPalette.textMuted)
                 .lineSpacing(3)

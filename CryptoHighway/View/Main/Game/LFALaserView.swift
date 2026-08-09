@@ -88,12 +88,12 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.accent)
                     .tracking(3)
 
-                Text("Passive Earnings")
+                Text("Laser Yield")
                     .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text("Equipped Masters quietly farm P1X while you're away. Up to 12 hours accumulate.")
+                Text("Masters you earned keep the laser burning while you're away. Their yield holds up to 12 hours — return and collect what you built.")
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
@@ -191,7 +191,7 @@ struct LFALaserView: View {
                 } else {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                    Text("CLAIM PASSIVE P1X")
+                    Text("CLAIM LASER YIELD")
                         .tracking(2)
                 }
             }

@@ -179,7 +179,7 @@ struct SideMenuView: View {
                                             handleAction { router.pushOrderHub() }
                                         }
                                     }
-                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Crypto") {
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro") {
                                         handleAction {
                                             router.selectedBottomTab = .pro
                                             router.activeTab = .pro
@@ -555,7 +555,7 @@ struct SideMenuView: View {
         HStack(spacing: 0) {
             LargeActionButton(
                 icon: "comet",
-                title: "Purchase",
+                title: "Store",
                 iconColor: activeLine?.accent ?? .brandTunes500,
                 textColor: activeLine?.accent ?? .brandTunes500,
                 backgroundColor: .brand.opacity(0.1),
@@ -785,7 +785,7 @@ struct MenuRowButton: View {
                 if isLocked {
                     // "SOON" korunur ama artık doktrin aksanında ayrılmış-koltuk
                     // çipi (brandTunes değil): kilitli slot senin renginde bekliyor.
-                    Text("SOON")
+                    Text("SEALED") // 'SOON' zımni vaatti — mühür bugünün gerçeği (hüküm 5)
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .tracking(0.8)
                         .foregroundStyle(accent.opacity(0.9))

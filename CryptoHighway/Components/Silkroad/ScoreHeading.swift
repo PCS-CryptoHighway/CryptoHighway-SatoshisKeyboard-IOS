@@ -45,7 +45,9 @@ struct ScoreHeading: View, Equatable {
                 Score(
                     iconName: "ellipse",
                     iconSize: 8,
-                    number: "\(formatToShortNumber(realTimeVM.onlineCount))",
+                    // Kopukken sayı basılmaz — bayat/sıfır canlılık taklidi (hüküm 8).
+                    number: realTimeVM.isSocketConnected
+                        ? "\(formatToShortNumber(realTimeVM.onlineCount))" : "—",
                     color: .colorPrimary1
                 )
                 .padding(.top, normalizeHeight(3))

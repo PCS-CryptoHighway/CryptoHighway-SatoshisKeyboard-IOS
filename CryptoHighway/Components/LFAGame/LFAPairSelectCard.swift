@@ -47,7 +47,7 @@ enum LFAMode: String, CaseIterable, Identifiable {
         switch self {
         case .core:        return "Tap chains. Earn drops."
         case .hub:         return "Streak progress overview."
-        case .laser:       return "Passive yield. Harvest later."
+        case .laser:       return "Masters' yield. Harvest on return."
         case .equipment:   return "Loadout & stats."
         case .rank:        return "Leaderboard standings."
         case .information: return "Tutorials & how-to-play."

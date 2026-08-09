@@ -1070,6 +1070,11 @@
 "carousel.cta.start" = "OYNAMAYA BAŞLA";
 "carousel.cta.plans" = "PLANLARI GÖR";
 "carousel.next" = "İleri";
+"error.ledger.title" = "Deftere şu an ulaşılamıyor.";
+"error.ledger.positions" = "Pozisyonların sunucuda güvende — sadece bu liste onları şu an göremiyor.";
+"error.ledger.orders" = "Emirlerin sunucuda güvende — sadece bu liste onları şu an göremiyor.";
+"error.ledger.history" = "Geçmişin sunucuda güvende — sadece bu liste onu şu an göremiyor.";
+"RE-READ" = "YENİDEN OKU";
 "Error" = "Hata";
 "An unknown error occurred." = "Bilinmeyen bir hata oluştu.";
 "Sign-Up Failed" = "Kayıt Başarısız Oldu";

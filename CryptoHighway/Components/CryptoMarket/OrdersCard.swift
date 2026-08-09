@@ -166,7 +166,7 @@ struct OrdersCard: View {
                     hapticFeedback()
                     tpSl()
                 } label: {
-                    Text("Add TPSL")
+                    Text("Add TP/SL")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(6))

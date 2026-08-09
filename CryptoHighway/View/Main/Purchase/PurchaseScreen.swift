@@ -741,7 +741,7 @@ private struct SubscriptionsContent: View {
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
-        .pageTitle("Subscribe")
+        .pageTitle("Store")
         .alert(NSLocalizedString("purchase.restore.doneTitle", comment: ""), isPresented: $showRestoreDone) {
             Button("OK", role: .cancel) {}
         } message: {

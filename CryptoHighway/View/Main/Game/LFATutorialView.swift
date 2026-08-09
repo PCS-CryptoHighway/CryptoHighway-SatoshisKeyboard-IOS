@@ -39,7 +39,7 @@ struct LFATutorialView: View {
             ),
             LFAPageEntry(
                 title: "LFA Laser",
-                subtitle: "Passive earning hub",
+                subtitle: "Masters' yield — harvest hub",
                 icon: "bolt.fill",
                 accentHex: "60A5FA",
                 push: { $0.pushLFALaser() }
@@ -85,7 +85,7 @@ struct LFATutorialView: View {
             title: "Special Moves",
             subtitle: "Boost your score",
             items: [
-                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Right tap outside boss phase — instant +10 combo, costs 1M P1X."),
+                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Right tap outside boss phase — +10 combo, costs 1M P1X."),
                 TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Omegatsu can drop rare items. Higher combo = better odds."),
                 TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing."),
                 // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.
@@ -109,7 +109,7 @@ struct LFATutorialView: View {
             subtitle: "Why each chain matters",
             items: [
                 TutorialItem(icon: "link", color: "2DD4A8", title: "Each Chain = Attempt", description: "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates."),
-                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: "Boosts Drop Rates", description: "Streak days × base rate = drop chance. 60 days = 60× rare drops."),
+                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: "Feeds Drop Odds", description: "Streak multiplies your Omegatsu taps. Bigger combos, better drop odds — at day 60 every tap hits ×60."),
                 TutorialItem(icon: "bolt.fill", color: "EF4444", title: "Multiplies Combos", description: "Omegatsu tap gain × streak day count. ×60 at 60-day streak."),
                 TutorialItem(icon: "trophy.fill", color: "FBBF24", title: "Climbs Leaderboard", description: "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.")
             ]
@@ -118,10 +118,13 @@ struct LFATutorialView: View {
             title: "Drop Rates",
             subtitle: "Omegatsu reward odds",
             items: [
-                TutorialItem(icon: "circle.fill", color: "FFD700", title: "Common — Gold, Scrolls", description: "100%."),
-                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: "Rare — Standard +0", description: "0.09%."),
-                TutorialItem(icon: "sparkles", color: "8B5CF6", title: "Epic — Any Item +3", description: "0.009%."),
-                TutorialItem(icon: "crown.fill", color: "EF4444", title: "Legendary — Ancient / Primal", description: "0.0009%.")
+                // Hüküm süpürmesi: merdiven backend gerçeğiyle (lfa.config.ts)
+                // birebir hizalandı — iki tier tek satırdaydı, oranlar sapmıştı.
+                TutorialItem(icon: "circle.fill", color: "FFD700", title: "Common drop — Gold, Scrolls", description: "100%."),
+                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: "Normal drop — Standard item", description: "0.0999%."),
+                TutorialItem(icon: "sparkles", color: "8B5CF6", title: "Paragon drop — Paragon item", description: "0.0099%."),
+                TutorialItem(icon: "crown.fill", color: "EF4444", title: "Ancient drop — Ancient item", description: "0.0009%."),
+                TutorialItem(icon: "crown.fill", color: "FF0000", title: "Primal drop — Primal Ancient item", description: "0.00009%.")
             ]
         ),
         TutorialSection(

@@ -240,8 +240,8 @@ struct CryptoView: View {
                                         && positionsVM.openPositions.isEmpty
                                     {
                                         EmptyListView(
-                                            title: "The ledger is out of reach.",
-                                            subtitle: "Your positions are safe on the server — this list just can't see them right now.",
+                                            title: NSLocalizedString("error.ledger.title", comment: ""),
+                                            subtitle: NSLocalizedString("error.ledger.positions", comment: ""),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -264,8 +264,8 @@ struct CryptoView: View {
                                         && orderVM.orders.isEmpty
                                     {
                                         EmptyListView(
-                                            title: "The ledger is out of reach.",
-                                            subtitle: "Your orders are safe on the server — this list just can't see them right now.",
+                                            title: NSLocalizedString("error.ledger.title", comment: ""),
+                                            subtitle: NSLocalizedString("error.ledger.orders", comment: ""),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -286,8 +286,8 @@ struct CryptoView: View {
                                         && positionsVM.closedPositions.isEmpty
                                     {
                                         EmptyListView(
-                                            title: "The ledger is out of reach.",
-                                            subtitle: "Your history is safe on the server — this list just can't see it right now.",
+                                            title: NSLocalizedString("error.ledger.title", comment: ""),
+                                            subtitle: NSLocalizedString("error.ledger.history", comment: ""),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -527,7 +527,7 @@ struct CryptoView: View {
             )
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
-        .pageTitle("Crypto Market")
+        .pageTitle("Pro") // tek ekrana üç ad vardı (Crypto/Pro/Crypto Market) — tab adı kanonik
         .sheet(isPresented: $showSimNotice) {
             SimulationNoticeSheet()
                 .presentationDetents([.medium])

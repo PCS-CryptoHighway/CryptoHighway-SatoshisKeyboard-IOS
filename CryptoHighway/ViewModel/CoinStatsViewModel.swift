@@ -43,9 +43,12 @@ final class CoinStatsViewModel: ObservableObject {
                 if let ticker = response.data.first(where: { $0.symbol == cleanSymbol }) {
                     self.change1h = ticker.priceChangePercentage1h ?? 0
                     self.change24h = ticker.priceChangePercentage24h ?? 0
-                    self.change6h = (ticker.priceChangePercentage24h ?? 0) / 4 // yaklaşık
-                    self.change5m = (ticker.priceChangePercentage1h ?? 0) / 12 // yaklaşık
-                    self.vol5m = (ticker.totalVolume ?? 0) / 288 // günlük / 288 (5dk periyot)
+                    // Hüküm süpürmesi (ZeroLaw): 6h/5m sunucudan GELMİYOR —
+                    // 24h/4 ve 1h/12 türetimi uydurma sayıydı. Kaynağı olmayan
+                    // sayı basılmaz; kart sıfırda "—" gösterir.
+                    self.change6h = 0
+                    self.change5m = 0
+                    self.vol5m = 0
                 }
             }
             .store(in: &cancellables)

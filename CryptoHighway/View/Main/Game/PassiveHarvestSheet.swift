@@ -17,11 +17,11 @@ struct PassiveHarvestSheet: View {
                 .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(8))
 
-            Text("Passive Harvest")
+            Text("Laser Harvest")
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
 
-            Text("Earn P1X offline. Up to 12 hours accumulate.")
+            Text("Your Masters' work while you were away. Up to 12 hours of yield accumulates.")
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -75,7 +75,7 @@ struct PassiveHarvestSheet: View {
                     }
                     .padding(.horizontal, normalizeWidth(32))
                 } else {
-                    Text("No offline earnings available yet. Come back later!")
+                    Text("No yield yet — it takes 1+ hour since your last claim. Equip Masters, then return.")
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .multilineTextAlignment(.center)
@@ -96,7 +96,7 @@ struct PassiveHarvestSheet: View {
                                     .fill(Color.brandCyan.opacity(0.6))
                             )
                     } else {
-                        Text("Claim Passive P1X")
+                        Text("Claim Laser Yield")
                             .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)

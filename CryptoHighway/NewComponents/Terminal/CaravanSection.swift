@@ -252,7 +252,9 @@ struct CaravanSection: View {
             ScrollView(.horizontal, showsIndicators: false) {
                 HStack(spacing: normalizeWidth(10)) {
                     if !offersVM.offers.isEmpty {
-                        ForEach(offersVM.offers) { offer in
+                        // Hüküm 6 (karar yükü ≤3): sunucu kaç teklif gönderirse
+                        // göndersin ray 3 kartla sınırlı — priority sırası sunucudan.
+                        ForEach(offersVM.offers.prefix(3)) { offer in
                             serverOfferCard(offer)
                         }
                     } else {
