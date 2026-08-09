@@ -1001,7 +1001,7 @@
 "guest.entry.deviceBound" = "Guest progress lives on this device only. Delete the app and it's gone. Link an e-mail later to make it permanent.";
 "guest.entry.back" = "Back";
 "guest.entry.disabledTitle" = "The guest gate is closed";
-"guest.entry.disabledBody" = "Guest passage isn't open right now. Create an account — everything you earn is kept.";
+"guest.entry.disabledBody" = "The guest gate is sealed. Create an account — everything you earn is kept.";
 "guest.entry.register" = "Create account";
 "The gate didn't open. Check your connection and tap Set Out again." = "The gate didn't open. Check your connection and tap Set Out again.";
 
@@ -1037,4 +1037,4 @@
 "identity.claim.err.notAllowed" = "This name is not allowed. Choose another.";
 "identity.claim.err.gold" = "Not enough Gold for a rename.";
 "identity.claim.err.notEarned" = "The naming is earned — complete your first chain or close your first position.";
-"identity.claim.err.sealed" = "The naming is not open right now.";
+"identity.claim.err.sealed" = "The naming is sealed.";

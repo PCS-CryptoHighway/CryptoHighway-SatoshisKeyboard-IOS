@@ -1074,7 +1074,7 @@
 "guest.entry.deviceBound" = "Misafir ilerlemesi yalnız bu cihazda yaşar. Uygulamayı silersen kaybolur. Sonradan e-posta bağla, kalıcılaşsın.";
 "guest.entry.back" = "Geri";
 "guest.entry.disabledTitle" = "Misafir kapısı kapalı";
-"guest.entry.disabledBody" = "Misafir geçidi şu an açık değil. Hesap aç — kazandığın her şey saklanır.";
+"guest.entry.disabledBody" = "Misafir geçidi mühürlü. Hesap aç — kazandığın her şey saklanır.";
 "guest.entry.register" = "Hesap aç";
 "The gate didn't open. Check your connection and tap Set Out again." = "Kapı açılmadı. Bağlantını kontrol et ve Yola Çık'a yeniden dokun.";
 
@@ -1110,4 +1110,4 @@
 "identity.claim.err.notAllowed" = "Bu isme izin verilmiyor. Başka bir tane seç.";
 "identity.claim.err.gold" = "İsim değişikliği için yeterli Gold yok.";
 "identity.claim.err.notEarned" = "İsimlenme kazanılır — ilk zincirini tamamla ya da ilk pozisyonunu kapat.";
-"identity.claim.err.sealed" = "İsimlenme şu an açık değil.";
+"identity.claim.err.sealed" = "İsimlenme mühürlü.";
