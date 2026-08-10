@@ -4,10 +4,21 @@
 //
 //  MONEY IN — paywall içi kompakt tier karşılaştırması. Önceden gerçek
 //  karşılaştırma yalnız SubscriptionTutorialView'daydı (bir tık ötede
-//  gizli); oyuncu tier farkını paywall'da tarayamıyordu. Bu şerit satışın
-//  kalbi olan üç ekseni tek bakışta verir: envanter sıçraması, aylık
-//  musluk, GRIND ATLAMA (LFA buff — ücretsizde 316-640 gün seri ister;
-//  Pro/Premium 14 günde, Ultimate ANINDA MAX).
+//  gizli); oyuncu tier farkını paywall'da tarayamıyordu.
+//
+//  DÜZELTME (2026-08-11 skill koşusu + kod doğrulaması):
+//   1. "LFA buff" satırı SÖKÜLDÜ — VAR OLMAYAN bir avantajı satıyordu.
+//      `signalLevel` (mission.progress.service.ts:49-70) LFA'ya HİÇ dokunmuyor:
+//      src/features/lfa/, leaderboard/, refinement/ altında SIFIR referans.
+//      iOS'ta yalnız bir rozet rengi + "LEVEL" sayısı (SignalStreakBar,
+//      StreakHubView:487). Aboneliğin GERÇEK LFA etkisi lvl10 master item'ları
+//      üzerindendir ve o zaten "Masters" satırında yazıyor. Satır hem yanlış
+//      hem mükerrerdi; üstelik highlightLast ile Ultimate'te parlatılıyordu.
+//   2. "Paragon+" diye bir kademe YOK: Pro firstGrant equipment
+//      (tier-grant.config.ts:160-163) ile Ultimate (:186-189) BİREBİR AYNI liste.
+//   3. 2. AY GERÇEĞİ eklendi — vitrin ilk ayı gösterip aylık teslimi
+//      gizliyordu: Basic hiç ekipman almaz (:129), Premium/Pro Standard'a
+//      DÜŞER (:148, :174), yalnız Ultimate Paragon'da kalır (:202-205).
 //
 //  Değerler backend tier-grant.config.ts + mission.progress.service.ts
 //  ile birebir hizalı — değişirse burası da güncellenir (tek ekran, statik).
@@ -29,10 +40,10 @@ struct SubscriptionCompareStrip: View {
 
     private static let rows: [Row] = [
         Row(label: "First drop", values: ["1K", "10K", "100K", "10M"], highlightLast: true),
-        Row(label: "Every month", values: ["200", "2K", "10K", "1M"], highlightLast: false),
-        Row(label: "Equipment", values: ["1", "All Std", "Paragon", "Paragon+"], highlightLast: false),
+        Row(label: "Month 2+ Gold", values: ["200", "2K", "10K", "1M"], highlightLast: false),
+        Row(label: "First gear", values: ["1", "All Std", "Paragon", "Paragon"], highlightLast: false),
+        Row(label: "Month 2+ gear", values: ["—", "All Std", "All Std", "Paragon"], highlightLast: true),
         Row(label: "Masters", values: ["—", "1", "2", "4"], highlightLast: false),
-        Row(label: "LFA buff", values: ["—", "Lv2 · 14d", "Lv3 · 14d", "MAX · Day 1"], highlightLast: true),
     ]
 
     var body: some View {
@@ -95,7 +106,13 @@ struct SubscriptionCompareStrip: View {
 
             // Karar dili (as-built hüküm): emek KÜÇÜLTÜLMEZ, kapsam söylenir.
             // "Free players grind X" kıyası oyuncunun kendi yolunu aşağılıyordu.
-            Text("The climb to MAX is 316–640 day streaks. Ultimate hands you the gear on day one — the climb stays yours.")
+            //
+            // 2026-08-11: eski cümle "MAX'a tırmanış 316-640 gün" diyordu; o eşikler
+            // signalLevel'in eşikleri (mission.progress.service.ts:8-9) ve signalLevel
+            // LFA'ya HİÇ dokunmuyor — yani "MAX" bir rozet rengi. Satılmayan bir zirveyi
+            // çıpa yapmak fiyat-uydurma sınıfına girer. Cümle, aboneliğin GERÇEKTEN
+            // verdiği şeye ve GERÇEKTEN veremediği şeye indirildi.
+            Text("Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours.")
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(Color.tierUltimate.opacity(0.9))
         }
