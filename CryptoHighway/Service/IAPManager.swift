@@ -177,15 +177,24 @@ class IAPManager: ObservableObject {
             // grant'ı webhook'la yapılır → retry ÇÖZMEZ. Finish et; yoksa StoreKit her
             // açılışta yeniden teslim eder (sonsuz loop + log spam). Yalnız 409'da —
             // transient hata (network/500) unfinished kalır, StoreKit doğru retry yapar.
-            if let apiError = error as? APIError, case .server(let status, let msg) = apiError, status == 409 {
+            if let apiError = error as? APIError, case .server(let status, _) = apiError, status == 409 {
                 // Denetim fix (CRITICAL, build 207) — 409 iki farklı şeydi:
                 // "zaten işlendi" (finish doğru) vs "abonelik BAŞKA hesapta"
                 // (SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT — finish YANLIŞ: kullanıcı
                 // doğru hesaba girince Apple yeniden teslim etmeli). Backend artık
                 // upgrade/replay'i 200 idempotent dönüyor; kalan 409'lar finish
                 // edilir, YALNIZ owned-by-other unfinished bırakılır.
-                if msg?.localizedCaseInsensitiveContains("another account") == true {
-                    iapLog.error("Subscription owned by another account (409) → left unfinished: \(transaction.id)")
+                //
+                // DİZE → KOD (2026-08-10): burada `msg.contains("another account")`
+                // aranıyordu. Backend aynı durumu ÜÇ ayrı cümleyle yazıyor
+                // ("different account" / "another account" / "a different account")
+                // ve üçü de sahiplik çakışması. İki tanesi bu eşleşmeyi kaçırıp
+                // else dalına düşüyor, transaction FINISH ediliyordu → işlemin
+                // gerçek sahibi doğru hesaba girse bile Apple bir daha teslim
+                // etmiyor, hak kalıcı olarak kayboluyordu. Artık makine-okunur
+                // koda bakılıyor (PurchaseOwnershipConflict).
+                if PurchaseOwnershipConflict.matches(apiError) {
+                    iapLog.error("Purchase owned by another account (409) → left unfinished: \(transaction.id)")
                 } else {
                     await transaction.finish()
                     purchasedProductsID.insert(transaction.productID)

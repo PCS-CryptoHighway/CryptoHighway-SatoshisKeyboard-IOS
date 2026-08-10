@@ -49,6 +49,40 @@ enum APIError: Error, LocalizedError {
         case .emptyResponse: return "Empty Response."
         }
     }
+
+    /// Backend'in makine-okunur hata kodu (`{ "code": "..." }`).
+    ///
+    /// NEDEN VAR (2026-08-10 denetimi): çağrı yerleri hatayı MESAJ DİZESİ
+    /// arayarak tanıyordu. Backend aynı durumu üç ayrı cümleyle yazıyor
+    /// ("different account" / "another account" / "a different account");
+    /// istemci yalnız birini tutuyordu ve diğer ikisi sessizce yanlış dala
+    /// düşüyordu. Dize çevrilebilir, kod çevrilmez — eşleşme koda bağlanır.
+    var backendCode: String? {
+        guard case .server(_, let message) = self,
+              let message,
+              let data = message.data(using: .utf8),
+              let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+        else { return nil }
+        return json["code"] as? String
+    }
+}
+
+/// Satın alma işleminin BAŞKA bir oyun hesabına ait olduğunu söyleyen 409'lar.
+///
+/// Üçü de aynı gerçeği bildirir: bu Apple işlemi başka bir hesapta işlenmiş.
+/// Ortak sonuç: transaction FINISH EDİLMEZ — kullanıcı doğru hesaba girdiğinde
+/// Apple'ın yeniden teslim etmesi gerekir. Finish edilirse hak kalıcı kaybolur.
+enum PurchaseOwnershipConflict {
+    static let codes: Set<String> = [
+        "SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT", // subscription-purchase.service.ts
+        "RESTORE_OWNERSHIP_MISMATCH",          // subscription-restore.service.ts
+        "TRANSACTION_ALREADY_CLAIMED",         // purchase.service.ts (userId uyuşmazlığı)
+    ]
+
+    static func matches(_ error: Error) -> Bool {
+        guard let apiError = error as? APIError, let code = apiError.backendCode else { return false }
+        return codes.contains(code)
+    }
 }
 
 struct APIConfig {
