@@ -582,7 +582,7 @@ a devised illuminator in any realm, of eternity witness.
 | `pack.season1_premium_pass` | **Highway Pass premium şeridi** (`season_launch_1__premium_pass`) | **4.99 — prod'da `active: true`, bağlı ve satılabilir** |
 | `pack.founder` | Genesis Founder (5.000 GOLD + FIRE_MASTER + 5 Boost) | 4.99 — `active: false` (**bilerek pasif**, pazarlamada yer almaz) |
 
-_Tam ürün kimlikleri `com.cryptohighway.` ön ekiyle kullanılır (ör. `com.cryptohighway.pack.season1_premium_pass`)._
+_Tam ürün kimlikleri `com.cryptohighway.` ön ekiyle kullanılır (ör. `com.cryptohighway.pack.hpremium.s1`)._
 
 Abonelikler oyun içi GOLD, ekipman ve pasif bonuslar verir. **Hiçbiri P1X vermez.**
 
