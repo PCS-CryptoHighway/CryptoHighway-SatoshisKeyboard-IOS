@@ -103,9 +103,9 @@ final class DisclaimerViewModel: ObservableObject {
 
     private static let fallback = DisclaimerData(
         firstLaunch: DisclaimerData.FirstLaunch(
-            title: "Welcome to Laser Focus Again",
+            title: "Welcome to CryptoHighway",
             body: [
-                "Laser Focus Again (LFA) is a simulated sci-fi focus-training game. Before you continue, please review these important notices:",
+                "CryptoHighway is a simulated sci-fi world. Its heart is Laser Focus Again (LFA), a focus-training game. Before you continue, please review these important notices:",
                 "• All in-game currencies (P1X, Gold, virtual USD used in simulated trade pairs) and items are entirely virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency, or any real-world asset, and cannot be transferred outside this app.",
                 "• P1X is the primary in-game reward currency and is earned ONLY in play (LFA combo loops, Omegatsu rewards). P1X is NEVER sold and is NOT included in any subscription or in-app purchase.",
                 "• Gold is a secondary in-game currency that can be earned through gameplay or purchased as virtual content. It is used inside the game for the Quantum Forge upgrade system and the player marketplace.",
@@ -130,9 +130,9 @@ final class DisclaimerViewModel: ObservableObject {
     // Türkçe first-launch fallback (TR cihaz/bölge). EN fallback ile lock-step güncellenir.
     private static let fallbackTR = DisclaimerData(
         firstLaunch: DisclaimerData.FirstLaunch(
-            title: "Laser Focus Again'e Hoş Geldin",
+            title: "CryptoHighway'e Hoş Geldin",
             body: [
-                "Laser Focus Again (LFA), simüle edilmiş bilim-kurgu temalı bir odak-antrenman oyunudur. Devam etmeden önce lütfen bu önemli bildirimleri incele:",
+                "CryptoHighway, simüle edilmiş bir bilim-kurgu dünyasıdır. Kalbi, bir odak-antrenman oyunu olan Laser Focus Again (LFA)'dir. Devam etmeden önce lütfen bu önemli bildirimleri incele:",
                 "• Oyun içi tüm para birimleri (P1X, Gold, simüle ticaret çiftlerinde kullanılan sanal USD) ve eşyalar tamamen sanaldır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez ve bu uygulamanın dışına aktarılamaz.",
                 "• P1X birincil oyun-içi ödül para birimidir ve YALNIZCA oyunda (LFA combo döngüleri, Omegatsu ödülleri) kazanılır. P1X asla satılmaz ve hiçbir abonelik veya uygulama-içi satın almaya dahil değildir.",
                 "• Gold ikincil bir oyun-içi para birimidir; oynanışla kazanılabilir veya sanal içerik olarak satın alınabilir. Quantum Forge yükseltme sistemi ve oyuncu pazarında kullanılır.",
