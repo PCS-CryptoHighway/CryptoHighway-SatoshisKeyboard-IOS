@@ -83,7 +83,7 @@
 //Start View
 "accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
 "welcome_user" = "CryptoHighway'e\n**Hoşgeldin %@**";
-"start_description" = "Burada gerçek para yok.\nBuradaki her şey kazanılır.";
+"start_description" = "Burada gerçek para yok.\nP1X oyunda kazanılır — asla satın alınmaz.";
 "Start" = "Başla";
 
 //Forgot Password View
