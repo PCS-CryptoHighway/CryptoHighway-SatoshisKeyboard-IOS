@@ -383,7 +383,7 @@ struct VIPStatusView: View {
     }
 
     private var guardrailNote: some View {
-        Text("VIP rank is cosmetic and comfort — it is earned by playing, and it buys no score.")
+        Text("VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought.")
             .font(.inter(normalize(10), weight: .medium))
             .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
             .multilineTextAlignment(.center)
