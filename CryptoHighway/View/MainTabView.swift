@@ -732,6 +732,8 @@ struct MainTabView: View {
                     case "terminal":  selectedTab = .main; router.activeTab = .main
                     // Akış-avı doğrulama rotaları (para yüzeyleri):
                     case "store":     router.pushPurchase()
+                    case "packs":     router.pushPurchase(tab: .packs)
+                    case "gold":      router.pushPurchase(tab: .gold)
                     case "wallet":    router.pushWallet()
                     // Tur 3 rotaları:
                     case "lfa":       selectedTab = .lfa; router.activeTab = .lfa
