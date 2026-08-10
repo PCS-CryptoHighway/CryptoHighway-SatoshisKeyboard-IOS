@@ -463,10 +463,6 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"New Operator essentials. 14 days of grinding — instant." = "Yeni Operatör başlangıç paketi. 14 günlük grind — anında.";
-"378 days of streaks. Nearly a year — or one subscription." = "378 gün streak. Neredeyse bir yıl — veya tek abonelik.";
-"840 days. Every Item at Paragon +1. Market Capacity included." = "840 gün. Her Eşya Paragon +1'de. Market Capacity dahil.";
-"3.5 years of streaks. Every Item at Paragon 1000. The endgame." = "3.5 yıl streak. Her Eşya Paragon 1000'de. Endgame.";
 "Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X oyunda kazanılır — asla satılmaz.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
@@ -1179,3 +1175,20 @@
 "purchase.fault.paidQueued" = "Ödemen alındı. Teslimat kuyruğa alındı ve bir sonraki açılışta kendiliğinden tamamlanır — hiçbir şey kaybolmaz.";
 "purchase.restore.doneTitle" = "Restore tamamlandı";
 "purchase.restore.doneBody" = "Satın alımların tarandı. Aktif abonelikler ve teslim bekleyenler yeniden işleme alındı.";
+
+/* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
+"Sealed." = "Mühürlü.";
+"The VIP hall is not open. When it is, your lifetime points will already be counted." = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
+"VIP rank is cosmetic and comfort — it is earned by playing, and it buys no score." = "VIP rütbesi kozmetik ve konfordur — oynayarak kazanılır ve hiçbir skor satın almaz.";
+"The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Item'lar drop'lardan gelir — ücretsiz, herkese, şu anda.";
+"Monthly plans. What they deliver is listed before you pay." = "Aylık planlar. Ne verdikleri, ödemeden önce yazılı.";
+"Season 1 closes soon. What you have already earned does not burn when it ends." = "Sezon 1 yakında kapanıyor. Zaten kazandığın şey, sezon bitince yanmaz.";
+"Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours." = "Sezon 1 yakında kapanıyor. Şeridi şimdi al; üzerinde zaten kazandığın şey senin kalır.";
+"The top lane is bought once and never closes. Gold and items only — never P1X." = "Üst şerit bir kez alınır ve asla kapanmaz. Yalnız Gold ve item — asla P1X.";
+"Your VIP rank is permanent — perks activate while your membership is active." = "VIP rütben kalıcıdır — perkler üyeliğin aktifken çalışır.";
+"Activate with Membership" = "Üyelikle etkinleştir";
+"purchase.fault.titlePaid" = "Ödemen alındı";
+"purchase.fault.titleUnpaid" = "Satın alma tamamlanmadı";
+"purchase.fault.bodyUnpaid" = "Satın alma tamamlanmadı — hiçbir ücret alınmadı.";
+"purchase.pack.unlockedOnAccount" = "Bu hesapta açıldı.";
+"purchase.pack.itemsAdded" = "Eşyalar envanterine eklendi.";

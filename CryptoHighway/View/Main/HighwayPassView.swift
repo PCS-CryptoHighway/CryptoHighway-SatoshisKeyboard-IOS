@@ -180,8 +180,8 @@ struct HighwayPassView: View {
             // retro-unlock kaskadını açar → kazanılmış premium tier'ları reset
             // KİLİTLEMEDEN önce claim edebilirsin. Dışında mevcut nötr copy korunur.
             Text(finalWindow
-                 ? "Claim the top lane before it closes — Gold & items only, never P1X."
-                 : "Premium unlocks the top lane — Gold & items only, never P1X.")
+                 ? "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours."
+                 : "The top lane is bought once and never closes. Gold and items only — never P1X.")
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(finalWindow ? accent : Color.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -727,7 +727,7 @@ private struct SeasonClosingLabel: View {
                 accent: accent,
                 fontSize: 10
             )
-            Text("Unclaimed tiers lock at reset · premium lane closes")
+            Text("Season 1 closes soon. What you have already earned does not burn when it ends.")
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .tracking(0.5)

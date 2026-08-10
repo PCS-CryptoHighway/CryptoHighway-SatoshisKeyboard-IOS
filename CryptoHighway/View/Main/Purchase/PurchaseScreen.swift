@@ -390,6 +390,11 @@ private struct SubscriptionsContent: View {
     @State private var showRestoreDone = false
     @State private var purchaseError: String?
     @State private var showError = false
+    /// Hata BAŞLIĞI ödeme alınıp alınmadığına göre değişir. Sabit "Purchase Error"
+    /// başlığı, gövdedeki "Ödemen alındı, teslimat kuyrukta" cümlesini yalanlıyordu
+    /// (aynı ekranda iki karşıt gerçek). paymentTaken bugüne dek yalnız closure
+    /// içinde yaşayan yerel bir değişkendi; başlığa ulaşamıyordu.
+    @State private var purchaseErrorPaymentTaken = false
     @State private var isPurchasing = false
     // Dalga 4 P2 — jenerik "Success" alert'i emekli: satın alınan tier
     // kartının İÇİNDE grant-reveal sahnesi (2.2s, sonra ACTIVE haline döner).
@@ -424,6 +429,7 @@ private struct SubscriptionsContent: View {
                 // KALKAN §6-2 + 2.1 riski: "birazdan gelir" vaadi yalan olabilirdi;
                 // lock-step dürüst anahtar (ücret alınmadı cümlesiyle).
                 purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+                purchaseErrorPaymentTaken = false
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
@@ -503,6 +509,7 @@ private struct SubscriptionsContent: View {
                 purchaseError = paymentTaken
                     ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
                     : error.localizedDescription
+                purchaseErrorPaymentTaken = paymentTaken
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
@@ -577,7 +584,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
-                description: "New Operator essentials. Worth 14 days of climbing — yours from day one.",
+                description: "The smallest real commitment. One item, six scrolls, a thousand Gold — delivered once, on day one.",
                 firstPurchase: [
                     "1,000 Gold",
                     "1 Equipment item ready to forge",
@@ -609,10 +616,10 @@ private struct SubscriptionsContent: View {
                 streakBadge: "FULL BASE SET",
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "—",
-                description: "Worth 378 days of streak grinding. You get the items, not the days.",
+                description: "The full base set, forged and handed over. What it does not hand over is the streak — that is still 14 days at the wheel.",
                 firstPurchase: [
                     "10,000 Gold",
-                    "Every base Item at +0 — 1x each",
+                    "Every base Item at Standard +0 — 1x each (not Paragon)",
                     "APS Master at +0",
                     "10x Boost Scroll + 5x Copy Scroll"
                 ],
@@ -625,8 +632,6 @@ private struct SubscriptionsContent: View {
                 isActive: isTierActive(.premium),
                 rank: SubscriptionProductID.premium.ascension.rank,
                 isNextAscension: isNextAscension(.premium),
-                ribbon: "MOST POPULAR",
-                grindSkipLine: "Buff Lv2 in 14 days — the 316-day discipline is still yours to earn.",
                 onSubscribe: { purchase(.premium) }
             )
             .purchaseSuccessOverlay(
@@ -643,7 +648,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "PARAGON +0 SET",
                 title: "Market Sovereign",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
-                description: "Worth 840 days of climbing. Every Item at Paragon +0. Market Capacity included.",
+                description: "Every item and both function masters, handed over at Paragon +0. Month two returns to Standard — that line is below, unhidden.",
                 firstPurchase: [
                     "100,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -660,8 +665,6 @@ private struct SubscriptionsContent: View {
                 isActive: isTierActive(.pro),
                 rank: SubscriptionProductID.pro.ascension.rank,
                 isNextAscension: isNextAscension(.pro),
-                ribbon: "BEST VALUE",
-                grindSkipLine: "Buff Lv3 in 14 days — the 640-day discipline is still yours to earn.",
                 onSubscribe: { purchase(.pro) }
             )
             .purchaseSuccessOverlay(
@@ -678,7 +681,7 @@ private struct SubscriptionsContent: View {
                 streakBadge: "MAX BUFF — DAY ONE",
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "—",
-                description: "Worth 3.5 years of grinding. Every Item at Paragon +0. The endgame.",
+                description: "Every item and every master, handed over at Paragon +0. The endgame set.",
                 firstPurchase: [
                     "10,000,000 Gold",
                     "Every Item at Paragon +0 — 1x each",
@@ -695,7 +698,6 @@ private struct SubscriptionsContent: View {
                 isActive: isTierActive(.ultimate),
                 rank: SubscriptionProductID.ultimate.ascension.rank,
                 isNextAscension: isNextAscension(.ultimate),
-                grindSkipLine: "MAX LFA buff from day one",
                 onSubscribe: { purchase(.ultimate) }
             )
             .purchaseSuccessOverlay(
@@ -767,10 +769,15 @@ private struct SubscriptionsContent: View {
         } message: {
             Text(NSLocalizedString("purchase.restore.doneBody", comment: ""))
         }
-        .alert("Purchase Error", isPresented: $showError) {
+        .alert(
+            purchaseErrorPaymentTaken
+                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
+                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+            isPresented: $showError
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? "Something went wrong. Please try again.")
+            Text(purchaseError ?? NSLocalizedString("purchase.fault.bodyUnpaid", comment: ""))
         }
     }
 }
@@ -1717,6 +1724,11 @@ private struct PacksContent: View {
     @EnvironmentObject var userVM: UserViewModel
     @State private var purchaseError: String?
     @State private var showError = false
+    /// Hata BAŞLIĞI ödeme alınıp alınmadığına göre değişir. Sabit "Purchase Error"
+    /// başlığı, gövdedeki "Ödemen alındı, teslimat kuyrukta" cümlesini yalanlıyordu
+    /// (aynı ekranda iki karşıt gerçek). paymentTaken bugüne dek yalnız closure
+    /// içinde yaşayan yerel bir değişkendi; başlığa ulaşamıyordu.
+    @State private var purchaseErrorPaymentTaken = false
     @State private var isPurchasing = false
     // Dalga 4 P2 — alert yerine kart-içi grant-reveal (2.2s).
     @State private var starterPurchased = false
@@ -1787,6 +1799,7 @@ private struct PacksContent: View {
                     Task {
                         guard let product = iapManager.products.first(where: { $0.id == starterPackProductID }) else {
                             purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+                            purchaseErrorPaymentTaken = false
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track("purchase_fail")
@@ -1834,6 +1847,7 @@ private struct PacksContent: View {
                             purchaseError = paymentTaken
                                 ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
                                 : error.localizedDescription
+                            purchaseErrorPaymentTaken = paymentTaken
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
@@ -1889,10 +1903,15 @@ private struct PacksContent: View {
             founderVM.fetchIfStale()
             packCatalogVM.fetchIfStale()
         }
-        .alert("Purchase Error", isPresented: $showError) {
+        .alert(
+            purchaseErrorPaymentTaken
+                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
+                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+            isPresented: $showError
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? "Something went wrong. Please try again.")
+            Text(purchaseError ?? NSLocalizedString("purchase.fault.bodyUnpaid", comment: ""))
         }
     }
 
@@ -2103,8 +2122,17 @@ private struct PacksContent: View {
             active: packPurchasedKey == pack.key,
             accent: .brandAmber,
             title: "\(pack.name.uppercased()) DELIVERED",
-            subtitle: "Items added to inventory.",
-            lines: [dynamicPackContentsLine(pack)]
+            // ERİŞİM ÜRÜNÜ ≠ İÇERİK ÜRÜNÜ (2026-08-10 skill denetimi): Highway
+            // Pass Premium gibi paketler `gold: 0, itemsJson: []` taşır — sattığı
+            // şey bir ERİŞİM kilidi. Eski hâl her pakete "Items added to
+            // inventory." diyor ve boş içerik satırını dolu sayıp töreni boş bir
+            // satırla çiziyordu: $4.99 ödeyen oyuncu "ne aldım?" ekranı görüyordu.
+            subtitle: dynamicPackContentsLine(pack).isEmpty
+                ? NSLocalizedString("purchase.pack.unlockedOnAccount", comment: "")
+                : NSLocalizedString("purchase.pack.itemsAdded", comment: ""),
+            lines: dynamicPackContentsLine(pack).isEmpty
+                ? []
+                : [dynamicPackContentsLine(pack)]
         )
     }
 
@@ -2127,6 +2155,7 @@ private struct PacksContent: View {
         guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
             // Kart yalnız ürün yüklüyken render edilir — bu dal yarış artığı.
             purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+            purchaseErrorPaymentTaken = false
             showError = true
             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             AnalyticsManager.shared.track("purchase_fail")
@@ -2148,6 +2177,7 @@ private struct PacksContent: View {
                 if transaction.productID != pack.appleProductId {
                     try await iapManager.deliverForeignTransaction(transaction)
                     purchaseError = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                    purchaseErrorPaymentTaken = true
                     showError = true
                     purchasingPackKey = nil
                     return
@@ -2179,6 +2209,7 @@ private struct PacksContent: View {
                 purchaseError = paymentTaken
                     ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
                     : error.localizedDescription
+                purchaseErrorPaymentTaken = paymentTaken
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")

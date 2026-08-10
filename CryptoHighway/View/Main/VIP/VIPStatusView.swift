@@ -383,7 +383,7 @@ struct VIPStatusView: View {
     }
 
     private var guardrailNote: some View {
-        Text("VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are earned in play, never bought.")
+        Text("VIP rank is cosmetic and comfort — it is earned by playing, and it buys no score.")
             .font(.inter(normalize(10), weight: .medium))
             .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
             .multilineTextAlignment(.center)
@@ -396,10 +396,10 @@ struct VIPStatusView: View {
             Image(systemName: "crown")
                 .font(.system(size: normalize(34), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
-            Text("VIP coming soon")
+            Text("Sealed.")
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            Text("Membership perks and status are on the way.")
+            Text("The VIP hall is not open. When it is, your lifetime points will already be counted.")
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)

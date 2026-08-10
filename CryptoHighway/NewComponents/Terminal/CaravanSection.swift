@@ -428,12 +428,12 @@ struct CaravanSection: View {
                 .font(.system(size: normalize(40), weight: .semibold))
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
 
-            Text("Coming Soon")
+            Text("Sealed.")
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
-            Text("Marketplace coming soon. Earn items through drops — free for all.")
+            Text("The market is not open. Items come from drops — free, for everyone, right now.")
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -763,7 +763,7 @@ struct CaravanSection: View {
                 // Tekilleştirme (inceleme #1) + zahmetsizlik-dili temizliği:
                 // "Speed up your progress" konumlamayla çelişiyordu. Tek
                 // varyant: yol azığı metaforu; CTA zaten "plans"e götürüyor.
-                Text("Provisions for the road ahead.")
+                Text("Monthly plans. What they deliver is listed before you pay.")
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)
