@@ -323,7 +323,7 @@ struct Onboarding: View {
             .padding(.horizontal, normalizeWidth(20))
             .padding(.top, normalizeHeight(6))
 
-            Text("Wear a doctrine and the whole world answers. Earn one in play — never bought.")
+            Text("Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.")
                 .font(.dmSans(11, weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)

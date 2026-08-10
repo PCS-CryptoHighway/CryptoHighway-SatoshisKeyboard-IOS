@@ -1117,7 +1117,7 @@
 "Always a 100% guaranteed path with max resources" = "Maksimum kaynakla her zaman %100 garantili yol";
 "Probability shown before you commit — no surprises" = "Olasılık taahhütten önce gösterilir — sürpriz yok";
 "Choose who you\'ll become." = "Kim olacağını seç.";
-"Wear a doctrine and the whole world answers. Earn one in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Oyunda kazanılır — asla satın alınmaz.";
+"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Üzerindeki yaldız oyunda kazanılır — asla satın alınmaz.";
 "genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
