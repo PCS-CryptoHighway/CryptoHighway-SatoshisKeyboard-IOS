@@ -80,10 +80,32 @@ struct MainTabView: View {
     // kullanıcıda pending=false → tetiklenmez (sıfır regresyon).
     @AppStorage("welcomeCarouselPending") private var welcomeCarouselPending: Bool = false
     @AppStorage("firstSessionLanded") private var firstSessionLanded: Bool = false
+    // N-22 — kapatılamaz disclaimer HENÜZ kabul edilmedi mi? `showFirstLaunchModal`
+    // ile gate'lemek YETMEDİ: o `@Published`, `fetchDisclaimer()` içinde
+    // set ediliyor ve kök `onAppear` ondan ÖNCE koşabiliyor (simülatörde
+    // birebir gözlendi — izin alert'i yine metnin üstüne bindi). Bu anahtar
+    // `DisclaimerViewModel.hasSeenKey` ile BİREBİR aynı ve UserDefaults'tan
+    // SENKRON okunur → yarış yapısal olarak imkânsız.
+    @AppStorage("hasSeenFirstLaunchDisclaimer") private var hasSeenDisclaimer: Bool = false
 
     /// `app_open` mükerrerlik kilidi — süreç ömrü boyunca tek atış.
     /// (LFAPlayView'daki `Self.dojoRitualShownThisSession` ile aynı desen.)
     private static var appOpenTracked = false
+
+    /// ÖLÇÜM ALTYAPISI (`-uiProbe` / `-fbCustomToken` ile aynı sınıf, DEBUG-only).
+    ///
+    /// Sistem bildirim-izni alert'i simülatörde programatik olarak kapatılamaz
+    /// (`simctl privacy` bu servisi desteklemiyor) ve ekranı kaplayarak görsel
+    /// karne çekimini imkânsız kılıyor. `-noPushPrompt` yalnız SORUYU bastırır;
+    /// izin durumu, cihaz kaydı ve Release davranışı DEĞİŞMEZ.
+    /// Release'e derlenmez → yayın build'inde sabit `false`.
+    private static var pushPromptSuppressed: Bool = {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-noPushPrompt")
+        #else
+        return false
+        #endif
+    }()
 
     /// `true` when the user has an active streak but hasn't completed
     /// today's Omegatsu yet — show "!" badge on the Streak tab.
@@ -689,98 +711,19 @@ struct MainTabView: View {
                 }
             }
         }
-        .onAppear {
-            // İlk-oturum hook (Core 1 Epic / Core 2 Accomplishment / Core 3
-            // empowerment) — onboarding'in "LFA = oyunun KALBİ" vaadini İLK
-            // eylemle kapatır: brand-new oyuncu ilk oturumda Terminal'e (pazar)
-            // değil, LFAPlayView'a iner → ilk eylem = ilk tap = ilk dopamin.
-            // Kapsam: YALNIZ welcomeCarouselPending (brand-new cohort → mevcut
-            // kullanıcı ETKİLENMEZ) VE bir kez firstSessionLanded (force-quit'e
-            // karşı exactly-once; carousel bitmese bile 2. oturumda re-land yok).
-            // Doğrudan @State ataması tabBinding.set'i çağırmaz → sessiz landing.
-            // Mekanik/gesture/combo temassız; yalnız başlangıç tab seçimi.
-            if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
-                firstSessionLanded = true
-                selectedTab = .streak
-                router.activeTab = .streak
-                router.selectedBottomTab = .streak
-            }
-            configureTabBarAppearance()
-            // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
-            // hiyerarşisine reaktif HUD monte edilemez; push render'ını kırar).
-            // Statik senkronizasyon çağrısı — reaktif bağ değil.
-            FPSCounterWindow.sync()
-            #if DEBUG
-            // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
-            // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
-            // simctl launch <sim> com.pcs.cryptohighway -uiProbe inventory
-            // Reaktif kaynak DEĞİL (tek imperatif, build 214 kuralı korunur).
-            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
-               ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
-                let probe = ProcessInfo.processInfo.arguments[ix + 1]
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
-                    switch probe {
-                    case "inventory": router.pushInventory()
-                    case "settings":  router.pushSettings()
-                    case "graphics":  router.pushGraphicsSettings()
-                    case "highwaypass": router.pushHighwayPass()
-                    // DALGA 5 KARNE rotaları (plan: "-uiProbe'a 6 satır"):
-                    case "activity":  router.pushActivity()
-                    case "orderhub":  router.pushOrderHub()
-                    // 2026-08-11 — gün-sınırı satırının (DayClock) görsel kanıtı
-                    // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
-                    case "streak":    router.pushStreakHub()
-                    case "sidemenu":  withAnimation { showSidebar = true }
-                    case "pro":       selectedTab = .pro; router.activeTab = .pro
-                    case "terminal":  selectedTab = .main; router.activeTab = .main
-                    // Akış-avı doğrulama rotaları (para yüzeyleri):
-                    case "store":     router.pushPurchase()
-                    case "packs":     router.pushPurchase(tab: .packs)
-                    case "gold":      router.pushPurchase(tab: .gold)
-                    case "wallet":    router.pushWallet()
-                    // Tur 3 rotaları:
-                    // N-04 (2026-08-11): `.lfa` sekmesi `showLfaTab = false`
-                    // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı
-                    // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
-                    // `.streak` tag'idir (`:298-314`).
-                    case "lfa":       selectedTab = .streak; router.activeTab = .streak
-                    case "forge":     router.pushQuantumForge()
-                    case "leaderboard": router.pushLeaderBoard(context: .lfa)
-                    default: break
-                    }
-                }
-            }
-            #endif
-            // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
-            RemoteConfigManager.shared.refresh()
-            ExperimentManager.shared.refresh()
-            // HUNİNİN ÇIKIŞI (2026-08-06) — "kaç kişi oyuna ULAŞTI".
-            // AppDelegate'teki `app_launch` ile birlikte oran hesaplanabilir
-            // hâle gelir. Tek imperatif satır; reaktif kaynak DEĞİL (kök
-            // seviyede reaktif ölçüm/overlayPreferenceValue YASAK — build
-            // 71-78 AttributeGraph donması dersi). Tek-atış koruması
-            // FunnelTelemetry içindedir: `.onAppear` tek seferlik değildir.
-            FunnelTelemetry.shared.emit(.reachedGame, dedupe: "reached_game")
-            // `.onAppear` view yeniden göründüğünde tekrar çalışır ve sessionId
-            // süreç ömrü boyunca sabittir → mükerrer app_open mümkündü. Kesildi.
-            if !Self.appOpenTracked {
-                Self.appOpenTracked = true
-                AnalyticsManager.shared.track("app_open")
-            }
-            AmbienceManager.shared.transition(to: Self.ambience(for: selectedTab))
-            notificationsVM.requestPermissionAndRegister()
-            checkEarlySupporterWelcome()
-            // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
-            // degil; tum watcher'lar PulseLedger sinifinin icinde yasar).
-            PulseLedger.shared.activate()
-            // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
-            // hemen bildir; sonraki tab değişimleri .onChange handler'da.
-            PriceTickService.shared.setProTabVisible(router.activeTab == .pro)
-        }
+        .onAppear { handleRootAppear() }
         .onChange(of: router.activeTab) { _, newTab in
             // Saliesine fiyat polling — Pro tab visible iken çalışır,
             // diğer tab'larda kapalı (battery saving).
             PriceTickService.shared.setProTabVisible(newTab == .pro)
+        }
+        // N-22 — disclaimer kabul edilince izin İSTENİR. Ertelenen tek şey
+        // SORU'dur: `requestPermissionAndRegister` zaten durum-duyarlıdır
+        // (`.authorized` ise sormadan cihazı kaydeder), yani push kaydı
+        // gecikmez, yalnız kapatılamaz metnin üstüne alert binmez.
+        .onChange(of: disclaimerVM.showFirstLaunchModal) { wasShowing, isShowing in
+            guard wasShowing, !isShowing, !Self.pushPromptSuppressed else { return }
+            notificationsVM.requestPermissionAndRegister()
         }
         .overlay {
             if showBarbellFeedback {
@@ -1038,6 +981,111 @@ struct MainTabView: View {
         userVM.getUnreadNotificationCount()
     }
 
+
+    /// N-22 turu (2026-08-11): kök `onAppear` gövdesi buraya taşındı.
+    /// Sebep teknik ve serttir — tek bir koşul eklemek SwiftUI tip
+    /// denetleyicisini "unable to type-check in reasonable time" hatasına
+    /// düşürdü. Gövde bir view ifadesi değil, yan-etki listesi; metoda
+    /// alınınca hem derlenir hem okunur. Davranış BİREBİR aynı.
+    private func handleRootAppear() {
+            // İlk-oturum hook (Core 1 Epic / Core 2 Accomplishment / Core 3
+            // empowerment) — onboarding'in "LFA = oyunun KALBİ" vaadini İLK
+            // eylemle kapatır: brand-new oyuncu ilk oturumda Terminal'e (pazar)
+            // değil, LFAPlayView'a iner → ilk eylem = ilk tap = ilk dopamin.
+            // Kapsam: YALNIZ welcomeCarouselPending (brand-new cohort → mevcut
+            // kullanıcı ETKİLENMEZ) VE bir kez firstSessionLanded (force-quit'e
+            // karşı exactly-once; carousel bitmese bile 2. oturumda re-land yok).
+            // Doğrudan @State ataması tabBinding.set'i çağırmaz → sessiz landing.
+            // Mekanik/gesture/combo temassız; yalnız başlangıç tab seçimi.
+            if showStreakTab, welcomeCarouselPending, !firstSessionLanded {
+                firstSessionLanded = true
+                selectedTab = .streak
+                router.activeTab = .streak
+                router.selectedBottomTab = .streak
+            }
+            configureTabBarAppearance()
+            // FPS sayacı — ayrı UIWindow'da yaşar (build 214 kuralı: MainTabView
+            // hiyerarşisine reaktif HUD monte edilemez; push render'ını kırar).
+            // Statik senkronizasyon çağrısı — reaktif bağ değil.
+            FPSCounterWindow.sync()
+            #if DEBUG
+            // UI-PROBE (yalnız DEBUG — Release'e derlenmez): sim görsel-doğrulama
+            // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
+            // simctl launch <sim> com.pcs.cryptohighway -uiProbe inventory
+            // Reaktif kaynak DEĞİL (tek imperatif, build 214 kuralı korunur).
+            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+               ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+                let probe = ProcessInfo.processInfo.arguments[ix + 1]
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+                    switch probe {
+                    case "inventory": router.pushInventory()
+                    case "settings":  router.pushSettings()
+                    case "graphics":  router.pushGraphicsSettings()
+                    case "highwaypass": router.pushHighwayPass()
+                    // DALGA 5 KARNE rotaları (plan: "-uiProbe'a 6 satır"):
+                    case "activity":  router.pushActivity()
+                    case "orderhub":  router.pushOrderHub()
+                    // 2026-08-11 — gün-sınırı satırının (DayClock) görsel kanıtı
+                    // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
+                    case "streak":    router.pushStreakHub()
+                    case "sidemenu":  withAnimation { showSidebar = true }
+                    case "pro":       selectedTab = .pro; router.activeTab = .pro
+                    case "terminal":  selectedTab = .main; router.activeTab = .main
+                    // Akış-avı doğrulama rotaları (para yüzeyleri):
+                    case "store":     router.pushPurchase()
+                    case "packs":     router.pushPurchase(tab: .packs)
+                    case "gold":      router.pushPurchase(tab: .gold)
+                    case "wallet":    router.pushWallet()
+                    // Tur 3 rotaları:
+                    // N-04 (2026-08-11): `.lfa` sekmesi `showLfaTab = false`
+                    // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı
+                    // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
+                    // `.streak` tag'idir (`:298-314`).
+                    case "lfa":       selectedTab = .streak; router.activeTab = .streak
+                    case "forge":     router.pushQuantumForge()
+                    case "leaderboard": router.pushLeaderBoard(context: .lfa)
+                    default: break
+                    }
+                }
+            }
+            #endif
+            // FAZ-0 — dark-launch altyapısı: flag/deney seti + oturum açılış olayı
+            RemoteConfigManager.shared.refresh()
+            ExperimentManager.shared.refresh()
+            // HUNİNİN ÇIKIŞI (2026-08-06) — "kaç kişi oyuna ULAŞTI".
+            // AppDelegate'teki `app_launch` ile birlikte oran hesaplanabilir
+            // hâle gelir. Tek imperatif satır; reaktif kaynak DEĞİL (kök
+            // seviyede reaktif ölçüm/overlayPreferenceValue YASAK — build
+            // 71-78 AttributeGraph donması dersi). Tek-atış koruması
+            // FunnelTelemetry içindedir: `.onAppear` tek seferlik değildir.
+            FunnelTelemetry.shared.emit(.reachedGame, dedupe: "reached_game")
+            // `.onAppear` view yeniden göründüğünde tekrar çalışır ve sessionId
+            // süreç ömrü boyunca sabittir → mükerrer app_open mümkündü. Kesildi.
+            if !Self.appOpenTracked {
+                Self.appOpenTracked = true
+                AnalyticsManager.shared.track("app_open")
+            }
+            AmbienceManager.shared.transition(to: Self.ambience(for: selectedTab))
+            // N-22 (2026-08-11) — BİLDİRİM İZNİ KAPATILAMAZ DISCLAIMER'IN
+            // ÜSTÜNE BİNİYORDU. Bu çağrı koşulsuzdu ve `MainTabView.onAppear`
+            // ilk açılışta `DisclaimerModal` (`:811`) ile AYNI anda koşuyor;
+            // simülatör kaydı bunu birebir gösterdi: App Review'ın okumak
+            // ZORUNDA olduğu compliance metninin üstünde bir sistem alert'i.
+            // İki ayrı zarar: (1) zorunlu metin örtülür — red riski,
+            // (2) izin, karşılığı HENÜZ DOĞMAMIŞKEN isteniyor; oyuncu daha
+            // tek bir tuşa basmadan "bildirim gönderelim mi" sorusu geliyor.
+            // İzin, metin kabul edildikten SONRA istenir (aşağıdaki onChange).
+            if hasSeenDisclaimer && !disclaimerVM.showFirstLaunchModal && !Self.pushPromptSuppressed {
+                notificationsVM.requestPermissionAndRegister()
+            }
+            checkEarlySupporterWelcome()
+            // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
+            // degil; tum watcher'lar PulseLedger sinifinin icinde yasar).
+            PulseLedger.shared.activate()
+            // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
+            // hemen bildir; sonraki tab değişimleri .onChange handler'da.
+            PriceTickService.shared.setProTabVisible(router.activeTab == .pro)
+    }
 }
 
 // MARK: - Helper Extension
