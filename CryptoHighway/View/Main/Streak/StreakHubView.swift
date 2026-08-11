@@ -38,10 +38,23 @@ struct StreakHubView: View {
     /// Detaylı tutorial sheet — sağ üstteki info butonu açar.
     @State private var showTutorial: Bool = false
     @State private var streakPulse: Bool = false
-    /// Bu oturumda seremoni ile kutlanmış en yüksek streak milestone — streak
-    /// oscillation'ında (stale→fresh yarış) aynı milestone'ın tekrar seremoni
-    /// açmasını engeller.
-    @State private var lastMilestonePosted: Int = 0
+    /// Seremoni ile kutlanmış EN YÜKSEK streak milestone.
+    ///
+    /// 2026-08-11 — İKİ ONARIM:
+    /// (1) Eskiden `@State`di: uygulama yeniden açılınca sıfırlanıyordu, yani
+    ///     tekrar-koruması uçucuydu.
+    /// (2) Asıl hata tetikleyicideydi — streak SUNUCUDA, günün ilk isteğinde
+    ///     artıyor; `/intel/progress`'in İLK cevabı zaten artmış değeri taşıyor
+    ///     → `onChange`'de `old == nil` → `guard let oldVal = old, oldVal > 0`
+    ///     düşüyor → seremoni HİÇ ateşlenmiyordu. Oyuncu 7., 30., 90. gününü
+    ///     uygulamayı gece yarısı açık tutmadıkça asla göremiyordu.
+    /// Çözüm: kutlama artık oturum-içi `old`a değil, KALICI olarak kutlanmış
+    /// en yüksek basamağa karşı ölçülür.
+    @AppStorage("streak.milestone.celebrated") private var lastMilestonePosted: Int = 0
+    /// İlk gözlemde geçmişe dönük kutlama YAPILMAZ — yalnız zemin kaydedilir.
+    /// (Kurulumdan sonraki ilk açılışta 500 günlük oyuncuya 365 seremonisi
+    /// patlatmak sahte kutlamadır; kutlama ancak GERÇEK geçişte olur.)
+    @AppStorage("streak.milestone.seeded") private var milestoneSeeded: Bool = false
     // Ryu Etkisi — ekran girişinde tek-atış chrome reveal: kuşanılan doktrin
     // accent'i header hairline'da belirir. Kuşanma yoksa katman hiç render
     // olmaz → mevcut çıplak görünüm BİREBİR korunur.
@@ -153,8 +166,13 @@ struct StreakHubView: View {
             // Şiddet-ölçekleme (PnLCelebration DNA): kilometre taşı (tier
             // eşiği / anlamlı gün) +1 günden AĞIR mühürlenir; normal gün
             // mevcut yumuşak fısıltıda kalır. Milestone'da doktrin sesi.
-            let milestones = [7, 30, 100, 316, 640, 1000]
-            let crossed = milestones.contains { (old ?? 0) < $0 && new >= $0 }
+            // Kanonik merdiven TEK KAYNAKTAN (StreakTier.milestones) okunur —
+            // bu dosyada iki kez elle yazılan [7,30,100,316,640,1000] dizisi
+            // signalLevel'in KOZMETİK eşiklerini (316/640) kutluyordu.
+            let milestones = StreakTier.milestones
+            // Ulaşılmış en yüksek basamak; `old`a bağlı DEĞİL.
+            let reachedNow = milestones.last(where: { new >= $0 })
+            let crossed = (reachedNow ?? 0) > lastMilestonePosted
             withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) {
                 streakPulse = true
             }
@@ -164,10 +182,12 @@ struct StreakHubView: View {
                 // ışınları + worn.sting + uzun dwell + MILESTONE eyebrow). Yalnız
                 // GERÇEK in-session geçişte (old>0) — ilk yüklemede false-fire yok.
                 // Ses/haptik AUTHORITY seremonidedir; local sting/haptic ÇİFTLENMEZ.
-                if let oldVal = old, oldVal > 0,
-                   let reached = [7, 30, 100, 316, 640, 1000].last(where: { oldVal < $0 && new >= $0 }),
-                   reached > lastMilestonePosted {
-                    lastMilestonePosted = reached   // oscillation'a karşı re-post guard
+                if !milestoneSeeded {
+                    // İlk gözlem: zemini kaydet, geçmişe dönük kutlama yapma.
+                    milestoneSeeded = true
+                    lastMilestonePosted = reachedNow ?? 0
+                } else if let reached = reachedNow, reached > lastMilestonePosted {
+                    lastMilestonePosted = reached   // kalıcı re-post guard
                     let payload = AchievementUnlockPayload(
                         id: "streak-milestone-\(reached)",
                         title: "\(reached)-DAY STREAK",

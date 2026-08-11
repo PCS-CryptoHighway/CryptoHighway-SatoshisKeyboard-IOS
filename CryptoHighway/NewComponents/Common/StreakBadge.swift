@@ -46,6 +46,18 @@ enum StreakTier: Int, CaseIterable {
         }
     }
 
+    /// KANONİK STREAK MERDİVENİ — tek kaynak.
+    ///
+    /// 2026-08-11: oyunda BEŞ ayrı streak merdiveni dolaşıyordu
+    /// (StreakHubView'da iki kez [7,30,100,316,640,1000]; StreakTier yorumunda
+    /// bayat [2,3,6,11,26,76]; "Streak Frames" [0,316,640,1000]). 316/640
+    /// aslında `signalLevel`in eşikleridir ve signalLevel LFA'ya HİÇ dokunmaz —
+    /// yani kutlamalar kozmetik bir merdiveni kutluyordu.
+    /// Kanonik olan budur: The Reader'ın 2026-05-05 yazılı spec'i, `forStreak`
+    /// canlı kodu ve diskteki YEDİ badge varlığı (StreakBadgeT1…T7) üçü birden
+    /// bu eşikleri gösteriyor. Kutlama merdiveni buradan okunur.
+    static let milestones: [Int] = [7, 30, 90, 365, 730, 1280]
+
     /// Streak day count → tier. Fixed thresholds; days <= 0 hâlâ T7 göstersin
     /// (UI placeholder anlam taşır, "henüz başlanmadı" hissi için).
     static func forStreak(_ days: Int) -> StreakTier {

@@ -237,7 +237,7 @@ struct Onboarding: View {
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
                 onboardingPoint(icon: "calendar", color: "F97316", text: "Show up every day to keep the flame")
                 onboardingPoint(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", text: "Streak multiplies your combo — bigger combos, richer Omegatsu drops")
-                onboardingPoint(icon: "exclamationmark.triangle.fill", color: "EF4444", text: "Miss a day — back to zero. Discipline matters.")
+                onboardingPoint(icon: "exclamationmark.triangle.fill", color: "EF4444", text: "Miss a day — back to day one. Discipline matters.")
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(.horizontal, normalizeWidth(28))
