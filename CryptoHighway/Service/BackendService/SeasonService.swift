@@ -29,6 +29,26 @@ struct SeasonInfoDTO: Decodable {
     let maxTier: Int
     let xpPerTier: Int
     let hasPremium: Bool
+    /// Sezon BİTTİ, ekran arşiv modunda: HXP artık işlemez, yalnız kazanılmış
+    /// ama toplanmamış ödüller alınır ("aldığın şerit kapanmaz" sözleşmesi).
+    ///
+    /// 2026-08-11: backend bu bayrağı gönderiyordu ama iOS DTO'sunda ALAN YOKTU
+    /// → hiç okunmuyordu; arşiv modunda ekran hâlâ "ilerleme" dili konuşuyordu.
+    /// Opsiyonel: eski backend'e karşı çözümleme kırılmaz.
+    let archived: Bool?
+}
+
+/// Geçmiş sezonlarda BEKLEYEN ödül girişi (backend `pendingArchives`).
+///
+/// Neden var: `getSeasonHome` aktif sezonu gösterir; Sezon 2 başladığı an
+/// Sezon 1'in toplanmamış ödülleri ekrandan kaybolurdu. Claim çalışıyor ama
+/// oyuncunun o kademeleri GÖREBİLECEĞİ yol yoktu.
+struct SeasonArchiveDTO: Decodable, Identifiable {
+    let id: String
+    let code: String
+    let title: String
+    let endsAt: String
+    let claimableCount: Int
 }
 
 struct SeasonProgressDTO: Decodable {
@@ -55,6 +75,9 @@ struct SeasonHomeData: Decodable {
     let season: SeasonInfoDTO?
     let progress: SeasonProgressDTO?
     let tiers: [SeasonTierDTO]?
+    /// Yalnız GERÇEKTEN toplanacak ödülü olan geçmiş sezonlar gelir —
+    /// boş bir arşiv girişi ölü buton olurdu. Alan yoksa/boşsa hiç çizilmez.
+    let pendingArchives: [SeasonArchiveDTO]?
 }
 
 struct SeasonHomeResponse: Decodable { let data: SeasonHomeData }

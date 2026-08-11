@@ -1142,3 +1142,12 @@
 "DROP RATE — BASE" = "DROP RATE — BASE";
 "These are the base odds. Day two starts multiplying them. Hard-capped." = "These are the base odds. Day two starts multiplying them. Hard-capped.";
 "PLAY TO BEGIN THE CHAIN" = "PLAY TO BEGIN THE CHAIN";
+
+/* 2026-08-11 — Highway Pass: geçmiş sezonda bekleyen ödül şeridi.
+   Backend `pendingArchives` yalnız gerçekten toplanacak ödülü olan
+   sezonları gönderir; şerit boşken hiç çizilmez. */
+"highway.archive.title" = "PAST SEASONS";
+"highway.archive.waiting.one" = "1 reward still waiting";
+"highway.archive.waiting.n" = "%d rewards still waiting";
+"highway.archive.open" = "OPEN";
+"highway.archive.footnote" = "Earned rewards never expire — a closed season still pays.";

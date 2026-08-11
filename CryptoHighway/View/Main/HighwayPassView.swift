@@ -67,6 +67,14 @@ struct HighwayPassView: View {
                     claimAllButton
                 }
 
+                // 2026-08-11 — GEÇMİŞ SEZONDA SENİ BEKLEYEN VAR.
+                // Backend `pendingArchives` yalnız GERÇEKTEN toplanacak ödülü
+                // olan arşiv sezonlarını gönderir (boş giriş ölü buton olurdu).
+                // Bu şerit olmadan, Sezon 2 başladığı an Sezon 1'in kazanılmış
+                // ama alınmamış ödülleri ekrandan kayboluyordu — claim çalışsa
+                // bile oyuncunun onları göreceği bir yol kalmıyordu.
+                pendingArchivesStrip
+
                 otoban(season: season, progress: progress, tiers: tiers)
 
                 // Görsel tur 2026-08 — track'in altı bomboştu ("yarım yüklenmiş").
@@ -197,6 +205,74 @@ struct HighwayPassView: View {
             guard vm.claimingKey == nil else { return }
             hapticFeedback()
             vm.claimAll { _ in userVM.refreshAfterAction() }
+        }
+    }
+
+    // MARK: - Pending Archives (geçmiş sezonda bekleyen ödül)
+
+    /// Sıfır-iz sözleşmesi: liste yoksa/boşsa HİÇ render edilmez — dark-launch
+    /// deseni (`PulseCollectStrip` emsali). Sahte aciliyet yok, geri sayım yok;
+    /// yalnız GERÇEK sayı. Aksan brandGold DEĞİL: altın yalnız kazanılmışın
+    /// dili ve burada henüz alınmamış bir şeyden söz ediliyor.
+    @ViewBuilder
+    private var pendingArchivesStrip: some View {
+        let archives = vm.home?.pendingArchives ?? []
+        if !archives.isEmpty {
+            VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                Text(NSLocalizedString("highway.archive.title", value: "PAST SEASONS",
+                                       comment: "Section title above past-season reward entries"))
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(Color.brandAmber.opacity(0.9))
+                    .tracking(2)
+
+                ForEach(archives) { a in
+                    HStack(spacing: normalizeWidth(10)) {
+                        Image(systemName: "archivebox.fill")
+                            .font(.system(size: normalize(13), weight: .semibold))
+                            .foregroundStyle(Color.brandAmber)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(a.title)
+                                .font(.inter(normalize(12), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                            // Çoğul: `.stringsdict` altyapısı henüz yok
+                            // (plan S-08) → tekil/çoğul iki AYRI anahtar.
+                            // Elle dize birleştirme YAPILMAZ.
+                            Text(a.claimableCount == 1
+                                 ? NSLocalizedString("highway.archive.waiting.one", value: "1 reward still waiting",
+                                                     comment: "Exactly one unclaimed reward in a past season")
+                                 : String(format: NSLocalizedString("highway.archive.waiting.n", value: "%d rewards still waiting",
+                                                                    comment: "N unclaimed rewards in a past season"),
+                                          a.claimableCount))
+                                .font(.system(size: normalize(9.5), weight: .medium, design: .monospaced))
+                                .foregroundStyle(.colorTextMutedDark2)
+                        }
+                        Spacer()
+                        // Şerit kapanmaz sözleşmesinin görünür hâli.
+                        Text(NSLocalizedString("highway.archive.open", value: "OPEN",
+                                               comment: "Badge: this past season's rewards are still collectable"))
+                            .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.brandAmber)
+                            .tracking(1.5)
+                    }
+                    .padding(normalizeWidth(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .fill(Color.brandAmber.opacity(0.05))
+                            .overlay(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .strokeBorder(Color.brandAmber.opacity(0.22), lineWidth: 1)
+                            )
+                    )
+                }
+
+                Text(NSLocalizedString("highway.archive.footnote",
+                                       value: "Earned rewards never expire — a closed season still pays.",
+                                       comment: "Contract line under the past-season list"))
+                    .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2.opacity(0.75))
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, normalizeWidth(16))
         }
     }
 
