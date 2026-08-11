@@ -78,9 +78,9 @@ struct StreakTutorialSheet: View {
                     title: "Streak Frames",
                     bullets: [
                         ("◦", "Bronze   — Day 1+"),
-                        ("◦", "Silver   — Day 316+"),
-                        ("◦", "Gold     — Day 640+"),
-                        ("◦", "Diamond  — Day 1000+"),
+                        ("◦", "Silver   — Day 30+"),
+                        ("◦", "Gold     — Day 365+"),
+                        ("◦", "Diamond  — Day 1280+"),
                     ]
                 )
 

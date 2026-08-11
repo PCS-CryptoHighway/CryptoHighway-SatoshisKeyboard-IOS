@@ -704,8 +704,18 @@ struct StreakHubView: View {
     // MARK: - Streak Frames Showcase
 
     /// Streak level frame'leri — kullanıcı ilerlerken görsel kimlik kazanır.
-    /// Backend signalLevel threshold'larına göre: 1=Bronze, 2=Silver (≥316), 3=Gold (≥640).
-    /// + visionary tier "Diamond" — long-term aspiration (1000+).
+    ///
+    /// 2026-08-11 — EŞİKLER KANONİK MERDİVENE HİZALANDI. Eskiden 0/316/640/1000
+    /// idi: 316 ve 640 aslında `signalLevel`in eşikleri (ve signalLevel LFA'ya
+    /// HİÇ dokunmuyor, ayrıca paidTier=4 ile ANINDA satın alınabiliyor), 1000
+    /// ise hiçbir kod kaynağı olmayan uydurma bir sayıydı. Aynı ekranda iki
+    /// farklı streak merdiveni duruyordu — kutlama 7/30/90/365/730/1280'de,
+    /// çerçeveler 316/640/1000'de.
+    /// Artık dördü de `StreakTier`in kanonik eşiklerinden seçilmiştir:
+    ///   Bronze  0    — giriş        (T7)
+    ///   Silver  30   — alışkanlık   (T5, 1 ay)
+    ///   Gold    365  — bağlılık     (T3, 1 yıl)
+    ///   Diamond 1280 — efsane       (T1, Reader'ın Rank 1 hedefi)
     private struct StreakFrame {
         let level: Int
         let name: String
@@ -717,9 +727,9 @@ struct StreakHubView: View {
 
     private static let streakFrames: [StreakFrame] = [
         StreakFrame(level: 1, name: "Bronze",  threshold: 0,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
-        StreakFrame(level: 2, name: "Silver",  threshold: 316,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
-        StreakFrame(level: 3, name: "Gold",    threshold: 640,  primary: Color.brandGold, secondary: Color.brandAmber, icon: "bolt.fill"),
-        StreakFrame(level: 4, name: "Diamond", threshold: 1000, primary: Color.brandBlue, secondary: Color.brandCyan, icon: "sparkle"),
+        StreakFrame(level: 2, name: "Silver",  threshold: 30,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
+        StreakFrame(level: 3, name: "Gold",    threshold: 365,  primary: Color.brandGold, secondary: Color.brandAmber, icon: "bolt.fill"),
+        StreakFrame(level: 4, name: "Diamond", threshold: 1280, primary: Color.brandBlue, secondary: Color.brandCyan, icon: "sparkle"),
     ]
 
     private var streakFramesShowcase: some View {
