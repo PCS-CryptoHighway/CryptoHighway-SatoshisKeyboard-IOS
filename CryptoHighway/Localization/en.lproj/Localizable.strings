@@ -1151,3 +1151,5 @@
 "highway.archive.waiting.n" = "%d rewards still waiting";
 "highway.archive.open" = "OPEN";
 "highway.archive.footnote" = "Earned rewards never expire — a closed season still pays.";
+"settings.upgrade.title" = "Set your tempo.";
+"settings.upgrade.body" = "Provisions for the road — optional, always.";

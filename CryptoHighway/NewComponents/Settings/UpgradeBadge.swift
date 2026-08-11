@@ -55,10 +55,19 @@ struct UpgradeBadge: View {
                         .tracking(2)
                         .foregroundStyle(Color(hex: "020E14"))
                 }
-                Text("Set your tempo.")
+                // SE TURU (2026-08-12): bu iki satırın TR karşılığı YOKTU —
+                // Türk oyuncu Ayarlar'ın tamamını Türkçe okurken YALNIZ bu
+                // banner İngilizce kalıyordu (tek ekranda iki dil).
+                // Nokta-anahtar (F3.2): cümle-anahtar yasak.
+                // `NSLocalizedString` DEĞİL: o `Bundle.main` tablosunu okur ve
+                // süreç ömründe önbelleklidir → uygulama-içi dil değişimini
+                // GÖRMEZ (plan F3.3). Dil `.environment(\.locale)` ile
+                // uygulanıyor ve ona YALNIZ `LocalizedStringKey` cevap verir.
+                // Kanonik desen: `QuestStripView:38`.
+                Text(LocalizedStringKey("settings.upgrade.title"))
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(Color(hex: "020E14"))
-                Text("Provisions for the road — optional, always.")
+                Text(LocalizedStringKey("settings.upgrade.body"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(Color(hex: "020E14").opacity(0.7))
             }
@@ -69,11 +78,34 @@ struct UpgradeBadge: View {
                 hapticFeedback()
                 onUpgrade()
             } label: {
+                // SE TURU (2026-08-12, 375pt + TR): CTA metni SIKIŞIYORDU.
+                // HStack'te 80pt ikon + iki satır gövde + `Spacer()` varken
+                // buton esneyebilir bir eleman; "Upgrade" (7 harf) sığarken
+                // "Yükselt" (7 harf ama daha geniş glifler) pili taşırıyordu.
+                // `fixedSize` butonu SIKIŞTIRILAMAZ yapar — daralması gereken
+                // taraf gövde metnidir, satın alma çağrısı değil.
                 Text("Upgrade")
                     .font(.inter(normalize(14), weight: .bold))
-                    // Kuşanma varsa CTA doktrin accent'iyle konuşur (koyu metin =
-                    // accent üstünde kontrast); nötr halde mevcut koyu pill birebir.
-                    .foregroundStyle(worn == nil ? Color.colorBackgroundDark : Color(hex: "020E14"))
+                    .lineLimit(1)
+                    .fixedSize(horizontal: true, vertical: false)
+                    // 🔴 KONTRAST HATASI (2026-08-12, SE turunda görüldü).
+                    //
+                    // Nötr dalda metin `colorBackgroundDark` (**#121212**),
+                    // pilin zemini `#020E14`. Yani KOYU ÜSTÜNE KOYU:
+                    // kontrast ≈ 1.1:1 — CTA pratikte GÖRÜNMÜYORDU.
+                    //
+                    // Hatanın kaynağı üstteki gerekçenin YANLIŞ YERE
+                    // uygulanması: "açık gradyan üstünde KOYU metin" kuralı
+                    // BANNER GÖVDESİ için doğru, ama bu buton kendi KOYU
+                    // zeminini taşıyor — orada metin AÇIK olmalı.
+                    //
+                    // Kimi vurduğu önemli: kuşanılıysa metin parlak accent
+                    // üstünde koyu (okunur ✅); kuşanılmamışta görünmez.
+                    // Yani Ayarlar'ın en direkt satın alma çağrısı, tam da
+                    // HENÜZ ÖDEMEMİŞ oyuncuda kayboluyordu — F2.1'in
+                    // (pathVow kuşanma-şartlıydı) aynı sınıfı, ikinci yüzeyde.
+                    // Prod ölçümü: hesapların %92'si kuşanmamış.
+                    .foregroundStyle(worn == nil ? Color.colorTextDark : Color(hex: "020E14"))
                     .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(14))
                     .background(worn?.accent ?? Color(hex: "020E14"))

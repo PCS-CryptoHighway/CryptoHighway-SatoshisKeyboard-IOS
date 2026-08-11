@@ -1159,3 +1159,5 @@
 "highway.archive.waiting.n" = "%d ödül hâlâ bekliyor";
 "highway.archive.open" = "AÇIK";
 "highway.archive.footnote" = "Kazanılmış ödüller süresiz — kapanmış sezon da öder.";
+"settings.upgrade.title" = "Temponu kur.";
+"settings.upgrade.body" = "Yol için erzak — isteğe bağlı, her zaman.";

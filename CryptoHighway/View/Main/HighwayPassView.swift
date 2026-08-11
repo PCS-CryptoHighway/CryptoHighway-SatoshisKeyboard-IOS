@@ -219,8 +219,7 @@ struct HighwayPassView: View {
         let archives = vm.home?.pendingArchives ?? []
         if !archives.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text(NSLocalizedString("highway.archive.title", value: "PAST SEASONS",
-                                       comment: "Section title above past-season reward entries"))
+                Text(LocalizedStringKey("highway.archive.title"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber.opacity(0.9))
                     .tracking(2)
@@ -237,19 +236,24 @@ struct HighwayPassView: View {
                             // Çoğul: `.stringsdict` altyapısı henüz yok
                             // (plan S-08) → tekil/çoğul iki AYRI anahtar.
                             // Elle dize birleştirme YAPILMAZ.
-                            Text(a.claimableCount == 1
-                                 ? NSLocalizedString("highway.archive.waiting.one", value: "1 reward still waiting",
-                                                     comment: "Exactly one unclaimed reward in a past season")
-                                 : String(format: NSLocalizedString("highway.archive.waiting.n", value: "%d rewards still waiting",
-                                                                    comment: "N unclaimed rewards in a past season"),
-                                          a.claimableCount))
+                            // Tekil: LocalizedStringKey (ortam-duyarlı).
+                            // Çoğul: sayı biçimlendirmesi gerektiği için
+                            // `String(format:)` şart — o dal `Bundle.main`
+                            // önbelleğine tabidir (F3.3), yeniden açılana
+                            // kadar eski dilde kalabilir. Kabul edilen borç:
+                            // alternatifi elle dize birleştirmektir, o daha kötü.
+                            a.claimableCount == 1
+                                ? Text(LocalizedStringKey("highway.archive.waiting.one"))
+                                : Text(String(format: NSLocalizedString("highway.archive.waiting.n",
+                                                                        value: "%d rewards still waiting",
+                                                                        comment: "N unclaimed rewards in a past season"),
+                                              a.claimableCount))
                                 .font(.system(size: normalize(9.5), weight: .medium, design: .monospaced))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
                         Spacer()
                         // Şerit kapanmaz sözleşmesinin görünür hâli.
-                        Text(NSLocalizedString("highway.archive.open", value: "OPEN",
-                                               comment: "Badge: this past season's rewards are still collectable"))
+                        Text(LocalizedStringKey("highway.archive.open"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandAmber)
                             .tracking(1.5)
@@ -265,9 +269,7 @@ struct HighwayPassView: View {
                     )
                 }
 
-                Text(NSLocalizedString("highway.archive.footnote",
-                                       value: "Earned rewards never expire — a closed season still pays.",
-                                       comment: "Contract line under the past-season list"))
+                Text(LocalizedStringKey("highway.archive.footnote"))
                     .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2.opacity(0.75))
             }
