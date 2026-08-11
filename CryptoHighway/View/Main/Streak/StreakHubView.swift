@@ -112,6 +112,8 @@ struct StreakHubView: View {
 
                         statsRow
 
+                        dayBoundaryLine
+
                         howToCard
 
                         playButton
@@ -492,6 +494,50 @@ struct StreakHubView: View {
     }
 
     // MARK: - Stats Row (longest, total executions, level)
+
+    /// GÜN NE ZAMAN BİTİYOR — 43-ekran analizinin en kritik bulgusunun cevabı.
+    ///
+    /// Sunucu günü 00:00 UTC'de kesiyor (`getToday()` → `Date.UTC`), yani
+    /// Türkiye'de saat 03:00. Bu kural bugüne dek HİÇBİR EKRANDA yazmıyordu:
+    /// oyuncu serisini kaybediyor ve neden kaybettiğini bilmiyordu. Kaybın
+    /// kendisi doktrinin parçası; kaybın SEBEBİNİN gizli olması değil.
+    ///
+    /// 1 Hz TimelineView — `repeatForever` YOK, 120Hz bütçesine etkisi sıfır.
+    /// Saat oyuncunun KENDİ diliminde yazılır; sabit dize değildir.
+    private var dayBoundaryLine: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            let final = DayClock.isFinalHour(from: context.date)
+            HStack(spacing: normalizeWidth(6)) {
+                Image(systemName: "clock")
+                    .font(.system(size: normalize(9), weight: .bold))
+                Text(
+                    String(
+                        format: NSLocalizedString("streak.dayBoundary", comment: ""),
+                        DayClock.localResetClock(now: context.date)
+                    )
+                )
+                .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
+                Spacer(minLength: 0)
+                Text(DayClock.countdownText(from: context.date))
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .monospacedDigit()
+            }
+            .foregroundStyle(final ? Color.brandAmber.opacity(0.95) : StreakPalette.textMuted)
+            .padding(.horizontal, normalizeWidth(12))
+            .padding(.vertical, normalizeHeight(8))
+            .background(
+                RoundedRectangle(cornerRadius: normalize(10))
+                    .fill(.white.opacity(0.04))
+            )
+            .accessibilityElement(children: .combine)
+            .accessibilityLabel(
+                String(
+                    format: NSLocalizedString("streak.dayBoundary.voice", comment: ""),
+                    DayClock.localResetClock(now: context.date)
+                )
+            )
+        }
+    }
 
     private var statsRow: some View {
         // ZERO LAW (Doktrin 2. Kural) — LONGEST bir all-time rekordur
