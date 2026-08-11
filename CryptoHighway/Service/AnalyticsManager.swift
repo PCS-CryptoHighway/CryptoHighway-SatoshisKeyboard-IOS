@@ -61,6 +61,10 @@ final class AnalyticsManager: ObservableObject {
         let name: String
         let props: [String: String]?
         let sessionId: String
+        /// N-17 (2026-08-11) — KURULUM kimliği. Opsiyonel: diskteki ESKİ
+        /// yedekler bu alansız yazılmıştı, `Codable` onları hâlâ okuyabilmeli
+        /// (aksi hâlde çözümleme patlar ve birikmiş huni olayları çöpe gider).
+        let installId: String?
         let clientTs: Int
     }
 
@@ -82,6 +86,26 @@ final class AnalyticsManager: ObservableObject {
     private var flushTimer: Timer?
     private var isSending = false
     private let sessionId = UUID().uuidString
+    /// N-17 — CİHAZDA KALICI kurulum kimliği.
+    ///
+    /// Neden şart: `sessionId` süreç ömrüyle sınırlı. Onunla olay SAYILIR ama
+    /// ORAN hesaplanamaz — "kaç kurulumun kaçı oyuna ulaştı", "kaçı satın
+    /// aldı" soruları cevapsız kalır, çünkü dönen oyuncu her açılışta yeni
+    /// bir kimlik taşır. Planın BÜTÜN ölçüm turları buna bağlı.
+    ///
+    /// PII DEĞİL: rastgele UUID, hesaba/cihaza/reklam kimliğine bağlı değil,
+    /// uygulama silinince kaybolur. `identifierForVendor` BİLEREK
+    /// kullanılmadı — o, aynı satıcının diğer uygulamalarıyla ortak ve
+    /// kurulumlar arası hayatta kalabilir; burada istenen tam tersi.
+    private let installId: String = {
+        let key = "chw.analytics.installId"
+        if let existing = UserDefaults.standard.string(forKey: key), !existing.isEmpty {
+            return existing
+        }
+        let fresh = UUID().uuidString
+        UserDefaults.standard.set(fresh, forKey: key)
+        return fresh
+    }()
     private let appVersion =
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
 
@@ -126,6 +150,7 @@ final class AnalyticsManager: ObservableObject {
                 name: name,
                 props: Self.gate(props),
                 sessionId: sessionId,
+                installId: installId,
                 clientTs: Int(Date().timeIntervalSince1970 * 1000)
             )
         )
