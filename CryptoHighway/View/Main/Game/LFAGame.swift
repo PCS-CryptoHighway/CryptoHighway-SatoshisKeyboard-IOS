@@ -202,7 +202,11 @@ struct LFAGame: View {
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text("Equip Masters and Badge Passive to amplify chain count, drop rate, and CPS triggers.")
+                // 2026-08-11 — "CPS" oyunun sözlüğünde YOK; ölçü **APS**
+                // (`glossary_lfa`, LFAPlayView HUD'u, PathLedger etiketi hepsi
+                // APS diyor). Tek ekranda iki ad, oyuncuya iki ayrı mekanik
+                // varmış gibi okunur.
+                Text("Equip Masters and Badge Passive to amplify chain count, drop rate, and APS triggers.")
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)

@@ -1145,3 +1145,9 @@
 /* N-07 (2026-08-11) */
 "errors.auth.reauthFailed" = "Kimlik doğrulaması başarısız oldu.";
 "errors.auth.reauthWrongPassword" = "Şifre yanlış veya bir hata oluştu.";
+
+/* 2026-08-11 — StreakHub sıfır/taban hâli (bkz. en.lproj açıklaması).
+   "Streak" ve "Chain" [K] listesinde: kanonik ad, çevrilmez. */
+"DROP RATE — BASE" = "DROP ORANI — TABAN";
+"These are the base odds. Day two starts multiplying them. Hard-capped." = "Bunlar taban oranlar. İkinci gün onları çarpmaya başlar. Üst sınırlı.";
+"PLAY TO BEGIN THE CHAIN" = "ZİNCİRİ BAŞLAT — OYNA";

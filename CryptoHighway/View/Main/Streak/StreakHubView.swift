@@ -324,7 +324,39 @@ struct StreakHubView: View {
 
             // 2026-05-05 — Streak tier badge: 1d→T7 entry, 76d+→T1 legendary.
             // Hero page'de büyük (48pt) + halo, achievement signature.
-            StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
+            //
+            // ═══ 2026-08-11 — SIFIRDA ROZET ÇİZİLMEZ (ölçümle görüldü) ═══
+            //
+            // `StreakTier.forStreak` `..<7` dalında `.t7` döndürüyor ve bu
+            // dal 0'ı DA kapsıyor: hiç oynamamış oyuncu, "DAY ONE" yazısının
+            // hemen altında 48pt bir rank rozeti + halo görüyordu.
+            //
+            // `StreakBadge.swift`in yorumu bunu "UI placeholder" diye
+            // gerekçelendiriyor. O gerekçenin ASIL derdi LAYOUT: 0→1
+            // geçişinde ekran sıçramasın. Ama bir rank rozeti bir boşluk
+            // dolgusu değil, KAZANILMIŞ bir işarettir. İkisi ayrılır:
+            // **yer korunur, işaret çizilmez.**
+            //
+            // Skil hükmü (`referans/24 §8` — "bir arayüz kararı bir eşiği
+            // hareket ettiriyorsa motor konuşur"): kazanılmamış rozet
+            // KESİNLİK eşiğini düşürür. `13-esikler`in üçüncü hatası bu
+            // sınıftır — *"metnin kendi hatalarıyla seviyeleri kazara
+            // DÜŞÜRMEK: eksik yapmak değil, ZARAR vermektir."* Rozet bedava
+            // verilirse sonraki HER rozet değersizleşir ve merdivenin
+            // tamamı anlamını yitirir.
+            //
+            // Bu, hemen üstteki ZeroLaw kararının birebir ikizidir: orada
+            // "vazgeçmenin glifi" (80pt 0) söküldü; burada "kazanılmamışın
+            // glifi" sökülüyor. Aynı doktrin, aynı ekran.
+            Group {
+                if streak > 0 {
+                    StreakBadgeView(streak: streak, size: normalize(48), showHalo: true)
+                } else {
+                    // Yer korunur (layout sıçramaz), işaret yok.
+                    Color.clear
+                }
+            }
+            .frame(height: normalize(48))
 
             // ZERO LAW — hero kelimeye düştüğünde alt başlık "DAY ONE / DAY
             // STREAK" tekrarına düşmesin; eşik dili konuşur.
@@ -606,17 +638,37 @@ struct StreakHubView: View {
         let streak = signalVM.signalProgress?.currentStreak ?? 0
         let streakMul = Double(max(1, streak))
 
+        // 2026-08-11 — ÇARPAN YOKKEN ÇARPAN BAŞLIĞI ATILMAZ.
+        //
+        // `streakMul = max(1, streak)` → yeni oyuncuda 1. Kart o hâlde
+        // "DROP RATE × STREAK" başlığını ve dev bir "×1"i basıyordu: başlık
+        // çalışan bir çarpan VAAT EDİYOR, değer hiçbir şey çarpmadığını
+        // söylüyor. Ölçümde ekranda görüldü (2026-08-11 karne).
+        //
+        // Veri doğru ve DEĞERLİ (drop tablosu gerçek), o yüzden kart
+        // gizlenmez — yalnız ÇERÇEVE dürüstleşir: çarpan yokken tablo
+        // "TABAN" diye sunulur ve çarpanın ne zaman devreye gireceği
+        // söylenir. Sayılar birebir aynı kalır.
+        let multiplierActive = streakMul > 1
         return VStack(alignment: .leading, spacing: normalizeHeight(14)) {
             HStack(spacing: normalizeWidth(8)) {
-                Text("DROP RATE × STREAK")
+                Text(multiplierActive ? "DROP RATE × STREAK" : "DROP RATE — BASE")
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
                     .tracking(2)
                 Spacer()
-                Text("×\(formatMultiplier(streakMul))")
-                    .font(.system(size: normalize(22), weight: .black, design: .monospaced))
-                    .foregroundStyle(streakMul > 1 ? StreakPalette.textBright : StreakPalette.textMuted)
-                    .contentTransition(.numericText())
+                if multiplierActive {
+                    Text("×\(formatMultiplier(streakMul))")
+                        .font(.system(size: normalize(22), weight: .black, design: .monospaced))
+                        .foregroundStyle(StreakPalette.textBright)
+                        .contentTransition(.numericText())
+                } else {
+                    // Uydurma bir "×1" yerine ne olacağını söyleyen eşik dili.
+                    Text(ZeroLaw.notYet)
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .foregroundStyle(StreakPalette.textMuted)
+                        .tracking(1.5)
+                }
             }
 
             // Per-tier breakdown — base × streak. Idle Activity'den ayrı: bu
@@ -628,7 +680,9 @@ struct StreakHubView: View {
                 }
             }
 
-            Text("Streak powers your Omegatsu taps — bigger combos push these odds up. Hard-capped.")
+            Text(multiplierActive
+                 ? "Streak powers your Omegatsu taps — bigger combos push these odds up. Hard-capped."
+                 : "These are the base odds. Day two starts multiplying them. Hard-capped.")
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
                 .tracking(0.5)
@@ -730,7 +784,15 @@ struct StreakHubView: View {
     }
 
     private static let streakFrames: [StreakFrame] = [
-        StreakFrame(level: 1, name: "Bronze",  threshold: 0,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
+        // 2026-08-11 — Bronze eşiği **0 → 1**. Eskiden 0'dı: hiç oynamamış
+        // oyuncuda `isUnlocked` ve `highlight` ikisi de true oluyor, Bronze
+        // dolgulu çerçeve + glow ile KAZANILMIŞ gibi duruyordu. Kod bu
+        // çelişkiyi zaten biliyordu ve YAMALAMIŞTI: etiket
+        // `frame.threshold == 0 ? "Day 1+"` yazıyor — yani ekranda "Day 1+"
+        // diyor ama kapıyı 0'da açıyordu. Eşik etiketin söylediği yere
+        // getirildi; yama gereksizleşti ama zararsız olduğu için bırakıldı
+        // (eşik bir daha 0'a düşerse yine doğru metni basar).
+        StreakFrame(level: 1, name: "Bronze",  threshold: 1,    primary: Color(hex: "CD7F32"), secondary: Color(hex: "8B5A2B"), icon: "leaf"),
         StreakFrame(level: 2, name: "Silver",  threshold: 30,  primary: Color(hex: "C0C0C0"), secondary: Color(hex: "8E8E93"), icon: "scope"),
         StreakFrame(level: 3, name: "Gold",    threshold: 365,  primary: Color.brandGold, secondary: Color.brandAmber, icon: "bolt.fill"),
         StreakFrame(level: 4, name: "Diamond", threshold: 1280, primary: Color.brandBlue, secondary: Color.brandCyan, icon: "sparkle"),
@@ -739,9 +801,13 @@ struct StreakHubView: View {
     private var streakFramesShowcase: some View {
         let streak = signalVM.signalProgress?.currentStreak ?? 0
         // Kullanıcının ulaştığı en yüksek frame = current. Diğerleri unlocked/locked.
+        // `?? 1` YERİNE `?? 0`: Bronze eşiği 1 olunca streak 0'da hiçbir
+        // frame eşleşmez — eski fallback yine Bronze'u vurgulayarak fix'i
+        // sessizce etkisiz bırakırdı. 0 = "henüz hiçbiri", ve `frame.level`
+        // 1'den başladığı için hiçbir kart `highlight` almaz.
         let currentFrameLevel = Self.streakFrames
             .last(where: { streak >= $0.threshold })?
-            .level ?? 1
+            .level ?? 0
 
         return VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             HStack(spacing: normalizeWidth(8)) {
@@ -843,14 +909,19 @@ struct StreakHubView: View {
     // MARK: - Play Button → LFA
 
     private var playButton: some View {
-        Button {
+        // 2026-08-11 — sıfırda "CONTINUE" demek, olmayan bir şeyin devamını
+        // vaat etmektir. Aynı ekranın hero'su "DAY ONE / the chain starts
+        // here" derken buton "seriyi SÜRDÜR" diyordu: tek ekranda iki farklı
+        // gerçek. ZeroLaw'ın eşik dili butona da uygulanır.
+        let hasChain = (signalVM.signalProgress?.currentStreak ?? 0) > 0
+        return Button {
             hapticFeedback()
             router.pushLFA()
         } label: {
             HStack(spacing: 8) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(13), weight: .bold))
-                Text("PLAY TO CONTINUE STREAK")
+                Text(hasChain ? "PLAY TO CONTINUE STREAK" : "PLAY TO BEGIN THE CHAIN")
                     .tracking(2)
             }
             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
