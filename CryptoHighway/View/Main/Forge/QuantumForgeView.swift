@@ -548,14 +548,45 @@ struct QuantumForgeView: View {
                 // Row 4 — single contextual footer.
                 // Not-yet-100% AND reachable: "add equal sac + 5 boost".
                 // Otherwise: compliance footnote (gambling defense).
-                if vm.effectiveChance < 100,
-                   preview.baseChance + 75 >= 100 {
-                    Text("Add equal-level sacrifice + 5 Boost Scrolls for 100% guaranteed.")
+                // ═══ ATEŞTEN ÖNCE BEDELİ SÖYLE (2026-08-12) ═══
+                //
+                // Bu blok iki cümle basıyordu ve İKİSİ DE ıskanın bedelini
+                // söylemiyordu: biri %100'e nasıl çıkılacağını, diğeri
+                // %100'de sonucun deterministik olduğunu anlatıyordu.
+                // Oyuncu ateşlemeden önce şunu HİÇBİR YERDE göremiyordu:
+                // **para zardan ÖNCE alınıyor ve ıskada geri gelmiyor.**
+                //
+                // Sunucudan birebir doğrulandı (`refinement.service.ts`):
+                //   adım 6  `withDrawFunds` → P1X çekilir
+                //   adım 7  `burnItem(userGold)` → Gold yakılır
+                //   adım 9  `Math.random()` → ZAR
+                //   :395-408 fail dalı → `costPaid` döner, İADE YOK;
+                //           feda ve boost parşömenleri de tüketilmiş
+                //   fonksiyonun kendi mesajı: "Materials burned. Item preserved."
+                //
+                // Bu, oyunun tezinin (`it is going to hurt more`) tam yeri:
+                // acı GİZLENMEZ, önceden ve net söylenir. Gizlemek `13-esikler`in
+                // "karşılanmamış vaat güveni metin çalışırken düşürür"
+                // maddesidir — ve burası aynı zamanda simulated-gambling
+                // ifşasının taşındığı yüzey.
+                if vm.effectiveChance < 100 {
+                    Text(String(format: NSLocalizedString(
+                        "forge.chance.miss.cost",
+                        value: "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.",
+                        comment: "Pre-fire honesty line: what a miss actually costs"
+                    ), vm.effectiveChance))
                         .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(Color.brandCyan.opacity(0.85))
+                        .foregroundStyle(Color.brandAmber.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)
+
+                    if preview.baseChance + 75 >= 100 {
+                        Text(LocalizedStringKey("forge.chance.path.hundred"))
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(Color.brandCyan.opacity(0.85))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
                 } else {
-                    Text("Outcome is deterministic when the 100% conditions are met.")
+                    Text(LocalizedStringKey("forge.chance.deterministic"))
                         .font(.inter(normalize(9), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .fixedSize(horizontal: false, vertical: true)

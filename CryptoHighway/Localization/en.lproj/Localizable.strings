@@ -1153,3 +1153,10 @@
 "highway.archive.footnote" = "Earned rewards never expire — a closed season still pays.";
 "settings.upgrade.title" = "Set your tempo.";
 "settings.upgrade.body" = "Provisions for the road — optional, always.";
+
+/* 2026-08-12 — Forge: ateşten ÖNCE bedeli söyleyen üçlü.
+   Sunucu doğrulaması (refinement.service.ts): P1X adım 6'da çekilir,
+   Gold adım 7'de yakılır, ZAR adım 9'da atılır, fail dalında iade YOK. */
+"forge.chance.miss.cost" = "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.";
+"forge.chance.path.hundred" = "Equal-level sacrifice + 5 Boost Scrolls takes it to 100%.";
+"forge.chance.deterministic" = "The 100% conditions are met. This attempt is deterministic — not a roll.";

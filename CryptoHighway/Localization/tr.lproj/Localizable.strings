@@ -1161,3 +1161,10 @@
 "highway.archive.footnote" = "Kazanılmış ödüller süresiz — kapanmış sezon da öder.";
 "settings.upgrade.title" = "Temponu kur.";
 "settings.upgrade.body" = "Yol için erzak — isteğe bağlı, her zaman.";
+
+/* 2026-08-12 — Forge ateş-öncesi bedel üçlüsü (bkz. en.lproj).
+   "Boost Parşömeni" ve "Copy Scroll" oyun-içi eşya adları; [K] sınıfında
+   değiller ama mevcut çevirilerle tutarlı tutuldu. */
+"forge.chance.miss.cost" = "%%%.0f ile ateşlersen ıskalayabilir. P1X ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
+"forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
+"forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
