@@ -284,8 +284,13 @@ struct LiveEventDetailView: View {
     }
 
     private func packCard(_ pack: EventPackDTO, accent: Color) -> some View {
+        // FİYAT YALNIZ StoreKit'ten (N-13, 2026-08-11). Eskiden StoreKit ürünü
+        // yüklenmemişse `pack.priceCurrency ?? "$"` ile SUNUCU sayısına uydurma
+        // bir para birimi yapıştırılıyordu — Türkiye'deki oyuncuya "$4.99"
+        // gösterip mağazada ₺ tahsil etmek DÜRÜST değil ve para birimi
+        // sunucunun bileceği bir şey de değil. Ürün yüklenmediyse fiyat
+        // BASILMAZ; buton "BUY" der ve gerçek fiyatı App Store sayfası söyler.
         let price = iapManager.products.first(where: { $0.id == pack.appleProductId })?.displayPrice
-            ?? pack.priceUsd.map { "\(pack.priceCurrency ?? "$")\($0)" }
             ?? "BUY"
         let busy = purchasingPackId == pack.caravanItemId
         return Button {

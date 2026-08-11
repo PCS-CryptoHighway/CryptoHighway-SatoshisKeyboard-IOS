@@ -140,9 +140,15 @@ struct UpdatePasswordView: View {
             } message: {
                 Text("Password updated.")
             }
+            // N-12 (2026-08-11): HATA alert'i `router.pop()` yapıyordu — yani
+            // "mevcut şifren yanlış" diyip oyuncuyu ekrandan ATIYORDU; yeniden
+            // denemek için tüm yolu baştan yürümek gerekiyordu. Başarı dalı
+            // pop yapar (iş bitti), hata dalı YAPMAZ: ekranda kalınır, yalnız
+            // yanlış olan alan temizlenir ve odaklanılır.
             .alert("Couldn't update password", isPresented: $showErrorAlert) {
                 Button("OK", role: .cancel) {
-                    router.pop()
+                    currentPassword = ""
+                    validate()
                 }
             } message: {
                 Text(apiErrorMessage ?? "An error occurred. Try again.")

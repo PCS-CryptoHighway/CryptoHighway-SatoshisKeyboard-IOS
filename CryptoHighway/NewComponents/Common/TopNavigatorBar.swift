@@ -222,14 +222,11 @@ struct TopNavigatorBar: View {
 
     private func handleTap() {
         SFXManager.shared.haptic(.light)
-        // İki aksiyon eş zamanlı: leaderboard push (arka planda, sessiz) +
-        // sidebar açılır. Loading overlay (ReaderLoadingView) sidebar'ın
-        // ÜZERINE binip stuck görünüyordu (zIndex 1000 vs sidebar in-stack)
-        // — overlay'i suppress et. Sidebar'ın slide-in animasyonu zaten
-        // user feedback'i; kullanıcı sidebar'ı kapatınca leaderboard'a
-        // düşer, başka loading shimmer'a gerek yok.
-        router.pushLeaderBoard(context: .lfa)
-        router.dismissNavLoading()
+        // N-09 (2026-08-11): gizli leaderboard push'u SÖKÜLDÜ. Eski yorum
+        // kırığı tarif ediyordu ama düzeltmiyordu: "kullanıcı sidebar'ı
+        // kapatınca leaderboard'a düşer". Bu bir özellik değil — çekmeceyi
+        // kapatmak bir İPTAL jestidir ve iptal, onaya çevrilemez.
+        // `dismissNavLoading()` de gitti: bastırılacak bir perde kalmadı.
         openSidebar()
     }
 

@@ -443,7 +443,8 @@ final class UserViewModel: ObservableObject {
                     self.deleteFirebaseAccount(onSuccess: onSuccess)
                 case .failure:
                     self.isDeleteAuthUserLoading = false
-                    self.reauthError = "Kimlik doğrulaması başarısız oldu."
+                    // N-07 (2026-08-11): sabit Türkçe → anahtar (EN+TR).
+                    self.reauthError = NSLocalizedString("errors.auth.reauthFailed", comment: "")
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
@@ -470,7 +471,8 @@ final class UserViewModel: ObservableObject {
 
                 case .failure:
                     self.isDeleteAuthUserLoading = false
-                    self.reauthError = "Şifre yanlış veya bir hata oluştu."
+                    // N-07 (2026-08-11): sabit Türkçe → anahtar (EN+TR).
+                    self.reauthError = NSLocalizedString("errors.auth.reauthWrongPassword", comment: "")
                     // error silently handled
                 }
             } receiveValue: { _ in

@@ -78,6 +78,19 @@ enum CelebrationExclusion {
     /// menü arkasına route etmesin; MainTabView showSidebar onChange yazar.
     static var sideMenuActive = false
 
+    /// N-10 (2026-08-11) — İLK AÇILIŞ DISCLAIMER'I EKRANDA.
+    ///
+    /// `DisclaimerModal` **kapatılamaz** (compliance): oyuncu "I Understand"e
+    /// basana kadar orada durur. Ama defterdeki hiçbir kapı bunu bilmiyordu —
+    /// yani ilk oturumda Daily Return / DojoHandoff / FounderPeak gibi bir
+    /// auto-present, App Review'ın okumak ZORUNDA olduğu metnin üstüne
+    /// açılabiliyordu. İki ayrı zarar: (1) compliance metni örtülür,
+    /// (2) tören ilk oturumda **görülmeden** harcanır — dōjō ve FOUNDER
+    /// törenlerinin bugün görünmemesinin sebeplerinden biri budur.
+    ///
+    /// Kaynak: `MainTabView:811` `disclaimerVM.showFirstLaunchModal`.
+    static var firstLaunchDisclaimerBlocking = false
+
     /// Auto-present için ortam sakin mi? (kapıların negatifi)
     /// Denetim fix (HIGH, build 205): achievementActive de dahil — Daily Return
     /// sahnesi (ve diğer auto-present'ler) ÇALIŞAN full-screen kutlamanın üstüne
@@ -88,6 +101,9 @@ enum CelebrationExclusion {
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
             && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
             && !dojoHandoffActive && !sideMenuActive && !achievementActive
+            // N-10 — kapatılamaz ilk-açılış disclaimer'ı en sert kapıdır:
+            // oyuncunun ekrandan çıkma imkânı bile yokken üstüne kart açılamaz.
+            && !firstLaunchDisclaimerBlocking
             // Denetim fix (MEDIUM) — TAÇ TÖRENİ de sessizlik gerektirir: coronation
             // sırasında FounderPeak/Daily/DojoReturn gibi auto-present kartlar
             // açılamaz (her host'un tek tek hatırlaması yerine tek merkez kural).

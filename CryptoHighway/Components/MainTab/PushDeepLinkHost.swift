@@ -37,7 +37,15 @@ struct PushDeepLinkHost: View {
         case "/pro":
             router.selectedBottomTab = .pro
         case "/lfa":
-            router.selectedBottomTab = .lfa
+            // N-05 (2026-08-11): `.lfa` sekmesi kayıtlı DEĞİL (`showLfaTab=false`);
+            // bu dal bir ÖLÜ ROTAYDI — sunucu `/lfa` deep-link'i gönderiyor,
+            // uygulama açılıyor, hiçbir yere gitmiyordu. LFAPlayView `.streak`
+            // tag'inde yaşıyor (`MainTabView:298-314`).
+            router.selectedBottomTab = .streak
+        case "/activity":
+            // Activity bir sekme değil; LFA sekmesine çift-tık ya da yan menü
+            // ile açılıyor. Deep-link'in bir varış noktası olmalı.
+            router.pushActivity()
         case "/store":
             router.pushPurchase()
         case "/signals":

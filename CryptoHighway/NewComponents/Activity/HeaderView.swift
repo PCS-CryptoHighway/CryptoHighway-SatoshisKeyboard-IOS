@@ -67,8 +67,12 @@ struct HeaderView: View {
 
         return Button {
             hapticFeedback()
-            router.pushLeaderBoard(context: activeContext)
-            router.dismissNavLoading()
+            // N-09 (2026-08-11): buraya dokunmak SESSİZCE bir Leaderboard
+            // push'u da yığına itiyordu. Sonucu: çekmeceyi açıp KAPATAN
+            // oyuncu, hiç istemediği bir ekrana düşüyordu — yani bir iptal
+            // jesti bir onaya dönüşüyordu. Kodun kendi yorumu bunu itiraf
+            // ediyordu ("arka planda, sessiz" + overlay'i bastırma yaması).
+            // Kapının tek işi kapıyı açmaktır.
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(3)) {
@@ -97,7 +101,14 @@ struct HeaderView: View {
                 .padding(.leading, normalizeWidth(10))
                 .allowsHitTesting(false)
         }
-        .accessibilityLabel("\(title), \(online) online, \(ZeroLaw.daysVoice(streak))")
+        // N-08 (2026-08-11): etiket KOŞULSUZ "\(online) online" diyordu — göz
+        // "RECONNECTING" görürken kulak "0 online" duyuyordu. Aynı ekranın iki
+        // duyusu farklı şey söyleyemez; `liveSegment`in dürüst sözleşmesi
+        // (`:66`) sese de uygulanır. VoiceOver okunabilirliği için sözcük
+        // ayrılır: "RECONNECTING" → "reconnecting".
+        .accessibilityLabel(
+            "\(title), \(realTimeVM.isSocketConnected ? "\(online) online" : "reconnecting"), \(ZeroLaw.daysVoice(streak))"
+        )
     }
 
     /// Kök pulse — yaprak-izole gözlem (SyncPulseDot emsali): HeaderView

@@ -1137,3 +1137,11 @@
 "Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours." = "Ultimate teçhizatı ilk gün verir. Seriyi veremez — o yalnızca senindir.";
 "streak.dayBoundary" = "Gün %@'te kapanır";
 "streak.dayBoundary.voice" = "Seri günü senin saatinle %@'te kapanır";
+
+/* N-06 (2026-08-11) — bkz. en.lproj açıklaması. */
+"notif.fallback.title" = "Bildirim";
+"notif.fallback.body" = "Yeni bir mesajınız var";
+
+/* N-07 (2026-08-11) */
+"errors.auth.reauthFailed" = "Kimlik doğrulaması başarısız oldu.";
+"errors.auth.reauthWrongPassword" = "Şifre yanlış veya bir hata oluştu.";

@@ -739,7 +739,11 @@ struct MainTabView: View {
                     case "gold":      router.pushPurchase(tab: .gold)
                     case "wallet":    router.pushWallet()
                     // Tur 3 rotaları:
-                    case "lfa":       selectedTab = .lfa; router.activeTab = .lfa
+                    // N-04 (2026-08-11): `.lfa` sekmesi `showLfaTab = false`
+                    // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı
+                    // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
+                    // `.streak` tag'idir (`:298-314`).
+                    case "lfa":       selectedTab = .streak; router.activeTab = .streak
                     case "forge":     router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
                     default: break

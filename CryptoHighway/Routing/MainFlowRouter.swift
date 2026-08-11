@@ -490,10 +490,19 @@ final class MainFlowRouter: ObservableObject {
             case .settings: Settings()
             case .leaderBoard(let context): LeaderBoard(context: context)
             case .maintenance(let title, let description):
+                // N-11 (2026-08-11): `onRetry` verilmediği için `MaintenanceView`
+                // `:56 if onRetry != nil` dalına hiç girmiyordu → ÇIKMAZ EKRAN,
+                // tek çıkış geri jesti. Emsal `AppCoordinator.swift:158`.
+                // Burada "yeniden dene" = ekrandan çık; router'a itilen bakım
+                // ekranının arkasında zaten canlı bir yığın var.
+                let retry: (@escaping (Bool) -> Void) -> Void = { [weak self] done in
+                    self?.pop()
+                    done(true)
+                }
                 if let title, let description {
-                    MaintenanceView(title: title, description: description)
+                    MaintenanceView(title: title, description: description, onRetry: retry)
                 } else {
-                    MaintenanceView()
+                    MaintenanceView(onRetry: retry)
                 }
             case .notifications: Notifications()
             case .signal: Signal(onOpenMarket: {})

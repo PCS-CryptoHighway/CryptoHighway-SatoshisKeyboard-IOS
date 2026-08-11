@@ -53,6 +53,12 @@ struct DisclaimerModal: View {
             // yapısal olarak göremez). Akış DEĞİŞMEZ — modal'ın kapatılamaz
             // oluşu compliance gereği aynen korunur; yalnız gözlemliyoruz.
             FunnelTelemetry.shared.emit(.disclaimerView, dedupe: "disclaimer_view")
+            // N-10 (2026-08-11) — bu modal KAPATILAMAZ; ekrandayken hiçbir
+            // auto-present kart üstüne binemez. Kapıyı modalın kendisi yakar.
+            CelebrationExclusion.firstLaunchDisclaimerBlocking = true
+        }
+        .onDisappear {
+            CelebrationExclusion.firstLaunchDisclaimerBlocking = false
         }
     }
 

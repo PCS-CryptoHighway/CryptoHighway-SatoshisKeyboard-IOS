@@ -7,7 +7,11 @@ import SwiftUI
 
 struct CustomRoundedTextField: View {
     @Binding var value: String
-    var placeholder: String = "$118.000"
+    // Varsayılan yer tutucu BOŞ (N-14, 2026-08-11). Eskiden "$118.000" idi:
+    // gerçek piyasadan gelmeyen, uydurma bir BTC fiyatı. Tüm canlı çağrı
+    // yerleri zaten kendi placeholder'ını geçiyor → görsel değişim SIFIR,
+    // yalnız uydurma sayının kaynağı kurutuluyor.
+    var placeholder: String = ""
     @FocusState.Binding var isFocused: Bool
     var alignment: Alignment = .center
     var textAlignment: TextAlignment = .center

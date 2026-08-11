@@ -61,7 +61,7 @@ On first launch (immediately after the user reaches the main app), a **non-dismi
 
 The text is fetched from the backend with a **hard-coded bilingual fallback**, so the reviewer never sees an empty modal. It plainly states, in EN and TR:
 
-- All in-game currencies (P1X, Gold, virtual USD in simulated pairs) and items are **entirely virtual**, have **no real-world value**, **cannot be exchanged for real money/crypto**, and **cannot be transferred outside the app**.
+- All in-game currencies (P1X and Gold) and items are **entirely virtual**, have **no real-world value**, **cannot be exchanged for real money/crypto**, and **cannot be transferred outside the app**.
 - Crypto names and prices (BTC/ETH/SOL) are from the **public Binance API**, shown only as aesthetic context — **no real trading, transfer, custody, or mining**.
 - Prices update live and mechanics mirror a real exchange so the **focus/skill is authentic**, but **everything is a simulation with virtual currency** — no real money, no real trades, no deposits/withdrawals.
 - Subscriptions unlock in-game items with cosmetic passive effects; auto-renew terms and cancel path are disclosed.

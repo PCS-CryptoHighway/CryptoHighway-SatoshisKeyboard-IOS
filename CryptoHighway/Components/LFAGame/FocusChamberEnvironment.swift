@@ -480,8 +480,18 @@ struct FocusChamberEnvironment: View {
     // MARK: - Ambient yaşam döngüsü (repeatForever + cleanup)
 
     private func startAmbient() {
-        // "Ambient World" kapalı → repeatForever sürücüleri hiç başlamaz (şarj sözü).
-        guard EffectsSettings.ambientOn else { return }
+        // N-02 (2026-08-11) — KAPI TAMAMLANDI. Burada yalnız
+        // `EffectsSettings.ambientOn` sorulüyordu; yani **Reduce Motion** açık
+        // bir erişilebilirlik kullanıcısında ve **Low Power** moddaki bir
+        // telefonda üç `repeatForever` sürücüsü yine de kuruluyordu.
+        // Bu dosya oyunun EN SICAK ekranını (LFA dōjō) besliyor ve gerçek
+        // `repeatForever` isabetlerinin 6'sı burada — yani sızıntının en
+        // pahalı yeri. Kanonik kapı `AmbientGate.legacyLoopAllowed`
+        // (ambientOn + !ReduceMotion + !LowPower); emsal `LFAPlayView:596`
+        // aynı dosyanın kardeş nefesi için bunu zaten kullanıyordu.
+        // `stopAmbient()` AYNEN kalır: kapı kapanınca değerler
+        // `disablesAnimations` ile snap eder, ara kare yoktur.
+        guard AmbientGate.legacyLoopAllowed else { return }
         guard activeWorn != nil || neutralWorld else { return }
         withAnimation(.easeInOut(duration: 3.4).repeatForever(autoreverses: true)) { breath = 1 }
         withAnimation(.easeInOut(duration: 5.0).repeatForever(autoreverses: true)) { drift = 1 }
