@@ -505,7 +505,19 @@ final class MainFlowRouter: ObservableObject {
                     MaintenanceView(onRetry: retry)
                 }
             case .notifications: Notifications()
-            case .signal: Signal(onOpenMarket: {})
+            // 2026-08-11 — ÖLÜ KONTROL KAPANDI. `onOpenMarket` BOŞ closure
+            // geçiliyordu ve `Signal.swift:159` onu `SignalPositionsList`in
+            // `onTapPosition`ına bağlıyor: yani ekrandaki AÇIK POZİSYONA
+            // dokunmak hiçbir şey yapmıyordu. Dokunulabilir görünen ama
+            // dokununca susan kontrol, oyuncuya "uygulama bozuk" dedirtir.
+            //
+            // Bu ekranın tek girişi sunucu push'u (`/signals` — üç şablon:
+            // signal_created / signal_updated / signal_executed). Yani
+            // oyuncu buraya BİLDİRİMLE geliyor, pozisyonuna dokunuyor ve
+            // hiçbir yere gidemiyor. Pozisyonun evi Terminal'dir.
+            case .signal: Signal(onOpenMarket: { [weak self] in
+                self?.navigateToTerminal(.signal)
+            })
             case .lfa: LFAPlayView()
             case .lfaPlay: LFAPlayView()
             case .history: HistoryView()

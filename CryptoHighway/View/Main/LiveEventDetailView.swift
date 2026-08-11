@@ -20,6 +20,10 @@ struct LiveEventDetailView: View {
     // R4 — satın alma hatası SESSİZDİ (yalnız error sesi): misafir kapısı
     // dahil hiçbir ret görünmüyordu. PurchaseScreen deseni: alert.
     @State private var purchaseError: String?
+    /// Hata anında PARA ALINDI mı? Başlık bunu söylemek zorunda —
+    /// `PurchaseScreen`in dürüst deseninin (`purchase.fault.titlePaid` /
+    /// `titleUnpaid`) bu yüzeydeki karşılığı.
+    @State private var purchaseErrorPaymentTaken = false
     /// Sahne girişi tek-atış reveal bayrağı — hero content fade + hafif ölçek (repeatForever YOK).
     @State private var heroRevealed = false
 
@@ -45,10 +49,21 @@ struct LiveEventDetailView: View {
             }
         }
         .pageTitle("Event")
-        .alert("Purchase", isPresented: Binding(
-            get: { purchaseError != nil },
-            set: { if !$0 { purchaseError = nil } }
-        )) {
+        // 2026-08-11 — BAŞLIK PARANIN AKIBETİNİ SÖYLEMİYORDU.
+        // Gövde zaten doğruydu (`purchase.fault.paidQueued`), ama başlık
+        // çıplak "Purchase" idi: oyuncu, ödemesinin alınıp alınmadığını
+        // alert'in EN GÖRÜNÜR satırından okuyamıyordu. `PurchaseScreen`e
+        // inen dürüst desen (`titlePaid` / `titleUnpaid`) bu yüzeye hiç
+        // ulaşmamıştı — aynı hata sınıfı, iki farklı ekran.
+        .alert(
+            purchaseErrorPaymentTaken
+                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
+                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+            isPresented: Binding(
+                get: { purchaseError != nil },
+                set: { if !$0 { purchaseError = nil; purchaseErrorPaymentTaken = false } }
+            )
+        ) {
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? "")
@@ -347,6 +362,7 @@ struct LiveEventDetailView: View {
                 // AKIŞ AVI: bu dal yalnız ses çalıyordu — sessiz ölü buton
                 // (a5b1ad2 sınıfı). Ücret alınmadı; sebep artık görünür.
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                purchaseErrorPaymentTaken = false
                 purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
                 return
             }
@@ -390,6 +406,7 @@ struct LiveEventDetailView: View {
                 )
             } catch {
                 // KALKAN §6-3 — para alındıysa doğru söz güvencedir.
+                purchaseErrorPaymentTaken = paymentTaken
                 purchaseError = paymentTaken
                     ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
                     : error.localizedDescription
