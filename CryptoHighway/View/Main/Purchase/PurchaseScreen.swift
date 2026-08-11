@@ -519,40 +519,76 @@ private struct SubscriptionsContent: View {
     }
 
     // MONEY IN — pre-purchase KİMLİK çerçevesi (Ryu "yolunu sahiplen" ANDı).
-    // Kuşanılan doktrin varsa abonelik bir işlem DEĞİL, yolun sahiplenme andı:
-    // usta sesi (worn.title + doctrineLine) + EARNED doktrin accent'i. Statik —
-    // yeni efekt/repeatForever YOK. Kuşanılmamışsa hiç render edilmez → nötr korunur.
+    //
+    // ═══ F2.1 (2026-08-11) — VİTRİNİN KÖR NOKTASI KAPANDI ═══
+    //
+    // Bu blok `if let set = IdentitySet(rawValue: wornRaw)` ile kapalıydı; yani
+    // mağazanın İKNA KATMANI, mağazanın SATTIĞI şeye sahip olma şartına
+    // bağlanmıştı. Henüz ödememiş oyuncu — yani hedef kitlenin kendisi —
+    // `PathLedger`ı, `OrderStandingStrand`ı ve andı HİÇ görmüyordu.
+    //
+    // Daha da keskini: `PathLedger`in **"yeni oyuncu, hiç sinyal yok"** dalı
+    // (`:1166-1172`) yalnız buradan mount ediliyordu → o cümle, tam olarak
+    // kendisi için yazıldığı kişiye ULAŞAMAYAN ölü koddu.
+    //
+    // Ölçüm bunu görsel olarak kanıtladı (2026-08-11, iki hesap, simülatör):
+    // kuşanmış oyuncu "THE UNBROKEN'S PATH — Not a purchase…" + rank +
+    // "YOU ARE NOT ALONE" görüyor; kuşanmamış oyuncu kartın YERİNİ bile
+    // görmüyor. Ve prod sayımı: **25 doğrulanmış hesabın yalnız 2'si** doktrin
+    // kuşanıyor → bu "kenar durum" değil, **oyuncuların %92'si**.
+    //
+    // Çözüm YENİ YÜZEY DEĞİL: `PathLedger` ve `OrderStandingStrand` zaten
+    // `title`/`accent` parametrik. Nötr hâl aynı yapıyı NÖTR DEĞERLERLE kurar —
+    // kanonik emsal `CharacterHeroCard` (RONIN adı `:64`, `.brandCyan` accent
+    // `:43`, hairline `:339`). Kuşanmışın gördüğünün nötr karşılığı; altın yok,
+    // doktrin rengi yok, uydurma kimlik yok.
+    //
+    // Kapanış satırı BASKI DEĞİL: ödeme butonunun üstünde "kuşan da ol" demek
+    // E-05'in kaldırdığı aidiyet-baskısının ikizi olurdu. Onun yerine oyunun
+    // KENDİ kanonu basılır — kimliğin satılık OLMADIĞINI söyleyen cümle. Bu,
+    // arzuyu yükseltmez; **güven eşiğini düşürür** (13-esikler).
+    private var neutralPathTitle: String { "RONIN" }
+    private var neutralPathAccent: Color { .brandCyan }
+
     @ViewBuilder
     private var pathVow: some View {
-        if let set = IdentitySet(rawValue: wornRaw) {
+        let worn = IdentitySet(rawValue: wornRaw)
+        let accent = worn?.accent ?? neutralPathAccent
+        let title = worn?.title ?? neutralPathTitle
+        Group {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                Text("THE \(set.title)'S PATH")
+                Text("THE \(title)'S PATH")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(set.accent)
+                    .foregroundStyle(accent)
                     .tracking(2)
                 // MONEY IN — jenerik ANT satırı yerine GERÇEK-VERİ aynası: oyuncu
                 // bağlanmadan KENDİ yürüdüğü yolu görür (kalıcı seri + tüm-zaman
                 // zirve combo + Order rank). Hiç sinyal yoksa (yeni oyuncu) mevcut
                 // jenerik ANDa döner → sıfır regresyon.
-                PathLedger(accent: set.accent, title: set.title)
+                PathLedger(accent: accent, title: title)
                 // MONEY IN — Core 5 (Sosyal Etki, en güçlü anti-churn): bireysel
                 // PathLedger'ın ALTINA KOLEKTİF aidiyeti bindir (GERÇEK Order verisi).
-                // Kuşanmasız/Order'sız hiç render etmez → nötr paywall birebir korunur.
-                OrderStandingStrand(accent: set.accent)
-                Text(set.doctrineLine)
+                // Kendi kapısı var (`ordersVM.available` + `me`) → Order'sız
+                // oyuncuda hiç render etmez; kuşanma şartına gerek YOK.
+                OrderStandingStrand(accent: accent)
+                // Kuşanmışta ustanın sesi; kuşanmamışta oyunun kanonu.
+                Text(worn?.doctrineLine
+                     ?? "Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.")
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
-                    .foregroundStyle(set.accent.opacity(0.75))
+                    .foregroundStyle(accent.opacity(0.75))
                     .fixedSize(horizontal: false, vertical: true)
             }
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding(normalizeWidth(16))
             .background(
                 RoundedRectangle(cornerRadius: normalize(14))
-                    .fill(set.accent.opacity(0.06))
+                    // Nötr hâl daha SESSİZ: kuşanmışın 0.06/0.28'i kazanılmış bir
+                    // vurgudur; kuşanmamışta aynı şiddet "sanki kazanmışsın" der.
+                    .fill(accent.opacity(worn == nil ? 0.035 : 0.06))
                     .overlay(
                         RoundedRectangle(cornerRadius: normalize(14))
-                            .strokeBorder(set.accent.opacity(0.28), lineWidth: 1)
+                            .strokeBorder(accent.opacity(worn == nil ? 0.16 : 0.28), lineWidth: 1)
                     )
             )
         }
@@ -1295,12 +1331,18 @@ private struct VaultProvisionLine: View {
     private var worn: IdentitySet? { IdentitySet(rawValue: wornRaw) }
 
     var body: some View {
-        if let worn {
+        // F2.1 (2026-08-11) — Gold sekmesinin TEK anlatım satırı da kuşanma
+        // şartlıydı; kuşanmamış oyuncu (hesapların %92'si) Gold sekmesini
+        // cümlesiz görüyordu. Nötr karşılık aynı yapıyı RONIN/brandCyan ile
+        // kurar (kanonik emsal `CharacterHeroCard:43,:64`) — uydurma kimlik yok.
+        let name = worn?.title ?? "RONIN"
+        let tint = worn?.accent ?? Color.brandCyan
+        return Group {
             (
                 Text("The Order stocks the Vault for the ")
                     .foregroundColor(.colorTextMutedDark2)
-                + Text(worn.title)
-                    .foregroundColor(worn.accent)
+                + Text(name)
+                    .foregroundColor(tint)
                 + Text(" — provision your path.")
                     .foregroundColor(.colorTextMutedDark2)
             )
