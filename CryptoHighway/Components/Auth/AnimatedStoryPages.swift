@@ -4,6 +4,20 @@
 //
 //  Created by Mahmut Özkan on 12.09.2025.
 //
+//  ═══ MÜHÜR (2026-08-11) — ÇAĞRISIZ ═══
+//
+//  Repo taraması: bu tipin tek referansı kendi tanımı ve kendi `#Preview`ı.
+//  Hiçbir ekran onu mount etmiyor. Keşif belgesi `giris-zinciri-scout.md`
+//  bunu "ölü dosya" diye işaretlemişti — doğru tespit.
+//
+//  SİLİNMİYOR ([[feedback-transform-dont-delete]]): korunan şey render yolu
+//  değil BİLGİ. Onboarding'in hikâye-sayfası anlatımı bir gün geri
+//  istenirse, zamanlama/geçiş kararları burada yazılı duruyor; sıfırdan
+//  yeniden keşfetmek pahalıdır.
+//
+//  Yeniden kullanılacaksa: mevcut `Onboarding.swift` beş panelli akışın
+//  sahibi; bu dosya ona ALTERNATİF bir sunum, EK bir adım değil.
+//  Derlemeye maliyeti tek dosyalık; çalışma zamanına SIFIR (mount edilmiyor).
 
 import SwiftUI
 

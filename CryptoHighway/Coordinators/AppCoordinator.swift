@@ -312,6 +312,18 @@ final class AppCoordinator: Coordinator {
         // etkilenmez — orada splash tam oynar, startAuthFlow çağrılmaz).
         isVideoFinished = true
         let router = AuthFlowRouter()
+        // MÜHÜR (2026-08-11) — `onSignedIn` KASITLI olarak boştur; ölü değil,
+        // GEREKSİZ. Auth sonrası kök geçişini `SessionManager`ın Firebase
+        // `addStateDidChangeListener`ı (`:90-92`) sürüyor; bu closure onun
+        // ikinci bir kopyası olurdu ve iki sürücü yarışırdı.
+        //
+        // Neden SİLİNMİYOR: yedi çağrı yeri (`SignIn` ×3, `CreateAccount` ×2,
+        // `StartView` ×2) auth akışının "buradan sonrası oturumdur" anlamını
+        // taşıyor. Kanca ileride gerçek bir işe (analytics, ilk-oturum tohumu)
+        // bağlanabilir; bugün no-op olduğu YAZILI olsun ki bir sonraki okuyan
+        // "bu neden hiçbir şey yapmıyor" diye tekrar araştırmasın.
+        // (Keşif belgesi `giris-zinciri-scout.md` bunu "ölü closure" diye
+        // işaretlemişti — teşhis eksikti: davranış doğru, dokümantasyon yoktu.)
         router.onSignedIn = {}
 
         router.onSignupStarted = { [weak self] in
