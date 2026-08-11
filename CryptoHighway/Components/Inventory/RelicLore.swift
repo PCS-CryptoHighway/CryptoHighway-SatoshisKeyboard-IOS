@@ -52,6 +52,32 @@ enum RelicTime {
 // MARK: - RelicLore — itemCode → tek cümle kimlik-lore (statik sözlük)
 
 enum RelicLore {
+    // ═══ DİL SINIFI: [K] — ÇEVRİLMEZ (2026-08-12 hükmü) ═══
+    //
+    // Plan §4.10.C.8 bu 41 dizeyi "sınıflanmadı" diye borç listesinde
+    // taşıyordu. Sınıflandı; hüküm TERCİH DEĞİL, YAPISAL ZORUNLULUK:
+    //
+    // `line(for:)` bilinmeyen kodda `IdentitySet.doctrineLine`e DÜŞÜYOR
+    // (aşağıda `:60-61`). O cümleler "— The Reader" imzalı ustanın sesidir
+    // (`SetCompletionHost:54-59`) ve F3.1'de [K] olarak MÜHÜRLÜ — emsal
+    // `MantraVault.swift:42-48`: *"kazanılmış mantralar BİLEREK çevrilmez;
+    // ustanın sesi tek dilde konuşur."*
+    //
+    // Yani bu sözlük [Ç] yapılsaydı AYNI FONKSİYON bilinen item kodunda
+    // Türkçe, bilinmeyen kodda İngilizce dönerdi — TEK ÇAĞRI YERİNDEN
+    // karışık dil. Bu, K4'te dōjō koç havuzunda kapattığımız kırığın
+    // birebir aynısı olurdu.
+    //
+    // İçerik testi de aynı sonucu veriyor: bu satırlar hiçbir şeyi
+    // AÇIKLAMIYOR — item'ın ne yaptığını söylemiyorlar. Kazınmış
+    // yazıtlar. ("It is going to hurt more. Swing anyway." zaten
+    // Doktrin 1. Kural'ın kendisi.) F3.1 yasası: *"oyuncuya bir şey
+    // ANLATAN her kelime oyuncunun dilinde"* — bunlar anlatmıyor,
+    // İMZALIYOR.
+    //
+    // SONUÇ: `strings_doctor` bu dosyayı "eksik çeviri" diye RAPORLAMAZ;
+    // korunanlar listesine girer. Yeni satır eklenirse o da EN kalır.
+
     /// Bilinen kod → kazınmış tek cümle. Kimlik hattı kodu sözlükte yoksa
     /// hattın doktrin cümlesine düşer; onun dışında nil → satır çizilmez
     /// (uydurma lore YOK — dürüst sessizlik).
