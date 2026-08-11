@@ -727,6 +727,9 @@ struct MainTabView: View {
                     // DALGA 5 KARNE rotaları (plan: "-uiProbe'a 6 satır"):
                     case "activity":  router.pushActivity()
                     case "orderhub":  router.pushOrderHub()
+                    // 2026-08-11 — gün-sınırı satırının (DayClock) görsel kanıtı
+                    // için: seri ekranı probe'la açılabilir olmalıydı, değildi.
+                    case "streak":    router.pushStreakHub()
                     case "sidemenu":  withAnimation { showSidebar = true }
                     case "pro":       selectedTab = .pro; router.activeTab = .pro
                     case "terminal":  selectedTab = .main; router.activeTab = .main

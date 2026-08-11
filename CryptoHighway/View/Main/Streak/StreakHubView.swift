@@ -102,6 +102,12 @@ struct StreakHubView: View {
                             .padding(.top, normalizeHeight(8))
                             .coachmarkAnchor("streak.hero")
 
+                        // Gün sınırı hero'nun HEMEN ALTINDA: oyuncunun "bugün
+                        // ne kadar vaktim kaldı" sorusu ekranın tepesinde
+                        // cevaplanır (referans analizi G40 — geri sayım
+                        // checklist'in tepesinde duruyor, dibinde değil).
+                        dayBoundaryLine
+
                         chainsAndBonusRow
 
                         dropAnalysisCard
@@ -111,8 +117,6 @@ struct StreakHubView: View {
                         streakFramesShowcase
 
                         statsRow
-
-                        dayBoundaryLine
 
                         howToCard
 
