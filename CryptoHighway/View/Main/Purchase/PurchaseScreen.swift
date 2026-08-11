@@ -2390,20 +2390,30 @@ private struct StoreGuideModal: View {
                         guideSection(
                             title: "SUBSCRIPTIONS",
                             items: [
-                                // Gerçek tier kartlarıyla bire bir (audit: guide kaymış/yanıltıcıydı).
-                                "Basic: 14-day streak rewards from day one + monthly Gold & scrolls",
-                                "Premium: 378-day streak rewards + all base items + APS Master",
-                                "Pro: 840-day streak rewards + all items at Paragon + 2 Masters",
-                                "Ultimate: 1260-day streak rewards + everything at Paragon + 4 Masters"
+                                // 2026-08-11 — DÖRT UYDURMA SAYI SÖKÜLDÜ. "378 / 840 / 1260
+                                // günlük streak ödülü" diye bir şey kodda YOK (grep: 0 sonuç);
+                                // bu yüzey erişilemez olduğu için `ff522a8`in kart temizliğinden
+                                // de kaçmıştı. Satırlar tier-grant.config.ts'ten türetildi ve
+                                // 2. ay gerçeği (katalog §2.1) açıkça yazıldı.
+                                "Basic: 1,000 Gold + one item + six scrolls on join — then 200 Gold a month",
+                                "Premium: every base item at Standard + APS Master on join — then 2,000 Gold and the base set again",
+                                "Pro: every base and function item at Paragon +0 + two Masters on join — month two returns to Standard",
+                                "Ultimate: everything at Paragon +0 + four Masters on join"
                             ]
                         )
 
                         guideSection(
                             title: "DROP SYSTEM",
                             items: [
-                                "After every 3.7s Mugetsu session, items can drop",
-                                "0.09% chance: Any Item at Standard +0",
-                                "0.009%: Paragon 1000 item (legendary)",
+                                // Oranlar lfa.config.ts BASE_DROP_RATES'ten BİREBİR; eskiden
+                                // %10 kaymış yazılıyordu. "Paragon 1000" diye bir kademe YOK:
+                                // tier-grant.config.ts:15-16 → level 10 = Paragon +0,
+                                // 1010 = ANCIENT. Yani "legendary" satırı yanlış kademeyi
+                                // adlandırıyordu.
+                                "After every 3.7s Omegatsu session, items can drop",
+                                "0.0999%: any item at Standard +0",
+                                "0.0099%: a Paragon item · 0.0009%: Ancient · 0.00009%: Primal",
+                                "Combo raises the odds — the base rate is the floor, not the ceiling",
                                 "A subscription delivers the gear on day one — the discipline is still yours to earn."
                             ]
                         )
