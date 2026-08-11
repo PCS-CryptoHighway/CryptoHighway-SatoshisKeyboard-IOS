@@ -1144,10 +1144,19 @@ private struct PathLedger: View {
 
                     HStack(spacing: normalizeWidth(16)) {
                         if streak > 0 {
-                            ledgerStat("\(streak)", gained > 0 ? "DAY STREAK · +\(gained)" : "DAY STREAK")
+                            ledgerStat(
+                                formatToShortNumber(streak),
+                                gained > 0 ? "DAY STREAK · +\(gained)" : "DAY STREAK"
+                            )
                         }
                         if peakCombo > 0 {
-                            ledgerStat("\(peakCombo)", "PEAK COMBO")
+                            // TEK SAYI LEHÇESİ (2026-08-11, simülatör çekimiyle
+                            // görüldü): burada ham `\(peakCombo)` basılıyordu ve
+                            // ekranda "747394027310" olarak taşıyordu — aynı sayı
+                            // kimlik kartında (CharacterHeroCard:164) "747.3B"
+                            // görünüyor. Oyunun en büyük rakamı, para yüzeyinde
+                            // okunamaz hâlde ve satırı kırarak duruyordu.
+                            ledgerStat(formatToShortNumber(peakCombo), "PEAK COMBO")
                         }
                         if ordersVM.available, let me = ordersVM.standings?.me, let rank = me.rank {
                             ledgerStat("#\(rank)", "\(me.order) RANK")
