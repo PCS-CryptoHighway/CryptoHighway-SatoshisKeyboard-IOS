@@ -442,9 +442,15 @@ struct StreakHubView: View {
             return ActivityPhase(label: "Day one — begin today", color: StreakPalette.textMuted)
         }
 
-        let today = Self.gregorian.startOfDay(for: Date())
-        let activeDay = Self.gregorian.startOfDay(for: lastActive)
-        let days = Self.gregorian.dateComponents([.day], from: activeDay, to: today).day ?? 0
+        // K1 (2026-08-12) — GÜN FARKI SUNUCUNUN TAKVİMİNDEN OKUNUR.
+        //
+        // Eskiden `Self.gregorian` (CİHAZIN yerel saat dilimi) kesiyordu;
+        // sunucu ise günü 00:00 UTC'de kesiyor. Türkiye'de 3 saatlik fark
+        // iki yönde de yanlış cevap veriyordu ve biri SERİ KAYBETTİRİYORDU:
+        // 02:00 TRT'de oynayan oyuncu (UTC'de DÜN) ertesi gün boyunca
+        // "Active today" görüyor, güvenip oynamıyor, serisi kırılıyor.
+        // Gerekçenin tamamı `DayClock.utcDayDifference` başlığında.
+        let days = DayClock.utcDayDifference(from: lastActive)
 
         if days == 0 {
             return ActivityPhase(label: "Active today", color: StreakPalette.laserCyan)

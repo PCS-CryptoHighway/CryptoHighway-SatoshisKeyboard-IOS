@@ -112,7 +112,19 @@ struct MainTabView: View {
     private var streakAtRisk: Bool {
         guard lastChainStreak > 0, lastChainTs > 0 else { return false }
         let last = Date(timeIntervalSince1970: lastChainTs)
-        return !Calendar.current.isDateInToday(last)
+        // K1 (2026-08-12) — `Calendar.current.isDateInToday` CİHAZIN yerel
+        // gününü sorar; sunucu günü 00:00 UTC'de keser. Türkiye'de 3 saat
+        // fark var ve bu rozet oyunun BİRİNCİL "bugün oyna" sinyali.
+        //
+        // Kırığın bedeli: 02:00 TRT'de zincir yapan oyuncu (UTC'de DÜN)
+        // ertesi gün boyunca rozeti GÖRMÜYOR — uygulama "her şey yolunda"
+        // diyor, sunucu serinin bugün beslenmediğini biliyor, ve seri
+        // sessizce kırılıyor. Oyunun tek satın alınamayan ekseni, bir
+        // saat dilimi hatasıyla siliniyordu.
+        //
+        // Aynı hatanın kardeşi `StreakHubView.computeActivityPhase`teydi;
+        // ikisi de tek kaynağa bağlandı (`DayClock`).
+        return DayClock.utcDayDifference(from: last) > 0
     }
 
     /// PULSE — tab bar'da her an TEK rozet (ekonomi-guard #1), oncelik

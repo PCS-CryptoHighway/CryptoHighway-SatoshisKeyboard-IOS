@@ -58,4 +58,34 @@ enum DayClock {
     static func isFinalHour(from now: Date = Date()) -> Bool {
         timeUntilReset(from: now) <= 3600
     }
+
+    // ── UTC GÜN FARKI — sunucunun saydığı gibi saymak ────────────────────
+    //
+    // K1 (2026-08-12): `StreakHubView.computeActivityPhase` gün farkını
+    // `Calendar(identifier: .gregorian)` ile hesaplıyordu — o CİHAZIN YEREL
+    // saat dilimini kullanır. Sunucu ise günü **00:00 UTC**'de kesiyor
+    // (`mission.progress.service.ts` `getToday()` → `Date.UTC(y,m,d)`).
+    // Türkiye'de aradaki fark 3 saat ve iki yönde de YANLIŞ cevap üretiyordu:
+    //
+    //   • Oyuncu 23:00 TRT'de oynadı, 01:00 TRT'de açtı.
+    //     Cihaz: iki farklı yerel gün → "Play today to keep your streak".
+    //     Sunucu: aynı UTC günü, ZATEN aktif. → gereksiz görev.
+    //
+    //   • Oyuncu 02:00 TRT'de oynadı (UTC'de DÜN), 10:00 TRT'de açtı.
+    //     Cihaz: aynı yerel gün → **"Active today"**.
+    //     Sunucu: dün aktif, bugün DEĞİL → seri RİSK ALTINDA.
+    //     → Oyuncu güvenip oynamaz ve SERİSİNİ KAYBEDER.
+    //
+    // İkinci vaka oyunun tek satın alınamayan eksenini bir UI hatasıyla
+    // sildiriyor. Gün farkı artık sunucuyla AYNI takvimden okunur.
+
+    /// Sunucunun kestiği gibi: iki anın kaç UTC günü ayrı olduğu.
+    /// Negatif dönebilir (gelecekteki tarih) — çağıran karar verir.
+    static func utcDayDifference(from past: Date, to now: Date = Date()) -> Int {
+        var utc = Calendar(identifier: .gregorian)
+        utc.timeZone = TimeZone(identifier: "UTC")!
+        let a = utc.startOfDay(for: past)
+        let b = utc.startOfDay(for: now)
+        return utc.dateComponents([.day], from: a, to: b).day ?? 0
+    }
 }

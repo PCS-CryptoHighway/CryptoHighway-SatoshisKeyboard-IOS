@@ -135,8 +135,18 @@ struct PackRevealHost: View {
         // Overlay-exclusion (guardrail): omegatsu modalı / drop popup penceresinde
         // teslim töreni AÇILMAZ (LFA kutlama önceliği). Bounded retry — purchase
         // LFA ile eş zamanlı olmadığından pratikte hiç tetiklenmez.
+        // 2026-08-12 — KAPI GENİŞLETİLDİ (skil ADIM 4, ön koşul 0.3).
+        // İki durum eksikti ve ikisi de teslim törenini GÖRÜNMEDEN yakardı:
+        //   • `modalSheetActive` — satın alma bir SHEET'ten geldiğinde
+        //     (LongShortSheet/pack sheet'leri) tören sheet'in ALTINDA açılıp
+        //     kendi kendine kapanıyordu; oyuncu parasının karşılığını hiç
+        //     görmüyordu. Paranın karşılığının hissedildiği TEK an burası.
+        //   • `firstLaunchDisclaimerBlocking` — kapatılamaz compliance metni
+        //     ekrandayken (N-10) tören onun altında yanardı.
         if CelebrationExclusion.omegatsuActive || CelebrationExclusion.dropPopupActive
-            || CelebrationExclusion.achievementActive {
+            || CelebrationExclusion.achievementActive
+            || CelebrationExclusion.modalSheetActive
+            || CelebrationExclusion.firstLaunchDisclaimerBlocking {
             // Denetim fix — achievement kutlaması da aynı .purchaseAscensionEnded
             // ekseninde replay ediyor; teslim töreni onu BEKLER (çift sting/shake yok).
             guard attempt < 12 else { return }
