@@ -91,6 +91,37 @@ enum CelebrationExclusion {
     /// Kaynak: `MainTabView:811` `disclaimerVM.showFirstLaunchModal`.
     static var firstLaunchDisclaimerBlocking = false
 
+    // ═══════════════════════════════════════════════════════════════════
+    //  YENİ TÖREN HOST'U YAZIYORSAN: ÜÇ MEKANİZMADAN BİRİNİ SEÇ
+    //  (2026-08-11 denetimi — katman temiz çıktı, ama AYRIM YAZILI DEĞİLDİ;
+    //   o yüzden "boşluk" gibi görünüyordu. Artık burada.)
+    //
+    //  1) OTOMATİK AÇILAN KART → `quietForAutoPresent` OKU.
+    //     Kanonik yol. Oyuncunun İSTEMEDİĞİ bir anda ekrana gelen her şey
+    //     buraya girer: dönüş kartları, kimlik törenleri, milestone'lar.
+    //     Emsal: `DailyReturnSceneHost:95`, `IdentityRevealHost:77`.
+    //
+    //  2) DAR KAPI → yalnız ilgili bayrakları doğrudan sor.
+    //     Tüm sessizliği beklemesi gerekmeyen ama belirli bir töreni
+    //     örtmemesi gereken yüzeyler. Emsal: `PackRevealHost:138`
+    //     (`omegatsuActive || dropPopupActive`).
+    //
+    //  3) SORMA — ama YALNIZ şu üç gerekçeden biriyle ve YAZARAK:
+    //     (a) Kullanıcının kendi tetiklediği SONUÇ ekranı (satın alma tacı,
+    //         Omegatsu sonucu). Bekleyecek olan taraf DİĞERLERİDİR.
+    //         Emsal: `PurchaseAscensionHost`, `LFAOmegatsuResultHost`.
+    //     (b) Kendi bayrağını set ettiği için kapıyı sorarsa KENDİNİ
+    //         bloklar. Emsal: `WelcomeCarouselHost:73`.
+    //     (c) Merkezî kart DEĞİL — kenar çipi/toast, `allowsHitTesting(false)`,
+    //         hiçbir töreni örtmüyor. Emsal: `OrderContributionToastHost`
+    //         (bottom+96pt, tab bar üstü).
+    //
+    //  HER DURUMDA: kendi bayrağını İLAN ET. Tek yönlü exclusion (bekleyen
+    //  ama kendini duyurmayan host) build 205'te canlı hataya yol açmıştı.
+    //  En temiz ilan deseni `didSet` + türetilmiş boolean — açma/kapama tek
+    //  yerde, kaçak imkânsız: `didSet { CelebrationExclusion.x = y != nil }`.
+    // ═══════════════════════════════════════════════════════════════════
+
     /// Auto-present için ortam sakin mi? (kapıların negatifi)
     /// Denetim fix (HIGH, build 205): achievementActive de dahil — Daily Return
     /// sahnesi (ve diğer auto-present'ler) ÇALIŞAN full-screen kutlamanın üstüne
