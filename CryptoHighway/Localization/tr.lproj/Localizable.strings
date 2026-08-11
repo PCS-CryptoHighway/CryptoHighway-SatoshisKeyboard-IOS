@@ -140,7 +140,6 @@
 //LeaderBoard view
 "Leaderboard" = "Leaderboard";
 "Rank" = "Derece";
-"Score" = "Skor";
 "Daily" = "Günlük";
 "Weekly" = "Haftalık";
 "Mounthly" = "Aylık";
@@ -402,64 +401,9 @@
 "One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "Günde bir Chain streak'i canlı tutar. Her gün +%5 drop oranı ekler. Bir gün kaçırırsan — chain sıfırlanır.";
 
 //LFATutorialView (PASS 8 — sections + items)
-"The fundamentals" = "Temeller";
-"Tap" = "Dokun";
-"Tap to attack. +1 combo." = "Dokun ve saldır. +1 combo.";
-"Swipe" = "Kaydır";
-"Swipe to dash. +3 combo." = "Kaydır ve dash at. +3 combo.";
-"Build Combo" = "Combo Yığ";
-"Stack combo as high as you can." = "Combo'yu mümkün olduğunca yığ.";
-"Master the chain" = "Zincirin ustası ol";
-"Ultimate" = "Ultimate";
-"Left button glows 1.9 s. Tap to fire Ultimate — consumes combo." = "Sol buton 1.9 sn parlar. Tıkla — Ultimate'i ateşle, combo tüketilir.";
-"Omegatsu" = "Omegatsu";
-"Right button glows after Ultimate. Tap to enter the 3.7 s boss phase." = "Ultimate'den sonra sağ buton parlar. Tıkla — 3.7 sn boss fazına gir.";
-"Timing" = "Zamanlama";
-"Windows last 1.9 s. Miss it, restart the chain." = "Pencereler 1.9 sn sürer. Kaçırırsan — chain'i baştan başlat.";
-"Boost your score" = "Puanı yükselt";
-"Onegetsu" = "Onegetsu";
 "Tap right button anytime — instant +10 combo." = "Sağ butona istediğin zaman tıkla — anında +10 combo.";
-"Drops" = "Drop'lar";
-"Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu nadir eşya düşürebilir. Yüksek combo = daha iyi şans.";
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
-"Combo + actions + timing." = "Combo + aksiyon + zamanlama.";
-"Put it together" = "Hepsini birleştir";
-"Step 1 — Combo" = "Adım 1 — Combo";
-"Tap and swipe to stack." = "Dokun ve kaydır, yığ.";
-"Step 2 — Ultimate" = "Adım 2 — Ultimate";
-"Hit the glowing left button." = "Parlayan sol butona vur.";
-"Step 3 — Omegatsu" = "Adım 3 — Omegatsu";
-"Right button glows. Tap fast." = "Sağ buton parlar. Hızlı dokun.";
-"Step 4 — Collect" = "Adım 4 — Topla";
-"Earn score, collect drops, repeat." = "Puan kazan, drop topla, tekrarla.";
-"Why each chain matters" = "Her chain neden önemli";
-"Each Chain = Attempt" = "Her Chain = Deneme";
-"Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates." = "Her Omegatsu = +1 chain. Gün kaçırırsan, chain sıfırlanır. Çaba birikir.";
-"Boosts Drop Rates" = "Drop Oranını Artırır";
-"Streak days × base rate = drop chance. 60 days = 60× rare drops." = "Streak gün × baz oran = drop şansı. 60 gün = 60× nadir drop.";
-"Multiplies Combos" = "Combo Çarpanı";
-"Omegatsu tap gain × streak day count. ×60 at 60-day streak." = "Omegatsu tap kazancı × streak gün sayısı. 60 günde ×60.";
-"Climbs Leaderboard" = "Liderlik Tablosu";
-"Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank." = "Biyolojik puan sıralanır. Anti-cheat >35 APS'i flag'ler — o chain'ler sıralanmaz.";
-"Omegatsu reward odds" = "Omegatsu ödül oranları";
-"Common — Gold, Scrolls" = "Common — Gold, Scroll";
-"Rare — Standard +0" = "Rare — Standard +0";
-"Epic — Any Item +3" = "Epic — Herhangi Eşya +3";
-"Legendary — Ancient / Primal" = "Legendary — Ancient / Primal";
-"There is always a 100% path" = "Her zaman %100 yol vardır";
-"Probability First" = "Önce Olasılık";
-"Forge shows the exact rate before you commit. Cost fixed per level." = "Forge taahhütten önce kesin oranı gösterir. Maliyet seviye başına sabit.";
-"Guaranteed Path" = "Garantili Yol";
-"Equal-level sacrifice + 5 Boost Scrolls = 100%." = "Eşit-seviye kurban + 5 Boost Scroll = %100.";
-"Grinding Works" = "Grind İşe Yarar";
-"Every upgrade reachable through gameplay. No purchase required." = "Her upgrade oynayarak ulaşılabilir. Satın alma şart değil.";
-"Nothing converts to real money" = "Hiçbir şey gerçek paraya dönüşmez";
-"P1X is Gameplay-Only" = "P1X Sadece Oyun-İçi";
 "Earned in play. Cannot be purchased, traded, or exchanged." = "Oyunda kazanılır. Satın alınamaz, takas edilemez, bozdurulamaz.";
-"Gold is Virtual" = "Gold Sanaldır";
-"Earnable or purchasable. Used for Forge and marketplace." = "Kazanılabilir veya satın alınabilir. Forge ve marketplace'te kullanılır.";
-"No Real-World Value" = "Gerçek Dünya Değeri Yok";
-"All currencies and items stay inside the game." = "Tüm para birimleri ve eşyalar oyun içinde kalır.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
@@ -515,7 +459,6 @@
 "The heart of the game." = "Oyunun kalbi.";
 "Build Your Streak" = "Streak'ini Bas";
 "One Omegatsu a day." = "Günde bir Omegatsu.";
-"Quantum Forge" = "Quantum Forge";
 "Upgrade your gear." = "Ekipmanını yükselt.";
 "Ready to Begin?" = "Başlamaya Hazır mısın?";
 "Your first Omegatsu is waiting." = "İlk Omegatsu'n seni bekliyor.";
@@ -555,7 +498,6 @@
 "Manage Subscription" = "Aboneliği Yönet";
 "Lifetime gift from launch" = "Lansmandan ömür boyu hediye";
 "Active Campaigns" = "Aktif Kampanyalar";
-"How to Play" = "Nasıl Oynanır";
 "Disclaimer" = "Yasal Uyarı";
 "Choose Item" = "Eşya Seç";
 "Date of Birth" = "Doğum Tarihi";

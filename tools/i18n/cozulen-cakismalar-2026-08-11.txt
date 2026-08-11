@@ -1,0 +1,159 @@
+[tr.lproj] The fundamentals
+   DÜŞEN : Temeller
+   KALAN : İşin özü
+
+[tr.lproj] Tap to attack. +1 combo.
+   DÜŞEN : Dokun ve saldır. +1 combo.
+   KALAN : Saldırmak için dokun. +1 combo.
+
+[tr.lproj] Swipe to dash. +3 combo.
+   DÜŞEN : Kaydır ve dash at. +3 combo.
+   KALAN : Atılmak için kaydır. +3 combo.
+
+[tr.lproj] Build Combo
+   DÜŞEN : Combo Yığ
+   KALAN : Combo Biriktir
+
+[tr.lproj] Stack combo as high as you can.
+   DÜŞEN : Combo'yu mümkün olduğunca yığ.
+   KALAN : Combo'yu yığabildiğin kadar yığ.
+
+[tr.lproj] Master the chain
+   DÜŞEN : Zincirin ustası ol
+   KALAN : Zincirde ustalaş
+
+[tr.lproj] Left button glows 1.9 s. Tap to fire Ultimate — consumes combo.
+   DÜŞEN : Sol buton 1.9 sn parlar. Tıkla — Ultimate'i ateşle, combo tüketilir.
+   KALAN : Sol tuş 1,9 sn parlar. Ultimate için dokun — combo'yu harcar.
+
+[tr.lproj] Right button glows after Ultimate. Tap to enter the 3.7 s boss phase.
+   DÜŞEN : Ultimate'den sonra sağ buton parlar. Tıkla — 3.7 sn boss fazına gir.
+   KALAN : Ultimate'ten sonra sağ tuş parlar. 3,7 sn'lik boss fazına girmek için dokun.
+
+[tr.lproj] Windows last 1.9 s. Miss it, restart the chain.
+   DÜŞEN : Pencereler 1.9 sn sürer. Kaçırırsan — chain'i baştan başlat.
+   KALAN : Pencereler 1,9 sn sürer. Kaçırırsan zincir baştan.
+
+[tr.lproj] Boost your score
+   DÜŞEN : Puanı yükselt
+   KALAN : Skorunu yükselt
+
+[tr.lproj] Drops
+   DÜŞEN : Drop'lar
+   KALAN : Droplar
+
+[tr.lproj] Omegatsu can drop rare items. Higher combo = better odds.
+   DÜŞEN : Omegatsu nadir eşya düşürebilir. Yüksek combo = daha iyi şans.
+   KALAN : Omegatsu nadir item düşürebilir. Yüksek combo = daha iyi şans.
+
+[tr.lproj] Combo + actions + timing.
+   DÜŞEN : Combo + aksiyon + zamanlama.
+   KALAN : Combo + hamleler + zamanlama.
+
+[tr.lproj] Tap and swipe to stack.
+   DÜŞEN : Dokun ve kaydır, yığ.
+   KALAN : Dokun ve kaydır, biriktir.
+
+[tr.lproj] Hit the glowing left button.
+   DÜŞEN : Parlayan sol butona vur.
+   KALAN : Parlayan sol tuşa bas.
+
+[tr.lproj] Right button glows. Tap fast.
+   DÜŞEN : Sağ buton parlar. Hızlı dokun.
+   KALAN : Sağ tuş parlar. Hızlı dokun.
+
+[tr.lproj] Earn score, collect drops, repeat.
+   DÜŞEN : Puan kazan, drop topla, tekrarla.
+   KALAN : Skor kazan, dropları topla, tekrarla.
+
+[tr.lproj] Why each chain matters
+   DÜŞEN : Her chain neden önemli
+   KALAN : Her zincir neden önemli
+
+[tr.lproj] Each Chain = Attempt
+   DÜŞEN : Her Chain = Deneme
+   KALAN : Her Zincir = Deneme
+
+[tr.lproj] Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates.
+   DÜŞEN : Her Omegatsu = +1 chain. Gün kaçırırsan, chain sıfırlanır. Çaba birikir.
+   KALAN : Her Omegatsu = +1 zincir. Bir gün atla, zincir sıfırlanır. Emek birikir.
+
+[tr.lproj] Boosts Drop Rates
+   DÜŞEN : Drop Oranını Artırır
+   KALAN : Drop Şansını Büyütür
+
+[tr.lproj] Streak days × base rate = drop chance. 60 days = 60× rare drops.
+   DÜŞEN : Streak gün × baz oran = drop şansı. 60 gün = 60× nadir drop.
+   KALAN : Streak günü × taban oran = drop şansı. 60 gün = 60× nadir drop.
+
+[tr.lproj] Multiplies Combos
+   DÜŞEN : Combo Çarpanı
+   KALAN : Combo'yu Çarpar
+
+[tr.lproj] Omegatsu tap gain × streak day count. ×60 at 60-day streak.
+   DÜŞEN : Omegatsu tap kazancı × streak gün sayısı. 60 günde ×60.
+   KALAN : Omegatsu vuruş kazancı × streak günü. 60 günde ×60.
+
+[tr.lproj] Climbs Leaderboard
+   DÜŞEN : Liderlik Tablosu
+   KALAN : Sıralamada Tırmandırır
+
+[tr.lproj] Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.
+   DÜŞEN : Biyolojik puan sıralanır. Anti-cheat >35 APS'i flag'ler — o chain'ler sıralanmaz.
+   KALAN : Biyolojik skor sıralanır. Anti-cheat 35 APS üstünü işaretler — o zincirler sıralamaya girmez.
+
+[tr.lproj] Omegatsu reward odds
+   DÜŞEN : Omegatsu ödül oranları
+   KALAN : Omegatsu ödül şansları
+
+[tr.lproj] Common — Gold, Scrolls
+   DÜŞEN : Common — Gold, Scroll
+   KALAN : Yaygın — Gold, Scroll'lar
+
+[tr.lproj] Rare — Standard +0
+   DÜŞEN : Rare — Standard +0
+   KALAN : Nadir — Standart +0
+
+[tr.lproj] Epic — Any Item +3
+   DÜŞEN : Epic — Herhangi Eşya +3
+   KALAN : Epik — Herhangi Bir Item +3
+
+[tr.lproj] Legendary — Ancient / Primal
+   DÜŞEN : Legendary — Ancient / Primal
+   KALAN : Efsanevi — Ancient / Primal
+
+[tr.lproj] There is always a 100% path
+   DÜŞEN : Her zaman %100 yol vardır
+   KALAN : Her zaman %100 bir yol var
+
+[tr.lproj] Forge shows the exact rate before you commit. Cost fixed per level.
+   DÜŞEN : Forge taahhütten önce kesin oranı gösterir. Maliyet seviye başına sabit.
+   KALAN : Forge, sen taahhüt etmeden önce kesin oranı gösterir. Maliyet seviye başına sabittir.
+
+[tr.lproj] Equal-level sacrifice + 5 Boost Scrolls = 100%.
+   DÜŞEN : Eşit-seviye kurban + 5 Boost Scroll = %100.
+   KALAN : Eş seviye kurban + 5 Boost Scroll = %100.
+
+[tr.lproj] Grinding Works
+   DÜŞEN : Grind İşe Yarar
+   KALAN : Emek İşler
+
+[tr.lproj] Every upgrade reachable through gameplay. No purchase required.
+   DÜŞEN : Her upgrade oynayarak ulaşılabilir. Satın alma şart değil.
+   KALAN : Her yükseltmeye oynayarak ulaşılır. Satın alma şart değildir.
+
+[tr.lproj] P1X is Gameplay-Only
+   DÜŞEN : P1X Sadece Oyun-İçi
+   KALAN : P1X Yalnız Oyunla
+
+[tr.lproj] Earnable or purchasable. Used for Forge and marketplace.
+   DÜŞEN : Kazanılabilir veya satın alınabilir. Forge ve marketplace'te kullanılır.
+   KALAN : Kazanılabilir ya da satın alınabilir. Forge ve pazarda kullanılır.
+
+[tr.lproj] No Real-World Value
+   DÜŞEN : Gerçek Dünya Değeri Yok
+   KALAN : Gerçek Dünyada Değeri Yok
+
+[tr.lproj] All currencies and items stay inside the game.
+   DÜŞEN : Tüm para birimleri ve eşyalar oyun içinde kalır.
+   KALAN : Tüm paralar ve item'lar oyunun içinde kalır.
