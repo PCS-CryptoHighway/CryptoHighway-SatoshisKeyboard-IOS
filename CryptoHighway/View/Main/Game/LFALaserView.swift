@@ -93,7 +93,17 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text("Masters you earned keep the laser burning while you're away. Their yield holds up to 12 hours — return and collect what you built.")
+                // GERÇEK-DIŞI NEDENSELLİK SÖKÜLDÜ (2026-08-12, E-16).
+                // Eski cümle "Masters you earned keep the laser burning ...
+                // THEIR yield" diyordu. Sunucu (`tycoon.service.ts:8-52`)
+                // TEK girdi kullanıyor: geçen süre —
+                // `amount = floor(offlineHours * P1X_PER_HOUR)`. Kuşanılan
+                // Master'lar, badge slotları, set tamamlama fonksiyona HİÇ
+                // girmiyor. Yani item kuşanmak çıktıyı ZERRE değiştirmiyordu:
+                // yerine getirilmeyen bir söz (Authenticity yasa-4).
+                // 12 SAAT KALIYOR — o DOĞRU (`MAX_OFFLINE_HOURS = 12`).
+                // Mekaniğe dokunulmadı; yalnız iddia gerçeğe indirildi.
+                Text(LocalizedStringKey("lfa.laser.blurb"))
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
@@ -113,9 +123,16 @@ struct LFALaserView: View {
             if let result = tycoonVM.harvestResult, result.claimed {
                 resultBlock(result: result)
             } else if tycoonVM.harvestResult?.claimed == false {
-                statusLine(text: "No offline earnings yet. Equip Masters and return.")
+                // "Equip Masters and return" HİÇBİR ŞEYİ DEĞİŞTİRMİYORDU —
+                // oyuncuyu sonuçsuz bir eyleme yolluyordu.
+                statusLine(text: AppLocale.t("lfa.laser.status.none"))
             } else {
-                statusLine(text: "Tap to attempt a harvest. 1+ hour since last claim grants offline P1X.")
+                // "1+ hour" YALANDI: sunucu eşiği `offlineHours < 0.01`,
+                // yani 36 SANİYE (`tycoon.service.ts:22`). Oyuncuya bir saat
+                // beklemesi söyleniyordu ve bunun hiçbir kod karşılığı yoktu —
+                // üstelik geri dönüşü geciktiriyordu. Sayı UYDURULMAZ:
+                // yanlış eşik yazmaktansa eşik hiç yazılmaz.
+                statusLine(text: AppLocale.t("lfa.laser.status.ready"))
             }
 
             harvestButton

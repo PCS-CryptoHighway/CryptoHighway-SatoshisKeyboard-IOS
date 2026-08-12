@@ -1415,3 +1415,18 @@
 // işlem Apple kuyruğunda YAŞIYOR. "An error occurred" bunu söyleyemiyordu.
 "errors.backend.productNotDeliverable" = "This item is no longer on sale. Your payment was not taken — if it was, Restore Purchases will settle it.";
 "errors.http.gone" = "This item is no longer on sale. Nothing was charged for it.";
+
+// E-16 (2026-08-12) — LFA Laser: sunucunun yapmadığı işi vaat eden üç satır.
+// Yield yalnız GEÇEN SÜREden hesaplanıyor (tycoon.service.ts:26); item/master
+// girdisi YOK. 12 saat tavanı doğru (MAX_OFFLINE_HOURS = 12) ve korundu.
+"lfa.laser.blurb" = "The laser keeps burning while you're away. Its yield holds up to 12 hours — return and collect what it built.";
+"lfa.laser.status.none" = "No offline yield waiting. Come back after some time away.";
+"lfa.laser.status.ready" = "Tap to harvest what the laser built while you were away.";
+
+// B6 (2026-08-12) — makro hükmü artık sabit değil, mtpi'den türüyor.
+// Eşikler kartın ekranda yazdığı ölçek çizgileridir (±0.5), uydurma değil.
+"signal.macro.positive" = "Positive";
+"signal.macro.moderatelyPositive" = "Moderately Positive";
+"signal.macro.neutral" = "Neutral";
+"signal.macro.moderatelyNegative" = "Moderately Negative";
+"signal.macro.negative" = "Negative";

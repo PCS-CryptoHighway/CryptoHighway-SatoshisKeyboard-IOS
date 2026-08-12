@@ -9,6 +9,15 @@ import SwiftUI
 
 struct Probabilities: View {
     @EnvironmentObject var signalVM: SignalViewModel
+
+    /// Makro hükmü — kartın kendi ölçek çizgilerinden türer, sabit değil.
+    static func macroVerdictKey(_ mtpi: Double) -> String {
+        if mtpi >= 0.5 { return "signal.macro.positive" }
+        if mtpi > 0 { return "signal.macro.moderatelyPositive" }
+        if mtpi == 0 { return "signal.macro.neutral" }
+        if mtpi > -0.5 { return "signal.macro.moderatelyNegative" }
+        return "signal.macro.negative"
+    }
     var body: some View {
         HStack {
             VStack {
@@ -20,7 +29,19 @@ struct Probabilities: View {
                     .lineLimit(2)
                     
                 
-                Text("Moderately Positive")
+                // 🔴 SABİT KODLU PİYASA HÜKMÜ (2026-08-12).
+                // Bu satır HER ZAMAN "Moderately Positive" basıyordu; hemen
+                // altındaki bar ise gerçek veriden türüyor (`mtpiValue`,
+                // renk `clamped >= 0 ? .colorPrimary1 : .colorError`).
+                // mtpi negatifken oyuncu KIRMIZI bir barla "Moderately
+                // Positive" yazısını yan yana görüyordu — aynı kartın iki
+                // duyusu birbirini yalanlıyordu. Bu bir piyasa hükmüdür ve
+                // karşılığı kodda yoktu (Authenticity yasa-1).
+                //
+                // Eşikler UYDURULMADI: kartın KENDİ ekranda yazdığı ölçek
+                // çizgileri kullanıldı (1.0 / 0.5 / 0 / -0.5 / -1.0) ve işaret
+                // barın renk kuralıyla birebir aynı.
+                Text(LocalizedStringKey(Self.macroVerdictKey(signalVM.signalData?.mtpiValue ?? 0)))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .multilineTextAlignment(.center)
