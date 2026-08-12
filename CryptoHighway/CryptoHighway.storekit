@@ -38,18 +38,18 @@
       "internalID": "6758086862",
       "localizations": [
         {
-          "description": "Sanal Gold paketi — Popüler",
-          "displayName": "5.000 Gold",
+          "description": "Sanal Gold paketi — 1.000'lik pakete göre 1,5× kur",
+          "displayName": "7.500 Gold",
           "locale": "tr"
         },
         {
-          "description": "Virtual Gold pack — Popular",
-          "displayName": "5,000 Gold",
+          "description": "Virtual Gold pack — 1.5x the rate of the 1,000 pack",
+          "displayName": "7,500 Gold",
           "locale": "en_US"
         }
       ],
       "productID": "com.cryptohighway.gold_tier2",
-      "referenceName": "Gold 5,000",
+      "referenceName": "Gold 7,500",
       "type": "Consumable"
     },
     {
@@ -58,12 +58,12 @@
       "internalID": "6758086787",
       "localizations": [
         {
-          "description": "Sanal Gold paketi — En iyi değer (5x bonus)",
+          "description": "Sanal Gold paketi — 1.000'lik pakete göre 2,5× kur",
           "displayName": "25.000 Gold",
           "locale": "tr"
         },
         {
-          "description": "Virtual Gold pack — Best value (5x bonus)",
+          "description": "Virtual Gold pack — 2.5x the rate of the 1,000 pack",
           "displayName": "25,000 Gold",
           "locale": "en_US"
         }

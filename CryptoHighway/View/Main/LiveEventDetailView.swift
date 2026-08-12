@@ -385,7 +385,18 @@ struct LiveEventDetailView: View {
                 )
                 await iapManager.finishTransaction(transaction)
                 userVM.refreshAfterAction()
-                AnalyticsManager.shared.track("event_pack_purchase", props: ["code": code])
+                // Ö-4 (2026-08-12) — bu olay `code`'u taşıyordu ama satılan
+                // ÜRÜNÜ taşımıyordu; gelir tarafında hangi SKU'nun döndüğü
+                // bilinmiyordu. Kimlik yine Apple'ın imzalı transaction'ından
+                // okunur (yukarıdaki T0-6 kuralıyla aynı kaynak, ekran değil).
+                AnalyticsManager.shared.trackPurchase(
+                    "event_pack_purchase",
+                    productID: transaction.productID,
+                    kind: "event",
+                    price: "\(product.price)",
+                    currency: product.priceFormatStyle.currencyCode,
+                    extra: ["code": code]
+                )
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — Ryu: Event Pack IAP artık düz .win checkmark yerine TAÇ
                 // TÖRENİ (PurchaseAscension) ateşler — oyundaki coronation atmayan tek

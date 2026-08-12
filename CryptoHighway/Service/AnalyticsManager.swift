@@ -97,15 +97,24 @@ final class AnalyticsManager: ObservableObject {
     /// uygulama silinince kaybolur. `identifierForVendor` BİLEREK
     /// kullanılmadı — o, aynı satıcının diğer uygulamalarıyla ortak ve
     /// kurulumlar arası hayatta kalabilir; burada istenen tam tersi.
-    private let installId: String = {
-        let key = "chw.analytics.installId"
-        if let existing = UserDefaults.standard.string(forKey: key), !existing.isEmpty {
-            return existing
-        }
-        let fresh = UUID().uuidString
-        UserDefaults.standard.set(fresh, forKey: key)
-        return fresh
-    }()
+    /// 🔴 2026-08-12 — TEK KİMLİK. Burası eskiden `"chw.analytics.installId"`
+    /// anahtarıyla KENDİ UUID'sini üretiyordu. Sonuç ölçülebilirliğin tamamını
+    /// öldürüyordu: huninin üst yarısı (`app_launch` → `first_core_action`,
+    /// `FunnelTelemetry` → `UiErrorLog`) `chw.installId` kimliğiyle, alt yarısı
+    /// (`purchase_success`, burası → `AnalyticsEvent`) BAŞKA bir UUID'yle
+    /// yazılıyordu. İkisini eşleyen tek satır kod yoktu → "kaç kurulumun kaçı
+    /// ödedi" sorusunun payı ve paydası farklı kimliklerde duruyordu ve oran
+    /// MATEMATİKSEL OLARAK üretilemiyordu.
+    ///
+    /// `AuthTelemetry.installId`'nin kendi yorumu bu birleşmeyi zaten
+    /// öngörmüştü (*"ikinci bir hat olarak aynı kimliği okuyor"*) ve o yüzden
+    /// `NSLock` ile korunuyor — ilk açılışta iki hattın yarışıp iki ayrı UUID
+    /// üretmesi orada imkânsız kılınmış. Eksik olan tek şey bu bağlantıydı.
+    ///
+    /// Göç etkisi: mevcut kurulumlarda analytics kimliği bir kez değişir
+    /// (eski `chw.analytics.installId` terk edilir). Kabul edildi — o kimliğin
+    /// ürettiği geçmiş zaten huniyle eşleşmiyordu, yani kaybedilen bir oran yok.
+    private var installId: String { AuthTelemetry.installId }
     private let appVersion =
         Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
 
@@ -170,6 +179,57 @@ final class AnalyticsManager: ObservableObject {
             safe[k] = v
         }
         return safe.isEmpty ? nil : safe
+    }
+
+    // MARK: - Para olayları (MONEY IN — huninin alt yarısı)
+
+    /// SKU'yu props kapısından GEÇEBİLECEK kısa jetona indirger.
+    ///
+    /// 🔴 Neden gerekli: `acceptToken` nokta içeren 24+ karakterli değerleri
+    /// e-posta/alan-adı sanıp REDDEDER (`AuthTelemetry.swift:404`). Ham Apple
+    /// SKU'ları tam bu tuzağa düşüyor — `com.cryptohighway.sub.premium` 29
+    /// karakter ve noktalı → **sessizce düşerdi.** Yani props eklemek tek
+    /// başına yetmez; jetonu kısaltmadan olay yine boş giderdi.
+    ///
+    /// `com.cryptohighway.` öneki atılır: `sub.premium` · `gold_tier2` ·
+    /// `pack.starter` · `pack.hpremium.s1` — hepsi ≤24 ve kapıdan geçer.
+    /// Önek zaten sabit; bilgi kaybı yok.
+    static func skuToken(_ productID: String) -> String {
+        let short = productID.hasPrefix("com.cryptohighway.")
+            ? String(productID.dropFirst("com.cryptohighway.".count))
+            : productID
+        // Emniyet: beklenmedik uzun bir SKU gelirse kapıda düşmek yerine
+        // kırpılır — "hangi ürün" bilgisi eksik olsa da olay kaybolmaz.
+        return short.count <= 24 ? short : String(short.suffix(24))
+    }
+
+    /// Satın alma olayının KANONİK yazıcısı — 8 çağrı yeri de buradan geçer.
+    ///
+    /// Eskiden `track("purchase_success")` props'suz atılıyordu: hangi ürünün
+    /// satıldığı bile bu olaydan bilinemiyordu. `Purchase` tablosunda tutar
+    /// kolonu da olmadığı için "ne kazandık" sorusunun İKİ kaynağı da sessizdi.
+    ///
+    /// `price`/`cur` StoreKit'in oyuncudan GERÇEKTEN tahsil ettiği yerel
+    /// tutardır — USD değildir ve öyleymiş gibi kullanılmaz. Gelirin otoritesi
+    /// backend'deki `Purchase.priceUsd`'dir; buradaki alan onun çapraz kontrolü.
+    func trackPurchase(
+        _ name: String,
+        productID: String,
+        kind: String,
+        price: String? = nil,
+        currency: String? = nil,
+        extra: [String: String] = [:]
+    ) {
+        var props: [String: String] = [
+            "product": Self.skuToken(productID),
+            "kind": kind,
+        ]
+        if let price { props["price"] = price }
+        if let currency { props["cur"] = currency }
+        // `extra` bağlam taşır (ör. etkinlik kodu). Olayı İKİYE BÖLMEK yerine
+        // buraya konur — iki olay aynı satın almayı iki kez saydırırdı.
+        for (k, v) in extra where props[k] == nil { props[k] = v }
+        track(name, props: props)
     }
 
     func flush() {

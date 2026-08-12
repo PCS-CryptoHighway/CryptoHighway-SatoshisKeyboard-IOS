@@ -156,6 +156,15 @@ struct PurchaseScreen: View {
                 .padding(.top, normalizeHeight(8))
                 .onAppear {
                     vipVM.fetchIfStale()
+                    // 🔴 MONEY IN — HUNİNİN EKSİK HALKASI (Ö-3, 2026-08-12).
+                    // Bugüne dek mağazanın GÖRÜLDÜĞÜ hiçbir yerde ölçülmüyordu:
+                    // `purchase_success` vardı ama paydası yoktu. "Kaç kişi
+                    // vitrini gördü, kaçı ödedi" sorusunun payda tarafı burası.
+                    // `store_view` = ekran açıldı; `store_tab_view` = hangi
+                    // rafa baktı (abonelik / Gold / paket) — ikisi ayrı soru.
+                    AnalyticsManager.shared.track(
+                        "store_view", props: ["tab": selectedTab.rawValue.lowercased()]
+                    )
                     // Oturum-girişi tek-atış glow: 1'e snap → 0'a easeOut decay.
                     entryReveal = 1
                     withAnimation(.easeOut(duration: 0.6)) { entryReveal = 0 }
@@ -391,7 +400,10 @@ struct PurchaseScreen: View {
         .background(
             Capsule().fill(.white.opacity(0.06))
         )
-        .onChange(of: selectedTab) { _, _ in
+        .onChange(of: selectedTab) { _, newTab in
+            AnalyticsManager.shared.track(
+                "store_tab_view", props: ["tab": newTab.rawValue.lowercased()]
+            )
             triggerTabBloom()
         }
         .onAppear {
@@ -482,7 +494,9 @@ private struct SubscriptionsContent: View {
                 purchaseErrorPaymentTaken = false
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track("purchase_fail")
+                AnalyticsManager.shared.trackPurchase(
+                    "purchase_fail", productID: productID.rawValue, kind: "sub"
+                )
                 isPurchasing = false
                 return
             }
@@ -529,7 +543,13 @@ private struct SubscriptionsContent: View {
                 // success haptic. Plus broadcast gameActionPerformed so
                 // AchievementWatcher recomputes (subscription may unlock
                 // milestones).
-                AnalyticsManager.shared.track("purchase_success")
+                AnalyticsManager.shared.trackPurchase(
+                    "purchase_success",
+                    productID: product.id,
+                    kind: "sub",
+                    price: "\(product.price)",
+                    currency: product.priceFormatStyle.currencyCode
+                )
                 // MONEY IN — düz checkmark yerine TAÇ GİYME TÖRENİ (Ryu). Ses +
                 // haptik ascension overlay'inde (worn.sting davulu) — çift ses yok.
                 // Coronation payload'ı = browse çerçevesiyle AYNI tablo (tek kaynak).
@@ -594,7 +614,11 @@ private struct SubscriptionsContent: View {
                 purchaseErrorPaymentTaken = paymentTaken
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
+                AnalyticsManager.shared.trackPurchase(
+                    paymentTaken ? "purchase_fail_post" : "purchase_fail",
+                    productID: productID.rawValue,
+                    kind: "sub"
+                )
                 isPurchasing = false
             }
         }
@@ -1660,7 +1684,13 @@ private struct GoldContent: View {
                         userVM.getUserItems(forceRefresh: true)
                         // Ses/haptik ascension overlay'inde (buyItem coronation post eder) —
                         // çift ses yok (abonelik yoluyla aynı disiplin, adversarial-verify).
-                        AnalyticsManager.shared.track("purchase_success")
+                        AnalyticsManager.shared.trackPurchase(
+                            "purchase_success",
+                            productID: pack.appleProductId,
+                            kind: "gold",
+                            price: pack.defaultPrice,
+                            currency: pack.defaultPriceCurrency
+                        )
                         NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                         // P2 — satır-içi onay morph'u (1.6s).
                         withAnimation(.spring(response: 0.35, dampingFraction: 0.7)) {
@@ -1965,7 +1995,9 @@ private struct PacksContent: View {
                             purchaseErrorPaymentTaken = false
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track("purchase_fail")
+                            AnalyticsManager.shared.trackPurchase(
+                                "purchase_fail", productID: starterPackProductID, kind: "pack"
+                            )
                             isPurchasing = false
                             return
                         }
@@ -1997,7 +2029,13 @@ private struct PacksContent: View {
                             userVM.getUserItems(forceRefresh: true)
                             // MONEY IN — Starter Pack purchase dopamine.
                             SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
-                AnalyticsManager.shared.track("purchase_success")
+                            AnalyticsManager.shared.trackPurchase(
+                                "purchase_success",
+                                productID: product.id,
+                                kind: "pack",
+                                price: "\(product.price)",
+                                currency: product.priceFormatStyle.currencyCode
+                            )
                             NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                             withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                                 starterPurchased = true
@@ -2013,7 +2051,11 @@ private struct PacksContent: View {
                             purchaseErrorPaymentTaken = paymentTaken
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
+                            AnalyticsManager.shared.trackPurchase(
+                                paymentTaken ? "purchase_fail_post" : "purchase_fail",
+                                productID: starterPackProductID,
+                                kind: "pack"
+                            )
                             isPurchasing = false
                         }
                     }
@@ -2378,7 +2420,9 @@ private struct PacksContent: View {
             purchaseErrorPaymentTaken = false
             showError = true
             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-            AnalyticsManager.shared.track("purchase_fail")
+            AnalyticsManager.shared.trackPurchase(
+                "purchase_fail", productID: pack.appleProductId, kind: "pack"
+            )
             return
         }
         purchasingPackKey = pack.key
@@ -2412,7 +2456,13 @@ private struct PacksContent: View {
                 // Wallet + items hemen taze görünsün.
                 userVM.getUserWallet(forceRefresh: true)
                 userVM.getUserItems(forceRefresh: true)
-                AnalyticsManager.shared.track("purchase_success")
+                AnalyticsManager.shared.trackPurchase(
+                    "purchase_success",
+                    productID: product.id,
+                    kind: "pack",
+                    price: "\(product.price)",
+                    currency: product.priceFormatStyle.currencyCode
+                )
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — HUNİNİN İLK HALKASI (2026-08-12, ADIM 1).
                 // Buraya kadar paket satın alma oyunun TEK törensiz ödeme yoluydu:
@@ -2471,7 +2521,11 @@ private struct PacksContent: View {
                 purchaseErrorPaymentTaken = paymentTaken
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
-                AnalyticsManager.shared.track(paymentTaken ? "purchase_fail_post" : "purchase_fail")
+                AnalyticsManager.shared.trackPurchase(
+                    paymentTaken ? "purchase_fail_post" : "purchase_fail",
+                    productID: pack.appleProductId,
+                    kind: "pack"
+                )
                 purchasingPackKey = nil
             }
         }
