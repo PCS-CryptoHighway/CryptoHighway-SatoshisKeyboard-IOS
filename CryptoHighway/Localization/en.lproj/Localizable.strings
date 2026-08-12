@@ -1380,3 +1380,26 @@
 "events.none.title" = "No event is running";
 "events.none.body" = "Events open on a schedule. Your streak and the season keep running while none is live.";
 "events.none.cta" = "Open Highway Pass";
+
+// C5 KÜME EŞİTLİĞİ (2026-08-12) — bu 18 anahtar tr.lproj'de VARDI, en.lproj'de YOKTU.
+// Ekranda bugün doğru görünüyorlar (anahtarın kendisi zaten İngilizce → key-fallback),
+// AMA lock-step kırıktı: anahtar metni bir gün değişirse EN sessizce bozulur ve
+// strings_doctor C5 gürültüsü kapının değerini düşürür. Kendi karşılıkları yazıldı.
+"0.0009%." = "0.0009%.";
+"0.009%." = "0.009%.";
+"0.09%." = "0.09%.";
+"100%." = "100%.";
+"APS — Attacks Per Second" = "APS — Attacks Per Second";
+"Badge slots & loadout" = "Badge slots & loadout";
+"Basics" = "Basics";
+"Chain Attacks" = "Chain Attacks";
+"Chain Mechanics" = "Chain Mechanics";
+"Drop Rates" = "Drop Rates";
+"Item upgrade & forge" = "Item upgrade & forge";
+"Passive earning hub" = "Passive earning hub";
+"Right tap outside boss phase — instant +10 combo, costs 1M P1X." = "Right tap outside boss phase — instant +10 combo, costs 1M P1X.";
+"Special Moves" = "Special Moves";
+"Streak Protocol & drop analysis" = "Streak Protocol & drop analysis";
+"The Flow" = "The Flow";
+"The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank." = "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank.";
+"Virtual Only" = "Virtual Only";
