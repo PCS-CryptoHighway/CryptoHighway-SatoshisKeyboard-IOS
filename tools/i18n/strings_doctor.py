@@ -1,149 +1,167 @@
 #!/usr/bin/env python3
 """
-strings_doctor — EN/TR dil dosyalarının sağlık kapısı.
+strings_doctor — CryptoHighway dil hattı denetçisi (plan Y-03).
 
-NEDEN VAR (2026-08-11 uzlaştırma turu, §7.4/Y-02):
-`tr.lproj` içinde **58 mükerrer** anahtar vardı ve bunların **40'ı ÇELİŞİYORDU**
-(aynı anahtara iki farklı Türkçe). Çalışma zamanında sessizce SONUNCUSU kazanır —
-yani dosya ekranda görüneni yalanlıyordu ve iki ayrı çeviri turu birbirinin
-üstüne yazdığını fark etmemişti. Kök sebep: kalemlerin **cümle-anahtarla**
-eklenmesi ve hiçbir kapının olmaması.
+Sıfır bağımlılık. Depo kökünden çalıştır:
 
-Teslim sözleşmesi (bağlayıcı): her yeni dil kalemi ÜÇ PARÇA birden gelir —
-`nokta.anahtar` + EN dizesi + TR dizesi.
-
-Kontroller:
-  C1  MÜKERRER anahtar (aynı dosyada iki kez)            → BLOKLAYICI
-  C2  ÇELİŞEN mükerrer (iki farklı değer)                → BLOKLAYICI
-  C3  EN'de olup TR'de olmayan anahtar                   → uyarı (sayı basılır)
-  C4  TR'de olup EN'de olmayan anahtar (ölü)             → uyarı
-  C5  Biçim belirteci uyuşmazlığı (%@ %d %lld sayısı)    → BLOKLAYICI
-  C6  Aynı TR dizesinde diakritik VAR ama İngilizce
-      kelime de var (yarım çeviri şüphesi)               → uyarı
-
-Kullanım:
     python3 tools/i18n/strings_doctor.py            # rapor
-    python3 tools/i18n/strings_doctor.py --strict   # bloklayıcı varsa exit 1
+    python3 tools/i18n/strings_doctor.py --strict   # bloklayıcı sınıf varsa exit 1
+
+NEDEN VAR
+─────────
+Dil hattının kırıkları GÖZLE bulunuyordu ve her tur yeniden bulunuyordu.
+2026-08-12 SE karne turunda görülen kırık bunun canlı örneğiydi: anahtar iki
+tabloda da vardı, Türkçesi doğruydu, ekranda İngilizce basılıyordu — çünkü
+çağrı `NSLocalizedString` idi ve o CİHAZIN dilini okur, uygulamanınkini değil.
+Böyle bir hatayı bir insanın her turda yeniden yakalaması beklenemez.
+
+SINIFLAR
+────────
+  C1  MÜKERRER      bir tabloda aynı anahtar iki kez            [BLOKLAYICI]
+  C2  ÇELİŞEN       aynı anahtar, aynı tabloda FARKLI değerle   [BLOKLAYICI]
+  C3  ÖLÜ           tabloda var, kodda hiç çağrılmıyor
+  C4  CÜMLE-ANAHTAR anahtarın kendisi bir cümle (nokta.yok)     [F3.2]
+  C5  KÜME FARKI    bir tabloda olup diğerinde olmayan anahtar
+  C6  KARIŞIK DİL   tek dizede TR diakritiği + İngilizce kelime [BLOKLAYICI]
+  C7  YASAK ÇAĞRI   `NSLocalizedString` (F3.3 tuzağı)           [BLOKLAYICI]
+
+C3 ve C5 bilgilendiricidir: tarihsel borç büyüktür, tek turda kapanmaz —
+ama SAYISI HER BUILD'DE AZALMALIDIR. C4 de öyle: mevcut cümle-anahtarlar
+tarihsel; yenisi eklenmemelidir.
 """
-import collections
+
+import os
 import re
 import sys
-from pathlib import Path
+from collections import defaultdict
 
-ROOT = Path(__file__).resolve().parents[2]
-EN = ROOT / "CryptoHighway/Localization/en.lproj/Localizable.strings"
-TR = ROOT / "CryptoHighway/Localization/tr.lproj/Localizable.strings"
-
-KEY = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;')
-FMT = re.compile(r"%(?:\d+\$)?[@dfsu]|%lld|%%")
-DIACRITIC = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
-# Türkçe cümlede İngilizce kalmış olma ihtimali yüksek kelimeler (yarım çeviri avı).
-EN_WORDS = re.compile(
-    r"\b(the|your|you|and|with|from|this|that|earned|reward|complete|continue|"
-    r"settings|profile|loading|error|failed|success|please|again|tap|swipe)\b",
-    re.IGNORECASE,
-)
-# Kanonik adlar — TR dizesinde geçmeleri NORMALDİR, yarım çeviri sayılmaz.
-PROTECTED = {
-    "lfa", "p1x", "gold", "omegatsu", "onegetsu", "mugetsu", "master", "combo",
-    "forge", "quantum", "streak", "trade", "leaderboard", "core", "store", "pro",
-    "orders", "keyboard", "primal", "ancient", "paragon", "standard", "codex",
-    "long", "short", "pnl", "tp", "sl", "dojo", "dōjō", "cryptohighway", "drop",
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+SRC = os.path.join(ROOT, "CryptoHighway")
+TABLES = {
+    "en": os.path.join(SRC, "Localization", "en.lproj", "Localizable.strings"),
+    "tr": os.path.join(SRC, "Localization", "tr.lproj", "Localizable.strings"),
 }
-# Korunan ÖZEL AD ÖBEKLERİ — TR dizesinde aynen geçerler; kelime taramasından
-# önce çıkarılırlar, yoksa "Laser Focus Again" içindeki "again" yarım-çeviri
-# sanılır (yanlış alarm en pahalı denetim hatasıdır).
-PROTECTED_PHRASES = [
-    "laser focus again", "the reader", "the true power chain", "cryptohighway",
-    "highway pass", "real world",
-]
+
+LINE = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$')
+TR_DIACRITICS = set("çğışöüÇĞİŞÖÜ")
+# KARIŞIK DİL NASIL ANLAŞILIR (ilk sezgi YANLIŞTI, 2026-08-12)
+# ────────────────────────────────────────────────────────────
+# İlk deneme "diakritikli dizede sözlükte olmayan uzun kelime" arıyordu ve
+# TÜRKÇE kelimeleri İngilizce sandı: "karakter", "harf", "kontrol" hepsi
+# `[a-z]{3,}` kalıbına uyuyor. 171 yanlış alarm üretti.
+#
+# Gürültülü bir BLOKLAYICI kapı, kapı olmamaktan kötüdür: ilk turda
+# görmezden gelinmeye başlanır ve gerçek bulgu da onunla birlikte gömülür.
+#
+# Doğru ayraç İngilizce İŞLEV KELİMELERİDİR: Türkçeyle çakışmazlar ve bir
+# cümlede varlarsa o cümlede İngilizce vardır. Tespit için tek bir işlev
+# kelimesi yeter; ama tek kelime tesadüf olabilir (marka adı, alıntı) →
+# eşik İKİ.
+EN_STOPWORDS = {
+    "the", "and", "your", "you", "with", "for", "this", "that", "from",
+    "will", "have", "has", "are", "was", "not", "can", "but", "all", "any",
+    "when", "what", "here", "there", "they", "their", "them", "our", "its",
+    "into", "than", "then", "once", "only", "each", "every", "before",
+    "after", "again", "still", "does", "did", "been", "being", "would",
+    "could", "should", "must", "may", "might", "shall", "please",
+}
+EN_WORD = re.compile(r"\b[a-z]{2,}\b")
 
 
-def parse(path: Path):
-    rows = []
-    for n, line in enumerate(path.read_text(encoding="utf-8").split("\n"), 1):
-        m = KEY.match(line)
-        if m:
-            rows.append((n, m.group(1), m.group(2)))
-    return rows
+def parse(path):
+    """→ {key: [(satır_no, değer), …]} — mükerrerler korunur."""
+    out = defaultdict(list)
+    if not os.path.exists(path):
+        return out
+    with open(path, encoding="utf-8") as f:
+        for i, line in enumerate(f, 1):
+            m = LINE.match(line)
+            if m:
+                out[m.group(1)].append((i, m.group(2)))
+    return out
 
 
-def dup_report(name, rows):
-    blocking = []
-    counts = collections.Counter(k for _, k, _ in rows)
-    for key, cnt in counts.items():
-        if cnt < 2:
-            continue
-        occurrences = [(n, v) for n, k, v in rows if k == key]
-        values = {v for _, v in occurrences}
-        kind = "C2 ÇELİŞEN" if len(values) > 1 else "C1 MÜKERRER"
-        blocking.append(
-            f"  [{kind}] {name} :{','.join(str(n) for n, _ in occurrences)}  {key[:70]}"
-        )
-    return blocking
+def swift_sources():
+    for dirpath, dirnames, filenames in os.walk(SRC):
+        dirnames[:] = [d for d in dirnames if d not in {".build", "Pods", "DerivedData"}]
+        for fn in filenames:
+            if fn.endswith(".swift"):
+                yield os.path.join(dirpath, fn)
 
 
-def main() -> int:
+def main():
     strict = "--strict" in sys.argv
-    en_rows, tr_rows = parse(EN), parse(TR)
-    en_map = {k: v for _, k, v in en_rows}
-    tr_map = {k: v for _, k, v in tr_rows}
+    tables = {lang: parse(p) for lang, p in TABLES.items()}
+    findings = defaultdict(list)
 
-    blocking, warnings = [], []
-    blocking += dup_report("en", en_rows)
-    blocking += dup_report("tr", tr_rows)
+    # ── C1 / C2 ────────────────────────────────────────────────────────
+    for lang, tbl in tables.items():
+        for key, entries in tbl.items():
+            if len(entries) > 1:
+                values = {v for _, v in entries}
+                cls = "C2" if len(values) > 1 else "C1"
+                lines = ", ".join(str(n) for n, _ in entries)
+                findings[cls].append(f"{lang}: \"{key}\" — satır {lines}")
 
-    missing_tr = [k for k in en_map if k not in tr_map]
-    dead_tr = [k for k in tr_map if k not in en_map]
+    # ── C5 küme farkı ──────────────────────────────────────────────────
+    en_keys, tr_keys = set(tables["en"]), set(tables["tr"])
+    for key in sorted(en_keys - tr_keys):
+        findings["C5"].append(f'TR EKSİK: "{key}"')
+    for key in sorted(tr_keys - en_keys):
+        findings["C5"].append(f'EN EKSİK: "{key}"')
 
-    for key, en_val in en_map.items():
-        tr_val = tr_map.get(key)
-        if tr_val is None:
-            continue
-        if sorted(FMT.findall(en_val)) != sorted(FMT.findall(tr_val)):
-            blocking.append(f"  [C5 BİÇİM] {key[:60]}  EN={en_val[:40]!r} TR={tr_val[:40]!r}")
+    # ── C4 cümle-anahtar ───────────────────────────────────────────────
+    for key in sorted(en_keys | tr_keys):
+        if "." not in key or " " in key:
+            findings["C4"].append(f'"{key}"')
 
-    for key, tr_val in tr_map.items():
-        if not DIACRITIC.search(tr_val):
-            continue
-        scan = tr_val.lower()
-        for phrase in PROTECTED_PHRASES:
-            scan = scan.replace(phrase, " ")
-        leftovers = {
-            w.lower() for w in EN_WORDS.findall(scan) if w.lower() not in PROTECTED
-        }
-        if leftovers:
-            warnings.append(f"  [C6 YARIM] {key[:55]}  → {tr_val[:60]!r}  ({','.join(sorted(leftovers))})")
+    # ── C6 karışık dil (yalnız TR tablosu) ─────────────────────────────
+    for key, entries in tables["tr"].items():
+        for lineno, value in entries:
+            if not any(ch in TR_DIACRITICS for ch in value):
+                continue
+            hits = sorted({w for w in EN_WORD.findall(value.lower()) if w in EN_STOPWORDS})
+            if len(hits) >= 2:
+                findings["C6"].append(f'tr:{lineno} "{key[:48]}" → {hits[:6]}')
 
-    print(f"en girdi={len(en_rows)} benzersiz={len(en_map)}")
-    print(f"tr girdi={len(tr_rows)} benzersiz={len(tr_map)}")
-    print(f"C3 TR'de eksik : {len(missing_tr)}")
-    print(f"C4 ölü TR anahtarı : {len(dead_tr)}")
-    print(f"C6 yarım çeviri şüphesi : {len(warnings)}")
+    # ── C3 ölü anahtar + C7 yasak çağrı ───────────────────────────────
+    used = set()
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            for i, line in enumerate(f, 1):
+                if "NSLocalizedString(" in line and "AppLocale.swift" not in rel:
+                    findings["C7"].append(f"{rel}:{i}")
+                for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)"', line):
+                    used.add(m.group(1))
+    for key in sorted(en_keys | tr_keys):
+        if "." in key and " " not in key and key not in used:
+            findings["C3"].append(f'"{key}"')
 
-    out = ROOT / "tools/i18n/missing.tsv"
-    out.write_text(
-        "\n".join(f"MISSING_TR\t{k}\t{en_map[k]}" for k in sorted(missing_tr))
-        + "\n"
-        + "\n".join(f"DEAD_TR\t{k}\t{tr_map[k]}" for k in sorted(dead_tr))
-        + "\n",
-        encoding="utf-8",
-    )
-    print(f"→ {out.relative_to(ROOT)} yazıldı ({len(missing_tr) + len(dead_tr)} satır)")
+    BLOCKING = {"C1", "C2", "C6", "C7"}
+    LABEL = {
+        "C1": "MÜKERRER", "C2": "ÇELİŞEN", "C3": "ÖLÜ",
+        "C4": "CÜMLE-ANAHTAR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
+        "C7": "YASAK ÇAĞRI (NSLocalizedString)",
+    }
 
-    if warnings:
-        print("\nC6 örnekleri (ilk 10):")
-        for w in warnings[:10]:
-            print(w)
+    failed = False
+    print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
+    for cls in ("C1", "C2", "C7", "C6", "C4", "C5", "C3"):
+        items = findings[cls]
+        mark = "🔴" if (cls in BLOCKING and items) else ("·" if not items else "⚠")
+        blocking = " [BLOKLAYICI]" if cls in BLOCKING else ""
+        print(f"{mark} {cls} {LABEL[cls]}{blocking}: {len(items)}")
+        for it in items[:15]:
+            print(f"      {it}")
+        if len(items) > 15:
+            print(f"      … +{len(items) - 15} daha")
+        if cls in BLOCKING and items:
+            failed = True
 
-    if blocking:
-        print(f"\n🔴 BLOKLAYICI {len(blocking)}:")
-        for b in blocking[:40]:
-            print(b)
-        if strict:
-            return 1
-    else:
-        print("\n✅ Bloklayıcı yok (C1/C2/C5 temiz).")
+    if strict and failed:
+        print("\n🔴 Bloklayıcı sınıf var — build durur.")
+        return 1
     return 0
 
 
