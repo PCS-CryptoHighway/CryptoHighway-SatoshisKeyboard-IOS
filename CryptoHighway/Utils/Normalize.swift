@@ -10,6 +10,40 @@ public struct Normalize {
 
     public static func configure(contentArea: ContentAreaMode) {
         self.mode = contentArea
+        cached = nil // mod değişti → ölçek yeniden türetilir
+    }
+
+    // ══ ÖLÇEK ÖNBELLEĞİ (2026-08-12, §4.11-T6) ═══════════════════════════
+    //
+    // `scale` = `min(scaleWidth, scaleHeight)` idi ve İKİSİ DE ayrı ayrı
+    // `currentUsableSize()` çağırıyordu: yani her `normalize()` çağrısı
+    // sahne→pencere→bounds+insets zincirini İKİ KEZ yürüyordu. Bu fonksiyonun
+    // repoda ~6.900 çağrı YERİ var ve çoğu sıcak view gövdelerinde.
+    //
+    // Önbellek ANAHTARLIDIR (kör değil) — `AppLocale.swift:51-54` emsali:
+    // girdi (ölçü + mod) değişince farklı girdi kullanılır, bayat kalmaz.
+    // Böylece dönme/split-view/mod değişimi doğru sonucu verir.
+    //
+    // KALAN MALİYET (dürüst not): `currentUsableSize()` çağrı başına HÂLÂ
+    // BİR KEZ koşar. Onu da kaldırmak sahne-değişim bildirimiyle geçersiz
+    // kılma ister; o adım YAPILMADI. Buradaki kazanç iki taramanın bire
+    // inmesi + bölme/`min` işlemlerinin memoize edilmesidir.
+    // Piksel farkı SIFIR: aynı girdiden aynı sayı üretilir.
+    private struct ScaleKey: Equatable {
+        let size: CGSize
+        let mode: ContentAreaMode
+    }
+    private static var cached: (key: ScaleKey, w: CGFloat, h: CGFloat, s: CGFloat)?
+
+    private static func scales() -> (w: CGFloat, h: CGFloat, s: CGFloat) {
+        let size = currentUsableSize()
+        let key = ScaleKey(size: size, mode: mode)
+        if let c = cached, c.key == key { return (c.w, c.h, c.s) }
+        let w = size.width / baseWidth
+        let h = size.height / baseHeight
+        let s = min(w, h)
+        cached = (key, w, h, s)
+        return (w, h, s)
     }
 
     private static func currentUsableSize() -> CGSize {
@@ -29,13 +63,9 @@ public struct Normalize {
         }
     }
 
-    private static var scaleWidth: CGFloat  { currentUsableSize().width  / baseWidth }
-    private static var scaleHeight: CGFloat { currentUsableSize().height / baseHeight }
-    private static var scale: CGFloat { min(scaleWidth, scaleHeight) }
-
-    public static func normalizeHorizontal(_ size: CGFloat) -> CGFloat { size * scaleWidth }
-    public static func normalizeVertical(_ size: CGFloat) -> CGFloat { size * scaleHeight }
-    public static func normalize(_ size: CGFloat) -> CGFloat { size * scale }
+    public static func normalizeHorizontal(_ size: CGFloat) -> CGFloat { size * scales().w }
+    public static func normalizeVertical(_ size: CGFloat) -> CGFloat { size * scales().h }
+    public static func normalize(_ size: CGFloat) -> CGFloat { size * scales().s }
 }
 
 // Global kısayollar da ana aktörde çağrılsın:
