@@ -1,0 +1,3 @@
+448
+# strings_doctor C8 tabanı — ham Text("nesir") sayısı.
+# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.

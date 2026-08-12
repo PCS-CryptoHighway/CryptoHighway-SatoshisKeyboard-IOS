@@ -148,7 +148,54 @@ def main():
         "C1": "MÜKERRER", "C2": "ÇELİŞEN", "C3": "ÖLÜ",
         "C4": "CÜMLE-ANAHTAR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
         "C7": "YASAK ÇAĞRI (NSLocalizedString)",
+        "C8": "HAM Text(\"nesir\") — CIRCIR",
     }
+
+    # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
+    #
+    # Neden ayrı bir sınıf: `Text("literal")` çevrilebilir görünür ama anahtarı
+    # cümlenin kendisidir; anahtar bir gün değişirse çeviri sessizce düşer.
+    # Plan bunu Y-01/Y-04 olarak SwiftLint'e havale ediyordu — ama swiftlint bu
+    # makinede kurulu DEĞİL ve yeni bağımlılık MONEY IN kuralına aykırı.
+    # Aynı kapı burada sıfır bağımlılıkla kuruluyor.
+    #
+    # Neden BLOKLAYICI DEĞİL, CIRCIR: tarihsel borç büyük (yüzlerce). Hepsini
+    # bloklayan bir kapı her build'i kırar ve kapatılır — "gürültülü bir
+    # bloklayıcı kapı, kapı olmamaktan kötüdür". Bunun yerine sayı bir taban
+    # dosyasına yazılır; kapı yalnız sayı ARTARSA kırılır. Borç donar, sonra
+    # erir. Tabanı düşürmek serbest, yükseltmek bilinçli bir karar olmalıdır.
+    #
+    # Kapsam: yalnız NESİR. Tek kelimelik etiketler, sayı/sembol dizeleri,
+    # SF Symbol adları, `verbatim:` ve zaten anahtarlı olanlar sayılmaz.
+    PROSE = re.compile(r'(?<![\w.])Text\(\s*"([^"\\]{6,})"\s*\)')
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            for i, line in enumerate(f, 1):
+                stripped = line.lstrip()
+                if stripped.startswith("//"):
+                    continue
+                for m in PROSE.finditer(line):
+                    lit = m.group(1)
+                    if " " not in lit:            # tek kelime → etiket, nesir değil
+                        continue
+                    if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", lit):
+                        continue                   # sayı/sembol dizesi
+                    findings["C8"].append(f'{rel}:{i} "{lit[:56]}"')
+
+    BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c8_baseline.txt")
+    c8_now = len(findings["C8"])
+    c8_base = None
+    if os.path.exists(BASELINE):
+        try:
+            c8_base = int(open(BASELINE).read().strip().split()[0])
+        except (ValueError, IndexError):
+            c8_base = None
+    if c8_base is None:
+        with open(BASELINE, "w") as f:
+            f.write(f"{c8_now}\n# strings_doctor C8 tabanı — ham Text(\"nesir\") sayısı.\n"
+                    f"# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.\n")
+        c8_base = c8_now
 
     failed = False
     print(f"strings_doctor — EN {len(en_keys)} anahtar · TR {len(tr_keys)} anahtar\n")
@@ -164,8 +211,23 @@ def main():
         if cls in BLOCKING and items:
             failed = True
 
+    # C8 cırcır raporu
+    c8_items = findings["C8"]
+    if c8_now > c8_base:
+        mark, note = "🔴", f" [CIRCIR KIRILDI — taban {c8_base}, +{c8_now - c8_base}]"
+        failed = True
+    elif c8_now < c8_base:
+        mark, note = "✅", f" [taban {c8_base} → {c8_now}; tabanı güncelle: tools/i18n/c8_baseline.txt]"
+    else:
+        mark, note = "·", f" [taban {c8_base} ile eşit]"
+    print(f"{mark} C8 {LABEL['C8']}: {c8_now}{note}")
+    for it in c8_items[:10]:
+        print(f"      {it}")
+    if len(c8_items) > 10:
+        print(f"      … +{len(c8_items) - 10} daha")
+
     if strict and failed:
-        print("\n🔴 Bloklayıcı sınıf var — build durur.")
+        print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")
         return 1
     return 0
 
