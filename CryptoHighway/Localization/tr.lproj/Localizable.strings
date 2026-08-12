@@ -836,7 +836,13 @@
 "lfa.tier.idle" = "◇  ÇALIŞMAYA BAŞLA  ◇";
 // K2 — dōjō karşılaması kazanılmadan da açık; ritüel metni artık yeni oyuncuya
 // da görünüyor. "DŌJŌ" bilinçli olarak çevrilmedi: ritüelin özel adı.
-"lfa.dojo.ritual.title" = "◇  DŌJŌ  ◇";
+// ⚰️ ÇAĞRISIZ ANAHTARLAR — MÜHÜRLENDİ, SİLİNMEDİ (2026-08-12, strings_doctor C3).
+// Depoda hiçbir Swift referansı yok ve uygulamada DİNAMİK anahtar kurulumu da
+// yok (LocalizedStringKey/AppLocale.t içinde interpolasyon: 0 sonuç) — yani
+// gerçekten çağrısızlar. Metin BİLGİDİR: kardeşleri canlı olan aileler var
+// (highway.earn.* 6 çağrı, highway.milestone.* 3, forge.tut.footer.line.forge 1),
+// yani bunlar yazılmış ama bağlanmamış yüzeylerin kaydı. Bağlanınca yorum kalkar.
+// "lfa.dojo.ritual.title" = "◇  DŌJŌ  ◇";
 "lfa.mantra.base" = "Saymayı bırak. Sadece saldır. — The Reader";
 "lfa.dojo.bridge.1" = "Burada güvendesin. Dışarısı bedel ister.";
 "lfa.dojo.bridge.2" = "Dōjō affeder. Piyasa affetmez.";
@@ -1004,8 +1010,8 @@
 "createstore.empty.title" = "Satılacak bir şey yok.";
 "createstore.empty.body" = "Eşyalar LFA'daki Omegatsu droplarından gelir —\nya da pazardaki diğer oyunculardan.";
 "inventory.tiers.a11y" = "Kademeler ne demek?";
-"item.refined.n" = "FORGE'DA %d KEZ DÖVÜLDÜ";
-"item.unforged" = "DÖVÜLMEMİŞ · TABAN";
+// "item.refined.n" = "FORGE'DA %d KEZ DÖVÜLDÜ";
+// "item.unforged" = "DÖVÜLMEMİŞ · TABAN";
 
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Turu yeniden göster";
@@ -1038,18 +1044,18 @@
 "inventory.summary.emptyTier" = "%@ bu kademede · %@ toplam";
 "inventory.summary.empty" = "%@ — ilk relic'in seni bekliyor";
 "inventory.summary.eyebrow" = "KOLEKSİYON";
-"highway.earn.title" = "HXP KAZAN";
+// "highway.earn.title" = "HXP KAZAN";
 "highway.earn.login" = "Günlük giriş";
 "highway.earn.omegatsu" = "Omegatsu tamamlama";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market işlemi";
 "highway.earn.arena" = "Arena dövüşü";
 "highway.earn.cap" = "×%d/gün";
-"highway.milestone.title" = "SIRADAKİ KİLOMETRE TAŞI";
+// "highway.milestone.title" = "SIRADAKİ KİLOMETRE TAŞI";
 "highway.milestone.tier" = "TIER %d";
 "highway.milestone.ready" = "ALMAYA HAZIR";
 "highway.milestone.away" = "%@ HXP KALDI";
-"highway.season.endsIn" = "SEZON BİTİŞİNE %@";
+// "highway.season.endsIn" = "SEZON BİTİŞİNE %@";
 "forge.fullPathCost" = "Tüm yol maliyeti";
 "forge.hero.title" = "Eşya Rafinasyonu";
 "forge.hero.desc" = "Eşya feda ederek teçhizatını Ancient ve Primal tier'lara doğru yükselt. Yüksek rafine seviyeleri Master pasiflerini güçlendirir.";
@@ -1269,7 +1275,7 @@
 "forge.tut.transparency.currency.title" = "Buradaki hiçbir şey gerçek para değil";
 "forge.tut.transparency.currency.desc" = "P1X ve Gold oyun içi para birimleridir. P1X oyunda kazanılır.";
 "forge.tut.footer.line.forge" = "Forge bu sayfanın arkasında hâlâ açık.";
-"forge.tut.footer.line.hub" = "Bu, ancak Forge'da gerçek olur.";
+// "forge.tut.footer.line.hub" = "Bu, ancak Forge'da gerçek olur.";
 "forge.tut.footer.cta.back" = "Forge'a dön";
 "forge.tut.footer.cta.open" = "Forge'u aç";
 
@@ -1350,7 +1356,7 @@
 "rank.empty.reason.dailyChallenge" = "Günlük Meydan Okuma sıralaması, oyuncular görevleri tamamladıkça görünür.";
 "rank.empty.reason.achievements" = "Başarım sıralaması, oyuncular kilometre taşlarını açtıkça birikir.";
 "rank.empty.reason.wallet" = "Servet sıralaması, oyuncular bakiye biriktirdikçe güncellenir.";
-"lfa.rank.cosmetics.notice" = "Taç, arma ve unvan kuşanılır — puanlanmaz.";
+// "lfa.rank.cosmetics.notice" = "Taç, arma ve unvan kuşanılır — puanlanmaz.";
 
 /* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
 "pnl.analysis.cta.terminal" = "TERMİNALE DÖN";

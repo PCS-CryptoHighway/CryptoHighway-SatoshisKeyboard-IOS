@@ -897,7 +897,13 @@
 "lfa.tier.idle" = "◇  BEGIN THE WORK  ◇";
 // K2 — dōjō karşılaması kazanılmadan da açık; ritüel metni artık yeni oyuncuya
 // da görünüyor.
-"lfa.dojo.ritual.title" = "◇  THE DŌJŌ  ◇";
+// ⚰️ ÇAĞRISIZ ANAHTARLAR — MÜHÜRLENDİ, SİLİNMEDİ (2026-08-12, strings_doctor C3).
+// Depoda hiçbir Swift referansı yok ve uygulamada DİNAMİK anahtar kurulumu da
+// yok (LocalizedStringKey/AppLocale.t içinde interpolasyon: 0 sonuç) — yani
+// gerçekten çağrısızlar. Metin BİLGİDİR: kardeşleri canlı olan aileler var
+// (highway.earn.* 6 çağrı, highway.milestone.* 3, forge.tut.footer.line.forge 1),
+// yani bunlar yazılmış ama bağlanmamış yüzeylerin kaydı. Bağlanınca yorum kalkar.
+// "lfa.dojo.ritual.title" = "◇  THE DŌJŌ  ◇";
 "lfa.mantra.base" = "Stop counting. Just attack. — The Reader";
 "lfa.dojo.bridge.1" = "Here it is safe. Out there it costs.";
 "lfa.dojo.bridge.2" = "The dōjō forgives. The market does not.";
@@ -984,8 +990,8 @@
 "createstore.empty.title" = "Nothing to list yet.";
 "createstore.empty.body" = "Items come from Omegatsu drops in LFA —\nor from other players in the market.";
 "inventory.tiers.a11y" = "What do tiers mean?";
-"item.refined.n" = "REFINED %d× IN THE FORGE";
-"item.unforged" = "UNFORGED · BASE";
+// "item.refined.n" = "REFINED %d× IN THE FORGE";
+// "item.unforged" = "UNFORGED · BASE";
 
 // As-built hüküm düzeltmeleri (build 232.1) — kanon + a11y + orders + carousel.
 "coachmark.replay.a11y" = "Replay tutorial";
@@ -1018,18 +1024,18 @@
 "inventory.summary.emptyTier" = "%@ in this tier · %@ total";
 "inventory.summary.empty" = "%@ — your first relic awaits";
 "inventory.summary.eyebrow" = "COLLECTION";
-"highway.earn.title" = "EARN HXP";
+// "highway.earn.title" = "EARN HXP";
 "highway.earn.login" = "Daily login";
 "highway.earn.omegatsu" = "Omegatsu complete";
 "highway.earn.drop" = "LFA drop";
 "highway.earn.trade" = "Market trade";
 "highway.earn.arena" = "Arena bout";
 "highway.earn.cap" = "×%d/day";
-"highway.milestone.title" = "NEXT MILESTONE";
+// "highway.milestone.title" = "NEXT MILESTONE";
 "highway.milestone.tier" = "TIER %d";
 "highway.milestone.ready" = "READY TO CLAIM";
 "highway.milestone.away" = "%@ HXP TO GO";
-"highway.season.endsIn" = "SEASON ENDS IN %@";
+// "highway.season.endsIn" = "SEASON ENDS IN %@";
 "forge.fullPathCost" = "Full path cost";
 "forge.hero.title" = "Item Refinement";
 "forge.hero.desc" = "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.";
@@ -1256,7 +1262,7 @@
 "forge.tut.transparency.currency.title" = "Nothing here is real money";
 "forge.tut.transparency.currency.desc" = "P1X and Gold are in-game currencies. P1X is earned in play.";
 "forge.tut.footer.line.forge" = "The Forge is still open behind this sheet.";
-"forge.tut.footer.line.hub" = "This only becomes real at the Forge.";
+// "forge.tut.footer.line.hub" = "This only becomes real at the Forge.";
 "forge.tut.footer.cta.back" = "Back to the Forge";
 "forge.tut.footer.cta.open" = "Open the Forge";
 
@@ -1337,7 +1343,7 @@
 "rank.empty.reason.dailyChallenge" = "Daily Challenge rankings appear after players complete missions.";
 "rank.empty.reason.achievements" = "Achievement rankings build up as players unlock milestones.";
 "rank.empty.reason.wallet" = "Wealth rankings update once players accumulate balances.";
-"lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";
+// "lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";
 
 /* PnL Analysis — the screen had no way forward (ADIM 7) */
 "pnl.analysis.cta.terminal" = "BACK TO THE TERMINAL";
