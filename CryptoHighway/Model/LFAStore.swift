@@ -277,8 +277,13 @@ class LFAStore: ObservableObject {
     /// uygular sonradan).
     func recordOmegatsuTap() {
         rawCombo = "\(localCombo + 10)"
+        // ÇİFT ATEŞLEME SÖKÜLDÜ (2026-08-12): `sendRaw` zaten
+        // `slashTrigger += 1` yapıyor (:175). Buradaki ikinci artırım, oyunun
+        // ZİRVE anında (Omegatsu boss fazı) her dokunuşta slash efektini İKİ
+        // KEZ ateşliyordu — hem görsel çift-flaş hem sıcak yolda iki kat
+        // parçacık/animasyon işi. Emsal `sendNormal`/`sendDash`: ikisi de
+        // fazladan artırım YAPMIYOR.
         sendRaw(.onegetsu)
-        slashTrigger += 1
     }
 
     /// Swipe during Omegatsu overlay → Dash action (+3 APS, +30 combo phase'de).
@@ -286,8 +291,8 @@ class LFAStore: ObservableObject {
     /// Plan §60 PASS 30 — Optimistic +30 combo (phase Dash amplification).
     func recordOmegatsuSwipe() {
         rawCombo = "\(localCombo + 30)"
+        // Bkz. `recordOmegatsuTap` — aynı çift artırım buradaydı.
         sendRaw(.dash)
-        slashTrigger += 1
     }
 
     // MARK: - Chain Windows (1.9s)
