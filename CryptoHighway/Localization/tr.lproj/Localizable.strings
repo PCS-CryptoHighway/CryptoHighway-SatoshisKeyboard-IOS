@@ -1384,3 +1384,10 @@
 "lfa.action.omeg.sub" = "BOSS · 3,7 sn";
 "purchase.guide.a11y" = "Mağaza nasıl çalışır";
 "auth.signup.fault.title" = "Kayıt başarısız";
+
+// Live Events boş/mühürlü hâlleri (2026-08-12) — lock-step karşılığı.
+"events.sealed.title" = "Etkinlikler mühürlü";
+"events.sealed.body" = "Bu hat şu an kapalı. Burada seni bekleyen bir şey yok.";
+"events.none.title" = "Şu an koşan etkinlik yok";
+"events.none.body" = "Etkinlikler takvimle açılır. Hiçbiri canlı değilken serin ve sezon işlemeye devam eder.";
+"events.none.cta" = "Highway Pass'i aç";

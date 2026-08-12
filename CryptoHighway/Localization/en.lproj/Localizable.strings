@@ -1371,3 +1371,12 @@
 "lfa.action.omeg.sub" = "BOSS · 3.7s";
 "purchase.guide.a11y" = "How the store works";
 "auth.signup.fault.title" = "Sign-Up Failed";
+
+// Live Events boş/mühürlü hâlleri (2026-08-12) — "on the way" zımni vaadi
+// kaldırıldı; koşan etkinlik yokken ekran SEBEBİ söyler ve ilerleten bir
+// aksiyon taşır (AN-5 / E-01 şablonu).
+"events.sealed.title" = "Events are sealed";
+"events.sealed.body" = "This line is closed right now. Nothing here is waiting on you.";
+"events.none.title" = "No event is running";
+"events.none.body" = "Events open on a schedule. Your streak and the season keep running while none is live.";
+"events.none.cta" = "Open Highway Pass";

@@ -1057,6 +1057,11 @@ struct MainTabView: View {
                     case "packs":     router.pushPurchase(tab: .packs)
                     case "gold":      router.pushPurchase(tab: .gold)
                     case "wallet":    router.pushWallet()
+                    // 2026-08-12: koşan etkinlik YOKKEN takvim ekranının ne
+                    // dediğinin görsel kanıtı için (prod'da canlı etkinlik 0,
+                    // `past` penceresi 14 gün olduğu için ekran yalnız bitmiş
+                    // etkinlikleri listeliyordu).
+                    case "events":    router.pushLiveEvents()
                     // Tur 3 rotaları:
                     // N-04 (2026-08-11): `.lfa` sekmesi `showLfaTab = false`
                     // olduğu için TabView'a HİÇ kayıtlı değil — probe bu rotayı

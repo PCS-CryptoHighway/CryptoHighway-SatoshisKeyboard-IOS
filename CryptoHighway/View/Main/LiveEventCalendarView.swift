@@ -64,11 +64,18 @@ struct LiveEventCalendarView: View {
                 section(title: "STARTING SOON", accent: .brandAmber, events: cal.soon ?? [])
                 section(title: "RECENT", accent: .colorTextMutedDark2, events: cal.past ?? [])
 
-                if (cal.now?.isEmpty ?? true) && (cal.soon?.isEmpty ?? true) && (cal.past?.isEmpty ?? true) {
-                    Text("No events right now. Check back soon.")
-                        .font(.inter(normalize(12), weight: .medium))
-                        .foregroundStyle(.colorTextMutedDark2)
-                        .padding(.top, normalizeHeight(40))
+                // KOŞUL DÜZELTİLDİ (2026-08-12): eskiden bu satır ancak
+                // now+soon+past ÜÇÜ birden boşken çıkıyordu. Prod'daki gerçek
+                // hâl ise başkaydı — `EVENTS_ENABLED` %100 açık, canlı etkinlik
+                // SIFIR, ama `past` penceresi 14 gün olduğu için RECENT bölümü
+                // 3 süresi dolmuş etkinlikle doluydu. Sonuç: oyuncu "Compete.
+                // Climb. Claim." başlığının altında yalnız BİTMİŞ etkinliklerin
+                // listesini görüyor ve hiçbir yerde bunun neden böyle olduğu
+                // yazmıyordu — terk edilmiş bir özellik gibi okunuyor.
+                // Doğru koşul: OYNANABİLİR bir şey (now/soon) var mı.
+                if (cal.now?.isEmpty ?? true) && (cal.soon?.isEmpty ?? true) {
+                    noRunningEventBlock
+                        .padding(.top, normalizeHeight(28))
                 }
             }
             .padding(.top, normalizeHeight(8))
@@ -194,19 +201,61 @@ struct LiveEventCalendarView: View {
             .brandChipBackground(accent: color)
     }
 
+    /// Etkinlik hattı KAPALI (flag). "on the way" ZIMNİ VAATTİ — planın
+    /// `"Not open yet." → "Sealed."` kararının aynı sınıfı: söylenmemiş bir
+    /// geleceğe söz vermek. Mühürlü olduğunu söyler, tarih vermez.
     private var unavailableState: some View {
         VStack(spacing: normalizeHeight(10)) {
             Image(systemName: "calendar.badge.clock")
                 .font(.system(size: normalize(34), weight: .bold))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
-            Text("No live events")
+            Text(LocalizedStringKey("events.sealed.title"))
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            Text("Tournaments and events are on the way.")
+            Text(LocalizedStringKey("events.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
                 .padding(.horizontal, normalizeWidth(40))
+        }
+    }
+
+    /// Hat AÇIK ama şu an koşan etkinlik YOK.
+    ///
+    /// Boş durum şablonu (AN-5 / E-01): glif → başlık → SEBEP → İLERLETEN
+    /// buton. Sebep uydurulmaz: etkinlikler takvimle açılır. İlerleten aksiyon
+    /// da uydurulmaz — Highway Pass GERÇEKTEN canlı (sezon zinciri kesintisiz:
+    /// `season_launch_1` 19 Ağu'da biter, `season_2` aynı saniye devralır).
+    private var noRunningEventBlock: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Image(systemName: "calendar.badge.clock")
+                .font(.system(size: normalize(30), weight: .bold))
+                .foregroundStyle(.colorTextMutedDark2.opacity(0.5))
+            Text(LocalizedStringKey("events.none.title"))
+                .font(.dmSans(normalize(15), weight: .bold))
+                .foregroundStyle(.colorTextDark)
+            Text(LocalizedStringKey("events.none.body"))
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextMutedDark2)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, normalizeWidth(36))
+
+            Button {
+                hapticFeedback()
+                router.pushHighwayPass()
+            } label: {
+                Text(LocalizedStringKey("events.none.cta"))
+                    .font(.inter(normalize(12), weight: .semibold))
+                    .foregroundStyle(Color.brandPurple)
+                    .padding(.vertical, normalizeHeight(10))
+                    .padding(.horizontal, normalizeWidth(18))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(10))
+                            .stroke(Color.brandPurple.opacity(0.35), lineWidth: 1)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+            .padding(.top, normalizeHeight(4))
         }
     }
 
