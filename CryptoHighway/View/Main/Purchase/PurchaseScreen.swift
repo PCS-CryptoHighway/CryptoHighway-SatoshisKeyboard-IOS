@@ -692,7 +692,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .brand,
                 streakBadge: "ENTRY",
                 title: "Battle Entry Pack",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "—",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "",
                 description: "The smallest real commitment. One item, six scrolls, a thousand Gold — delivered once, on day one.",
                 firstPurchase: [
                     "1,000 Gold",
@@ -724,7 +724,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierPremium,
                 streakBadge: "FULL BASE SET",
                 title: "Commander's Legacy",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "—",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "",
                 description: "The full base set, forged and handed over. What it does not hand over is the streak — that is still 14 days at the wheel.",
                 firstPurchase: [
                     "10,000 Gold",
@@ -756,7 +756,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierPro,
                 streakBadge: "PARAGON +0 SET",
                 title: "Market Sovereign",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "—",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "",
                 description: "Every item and both function masters, handed over at Paragon +0. Month two returns to Standard — that line is below, unhidden.",
                 firstPurchase: [
                     "100,000 Gold",
@@ -789,7 +789,7 @@ private struct SubscriptionsContent: View {
                 tierColor: .tierUltimate,
                 streakBadge: "MAX BUFF — DAY ONE",
                 title: "Satoshi's Sword",
-                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "—",
+                price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "",
                 description: "Every item and every master, handed over at Paragon +0. The endgame set.",
                 firstPurchase: [
                     "10,000,000 Gold",
@@ -975,8 +975,17 @@ private struct SubscriptionTierCard: View {
     private var actionLabel: String {
         if isActive && isEarlyAdopter { return "ACTIVE — Early Supporter" }
         if isActive { return "ACTIVE" }
+        // FİYATSIZ ABONELİK BUTONU (2026-08-12): dört çağrı yeri de
+        // `?? "—"` geçiyordu; "—" boş DEĞİLDİR, yani etiket
+        // "Subscribe — —/mo" oluyor ve buton BASILABİLİYORDU (`.disabled`
+        // yalnız `isActive`a bakıyordu) → basınca `productUnavailable`.
+        // Apple 3.1.2 fiyatı ve süreyi satın alma yüzeyinde şart koşar;
+        // fiyat bilinmiyorsa uydurulmaz, buton KAPANIR (aşağıda).
         return price.isEmpty ? "Subscribe" : "Subscribe — \(price)/mo"
     }
+
+    /// Ürün StoreKit'ten gelmemişse satın alma yolu yok — ölü buton çizilmez.
+    private var isPurchaseBlocked: Bool { price.isEmpty }
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
@@ -1086,7 +1095,7 @@ private struct SubscriptionTierCard: View {
                     )
             }
             .buttonStyle(PrimaryCTAStyle())
-            .disabled(isActive)
+            .disabled(isActive || isPurchaseBlocked)
         }
         .padding(normalizeWidth(16))
         .background(
@@ -2041,6 +2050,42 @@ private struct PacksContent: View {
                     dynamicPackCard(pack, product: product)
                 }
             }
+
+            // GÖRÜNÜR RESTORE (2026-08-12) — Apple 3.1.1.
+            //
+            // Bu sekme NON-CONSUMABLE satıyor (`pack.starter`,
+            // `pack.hpremium.s1`). Kural gereği kalıcı satın almalar için
+            // erişilebilir bir geri yükleme mekanizması ŞART; oysa repodaki
+            // tek görünür "Restore Purchases" Subscriptions sekmesindeydi.
+            // Buradaki `runRestore()` VARDI ama yalnız para-alındı hata
+            // alert'inin içinden çağrılıyordu — yani oyuncunun onu görmesi
+            // için ÖNCE ödemenin düşmesi gerekiyordu.
+            //
+            // Yeni mekanizma yok: yerel `runRestore()`/`isRestoring` zaten
+            // burada, blok Subscriptions'takinin birebir kardeşi.
+            Button {
+                hapticFeedback()
+                runRestore()
+            } label: {
+                Group {
+                    if isRestoring {
+                        ProgressView().tint(.brand)
+                    } else {
+                        Text("Restore Purchases")
+                            .font(.inter(normalize(13), weight: .semibold))
+                            .foregroundStyle(.brand)
+                    }
+                }
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, normalizeHeight(12))
+                .background(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(.brand.opacity(0.3), lineWidth: 1)
+                )
+            }
+            .buttonStyle(LFAPressStyle())
+            .disabled(isRestoring)
+            .padding(.top, normalizeHeight(8))
         }
         .padding(.top, normalizeHeight(16))
         .padding(.bottom, normalizeHeight(24))
@@ -2349,7 +2394,7 @@ private struct PacksContent: View {
                     return
                 }
                 // Backend'e bildir — fail olursa unfinished kalır, StoreKit retry yapar.
-                try await PurchaseService.shared.purchasePackAsync(
+                let outcome = try await PurchaseService.shared.purchasePackAsync(
                     packProductId: transaction.productID,
                     transactionId: String(transaction.id)
                 )
@@ -2370,6 +2415,18 @@ private struct PacksContent: View {
                 // (.purchaseAscensionEnded ile) paketin içeriği teslim edilir.
                 // Ses/haptik ARTIK PurchaseAscensionHost'un — yerel `.win`
                 // kaldırıldı (Gold/Founder yollarıyla aynı disiplin, çift ses yok).
+                // SAHTE TÖREN YASAĞI (2026-08-12): sunucu "bu çağrıda hiçbir
+                // şey vermedim" dediyse (non-consumable zaten sahipli, ya da
+                // yarışı diğer istek kazandı) taç + teslim OYNAMAZ. Oyuncuya
+                // az önce verilmemiş içeriği "işte aldıkların" diye göstermek
+                // yalandır; abonelik yolu bunu zaten `nothingGranted` ile
+                // doğru modelliyor. Cüzdan/item tazelemesi YUKARIDA kaldı —
+                // restore niteliğindeki bu çağrı ekranı yine güncellemeli.
+                if outcome == .alreadyOwned {
+                    purchasingPackKey = nil
+                    return
+                }
+
                 let ascHex = PackRevealPayload.currentAccentHex()
                 NotificationCenter.default.post(
                     name: .purchaseAscension,

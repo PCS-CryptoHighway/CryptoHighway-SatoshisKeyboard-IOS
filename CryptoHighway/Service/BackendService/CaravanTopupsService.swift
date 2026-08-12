@@ -25,6 +25,27 @@ struct CaravanTopupPurchaseRequest: Encodable {
 struct PurchaseVerificationResponse: Decodable {
     let success: Bool?
     let message: String?
+    /// Sunucu yanıtı `{ data: <Purchase> }` sarmalıyla gelir
+    /// (`purchase.controller.ts:19`). Eskiden bu sarmal hiç okunmuyordu.
+    let data: PurchaseVerificationData?
+}
+
+/// Yanıt gövdesinin okunan tek alanı: bu çağrıda GERÇEKTEN teslim edildi mi.
+/// `purchase.service.ts` üç dönüş noktasını etiketler — idempotent replay ve
+/// yarış-kaybı `false`, tek gerçek grant dalı `true`.
+struct PurchaseVerificationData: Decodable {
+    let delivered: Bool?
+}
+
+/// Paket tesliminin üç dürüst hâli — abonelikteki
+/// `SubscriptionGrantOutcome` kalıbının paket karşılığı.
+enum PackDeliveryOutcome {
+    /// Bu çağrıda gerçekten teslim edildi → tören hak edildi.
+    case delivered
+    /// Sunucu "zaten sende, bir şey vermedim" dedi → tören OYNAMAZ.
+    case alreadyOwned
+    /// Sunucu bu alanı bilmiyor (eski sürüm) → eski davranış korunur.
+    case unreported
 }
 
 final class CaravanTopupsService {

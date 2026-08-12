@@ -111,7 +111,10 @@ final class CaravanViewModel: ObservableObject {
         }) {
             return product.displayPrice
         }
-        return "\(item.defaultPrice) \(item.defaultPriceCurrency)"
+        // İKİZİ (2026-08-12): bugün UI'dan çağıranı YOK ama fonksiyon duruyor —
+        // aynı yanlış-fiyat tuzağını kurulu bırakmak, bir sonraki çağıranı
+        // sessizce zehirlemektir. Gerekçe: `CaravanTopupsViewModel`in aynı satırı.
+        return "—"
     }
 
     /// Satın Al

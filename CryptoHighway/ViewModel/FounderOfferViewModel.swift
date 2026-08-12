@@ -188,12 +188,23 @@ final class FounderOfferViewModel: ObservableObject {
                     // döndürür ve etiket yanlış olur → sunucu bütünlük
                     // kontrolü reddeder, işlem asla bitirilemez, kilit
                     // kendini besler.
-                    try await PurchaseService.shared.purchasePackAsync(
+                    let outcome = try await PurchaseService.shared.purchasePackAsync(
                         packProductId: transaction.productID,
                         transactionId: String(transaction.id)
                     )
                     // Backend grant tamam — Apple'a "teslim edildi" de.
                     await IAPManager.shared.finishTransaction(transaction)
+
+                    // SAHTE TÖREN YASAĞI (2026-08-12) — PurchaseScreen'deki
+                    // paket yolunun ikizi. Sunucu bu çağrıda hiçbir şey
+                    // vermediyse (replay) GENESIS tacı hak edilmemiştir.
+                    // `fetch()` yine koşar: rail'in gerçek durumu tazelenmeli.
+                    if outcome == .alreadyOwned {
+                        FounderPeakViewModel.shared.dismiss(reason: "purchased")
+                        fetch()
+                        onSuccess?()
+                        return
+                    }
 
                     AnalyticsManager.shared.track(
                         "founder_offer_purchase_success",

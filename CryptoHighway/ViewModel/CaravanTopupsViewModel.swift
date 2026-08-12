@@ -122,8 +122,15 @@ final class CaravanTopupsViewModel: ObservableObject {
         }) {
             return product.displayPrice  // Örn: "₺39,99"
         }
-        // Apple henüz yüklenmediyse veya bulunamadıysa backend'deki varsayılanı göster
-        return "\(item.defaultPrice) \(item.defaultPriceCurrency)"
+        // BACKEND USD FALLBACK'İ SÖKÜLDÜ (2026-08-12): backend bu alanı GERÇEK
+        // USD ile dolduruyor (`backfill-store-prices.ts:20-35`), yani TR/EU
+        // storefront'ta butonun üstünde "4.99 USD" yazarken Apple bambaşka bir
+        // tutar tahsil ediyordu — "gördüğün ≠ ödediğin" (Apple 2.3.1 / 3.1.1).
+        // Bu sınıf 2026-08-09 denetiminde ZATEN kapatılmıştı ama yalnız
+        // `FounderOfferViewModel:112-119`'da; Gold sekmesi ve Terminal offers
+        // rayı aynı fonksiyonu kullandığı hâlde atlanmıştı.
+        // Fiyat UYDURULMAZ: StoreKit yüklenene dek placeholder.
+        return "—"
     }
 
     /// Satın alma işlemini başlatır

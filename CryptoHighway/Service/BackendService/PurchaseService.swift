@@ -173,18 +173,32 @@ final class PurchaseService {
 
     /// POST /purchases type: PACK (async) — backend appleProductId ile
     /// PackDefinition'ı bulur, EconomyService fasadından idempotent grant eder.
+    ///
+    /// DÖNÜŞ (2026-08-12): sunucunun bu çağrıda GERÇEKTEN teslim edip
+    /// etmediği. Eskiden gövde `let _: ...` ile atılıyordu; sonuç olarak
+    /// non-consumable bir paket ikinci kez satın alındığında sunucu hiçbir şey
+    /// vermediği hâlde istemci koşulsuz "PACK SECURED" töreni oynatıp içerik
+    /// listesini yeniden basıyordu (`purchase.service.ts:330-349` idempotent
+    /// dalı). Abonelik yolu bu ayrımı zaten yapıyor —
+    /// `SubscriptionGrantOutcome.nothingGranted`.
+    ///
+    /// `.unreported`: eski sunucu bu alanı bilmiyor → çağıran ESKİ davranışa
+    /// düşer (tören oynar). Sessiz sessizlik değil, bilinçli geriye-uyumluluk.
+    @discardableResult
     func purchasePackAsync(
         packProductId: String,
         transactionId: String
-    ) async throws {
+    ) async throws -> PackDeliveryOutcome {
         let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
-        let _: PurchaseVerificationResponse = try await Self.firstValue(
+        let res: PurchaseVerificationResponse = try await Self.firstValue(
             purchasePack(
                 packProductId: packProductId,
                 transactionId: transactionId,
                 bearerToken: token
             )
         )
+        guard let delivered = res.data?.delivered else { return .unreported }
+        return delivered ? .delivered : .alreadyOwned
     }
 
     // MARK: - Combine publishers
