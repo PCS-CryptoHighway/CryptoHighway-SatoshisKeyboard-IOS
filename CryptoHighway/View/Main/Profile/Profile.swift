@@ -230,18 +230,26 @@ extension Profile {
             .padding(.top, normalizeHeight(12))
 
             //MARK: Rewards
-            ProfileItem(
-                itemImageName: "DiamondsFour",
-                itemTitle: "Rewards",
-                buttonVisible: false,
-                isExpandable: false,
-                isExpanded: $vm.rewardsExpanded,
-                section: .none,
-                onTapAction: {
-                    router.pushRewards()
-                }
-            )
-            .padding(.top, normalizeHeight(12))
+            //
+            // SİLİNMEDİ, GİZLENDİ ([[feedback-transform-dont-delete]]):
+            // ekran, servis ve rota YERİNDE. Kapının gerekçesi
+            // `FeatureGate.rewardsSurfaceEnabled` başlığında yazılı —
+            // uç ADMIN kapılı ve o rol seed'de hiç yok, yani her oyuncu
+            // 403 alıyordu.
+            if FeatureGate.rewardsSurfaceEnabled {
+                ProfileItem(
+                    itemImageName: "DiamondsFour",
+                    itemTitle: "Rewards",
+                    buttonVisible: false,
+                    isExpandable: false,
+                    isExpanded: $vm.rewardsExpanded,
+                    section: .none,
+                    onTapAction: {
+                        router.pushRewards()
+                    }
+                )
+                .padding(.top, normalizeHeight(12))
+            }
 
             //MARK: Highway Pass (FAZ-3) — yalnız aktif sezon varsa görünür
             // (server available:false → giriş yok, çift karanlık).

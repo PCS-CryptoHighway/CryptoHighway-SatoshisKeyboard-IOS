@@ -786,6 +786,15 @@ struct MainTabView: View {
             if selectedTab != newTab {
                 selectedTab = newTab
             }
+            // `activeTab` DA taşınır (2026-08-12): `MainFlowRouter.activePath`
+            // yığını `activeTab`tan seçiyor. Yalnız `selectedBottomTab`
+            // yazılınca (push deep-link yolu: `PushDeepLinkHost:35-44`) görünen
+            // sekme değişiyor ama push'lar GÖRÜNMEYEN yığına gidiyordu —
+            // bildirimle gelen oyuncuda o sekmedeki her dokunuş sessizce
+            // hiçbir yere gitmiyordu. Emsal `:1013-1016` üçünü birlikte yazar.
+            if router.activeTab != newTab {
+                router.activeTab = newTab
+            }
         }
         .onChange(of: selectedTab) { _, tab in
             AmbienceManager.shared.transition(to: Self.ambience(for: tab))

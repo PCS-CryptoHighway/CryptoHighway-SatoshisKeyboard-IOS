@@ -29,4 +29,23 @@ enum FeatureGate {
     /// AÇILIR: `FriendsService`e istek gönderme ucu ve onu çağıran bir arayüz
     /// (kullanıcı arama / davet) eklendiğinde. Tek satır: `true`.
     static let friendsSurfaceEnabled = false
+
+    /// REWARDS — Profile'daki "Rewards" satırı.
+    ///
+    /// KAPALI ÇÜNKÜ: ekran HER OYUNCU İÇİN 403 alıyor — yarım değil, ölü.
+    /// `RewardService.getCampaigns` `GET /rewards/campaigns` çağırıyor
+    /// (`RewardService.swift:53`); sunucudaki rota ADMIN kapılı:
+    /// `reward.campaign.route.ts:129` →
+    /// `requirePermission('reward/campaign/READ', ['ADMIN'])`.
+    /// Ve o yetki HİÇ VAR OLMADI: `role.seed.json` yalnız `SUPER_ADMIN` ve
+    /// `USER` tanımlıyor — `ADMIN` diye bir rol yok; `permission.seed.json`'da
+    /// `reward` geçen tek satır yok. Yani izin hiçbir role bağlı değil ve
+    /// sıradan oyuncu token'ı yapısal olarak 403 alıyor
+    /// (`permission.service.ts:98`). Oyuncunun gördüğü: boş durum + kırmızı
+    /// "You don't have permission to perform this action".
+    ///
+    /// AÇILIR: rotaya oyuncuya açık bir okuma ucu verildiğinde — ya
+    /// `requirePermission` kaldırılıp `auth` yeterli sayılır, ya da
+    /// `reward/campaign/READ` izni `USER` rolüne seed'lenir. Tek satır: `true`.
+    static let rewardsSurfaceEnabled = false
 }

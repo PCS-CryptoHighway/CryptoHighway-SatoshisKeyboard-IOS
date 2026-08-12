@@ -354,6 +354,21 @@ final class AppCoordinator: Coordinator {
         let hosting = UIHostingController(rootView: rootView)
 
         guard let window = window else { return }
+
+        // ÇEVRİMDIŞI PERDE ALTINDA KÖK DEĞİŞTİRME (2026-08-12):
+        // Perde açıkken kökü doğrudan yazmak İKİ şeyi birden bozuyordu:
+        // (1) bağlantı yokken oyuncuya bağlıymış gibi ekran gösterilir,
+        // (2) `savedViewController` BAYAT kalır — `restorePreviousView`
+        //     bağlantı gelince o eski kökü geri koyar (soğuk açılışta =
+        //     bitmiş splash host'u; `finished` @State hâlâ true olduğu için
+        //     `finish()` bir daha çalışmaz → çıkışsız donma).
+        // Çözüm mevcut sözleşmeyi kullanır: perde kalkınca dönülecek ekranı
+        // TAZE olanla değiştir, kökü şimdi değiştirme.
+        if isShowingNoInternet {
+            savedViewController = hosting
+            return
+        }
+
         UIView.transition(
             with: window,
             duration: 0.35,
@@ -410,6 +425,15 @@ final class AppCoordinator: Coordinator {
         // MainCoordinator'ı tamamen bypass ediyoruz
         // Çünkü SwiftUI NavigationStack kendi navigation'ını hallediyor
         guard let window = window else { return }
+
+        // ÇEVRİMDIŞI PERDE ALTINDA KÖK DEĞİŞTİRME — gerekçe `startAuthFlow`
+        // içindeki aynı blokta yazılı. Bu dal daha tehlikelidir: soğuk açılışta
+        // faz ~16 sn sonra `.signedIn` olur, yani uçak modunda açan oyuncuda
+        // perde SESSİZCE oyunla değiştirilir ve bayat splash tuzağı kurulur.
+        if isShowingNoInternet {
+            savedViewController = hosting
+            return
+        }
 
         UIView.transition(
             with: window,
