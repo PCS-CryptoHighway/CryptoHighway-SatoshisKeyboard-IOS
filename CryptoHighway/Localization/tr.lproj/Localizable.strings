@@ -1293,3 +1293,30 @@
 "tier.tut.rule.refinemaster.title" = "Her basamağı RefineMaster açar";
 "tier.tut.rule.refinemaster.desc" = "RefineMaster'ın, eşyanın mevcut seviyesinde ya da üstünde olmalı — tepede değil, +0'dan itibaren. Yalnız RefineMaster'ın kendisi bu kapıdan muaftır. Omegatsu'dan düşer.";
 "tier.tut.footer.line" = "Bu merdiven tek bir yerde tırmanılır.";
+
+/* IdentityClaim — üç sızıntı (biri ÜCRETLİ yüzeyde) + altı vakalı arıza sözleşmesi (ADIM 4) */
+"identity.rename.costLabel" = "İSİM DEĞİŞTİRME BEDELİ";
+"identity.claim.available" = "Uygun";
+"identity.claim.field.username" = "Kullanıcı adı";
+"identity.claim.taken" = "Bu kullanıcı adı alınmış";
+"identity.claim.registryUnreachable" = "Kayıt defterine ulaşılamadı. Tekrar dene.";
+"identity.claim.minLength" = "En az altı karakter.";
+"identity.claim.checking" = "Kontrol ediliyor…";
+"identity.claim.sealed.title" = "Mühürlendi.";
+"identity.claim.sealed.body" = "Tablo bundan sonra bu adı taşıyor.";
+"identity.claim.err.taken.title" = "O isim gitti.";
+"identity.claim.err.notAllowed.title" = "Bu isim senin alabileceğin bir isim değil.";
+"identity.claim.err.action.chooseAnother" = "Başka bir tane seç";
+"identity.claim.err.gold.title" = "Gold yetmiyor.";
+"identity.claim.err.gold.body" = "İsim değişikliği henüz sahip olmadığın kadar Gold tutuyor. İsmin değişmedi.";
+"identity.claim.err.gold.action" = "Gold al";
+"identity.claim.err.notEarned.title" = "İsimlenme henüz kazanılmadı.";
+"identity.claim.err.sealed.title" = "İsimlenme kapalı.";
+"identity.claim.err.sealed.body" = "İsimlenme şu an kapalı. Kaydına dokunulmadı.";
+"identity.claim.err.unknown.title" = "Mühür geri dönmedi.";
+"identity.claim.err.unknown.body" = "Kayıt defteri onaylamadı. Kontrol et — mühür oturduysa ismin zaten burada.";
+"identity.claim.err.unknown.action" = "Kayıt defterini kontrol et";
+"identity.common.notNow" = "Şimdi değil";
+"dojo.return.cta" = "Dōjō'ya dön";
+"identity.claim.eyebrow" = "İSİMLENME";
+"identity.rename.eyebrow" = "İSİM DEĞİŞTİR";

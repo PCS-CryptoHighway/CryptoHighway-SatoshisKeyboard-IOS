@@ -1081,6 +1081,13 @@ struct MainTabView: View {
                     // (`QuantumForgeView` `.task` probe dalı).
                     case "forgetut":  router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
+                    // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
+                    // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de
+                    // otomasyonla kurulamıyor. Karne rotası doğrudan açar.
+                    case "identityclaim":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                            NotificationCenter.default.post(name: .identityClaimCandidate, object: nil)
+                        }
                     default: break
                     }
                 }

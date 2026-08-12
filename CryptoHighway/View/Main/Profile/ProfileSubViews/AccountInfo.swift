@@ -219,6 +219,8 @@ struct AccountInfo: View {
         .sheet(isPresented: $showClaimSheet) {
             IdentityClaimSheet()
                 .environmentObject(authVM)
+                // Bkz. IdentityClaimCeremonyHost — aynı gerekçe.
+                .environmentObject(router)
         }
         .onAppear {
             // Kalıcı girişin görünürlüğü sunucudan; 60sn throttle — ekran

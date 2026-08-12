@@ -1285,3 +1285,30 @@
 "tier.tut.rule.refinemaster.title" = "RefineMaster gates every rung";
 "tier.tut.rule.refinemaster.desc" = "Your RefineMaster must sit at or above the item's current level — from +0 onward, not just at the top. Only RefineMaster itself is exempt from its own gate. It drops from Omegatsu.";
 "tier.tut.footer.line" = "The ladder is climbed in one place.";
+
+/* IdentityClaim — three leaks (one on the PAID surface) + six-case fault contract (ADIM 4) */
+"identity.rename.costLabel" = "RENAME COST";
+"identity.claim.available" = "Available";
+"identity.claim.field.username" = "Username";
+"identity.claim.taken" = "Username already taken";
+"identity.claim.registryUnreachable" = "Couldn't reach the registry. Try again.";
+"identity.claim.minLength" = "Six characters or more.";
+"identity.claim.checking" = "Checking…";
+"identity.claim.sealed.title" = "Sealed.";
+"identity.claim.sealed.body" = "The board carries this name from now on.";
+"identity.claim.err.taken.title" = "That name is gone.";
+"identity.claim.err.notAllowed.title" = "That name is not yours to take.";
+"identity.claim.err.action.chooseAnother" = "Choose another";
+"identity.claim.err.gold.title" = "Not enough Gold.";
+"identity.claim.err.gold.body" = "The rename costs Gold you do not have yet. Your name is unchanged.";
+"identity.claim.err.gold.action" = "Get Gold";
+"identity.claim.err.notEarned.title" = "The naming isn't earned yet.";
+"identity.claim.err.sealed.title" = "Naming is closed.";
+"identity.claim.err.sealed.body" = "Naming is closed right now. Your record is untouched.";
+"identity.claim.err.unknown.title" = "The seal didn't come back.";
+"identity.claim.err.unknown.body" = "The registry didn't confirm. Check it — if the seal landed, your name is already here.";
+"identity.claim.err.unknown.action" = "Check the registry";
+"identity.common.notNow" = "Not now";
+"dojo.return.cta" = "Return to the dojo";
+"identity.claim.eyebrow" = "THE NAMING";
+"identity.rename.eyebrow" = "RENAME";

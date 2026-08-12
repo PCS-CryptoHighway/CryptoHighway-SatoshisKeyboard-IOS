@@ -17,12 +17,17 @@ import SwiftUI
 struct IdentityClaimSheet: View {
     @Environment(\.dismiss) private var dismiss
     @EnvironmentObject var authVM: AuthViewModel
+    /// "Gold al" ilerleten aksiyonu için — arıza çıkmaz olamaz (alert sözleşmesi).
+    @EnvironmentObject var router: MainFlowRouter
 
     @ObservedObject private var claimVM = IdentityClaimViewModel.shared
     @StateObject private var checkVM = AuthViewModel()
     @State private var username = ""
     @State private var isWorking = false
-    @State private var errorMessage: String? = nil
+    /// Tek gövdeli "Error" alert'inin yerini alan altı-vakalı arıza sözleşmesi.
+    @State private var fault: ClaimFault? = nil
+    /// Mühür kartı — başarıda sessiz `dismiss()` yerine görünen kapanış.
+    @State private var sealedName: String? = nil
     @FocusState private var fieldFocused: Bool
 
     private var isFirstNaming: Bool { claimVM.state?.hasNamed != true }
@@ -33,7 +38,10 @@ struct IdentityClaimSheet: View {
 
     var body: some View {
         VStack(spacing: 0) {
-            Text(isFirstNaming ? "THE NAMING" : "RENAME")
+            // Eyebrow de sızıntıydı: ham dize `Text(_:)` üzerinden cümle-anahtar
+            // olarak aranıyor ve tabloda karşılığı olmadığı için TR cihazda
+            // İngilizce basılıyordu (F3.2 — cümle-anahtar yasağının canlı hâli).
+            Text(LocalizedStringKey(isFirstNaming ? "identity.claim.eyebrow" : "identity.rename.eyebrow"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan.opacity(0.85))
                 .tracking(2.5)
@@ -55,14 +63,21 @@ struct IdentityClaimSheet: View {
                     .padding(.horizontal, normalizeWidth(28))
             } else if !renameCostText.isEmpty {
                 // Bedel SUNUCUDAN — istemci fiyat uydurmaz.
-                Text("RENAME COST · \(renameCostText)")
+                // Ç — ÜCRETLİ YÜZEYDE ÇEVİRİ SIZINTISI: bedel başlığı ham
+                // İngilizceydi. Oyuncudan Gold istenen satırın kendi dilinde
+                // olmaması, istenen şeyin ne olduğunu bulanıklaştırır.
+                // Etiket(nokta-anahtar) + ayraç + değer(verbatim) grameri.
+                (
+                    Text(LocalizedStringKey("identity.rename.costLabel"))
+                        + Text(verbatim: " · \(renameCostText)")
+                )
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandAmber.opacity(0.9))
                     .tracking(1.2)
                     .padding(.top, normalizeHeight(8))
             }
 
-            TextField("Username", text: $username)
+            TextField(LocalizedStringKey("identity.claim.field.username"), text: $username)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
                 .focused($fieldFocused)
@@ -85,7 +100,7 @@ struct IdentityClaimSheet: View {
             Group {
                 if checkVM.isUsernameAvailable == true {
                     Label {
-                        Text("Available")
+                        Text(LocalizedStringKey("identity.claim.available"))
                             .font(.inter(normalize(13), weight: .medium))
                             .foregroundStyle(.brandTunes500)
                     } icon: {
@@ -95,11 +110,11 @@ struct IdentityClaimSheet: View {
                     }
                     .transition(.opacity.combined(with: .scale(scale: 0.9)))
                 } else if checkVM.isUsernameAvailable == false {
-                    AuthGuardLine(.fault, "Username already taken")
+                    AuthGuardLine(.fault, "identity.claim.taken")
                 } else if checkVM.isCheckUsernameError != nil {
-                    AuthGuardLine(.guidance, "Couldn't reach the registry. Try again.")
+                    AuthGuardLine(.guidance, "identity.claim.registryUnreachable")
                 } else if !username.isEmpty && username.count < 6 {
-                    AuthGuardLine(.guidance, "Six characters or more.")
+                    AuthGuardLine(.guidance, "identity.claim.minLength")
                 }
             }
             .padding(.top, normalizeHeight(12))
@@ -141,19 +156,63 @@ struct IdentityClaimSheet: View {
                 fieldFocused = true
             }
         }
-        .alert("Error", isPresented: Binding(
-            get: { errorMessage != nil },
-            set: { if !$0 { errorMessage = nil } }
-        )) {
-            Button("OK", role: .cancel) {}
-        } message: {
-            Text(errorMessage ?? "")
+        // ALERT SÖZLEŞMESİ (T0-8 dersi): her arıza (1) ne olduğunu söyler,
+        // (2) ne yapılacağını söyler, (3) en az bir İLERLETEN aksiyon taşır.
+        // Eski hâl: başlık ham "Error", tek buton "OK" — yani çıkmaz. Üstelik
+        // altı ayrı sebep tek gövdeye düşüyordu; oyuncu ismin mi alındığını,
+        // Gold'unun mu yetmediğini, kaydın mı kapalı olduğunu ayırt edemiyordu.
+        .alert(
+            Text(LocalizedStringKey(fault?.titleKey ?? "identity.claim.err.unknown.title")),
+            isPresented: Binding(
+                get: { fault != nil },
+                set: { if !$0 { fault = nil } }
+            ),
+            presenting: fault
+        ) { f in
+            // İLERLETEN aksiyon — her vakanın kendi çıkışı.
+            Button(LocalizedStringKey(f.actionKey)) { f.action(self) }
+            Button(LocalizedStringKey("identity.common.notNow"), role: .cancel) {}
+        } message: { f in
+            Text(LocalizedStringKey(f.bodyKey))
         }
+        // SEALED — MÜHÜR TESLİM EDİLİR (K-D). `performClaim` başarıda hiçbir
+        // şey söylemeden `dismiss()` ediyordu: oyunun TEK isim-verme töreni
+        // sessizce kapanıyordu. Artık mühür ekranda görünür, sonra iner.
+        .overlay {
+            if let sealedName {
+                sealedSeal(sealedName)
+            }
+        }
+    }
+
+    /// Mühür kartı — tek-atış, `repeatForever` YOK, 1,8 sn sonra kendi iner.
+    private func sealedSeal(_ name: String) -> some View {
+        ZStack {
+            Color.colorBlack.opacity(0.72).ignoresSafeArea()
+            VStack(spacing: normalizeHeight(10)) {
+                Image(systemName: "checkmark.seal.fill")
+                    .font(.system(size: normalize(46), weight: .bold))
+                    .foregroundStyle(Color.brandAmber)
+                Text(LocalizedStringKey("identity.claim.sealed.title"))
+                    .font(.inter(normalize(20), weight: .black))
+                    .foregroundStyle(.colorTextDark)
+                // Ad OYUNCUNUN yazdığı şey — veri taşır, verbatim (Y-04).
+                Text(verbatim: name)
+                    .font(.system(size: normalize(16), weight: .heavy, design: .monospaced))
+                    .foregroundStyle(Color.brandAmber)
+                Text(LocalizedStringKey("identity.claim.sealed.body"))
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.colorTextDark.opacity(0.6))
+                    .multilineTextAlignment(.center)
+                    .padding(.horizontal, normalizeWidth(28))
+            }
+        }
+        .transition(.opacity)
     }
 
     private var buttonTitle: String {
         if isWorking { return NSLocalizedString("identity.claim.working", comment: "") }
-        if checkVM.isCheckUsernameLoading { return "Checking..." }
+        if checkVM.isCheckUsernameLoading { return NSLocalizedString("identity.claim.checking", comment: "") }
         return isFirstNaming
             ? NSLocalizedString("identity.claim.cta", comment: "")
             : NSLocalizedString("identity.rename.cta", comment: "")
@@ -185,32 +244,89 @@ struct IdentityClaimSheet: View {
                 claimVM.fetchIfStale(force: true)
                 authVM.getAuthUser(forceRefresh: true)
                 isWorking = false
+                // Mühür GÖRÜNÜR, sonra sheet iner (eskiden sessiz dismiss).
+                withAnimation(.easeOut(duration: 0.28)) { sealedName = username }
+                try? await Task.sleep(nanoseconds: 1_800_000_000)
                 dismiss()
             } catch {
                 isWorking = false
-                errorMessage = Self.friendlyClaimError(error)
+                fault = Self.fault(for: error)
             }
         }
     }
 
-    private static func friendlyClaimError(_ error: Error) -> String {
-        if let apiError = error as? APIError, case .server(_, let message) = apiError, let message {
-            if message.contains("USERNAME_TAKEN") {
-                return NSLocalizedString("identity.claim.err.taken", comment: "")
-            }
-            if message.contains("USERNAME_NOT_ALLOWED") || message.contains("USERNAME_RESERVED") {
-                return NSLocalizedString("identity.claim.err.notAllowed", comment: "")
-            }
-            if message.contains("INSUFFICIENT_GOLD") {
-                return NSLocalizedString("identity.claim.err.gold", comment: "")
-            }
-            if message.contains("NOT_ELIGIBLE") {
-                return NSLocalizedString("identity.claim.err.notEarned", comment: "")
-            }
-            if message.contains("NOT_AVAILABLE") {
-                return NSLocalizedString("identity.claim.err.sealed", comment: "")
-            }
-        }
-        return error.localizedDescription
+    /// Altı vaka — her biri kendi başlığı, gövdesi ve İLERLETEN aksiyonuyla.
+    /// NOT (§5/B1-8): `INSUFFICIENT_GOLD` reddinin ödeme ÖNCESİ mi sonrası mı
+    /// olduğu sunucuda DOĞRULANMADI → "hiçbir şey harcanmadı" güvencesi
+    /// YAZILMAZ. Söylenen tek şey doğrulanabilir olan: ismin değişmedi.
+    struct ClaimFault: Identifiable {
+        let id = UUID()
+        let titleKey: String
+        let bodyKey: String
+        let actionKey: String
+        let action: (IdentityClaimSheet) -> Void
     }
+
+    private static func fault(for error: Error) -> ClaimFault {
+        let message: String = {
+            if let apiError = error as? APIError, case .server(_, let m) = apiError, let m { return m }
+            return ""
+        }()
+
+        if message.contains("USERNAME_TAKEN") {
+            return ClaimFault(titleKey: "identity.claim.err.taken.title",
+                              bodyKey: "identity.claim.err.taken",
+                              actionKey: "identity.claim.err.action.chooseAnother") { $0.focusField() }
+        }
+        if message.contains("USERNAME_NOT_ALLOWED") || message.contains("USERNAME_RESERVED") {
+            return ClaimFault(titleKey: "identity.claim.err.notAllowed.title",
+                              bodyKey: "identity.claim.err.notAllowed",
+                              actionKey: "identity.claim.err.action.chooseAnother") { $0.focusField() }
+        }
+        if message.contains("INSUFFICIENT_GOLD") {
+            return ClaimFault(titleKey: "identity.claim.err.gold.title",
+                              bodyKey: "identity.claim.err.gold.body",
+                              actionKey: "identity.claim.err.gold.action") { $0.goToGold() }
+        }
+        if message.contains("NOT_ELIGIBLE") {
+            return ClaimFault(titleKey: "identity.claim.err.notEarned.title",
+                              bodyKey: "identity.claim.err.notEarned",
+                              actionKey: "dojo.return.cta") { $0.returnToDojo() }
+        }
+        if message.contains("NOT_AVAILABLE") {
+            return ClaimFault(titleKey: "identity.claim.err.sealed.title",
+                              bodyKey: "identity.claim.err.sealed.body",
+                              actionKey: "dojo.return.cta") { $0.returnToDojo() }
+        }
+        // Bilinmeyen: mühür oturmuş OLABİLİR — oyuncuyu kayda bakmaya yollarız.
+        return ClaimFault(titleKey: "identity.claim.err.unknown.title",
+                          bodyKey: "identity.claim.err.unknown.body",
+                          actionKey: "identity.claim.err.unknown.action") { $0.checkRegistry() }
+    }
+
+    private func focusField() {
+        username = ""
+        checkVM.isUsernameAvailable = nil
+        fieldFocused = true
+    }
+
+    private func goToGold() {
+        dismiss()
+        // Sheet inerken atılan push yutulabiliyor — kapanış animasyonu
+        // bitince rota işlenir (mevcut dismiss+push emsalleriyle aynı).
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+            router.pushPurchase(tab: .gold)
+        }
+    }
+
+    private func returnToDojo() {
+        dismiss()
+    }
+
+    private func checkRegistry() {
+        claimVM.fetchIfStale(force: true)
+        authVM.getAuthUser(forceRefresh: true)
+        dismiss()
+    }
+
 }

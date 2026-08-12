@@ -58,6 +58,12 @@ struct IdentityClaimCeremonyHost: View {
             }) { _ in
                 IdentityClaimSheet()
                     .environmentObject(authVM)
+                    // Arıza sözleşmesinin "Gold al" ilerleten aksiyonu router
+                    // ister. Sheet sınırında @EnvironmentObject propagasyonuna
+                    // GÜVENİLMEZ (bu depo authVM'i de elle enjekte ediyor —
+                    // yazılı emsal). Eksik enjeksiyon derleme değil ÇALIŞMA
+                    // ZAMANI çökmesidir; o yüzden açıkça verilir.
+                    .environmentObject(router)
             }
     }
 
