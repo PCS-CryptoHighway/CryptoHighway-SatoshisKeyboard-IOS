@@ -160,12 +160,12 @@ extension Signal {
                 )
                 .padding(.horizontal, -normalizeWidth(16))
             } else if !signalVM.isPositionsLoading {
-                Text("No active streak")
+                Text(LocalizedStringKey("signal.empty.title"))
                     .font(.dmSans(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(16))
 
-                Text("Start your daily streak to unlock rewards.")
+                Text(LocalizedStringKey("signal.empty.reason"))
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(16))

@@ -64,14 +64,27 @@ struct Friends: View {
                             .foregroundStyle(.colorTextMutedDark)
                             .padding(.top, normalizeHeight(16))
 
-                        Text("No friends yet")
+                        // KARŞILANAMAYAN VAAT KALDIRILDI (2026-08-12, F0-F
+                        // okunmamış-rota denetimi).
+                        //
+                        // Bu satır "tanıştığın oyuncuları EKLE" diyordu. Ama
+                        // istemcide arkadaşlık isteği GÖNDEREN bir yol YOK:
+                        // `FriendsService` yalnız listeler, kabul eder, reddeder
+                        // (`POST /friends/requests` sunucuda var, istemcide
+                        // çağıranı yok). Kimse istek gönderemediği için kimse
+                        // istek de alamaz → bu liste YAPISAL OLARAK asla
+                        // dolamaz. Yani ekran, oyuncudan yapması imkânsız bir
+                        // şey istiyordu.
+                        //
+                        // Yüzey GİZLENMEDİ: bu bir kapsam kararıdır ve The
+                        // Reader'ındır. Yapılan tek şey, cümlenin doğru olması.
+                        // Gönderme yolu geldiği gün bu iki dize geri gelir.
+                        Text(LocalizedStringKey("friends.empty.title"))
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                             .padding(.top, normalizeHeight(8))
 
-                        Text(
-                            "Add the players you meet so you can\n find each other faster."
-                        )
+                        Text(LocalizedStringKey("friends.empty.reason"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .multilineTextAlignment(.center)
@@ -139,14 +152,13 @@ struct Friends: View {
                             .foregroundStyle(.colorTextMutedDark)
                             .padding(.top, normalizeHeight(16))
 
-                        Text("No requests yet")
+                        Text(LocalizedStringKey("friends.requests.empty.title"))
                             .font(.dmSans(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextMutedDark2)
                             .padding(.top, normalizeHeight(8))
 
-                        Text(
-                            "You will see your requests here once someone invites you."
-                        )
+                        // Aynı gerçek: davet edebilecek bir istemci yok.
+                        Text(LocalizedStringKey("friends.requests.empty.reason"))
                         .font(.dmSans(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                         .multilineTextAlignment(.center)

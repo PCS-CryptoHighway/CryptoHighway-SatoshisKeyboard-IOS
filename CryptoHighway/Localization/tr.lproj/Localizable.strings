@@ -1347,3 +1347,11 @@
 "streak.phase.activeToday" = "Bugün aktif";
 "streak.phase.playToday" = "Seriyi korumak için bugün oyna";
 "streak.phase.broken" = "Seri kırıldı — bugün yeniden başlat";
+
+/* Arkadaşlar — istemci istek gönderemiyor; liste asla dolamaz (F0-F denetimi) */
+"friends.empty.title" = "Burada arkadaş yok";
+"friends.empty.reason" = "Arkadaşlık isteği göndermek uygulamada yok. Gelene kadar bu liste boş kalır.";
+"friends.requests.empty.title" = "Burada istek yok";
+"friends.requests.empty.reason" = "İstekler başka oyunculardan gelir. Göndermek uygulamada yok.";
+"signal.empty.title" = "Açık pozisyon yok";
+"signal.empty.reason" = "Terminal'de açtığın pozisyonlar burada görünür.";
