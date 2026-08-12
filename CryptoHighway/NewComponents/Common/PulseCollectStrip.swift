@@ -57,7 +57,7 @@ struct PulseCollectStrip: View {
             }
             .buttonStyle(LFAPressStyle())
             .accessibilityLabel(
-                String(format: NSLocalizedString("pulse.strip.a11y", comment: ""), pulse.total)
+                String(format: AppLocale.t("pulse.strip.a11y"), pulse.total)
             )
         } else {
             Color.clear.frame(height: 0)
@@ -76,11 +76,11 @@ struct PulseCollectStrip: View {
             .filter { pulse.count($0) > 0 }
             .sorted { $0.priority < $1.priority }
         let parts = lit.map { key -> String in
-            let name = NSLocalizedString(sourceKey(for: key), comment: "")
+            let name = AppLocale.t(sourceKey(for: key))
             let n = pulse.count(key)
             return n > 1 ? "\(name) ×\(n)" : name
         }
-        let ready = String(format: NSLocalizedString("pulse.strip.ready", comment: ""), pulse.total)
+        let ready = String(format: AppLocale.t("pulse.strip.ready"), pulse.total)
         return "\(ready) — \(parts.joined(separator: ", "))"
     }
 

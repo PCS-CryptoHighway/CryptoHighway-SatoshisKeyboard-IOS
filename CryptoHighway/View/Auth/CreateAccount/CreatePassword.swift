@@ -40,7 +40,7 @@ struct CreatePassword: View {
 
             VStack(spacing: 0) {
 
-                Arrow_Header(title: NSLocalizedString("Set your password", comment: "")) {
+                Arrow_Header(title: AppLocale.t("Set your password")) {
                     router.pop()
                 }
 

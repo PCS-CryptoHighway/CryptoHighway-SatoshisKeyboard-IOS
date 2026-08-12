@@ -61,8 +61,8 @@ struct GuestEntryView: View {
 
                 CustomButton(
                     title: isSubmitting
-                        ? NSLocalizedString("guest.entry.opening", comment: "")
-                        : NSLocalizedString("guest.entry.setOut", comment: ""),
+                        ? AppLocale.t("guest.entry.opening")
+                        : AppLocale.t("guest.entry.setOut"),
                     bgColor: (isOldEnough && !isSubmitting) ? .brand : .gray,
                     textColor: .brandTunes950
                 ) {
@@ -122,7 +122,7 @@ struct GuestEntryView: View {
             } else {
                 Alert(
                     title: Text("Error"),
-                    message: Text(errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
+                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
                     dismissButton: .default(Text("OK"))
                 )
             }
@@ -153,10 +153,7 @@ struct GuestEntryView: View {
                 armGateWatchdog()
             } catch {
                 isSubmitting = false
-                errorMessage = NSLocalizedString(
-                    "The gate didn't open. Check your connection and tap Set Out again.",
-                    comment: ""
-                )
+                errorMessage = AppLocale.t("The gate didn't open. Check your connection and tap Set Out again.")
             }
         }
     }
@@ -168,10 +165,7 @@ struct GuestEntryView: View {
             guard isSubmitting else { return }
             if case .signedIn = SessionManager.shared.phase { return }
             isSubmitting = false
-            errorMessage = NSLocalizedString(
-                "The gate didn't open. Check your connection and tap Set Out again.",
-                comment: ""
-            )
+            errorMessage = AppLocale.t("The gate didn't open. Check your connection and tap Set Out again.")
         }
     }
 }

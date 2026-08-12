@@ -41,14 +41,14 @@ struct CurrencyPrimerSheet: View {
 
                 PnlInfoCard(
                     title: "P1X",
-                    value: NSLocalizedString("currency.p1x.value", comment: ""),
-                    description: NSLocalizedString("currency.p1x.desc", comment: "")
+                    value: AppLocale.t("currency.p1x.value"),
+                    description: AppLocale.t("currency.p1x.desc")
                 )
 
                 PnlInfoCard(
                     title: "GOLD",
-                    value: NSLocalizedString("currency.gold.value", comment: ""),
-                    description: NSLocalizedString("currency.gold.desc", comment: "")
+                    value: AppLocale.t("currency.gold.value"),
+                    description: AppLocale.t("currency.gold.desc")
                 )
 
                 Spacer()

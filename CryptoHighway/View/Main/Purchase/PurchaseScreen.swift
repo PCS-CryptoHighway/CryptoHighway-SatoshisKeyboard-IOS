@@ -428,7 +428,7 @@ private struct SubscriptionsContent: View {
             guard let product = iapManager.products.first(where: { $0.id == productID.rawValue }) else {
                 // KALKAN §6-2 + 2.1 riski: "birazdan gelir" vaadi yalan olabilirdi;
                 // lock-step dürüst anahtar (ücret alınmadı cümlesiyle).
-                purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+                purchaseError = AppLocale.t("offer.fault.productUnavailable")
                 purchaseErrorPaymentTaken = false
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
@@ -539,7 +539,7 @@ private struct SubscriptionsContent: View {
                 isPurchasing = false
             } catch {
                 purchaseError = paymentTaken
-                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
                 showError = true
@@ -832,20 +832,20 @@ private struct SubscriptionsContent: View {
             subscriptionVM.fetchActiveSubscription()
         }
         .pageTitle("Store")
-        .alert(NSLocalizedString("purchase.restore.doneTitle", comment: ""), isPresented: $showRestoreDone) {
+        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(NSLocalizedString("purchase.restore.doneBody", comment: ""))
+            Text(AppLocale.t("purchase.restore.doneBody"))
         }
         .alert(
             purchaseErrorPaymentTaken
-                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
-                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+                ? AppLocale.t("purchase.fault.titlePaid")
+                : AppLocale.t("purchase.fault.titleUnpaid"),
             isPresented: $showError
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? NSLocalizedString("purchase.fault.bodyUnpaid", comment: ""))
+            Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
         }
     }
 }
@@ -1881,7 +1881,7 @@ private struct PacksContent: View {
                     isPurchasing = true
                     Task {
                         guard let product = iapManager.products.first(where: { $0.id == starterPackProductID }) else {
-                            purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+                            purchaseError = AppLocale.t("offer.fault.productUnavailable")
                             purchaseErrorPaymentTaken = false
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
@@ -1928,7 +1928,7 @@ private struct PacksContent: View {
                             isPurchasing = false
                         } catch {
                             purchaseError = paymentTaken
-                                ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                                ? AppLocale.t("purchase.fault.paidQueued")
                                 : error.localizedDescription
                             purchaseErrorPaymentTaken = paymentTaken
                             showError = true
@@ -1988,13 +1988,13 @@ private struct PacksContent: View {
         }
         .alert(
             purchaseErrorPaymentTaken
-                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
-                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+                ? AppLocale.t("purchase.fault.titlePaid")
+                : AppLocale.t("purchase.fault.titleUnpaid"),
             isPresented: $showError
         ) {
             Button("OK", role: .cancel) {}
         } message: {
-            Text(purchaseError ?? NSLocalizedString("purchase.fault.bodyUnpaid", comment: ""))
+            Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
         }
     }
 
@@ -2211,8 +2211,8 @@ private struct PacksContent: View {
             // inventory." diyor ve boş içerik satırını dolu sayıp töreni boş bir
             // satırla çiziyordu: $4.99 ödeyen oyuncu "ne aldım?" ekranı görüyordu.
             subtitle: dynamicPackContentsLine(pack).isEmpty
-                ? NSLocalizedString("purchase.pack.unlockedOnAccount", comment: "")
-                : NSLocalizedString("purchase.pack.itemsAdded", comment: ""),
+                ? AppLocale.t("purchase.pack.unlockedOnAccount")
+                : AppLocale.t("purchase.pack.itemsAdded"),
             lines: dynamicPackContentsLine(pack).isEmpty
                 ? []
                 : [dynamicPackContentsLine(pack)]
@@ -2237,7 +2237,7 @@ private struct PacksContent: View {
         guard purchasingPackKey == nil else { return }
         guard let product = iapManager.products.first(where: { $0.id == pack.appleProductId }) else {
             // Kart yalnız ürün yüklüyken render edilir — bu dal yarış artığı.
-            purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+            purchaseError = AppLocale.t("offer.fault.productUnavailable")
             purchaseErrorPaymentTaken = false
             showError = true
             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
@@ -2259,7 +2259,7 @@ private struct PacksContent: View {
                 // teslim edilir, kuyruk temizlenir, kullanıcı bilgilendirilir.
                 if transaction.productID != pack.appleProductId {
                     try await iapManager.deliverForeignTransaction(transaction)
-                    purchaseError = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                    purchaseError = AppLocale.t("purchase.fault.queuedDelivered")
                     purchaseErrorPaymentTaken = true
                     showError = true
                     purchasingPackKey = nil
@@ -2317,7 +2317,7 @@ private struct PacksContent: View {
                 purchasingPackKey = nil
             } catch {
                 purchaseError = paymentTaken
-                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription
                 purchaseErrorPaymentTaken = paymentTaken
                 showError = true

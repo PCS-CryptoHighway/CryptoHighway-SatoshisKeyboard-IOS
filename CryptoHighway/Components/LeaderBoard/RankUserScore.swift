@@ -265,9 +265,18 @@ struct RankUserScore: View {
                         .lineLimit(1)
                 }
             }
-            // Görsel tur 2026-08 — ad kolonu genişlikte önceliklidir: skor
-            // zaten minimumScaleFactor(0.7) ile daralabilir; 1. sıradaki adın
-            // "Yusuf İslam…" diye kesilmesi yerine skor sıkışır.
+            // Ad kolonu skordan SONRA yerleşir (2026-08-12, SE karne turu).
+            //
+            // Eski hâl adı öncelikli yapıyordu ("skor zaten
+            // minimumScaleFactor(0.7) ile daralabilir"). O varsayım 402pt'de
+            // doğru, 375pt'de DEĞİL: SE'de kendi satırında ad + doktrin
+            // rozetleri + UNBROKEN çipi + YOU çipi tüm genişliği yiyor ve skor
+            // daralmıyor, TAMAMEN kayboluyor — sıralama satırının var oluş
+            // sebebi ekrandan siliniyordu (SE ekran görüntüsüyle görüldü).
+            //
+            // Sıralama satırında ad KESİLEBİLİR, skor KESİLEMEZ. Skor küçük
+            // (2-6 karakter), önce o yerleşir; ad kalan genişliği Spacer'dan
+            // önce alır — yani geniş ekranlarda eski davranış korunur.
             .layoutPriority(1)
 
             Spacer()
@@ -284,6 +293,8 @@ struct RankUserScore: View {
                 .foregroundStyle(isPodium ? Color(hex: rankAccent) : .brand)
                 .shadow(color: isPodium ? Color(hex: rankAccent).opacity(0.4) : .clear, radius: 3)
                 .contentTransition(.numericText())
+                // Skor rozetlere yenilemez — satırın tek zorunlu bilgisi bu.
+                .layoutPriority(2)
         }
         .padding(.top, normalizeHeight(14))
         .padding(.horizontal, normalizeWidth(16))

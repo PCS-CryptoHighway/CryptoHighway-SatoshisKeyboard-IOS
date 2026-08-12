@@ -1337,3 +1337,7 @@
 
 /* PnL Analysis — the screen had no way forward (ADIM 7) */
 "pnl.analysis.cta.terminal" = "BACK TO THE TERMINAL";
+"streak.phase.dayOne" = "Day one — begin today";
+"streak.phase.activeToday" = "Active today";
+"streak.phase.playToday" = "Play today to keep your streak";
+"streak.phase.broken" = "Streak broken — restart today";

@@ -265,12 +265,12 @@ struct QuantumForgeView: View {
                 // üst yarı EN adası kalıyordu. Anahtara bağlandı (EN değer aynı);
                 // TR karşılıkları Localizable.strings'e eklenecek. Mono eyebrow
                 // "◇ QUANTUM FORGE ◇" korunan desen — EN kalır.
-                Text(NSLocalizedString("forge.hero.title", value: "Item Refinement", comment: "Forge hero title under the QUANTUM FORGE eyebrow"))
+                Text(AppLocale.t("forge.hero.title", value: "Item Refinement"))
                     .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
 
-                Text(NSLocalizedString("forge.hero.desc", value: "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives.", comment: "Forge hero description paragraph"))
+                Text(AppLocale.t("forge.hero.desc", value: "Sacrifice items to push your gear toward Ancient and Primal tiers. Higher refinement levels amplify Master passives."))
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
@@ -600,11 +600,7 @@ struct QuantumForgeView: View {
                 // maddesidir — ve burası aynı zamanda simulated-gambling
                 // ifşasının taşındığı yüzey.
                 if vm.effectiveChance < 100 {
-                    Text(String(format: NSLocalizedString(
-                        "forge.chance.miss.cost",
-                        value: "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.",
-                        comment: "Pre-fire honesty line: what a miss actually costs"
-                    ), vm.effectiveChance))
+                    Text(String(format: AppLocale.t("forge.chance.miss.cost", value: "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level."), vm.effectiveChance))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(Color.brandAmber.opacity(0.9))
                         .fixedSize(horizontal: false, vertical: true)

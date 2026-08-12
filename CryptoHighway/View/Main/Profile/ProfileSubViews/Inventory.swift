@@ -100,29 +100,17 @@ struct Inventory: View {
         if totalCount > 0 {
             if filteredItems.count > 0 {
                 return String(
-                    format: NSLocalizedString(
-                        "inventory.summary.count",
-                        value: "%@ shown · %@ total",
-                        comment: "inventory summary: visible count vs total count"
-                    ),
+                    format: AppLocale.t("inventory.summary.count", value: "%@ shown · %@ total"),
                     groupedCount(filteredItems.count), groupedCount(totalCount)
                 )
             }
             return String(
-                format: NSLocalizedString(
-                    "inventory.summary.emptyTier",
-                    value: "%@ in this tier · %@ total",
-                    comment: "inventory summary: selected tier empty; first arg is ZeroLaw glyph"
-                ),
+                format: AppLocale.t("inventory.summary.emptyTier", value: "%@ in this tier · %@ total"),
                 ZeroLaw.notYet, groupedCount(totalCount)
             )
         }
         return String(
-            format: NSLocalizedString(
-                "inventory.summary.empty",
-                value: "%@ — your first relic awaits",
-                comment: "inventory summary: inventory empty; arg is ZeroLaw glyph"
-            ),
+            format: AppLocale.t("inventory.summary.empty", value: "%@ — your first relic awaits"),
             ZeroLaw.notYet
         )
     }
@@ -241,11 +229,7 @@ struct Inventory: View {
                 // Görsel tur 2026-08 — "INVENTORY/ENVANTER" ~80px arayla iki
                 // kez basılıyordu (HUD başlık + bu eyebrow); eyebrow bilgi
                 // taşıyan etikete çevrildi.
-                Text(NSLocalizedString(
-                    "inventory.summary.eyebrow",
-                    value: "COLLECTION",
-                    comment: "inventory summary card eyebrow (page title already says INVENTORY)"
-                ))
+                Text(AppLocale.t("inventory.summary.eyebrow", value: "COLLECTION"))
                     .font(.inter(normalize(10), weight: .bold))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(1.5)
@@ -261,7 +245,7 @@ struct Inventory: View {
             // basılıyordu; TierSystemTutorialView VAR ama yalnız TutorialHub'ın
             // derinliğindeydi (dosyanın kendi yorumu boşluğu itiraf ediyor).
             // Merdivenin anlatımı artık merdivenin YAŞADIĞI yerden tek dokunuş.
-            RDLInfoButton(accessibility: NSLocalizedString("inventory.tiers.a11y", comment: "")) {
+            RDLInfoButton(accessibility: AppLocale.t("inventory.tiers.a11y")) {
                 showTierGuide = true
             }
         }

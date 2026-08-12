@@ -154,7 +154,7 @@ struct LFATutorialView: View {
             VStack(spacing: 0) {
                 // Header
                 HStack {
-                    Text(NSLocalizedString("How to Play", comment: ""))
+                    Text(AppLocale.t("How to Play"))
                         .font(.dmSans(normalize(22), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                     Spacer()
@@ -254,7 +254,7 @@ struct LFATutorialView: View {
                         .font(.inter(normalize(13), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
-                    Text(NSLocalizedString(entry.subtitle, comment: ""))
+                    Text(AppLocale.t(entry.subtitle))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .lineLimit(2)
@@ -288,10 +288,10 @@ struct LFATutorialView: View {
     private var comboLadderSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(NSLocalizedString("Combo Ladder", comment: ""))
+                Text(AppLocale.t("Combo Ladder"))
                     .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(NSLocalizedString("Ten rungs. The chip in the chamber shows yours.", comment: ""))
+                Text(AppLocale.t("Ten rungs. The chip in the chamber shows yours."))
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
@@ -333,10 +333,10 @@ struct LFATutorialView: View {
                 // (NSLocalizedString sayısı: 0; TR cihaz varsayılanı tr iken).
                 // Anahtar = İngilizce kaynak metin (repo deseni: "Every name
                 // here was typed…"); TR karşılıkları Localizable'da lock-step.
-                Text(NSLocalizedString(section.title, comment: ""))
+                Text(AppLocale.t(section.title))
                     .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(NSLocalizedString(section.subtitle, comment: ""))
+                Text(AppLocale.t(section.subtitle))
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
@@ -362,10 +362,10 @@ struct LFATutorialView: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text(NSLocalizedString(item.title, comment: ""))
+                Text(AppLocale.t(item.title))
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(NSLocalizedString(item.description, comment: ""))
+                Text(AppLocale.t(item.description))
                     .font(.inter(normalize(13), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .fixedSize(horizontal: false, vertical: true)

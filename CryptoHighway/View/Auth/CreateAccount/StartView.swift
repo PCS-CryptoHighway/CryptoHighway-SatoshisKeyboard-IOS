@@ -254,7 +254,7 @@ struct StartView: View {
             } else {
                 Alert(
                     title: Text("Error"),
-                    message: Text(errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
+                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
                     dismissButton: .default(Text("OK"))
                 )
             }
@@ -288,7 +288,7 @@ struct StartView: View {
     }
     
     private var termsAndPrivacyText: AttributedString {
-        let raw = NSLocalizedString("accept_terms_and_privacy", comment: "")
+        let raw = AppLocale.t("accept_terms_and_privacy")
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         guard var attributed = try? AttributedString(markdown: raw, options: options) else {
             return AttributedString(raw)
@@ -308,7 +308,7 @@ struct StartView: View {
     }
 
     private var welcomeText: AttributedString {
-        let raw = String(format: NSLocalizedString("welcome_user", comment: ""), router.createUsername)
+        let raw = String(format: AppLocale.t("welcome_user"), router.createUsername)
         let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
         return (try? AttributedString(markdown: raw, options: options)) ?? AttributedString(raw)
     }
@@ -331,10 +331,7 @@ struct StartView: View {
             // DENETİM FIX 2 — başarı dalı artık didSettle yazdığı için bu
             // mesaj yalnız çağrı HİÇ dönmediğinde görünür; "hesabın açıldı"
             // iddiası (yanlış tavsiye) kaldırıldı.
-            errorMessage = NSLocalizedString(
-                "The gate didn't open. Check your connection and tap Start again.",
-                comment: ""
-            )
+            errorMessage = AppLocale.t("The gate didn't open. Check your connection and tap Start again.")
         }
     }
 
@@ -357,8 +354,7 @@ struct StartView: View {
             isSubmitting = false
             AuthTelemetry.shared.report(
                 .gateWatchdog, code: "client.phase_stuck_after_create")
-            errorMessage = NSLocalizedString(
-                "auth.fault.accountCreatedNotOpened", comment: "")
+            errorMessage = AppLocale.t("auth.fault.accountCreatedNotOpened")
         }
     }
     

@@ -143,9 +143,9 @@ struct LFAItemEquipSection: View {
                 // drop'un kaynağı Omegatsu'dur). Buton sheet'i kapatır, oyuncuyu
                 // odaya götürür.
                 EmptyListView(
-                    title: NSLocalizedString("equip.empty.title", comment: ""),
-                    subtitle: NSLocalizedString("equip.empty.reason", comment: ""),
-                    actionTitle: NSLocalizedString("equip.empty.cta", comment: ""),
+                    title: AppLocale.t("equip.empty.title"),
+                    subtitle: AppLocale.t("equip.empty.reason"),
+                    actionTitle: AppLocale.t("equip.empty.cta"),
                     action: {
                         showPickerSheet = false
                         router.pushLFAPlay()

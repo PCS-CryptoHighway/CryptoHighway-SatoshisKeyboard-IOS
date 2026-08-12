@@ -202,9 +202,9 @@ struct ProfileItem: View {
                 // sıfır satışta alttaki "See all" da boş listeye götüren ölü
                 // butondu. Tek yönlendiren buton: pazarı aç.
                 EmptyListView(
-                    title: NSLocalizedString("sales.empty.title", comment: ""),
-                    subtitle: NSLocalizedString("sales.empty.reason", comment: ""),
-                    actionTitle: NSLocalizedString("sales.empty.cta", comment: ""),
+                    title: AppLocale.t("sales.empty.title"),
+                    subtitle: AppLocale.t("sales.empty.reason"),
+                    actionTitle: AppLocale.t("sales.empty.cta"),
                     action: { router.pushTrade() }
                 )
             } else {

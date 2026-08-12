@@ -272,13 +272,13 @@ final class AuthViewModel: ObservableObject {
 
         switch (step, classified.code, classified.status) {
         case (.confirmVerificationCode, _, 429):
-            return NSLocalizedString("auth.fault.tooManyCodeAttempts", comment: "")
+            return AppLocale.t("auth.fault.tooManyCodeAttempts")
         case (.confirmVerificationCode, _, 400):
-            return NSLocalizedString("auth.fault.codeRejected", comment: "")
+            return AppLocale.t("auth.fault.codeRejected")
         case (.sendVerificationCode, _, 500):
-            return NSLocalizedString("auth.fault.codeNotSent", comment: "")
+            return AppLocale.t("auth.fault.codeNotSent")
         case (.sendVerificationCode, _, 429):
-            return NSLocalizedString("auth.fault.codeTooSoon", comment: "")
+            return AppLocale.t("auth.fault.codeTooSoon")
         default:
             break
         }
@@ -286,7 +286,7 @@ final class AuthViewModel: ObservableObject {
         // Ağ yokluğu her adımda aynı şeyi söyler — ve bunu SUNUCU değil cihaz
         // bilir, o yüzden sunucu mesajı beklemeden söylenir.
         if classified.code.hasPrefix("urlerror.") || classified.code == "firebase.17020" {
-            return NSLocalizedString("auth.fault.offline", comment: "")
+            return AppLocale.t("auth.fault.offline")
         }
 
         let appError = ErrorMapper.toAppError(error)
@@ -311,7 +311,7 @@ final class AuthViewModel: ObservableObject {
             return serverReason
         }
 
-        let localized = NSLocalizedString(appError.key, comment: "")
+        let localized = AppLocale.t(appError.key)
         // NSLocalizedString eşleşme bulamazsa anahtarın KENDİSİNİ döner —
         // ekranda "errors.http.serverError" görmek kabul edilemez.
         if localized != appError.key { return localized }
@@ -323,13 +323,13 @@ final class AuthViewModel: ObservableObject {
     private static func knownServerReason(_ raw: String) -> String? {
         let text = raw.lowercased()
         if text.contains("username must start with a letter") || text.contains("username") {
-            return NSLocalizedString("auth.fault.usernameRule", comment: "")
+            return AppLocale.t("auth.fault.usernameRule")
         }
         if text.contains("17 years") || text.contains("at least 17") {
-            return NSLocalizedString("auth.fault.ageGate", comment: "")
+            return AppLocale.t("auth.fault.ageGate")
         }
         if text.contains("already exists") || text.contains("already in use") {
-            return NSLocalizedString("auth.fault.accountExists", comment: "")
+            return AppLocale.t("auth.fault.accountExists")
         }
         return nil
     }
@@ -567,7 +567,7 @@ final class AuthViewModel: ObservableObject {
             // — çıkış yok, sebep yok, kullanıcı uygulamayı öldürmek zorunda.
             // Firebase oturumu ile bu çağrı arasındaki yarış nadir ama gerçek.
             isGetAuthUserLoading = false
-            let msg = NSLocalizedString("auth.fault.sessionVanished", comment: "")
+            let msg = AppLocale.t("auth.fault.sessionVanished")
             getAuthUserError = msg
             AuthTelemetry.shared.report(.getAuthUser, code: "client.no_current_user")
             onErrorKind?(.unauthorized, msg)
@@ -628,7 +628,7 @@ final class AuthViewModel: ObservableObject {
             // `onError(self.errorMessage ?? "Unknown error")` yaptığı için
             // kullanıcı ya "Unknown error" ya da ÖNCEKİ hatanın bayat metnini
             // görüyordu — yani yanlış şey söyleniyordu.
-            errorMessage = NSLocalizedString("auth.fault.noWindow", comment: "")
+            errorMessage = AppLocale.t("auth.fault.noWindow")
             AuthTelemetry.shared.report(
                 .oauth, code: "client.no_window", provider: "google")
             return false
@@ -1063,8 +1063,7 @@ final class AuthViewModel: ObservableObject {
             // bu dal loading'i true bırakıyordu; bayrağa bağlanan UI kalıcı
             // spinner kazanırdı. Mesaj da aynı kanonik anahtardan.
             updateAuthUserLoading = false
-            self.updateAuthUserError = NSLocalizedString(
-                "auth.fault.sessionVanished", comment: "")
+            self.updateAuthUserError = AppLocale.t("auth.fault.sessionVanished")
             return
         }
 

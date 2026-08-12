@@ -244,9 +244,7 @@ struct HighwayPassView: View {
                             // alternatifi elle dize birleştirmektir, o daha kötü.
                             a.claimableCount == 1
                                 ? Text(LocalizedStringKey("highway.archive.waiting.one"))
-                                : Text(String(format: NSLocalizedString("highway.archive.waiting.n",
-                                                                        value: "%d rewards still waiting",
-                                                                        comment: "N unclaimed rewards in a past season"),
+                                : Text(String(format: AppLocale.t("highway.archive.waiting.n", value: "%d rewards still waiting"),
                                               a.claimableCount))
                                 .font(.system(size: normalize(9.5), weight: .medium, design: .monospaced))
                                 .foregroundStyle(.colorTextMutedDark2)
@@ -485,21 +483,21 @@ struct HighwayPassView: View {
     private var hxpSources: [HxpSource] {
         var rows: [HxpSource] = [
             HxpSource(icon: "sunrise.fill",
-                      name: NSLocalizedString("highway.earn.login", value: "Daily login", comment: "HXP source row: daily login"),
+                      name: AppLocale.t("highway.earn.login", value: "Daily login"),
                       xp: 100, dailyCap: 1),
             HxpSource(icon: "bolt.fill",
-                      name: NSLocalizedString("highway.earn.omegatsu", value: "Omegatsu complete", comment: "HXP source row: LFA Omegatsu completion"),
+                      name: AppLocale.t("highway.earn.omegatsu", value: "Omegatsu complete"),
                       xp: 20, dailyCap: 50),
             HxpSource(icon: "gift.fill",
-                      name: NSLocalizedString("highway.earn.drop", value: "LFA drop", comment: "HXP source row: LFA item drop"),
+                      name: AppLocale.t("highway.earn.drop", value: "LFA drop"),
                       xp: 30, dailyCap: 30),
             HxpSource(icon: "arrow.left.arrow.right",
-                      name: NSLocalizedString("highway.earn.trade", value: "Market trade", comment: "HXP source row: completed market trade"),
+                      name: AppLocale.t("highway.earn.trade", value: "Market trade"),
                       xp: 40, dailyCap: 25),
         ]
         if arenaVM.isAvailable {
             rows.append(HxpSource(icon: "figure.martial.arts",
-                                  name: NSLocalizedString("highway.earn.arena", value: "Arena bout", comment: "HXP source row: Fight Arena bout"),
+                                  name: AppLocale.t("highway.earn.arena", value: "Arena bout"),
                                   xp: 25, dailyCap: 10))
         }
         return rows
@@ -535,7 +533,7 @@ struct HighwayPassView: View {
                         Text(verbatim: "+\(source.xp)")
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
-                        Text(String(format: NSLocalizedString("highway.earn.cap", value: "×%d/day", comment: "Daily cap suffix on an HXP source row"), source.dailyCap))
+                        Text(String(format: AppLocale.t("highway.earn.cap", value: "×%d/day"), source.dailyCap))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                             .frame(width: normalizeWidth(44), alignment: .trailing)
@@ -593,18 +591,18 @@ struct HighwayPassView: View {
                     }
                 }
 
-                Text(String(format: NSLocalizedString("highway.milestone.tier", value: "TIER %d", comment: "Tier number caption under the milestone reward"), next.tier))
+                Text(String(format: AppLocale.t("highway.milestone.tier", value: "TIER %d"), next.tier))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1.5)
 
                 if next.claimable {
-                    Text(NSLocalizedString("highway.milestone.ready", value: "READY TO CLAIM", comment: "Milestone status: reward is claimable now"))
+                    Text(AppLocale.t("highway.milestone.ready", value: "READY TO CLAIM"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
                         .tracking(1.5)
                 } else if needed > 0 {
-                    Text(String(format: NSLocalizedString("highway.milestone.away", value: "%@ HXP TO GO", comment: "Milestone status: HXP remaining to reach the tier"), hxpNumber(needed)))
+                    Text(String(format: AppLocale.t("highway.milestone.away", value: "%@ HXP TO GO"), hxpNumber(needed)))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                         .tracking(1)

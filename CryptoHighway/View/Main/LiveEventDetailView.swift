@@ -57,8 +57,8 @@ struct LiveEventDetailView: View {
         // ulaşmamıştı — aynı hata sınıfı, iki farklı ekran.
         .alert(
             purchaseErrorPaymentTaken
-                ? NSLocalizedString("purchase.fault.titlePaid", comment: "")
-                : NSLocalizedString("purchase.fault.titleUnpaid", comment: ""),
+                ? AppLocale.t("purchase.fault.titlePaid")
+                : AppLocale.t("purchase.fault.titleUnpaid"),
             isPresented: Binding(
                 get: { purchaseError != nil },
                 set: { if !$0 { purchaseError = nil; purchaseErrorPaymentTaken = false } }
@@ -363,7 +363,7 @@ struct LiveEventDetailView: View {
                 // (a5b1ad2 sınıfı). Ücret alınmadı; sebep artık görünür.
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 purchaseErrorPaymentTaken = false
-                purchaseError = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+                purchaseError = AppLocale.t("offer.fault.productUnavailable")
                 return
             }
             var paymentTaken = false
@@ -408,7 +408,7 @@ struct LiveEventDetailView: View {
                 // KALKAN §6-3 — para alındıysa doğru söz güvencedir.
                 purchaseErrorPaymentTaken = paymentTaken
                 purchaseError = paymentTaken
-                    ? NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                    ? AppLocale.t("purchase.fault.paidQueued")
                     : error.localizedDescription
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             }

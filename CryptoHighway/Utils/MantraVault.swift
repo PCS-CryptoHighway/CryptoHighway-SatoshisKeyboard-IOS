@@ -36,7 +36,7 @@ enum MantraVault {
     /// EN+TR lock-step (Localizable.strings). KAZANILMIŞ mantralar (`earnable`)
     /// bilerek çevrilmedi: onlar yeni oyuncuya görünmez, ustanın sesinde kalır.
     static var baseMantra: String {
-        NSLocalizedString("lfa.mantra.base", comment: "Canonical base mantra shown in the dojo ritual")
+        AppLocale.t("lfa.mantra.base")
     }
 
     /// GÖRSEL TUR 3 KARARI (2026-08-10) — denetim, aynı LFA ekranında TR taban

@@ -57,7 +57,7 @@ struct DoctrineSegmentedControl: View {
                         // title kalır (switch case'leri "Positions"/"Open Orders"/
                         // "History" ile eşleşmeye devam eder). Anahtar yoksa
                         // fallback = aynı string (CoinDetailView sekmeleri güvende).
-                        Text(NSLocalizedString(item.title, comment: ""))
+                        Text(AppLocale.t(item.title))
                             .font(.inter(normalize(12), weight: isSelected ? .bold : .medium))
                             .lineLimit(1)
                     }

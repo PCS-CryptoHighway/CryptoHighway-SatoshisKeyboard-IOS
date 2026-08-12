@@ -162,16 +162,14 @@ final class FounderOfferViewModel: ObservableObject {
             // Artık ikinci denemeden sonra dil değişiyor ve olay raporlanıyor.
             storeMissCount += 1
             if storeMissCount >= 2 {
-                errorMessage = NSLocalizedString(
-                    "offer.fault.productUnavailable", comment: "")
+                errorMessage = AppLocale.t("offer.fault.productUnavailable")
                 AuthTelemetry.shared.report(
                     .createUser,
                     code: "iap.product_missing",
                     extra: ["pack": AuthTelemetry.acceptToken(pack.key) ?? "unknown"]
                 )
             } else {
-                errorMessage = NSLocalizedString(
-                    "offer.fault.storeNotReady", comment: "")
+                errorMessage = AppLocale.t("offer.fault.storeNotReady")
                 Task { await loadProduct(id: pack.appleProductId) }
             }
             return

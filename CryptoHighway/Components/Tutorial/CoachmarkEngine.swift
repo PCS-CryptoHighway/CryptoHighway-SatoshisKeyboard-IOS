@@ -693,7 +693,7 @@ struct CoachmarkReplayButton: View {
     var body: some View {
         // Gövde RDLInfoButton'a taşındı (Adım 0) — tek ⓘ reçetesi; bu sarmalayıcı
         // yalnız coachmark bağlamını bağlar. Sıfır görsel fark.
-        RDLInfoButton(accessibility: NSLocalizedString("coachmark.replay.a11y", comment: "")) {
+        RDLInfoButton(accessibility: AppLocale.t("coachmark.replay.a11y")) {
             coachmark.start(screen)
         }
     }

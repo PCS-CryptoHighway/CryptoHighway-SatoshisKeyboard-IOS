@@ -136,7 +136,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                 $0.id == item.appleProductId
             })
         else {
-            self.errorMessage = NSLocalizedString("offer.fault.productUnavailable", comment: "")
+            self.errorMessage = AppLocale.t("offer.fault.productUnavailable")
             return
         }
 
@@ -160,7 +160,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                         try await iapManager.deliverForeignTransaction(transaction)
                         await MainActor.run {
                             self.isPurchasing = false
-                            self.errorMessage = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                            self.errorMessage = AppLocale.t("purchase.fault.queuedDelivered")
                         }
                         return
                     }
@@ -212,7 +212,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                             // her açılışta yeniden teslim eder, hiçbir şey
                             // kaybolmaz. Ham hata log'a, oyuncuya gerçek söz.
                             _ = error
-                            self?.errorMessage = NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                            self?.errorMessage = AppLocale.t("purchase.fault.paidQueued")
 //                            print(self?.errorMessage)
                         }
                     } receiveValue: { _ in
@@ -223,7 +223,7 @@ final class CaravanTopupsViewModel: ObservableObject {
                     isPurchasing = false
                 }
             } catch {
-                self.errorMessage = String(format: NSLocalizedString("purchase.fault.generic", comment: ""), error.localizedDescription)
+                self.errorMessage = String(format: AppLocale.t("purchase.fault.generic"), error.localizedDescription)
                 self.isPurchasing = false
             }
         }

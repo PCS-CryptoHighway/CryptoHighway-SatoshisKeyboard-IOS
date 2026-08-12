@@ -90,7 +90,7 @@ struct TerminalCashCardInfo: View {
             // Görsel tur 2 — String parametreli Text lokalize ETMEZ (literal
             // "Market Price" → "Piyasa Fiyatı" olurken "Limit Price" ham EN
             // kalıyordu); NSLocalizedString mevcut anahtarlardan geçirir.
-            Text(NSLocalizedString(label, comment: ""))
+            Text(AppLocale.t(label))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
 

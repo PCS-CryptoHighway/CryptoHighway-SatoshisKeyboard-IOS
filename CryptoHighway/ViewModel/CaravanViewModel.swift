@@ -144,7 +144,7 @@ final class CaravanViewModel: ObservableObject {
                         try await iapManager.deliverForeignTransaction(transaction)
                         await MainActor.run {
                             self.isPurchasing = false
-                            self.errorMessage = NSLocalizedString("purchase.fault.queuedDelivered", comment: "")
+                            self.errorMessage = AppLocale.t("purchase.fault.queuedDelivered")
                         }
                         return
                     }
@@ -189,7 +189,7 @@ final class CaravanViewModel: ObservableObject {
                             // her açılışta yeniden teslim eder, hiçbir şey
                             // kaybolmaz. Ham hata log'a, oyuncuya gerçek söz.
                             _ = error
-                            self?.errorMessage = NSLocalizedString("purchase.fault.paidQueued", comment: "")
+                            self?.errorMessage = AppLocale.t("purchase.fault.paidQueued")
                         }
                     } receiveValue: { [weak self] response in
                         self?.refresh()
@@ -202,7 +202,7 @@ final class CaravanViewModel: ObservableObject {
                 }
             } catch {
                 self.errorMessage =
-                    String(format: NSLocalizedString("purchase.fault.generic", comment: ""), error.localizedDescription)
+                    String(format: AppLocale.t("purchase.fault.generic"), error.localizedDescription)
                 self.isPurchasing = false
             }
         }

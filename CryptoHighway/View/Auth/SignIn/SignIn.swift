@@ -121,7 +121,7 @@ extension SignIn {
 
     @ViewBuilder
     private var titleSection: some View {
-        Arrow_Header(title: NSLocalizedString("Sign in to your account", comment: "")) {
+        Arrow_Header(title: AppLocale.t("Sign in to your account")) {
             router.pop()
         }
 

@@ -27,9 +27,9 @@ struct TimeButtons: View {
     /// "Time"="Süre", "All"="Tümü").
     private func displayLabel(for interval: String) -> String {
         switch interval {
-        case "1s": return NSLocalizedString("Time", comment: "")
+        case "1s": return AppLocale.t("Time")
         case "7D": return "1W"
-        case "ALL": return NSLocalizedString("All", comment: "")
+        case "ALL": return AppLocale.t("All")
         default: return interval
         }
     }

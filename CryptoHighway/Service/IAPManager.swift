@@ -305,11 +305,11 @@ enum StoreError: Error, LocalizedError {
     var errorDescription: String? {
         switch self {
         case .failedVerification:
-            return NSLocalizedString("store.error.failedVerification", comment: "")
+            return AppLocale.t("store.error.failedVerification")
         case .accountLinkRequired:
-            return NSLocalizedString("store.error.accountLinkRequired", comment: "")
+            return AppLocale.t("store.error.accountLinkRequired")
         case .purchasePending:
-            return NSLocalizedString("store.error.purchasePending", comment: "")
+            return AppLocale.t("store.error.purchasePending")
         }
     }
 }

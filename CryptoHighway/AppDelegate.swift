@@ -109,10 +109,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // N-06 (2026-08-11): iki yedek metin SABİT TÜRKÇE gömülüydü — İngilizce
         // cihazdaki oyuncu, dil ayarından bağımsız Türkçe bir toast görüyordu.
         let safeTitle = content.title.isEmpty
-            ? NSLocalizedString("notif.fallback.title", comment: "")
+            ? AppLocale.t("notif.fallback.title")
             : content.title
         let safeBody = content.body.isEmpty
-            ? NSLocalizedString("notif.fallback.body", comment: "")
+            ? AppLocale.t("notif.fallback.body")
             : content.body
 
         // UI Güncellemesi yapılacağı için Main Thread'e alıyoruz

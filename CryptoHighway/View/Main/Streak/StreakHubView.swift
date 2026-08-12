@@ -398,13 +398,15 @@ struct StreakHubView: View {
             Circle()
                 .fill(phase.color)
                 .frame(width: 8, height: 8)
-            Text(phase.label)
+            Text(LocalizedStringKey(phase.label))
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(phase.color)
         }
     }
 
     private struct ActivityPhase {
+        /// Nokta-ANAHTAR (ham dize değil) — SE karne turunda görüldü: bu dört
+        /// etiket tek kartta üç Türkçe cümlenin yanında İngilizce duruyordu.
         let label: String
         let color: Color
         // Authenticity D1 (yasa 1,4) — broken faz işareti: ödül önizlemesi
@@ -460,7 +462,7 @@ struct StreakHubView: View {
                   ?? Self.fallbackDateFormatter.date(from: dateString) else {
             // ZERO LAW — "Never active" bir yokluk damgasıdır ("hiç"), doktrin
             // dilinde vazgeçmenin akrabası. Eşik dili: henüz başlamadın.
-            return ActivityPhase(label: "Day one — begin today", color: StreakPalette.textMuted)
+            return ActivityPhase(label: "streak.phase.dayOne", color: StreakPalette.textMuted)
         }
 
         // K1 (2026-08-12) — GÜN FARKI SUNUCUNUN TAKVİMİNDEN OKUNUR.
@@ -474,12 +476,12 @@ struct StreakHubView: View {
         let days = DayClock.utcDayDifference(from: lastActive)
 
         if days == 0 {
-            return ActivityPhase(label: "Active today", color: StreakPalette.laserCyan)
+            return ActivityPhase(label: "streak.phase.activeToday", color: StreakPalette.laserCyan)
         } else if days == 1 {
-            return ActivityPhase(label: "Play today to keep your streak", color: StreakPalette.focusHeat)
+            return ActivityPhase(label: "streak.phase.playToday", color: StreakPalette.focusHeat)
         } else {
             // Authenticity D1 (yasa 1) — broken bayrağı ödül önizlemesini besler.
-            return ActivityPhase(label: "Streak broken — restart today", color: StreakPalette.flameRed, broken: true)
+            return ActivityPhase(label: "streak.phase.broken", color: StreakPalette.flameRed, broken: true)
         }
     }
 
@@ -575,7 +577,7 @@ struct StreakHubView: View {
                     .font(.system(size: normalize(9), weight: .bold))
                 Text(
                     String(
-                        format: NSLocalizedString("streak.dayBoundary", comment: ""),
+                        format: AppLocale.t("streak.dayBoundary"),
                         DayClock.localResetClock(now: context.date)
                     )
                 )
@@ -595,7 +597,7 @@ struct StreakHubView: View {
             .accessibilityElement(children: .combine)
             .accessibilityLabel(
                 String(
-                    format: NSLocalizedString("streak.dayBoundary.voice", comment: ""),
+                    format: AppLocale.t("streak.dayBoundary.voice"),
                     DayClock.localResetClock(now: context.date)
                 )
             )

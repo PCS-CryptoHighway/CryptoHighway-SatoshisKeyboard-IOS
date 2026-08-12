@@ -234,10 +234,9 @@ struct AccountInfo: View {
                 // metni bunu açıkça söylemek zorunda. Anahtarlar
                 // Localizable.strings'e ayrıca eklenir.
                 description:
-                    NSLocalizedString("account.delete.confirm.body", comment: "")
+                    AppLocale.t("account.delete.confirm.body")
                     + "\n\n"
-                    + NSLocalizedString(
-                        "account.delete.confirm.subscriptionWarning", comment: ""),
+                    + AppLocale.t("account.delete.confirm.subscriptionWarning"),
                 actionButtonName: "Apply",
                 sheetHeight: 300
             ) {

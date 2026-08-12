@@ -60,7 +60,7 @@ struct CreateAccount: View {
                     .allowsHitTesting(false)
 
                 VStack(spacing: 0) {
-                    Arrow_Header(title: NSLocalizedString("Create a new account", comment: "")){
+                    Arrow_Header(title: AppLocale.t("Create a new account")){
                         router.pop()
                     }
 
@@ -237,7 +237,7 @@ struct CreateAccount: View {
             )) {
                 Alert(
                     title: Text("Sign-Up Failed"),
-                    message: Text(authVM.errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
+                    message: Text(authVM.errorMessage ?? AppLocale.t("An unknown error occurred.")),
                     dismissButton: .default(Text("OK"))
                 )
             }

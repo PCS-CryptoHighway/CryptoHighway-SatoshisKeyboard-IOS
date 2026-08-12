@@ -725,7 +725,7 @@ struct CollapsibleMenuSection<Content: View>: View {
             .buttonStyle(LFAPressStyle())
             .accessibilityLabel(
                 pulseCount > 0
-                    ? String(format: NSLocalizedString("menu.section.a11y.ready", comment: ""),
+                    ? String(format: AppLocale.t("menu.section.a11y.ready"),
                              title, pulseCount)
                     : title
             )

@@ -254,9 +254,9 @@ struct LFAPlayView: View {
         // sabit İngilizce metinden EN+TR anahtarlarına geçtiler.
         if Double.random(in: 0...1) < 0.22 {
             dojoMantraText = [
-                NSLocalizedString("lfa.dojo.bridge.1", comment: "Dojo ritual bridge — here it is safe, out there it costs"),
-                NSLocalizedString("lfa.dojo.bridge.2", comment: "Dojo ritual bridge — the dojo forgives, the market does not"),
-                NSLocalizedString("lfa.dojo.bridge.3", comment: "Dojo ritual bridge — train now, it hurts more out there"),
+                AppLocale.t("lfa.dojo.bridge.1"),
+                AppLocale.t("lfa.dojo.bridge.2"),
+                AppLocale.t("lfa.dojo.bridge.3"),
             ].randomElement() ?? MantraVault.baseMantra
         } else {
             dojoMantraText = MantraVault.pool().randomElement() ?? MantraVault.baseMantra
@@ -455,7 +455,7 @@ struct LFAPlayView: View {
                     .overlay(alignment: .trailing) {
                         RDLInfoButton(
                             systemName: "text.book.closed",
-                            accessibility: NSLocalizedString("lfa.manual.a11y", comment: "")
+                            accessibility: AppLocale.t("lfa.manual.a11y")
                         ) { showTutorial = true }
                         .padding(.trailing, normalizeWidth(24))
                     }
@@ -813,7 +813,7 @@ struct LFAPlayView: View {
             VStack(alignment: .trailing, spacing: normalizeHeight(4)) {
                 apsReadout
                 if showApsNaming {
-                    namingCapsule(NSLocalizedString("lfa.name.aps", comment: ""))
+                    namingCapsule(AppLocale.t("lfa.name.aps"))
                         .padding(.trailing, normalizeWidth(20))
                         .transition(.opacity)
                 }
@@ -1025,7 +1025,7 @@ struct LFAPlayView: View {
             // sistemin adı + derinliği (etiket zaten "SPARK" diyor; kapsül
             // ismi tekrarlamaz, SİSTEMİ isimlendirir). 2sn, hit-test kapalı.
             if showTierNaming {
-                namingCapsule(NSLocalizedString("lfa.name.tier", comment: ""))
+                namingCapsule(AppLocale.t("lfa.name.tier"))
                     .transition(.opacity)
             }
         }
@@ -1715,7 +1715,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         // ÇABALI bir hâldir ("çabasız bir bekleyiş yok"); boş duran
         // oyuncuya duruş iddiası taşıyan bir kelime verilmez. Etiket
         // çabayı ÇAĞIRIR, duruş iddiasında bulunmaz.
-        case .idle:         return NSLocalizedString("lfa.tier.idle", comment: "LFA idle tier label — calls for effort, claims no stance")
+        case .idle:         return AppLocale.t("lfa.tier.idle")
         case .spark:        return "◇  SPARK  ◇"
         case .combo:        return "◇  COMBO  ◇"
         case .high:         return "◇  HIGH COMBO  ◇"

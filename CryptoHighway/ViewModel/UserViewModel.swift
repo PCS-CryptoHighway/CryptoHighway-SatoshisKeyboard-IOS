@@ -444,7 +444,7 @@ final class UserViewModel: ObservableObject {
                 case .failure:
                     self.isDeleteAuthUserLoading = false
                     // N-07 (2026-08-11): sabit Türkçe → anahtar (EN+TR).
-                    self.reauthError = NSLocalizedString("errors.auth.reauthFailed", comment: "")
+                    self.reauthError = AppLocale.t("errors.auth.reauthFailed")
                 }
             } receiveValue: { _ in }
             .store(in: &cancellables)
@@ -472,7 +472,7 @@ final class UserViewModel: ObservableObject {
                 case .failure:
                     self.isDeleteAuthUserLoading = false
                     // N-07 (2026-08-11): sabit Türkçe → anahtar (EN+TR).
-                    self.reauthError = NSLocalizedString("errors.auth.reauthWrongPassword", comment: "")
+                    self.reauthError = AppLocale.t("errors.auth.reauthWrongPassword")
                     // error silently handled
                 }
             } receiveValue: { _ in

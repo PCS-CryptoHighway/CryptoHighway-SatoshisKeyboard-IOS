@@ -211,11 +211,11 @@ struct IdentityClaimSheet: View {
     }
 
     private var buttonTitle: String {
-        if isWorking { return NSLocalizedString("identity.claim.working", comment: "") }
-        if checkVM.isCheckUsernameLoading { return NSLocalizedString("identity.claim.checking", comment: "") }
+        if isWorking { return AppLocale.t("identity.claim.working") }
+        if checkVM.isCheckUsernameLoading { return AppLocale.t("identity.claim.checking") }
         return isFirstNaming
-            ? NSLocalizedString("identity.claim.cta", comment: "")
-            : NSLocalizedString("identity.rename.cta", comment: "")
+            ? AppLocale.t("identity.claim.cta")
+            : AppLocale.t("identity.rename.cta")
     }
 
     private var canSubmit: Bool {

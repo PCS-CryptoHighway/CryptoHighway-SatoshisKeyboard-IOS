@@ -240,8 +240,8 @@ struct CryptoView: View {
                                         && positionsVM.openPositions.isEmpty
                                     {
                                         EmptyListView(
-                                            title: NSLocalizedString("error.ledger.title", comment: ""),
-                                            subtitle: NSLocalizedString("error.ledger.positions", comment: ""),
+                                            title: AppLocale.t("error.ledger.title"),
+                                            subtitle: AppLocale.t("error.ledger.positions"),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -251,9 +251,9 @@ struct CryptoView: View {
                                         // Adım 6 — boş durum altın standarda:
                                         // sebep (A/R diliyle) + yönlendiren buton.
                                         EmptyListView(
-                                            title: NSLocalizedString("empty.positions.title", comment: ""),
-                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
-                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            title: AppLocale.t("empty.positions.title"),
+                                            subtitle: AppLocale.t("empty.positions.body"),
+                                            actionTitle: AppLocale.t("empty.positions.cta"),
                                             action: { showTradeSheet = true }
                                         )
                                     } else {
@@ -264,8 +264,8 @@ struct CryptoView: View {
                                         && orderVM.orders.isEmpty
                                     {
                                         EmptyListView(
-                                            title: NSLocalizedString("error.ledger.title", comment: ""),
-                                            subtitle: NSLocalizedString("error.ledger.orders", comment: ""),
+                                            title: AppLocale.t("error.ledger.title"),
+                                            subtitle: AppLocale.t("error.ledger.orders"),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -273,9 +273,9 @@ struct CryptoView: View {
                                         && !orderVM.isRefreshing
                                     {
                                         EmptyListView(
-                                            title: NSLocalizedString("empty.orders.title", comment: ""),
-                                            subtitle: NSLocalizedString("empty.orders.body", comment: ""),
-                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            title: AppLocale.t("empty.orders.title"),
+                                            subtitle: AppLocale.t("empty.orders.body"),
+                                            actionTitle: AppLocale.t("empty.positions.cta"),
                                             action: { showTradeSheet = true }
                                         )
                                     } else {
@@ -286,8 +286,8 @@ struct CryptoView: View {
                                         && positionsVM.closedPositions.isEmpty
                                     {
                                         EmptyListView(
-                                            title: NSLocalizedString("error.ledger.title", comment: ""),
-                                            subtitle: NSLocalizedString("error.ledger.history", comment: ""),
+                                            title: AppLocale.t("error.ledger.title"),
+                                            subtitle: AppLocale.t("error.ledger.history"),
                                             isError: true,
                                             retry: { handleRefresh(isForced: true) }
                                         )
@@ -295,9 +295,9 @@ struct CryptoView: View {
                                         && !positionsVM.isLoadingClosed
                                     {
                                         EmptyListView(
-                                            title: NSLocalizedString("empty.history.title", comment: ""),
-                                            subtitle: NSLocalizedString("empty.positions.body", comment: ""),
-                                            actionTitle: NSLocalizedString("empty.positions.cta", comment: ""),
+                                            title: AppLocale.t("empty.history.title"),
+                                            subtitle: AppLocale.t("empty.positions.body"),
+                                            actionTitle: AppLocale.t("empty.positions.cta"),
                                             action: { showTradeSheet = true }
                                         )
                                     } else {

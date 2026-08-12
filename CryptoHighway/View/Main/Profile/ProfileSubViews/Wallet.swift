@@ -161,7 +161,7 @@ struct Wallet: View {
         let n = Self.countFormatter.string(from: NSNumber(value: totalItemCount)) ?? "\(totalItemCount)"
         // "Items" Localizable'da mevcut ("Eşyalar") — interpolasyon localization'ı
         // atlıyordu, TR ekranda EN kelime sızdırıyordu.
-        return "\(n) \(NSLocalizedString("Items", comment: "wallet item count label"))"
+        return "\(n) \(AppLocale.t("Items"))"
     }
 
     /// User items sorted by quantity descending
@@ -638,8 +638,8 @@ struct Wallet: View {
                     // Görsel tur 2026-08 — String ternary Text(String) init'ine
                     // düşüyordu (verbatim): TR ekranda "Show"/"Hide" EN kalıyordu.
                     Text(showItems
-                         ? NSLocalizedString("Hide", comment: "wallet items collapse")
-                         : NSLocalizedString("Show", comment: "wallet items expand"))
+                         ? AppLocale.t("Hide")
+                         : AppLocale.t("Show"))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(Color.brandCyan)
                 }

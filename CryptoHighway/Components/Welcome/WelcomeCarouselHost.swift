@@ -168,8 +168,8 @@ private struct WelcomeCarouselView: View {
                         // Hüküm süpürmesi: TR anahtarları hazırdı ama bağlı değildi —
                         // SEE PLANS abonelik hunisinin girişi TR cihazda EN kalıyordu.
                         title: currentPage == totalPages - 1
-                            ? NSLocalizedString("carousel.cta.start", comment: "")
-                            : NSLocalizedString("carousel.next", comment: ""),
+                            ? AppLocale.t("carousel.cta.start")
+                            : AppLocale.t("carousel.next"),
                         gradientColors: [.brandCyan, .brandBlue]
                     ) {
                         hapticFeedback()
@@ -253,8 +253,8 @@ private struct WelcomeCarouselView: View {
             icon: "lock.shield.fill",
             tint: .brandCyan,
             eyebrow: "◇  TWO CURRENCIES. ONE RULE.  ◇",
-            title: NSLocalizedString("carousel.trust.title", comment: ""),
-            body: NSLocalizedString("carousel.trust.body", comment: "")
+            title: AppLocale.t("carousel.trust.title"),
+            body: AppLocale.t("carousel.trust.body")
         )
     }
 
@@ -264,8 +264,8 @@ private struct WelcomeCarouselView: View {
             icon: "scope",
             tint: .brandPurple,
             eyebrow: "◇  LFA — LASER FOCUS AGAIN  ◇",
-            title: NSLocalizedString("carousel.heart.title", comment: ""),
-            body: NSLocalizedString("carousel.heart.body", comment: "")
+            title: AppLocale.t("carousel.heart.title"),
+            body: AppLocale.t("carousel.heart.body")
         )
     }
 
@@ -280,8 +280,8 @@ private struct WelcomeCarouselView: View {
             icon: "crown.fill",
             tint: .brandAmber,
             eyebrow: "◇  YOUR TEMPO  ◇",
-            title: NSLocalizedString("carousel.tempo.title", comment: ""),
-            body: NSLocalizedString("carousel.tempo.body", comment: "")
+            title: AppLocale.t("carousel.tempo.title"),
+            body: AppLocale.t("carousel.tempo.body")
         )
     }
 }

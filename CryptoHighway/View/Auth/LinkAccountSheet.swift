@@ -94,8 +94,8 @@ struct LinkAccountSheet: View {
 
                 CustomButton(
                     title: isWorking
-                        ? NSLocalizedString("guest.link.sending", comment: "")
-                        : NSLocalizedString("guest.link.sendCode", comment: ""),
+                        ? AppLocale.t("guest.link.sending")
+                        : AppLocale.t("guest.link.sendCode"),
                     bgColor: canSendCode ? .brand : .gray,
                     textColor: .brandTunes950
                 ) {
@@ -125,8 +125,8 @@ struct LinkAccountSheet: View {
 
                 CustomButton(
                     title: isWorking
-                        ? NSLocalizedString("guest.link.linking", comment: "")
-                        : NSLocalizedString("guest.link.confirm", comment: ""),
+                        ? AppLocale.t("guest.link.linking")
+                        : AppLocale.t("guest.link.confirm"),
                     bgColor: (!code.isEmpty && !isWorking) ? .brand : .gray,
                     textColor: .brandTunes950
                 ) {
@@ -172,7 +172,7 @@ struct LinkAccountSheet: View {
             } else {
                 Alert(
                     title: Text("Error"),
-                    message: Text(errorMessage ?? NSLocalizedString("An unknown error occurred.", comment: "")),
+                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
                     dismissButton: .default(Text("OK"))
                 )
             }
@@ -272,10 +272,10 @@ struct LinkAccountSheet: View {
         let code = (error as NSError).code
         if code == AuthErrorCode.emailAlreadyInUse.rawValue
             || code == AuthErrorCode.credentialAlreadyInUse.rawValue {
-            return NSLocalizedString("guest.link.takenBody", comment: "")
+            return AppLocale.t("guest.link.takenBody")
         }
         if code == AuthErrorCode.weakPassword.rawValue {
-            return NSLocalizedString("guest.link.weakPassword", comment: "")
+            return AppLocale.t("guest.link.weakPassword")
         }
         return error.localizedDescription
     }

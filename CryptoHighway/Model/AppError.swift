@@ -89,7 +89,7 @@ struct AppError: Error, Equatable, Identifiable {
     /// bilgili); o da yoksa anahtar. NSLocalizedString anahtarı bulamazsa
     /// anahtarın kendisini döndürür — karşılaştırma bu sözleşmeye dayanır.
     var localizedMessage: String {
-        let localized = NSLocalizedString(key, comment: "")
+        let localized = AppLocale.t(key)
         if localized != key {
             return localized
         }
