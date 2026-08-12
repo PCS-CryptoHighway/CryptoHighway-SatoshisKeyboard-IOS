@@ -1347,3 +1347,13 @@
 "friends.requests.empty.reason" = "Requests arrive from other players. Sending them is not in the app.";
 "signal.empty.title" = "No open positions";
 "signal.empty.reason" = "Positions you open in the Terminal show up here.";
+"purchase.fault.action.restore" = "Restore purchases";
+"auth.signin.fault.title" = "Login Failed";
+"auth.signin.fault.action.forgot" = "Reset password";
+"settings.password.fault.title" = "Couldn't update password";
+"settings.password.fault.body" = "An error occurred. Try again.";
+"settings.password.success.title" = "Success";
+"settings.password.fault.action.mail" = "E-mail me a reset link";
+"settings.password.reset.sent.title" = "Reset link sent";
+"settings.password.reset.failed.title" = "Couldn't send the link";
+"settings.password.reset.failed.body" = "Try again in a moment. Your password is unchanged.";

@@ -5,6 +5,7 @@
 //  Created by Mahmut Özkan on 24.12.2025.
 //
 
+import Combine
 import SwiftUI
 
 struct UpdatePasswordView: View {
@@ -20,6 +21,43 @@ struct UpdatePasswordView: View {
     @State private var showSuccessAlert: Bool = false
     @State private var showErrorAlert: Bool = false
     @State private var passwordMismatchError: Bool = false
+    /// Sıfırlama e-postası gönderildi/gönderilemedi kapanışı.
+    @State private var resetMailState: ResetMailState? = nil
+
+    private enum ResetMailState: Identifiable {
+        case sent(String)
+        case failed
+        var id: String { if case .sent(let e) = self { return "s:\(e)" } else { return "f" } }
+    }
+
+    /// MEVCUT ŞİFREYİ HATIRLAMAYAN OYUNCUNUN TEK ÇIKIŞI (2026-08-12).
+    ///
+    /// `FirebaseAuthService.resetPassword(email:)` YAZILMIŞ ama repo genelinde
+    /// HİÇ ÇAĞIRANI YOKTU — ölü kod. Oysa bu ekranın en yaygın hatası tam da
+    /// "mevcut şifre yanlış" ve o durumda "tekrar dene" bir çözüm değil, aynı
+    /// duvardır. Şifre sıfırlama akışı auth flow'unda yaşıyor ve giriş yapmış
+    /// oyuncu oraya GİDEMEZ (`MainFlowRouter`da `pushForgotPassword` yok).
+    /// Yani çıkış vardı, ulaşılamıyordu.
+    private func sendResetMail() {
+        guard let email = authVM.user?.email, !email.isEmpty else {
+            resetMailState = .failed
+            return
+        }
+        // `_ = publisher.sink { }` KULLANILMAZ: dönen AnyCancellable hemen
+        // serbest kalır, abonelik iptal olur ve kapanış alert'i HİÇ görünmez
+        // (Firebase çağrısı yine gider — yani e-posta gider, oyuncu bilmez).
+        // Task aboneliği kendi ömrü boyunca tutar.
+        Task { @MainActor in
+            do {
+                for try await _ in FirebaseAuthService.shared.resetPassword(email: email).values {
+                    break
+                }
+                resetMailState = .sent(email)
+            } catch {
+                resetMailState = .failed
+            }
+        }
+    }
 
     var body: some View {
         ZStack (alignment: .top) {
@@ -133,7 +171,7 @@ struct UpdatePasswordView: View {
                     .padding(.horizontal, normalizeWidth(16))
                 }
             })
-            .alert("Success", isPresented: $showSuccessAlert) {
+            .alert(LocalizedStringKey("settings.password.success.title"), isPresented: $showSuccessAlert) {
                 Button("OK") {
                     router.pop()
                 }
@@ -145,13 +183,38 @@ struct UpdatePasswordView: View {
             // denemek için tüm yolu baştan yürümek gerekiyordu. Başarı dalı
             // pop yapar (iş bitti), hata dalı YAPMAZ: ekranda kalınır, yalnız
             // yanlış olan alan temizlenir ve odaklanılır.
-            .alert("Couldn't update password", isPresented: $showErrorAlert) {
+            // N-12 ekranda kalmayı sağladı; ilerleten aksiyon EKSİKTİ.
+            // Hatanın en yaygın sebebi mevcut şifreyi hatırlamamaktır ve o
+            // durumda "tekrar dene" bir çözüm değil, aynı duvardır.
+            // Sıfırlama yolu tek dokunuş ötede — alert onu gösterir.
+            .alert(LocalizedStringKey("settings.password.fault.title"), isPresented: $showErrorAlert) {
+                Button(LocalizedStringKey("settings.password.fault.action.mail")) {
+                    showErrorAlert = false
+                    sendResetMail()
+                }
                 Button("OK", role: .cancel) {
                     currentPassword = ""
                     validate()
                 }
             } message: {
-                Text(apiErrorMessage ?? "An error occurred. Try again.")
+                Text(apiErrorMessage ?? AppLocale.t("settings.password.fault.body"))
+            }
+            .alert(item: $resetMailState) { state in
+                switch state {
+                case .sent(let email):
+                    // Adres GÖSTERİLİR: oyuncu hangi kutuya bakacağını bilir.
+                    return Alert(
+                        title: Text(LocalizedStringKey("settings.password.reset.sent.title")),
+                        message: Text(verbatim: email),
+                        dismissButton: .default(Text("OK"))
+                    )
+                case .failed:
+                    return Alert(
+                        title: Text(LocalizedStringKey("settings.password.reset.failed.title")),
+                        message: Text(LocalizedStringKey("settings.password.reset.failed.body")),
+                        dismissButton: .default(Text("OK"))
+                    )
+                }
             }
             .onTapGesture {
                 hideKeyboard()

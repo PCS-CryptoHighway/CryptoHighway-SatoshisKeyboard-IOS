@@ -1355,3 +1355,13 @@
 "friends.requests.empty.reason" = "İstekler başka oyunculardan gelir. Göndermek uygulamada yok.";
 "signal.empty.title" = "Açık pozisyon yok";
 "signal.empty.reason" = "Terminal'de açtığın pozisyonlar burada görünür.";
+"purchase.fault.action.restore" = "Satın alımları geri yükle";
+"auth.signin.fault.title" = "Giriş başarısız";
+"auth.signin.fault.action.forgot" = "Şifreyi sıfırla";
+"settings.password.fault.title" = "Şifre güncellenemedi";
+"settings.password.fault.body" = "Bir hata oluştu. Tekrar dene.";
+"settings.password.success.title" = "Tamamlandı";
+"settings.password.fault.action.mail" = "Sıfırlama bağlantısı gönder";
+"settings.password.reset.sent.title" = "Sıfırlama bağlantısı gönderildi";
+"settings.password.reset.failed.title" = "Bağlantı gönderilemedi";
+"settings.password.reset.failed.body" = "Birazdan tekrar dene. Şifren değişmedi.";

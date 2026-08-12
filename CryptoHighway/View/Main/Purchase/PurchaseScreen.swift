@@ -388,6 +388,21 @@ private struct SubscriptionsContent: View {
     @State private var isRestoring = false
     // KALKAN §6-7 — restore geri bildirimi.
     @State private var showRestoreDone = false
+
+    /// Restore akışı — hem alt buton hem PARA ALINDI hata alert'i çağırır.
+    /// Tek yerden: iki kopya arasında davranış ayrışmasın.
+    private func runRestore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task {
+            await iapManager.restorePurchases()
+            subscriptionVM.fetchActiveSubscription()
+            userVM.getUserWallet(forceRefresh: true)
+            userVM.getUserItems(forceRefresh: true)
+            isRestoring = false
+            showRestoreDone = true
+        }
+    }
     @State private var purchaseError: String?
     @State private var showError = false
     /// Hata BAŞLIĞI ödeme alınıp alınmadığına göre değişir. Sabit "Purchase Error"
@@ -791,21 +806,10 @@ private struct SubscriptionsContent: View {
             // ile tactile feedback (PurchaseScreen üçüncü critical IAP path).
             Button {
                 hapticFeedback()
-                guard !isRestoring else { return }
-                isRestoring = true
-                Task {
-                    await iapManager.restorePurchases()
-                    // Restore sonrası abonelik durumunu tazele (paywall 'ACTIVE'
-                    // rozeti subscriptionVM.subscription'dan türüyor → yenilenmezse
-                    // geri yüklenen abonelik ekranda görünmez).
-                    subscriptionVM.fetchActiveSubscription()
-                    isRestoring = false
-                    // KALKAN §6-7 — restore SESSİZDİ: düğmeye basan oyuncu
-                    // hiçbir şey duymuyordu. Dürüst kapanış cümlesi (tarama
-                    // bitti; sahip olunanlar işleme alındı — consumable'ların
-                    // yapısal sınırı copy'de abartılmaz).
-                    showRestoreDone = true
-                }
+                // Tek kaynak (`runRestore`) — hata alert'indeki restore ile
+                // aynı yol; cüzdan/item tazelemesi de oraya taşındı, yoksa
+                // geri yüklenen içerik ekranda görünmüyordu.
+                runRestore()
             } label: {
                 Group {
                     if isRestoring {
@@ -843,6 +847,21 @@ private struct SubscriptionsContent: View {
                 : AppLocale.t("purchase.fault.titleUnpaid"),
             isPresented: $showError
         ) {
+            // ALERT SÖZLEŞMESİ (2026-08-12, F0-F alert denetimi).
+            //
+            // Bu alert'in tek butonu "OK" idi. En kritik hâlinde — PARA
+            // ALINDI, TESLİM DÜŞTÜ — oyuncuya "ödemen alındı ama ürün gelmedi"
+            // deniyor ve tek çıkış kapatmaktı. Oysa o durumu FİİLEN düzelten
+            // mekanizma bu ekranda ZATEN var: Restore, bitirilmemiş işlemi
+            // Apple'dan yeniden çeker ve backend'e teslim ettirir.
+            //
+            // Yani ilerleten aksiyon icat edilmedi — var olan ama o anda
+            // görünmeyen çözüm alert'in içine kondu. Yalnız para alındıysa
+            // gösterilir: alınmadıysa restore edilecek bir şey yok ve
+            // düğme boş bir vaat olurdu.
+            if purchaseErrorPaymentTaken {
+                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
+            }
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
@@ -1805,6 +1824,23 @@ private struct GoldTierRow: View {
 private struct PacksContent: View {
     @EnvironmentObject var iapManager: IAPManager
     @EnvironmentObject var userVM: UserViewModel
+    /// PARA ALINDI hâlinin ilerleten aksiyonu — bkz. Store sekmesindeki ikizi.
+    /// Bu struct'ın kendi restore durumu var; iki sekme birbirinin durumunu
+    /// paylaşmaz, davranış AYNIDIR.
+    @State private var isRestoring = false
+    @State private var showRestoreDone = false
+
+    private func runRestore() {
+        guard !isRestoring else { return }
+        isRestoring = true
+        Task {
+            await iapManager.restorePurchases()
+            userVM.getUserWallet(forceRefresh: true)
+            userVM.getUserItems(forceRefresh: true)
+            isRestoring = false
+            showRestoreDone = true
+        }
+    }
     @State private var purchaseError: String?
     @State private var showError = false
     /// Hata BAŞLIĞI ödeme alınıp alınmadığına göre değişir. Sabit "Purchase Error"
@@ -1992,9 +2028,30 @@ private struct PacksContent: View {
                 : AppLocale.t("purchase.fault.titleUnpaid"),
             isPresented: $showError
         ) {
+            // ALERT SÖZLEŞMESİ (2026-08-12, F0-F alert denetimi).
+            //
+            // Bu alert'in tek butonu "OK" idi. En kritik hâlinde — PARA
+            // ALINDI, TESLİM DÜŞTÜ — oyuncuya "ödemen alındı ama ürün gelmedi"
+            // deniyor ve tek çıkış kapatmaktı. Oysa o durumu FİİLEN düzelten
+            // mekanizma bu ekranda ZATEN var: Restore, bitirilmemiş işlemi
+            // Apple'dan yeniden çeker ve backend'e teslim ettirir.
+            //
+            // Yani ilerleten aksiyon icat edilmedi — var olan ama o anda
+            // görünmeyen çözüm alert'in içine kondu. Yalnız para alındıysa
+            // gösterilir: alınmadıysa restore edilecek bir şey yok ve
+            // düğme boş bir vaat olurdu.
+            if purchaseErrorPaymentTaken {
+                Button(LocalizedStringKey("purchase.fault.action.restore")) { runRestore() }
+            }
             Button("OK", role: .cancel) {}
         } message: {
             Text(purchaseError ?? AppLocale.t("purchase.fault.bodyUnpaid"))
+        }
+        // Restore SESSİZ OLMAZ (KALKAN §6-7): tarama bitince ne olduğu söylenir.
+        .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text(AppLocale.t("purchase.restore.doneBody"))
         }
     }
 

@@ -62,13 +62,27 @@ struct SignIn: View {
                 signInVM.showAlert = true
             }
         }
-        .alert("Login Failed", isPresented: $signInVM.showAlert) {
+        // ALERT SÖZLEŞMESİ (2026-08-12) — hunideki ilk kapı çıkmaz olamaz.
+        //
+        // Giriş başarısız olduğunda tek buton "OK" idi: oyuncu kapatıyor ve
+        // aynı ekranda, aynı bilmediği şifreyle kalıyordu. Şifre sıfırlama
+        // yolu bu ekranda ZATEN var (`forgotPasswordSection`) ama hata anında
+        // görünmüyor — oysa hatanın en yaygın sebebi tam olarak odur.
+        // T0-8'in dersi: yalnız "OK" taşıyan alert bir çıkmazdır.
+        .alert(LocalizedStringKey("auth.signin.fault.title"), isPresented: $signInVM.showAlert) {
+            Button(LocalizedStringKey("auth.signin.fault.action.forgot")) {
+                vm.errorMessage = nil
+                signInVM.showAlert = false
+                // E-posta zaten yazılmışsa taşınır — oyuncu ikinci kez yazmaz.
+                router.prefillForgotPasswordEmail = AuthViewModel.normalizedEmail(vm.email)
+                router.pushForgotPassword()
+            }
             Button("OK", role: .cancel) {
                 vm.errorMessage = nil
                 signInVM.showAlert = false
             }
         } message: {
-            Text(vm.errorMessage ?? "Unknown error")
+            Text(vm.errorMessage ?? AppLocale.t("errors.unknown"))
         }
     }
 
