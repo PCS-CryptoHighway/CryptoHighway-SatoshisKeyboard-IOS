@@ -142,17 +142,33 @@ extension Profile {
             .padding(.top, normalizeHeight(12))
             .coachmarkAnchor("profile.inventory")
 
-            ProfileItem(
-                itemImageName: "Users",
-                itemTitle: "Friends",
-                buttonVisible: false,
-                isExpanded: $vm.friendsExpanded,
-                section: vm.friendsSection,
-                onTapAction: {
-                    router.pushFriends()
-                }
-            )
-            .padding(.top, normalizeHeight(12))
+            // ══ FRIENDS MÜHÜRLENDİ (2026-08-12, skil hükmü) ═══════════════
+            //
+            // İstemcide arkadaşlık isteği GÖNDEREN yol YOK: `FriendsService`
+            // yalnız listeler / kabul eder / reddeder. `POST /friends/requests`
+            // sunucuda çalışıyor ama çağıranı yok → kimse gönderemez, kimse
+            // alamaz → bu liste YAPISAL OLARAK asla dolamaz.
+            //
+            // `a5b1ad2` emsali ve skil kuralı: AÇILMAMIŞ SİSTEM YÜZEY OLAMAZ.
+            // App Review'a giden bir build'de asla dolmayacak bir bölüm bir
+            // soru işaretidir; oyuncu için de boş bir vaat.
+            //
+            // SİLİNMEDİ, GİZLENDİ ([[feedback-transform-dont-delete]]):
+            // `Friends` ekranı, servis ve rota YERİNDE. Gönderme yolu yazıldığı
+            // gün bu blok geri açılır — tek satır.
+            if FeatureGate.friendsSurfaceEnabled {
+                ProfileItem(
+                    itemImageName: "Users",
+                    itemTitle: "Friends",
+                    buttonVisible: false,
+                    isExpanded: $vm.friendsExpanded,
+                    section: vm.friendsSection,
+                    onTapAction: {
+                        router.pushFriends()
+                    }
+                )
+                .padding(.top, normalizeHeight(12))
+            }
 
             ProfileItem(
                 itemImageName: "email",

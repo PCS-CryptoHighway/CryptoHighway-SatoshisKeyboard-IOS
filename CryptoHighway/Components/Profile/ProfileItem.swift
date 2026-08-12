@@ -293,8 +293,12 @@ struct ProfileItem: View {
                     }
                 }
             }
-            UnderlineButton(text: "See all") {
-                router.pushFriends()
+            // Bkz. `FeatureGate.friendsSurfaceEnabled` — gönderme yolu
+            // olmadan bu giriş gidilecek bir yer vaat ediyor.
+            if FeatureGate.friendsSurfaceEnabled {
+                UnderlineButton(text: "See all") {
+                    router.pushFriends()
+                }
             }
         }
     }
