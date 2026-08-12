@@ -1372,3 +1372,4 @@
 "lfa.action.one.sub" = "1M P1X";
 "lfa.action.omeg.sub" = "BOSS · 3,7 sn";
 "purchase.guide.a11y" = "Mağaza nasıl çalışır";
+"auth.signup.fault.title" = "Kayıt başarısız";

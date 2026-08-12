@@ -1364,3 +1364,4 @@
 "lfa.action.one.sub" = "1M P1X";
 "lfa.action.omeg.sub" = "BOSS · 3.7s";
 "purchase.guide.a11y" = "How the store works";
+"auth.signup.fault.title" = "Sign-Up Failed";

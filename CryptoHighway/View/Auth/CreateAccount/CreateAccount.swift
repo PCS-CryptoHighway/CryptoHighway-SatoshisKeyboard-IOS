@@ -235,10 +235,27 @@ struct CreateAccount: View {
                 get: { authVM.errorMessage != nil },
                 set: { if !$0 { authVM.errorMessage = nil } }
             )) {
+                // ALERT SÖZLEŞMESİ (2026-08-12 doğrulama turu) — kayıt
+                // hunisinin SON adımı çıkmaz olamaz.
+                //
+                // Tek buton "OK" idi: oyuncu altı adım doldurmuş hâlde ne
+                // olduğunu (başlık jenerik) ve ne yapacağını öğrenmeden
+                // ekranda kalıyordu. T0-8'in dersi; SignIn'de bugün aynısı
+                // kapatıldı.
+                //
+                // Bu ekranın en yaygın başarısızlığı e-postanın zaten kayıtlı
+                // olmasıdır — ve o durumun köprüsü ZATEN bu dosyada var
+                // (:107-108 giriş, :116-117 şifre sıfırlama). Hata anında
+                // görünmüyordu; artık görünüyor.
                 Alert(
-                    title: Text("Sign-Up Failed"),
-                    message: Text(authVM.errorMessage ?? AppLocale.t("An unknown error occurred.")),
-                    dismissButton: .default(Text("OK"))
+                    title: Text(LocalizedStringKey("auth.signup.fault.title")),
+                    message: Text(authVM.errorMessage ?? AppLocale.t("errors.unknown")),
+                    primaryButton: .default(Text(LocalizedStringKey("auth.gate.signIn"))) {
+                        authVM.errorMessage = nil
+                        router.prefillSignInEmail = AuthViewModel.normalizedEmail(email)
+                        router.pushSignIn()
+                    },
+                    secondaryButton: .cancel(Text("OK"))
                 )
             }
             .onTapGesture {
