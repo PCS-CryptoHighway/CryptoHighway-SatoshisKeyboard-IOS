@@ -648,13 +648,35 @@ struct Wallet: View {
             if showItems {
                 VStack(spacing: normalizeHeight(12)) {
                     if sortedItems.isEmpty {
-                        VStack(spacing: 4) {
-                            Text("No items yet")
+                        // E-03 (2026-08-13) — anahtarlandı + İLERLETEN BUTON
+                        // eklendi. Blok "drop kazan" diyordu ama gidecek yeri
+                        // söylemiyordu: boş durum şablonunun üçüncü parçası
+                        // (yönlendiren aksiyon) eksikti. Buton kapsülü
+                        // Inventory altın standardıyla aynı dilde, yalnız
+                        // bölüm-içi olduğu için daha küçük ölçekte.
+                        VStack(spacing: normalizeHeight(8)) {
+                            Text(AppLocale.t("empty.wallet.items.title"))
                                 .font(.inter(normalize(13), weight: .semibold))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
-                            Text("Play LFA to earn drops — rarer combos, rarer items.")
+                            Text(AppLocale.t("empty.wallet.items.body"))
                                 .font(.inter(normalize(11), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.35))
+                                .multilineTextAlignment(.center)
+                            Button {
+                                router.pushLFA()
+                            } label: {
+                                HStack(spacing: 5) {
+                                    Image(systemName: "scope")
+                                    Text(AppLocale.t("empty.cta.openLFA"))
+                                }
+                                .font(.inter(normalize(11), weight: .black))
+                                .foregroundStyle(.colorBackgroundDark)
+                                .padding(.horizontal, normalizeWidth(14))
+                                .padding(.vertical, normalizeHeight(8))
+                                .background(Capsule().fill(Color.brandCyan))
+                            }
+                            .buttonStyle(LFAPressStyle())
+                            .padding(.top, normalizeHeight(2))
                         }
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(12))

@@ -1430,3 +1430,31 @@
 "signal.macro.neutral" = "Neutral";
 "signal.macro.moderatelyNegative" = "Moderately Negative";
 "signal.macro.negative" = "Negative";
+
+/* E-01 (2026-08-13) — ENVANTER BOŞ DURUMU: 10 boş durumun ŞABLONU.
+   Yapı zaten altın standarttı (glif → başlık → SEBEP → ilerleten buton) ama
+   dört dizesi de ham İngilizce literal'di; yani TR cihazda şablonun kendisi
+   karışık dil üretiyordu. CTA anahtarı (empty.cta.openLFA) ZATEN vardı ve
+   birebir aynı cümleyi taşıyordu — literal onun kopyasıydı. */
+"empty.inventory.title" = "Inventory Empty";
+"empty.inventory.body" = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
+
+/* E-02 (2026-08-13) — PAZAR BOŞ/HATA DURUMLARI.
+   Yapı zaten doğruydu (ikon → başlık → SEBEP → aksiyon, filtre-duyarlı iki
+   dal); planın "sebepsiz, CTA'sız" notu BAYATTI. Eksik olan tek şey dildi:
+   altı dize de ham İngilizce literal'di. "Caravan"/"floor" dünya sözlüğü,
+   betimleyici kısım çevrilir (F3.1). */
+"empty.market.signalLost.title" = "Signal Lost";
+"empty.market.cta.retry" = "RETRY";
+"empty.market.title" = "The Caravan Is Restocking";
+"empty.market.body" = "No listings on the floor right now. The floor is yours to open — list an item, or return shortly.";
+"empty.market.body.filtered" = "No listings match this search. Clear the filters — the floor is yours to open.";
+"empty.market.cta.clearFilters" = "CLEAR FILTERS";
+"empty.market.cta.refresh" = "REFRESH THE FLOOR";
+
+/* E-03 (2026-08-13) — CÜZDAN ITEM BÖLÜMÜ BOŞ DURUMU.
+   Ham İngilizceydi ve şablonun üç parçasından yalnız ikisini taşıyordu
+   (başlık + sebep); İLERLETEN BUTON yoktu — oyuncu "drop kazan" cümlesini
+   okuyup gidecek yeri bulamıyordu. CTA anahtarı ortak (empty.cta.openLFA). */
+"empty.wallet.items.title" = "No items yet";
+"empty.wallet.items.body" = "Play LFA to earn drops — rarer combos, rarer items.";

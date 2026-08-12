@@ -533,11 +533,16 @@ struct Inventory: View {
                     )
                 )
 
-            Text("Inventory Empty")
+            // E-01 (2026-08-13) — ŞABLON ANAHTARLANDI. Bu blok 10 boş durumun
+            // altın standardıydı ama dört dizesi de ham İngilizce literal'di:
+            // TR cihazda şablonun KENDİSİ karışık dil üretiyordu. Buton metni
+            // zaten `empty.cta.openLFA` anahtarında vardı — literal onun
+            // kopyasıydı ve ikisi zamanla ayrışabilirdi.
+            Text(AppLocale.t("empty.inventory.title"))
                 .font(.inter(normalize(17), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.")
+            Text(AppLocale.t("empty.inventory.body"))
                 .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
@@ -551,7 +556,7 @@ struct Inventory: View {
             } label: {
                 HStack(spacing: 6) {
                     Image(systemName: "scope")
-                    Text("Open Laser Focus Again")
+                    Text(AppLocale.t("empty.cta.openLFA"))
                 }
                 .font(.inter(normalize(13), weight: .black))
                 .foregroundStyle(.colorBackgroundDark)

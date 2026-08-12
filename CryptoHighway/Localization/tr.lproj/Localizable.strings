@@ -1418,3 +1418,24 @@
 "signal.macro.neutral" = "Nötr";
 "signal.macro.moderatelyNegative" = "Ilımlı Olumsuz";
 "signal.macro.negative" = "Olumsuz";
+
+/* E-01 lock-step karşılığı. "Omegatsu", "LFA", "combo" ÇEVRİLMEZ (F3.1 [K]
+   listesi: oyuncunun kazandığı ad tek dildedir). Çevrilen tek şey oyuncuya
+   bir şey ANLATAN kısımdır. */
+"empty.inventory.title" = "Envanter Boş";
+"empty.inventory.body" = "İlk drop'un için LFA'da bir Omegatsu tamamla. Yüksek combo = daha iyi olasılık.";
+
+/* E-02 lock-step. "Caravan" karavan değil KERVAN'dır (dünya sözlüğü);
+   "floor" pazar tezgâhı anlamında "meydan" olarak karşılanır — birebir
+   "zemin" oyuncuya hiçbir şey söylemezdi. */
+"empty.market.signalLost.title" = "Sinyal Kayboldu";
+"empty.market.cta.retry" = "TEKRAR DENE";
+"empty.market.title" = "Kervan Yeniden Yükleniyor";
+"empty.market.body" = "Şu an meydanda ilan yok. Meydan senin — bir item listele ya da birazdan dön.";
+"empty.market.body.filtered" = "Bu aramaya uyan ilan yok. Filtreleri temizle — meydan senin.";
+"empty.market.cta.clearFilters" = "FİLTRELERİ TEMİZLE";
+"empty.market.cta.refresh" = "MEYDANI TAZELE";
+
+/* E-03 lock-step. "LFA", "combo", "drop" ÇEVRİLMEZ (F3.1 [K]). */
+"empty.wallet.items.title" = "Henüz item yok";
+"empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir combo, nadir item.";

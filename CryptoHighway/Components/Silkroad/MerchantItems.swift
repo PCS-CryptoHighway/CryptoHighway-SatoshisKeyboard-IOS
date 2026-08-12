@@ -33,9 +33,9 @@ struct MerchantItems: View {
                 // açıklama + LFAPressStyle'lı RDL aksiyon).
                 marketStateView(
                     icon: "antenna.radiowaves.left.and.right",
-                    title: "Signal Lost",
+                    title: AppLocale.t("empty.market.signalLost.title"),
                     message: error,
-                    actionLabel: "RETRY",
+                    actionLabel: AppLocale.t("empty.market.cta.retry"),
                     action: { updateFilterAndLoad(force: true) }
                 )
             } else if storeItemsVM.items.isEmpty {
@@ -44,11 +44,13 @@ struct MerchantItems: View {
                 // emptyState kalıbı): ikon + başlık + neden + RDL aksiyon.
                 marketStateView(
                     icon: "shippingbox.fill",
-                    title: "The Caravan Is Restocking",
+                    title: AppLocale.t("empty.market.title"),
                     message: hasActiveFilters
-                        ? "No listings match this search. Clear the filters — the floor is yours to open."
-                        : "No listings on the floor right now. The floor is yours to open — list an item, or return shortly.",
-                    actionLabel: hasActiveFilters ? "CLEAR FILTERS" : "REFRESH THE FLOOR",
+                        ? AppLocale.t("empty.market.body.filtered")
+                        : AppLocale.t("empty.market.body"),
+                    actionLabel: hasActiveFilters
+                        ? AppLocale.t("empty.market.cta.clearFilters")
+                        : AppLocale.t("empty.market.cta.refresh"),
                     action: {
                         if hasActiveFilters {
                             searchText = ""

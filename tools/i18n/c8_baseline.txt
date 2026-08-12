@@ -1,4 +1,6 @@
-446
+441
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
 # 2026-08-12: 448 → 447 (E-16 LFA Laser) → 446 (B6 makro hükmü).
+# 2026-08-13: 446 → 443 (E-01 envanter ŞABLONU + E-02 pazar boş/hata)
+#             443 → 441 (E-03 cüzdan item bölümü + ilerleten buton).
