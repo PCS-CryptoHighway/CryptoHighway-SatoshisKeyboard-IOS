@@ -97,10 +97,6 @@ enum CoachmarkText {
         "inventory.filters": ("Tier'a Göre Filtrele", "Çipler listeyi tier'a göre daraltır. Master'lar kalıcı buff kalıntılarındır."),
         // LFA Play
         "lfa.game": ("Odak Odası", "Ekranda herhangi bir yere dokun. Kaydırarak dash yap. Sayma — oda senin yerine sayar. Nasıl diye sor, sonra tekrar sor."),
-        "lfa.tap": ("Saldır", "Ortadaki buton dokunuşun. Her basış combo'na +1 ekler."),
-        "lfa.ulti": ("Ultimate", "Hazır olunca sol buton parlar. Ateşlemek için dokun — combo'nu harcar, ödül verir."),
-        "lfa.omeg": ("Omegatsu", "Ultimate'tan sonra sağ buton parlar — boss fazına girmek için dokun. Dışındayken Onegetsu anında +10 combo verir (1M P1X)."),
-        "lfa.score": ("Skor & Drop", "Skor koşudan SONRA kendini okur. Derin combo daha nadir drop çeker."),
         // Terminal
         "terminal.pair": ("Çiftini Seç", "Hangi oyun item çiftini takas edeceğini seçmek için buraya dokun."),
         "terminal.swap": ("Al ya da Sat", "Alış (yeşil) ile satış (kırmızı) arasında geçiş için kartın tepesindeki ↕ butona dokun."),
@@ -163,6 +159,29 @@ enum CoachmarkScreen: String, CaseIterable {
     var steps: [CoachmarkStep] {
         switch self {
         case .lfaPlay:
+            // ══ K5 HÜKMÜ (2026-08-12) — TUR BEŞ ADIMDAN BİRE İNDİ ═════════
+            //
+            // Skil kuralı `§3.3 ÜRÜN ≠ ÇÖZÜM`: "Çoğu tutorial ÜRÜNÜ anlatır —
+            // 'şu düğme şunu yapar.' Anlatması gereken MEKANİZMA."
+            // Silinen dört adımın (lfa.tap / lfa.ulti / lfa.omeg / lfa.score)
+            // DÖRDÜ DE tam olarak düğme açıklamasıydı — ve o düğmelerin adları
+            // İ-01'den sonra KALICI OLARAK EKRANDA (SALDIR · COMBO'YU YAK ·
+            // 1M P1X ↔ BOSS · 3,7 sn). Yani tur, oyuncunun zaten okuduğu şeyi
+            // 180 saniye boyunca tekrar ediyordu.
+            //
+            // `§3.2`: tutorial'da maliyet eşiği para değil ÇABA + ZAMAN + KAFA
+            // KARIŞIKLIĞI. Bu tur ilk oturumda İKİ TÖRENİ birden yiyordu
+            // (dōjō 8,2 sn + FOUNDER 15 sn).
+            //
+            // Kendini göstermeyen TEK mekanizma swipe = dash'tir ve onu
+            // `lfa.game` gövdesi ZATEN taşıyor.
+            //
+            // YAN KAZANÇ (plan B6): tap zone'daki dört anchor ölü koda döndü ve
+            // silindi — LFA tap-zone riski (iki revert geçmişi) SIFIRLANDI.
+            //
+            // Onegetsu'nun "+10 combo" ayrıntısı EL KİTABINA aittir
+            // (`LFATutorialView`), zorunlu tura değil: performans ÖNCESİ sayı
+            // vermek 6. Kural'ın ihlalidir ve silinen adım bunu yapıyordu.
             return [
                 CoachmarkStep(
                     anchorID: "lfa.game",
@@ -172,27 +191,6 @@ enum CoachmarkScreen: String, CaseIterable {
                     // adının kendisidir (LASER FOCUS AGAIN = tekrar sor) ve
                     // LFAPlayView'ın +1.0s'te bastığı "ask. how?" ile aynı ses.
                     body: "Tap anywhere. Swipe to dash. Don't count — the chamber counts for you. Ask how, then ask again."
-                ),
-                CoachmarkStep(
-                    anchorID: "lfa.tap",
-                    title: "Attack",
-                    body: "The center button is your tap. Each press adds +1 to your combo."
-                ),
-                CoachmarkStep(
-                    anchorID: "lfa.ulti",
-                    title: "Ultimate",
-                    body: "The left button glows when ready. Tap it to fire your Ultimate — it consumes your combo for rewards."
-                ),
-                CoachmarkStep(
-                    anchorID: "lfa.omeg",
-                    title: "Omegatsu",
-                    body: "After Ultimate, the right button glows — tap to enter the boss phase. Outside it, Onegetsu gives an instant +10 combo (costs 1M P1X)."
-                ),
-                CoachmarkStep(
-                    anchorID: "lfa.score",
-                    title: "Score & Drops",
-                    // Feedback performanstan SONRA gelir (6. Kural).
-                    body: "The score reads itself after the run. Deeper combos pull rarer drops."
                 ),
             ]
         case .terminal:

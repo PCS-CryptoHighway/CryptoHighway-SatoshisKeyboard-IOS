@@ -518,7 +518,6 @@ struct LFAPlayView: View {
                     .allowsHitTesting(false)
                     .opacity(celebrationDimsAmbient ? 0 : 1)
                     .padding(.top, normalizeHeight(8))
-                    .coachmarkAnchor("lfa.score")
 
                 Spacer(minLength: 0)
 
@@ -1127,7 +1126,6 @@ struct LFAPlayView: View {
             .shadow(color: isActive ? Color.brandCyan.opacity(0.28) : .clear, radius: 8, y: 2)
         }
         .buttonStyle(LFAPressStyle())
-        .coachmarkAnchor("lfa.tap")
     }
 
     // MARK: - Ultimate Button (left) — combo'yu burn, P1X yield
@@ -1196,7 +1194,6 @@ struct LFAPlayView: View {
             chainHintLabel(text: "Tap Ultimate!", color: Color.brandAmber, visible: showUltimateHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
-        .coachmarkAnchor("lfa.ulti")
     }
 
     // MARK: - Right Button — Onegetsu normally, Omegatsu after Ultimate
@@ -1280,7 +1277,6 @@ struct LFAPlayView: View {
             chainHintLabel(text: "Tap Omegatsu!", color: Color.brandPurple, visible: showOmegatsuHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
-        .coachmarkAnchor("lfa.omeg")
     }
 
     // Plan §29.2 — first-time chain hint capsule label (Ultimate / Omegatsu).
