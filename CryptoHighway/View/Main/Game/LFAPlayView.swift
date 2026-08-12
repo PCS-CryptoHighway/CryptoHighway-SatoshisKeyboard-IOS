@@ -862,6 +862,13 @@ struct LFAPlayView: View {
     /// Hairline mono HUD: "[12] APS" — chamber'ın sağ üst köşesinde. Idle'da
     /// fade (opacity 0.25), aktif tap'lerde full color. Anlık feedback proof:
     /// "tap kayıp" perception'ı kapanır.
+    ///
+    /// ZERO LAW KAPSAMI DIŞINDA (2026-08-12 — plan bunu 72pt combo sıfırıyla
+    /// AYNI sınıfa koyuyordu, değil). ZeroLaw KAZANILMIŞ İŞARETİN sıfır hâlini
+    /// hedefler (rozet, rekor, başarım sayacı): orada "0" bir yokluk damgasıdır.
+    /// Bu ise CANLI BİR GÖSTERGEDİR — hız göstergesinin 0 göstermesi dürüsttür;
+    /// sayıyı silmek göstergeyi bozuk gibi gösterirdi. Idle hâli zaten
+    /// opacity 0.25 ile söyleniyor. Denetim bunu yeniden açarsa: REJECTED.
     private var apsReadout: some View {
         HStack(spacing: normalizeWidth(4)) {
             Text("\(liveAPS)")
@@ -969,6 +976,24 @@ struct LFAPlayView: View {
 
     private var comboDisplay: some View {
         let comboValue = Int(lfaStore.rawCombo) ?? 0
+        // ══ ZERO LAW — OYUNUN EN BÜYÜK SIFIRI BURADAYDI (2026-08-12) ═════
+        //
+        // Bu 72pt sayaç `rawCombo`yu KOŞULSUZ basıyordu ve varsayılan "0"dır
+        // (`LFAStore.swift:21`). Yeni oyuncunun İLK indiği ekran
+        // (`MainTabView:702-707` — ilk oturum Terminal'e değil buraya iner)
+        // onu odanın tam ortasında, hale içinde, dev bir SIFIRLA karşılıyordu.
+        // Ekran görüntüsüyle doğrulandı: karne/lfa/i01-pro.png merkezi.
+        //
+        // `ZeroLaw.swift:5-12` bu damgayı oyunun her yerinden söktü ve
+        // `StreakHubView:298-303` kendi yorumunda "oyundaki EN BÜYÜK sıfır
+        // buradaydı" diyor — oysa gerçek en büyüğü buradaydı ve dokunulmamıştı.
+        //
+        // Sayı SİLİNMEZ, sıfırken YAZILMAZ: boş dize satır yüksekliğini
+        // korur (monospace line box) → ilk dokunuşta 0→1 geçişinde layout
+        // ZIPLAMAZ. Altındaki idle kompozisyonu ("ÇALIŞMAYA BAŞLA" +
+        // nameplate + nefes alan tier etiketi) zaten konuşuyor; sıfır onun
+        // üstüne bir yokluk damgası koyuyordu.
+        let numeralText = comboValue == 0 ? "" : lfaStore.rawCombo
         let tier = ComboTier.forCombo(comboValue)
         // Living Numeral — hero sayısı + sheen mask'ı aynı fontu paylaşır (birebir
         // hizalı foil süpürme). Weight .black → $+5 realize pop hero'suyla birebir.
@@ -982,7 +1007,7 @@ struct LFAPlayView: View {
                 // Kanonik $+5 dili — kalıcı combo sayısı: DÜZ worn doktrin accent
                 // + .black monospace + accent glow (tier gökkuşağı kaldırıldı —
                 // "oyundaki her şey tek dil"). Delta feedback merkez $+5 pop'unda.
-                Text(lfaStore.rawCombo)
+                Text(numeralText)
                     .font(numeralFont)
                     .foregroundStyle(wornAccent)
                     .lineLimit(1)
@@ -1000,7 +1025,7 @@ struct LFAPlayView: View {
                             )
                             .blendMode(.plusLighter)
                             .mask {
-                                Text(lfaStore.rawCombo)
+                                Text(numeralText)
                                     .font(numeralFont)
                                     .lineLimit(1)
                                     .minimumScaleFactor(0.35)
@@ -1022,7 +1047,12 @@ struct LFAPlayView: View {
                     .shadow(color: .black, radius: 0, x: 0, y: -1)
                     .padding(.horizontal, normalizeWidth(20))
             }
-            .frame(maxWidth: .infinity)
+            // YÜKSEKLİK REZERVE EDİLİR — sıfırda sayı yazılmıyor ama YERİ
+            // duruyor. Aksi hâlde ilk dokunuşta (0→1) sayı doğar, altındaki
+            // nameplate kaybolur ve kompozisyon ~58pt aşağı ZIPLAR — hem de
+            // oyunun en önemli anında. Boş bant, yanlış bir sıfırdan iyidir.
+            // 72pt monospace satır kutusu ≈ 86pt.
+            .frame(maxWidth: .infinity, minHeight: normalize(86))
             .animation(.easeInOut(duration: 0.3), value: tier)
 
             // Earned Nameplate — combo 0 DURAN PLAKA: dönen usta taptan önce kendi

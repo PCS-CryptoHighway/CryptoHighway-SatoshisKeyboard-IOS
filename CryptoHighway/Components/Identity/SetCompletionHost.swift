@@ -86,6 +86,26 @@ enum IdentitySet: String, CaseIterable {
     }
 
     /// Sahiplikten tamamlama (unvan depolanmaz — her zaman gerçeğe bakar).
+    ///
+    /// ══ REJECTED-BY-DESIGN (2026-08-12, denetim iddiası ÇÜRÜTÜLDÜ) ═══════
+    /// Plan bu satırı 🔴 "yalan" diye işaretliyordu: "5/5 töreni SAHİPLİKTEN
+    /// tetikleniyor, kuşanmadan değil → kuşanmamış oyuncu da 'tamamladın'
+    /// töreni görüyor."
+    ///
+    /// İDDİA YANLIŞ. Sunucu unvanı DA sahiplikle veriyor:
+    /// `leaderboard.service.ts:497-501` → `set.codes.every(c => owned.has(c))`
+    /// ve kendi yorumu "iOS IdentitySet.isComplete aynası" diyor. Yani
+    /// törenin cümlesi ("Title earned — it will stand on your profile")
+    /// DOĞRUDUR: 5 parçayı TOPLAYAN oyuncunun unvanı sıralama tablosunda
+    /// gerçekten görünür.
+    ///
+    /// İki eksen ayrıdır ve karıştırılmamalıdır:
+    ///   • TOPLAMA (sahiplik) → unvan + bu tören
+    ///   • KUŞANMA (equip)    → doktrin atmosferi, accent, worn yüzeyleri
+    /// Kuşanmadan tören göstermek bir yalan değil; toplamanın karşılığıdır.
+    ///
+    /// Bir sonraki denetim bunu yeniden "bug" olarak açarsa: REJECTED,
+    /// kanıt yukarıda.
     func isComplete(in items: [UserItem]) -> Bool {
         let owned = Set(items.filter { $0.quantity > 0 }.map(\.itemCode))
         return codes.allSatisfy { owned.contains($0) }
