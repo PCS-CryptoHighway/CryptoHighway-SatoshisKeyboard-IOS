@@ -1168,3 +1168,6 @@
 "forge.chance.miss.cost" = "%%%.0f ile ateşlersen ıskalayabilir. P1X ve Gold zardan önce alınır ve geri gelmez; feda ve Boost Parşömenleri yanar — eşyan seviyesini korur.";
 "forge.chance.path.hundred" = "Eşit seviye feda + 5 Boost Parşömeni bunu %%100'e çıkarır.";
 "forge.chance.deterministic" = "%%100 koşulları sağlandı. Bu deneme deterministik — kura değil.";
+
+/* Paket satın alma taç töreni — ilk ödemenin töreni (ADIM 1, 2026-08-12) */
+"purchase.crown.pack.title" = "PAKET ALINDI";

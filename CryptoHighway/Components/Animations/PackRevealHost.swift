@@ -52,7 +52,63 @@ struct PackRevealPayload: Equatable {
     var grantsLFABuff: Bool = false
 }
 
+// MARK: - Teslim edilebilir paket sözleşmesi
+
+/// İki backend paket DTO'su (`PackCatalogPackDTO` = pack kataloğu ·
+/// `FounderPackDTO` = kurucu teklifi) alan-alan AYNI şekle sahip ama ayrı
+/// tiplerdi; teslim töreni ikisi için iki kez yazılmıştı. Sözleşme tek yerde
+/// tanımlanır → tören tek fabrikadan doğar, iki yol ayrışamaz.
+protocol RevealableGrantItem {
+    var itemCode: String { get }
+    var quantity: Int { get }
+    var level: Int? { get }
+}
+
+protocol RevealablePack {
+    associatedtype GrantItem: RevealableGrantItem
+    var gold: Int { get }
+    var items: [GrantItem] { get }
+}
+
+extension PackCatalogItemDTO: RevealableGrantItem {}
+extension FounderPackItemDTO: RevealableGrantItem {}
+extension PackCatalogPackDTO: RevealablePack {}
+extension FounderPackDTO: RevealablePack {}
+
 extension PackRevealPayload {
+    /// Kuşanmış doktrin aksanı / nötr amber — teslim töreninin hairline'ı taç
+    /// töreninin ascHex'iyle AYNI olmak zorunda (iki tören tek renk konuşur).
+    /// Kuşanmasız oyuncuda FACC15 nötr (F2.1: ikna katmanı kuşanma-şartlı olamaz).
+    static func currentAccentHex() -> String {
+        IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "FACC15"
+    }
+
+    /// Backend pack kataloğundan teslim töreni — **sunucu verisi**, elle ayna DEĞİL.
+    /// `gold`/`quantity`/`level` doğrudan `PackCatalogPackDTO`dan gelir; tier
+    /// `TierDisplayInfo.from(internalLevel:)` ile türetilir. Bu yüzden içerik
+    /// sunucuda değişirse tören kendiliğinden doğru kalır — drift imkânsız.
+    ///
+    /// NEDEN VAR (2026-08-12, ADIM 1): `.packReveal` yalnız Founder ve abonelik
+    /// yollarından atılıyordu. Prod'da satılabilen TEK pack `starter_499` ise
+    /// hiçbir tören almıyordu — ilk ödemeyi yapan oyuncunun huni halkası
+    /// kapanmıyordu; tek karşılık 2,2 sn'lik kart-içi rozetti. Founder yolu
+    /// zaten bu payload'ı elle kuruyordu; artık ikisi de buradan geçiyor.
+    static func forPack<P: RevealablePack>(_ pack: P, accentHex: String? = nil) -> PackRevealPayload {
+        PackRevealPayload(
+            gold: pack.gold,
+            accentHex: accentHex ?? currentAccentHex(),
+            items: pack.items.map { item in
+                PackRevealItem(
+                    code: item.itemCode,
+                    quantity: item.quantity,
+                    tier: TierDisplayInfo.from(internalLevel: item.level ?? 0).tier
+                )
+            }
+            // grantsLFABuff: pack buff level vermez (yalnız abonelik first-grant)
+            // → dojo hand-off HİÇ yok. Uydurma "edge" vaadi verilmez.
+        )
+    }
+
     /// Abonelik first-grant'i AYNI teslim töreni motorunu paylaşır. İkonlar
     /// PurchaseScreen kartındaki TEMSİLÎ şeridin (grantIcons) kozmetik aynası —
     /// gerçek grant server-otoriter (backend). Tier neutral (.standard): asla

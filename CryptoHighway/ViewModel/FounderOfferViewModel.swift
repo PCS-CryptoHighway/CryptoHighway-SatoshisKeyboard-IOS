@@ -212,7 +212,7 @@ final class FounderOfferViewModel: ObservableObject {
                     NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                     // accentHex worn doktrin / amber — kuşanmasız FACC15 nötr korunur
                     // (DailyReturn/HighwayPass money-in seremonileriyle aynı desen).
-                    let ascHex = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accentHex ?? "FACC15"
+                    let ascHex = PackRevealPayload.currentAccentHex()
                     NotificationCenter.default.post(
                         name: .purchaseAscension,
                         object: PurchaseAscensionPayload(
@@ -229,16 +229,11 @@ final class FounderOfferViewModel: ObservableObject {
                     // amber count-up, sonra her item kendi tier çerçevesinde stagger
                     // pop. Mystery-box DEĞİL (içerik satın almadan önce kartta yazılı);
                     // yeni ürün/StoreKit/grant YOK — yalnız grant edilmiş içeriğin reveal'i.
-                    let revealItems = pack.items.map { item -> PackRevealItem in
-                        PackRevealItem(
-                            code: item.itemCode,
-                            quantity: item.quantity,
-                            tier: TierDisplayInfo.from(internalLevel: item.level ?? 0).tier
-                        )
-                    }
+                    // Payload artık TEK kaynaktan (PackRevealPayload.forPack) — Starter
+                    // Pack yolu da aynı fabrikayı kullanır, iki tören ayrışamaz.
                     NotificationCenter.default.post(
                         name: .packReveal,
-                        object: PackRevealPayload(gold: pack.gold, accentHex: ascHex, items: revealItems)
+                        object: PackRevealPayload.forPack(pack, accentHex: ascHex)
                     )
                     // available:false döner → rail kendiliğinden kapanır.
                     fetch()

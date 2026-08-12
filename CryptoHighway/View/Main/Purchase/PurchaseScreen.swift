@@ -2243,10 +2243,37 @@ private struct PacksContent: View {
                 // Wallet + items hemen taze görünsün.
                 userVM.getUserWallet(forceRefresh: true)
                 userVM.getUserItems(forceRefresh: true)
-                // MONEY IN — pack purchase dopamine (starter ile aynı).
-                SFXManager.shared.playEnhanced(ActionSound.win, haptic: .successPop)
                 AnalyticsManager.shared.track("purchase_success")
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
+                // MONEY IN — HUNİNİN İLK HALKASI (2026-08-12, ADIM 1).
+                // Buraya kadar paket satın alma oyunun TEK törensiz ödeme yoluydu:
+                // abonelik taç+teslim alıyor, Founder taç+teslim alıyor, Gold taç
+                // alıyor — prod'da satılabilen tek pack (`starter_499`) ise yalnız
+                // 2,2 sn'lik kart-içi rozet alıyordu. İlk ödemesini yapan oyuncu
+                // paranın karşılığını HİÇBİR YERDE hissetmiyordu.
+                // Founder emsalinin birebir ikizi: önce taç, ardından
+                // (.purchaseAscensionEnded ile) paketin içeriği teslim edilir.
+                // Ses/haptik ARTIK PurchaseAscensionHost'un — yerel `.win`
+                // kaldırıldı (Gold/Founder yollarıyla aynı disiplin, çift ses yok).
+                let ascHex = PackRevealPayload.currentAccentHex()
+                NotificationCenter.default.post(
+                    name: .purchaseAscension,
+                    object: PurchaseAscensionPayload(
+                        title: "purchase.crown.pack.title",
+                        // Altyazı paketin KENDİ adı — oyuncunun az önce dokunduğu
+                        // kartla aynı kelime. Veri taşır → verbatim (Y-04 kuralı).
+                        subtitle: pack.name,
+                        accentHex: ascHex,
+                        // Şiddet içerikten türer (Gold'un miktar-ölçeğiyle aynı
+                        // ruh) — uydurma sabit değil. starter_499: 0 gold + 3 item.
+                        rank: pack.gold >= 100_000 ? 3 : ((pack.gold >= 10_000 || pack.items.count >= 3) ? 2 : 1),
+                        isSpend: true  // gerçek harcama — Order-witness
+                    )
+                )
+                NotificationCenter.default.post(
+                    name: .packReveal,
+                    object: PackRevealPayload.forPack(pack, accentHex: ascHex)
+                )
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     packPurchasedKey = pack.key
                 }

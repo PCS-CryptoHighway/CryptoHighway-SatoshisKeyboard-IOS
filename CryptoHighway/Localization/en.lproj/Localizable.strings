@@ -1160,3 +1160,6 @@
 "forge.chance.miss.cost" = "Fire at %.0f%% and it can miss. The P1X and Gold are taken before the roll and do not come back; the sacrifice and the Boost Scrolls burn — your item stays at its level.";
 "forge.chance.path.hundred" = "Equal-level sacrifice + 5 Boost Scrolls takes it to 100%.";
 "forge.chance.deterministic" = "The 100% conditions are met. This attempt is deterministic — not a roll.";
+
+/* Pack purchase coronation — the first payment's ceremony (ADIM 1, 2026-08-12) */
+"purchase.crown.pack.title" = "PACK SECURED";

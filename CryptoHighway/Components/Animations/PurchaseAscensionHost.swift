@@ -163,7 +163,12 @@ private struct PurchaseAscensionOverlay: View {
                         .scaleEffect(crownScale)
                         .opacity(crownOpacity)
 
-                    Text(payload.title)
+                    // F3.3 — LocalizedStringKey, NSLocalizedString DEĞİL: yalnız LSK
+                    // `.environment(\.locale)` değişimine AYNI KAREDE cevap verir.
+                    // Tablo dışı ham dizeler ("GENESIS", "GOLD SECURED", backend
+                    // offer başlıkları) anahtar bulunamayınca AYNEN basılır → mevcut
+                    // call-site'ların hiçbiri değişmez; yeni nokta-anahtarlar çevrilir.
+                    Text(LocalizedStringKey(payload.title))
                         .font(.system(size: normalize(isSupernova ? 26 : 22), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
                         .tracking(3)
