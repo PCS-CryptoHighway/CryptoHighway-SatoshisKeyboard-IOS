@@ -389,7 +389,27 @@ struct RealizePopHost: View {
     private func present(_ spec: RealizeSpec) {
         // Ayarlardan "Realize Pops" kapalıysa gösterme — AMA $+5 referans efekt
         // (bypassGates) muaf: ayar ne olursa olsun her zaman gösterilir.
-        guard spec.bypassGates || EffectsSettings.popsOn else { return }
+        //
+        // 🔴 İŞ SİNYALLERİ GÖRSEL TERCİHE BAĞLANAMAZ (2026-08-12).
+        //
+        // Bu guard erken dönünce `show()` hiç çalışmıyordu; oysa üç iş
+        // sinyalinin TEK yayıncısı `show()` içindeki Task'tı:
+        //   • `.founderFirstWinCandidate` — Genesis/Founder teklifi (PARA)
+        //   • `.identityClaimCandidate`   — misafirin isim hakkı töreni
+        //   • `.dojoReturnCandidate`      — likidasyon sonrası dōjō daveti
+        // Yani Grafik ayarlarından "Realize Pops"u KAPATAN oyuncu — ki bunu
+        // pil için yapar — ilk kârlı kapanışında Founder teklifini HİÇ
+        // görmüyordu. Bir görsel tercih, gelir ve bağ hattını sessizce
+        // kesiyordu.
+        //
+        // Çözüm mevcut deseni izler: dosya zaten `bypassGates` ile "ayardan
+        // MUAF olan şey ayrı yürür" kuralını kurmuş. Sinyaller de muaf.
+        // Gecikme YOK — sönecek bir tören olmadığı için beklenecek bir şey de
+        // yok; normal yolda ise gecikme AYNEN korunur (tören bitince).
+        guard spec.bypassGates || EffectsSettings.popsOn else {
+            emitOutcomeSignals(spec)
+            return
+        }
         // RDL §overlay exclusion — Omegatsu açıkken flash chain tier renkleriyle
         // çakışır. Pending'e at (en son gelen kazanır).
         guard lfaStore.omegatsuResult == nil else {
@@ -407,15 +427,25 @@ struct RealizePopHost: View {
             try? await Task.sleep(nanoseconds: UInt64(spec.duration * 1_000_000_000))
             guard token == dismissToken else { return }  // yeni pop devraldı
             currentSpec = nil
-            if let p = spec.founderPnL { maybeShowFounderNudge(for: p) }
-            // KALP döngüsü — hurt→train linki. Likidasyon (THE HURT) söndükten
-            // SONRA dōjō dönüş kartı adayı. spec.dramatic == isLiq (fromPnL yalnız
-            // LIQUIDATION'da set eder; fromPayload daima false) → disiplinli/manuel
-            // kayıp tetiklemez, hurtShake ile aynı dürüst eşik. object: firstHurt →
-            // ilk düşüşte daha güçlü copy. Sunum kararı DojoReturnCardHost'ta.
-            if spec.dramatic && spec.tone == .loss {
-                NotificationCenter.default.post(name: .dojoReturnCandidate, object: spec.firstHurt)
-            }
+            emitOutcomeSignals(spec)
+        }
+    }
+
+    /// Töreni DEĞİL, SONUCU duyuran sinyaller — tek yayıncı.
+    ///
+    /// Normal yolda tören söndükten sonra çağrılır (zamanlama aynen korunur:
+    /// Founder kartı pop'un üstüne binmez). Görsel kapalıyken `present()`
+    /// doğrudan çağırır — beklenecek tören yoktur.
+    @MainActor
+    private func emitOutcomeSignals(_ spec: RealizeSpec) {
+        if let p = spec.founderPnL { maybeShowFounderNudge(for: p) }
+        // KALP döngüsü — hurt→train linki. Likidasyon (THE HURT) söndükten
+        // SONRA dōjō dönüş kartı adayı. spec.dramatic == isLiq (fromPnL yalnız
+        // LIQUIDATION'da set eder; fromPayload daima false) → disiplinli/manuel
+        // kayıp tetiklemez, hurtShake ile aynı dürüst eşik. object: firstHurt →
+        // ilk düşüşte daha güçlü copy. Sunum kararı DojoReturnCardHost'ta.
+        if spec.dramatic && spec.tone == .loss {
+            NotificationCenter.default.post(name: .dojoReturnCandidate, object: spec.firstHurt)
         }
     }
 

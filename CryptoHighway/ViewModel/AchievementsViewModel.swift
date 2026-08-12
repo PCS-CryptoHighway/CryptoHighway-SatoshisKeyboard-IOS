@@ -38,7 +38,25 @@ final class AchievementsViewModel: ObservableObject {
         let hasPrimal = userVM.userItems.contains { $0.level >= TierConstants.ancientMax }
 
         let currentStreak = signalVM.signalProgress?.currentStreak ?? 0
-        let chains = signalVM.signalProgress?.currentChainCount ?? 0
+        // 🔴 KAZANILAN GERİ ALINMAZ (2026-08-12).
+        //
+        // Burası `currentChainCount` okuyordu — ve sunucu o alanı seri
+        // kırılınca 1'e SIFIRLIYOR (`mission.progress.service.ts:144-147`:
+        // `if (streakBroken) { newChainCount = 1; }`). Bu tek alan BEŞ combat
+        // başarısının hem `progress` hem `unlocked` hesabını besliyor
+        // (first-omegatsu, chains-10/100/500/1000).
+        //
+        // Sonucu: bir gün kaçıran oyuncunun KAZANDIĞI rozetler ızgarada
+        // yeniden KİLİTLİ görünüyor ve ilerlemesi 120'den 1'e düşüyordu.
+        // "500 zincir" hedefi de kümülatif bir sayaç olmadığı için pratikte
+        // ulaşılamazdı.
+        //
+        // Doğru alan sunucuda ZATEN var ve monotonik:
+        // `:153 const newLongestChain = Math.max(progress.longestChainCount, newChainCount)`.
+        // İstemci modelinde de var (`SignalProgress.swift:23`) ve iki yerde
+        // zaten böyle kullanılıyor — emsal `CharacterHeroCard.swift:154`
+        // (CHRONICLE) ve `FounderPeakCardHost.swift:315`.
+        let chains = signalVM.signalProgress?.longestChainCount ?? 0
         let bestPeakAps = Int((signalVM.signalProgress?.bestPeakAps ?? 0).rounded())
 
         achievements = [
