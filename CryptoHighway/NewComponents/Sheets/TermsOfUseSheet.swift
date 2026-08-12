@@ -115,7 +115,14 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "2.",
                 title: "SERVICE DESCRIPTION AND GAME STRUCTURE",
-                content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: \"Gold\" and \"P1X\". Users can earn these units through in-game activities or acquire them via in-app purchases. These units are used for in-game mechanics and to spend on in-game items."
+                // ÇELİŞKİ DÜZELTİLDİ (2026-08-12): bu cümle P1X'in de satın
+                // alınabildiğini söylüyordu. Mağaza tam tersini yazıyor
+                // ("P1X is earned in play — never sold", `PurchaseScreen:1701`
+                // ve `currency.rule.strip`), ve KOD mağazadan yana:
+                // `tier-grant.config.ts` her tier'da `p1x: '0'`,
+                // `topup.seed.json` yalnız GOLD. Yani yanlış olan Terms'ti —
+                // aynı akışta iki karşıt gerçek (Apple 2.3.1).
+                content: "CryptoHighway is a mobile strategy game with various mini-games and activities. Players progress by making strategic decisions in a virtual environment.\n\nThe app uses two virtual units: \"Gold\" and \"P1X\". Gold can be earned in play or acquired through in-app purchases. P1X is earned in play only and is never sold for real money. These units are used for in-game mechanics and to spend on in-game items."
             ),
             TermSection(
                 number: "3.",
@@ -161,7 +168,13 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "7.",
                 title: "IN-APP PURCHASES AND REFUNDS",
-                content: "In-app purchases are made through Apple App Store and Google Play Store payment systems. Refund requests are subject to the refund policy of the relevant store. The Company does not issue direct cash refunds at its own initiative."
+                // ABONELİK ŞARTLARI (2026-08-12) — Apple 3.1.2, bu belge
+                // paywall'dan linklenen EULA'dır ve abonelik hakkında TEK
+                // cümle taşımıyordu (`renew|cancel|subscription` araması: 0).
+                // Metin uydurulmadı: paywall şeridinin (`PurchaseScreen:200`)
+                // ve ASC ürün kopyasının (`docs/asc-product-metadata.md:49`)
+                // aynı cümlesi.
+                content: "In-app purchases are made through Apple App Store and Google Play Store payment systems. Refund requests are subject to the refund policy of the relevant store. The Company does not issue direct cash refunds at its own initiative.\n\nSubscriptions are billed monthly and renew automatically unless auto-renew is turned off at least 24 hours before the end of the current period. Your account is charged for renewal within 24 hours prior to the end of the current period. You can manage or cancel a subscription at any time in Settings → Apple ID → Subscriptions; cancellation takes effect at the end of the paid period, and the remaining days stay available until then."
             ),
             TermSection(
                 number: "8.",
@@ -199,7 +212,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "2.",
                 title: "HİZMETİN TANIMI VE OYUN YAPISI",
-                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Kullanıcılar bu birimleri oyun içi aktivitelerle kazanabilir veya uygulama içi satın alma yoluyla edinebilirler. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
+                content: "CryptoHighway, çeşitli mini oyunlar ve aktiviteler içeren bir mobil strateji oyunudur. Oyuncular sanal bir ortamda stratejik kararlar alarak ilerler.\n\nUygulama içerisinde iki temel sanal birim bulunmaktadır: \"Gold\" ve \"P1X\". Gold, oyun içi aktivitelerle kazanılabilir ya da uygulama içi satın alma yoluyla edinilebilir. P1X yalnızca oyun içinde kazanılır ve gerçek parayla asla satılmaz. Bu birimler, oyun içi mekaniklerde kullanılır ve oyun içi öğeler (Itemler) satın almak için harcanır."
             ),
             TermSection(
                 number: "3.",
@@ -245,7 +258,7 @@ struct TermsOfUseSheet: View {
             TermSection(
                 number: "7.",
                 title: "UYGULAMA İÇİ SATIN ALIMLAR VE İADELER",
-                content: "Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz."
+                content: "Uygulama içi satın alımlar, Apple App Store ve Google Play Store ödeme sistemleri üzerinden gerçekleştirilir. İade talepleri, ilgili mağazanın (Store) iade politikalarına tabidir. Şirket, kendi inisiyatifiyle doğrudan nakit iadesi yapmaz.\n\nAbonelikler aylık faturalandırılır ve mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça kendiliğinden yenilenir. Yenileme ücreti, mevcut dönemin bitiminden önceki 24 saat içinde hesabınızdan tahsil edilir. Aboneliğinizi istediğiniz zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönetebilir ya da iptal edebilirsiniz; iptal, ödenmiş dönemin sonunda geçerli olur ve kalan günler o ana dek kullanılabilir kalır."
             ),
             TermSection(
                 number: "8.",
