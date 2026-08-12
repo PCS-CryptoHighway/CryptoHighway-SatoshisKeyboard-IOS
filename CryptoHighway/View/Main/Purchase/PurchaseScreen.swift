@@ -119,6 +119,32 @@ struct PurchaseScreen: View {
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)
                     Spacer()
+
+                    // ══ K7 HÜKMÜ (2026-08-12) — MAĞAZA REHBERİ AÇILDI ═══════
+                    //
+                    // `StoreGuideModal` 104 satır YAZILI ve `showStoreGuide = true`
+                    // repoda SIFIR sonuç veriyordu: mağazanın en dürüst anlatım
+                    // yüzeyi hiç açılamıyordu.
+                    //
+                    // Skil `§8`: "bir arayüz kararı bir eşiği hareket
+                    // ettiriyorsa motor konuşur." Bu yüzey KESİNLİK eşiğini
+                    // düşürür → motor konuşur ve açılmasından yanadır.
+                    //
+                    // AMA AUTO-PRESENT DEĞİL: `CoachmarkEngine:157-162` ".purchase
+                    // turu BİLEREK YOK" diye mühürlü ve 2025-26 retention bulgusu
+                    // zorunlu anlatımın bağı DÜŞÜRDÜĞÜNÜ söylüyor. Kapı ⓘ'dir —
+                    // isteyen çeker, kimse zorlanmaz. Emsal: aynı ekrandaki
+                    // "WHAT IS GOLD?" bloğu (:1670).
+                    Button {
+                        hapticFeedback()
+                        showStoreGuide = true
+                    } label: {
+                        Image(systemName: "info.circle")
+                            .font(.system(size: normalize(14), weight: .semibold))
+                            .foregroundStyle(Color.brandCyan.opacity(0.75))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                    .accessibilityLabel(Text(LocalizedStringKey("purchase.guide.a11y")))
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.top, normalizeHeight(8))
