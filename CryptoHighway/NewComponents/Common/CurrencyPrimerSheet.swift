@@ -20,6 +20,7 @@ import SwiftUI
 
 struct CurrencyPrimerSheet: View {
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject private var router: MainFlowRouter
 
     var body: some View {
         ZStack {
@@ -50,6 +51,48 @@ struct CurrencyPrimerSheet: View {
                     value: AppLocale.t("currency.gold.value"),
                     description: AppLocale.t("currency.gold.desc")
                 )
+
+                // E-04 (2026-08-13) — BİRİNCİL ÇIKIŞ KAPISI.
+                //
+                // Sheet'in tek çıkışı `xmark`ti: oyuncu iki paranın kuralını
+                // öğrenip HİÇBİR YERE gidemiyordu. Alert sözleşmesinin aynı
+                // kuralı burada da geçerli — her ekran en az bir İLERLETEN
+                // aksiyon taşır; yalnız "kapat" taşıyan ekran bir çıkmazdır.
+                //
+                // İKİ KAPI, İKİSİ DE DÜRÜST ve kartların söylediğiyle birebir:
+                // Gold satın alınabilir → mağaza. P1X yalnız kazanılır →
+                // LFA. Buradaki simetri, üstteki iki kartın metnini EYLEME
+                // çevirir; yeni bir vaat üretmez.
+                HStack(spacing: normalizeWidth(10)) {
+                    Button {
+                        dismiss()
+                        router.pushLFA()
+                    } label: {
+                        Text(AppLocale.t("currency.primer.cta.p1x"))
+                            .font(.inter(normalize(12), weight: .black))
+                            .foregroundStyle(.colorTextDark)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(12))
+                            .background(
+                                Capsule().stroke(Color.colorTextDark.opacity(0.25), lineWidth: 1)
+                            )
+                    }
+                    .buttonStyle(LFAPressStyle())
+
+                    Button {
+                        dismiss()
+                        router.pushPurchase(tab: .gold)
+                    } label: {
+                        Text(AppLocale.t("currency.primer.cta.gold"))
+                            .font(.inter(normalize(12), weight: .black))
+                            .foregroundStyle(.colorBackgroundDark)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(12))
+                            .background(Capsule().fill(Color.brandCyan))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                }
+                .padding(.top, normalizeHeight(4))
 
                 Spacer()
             }

@@ -1467,3 +1467,11 @@
    çürütürdü. P1X kazanılır: çıkış LFA'dır. */
 "insufficient.cta.getGold" = "Get Gold";
 "insufficient.cta.earnP1X" = "Earn P1X";
+
+/* E-03/E-04 (2026-08-13) — PARA PRIMER'İNİN BİRİNCİL ÇIKIŞI.
+   Sheet'in tek çıkışı `xmark`ti: oyuncu iki paranın kuralını okuyup
+   HİÇBİR YERE gidemiyordu (alert sözleşmesinin aynısı — her ekran en az
+   bir İLERLETEN aksiyon taşır). İki kapı da dürüst: Gold satın alınabilir,
+   P1X yalnız kazanılır. */
+"currency.primer.cta.gold" = "Get Gold";
+"currency.primer.cta.p1x" = "Earn P1X in LFA";

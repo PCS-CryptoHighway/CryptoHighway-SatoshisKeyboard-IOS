@@ -1443,3 +1443,7 @@
 /* E-05 lock-step. "Gold" ve "P1X" ÇEVRİLMEZ (F3.1 [K]). */
 "insufficient.cta.getGold" = "Gold Al";
 "insufficient.cta.earnP1X" = "P1X Kazan";
+
+/* E-03/E-04 lock-step. "Gold", "P1X", "LFA" ÇEVRİLMEZ (F3.1 [K]). */
+"currency.primer.cta.gold" = "Gold Al";
+"currency.primer.cta.p1x" = "LFA'da P1X Kazan";

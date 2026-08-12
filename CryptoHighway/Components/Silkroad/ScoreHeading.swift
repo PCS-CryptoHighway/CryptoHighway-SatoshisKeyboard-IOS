@@ -67,8 +67,19 @@ struct ScoreHeading: View, Equatable {
                     color: .colorPrimary2
                 )
                 .overlay { GoldChipIdentityHairline() }
+                // E-04 (2026-08-13) — BAKİYE OKUMASI SATIN-ALMA BUTONUNA
+                // DÖNÜŞMEZ. Bu çip doğrudan kasaya (Gold sekmesi) gidiyordu.
+                // Asimetri kendini ele veriyordu: P1X çipine dokununca CÜZDAN
+                // (okuma yüzeyi) açılıyor, GOLD çipine dokununca KASA.
+                // Oyuncu bakiyesini okumak isterken satın alma akışında
+                // buluyordu — istemediği bir yere götüren dokunuş güveni
+                // düşürür (13-esikler).
+                // Artık primer açılır: iki parayı da anlatır VE iki dürüst
+                // kapı sunar (Gold → mağaza, P1X → LFA). Gold'a giden yol
+                // KAPANMADI, bir adım dürüstleşti.
                 .onTapGesture {
-                    router.pushPurchase(tab: .gold)
+                    hapticFeedback()
+                    showCurrencyPrimer = true
                 }
                 .disabled(walletButton)
 
