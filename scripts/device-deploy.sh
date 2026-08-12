@@ -54,13 +54,35 @@ if [ ! -d "$APP" ]; then
 fi
 
 echo "== 3/4 kurulum =="
-xcrun devicectl device install app --device "$DEVICE" "$APP" 2>&1 | tail -4
+# BAŞARIYI VARSAYMA, ÖLÇ (2026-08-12): ilk sürüm kurulum DÜŞSE BİLE
+# "CİHAZ DEPLOY OK" basıyordu — çünkü hatalar `| tail` boruşunun içinde
+# kalıyor ve `set -e` onları görmüyor. Yalan söyleyen bir kapı, kapı değildir.
+INSTALL_LOG=$(mktemp)
+if xcrun devicectl device install app --device "$DEVICE" "$APP" > "$INSTALL_LOG" 2>&1; then
+  tail -3 "$INSTALL_LOG"
+else
+  echo "🔴 KURULUM DÜŞTÜ:"
+  grep -E "ERROR|error [0-9]+" "$INSTALL_LOG" | head -4
+  case "$(cat "$INSTALL_LOG")" in
+    *"IXRemoteErrorDomain error 6"*|*"disconnected immediately"*)
+      echo "   → TEŞHİS: telefonun EKRANI KİLİTLİ. Kilidi aç ve ekranı açık tut." ;;
+    *"NWError error 60"*)
+      echo "   → TEŞHİS: cihaz AĞDAN DÜŞTÜ (uyku/Wi-Fi). Uyandır, aynı ağı doğrula." ;;
+    *) echo "   → Ham hata yukarıda." ;;
+  esac
+  rm -f "$INSTALL_LOG"
+  exit 1
+fi
+rm -f "$INSTALL_LOG"
 
 echo "== 4/4 ZORLA YENİDEN BAŞLAT =="
 # Eski süreci öldürmeden launch etmek BAYAT binary çalıştırabiliyor —
 # memory reçetesinin ("build/kur/ZORLA-YENİDEN-BAŞLAT") sebebi budur.
 xcrun devicectl device process terminate --device "$DEVICE" --bundle-id "$BUNDLE" 2>/dev/null || true
 sleep 1
-xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE" 2>&1 | tail -3
-
-echo "== CİHAZ DEPLOY OK =="
+if xcrun devicectl device process launch --device "$DEVICE" --terminate-existing "$BUNDLE" > /dev/null 2>&1; then
+  echo "== CİHAZ DEPLOY OK — build $CONFIG telefonda çalışıyor =="
+else
+  echo "⚠ Kurulum BAŞARILI ama başlatma düştü — uygulamayı telefondan aç."
+  exit 1
+fi
