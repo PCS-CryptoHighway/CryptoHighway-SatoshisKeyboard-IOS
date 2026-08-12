@@ -160,7 +160,15 @@ struct SideMenuView: View {
                                     // REFORGE_TRIAL blokeri 1/3: pulse parametreleri
                                     // gecilmiyordu — trial hakki dusen oyuncu akordiyon
                                     // kapaliyken sinyali HIC gormezdi (kirik vaat).
-                                    // showTrialPulse kapaliyken count=0 → gorsel fark sifir.
+                                    //
+                                    // ⚠ YORUM GUNCELLENDI (2026-08-12): son cumle
+                                    // "showTrialPulse kapaliyken count=0 → gorsel fark
+                                    // sifir" diyordu — BAYAT. `PulseLedger:150`
+                                    // `showTrialPulse = true` ve prod flag'i
+                                    // (`REFORGE_TRIAL_ENABLED`) da ACIK. Yani bu rozet
+                                    // BUGUN yanabiliyor; "gorsel fark sifir" varsayimiyla
+                                    // okunmamali. Varis rotasi da bu turda duzeltildi
+                                    // (Activity → Pro; tadim karti Pro sekmesinde yasiyor).
                                     pulseCount: pulse.count(PulseCategory.tryTrain),
                                     pulseKind: .notice,
                                     initiallyExpanded: initialSection == "Try-Train",
@@ -404,6 +412,18 @@ struct SideMenuView: View {
                 // (DailyReturn + Quest + DailyChallenge; hepsi 60s throttle'li,
                 // refresh() DailyChallenge'i da kapsar).
                 PulseLedger.shared.refresh()
+                // ITEMS (2026-08-12, C-09): cekmecenin AKSAN RENGI ve KIMLIK
+                // SATIRI `userVM.userItems`ten turuyor (`:50` activeLine,
+                // `:67` identityStatus). Liste bayatken oyuncu yeni kazandigi
+                // hattin rengini/unvanini cekmecede goremiyordu — kimlik
+                // merdiveninin B0→B1 gecisi tam da burada okunur.
+                userVM.getUserItems()
+                // NOT — `getUnreadNotificationCount()` BILEREK EKLENMEDI.
+                // Plan (C-09) onu da istiyor ama bu ekranda okunmamis-bildirim
+                // sayisini GOSTEREN hicbir sey yok (grep: 0). Okuyucusu olmayan
+                // bir fetch, her cekmece acilisinda bedava ag yuku demektir.
+                // Once okuyucu (C-10: okunmamis bildirim defter yapragi olur),
+                // sonra fetch — AYNI commit'te.
                 openReveal()
             } else {
                 // Kapanışta sıfırla → sonraki açılışta tekrar oynar.

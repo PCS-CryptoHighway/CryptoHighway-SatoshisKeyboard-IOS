@@ -49,8 +49,14 @@ enum PulseKey: String, CaseIterable {
     case seasonTiers
     /// Katilabilir canli etkinlik: ACTIVE && !enrolled && !seen (SideMenu > Live-Events).
     case liveEventJoin
-    /// Reforge Trial hazir — COMPILE-FLAG arkasinda (PulseLedger.showTrialPulse);
-    /// upsell hunisi sayilir mi karari The Reader'in (ekonomi-guard #5 sinari).
+    /// Reforge Trial hazir — "tat, sonra kazan" hunisinin sinyali.
+    ///
+    /// KARAR VERILDI (2026-08-12, The Reader): sinyal BAGLANIR. Gerekce sunucu
+    /// tarafinda yazili — `trial.service.ts` basligi birebir: *"REFORGE TRIAL
+    /// servisi — 'tat, sonra kazan' (MLBB skin-trial DNA'si)"*: 3 islem boyunca
+    /// 11010x en-ust klavye hissi. Prod flag'i (`REFORGE_TRIAL_ENABLED`) ACIK,
+    /// kart yazili (`LongShortSheet:116`) — eksik olan TEK sey oyuncuyu oraya
+    /// goturen noktaydi.
     case reforgeTrial
 
     /// Sondurme semantigi — kanonun iki turu ASLA karistirilmaz:
@@ -110,9 +116,20 @@ enum PulseKey: String, CaseIterable {
                 router.pushLiveEvents()
             }
         case .reforgeTrial:
-            // Compile-flag kapali dogar; acilirsa varis Activity uzerinden
-            // (deneme LFA cevresinde yasar — kesin yuzey flag aciliminda).
-            router.pushActivity()
+            // 🔴 ROTA DUZELTILDI (2026-08-12) — nokta YANLIS KAPIYI gosteriyordu.
+            //
+            // Eski yorum "deneme LFA cevresinde yasar" diyor ve `pushActivity()`
+            // cagiriyordu. Kod bunu CURUTTU: tadim karti (`reforgeTrialCard`)
+            // `LongShortSheet.swift:116`'da; o sheet `CryptoView.swift:448`'den
+            // aciliyor; `CryptoView` ise **Pro sekmesinin** icerigi
+            // (`MainTabView.swift:389`). Yani oyuncu noktayi takip edip
+            // Activity'ye dusuyordu ve tadimi ORADA bulamiyordu.
+            //
+            // Kategori (.tryTrain) ZATEN DOGRUYDU — "Pro" satiri o akordiyonda
+            // yasiyor (`SideMenuView.swift:188`). Yanlis olan yalniz varisti.
+            // Navigasyon ICAT EDILMEDI: o satirin kendi iki satiri kopyalandi.
+            router.selectedBottomTab = .pro
+            router.activeTab = .pro
         }
     }
 }
