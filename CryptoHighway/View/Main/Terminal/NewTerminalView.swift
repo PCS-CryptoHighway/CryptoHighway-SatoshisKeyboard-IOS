@@ -166,9 +166,20 @@ struct NewTerminalView: View {
                                 .padding(.horizontal, normalizeWidth(24))
                                 .padding(.top, normalizeHeight(16))
 
-                            // Garantili scroll alanı — marketplace boşsa
-                            // bile scroll'un çalıştığından emin ol.
-                            Color.clear.frame(height: 600)
+                            // Kuyruk boşluğu — 600'DEN İNDİRİLDİ (2026-08-12).
+                            //
+                            // Amaç yazılıydı ve meşru: içerik ekrandan kısaysa
+                            // ScrollView hiç kaydırılamaz ve coachmark turunun
+                            // programatik `scrollTo("storeSection")` çağrısı
+                            // hiçbir şey yapamaz. AMA bu boşluk KOŞULSUZDU:
+                            // pazar DOLUYKEN de en altta 600pt hiçlik vardı ve
+                            // oyuncu son içeriğin ardından boşluğa kayıyordu.
+                            //
+                            // 160pt hem taşmayı hem tab bar payını (~90pt)
+                            // garanti eder, 440pt boşluğu siler.
+                            // İzlenecek: tur "storeSection"ı tam ortalayamazsa
+                            // sayı yükseltilir — bu kozmetik bir ayardır.
+                            Color.clear.frame(height: normalizeHeight(160))
                         }
                     }
                     .modifier(ScrollOffsetTracker(scrollOffset: $scrollOffset))

@@ -252,9 +252,26 @@ struct StartView: View {
                     secondaryButton: .cancel(Text("OK"))
                 )
             } else {
+                // GENEL DAL — SINIR YAZILI (2026-08-12 doğrulama turu).
+                //
+                // İki YÜKSEK FREKANSLI vaka (e-posta kayıtlı · kullanıcı adı
+                // çakışması) yukarıda köprülü; bu dal yalnız BEKLENMEDİK
+                // hatalarda (ağ, sunucu) çıkar.
+                //
+                // Buraya "Tekrar dene" koymak, gönderim closure'ını (~90
+                // satır, OAuth ve parola olmak üzere İKİ dal, watchdog +
+                // didSettle durum makinesi) bir fonksiyona çıkarmayı
+                // gerektiriyordu. Hunideki EN hassas ekranda, OAuth dalını
+                // koşamadığım bir ortamda, yalnız nadir bir dal için yapılan
+                // bu refactor'ün riski kazancından büyük — BİLEREK YAPILMADI.
+                //
+                // Yapılan: başlık artık olayı ADLANDIRIYOR ("Error" jenerikti)
+                // ve gövde cümle-anahtar yerine `errors.unknown`a bağlı.
+                // Gönderim bir fonksiyona çıkarıldığı gün ilerleten aksiyon
+                // tek satırla eklenir.
                 Alert(
-                    title: Text("Error"),
-                    message: Text(errorMessage ?? AppLocale.t("An unknown error occurred.")),
+                    title: Text(LocalizedStringKey("auth.signup.fault.title")),
+                    message: Text(errorMessage ?? AppLocale.t("errors.unknown")),
                     dismissButton: .default(Text("OK"))
                 )
             }

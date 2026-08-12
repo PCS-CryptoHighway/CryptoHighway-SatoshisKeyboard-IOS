@@ -313,6 +313,19 @@ struct ItemStageView: View {
             HStack(spacing: normalizeWidth(8)) {
                 // ZERO LAW — tarih çözülemezse "—" yokluk işareti değil, mühür dili.
                 statCell("FORGED", RelicTime.stampLabel(item.createdAt) ?? ZeroLaw.unmarked)
+                // ══ REJECTED-BY-DESIGN (2026-08-12) — İDDİA ÇÜRÜTÜLDÜ ══════
+                // Plan (§4.14/B5) ve doğrulama ajanı "GILDED prefix denetimi
+                // yok, gerçek prefix olmadan gilded çiziliyor" diyordu.
+                // YANLIŞ: `isGilded` = `gildedAt != nil` (UserItem.swift:28) ve
+                // sunucu `gildedAt`i YALNIZ `masteryCount >= GILD_THRESHOLD`
+                // iken yazıyor (identity-mastery.service.ts:42-45, idempotent
+                // + null guard). Yani işaret SUNUCU GERÇEĞİDİR; kazanılmadan
+                // çizilmesi mümkün değil. Aşağıdaki else dalı da dürüst:
+                // "NOT YET — EARNED IN USE".
+                //
+                // Ajanın önerdiği düzeltme (kimlik-seti kontrolüne bağlamak)
+                // YANLIŞ OLURDU: yaldız MASTERY sayısıyla kazanılır, set
+                // üyeliğiyle değil. İki ayrı eksen.
                 if item.isGilded {
                     // Yaldız KAZANILIR (kullanımla) → brandGold kanon dili.
                     statCell("GILDED ★", RelicTime.stampLabel(item.gildedAt) ?? "EARNED", accent: .brandGold)
