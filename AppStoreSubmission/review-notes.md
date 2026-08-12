@@ -90,25 +90,63 @@ Sign in is via **email + password** on the **Sign in** screen (`AuthOptions → 
 **Enter these in App Store Connect → App Review Information → Sign-In Information:**
 
 ```
-Username (email): [DEMO_EMAIL]
-Password:         [DEMO_PASSWORD]
+Username (email): appreview@cryptohighway.app
+Password:         (provisioned out-of-band — see note)
 ```
 
-> *(user-task: reviewer:setup sonrası doldurulacak — placeholders stay until the demo account is provisioned via the steps below.)*
+> **PROVISIONED 2026-08-13.** The account exists on production and sign-in was
+> verified end-to-end (Firebase `signInWithPassword` → 200, uid
+> `BvUXxybZPrMuLGRLJ7ugzE4A5x72`, `emailVerified: true`).
+>
+> **The password is deliberately NOT written into this repository.** A live
+> credential in version control outlives its usefulness and cannot be
+> un-published from history. It was printed once by the provisioning script
+> and belongs directly in the App Store Connect field.
+> Lost it? Regenerate in one command — the account, its subscription and its
+> inventory are untouched:
+> ```
+> ALLOW_WRITE=1 npx tsx scripts/provision-reviewer-account.ts --reset-password
+> ```
+> *(CryptoHighwayServer repo; prints a fresh password, idempotent otherwise.)*
 
 The demo account is pre-loaded so the reviewer can immediately exercise gameplay, full inventory, every Quantum Forge tier, and an active subscription. It is provisioned by the backend script **`reviewer:setup`**:
 
-**Provisioning steps (developer, before submitting):**
-1. In the iOS app, complete the normal **sign-up** flow once using the reviewer email (`[DEMO_EMAIL]`). This creates the Firebase Auth user and the backend user (the `createUser` hook auto-creates the MemoryCore; if within the early-adopter window it auto-grants a Basic subscription).
-2. Get that user's **Firebase UID** (Firebase Auth console or the database).
-3. On the server, run:
-   ```
-   npm run reviewer:setup -- <FIREBASE_UID>
-   ```
-   (script: `src/scripts/reviewer-setup.ts`). It is idempotent and grants demo-only scaffolding: **+100T P1X** (ACTIVITY pool, enough to test every forge tier incl. Primal Ancient), **+100,000 Gold**, **+1,000 Boost Scrolls**, **+1,000 Copy Scrolls**, all equipment at **Standard / Paragon / Ancient** tiers, and ensures an **ACTIVE subscription**.
-4. Confirm the script's summary shows an active subscription and the granted balances, then put `[DEMO_EMAIL]` / `[DEMO_PASSWORD]` into the Sign-In Information fields.
+**Provisioning (already done — recorded here so it can be repeated):**
 
-**Suggested reviewer flow:** log in → **Activity** tab (combo counter + full inventory) → **LFA** tab → play → open `PurchaseScreen` (tap the **Gold count** in the top navigator) → **Gold** tab → sandbox-purchase a **Gold consumable** → the **Gold balance updates immediately**. (The **Subscriptions** tab already shows **ACTIVE** because the demo account was pre-provisioned — see Section 7 step 3.)
+The old recipe needed three manual steps (sign up in the app → find the
+Firebase UID → run `reviewer:setup`). That is now two commands, both
+idempotent:
+
+```
+# 1. Firebase Auth user + backend User + MemoryCore + role
+ALLOW_WRITE=1 npx tsx scripts/provision-reviewer-account.ts
+
+# 2. Demo inventory (prints the summary below)
+npx tsx src/scripts/reviewer-setup.ts <FIREBASE_UID>
+```
+
+> ⚠ On the production box run these as **pre-bundled** files, never through
+> `ts-node` — compiling on the server is forbidden (911 MB box, prior OOM
+> lockup). Bundle on the Mac with `esbuild` and place the output under
+> `dist/` so the logger's `__dirname/../../logs` path resolves inside the
+> project; run from the repo root and it will write to `/home/logs` and fail.
+
+**What the demo account actually holds (verified on production, 2026-08-13):**
+
+| | |
+|---|---|
+| Subscription | **Basic Monthly — ACTIVE** (EARLY_ADOPTER) |
+| P1X | 100,000,000,003,000 (ACTIVITY pool) — enough for every forge tier incl. Primal Ancient |
+| Gold | 100,000 |
+| Scrolls | 1,000 Boost · 1,000 Copy |
+| Equipment | 38 items × Standard / Paragon / Ancient × 10 |
+| Total rows | 117 `UserItem` |
+
+This is demo-only scaffolding. P1X is gameplay-only in production
+(§19.7 Apple compliance); these balances are testing support, not a grant
+path that exists for real players.
+
+**Suggested reviewer flow:** log in → **Activity** tab (combo counter + full inventory) → **LFA** tab → play → open `PurchaseScreen` (side menu → **Store**; note that tapping the **Gold count** in the top navigator now opens the two-currency primer first — reading a balance no longer jumps straight to checkout — and that sheet has a **Get Gold** button) → **Gold** tab → sandbox-purchase a **Gold consumable** → the **Gold balance updates immediately**. (The **Subscriptions** tab already shows **ACTIVE** because the demo account was pre-provisioned — see Section 7 step 3.)
 
 ---
 
