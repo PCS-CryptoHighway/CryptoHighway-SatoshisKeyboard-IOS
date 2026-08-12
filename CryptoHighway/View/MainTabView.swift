@@ -1081,6 +1081,7 @@ struct MainTabView: View {
                     // (`QuantumForgeView` `.task` probe dalı).
                     case "forgetut":  router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
+                    case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de
                     // otomasyonla kurulamıyor. Karne rotası doğrudan açar.

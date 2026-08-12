@@ -36,13 +36,24 @@ func formattedPnl(_ pct: Double) -> String {
     return "\(sign)\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
 }
 
+/// PnL yüzdesi — İŞARETİYLE.
+///
+/// DÜŞEN ± (2026-08-12, ADIM 7): fonksiyon `abs(pct)` alıyordu. Yani %-4,20'lik
+/// bir ZARAR ekranda "4,20%" olarak, yani KAZANÇTAN AYIRT EDİLEMEZ biçimde
+/// basılıyordu. Üstünde duran değer satırı işareti taşıyor (`markSigned`),
+/// hemen altındaki yüzde taşımıyordu — tek kartta iki farklı gerçek.
+/// Kayıp bu oyunun tezidir; onu mutlak değere sarmak tezin inkârıdır.
+///
+/// Ayrıca yedek dize `"0,00"` (virgül) iken formatter `en_US_POSIX` (nokta)
+/// üretiyordu — aynı fonksiyonda iki ondalık lehçesi. Yedek de hizalandı.
 func analysisFormatPnl(_ pct: Double) -> String {
     let nf = NumberFormatter()
     nf.locale = Locale(identifier: "en_US_POSIX")
     nf.numberStyle = .decimal
     nf.minimumFractionDigits = 2
     nf.maximumFractionDigits = 2
-    return "\(nf.string(from: NSNumber(value: abs(pct))) ?? "0,00")%"
+    nf.positivePrefix = "+"
+    return "\(nf.string(from: NSNumber(value: pct)) ?? "0.00")%"
 }
 
 //MARK: Formatted Price

@@ -1342,3 +1342,6 @@
 "rank.empty.reason.achievements" = "Başarım sıralaması, oyuncular kilometre taşlarını açtıkça birikir.";
 "rank.empty.reason.wallet" = "Servet sıralaması, oyuncular bakiye biriktirdikçe güncellenir.";
 "lfa.rank.cosmetics.notice" = "Taç, arma ve unvan kuşanılır — puanlanmaz.";
+
+/* PnL Analizi — ekranın ileri yolu yoktu (ADIM 7) */
+"pnl.analysis.cta.terminal" = "TERMİNALE DÖN";

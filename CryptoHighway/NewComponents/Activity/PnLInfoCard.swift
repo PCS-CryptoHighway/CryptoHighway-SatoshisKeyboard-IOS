@@ -11,6 +11,26 @@ struct PnlInfoCard: View {
     var title: String
     var value: String
     var description: String
+    /// İşaret — renk kaynağı. `nil` = nötr datum (bakiye gibi; kâr/zarar değil).
+    ///
+    /// ZIT RENK SÖZLEŞMESİ (2026-08-12, ADIM 7): aynı gerçek iki ekranda
+    /// farklı konuşuyordu. `ActivityPnl.PnlValueView:114-117` PnL'i
+    /// kırmızı/yeşil basıyor; bu kart AYNI PnL'i renksiz basıyordu. Yani
+    /// oyuncu Activity'de zararını renkten anlıyor, analiz ekranında
+    /// anlamıyordu — hem de asıl "oku ve öğren" ekranı burasıydı.
+    ///
+    /// Renk üçlüsü ActivityPnl ile BİREBİR aynı (yeni renk icat edilmez):
+    /// negatif `.colorError` · pozitif `.colorPrimary1` · sıfır nötr.
+    ///
+    /// [ARAŞTIRILMADI §5/B1-10] `PnlAnalysisSubData.trend` decode ediliyor ama
+    /// değer kümesi sunucuda doğrulanmadı → renk kaynağı `trend` DEĞİL, bu
+    /// açıkça geçilen işarettir.
+    var signal: Double? = nil
+
+    private var valueColor: Color {
+        guard let signal, signal != 0 else { return .colorTextDark }
+        return signal < 0 ? .colorError : .colorPrimary1
+    }
     var body: some View {
         VStack(alignment: .leading) {
             // Mikro-künye eyebrow (Vitrin-1 stageTag grameri) — kahraman
@@ -30,7 +50,7 @@ struct PnlInfoCard: View {
             // string'i AYNEN basar; sığmazsa rakam silmez, ölçekler.
             Text(value)
                 .font(.system(size: normalize(22), weight: .bold, design: .monospaced))
-                .foregroundStyle(.colorTextDark)
+                .foregroundStyle(valueColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
                 .padding(.top, normalizeHeight(12))

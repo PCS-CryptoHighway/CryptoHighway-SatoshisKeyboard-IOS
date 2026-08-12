@@ -42,28 +42,37 @@ struct PnlAnalysisView: View {
                         // da BİRİMSİZ basıyordu; yanlarındaki GOLD alt satırı
                         // birimliyken oyuncu hangi kabı okuduğunu bilmiyordu.
                         // İşaret ± önekinin ardına girer (markSigned).
+                        // TEK FORMATTER (2026-08-12, ADIM 7): Balance
+                        // `TrueScale.exact` ile 0 HANE, üç PnL kartı
+                        // `exactMoney` ile 2 HANE basıyordu — yan yana duran
+                        // dört kahraman datum, iki ondalık lehçesi.
+                        // Bakiye de para değeridir; aynı formatter'a çekildi.
+                        // `signal:` renk sözleşmesini besler (nötr = bakiye).
                         PnlInfoCard(
                             title: "Balance",
-                            value: P1XSymbol.markSigned(TrueScale.exact(analysis.data.balance.value)),
+                            value: P1XSymbol.markSigned(TrueScale.exactMoney(Double(analysis.data.balance.value))),
                             description:
                                 "\(TrueScale.exact(analysis.data.balance.goldValue)) GOLD"
                         )
                         PnlInfoCard(
                             title: "Total PnL",
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.totalPnl.value)),
-                            description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))"
+                            description: "\(analysisFormatPnl(analysis.data.totalPnl.percentage))",
+                            signal: analysis.data.totalPnl.value
                         )
                         PnlInfoCard(
                             title: "Unrealized PnL",
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.unrealizedPnl.value)),
                             description:
-                                "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))"
+                                "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))",
+                            signal: analysis.data.unrealizedPnl.value
                         )
                         PnlInfoCard(
                             title: "Realized PnL",
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.realizedPnl.value)),
                             description:
-                                "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))"
+                                "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))",
+                            signal: analysis.data.realizedPnl.value
                         )
                     }
                 } else if pnlStatsVM.isLoadingPnlAnalysis {
@@ -76,6 +85,37 @@ struct PnlAnalysisView: View {
                 // silindi: açılırsa hardcoded sahte pozisyon listesi canlıya
                 // sızacaktı (latent sahte-veri).
 
+                // K-D — KAPANIŞIN TETİKLEYİCİSİ (§6: bu satır boş kalamaz).
+                //
+                // Bu ekranda ne İLERİ ne görünür GERİ vardı: tab bar gizli
+                // (`TabBarHiddenKey = true`), başlıkta geri chevron'u yok,
+                // tek çıkış yan menü ya da kenar-çekme jestiydi. Analiz
+                // ekranının işi okunup BİR ŞEY YAPILMASIDIR; okuyanı bir
+                // sonraki eyleme adıyla çağırır.
+                if pnlStatsVM.pnlAnalysis != nil {
+                    Button {
+                        hapticFeedback()
+                        router.navigateToTerminal(.store)
+                    } label: {
+                        HStack(spacing: normalizeWidth(8)) {
+                            Text(LocalizedStringKey("pnl.analysis.cta.terminal"))
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .tracking(1.8)
+                            Image(systemName: "arrow.right")
+                                .font(.system(size: normalize(11), weight: .heavy))
+                        }
+                        .foregroundStyle(Color.brandCyan)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(14))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .stroke(Color.brandCyan.opacity(0.4), lineWidth: 1)
+                        )
+                    }
+                    .buttonStyle(LFAPressStyle())
+                    .padding(.top, normalizeHeight(22))
+                }
+
                 Spacer()
             }
             // Authenticity D1 (yasa 3,4) — ölü 'Share' CTA'sı tamamen kaldırıldı:
@@ -86,7 +126,12 @@ struct PnlAnalysisView: View {
                 pnlStatsVM.getPnlAnalysis()
             }
 
-            // Plan §60 PASS 6 — Apple-safe inline disclaimer footer
+        }
+        // DISCLAIMER SCROLL'UN İÇİNDEN ÇIKTI (2026-08-12, ADIM 7): footer
+        // `ScrollView` içeriğinin sonundaydı — yani compliance metni yalnız
+        // en dibe kadar kaydıran oyuncuya görünüyordu. `safeAreaInset(.bottom)`
+        // onu ekranda sabitler; içerik altına doğru payı kendisi alır.
+        .safeAreaInset(edge: .bottom) {
             TradingDisclaimerFooter()
         }
         .preference(key: TabBarHiddenKey.self, value: true)

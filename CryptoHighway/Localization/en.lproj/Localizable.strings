@@ -1334,3 +1334,6 @@
 "rank.empty.reason.achievements" = "Achievement rankings build up as players unlock milestones.";
 "rank.empty.reason.wallet" = "Wealth rankings update once players accumulate balances.";
 "lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";
+
+/* PnL Analysis — the screen had no way forward (ADIM 7) */
+"pnl.analysis.cta.terminal" = "BACK TO THE TERMINAL";
