@@ -32,7 +32,10 @@ struct RewardedAdsRail: View {
                 .padding(.top, normalizeHeight(12))
             }
         }
-        .onAppear { manager.refreshAvailability() }
+        // BLOKER-0 — `.onAppear` BURADAN KALDIRILDI: bu `Group` placement
+        // yokken `EmptyView`a çöküyor ve o modifier hiç ateşlenmiyordu
+        // (kendi kendini kilitleyen döngü). Tazeleme artık her zaman görünen
+        // ebeveynin yaşam döngüsünde: `CaravanSection.onAppear`.
     }
 
     private func rewardCard(_ placement: RewardedPlacement) -> some View {

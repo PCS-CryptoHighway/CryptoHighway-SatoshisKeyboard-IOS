@@ -76,6 +76,15 @@ struct CaravanSection: View {
             }
             founderVM.fetchIfStale()
             offersVM.fetchIfStale()
+            // BLOKER-0 (2026-08-12) — reklam rayı kendi `.onAppear`ını BOŞ bir
+            // `Group`a asmıştı. Boş `Group` = `EmptyView`; `EmptyView` hiç
+            // görünmez, dolayısıyla `.onAppear` HİÇ ATEŞLENMEZ. Ve o çağrı
+            // `readyShopPlacements`i dolduran TEK şeydi:
+            //   boş → onAppear yok → refresh yok → boş
+            // Kendi kendini kilitleyen döngü. Flag AÇILSA bile ray kalıcı
+            // karanlıkta kalırdı ve sebebi görünmezdi.
+            // Çağrı, HER ZAMAN görünen ebeveynin yaşam döngüsüne taşındı.
+            RewardedAdManager.shared.refreshAvailability()
         }
 
         // IAP Disclaimer
