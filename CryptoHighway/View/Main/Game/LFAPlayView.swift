@@ -108,40 +108,52 @@ struct LFAPlayView: View {
     /// 2026-05-05 — User thesis (quitter gratitude) entegre: gerçek zihin
     /// eğitimi felsefesi → "bırakma, sor; bırakanlara teşekkür et, ama
     /// onlardan değilsin." Apple tone-safe (gratitude + self-direction).
+    ///
+    /// ══ K4 HÜKMÜ (2026-08-12) — KOÇ HAVUZU EN-KANONİKTİR ══════════════
+    /// Koç USTANIN SESİDİR; `MantraVault.swift:42-48`in mühürlü kararıyla
+    /// aynı sınıftır ("kazanılmış mantralar BİLEREK çevrilmez") ve doktrinin
+    /// kanonik formu İngilizcedir ("It is going to hurt more.").
+    ///
+    /// Asıl kırık çeviri eksikliği DEĞİL, KARIŞIKLIKTI: havuzlarda 11 Türkçe
+    /// dize vardı ve ÇOĞUNUN AYNI HAVUZDA İNGİLİZCE İKİZİ BULUNUYORDU
+    /// ("RAHAT = KAYBETMEK." ↔ "COMFORT = LOSS."). Rastgele seçim yüzünden
+    /// her oyuncu — dil ayarından BAĞIMSIZ olarak — oyunun kalbinde karışık
+    /// dil görüyordu. Bu, `13-esikler`in "tutarsızlık metin çalışırken güveni
+    /// aşağı çeker" kuralının canlı ihlali ve `TermsOfUseSheet:7-9` emsaline
+    /// göre bir App Review risk sınıfıydı.
+    ///
+    /// Yapılan iş çeviri değil TEKİLLEŞTİRME oldu:
+    ///   • ikizi olan 8 TR dize SİLİNDİ (havuz küçüldü, kalitesi arttı)
+    ///   • ikizsiz 2 dize EN yazıldı ("BENİ DİNLE."→"LISTEN TO ME.",
+    ///     "BIRAKMAYANLAR KAZANIR."→"THOSE WHO STAY, WIN.")
+    ///   • tek karışık-dilli dize düzeldi ("rahat? loss."→"comfort? loss.")
+    /// Bu dizeler [K] sınıfıdır: `Localizable.strings`e GİRMEZ.
     private let coachIdlePrompts: [String] = [
-        "hey. nereye?",
         "ask. how?",
         "lock in.",
-        "sor. nasıl?",
         "back in. how?",
-        "odaklan.",
         "where?",
         "i do not quit.",
         "different. ask.",
-        "bırakma.",
     ]
 
     /// Active prompts (combo > 0, periodik): tekrar sor, devam et.
     private let coachActivePrompts: [String] = [
         "keep asking.",
-        "tekrar sor.",
         "again. how?",
         "ask once more.",
         "+ + +",
         "don't stop. ask.",
-        "yine. yeniden.",
         "they quit. you don't.",
         "thank them. keep asking.",
         "different. ask again.",
-        "bırakanlara teşekkür et.",
     ]
 
     /// Hard prompts (random ~%18): rahat reddi, rule 1, quitter thesis.
     private let coachHardPrompts: [String] = [
-        "RAHAT = KAYBETMEK.",
         "IT WILL HURT MORE.",
         "RULE 1: IT WILL HURT MORE.",
-        "BENİ DİNLE.",
+        "LISTEN TO ME.",
         "COMFORT = LOSS.",
         "YOU HAVE TO LOCK IN AGAIN.",
         "ASK. HOW?",
@@ -149,7 +161,7 @@ struct LFAPlayView: View {
         "I AM DIFFERENT.",
         "QUITTERS BUILT YOUR PATH.",
         "THANK THEM. ASK AGAIN.",
-        "BIRAKMAYANLAR KAZANIR.",
+        "THOSE WHO STAY, WIN.",
         "THEY QUIT. YOU ASK.",
         "SAY THANK YOU. KEEP GOING.",
     ]
@@ -176,7 +188,7 @@ struct LFAPlayView: View {
         "Chain completed. so how about you?",
         "hey. you. ?",
         "again. how?",
-        "rahat? loss.",
+        "comfort? loss.",
         "they quit here. did you?",
         "thank them. ask once more.",
         "different. one more chain.",
