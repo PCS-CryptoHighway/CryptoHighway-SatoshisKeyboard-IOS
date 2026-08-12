@@ -1108,6 +1108,50 @@ struct MainTabView: View {
                         DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
                             NotificationCenter.default.post(name: .identityClaimCandidate, object: nil)
                         }
+                    // ── MAĞAZA SAYFASI ÇEKİM ROTALARI (2026-08-12) ──────────
+                    //
+                    // `screenshot-captions.md` altı kare istiyor; dördünün
+                    // rotası zaten vardı (lfa · terminal · forge · leaderboard).
+                    // Kalan ikisi TÖREN: biri sunucudan gelen bir Omegatsu
+                    // sonucuyla, biri ömürde bir kez basılan kurucu pop'uyla
+                    // doğuyor — ikisi de otomasyonla kurulamıyor.
+                    //
+                    // `packreveal` emsaliyle AYNI disiplin: bu rotalar yalnız
+                    // SAHNEYİ açar. Hiçbir grant, hiçbir skor yazımı, hiçbir
+                    // sunucu çağrısı tetiklemezler. DEBUG-only (Release'e
+                    // derlenmez), yani mağazaya giden binary'de yoklar.
+                    //
+                    // Değerler UYDURMA DEĞİL: caption'ların dayandığı gerçek
+                    // sayılar (`lfa.service.ts:23` Omegatsu eşiği 1.000.000).
+                    // Omegatsu sonucu `lfaStore`dan doğar ve MainTabView
+                    // KÖKÜNDE lfaStore BİLEREK observe EDİLMEZ (build 214
+                    // AttributeGraph kuralı — cihaz donmasının kök nedeni).
+                    // Bu yüzden rota BURADA yalnız sekmeyi seçer; sahneyi
+                    // `LFAOmegatsuResultHost` kendi içinde kurar (aynı arg'ı
+                    // okur). `forgetut` ile aynı desen: probe, açtığı ekranın
+                    // içinde yaşar.
+                    case "omegatsu":
+                        selectedTab = .streak
+                        router.activeTab = .streak
+                    // Kurucu töreni — ömürde bir kez basılır ve `earlySupporter
+                    // ToastShown` ile mühürlenir; çekim için sahne doğrudan
+                    // açılır. Payload `presentEarlySupporterPop` ile BİREBİR
+                    // aynı (İ-07 sonrası hâli) — çekilen kare oyuncunun
+                    // gördüğünden farklı olamaz.
+                    case "founder":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                            NotificationCenter.default.post(
+                                name: .realizePop,
+                                object: RealizePayload(
+                                    heroText: "FOUNDER",
+                                    subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
+                                    header: "◇  THE FIRST TEN THOUSAND  ◇",
+                                    magnitude: .massive,
+                                    tone: .gain,
+                                    sound: .reward
+                                )
+                            )
+                        }
                     default: break
                     }
                 }

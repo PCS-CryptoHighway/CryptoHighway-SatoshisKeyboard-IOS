@@ -239,6 +239,48 @@ struct LFAOmegatsuResultHost: View {
             let n = Int(v) ?? 0
             if n > Self.globalPeakWatch { Self.globalPeakWatch = n }
         }
+        // MAĞAZA SAYFASI ÇEKİM ROTASI (2026-08-12, DEBUG-only).
+        //
+        // `screenshot-captions.md` #3 karesi ("P1X is never sold.") bu töreni
+        // istiyor. Tören sunucudan gelen bir chain-complete mesajıyla doğuyor
+        // ve otomasyonla kurulamıyor. `forgetut` emsali: probe, AÇTIĞI EKRANIN
+        // İÇİNDE yaşar — MainTabView kökünde `lfaStore` BİLEREK observe
+        // edilmiyor (build 214 AttributeGraph kuralı), oradan kurulamazdı.
+        //
+        // NE YAPAR, NE YAPMAZ — çekim sırasında ÖLÇÜLDÜ, tahmin değil:
+        //  · Sunucuya hiçbir şey gitmez, hiçbir P1X/Gold/item grant edilmez,
+        //    hiçbir skor yazılmaz. Release'e derlenmez.
+        //  · AMA sahne masum değil: `omegatsuResult` set edilince aşağıdaki
+        //    `onChange` zinciri de koşar — `MantraVault.registerOmegatsuCompletion()`
+        //    yerel sayacı ilerletir ve achievement recompute tetiklenir.
+        //    İlk çekimde bunun sonucu görüldü: kadraja Omegatsu sonucu yerine
+        //    bir achievement kutlaması ("Repetition Master") girdi.
+        //    Bu yüzden probe YALNIZ çekim cihazında kullanılır; oyuncu
+        //    verisinin tutulduğu bir profilde koşturulmaz.
+        // Sayılar gerçek: Omegatsu eşiği 1.000.000 (`lfa.service.ts:23`).
+        #if DEBUG
+        .onAppear {
+            let args = ProcessInfo.processInfo.arguments
+            guard let ix = args.firstIndex(of: "-uiProbe"),
+                  args.indices.contains(ix + 1),
+                  args[ix + 1] == "omegatsu",
+                  lfaStore.omegatsuResult == nil
+            else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
+                lfaStore.omegatsuResult = LFAOmegatsuResult(
+                    score: "1000000",
+                    displayScore: "1,000,000",
+                    peakAPS: "14",
+                    dropTier: "ANCIENT",
+                    drop: nil,
+                    currentStreak: 12,
+                    currentChainCount: 3,
+                    dailyP1xReward: "0",
+                    isFirstChainOfDay: false
+                )
+            }
+        }
+        #endif
         .onChange(of: lfaStore.omegatsuResult) { _, result in
             guard let result else { return }
             // Global peak flush — chain tamamlandı (nadir an, disk yazımı güvenli).
