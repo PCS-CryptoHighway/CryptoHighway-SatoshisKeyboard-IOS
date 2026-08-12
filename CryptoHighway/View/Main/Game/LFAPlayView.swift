@@ -105,6 +105,31 @@ struct LFAPlayView: View {
     fileprivate enum CoachIntensity { case soft, medium, hard }
 
     /// Idle prompts (combo == 0): davet, sakin sorgu.
+    /// İ-01 — KALICI ALT-ETİKET (2026-08-12).
+    ///
+    /// Butonlar `TAP` / `ULTI` / `ONE` diyordu: bunlar MEKANİĞİN adı değil,
+    /// KISALTMASI. Oyuncu neyin saldırı, neyin combo yakma, neyin patron
+    /// çağırma olduğunu ancak 5 adımlık bir turdan öğreniyordu — ve tur
+    /// atlanınca hiç öğrenmiyordu (K5'in de ön koşulu: adlar ekranda kalıcı
+    /// olunca turun dört adımı gereksizleşir).
+    ///
+    /// Etiket STATİKTİR: yeni gesture yok, tap-frekansına bağlı hiçbir şey
+    /// yok ([[feedback-lfa-tapzone-gesture]] — iki revert geçmişi).
+    /// 56pt yükseklik bütçesi KORUNUR: ikon 22 + 2 + ad 9 + 1 + etiket 7 = 41pt.
+    ///
+    /// Sayılar KODDAN: `lfa.service.ts:23` ONEGETSU_P1X_COST = 1_000_000 ·
+    /// `lfa.config.ts:3` OMEGATSU_PHASE_MS = 3700 (ikisi de bu turda okundu).
+    @ViewBuilder
+    private func actionSubLabel(_ key: String, active: Bool, tint: Color) -> some View {
+        Text(LocalizedStringKey(key))
+            .font(.system(size: normalize(7), weight: .heavy, design: .monospaced))
+            .foregroundStyle(active ? tint.opacity(0.8) : tint.opacity(0.35))
+            .tracking(0.8)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .allowsHitTesting(false)
+    }
+
     /// 2026-05-05 — User thesis (quitter gratitude) entegre: gerçek zihin
     /// eğitimi felsefesi → "bırakma, sor; bırakanlara teşekkür et, ama
     /// onlardan değilsin." Apple tone-safe (gratitude + self-direction).
@@ -1081,6 +1106,7 @@ struct LFAPlayView: View {
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(isActive ? .white.opacity(0.95) : .white.opacity(0.45))
                     .tracking(1.5)
+                actionSubLabel("lfa.action.tap.sub", active: isActive, tint: .white)
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
             .background(
@@ -1129,6 +1155,9 @@ struct LFAPlayView: View {
                         lfaStore.canUltimate ? .white.opacity(0.95) : Color.brandAmber.opacity(0.4)
                     )
                     .tracking(1.5)
+                actionSubLabel("lfa.action.ulti.sub",
+                               active: lfaStore.canUltimate,
+                               tint: lfaStore.canUltimate ? .white : Color.brandAmber)
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
             .background(
@@ -1208,6 +1237,11 @@ struct LFAPlayView: View {
                     )
                     .tracking(1.5)
                     .contentTransition(.identity)
+                // İki hâl, iki GERÇEK: kapalıyken bedeli (1M P1X), açıkken
+                // pencereyi (BOSS · 3.7s) söyler. Sayılar sunucu config'inden.
+                actionSubLabel(lfaStore.canOmegatsu ? "lfa.action.omeg.sub" : "lfa.action.one.sub",
+                               active: lfaStore.canOmegatsu,
+                               tint: lfaStore.canOmegatsu ? .white : Color.brandPurple)
             }
             .frame(width: normalizeWidth(80), height: normalizeWidth(56))
             .background(

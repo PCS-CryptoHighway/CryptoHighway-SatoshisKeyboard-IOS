@@ -1365,3 +1365,9 @@
 "settings.password.reset.sent.title" = "Sıfırlama bağlantısı gönderildi";
 "settings.password.reset.failed.title" = "Bağlantı gönderilemedi";
 "settings.password.reset.failed.body" = "Birazdan tekrar dene. Şifren değişmedi.";
+
+/* LFA aksiyon butonları — kısaltma değil kalıcı ad (İ-01) */
+"lfa.action.tap.sub" = "SALDIR";
+"lfa.action.ulti.sub" = "COMBO'YU YAK";
+"lfa.action.one.sub" = "1M P1X";
+"lfa.action.omeg.sub" = "BOSS · 3,7 sn";
