@@ -117,9 +117,24 @@ struct LFAOmegatsuResultHost: View {
         "Laser Focus Again. Always again.",
         "Never give up.",
         "The chain knows.",
-        // The Reader öğretisi — sayma felsefesi (2026-07-17):
+        // The Reader öğretisi — sayma felsefesi (2026-07-17).
+        // Bunlar KAZANILMIŞ ustanın sesidir ve BİLEREK çevrilmez
+        // (`MantraVault.swift:43-49` mühürlü kararı: "kazanılan ve verilen aynı
+        // dili paylaşmaz"). Bu satırlar [K] sınıfıdır.
+        //
+        // ⚠ MÜKERRER SÖKÜLDÜ (2026-08-12, Y-06'nın GERÇEK yeri):
+        // Buradan `"Stop counting. Just attack. — The Reader"` çıkarıldı.
+        // O cümle [K] DEĞİL — TABAN mantradır ve EN+TR lock-step çevrilidir
+        // (`lfa.mantra.base`, `MantraVault.baseMantra`), çünkü yeni oyuncunun
+        // İLK temasıdır. İki yerde birden yaşayınca TR cihazda aynı oturumda
+        // aynı cümle iki dilde görünüyordu: dōjō'da "Saymayı bırak. Sadece
+        // saldır.", Omegatsu sonucunda "Stop counting. Just attack."
+        // Cümlenin evi taban mantradır; buradaki kopya bir sızıntıydı.
+        //
+        // NOT: planın Y-06 kalemi bu mükerrerin `LFAPlayView:418,422`'de
+        // olduğunu söylüyordu — ORASI BAYAT. O satırlarda ham dize yok;
+        // `dojoMantraText` zaten `AppLocale.t(...)` üzerinden kuruluyor.
         "If you count, you can't break your limits. — The Reader",
-        "Stop counting. Just attack. — The Reader",
         "Counting builds walls. Fury breaks them. — The Reader",
         "Numbers are limits. You are not a number. — The Reader",
         "Don't measure the storm. Be the storm. — The Reader",
