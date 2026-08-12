@@ -1105,9 +1105,7 @@
 "identity.claim.working" = "Mühürleniyor…";
 "identity.claim.err.taken" = "Bu isim az önce alındı. Başka bir tane seç.";
 "identity.claim.err.notAllowed" = "Bu isme izin verilmiyor. Başka bir tane seç.";
-"identity.claim.err.gold" = "İsim değişikliği için yeterli Gold yok.";
 "identity.claim.err.notEarned" = "İsimlenme kazanılır — ilk zincirini tamamla ya da ilk pozisyonunu kapat.";
-"identity.claim.err.sealed" = "İsimlenme mühürlü.";
 
 /* KALKAN §6-2 — satın alma hata yüzeyleri lock-step */
 "purchase.fault.generic" = "Satın alma başarısız: %@";

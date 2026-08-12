@@ -66,6 +66,11 @@ EN_STOPWORDS = {
     "could", "should", "must", "may", "might", "shall", "please",
 }
 EN_WORD = re.compile(r"\b[a-z]{2,}\b")
+# GERÇEK nokta-anahtar şekli. `"0.0009%."` de nokta içerir ama anahtar
+# değil, bir CÜMLE-anahtardır (C4'ün işi). C3/C4 ayrımı bu kalıpla yapılır;
+# yoksa "ölü anahtar" sayısı yanlış çıkar — ve rapordaki yanlış sayı,
+# düzeltmeye çalıştığı hatanın aynı sınıfıdır.
+DOT_KEY = re.compile(r"^[a-z][a-zA-Z0-9_]*(?:\.[a-zA-Z0-9_]+)+$")
 
 
 def parse(path):
@@ -112,7 +117,7 @@ def main():
 
     # ── C4 cümle-anahtar ───────────────────────────────────────────────
     for key in sorted(en_keys | tr_keys):
-        if "." not in key or " " in key:
+        if not DOT_KEY.match(key):
             findings["C4"].append(f'"{key}"')
 
     # ── C6 karışık dil (yalnız TR tablosu) ─────────────────────────────
@@ -135,7 +140,7 @@ def main():
                 for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+)"', line):
                     used.add(m.group(1))
     for key in sorted(en_keys | tr_keys):
-        if "." in key and " " not in key and key not in used:
+        if DOT_KEY.match(key) and key not in used:
             findings["C3"].append(f'"{key}"')
 
     BLOCKING = {"C1", "C2", "C6", "C7"}

@@ -250,7 +250,13 @@ struct Inventory: View {
             }
         }
         .sheet(isPresented: $showTierGuide) {
-            TierSystemTutorialView()
+            TierSystemTutorialView(onOpenForge: {
+                // Sheet inerken atılan push yutulabiliyor — kapanış bitince.
+                showTierGuide = false
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    router.pushQuantumForge()
+                }
+            })
         }
         .coachmarkAnchor("inventory.summary")
         .padding(.horizontal, normalizeWidth(16))

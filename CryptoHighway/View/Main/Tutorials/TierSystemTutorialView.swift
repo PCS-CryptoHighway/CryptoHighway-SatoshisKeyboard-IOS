@@ -16,6 +16,16 @@ import SwiftUI
 struct TierSystemTutorialView: View {
     @Environment(\.dismiss) private var dismiss
 
+    /// Ç10 — "Forge'u aç" ilerleten aksiyonu. ORTAK anahtar
+    /// (`forge.tut.footer.cta.open`); ForgeTutorial'ın "Forge'a dön"u ile aynı
+    /// aile, aynı hedef, tek isim.
+    ///
+    /// EnvironmentObject DEĞİL, kapanış: sheet sınırında environment
+    /// propagasyonuna güvenilmez ve eksik enjeksiyon ÇALIŞMA ZAMANI çökmesidir
+    /// (IdentityClaim'de bugün yaşandı). Rota veremeyen çağıran `nil` geçer →
+    /// buton HİÇ ÇİZİLMEZ. Ölü kontrol yasağı: gitmeyen bir buton olmaz.
+    var onOpenForge: (() -> Void)? = nil
+
     private let tiers: [TierExample] = [
         // Ç2 — CANLI YALAN DÜZELDİ (2026-08-12, ADIM 3): Standard kartı
         // "no sacrifice required" diyordu. Sunucu bunun tersini söylüyor:
@@ -234,6 +244,29 @@ struct TierSystemTutorialView: View {
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .frame(maxWidth: .infinity, alignment: .center)
                 .padding(.top, normalizeHeight(6))
+
+            // …ve o yere GİDEN aksiyon. Cümle tek başına bir tetikleyici
+            // değildir (§6): "tek bir yerde tırmanılır" diyorsan o yeri
+            // açacaksın.
+            if let onOpenForge {
+                Button {
+                    hapticFeedback()
+                    onOpenForge()
+                } label: {
+                    Text(LocalizedStringKey("forge.tut.footer.cta.open"))
+                        .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                        .tracking(2)
+                        .foregroundStyle(Color.brandCyan)
+                        .frame(maxWidth: .infinity)
+                        .padding(.vertical, normalizeHeight(12))
+                        .background(
+                            RoundedRectangle(cornerRadius: normalize(12))
+                                .stroke(Color.brandCyan.opacity(0.45), lineWidth: 1)
+                        )
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(10))
+            }
         }
         .padding(.horizontal, normalizeWidth(16))
     }
