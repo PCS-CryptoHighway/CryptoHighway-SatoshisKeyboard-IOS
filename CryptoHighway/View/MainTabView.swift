@@ -1077,6 +1077,9 @@ struct MainTabView: View {
                             )
                         }
                     case "forge":     router.pushQuantumForge()
+                    // Rehber sheet'i Forge ekranı içinden açılır
+                    // (`QuantumForgeView` `.task` probe dalı).
+                    case "forgetut":  router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
                     default: break
                     }

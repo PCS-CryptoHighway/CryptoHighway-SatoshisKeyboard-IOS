@@ -17,37 +17,44 @@ struct TierSystemTutorialView: View {
     @Environment(\.dismiss) private var dismiss
 
     private let tiers: [TierExample] = [
+        // Ç2 — CANLI YALAN DÜZELDİ (2026-08-12, ADIM 3): Standard kartı
+        // "no sacrifice required" diyordu. Sunucu bunun tersini söylüyor:
+        // `refinement.service.ts:220-228` feda YA DA Copy Scroll yoksa
+        // `SACRIFICE_REQUIRED` fırlatır; `:259-268` Standard'da fedanın
+        // TAM AYNI seviyede olmasını şart koşar. Yani Standard'ın "kolay"
+        // olan yanı şans (%100), bedel değil. Oyuncu bunu ancak butona
+        // bastıktan sonra öğreniyordu.
         TierExample(
             name: "Standard",
-            range: "+0 to +9",
+            rangeKey: "tier.tut.standard.range",
             color: "94A3B8",
             backgroundColor: "1F2937",
-            description: "Starting tier. 100% upgrade chance, no sacrifice required, low cost. The most accessible upgrades.",
-            example: "Keyboard +0 → Keyboard +9"
+            descriptionKey: "tier.tut.standard.desc",
+            exampleKey: "tier.tut.standard.example"
         ),
         TierExample(
             name: "Paragon",
-            range: "+0 to +999",
+            rangeKey: "tier.tut.paragon.range",
             color: "60A5FA",
             backgroundColor: "1E3A5F",
-            description: "First serious tier. Starts at 99% chance, decays gradually. Sacrifice required (tier-floor or same-level).",
-            example: "Paragon Keyboard → Paragon +5 Keyboard"
+            descriptionKey: "tier.tut.paragon.desc",
+            exampleKey: "tier.tut.paragon.example"
         ),
         TierExample(
             name: "Ancient",
-            range: "+0 to +9999",
+            rangeKey: "tier.tut.ancient.range",
             color: "FB923C",
             backgroundColor: "3D1F00",
-            description: "High-end tier. Fixed 25% base chance — equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.",
-            example: "Ancient Keyboard → Ancient +1 Keyboard"
+            descriptionKey: "tier.tut.ancient.desc",
+            exampleKey: "tier.tut.ancient.example"
         ),
         TierExample(
             name: "Primal Ancient",
-            range: "MAX",
+            rangeKey: "tier.tut.primal.range",
             color: "F87171",
             backgroundColor: "3B0000",
-            description: "Absolute cap. Cannot be refined further. The crown jewel of an item line.",
-            example: "Primal Ancient Keyboard"
+            descriptionKey: "tier.tut.primal.desc",
+            exampleKey: "tier.tut.primal.example"
         ),
     ]
 
@@ -71,7 +78,7 @@ struct TierSystemTutorialView: View {
 
     private var header: some View {
         HStack {
-            Text("Tier System")
+            Text(LocalizedStringKey("tier.tut.title"))
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -98,11 +105,11 @@ struct TierSystemTutorialView: View {
                 )
                 .padding(.top, normalizeHeight(12))
 
-            Text("Four tiers. One progression.")
+            Text(LocalizedStringKey("tier.tut.hero.title"))
                 .font(.inter(normalize(17), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Every refineable item climbs the same ladder. Forge moves you one rung at a time.")
+            Text(LocalizedStringKey("tier.tut.hero.desc"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -113,7 +120,7 @@ struct TierSystemTutorialView: View {
 
     private var tiersList: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            Text("THE LADDER")
+            Text(LocalizedStringKey("tier.tut.ladder.header"))
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1.5)
@@ -146,7 +153,7 @@ struct TierSystemTutorialView: View {
                     Text(tier.name)
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(Color(hex: tier.color))
-                    Text(tier.range)
+                    Text(LocalizedStringKey(tier.rangeKey))
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .tracking(0.5)
@@ -154,7 +161,7 @@ struct TierSystemTutorialView: View {
                 Spacer()
             }
 
-            Text(tier.description)
+            Text(LocalizedStringKey(tier.descriptionKey))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .fixedSize(horizontal: false, vertical: true)
@@ -163,7 +170,7 @@ struct TierSystemTutorialView: View {
                 Image(systemName: "arrow.right.circle.fill")
                     .font(.system(size: normalize(11)))
                     .foregroundStyle(Color(hex: tier.color).opacity(0.7))
-                Text(tier.example)
+                Text(LocalizedStringKey(tier.exampleKey))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
@@ -182,7 +189,7 @@ struct TierSystemTutorialView: View {
 
     private var promotionRules: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-            Text("PROMOTION RULES")
+            Text(LocalizedStringKey("tier.tut.rules.header"))
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1.5)
@@ -190,32 +197,48 @@ struct TierSystemTutorialView: View {
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
                 color: "F97316",
-                title: "Standard +9 → Paragon +0",
-                desc: "Special transition. Real sacrifice required (Copy Scroll forbidden here)."
+                titleKey: "tier.tut.rule.paragon.title",
+                descKey: "tier.tut.rule.paragon.desc"
             )
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
                 color: "FB923C",
-                title: "Paragon +999 → Ancient +0",
-                desc: "Natural climb. Tier-floor sacrifice OR same-level (+50% bonus)."
+                titleKey: "tier.tut.rule.ancient.title",
+                descKey: "tier.tut.rule.ancient.desc"
             )
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
                 color: "F87171",
-                title: "Ancient +9999 → Primal Ancient",
-                desc: "Final ascent. Same sacrifice rules; cap reached at Primal."
+                titleKey: "tier.tut.rule.primal.title",
+                descKey: "tier.tut.rule.primal.desc"
             )
             ruleRow(
                 icon: "lock.fill",
                 color: "94A3B8",
-                title: "Primal Ancient",
-                desc: "MAX. The Forge displays a closure card; no further refinement attempts."
+                titleKey: "tier.tut.rule.max.title",
+                descKey: "tier.tut.rule.max.desc"
             )
+            // BEŞİNCİ KURAL (ADIM 3): dört kural da BASAMAKLARI anlatıyordu;
+            // hiçbiri, her basamağın önünde duran kapıdan söz etmiyordu.
+            // RefineMaster eksikse yukarıdaki dört kuralın hiçbiri yürümez —
+            // oyuncu bunu ancak ölü Forge butonuna bakarken öğreniyordu.
+            ruleRow(
+                icon: "key.fill",
+                color: "2DD4A8",
+                titleKey: "tier.tut.rule.refinemaster.title",
+                descKey: "tier.tut.rule.refinemaster.desc"
+            )
+            // K-D — kapanış satırı: merdivenin tırmanıldığı yer adıyla anılır.
+            Text(LocalizedStringKey("tier.tut.footer.line"))
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .frame(maxWidth: .infinity, alignment: .center)
+                .padding(.top, normalizeHeight(6))
         }
         .padding(.horizontal, normalizeWidth(16))
     }
 
-    private func ruleRow(icon: String, color: String, title: String, desc: String) -> some View {
+    private func ruleRow(icon: String, color: String, titleKey: String, descKey: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(12)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(16), weight: .semibold))
@@ -223,10 +246,10 @@ struct TierSystemTutorialView: View {
                 .frame(width: normalize(28))
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(titleKey))
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(desc)
+                Text(LocalizedStringKey(descKey))
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -242,13 +265,16 @@ struct TierSystemTutorialView: View {
     }
 }
 
+/// Alanlar artık nokta-ANAHTAR taşır (ham dize değil) — merdiven metni
+/// F3.3 gereği `LocalizedStringKey` olarak basılır. `name` [K] kalır:
+/// Standard/Paragon/Ancient/Primal Ancient kanonik tier adlarıdır.
 private struct TierExample {
     let name: String
-    let range: String
+    let rangeKey: String
     let color: String
     let backgroundColor: String
-    let description: String
-    let example: String
+    let descriptionKey: String
+    let exampleKey: String
 }
 
 #Preview { TierSystemTutorialView() }

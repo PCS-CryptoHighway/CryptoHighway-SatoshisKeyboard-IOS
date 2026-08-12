@@ -214,6 +214,20 @@ struct QuantumForgeView: View {
                 .presentationDetents([.large])
                 .presentationDragIndicator(.visible)
         }
+        // GÖRSEL KARNE ROTASI (`-uiProbe forgetut`, DEBUG-only — `packreveal`
+        // ile aynı sınıf). Bu sheet yalnız bir metin-linkine dokunarak açılıyor;
+        // otomasyon o linke ulaşamadığı için rehberin görsel kanıtı hiç
+        // üretilememişti. Release'e derlenmez, davranış değişmez.
+        .task {
+            #if DEBUG
+            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+               ix + 1 < ProcessInfo.processInfo.arguments.count,
+               ProcessInfo.processInfo.arguments[ix + 1] == "forgetut" {
+                try? await Task.sleep(nanoseconds: 1_200_000_000)
+                showForgeTutorial = true
+            }
+            #endif
+        }
         .sheet(isPresented: $showFullPathCost) {
             FullPathCostView()
                 .presentationDetents([.large])

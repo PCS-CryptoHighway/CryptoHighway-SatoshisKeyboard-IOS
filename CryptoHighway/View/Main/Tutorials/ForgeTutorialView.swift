@@ -21,34 +21,56 @@ struct ForgeTutorialView: View {
                 ScrollView(showsIndicators: false) {
                     VStack(spacing: normalizeHeight(20)) {
                         heroBlock
-                        sectionView(title: "Cost Formula", subtitle: "Always known up-front", items: [
+                        // ÖNCE KAPI (2026-08-12, ADIM 3): RefineMaster kapısı
+                        // eskiden 3. bölümün ortasında bir satırdı; oysa maliyet
+                        // ve oran hesabının HİÇBİRİ o kapı geçilmeden anlam
+                        // taşımıyor. Sıra oyuncunun yaşadığı sıraya çevrildi.
+                        sectionView(titleKey: "forge.tut.gate.title", subtitleKey: "forge.tut.gate.subtitle", items: [
+                            ("lock.fill", "94A3B8", "forge.tut.gate.row.title", "forge.tut.gate.desc"),
+                        ])
+                        sectionView(titleKey: "forge.tut.cost.title", subtitleKey: "forge.tut.cost.subtitle", items: [
                             // PARA İŞARETİ (P1XSymbol.swift) — "P1X cost"
                             // satırının ikonu dollarsign.circle.fill idi:
                             // gerçek para YOK, dolar glifi de olmamalı.
                             // x.circle.fill = P1X'in kendi harfi.
-                            ("x.circle.fill", "2DD4A8", "P1X cost", "Target level × 1,000,000,000 P1X. Earned in play."),
-                            ("circle.grid.cross.fill", "FFD700", "Gold cost", "Target level Gold. Earnable in-game OR as a virtual pack."),
+                            ("x.circle.fill", "2DD4A8", "forge.tut.cost.p1x.title", "forge.tut.cost.p1x.desc"),
+                            ("circle.grid.cross.fill", "FFD700", "forge.tut.cost.gold.title", "forge.tut.cost.gold.desc"),
                         ])
-                        sectionView(title: "Success Rate", subtitle: "Probability shown before commit", items: [
-                            ("percent", "60A5FA", "Base chance", "Standard +0..+9 = 100%. Paragon +0 = 99%, decays to 25% floor."),
-                            ("checkmark.seal.fill", "2DD4A8", "Equal-level sacrifice", "+50% bonus when sacrificing the same level (Paragon+ targets)."),
-                            ("scroll.fill", "F59E0B", "Boost Scrolls", "+5% per scroll, max 5 scrolls = +25%."),
+                        sectionView(titleKey: "forge.tut.rate.title", subtitleKey: "forge.tut.rate.subtitle", items: [
+                            ("percent", "60A5FA", "forge.tut.rate.base.title", "forge.tut.rate.base.desc"),
+                            ("checkmark.seal.fill", "2DD4A8", "forge.tut.rate.sacrifice.title", "forge.tut.rate.sacrifice.desc"),
+                            ("scroll.fill", "F59E0B", "forge.tut.rate.boost.title", "forge.tut.rate.boost.desc"),
                         ])
-                        sectionView(title: "Guaranteed Path", subtitle: "100% achievable with max resources", items: [
-                            ("crown.fill", "EF4444", "Equal sacrifice + 5 boosts", "Even at 25% base floor, the math reaches 100%. The roll is deterministic."),
-                            ("arrow.up.circle.fill", "F97316", "Tier promotions", "Standard +9 → Paragon +0 requires a real sacrifice (Copy Scroll forbidden)."),
-                            ("lock.fill", "94A3B8", "RefineMaster gate", "Required level ≥ target's current level. Earn from Omegatsu drops."),
+                        sectionView(titleKey: "forge.tut.path.title", subtitleKey: "forge.tut.path.subtitle", items: [
+                            ("crown.fill", "EF4444", "forge.tut.path.math.title", "forge.tut.path.math.desc"),
+                            ("arrow.up.circle.fill", "F97316", "forge.tut.path.transition.title", "forge.tut.path.transition.desc"),
                         ])
-                        sectionView(title: "Failure Behavior", subtitle: "What happens if the roll misses", items: [
-                            ("flame.fill", "F97316", "Materials burned", "Sacrifice + Boost Scrolls consumed."),
-                            ("shield.fill", "2DD4A8", "Item preserved", "Target item stays at current level — no level drop."),
-                            ("arrow.clockwise", "60A5FA", "Try again", "Resources renewable through gameplay; 100% path always reachable."),
+                        // KAYIP LİSTESİ ARTIK TAM (ADIM 3, en zayıf eşik).
+                        // Eski liste "Materials burned: Sacrifice + Boost Scrolls"
+                        // diyordu — P1X ve GOLD'dan HİÇ söz etmiyordu. Oysa ikisi
+                        // de zardan ÖNCE alınıyor ve ıskada geri gelmiyor
+                        // (`refinement.service.ts:336-362` → `:370` → `:395-408`).
+                        // Kaybın yarısını yazmak, kaybı gizlemenin kibar hâlidir.
+                        sectionView(titleKey: "forge.tut.fail.title", subtitleKey: "forge.tut.fail.subtitle", items: [
+                            ("minus.circle.fill", "EF4444", "forge.tut.fail.spent.title", "forge.tut.fail.spent.desc"),
+                            ("flame.fill", "F97316", "forge.tut.fail.burned.title", "forge.tut.fail.burned.desc"),
+                            ("shield.fill", "2DD4A8", "forge.tut.fail.preserved.title", "forge.tut.fail.preserved.desc"),
                         ])
-                        sectionView(title: "Compliance", subtitle: "Apple gambling defense", items: [
-                            ("eye.fill", "60A5FA", "Probability transparent", "Effective rate shown BEFORE you tap Forge."),
-                            ("checkmark.shield.fill", "2DD4A8", "Determinism present", "Max-resource path is mathematically 100%, not RNG."),
-                            ("doc.text.fill", "94A3B8", "17+ rating + flag", "Simulated Gambling flagged in App Store with disclosure."),
+                        // İÇ NOT EKRANDAN ÇIKTI (ADIM 3). Bölüm başlığı
+                        // "Compliance / Apple gambling defense" idi ve son satırı
+                        // "17+ rating + flag · Simulated Gambling flagged in App
+                        // Store" diyordu. İkisi de OYUNCUYA değil App Review'a
+                        // yazılmış cümlelerdi; oyuncu ekranında savunma refleksi
+                        // gibi okunuyor ve anlatılanın güvenilirliğini düşürüyordu.
+                        // Derecelendirme satırı mağaza sayfasına ait; buradan iner.
+                        sectionView(titleKey: "forge.tut.transparency.title", subtitleKey: "forge.tut.transparency.subtitle", items: [
+                            ("eye.fill", "60A5FA", "forge.tut.transparency.rate.title", "forge.tut.transparency.rate.desc"),
+                            ("checkmark.shield.fill", "2DD4A8", "forge.tut.transparency.determinism.title", "forge.tut.transparency.determinism.desc"),
+                            ("banknote", "94A3B8", "forge.tut.transparency.currency.title", "forge.tut.transparency.currency.desc"),
                         ])
+                        // K-D — ÇIKIŞI OLAN KAPANIŞ. Sayfanın tek çıkışı sağ
+                        // üstteki X'ti (§6: tetikleyen öğe satırı boş kalamaz).
+                        footerBlock
                     }
                     .padding(.bottom, normalizeHeight(40))
                 }
@@ -56,9 +78,38 @@ struct ForgeTutorialView: View {
         }
     }
 
+    /// Kapanış — sayfanın arkasında Forge zaten açık; çıkış onu ADIYLA anar.
+    private var footerBlock: some View {
+        VStack(spacing: normalizeHeight(10)) {
+            Text(LocalizedStringKey("forge.tut.footer.line.forge"))
+                .font(.inter(normalize(12), weight: .medium))
+                .foregroundStyle(.colorTextDark.opacity(0.5))
+                .multilineTextAlignment(.center)
+
+            Button {
+                hapticFeedback()
+                dismiss()
+            } label: {
+                Text(LocalizedStringKey("forge.tut.footer.cta.back"))
+                    .font(.system(size: normalize(12), weight: .black, design: .monospaced))
+                    .tracking(2)
+                    .foregroundStyle(Color.brandCyan)
+                    .padding(.horizontal, normalizeWidth(22))
+                    .padding(.vertical, normalizeHeight(12))
+                    .background(
+                        RoundedRectangle(cornerRadius: normalize(12))
+                            .stroke(Color.brandCyan.opacity(0.45), lineWidth: 1)
+                    )
+            }
+            .buttonStyle(LFAPressStyle())
+        }
+        .padding(.top, normalizeHeight(8))
+        .padding(.horizontal, normalizeWidth(16))
+    }
+
     private var header: some View {
         HStack {
-            Text("Quantum Forge")
+            Text(LocalizedStringKey("forge.tut.title"))
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -85,11 +136,11 @@ struct ForgeTutorialView: View {
                 )
                 .padding(.top, normalizeHeight(12))
 
-            Text("Upgrade with confidence")
+            Text(LocalizedStringKey("forge.tut.hero.title"))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("No surprise outcomes. Probabilities are shown before you commit. A 100% guaranteed path is always reachable through gameplay.")
+            Text(LocalizedStringKey("forge.tut.hero.desc"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -98,25 +149,27 @@ struct ForgeTutorialView: View {
         }
     }
 
-    private func sectionView(title: String, subtitle: String, items: [(String, String, String, String)]) -> some View {
+    /// F3.3 — başlık/gövde nokta-anahtarla gelir ve `LocalizedStringKey`
+    /// olarak basılır; `NSLocalizedString` in-app dil değişimine cevap vermez.
+    private func sectionView(titleKey: String, subtitleKey: String, items: [(String, String, String, String)]) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(titleKey))
                     .font(.inter(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(subtitle)
+                Text(LocalizedStringKey(subtitleKey))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }
 
             ForEach(items, id: \.2) { item in
-                tutorialRow(icon: item.0, color: item.1, title: item.2, desc: item.3)
+                tutorialRow(icon: item.0, color: item.1, titleKey: item.2, descKey: item.3)
             }
         }
         .padding(.horizontal, normalizeWidth(16))
     }
 
-    private func tutorialRow(icon: String, color: String, title: String, desc: String) -> some View {
+    private func tutorialRow(icon: String, color: String, titleKey: String, descKey: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(14)) {
             ZStack {
                 Circle()
@@ -127,10 +180,10 @@ struct ForgeTutorialView: View {
                     .foregroundStyle(Color(hex: color))
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(title)
+                Text(LocalizedStringKey(titleKey))
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text(desc)
+                Text(LocalizedStringKey(descKey))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
