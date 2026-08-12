@@ -1320,3 +1320,13 @@
 "dojo.return.cta" = "Dōjō'ya dön";
 "identity.claim.eyebrow" = "İSİMLENME";
 "identity.rename.eyebrow" = "İSİM DEĞİŞTİR";
+
+/* StreakHub — hiç ödenmeyen vaat + kaynaksız çarpan (ADIM 5) */
+"streak.reward.tomorrow" = "Yarınki zincir: ";
+"streak.reward.restart" = "Zinciri yeniden başlat: ";
+"streak.reward.pending" = "Zincir sayılıyor. P1X, doğrulanmış hesabı bekliyor.";
+"streak.drop.title" = "DROP ORANI — TABAN";
+"streak.drop.badge.perTap" = "VURUŞ BAŞINA";
+"streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; serin de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
+"streak.how.title" = "SERİLER NASIL ÇALIŞIR";
+"streak.how.body" = "Günde bir Chain seriyi yaşatır. Yüksek seri, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";

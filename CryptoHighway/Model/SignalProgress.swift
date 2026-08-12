@@ -27,4 +27,12 @@ struct SignalProgress: Decodable {
     // Effort metriği — kullanıcının tüm zamanların en yüksek peak APS değeri.
     // Streak page'de "EFFORT" tile'ında APS MR olarak gösterilir.
     var bestPeakAps: Double? = nil
+    /// Günlük streak P1X'i BU hesaba ödenir mi — kararı SUNUCU verir
+    /// (`mission.progress.service.ts` `isDailyStreakRewardEligible`).
+    ///
+    /// İstemci bunu türetemez: `linkedAt` burada yok, olsaydı bile kural iki
+    /// yerde yazılmış olur ve biri değişince ekran yalan söylerdi. Eski
+    /// sunucudan gelmezse `nil` → vaat BASILMAZ (susmak, yanlış vaatten
+    /// iyidir).
+    var dailyRewardEligible: Bool? = nil
 }

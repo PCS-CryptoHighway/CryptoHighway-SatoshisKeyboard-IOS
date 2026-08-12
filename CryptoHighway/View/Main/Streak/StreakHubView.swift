@@ -415,6 +415,19 @@ struct StreakHubView: View {
 
     @ViewBuilder
     private func tomorrowRewardPreview(currentStreak: Int) -> some View {
+        // ÖDENMEYECEK PARA VAAT EDİLMEZ (2026-08-12, ADIM 5 — denetimin en
+        // ağır güven bulgusu: eşik 2 vs 9).
+        //
+        // Bu satır her açılışta "Yarınki zincir: +NK P1X" yazıyordu — MİSAFİRE
+        // ve BAĞLI-AMA-DOĞRULANMAMIŞ hesaba da. Oysa ödeme hattı o iki hâlde
+        // `dailyP1xReward = '0'` bırakıyor (mission.progress.service.ts:187-196):
+        // seri ilerler, para ÖDENMEZ. Yani ekran, sunucunun ödemeyeceği bir
+        // parayı HER GÜN vaat ediyordu. Her gün tekrarlanan bir vaat, her gün
+        // tekrarlanan bir kırılmadır.
+        //
+        // Karar istemcide TÜRETİLMEZ — sunucu `dailyRewardEligible` ile söyler.
+        // Alan yoksa (eski sunucu) vaat BASILMAZ: susmak, yanlış vaatten iyidir.
+        let eligible = signalVM.signalProgress?.dailyRewardEligible
         // Authenticity D1 (yasa 1,4) — streak kırıkken (currentStreak+1)×1K
         // vaadi gerçek dışıydı; broken fazda nextStreak=1 ile hesapla.
         let broken = computeActivityPhase().broken
@@ -424,12 +437,20 @@ struct StreakHubView: View {
             Image(systemName: "sparkles")
                 .font(.system(size: normalize(10), weight: .bold))
                 .foregroundStyle(StreakPalette.laserCyan.opacity(0.7))
-            Text(broken ? "Restart chain: " : "Tomorrow's chain: ")
-                .font(.dmSans(normalize(11), weight: .medium))
-                .foregroundStyle(StreakPalette.textMuted)
-            Text("+\(rewardK)K P1X")
-                .font(.inter(normalize(11), weight: .bold))
-                .foregroundStyle(StreakPalette.laserCyan)
+            if eligible == true {
+                Text(LocalizedStringKey(broken ? "streak.reward.restart" : "streak.reward.tomorrow"))
+                    .font(.dmSans(normalize(11), weight: .medium))
+                    .foregroundStyle(StreakPalette.textMuted)
+                Text(verbatim: "+\(rewardK)K P1X")
+                    .font(.inter(normalize(11), weight: .bold))
+                    .foregroundStyle(StreakPalette.laserCyan)
+            } else {
+                // Uygun DEĞİL ya da bilinmiyor: zincirin saydığı DOĞRU, ödemenin
+                // beklediği DOĞRU — sayı yok, çünkü sayı bu hesaba ödenmeyecek.
+                Text(LocalizedStringKey("streak.reward.pending"))
+                    .font(.dmSans(normalize(11), weight: .medium))
+                    .foregroundStyle(StreakPalette.textMuted)
+            }
         }
     }
 
@@ -583,16 +604,32 @@ struct StreakHubView: View {
 
     private var statsRow: some View {
         // ZERO LAW (Doktrin 2. Kural) — LONGEST bir all-time rekordur
-        // (UNMARKED), TOTAL PLAYS bir ilerleme sayacıdır (NOT YET). LEVEL
-        // zaten 1 tabanlıdır, dokunulmaz.
+        // (UNMARKED), TOTAL PLAYS bir ilerleme sayacıdır (NOT YET).
+        //
+        // KAZANILMAMIŞ İŞARET SÖKÜLDÜ (2026-08-12, ADIM 5 · K-E): üçüncü kutu
+        // "LEVEL" idi ve o sayı SATIN ALINABİLİR — `signalLevel` doğrudan
+        // `paidTier`dan türüyor ve Ultimate abonesi ANINDA max seviye alıyor,
+        // streak şartı YOK (mission.progress.service.ts:55-62).
+        // Yani oyunun tek satın ALINAMAZ ekseninin sayfasında, iki kazanılmış
+        // sayının yanında bir satın alınmış sayı duruyordu. Bu sayfada bir
+        // sayının orada olması "bunu sen yaptın" demektir.
+        //
+        // Yerine gelen sayı da kazanılmıştır ve bu sayfanın işini yapar:
+        // kendi rekorunu kırmana kaç gün kaldı.
         let longest = signalVM.signalProgress?.longestStreak ?? 0
         let plays = signalVM.signalProgress?.totalExecutions ?? 0
+        let current = signalVM.signalProgress?.currentStreak ?? 0
+        let toRecord: String = {
+            if longest <= 0 { return ZeroLaw.notYet }        // henüz rekor yok
+            if current >= longest { return ZeroLaw.record(current) } // rekordasın
+            return "\(longest - current + 1)"
+        }()
         return HStack(spacing: normalizeWidth(10)) {
             compactStatTile(label: "LONGEST",     value: ZeroLaw.record(longest),
                             voice: ZeroLaw.recordVoice(longest, label: "longest streak"))
             compactStatTile(label: "TOTAL PLAYS", value: ZeroLaw.count(plays),
                             voice: ZeroLaw.countVoice(plays, label: "plays"))
-            compactStatTile(label: "LEVEL",       value: "\(signalVM.signalProgress?.signalLevel ?? 1)")
+            compactStatTile(label: "TO RECORD",   value: toRecord)
         }
     }
 
@@ -641,54 +678,43 @@ struct StreakHubView: View {
     ]
 
     private var dropAnalysisCard: some View {
-        let streak = signalVM.signalProgress?.currentStreak ?? 0
-        let streakMul = Double(max(1, streak))
-
-        // 2026-08-11 — ÇARPAN YOKKEN ÇARPAN BAŞLIĞI ATILMAZ.
+        // KAYNAKSIZ SAYI SÖKÜLDÜ (2026-08-12, ADIM 5 — planın adıyla andığı
+        // TEK "sayı kalemi"). Kart her tier'ın oranını `baseRate × streak`
+        // ile çarpıp SONUCU oyuncunun gerçek şansı olarak basıyordu.
+        // Sunucuda böyle bir çarpım YOK:
         //
-        // `streakMul = max(1, streak)` → yeni oyuncuda 1. Kart o hâlde
-        // "DROP RATE × STREAK" başlığını ve dev bir "×1"i basıyordu: başlık
-        // çalışan bir çarpan VAAT EDİYOR, değer hiçbir şey çarpmadığını
-        // söylüyor. Ölçümde ekranda görüldü (2026-08-11 karne).
+        //   drop  = base × combo × 0.0001 + base      [lfa.waterfall.ts:43-45]
+        //   combo = phaseBaseMul × streakMul × itemMul  [lfa.redis.ts:112-115]
+        //           (streakMul YALNIZ Omegatsu fazında, per-tap kazancına)
         //
-        // Veri doğru ve DEĞERLİ (drop tablosu gerçek), o yüzden kart
-        // gizlenmez — yalnız ÇERÇEVE dürüstleşir: çarpan yokken tablo
-        // "TABAN" diye sunulur ve çarpanın ne zaman devreye gireceği
-        // söylenir. Sayılar birebir aynı kalır.
-        let multiplierActive = streakMul > 1
-        return VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+        // Yani streak drop'u DOLAYLI etkiler — combo'yu hızlandırarak — ve
+        // katsayısı 0.0001'dir. `base × streak` bambaşka bir sayıdır:
+        // 30 günlük seride oyuncuya Ancient şansını 30 KAT gösteriyordu.
+        //
+        // Mekaniğe DOKUNULMADI ([[feedback-lfa-locked]]): tablo artık
+        // sunucunun kendi taban oranlarını (`lfa.config.ts:16-22` ile birebir)
+        // gösteriyor ve o oranı NEYİN oynattığını söylüyor.
+        VStack(alignment: .leading, spacing: normalizeHeight(14)) {
             HStack(spacing: normalizeWidth(8)) {
-                Text(multiplierActive ? "DROP RATE × STREAK" : "DROP RATE — BASE")
+                Text(LocalizedStringKey("streak.drop.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
                     .tracking(2)
                 Spacer()
-                if multiplierActive {
-                    Text("×\(formatMultiplier(streakMul))")
-                        .font(.system(size: normalize(22), weight: .black, design: .monospaced))
-                        .foregroundStyle(StreakPalette.textBright)
-                        .contentTransition(.numericText())
-                } else {
-                    // Uydurma bir "×1" yerine ne olacağını söyleyen eşik dili.
-                    Text(ZeroLaw.notYet)
-                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
-                        .foregroundStyle(StreakPalette.textMuted)
-                        .tracking(1.5)
-                }
+                Text(LocalizedStringKey("streak.drop.badge.perTap"))
+                    .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                    .foregroundStyle(StreakPalette.textMuted)
+                    .tracking(1.5)
             }
 
-            // Per-tier breakdown — base × streak. Idle Activity'den ayrı: bu
-            // sayfa "günlük yatırım kazancı" hissini izole tutar. Combo
-            // çarpanı LFA gameplay sırasında zaten Activity tab'ında görünür.
             VStack(spacing: normalizeHeight(10)) {
                 ForEach(Self.dropTiers, id: \.order) { tier in
-                    dropTierRow(tier: tier, streakMultiplier: streakMul)
+                    dropTierRow(tier: tier)
                 }
             }
 
-            Text(multiplierActive
-                 ? "Streak powers your Omegatsu taps — bigger combos push these odds up. Hard-capped."
-                 : "These are the base odds. Day two starts multiplying them. Hard-capped.")
+            // Gerçek zincir, tek cümlede — çarpan vaadi yok, mekanizma var.
+            Text(LocalizedStringKey("streak.drop.chain"))
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                 .foregroundStyle(StreakPalette.textMuted.opacity(0.6))
                 .tracking(0.5)
@@ -698,9 +724,10 @@ struct StreakHubView: View {
         .authenticCard()
     }
 
-    private func dropTierRow(tier: DropTierInfo, streakMultiplier: Double) -> some View {
-        let effective = min(tier.baseRate * streakMultiplier, 1_000_000.0)
-        // Progress bar 0-100 saturate; üstü zaten "guaranteed" demek.
+    private func dropTierRow(tier: DropTierInfo) -> some View {
+        // Taban oran — sunucunun `BASE_DROP_RATES` tablosuyla birebir.
+        // İstemci burada HİÇBİR hesap yapmaz (uydurma çarpım sökülmüştü).
+        let effective = tier.baseRate
         let progress = min(effective / 100.0, 1.0)
 
         return HStack(spacing: normalizeWidth(10)) {
@@ -740,6 +767,10 @@ struct StreakHubView: View {
     }
 
     /// Multiplier formatı: ×1, ×42, ×1.2K, ×3.4M, ×1.2B
+    /// ÇAĞRISIZ (2026-08-12) — tek tüketicisi drop kartındaki `baseRate ×
+    /// streak` çarpanıydı; o çarpım kaynaksız olduğu için söküldü. Biçim
+    /// bilgisi burada mühürlü kalır (silinmez): streak çarpanı ileride
+    /// SUNUCUDAN gelen bir alanla geri döndüğünde basılacağı yer burasıdır.
     private func formatMultiplier(_ value: Double) -> String {
         if value >= 1_000_000_000 {
             return String(format: "%.1fB", value / 1_000_000_000)
@@ -893,17 +924,19 @@ struct StreakHubView: View {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(16), weight: .semibold))
                     .foregroundStyle(StreakPalette.laserCyan)
-                Text("HOW STREAKS WORK")
+                Text(LocalizedStringKey("streak.how.title"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(StreakPalette.laserCyan)
                     .tracking(2)
             }
 
-            // Plan §60 PASS 8 — text polish, kısa + net
-            // Drop-rate mekaniği MULTIPLICATIVE (dropTierRow: baseRate * streakMultiplier).
-            // Önceki "+5% drop rate" (additive) kopyası kod + dropAnalysisCard:408 ile
-            // çelişiyordu (audit: kumar-bitişik yanıltma) — multiplicative'e hizalandı.
-            Text("One Chain a day keeps the streak alive. Higher streak, bigger combos, better drops. Miss a day — chain resets.")
+            // 2026-08-12 — bu paragraf DOĞRU ve olduğu gibi kalır: zinciri
+            // "streak → daha büyük combo → daha iyi drop" diye anlatıyor ki
+            // sunucudaki gerçek yol da budur (lfa.redis.ts:112-115 →
+            // lfa.waterfall.ts:43-45). Yalan paragrafta değil, drop kartının
+            // `baseRate × streak` çarpımındaydı; o söküldü.
+            // (Eski yorum sökülen çarpımı tarif ediyordu — güncellendi.)
+            Text(LocalizedStringKey("streak.how.body"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(StreakPalette.textMuted)
                 .lineSpacing(3)
