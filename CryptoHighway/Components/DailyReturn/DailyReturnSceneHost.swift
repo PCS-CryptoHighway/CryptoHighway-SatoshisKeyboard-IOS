@@ -613,7 +613,11 @@ private struct HighwayPassProximityNudge: View {
 
         // 2) Premium proximity — bir üst tier'da (progress.tier+1) sahip olunmayan
         //    PREMIUM ödül varsa "1 tier from X" (server tiers'tan gerçek ödül adı).
-        if season.hasPremium, !progress.premium,
+        // SATILAMAYANIN DÜRTMESİ OLMAZ (2026-08-12): bu dürtme oyuncuyu
+        // premium şeride bir tier uzakta olduğuna ikna ediyor — ama şerit
+        // satın alınamıyorsa bu, gidilemeyecek bir kapının reklamıdır.
+        // `hasPremium` "tanımlı mı", `premiumPurchasable` "satılıyor mu".
+        if season.premiumPurchasable == true, !progress.premium,
            let reward = premiumRewardName(home.tiers, at: progress.tier + 1) {
             return Nudge(
                 icon: "lock.open.fill",

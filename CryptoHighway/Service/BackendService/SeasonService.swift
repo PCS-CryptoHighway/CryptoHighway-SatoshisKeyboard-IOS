@@ -28,7 +28,19 @@ struct SeasonInfoDTO: Decodable {
     let endsAt: String
     let maxTier: Int
     let xpPerTier: Int
+    /// Premium şerit VAR mı — kilitli tier'ların çizilmesi buna bakar.
     let hasPremium: Bool
+    /// Premium şerit ŞU AN SATIN ALINABİLİYOR mu (sunucu + kalkan kararı).
+    ///
+    /// `hasPremium` "tanımlı mı" der; bu "satılıyor mu" der. İkisi aynı şey
+    /// değil ve fark PARA YÜZEYİNDE patlıyordu: Sezon 1'in premium ürünü
+    /// ASC'de yokken CTA yine çiziliyor, oyuncu Packs sekmesine düşüyor ve
+    /// kart orada olmuyordu (kartlar StoreKit ürünü yoksa render edilmiyor).
+    /// CTA hiçbir yere çıkmıyordu.
+    ///
+    /// `nil` = eski sunucu → CTA GÖSTERİLMEZ. Satılabilirliği doğrulayamadan
+    /// satış butonu çizmek, bugün kapatılan kırığın ta kendisidir.
+    let premiumPurchasable: Bool?
     /// Sezon BİTTİ, ekran arşiv modunda: HXP artık işlemez, yalnız kazanılmış
     /// ama toplanmamış ödüller alınır ("aldığın şerit kapanmaz" sözleşmesi).
     ///

@@ -59,7 +59,10 @@ struct HighwayPassView: View {
             VStack(spacing: normalizeHeight(18)) {
                 header(season: season, progress: progress, finalWindow: finalWindow, closingAccent: closingAccent)
 
-                if season.hasPremium && !progress.premium {
+                // CTA yalnız SATILABİLİRSE çizilir (bkz. SeasonInfoDTO
+                // `premiumPurchasable`). `hasPremium` şeridin VARLIĞINI
+                // söyler — kilitli tier'lar onunla çizilmeye devam eder.
+                if season.premiumPurchasable == true && !progress.premium {
                     premiumCTA(finalWindow: finalWindow, accent: closingAccent)
                 }
 
