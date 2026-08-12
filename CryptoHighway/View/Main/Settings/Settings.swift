@@ -195,8 +195,27 @@ extension Settings {
                     .padding(.top, normalizeHeight(16))
 
                 SettingsSectionCard {
-                    SettingsSectionRow(title: "Change Password") {
-                        router.pushUpdatePassword()
+                    // PAROLA SAĞLAYICISI YOKSA BU SATIR ÖLÜ (2026-08-12):
+                    // `FirebaseAuth.swift:274-281` reauth'u
+                    // `EmailAuthProvider.credential` ile kuruyor — Apple/Google
+                    // ile giren ya da misafir hesapta bu daima hata verir,
+                    // "sıfırlama e-postası" kaçışı da parola üretmez. İncelemeci
+                    // çoğunlukla Sign in with Apple ile girer.
+                    if FirebaseAuthService.shared.currentUserProviderIDs
+                        .contains("password") {
+                        SettingsSectionRow(title: "Change Password") {
+                            router.pushUpdatePassword()
+                        }
+                        SettingsDivider()
+                    }
+
+                    // APPLE 5.1.1(v) — silme seçeneği "kolay bulunur" olmalı.
+                    // Tek yol Profile başlığındaki avatarın ETİKETSİZ
+                    // `.onTapGesture`ıydı (`ProfileHeader.swift:23-32`); bir
+                    // incelemecinin bunu bulması beklenemez. Yeni ekran/rota
+                    // yok — mevcut `pushAccountInfo` kullanılıyor.
+                    SettingsSectionRow(title: "Delete Account") {
+                        router.pushAccountInfo()
                     }
                 }
 

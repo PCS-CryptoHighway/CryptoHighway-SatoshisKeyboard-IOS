@@ -847,6 +847,17 @@
 "Checking connection…" = "Bağlantı kontrol ediliyor…";
 "Still no connection. Check Wi-Fi or mobile data." = "Bağlantı hâlâ yok. Wi-Fi ya da mobil veriyi kontrol et.";
 
+// Aynı perdenin BAŞLIĞI ve GÖVDESİ (2026-08-12) — butonlar çeviriliydi, üst
+// yarısı değildi: TR cihazda engelleyici tam-ekran perde karışık dil basıyordu.
+// Anahtarlar `MaintenanceView`ın çağrı yerlerinden gelen cümlelerdir
+// (`AppCoordinator:158-160` ve dosyanın kendi varsayılanları).
+"No Internet Connection" = "İnternet Bağlantısı Yok";
+"Please check your internet connection and try again." = "Lütfen internet bağlantını kontrol edip tekrar dene.";
+// NOT: "System Maintenance" zaten satır 148'de çevrili — tekrar YAZILMAZ (C1).
+// Aşağıdaki gövde ise `MaintenanceView`ın BUGÜNKÜ varsayılanı; 149. satırdaki
+// eski cümle artık hiçbir yerden basılmıyor (C3 ölü anahtar sınıfı).
+"We're performing scheduled maintenance to improve the platform. We'll be back shortly." = "Platformu iyileştirmek için planlı bakım yapıyoruz. Kısa süre içinde döneceğiz.";
+
 // Şifre sıfırlama — sunucunun (auth.schema.ts) gerçek kuralları. Kullanıcı
 // kuralı bilmediği için 400 yiyordu; artık ekranda canlı olarak duruyor.
 // "At least 8 characters." anahtarı CreatePassword'dan ORTAK kullanılıyor.

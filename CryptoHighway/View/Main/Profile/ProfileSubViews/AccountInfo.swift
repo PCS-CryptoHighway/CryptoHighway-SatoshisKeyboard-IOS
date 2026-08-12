@@ -203,13 +203,23 @@ struct AccountInfo: View {
         }
         .sheet(isPresented: $showAccountSwitch) {
             SwitchAccountSheet(
+                // TEK SHEET KURALI (2026-08-12): ikinci sunum AYNI güncelleme
+                // turunda yapılırsa SwiftUI onu yutabilir — bu dosyanın kendi
+                // notu zaten bunu söylüyor (aşağıda `showDeleteAccountSheet`
+                // kapanışı). Sunum bir tur ertelenir; emsal
+                // `PackRevealHost.swift:201`. Silme akışının SON adımı ekranda
+                // hiç oluşmazsa hesap silinemez → Apple 5.1.1(v) reddi.
                 deleteAccount: {
                     showAccountSwitch = false
-                    showDeleteAccountSheet = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        showDeleteAccountSheet = true
+                    }
                 },
                 linkAccount: {
                     showAccountSwitch = false
-                    showLinkSheet = true
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                        showLinkSheet = true
+                    }
                 }
             )
         }
@@ -271,9 +281,17 @@ struct AccountInfo: View {
         )) {
             SecureField("Enter your password", text: $reauthPassword)
 
-            Button("Cancel", role: .cancel) {
+            // "İPTAL" YANLIŞ KELİMEYDİ (2026-08-12): bu istem yalnız backend
+            // silme 204 döndükten SONRA çıkar (silme sırası bilinçli
+            // backend-önce, `UserViewModel:366-371`). Yani hesap verisi
+            // ZATEN GİTTİ; iptal edilecek bir şey yok. Eski dal sadece
+            // bayrakları sıfırlıyordu → oyuncu, sunucuda karşılığı olmayan
+            // bir oturumla oyunun içinde kalıyordu (her istek düşer, hiçbir
+            // şey söylenmez). Çıkış artık ilerleten aksiyondur.
+            Button("Sign Out", role: .cancel) {
                 userVM.isDeleteAuthUserLoading = false
                 reauthPassword = ""
+                SessionManager.shared.signOut()
             }
 
             Button("Confirm and Delete", role: .destructive) {
@@ -283,7 +301,7 @@ struct AccountInfo: View {
                 reauthPassword = ""
             }
         } message: {
-            Text("Re-authenticate with your password to delete your account.")
+            Text("Your account data has been deleted. Enter your password to remove your sign-in as well, or sign out to finish.")
         }
         // Apple / Google reauth sheet'i
         .sheet(isPresented: Binding(
@@ -293,8 +311,11 @@ struct AccountInfo: View {
             OAuthReauthSheet(
                 providerIDs: userVM.reauthProviderIDs,
                 onCancel: {
+                    // Parola dalıyla aynı gerçek: backend satırı bu noktada
+                    // zaten silinmiş. Oturumda bırakmak sessiz kırık hâldir.
                     userVM.showReauthAlert = false
                     userVM.isDeleteAuthUserLoading = false
+                    SessionManager.shared.signOut()
                 },
                 onCredential: { credential in
                     userVM.showReauthAlert = false

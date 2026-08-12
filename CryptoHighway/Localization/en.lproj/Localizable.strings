@@ -908,6 +908,12 @@
 "Checking connection…" = "Checking connection…";
 "Still no connection. Check Wi-Fi or mobile data." = "Still no connection. Check Wi-Fi or mobile data.";
 
+// Aynı perdenin BAŞLIĞI ve GÖVDESİ (2026-08-12) — lock-step karşılığı.
+"No Internet Connection" = "No Internet Connection";
+"Please check your internet connection and try again." = "Please check your internet connection and try again.";
+// NOT: "System Maintenance" zaten satır 149'da var — tekrar YAZILMAZ (C1).
+"We're performing scheduled maintenance to improve the platform. We'll be back shortly." = "We're performing scheduled maintenance to improve the platform. We'll be back shortly.";
+
 // Şifre sıfırlama — sunucunun (auth.schema.ts) gerçek kuralları. Kullanıcı
 // kuralı bilmediği için 400 yiyordu; artık ekranda canlı olarak duruyor.
 // "At least 8 characters." anahtarı CreatePassword'dan ORTAK kullanılıyor.
