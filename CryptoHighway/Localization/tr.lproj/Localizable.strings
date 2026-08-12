@@ -1171,3 +1171,6 @@
 
 /* Paket satın alma taç töreni — ilk ödemenin töreni (ADIM 1, 2026-08-12) */
 "purchase.crown.pack.title" = "PAKET ALINDI";
+"packreveal.header.delivered" = "TESLİM EDİLDİ";
+"handoff.provisions.title" = "ERZAK İNDİ";
+"handoff.provisions.body" = "Dōjō'ya dön";

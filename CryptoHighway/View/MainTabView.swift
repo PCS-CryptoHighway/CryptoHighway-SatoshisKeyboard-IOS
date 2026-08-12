@@ -1054,6 +1054,28 @@ struct MainTabView: View {
                     // seçince hiçbir şey olmuyordu. LFAPlayView'ın gerçek evi
                     // `.streak` tag'idir (`:298-314`).
                     case "lfa":       selectedTab = .streak; router.activeTab = .streak
+                    // TESLİM TÖRENİ ÇEKİMİ (2026-08-12). Gerçek bir pack satın
+                    // alması simülatörde uçtan uca koşamaz: StoreKit test
+                    // makbuzu Apple'a doğrulatılamaz, backend 400 verir. Tören
+                    // yine de GÖRSEL olarak kanıtlanmalı ([[feedback-done-list-
+                    // reporting]] — rapor metin değil görüntüdür). Bu rota
+                    // yalnız SAHNEYİ açar; hiçbir satın alma/grant tetiklemez.
+                    case "packreveal":
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 8.0) {
+                            NotificationCenter.default.post(
+                                name: .packReveal,
+                                object: PackRevealPayload(
+                                    gold: 3_000,
+                                    accentHex: PackRevealPayload.currentAccentHex(),
+                                    items: [
+                                        PackRevealItem(code: "ITM_001", quantity: 1, tier: .ancient),
+                                        PackRevealItem(code: "REFINEMENT_BOOST_SCROLL", quantity: 20, tier: .standard),
+                                        PackRevealItem(code: "REFINEMENT_COPY_SCROLL", quantity: 10, tier: .standard),
+                                        PackRevealItem(code: "ITM_002", quantity: 1, tier: .paragon),
+                                    ]
+                                )
+                            )
+                        }
                     case "forge":     router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
                     default: break

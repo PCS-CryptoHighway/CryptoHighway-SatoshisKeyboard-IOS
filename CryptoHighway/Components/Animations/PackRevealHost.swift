@@ -329,7 +329,10 @@ struct PackRevealHost: View {
         let accent = Color(hex: p.accentHex)
         return VStack(spacing: normalizeHeight(12)) {
             // Başlık — TESLİM töreni ("kazandın" değil; içerik zaten senin, iniyor).
-            Text("DELIVERED")
+            // F3.3 — LocalizedStringKey (NSLocalizedString dil değişimine
+            // aynı karede cevap VERMEZ). Bu tören ödeme sonrası ilk kelimedir;
+            // ödeyen oyuncuya kendi dilinde konuşmak pazarlık konusu değil.
+            Text(LocalizedStringKey("packreveal.header.delivered"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent)
                 .tracking(4)

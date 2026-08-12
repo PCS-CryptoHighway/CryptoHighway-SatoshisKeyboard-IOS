@@ -137,11 +137,11 @@ struct DojoHandoffHost: View {
                     // Denetim fix — "YOUR EDGE IS LIVE" tier'a göre yanlış iddia
                     // olabilirdi (buff aktivasyonu tier'a bağlı); "PROVISIONS LANDED"
                     // her buff-grant'te %100 server-truth (teslim backend-onaylı).
-                    Text("PROVISIONS LANDED")
+                    Text(LocalizedStringKey("handoff.provisions.title"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(a)
                         .tracking(2)
-                    Text("Return to the dojo")
+                    Text(LocalizedStringKey("handoff.provisions.body"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.white)
                 }
