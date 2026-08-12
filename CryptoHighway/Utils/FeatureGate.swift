@@ -48,4 +48,18 @@ enum FeatureGate {
     /// `requirePermission` kaldırılıp `auth` yeterli sayılır, ya da
     /// `reward/campaign/READ` izni `USER` rolüne seed'lenir. Tek satır: `true`.
     static let rewardsSurfaceEnabled = false
+
+    /// EMİR TP/SL — `OrdersCard`taki "Add TP/SL" butonu.
+    ///
+    /// KAPALI ÇÜNKÜ: açtığı form baştan sona kapalı. `TpSlSheet` içinde Take
+    /// Profit (:60), Stop Loss (:80) ve Save (:164) üçü de `.disabled(true)`;
+    /// dosyanın kendi başlığı gerekçeyi yazıyor — backend `editOrder` gövdeyi
+    /// HİÇ okumuyor ve `Deployment` modelinde TP/SL kolonu yok, yani form
+    /// "kaydet" deyip 200 alıyor ve hiçbir şey yazılmıyordu.
+    /// Eylem vaat eden bir butonun kullanılamaz bir hedefe açılması
+    /// Apple 4.2 sınıfıdır.
+    ///
+    /// AÇILIR: `Deployment`a TP/SL kolonları eklenip `editOrder` gövdeyi
+    /// okuduğunda ve `TpSlSheet`teki üç `.disabled(true)` kalktığında.
+    static let orderTpSlEnabled = false
 }

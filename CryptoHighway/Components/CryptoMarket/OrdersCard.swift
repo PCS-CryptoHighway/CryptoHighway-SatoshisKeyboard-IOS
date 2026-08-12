@@ -162,21 +162,36 @@ struct OrdersCard: View {
             HStack {
                 Spacer()
                 
-                Button {
-                    hapticFeedback()
-                    tpSl()
-                } label: {
-                    Text("Add TP/SL")
-                        .font(.inter(normalize(10), weight: .medium))
-                        .foregroundStyle(.colorTextDark)
-                        .padding(.vertical, normalizeHeight(6))
-                        .padding(.horizontal, normalizeWidth(8))
-                        .background(
-                            RoundedRectangle(cornerRadius: normalize(8))
-                                .foregroundStyle(.colorTextDark.opacity(0.1))
-                        )
+                // KAPI KAPANDI, ODA DEĞİL (2026-08-12).
+                //
+                // Bu buton bir EYLEM vaat ediyor ama açtığı form baştan sona
+                // kapalı: `TpSlSheet` içinde Take Profit alanı, Stop Loss
+                // alanı ve Save'in ÜÇÜ de `.disabled(true)` — dosyanın kendi
+                // başlığı da bunu yazıyor ("GEÇİCİ OLARAK KAPALI", çünkü
+                // backend `editOrder` gövdeyi okumuyor ve `Deployment`ta TP/SL
+                // kolonu yok). Yani basılabilir bir giriş, kullanılamaz bir
+                // hedefe götürüyordu (Apple 4.2 / 2.1).
+                //
+                // Sheet, servis ve `tpSl()` bağlantısı YERİNDE kalır
+                // ([[feedback-transform-dont-delete]]); backend kolonu +
+                // `editOrder` gövdesi yazıldığı gün bayrak `true` olur.
+                if FeatureGate.orderTpSlEnabled {
+                    Button {
+                        hapticFeedback()
+                        tpSl()
+                    } label: {
+                        Text("Add TP/SL")
+                            .font(.inter(normalize(10), weight: .medium))
+                            .foregroundStyle(.colorTextDark)
+                            .padding(.vertical, normalizeHeight(6))
+                            .padding(.horizontal, normalizeWidth(8))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(8))
+                                    .foregroundStyle(.colorTextDark.opacity(0.1))
+                            )
+                    }
+                    .buttonStyle(LFAPressStyle())
                 }
-                .buttonStyle(LFAPressStyle())
 
                 Button {
                     hapticFeedback()

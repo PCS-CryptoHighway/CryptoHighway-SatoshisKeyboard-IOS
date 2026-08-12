@@ -105,6 +105,29 @@
 				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
 			</array>
 		</dict>
+		<!-- ÇÖKÜŞ VERİSİ — AYRI BEYAN (2026-08-12).
+		     Bu hat açıkça çöküş sinyali taşıyor: FunnelTelemetry'nin
+		     `unclean_shutdown` (:94) ve `uncaught_exception` (:95) olayları,
+		     dosyanın kendi tarifiyle "üçüncü taraf SDK olmadan çöküş oranını
+		     ölçmenin dürüst yolu" (:197-198). Bunu yalnız "Other Diagnostic
+		     Data" altında beyan etmek EKSİK beyandır — Apple'ın ayrı bir
+		     "Crash Data" tipi var ve toplanan şey tam olarak odur.
+		     Kod DEĞİŞMEDİ; değişen, beyanın gerçeğe eşitlenmesi.
+		     Linked: false — bu olaylar Authorization header'ı taşımaz.
+		     Tracking: false — üçüncü tarafa gitmez, kendi sunucumuza gider. -->
+		<dict>
+			<key>NSPrivacyCollectedDataType</key>
+			<string>NSPrivacyCollectedDataTypeCrashData</string>
+			<key>NSPrivacyCollectedDataTypeLinked</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypeTracking</key>
+			<false/>
+			<key>NSPrivacyCollectedDataTypePurposes</key>
+			<array>
+				<string>NSPrivacyCollectedDataTypePurposeAppFunctionality</string>
+				<string>NSPrivacyCollectedDataTypePurposeAnalytics</string>
+			</array>
+		</dict>
 		<!-- İKİ kullanım, tek beyan:
 		     (1) FCM/APNs push jetonu — bildirim gönderebilmek için hesaba
 		         BAĞLI olarak saklanır (NotificationsDevicesService).
