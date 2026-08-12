@@ -77,6 +77,24 @@ enum AppLocale {
                arguments: args)
     }
 
+    /// PUSH İÇİN dil kodu — sunucunun şablon varyantı kümesine normalize.
+    ///
+    /// Sunucu varyantları `tr-TR` / `en-US` olarak tohumlanmıştır ve eşleşme
+    /// birebirdir; bu yüzden istemci o kümeye çevirir. Uygulama dili
+    /// KAYNAKTIR (cihaz dili değil) — oyuncu arayüzü hangi dilde okuyorsa
+    /// bildirimi de o dilde alır.
+    ///
+    /// Bilinmeyen bir uygulama dili gelirse cihazın kendi kimliği döner:
+    /// uydurma bir eşleme yapmaktansa sunucunun prefix eşlemesine bırakmak
+    /// dürüsttür.
+    static func pushLocale() -> String {
+        switch code.lowercased().prefix(2) {
+        case "tr": return "tr-TR"
+        case "en": return "en-US"
+        default:   return Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        }
+    }
+
     /// `NSLocalizedString(_:value:comment:)` karşılığı — tabloda anahtar yoksa
     /// verilen varsayılan basılır.
     static func t(_ key: String, value: String) -> String {

@@ -76,7 +76,20 @@ final class NotificationsDevicesViewModel: ObservableObject {
         isRegistering = true // Hata buradaydı, şimdi düzeldi.
         errorMessage = nil
 
-        let locale = Locale.current.identifier.replacingOccurrences(of: "_", with: "-")
+        // Y-08 (2026-08-12) — PUSH, OYUNCUNUN SEÇTİĞİ DİLDE GELİR.
+        //
+        // Burası `Locale.current.identifier` gönderiyordu: yani CİHAZIN dili.
+        // Uygulama içinden Türkçe seçen ama telefonu İngilizce olan oyuncu
+        // arayüzü Türkçe okuyup bildirimleri İngilizce alıyordu. Bu, bugün
+        // `AppLocale` ile kapatılan `NSLocalizedString` tuzağının PUSH
+        // hattındaki ikizidir: çeviri var, teslim yanlış adrese gidiyor.
+        //
+        // Sunucu şablon varyantları `tr-TR` / `en-US` olarak tohumlanmış
+        // (`notification-template.seed.ts`) ve eşleşme BİREBİR yapılıyor
+        // (`template.service.ts:207-210`) → gönderilen kod o kümeye
+        // normalize edilir. Bilinmeyen dilde cihazın kendi kimliği korunur
+        // (sunucu tarafı prefix eşlemesi onu yakalar).
+        let locale = AppLocale.pushLocale()
         let timezone = TimeZone.current.identifier
         let appVersion =
             Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
