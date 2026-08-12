@@ -1409,3 +1409,9 @@
 "The Flow" = "The Flow";
 "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank." = "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank.";
 "Virtual Only" = "Virtual Only";
+
+// Y-07 (2026-08-12) — para yolunun iki sessiz hatası artık kendini söylüyor.
+// İkisi de aynı gerçeği anlatır: ödeme geçerli, ürün artık satılmıyor,
+// işlem Apple kuyruğunda YAŞIYOR. "An error occurred" bunu söyleyemiyordu.
+"errors.backend.productNotDeliverable" = "This item is no longer on sale. Your payment was not taken — if it was, Restore Purchases will settle it.";
+"errors.http.gone" = "This item is no longer on sale. Nothing was charged for it.";

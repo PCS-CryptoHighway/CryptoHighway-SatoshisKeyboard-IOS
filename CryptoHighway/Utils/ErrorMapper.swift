@@ -74,6 +74,21 @@ struct ErrorMapper {
             "VALIDATION_ERROR": (
                 code: .validationError, key: "errors.backend.validation"
             ),
+            // Y-07 (2026-08-12) — PARA YOLUNUN EN SESSİZ HATASI.
+            //
+            // Sunucu bunu ÜÇ yerden atıyor (`purchase.service.ts:250,:366`,
+            // `subscription-purchase.service.ts:81`) ve anlamı çok özel:
+            // ödeme geçerli ama ürün ARTIK SATILMIYOR — işlem Apple
+            // kuyruğunda BİLEREK yaşatılıyor (410 seçilmesinin sebebi de bu,
+            // `purchase.service.ts:242-247`de yazılı: 409 olsaydı istemci
+            // "zaten işlendi" sanıp transaction'ı finish ederdi).
+            // İstemci tarafında karşılığı YOKTU → oyuncu "An error occurred"
+            // görüyordu. Ödemesi alınmış olabilecek bir oyuncuya söylenecek
+            // en kötü cümle bu.
+            "PRODUCT_NOT_DELIVERABLE": (
+                code: .operationNotAllowed,
+                key: "errors.backend.productNotDeliverable"
+            ),
             "INTERNAL_ERROR": (
                 code: .internalError, key: "errors.backend.internal"
             ),
@@ -298,6 +313,12 @@ struct ErrorMapper {
             return (code: .entityNotFound, key: "errors.http.notFound")
         case 409:
             return (code: .entityAlreadyExists, key: "errors.http.conflict")
+        case 410:
+            // Y-07 — 410 `default`a düşüyordu, yani "An error occurred".
+            // Sunucuda 410 BİLİNÇLİ bir sözleşmedir (`purchase.service.ts:242`):
+            // "ürün katalogdan kalktı, işlem kuyrukta YAŞASIN". Oyuncuya
+            // söylenmesi gereken de tam olarak budur — hata değil, durum.
+            return (code: .operationNotAllowed, key: "errors.http.gone")
         case 429:
             return (code: .tooManyRequests, key: "errors.http.tooManyRequests")
         case 500...599:

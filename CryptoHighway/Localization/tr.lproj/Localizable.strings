@@ -1402,3 +1402,7 @@
 // FeatureGate ile mühürlü, yani ulaşılamıyor; yine de TR cihazda İngilizce
 // basacak bir dize bırakmak karışık-dil borcudur.
 "You'll no longer see this player in your friends list." = "Bu oyuncuyu artık arkadaş listende görmeyeceksin.";
+
+// Y-07 (2026-08-12) — lock-step karşılığı.
+"errors.backend.productNotDeliverable" = "Bu ürün artık satışta değil. Ödemen alınmadı — alındıysa Satın Alımları Geri Yükle onu sonuçlandırır.";
+"errors.http.gone" = "Bu ürün artık satışta değil. Bunun için bir ücret alınmadı.";
