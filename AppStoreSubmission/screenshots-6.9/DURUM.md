@@ -1,64 +1,93 @@
-# Ekran Görüntüsü Seti — DURUM (2026-08-12, ilk çekim turu)
+# Ekran Görüntüsü Seti — DURUM (2026-08-12/13)
 
-Cihaz: **iPhone 17 Pro Max simülatör (6.9")** · Debug build · İngilizce UI ·
-durum çubuğu 09:41 sabitli · hesap `decision` (TETSU kuşanılı) ·
-onboarding/disclaimer/coachmark tohumlanmış.
-
+Cihaz: **iPhone 17 Pro Max simülatör (6.9")** · Debug · İngilizce UI ·
+durum çubuğu 09:41 sabit · onboarding/disclaimer/coachmark tohumlanmış.
 Caption'lar ve zorunlu checklist: `../screenshot-captions.md`.
 
 | # | Kare | Durum | Not |
 |---|---|---|---|
 | 1 | LFA | ✅ **HAZIR** | İ-01 kalıcı etiketleri kadrajda (`ULTI/BURN COMBO` · `TAP/ATTACK` · `ONE/1M P1X`). Gerçek-para iması yok. |
-| 2 | Terminal | ⚠️ **YENİDEN ÇEKİLECEK** | SIMULATED çipi kadrajda ✅ ama fiyat satırı **"= 0 Gold"** — piyasa verisi henüz yüklenmemişti. 26 sn bekleme yetmedi; fiyat gelene kadar bekleyen bir çekim gerekiyor. |
-| 3 | P1X anı (Omegatsu) | ❌ **ÇEKİLEMEDİ** | Aşağıya bak — engel gerçek ve tasarımsal. |
-| 4 | Quantum Forge | ✅ **HAZIR** | "How it works" + "Full path cost" affordance'ları kadrajda; caption'ın "olasılık baştan açık" iddiasını taşıyor. |
-| 5 | Lider tablosu | 🔴 **GİZLİLİK ENGELİ** | Aşağıya bak. |
-| 6 | Kurucu töreni | ❌ **ÇEKİLEMEDİ** | Probe eklendi ama bu turda kurulu binary eskiydi; sonraki turda çekilir. |
+| 2 | Terminal | ✅ **HAZIR** | **SIMULATED çipi kadrajda** + gerçek fiyat yüklü: *"1 Fudō Ember = 40,000.00 Gold · sim"*. İlk denemede fiyat "= 0 Gold" gelmişti (veri yüklenmemişti) — piyasa verisi oturana kadar beklenerek çözüldü. |
+| 3 | P1X anı (Omegatsu) | ⏳ **PROBE HAZIR, KARE YOK** | Aşağı bak. |
+| 4 | Quantum Forge | ✅ **HAZIR** | "How it works" + "Full path cost" kadrajda — caption'ın *"olasılık baştan açık"* iddiasını taşıyor. |
+| 5 | Lider tablosu | 🔴 **GİZLİLİK — KARAR GEREKİYOR** | Aşağı bak. |
+| 6 | Kurucu töreni | ⏳ **YAKALANDI ama vitrin-kalitesi değil** | `06-founder-KANIT.png` — pop Terminal'in üstüne biniyor. Aşağı bak. |
 
 ---
 
-## #3 — neden çekilemedi (tahmin değil, ölçüldü)
+## Bu turda ÖĞRENİLENLER (tahmin değil, ölçüm)
 
-`-uiProbe omegatsu` rotası eklendi ve **çalışıyor**: sekme LFA'ya geçiyor,
-`LFAOmegatsuResultHost.onAppear` sahneyi kuruyor. Ama sahne kurulduğu anda
-`onChange(omegatsuResult)` zinciri de koşuyor ve **achievement recompute**
-tetikleniyor. Sonuç: kadraja Omegatsu sonucu yerine achievement kutlaması
-giriyor. İki farklı turda iki farklı kutlama yakalandı:
-"Repetition Master" ve "14-DAY WATCH — NEW RECORD".
+### Otomatik-tören kuyruğu çekimin asıl engeli
+Her hesabın bir auto-present kuyruğu var. Sabit gecikmeli probe her seferinde
+**meşgul slota** bastı; altı denemede altı farklı tören kadraja girdi:
+Repetition Master · 14-DAY WATCH · SET COMPLETE · Daily Return · Highway Pass
+Tier 4 · Dōjō kartı. Kurucu pop'u hiç sıra bulamadı.
 
-**Bu bir hata DEĞİL** — kutlama yönlendirme kuralının (`feedback-celebration-routing`)
-doğru çalıştığının kanıtı. Ama çekim için engel.
+**Çözüm gecikmeyi büyütmek değildi** — uygulamanın kendi disiplinini kullanmak:
+`presentEarlySupporterPop` zaten `quietForAutoPresent` bekler ve sakin değilse
+bayrağı yakmadan yeniden dener. İki probe (`founder`, `omegatsu`) aynı desene
+çevrildi (40 deneme × 0,75 sn = 30 sn tavan, sonsuz döngü yok). Terminal'de
+çalıştı: `06-founder-KANIT.png`.
 
-**Çözüm yolu (sonraki tur):** achievement borcu OLMAYAN taze bir hesapla
-çekmek. Kutlama sırası boşsa Omegatsu sonucu slotu alır.
+### Denenip GERİ ALINAN karar (kayda geçer)
+Kurucu probe'u önce LFA sekmesine alındı — gerekçe sağlamdı (tören gerçekte
+ilk oturumda LFA'da basılır). **Ters teptı:** LFA odasındaki dōjō mantra
+kartı ekranda kalıcı ve `quietForAutoPresent` hiç `true` olmuyor → probe
+30 sn tavanına dayanıp vazgeçiyor. Terminal'de kuyruk boşalıyor.
+**Ölçüm kazandı, gerekçe kaybetti.**
 
-**Alternatif yüzey (caption aynı kalır):** `CurrencyPrimerSheet` —
-*"İki para. Tek kural."* cümlesi tam olarak "P1X asla satılmaz" mesajı için
-tasarlanmış ve tören çekişmesi yok.
+### ⚠️ YANLIŞ ALARM — kendi bulgumu geri alıyorum
+Çekimde hesap **TETSU** kuşanırken tören **"STILL HAND"** (BUSHIDO seti) dedi.
+Bunu "5/5 töreni kuşanmadan değil sahiplikten tetikleniyor → yalan" diye
+not etmiştim (planın F4.2 maddesi de öyle diyor).
 
-## #5 — GİZLİLİK ENGELİ (karar gerekiyor)
+**İddia YANLIŞ ve kod bunu zaten çürütmüş.** `SetCompletionHost.swift:90-108`
+mühürlü bir REJECTED-BY-DESIGN bloğu taşıyor: sunucu da unvanı **sahiplikle**
+veriyor (`leaderboard.service.ts:497-501` → `set.codes.every(c => owned.has(c))`,
+kendi yorumu *"iOS IdentitySet.isComplete aynası"*). Yani törenin cümlesi
+(*"Title earned — it will stand on your profile"*) **doğrudur**: 5 parçayı
+toplayan oyuncunun unvanı sıralamada gerçekten görünür.
 
-Kare **içerik olarak setin en güçlüsü.** Ekranda birebir şunlar yazıyor:
+İki eksen ayrıdır: **TOPLAMA** (sahiplik) → unvan + tören ·
+**KUŞANMA** (equip) → atmosfer, accent, worn yüzeyleri.
+
+Dosyanın kendi uyarısı birebir şunu diyor: *"Bir sonraki denetim bunu yeniden
+'bug' olarak açarsa: REJECTED, kanıt yukarıda."* — ben tam olarak o denetim
+oldum. **Planın F4.2 satırı bayat; kod kazanır.**
+
+### İ-07 DOĞRULANDI
+Kurucu töreni artık verdiğini söylüyor: **"3,000 GOLD · KEYBOARD · TWO MASTERS"**
+(eskiden "BASIC — YOURS FOR LIFE" = grant'ın 1/5'i). Kare kanıtı dosyada.
+
+### "AtackMaster" düzeltmesi görsel olarak doğrulandı
+Terminal karesinde artık **"Attack Master"** yazıyor (prod DB düzeltildi).
+
+---
+
+## #3 — neden hâlâ kare yok
+Probe doğru ve sekme geçişi çalışıyor. Engel yukarıdaki kuyruk: sentetik
+Omegatsu sonucu `onChange` zincirini de koşturuyor (`MantraVault` sayacı +
+achievement recompute) ve **kendi tetiklediği kutlama** slotu alıyor.
+Sonraki tur: achievement borcu olmayan taze hesap.
+**Alternatif yüzey:** `CurrencyPrimerSheet` — *"İki para. Tek kural."*
+tam bu mesaj için tasarlanmış ve tören çekişmesi yok.
+
+## #5 — GİZLİLİK ENGELİ (The Reader kararı)
+Kare içerik olarak setin en güçlüsü:
 
 > 🏆 HALL OF FAME
 > **This board cannot be bought.**
 > Rank is raw taps inside the 3.7 s phase. Items, VIP and
 > subscriptions move nothing here.
 
-Bu, Aşama-5 karşı-konumlamasının (*"zahmetsizlik satmıyoruz"*) tek karede
-kanıtı ve caption #5 ile birebir örtüşüyor.
+**Ama kadrajda gerçek kullanıcı adları + bir gerçek ad-soyad var.** Asistan
+üçüncü kişilerin adlarını herkese açık bir mağaza sayfasına onaysız koymaz.
+Üç çıkış: (1) çekim için bot/test board'u · (2) yalnız 1. sıra kadrajda
+kalacak kompozisyon · (3) The Reader'ın açık izni.
+**Öneri: (2)** — hem sorunu bitirir hem "This board cannot be bought"
+cümlesini merkeze alır.
 
-**Ama kadrajda gerçek kullanıcıların adları var** — kullanıcı adları ve
-en az bir gerçek ad-soyad. Herkese açık bir App Store sayfası, üçüncü
-kişilerin gerçek adlarını onayları olmadan yayınlayamaz.
-
-**Asistan bu kareyi bu hâliyle yayına hazırlamaz.** Üç çıkış yolu:
-1. **Tohumlu tablo** — çekim için bot/test adları taşıyan bir board
-   (`BOTS_ENABLED` zaten var, kapalı).
-2. **Tek satır kadrajı** — yalnız 1. sıra (çeken hesabın kendisi) kadrajda;
-   alt sıralar kadraj dışında kalacak şekilde kırpma.
-3. **The Reader'ın kararı** — adlar kendi kullanıcıları; yayınlama izni
-   onun verebileceği bir şey, benim varsayabileceğim bir şey değil.
-
-Öneri: **(2)** — hem gizlilik sorununu bitirir hem "This board cannot be
-bought" cümlesini kadrajın merkezine alır.
+## #6 — vitrin kalitesi için kalan iş
+Pop yakalandı ama Terminal içeriğinin üstüne biniyor (RealizePop arka planı
+karartmıyor). Vitrin karesi için ya pop'un daha sakin bir zeminde basılması
+ya bu karenin kırpılması gerekir.

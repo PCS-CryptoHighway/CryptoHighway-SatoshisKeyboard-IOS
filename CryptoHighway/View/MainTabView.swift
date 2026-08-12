@@ -971,6 +971,39 @@ struct MainTabView: View {
         _ = isKeyboardEquipped
     }
 
+    #if DEBUG
+    /// MAĞAZA SAYFASI ÇEKİMİ — kurucu töreni sahnesi (yalnız DEBUG).
+    ///
+    /// `presentEarlySupporterPop` ile AYNI bekleme disiplini: sakin değilse
+    /// basma, yeniden dene. Tek fark bu fonksiyonun hiçbir kalıcı bayrak
+    /// yakmaması ve hiçbir grant/ödül yolu çalıştırmaması — yalnız sahneyi
+    /// çizer. Payload gerçek törenle BİREBİR aynı; çekilen kare oyuncunun
+    /// gördüğünden farklı olamaz.
+    ///
+    /// 40 deneme × 0,75 sn = 30 sn tavan: kuyruk o süre içinde boşalmazsa
+    /// çekim sessizce vazgeçer (sonsuz döngü yok).
+    private func probeFounderWhenQuiet(attempt: Int) {
+        guard attempt < 40 else { return }
+        guard CelebrationExclusion.quietForAutoPresent else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                probeFounderWhenQuiet(attempt: attempt + 1)
+            }
+            return
+        }
+        NotificationCenter.default.post(
+            name: .realizePop,
+            object: RealizePayload(
+                heroText: "FOUNDER",
+                subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
+                header: "◇  THE FIRST TEN THOUSAND  ◇",
+                magnitude: .massive,
+                tone: .gain,
+                sound: .reward
+            )
+        )
+    }
+    #endif
+
     // MARK: - In-App Notification FIFO Drain
     //
     // RDL §FIFO queue helpers. Toast/Barbell biri dismiss olduğunda
@@ -1139,19 +1172,30 @@ struct MainTabView: View {
                     // aynı (İ-07 sonrası hâli) — çekilen kare oyuncunun
                     // gördüğünden farklı olamaz.
                     case "founder":
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                            NotificationCenter.default.post(
-                                name: .realizePop,
-                                object: RealizePayload(
-                                    heroText: "FOUNDER",
-                                    subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
-                                    header: "◇  THE FIRST TEN THOUSAND  ◇",
-                                    magnitude: .massive,
-                                    tone: .gain,
-                                    sound: .reward
-                                )
-                            )
-                        }
+                        // ÇEKİM SIRASINDA ÖĞRENİLDİ: sabit gecikme İŞE YARAMIYOR.
+                        // Her hesabın bir otomatik-tören KUYRUĞU var (Daily
+                        // Return · Set Complete · achievement kutlamaları) ve
+                        // 2,5 sn'lik sabit gecikme her seferinde meşgul bir
+                        // slota basıyordu — üç ayrı denemede üç farklı tören
+                        // kadraja girdi, kurucu pop'u hiç görünmedi.
+                        //
+                        // Doğru çözüm gecikmeyi büyütmek değil, uygulamanın
+                        // KENDİ disiplinini kullanmak: `presentEarlySupporterPop`
+                        // zaten `quietForAutoPresent` bekler ve sakin değilse
+                        // bayrağı YAKMADAN yeniden dener (`:918-927`). Probe
+                        // aynı deseni birebir izler.
+                        //
+                        // SEKME DEĞİŞTİRİLMEZ — denendi ve ÖLÇÜLDÜ.
+                        //
+                        // Önce LFA'ya almak "sadakat" gerekçesiyle mantıklı
+                        // görünmüştü (tören gerçekte ilk oturumda, LFA'da
+                        // basılır). Pratikte TERS TEPTİ: LFA odasındaki dōjō
+                        // mantra kartı ekranda KALICI duruyor ve
+                        // `quietForAutoPresent` hiç `true` olmuyor → probe
+                        // 30 sn tavanına dayanıp sessizce vazgeçiyor.
+                        // Terminal'de kuyruk boşalıyor ve pop basılıyor.
+                        // Ölçüm kazandı, gerekçe kaybetti.
+                        probeFounderWhenQuiet(attempt: 0)
                     default: break
                     }
                 }

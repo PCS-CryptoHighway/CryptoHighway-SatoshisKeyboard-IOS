@@ -266,19 +266,7 @@ struct LFAOmegatsuResultHost: View {
                   args[ix + 1] == "omegatsu",
                   lfaStore.omegatsuResult == nil
             else { return }
-            DispatchQueue.main.asyncAfter(deadline: .now() + 2.5) {
-                lfaStore.omegatsuResult = LFAOmegatsuResult(
-                    score: "1000000",
-                    displayScore: "1,000,000",
-                    peakAPS: "14",
-                    dropTier: "ANCIENT",
-                    drop: nil,
-                    currentStreak: 12,
-                    currentChainCount: 3,
-                    dailyP1xReward: "0",
-                    isFirstChainOfDay: false
-                )
-            }
+            probeOmegatsuWhenQuiet(attempt: 0)
         }
         #endif
         .onChange(of: lfaStore.omegatsuResult) { _, result in
@@ -398,6 +386,35 @@ struct LFAOmegatsuResultHost: View {
     // ikinci kez state mutate etmesini engeller (ghost double-present).
     // Animation lifecycle: hairlineWidth + haloOpacity reset zorunlu —
     // sonraki chain temiz başlangıçtan animate olur.
+    #if DEBUG
+    /// MAĞAZA SAYFASI ÇEKİMİ — Omegatsu sonucu sahnesi (yalnız DEBUG).
+    ///
+    /// Sabit gecikme İŞE YARAMADI: her hesabın otomatik-tören kuyruğu
+    /// (Daily Return · Set Complete · achievement) sahneyi örtüyordu.
+    /// `presentEarlySupporterPop`'un bekleme disiplini birebir uygulanır —
+    /// sakin olana kadar bekle, 30 sn tavanla vazgeç.
+    private func probeOmegatsuWhenQuiet(attempt: Int) {
+        guard attempt < 40, lfaStore.omegatsuResult == nil else { return }
+        guard CelebrationExclusion.quietForAutoPresent else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.75) {
+                probeOmegatsuWhenQuiet(attempt: attempt + 1)
+            }
+            return
+        }
+        lfaStore.omegatsuResult = LFAOmegatsuResult(
+            score: "1000000",
+            displayScore: "1,000,000",
+            peakAPS: "14",
+            dropTier: "ANCIENT",
+            drop: nil,
+            currentStreak: 12,
+            currentChainCount: 3,
+            dailyP1xReward: "0",
+            isFirstChainOfDay: false
+        )
+    }
+    #endif
+
     private func completeDismiss(with result: LFAOmegatsuResult) {
         // Dalga 7 — kimlik kontrolü (kemer+askı): bayat çağrı yeni sunumu
         // kapatamaz; yeni drop'un popup'ı yutulamaz.
