@@ -930,40 +930,45 @@ struct MainTabView: View {
             name: .realizePop,
             object: RealizePayload(
                 heroText: "FOUNDER",
-                subtitle: "BASIC — YOURS FOR LIFE",
+                // İ-07 (2026-08-12) — ALT YAZI VERİLENİ SÖYLEMİYORDU.
+                // Eski hâli "BASIC — YOURS FOR LIFE": doğruydu ama grant'ın
+                // yalnız 1/5'iydi. Sunucunun fiilen verdiği
+                // (`early-user-reward.service.ts:36,44` + Basic aboneliği):
+                //   3.000 Gold · KEYBOARD · FIRE_MASTER · REFINE_MASTER ·
+                //   ömür boyu Basic
+                // Oyuncu, hayatındaki en büyük tek hediyeyi alırken onun
+                // yalnız bir parçasını duyuyordu. Sayılar koddan; abartı yok.
+                // "TWO MASTERS" = FIRE + REFINE (APS/OMEGATSU listeden çıktı,
+                // aynı dosyanın yorumu bunu yazıyor — eski üçlü sayılmaz).
+                subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
                 header: "◇  THE FIRST TEN THOUSAND  ◇",
                 magnitude: .massive,
                 tone: .gain,
                 sound: .reward
             )
         )
-        // İKİNCİ VURUŞ — backend'in SESSİZCE taktığı KEYBOARD duyurulur
-        // (CryptoMarket'in kapısı). .medium bilinçli: ilk pop'u gölgelemez,
-        // devam cümlesidir. 2.2s = ilk pop duration'ı + nefes payı (tek-slot host).
+        // İ-07 (2026-08-12) — İKİNCİ VURUŞ SİLİNDİ.
         //
-        // DENETİM BLOKER 3 — iki düzeltme:
-        //  1) Klavye TAKILI DEĞİLSE pop HİÇ basılmaz (yukarıdaki envanter
-        //     doğrulaması). İlk pop (Basic subscription) `sub` yanıtıyla zaten
-        //     kanıtlı olduğu için etkilenmez.
-        //  2) `heroText: "1x"` KALDIRILDI. Kaldıraç = klavye level + 1, ama
-        //     `/users/:id/items/equipped/crypto` yanıtı level ALANINI DÖNMÜYOR
-        //     (user.item.service.ts:666-676 map'i level'ı dışarıda bırakır) →
-        //     yükseltilmiş klavyesi olan oyuncuya "1x" demek ikinci bir yalan
-        //     olurdu. Yalnız DOĞRULANABİLİR olan söylenir: klavye takılı.
-        guard isKeyboardEquipped else { return }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 2.2) {
-            NotificationCenter.default.post(
-                name: .realizePop,
-                object: RealizePayload(
-                    heroText: "KEYBOARD",
-                    subtitle: "EQUIPPED — THE DEEP OPENS",
-                    header: "THE ROAD OF THE KEYBOARD",
-                    magnitude: .medium,
-                    tone: .gain,
-                    sound: .silent
-                )
-            )
-        }
+        // Buradaki ikinci pop KEYBOARD'u ayrı bir tören olarak duyuruyordu.
+        // Artık ilk pop'un alt yazısı klavyeyi ZATEN söylüyor
+        // ("3,000 GOLD · KEYBOARD · TWO MASTERS") → aynı hediye iki kez
+        // kutlanıyordu ve 2,2 saniyelik ikinci vuruş, ilk törenin nefesini
+        // kesiyordu. Bir hediye, bir tören.
+        //
+        // Silinen dalın taşıdığı iki ders KAYBOLMASIN diye burada durur:
+        //  · Klavye takılı değilse o pop hiç basılmamalıydı (envanter
+        //    doğrulaması) — yeni tek-pop hâlinde bu sorun yapısal olarak yok:
+        //    alt yazı grant'ın kendisini sayıyor, cihaz durumunu değil.
+        //  · `heroText: "1x"` bir kez kaldırılmıştı çünkü kaldıraç = klavye
+        //    level + 1 ve equipped yanıtı level ALANINI DÖNMÜYOR
+        //    (`user.item.service.ts:666-676`) → yükseltilmiş klavyesi olana
+        //    "1x" demek yalan olurdu. Aynı kural geçerli: yalnız
+        //    DOĞRULANABİLİR olan söylenir.
+        //
+        // `isKeyboardEquipped` parametresi çağrı yerinde KALIR — ikinci vuruş
+        // geri gelirse değil, bu kararın gerekçesi okunabilir kalsın diye
+        // burada tüketilir.
+        _ = isKeyboardEquipped
     }
 
     // MARK: - In-App Notification FIFO Drain
