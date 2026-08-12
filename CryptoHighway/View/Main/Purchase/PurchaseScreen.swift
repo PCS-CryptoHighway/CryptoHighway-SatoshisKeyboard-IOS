@@ -461,7 +461,9 @@ private struct SubscriptionsContent: View {
                 // hiç bitirilemiyor, bitirilemediği için kuyrukta kalıyor,
                 // kuyrukta kaldığı için bir sonraki denemede yine dönüyordu.
                 // Artık kaynak tek: `transaction.productID`.
-                try await PurchaseService.shared.purchaseSubscriptionAsync(
+                // Yanıt artık sunucunun FİİLEN uyguladığı grant'ın özetini taşır —
+                // teslim töreni bundan kurulur (aşağı bak).
+                let grantOutcome = try await PurchaseService.shared.purchaseSubscriptionAsync(
                     storeProductId: transaction.productID,
                     transactionId: String(transaction.id)
                 )
@@ -493,9 +495,39 @@ private struct SubscriptionsContent: View {
                 NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
                 // MONEY IN — TESLİM TÖRENİ: abonelik first-grant'i AYNI cascade
                 // motorunu (PackRevealHost) paylaşır. Taç töreninin ardından Gold
-                // amber count-up + temsilî item ikonları tier çerçevede stagger pop
-                // (içerik kartta önceden yazılı → mystery-box değil, teslim töreni).
-                NotificationCenter.default.post(name: .packReveal, object: PackRevealPayload.forSubscription(productID))
+                // amber count-up + item ikonları tier çerçevede stagger pop.
+                //
+                // GERÇEĞİ SUNUCU SÖYLER (2026-08-12): tören artık `forSubscription`
+                // temsilinden değil, sunucunun FİİLEN uyguladığı grant özetinden
+                // kurulur — seviye ve adet dahil. Temsilî şerit her item'ı
+                // `.standard` / adet 1 gösteriyordu; Tier 3 teçhizatı seviye 10,
+                // Tier 4 ayrıca 20 boost parşömeni veriyor. Ödeyen oyuncuya
+                // aldığından AZI gösteriliyordu — eksik-iddia da yanlış beyandır.
+                //
+                // Yedek yalnız sunucu özet DÖNDÜREMEZSE (eski sunucu sürümü)
+                // devreye girer; grant `nil` ise (replay — hiçbir şey verilmedi)
+                // tören HİÇ oynatılmaz, çünkü teslim edilen bir şey yok.
+                let representative = PackRevealPayload.forSubscription(productID)
+                switch grantOutcome {
+                case .granted(let grant):
+                    NotificationCenter.default.post(
+                        name: .packReveal,
+                        object: PackRevealPayload.forGrant(
+                            grant,
+                            accentHex: a.accentHex,
+                            // Buff'ı sunucu özeti taşımaz (tier'a bağlı bir
+                            // mekanik) — tier tablosundan okunur, uydurulmaz.
+                            grantsLFABuff: representative.grantsLFABuff
+                        )
+                    )
+                case .nothingGranted:
+                    // Replay: para zaten alınmış, grant zaten verilmişti. Yeni
+                    // teslim YOK → tören de yok. Aksi hâlde oyuncuya ikinci kez
+                    // "işte aldıkların" denirdi; bu bir yalan olurdu.
+                    break
+                case .unreported:
+                    NotificationCenter.default.post(name: .packReveal, object: representative)
+                }
                 withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                     purchasedTier = productID
                 }

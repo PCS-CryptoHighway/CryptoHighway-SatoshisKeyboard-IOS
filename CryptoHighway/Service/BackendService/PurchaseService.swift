@@ -22,6 +22,49 @@ struct SubscriptionPurchaseResponse: Decodable {
     struct SubscriptionData: Decodable {
         let id: String?
         let status: String?
+        /// FİİLEN VERİLENİN ÖZETİ — teslim töreninin tek doğru kaynağı.
+        let grant: GrantSummaryDTO?
+        /// Sunucu bu alanı BİLDİRDİ mi. `grant == nil` iki AYRI şey olabilir:
+        /// anahtar hiç yok (eski sunucu sürümü) ya da `null` (replay — hiçbir
+        /// şey verilmedi). İkisi ayırt edilmezse ya sahte tören oynar ya da
+        /// gerçek teslim sessiz geçer. `contains` tek dürüst ayraçtır.
+        let grantReported: Bool
+
+        private enum CodingKeys: String, CodingKey { case id, status, grant }
+
+        init(from decoder: Decoder) throws {
+            let c = try decoder.container(keyedBy: CodingKeys.self)
+            id = try c.decodeIfPresent(String.self, forKey: .id)
+            status = try c.decodeIfPresent(String.self, forKey: .status)
+            grant = try c.decodeIfPresent(GrantSummaryDTO.self, forKey: .grant)
+            grantReported = c.contains(.grant)
+        }
+    }
+}
+
+/// Satın alma sonrası teslim töreninin üç dürüst hâli.
+enum SubscriptionGrantOutcome {
+    /// Sunucu ne verdiğini söyledi → tören GERÇEK içerikle oynar.
+    case granted(GrantSummaryDTO)
+    /// Sunucu "hiçbir şey vermedim" dedi (replay) → tören OYNAMAZ.
+    case nothingGranted
+    /// Sunucu bu alanı bilmiyor (eski sürüm) → temsilî şeride düşülür.
+    case unreported
+}
+
+/// Sunucunun `grantTierRewards`'tan dönen özeti (`subscription-grant.service.ts`).
+/// NEDEN VAR (2026-08-12): istemci grant'ı TEMSİLÎ kuruyordu — her item
+/// `.standard`, adet 1. Sunucu ise Tier 3'te teçhizatı **seviye 10**, Tier 4'te
+/// ayrıca 4 master + 20 boost parşömeni veriyor. Eksik-iddia da yanlış beyandır.
+struct GrantSummaryDTO: Decodable {
+    let p1x: String?
+    let gold: Int
+    let items: [Line]
+
+    struct Line: Decodable {
+        let itemCode: String
+        let quantity: Int
+        let level: Int
     }
 }
 
@@ -76,18 +119,24 @@ final class PurchaseService {
     }
 
     /// POST /subscriptions/purchase (async)
+    /// Dönüş: sunucunun FİİLEN uyguladığı grant özeti — teslim töreni bundan
+    /// kurulur. `nil` = grant uygulanmadı (replay), tören gösterilmez.
+    @discardableResult
     func purchaseSubscriptionAsync(
         storeProductId: String,
         transactionId: String
-    ) async throws {
+    ) async throws -> SubscriptionGrantOutcome {
         let token = try await Self.firstValue(FirebaseAuthService.shared.getTokenAsync())
-        let _: SubscriptionPurchaseResponse = try await Self.firstValue(
+        let response: SubscriptionPurchaseResponse = try await Self.firstValue(
             purchaseSubscription(
                 storeProductId: storeProductId,
                 transactionId: transactionId,
                 bearerToken: token
             )
         )
+        guard let data = response.data, data.grantReported else { return .unreported }
+        guard let grant = data.grant else { return .nothingGranted }
+        return .granted(grant)
     }
 
     /// POST /purchases type: ITEM (async)

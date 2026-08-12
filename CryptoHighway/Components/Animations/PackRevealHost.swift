@@ -109,6 +109,35 @@ extension PackRevealPayload {
         )
     }
 
+    /// SUNUCUNUN FİİLEN VERDİĞİ — teslim töreninin tek doğru kaynağı.
+    ///
+    /// `forSubscription` bir TEMSİLDİ: her item `.standard`, adet 1. Sunucu ise
+    /// Tier 3'te teçhizatı **seviye 10**, Tier 4'te ayrıca 4 master ve 20 boost
+    /// parşömeni veriyor. İstemci bunu bilemezdi çünkü satın alma yanıtı grant'ı
+    /// döndürmüyordu — artık döndürüyor (`GrantSummary`, 2026-08-12).
+    /// Eksik-iddia da bir yanlış beyandır: ödeyene aldığından AZI gösterilirdi.
+    ///
+    /// `grantsLFABuff` istemcinin bileceği bir şey değil (buff sunucu tarafında
+    /// tier'a bağlı) → çağıran verir; verilmezse dojo hand-off HİÇ olmaz.
+    static func forGrant(
+        _ grant: GrantSummaryDTO,
+        accentHex: String,
+        grantsLFABuff: Bool = false
+    ) -> PackRevealPayload {
+        PackRevealPayload(
+            gold: grant.gold,
+            accentHex: accentHex,
+            items: grant.items.map {
+                PackRevealItem(
+                    code: $0.itemCode,
+                    quantity: $0.quantity,
+                    tier: TierDisplayInfo.from(internalLevel: $0.level).tier
+                )
+            },
+            grantsLFABuff: grantsLFABuff
+        )
+    }
+
     /// Abonelik first-grant'i AYNI teslim töreni motorunu paylaşır. İkonlar
     /// PurchaseScreen kartındaki TEMSİLÎ şeridin (grantIcons) kozmetik aynası —
     /// gerçek grant server-otoriter (backend). Tier neutral (.standard): asla
