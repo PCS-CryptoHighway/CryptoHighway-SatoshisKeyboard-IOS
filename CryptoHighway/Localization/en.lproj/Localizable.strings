@@ -1322,3 +1322,15 @@
 "streak.drop.chain" = "These are the base odds. Combo raises them while you play, and your streak makes combo grow faster during Omegatsu. Hard-capped.";
 "streak.how.title" = "HOW STREAKS WORK";
 "streak.how.body" = "One Chain a day keeps the streak alive. Higher streak, bigger combos, better drops. Miss a day — chain resets.";
+
+/* LFA Rank — the one surface proving something cannot be bought (ADIM 6) */
+"lfa.rank.axis.headline" = "This board cannot be bought.";
+"lfa.rank.axis.body" = "Rank is raw taps inside the 3.7 s phase. Items, VIP and subscriptions move nothing here.";
+"lfa.rank.empty.title" = "No rankings yet";
+"lfa.rank.empty.reason.lfa" = "The board fills with finished chains. Every tap inside the 3.7 s phase is one point — nothing else counts.";
+"rank.empty.reason.market" = "Trading rankings update once players close positions.";
+"rank.empty.reason.streak" = "Streak rankings unlock as players keep daily activity going.";
+"rank.empty.reason.dailyChallenge" = "Daily Challenge rankings appear after players complete missions.";
+"rank.empty.reason.achievements" = "Achievement rankings build up as players unlock milestones.";
+"rank.empty.reason.wallet" = "Wealth rankings update once players accumulate balances.";
+"lfa.rank.cosmetics.notice" = "Crowns, crests and titles are worn, not scored.";

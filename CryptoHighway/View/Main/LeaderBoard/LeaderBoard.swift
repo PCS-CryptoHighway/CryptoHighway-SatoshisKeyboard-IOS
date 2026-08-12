@@ -75,6 +75,35 @@ struct LeaderBoard: View {
                     .opacity(hallIn ? 1 : 0)
                     .offset(y: hallIn ? 0 : normalizeHeight(6))
 
+                    // EKSEN ŞERİDİ (2026-08-12, ADIM 6) — TÜM PARA YOLUNUN
+                    // GÜVEN ZEMİNİ.
+                    //
+                    // Mağazası, VIP'i, abonelikleri ve paketleri olan bir
+                    // oyunda "bir şey satın alınamaz" iddiasının TEK kanıt
+                    // yüzeyi burasıdır — ve o cümle bugüne dek oyunun HİÇBİR
+                    // yerinde yazmıyordu (repo taraması: 0 sonuç). Sıralama
+                    // gerçekten çiğ parmak sayısıdır (`lfa.redis.ts:190-200`
+                    // → `scoreBN += 1n`); iddia doğru, yalnız söylenmemişti.
+                    //
+                    // YALNIZ .lfa bağlamında: crypto market tahtası ekonomiyle
+                    // sürülür ve orada aynı cümle YANLIŞ olurdu.
+                    if context == .lfa {
+                        VStack(spacing: normalizeHeight(3)) {
+                            Text(LocalizedStringKey("lfa.rank.axis.headline"))
+                                .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                                .foregroundStyle(Color.brandCyan.opacity(0.95))
+                                .tracking(1.2)
+                            Text(LocalizedStringKey("lfa.rank.axis.body"))
+                                .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
+                                .foregroundStyle(.colorTextDark.opacity(0.45))
+                                .multilineTextAlignment(.center)
+                                .fixedSize(horizontal: false, vertical: true)
+                                .padding(.horizontal, normalizeWidth(28))
+                        }
+                        .padding(.top, normalizeHeight(6))
+                        .opacity(hallIn ? 1 : 0)
+                    }
+
                     ZStack(alignment: .top) {
                         // Liste
                         LeaderBoardListView(module: module)

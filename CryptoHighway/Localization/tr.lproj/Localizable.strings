@@ -1330,3 +1330,15 @@
 "streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; serin de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
 "streak.how.title" = "SERİLER NASIL ÇALIŞIR";
 "streak.how.body" = "Günde bir Chain seriyi yaşatır. Yüksek seri, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
+
+/* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
+"lfa.rank.axis.headline" = "Bu tahta satın alınamaz.";
+"lfa.rank.axis.body" = "Sıra, 3,7 sn'lik fazda atılan çiğ dokunuştur. Eşya, VIP ve abonelik burada hiçbir şeyi oynatmaz.";
+"lfa.rank.empty.title" = "Henüz sıralama yok";
+"lfa.rank.empty.reason.lfa" = "Tahta tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
+"rank.empty.reason.market" = "Ticaret sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
+"rank.empty.reason.streak" = "Seri sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
+"rank.empty.reason.dailyChallenge" = "Günlük Meydan Okuma sıralaması, oyuncular görevleri tamamladıkça görünür.";
+"rank.empty.reason.achievements" = "Başarım sıralaması, oyuncular kilometre taşlarını açtıkça birikir.";
+"rank.empty.reason.wallet" = "Servet sıralaması, oyuncular bakiye biriktirdikçe güncellenir.";
+"lfa.rank.cosmetics.notice" = "Taç, arma ve unvan kuşanılır — puanlanmaz.";

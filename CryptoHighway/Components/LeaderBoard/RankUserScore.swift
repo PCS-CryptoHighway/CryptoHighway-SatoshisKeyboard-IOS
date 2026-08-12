@@ -39,7 +39,17 @@ struct RankUserScore: View {
     }
 
     /// VIP tier rengi (server hex). tier yoksa nil → hiçbir VIP süsü çizilmez.
+    ///
+    /// K-E (2026-08-12, ADIM 6) — SKORSUZ SATIRDA VIP SÜSÜ ÇİZİLMEZ.
+    /// Madalya/podium süsü zaten `hasScore` kapısındaydı (aşağıdaki yorum
+    /// bunu yazıyor) ama VIP o disipline dahil edilmemişti. Sonuç: henüz
+    /// sıralanmamış bir satır — ekranda "NOT YET" yazarken — taç, dış halka
+    /// ve renkli isim taşıyabiliyordu. Yani başlığı "bu tahta satın alınamaz"
+    /// olan yüzeyde görünen TEK işaret SATIN ALINMIŞ olandı.
+    /// VIP sahipliği kaybolmaz; yalnız oyuncunun GERÇEKTEN sıralandığı
+    /// satırlarda görünür.
     private var vipAccent: Color? {
+        guard hasScore else { return nil }
         guard let vipTier, vipTier > 0, let hex = vipColor, !hex.isEmpty else { return nil }
         return Color(hex: hex)
     }

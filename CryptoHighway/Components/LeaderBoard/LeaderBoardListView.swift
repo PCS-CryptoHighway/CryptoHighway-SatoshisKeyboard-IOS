@@ -129,11 +129,11 @@ struct LeaderBoardListView: View {
                 .font(.system(size: normalize(36), weight: .light))
                 .foregroundStyle(.colorTextDark.opacity(0.35))
 
-            Text("No rankings yet")
+            Text(LocalizedStringKey("lfa.rank.empty.title"))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.75))
 
-            Text(emptyStateMessage)
+            Text(LocalizedStringKey(emptyStateMessageKey))
                 .font(.inter(normalize(11), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
@@ -167,20 +167,18 @@ struct LeaderBoardListView: View {
         .frame(maxWidth: .infinity)
     }
 
-    private var emptyStateMessage: String {
+    /// K-A — bu satır `Text(String)` olarak basılıyordu, yani hiçbir zaman
+    /// çevrilmiyordu (boş durumun SEBEP satırı: oyuncunun en çok cevap
+    /// beklediği yer). Artık anahtar döner; `Text(LocalizedStringKey(...))`
+    /// dil değişimine aynı karede cevap verir (F3.3).
+    private var emptyStateMessageKey: String {
         switch module {
-        case .lfa:
-            return "Be the first Operator on the board. One Omegatsu lands you here."
-        case .market:
-            return "Trading rankings update once players close positions."
-        case .streak:
-            return "Streak rankings unlock as players keep daily activity going."
-        case .dailyChallenge:
-            return "Daily Challenge rankings appear after players complete missions."
-        case .achievements:
-            return "Achievement rankings build up as players unlock milestones."
-        case .wallet:
-            return "Wealth rankings update once players accumulate balances."
+        case .lfa:            return "lfa.rank.empty.reason.lfa"
+        case .market:         return "rank.empty.reason.market"
+        case .streak:         return "rank.empty.reason.streak"
+        case .dailyChallenge: return "rank.empty.reason.dailyChallenge"
+        case .achievements:   return "rank.empty.reason.achievements"
+        case .wallet:         return "rank.empty.reason.wallet"
         }
     }
 
