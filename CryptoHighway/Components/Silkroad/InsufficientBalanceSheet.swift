@@ -13,6 +13,12 @@ struct InsufficientBalanceSheet: View {
     @Binding var bidAskText: String
     var action: () -> Void = {}
     var addFunds: () -> Void = {}
+    /// E-05 (2026-08-13) — ÇIKIŞ BUTONUNUN ADI ÇAĞIRANDAN GELİR.
+    /// Eskiden sabit "Add Funds"tı ve her ilan için Gold mağazasına
+    /// gidiyordu. Ama ilanın para birimi P1X ise oradan alınacak bir şey
+    /// YOKTUR — P1X yalnız oynayarak kazanılır. Butonun adı gittiği yerle
+    /// aynı şeyi söylemek zorunda; aksi hâlde kapı bir yalan olur.
+    var ctaTitle: String = AppLocale.t("insufficient.cta.getGold")
     var body: some View {
         ZStack{
             Color.colorSurfaceDark
@@ -57,22 +63,19 @@ struct InsufficientBalanceSheet: View {
                     .padding(.top, normalizeHeight(16))
                     .padding(.horizontal, normalizeWidth(24))
 
-                if let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "") {
-                    (
-                        Text("The Order stocks the Vault for the ")
-                            .foregroundColor(.colorTextMutedDark2)
-                        + Text(worn.title)
-                            .foregroundColor(worn.accent)
-                        + Text(" — provision your path.")
-                            .foregroundColor(.colorTextMutedDark2)
-                    )
-                    .font(.dmSans(normalize(10), weight: .medium))
-                    .multilineTextAlignment(.center)
-                    .lineLimit(2)
-                    .padding(.top, normalizeHeight(16))
-                    .padding(.horizontal, normalizeWidth(24))
-                    .allowsHitTesting(false)
-                }
+                // E-05 (2026-08-13) — KİMLİK-AİDİYET BASKISI KALDIRILDI.
+                //
+                // Burada şu satır duruyordu: "The Order stocks the Vault for
+                // the <UNVAN> — provision your path." Ödeme butonunun ~40pt
+                // üstünde, oyuncunun parası YETMEDİĞİ anda, kuşandığı kimliği
+                // hatırlatarak harcamaya çağırıyordu.
+                //
+                // Bu bir bilgi değil BASKI aracıydı: satır hiçbir gerçeği
+                // bildirmiyor (Vault'un stoğu unvanla değişmiyor), yalnız
+                // aidiyet duygusunu ödeme kararına bağlıyordu. Skil hükmü
+                // (13-esikler): baskı GÜVENİ DÜŞÜRÜR — yani uzun vadede
+                // dönüşümü de düşürür. Yerine hiçbir şey konmadı; bu ekranda
+                // söylenecek doğru şey zaten yukarıda yazılı (fiyat + bakiye).
 
                 Spacer()
             }
@@ -102,7 +105,7 @@ struct InsufficientBalanceSheet: View {
                             .frame(width: normalizeWidth(148), height: normalizeHeight(42))
                             .foregroundStyle(isAddFunds ? (wornAccent ?? Color.colorSurfaceDark3) : Color.colorSurfaceDark3)
 
-                        Text(isAddFunds ? "Add Funds" : "BID/ASK")
+                        Text(isAddFunds ? ctaTitle : "BID/ASK")
                             .font(.dmSans(normalize(14), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }

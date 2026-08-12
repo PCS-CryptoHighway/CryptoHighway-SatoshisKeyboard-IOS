@@ -1439,3 +1439,7 @@
 /* E-03 lock-step. "LFA", "combo", "drop" ÇEVRİLMEZ (F3.1 [K]). */
 "empty.wallet.items.title" = "Henüz item yok";
 "empty.wallet.items.body" = "Drop kazanmak için LFA oyna — nadir combo, nadir item.";
+
+/* E-05 lock-step. "Gold" ve "P1X" ÇEVRİLMEZ (F3.1 [K]). */
+"insufficient.cta.getGold" = "Gold Al";
+"insufficient.cta.earnP1X" = "P1X Kazan";

@@ -403,8 +403,15 @@ struct TerminalCaravanView: View {
                 },
                 addFunds: {
                     activeSheet = nil
-                    router.pushPurchase(tab: .gold)
-                }
+                    if item.currency == "USD" {
+                        router.pushLFA()
+                    } else {
+                        router.pushPurchase(tab: .gold)
+                    }
+                },
+                ctaTitle: item.currency == "USD"
+                    ? AppLocale.t("insufficient.cta.earnP1X")
+                    : AppLocale.t("insufficient.cta.getGold")
             )
             .presentationDragIndicator(.visible)
             .onAppear { userVM.getUserWallet() }

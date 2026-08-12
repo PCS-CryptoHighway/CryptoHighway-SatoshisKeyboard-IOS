@@ -1458,3 +1458,12 @@
    okuyup gidecek yeri bulamıyordu. CTA anahtarı ortak (empty.cta.openLFA). */
 "empty.wallet.items.title" = "No items yet";
 "empty.wallet.items.body" = "Play LFA to earn drops — rarer combos, rarer items.";
+
+/* E-05 (2026-08-13) — YETERSİZ BAKİYE: PARA BİRİMİNE GÖRE ÇIKIŞ.
+   Buton eskiden koşulsuz "Add Funds" deyip Gold mağazasına gidiyordu —
+   ilan P1X fiyatlı olsa bile. İki zarar: (1) oyuncu sorununu çözemeyeceği
+   bir mağazaya yollanıyordu, (2) "P1X satın alınabilir" iması doğuyordu ve
+   bu oyunun kanonik sözünü ("P1X is earned exclusively through gameplay")
+   çürütürdü. P1X kazanılır: çıkış LFA'dır. */
+"insufficient.cta.getGold" = "Get Gold";
+"insufficient.cta.earnP1X" = "Earn P1X";
