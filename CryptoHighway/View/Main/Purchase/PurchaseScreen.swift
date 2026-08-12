@@ -110,9 +110,15 @@ struct PurchaseScreen: View {
                     Image(systemName: "sparkles")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
+                        // F2.1 (2026-08-12) — KUŞANMA ŞARTI KALKTI. Glow'un rengi
+                        // zaten `brandCyan`; yani bu ışık DOKTRİN BİLGİSİ TAŞIMIYOR,
+                        // kapı yalnız kuşanmamış oyuncuya (hesapların %92'si)
+                        // göstermiyordu. B0'ı fakirleştiriyor ama B1'i
+                        // zenginleştirmiyordu — kimlik merdiveninin yasası
+                        // "her basamak bir öncekinin GÖRÜNÜR farkı" (§4.10.D.2).
                         .shadow(
-                            color: wornAccent != nil ? Color.brandCyan.glowShadow() : .clear,
-                            radius: wornAccent != nil ? normalize(2 + 6 * entryReveal) : 0
+                            color: Color.brandCyan.glowShadow(),
+                            radius: normalize(2 + 6 * entryReveal)
                         )
                     Text("PREMIUM")
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
@@ -365,7 +371,9 @@ struct PurchaseScreen: View {
                         // Main-Navigator "senin" ışığı: seçili + kuşanılmış underline bloom.
                         // Overlay → layout kaymaz; kuşanılmamışsa hiç çizilmez (nötr korunur).
                         .overlay(alignment: .bottom) {
-                            if selectedTab == tab, wornAccent != nil {
+                            // F2.1 (2026-08-12): `wornAccent != nil` şartı kalktı —
+                            // çizilen kapsül zaten `brandCyan`, doktrin rengi DEĞİL.
+                            if selectedTab == tab {
                                 Capsule()
                                     .fill(Color.brandCyan)
                                     .frame(width: normalizeWidth(20), height: normalizeHeight(2.5))
@@ -393,10 +401,11 @@ struct PurchaseScreen: View {
         }
     }
 
-    /// Tek-atış doktrin-accent bloom (sekme seçimi + giriş). Kuşanılmamışsa
-    /// görünür öğe yok → no-op. repeatForever YOK; 1'e snap → 0'a easeOut decay.
+    /// Tek-atış bloom (sekme seçimi + giriş). repeatForever YOK; 1'e snap →
+    /// 0'a easeOut decay. F2.1 (2026-08-12): eski `guard wornAccent != nil`
+    /// kalktı — bloom `brandCyan` çiziyor, doktrin accent'i değil; kapı yalnız
+    /// ödememiş oyuncunun mağazasını sessizleştiriyordu.
     private func triggerTabBloom() {
-        guard wornAccent != nil else { return }
         tabBloom = 1
         withAnimation(.easeOut(duration: 0.45)) { tabBloom = 0 }
     }
