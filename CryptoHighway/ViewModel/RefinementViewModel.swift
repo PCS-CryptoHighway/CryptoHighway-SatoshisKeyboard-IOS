@@ -485,10 +485,18 @@ final class RefinementViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] result in
                 self?.forgeResult = result
-                if result.success {
-                    self?.loadRefinableItems()
-                    NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
-                }
+                // ISKA DA BİR HARCAMADIR (2026-08-12, ADIM 2 ön koşulu).
+                //
+                // Tazeleme `if result.success` içindeydi. Ama ıskada da:
+                // P1X + Gold alınır (`refinement.service.ts:336-362`), feda
+                // item'ı TÜKETİLİR, Boost Parşömenleri YANAR. Yani başarısız
+                // denemeden sonra ekran oyuncunun ARTIK SAHİP OLMADIĞI feda
+                // item'ını ve parşömenleri listelemeye devam ediyordu —
+                // oyuncu onları ikinci kez seçebiliyor, sunucu reddediyordu.
+                //
+                // Bedelin ödendiği her dalda defter yeniden okunur.
+                self?.loadRefinableItems()
+                NotificationCenter.default.post(name: .gameActionPerformed, object: nil)
             }
             .store(in: &cancellables)
     }
@@ -496,15 +504,21 @@ final class RefinementViewModel: ObservableObject {
     // MARK: - Reset after animation
 
     func resetForgeState() {
-        if let result = forgeResult, result.success, let item = selectedItem {
-            // Update selected item to reflect new level
+        if let result = forgeResult, let item = selectedItem {
+            // Hedef item BAŞARIDA seviye atlar, ISKADA aynı seviyede kalır —
+            // ama İKİ dalda da feda item'ı ve parşömenler tükendi. Bu yüzden
+            // yeniden seçim (feda adayları + parşömen envanteri + önizleme)
+            // artık iki dalda da koşar; aksi hâlde oyuncu az önce yanan
+            // parşömenleri hâlâ seçilebilir görüyordu (ADIM 2 ön koşulu).
             let updatedItem = refinableItems.first { $0.id == item.id }
             if let updatedItem {
                 selectItem(updatedItem)
-            } else {
+            } else if result.success {
                 selectedItem = nil
                 preview = nil
             }
+            // Iskada item listede bulunamadıysa (yarış) seçim KORUNUR —
+            // hedef hâlâ oyuncunun; sessizce silmek yanlış olurdu.
         }
         forgeResult = nil
         errorMessage = nil

@@ -100,7 +100,7 @@ struct QuantumForgeView: View {
                                     HStack(spacing: 6) {
                                         Image(systemName: "info.circle")
                                             .font(.system(size: normalize(12), weight: .semibold))
-                                        Text("How it works")
+                                        Text(LocalizedStringKey("forge.link.howItWorks"))
                                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                                             .tracking(1.5)
                                     }
@@ -124,7 +124,7 @@ struct QuantumForgeView: View {
                                         // TR'ye çevrilirken bu sabit EN kalmıştı (aynı satırda
                                         // iki dil). Anahtara bağlandı; TR karşılığı
                                         // "Tüm yol maliyeti" Localizable.strings'e eklenecek.
-                                        Text(NSLocalizedString("forge.fullPathCost", value: "Full path cost", comment: "Text link opening the full refinement path cost sheet"))
+                                        Text(LocalizedStringKey("forge.fullPathCost"))
                                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                                             .tracking(1.5)
                                     }
@@ -139,13 +139,20 @@ struct QuantumForgeView: View {
                                 targetItemSection(item: item, preview: preview)
                                 if vm.isAtMaxLevel {
                                     primalMaxSection
+                                    // ÖLÜ KONTROL SÖKÜLDÜ (2026-08-12, ADIM 2/e).
+                                    // `forgeButton` burada da çiziliyordu ama
+                                    // `canForge` Primal'de HER ZAMAN false
+                                    // (`RefinementViewModel:76-77`) → basılamayan
+                                    // bir buton, kapanmış bir yolun üstünde
+                                    // duruyordu. Kapanışı `primalMaxSection`
+                                    // zaten söylüyor; ölü buton onu yalanlıyordu.
                                 } else {
                                     costAndChanceSection(preview: preview)
                                     sacrificeSection(preview: preview)
                                     boostScrollSection
                                     refineFireSection(preview: preview)
+                                    forgeButton
                                 }
-                                forgeButton
                             } else {
                                 emptyState
                             }
@@ -285,11 +292,11 @@ struct QuantumForgeView: View {
                     )
                 )
 
-            Text("Select an Item to Forge")
+            Text(LocalizedStringKey("forge.empty.title"))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Enhance your items to unlock higher tiers")
+            Text(LocalizedStringKey("forge.empty.body"))
                 .font(.inter(normalize(13), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 
@@ -298,7 +305,7 @@ struct QuantumForgeView: View {
             } label: {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "plus.circle.fill")
-                    Text("Choose Item")
+                    Text(LocalizedStringKey("forge.cta.chooseItem"))
                 }
                 .font(.inter(normalize(15), weight: .bold))
                 .foregroundStyle(.white)
@@ -326,7 +333,7 @@ struct QuantumForgeView: View {
                 HStack(spacing: 6) {
                     Image(systemName: "book.closed.fill")
                         .font(.system(size: normalize(11), weight: .semibold))
-                    Text("New to forging? Read the guide")
+                    Text(LocalizedStringKey("forge.link.guide"))
                         .font(.inter(normalize(12), weight: .semibold))
                 }
                 .foregroundStyle(.colorTextDark.opacity(0.6))
@@ -368,7 +375,7 @@ struct QuantumForgeView: View {
                     .foregroundStyle(nextInfo.tier.nameColor)
 
                 if preview.isTierUpgrade {
-                    Text("TIER UPGRADE!")
+                    Text(LocalizedStringKey("forge.result.tierUpgrade"))
                         .font(.inter(normalize(11), weight: .black))
                         .foregroundStyle(.white)
                         .padding(.horizontal, normalizeWidth(12))
@@ -417,12 +424,21 @@ struct QuantumForgeView: View {
                     .tracking(1.2)
             }
 
-            Text("Maximum tier reached. Cannot be refined further.")
+            Text(LocalizedStringKey("forge.primal.max.body"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, normalizeWidth(20))
+
+            // §6 — kapanışın da bir tetikleyicisi olmalı. Yol burada bitiyor
+            // ama OYUN bitmiyor: sıradaki eylem adıyla söylenir (ölü butonun
+            // yerine geçen dürüst satır).
+            Text(LocalizedStringKey("forge.primal.max.next"))
+                .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                .foregroundStyle(Color.brandRed.opacity(0.55))
+                .tracking(2)
+                .padding(.top, normalizeHeight(2))
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, normalizeHeight(20))
@@ -442,7 +458,7 @@ struct QuantumForgeView: View {
         HStack(spacing: normalizeWidth(12)) {
             // Cost card
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text("COST")
+                Text(LocalizedStringKey("forge.label.cost"))
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(1)
@@ -487,7 +503,7 @@ struct QuantumForgeView: View {
             VStack(alignment: .leading, spacing: normalizeHeight(10)) {
                 // Row 1 — SUCCESS RATE label (left) + bonus chips (right)
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("SUCCESS RATE")
+                    Text(LocalizedStringKey("forge.label.successRate"))
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .tracking(1)
@@ -516,7 +532,7 @@ struct QuantumForgeView: View {
                         HStack(spacing: 3) {
                             Image(systemName: "checkmark.seal.fill")
                                 .font(.system(size: normalize(11), weight: .bold))
-                            Text("GUARANTEED")
+                            Text(LocalizedStringKey("forge.label.guaranteed"))
                                 .font(.inter(normalize(10), weight: .black))
                                 .tracking(1)
                         }
@@ -644,7 +660,7 @@ struct QuantumForgeView: View {
 
     private func sacrificeSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            Text("MATERIAL")
+            Text(LocalizedStringKey("forge.label.material"))
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
@@ -682,7 +698,7 @@ struct QuantumForgeView: View {
                             Image(systemName: "plus.circle")
                                 .font(.system(size: normalize(24)))
                                 .foregroundStyle(Color.tierAncient)
-                            Text("Select Sacrifice Item")
+                            Text(LocalizedStringKey("forge.cta.selectSacrifice"))
                                 .font(.inter(normalize(13), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                         }
@@ -715,7 +731,7 @@ struct QuantumForgeView: View {
                             Text("Copy Scroll")
                                 .font(.inter(normalize(13), weight: .semibold))
                                 .foregroundStyle(.colorTextDark)
-                            Text("\(vm.copyScrollCount) available")
+                            (Text(LocalizedStringKey("forge.count.available")) + Text(verbatim: " · \(vm.copyScrollCount)"))
                                 .font(.inter(normalize(11), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.4))
                         }
@@ -745,7 +761,7 @@ struct QuantumForgeView: View {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "lock.fill")
                         .foregroundStyle(.colorTextDark.opacity(0.3))
-                    Text("Copy Scroll (Standard +0 to +9 only)")
+                    (Text(verbatim: "Copy Scroll ") + Text(LocalizedStringKey("forge.copyscroll.range")))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.3))
                 }
@@ -762,7 +778,7 @@ struct QuantumForgeView: View {
 
     private var boostScrollSection: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("BOOST SCROLLS")
+            Text(LocalizedStringKey("forge.label.boostScrolls"))
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
@@ -788,10 +804,10 @@ struct QuantumForgeView: View {
                         .foregroundStyle(.colorTextDark)
                         .contentTransition(.numericText())
                         .animation(.snappy(duration: 0.25), value: vm.boostScrollsUsed)
-                    Text("Each scroll = +5% chance")
+                    Text(LocalizedStringKey("forge.boost.rule"))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
-                    Text("Available: \(vm.boostScrollCount)")
+                    (Text(LocalizedStringKey("forge.count.available")) + Text(verbatim: " · \(vm.boostScrollCount)"))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.3))
                 }
@@ -831,19 +847,19 @@ struct QuantumForgeView: View {
                     .foregroundStyle(vm.isRefineMasterExempt || vm.refineMasterSufficient ? Color.brandCyan : Color.brandRed)
 
                 if vm.isRefineMasterExempt {
-                    Text("RefineMaster is exempt from this check")
+                    Text(LocalizedStringKey("forge.rfm.exempt"))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandCyan)
                 } else if vm.refineMasterSufficient {
-                    Text("RefineMaster +\(vm.refineMasterLevel) (sufficient)")
+                    (Text(verbatim: "RefineMaster +\(vm.refineMasterLevel) ") + Text(LocalizedStringKey("forge.rfm.sufficient")))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandCyan)
                 } else if vm.hasRefineMaster {
-                    Text("RefineMaster insufficient (+\(preview.refineFireRequired) required)")
+                    (Text(LocalizedStringKey("forge.rfm.insufficient")) + Text(verbatim: " · RefineMaster +\(preview.refineFireRequired)"))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandRed)
                 } else {
-                    Text("RefineMaster required")
+                    Text(LocalizedStringKey("forge.rfm.required"))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(Color.brandRed)
                 }
@@ -950,7 +966,7 @@ struct QuantumForgeView: View {
 
     private var itemPickerSheet: some View {
         VStack(spacing: 0) {
-            Text("Select Item to Forge")
+            Text(LocalizedStringKey("forge.sheet.selectItem"))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
@@ -968,18 +984,18 @@ struct QuantumForgeView: View {
                         .font(.system(size: normalize(36), weight: .light))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
 
-                    Text("No refinable items yet")
+                    Text(LocalizedStringKey("forge.empty.items.title"))
                         .font(.inter(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
-                    Text("Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.")
+                    Text(LocalizedStringKey("forge.empty.items.reason"))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .multilineTextAlignment(.center)
                         .fixedSize(horizontal: false, vertical: true)
                         .padding(.horizontal, normalizeWidth(28))
 
-                    Text("Earn them via Omegatsu drops or subscription rewards.")
+                    Text(LocalizedStringKey("forge.empty.items.how"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
                         .multilineTextAlignment(.center)
@@ -1013,7 +1029,7 @@ struct QuantumForgeView: View {
 
     private var sacrificePickerSheet: some View {
         VStack(spacing: 0) {
-            Text("Select Sacrifice")
+            Text(LocalizedStringKey("forge.sheet.selectSacrifice"))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))
@@ -1036,7 +1052,7 @@ struct QuantumForgeView: View {
                         .font(.system(size: normalize(36), weight: .light))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
 
-                    Text("No sacrifice candidates")
+                    Text(LocalizedStringKey("forge.empty.sacrifice.title"))
                         .font(.inter(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
 
@@ -1059,7 +1075,7 @@ struct QuantumForgeView: View {
                             HStack(spacing: normalizeWidth(8)) {
                                 Image(systemName: "scroll.fill")
                                     .font(.system(size: normalize(13), weight: .semibold))
-                                Text("Use Copy Scroll instead (\(vm.copyScrollCount) available)")
+                                (Text(LocalizedStringKey("forge.copyscroll.use")) + Text(verbatim: " · \(vm.copyScrollCount)"))
                                     .font(.inter(normalize(12), weight: .black))
                                     .tracking(0.5)
                             }
@@ -1074,7 +1090,7 @@ struct QuantumForgeView: View {
                         .buttonStyle(LFAPressStyle())
                         .padding(.top, normalizeHeight(4))
                     } else if vm.isCopyScrollAllowed && vm.copyScrollCount == 0 {
-                        Text("Copy Scroll locked. Earn from Omegatsu drops or subs.")
+                        Text(LocalizedStringKey("forge.copyscroll.locked"))
                             .font(.inter(normalize(11), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
                             .multilineTextAlignment(.center)
@@ -1109,7 +1125,7 @@ struct QuantumForgeView: View {
                                                 .brandChipBackground(accent: Color.brandGold)
                                         } else {
                                             // Tier-floor → no bonus, but valid.
-                                            Text("Tier Floor")
+                                            Text(LocalizedStringKey("forge.badge.tierFloor"))
                                                 .font(.inter(normalize(9), weight: .black))
                                                 .foregroundStyle(Color.brandMuted)
                                                 .tracking(0.5)
@@ -1122,7 +1138,7 @@ struct QuantumForgeView: View {
                                             // Same-stack candidate (qty >= 2):
                                             // user'a "ayrı item değil, aynı
                                             // stack'ten 1 adet" iletmek için.
-                                            Text("Same Stack")
+                                            Text(LocalizedStringKey("forge.badge.sameStack"))
                                                 .font(.inter(normalize(8), weight: .black))
                                                 .foregroundStyle(Color.tierAncient)
                                                 .tracking(0.5)
@@ -1183,7 +1199,7 @@ struct QuantumForgeView: View {
                 Text(item.displayName)
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(item.tierInfo.tier.nameColor)
-                Text("Qty: \(item.availableQuantity)")
+                (Text(LocalizedStringKey("forge.qty")) + Text(verbatim: " \(item.availableQuantity)"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
             }

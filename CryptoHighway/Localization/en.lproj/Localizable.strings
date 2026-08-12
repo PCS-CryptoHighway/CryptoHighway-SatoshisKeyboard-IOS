@@ -1166,3 +1166,43 @@
 "packreveal.header.delivered" = "DELIVERED";
 "handoff.provisions.title" = "PROVISIONS LANDED";
 "handoff.provisions.body" = "Return to the dojo";
+
+/* Forge miss — the game's largest Gold/P1X sink tells you what it took (ADIM 2) */
+"forge.fail.title" = "MISS";
+"forge.fail.preserved" = "The item kept its level.";
+"forge.fail.chance.label" = "CHANCE";
+"forge.fail.cta.anvil" = "BACK TO THE ANVIL";
+"forge.primal.max.body" = "The ladder ends here. This item cannot be refined further.";
+"forge.primal.max.next" = "PICK ANOTHER ITEM";
+
+/* Quantum Forge — K-A "language island": 40 player strings, 3 were keyed (ADIM 2) */
+"forge.link.howItWorks" = "How it works";
+"forge.link.guide" = "New to forging? Read the guide";
+"forge.empty.title" = "Select an Item to Forge";
+"forge.empty.body" = "Enhance your items to unlock higher tiers";
+"forge.cta.chooseItem" = "Choose Item";
+"forge.result.tierUpgrade" = "TIER UPGRADE!";
+"forge.label.cost" = "COST";
+"forge.label.successRate" = "SUCCESS RATE";
+"forge.label.guaranteed" = "GUARANTEED";
+"forge.label.material" = "MATERIAL";
+"forge.label.boostScrolls" = "BOOST SCROLLS";
+"forge.cta.selectSacrifice" = "Select Sacrifice Item";
+"forge.boost.rule" = "Each scroll = +5% chance";
+"forge.rfm.exempt" = "RefineMaster is exempt from this check";
+"forge.rfm.required" = "RefineMaster required";
+"forge.rfm.sufficient" = "(sufficient)";
+"forge.rfm.insufficient" = "NOT ENOUGH — NEEDS";
+"forge.sheet.selectItem" = "Select Item to Forge";
+"forge.sheet.selectSacrifice" = "Select Sacrifice";
+"forge.empty.items.title" = "No refinable items yet";
+"forge.empty.items.reason" = "Only Master items forge: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"forge.empty.items.how" = "Earn them via Omegatsu drops or subscription rewards.";
+"forge.empty.sacrifice.title" = "No sacrifice candidates";
+"forge.copyscroll.locked" = "Copy Scroll locked. Earn from Omegatsu drops or subs.";
+"forge.copyscroll.range" = "(Standard +0 to +9 only)";
+"forge.copyscroll.use" = "USE COPY SCROLL INSTEAD";
+"forge.badge.tierFloor" = "Tier Floor";
+"forge.badge.sameStack" = "Same Stack";
+"forge.count.available" = "AVAILABLE";
+"forge.qty" = "QTY";

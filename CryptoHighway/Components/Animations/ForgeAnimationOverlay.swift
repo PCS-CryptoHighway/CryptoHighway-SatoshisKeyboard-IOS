@@ -196,6 +196,57 @@ struct ForgeAnimationOverlay: View {
 
     // MARK: - Fail Content
 
+    /// Iskada FİİLEN ödenen bedel — her sayı `result`tan, hiçbiri hesaplanmaz.
+    /// Sıfır olan kalem hiç yazılmaz (0 basmak bilgi değil gürültüdür).
+    @ViewBuilder
+    private var costLine: some View {
+        // DİL NOTU: bu satırdaki her kelime ya bir SAYI ya bir [K] özel isim
+        // (P1X · GOLD · BOOST SCROLL — F3.1 çevrilmez listesi). Bu yüzden
+        // burada çeviri kalemi YOK ve `NSLocalizedString` de yok (F3.3:
+        // in-app dil değişimine cevap vermez). Tek betimleyici kelime
+        // aşağıdaki `forge.fail.chance.label` ve o bir nokta-anahtar.
+        let cost = result.costPaid
+        let parts: [String] = {
+            var p: [String] = []
+            if cost.p1xAmount > 0 { p.append("\(formatCompact(cost.p1xAmount)) P1X") }
+            if cost.goldAmount > 0 { p.append("\(formatCompact(Double(cost.goldAmount))) GOLD") }
+            if result.boostItemsUsed > 0 { p.append("\(result.boostItemsUsed)× BOOST SCROLL") }
+            return p
+        }()
+
+        VStack(spacing: normalizeHeight(3)) {
+            if !parts.isEmpty {
+                Text(verbatim: parts.joined(separator: "  ·  "))
+                    .font(.system(size: normalize(11), weight: .heavy, design: .monospaced))
+                    .foregroundStyle(Color.brandRed.opacity(0.85))
+                    .multilineTextAlignment(.center)
+            }
+            // Oran ateşten ÖNCE de ekrandaydı (Cost&Chance satırı); burada
+            // tekrarı bir itiraftır: "bu oranı bilerek bastın, ıska bu oranın
+            // parçasıydı." Sunucunun UYGULADIĞI `effectiveChance` — kartın
+            // gösterdiği tahmin değil.
+            //
+            // Etiket + ayraç + sayı olarak kurulur; cümle olarak DEĞİL. Sebep:
+            // biçimli cümle ya sentence-key ister (F3.2 yasak) ya
+            // `NSLocalizedString` (F3.3 bayat kalır). Etiket-ayraç-sayı
+            // grameri iki dilde de doğru okunur ve kelime sırasına bağlı değil.
+            (
+                Text(LocalizedStringKey("forge.fail.chance.label"))
+                    + Text(verbatim: " · \(Int(result.effectiveChance.rounded()))%")
+            )
+            .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+            .foregroundStyle(.colorTextDark.opacity(0.4))
+            .tracking(1)
+        }
+    }
+
+    /// 1.2M / 45K / 900 — para satırında genişlik zıplamasını da önler.
+    private func formatCompact(_ v: Double) -> String {
+        if v >= 1_000_000 { return String(format: "%.1fM", v / 1_000_000) }
+        if v >= 1_000 { return String(format: "%.0fK", v / 1_000) }
+        return String(format: "%.0f", v)
+    }
+
     private var failContent: some View {
         ZStack {
             // Red flash
@@ -212,13 +263,28 @@ struct ForgeAnimationOverlay: View {
 
                 if showText {
                     VStack(spacing: 4) {
-                        Text("FAILED")
+                        Text(LocalizedStringKey("forge.fail.title"))
                             .font(.inter(normalize(22), weight: .black))
                             .foregroundStyle(Color.brandRed)
 
-                        Text("Materials consumed - Item preserved")
+                        Text(LocalizedStringKey("forge.fail.preserved"))
                             .font(.inter(normalize(12), weight: .medium))
                             .foregroundStyle(.colorTextDark.opacity(0.5))
+
+                        // NE ÖDEDİĞİNİ SÖYLE (2026-08-12, ADIM 2).
+                        //
+                        // Bu overlay `result.costPaid` (P1X + Gold),
+                        // `boostItemsUsed` ve `effectiveChance` verisini
+                        // ELİNDE TUTUYORDU ve HİÇBİRİNİ basmıyordu; tek
+                        // cümlesi "Materials consumed" idi — hangi malzeme,
+                        // ne kadar, hangi oranda? Oyuncu oyunun en büyük
+                        // Gold/P1X çıkışında ne kaybettiğini bilmiyordu.
+                        //
+                        // Kayıp doktrinin parçası; kaybın MİKTARININ gizli
+                        // olması değil. Sayılar sunucu yanıtından gelir —
+                        // hiçbiri istemcide hesaplanmaz.
+                        costLine
+                            .padding(.top, normalizeHeight(8))
 
                         // Ryu Etkisi — başarısızlık sessiz değil: kuşanılan
                         // doktrinin felsefesi burada konuşur (TETSU 'it will
@@ -230,6 +296,16 @@ struct ForgeAnimationOverlay: View {
                                 .multilineTextAlignment(.center)
                                 .padding(.top, normalizeHeight(6))
                         }
+
+                        // ÇIKIŞ ADLANDIRILIR (§6 "tetikleyen öğe" satırı boş
+                        // kalamaz). Dokunmatik alan aynı — yalnız görünmez
+                        // olan çıkış artık kendini söylüyor ve nereye
+                        // döndüğünü adlandırıyor: örs hâlâ orada.
+                        Text(LocalizedStringKey("forge.fail.cta.anvil"))
+                            .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                            .foregroundStyle(.colorTextDark.opacity(0.55))
+                            .tracking(2)
+                            .padding(.top, normalizeHeight(14))
                     }
                     .transition(.opacity)
                 }

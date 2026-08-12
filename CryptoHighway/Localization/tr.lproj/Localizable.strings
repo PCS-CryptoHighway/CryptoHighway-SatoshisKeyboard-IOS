@@ -1174,3 +1174,43 @@
 "packreveal.header.delivered" = "TESLİM EDİLDİ";
 "handoff.provisions.title" = "ERZAK İNDİ";
 "handoff.provisions.body" = "Dōjō'ya dön";
+
+/* Forge ıskası — oyunun en büyük Gold/P1X çıkışı ne aldığını söyler (ADIM 2) */
+"forge.fail.title" = "ISKA";
+"forge.fail.preserved" = "Eşya seviyesini korudu.";
+"forge.fail.chance.label" = "ORAN";
+"forge.fail.cta.anvil" = "ÖRSE DÖN";
+"forge.primal.max.body" = "Merdiven burada bitiyor. Bu eşya daha fazla işlenemez.";
+"forge.primal.max.next" = "BAŞKA BİR EŞYA SEÇ";
+
+/* Quantum Forge — K-A "dil adası": 40 oyuncu metninden 3'ü anahtarlıydı (ADIM 2) */
+"forge.link.howItWorks" = "Nasıl çalışır";
+"forge.link.guide" = "Forge'a yeni misin? Rehberi oku";
+"forge.empty.title" = "İşlenecek Bir Eşya Seç";
+"forge.empty.body" = "Eşyalarını işleyerek üst kademeleri aç";
+"forge.cta.chooseItem" = "Eşya Seç";
+"forge.result.tierUpgrade" = "KADEME ATLADI!";
+"forge.label.cost" = "BEDEL";
+"forge.label.successRate" = "BAŞARI ORANI";
+"forge.label.guaranteed" = "GARANTİLİ";
+"forge.label.material" = "MALZEME";
+"forge.label.boostScrolls" = "BOOST SCROLL";
+"forge.cta.selectSacrifice" = "Feda Eşyası Seç";
+"forge.boost.rule" = "Her parşömen = +%5 oran";
+"forge.rfm.exempt" = "RefineMaster bu kontrolden muaftır";
+"forge.rfm.required" = "RefineMaster gerekli";
+"forge.rfm.sufficient" = "(yeterli)";
+"forge.rfm.insufficient" = "YETERSİZ — GEREKEN";
+"forge.sheet.selectItem" = "İşlenecek Eşyayı Seç";
+"forge.sheet.selectSacrifice" = "Feda Seç";
+"forge.empty.items.title" = "Henüz işlenebilir eşyan yok";
+"forge.empty.items.reason" = "Yalnız Master eşyalar işlenir: APS, Omegatsu, Fire, Attack, Refine, Ultimate, Keyboard.";
+"forge.empty.items.how" = "Omegatsu düşüşlerinden ya da abonelik ödüllerinden kazanılır.";
+"forge.empty.sacrifice.title" = "Feda adayı yok";
+"forge.copyscroll.locked" = "Copy Scroll kilitli. Omegatsu düşüşlerinden ya da abonelikten kazanılır.";
+"forge.copyscroll.range" = "(yalnız Standard +0 → +9)";
+"forge.copyscroll.use" = "YERİNE COPY SCROLL KULLAN";
+"forge.badge.tierFloor" = "Kademe Tabanı";
+"forge.badge.sameStack" = "Aynı Yığın";
+"forge.count.available" = "ELDE";
+"forge.qty" = "ADET";
