@@ -19,7 +19,7 @@ struct QuestStripView: View {
         if let home = vm.home, home.available, let quests = home.quests, !quests.isEmpty {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("DAILY OPS")
+                    Text(AppLocale.t("activity.quest.dailyOps"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .tracking(2)
@@ -31,7 +31,7 @@ struct QuestStripView: View {
                         // NE ZAMAN geleceğini bilir — "sürekli yeni bir şey"
                         // döngüsünü teslim eden copy tahmin değil takvimdir.
                         VStack(alignment: .trailing, spacing: 1) {
-                            Text("✓ CLEARED")
+                            Text(AppLocale.t("activity.quest.cleared"))
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .tracking(1)
                                 .foregroundStyle((IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? Color.brandGold).opacity(0.9))
@@ -70,7 +70,7 @@ struct QuestStripView: View {
             // yeniden açılış saati (ZeroLaw uyumlu, sahte aciliyet yok).
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("DAILY OPS")
+                    Text(AppLocale.t("activity.quest.dailyOps"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .tracking(2)

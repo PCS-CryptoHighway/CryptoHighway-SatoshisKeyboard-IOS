@@ -58,11 +58,11 @@ struct LFABadgeSection: View {
                 }
             }
             VStack(alignment: .leading, spacing: 1) {
-                Text("SET BONUS")
+                Text(AppLocale.t("activity.badge.setBonus"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .tracking(1.5)
-                Text("Equip 3 to awaken your mastery")
+                Text(AppLocale.t("activity.badge.equip3"))
                     .font(.inter(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
@@ -90,7 +90,7 @@ struct LFABadgeSection: View {
             // Progress header
             HStack {
                 // Tek tipografi — coldFoldedRow ile AYNI mono eyebrow grameri.
-                Text("SET BONUS")
+                Text(AppLocale.t("activity.badge.setBonus"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .tracking(1.5)
@@ -259,11 +259,11 @@ struct LFABadgeSection: View {
 
             VStack(alignment: .leading, spacing: 2) {
                 // RelicLore tonu — dürüst, baskısız; ödül şeffaf kalır.
-                Text("Three relics, one rite — the set stands incomplete.")
+                Text(AppLocale.t("activity.badge.incomplete"))
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
                     .foregroundStyle(.colorTextDark.opacity(0.4))
-                Text("UNLOCKS: ULTIMATE MASTER BADGE")
+                Text(AppLocale.t("activity.badge.unlocks"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.3))
                     .tracking(1.2)

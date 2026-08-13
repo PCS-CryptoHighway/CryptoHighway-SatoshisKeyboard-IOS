@@ -81,7 +81,7 @@ struct LFAActivityCard: View {
             }
 
             VStack(alignment: .leading, spacing: 2) {
-                Text("TRAINING PROTOCOL")
+                Text(AppLocale.t("activity.lfa.protocol"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
                     .tracking(2)
@@ -126,7 +126,7 @@ struct LFAActivityCard: View {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text("TRAINING PROTOCOL")
+                Text(AppLocale.t("activity.lfa.protocol"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(purple)
                     .tracking(2.5)
@@ -221,7 +221,7 @@ struct LFAActivityCard: View {
             Image(systemName: "scope")
                 .font(.system(size: normalize(11), weight: .bold))
                 .foregroundStyle(purple)
-            Text("FOCUS LOOP")
+            Text(AppLocale.t("activity.lfa.focusLoop"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.7))
                 .tracking(1)
@@ -235,7 +235,7 @@ struct LFAActivityCard: View {
 
     private var enterCTA: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text("ENTER LFA")
+            Text(AppLocale.t("activity.lfa.enter"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
                 .tracking(1.2)

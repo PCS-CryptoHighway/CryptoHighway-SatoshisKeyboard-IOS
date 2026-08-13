@@ -48,12 +48,12 @@ struct CryptoMarketActivityCard: View {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text("◇  MARKET OPERATIONS  ◇")
+                Text(AppLocale.t("activity.market.eyebrow"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(cyan)
                     .tracking(2.5)
 
-                Text("Pro Trading Sim")
+                Text(AppLocale.t("activity.market.subtitle"))
                     .font(.dmSans(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .lineLimit(1)
@@ -89,7 +89,7 @@ struct CryptoMarketActivityCard: View {
             Image(systemName: "info.circle.fill")
                 .font(.system(size: normalize(10), weight: .semibold))
                 .foregroundStyle(amber.opacity(0.7))
-            Text("Simulated environment — gameplay only.")
+            Text(AppLocale.t("activity.market.simNote"))
                 .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .tracking(0.5)
@@ -137,7 +137,7 @@ struct CryptoMarketActivityCard: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: normalize(8), weight: .black))
                 .foregroundStyle(amber)
-            Text("GAMEPLAY ONLY")
+            Text(AppLocale.t("activity.market.gameplayOnly"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(amber)
                 .tracking(1)
@@ -188,7 +188,7 @@ struct CryptoMarketActivityCard: View {
 
     private var openMarketCTA: some View {
         HStack(spacing: normalizeWidth(6)) {
-            Text("OPEN MARKET")
+            Text(AppLocale.t("activity.market.open"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(dark)
                 .tracking(1.2)

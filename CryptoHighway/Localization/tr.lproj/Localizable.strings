@@ -1462,3 +1462,20 @@
 "orders.joinRequirement" = "Bir Order'a katılmak için doktrin kazan.";
 "orders.comingSoon" = "Order'lar yakında";
 "orders.belong" = "Doktrinine ait ol. Birlikte yüksel.";
+
+/* C9 lock-step. Kanonik adlar korunur, anlatan her cümle çevrilir. */
+"activity.lfa.protocol" = "ANTRENMAN PROTOKOLÜ";
+"activity.lfa.focusLoop" = "ODAK DÖNGÜSÜ";
+"activity.lfa.enter" = "LFA'YA GİR";
+"activity.market.eyebrow" = "◇  PİYASA OPERASYONLARI  ◇";
+"activity.market.subtitle" = "Pro Trading Sim";
+"activity.market.simNote" = "Simüle ortam — yalnızca oyun.";
+"activity.market.gameplayOnly" = "YALNIZCA OYUN";
+"activity.market.open" = "PİYASAYI AÇ";
+"activity.gameModules" = "OYUN MODÜLLERİ";
+"activity.quest.dailyOps" = "GÜNLÜK GÖREVLER";
+"activity.quest.cleared" = "✓ TAMAMLANDI";
+"activity.badge.setBonus" = "SET BONUSU";
+"activity.badge.equip3" = "Ustalığını uyandırmak için 3 tane kuşan";
+"activity.badge.incomplete" = "Üç relic, tek ayin — set eksik duruyor.";
+"activity.badge.unlocks" = "AÇILIR: ULTIMATE MASTER BADGE";

@@ -35,7 +35,7 @@ struct GameModulesCard: View {
                     .frame(width: normalize(36), height: normalize(36))
 
                     VStack(alignment: .leading, spacing: 2) {
-                        Text("GAME MODULES")
+                        Text(AppLocale.t("activity.gameModules"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan)
                             .tracking(1.2)
