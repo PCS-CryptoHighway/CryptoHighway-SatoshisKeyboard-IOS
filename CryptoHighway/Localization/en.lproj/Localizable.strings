@@ -1475,3 +1475,22 @@
    P1X yalnız kazanılır. */
 "currency.primer.cta.gold" = "Get Gold";
 "currency.primer.cta.p1x" = "Earn P1X in LFA";
+
+/* Y-01 / C9 (2026-08-13) — ORDER HUB anahtarlandı.
+   Bu dosya C9 sınıfının EN YOĞUN yeriydi: 13 nesir literali TR tablosunda
+   HİÇ yoktu, yani Türk oyuncu bu ekranı baştan sona İngilizce okuyordu.
+   "Convergence", "Order", "Crest" ÇEVRİLMEZ (F3.1 [K] — kazanılmış adlar);
+   oyuncuya bir şey ANLATAN her cümle çevrilir. */
+"orders.convergence.title" = "THE CONVERGENCE";
+"orders.convergence.thisWeek" = "This week";
+"orders.yourContribution" = "YOUR CONTRIBUTION";
+"orders.yourRank" = "YOUR RANK";
+"orders.welcomeBack" = "Welcome back. Take your place.";
+"orders.crestHall" = "THE CREST HALL";
+"orders.crest.empty" = "Win a Convergence to claim your first Crest";
+"orders.youAreOneOf" = "YOU ARE ONE OF";
+"orders.firstToStand" = "You hold the watch — the first to stand";
+"orders.threeOrders" = "THE THREE ORDERS";
+"orders.joinRequirement" = "Earn a doctrine to join an Order.";
+"orders.comingSoon" = "Orders coming soon";
+"orders.belong" = "Belong to your doctrine. Rise together.";

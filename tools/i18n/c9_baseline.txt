@@ -1,0 +1,9 @@
+182
+# strings_doctor C9 tabanı — TR karşılığı OLMAYAN ham nesir sayısı.
+# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
+#
+# C9 bir DENETİM BULGUSUYLA doğdu (2026-08-13): C8 ham nesri sayıyordu ama
+# "TR'de karşılığı var mı" diye bakmıyordu. İlk ölçüm 195 çıktı — yani 195
+# yüzey TR cihazda İngilizce basıyor ve kapı bunu görmüyordu.
+#
+# 2026-08-13: 195 → 182 (OrderHubView).

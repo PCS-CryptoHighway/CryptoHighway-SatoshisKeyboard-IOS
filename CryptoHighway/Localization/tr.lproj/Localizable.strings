@@ -1447,3 +1447,18 @@
 /* E-03/E-04 lock-step. "Gold", "P1X", "LFA" ÇEVRİLMEZ (F3.1 [K]). */
 "currency.primer.cta.gold" = "Gold Al";
 "currency.primer.cta.p1x" = "LFA'da P1X Kazan";
+
+/* Y-01 / C9 lock-step karşılığı. "Convergence"/"Order" korunur. */
+"orders.convergence.title" = "THE CONVERGENCE";
+"orders.convergence.thisWeek" = "Bu hafta";
+"orders.yourContribution" = "KATKIN";
+"orders.yourRank" = "SIRAN";
+"orders.welcomeBack" = "Tekrar hoş geldin. Yerini al.";
+"orders.crestHall" = "ARMA SALONU";
+"orders.crest.empty" = "İlk armanı almak için bir Convergence kazan";
+"orders.youAreOneOf" = "SEN ŞUNLARDAN BİRİSİN";
+"orders.firstToStand" = "Nöbeti sen tutuyorsun — ilk ayakta duran";
+"orders.threeOrders" = "ÜÇ TARİKAT";
+"orders.joinRequirement" = "Bir Order'a katılmak için doktrin kazan.";
+"orders.comingSoon" = "Order'lar yakında";
+"orders.belong" = "Doktrinine ait ol. Birlikte yüksel.";

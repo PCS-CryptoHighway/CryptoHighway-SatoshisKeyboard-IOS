@@ -24,6 +24,7 @@ SINIFLAR
   C5  KÜME FARKI    bir tabloda olup diğerinde olmayan anahtar
   C6  KARIŞIK DİL   tek dizede TR diakritiği + İngilizce kelime [BLOKLAYICI]
   C7  YASAK ÇAĞRI   `NSLocalizedString` (F3.3 tuzağı)           [BLOKLAYICI]
+  C9  ÇEVİRİSİZ     ham nesir, TR tablosunda karşılığı YOK      [CIRCIR]
 
 C3 ve C5 bilgilendiricidir: tarihsel borç büyüktür, tek turda kapanmaz —
 ama SAYISI HER BUILD'DE AZALMALIDIR. C4 de öyle: mevcut cümle-anahtarlar
@@ -149,6 +150,7 @@ def main():
         "C4": "CÜMLE-ANAHTAR", "C5": "KÜME FARKI", "C6": "KARIŞIK DİL",
         "C7": "YASAK ÇAĞRI (NSLocalizedString)",
         "C8": "HAM Text(\"nesir\") — CIRCIR",
+        "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -184,6 +186,49 @@ def main():
                     findings["C8"].append(f'{rel}:{i} "{lit[:56]}"')
 
     BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c8_baseline.txt")
+    # ── C9 ÇEVİRİSİZ NESİR — KAPININ EKSİK YARISI ──────────────────────
+    #
+    # 🔴 BU SINIF BİR DENETİM BULGUSUYLA DOĞDU (2026-08-13, hasım doğrulama).
+    #
+    # C8 ham nesri SAYIYOR ama "TR'de karşılığı var mı" diye BAKMIYOR.
+    # Planın Y-03 kaleminin açıkça istediği denetim buydu ve hiç kurulmamıştı.
+    # Ölçülen sonuç: C8'in işaretlediği literal'lerin YARIDAN FAZLASININ TR
+    # tablosunda karşılığı yok — yani TR cihazda İngilizce basan yüzler,
+    # kapıdan "sorun yok" damgasıyla geçiyordu.
+    #
+    # Ayrım neden önemli: `Text("Play")` gibi bir literal TR tablosunda ANAHTAR
+    # olarak duruyorsa SwiftUI onu çevirir (cümle-anahtar; C4'ün konusu, borç
+    # ama çalışır). Durmuyorsa çeviri YOKTUR ve ekran İngilizce basar.
+    # C8 ikisini ayırmıyordu; C9 tam olarak ikincisini sayar.
+    #
+    # Cırcır, bloklayıcı değil — C8 ile aynı gerekçe: borç büyük, önce donar
+    # sonra erir. Ama artık GÖRÜNÜR ve sayısı artarsa build kırılır.
+    tr_keyset = set(tables.get('tr', {}).keys())
+    for it in findings["C8"]:
+        # kayıt biçimi: 'yol:satır "literal"'
+        q = it.find('"')
+        lit = it[q + 1:-1] if q != -1 else ""
+        # C8 kaydı 56 karakterde kırpıyor → kırpılmışsa üyelik kararı
+        # verilemez; o satır C9'a SAYILMAZ (yanlış alarm üretmemek için).
+        if len(lit) >= 56:
+            continue
+        if lit not in tr_keyset:
+            findings["C9"].append(it)
+
+    c9_now = len(findings["C9"])
+    C9_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c9_baseline.txt")
+    c9_base = None
+    if os.path.exists(C9_BASELINE):
+        try:
+            c9_base = int(open(C9_BASELINE).read().strip().split()[0])
+        except Exception:
+            c9_base = None
+    if c9_base is None:
+        c9_base = c9_now
+        with open(C9_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c9_now}\n# strings_doctor C9 tabanı — TR karşılığı OLMAYAN ham nesir sayısı.\n"
+                    f"# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.\n")
+
     c8_now = len(findings["C8"])
     c8_base = None
     if os.path.exists(BASELINE):
@@ -225,6 +270,21 @@ def main():
         print(f"      {it}")
     if len(c8_items) > 10:
         print(f"      … +{len(c8_items) - 10} daha")
+
+    # C9 cırcır raporu
+    c9_items = findings["C9"]
+    if c9_now > c9_base:
+        mark9, note9 = "🔴", f" [CIRCIR KIRILDI — taban {c9_base}, +{c9_now - c9_base}]"
+        failed = True
+    elif c9_now < c9_base:
+        mark9, note9 = "✅", f" [taban {c9_base} → {c9_now}; tabanı güncelle: tools/i18n/c9_baseline.txt]"
+    else:
+        mark9, note9 = "·", f" [taban {c9_base} ile eşit]"
+    print(f"{mark9} C9 {LABEL['C9']}: {c9_now}{note9}")
+    for it in c9_items[:10]:
+        print(f"      {it}")
+    if len(c9_items) > 10:
+        print(f"      … +{len(c9_items) - 10} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")

@@ -113,7 +113,7 @@ struct OrderHubView: View {
         let maxPer = max(1, orders.map(\.perCapita).max() ?? 1)
         return VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack {
-                Text("THE CONVERGENCE")
+                Text(AppLocale.t("orders.convergence.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold.opacity(0.85))
                     .tracking(2)
@@ -129,7 +129,7 @@ struct OrderHubView: View {
                     }
                     .foregroundStyle(Color.brandAmber)
                 } else {
-                    Text("This week")
+                    Text(AppLocale.t("orders.convergence.thisWeek"))
                         .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
@@ -340,7 +340,7 @@ struct OrderHubView: View {
     private func myStanding(_ me: OrderMeDTO, accent: Color) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("YOUR CONTRIBUTION")
+                Text(AppLocale.t("orders.yourContribution"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -355,7 +355,7 @@ struct OrderHubView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text("YOUR RANK")
+                Text(AppLocale.t("orders.yourRank"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -669,7 +669,7 @@ private struct OrderHomecomingBanner: View {
                     }
                 }
             }
-            Text("Welcome back. Take your place.")
+            Text(AppLocale.t("orders.welcomeBack"))
                 .font(.inter(normalize(9), weight: .semibold))
                 .foregroundStyle(accent.opacity(0.85))
                 .italic()
@@ -826,7 +826,7 @@ private struct CrestHall: View {
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(accent)
             VStack(alignment: .leading, spacing: 1) {
-                Text("THE CREST HALL")
+                Text(AppLocale.t("orders.crestHall"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
                     .tracking(2)
@@ -886,7 +886,7 @@ private struct CrestHall: View {
             Image(systemName: "shield")
                 .font(.system(size: normalize(30), weight: .light))
                 .foregroundStyle(accent.opacity(0.3))
-            Text("Win a Convergence to claim your first Crest")
+            Text(AppLocale.t("orders.crest.empty"))
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -1047,7 +1047,7 @@ private struct OrderHeroBanner: View {
                     .scaleEffect(iconScale)
                     .shadow(color: accent.glowShadow(), radius: normalize(10))
                 if let peopleName {
-                    Text("YOU ARE ONE OF")
+                    Text(AppLocale.t("orders.youAreOneOf"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                         .tracking(2.5)
@@ -1072,7 +1072,7 @@ private struct OrderHeroBanner: View {
                             .tracking(1.5)
                             .padding(.top, normalizeHeight(1))
                     } else if let members, members > 0 {
-                        Text("You hold the watch — the first to stand")
+                        Text(AppLocale.t("orders.firstToStand"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(accent.opacity(0.9))
                             .tracking(1.5)
@@ -1080,7 +1080,7 @@ private struct OrderHeroBanner: View {
                     }
                     // Crest count elevated to THE CREST HALL (scroll section, member path).
                 } else {
-                    Text("THE THREE ORDERS")
+                    Text(AppLocale.t("orders.threeOrders"))
                         .font(.dmSans(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                 }
@@ -1156,7 +1156,7 @@ private struct OrderJoinPromise: View {
                 }
             }
             VStack(spacing: normalizeHeight(6)) {
-                Text("Earn a doctrine to join an Order.")
+                Text(AppLocale.t("orders.joinRequirement"))
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Text("Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.")
@@ -1206,10 +1206,10 @@ private struct OrderDarkPromise: View {
                     .shadow(color: accent.glowShadow(), radius: normalize(7))
             }
             VStack(spacing: normalizeHeight(10)) {
-                Text("Orders coming soon")
+                Text(AppLocale.t("orders.comingSoon"))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text("Belong to your doctrine. Rise together.")
+                Text(AppLocale.t("orders.belong"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

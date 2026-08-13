@@ -10,7 +10,8 @@ public struct Normalize {
 
     public static func configure(contentArea: ContentAreaMode) {
         self.mode = contentArea
-        cached = nil // mod değişti → ölçek yeniden türetilir
+        cached = nil       // mod değişti → ölçek yeniden türetilir
+        sizeThisTurn = nil // ...ve ölçü de (mod, usable size'ı DEĞİŞTİRİR)
     }
 
     // ══ ÖLÇEK ÖNBELLEĞİ (2026-08-12, §4.11-T6) ═══════════════════════════
@@ -24,10 +25,10 @@ public struct Normalize {
     // girdi (ölçü + mod) değişince farklı girdi kullanılır, bayat kalmaz.
     // Böylece dönme/split-view/mod değişimi doğru sonucu verir.
     //
-    // KALAN MALİYET (dürüst not): `currentUsableSize()` çağrı başına HÂLÂ
-    // BİR KEZ koşar. Onu da kaldırmak sahne-değişim bildirimiyle geçersiz
-    // kılma ister; o adım YAPILMADI. Buradaki kazanç iki taramanın bire
-    // inmesi + bölme/`min` işlemlerinin memoize edilmesidir.
+    // Buradaki kazanç iki taramanın bire inmesi + bölme/`min` işlemlerinin
+    // memoize edilmesidir. (Eskiden burada "sahne taraması hâlâ çağrı başına
+    // koşuyor, o adım YAPILMADI" notu vardı — 2026-08-13'te kapatıldı,
+    // aşağıya bak.)
     // Piksel farkı SIFIR: aynı girdiden aynı sayı üretilir.
     private struct ScaleKey: Equatable {
         let size: CGSize
@@ -46,7 +47,44 @@ public struct Normalize {
         return (w, h, s)
     }
 
+    // ══ SAHNE TARAMASI: ÇAĞRI BAŞINA → KARE BAŞINA (2026-08-13, §4.11-T6/2) ══
+    //
+    // Yukarıdaki önbellek bölme/`min` işlemlerini memoize etti ama dosyanın
+    // kendi dürüst notu şunu yazıyordu: *"`currentUsableSize()` çağrı başına
+    // HÂLÂ BİR KEZ koşar."* Bu, repoda **6.700 çağrı yeri** olan bir
+    // fonksiyonda her seferinde şu zinciri yürümek demekti:
+    //   connectedScenes → compactMap → first → windows.first{isKeyWindow}
+    //   → bounds → safeAreaInsets
+    // Tek bir SwiftUI gövde geçişinde bu binlerce kez koşuyordu.
+    //
+    // ÇÖZÜM VE NEDEN GÜVENLİ: ölçü, YALNIZCA İÇİNDE BULUNULAN RUNLOOP
+    // TURU boyunca saklanır. İlk okuyuş `DispatchQueue.main.async` ile bir
+    // temizlik planlar; o kapanış BİR SONRAKİ tura düşer. Yani ölçü her
+    // karede yeniden okunur — **bugünkü davranışla birebir aynı** — ama tur
+    // içinde bir kez okunur.
+    //
+    // Bayat ölçü İMKÂNSIZ: dönme, split-view, safe-area değişimi... hepsi
+    // en geç bir sonraki turda yeni değeri görür. Süreli/bildirimli bir
+    // geçersizleştirme BİLEREK kullanılmadı — o yol, kaçırılan tek bir
+    // bildirimde sessizce yanlış layout üretirdi. Burada en kötü ihtimal
+    // "bir kare eski", ki bugün de öyle (gövde geçişleri arasında ölçü
+    // değişirse zaten sonraki karede toparlanır).
+    //
+    // Piksel farkı SIFIR. Uygulama iPhone-only + portrait-kilitli
+    // (`TARGETED_DEVICE_FAMILY = 1`, `UIInterfaceOrientationPortrait`) —
+    // yani ölçü pratikte yalnız açılışta oturuyor; bu kazanç saf kâr.
+    private static var sizeThisTurn: CGSize?
+
     private static func currentUsableSize() -> CGSize {
+        if let s = sizeThisTurn { return s }
+        let computed = computeUsableSize()
+        sizeThisTurn = computed
+        // Tur sonunda düşer → sonraki kare taze okur.
+        DispatchQueue.main.async { sizeThisTurn = nil }
+        return computed
+    }
+
+    private static func computeUsableSize() -> CGSize {
         let scene = UIApplication.shared.connectedScenes
             .compactMap { $0 as? UIWindowScene }
             .first
