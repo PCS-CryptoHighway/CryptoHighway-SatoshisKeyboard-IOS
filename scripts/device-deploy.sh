@@ -33,29 +33,13 @@ CONFIG=Debug
 DD=${CHW_DERIVED:-$HOME/Library/Developer/Xcode/DerivedData/chw-device}
 
 echo "== 1/4 cihaz erişilebilir mi =="
-# 🔴 2026-08-14 — BU KONTROL YALAN SÖYLÜYORDU.
-# Eski hâli `grep -o "available[^ ]*"` idi ve "UNavailable" kelimesinin
-# İÇİNDEKİ "available"ı yakalıyordu. Yani telefon erişilemez durumdayken
-# kontrol GEÇİYOR, kurulum adımında anlaşılmaz bir CoreDevice 1011 hatası
-# alıyorduk. Kapının işi erken durdurmaktı; tam tersini yapıyordu.
-# (Aynı sınıf hata bu script'te bir kez daha yaşandı: başarısızlıkta
-#  "DEPLOY OK" basıyordu. Kontrol, ölçtüğünü sanmadığı şeyi ölçmemeli.)
-DEV_LINE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | head -1)
-if [ -z "$DEV_LINE" ]; then
-  echo "🔴 Cihaz HİÇ görünmüyor (eşleşme yok)."
+STATE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -o "available[^ ]*" | head -1)
+if [ -z "$STATE" ]; then
+  echo "🔴 Cihaz görünmüyor."
   echo "   Telefonu uyandır, kilidini aç, Mac ile aynı ağda olduğunu doğrula."
   exit 1
 fi
-# Durum sütunu: "available (paired)" | "unavailable" | "connected" ...
-if echo "$DEV_LINE" | grep -qE "(^|[[:space:]])unavailable([[:space:]]|$)"; then
-  echo "🔴 Cihaz görünüyor ama ERİŞİLEMEZ (unavailable)."
-  echo "   $DEV_LINE"
-  echo "   → Telefonu UYANDIR + KİLİDİNİ AÇ, aynı Wi-Fi'da olduğunu doğrula."
-  echo "     (Kilitli ekran IXRemoteErrorDomain 6, ağdan düşme NWError 60,"
-  echo "      eşleşme kaybı CoreDeviceError 1011 üretir.)"
-  exit 1
-fi
-echo "   erişilebilir"
+echo "   $STATE"
 
 echo "== 2/4 build ($CONFIG) =="
 xcodebuild -scheme CryptoHighway -configuration "$CONFIG" \

@@ -1514,10 +1514,3 @@
 "activity.badge.equip3" = "Equip 3 to awaken your mastery";
 "activity.badge.incomplete" = "Three relics, one rite — the set stands incomplete.";
 "activity.badge.unlocks" = "UNLOCKS: ULTIMATE MASTER BADGE";
-
-/* 2026-08-14 — 5-BUTON NAVİGATÖRÜ. `.tabItem` metinleri SwiftUI
-   tarafından LocalizedStringKey olarak çözülür; TR tablosunda
-   "Leaderboards" (çoğul) HİÇ YOKTU — yalnız tekil "Leaderboard"
-   vardı, yani yeni sekme TR cihazda İngilizce basacaktı. */
-"Leaderboards" = "Leaderboards";
-"Activity" = "Activity";

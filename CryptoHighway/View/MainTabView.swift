@@ -10,14 +10,10 @@ import SwiftUI
 
 enum BottomTab: Equatable, Hashable {
     case activity
-    case lfa     // ÖLÜ — showLfaTab=false; görünen "LFA" sekmesi .streak tag'ini taşır
-    case main    // Terminal
+    case lfa     // Main-Navigator merkez tab — oyunun kalbi (LFAPlayView)
+    case main    // Terminal — en sağda
     case pro
-    /// 2026-08-14 — The Reader direktifi: Main-Navigator 3 → 5 buton.
-    /// Soldan sağa: LFA(.streak) · Terminal(.main) · Pro · **Leaderboards** · Activity
-    /// Bu sekme ÖZEL: seçilince hem Leaderboards ekranını açar hem yan menüyü.
-    case leaderboards
-    case streak  // Görünen "LFA" sekmesi — LFAPlayView'ın gerçek evi
+    case streak
 }
 
 enum PageContext: String, CaseIterable, Equatable {
@@ -195,12 +191,7 @@ struct MainTabView: View {
     /// ekranı açılacak." Activity tab'ı bar'dan kalkar, LFA (showStreakTab)
     /// sol-en-sol kalır, double-tap → pushActivity. Activity hala
     /// Side-Navigator destination ve LFA double-tap üzerinden erişilebilir.
-    /// 2026-08-14 — The Reader direktifiyle GERİ AÇILDI: Activity artık
-    /// Main-Navigator'un EN SAĞ sekmesi (5-buton anatomisi). Yukarıdaki
-    /// 2026-05-02 gerekçesi (Activity bar'dan kalksın, LFA çift-tık ile
-    /// açılsın) bu kararla değişti. Çift-tık yolu KORUNUYOR — iki kapı
-    /// birbirini dışlamıyor.
-    private let showActivityTab = true
+    private let showActivityTab = false
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
@@ -253,7 +244,6 @@ struct MainTabView: View {
                     case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty
                     case .pro: return router.proPath.isEmpty
-                    case .leaderboards: return router.leaderboardsPath.isEmpty
                     case .streak: return router.streakPath.isEmpty
                     }
                 }()
@@ -273,30 +263,6 @@ struct MainTabView: View {
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
                     router.popToRoot()
-
-                    // 4. SEKME ÖZEL DAVRANIŞI (The Reader, 2026-08-14):
-                    // "side menuyu açan buton biraz özel olacak: o sırada
-                    //  leaderboards ekranına navige olacak ama side menu'yü
-                    //  de açacak."
-                    // Emsal zaten var: `navigateToDepthScreen(for: .activity)`
-                    // aynı şeyi yapıyordu (`showSidebar = true`).
-                    // N-09 ayrımı için sekmenin kendi yorumuna bak
-                    // (`leaderboardsTab`) — orada push GİZLİ değil, buton
-                    // açıkça o ekranın butonu.
-                    if newTab == .leaderboards {
-                        // 🔴 SONRAKİ TURA ERTELENİR — ÇÖKME SEBEBİ BUYDU.
-                        // Burası bir `Binding.set` gövdesi, yani SwiftUI'ın
-                        // GÜNCELLEME TURUNUN İÇİ. Orada `@State` değiştirmek
-                        // ("Modifying state during view update") özyinelemeli
-                        // güncelleme doğurur; `withAnimation` ile birlikte
-                        // AttributeGraph döngüsüne dönüşür ve uygulama kapanır.
-                        // Bu depo aynı sınıf donmayı daha önce yaşadı
-                        // (build 71-78, `:771-778`): çözüm hep aynı — senkron
-                        // okuma/yazmayı tur dışına çıkarmak.
-                        DispatchQueue.main.async {
-                            withAnimation { showSidebar = true }
-                        }
-                    }
                 }
             }
         )
@@ -306,11 +272,7 @@ struct MainTabView: View {
     private func navigateToDepthScreen(for tab: BottomTab) {
         switch tab {
         case .activity:
-            // Aynı gerekçe (bkz. `.leaderboards` dalı): bu fonksiyon
-            // `tabBinding`in setter'ından çağrılıyor — güncelleme turunun içi.
-            // Bu dal 2026-05-02'den beri ULAŞILAMAZDI (`.activity` sekme
-            // değildi); 5-buton anatomisiyle canlandı ve tuzağı da canlandırdı.
-            DispatchQueue.main.async { showSidebar = true }
+            showSidebar = true
         case .lfa:
             // LFA tab zaten oyun — double-tap LFACore Settings (item equip + badges) açar.
             router.pushLFACoreSettings()
@@ -330,12 +292,6 @@ struct MainTabView: View {
             // Cycle korunur, ek olarak scroll-to-top fire edilir.
             router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
-        case .leaderboards:
-            // Zaten Leaderboards'tayken tekrar tap → çekmeceyi TEKRAR aç.
-            // Sekmenin sözleşmesi bu: bu buton her zaman ikisini birden yapar.
-            // (Çekmeceyi kapatıp aynı butona basan oyuncu "bir daha aç" bekler;
-            //  sessiz kalmak butonu ölü hissettirirdi.)
-            DispatchQueue.main.async { withAnimation { showSidebar = true } }
         case .streak:
             // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
             // Activity ekranı açılacak." LFA tab artık sol-en-sol; tek-tap
@@ -441,9 +397,6 @@ struct MainTabView: View {
                     }
                     .tag(BottomTab.pro)
                 }
-
-                leaderboardsTab
-                activityTab
             }
             .tint(currentTabTint)
             .environment(\.openSidebar, { showSidebar = true })
@@ -461,19 +414,12 @@ struct MainTabView: View {
                         // Visible tab ordering (left → right):
                         //   .activity (if visible) → .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
                         let order: [BottomTab] = {
-                            // 2026-08-14 — SIRA, TABVIEW'DAKİ FİZİKSEL SIRAYLA
-                            // BİREBİR OLMALI; yoksa swipe yanlış sekmeye atlar.
-                            // Yeni anatomi soldan sağa:
-                            //   LFA(.streak) · Terminal · Pro · Leaderboards · Activity
-                            // Activity artık EN SAĞDA — bu dizinin başındaki
-                            // `.activity` (eski "en sol" varsayımı) sona taşındı.
                             var arr: [BottomTab] = []
+                            if showActivityTab { arr.append(.activity) }
                             if showStreakTab { arr.append(.streak) }
                             if showLfaTab { arr.append(.lfa) }
                             arr.append(.main)
                             if showProTab { arr.append(.pro) }
-                            arr.append(.leaderboards)
-                            if showActivityTab { arr.append(.activity) }
                             return arr
                         }()
                         guard let currentIndex = order.firstIndex(of: selectedTab) else { return }
@@ -874,7 +820,6 @@ struct MainTabView: View {
         case .main: return .terminal
         case .lfa, .streak: return .lfa
         case .pro: return .pro
-        case .leaderboards: return .menu
         case .activity: return .menu
         }
     }
@@ -887,97 +832,6 @@ struct MainTabView: View {
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color.colorTextDark)
-    }
-
-    // MARK: - 5-BUTON NAVİGATÖRÜNÜN İKİ YENİ SEKMESİ (2026-08-14)
-    //
-    // NEDEN AYRI @ViewBuilder: `MainTabView.swift:1044-1048` dersi — TabView
-    // gövdesine tek bir koşul eklemek SwiftUI tip denetleyicisini daha önce
-    // "unable to type-check in reasonable time" hatasına düşürdü. İki sekme
-    // daha eklemek o sınırı zorlar; gövdeden çıkarılınca hem derlenir hem okunur.
-
-    /// 4. SEKME — LEADERBOARDS (ÖZEL: ekranı açar VE yan menüyü açar)
-    ///
-    /// ⚠ BU DAVRANIŞ BİR KEZ SÖKÜLDÜ, GERİ GELİŞİ BİLİNÇLİDİR (N-09 ayrımı):
-    /// `TopNavigatorBar.swift:224-230` ve `HeaderView.swift:68-76`'da aynı
-    /// gerekçe yazılı — hamburger'e dokunmak SESSİZCE bir Leaderboard push'u
-    /// da itiyordu; çekmeceyi kapatan oyuncu istemediği ekrana düşüyordu,
-    /// yani "iptal jesti onaya dönüşüyordu".
-    ///
-    /// BURADAKİ FARK: o push GİZLİYDİ (oyuncu yalnız menüyü açmak istiyordu).
-    /// Bu sekme AÇIKÇA Leaderboards butonudur; çekmece onun YANINDA açılır.
-    /// Çekmeceyi kapatan oyuncu, bastığı butonun ekranında kalır — istemediği
-    /// yerde değil. N-09 kararı bu yüzden ihlal edilmiş olmuyor.
-    /// Kaynak: The Reader direktifi (2026-08-14).
-    @ViewBuilder
-    private var leaderboardsTab: some View {
-        NavigationStack(path: $router.leaderboardsPath) {
-            // TEMBEL KÖK — gerekçe `activityTab`ta yazılı (aynı sınıf).
-            Group {
-                if selectedTab == .leaderboards {
-                    LeaderBoard(context: .lfa)
-                } else {
-                    Color.colorBackgroundDark
-                }
-            }
-                .withRouterDestinations(router: router)
-                .enableFullSwipeBack()
-        }
-        .toolbar(.visible, for: .tabBar)
-        .tabItem {
-            Image(uiImage: Self.tabSymbolImage("trophy"))
-            Text("Leaderboards")
-        }
-        .tag(BottomTab.leaderboards)
-    }
-
-    /// 5. SEKME — ACTIVITY (EN SAĞ)
-    ///
-    /// Silinmiş bloğun KENDİ REÇETESİ uygulandı (`:311-325`):
-    /// "NavigationStack(activityPath) + ActivityView + .badge(activityPulseText)
-    ///  + .tag(.activity)". `activityPath` yığını router'da zaten vardı ve
-    /// boşta duruyordu.
-    ///
-    /// ROZET: `.badge` bugün yalnız `.streak` sekmesinde. Buraya İKİNCİ bir
-    /// rozet EKLENMEDİ — 5 sekmede genişlik daralıyor ve aynı sayıyı iki yerde
-    /// göstermek çifte-sayım hissi verir. Activity'nin claim'leri LFA
-    /// rozetinde zaten görünüyor (`activityPulseText`).
-    @ViewBuilder
-    private var activityTab: some View {
-        NavigationStack(path: $router.activityPath) {
-            // 🔴 TEMBEL KÖK — ZORUNLU, TERCİH DEĞİL.
-            //
-            // SwiftUI `TabView` TÜM sekme köklerini inşa eder ve CANLI TUTAR.
-            // `ActivityView` → `InstantComboView:26` → `@EnvironmentObject
-            // lfaStore`. Sekme kökü olunca o gözlem KALICI olarak monteli
-            // kalıyordu ve oyuncu LFA'da vururken (saniyede 30'a kadar)
-            // görünmeyen Activity ağacı her tap'te geçersiz kılınıyordu.
-            //
-            // Bu, deponun 8 ayrı yerde yazdığı build-214 kuralının ihlali
-            // (`:36-37`): "lfaStore observation'ı leaf'lere taşındı.
-            //  MainTabView artık her LFA tap'inde re-render olmuyor
-            //  (30 APS × kayıp)."
-            //
-            // `selectedTab` kapısı gözlemi sekme seçili DEĞİLKEN tamamen
-            // söker. Push yığını (`activityPath`) router'da yaşadığı için
-            // geri dönüldüğünde derinlik KORUNUR — yalnız kök yeniden çizilir,
-            // ki Activity zaten her görünüşte veri tazeliyor.
-            Group {
-                if selectedTab == .activity {
-                    ActivityView()
-                } else {
-                    Color.colorBackgroundDark
-                }
-            }
-                .withRouterDestinations(router: router)
-                .enableFullSwipeBack()
-        }
-        .toolbar(.visible, for: .tabBar)
-        .tabItem {
-            Image(uiImage: Self.tabSymbolImage("bolt.horizontal.circle"))
-            Text("Activity")
-        }
-        .tag(BottomTab.activity)
     }
 
     /// SF Symbol'ü belirtilen punto boyutunda UIImage olarak üretir.
@@ -1218,32 +1072,9 @@ struct MainTabView: View {
             // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
             // simctl launch <sim> com.pcs.cryptohighway -uiProbe inventory
             // Reaktif kaynak DEĞİL (tek imperatif, build 214 kuralı korunur).
-            // 2026-08-14 — CİHAZDA DA ÇALIŞSIN DİYE İKİNCİ KAPI.
-            // `simctl launch … -uiProbe X` argüman yolunu kullanır ve çalışır.
-            // Ama `devicectl device process launch … -uiProbe X` argümanı
-            // KENDİ bayrağı sanıp kullanım hatası veriyor; `-- -uiProbe X`
-            // ile hata gitmiyor ama argüman da uygulamaya ULAŞMIYOR
-            // (ölçüldü: `🧪 uiProbe ALINDI` satırı hiç basılmadı).
-            // devicectl'in kendi belgelediği yol env değişkenidir:
-            //   DEVICECTL_CHILD_CHW_UIPROBE=dupactivity xcrun devicectl …
-            // Böylece aynı nöbet HEM simülatörde HEM gerçek telefonda koşar —
-            // ve cihazda ölçüm yapamadığım için "temiz" sanma tuzağı kapanır.
-            let probeArg: String? = {
-                let args = ProcessInfo.processInfo.arguments
-                if let ix = args.firstIndex(of: "-uiProbe"), args.indices.contains(ix + 1) {
-                    return args[ix + 1]
-                }
-                return ProcessInfo.processInfo.environment["CHW_UIPROBE"]
-            }()
-            if let probe = probeArg, !probe.isEmpty {
-                // 2026-08-14 — NÖBET KENDİNİ DUYURUR.
-                // Cihazda `devicectl … <bundle> -uiProbe X` argümanları
-                // devicectl'in KENDİ bayrakları sanılıp yutuluyordu (doğrusu
-                // `<bundle> -- -uiProbe X`). Fark konsola hiç yansımadığı için
-                // "nöbet koştu ve temiz" ile "nöbet hiç koşmadı" AYIRT
-                // EDİLEMİYORDU — yani ölçtüğümü sandığım şeyi ölçmüyordum.
-                // Bu satır o iki durumu ayırır.
-                print("🧪 uiProbe ALINDI: \(probe)")
+            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
+               ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
+                let probe = ProcessInfo.processInfo.arguments[ix + 1]
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                     switch probe {
                     case "inventory": router.pushInventory()
@@ -1314,59 +1145,6 @@ struct MainTabView: View {
                     // YOK — ilk deneme bu yüzden boş döndü. Probe primer'i
                     // açan ekrana gider, sheet'i ScoreHeading kendi açar.
                     case "primer": router.pushProfile(context: .terminal)
-                    // 5-BUTON NAVİGATÖRÜ ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
-                    // The Reader: "sayfalar arasında geçiş yapmaya çalışırken
-                    // oyun kapanıyor direkt." Çökme ELLE tekrarlanabiliyordu
-                    // ama otomasyonla değil — bu rota beş sekme arasında
-                    // durmadan gezinir, böylece düzeltme KANITLANABİLİR olur.
-                    case "tabcycle":
-                        let seq: [BottomTab] = [.streak, .main, .pro, .leaderboards, .activity]
-                        for (i, t) in (seq + seq + seq).enumerated() {
-                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2 * Double(i)) {
-                                // ⚠ GERÇEK YOLDAN geçmek ZORUNLU: elle
-                                // `selectedTab = t` yazmak `tabBinding`in
-                                // setter'ını ATLAR — yani şüphelenilen kodu
-                                // (setter içindeki state mutasyonu) hiç
-                                // çalıştırmaz. İlk nöbet bu yüzden hem
-                                // düzeltilmiş hem düzeltilmemiş kodda "canlı"
-                                // dedi ve HİÇBİR ŞEY kanıtlamadı.
-                                tabBinding.wrappedValue = t
-                            }
-                        }
-                    // 🔴 ÇÖKMENİN GERÇEK NÖBETİ (2026-08-14, DEBUG-only).
-                    //
-                    // `tabcycle` hiçbir şey kanıtlamadı — sekmeler arası
-                    // gezinmek TEK BAŞINA çökme üretmiyor. Cihaz konsolu
-                    // gerçek sebebi verdi: aynı ekranın İKİ ÖRNEĞİ
-                    // (`AmbientBreath 'activity.heroRing' ikinci sürücü`).
-                    //
-                    // Bu rota o durumu birebir kurar: önce yan menü yolundan
-                    // Activity'yi çağır (eski kodda BAŞKA sekmenin yığınına
-                    // PUSH ederdi), sonra Activity SEKMESİNE geç. Eski kodda
-                    // iki `ActivityView` birden monteli kalır → assert → SIGTRAP.
-                    // Düzeltilmiş kodda `pushActivity` sekmeyi seçtiği için
-                    // ikinci örnek hiç doğmaz.
-                    //
-                    // MUTASYON KANITI BUNUNLA ALINIR: `pushActivity`i eski
-                    // hâline (`activePath.append(.activity)`) döndür → bu rota
-                    // uygulamayı KAPATMALI. Kapatmıyorsa nöbet yalancıdır.
-                    case "dupactivity":
-                        for round in 0..<3 {
-                            let base = 2.0 + Double(round) * 6.0
-                            // 1) Terminal'de dur.
-                            DispatchQueue.main.asyncAfter(deadline: .now() + base) {
-                                tabBinding.wrappedValue = .main
-                            }
-                            // 2) Yan menü yolundan Activity'yi çağır.
-                            DispatchQueue.main.asyncAfter(deadline: .now() + base + 1.5) {
-                                router.pushActivity()
-                            }
-                            // 3) Şimdi Activity SEKMESİNE geç — ikinci örnek
-                            //    burada doğuyordu.
-                            DispatchQueue.main.asyncAfter(deadline: .now() + base + 3.5) {
-                                tabBinding.wrappedValue = .activity
-                            }
-                        }
                     case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de
