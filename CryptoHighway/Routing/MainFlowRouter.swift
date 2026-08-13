@@ -238,10 +238,43 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.trade)
     }
 
+    /// 🔴 2026-08-14 — ARTIK PUSH DEĞİL, **SEKME SEÇİMİ**. Çökmenin kök nedeni buydu.
+    ///
+    /// KANIT (cihaz konsolu, `devicectl --console`, gerçek telefon):
+    ///   `AmbientBreath.swift:75: Assertion failed:
+    ///    'activity.heroRing' ekranında İKİNCİ sürücü — ekran başına BİR`
+    ///   `App terminated due to signal 5.`
+    ///
+    /// ZİNCİR: 5-buton anatomisiyle Activity bir **sekme kökü** oldu. Ama bu
+    /// fonksiyon onu hâlâ BAŞKA bir sekmenin yığınına PUSH ediyordu (yan menü,
+    /// LFA çift-tık, deep-link, PulseLedger). SwiftUI `TabView` tüm sekme
+    /// yığınlarını canlı tuttuğu için iki `ActivityView` örneği aynı anda
+    /// monteli kalıyor → `CharacterHeroCard:387` iki kez `AmbientBreath`
+    /// kaydediyor → Dalga-4 tekillik assert'i ateşliyor → uygulama kapanıyor.
+    /// The Reader'ın tarifi birebir buydu: *"main navigatörü kullanırken
+    /// sayfalar arasında geçiş yapmaya çalışırken oyun kapanıyor direkt."*
+    ///
+    /// Aynı ekranın İKİ EVİ olamaz. Activity'nin evi artık sekmedir; bu
+    /// fonksiyon oraya **götürür**, ikinci bir kopya yaratmaz. Yan kazanç:
+    /// yan menüdeki "Activity" satırı artık navigatörde gördüğün sekmeye
+    /// iner — çift yüzey hissi de biter.
+    ///
+    /// `Screen.activity` destination'ı SİLİNMEDİ ([[feedback-transform-dont-delete]]):
+    /// yığında kalmış eski girdiler hâlâ çizilebilsin diye duruyor; yeni
+    /// girdi üreten yol kalmadı.
     func pushActivity() {
-        if activePath.last == .activity { return }
-        triggerNavLoading()
-        activePath.append(.activity)
+        // Zaten Activity sekmesinin kökündeysek hiçbir şey yapma (çift-tık
+        // sözleşmesi bozulmasın).
+        if activeTab == .activity && activityPath.isEmpty { return }
+        // Tur DIŞINA: bu fonksiyon `tabBinding` setter'ından da çağrılıyor
+        // (LFA çift-tık → `navigateToDepthScreen(.streak)`), yani SwiftUI'ın
+        // güncelleme turunun içinden. Orada @Published yazmak "Modifying
+        // state during view update" sınıfıdır.
+        DispatchQueue.main.async {
+            self.activityPath.removeAll()
+            self.selectedBottomTab = .activity
+            self.activeTab = .activity
+        }
     }
 
     func pushWallet() {
@@ -270,7 +303,28 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.settings)
     }
 
+    /// 2026-08-14 — AYNI SINIF, AYNI GÜN YAKALANDI (Activity'nin ikizi).
+    ///
+    /// 5-buton anatomisiyle `LeaderBoard(context: .lfa)` bir **sekme kökü**
+    /// oldu. `.lfa` bağlamını ayrıca push etmek, aynı ekranın ikinci evini
+    /// açar — Activity'de bu tam olarak çökmeye yol açtı (bkz. `pushActivity`).
+    /// Burada henüz bir assert yok, yani "kanıtlı çökme" değil; ama yapı
+    /// birebir aynı ve düzeltmesi bedava, o yüzden aynı turda kapanıyor
+    /// ([[feedback-no-defer]]).
+    ///
+    /// AYRIM: yalnız **`.lfa`** sekmeye gider. Diğer bağlamlar (`.cryptoMarket`
+    /// gibi) sekmenin GÖSTERMEDİĞİ bir tabloyu çizer — onlar push olarak
+    /// kalır, yoksa oyuncuyu istemediği tabloya götürmüş oluruz.
     func pushLeaderBoard(context: PageContext) {
+        if context == .lfa {
+            if activeTab == .leaderboards && leaderboardsPath.isEmpty { return }
+            DispatchQueue.main.async {
+                self.leaderboardsPath.removeAll()
+                self.selectedBottomTab = .leaderboards
+                self.activeTab = .leaderboards
+            }
+            return
+        }
         triggerNavLoading()
         activePath.append(.leaderBoard(context: context))
     }

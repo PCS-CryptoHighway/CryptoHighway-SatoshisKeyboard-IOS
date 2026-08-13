@@ -1310,6 +1310,40 @@ struct MainTabView: View {
                                 tabBinding.wrappedValue = t
                             }
                         }
+                    // 🔴 ÇÖKMENİN GERÇEK NÖBETİ (2026-08-14, DEBUG-only).
+                    //
+                    // `tabcycle` hiçbir şey kanıtlamadı — sekmeler arası
+                    // gezinmek TEK BAŞINA çökme üretmiyor. Cihaz konsolu
+                    // gerçek sebebi verdi: aynı ekranın İKİ ÖRNEĞİ
+                    // (`AmbientBreath 'activity.heroRing' ikinci sürücü`).
+                    //
+                    // Bu rota o durumu birebir kurar: önce yan menü yolundan
+                    // Activity'yi çağır (eski kodda BAŞKA sekmenin yığınına
+                    // PUSH ederdi), sonra Activity SEKMESİNE geç. Eski kodda
+                    // iki `ActivityView` birden monteli kalır → assert → SIGTRAP.
+                    // Düzeltilmiş kodda `pushActivity` sekmeyi seçtiği için
+                    // ikinci örnek hiç doğmaz.
+                    //
+                    // MUTASYON KANITI BUNUNLA ALINIR: `pushActivity`i eski
+                    // hâline (`activePath.append(.activity)`) döndür → bu rota
+                    // uygulamayı KAPATMALI. Kapatmıyorsa nöbet yalancıdır.
+                    case "dupactivity":
+                        for round in 0..<3 {
+                            let base = 2.0 + Double(round) * 6.0
+                            // 1) Terminal'de dur.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + base) {
+                                tabBinding.wrappedValue = .main
+                            }
+                            // 2) Yan menü yolundan Activity'yi çağır.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + base + 1.5) {
+                                router.pushActivity()
+                            }
+                            // 3) Şimdi Activity SEKMESİNE geç — ikinci örnek
+                            //    burada doğuyordu.
+                            DispatchQueue.main.asyncAfter(deadline: .now() + base + 3.5) {
+                                tabBinding.wrappedValue = .activity
+                            }
+                        }
                     case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de
