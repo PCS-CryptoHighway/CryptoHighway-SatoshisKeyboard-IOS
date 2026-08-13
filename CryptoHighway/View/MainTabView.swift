@@ -1218,9 +1218,32 @@ struct MainTabView: View {
             // demir kuralı için launch-arg ile ekran açtırma. Kullanım:
             // simctl launch <sim> com.pcs.cryptohighway -uiProbe inventory
             // Reaktif kaynak DEĞİL (tek imperatif, build 214 kuralı korunur).
-            if let ix = ProcessInfo.processInfo.arguments.firstIndex(of: "-uiProbe"),
-               ProcessInfo.processInfo.arguments.indices.contains(ix + 1) {
-                let probe = ProcessInfo.processInfo.arguments[ix + 1]
+            // 2026-08-14 — CİHAZDA DA ÇALIŞSIN DİYE İKİNCİ KAPI.
+            // `simctl launch … -uiProbe X` argüman yolunu kullanır ve çalışır.
+            // Ama `devicectl device process launch … -uiProbe X` argümanı
+            // KENDİ bayrağı sanıp kullanım hatası veriyor; `-- -uiProbe X`
+            // ile hata gitmiyor ama argüman da uygulamaya ULAŞMIYOR
+            // (ölçüldü: `🧪 uiProbe ALINDI` satırı hiç basılmadı).
+            // devicectl'in kendi belgelediği yol env değişkenidir:
+            //   DEVICECTL_CHILD_CHW_UIPROBE=dupactivity xcrun devicectl …
+            // Böylece aynı nöbet HEM simülatörde HEM gerçek telefonda koşar —
+            // ve cihazda ölçüm yapamadığım için "temiz" sanma tuzağı kapanır.
+            let probeArg: String? = {
+                let args = ProcessInfo.processInfo.arguments
+                if let ix = args.firstIndex(of: "-uiProbe"), args.indices.contains(ix + 1) {
+                    return args[ix + 1]
+                }
+                return ProcessInfo.processInfo.environment["CHW_UIPROBE"]
+            }()
+            if let probe = probeArg, !probe.isEmpty {
+                // 2026-08-14 — NÖBET KENDİNİ DUYURUR.
+                // Cihazda `devicectl … <bundle> -uiProbe X` argümanları
+                // devicectl'in KENDİ bayrakları sanılıp yutuluyordu (doğrusu
+                // `<bundle> -- -uiProbe X`). Fark konsola hiç yansımadığı için
+                // "nöbet koştu ve temiz" ile "nöbet hiç koşmadı" AYIRT
+                // EDİLEMİYORDU — yani ölçtüğümü sandığım şeyi ölçmüyordum.
+                // Bu satır o iki durumu ayırır.
+                print("🧪 uiProbe ALINDI: \(probe)")
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                     switch probe {
                     case "inventory": router.pushInventory()
