@@ -119,6 +119,20 @@ struct ScoreHeading: View, Equatable {
         .sheet(isPresented: $showCurrencyPrimer) {
             CurrencyPrimerSheet()
         }
+        #if DEBUG
+        // MAĞAZA KARESİ #3 ("P1X is never sold.") — primer bu mesajın
+        // TASARLANMIŞ yüzeyidir: iki para kartı + iki dürüst kapı.
+        // Omegatsu töreni bu kare için denendi ve tören kuyruğuna takıldı;
+        // primer'in öyle bir çekişmesi yok. Probe yalnız sheet'i açar.
+        .onAppear {
+            let a = ProcessInfo.processInfo.arguments
+            guard let i = a.firstIndex(of: "-uiProbe"), a.indices.contains(i + 1),
+                  a[i + 1] == "primer", !showCurrencyPrimer else { return }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                showCurrencyPrimer = true
+            }
+        }
+        #endif
         .onAppear {
             DispatchQueue.main.async {
                 userVM.getUserWallet()

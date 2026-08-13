@@ -1133,6 +1133,18 @@ struct MainTabView: View {
                     // (`QuantumForgeView` `.task` probe dalı).
                     case "forgetut":  router.pushQuantumForge()
                     case "leaderboard": router.pushLeaderBoard(context: .lfa)
+                    // Mağaza karesi için ikinci tablo hâli: market modülü.
+                    // Gerekçe gizlilik — LFA tablosu gerçek oyuncuların
+                    // kullanıcı adlarını (ve bir tam ad-soyadı) listeliyor ve
+                    // App Store görselleri HERKESE AÇIK. Aynı başlık cümlesi
+                    // ("This board cannot be bought") isim içermeyen bir
+                    // tablo hâlinde de yaşıyor.
+                    case "leaderboard2": router.pushLeaderBoard(context: .cryptoMarket)
+                    // Para primer'i `ScoreHeading` içinde yaşıyor; o da
+                    // Profile/Market/Home/MineRift ekranlarında. Terminal'de
+                    // YOK — ilk deneme bu yüzden boş döndü. Probe primer'i
+                    // açan ekrana gider, sheet'i ScoreHeading kendi açar.
+                    case "primer": router.pushProfile(context: .terminal)
                     case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de

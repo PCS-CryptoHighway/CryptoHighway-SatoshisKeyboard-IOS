@@ -8,9 +8,9 @@ Caption'lar ve zorunlu checklist: `../screenshot-captions.md`.
 |---|---|---|---|
 | 1 | LFA | ✅ **HAZIR** | İ-01 kalıcı etiketleri kadrajda (`ULTI/BURN COMBO` · `TAP/ATTACK` · `ONE/1M P1X`). Gerçek-para iması yok. |
 | 2 | Terminal | ✅ **HAZIR** | **SIMULATED çipi kadrajda** + gerçek fiyat yüklü: *"1 Fudō Ember = 40,000.00 Gold · sim"*. İlk denemede fiyat "= 0 Gold" gelmişti (veri yüklenmemişti) — piyasa verisi oturana kadar beklenerek çözüldü. |
-| 3 | P1X anı (Omegatsu) | ⏳ **PROBE HAZIR, KARE YOK** | Aşağı bak. |
+| 3 | P1X kuralı | ✅ **HAZIR** — yüzey DEĞİŞTİ | Omegatsu töreni yerine **`CurrencyPrimerSheet`**. Gerekçe aşağıda; kare caption'ı birebir taşıyor: *"Two currencies. One rule. / **P1X — NEVER SOLD** / GOLD — BOUGHT OR WON"* + bugün eklenen iki dürüst kapı. |
 | 4 | Quantum Forge | ✅ **HAZIR** | "How it works" + "Full path cost" kadrajda — caption'ın *"olasılık baştan açık"* iddiasını taşıyor. |
-| 5 | Lider tablosu | 🔴 **GİZLİLİK — KARAR GEREKİYOR** | Aşağı bak. |
+| 5 | Lider tablosu | 🔴 **KARAR GEREKİYOR** | Aşağı bak. İsimsiz alternatif üretildi ama **asıl cümleyi kaybediyor**. |
 | 6 | Kurucu töreni | ⏳ **YAKALANDI ama vitrin-kalitesi değil** | `06-founder-KANIT.png` — pop Terminal'in üstüne biniyor. Aşağı bak. |
 
 ---
@@ -64,7 +64,25 @@ Terminal karesinde artık **"Attack Master"** yazıyor (prod DB düzeltildi).
 
 ---
 
-## #3 — neden hâlâ kare yok
+## #3 — ÇÖZÜLDÜ, ama yüzey değişerek
+
+Omegatsu töreni bu kare için doğru seçim DEĞİLMİŞ: sentetik sonuç kendi
+achievement'ını tetikliyor ve slotu kendine kapatıyor (üç denemede üç
+farklı kutlama kadraja girdi). Kovalamak yerine mesajın **tasarlanmış**
+yüzeyine geçildi.
+
+`CurrencyPrimerSheet` tam bu cümle için var ve tören çekişmesi yok:
+> **Two currencies. One rule.**
+> **P1X — NEVER SOLD** · *"Earned in play — by focusing, by showing up.
+> Never sold. No exceptions."*
+> **GOLD — BOUGHT OR WON** · *"Bought or won. Spent on forging, packs
+> and the market."*
+> `[Earn P1X in LFA]` `[Get Gold]`
+
+İki kapı bu turda eklendi (E-04): primer eskiden çıkmazdı, tek çıkışı
+`xmark`ti. Yani kare hem caption'ı taşıyor hem bugünkü işi gösteriyor.
+
+<details><summary>Eski teşhis (arşiv)</summary>
 Probe doğru ve sekme geçişi çalışıyor. Engel yukarıdaki kuyruk: sentetik
 Omegatsu sonucu `onChange` zincirini de koşturuyor (`MantraVault` sayacı +
 achievement recompute) ve **kendi tetiklediği kutlama** slotu alıyor.
@@ -72,7 +90,25 @@ Sonraki tur: achievement borcu olmayan taze hesap.
 **Alternatif yüzey:** `CurrencyPrimerSheet` — *"İki para. Tek kural."*
 tam bu mesaj için tasarlanmış ve tören çekişmesi yok.
 
-## #5 — GİZLİLİK ENGELİ (The Reader kararı)
+</details>
+
+## #5 — KARAR GEREKİYOR (isimsiz alternatif YETMİYOR)
+
+**Denendi ve ölçüldü:** market modülü tablosu (`-uiProbe leaderboard2`)
+gerçekten isim içermiyor — ama **"This board cannot be bought" başlığını
+da taşımıyor**; o cümle yalnız LFA tablosunda yaşıyor. Yani isimsiz
+alternatif karenin ANLAMINI kaybediyor.
+Dosya yine de saklandı: `05-board-ALTERNATIF-isimsiz.png` (aynı zamanda
+E-01 boş-durum şablonunun çalıştığının kanıtı — glif → başlık → sebep →
+ilerleten buton).
+
+**The Reader'ın notu (2026-08-13):** *"isim değil nickleri var."*
+Kısmen doğru — 4 satırın 2'si yalnız nick (`reader`, `elnurkarimov`).
+Ama uygulama, kullanıcı ad-soyadını girmişse **onu** kalın basıyor:
+1. satır **Yusuf İslam Ay…** (`decision`), 4. satır **MEHMET BİLİR**
+(`mmt`). Yani kadrajda bir üçüncü kişinin gerçek ad-soyadı var.
+
+Karar bekleyen tek şey bu: yayınlansın mı.
 Kare içerik olarak setin en güçlüsü:
 
 > 🏆 HALL OF FAME
