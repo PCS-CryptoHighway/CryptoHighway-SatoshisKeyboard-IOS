@@ -1479,3 +1479,8 @@
 "activity.badge.equip3" = "Ustalığını uyandırmak için 3 tane kuşan";
 "activity.badge.incomplete" = "Üç relic, tek ayin — set eksik duruyor.";
 "activity.badge.unlocks" = "AÇILIR: ULTIMATE MASTER BADGE";
+
+/* 5-buton navigatörü — lock-step. "Leaderboard" (tekil, :141) ayrı
+   bir anahtardır ve DOKUNULMADI; bu satırlar sekme etiketleri. */
+"Leaderboards" = "Sıralama";
+"Activity" = "Aktivite";

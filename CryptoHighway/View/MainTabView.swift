@@ -10,10 +10,14 @@ import SwiftUI
 
 enum BottomTab: Equatable, Hashable {
     case activity
-    case lfa     // Main-Navigator merkez tab — oyunun kalbi (LFAPlayView)
-    case main    // Terminal — en sağda
+    case lfa     // ÖLÜ — showLfaTab=false; görünen "LFA" sekmesi .streak tag'ini taşır
+    case main    // Terminal
     case pro
-    case streak
+    /// 2026-08-14 — The Reader direktifi: Main-Navigator 3 → 5 buton.
+    /// Soldan sağa: LFA(.streak) · Terminal(.main) · Pro · **Leaderboards** · Activity
+    /// Bu sekme ÖZEL: seçilince hem Leaderboards ekranını açar hem yan menüyü.
+    case leaderboards
+    case streak  // Görünen "LFA" sekmesi — LFAPlayView'ın gerçek evi
 }
 
 enum PageContext: String, CaseIterable, Equatable {
@@ -191,7 +195,12 @@ struct MainTabView: View {
     /// ekranı açılacak." Activity tab'ı bar'dan kalkar, LFA (showStreakTab)
     /// sol-en-sol kalır, double-tap → pushActivity. Activity hala
     /// Side-Navigator destination ve LFA double-tap üzerinden erişilebilir.
-    private let showActivityTab = false
+    /// 2026-08-14 — The Reader direktifiyle GERİ AÇILDI: Activity artık
+    /// Main-Navigator'un EN SAĞ sekmesi (5-buton anatomisi). Yukarıdaki
+    /// 2026-05-02 gerekçesi (Activity bar'dan kalksın, LFA çift-tık ile
+    /// açılsın) bu kararla değişti. Çift-tık yolu KORUNUYOR — iki kapı
+    /// birbirini dışlamıyor.
+    private let showActivityTab = true
 
     // Streak tab: günde en az 1 LFA Chain Complete = 1 streak.
     private let showStreakTab = true
@@ -244,6 +253,7 @@ struct MainTabView: View {
                     case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty
                     case .pro: return router.proPath.isEmpty
+                    case .leaderboards: return router.leaderboardsPath.isEmpty
                     case .streak: return router.streakPath.isEmpty
                     }
                 }()
@@ -263,6 +273,19 @@ struct MainTabView: View {
                     router.activeTab = newTab
                     router.selectedBottomTab = newTab
                     router.popToRoot()
+
+                    // 4. SEKME ÖZEL DAVRANIŞI (The Reader, 2026-08-14):
+                    // "side menuyu açan buton biraz özel olacak: o sırada
+                    //  leaderboards ekranına navige olacak ama side menu'yü
+                    //  de açacak."
+                    // Emsal zaten var: `navigateToDepthScreen(for: .activity)`
+                    // aynı şeyi yapıyordu (`showSidebar = true`).
+                    // N-09 ayrımı için sekmenin kendi yorumuna bak
+                    // (`leaderboardsTab`) — orada push GİZLİ değil, buton
+                    // açıkça o ekranın butonu.
+                    if newTab == .leaderboards {
+                        withAnimation { showSidebar = true }
+                    }
                 }
             }
         )
@@ -292,6 +315,12 @@ struct MainTabView: View {
             // Cycle korunur, ek olarak scroll-to-top fire edilir.
             router.proScrollToTopCounter += 1
             router.proCoinCycleCounter += 1
+        case .leaderboards:
+            // Zaten Leaderboards'tayken tekrar tap → çekmeceyi TEKRAR aç.
+            // Sekmenin sözleşmesi bu: bu buton her zaman ikisini birden yapar.
+            // (Çekmeceyi kapatıp aynı butona basan oyuncu "bir daha aç" bekler;
+            //  sessiz kalmak butonu ölü hissettirirdi.)
+            withAnimation { showSidebar = true }
         case .streak:
             // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
             // Activity ekranı açılacak." LFA tab artık sol-en-sol; tek-tap
@@ -397,6 +426,9 @@ struct MainTabView: View {
                     }
                     .tag(BottomTab.pro)
                 }
+
+                leaderboardsTab
+                activityTab
             }
             .tint(currentTabTint)
             .environment(\.openSidebar, { showSidebar = true })
@@ -414,12 +446,19 @@ struct MainTabView: View {
                         // Visible tab ordering (left → right):
                         //   .activity (if visible) → .streak (if visible) → .lfa (if visible) → .main (Terminal) → .pro (if visible, RIGHT)
                         let order: [BottomTab] = {
+                            // 2026-08-14 — SIRA, TABVIEW'DAKİ FİZİKSEL SIRAYLA
+                            // BİREBİR OLMALI; yoksa swipe yanlış sekmeye atlar.
+                            // Yeni anatomi soldan sağa:
+                            //   LFA(.streak) · Terminal · Pro · Leaderboards · Activity
+                            // Activity artık EN SAĞDA — bu dizinin başındaki
+                            // `.activity` (eski "en sol" varsayımı) sona taşındı.
                             var arr: [BottomTab] = []
-                            if showActivityTab { arr.append(.activity) }
                             if showStreakTab { arr.append(.streak) }
                             if showLfaTab { arr.append(.lfa) }
                             arr.append(.main)
                             if showProTab { arr.append(.pro) }
+                            arr.append(.leaderboards)
+                            if showActivityTab { arr.append(.activity) }
                             return arr
                         }()
                         guard let currentIndex = order.firstIndex(of: selectedTab) else { return }
@@ -820,6 +859,7 @@ struct MainTabView: View {
         case .main: return .terminal
         case .lfa, .streak: return .lfa
         case .pro: return .pro
+        case .leaderboards: return .menu
         case .activity: return .menu
         }
     }
@@ -832,6 +872,67 @@ struct MainTabView: View {
         UITabBar.appearance().standardAppearance = appearance
         UITabBar.appearance().scrollEdgeAppearance = appearance
         UITabBar.appearance().unselectedItemTintColor = UIColor(Color.colorTextDark)
+    }
+
+    // MARK: - 5-BUTON NAVİGATÖRÜNÜN İKİ YENİ SEKMESİ (2026-08-14)
+    //
+    // NEDEN AYRI @ViewBuilder: `MainTabView.swift:1044-1048` dersi — TabView
+    // gövdesine tek bir koşul eklemek SwiftUI tip denetleyicisini daha önce
+    // "unable to type-check in reasonable time" hatasına düşürdü. İki sekme
+    // daha eklemek o sınırı zorlar; gövdeden çıkarılınca hem derlenir hem okunur.
+
+    /// 4. SEKME — LEADERBOARDS (ÖZEL: ekranı açar VE yan menüyü açar)
+    ///
+    /// ⚠ BU DAVRANIŞ BİR KEZ SÖKÜLDÜ, GERİ GELİŞİ BİLİNÇLİDİR (N-09 ayrımı):
+    /// `TopNavigatorBar.swift:224-230` ve `HeaderView.swift:68-76`'da aynı
+    /// gerekçe yazılı — hamburger'e dokunmak SESSİZCE bir Leaderboard push'u
+    /// da itiyordu; çekmeceyi kapatan oyuncu istemediği ekrana düşüyordu,
+    /// yani "iptal jesti onaya dönüşüyordu".
+    ///
+    /// BURADAKİ FARK: o push GİZLİYDİ (oyuncu yalnız menüyü açmak istiyordu).
+    /// Bu sekme AÇIKÇA Leaderboards butonudur; çekmece onun YANINDA açılır.
+    /// Çekmeceyi kapatan oyuncu, bastığı butonun ekranında kalır — istemediği
+    /// yerde değil. N-09 kararı bu yüzden ihlal edilmiş olmuyor.
+    /// Kaynak: The Reader direktifi (2026-08-14).
+    @ViewBuilder
+    private var leaderboardsTab: some View {
+        NavigationStack(path: $router.leaderboardsPath) {
+            LeaderBoard(context: .lfa)
+                .withRouterDestinations(router: router)
+                .enableFullSwipeBack()
+        }
+        .toolbar(.visible, for: .tabBar)
+        .tabItem {
+            Image(uiImage: Self.tabSymbolImage("trophy"))
+            Text("Leaderboards")
+        }
+        .tag(BottomTab.leaderboards)
+    }
+
+    /// 5. SEKME — ACTIVITY (EN SAĞ)
+    ///
+    /// Silinmiş bloğun KENDİ REÇETESİ uygulandı (`:311-325`):
+    /// "NavigationStack(activityPath) + ActivityView + .badge(activityPulseText)
+    ///  + .tag(.activity)". `activityPath` yığını router'da zaten vardı ve
+    /// boşta duruyordu.
+    ///
+    /// ROZET: `.badge` bugün yalnız `.streak` sekmesinde. Buraya İKİNCİ bir
+    /// rozet EKLENMEDİ — 5 sekmede genişlik daralıyor ve aynı sayıyı iki yerde
+    /// göstermek çifte-sayım hissi verir. Activity'nin claim'leri LFA
+    /// rozetinde zaten görünüyor (`activityPulseText`).
+    @ViewBuilder
+    private var activityTab: some View {
+        NavigationStack(path: $router.activityPath) {
+            ActivityView()
+                .withRouterDestinations(router: router)
+                .enableFullSwipeBack()
+        }
+        .toolbar(.visible, for: .tabBar)
+        .tabItem {
+            Image(uiImage: Self.tabSymbolImage("bolt.horizontal.circle"))
+            Text("Activity")
+        }
+        .tag(BottomTab.activity)
     }
 
     /// SF Symbol'ü belirtilen punto boyutunda UIImage olarak üretir.

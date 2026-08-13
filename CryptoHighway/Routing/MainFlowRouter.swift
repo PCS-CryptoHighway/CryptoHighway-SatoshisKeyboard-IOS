@@ -8,6 +8,11 @@ final class MainFlowRouter: ObservableObject {
     @Published var lfaPath: [Screen] = []
     @Published var mainPath: [Screen] = []
     @Published var proPath: [Screen] = []
+    /// 2026-08-14 — 5-buton navigatörünün 4. sekmesi (Leaderboards).
+    /// Kendi yığını ŞART: `activePath` bu switch'ten seçiyor ve dalı
+    /// eksik kalırsa push'lar GÖRÜNMEYEN yığına gider (bilinen bug sınıfı,
+    /// MainTabView.swift:789-794 yorumunda yazılı).
+    @Published var leaderboardsPath: [Screen] = []
     @Published var streakPath: [Screen] = []
     /// Plan §61 (2026-05-02) — Activity tab eklendi (sol-en-sol). Default
     /// landing Terminal (.main) — "oyunun merkezi terminal". Önceki default
@@ -78,6 +83,7 @@ final class MainFlowRouter: ObservableObject {
             case .lfa: return lfaPath
             case .main: return mainPath
             case .pro: return proPath
+            case .leaderboards: return leaderboardsPath
             case .streak: return streakPath
             }
         }
@@ -87,6 +93,7 @@ final class MainFlowRouter: ObservableObject {
             case .lfa: lfaPath = newValue
             case .main: mainPath = newValue
             case .pro: proPath = newValue
+            case .leaderboards: leaderboardsPath = newValue
             case .streak: streakPath = newValue
             }
         }
