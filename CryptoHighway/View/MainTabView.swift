@@ -284,7 +284,18 @@ struct MainTabView: View {
                     // (`leaderboardsTab`) — orada push GİZLİ değil, buton
                     // açıkça o ekranın butonu.
                     if newTab == .leaderboards {
-                        withAnimation { showSidebar = true }
+                        // 🔴 SONRAKİ TURA ERTELENİR — ÇÖKME SEBEBİ BUYDU.
+                        // Burası bir `Binding.set` gövdesi, yani SwiftUI'ın
+                        // GÜNCELLEME TURUNUN İÇİ. Orada `@State` değiştirmek
+                        // ("Modifying state during view update") özyinelemeli
+                        // güncelleme doğurur; `withAnimation` ile birlikte
+                        // AttributeGraph döngüsüne dönüşür ve uygulama kapanır.
+                        // Bu depo aynı sınıf donmayı daha önce yaşadı
+                        // (build 71-78, `:771-778`): çözüm hep aynı — senkron
+                        // okuma/yazmayı tur dışına çıkarmak.
+                        DispatchQueue.main.async {
+                            withAnimation { showSidebar = true }
+                        }
                     }
                 }
             }
@@ -295,7 +306,11 @@ struct MainTabView: View {
     private func navigateToDepthScreen(for tab: BottomTab) {
         switch tab {
         case .activity:
-            showSidebar = true
+            // Aynı gerekçe (bkz. `.leaderboards` dalı): bu fonksiyon
+            // `tabBinding`in setter'ından çağrılıyor — güncelleme turunun içi.
+            // Bu dal 2026-05-02'den beri ULAŞILAMAZDI (`.activity` sekme
+            // değildi); 5-buton anatomisiyle canlandı ve tuzağı da canlandırdı.
+            DispatchQueue.main.async { showSidebar = true }
         case .lfa:
             // LFA tab zaten oyun — double-tap LFACore Settings (item equip + badges) açar.
             router.pushLFACoreSettings()
@@ -320,7 +335,7 @@ struct MainTabView: View {
             // Sekmenin sözleşmesi bu: bu buton her zaman ikisini birden yapar.
             // (Çekmeceyi kapatıp aynı butona basan oyuncu "bir daha aç" bekler;
             //  sessiz kalmak butonu ölü hissettirirdi.)
-            withAnimation { showSidebar = true }
+            DispatchQueue.main.async { withAnimation { showSidebar = true } }
         case .streak:
             // 2026-05-02 (yeni direktif) — "LFA'dayken LFA'ya tıklayınca
             // Activity ekranı açılacak." LFA tab artık sol-en-sol; tek-tap
@@ -897,7 +912,14 @@ struct MainTabView: View {
     @ViewBuilder
     private var leaderboardsTab: some View {
         NavigationStack(path: $router.leaderboardsPath) {
-            LeaderBoard(context: .lfa)
+            // TEMBEL KÖK — gerekçe `activityTab`ta yazılı (aynı sınıf).
+            Group {
+                if selectedTab == .leaderboards {
+                    LeaderBoard(context: .lfa)
+                } else {
+                    Color.colorBackgroundDark
+                }
+            }
                 .withRouterDestinations(router: router)
                 .enableFullSwipeBack()
         }
@@ -923,7 +945,30 @@ struct MainTabView: View {
     @ViewBuilder
     private var activityTab: some View {
         NavigationStack(path: $router.activityPath) {
-            ActivityView()
+            // 🔴 TEMBEL KÖK — ZORUNLU, TERCİH DEĞİL.
+            //
+            // SwiftUI `TabView` TÜM sekme köklerini inşa eder ve CANLI TUTAR.
+            // `ActivityView` → `InstantComboView:26` → `@EnvironmentObject
+            // lfaStore`. Sekme kökü olunca o gözlem KALICI olarak monteli
+            // kalıyordu ve oyuncu LFA'da vururken (saniyede 30'a kadar)
+            // görünmeyen Activity ağacı her tap'te geçersiz kılınıyordu.
+            //
+            // Bu, deponun 8 ayrı yerde yazdığı build-214 kuralının ihlali
+            // (`:36-37`): "lfaStore observation'ı leaf'lere taşındı.
+            //  MainTabView artık her LFA tap'inde re-render olmuyor
+            //  (30 APS × kayıp)."
+            //
+            // `selectedTab` kapısı gözlemi sekme seçili DEĞİLKEN tamamen
+            // söker. Push yığını (`activityPath`) router'da yaşadığı için
+            // geri dönüldüğünde derinlik KORUNUR — yalnız kök yeniden çizilir,
+            // ki Activity zaten her görünüşte veri tazeliyor.
+            Group {
+                if selectedTab == .activity {
+                    ActivityView()
+                } else {
+                    Color.colorBackgroundDark
+                }
+            }
                 .withRouterDestinations(router: router)
                 .enableFullSwipeBack()
         }
@@ -1246,6 +1291,25 @@ struct MainTabView: View {
                     // YOK — ilk deneme bu yüzden boş döndü. Probe primer'i
                     // açan ekrana gider, sheet'i ScoreHeading kendi açar.
                     case "primer": router.pushProfile(context: .terminal)
+                    // 5-BUTON NAVİGATÖRÜ ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
+                    // The Reader: "sayfalar arasında geçiş yapmaya çalışırken
+                    // oyun kapanıyor direkt." Çökme ELLE tekrarlanabiliyordu
+                    // ama otomasyonla değil — bu rota beş sekme arasında
+                    // durmadan gezinir, böylece düzeltme KANITLANABİLİR olur.
+                    case "tabcycle":
+                        let seq: [BottomTab] = [.streak, .main, .pro, .leaderboards, .activity]
+                        for (i, t) in (seq + seq + seq).enumerated() {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2 * Double(i)) {
+                                // ⚠ GERÇEK YOLDAN geçmek ZORUNLU: elle
+                                // `selectedTab = t` yazmak `tabBinding`in
+                                // setter'ını ATLAR — yani şüphelenilen kodu
+                                // (setter içindeki state mutasyonu) hiç
+                                // çalıştırmaz. İlk nöbet bu yüzden hem
+                                // düzeltilmiş hem düzeltilmemiş kodda "canlı"
+                                // dedi ve HİÇBİR ŞEY kanıtlamadı.
+                                tabBinding.wrappedValue = t
+                            }
+                        }
                     case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de
