@@ -43,7 +43,7 @@ struct LiveEventDetailView: View {
             } else if vm.isLoading {
                 ProgressView().tint(Color.brandPurple)
             } else {
-                Text("Event unavailable")
+                Text(AppLocale.t("event.detail.unavailable"))
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }
@@ -180,7 +180,7 @@ struct LiveEventDetailView: View {
     private func yourStandingCard(_ detail: EventDetailData, accent: Color) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("YOUR RANK")
+                Text(AppLocale.t("event.detail.yourRank"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -196,7 +196,7 @@ struct LiveEventDetailView: View {
             }
             Spacer()
             VStack(alignment: .trailing, spacing: 2) {
-                Text("YOUR SCORE")
+                Text(AppLocale.t("event.detail.yourScore"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -283,7 +283,7 @@ struct LiveEventDetailView: View {
 
     private func eventPacksSection(_ packs: [EventPackDTO], accent: Color) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text("EVENT PACK")
+            Text(AppLocale.t("event.detail.packTitle"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.8))
                 .tracking(2)
@@ -320,7 +320,7 @@ struct LiveEventDetailView: View {
                         .font(.inter(normalize(12), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                         .lineLimit(1)
-                    Text("Limited to this event")
+                    Text(AppLocale.t("event.detail.packLimited"))
                         .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                         .tracking(0.5)
@@ -455,7 +455,7 @@ struct LiveEventDetailView: View {
                     // boş dünyayı ifşa ediyordu: altına onurlu tekil mono satır;
                     // uydurma rakip asla eklenmez.
                     if lb.entries.count == 1, lb.entries[0].isMe {
-                        Text("The board is open — your score stands first")
+                        Text(AppLocale.t("event.detail.boardFirstStands"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                             .tracking(0.8)
@@ -464,7 +464,7 @@ struct LiveEventDetailView: View {
                 }
                 .padding(.horizontal, normalizeWidth(16))
             } else {
-                Text("Be the first to score.")
+                Text(AppLocale.t("event.detail.beFirst"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.horizontal, normalizeWidth(16))

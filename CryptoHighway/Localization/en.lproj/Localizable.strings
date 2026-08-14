@@ -1514,3 +1514,30 @@
 "activity.badge.equip3" = "Equip 3 to awaken your mastery";
 "activity.badge.incomplete" = "Three relics, one rite — the set stands incomplete.";
 "activity.badge.unlocks" = "UNLOCKS: ULTIMATE MASTER BADGE";
+
+// ── C9 erimesi D1 (2026-08-14): PurchaseScreen · CryptoView · LiveEventDetail ──
+"purchase.card.nextAscension" = "▸ YOUR NEXT ASCENSION";
+"purchase.subs.ownedRenews" = "YOU OWN THESE — renews your stock";
+"purchase.orders.notAlone" = "◇ YOU ARE NOT ALONE";
+"purchase.vault.orderLine.prefix" = "The Order stocks the Vault for the ";
+"purchase.vault.orderLine.suffix" = " — provision your path.";
+"purchase.vault.title" = "GOLD VAULT";
+"purchase.vault.subtitle" = "Fuel the Forge. Trade the market.";
+"purchase.gold.loading" = "Loading packs…";
+"purchase.gold.bestRate" = "BEST RATE";
+"purchase.founder.genesisOnly" = "GENESIS ONLY";
+"pro.sim.fromLiveData" = "FROM LIVE MARKET DATA";
+"pro.hud.upnlSim" = "uPNL · sim";
+"pro.closeAll.heldTitle" = "THE LEDGER HELD";
+"pro.closeAll.heldBody" = "Nothing was closed. Your positions stand — try again.";
+"pro.coinSelect.title" = "Select Coin";
+"pro.coinSelect.tip" = "Tip: tap Pro tab again to cycle BTC · ETH · SOL";
+"pro.simSheet.title" = "Simulation Only";
+"pro.simSheet.confirm" = "I Understand";
+"event.detail.unavailable" = "Event unavailable";
+"event.detail.yourRank" = "YOUR RANK";
+"event.detail.yourScore" = "YOUR SCORE";
+"event.detail.packTitle" = "EVENT PACK";
+"event.detail.packLimited" = "Limited to this event";
+"event.detail.boardFirstStands" = "The board is open — your score stands first";
+"event.detail.beFirst" = "Be the first to score.";

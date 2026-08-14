@@ -1479,3 +1479,32 @@
 "activity.badge.equip3" = "Ustalığını uyandırmak için 3 tane kuşan";
 "activity.badge.incomplete" = "Üç relic, tek ayin — set eksik duruyor.";
 "activity.badge.unlocks" = "AÇILIR: ULTIMATE MASTER BADGE";
+
+// ── C9 erimesi D1 (2026-08-14): PurchaseScreen · CryptoView · LiveEventDetail ──
+// [K] istisnaları (F3.1 — kanonik ad tek dilde yaşar, TR değeri EN kalır):
+//   purchase.vault.title (GOLD VAULT bölüm adı) · pro.hud.upnlSim (HUD kısaltması)
+"purchase.card.nextAscension" = "▸ SIRADAKİ YÜKSELİŞİN";
+"purchase.subs.ownedRenews" = "BUNLARA SAHİPSİN — stoğunu tazeler";
+"purchase.orders.notAlone" = "◇ YALNIZ DEĞİLSİN";
+"purchase.vault.orderLine.prefix" = "Order, Vault'u ";
+"purchase.vault.orderLine.suffix" = " için stoklar — yolunu donat.";
+"purchase.vault.title" = "GOLD VAULT";
+"purchase.vault.subtitle" = "Forge'u besle. Piyasada işlem yap.";
+"purchase.gold.loading" = "Paketler yükleniyor…";
+"purchase.gold.bestRate" = "EN İYİ KUR";
+"purchase.founder.genesisOnly" = "YALNIZ GENESIS";
+"pro.sim.fromLiveData" = "CANLI PİYASA VERİSİNDEN";
+"pro.hud.upnlSim" = "uPNL · sim";
+"pro.closeAll.heldTitle" = "DEFTER SARSILMADI";
+"pro.closeAll.heldBody" = "Hiçbir şey kapanmadı. Pozisyonların duruyor — tekrar dene.";
+"pro.coinSelect.title" = "Coin Seç";
+"pro.coinSelect.tip" = "İpucu: Pro sekmesine tekrar dokun — BTC · ETH · SOL döner";
+"pro.simSheet.title" = "Yalnızca Simülasyon";
+"pro.simSheet.confirm" = "Anladım";
+"event.detail.unavailable" = "Etkinlik kullanılamıyor";
+"event.detail.yourRank" = "SIRALAMAN";
+"event.detail.yourScore" = "SKORUN";
+"event.detail.packTitle" = "ETKİNLİK PAKETİ";
+"event.detail.packLimited" = "Bu etkinliğe özel";
+"event.detail.boardFirstStands" = "Tablo açık — skorun ilk sırada duruyor";
+"event.detail.beFirst" = "İlk skoru sen yaz.";

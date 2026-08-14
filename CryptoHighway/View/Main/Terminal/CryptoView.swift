@@ -145,7 +145,7 @@ struct CryptoView: View {
                                     Text("SIMULATED")
                                         .font(.system(size: normalize(40), weight: .black, design: .rounded))
                                         .tracking(4)
-                                    Text("FROM LIVE MARKET DATA")
+                                    Text(AppLocale.t("pro.sim.fromLiveData"))
                                         .font(.system(size: normalize(12), weight: .bold, design: .rounded))
                                         .tracking(2)
                                 }
@@ -581,7 +581,7 @@ struct CryptoView: View {
         )
 
         return HStack(spacing: normalizeWidth(8)) {
-            Text("uPNL · sim")
+            Text(AppLocale.t("pro.hud.upnlSim"))
                 .font(.inter(normalize(12), weight: .semibold))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
 
@@ -680,11 +680,11 @@ struct CryptoView: View {
             // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
             if positionsVM.closeAllPositionsError != nil {
                 VStack(spacing: normalizeHeight(4)) {
-                    Text("THE LEDGER HELD")
+                    Text(AppLocale.t("pro.closeAll.heldTitle"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color.colorError.opacity(0.85))
-                    Text("Nothing was closed. Your positions stand — try again.")
+                    Text(AppLocale.t("pro.closeAll.heldBody"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(Color.colorError.opacity(0.85))
                         .multilineTextAlignment(.center)
@@ -803,7 +803,7 @@ private struct CryptoCoinSelectSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Select Coin")
+                Text(AppLocale.t("pro.coinSelect.title"))
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()
@@ -820,7 +820,7 @@ private struct CryptoCoinSelectSheet: View {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: normalize(11), weight: .semibold))
                     .foregroundStyle(Color.brandCyan.opacity(0.8))
-                Text("Tip: tap Pro tab again to cycle BTC · ETH · SOL")
+                Text(AppLocale.t("pro.coinSelect.tip"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .lineLimit(1)
@@ -885,7 +885,7 @@ private struct SimulationNoticeSheet: View {
                 .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(28))
 
-            Text("Simulation Only")
+            Text(AppLocale.t("pro.simSheet.title"))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
@@ -908,7 +908,7 @@ private struct SimulationNoticeSheet: View {
                 hapticFeedback()
                 dismiss()
             } label: {
-                Text("I Understand")
+                Text(AppLocale.t("pro.simSheet.confirm"))
                     .font(.inter(normalize(15), weight: .bold))
                     .foregroundStyle(.colorTabBar)
                     .frame(maxWidth: .infinity)
