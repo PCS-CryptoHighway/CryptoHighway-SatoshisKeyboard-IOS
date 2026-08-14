@@ -732,20 +732,20 @@ private struct SubscriptionsContent: View {
             SubscriptionTierCard(
                 tier: "BASIC",
                 tierColor: .brand,
-                streakBadge: "ENTRY",
+                streakBadge: AppLocale.t("subs.basic.badge"),
                 title: "Battle Entry Pack",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "",
-                description: "The smallest real commitment. One item, six scrolls, a thousand Gold — delivered once, on day one.",
+                description: AppLocale.t("subs.basic.desc"),
                 firstPurchase: [
-                    "1,000 Gold",
-                    "1 Equipment item ready to forge",
-                    "3x Boost Scroll (+5% forge success)",
-                    "3x Copy Scroll (protects sacrifice up to +8)"
+                    AppLocale.t("subs.basic.fp1"),
+                    AppLocale.t("subs.basic.fp2"),
+                    AppLocale.t("subs.basic.fp3"),
+                    AppLocale.t("subs.basic.fp4")
                 ],
                 grantIcons: ["ITM_001", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
-                    "200 Gold",
-                    "2x Boost Scroll + 1x Copy Scroll"
+                    AppLocale.t("subs.basic.em1"),
+                    AppLocale.t("subs.basic.em2")
                 ],
                 isActive: isTierActive(.basic),
                 isEarlyAdopter: isBasicEarlyAdopter,
@@ -756,29 +756,29 @@ private struct SubscriptionsContent: View {
             .purchaseSuccessOverlay(
                 active: purchasedTier == .basic,
                 accent: .brand,
-                title: "BASIC ACTIVATED",
-                subtitle: "First-purchase grant delivered.",
-                lines: ["1,000 Gold + items & scrolls", "in your inventory now"]
+                title: AppLocale.t("subs.basic.activated"),
+                subtitle: AppLocale.t("subs.activated.sub"),
+                lines: [AppLocale.t("subs.basic.ok1"), AppLocale.t("subs.activated.inv")]
             )
 
             SubscriptionTierCard(
                 tier: "PREMIUM",
                 tierColor: .tierPremium,
-                streakBadge: "FULL BASE SET",
+                streakBadge: AppLocale.t("subs.premium.badge"),
                 title: "Commander's Legacy",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "",
-                description: "The full base set, forged and handed over. What it does not hand over is the streak — that is still 14 days at the wheel.",
+                description: AppLocale.t("subs.premium.desc"),
                 firstPurchase: [
-                    "10,000 Gold",
-                    "Every base Item at Standard +0 — 1x each (not Paragon)",
-                    "APS Master at +0",
-                    "10x Boost Scroll + 5x Copy Scroll"
+                    AppLocale.t("subs.premium.fp1"),
+                    AppLocale.t("subs.premium.fp2"),
+                    AppLocale.t("subs.premium.fp3"),
+                    AppLocale.t("subs.premium.fp4")
                 ],
                 grantIcons: ["ITM_001", "ITM_002", "ITM_003", "ITM_004", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
-                    "2,000 Gold",
-                    "Every base Item at +0 — 1x each",
-                    "5x Boost Scroll + 3x Copy Scroll"
+                    AppLocale.t("subs.premium.em1"),
+                    AppLocale.t("subs.premium.em2"),
+                    AppLocale.t("subs.premium.em3")
                 ],
                 isActive: isTierActive(.premium),
                 rank: SubscriptionProductID.premium.ascension.rank,
@@ -788,30 +788,30 @@ private struct SubscriptionsContent: View {
             .purchaseSuccessOverlay(
                 active: purchasedTier == .premium,
                 accent: .tierPremium,
-                title: "PREMIUM ACTIVATED",
-                subtitle: "First-purchase grant delivered.",
-                lines: ["10,000 Gold + every base Item", "in your inventory now"]
+                title: AppLocale.t("subs.premium.activated"),
+                subtitle: AppLocale.t("subs.activated.sub"),
+                lines: [AppLocale.t("subs.premium.ok1"), AppLocale.t("subs.activated.inv")]
             )
 
             SubscriptionTierCard(
                 tier: "PRO",
                 tierColor: .tierPro,
-                streakBadge: "PARAGON +0 SET",
+                streakBadge: AppLocale.t("subs.pro.badge"),
                 title: "Market Sovereign",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "",
-                description: "Every item and both function masters, handed over at Paragon +0. Month two returns to Standard — that line is below, unhidden.",
+                description: AppLocale.t("subs.pro.desc"),
                 firstPurchase: [
-                    "100,000 Gold",
-                    "Every Item at Paragon +0 — 1x each",
-                    "APS Master + Omegatsu Master at Paragon +0",
-                    "15x Boost Scroll + 8x Copy Scroll"
+                    AppLocale.t("subs.pro.fp1"),
+                    AppLocale.t("subs.pro.fp2"),
+                    AppLocale.t("subs.pro.fp3"),
+                    AppLocale.t("subs.pro.fp4")
                 ],
                 grantIcons: ["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"],
                 everyMonth: [
-                    "10,000 Gold",
-                    "Every base Item at +0 — 1x each",
-                    "APS Master at +0",
-                    "8x Boost Scroll + 5x Copy Scroll"
+                    AppLocale.t("subs.pro.em1"),
+                    AppLocale.t("subs.pro.em2"),
+                    AppLocale.t("subs.pro.em3"),
+                    AppLocale.t("subs.pro.em4")
                 ],
                 isActive: isTierActive(.pro),
                 rank: SubscriptionProductID.pro.ascension.rank,
@@ -821,30 +821,30 @@ private struct SubscriptionsContent: View {
             .purchaseSuccessOverlay(
                 active: purchasedTier == .pro,
                 accent: .tierPro,
-                title: "PRO ACTIVATED",
-                subtitle: "First-purchase grant delivered.",
-                lines: ["100,000 Gold + Paragon Items", "in your inventory now"]
+                title: AppLocale.t("subs.pro.activated"),
+                subtitle: AppLocale.t("subs.activated.sub"),
+                lines: [AppLocale.t("subs.pro.ok1"), AppLocale.t("subs.activated.inv")]
             )
 
             SubscriptionTierCard(
                 tier: "ULTIMATE",
                 tierColor: .tierUltimate,
-                streakBadge: "MAX BUFF — DAY ONE",
+                streakBadge: AppLocale.t("subs.ultimate.badge"),
                 title: "Satoshi's Sword",
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "",
-                description: "Every item and every master, handed over at Paragon +0. The endgame set.",
+                description: AppLocale.t("subs.ultimate.desc"),
                 firstPurchase: [
-                    "10,000,000 Gold",
-                    "Every Item at Paragon +0 — 1x each",
-                    "APS + Fire + Omegatsu + Ultimate Master at Paragon +0",
-                    "20x Boost Scroll + 10x Copy Scroll"
+                    AppLocale.t("subs.ultimate.fp1"),
+                    AppLocale.t("subs.ultimate.fp2"),
+                    AppLocale.t("subs.ultimate.fp3"),
+                    AppLocale.t("subs.ultimate.fp4")
                 ],
                 grantIcons: ["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"],
                 everyMonth: [
-                    "1,000,000 Gold",
-                    "Every Item at Paragon +0 — 1x each",
-                    "APS + Fire Master at Paragon +0",
-                    "15x Boost Scroll + 10x Copy Scroll"
+                    AppLocale.t("subs.ultimate.em1"),
+                    AppLocale.t("subs.ultimate.em2"),
+                    AppLocale.t("subs.ultimate.em3"),
+                    AppLocale.t("subs.ultimate.em4")
                 ],
                 isActive: isTierActive(.ultimate),
                 rank: SubscriptionProductID.ultimate.ascension.rank,
@@ -854,9 +854,9 @@ private struct SubscriptionsContent: View {
             .purchaseSuccessOverlay(
                 active: purchasedTier == .ultimate,
                 accent: .tierUltimate,
-                title: "ULTIMATE ACTIVATED",
-                subtitle: "First-purchase grant delivered.",
-                lines: ["10,000,000 Gold + all Masters", "in your inventory now"]
+                title: AppLocale.t("subs.ultimate.activated"),
+                subtitle: AppLocale.t("subs.activated.sub"),
+                lines: [AppLocale.t("subs.ultimate.ok1"), AppLocale.t("subs.activated.inv")]
             )
 
             // MONEY IN — paywall içi karşılaştırma (önceden Tutorial'da gizliydi).

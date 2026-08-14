@@ -1808,3 +1808,54 @@
 "guide.forge.i2" = "Gold + P1X + feda item + kuşanılı Laser Focus Again Villain gerekir";
 "guide.forge.i3" = "Boost Scroll +%5 başarı şansı ekler (en çok +%25)";
 "guide.forge.i4" = "Copy Scroll feda itemın yerine geçer (feda koruması)";
+
+// ── ADIM-6 Parti 2C (2026-08-14): abonelik kartları — sayılar tier-grant
+// config'le birebir; [K] adlar (Gold · Paragon · Master · Boost/Copy Scroll ·
+// APS · Fire · Omegatsu · Ultimate · Standard) TR'de de EN yaşar. ──
+"subs.basic.badge" = "GİRİŞ";
+"subs.basic.desc" = "En küçük gerçek taahhüt. Bir item, altı scroll, bin Gold — bir kez, ilk gün teslim.";
+"subs.basic.fp1" = "1.000 Gold";
+"subs.basic.fp2" = "Forge'a hazır 1 Equipment item";
+"subs.basic.fp3" = "3x Boost Scroll (+%5 forge başarısı)";
+"subs.basic.fp4" = "3x Copy Scroll (+8'e kadar fedayı korur)";
+"subs.basic.em1" = "200 Gold";
+"subs.basic.em2" = "2x Boost Scroll + 1x Copy Scroll";
+"subs.basic.activated" = "BASIC AKTİF";
+"subs.basic.ok1" = "1.000 Gold + item ve scroll'lar";
+"subs.premium.badge" = "TAM TABAN SET";
+"subs.premium.desc" = "Tam taban set, dövülmüş ve teslim. Teslim etmediği şey streak — o hâlâ direksiyonda 14 gün.";
+"subs.premium.fp1" = "10.000 Gold";
+"subs.premium.fp2" = "Her taban Item Standard +0 — 1'er adet (Paragon değil)";
+"subs.premium.fp3" = "APS Master +0";
+"subs.premium.fp4" = "10x Boost Scroll + 5x Copy Scroll";
+"subs.premium.em1" = "2.000 Gold";
+"subs.premium.em2" = "Her taban Item +0 — 1'er adet";
+"subs.premium.em3" = "5x Boost Scroll + 3x Copy Scroll";
+"subs.premium.activated" = "PREMIUM AKTİF";
+"subs.premium.ok1" = "10.000 Gold + her taban Item";
+"subs.pro.badge" = "PARAGON +0 SET";
+"subs.pro.desc" = "Her item ve iki fonksiyon master'ı, Paragon +0'da teslim. İkinci ay Standard'a döner — o satır aşağıda, gizlenmeden.";
+"subs.pro.fp1" = "100.000 Gold";
+"subs.pro.fp2" = "Her Item Paragon +0 — 1'er adet";
+"subs.pro.fp3" = "APS Master + Omegatsu Master, Paragon +0";
+"subs.pro.fp4" = "15x Boost Scroll + 8x Copy Scroll";
+"subs.pro.em1" = "10.000 Gold";
+"subs.pro.em2" = "Her taban Item +0 — 1'er adet";
+"subs.pro.em3" = "APS Master +0";
+"subs.pro.em4" = "8x Boost Scroll + 5x Copy Scroll";
+"subs.pro.activated" = "PRO AKTİF";
+"subs.pro.ok1" = "100.000 Gold + Paragon Item'lar";
+"subs.ultimate.badge" = "MAKS BUFF — İLK GÜN";
+"subs.ultimate.desc" = "Her item ve her master, Paragon +0'da teslim. Endgame seti.";
+"subs.ultimate.fp1" = "10.000.000 Gold";
+"subs.ultimate.fp2" = "Her Item Paragon +0 — 1'er adet";
+"subs.ultimate.fp3" = "APS + Fire + Omegatsu + Ultimate Master, Paragon +0";
+"subs.ultimate.fp4" = "20x Boost Scroll + 10x Copy Scroll";
+"subs.ultimate.em1" = "1.000.000 Gold";
+"subs.ultimate.em2" = "Her Item Paragon +0 — 1'er adet";
+"subs.ultimate.em3" = "APS + Fire Master, Paragon +0";
+"subs.ultimate.em4" = "15x Boost Scroll + 10x Copy Scroll";
+"subs.ultimate.activated" = "ULTIMATE AKTİF";
+"subs.ultimate.ok1" = "10.000.000 Gold + tüm Master'lar";
+"subs.activated.sub" = "İlk-alım grant'ı teslim edildi.";
+"subs.activated.inv" = "şu an envanterinde";
