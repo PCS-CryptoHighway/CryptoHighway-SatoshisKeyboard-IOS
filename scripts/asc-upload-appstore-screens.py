@@ -11,8 +11,8 @@
 import os, time, json, hashlib, urllib.request, urllib.error, jwt
 
 KEY = open(os.environ["ASC_KEY_PATH"]).read()
-LOC_EN = "3ffcbee7-9745-4631-b402-2650d6aa2a2d"  # en-US localization id (ölçüldü)
-DIR = "/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9"
+LOC_EN = os.environ.get("ASC_LOC_ID", "3ffcbee7-9745-4631-b402-2650d6aa2a2d")  # hedef lokalizasyon (env ile override)
+DIR = os.environ.get("ASC_SHOT_DIR", "/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9")
 FRAMES = ["01-lfa", "02-terminal", "03-p1x", "04-forge", "05-leaderboard", "06-founder"]
 DISPLAY = "APP_IPHONE_67"  # ASC 6.9" kareleri (1320x2868) bu sete kabul ediyor
 
