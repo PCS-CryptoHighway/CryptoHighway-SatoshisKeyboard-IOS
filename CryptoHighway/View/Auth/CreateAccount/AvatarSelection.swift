@@ -121,7 +121,7 @@ struct AvatarSelection: View {
                 if avatarVM.isLoading {
                     VStack(spacing: normalizeHeight(8)) {
                         ProgressView().tint(.brandCyan)
-                        Text("SUMMONING FACES")
+                        Text(AppLocale.t("auth.avatar.summoning"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandCyan.opacity(0.7))
                             .tracking(2)

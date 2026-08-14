@@ -56,7 +56,7 @@ struct CoinStatsCard: View {
             // MARK: Travers row
             HStack {
                 VStack(alignment: .leading) {
-                    Text("24h Travers")
+                    Text(AppLocale.t("pro.stats.travers24h"))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                     Text(formatCount(travers24h))

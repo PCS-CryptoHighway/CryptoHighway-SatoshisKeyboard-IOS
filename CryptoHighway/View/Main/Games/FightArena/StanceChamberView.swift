@@ -115,7 +115,7 @@ struct StanceChamberView: View {
                     props: ["stance": focused.rawValue]
                 )
             } label: {
-                Text("TAKE THIS STANCE")
+                Text(AppLocale.t("fight.stance.take"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.6)
                     .foregroundStyle(Color(hex: "020E14"))

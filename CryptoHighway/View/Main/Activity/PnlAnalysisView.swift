@@ -23,7 +23,7 @@ struct PnlAnalysisView: View {
                 // kaldırıldı: seçim API'ye hiç gitmiyordu, '24H' seçen kullanıcı
                 // all-time sayıları 24 saatlik sanıyordu. Backend period
                 // parametresi bağlanana kadar tek dürüst pencere: ALL TIME.
-                Text("ALL TIME")
+                Text(AppLocale.t("pnl.window.allTime"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(2.5)

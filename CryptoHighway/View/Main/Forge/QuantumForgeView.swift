@@ -255,7 +255,7 @@ struct QuantumForgeView: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("◇  QUANTUM FORGE  ◇")
+                Text(AppLocale.t("forge.quantum.title"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(entryAccent)
                     .tracking(3)
@@ -696,7 +696,7 @@ struct QuantumForgeView: View {
                                     .foregroundStyle(sacrifice.tierInfo.tier.nameColor)
 
                                 if vm.hasEqualLevelBonus {
-                                    Text("+50% BONUS!")
+                                    Text(AppLocale.t("forge.equalLevelBonus"))
                                         .font(.inter(normalize(10), weight: .black))
                                         .foregroundStyle(Color.brandGold)
                                         .padding(.horizontal, 6)

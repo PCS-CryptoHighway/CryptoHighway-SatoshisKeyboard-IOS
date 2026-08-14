@@ -14,7 +14,7 @@ struct RewardedAdsRail: View {
         Group {
             if !manager.readyShopPlacements.isEmpty {
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                    Text("FREE GOLD")
+                    Text(AppLocale.t("ads.rail.freeGold"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.45))
                         .tracking(2)

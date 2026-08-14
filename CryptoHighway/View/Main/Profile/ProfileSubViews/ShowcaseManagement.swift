@@ -39,7 +39,7 @@ struct ShowcaseManagement: View {
 
                     // Title + slot counter
                     HStack {
-                        Text("3-Slot Display")
+                        Text(AppLocale.t("showcase.threeSlot"))
                             .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                         Spacer()

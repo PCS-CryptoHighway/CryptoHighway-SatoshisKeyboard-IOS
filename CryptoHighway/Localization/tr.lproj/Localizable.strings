@@ -1628,3 +1628,40 @@
 "drop.owned.bridge" = "SAHİPSİN · TERMINAL'DE İŞLEM YAP";
 "founder.peak.roadWalked" = "ÇOKTAN YÜRÜDÜĞÜN YOL";
 "founder.peak.maybeLater" = "Belki sonra";
+
+// ── C9 erimesi D6 — SON SÜPÜRME (2026-08-14): auth + view kuyruğu ──
+// [K]: HIGHWAY PASS · QUANTUM FORGE (feature adları) · Travers (oyun terimi) ·
+// PCS YAZILIM ORGANIZASYON (şirket adı — zaten TR) · Gold · LFA · Laser.
+"auth.link.title" = "KAYDINI BAĞLA";
+"auth.verify.codeOnWay" = "KOD YOLDA";
+"auth.footer.marketData" = "PİYASA VERİSİ · BINANCE PUBLIC API";
+"auth.footer.builtBy" = "PCS YAZILIM ORGANIZASYON YAPIMIDIR";
+"auth.guest.passage" = "MİSAFİR GEÇİDİ";
+"auth.signin.gateOpening" = "KAPI AÇILIYOR";
+"auth.start.welcome" = "CRYPTOHIGHWAY'E HOŞ GELDİN";
+"auth.create.join" = "HIGHWAY'E KATIL";
+"auth.avatar.summoning" = "YÜZLER ÇAĞRILIYOR";
+"event.calendar.title" = "CANLI ETKİNLİKLER";
+"event.calendar.tagline" = "Yarış. Tırman. Topla.";
+"pass.title" = "HIGHWAY PASS";
+"pass.noSeason" = "Aktif sezon yok";
+"pro.stats.travers24h" = "24s Travers";
+"streak.hub.protocol" = "STREAK PROTOKOLÜ";
+"pnl.window.allTime" = "TÜM ZAMANLAR";
+"leaderboard.hallOfFame" = "ŞÖHRET SALONU";
+"lfa.equipment.title" = "LFA TEÇHİZATI";
+"lfa.equipment.subtitle" = "Teçhizat ve İstatistikler";
+"lfa.laser.harvestTitle" = "Laser Hasadı";
+"lfa.laser.claimSentence" = "Laser Verimini Topla";
+"lfa.tutorial.universe" = "LFA EVRENİ";
+"lfa.mode.tagline" = "Odaklan. Zincirle. Yeniden.";
+"equip.slots.title" = "TEÇHİZAT SLOTLARI";
+"item.relic.record" = "RELIC KAYDI";
+"showcase.threeSlot" = "3 Slotluk Vitrin";
+"subs.foundingSupporter" = "KURUCU DESTEKÇİ";
+"forge.quantum.title" = "◇  QUANTUM FORGE  ◇";
+"forge.equalLevelBonus" = "+%50 BONUS!";
+"history.tradeDetail" = "İŞLEM DETAYI";
+"history.marketplace" = "PAZAR GEÇMİŞİ";
+"fight.stance.take" = "BU DURUŞU AL";
+"ads.rail.freeGold" = "ÜCRETSİZ GOLD";

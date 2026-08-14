@@ -150,7 +150,7 @@ struct VerifyEmail: View {
                                 // yüzeyde "position/duruş" sözcüğü KULLANILMAZ —
                                 // olan şey dürüstçe isimlendirilir.
                                 VStack(spacing: normalizeHeight(6)) {
-                                    Text("THE CODE IS ON ITS WAY")
+                                    Text(AppLocale.t("auth.verify.codeOnWay"))
                                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                                         .tracking(2.5)

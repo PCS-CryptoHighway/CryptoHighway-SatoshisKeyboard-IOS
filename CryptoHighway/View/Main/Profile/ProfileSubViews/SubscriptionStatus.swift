@@ -95,7 +95,7 @@ struct SubscriptionStatus: View {
                 // gibi konuşur. brandGold BURADA meşru: launch-only, sahiplikten
                 // türeyen kazanım (satın-alınabilir değil) — kanona uygun.
                 VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                    Text("FOUNDING SUPPORTER")
+                    Text(AppLocale.t("subs.foundingSupporter"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color.brandGold)

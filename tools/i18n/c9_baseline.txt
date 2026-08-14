@@ -1,4 +1,4 @@
-34
+0
 # strings_doctor C9 tabanı — TR karşılığı OLMAYAN ham nesir sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
@@ -13,3 +13,4 @@
 # 2026-08-14: 114 → 89 (D3 — Wallet LEDGER çifti D1 anahtarını yeniden kullandı, mükerrer anahtar yok)
 # 2026-08-14: 89 → 69 (D4 — mantra + 1. Kural [K] olarak anahtarlandı, çevrilmedi)
 # 2026-08-14: 69 → 34 (D5 — 3 yeniden-kullanım: daily.op.title, trade.tpsl.simNote, pro.position.addTpsl)
+# 2026-08-14: 34 → 0 — SINIF KAPANDI. Doğduğunda (2026-08-13) 195 idi.

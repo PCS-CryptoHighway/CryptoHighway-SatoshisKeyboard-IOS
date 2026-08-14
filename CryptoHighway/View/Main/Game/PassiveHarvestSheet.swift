@@ -17,7 +17,7 @@ struct PassiveHarvestSheet: View {
                 .foregroundStyle(Color.brandCyan)
                 .padding(.top, normalizeHeight(8))
 
-            Text("Laser Harvest")
+            Text(AppLocale.t("lfa.laser.harvestTitle"))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
 
@@ -96,7 +96,7 @@ struct PassiveHarvestSheet: View {
                                     .fill(Color.brandCyan.opacity(0.6))
                             )
                     } else {
-                        Text("Claim Laser Yield")
+                        Text(AppLocale.t("lfa.laser.claimSentence"))
                             .font(.inter(normalize(14), weight: .bold))
                             .foregroundStyle(.white)
                             .frame(maxWidth: .infinity)

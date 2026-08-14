@@ -82,7 +82,7 @@ struct HistoryView: View {
                             color: (didReveal && isWorn) ? Color.brandCyan.glowShadow() : .clear,
                             radius: normalize(3)
                         )
-                    Text("MARKETPLACE HISTORY")
+                    Text(AppLocale.t("history.marketplace"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

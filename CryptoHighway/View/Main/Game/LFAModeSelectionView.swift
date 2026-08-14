@@ -28,7 +28,7 @@ struct LFAModeSelectionView: View {
                                 .foregroundStyle(.colorTextDark.opacity(0.5))
                                 .tracking(2)
 
-                            Text("Focus. Chain. Again.")
+                            Text(AppLocale.t("lfa.mode.tagline"))
                                 .font(.inter(normalize(14), weight: .medium))
                                 .foregroundStyle(.colorTextDark.opacity(0.7))
                         }

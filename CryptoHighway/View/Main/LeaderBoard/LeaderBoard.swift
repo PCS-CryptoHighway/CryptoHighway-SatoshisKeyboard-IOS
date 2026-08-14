@@ -66,7 +66,7 @@ struct LeaderBoard: View {
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(Color.brandGold)
                             .shadow(color: Color.brandGold.glowShadow(), radius: hallIn ? normalize(7) : 0)
-                        Text("HALL OF FAME")
+                        Text(AppLocale.t("leaderboard.hallOfFame"))
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .tracking(hallIn ? 2.5 : 1.2)

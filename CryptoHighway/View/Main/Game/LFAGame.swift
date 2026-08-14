@@ -192,12 +192,12 @@ struct LFAGame: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("LFA EQUIPMENT")
+                Text(AppLocale.t("lfa.equipment.title"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.accent)
                     .tracking(3)
 
-                Text("Loadout & Stats")
+                Text(AppLocale.t("lfa.equipment.subtitle"))
                     .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)

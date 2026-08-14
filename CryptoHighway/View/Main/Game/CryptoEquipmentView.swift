@@ -52,7 +52,7 @@ struct CryptoEquipmentView: View {
                             // EQUIPMENT SLOTS card
                             cardWrap {
                                 VStack(alignment: .leading, spacing: normalizeHeight(14)) {
-                                    Text("EQUIPMENT SLOTS")
+                                    Text(AppLocale.t("equip.slots.title"))
                                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                                         .foregroundStyle(Self.accent)
                                         .tracking(2)

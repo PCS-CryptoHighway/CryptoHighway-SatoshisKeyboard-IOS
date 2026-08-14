@@ -91,12 +91,12 @@ struct LiveEventCalendarView: View {
                     Image(systemName: "calendar.badge.clock")
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(Color.brandPurple)
-                    Text("LIVE EVENTS")
+                    Text(AppLocale.t("event.calendar.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
                         .tracking(2.5)
                 }
-                Text("Compete. Climb. Claim.")
+                Text(AppLocale.t("event.calendar.tagline"))
                     .font(.dmSans(normalize(18), weight: .bold))
                     .foregroundStyle(.colorTextDark)
             }

@@ -102,7 +102,7 @@ private struct CoinSelectSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Select Coin")
+                Text(AppLocale.t("pro.coinSelect.title"))
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()

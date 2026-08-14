@@ -170,7 +170,7 @@ struct ItemStageView: View {
 
     private var header: some View {
         HStack {
-            Text("RELIC RECORD")
+            Text(AppLocale.t("item.relic.record"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.55))
                 .tracking(3)

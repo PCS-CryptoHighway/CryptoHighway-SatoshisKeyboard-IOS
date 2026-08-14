@@ -34,7 +34,7 @@ struct HistoryDetailView: View {
                     Image(systemName: "clock.arrow.circlepath")
                         .font(.system(size: normalize(13), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("TRADE DETAIL")
+                    Text(AppLocale.t("history.tradeDetail"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan)
                         .tracking(2.5)

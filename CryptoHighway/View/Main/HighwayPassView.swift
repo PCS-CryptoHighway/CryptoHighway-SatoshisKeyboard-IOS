@@ -104,7 +104,7 @@ struct HighwayPassView: View {
                     Image(systemName: "flag.checkered")
                         .font(.system(size: normalize(12), weight: .bold))
                         .foregroundStyle(Color.brandGold)
-                    Text("HIGHWAY PASS")
+                    Text(AppLocale.t("pass.title"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
                         .tracking(2.5)
@@ -921,7 +921,7 @@ private struct SeasonPromiseState: View {
                     .shadow(color: accent.glowShadow(), radius: normalize(8))
             }
             VStack(spacing: normalizeHeight(10)) {
-                Text("No active season")
+                Text(AppLocale.t("pass.noSeason"))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text("The next Highway Pass is being paved — your lane will be waiting.")

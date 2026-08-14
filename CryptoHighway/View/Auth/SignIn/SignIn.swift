@@ -212,7 +212,7 @@ extension SignIn {
         if vm.isLoading || isOpeningGate {
             VStack(spacing: normalizeHeight(8)) {
                 ProgressView().tint(.brandCyan)
-                Text("THE GATE IS OPENING")
+                Text(AppLocale.t("auth.signin.gateOpening"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.7))
                     .tracking(2.5)

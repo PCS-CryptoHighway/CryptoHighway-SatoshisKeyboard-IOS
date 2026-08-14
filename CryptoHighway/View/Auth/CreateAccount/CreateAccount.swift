@@ -66,7 +66,7 @@ struct CreateAccount: View {
 
                     // Authenticity D1 (yasa 2) — RDL mono eyebrow hiyerarşisi
                     // (StartView'ın 'WELCOME TO CRYPTOHIGHWAY' dili).
-                    Text("JOIN THE HIGHWAY")
+                    Text(AppLocale.t("auth.create.join"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.85))
                         .tracking(2.5)

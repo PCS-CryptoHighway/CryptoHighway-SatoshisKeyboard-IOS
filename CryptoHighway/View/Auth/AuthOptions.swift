@@ -86,8 +86,8 @@ struct AuthOptions: View {
                             .frame(width: normalizeWidth(52), height: 1)
                             .padding(.bottom, normalizeHeight(4))
 
-                        Text("MARKET DATA · BINANCE PUBLIC API")
-                        Text("BUILT BY PCS YAZILIM ORGANIZASYON")
+                        Text(AppLocale.t("auth.footer.marketData"))
+                        Text(AppLocale.t("auth.footer.builtBy"))
                     }
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
                     .tracking(normalize(1.2))
