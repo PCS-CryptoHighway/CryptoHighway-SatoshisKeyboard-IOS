@@ -53,6 +53,6 @@
 - Cihaz: iPhone Air (6.9" gereksinimi için 17 Pro Max sim de kabul); Release
   build; HUD KAPALI; kimlik kuşanılmış (worn doktrin) — jenerik neon değil.
 - #2 ve #3 SIMULATED çipini görünür kadraja al (compliance kanıtı görselde).
-- #6 için WelcomeCarousel kurucu paneli; sayaç gerçek durumla çelişmemeli.
+- #6 kurucu RealizePop töreni (kaynak düzeltmesi yukarıda); çekim reçetesi `screenshots-6.9/DURUM.md`de.
 - Alt başlık "discipline" der — görüntüler jenerik kalırsa konum tek kartta
   çöker; caption + görüntü + alt başlık tek aile konuşur.

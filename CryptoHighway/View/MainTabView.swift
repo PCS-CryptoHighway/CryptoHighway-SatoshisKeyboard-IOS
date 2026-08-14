@@ -950,6 +950,19 @@ struct MainTabView: View {
         earlySupporterToastShown = true
         // İ-12 — kurucu töreninin görülme oranı ölçülür (k:founder).
         FunnelTelemetry.shared.emit(.ceremonyShown, props: ["k": "founder"])
+        Self.postFounderRealizePop()
+        // İ-07 (2026-08-12) — İKİNCİ VURUŞ SİLİNDİ; ders bloğu helper'ın
+        // altında durur (payload TEK yerde yaşar — DEBUG çekim probe'u da
+        // AYNI fonksiyonu basar, kare oyuncunun gördüğünden farklı olamaz).
+        // `isKeyboardEquipped` çağrı yerinde KALIR — ikinci vuruş geri
+        // gelirse değil, kararın gerekçesi okunabilir kalsın diye burada
+        // tüketilir (gerekçenin tamamı helper'ın altında).
+        _ = isKeyboardEquipped
+    }
+
+    /// Kurucu töreninin payload'ı — `presentEarlySupporterPop`'un tek basım
+    /// noktası VE `-uiProbe foundernow` çekim sahnesinin ortak kaynağı.
+    static func postFounderRealizePop() {
         NotificationCenter.default.post(
             name: .realizePop,
             object: RealizePayload(
@@ -971,9 +984,7 @@ struct MainTabView: View {
                 sound: .reward
             )
         )
-        // İ-07 (2026-08-12) — İKİNCİ VURUŞ SİLİNDİ.
-        //
-        // Buradaki ikinci pop KEYBOARD'u ayrı bir tören olarak duyuruyordu.
+        // İ-07 dersi (taşındı): ikinci pop KEYBOARD'u ayrı tören olarak duyuruyordu.
         // Artık ilk pop'un alt yazısı klavyeyi ZATEN söylüyor
         // ("3,000 GOLD · KEYBOARD · TWO MASTERS") → aynı hediye iki kez
         // kutlanıyordu ve 2,2 saniyelik ikinci vuruş, ilk törenin nefesini
@@ -989,10 +1000,6 @@ struct MainTabView: View {
         //    "1x" demek yalan olurdu. Aynı kural geçerli: yalnız
         //    DOĞRULANABİLİR olan söylenir.
         //
-        // `isKeyboardEquipped` parametresi çağrı yerinde KALIR — ikinci vuruş
-        // geri gelirse değil, bu kararın gerekçesi okunabilir kalsın diye
-        // burada tüketilir.
-        _ = isKeyboardEquipped
     }
 
     #if DEBUG
@@ -1262,6 +1269,31 @@ struct MainTabView: View {
                         // Terminal'de kuyruk boşalıyor ve pop basılıyor.
                         // Ölçüm kazandı, gerekçe kaybetti.
                         probeFounderWhenQuiet(attempt: 0)
+                    // VİTRİN VARYANTI (2026-08-14) — `founder` probe'u Terminal'de
+                    // basıyor ve kare trade klavyesinin üstüne biniyor (RealizePop
+                    // zemin karartmaz; 06-founder-KANIT.png). Vitrin karesi için
+                    // sahne LFA dōjō'su — törenin GERÇEK ilk-oturum sahnesi — ve
+                    // quiet beklenmez (LFA'da mantra kartı yüzünden quiet hiç
+                    // gelmiyor; probe'un tek işi sahneyi kurmak). Payload
+                    // `postFounderRealizePop` — oyuncunun gördüğüyle bit-birebir.
+                    case "foundernow":
+                        // Sekme geçişi GECİKMELİ: iniş mantığı (2. oturum →
+                        // Terminal) onAppear sonrasında selectedTab'i eziyor;
+                        // erken set edilen .streak kayboluyordu (ölçüldü —
+                        // 06-d serisi Terminal'de kaldı). Önce iniş otursun,
+                        // sonra sahne kurulsun, sonra pop.
+                        // İniş mantığıyla yarışı deterministik kes: set
+                        // İDEMPOTENT olduğu için üç kez tekrarlanır — hangi
+                        // sırada ezilirse ezilsin son söz probe'un olur.
+                        for delay in [1.5, 2.8, 4.0] {
+                            DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
+                                selectedTab = .streak
+                                router.activeTab = .streak
+                            }
+                        }
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 9.5) {
+                            Self.postFounderRealizePop()
+                        }
                     default: break
                     }
                 }

@@ -11,7 +11,7 @@ Caption'lar ve zorunlu checklist: `../screenshot-captions.md`.
 | 3 | P1X kuralı | ✅ **HAZIR** — yüzey DEĞİŞTİ | Omegatsu töreni yerine **`CurrencyPrimerSheet`**. Gerekçe aşağıda; kare caption'ı birebir taşıyor: *"Two currencies. One rule. / **P1X — NEVER SOLD** / GOLD — BOUGHT OR WON"* + bugün eklenen iki dürüst kapı. |
 | 4 | Quantum Forge | ✅ **HAZIR** | "How it works" + "Full path cost" kadrajda — caption'ın *"olasılık baştan açık"* iddiasını taşıyor. |
 | 5 | Lider tablosu | ✅ **HAZIR** (2026-08-14) | `05-leaderboard.png`. Karar SKILL çerçevesinde kapandı — The Reader: *"skill karar verecek, bana sorma."* Günün Daily tablosu sorunu kendiliğinden çözdü: 2 satır — 1. sıra The Reader'ın KENDİ hesabı (YOU çipi), 2. sıra yalnız nick (`elnurkarimov`). **Kadrajda üçüncü kişinin gerçek ad-soyadı YOK** ve asıl cümle (*"This board cannot be bought."*) merkezde. Eski kaygının kaynağı all-time tablosuydu (4. sırada gerçek ad-soyad); Daily kompozisyonu skill önerisi (2)'nin fiilî karşılığı. |
-| 6 | Kurucu töreni | ⏳ **YAKALANDI ama vitrin-kalitesi değil** | `06-founder-KANIT.png` — pop Terminal'in üstüne biniyor. Aşağı bak. |
+| 6 | Kurucu töreni | ✅ **HAZIR** (2026-08-14) | `06-founder.png` — LFA dōjō zemininde (törenin GERÇEK ilk-oturum sahnesi), taze hesap `Systemize` ile: combo kirliliği yok, tam kadraj *THE FIRST TEN THOUSAND / FOUNDER / 3,000 GOLD · KEYBOARD · TWO MASTERS*. Reçete aşağıda; `-KANIT` dosyası tarihçe olarak duruyor. |
 
 ---
 
@@ -92,7 +92,7 @@ tam bu mesaj için tasarlanmış ve tören çekişmesi yok.
 
 </details>
 
-## #5 — KARAR GEREKİYOR (isimsiz alternatif YETMİYOR)
+## #5 — ✅ KAPANDI (üst tabloya bak; aşağısı arşiv — karar skill çerçevesinde verildi, Daily kompozisyonu sorunu bitirdi)
 
 **Denendi ve ölçüldü:** market modülü tablosu (`-uiProbe leaderboard2`)
 gerçekten isim içermiyor — ama **"This board cannot be bought" başlığını
@@ -123,7 +123,16 @@ kalacak kompozisyon · (3) The Reader'ın açık izni.
 **Öneri: (2)** — hem sorunu bitirir hem "This board cannot be bought"
 cümlesini merkeze alır.
 
-## #6 — vitrin kalitesi için kalan iş
-Pop yakalandı ama Terminal içeriğinin üstüne biniyor (RealizePop arka planı
-karartmıyor). Vitrin karesi için ya pop'un daha sakin bir zeminde basılması
-ya bu karenin kırpılması gerekir.
+## #6 — ✅ KAPANDI (2026-08-14). Çekim reçetesi (tekrarlanabilir):
+1. `-uiProbe foundernow` (DEBUG rotası): sekmeyi GECİKMELİ üç set'le
+   `.streak`e alır (iniş mantığı erken set'i eziyor — ölçüldü), payload'ı
+   `MainTabView.postFounderRealizePop()` ile basar — oyuncunun gördüğüyle
+   bit-birebir (tek kaynak).
+2. Taze hesap ŞART: kalabalık hesapta 175M'lik combo rakamı pop başlığının
+   üstüne biniyor. `Systemize` + `-fbCustomToken` (mint-sim-token.sh deseni).
+3. `-noPushPrompt` + bildirim-izin diyaloğu SpringBoard kalıntısıysa
+   `launchctl kickstart -k system/com.apple.SpringBoard`.
+4. Pop ömrü 1,4 sn — sabit bekleme kırılgan; 0,4 sn aralıklı 20+ karelik
+   tarama at, spring'in oturduğu kareyi seç (dosya boyutu sıçraması flash
+   anını ele verir).
+5. Cold start token'lı girişte 10-16 sn oynuyor — pencereyi geniş tut.
