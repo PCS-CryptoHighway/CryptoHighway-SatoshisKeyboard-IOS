@@ -10,6 +10,7 @@ import FirebaseAuth
 import FirebaseCore
 import FirebaseMessaging
 import UIKit
+import SwiftUI
 import UserNotifications
 
 @main
@@ -124,7 +125,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
                     "title": safeTitle,
                     "message": safeBody,
                     "icon": "bell.fill",
-                    "color": "00BFFF",
+                    // C-17 — hardcode değil token hex'i (Color.tierPremiumHex).
+                    "color": Color.tierPremiumHex,
                 ]
             )
         }
@@ -146,6 +148,12 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
             // ve yüklenince available guard'ıyla tek-atış açar.
             Task { @MainActor in
                 DailyReturnViewModel.shared.requestPresentation(source: "notif")
+            }
+        } else if userInfo["deeplink"] as? String == "lfa_play" {
+            // C-18 — streak hatırlatması LFA'ya iner ("/lfa" rotası .streak
+            // sekmesine gider; N-05 kararıyla aynı sözlük).
+            Task { @MainActor in
+                PushDeepLinkRouter.shared.handle("/lfa")
             }
         } else if let deepLink = userInfo["deepLink"] as? String {
             // HÜKÜM SÜPÜRMESİ (2026-08-09): FCM/uzak bildirimlerin deepLink'i

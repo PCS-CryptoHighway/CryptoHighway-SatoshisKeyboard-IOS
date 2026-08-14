@@ -59,6 +59,10 @@ enum LFAStreakReminderScheduler {
             content.body = orderOverride?.body ?? "Complete one Omegatsu today to keep the streak alive."
             content.sound = .default
             content.threadIdentifier = "lfa.streak"
+            // C-18 — bildirime dokunan oyuncu LFA'ya İNER (bildirimin
+            // adlandırdığı varış); önceden userInfo boştu, tap ana ekrana
+            // düşürüyordu (söz-varış kopukluğu).
+            content.userInfo = ["deeplink": "lfa_play"]
 
             let trigger = UNTimeIntervalNotificationTrigger(
                 timeInterval: max(seconds, 60),

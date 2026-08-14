@@ -240,6 +240,11 @@ struct MainTabView: View {
 
                 let isAtRoot: Bool = {
                     switch newTab {
+                    // C-15 MÜHÜR (2026-08-14): 3-sekmeli düzende `.activity` ve
+                    // `.lfa` SEKME DEĞİL (showActivityTab/showLfaTab = false) —
+                    // bu dallar bugün erişilemez. SİLİNMEDİ: 5-buton denemesi
+                    // (`0d55508`→revert) sekmeleri geri getirirse dallar hazır;
+                    // o gün pushActivity iki-ev dersi (fc047e0) da geri gelir.
                     case .activity: return router.activityPath.isEmpty
                     case .lfa: return router.lfaPath.isEmpty
                     case .main: return router.mainPath.isEmpty

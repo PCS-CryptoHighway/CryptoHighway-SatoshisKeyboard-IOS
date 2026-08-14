@@ -193,7 +193,12 @@ struct SideMenuView: View {
                                             handleAction { router.pushOrderHub() }
                                         }
                                     }
-                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro") {
+                                    // C-08 (kalan yarı) — rozet YAPRAĞA indi: sinyal yalnız
+                                    // Try-Train rollup'ındaydı; varış satırı (Pro) işaretsizdi.
+                                    // Kategori açılınca oyuncu hangi satıra basacağını görür.
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro",
+                                                  pulseCount: pulse.count(.reforgeTrial),
+                                                  pulseKind: .notice) {
                                         handleAction {
                                             router.selectedBottomTab = .pro
                                             router.activeTab = .pro
@@ -594,8 +599,11 @@ struct SideMenuView: View {
             LargeActionButton(
                 icon: "comet",
                 title: "Store",
-                iconColor: activeLine?.accent ?? .brandTunes500,
-                textColor: activeLine?.accent ?? .brandTunes500,
+                // C-12 — kimlik aksanı satın-alma CTA'sını SÜSLEYEMEZ
+                // (E-05/InsufficientBalance ile aynı yasa): Store kapısı
+                // kuşanmadan bağımsız nötr/çelik.
+                iconColor: .brandTunes500,
+                textColor: .brandTunes500,
                 backgroundColor: .brand.opacity(0.1),
                 paddingEdge: .leading
             ) {

@@ -63,7 +63,12 @@ struct HeaderView: View {
         // DALGA 3 (DÜRÜST) — kompakt bar ~29 ekranda koşulsuz "N ONLINE"
         // basıyordu: socket kopukken sayı bayat/0'dır; kopukken sayı
         // UYDURULMAZ, çıkarılır (tam barın degraded sözleşmesiyle aynı).
-        let liveSegment = realTimeVM.isSocketConnected ? "\(online) ONLINE" : "RECONNECTING"
+        // C-02 — üçüncü durum: bağlı ama sayaç 0 = "LINKING" (bağlantı var,
+        // varlık verisi henüz oturmadı; "0 ONLINE" basmak yalan, "RECONNECTING"
+        // basmak da yalan — ikisi de değiliz).
+        let liveSegment = realTimeVM.isSocketConnected
+            ? (online > 0 ? "\(online) ONLINE" : "LINKING")
+            : "RECONNECTING"
 
         return Button {
             hapticFeedback()
@@ -508,6 +513,10 @@ enum ChainNesting {
         case "QUANTUM FORGE":        return (.ledger, "FORGE")
         // ── Halka III — CryptoMarket
         case "CRYPTO MARKET":        return (.deep, nil)
+        // C-06 — canlı sekme başlığı "Pro" (CryptoView.pageTitle); Halka III
+        // tablosunda yoktu → Pro ekranı zincir DIŞI sayılıyordu. "CRYPTO
+        // MARKET" dalı mühürle KALIR (eski rota başlıkları hâlâ üretebilir).
+        case "PRO":                  return (.deep, nil)
         case "CRYPTO EQUIPMENT":     return (.deep, "KEYBOARD")
         case "BTC DETAIL":           return (.deep, "BTC")
         case "ETH DETAIL":           return (.deep, "ETH")
