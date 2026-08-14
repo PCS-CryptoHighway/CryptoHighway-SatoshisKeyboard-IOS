@@ -71,14 +71,50 @@ PL
 echo "== 2/3 export ($DEST) =="
 echo "   ⏳ Bu adım Distribution kimliğiyle imzalar. 60 sn içinde ilerlemezse"
 echo "      keychain izin dialogu bekliyordur — başlıktaki tek-seferlik adımı yap."
+# 🔴 2026-08-14 — İKİ DERS, İKİSİ DE BU GECE YAŞANDI:
+#
+# (1) BU KAPI YALAN SÖYLÜYORDU. Eski hâl `xcodebuild … | tail -6` idi —
+#     pipeline'ın exit kodu tail'inkidir, xcodebuild'inki YUTULUR; 3/3 de
+#     upload modunda KOŞULSUZ "✅ yüklendi" basıyordu. Export "Failed to
+#     Use Accounts" ile düşmüşken build 240 için ✅ basıldı; ASC API'den
+#     soruldu, 240 ORADA YOKTU. Kapı artık PIPESTATUS okur ve düşerse durur.
+#     (device-deploy.sh'nin "UNavailable" dersiyle aynı sınıf: kontrol,
+#      ölçtüğünü sandığı şeyi ölçmüyorsa sessizce "geçti" der.)
+#
+# (2) "Failed to Use Accounts" = Xcode'un ASC HESAP OTURUMU süresi dolmuş.
+#     Kalıcı çözüm: oturuma değil API ANAHTARINA imzalatmak. Gitignore'lu
+#     scripts/.asc-auth.env varsa (ASC_KEY_ID + ASC_ISSUER_ID + ASC_KEY_PATH)
+#     xcodebuild'e -authenticationKey* bayrakları geçilir — parolasız,
+#     oturumsuz, tekrarlanabilir. Dosya yoksa eski hesap-oturumu yolu denenir.
+AUTH_ARGS=()
+if [ -f "scripts/.asc-auth.env" ]; then
+  # shellcheck disable=SC1091
+  . scripts/.asc-auth.env
+  if [ -n "$ASC_KEY_ID" ] && [ -n "$ASC_ISSUER_ID" ] && [ -f "$ASC_KEY_PATH" ]; then
+    AUTH_ARGS=(-authenticationKeyPath "$ASC_KEY_PATH" \
+               -authenticationKeyID "$ASC_KEY_ID" \
+               -authenticationKeyIssuerID "$ASC_ISSUER_ID")
+    echo "   🔑 ASC API anahtarıyla imzalanıyor ($ASC_KEY_ID) — hesap oturumu gerekmez."
+  fi
+fi
 rm -rf "$WORK/out-$BUILD"
+set +e
 xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportOptionsPlist "$PLIST" \
-  -exportPath "$WORK/out-$BUILD" -allowProvisioningUpdates 2>&1 | tail -6
+  -exportPath "$WORK/out-$BUILD" -allowProvisioningUpdates "${AUTH_ARGS[@]}" 2>&1 | tail -8
+EXPORT_RC=${PIPESTATUS[0]}
+set -e
 
 echo "== 3/3 sonuç =="
+if [ "$EXPORT_RC" != "0" ]; then
+  echo "🔴 EXPORT DÜŞTÜ (exit $EXPORT_RC) — build $BUILD YÜKLENMEDİ."
+  echo "   'Failed to Use Accounts' görüyorsan: scripts/.asc-auth.env kur"
+  echo "   (ASC_KEY_ID / ASC_ISSUER_ID / ASC_KEY_PATH) ya da Xcode'da hesaba gir."
+  exit 1
+fi
 if [ "$DEST" = "export" ]; then
   IPA=$(find "$WORK/out-$BUILD" -name "*.ipa" | head -1)
   [ -n "$IPA" ] && echo "✅ .ipa hazır: $IPA" || { echo "🔴 .ipa üretilmedi"; exit 1; }
 else
   echo "✅ build $BUILD App Store Connect'e yüklendi — TestFlight işlemesi birkaç dakika sürer."
+  echo "   (Doğrulamak istersen: ASC API builds listesi — script yalanı bir kez yaşandı.)"
 fi
