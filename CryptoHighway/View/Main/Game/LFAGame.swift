@@ -206,7 +206,7 @@ struct LFAGame: View {
                 // (`glossary_lfa`, LFAPlayView HUD'u, PathLedger etiketi hepsi
                 // APS diyor). Tek ekranda iki ad, oyuncuya iki ayrı mekanik
                 // varmış gibi okunur.
-                Text("Equip Masters and Badge Passive to amplify chain count, drop rate, and APS triggers.")
+                Text(AppLocale.t("lfa.equipment.hero"))
                     .font(.system(size: normalize(13), weight: .regular, design: .monospaced))
                     .foregroundStyle(Self.textMuted.opacity(0.85))
                     .multilineTextAlignment(.center)
@@ -246,7 +246,7 @@ struct LFAGame: View {
                     .tracking(1.5)
                 Spacer()
                 if slot.setComplete {
-                    Text("P.\(slot.paragon)")
+                    Text("PARAGON \(slot.paragon)")
                         .font(.dmSans(normalize(11), weight: .bold))
                         .foregroundStyle(Color(hex: slot.frameColor))
                 }
@@ -385,7 +385,7 @@ struct LFAGame: View {
                 )
                 .contentTransition(.numericText())
 
-            Text("Laser Focus Again")
+            Text(AppLocale.t("lfa.mr.peakAps"))
                 .font(.dmSans(normalize(6), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
 

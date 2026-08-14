@@ -254,7 +254,7 @@
 "Contact Us" = "Contact Us";
 "Copied!" = "Copied!";
 "You've earned\na 7-day\nfree trial" = "You've earned\na 7-day\nfree trial";
-"All Right Reserved" = "All Right Reserved";
+"All Right Reserved" = "All Rights Reserved";
 "Version" = "Version";
 
 //Terminal View
@@ -1629,7 +1629,7 @@
 "terminal.price.lastKnown" = "LAST KNOWN";
 "identity.rail.title" = "THE DŌJŌ — IDENTITY LINES";
 "identity.rail.explore" = "EXPLORE →";
-"nav.offline.reconnecting" = "OFFLINE • RECONNECTING…";
+"nav.offline.reconnecting" = "OFFLINE • RECONNECTING — PLAY HOLDS";
 "purchase.subs.compare" = "COMPARE TIERS";
 "settings.graphics.fpsCounter" = "FPS Counter";
 "settings.notif.dailyReturn" = "Daily Return";
@@ -1734,3 +1734,21 @@
 // ── SKILL ADIM-6 gruplar-arası hükümler (2026-08-14) ──
 "purchase.subs.wiifm" = "You get the items, not the days.";
 "lfa.card.wiifm" = "Tap chains. Earn drops.";
+
+// ── SKILL ADIM-6 Parti 1A (2026-08-14) ──
+"trade.limit.standing" = "STANDING IN OPEN ORDERS";
+"lfa.card.firstCombo" = "First combo. It counts.";
+"lfa.hint.ultiNow" = "ULTIMATE. NOW.";
+"lfa.hint.omegNow" = "OMEGATSU. NOW.";
+"lfa.mode.sub.core" = "Tap chains. Earn drops.";
+"lfa.mode.sub.hub" = "Your unbroken days.";
+"lfa.mode.sub.laser" = "Earned lasers. On watch.";
+"lfa.mode.sub.equipment" = "Loadout & stats.";
+"lfa.mode.sub.rank" = "Leaderboard standings.";
+"lfa.mode.sub.information" = "Tutorials & how-to-play.";
+"lfa.equipment.hero" = "Earned gear. Sharper chains.";
+"lfa.mr.peakAps" = "PEAK ATTACKS/SEC";
+"caravan.gold.blurb" = "Forge fuel. Market coin.";
+"subs.p1xRule" = "P1X is never sold — earned in play. Only Gold, scrolls, and items trade.";
+"subs.p1xRuleShort" = "P1X is never sold.";
+"SEALED" = "SEALED";

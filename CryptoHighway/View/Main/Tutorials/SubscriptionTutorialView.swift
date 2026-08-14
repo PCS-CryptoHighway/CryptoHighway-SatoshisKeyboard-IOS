@@ -123,7 +123,7 @@ struct SubscriptionTutorialView: View {
                 .font(.system(size: normalize(18), weight: .semibold))
                 .foregroundStyle(Color.brandCyan)
             VStack(alignment: .leading, spacing: 2) {
-                Text("P1X never sold")
+                Text(AppLocale.t("subs.p1xRuleShort"))
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Text("Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.")

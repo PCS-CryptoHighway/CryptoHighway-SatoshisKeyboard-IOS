@@ -63,7 +63,7 @@ struct ScoreHeading: View, Equatable {
                     coinName: "GOLD",
                     coinValue: userVM.goldItem.map {
                         formatToShortNumber($0.availableQuantity)
-                    } ?? "-",
+                    } ?? "…",
                     color: .colorPrimary2
                 )
                 .overlay { GoldChipIdentityHairline() }
@@ -90,7 +90,7 @@ struct ScoreHeading: View, Equatable {
                     coinName: "P1X",
                     coinValue: userVM.wallet.map {
                         formatToShortNumber($0.p1xBalance)
-                    } ?? "-",
+                    } ?? "…",
                     color: .colorTextDark
                 )
                 .onTapGesture {

@@ -1605,7 +1605,7 @@
 "terminal.price.lastKnown" = "SON BİLİNEN";
 "identity.rail.title" = "DŌJŌ — KİMLİK HATLARI";
 "identity.rail.explore" = "KEŞFET →";
-"nav.offline.reconnecting" = "ÇEVRİMDIŞI • YENİDEN BAĞLANIYOR…";
+"nav.offline.reconnecting" = "ÇEVRİMDIŞI • BAĞLANIYOR — OYUN SÜRÜYOR";
 "purchase.subs.compare" = "KADEMELERİ KARŞILAŞTIR";
 "settings.graphics.fpsCounter" = "FPS Sayacı";
 "settings.notif.dailyReturn" = "Günlük Dönüş";
@@ -1714,3 +1714,21 @@
 // ── SKILL ADIM-6 gruplar-arası hükümler (2026-08-14) ──
 "purchase.subs.wiifm" = "Item'lar senin, günler değil.";
 "lfa.card.wiifm" = "Zincir vur. Drop kazan.";
+
+// ── SKILL ADIM-6 Parti 1A (2026-08-14) ──
+"trade.limit.standing" = "AÇIK EMİRLERDE BEKLİYOR";
+"lfa.card.firstCombo" = "İlk combo. Sayılır.";
+"lfa.hint.ultiNow" = "ULTIMATE. ŞİMDİ.";
+"lfa.hint.omegNow" = "OMEGATSU. ŞİMDİ.";
+"lfa.mode.sub.core" = "Zincir vur. Drop kazan.";
+"lfa.mode.sub.hub" = "Kırılmamış günlerin.";
+"lfa.mode.sub.laser" = "Kazanılmış lazerler. Nöbette.";
+"lfa.mode.sub.equipment" = "Teçhizat ve istatistikler.";
+"lfa.mode.sub.rank" = "Sıralama durumu.";
+"lfa.mode.sub.information" = "Rehberler ve nasıl oynanır.";
+"lfa.equipment.hero" = "Kazanılmış teçhizat. Keskin zincir.";
+"lfa.mr.peakAps" = "ZİRVE VURUŞ/SN";
+"caravan.gold.blurb" = "Forge yakıtı. Pazar parası.";
+"subs.p1xRule" = "P1X asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve item'lar takas görür.";
+"subs.p1xRuleShort" = "P1X asla satılmaz.";
+"SEALED" = "MÜHÜRLÜ";

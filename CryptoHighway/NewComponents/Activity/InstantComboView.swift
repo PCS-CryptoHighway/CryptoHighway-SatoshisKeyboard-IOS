@@ -247,7 +247,7 @@ struct InstantComboView: View {
                 Image(systemName: "hand.tap.fill")
                     .font(.system(size: normalize(11), weight: .semibold))
                     .foregroundStyle(LFACorePalette.laserCyan)
-                Text("Tap to start your first combo")
+                Text(AppLocale.t("lfa.card.firstCombo"))
                     .font(.inter(normalize(11), weight: .semibold))
                     .foregroundStyle(LFACorePalette.textBright)
             }

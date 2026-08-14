@@ -436,7 +436,7 @@ struct SubscriptionStatus: View {
                 Image(systemName: "checkmark.shield.fill")
                     .font(.system(size: normalize(11)))
                     .foregroundStyle(Color.brandCyan)
-                Text("P1X never sold — only Gold, scrolls, and items.")
+                Text(AppLocale.t("subs.p1xRule"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
             }

@@ -1,4 +1,4 @@
-238
+232
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
 # 2026-08-12: 448 → 447 (E-16 LFA Laser) → 446 (B6 makro hükmü).
@@ -15,3 +15,4 @@
 #             278 → 244 (C9-D6 SON SÜPÜRME — C9 sınıfı SIFIRLANDI)
 #             244 → 240 (66-kalem W1: E kovasi yan etkisi — 4 ham literal anahtarlandi)
 #             240 → 238 (66-kalem W2: Z zinciri yan etkisi)
+#             238 → 232 (ADIM-6 Parti 1A: 14 string kalemi)

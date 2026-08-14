@@ -502,7 +502,7 @@ struct CaravanSection: View {
                     .foregroundStyle(.colorTextDark)
                     .tracking(1.5)
 
-                Text("Forge cost. Equal-level sacrifice + 5 Boost Scrolls = 100% guaranteed.")
+                Text(AppLocale.t("caravan.gold.blurb"))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

@@ -1221,7 +1221,7 @@ struct LFAPlayView: View {
         .buttonStyle(LFAPressStyle())
         .disabled(!lfaStore.canUltimate)
         .overlay(alignment: .top) {
-            chainHintLabel(text: "Tap Ultimate!", color: Color.brandAmber, visible: showUltimateHint)
+            chainHintLabel(text: AppLocale.t("lfa.hint.ultiNow"), color: Color.brandAmber, visible: showUltimateHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canUltimate)
     }
@@ -1304,7 +1304,7 @@ struct LFAPlayView: View {
         .buttonStyle(LFAPressStyle())
         .disabled(lfaStore.isOmegatsuActive)
         .overlay(alignment: .top) {
-            chainHintLabel(text: "Tap Omegatsu!", color: Color.brandPurple, visible: showOmegatsuHint)
+            chainHintLabel(text: AppLocale.t("lfa.hint.omegNow"), color: Color.brandPurple, visible: showOmegatsuHint)
         }
         .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
     }

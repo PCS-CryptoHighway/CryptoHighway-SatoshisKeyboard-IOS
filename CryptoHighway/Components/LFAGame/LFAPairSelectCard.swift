@@ -44,13 +44,16 @@ enum LFAMode: String, CaseIterable, Identifiable {
     }
 
     var subtitle: String {
+        // ADIM-6: altyazılar anahtarlı (EN+TR lock-step). Hub yeni metin
+        // (denetçi hükmü: "Your unbroken days."); Laser dürüst getiri dili
+        // (E-16 nedensellik sökümüyle hizalı — Masters iması yok).
         switch self {
-        case .core:        return "Tap chains. Earn drops."
-        case .hub:         return "Streak progress overview."
-        case .laser:       return "Masters' yield. Harvest on return."
-        case .equipment:   return "Loadout & stats."
-        case .rank:        return "Leaderboard standings."
-        case .information: return "Tutorials & how-to-play."
+        case .core:        return AppLocale.t("lfa.mode.sub.core")
+        case .hub:         return AppLocale.t("lfa.mode.sub.hub")
+        case .laser:       return AppLocale.t("lfa.mode.sub.laser")
+        case .equipment:   return AppLocale.t("lfa.mode.sub.equipment")
+        case .rank:        return AppLocale.t("lfa.mode.sub.rank")
+        case .information: return AppLocale.t("lfa.mode.sub.information")
         }
     }
 

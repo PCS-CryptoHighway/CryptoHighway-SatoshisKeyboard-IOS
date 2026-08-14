@@ -319,7 +319,7 @@ class NewTerminalViewModel: ObservableObject {
                 name: .realizePop,
                 object: RealizePayload(
                     heroText: "ORDER CREATED",
-                    subtitle: "LIMIT ORDER PLACED",
+                    subtitle: AppLocale.t("trade.limit.standing"),
                     magnitude: .medium,
                     tone: .gain,
                     sound: .confirm
