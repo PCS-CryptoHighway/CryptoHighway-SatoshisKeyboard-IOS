@@ -32,6 +32,13 @@ struct DojoReturnCardHost: View {
     @EnvironmentObject var router: MainFlowRouter
     @State private var isPresented = false
     @State private var firstHurt = false
+    // Z-12 — aradan geçen süre İSİMLENDİRİLİR (suçlamaz): son chain damgası
+    // yerel gerçek; 2+ günse tek soluk satır. Veri yoksa satır hiç çizilmez.
+    @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
+    private var daysAway: Int {
+        guard lastChainTs > 0 else { return 0 }
+        return Int((Date().timeIntervalSince1970 - lastChainTs) / 86_400)
+    }
     @State private var retryBudget = 0
 
     var body: some View {
@@ -100,6 +107,14 @@ struct DojoReturnCardHost: View {
                     .tracking(1.4)
             }
             .foregroundStyle(accent)
+
+            // Z-12 — aradan geçen gün, davetin üstünde soluk mono (2+ gün).
+            if daysAway >= 2 {
+                Text(AppLocale.t("dojo.return.daysAway", daysAway))
+                    .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                    .tracking(1.5)
+                    .foregroundStyle(.white.opacity(0.4))
+            }
 
             // Tek satır dönüş daveti (worn doktrin aksanı / firstHurt varyantı).
             Text(line)
@@ -239,6 +254,8 @@ struct DojoReturnCardHost: View {
     /// Dōjō dönüş daveti. firstHurt (ilk likidasyon = vizyonun öğretme anı) daha
     /// açık/güçlü; sonraki düşüşler sade. Kuşanılan doktrinin sesiyle (kanon unvan
     /// tonlarıyla uyumlu); sahte aciliyet/güç/değer iddiası YOK — yalnız çağrı.
+    /// Z-12 HÜKMÜ (2026-08-14): bu havuz [K] — dōjō koç sesi (K4 kararının
+    /// kardeşi), Localizable'a girmez; kuşanmış/kuşanmamış iki dal ZATEN var.
     private static func returnLine(worn: IdentitySet?, firstHurt: Bool) -> String {
         if firstHurt {
             switch worn {

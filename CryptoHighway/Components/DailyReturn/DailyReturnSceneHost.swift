@@ -227,13 +227,21 @@ struct DailyReturnSceneView: View {
         let n = vm.lifetimeReturns
         guard n >= 2 else {
             return wornSet != nil
-                ? "Return tomorrow. Your Order holds your seat."
-                : "Return tomorrow. The chain continues."
+                ? AppLocale.t("daily.return.memory.seatOrder")
+                : AppLocale.t("daily.return.memory.chain")
         }
+        // Z-12 — seri KIRILDIYSA hafıza cümlesi kırılmayı da cevaplar:
+        // "A break does not erase them." Kayıp mutlak değil; toplam dönüş
+        // sayısı yaşamaya devam eder (Z-11'in parkur cümlesiyle aynı damar).
+        let broken = (vm.home?.streak?.current ?? 0) == 0
+            && (vm.home?.streak?.longest ?? 0) > 0
+        let base: String
         if let title = wornSet?.title {
-            return "The \(title) has answered the call \(n) times."
+            base = AppLocale.t("daily.return.memory.titled", title, n)
+        } else {
+            base = AppLocale.t("daily.return.memory.plain", n)
         }
-        return "You have answered the call \(n) times."
+        return broken ? base + " " + AppLocale.t("daily.return.memory.breakKept") : base
     }
 
     /// YÜKÜMLÜLÜK (Octalysis Core 5) — kozmetik Order kelimelerini (header

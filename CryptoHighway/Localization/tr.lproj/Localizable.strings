@@ -1864,3 +1864,15 @@
 "lfa.omegatsu.chamberOpen" = "Oda hâlâ açık — devam için dokun.";
 "lfa.omegatsu.stat.score" = "SKOR";
 "lfa.omegatsu.stat.peakAps" = "ZİRVE APS";
+"pnl.first.fall" = "İLK DÜŞÜŞ";
+"pnl.first.edge" = "İLK ÜSTÜNLÜK";
+"pnl.liquidated" = "LİKİDE OLDUN";
+"pnl.lesson.firstFall" = "Dōjō seni buna hazırlıyordu. Burada bedeli var.";
+"pnl.lesson.firstEdge" = "Eğittiğin el üstünlüğünü buldu. Bu gerçek.";
+"pnl.lesson.liquidated" = "Kaldıraç iki yana keser — dōjō bunun içindi.";
+"dojo.return.daysAway" = "%d GÜN ARADAN SONRA";
+"daily.return.memory.seatOrder" = "Yarın dön. Order'ın koltuğunu tutuyor.";
+"daily.return.memory.chain" = "Yarın dön. Zincir devam ediyor.";
+"daily.return.memory.titled" = "%@ çağrıya %d kez cevap verdi.";
+"daily.return.memory.plain" = "Çağrıya %d kez cevap verdin.";
+"daily.return.memory.breakKept" = "Bir ara bunları silmez.";

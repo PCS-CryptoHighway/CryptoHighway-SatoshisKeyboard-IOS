@@ -1881,3 +1881,15 @@
 "lfa.omegatsu.chamberOpen" = "The chamber is still open — tap to continue.";
 "lfa.omegatsu.stat.score" = "SCORE";
 "lfa.omegatsu.stat.peakAps" = "PEAK APS";
+"pnl.first.fall" = "THE FIRST FALL";
+"pnl.first.edge" = "THE FIRST EDGE";
+"pnl.liquidated" = "LIQUIDATED";
+"pnl.lesson.firstFall" = "This is what the dōjō was preparing you for. Out here, it costs.";
+"pnl.lesson.firstEdge" = "The hand you trained found its edge. This one is real.";
+"pnl.lesson.liquidated" = "Leverage cuts both ways — the dōjō was for this.";
+"dojo.return.daysAway" = "%d DAYS AWAY";
+"daily.return.memory.seatOrder" = "Return tomorrow. Your Order holds your seat.";
+"daily.return.memory.chain" = "Return tomorrow. The chain continues.";
+"daily.return.memory.titled" = "The %@ has answered the call %d times.";
+"daily.return.memory.plain" = "You have answered the call %d times.";
+"daily.return.memory.breakKept" = "A break does not erase them.";

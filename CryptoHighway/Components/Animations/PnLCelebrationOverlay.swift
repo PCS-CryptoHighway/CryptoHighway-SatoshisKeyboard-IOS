@@ -275,8 +275,12 @@ struct RealizeSpec: Identifiable {
         // eğitim→bedel/ödül arkı. Küçük scalp tetiklemesin diye >=strong eşiği.
         let firstTriumph = isProfit && (mag == .strong || mag == .massive)
             && !UserDefaults.standard.bool(forKey: "hasSeenFirstTriumph")
-        let header: String? = isLiq ? (firstHurt ? "THE FIRST FALL" : "LIQUIDATED")
-            : (firstTriumph ? "THE FIRST EDGE"
+        // Z-10 (2026-08-14) — YALNIZ STRING anahtarlandı; süre/sarsıntı/ses/
+        // magnitude fabrikada bit-birebir (kutlama yasası). TAKE PROFIT /
+        // STOP LOSS = TP/SL kanonik açılımları [K], EN kalır.
+        let header: String? = isLiq
+            ? (firstHurt ? AppLocale.t("pnl.first.fall") : AppLocale.t("pnl.liquidated"))
+            : (firstTriumph ? AppLocale.t("pnl.first.edge")
                : (isTPSL ? (isProfit ? "TAKE PROFIT" : "STOP LOSS") : nil))
         let duration: TimeInterval = (firstHurt || firstTriumph) ? 2.6 : (isLiq ? 1.8 : (isProfit ? 1.4 : 1.2))
         // MULTI-KILL TRANSFER — bandı MUTASYON-SUZ önizle (projectedBandLabel = level+1);
@@ -293,10 +297,10 @@ struct RealizeSpec: Identifiable {
             ? CGFloat(min(0.72, 0.45 + min(0.27, abs(p.pnlUsd) / 4000.0)))
             : 0
         let lessonLine: String? = firstHurt
-            ? "This is what the dōjō was preparing you for. Out here, it costs."
+            ? AppLocale.t("pnl.lesson.firstFall")
             : firstTriumph
-                ? "The hand you trained found its edge. This one is real."
-                : (isLiq ? "Leverage cuts both ways — the dōjō was for this." : nil)
+                ? AppLocale.t("pnl.lesson.firstEdge")
+                : (isLiq ? AppLocale.t("pnl.lesson.liquidated") : nil)
         return RealizeSpec(
             heroText: hero,
             subtitle: sub,
