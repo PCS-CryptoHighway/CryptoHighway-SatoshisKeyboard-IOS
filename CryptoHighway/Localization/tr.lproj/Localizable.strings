@@ -1567,3 +1567,29 @@
 "onboarding.s3.eyebrow" = "DİSİPLİN PROTOKOLÜ";
 "onboarding.s4.eyebrow" = "ÜÇ YOL · BİRİNİ KAZAN";
 "onboarding.s4.title" = "Kim olacağını seç.";
+
+// ── C9 erimesi D4 (2026-08-14): LFA yüzeyleri + SEALED oyun modülleri ──
+// [K] — F3.1, çevrilmeden anahtarlanır (kazanılmış/doktrin sesi tek dilde):
+//   lfa.mantra.line1/line2 (Reader mantrası "STOP COUNTING / JUST ATTACK") ·
+//   fight.bout.firstRule (1. Kural'ın dojo formu "IT HURTS MORE.") ·
+//   LFA LASER · FIGHT ARENA · STANCE CHAMBER (modül adları).
+"lfa.laser.title" = "LFA LASER";
+"lfa.laser.yieldTitle" = "Laser Verimi";
+"lfa.laser.claim" = "LASER VERİMİNİ TOPLA";
+"lfa.dojo.ritualTitle" = "◇  DŌJŌ  ◇";
+"lfa.mantra.line1" = "STOP COUNTING";
+"lfa.mantra.line2" = "JUST ATTACK";
+"games.hub.title" = "OYUN MODÜLLERİ";
+"games.hub.subtitle" = "Disiplinin antrenman alanı tek değil.";
+"games.hub.fightArena" = "FIGHT ARENA";
+"games.hub.inForging" = "DÖVÜLÜYOR";
+"fight.bout.signalLost" = "SİNYAL KOPTU";
+"fight.bout.resendTape" = "KAYDI YENİDEN GÖNDER";
+"fight.bout.judging" = "DŌJŌ DEĞERLENDİRİYOR";
+"fight.bout.trainingYield" = "ANTRENMAN VERİMİ — SLOTLAR KAPANDI, İLERLEME KASADA";
+"fight.bout.firstRule" = "IT HURTS MORE.";
+"fight.bout.returnGate" = "KAPIYA DÖN";
+"fight.gate.stanceChamber" = "STANCE CHAMBER";
+"fight.gate.rewardSlots" = "BUGÜNÜN ÖDÜL SLOTLARI";
+"fight.gate.kataLadder" = "KATA MERDİVENİ";
+"fight.gate.rewardTable" = "ÖDÜL TABLOSU — SABİT, ŞANS YOK";

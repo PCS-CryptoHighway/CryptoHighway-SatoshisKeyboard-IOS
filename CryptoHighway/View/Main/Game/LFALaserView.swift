@@ -80,7 +80,7 @@ struct LFALaserView: View {
             }
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("LFA LASER")
+                Text(AppLocale.t("lfa.laser.title"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     // Ryu Etkisi — yalnız üst eyebrow chrome doktrin renginde
                     // yanar; ring/leaf/harvest/claim = LFA mekaniği, Self.accent
@@ -88,7 +88,7 @@ struct LFALaserView: View {
                     .foregroundStyle(Self.accent)
                     .tracking(3)
 
-                Text("Laser Yield")
+                Text(AppLocale.t("lfa.laser.yieldTitle"))
                     .font(.system(size: normalize(28), weight: .black, design: .monospaced))
                     .foregroundStyle(Self.textBright)
                     .tracking(0.5)
@@ -208,7 +208,7 @@ struct LFALaserView: View {
                 } else {
                     Image(systemName: "leaf.fill")
                         .font(.system(size: normalize(13), weight: .bold))
-                    Text("CLAIM LASER YIELD")
+                    Text(AppLocale.t("lfa.laser.claim"))
                         .tracking(2)
                 }
             }

@@ -93,7 +93,7 @@ struct DojoGateView: View {
                 Spacer()
 
                 HStack(spacing: 4) {
-                    Text("STANCE CHAMBER")
+                    Text(AppLocale.t("fight.gate.stanceChamber"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(1)
                     Image(systemName: "chevron.right")
@@ -121,7 +121,7 @@ struct DojoGateView: View {
         if let daily = vm.home?.daily {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
                 HStack {
-                    Text("TODAY'S REWARD SLOTS")
+                    Text(AppLocale.t("fight.gate.rewardSlots"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .tracking(1.6)
@@ -170,7 +170,7 @@ struct DojoGateView: View {
     @ViewBuilder
     private var kataLadder: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("KATA LADDER")
+            Text(AppLocale.t("fight.gate.kataLadder"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .tracking(1.6)
@@ -283,7 +283,7 @@ struct DojoGateView: View {
     private var rewardTableCard: some View {
         if let table = vm.home?.rewardTable {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text("REWARD TABLE — FIXED, NO CHANCE")
+                Text(AppLocale.t("fight.gate.rewardTable"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
                     .tracking(1.6)

@@ -394,14 +394,14 @@ struct FightBoutView: View {
             Color(hex: "020E14").opacity(0.82).ignoresSafeArea()
             VStack(spacing: normalizeHeight(14)) {
                 if vm.submitError {
-                    Text("SIGNAL LOST")
+                    Text(AppLocale.t("fight.bout.signalLost"))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                         .foregroundStyle(Color(hex: "E0562B"))
                         .tracking(2)
                     Button {
                         vm.submitTape(runId: bout.runId, tape: tape)
                     } label: {
-                        Text("RESEND THE TAPE")
+                        Text(AppLocale.t("fight.bout.resendTape"))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .tracking(1.4)
                             .foregroundStyle(Color(hex: "020E14"))
@@ -413,7 +413,7 @@ struct FightBoutView: View {
                 } else {
                     ProgressView()
                         .tint(stance.accent)
-                    Text("THE DŌJŌ IS JUDGING")
+                    Text(AppLocale.t("fight.bout.judging"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .tracking(2)
@@ -491,7 +491,7 @@ struct FightBoutView: View {
                 }
                 .padding(.top, normalizeHeight(10))
             } else {
-                Text("TRAINING YIELD — SLOTS SETTLED, PROGRESS BANKED")
+                Text(AppLocale.t("fight.bout.trainingYield"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(1)
@@ -502,7 +502,7 @@ struct FightBoutView: View {
 
     private func defeatCeremony(_ result: FightArenaFinishData) -> some View {
         VStack(spacing: normalizeHeight(14)) {
-            Text("IT HURTS MORE.")
+            Text(AppLocale.t("fight.bout.firstRule"))
                 .font(.system(size: normalize(26), weight: .black, design: .monospaced))
                 .foregroundStyle(Color(hex: "E0562B"))
                 .tracking(3)
@@ -555,7 +555,7 @@ struct FightBoutView: View {
             Button {
                 vm.clearBout()
             } label: {
-                Text("RETURN TO THE GATE")
+                Text(AppLocale.t("fight.bout.returnGate"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .tracking(1.4)
                     .foregroundStyle(.colorTextDark.opacity(0.5))

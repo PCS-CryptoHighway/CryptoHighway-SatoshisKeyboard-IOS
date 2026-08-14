@@ -26,11 +26,11 @@ struct GamesHubView: View {
                     VStack(spacing: normalizeHeight(14)) {
                         // Vitrin girişi — modüllerin tek cümlelik felsefesi.
                         VStack(spacing: normalizeHeight(4)) {
-                            Text("GAME MODULES")
+                            Text(AppLocale.t("games.hub.title"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
                                 .tracking(2.4)
-                            Text("Discipline has more than one training ground.")
+                            Text(AppLocale.t("games.hub.subtitle"))
                                 .font(.inter(normalize(12), weight: .medium))
                                 .foregroundStyle(.colorTextMutedDark2)
                         }
@@ -73,7 +73,7 @@ struct GamesHubView: View {
         } label: {
             VStack(alignment: .leading, spacing: normalizeHeight(10)) {
                 HStack {
-                    Text("FIGHT ARENA")
+                    Text(AppLocale.t("games.hub.fightArena"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandCyan.opacity(0.7))
                         .tracking(2)
@@ -151,7 +151,7 @@ struct GamesHubView: View {
 
             Spacer()
 
-            Text("IN FORGING")
+            Text(AppLocale.t("games.hub.inForging"))
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
                 .tracking(1.2)

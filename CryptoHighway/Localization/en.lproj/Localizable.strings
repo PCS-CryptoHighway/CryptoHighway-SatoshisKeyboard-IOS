@@ -1596,3 +1596,25 @@
 "onboarding.s3.eyebrow" = "DISCIPLINE PROTOCOL";
 "onboarding.s4.eyebrow" = "THREE PATHS · EARN ONE";
 "onboarding.s4.title" = "Choose who you'll become.";
+
+// ── C9 erimesi D4 (2026-08-14): LFA yüzeyleri + SEALED oyun modülleri ──
+"lfa.laser.title" = "LFA LASER";
+"lfa.laser.yieldTitle" = "Laser Yield";
+"lfa.laser.claim" = "CLAIM LASER YIELD";
+"lfa.dojo.ritualTitle" = "◇  THE DŌJŌ  ◇";
+"lfa.mantra.line1" = "STOP COUNTING";
+"lfa.mantra.line2" = "JUST ATTACK";
+"games.hub.title" = "GAME MODULES";
+"games.hub.subtitle" = "Discipline has more than one training ground.";
+"games.hub.fightArena" = "FIGHT ARENA";
+"games.hub.inForging" = "IN FORGING";
+"fight.bout.signalLost" = "SIGNAL LOST";
+"fight.bout.resendTape" = "RESEND THE TAPE";
+"fight.bout.judging" = "THE DŌJŌ IS JUDGING";
+"fight.bout.trainingYield" = "TRAINING YIELD — SLOTS SETTLED, PROGRESS BANKED";
+"fight.bout.firstRule" = "IT HURTS MORE.";
+"fight.bout.returnGate" = "RETURN TO THE GATE";
+"fight.gate.stanceChamber" = "STANCE CHAMBER";
+"fight.gate.rewardSlots" = "TODAY'S REWARD SLOTS";
+"fight.gate.kataLadder" = "KATA LADDER";
+"fight.gate.rewardTable" = "REWARD TABLE — FIXED, NO CHANCE";

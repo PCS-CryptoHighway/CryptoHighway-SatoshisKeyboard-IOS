@@ -417,7 +417,7 @@ struct LFAPlayView: View {
                 // giydirilmez. Unvan satırı zaten koşullu, kimliksizde çıkmaz.
                 let ritualAccent: Color = wornSet?.accent ?? Color.brandCyan
                 VStack(spacing: normalizeHeight(6)) {
-                    Text("◇  THE DŌJŌ  ◇")
+                    Text(AppLocale.t("lfa.dojo.ritualTitle"))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(ritualAccent.opacity(0.9))
                         .tracking(3)
@@ -452,11 +452,11 @@ struct LFAPlayView: View {
             // asla yutmaz); omegatsuResult açıkken gizli (overlay exclusion kuralı).
             if showReaderMantra && lfaStore.omegatsuResult == nil {
                 VStack(spacing: normalizeHeight(4)) {
-                    Text("STOP COUNTING")
+                    Text(AppLocale.t("lfa.mantra.line1"))
                         .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                         .foregroundStyle(.white)
                         .tracking(3)
-                    Text("JUST ATTACK")
+                    Text(AppLocale.t("lfa.mantra.line2"))
                         .font(.system(size: normalize(30), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandPurple)
                         .tracking(4)
