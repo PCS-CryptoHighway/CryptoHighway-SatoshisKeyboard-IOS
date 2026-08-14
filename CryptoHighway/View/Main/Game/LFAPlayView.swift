@@ -27,8 +27,11 @@ struct LFAPlayView: View {
 
     // Plan §29.2 — first-time only chain hints. Each shown for 2 s the
     // first time the corresponding window opens, then never again.
-    @AppStorage("lfaUltimateHintShown") private var ultimateHintShown: Bool = false
-    @AppStorage("lfaOmegatsuHintShown") private var omegatsuHintShown: Bool = false
+    // ADIM-6 [33] — tek-atış bool'lar gösterim SAYACINA çevrildi: her
+    // kapsül en çok 3 kez (ilk açılışta kalıcı yanıp sönmüyordu — bir kez
+    // kaçıran bir daha görmüyordu). Salt gösterim; eşik/animasyon aynen.
+    @AppStorage("lfaUltimateHintCount") private var ultimateHintCount: Int = 0
+    @AppStorage("lfaOmegatsuHintCount") private var omegatsuHintCount: Int = 0
 
     // K2 İLK İZ (Adım 2) — ömürde-bir isimlendirme kapsülleri (APS + tier).
     // 120Hz KURALI: tap-frekans yolunda @AppStorage OKUNMAZ/YAZILMAZ; kalıcı
@@ -773,9 +776,9 @@ struct LFAPlayView: View {
                 ultimateSheen = -1.0
             }
             // Plan §29.2 first-time hint
-            guard can, !ultimateHintShown else { return }
+            guard can, ultimateHintCount < 3 else { return }
             withAnimation(.easeIn(duration: 0.2)) { showUltimateHint = true }
-            ultimateHintShown = true
+            ultimateHintCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 withAnimation(.easeOut(duration: 0.25)) { showUltimateHint = false }
             }
@@ -803,9 +806,9 @@ struct LFAPlayView: View {
                 }
             }
             // Plan §29.2 first-time hint
-            guard can, !omegatsuHintShown else { return }
+            guard can, omegatsuHintCount < 3 else { return }
             withAnimation(.easeIn(duration: 0.2)) { showOmegatsuHint = true }
-            omegatsuHintShown = true
+            omegatsuHintCount += 1
             DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
                 withAnimation(.easeOut(duration: 0.25)) { showOmegatsuHint = false }
             }

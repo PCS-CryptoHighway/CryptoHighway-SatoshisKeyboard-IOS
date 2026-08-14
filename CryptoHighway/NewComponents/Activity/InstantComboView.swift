@@ -60,9 +60,13 @@ struct InstantComboView: View {
     @State private var cardPumpScale: CGFloat = 1.0
     @State private var cardPumpWorkItem: DispatchWorkItem? = nil
 
-    // Plan §29.2 — first-launch onboarding hint. Shows once, after 5 s of
-    // idle, then disappears forever after the first tap.
-    @AppStorage("lfaCoreFirstTapShown") private var firstTapShown: Bool = false
+    // Plan §29.2 + ADIM-6 [30] — davet TEK atış değil: ilk chain
+    // tamamlanana dek en çok 3 kez görünür (tek gösterim, hiç oynamamış
+    // oyuncuda bir daha asla çıkmıyordu — davet kapısı erken kapanıyordu).
+    // Salt gösterim mantığı; mekanik/gesture dokunuşu yok.
+    @AppStorage("lfaCoreFirstTapHintCount") private var firstTapHintCount: Int = 0
+    @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
+    private var firstTapHintEligible: Bool { firstTapHintCount < 3 && lastChainTs == 0 }
     @State private var showFirstTapHint: Bool = false
     @State private var firstTapHintWorkItem: DispatchWorkItem? = nil
 
@@ -238,7 +242,7 @@ struct InstantComboView: View {
 
     @ViewBuilder
     private var firstTapHintOverlay: some View {
-        if showFirstTapHint && !firstTapShown {
+        if showFirstTapHint && firstTapHintEligible {
             // Hint çerçevesi kaldırıldı (user: "hepsini minimalize et").
             // Capsule background + cyan strokeBorder yerine icon + text
             // serbest duruyor; LFACore tap zone'unun yanında "frame algısı"
@@ -261,7 +265,7 @@ struct InstantComboView: View {
     }
 
     private func scheduleFirstTapHint() {
-        guard !firstTapShown, lfaStore.comboPhase == .idle else { return }
+        guard firstTapHintEligible, lfaStore.comboPhase == .idle else { return }
         firstTapHintWorkItem?.cancel()
         let work = DispatchWorkItem {
             withAnimation(.easeIn(duration: 0.4)) {
@@ -274,10 +278,9 @@ struct InstantComboView: View {
 
     private func dismissFirstTapHint() {
         firstTapHintWorkItem?.cancel()
-        if !firstTapShown {
-            firstTapShown = true
-        }
         if showFirstTapHint {
+            // gösterim harcandı — sayaç yalnız gerçekten görünen davet için artar
+            firstTapHintCount += 1
             withAnimation(.easeOut(duration: 0.25)) {
                 showFirstTapHint = false
             }

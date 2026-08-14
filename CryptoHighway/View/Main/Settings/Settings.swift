@@ -27,7 +27,13 @@ struct Settings: View {
     // burada yalnız mevcut preset adı subtitle olarak gösterilir.
     @AppStorage(EffectsSettings.kQuality) private var fxQuality: String = EffectQuality.max.rawValue
     // UpgradeBadge kullanıcı X ile kapatınca gizlenir (audit: butonlar ölüydü).
-    @AppStorage("upgradeBadgeDismissed") private var upgradeBadgeDismissed: Bool = false
+    // ADIM-6 [19] — kalıcı sönüş dönemsel oldu: kapatma SÜRÜME damgalanır,
+    // yeni sürümde banner geri gelir (sonsuza dek gömülmez).
+    @AppStorage("upgradeBadgeDismissedVersion") private var upgradeBadgeDismissedVersion: String = ""
+    private var appVersion: String {
+        Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "0"
+    }
+    private var upgradeBadgeDismissed: Bool { upgradeBadgeDismissedVersion == appVersion }
     // Ryu Etkisi — kuşanılan doktrin Settings girişinde present olur (WR hesap
     // paneli kimliğinle karşılar). Kuşanma yoksa nötr — hiçbir ek iz yok.
     @AppStorage("identityAmbienceLine") private var wornRaw: String = ""
@@ -95,7 +101,7 @@ extension Settings {
             if !upgradeBadgeDismissed {
                 UpgradeBadge(
                     onUpgrade: { router.pushPurchase(tab: .subscriptions) },
-                    onClose: { withAnimation { upgradeBadgeDismissed = true } }
+                    onClose: { withAnimation { upgradeBadgeDismissedVersion = appVersion } }
                 )
                 .padding(.top, normalizeHeight(20))
             }

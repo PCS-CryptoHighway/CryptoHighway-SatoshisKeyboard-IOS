@@ -217,6 +217,13 @@ private struct IdentityAmbientTint: View {
 /// statik chrome, ses yok, repeatForever yok. LFA/InstantComboView'e temassız.
 private struct IdentityHailStrip: View {
     @AppStorage("identityAmbienceLine") private var identityLineRaw: String = ""
+    // ADIM-6 [25] — dönüş varyantı: 72h+ aradan sonra şerit unvan yerine
+    // aidiyeti İSİMLENDİRİR ("DŌJŌ YERİNİN TUTTU" değil vaat — sadece yer).
+    // Sinyal yerel son-chain damgası; DailyReturn karanlıkken de doğru.
+    @AppStorage("lfaLastChainTs") private var lastChainTs: Double = 0
+    private var returnedAfterBreak: Bool {
+        lastChainTs > 0 && Date().timeIntervalSince1970 - lastChainTs > 72 * 3600
+    }
     // HeaderGoldCoin emsali seans-ömrü bayrağı: gleam süreç başına bir kez.
     private static var hailedThisSession = false
     @State private var appear = false
@@ -230,7 +237,7 @@ private struct IdentityHailStrip: View {
                     .frame(width: normalize(14), height: 1)
                     .scaleEffect(x: appear ? 1 : 0, anchor: .leading)
 
-                Text(line.title)
+                Text(returnedAfterBreak ? AppLocale.t("identity.hail.held") : line.title)
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(line.accent)
                     .tracking(3)

@@ -1756,3 +1756,6 @@
 "forge.scroll.openPlans" = "PLANLARI AÇ";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
+"identity.hail.held" = "DŌJŌ YERİNİ TUTTU";
+"push.d3.title" = "Dōjō yerini tutuyor";
+"push.d3.body" = "Tek bir Omegatsu zinciri yeniden açar.";

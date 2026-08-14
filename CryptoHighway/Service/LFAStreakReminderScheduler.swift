@@ -28,6 +28,11 @@ struct ConvergenceReminderOverride {
 enum LFAStreakReminderScheduler {
 
     private static let identifier = "lfa.streak.reminder"
+    /// ADIM-6 [26] — D3 ikinci slotu: 22h hatırlatmasını kaçıran oyuncuya
+    /// 72h'te TEK bir dönüş çağrısı daha (vaat yok, yer tutma dili).
+    /// Oyuncu dönüp yeniden schedule edilince ikisi de tazelenir; cancel
+    /// ikisini de söker — çift bildirim imkânsız.
+    private static let identifierD3 = "lfa.streak.reminder.d3"
 
     /// Schedule a one-time reminder N seconds from now. Cancels the previous
     /// pending reminder so the timer always tracks the latest chain.
@@ -43,7 +48,7 @@ enum LFAStreakReminderScheduler {
             else { return }
 
             // Replace any prior pending reminder with the fresh schedule.
-            center.removePendingNotificationRequests(withIdentifiers: [identifier])
+            center.removePendingNotificationRequests(withIdentifiers: [identifier, identifierD3])
 
             let content = UNMutableNotificationContent()
             // Order-variant copy fires ONLY when the caller passes a server-truth
@@ -65,12 +70,31 @@ enum LFAStreakReminderScheduler {
                 trigger: trigger
             )
             center.add(request) { _ in }
+
+            // ADIM-6 [26] — D3 slotu (yalnız kanonik streak hatırlatmasında;
+            // Convergence override kendi tek-atışını korur, D3 eklemez).
+            if orderOverride == nil {
+                let d3 = UNMutableNotificationContent()
+                d3.title = AppLocale.t("push.d3.title")
+                d3.body = AppLocale.t("push.d3.body")
+                d3.sound = .default
+                d3.threadIdentifier = "lfa.streak"
+                let d3Trigger = UNTimeIntervalNotificationTrigger(
+                    timeInterval: 72 * 60 * 60,
+                    repeats: false
+                )
+                center.add(UNNotificationRequest(
+                    identifier: identifierD3,
+                    content: d3,
+                    trigger: d3Trigger
+                )) { _ in }
+            }
         }
     }
 
     /// Cancel any pending streak reminder (used on logout).
     static func cancel() {
         UNUserNotificationCenter.current()
-            .removePendingNotificationRequests(withIdentifiers: [identifier])
+            .removePendingNotificationRequests(withIdentifiers: [identifier, identifierD3])
     }
 }

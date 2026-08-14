@@ -1776,3 +1776,6 @@
 "forge.scroll.openPlans" = "OPEN PLANS";
 "pass.unlockPremium" = "Unlock Premium Pass";
 "pass.unlockPremium.priced" = "Unlock Premium Pass — %@";
+"identity.hail.held" = "THE DŌJŌ HELD YOUR PLACE";
+"push.d3.title" = "The dōjō holds your place";
+"push.d3.body" = "One Omegatsu reopens the chain.";
