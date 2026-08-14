@@ -101,6 +101,16 @@ struct HeaderView: View {
                 .padding(.leading, normalizeWidth(10))
                 .allowsHitTesting(false)
         }
+        // ADIM-6 [15] — çekmece kapısının görünür kolu: tam barın soluk
+        // chevron'unun (TopNavigatorBar:100-102) birebir paritesi. Yeni
+        // desen değil; metin yok; hit-test kapalı (buton zaten tıklanır).
+        .overlay(alignment: .trailing) {
+            Image(systemName: "chevron.right")
+                .font(.system(size: normalize(10), weight: .bold))
+                .foregroundStyle(.colorTextDark.opacity(0.3))
+                .padding(.trailing, normalizeWidth(10))
+                .allowsHitTesting(false)
+        }
         // N-08 (2026-08-11): etiket KOŞULSUZ "\(online) online" diyordu — göz
         // "RECONNECTING" görürken kulak "0 online" duyuyordu. Aynı ekranın iki
         // duyusu farklı şey söyleyemez; `liveSegment`in dürüst sözleşmesi

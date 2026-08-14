@@ -128,6 +128,31 @@ struct SelectPairSheet: View {
                                 // düşüyordu). Kullanıcıyı çıkmaza sokma: hatayı
                                 // göster + yeniden dene.
                                 VStack(spacing: normalizeHeight(12)) {
+                                    // ADIM-6 [6] — Owned sekmesi boşken jenerik
+                                    // "No items found." bir çıkmazdı: sebep yok,
+                                    // yol yok. Şablon: başlık → ilerleten buton
+                                    // (All sekmesine — ilk item oradan alınır).
+                                    if selectedTab == 0,
+                                       !marketPlaceVM.pairs.isEmpty,
+                                       searchText.isEmpty {
+                                        Text(AppLocale.t("pair.owned.emptyTitle"))
+                                            .font(.inter(14, weight: .semibold))
+                                            .foregroundStyle(.colorTextDark)
+                                        Button {
+                                            HapticManager.fire(.tap)
+                                            withAnimation(.easeInOut(duration: 0.2)) {
+                                                selectedTab = 1
+                                            }
+                                        } label: {
+                                            Text(AppLocale.t("pair.owned.buyFirst"))
+                                                .font(.inter(13, weight: .black))
+                                                .foregroundStyle(.colorTabBar)
+                                                .padding(.horizontal, normalizeWidth(20))
+                                                .padding(.vertical, normalizeHeight(8))
+                                                .background(Capsule().fill(Color.brandCyan))
+                                        }
+                                        .buttonStyle(LFAPressStyle())
+                                    } else {
                                     Text(
                                         marketPlaceVM.errorMessage == nil
                                             ? "No items found."
@@ -157,6 +182,7 @@ struct SelectPairSheet: View {
                                                     Capsule().fill(Color.brandCyan)
                                                 )
                                         }
+                                    }
                                     }
                                 }
                                 .padding(.top, 40)

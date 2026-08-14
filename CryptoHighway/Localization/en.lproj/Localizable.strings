@@ -1760,3 +1760,19 @@
 "trade.amount.zeroTitle" = "Amount is zero";
 "trade.amount.zeroBody" = "Set a size with the pad first.";
 "trade.success.toCaravan" = "TO THE CARAVAN";
+
+// ── ADIM-6 Parti 1B-2 (2026-08-14) ──
+"pair.owned.emptyTitle" = "Nothing owned yet.";
+"pair.owned.buyFirst" = "BUY FIRST ITEM";
+"loading.firstMaster" = "THE FIRST MASTER";
+"lfa.tutorial.train" = "TRAIN";
+"purchase.cta.connecting" = "Connecting…";
+"purchase.starter.blurb" = "First forge provisions. One-time.";
+"merchant.field.priceGold" = "Price (GOLD)";
+"merchant.field.quantity" = "Quantity";
+"merchant.field.totalGold" = "Total (GOLD)";
+"merchant.list.needPriceQty" = "Enter price and quantity.";
+"forge.scroll.source" = "Omegatsu drops · Subscriptions";
+"forge.scroll.openPlans" = "OPEN PLANS";
+"pass.unlockPremium" = "Unlock Premium Pass";
+"pass.unlockPremium.priced" = "Unlock Premium Pass — %@";

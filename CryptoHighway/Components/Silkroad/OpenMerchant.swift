@@ -35,13 +35,15 @@ struct OpenMerchant: View {
                     .padding(.top, normalizeHeight(32))
 
                 // MARK: Text Fields
-                OpenMerchantTextField(title: "Price", text: $price)
+                // ADIM-6 [55] — alan başlıkları BİRİM söyler: oyuncu ilanın hangi
+                // parayla fiyatlandığını alandan okur (oyuncu pazarı GOLD).
+                OpenMerchantTextField(title: AppLocale.t("merchant.field.priceGold"), text: $price)
                     .padding(.top, normalizeHeight(24))
 
-                OpenMerchantTextField(title: "Quantity", text: $quantity)
+                OpenMerchantTextField(title: AppLocale.t("merchant.field.quantity"), text: $quantity)
                     .padding(.top, normalizeHeight(20))
 
-                OpenMerchantTextField(title: "Total", text: $total)
+                OpenMerchantTextField(title: AppLocale.t("merchant.field.totalGold"), text: $total)
                     .padding(.top, normalizeHeight(20))
 
                 TextField(
@@ -202,6 +204,16 @@ struct OpenMerchant: View {
                 price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0")
                     ? 0.5 : 1.0
             )
+
+            // ADIM-6 [56] — kapalı butonun NEDENİ tek satırda (sessiz
+            // disabled yasağı; AuthGuardLine grameriyle aynı satır-içi dil).
+            if price.isEmpty || quantity.isEmpty || quantity.hasPrefix("0") {
+                Text(AppLocale.t("merchant.list.needPriceQty"))
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(6))
+            }
         }
     }
 

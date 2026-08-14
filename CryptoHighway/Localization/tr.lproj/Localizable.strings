@@ -1740,3 +1740,19 @@
 "trade.amount.zeroTitle" = "Miktar sıfır";
 "trade.amount.zeroBody" = "Önce pedden bir miktar gir.";
 "trade.success.toCaravan" = "KERVANA";
+
+// ── ADIM-6 Parti 1B-2 (2026-08-14) ──
+"pair.owned.emptyTitle" = "Henüz item yok.";
+"pair.owned.buyFirst" = "İLK ITEM'I AL";
+"loading.firstMaster" = "İLK USTA";
+"lfa.tutorial.train" = "ÇALIŞ";
+"purchase.cta.connecting" = "Bağlanıyor…";
+"purchase.starter.blurb" = "İlk forge erzağı. Tek seferlik.";
+"merchant.field.priceGold" = "Fiyat (GOLD)";
+"merchant.field.quantity" = "Adet";
+"merchant.field.totalGold" = "Toplam (GOLD)";
+"merchant.list.needPriceQty" = "Fiyat ve adet gir.";
+"forge.scroll.source" = "Omegatsu drop'ları · Abonelikler";
+"forge.scroll.openPlans" = "PLANLARI AÇ";
+"pass.unlockPremium" = "Premium Pass'i Aç";
+"pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";

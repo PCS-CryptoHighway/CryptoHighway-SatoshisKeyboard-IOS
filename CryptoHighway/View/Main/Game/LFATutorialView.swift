@@ -187,6 +187,34 @@ struct LFATutorialView: View {
                         ForEach(sections, id: \.title) { section in
                             sectionView(section)
                         }
+
+                        // ADIM-6 [39] — okuma bitti, iş başlasın: el kitabının
+                        // sonunda oyuna köprü (LFAGame PLAY deseni). YALNIZ
+                        // dismiss: el kitabı LFA yüzeylerinin ÜSTÜNDE açılır;
+                        // pushLFAPlay çağırmak sekme köküne İKİNCİ LFAPlay
+                        // yığardı — Activity'nin iki-ev çökmesiyle aynı sınıf.
+                        Button {
+                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                            dismiss()
+                        } label: {
+                            HStack(spacing: 8) {
+                                Image(systemName: "scope")
+                                    .font(.system(size: normalize(13), weight: .bold))
+                                Text(AppLocale.t("lfa.tutorial.train"))
+                                    .tracking(2)
+                            }
+                            .font(.system(size: normalize(13), weight: .black, design: .monospaced))
+                            .foregroundStyle(Color.deepNavy)
+                            .frame(maxWidth: .infinity)
+                            .padding(.vertical, normalizeHeight(15))
+                            .background(
+                                RoundedRectangle(cornerRadius: normalize(12))
+                                    .fill(Color.brandCyan)
+                            )
+                        }
+                        .buttonStyle(LFAPressStyle())
+                        .padding(.horizontal, normalizeWidth(16))
+                        .padding(.top, normalizeHeight(12))
                     }
                     .padding(.top, normalizeHeight(8))
                     .padding(.bottom, normalizeHeight(40))

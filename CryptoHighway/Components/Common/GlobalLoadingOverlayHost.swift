@@ -14,7 +14,10 @@ struct GlobalLoadingOverlayHost: View {
 
     var body: some View {
         if router.isLoadingDestination {
-            ReaderLoadingView()
+            // ADIM-6 [17] — nötr oyuncuda (worn yok) perdenin alt imzası
+            // boş kalıyordu; markanın figürü İSİMLENDİRİLİR (öğretilmez).
+            // Worn varken unvan kazanır — note yalnız nötr dalda çizilir.
+            ReaderLoadingView(note: AppLocale.t("loading.firstMaster"))
                 .allowsHitTesting(true)
                 .transition(.opacity.animation(.easeOut(duration: 0.18)))
                 .zIndex(1000)

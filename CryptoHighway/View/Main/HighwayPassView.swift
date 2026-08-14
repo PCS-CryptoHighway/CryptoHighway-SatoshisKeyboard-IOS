@@ -17,6 +17,8 @@ import SwiftUI
 
 struct HighwayPassView: View {
     @EnvironmentObject var router: MainFlowRouter
+    // ADIM-6 [58] — CTA fiyat söylesin diye (kök enjeksiyon: AppCoordinator:420).
+    @EnvironmentObject var iapManager: IAPManager
     @EnvironmentObject var userVM: UserViewModel
     @ObservedObject private var vm = HighwayPassViewModel.shared
     // EARN HXP kartındaki Arena satırı için — FIGHTARENA_ENABLED karanlıkken
@@ -179,8 +181,17 @@ struct HighwayPassView: View {
 
     private func premiumCTA(finalWindow: Bool, accent: Color) -> some View {
         VStack(spacing: normalizeHeight(6)) {
+            // ADIM-6 [58] — hedefsiz CTA fiyat kazandı: ürün yüklüyse fiyat
+            // başlıkta (sezon pass SKU'su hpremium ailesi); yüklü değilse
+            // fiyatsız başlık (uydurma fiyat yasağı).
             GradientButton(
-                title: "Unlock Premium Pass",
+                title: {
+                    let price = iapManager.products
+                        .first { $0.id.hasPrefix("com.cryptohighway.pack.hpremium") }?
+                        .displayPrice
+                    return price.map { AppLocale.t("pass.unlockPremium.priced", $0) }
+                        ?? AppLocale.t("pass.unlockPremium")
+                }(),
                 gradientColors: [Color.tierPremium, Color.brandBlue]
             ) {
                 hapticFeedback()

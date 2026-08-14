@@ -1100,12 +1100,28 @@ struct QuantumForgeView: View {
                         .buttonStyle(LFAPressStyle())
                         .padding(.top, normalizeHeight(4))
                     } else if vm.isCopyScrollAllowed && vm.copyScrollCount == 0 {
-                        Text(LocalizedStringKey("forge.copyscroll.locked"))
-                            .font(.inter(normalize(11), weight: .medium))
-                            .foregroundStyle(.colorTextDark.opacity(0.5))
-                            .multilineTextAlignment(.center)
-                            .fixedSize(horizontal: false, vertical: true)
-                            .padding(.horizontal, normalizeWidth(28))
+                        // ADIM-6 [57] — kaynak metni kısaldı + mağaza köprüsü:
+                        // scroll'suz oyuncu kaynağa TEK dokunuşta gider.
+                        VStack(spacing: normalizeHeight(8)) {
+                            Text(AppLocale.t("forge.scroll.source"))
+                                .font(.inter(normalize(11), weight: .medium))
+                                .foregroundStyle(.colorTextDark.opacity(0.5))
+                                .multilineTextAlignment(.center)
+                            Button {
+                                hapticFeedback()
+                                router.pushPurchase(tab: .subscriptions)
+                            } label: {
+                                Text(AppLocale.t("forge.scroll.openPlans"))
+                                    .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                                    .tracking(1.2)
+                                    .foregroundStyle(Color.brandCyan)
+                                    .padding(.horizontal, normalizeWidth(12))
+                                    .padding(.vertical, normalizeHeight(6))
+                                    .overlay(Capsule().strokeBorder(Color.brandCyan.opacity(0.4), lineWidth: 1))
+                            }
+                            .buttonStyle(LFAPressStyle())
+                        }
+                        .padding(.horizontal, normalizeWidth(28))
                     }
 
                     Spacer()

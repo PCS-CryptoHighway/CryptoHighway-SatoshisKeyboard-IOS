@@ -407,6 +407,20 @@ struct LFAButton: View {
                 .buttonStyle(LFAPressStyle())
                 .animation(.easeInOut(duration: 0.25), value: lfaStore.canOmegatsu)
                 .allowsHitTesting(false)
+                // ADIM-6 [29] — Activity kartının sağ tuşu bedelini SÖYLEMİYORDU
+                // (LFAPlayView pill'i İ-01'de aldı, kart almadı). Kapalıyken
+                // statik mikro-etiket: bedel ifşası. Hit-test dışı, gesture yok
+                // (feedback_lfa_tapzone_gesture) — salt gösterim.
+                .overlay(alignment: .bottom) {
+                    if !lfaStore.canOmegatsu {
+                        Text(verbatim: "ONE · \(AppLocale.t("lfa.action.one.sub"))")
+                            .font(.system(size: normalize(6.5), weight: .black, design: .monospaced))
+                            .tracking(0.8)
+                            .foregroundStyle(.white.opacity(0.35))
+                            .offset(y: normalize(13))
+                            .allowsHitTesting(false)
+                    }
+                }
             }
             .padding(.horizontal, normalizeWidth(11))
 

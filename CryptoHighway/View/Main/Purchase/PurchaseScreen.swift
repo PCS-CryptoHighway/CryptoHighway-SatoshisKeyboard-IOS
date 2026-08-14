@@ -1138,6 +1138,15 @@ private struct SubscriptionTierCard: View {
             }
             .buttonStyle(PrimaryCTAStyle())
             .disabled(isActive || isPurchaseBlocked)
+
+            // ADIM-6 [44] — fiyat StoreKit'ten gelmemişse buton kapalı ama
+            // NEDENİ söylenmiyordu (sessiz ölü buton). Tek satır durum.
+            if isPurchaseBlocked && !isActive {
+                Text(AppLocale.t("offer.fault.storeNotReady"))
+                    .font(.inter(normalize(10), weight: .medium))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+            }
         }
         .padding(normalizeWidth(16))
         .background(
@@ -1973,7 +1982,7 @@ private struct PacksContent: View {
                         )
                 }
 
-                Text("Everything you need to start forging and competing.")
+                Text(AppLocale.t("purchase.starter.blurb"))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.white.opacity(0.6))
 
@@ -1994,6 +2003,10 @@ private struct PacksContent: View {
                 }
 
                 // Price button
+                // ADIM-6 [50] — ürün StoreKit'ten yüklenmemişse "—" basan
+                // tıklanabilir buton yerine: kapalı buton + durum satırı
+                // (abonelik kartlarının isPurchaseBlocked kalıbının kardeşi).
+                let starterReady = iapManager.products.contains { $0.id == starterPackProductID }
                 Button {
                     hapticFeedback()
                     guard !isPurchasing else { return }
@@ -2069,7 +2082,8 @@ private struct PacksContent: View {
                         }
                     }
                 } label: {
-                    Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice ?? "—")
+                    Text(iapManager.products.first(where: { $0.id == starterPackProductID })?.displayPrice
+                         ?? AppLocale.t("purchase.cta.connecting"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTabBar)
                         .frame(maxWidth: .infinity)
@@ -2082,7 +2096,15 @@ private struct PacksContent: View {
                 // Plan §50.2 — Starter Pack price button LFAPressStyle.
                 // IAP conversion noktası, tactile cevap milyarder grade.
                 .buttonStyle(PrimaryCTAStyle())
-                .disabled(isPurchasing)
+                .disabled(isPurchasing || !starterReady)
+                .opacity(starterReady ? 1 : 0.5)
+
+                if !starterReady {
+                    Text(AppLocale.t("offer.fault.storeNotReady"))
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.colorTextMutedDark2)
+                        .frame(maxWidth: .infinity, alignment: .center)
+                }
             }
             .padding(normalizeWidth(16))
             .background(
