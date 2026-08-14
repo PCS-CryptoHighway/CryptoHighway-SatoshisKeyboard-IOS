@@ -13,6 +13,8 @@ import Foundation
 
 final class DisclaimerViewModel: ObservableObject {
     @Published var disclaimerData: DisclaimerData?
+    /// İ-11 — modal açıkken gelen fetch sonucu; kapanışta uygulanır.
+    private var pendingDisclaimerData: DisclaimerData?
     @Published var showFirstLaunchModal: Bool = false
 
     private var cancellables = Set<AnyCancellable>()
@@ -78,7 +80,15 @@ final class DisclaimerViewModel: ObservableObject {
             .sink { _ in }
             receiveValue: { [weak self] response in
                 guard let self else { return }
-                self.disclaimerData = response.data
+                // İ-11 — MODAL AÇIKKEN METİN TAKAS EDİLMEZ: fetch, oyuncu
+                // fallback metni OKURKEN dönebiliyor ve compliance metni
+                // gözünün önünde değişiyordu. Modal açıksa veri bekletilir,
+                // kapanışta (ya da bir sonraki açılışta) uygulanır.
+                if self.showFirstLaunchModal {
+                    self.pendingDisclaimerData = response.data
+                } else {
+                    self.disclaimerData = response.data
+                }
             }
             .store(in: &cancellables)
     }
@@ -86,6 +96,10 @@ final class DisclaimerViewModel: ObservableObject {
     func dismissFirstLaunch() {
         UserDefaults.standard.set(true, forKey: hasSeenKey)
         showFirstLaunchModal = false
+        if let pending = pendingDisclaimerData {
+            disclaimerData = pending
+            pendingDisclaimerData = nil
+        }
     }
 
     /// Re-present the disclaimer at any time (Profile → Disclaimer entry,

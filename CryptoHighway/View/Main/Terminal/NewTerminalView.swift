@@ -45,14 +45,20 @@ struct NewTerminalView: View {
             vm.startTimer()
             resolvePendingPairDeeplink()
             // Bağlamsal tutorial — ilk Terminal girişinde (disclaimer kapalıysa).
-            if !disclaimerVM.showFirstLaunchModal {
+            // İ-10 — TAZE oyuncuda (henüz tek chain'i yok) tur auto-start
+            // ETMEZ: ilk oturumun odağı LFA'dır; Terminal turu PULL olarak
+            // duruyor (CoachmarkReplayButton) ve ilk chain'den sonra doğal
+            // gelir. Sinyal yerel son-chain damgası (lfaLastChainTs).
+            if !disclaimerVM.showFirstLaunchModal,
+               UserDefaults.standard.double(forKey: "lfaLastChainTs") > 0 {
                 coachmark.startIfNeeded(.terminal)
             }
         }
         // Terminal varsayılan tab ise disclaimer modal arkasında açılır;
         // modal kapanınca turu yeniden dene.
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
-            if !showing {
+            if !showing,
+               UserDefaults.standard.double(forKey: "lfaLastChainTs") > 0 {
                 coachmark.startIfNeeded(.terminal)
             }
         }

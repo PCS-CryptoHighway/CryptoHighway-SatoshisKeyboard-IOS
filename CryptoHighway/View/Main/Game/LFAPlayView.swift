@@ -262,9 +262,14 @@ struct LFAPlayView: View {
     /// Çözüm: engel varken YENİDEN DENE, bayrağı yalnız GERÇEKTEN sunarken yak.
     /// Deneme sayısı sınırlı — engel hiç kalkmazsa sessizce vazgeçilir, çünkü
     /// karşılama bir borç değil bir jesttir; oyuncuyu kovalamaz.
-    private func scheduleDojoRitual(attempt: Int) {
-        let maxAttempts = 8
-        guard attempt < maxAttempts, !Self.dojoRitualShownThisSession else { return }
+    private func scheduleDojoRitual(attempt: Int, startedAt: Date = Date()) {
+        // İ-02 (2026-08-14) — tavan SAYI değil SÜRE: 8 deneme ≈ 9 sn'ydi ve
+        // ilk oturumun engel zinciri (disclaimer + carousel + coachmark)
+        // çoğu zaman daha uzun sürüyor — jest tam hedef kitlesine yetişemeden
+        // vazgeçiyordu. Bütçe ≈60 sn; engel sürerse yine sessizce vazgeçilir
+        // (karşılama borç değil jesttir; oyuncu kovalanmaz).
+        guard Date().timeIntervalSince(startedAt) < 60,
+              !Self.dojoRitualShownThisSession else { return }
 
         DispatchQueue.main.asyncAfter(deadline: .now() + (attempt == 0 ? 1.2 : 1.0)) {
             guard !Self.dojoRitualShownThisSession else { return }
@@ -275,11 +280,13 @@ struct LFAPlayView: View {
                 || CelebrationExclusion.welcomeCarouselBlocking
                 || disclaimerVM.showFirstLaunchModal
             if blocked {
-                scheduleDojoRitual(attempt: attempt + 1)
+                scheduleDojoRitual(attempt: attempt + 1, startedAt: startedAt)
                 return
             }
 
             Self.dojoRitualShownThisSession = true
+            // İ-12 — törenin görülme oranı İLK KEZ ölçülüyor (hedef >%80).
+            FunnelTelemetry.shared.emit(.ceremonyShown, props: ["k": "dojo"])
             presentDojoRitual()
         }
     }
@@ -770,8 +777,14 @@ struct LFAPlayView: View {
                 withAnimation(.easeInOut(duration: 1.0).delay(0.1)) {
                     ultimateSheen = 1.0
                 }
-                let p = coachUltimatePrompts.randomElement() ?? "LOCK IN. HOW?"
-                showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
+                // İ-06 — kapsül dönemi (ilk 3 açılış) bitmeden koç sussun:
+                // ilk canUltimate'ta isimlendirme kapsülü + koç prompt'u
+                // üst üste konuşuyordu (iki ses tek an). Kapsül işini
+                // bitirince (count>=3) koç devralır.
+                if ultimateHintCount >= 3 {
+                    let p = coachUltimatePrompts.randomElement() ?? "LOCK IN. HOW?"
+                    showCoachPrompt(p, intensity: .hard, holdSec: 3.0)
+                }
             } else {
                 ultimateSheen = -1.0
             }

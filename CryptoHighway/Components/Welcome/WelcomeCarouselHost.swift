@@ -181,19 +181,14 @@ private struct WelcomeCarouselView: View {
                     }
                     .padding(.horizontal, normalizeWidth(20))
 
-                    if currentPage == totalPages - 1 {
-                        Button {
-                            hapticFeedback()
-                            onSeePlans("plans", currentPage)
-                        } label: {
-                            Text(LocalizedStringKey("carousel.cta.plans"))
-                                .font(.system(size: normalize(12), weight: .black, design: .monospaced))
-                                .tracking(1.5)
-                                .foregroundStyle(Color.brandAmber)
-                                .padding(.vertical, normalizeHeight(6))
-                        }
-                        .buttonStyle(ScaleButtonStyle())
-                    }
+                    // İ-13 (2026-08-14) — SEE PLANS bloğu KALDIRILDI.
+                    // Planın şartı yerine getirildi: kesmeden ÖNCE oran
+                    // okundu (prod AnalyticsEvent: onboarding_carousel_complete
+                    // n=2 — anlamlı oran YOK; veri kaybı riski sıfır).
+                    // Gerekçe: karşılama anında satış kapısı, Aşama-5
+                    // konumlamasının ("önce antrenman") tersi; abonelik
+                    // yolculuğu mağazada zaten yaşıyor. `carousel.cta.plans`
+                    // anahtarı tabloda kaldı (geri dönüş tek satır).
                 }
                 .padding(.bottom, normalizeHeight(36))
             }

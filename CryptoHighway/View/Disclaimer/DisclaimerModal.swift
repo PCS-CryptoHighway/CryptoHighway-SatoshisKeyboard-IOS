@@ -105,6 +105,16 @@ struct DisclaimerModal: View {
                     .padding(.vertical, normalizeHeight(18))
             }
             .frame(maxHeight: normalizeHeight(420))
+            // İ-11 — 24pt STATİK alt fade: metnin kesildiği yerde "devamı
+            // var" ipucu. Animasyonsuz, dokunuşu yutmaz.
+            .overlay(alignment: .bottom) {
+                LinearGradient(
+                    colors: [Color(hex: "0F1A2E").opacity(0), Color(hex: "0F1A2E")],
+                    startPoint: .top, endPoint: .bottom
+                )
+                .frame(height: normalizeHeight(24))
+                .allowsHitTesting(false)
+            }
 
             // MARK: Hairline divider
             Rectangle()

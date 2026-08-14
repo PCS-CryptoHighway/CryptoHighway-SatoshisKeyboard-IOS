@@ -109,6 +109,8 @@ enum FunnelEvent: String {
     case lfaSessionStart = "lfa_session_start"
     case lfaSessionEnd = "lfa_session_end"
     case firstCoreAction = "first_core_action"
+    // İ-12 — iki ilk-oturum töreninin görülme oranı (k: dojo|founder).
+    case ceremonyShown = "ceremony_shown"
 }
 
 /// Auth adımının SONUCU. `fail` burada YOKTUR — başarısızlık zaten

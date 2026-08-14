@@ -555,19 +555,28 @@ struct CryptoView: View {
                 showSimNotice = true
                 // Tutorial sim-notice KAPANINCA başlar (showSimNotice onChange).
             } else if !disclaimerVM.showFirstLaunchModal {
-                coachmark.startIfNeeded(.pro)
+                // İ-09 — Barbell KAPALIYKEN Pro turu başlamaz: tur, oyuncunun
+                // henüz kullanamadığı bir yüzeyi anlatıyordu (Barbell OFF =
+                // Crypto Market devre dışı). Kapı açılınca tur doğal gelir.
+                if userVM.wallet?.isBarbellActive == true { coachmark.startIfNeeded(.pro) }
             }
         }
         // Sim-notice kapanınca tutorial turunu başlat (ilk-ziyaret sıralaması).
         .onChange(of: showSimNotice) { _, showing in
             if !showing && !disclaimerVM.showFirstLaunchModal {
-                coachmark.startIfNeeded(.pro)
+                // İ-09 — Barbell KAPALIYKEN Pro turu başlamaz: tur, oyuncunun
+                // henüz kullanamadığı bir yüzeyi anlatıyordu (Barbell OFF =
+                // Crypto Market devre dışı). Kapı açılınca tur doğal gelir.
+                if userVM.wallet?.isBarbellActive == true { coachmark.startIfNeeded(.pro) }
             }
         }
         // First-launch disclaimer Pro üstündeyken kapanırsa turu yeniden dene.
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, modalShowing in
             if !modalShowing && !showSimNotice {
-                coachmark.startIfNeeded(.pro)
+                // İ-09 — Barbell KAPALIYKEN Pro turu başlamaz: tur, oyuncunun
+                // henüz kullanamadığı bir yüzeyi anlatıyordu (Barbell OFF =
+                // Crypto Market devre dışı). Kapı açılınca tur doğal gelir.
+                if userVM.wallet?.isBarbellActive == true { coachmark.startIfNeeded(.pro) }
             }
         }
     }

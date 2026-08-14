@@ -927,21 +927,29 @@ struct MainTabView: View {
     /// SINIR: MainTabView köküne HİÇBİR reaktif kaynak eklenmez — bu ayrı,
     /// imperatif bir helper'dır; kök body / overlay hiyerarşisi ve
     /// AchievementCTA enum'u TEMASSIZ. RealizePopHost zaten kökte monteli.
-    private func presentEarlySupporterPop(attempt: Int, isKeyboardEquipped: Bool) {
+    private func presentEarlySupporterPop(attempt: Int, isKeyboardEquipped: Bool, startedAt: Date = Date()) {
         guard !earlySupporterToastShown else { return }
-        // Sakin değilse flag YAKILMAZ (WelcomeCarouselHost'un retry bütçesi
-        // deseni) → bütçe dolarsa sonraki açılışta tekrar denenir.
+        // İ-03 (2026-08-14) — tavan SAYI değil SÜRE (dōjō ritüeliyle aynı
+        // desen): 10×1.5s=15 sn ilk oturumun engel zincirinden kısaydı;
+        // bütçe ≈60 sn. Sakin değilse flag YAKILMAZ → bütçe dolarsa sonraki
+        // açılışta tekrar denenir. (Planın "coachmark.complete() tetiği"
+        // önerisi bu bütçeye KATLANDI: 1.5 sn'lik yoklama, tur bitişini
+        // zaten aynı saniyede yakalıyor — ayrı tetik ayrı sinyal kablosu
+        // gerektirirdi, kazanç sıfırdı.)
         guard CelebrationExclusion.quietForAutoPresent else {
-            guard attempt < 10 else { return }
+            guard Date().timeIntervalSince(startedAt) < 60 else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) {
                 presentEarlySupporterPop(
                     attempt: attempt + 1,
-                    isKeyboardEquipped: isKeyboardEquipped
+                    isKeyboardEquipped: isKeyboardEquipped,
+                    startedAt: startedAt
                 )
             }
             return
         }
         earlySupporterToastShown = true
+        // İ-12 — kurucu töreninin görülme oranı ölçülür (k:founder).
+        FunnelTelemetry.shared.emit(.ceremonyShown, props: ["k": "founder"])
         NotificationCenter.default.post(
             name: .realizePop,
             object: RealizePayload(
