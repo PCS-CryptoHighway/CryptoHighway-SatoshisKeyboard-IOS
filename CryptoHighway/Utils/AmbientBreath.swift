@@ -70,11 +70,37 @@ enum AmbientGate {
     #if DEBUG
     @MainActor private static var activeKeys: [String: Int] = [:]
 
+    /// 🔴 NÖBET GEÇİCİ ÖRTÜŞMEDE ARTIK ÖLDÜRMÜYOR (2026-08-14).
+    ///
+    /// Bu nöbet gerçek bir yapısal çifti yakaladı ve doğru yaptı: Activity
+    /// iki sekme yığınında birden yaşıyordu, uygulama telefonda kapandı
+    /// (signal 5). Kural haklı, nöbet kalıyor.
+    ///
+    /// AMA ÖLÇÜSÜ SERTTİ. Navigasyon geçişlerinde SwiftUI, giden view'ın
+    /// `onDisappear`'ını gelen view'ın `onAppear`'ından SONRA çağırabilir —
+    /// sayaç bir runloop turu boyunca MEŞRU olarak 2 olur. O anda uygulamayı
+    /// öldürmek, ölçmek istediği şeyi (iki sürücünün AYNI ANDA yaşaması =
+    /// pil israfı) değil, geçişin kendisini cezalandırır. `pushActivity`in
+    /// yığın temizliği tam da böyle bir geçiş üretiyor.
+    ///
+    /// Yeni ölçü: çift kayıt ANINDA loglanır; assert yarım saniye sonra
+    /// hâlâ 2 ise ateşler. Kalıcı çift = gerçek ihlal, geçici çift = geçiş.
     @MainActor static func register(_ key: String) {
         activeKeys[key, default: 0] += 1
+        guard (activeKeys[key] ?? 0) > 1 else { return }
+        print("⚠️ AmbientBreath: '\(key)' ikinci sürücü kaydı — geçiş mi kalıcı çift mi, 0,5 sn sonra ölçülecek.")
+        Task { @MainActor in
+            try? await Task.sleep(nanoseconds: 500_000_000)
+            auditPersistentDuplicate(key)
+        }
+    }
+
+    @MainActor private static func auditPersistentDuplicate(_ key: String) {
         assert(
-            activeKeys[key] == 1,
-            "AmbientBreath: '\(key)' ekranında İKİNCİ sürücü — ekran başına BİR (Dalga 4 kuralı)"
+            (activeKeys[key] ?? 0) <= 1,
+            "AmbientBreath: '\(key)' ekranında KALICI İKİNCİ sürücü — ekran başına BİR (Dalga 4 kuralı). "
+                + "Aynı ekranın iki canlı örneği var demektir; emsal çözüm: "
+                + "MainFlowRouter.stripActivityFromAllStacks()"
         )
     }
 

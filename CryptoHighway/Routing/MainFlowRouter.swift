@@ -231,10 +231,48 @@ final class MainFlowRouter: ObservableObject {
         activePath.append(.trade)
     }
 
+    /// 🔴 ACTIVITY'NİN TEK EVİ VAR — ikinci canlı örnek uygulamayı KAPATIYORDU.
+    ///
+    /// KANIT (gerçek telefon, `devicectl --console`):
+    ///   `AmbientBreath.swift:75: Assertion failed:
+    ///    'activity.heroRing' ekranında İKİNCİ sürücü` → `signal 5`
+    ///
+    /// ZİNCİR: `CharacterHeroCard`ın (ActivityView'ın tek çağrı yeri) ambient
+    /// sürücüsü ekran başına TEK olmak zorunda (Dalga 4 kuralı, `755d354`,
+    /// 2026-08-09). Ama Activity her sekmenin KENDİ yığınına push
+    /// edilebiliyordu ve `TabView` tüm sekme yığınlarını CANLI TUTAR:
+    ///   · LFA'da çift-tık → `streakPath`e Activity
+    ///   · Terminal'e geç → yan menü → `mainPath`e İKİNCİ Activity
+    /// İki `ActivityView` aynı anda monteli → sayaç 2 → assert → kapanma.
+    /// Sekme değişiminde çağrılan `popToRoot()` de bunu KURTARMIYOR: o,
+    /// `activeTab` yeni değere yazıldıktan SONRA koştuğu için YENİ sekmenin
+    /// yığınını temizliyor, eskisindeki Activity hayatta kalıyor.
+    ///
+    /// DÜZELTME: push etmeden önce Activity TÜM yığınlardan sökülür. Yan
+    /// kazanç: Activity'nin içinden bir yere gidip (örn. Wallet) sonra yan
+    /// menüden tekrar Activity'ye basmak artık üst üste ikinci kopya
+    /// yığmıyor, o sayfaya GERİ DÖNÜYOR.
+    ///
+    /// ⚠ Bu düzeltme navigatör anatomisine DOKUNMAZ — 3 sekme aynen kalır.
     func pushActivity() {
         if activePath.last == .activity { return }
+        stripActivityFromAllStacks()
         triggerNavLoading()
         activePath.append(.activity)
+    }
+
+    /// Her yığında `.activity` görülen ilk yerden İTİBAREN keser (o ekranın
+    /// üstündeki sayfalara Activity üzerinden gidilmişti; onlar da gider).
+    private func stripActivityFromAllStacks() {
+        func strip(_ path: [Screen]) -> [Screen] {
+            guard let ix = path.firstIndex(of: .activity) else { return path }
+            return Array(path.prefix(ix))
+        }
+        activityPath = strip(activityPath)
+        lfaPath = strip(lfaPath)
+        mainPath = strip(mainPath)
+        proPath = strip(proPath)
+        streakPath = strip(streakPath)
     }
 
     func pushWallet() {

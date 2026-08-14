@@ -1077,6 +1077,31 @@ struct MainTabView: View {
                 let probe = ProcessInfo.processInfo.arguments[ix + 1]
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                     switch probe {
+                    // ÇÖKME NÖBETİ (2026-08-14, DEBUG-only).
+                    // Telefonda ölçülen çökmeyi otomatik üretir: Activity'yi
+                    // İKİ AYRI sekme yığınına sokar. `TabView` her iki yığını
+                    // da canlı tuttuğu için iki `ActivityView` monteli kalır →
+                    // `AmbientBreath 'activity.heroRing'` sayacı 2 → assert →
+                    // signal 5. Düzeltilmiş kodda `pushActivity` önce tüm
+                    // yığınlardan Activity'yi söktüğü için ikinci örnek doğmaz.
+                    //
+                    // MUTASYON KANITI: `stripActivityFromAllStacks()` çağrısını
+                    // sil → bu rota uygulamayı KAPATMALI. Kapatmıyorsa nöbet
+                    // yalancıdır ve düzeltme kanıtlanmamış sayılır.
+                    case "dupactivity":
+                        for round in 0..<3 {
+                            let base = Double(round) * 5.0
+                            DispatchQueue.main.asyncAfter(deadline: .now() + base) {
+                                router.activeTab = .streak
+                                router.selectedBottomTab = .streak
+                                router.pushActivity()
+                            }
+                            DispatchQueue.main.asyncAfter(deadline: .now() + base + 2.5) {
+                                router.activeTab = .main
+                                router.selectedBottomTab = .main
+                                router.pushActivity()
+                            }
+                        }
                     case "inventory": router.pushInventory()
                     case "settings":  router.pushSettings()
                     case "graphics":  router.pushGraphicsSettings()
