@@ -148,6 +148,11 @@ struct CryptoView: View {
                                     Text(AppLocale.t("pro.sim.fromLiveData"))
                                         .font(.system(size: normalize(12), weight: .bold, design: .rounded))
                                         .tracking(2)
+                                    // Z-08 — Aşama-5 konum cümlesi filigranın
+                                    // üçüncü satırı: aynı %8 opaklık, aynı eğim.
+                                    Text(AppLocale.t("pro.sim.positioning"))
+                                        .font(.system(size: normalize(10), weight: .bold, design: .rounded))
+                                        .tracking(1.5)
                                 }
                                 .foregroundStyle(.colorTextDark.opacity(0.08))
                                 .rotationEffect(.degrees(-16))
@@ -452,22 +457,25 @@ struct CryptoView: View {
                 }
                 .sheet(isPresented: $showBarbellWarning) {
                     VStack(spacing: normalizeHeight(20)) {
-                        Image(systemName: "exclamationmark.shield.fill")
+                        // Z-06 — bu bir İHLAL uyarısı değil, kapalı bir AYAR:
+                        // kalkan ikonu + amber "yanlış bir şey yaptın" diyordu;
+                        // switch ikonu + cyan "bir anahtarı aç" der.
+                        Image(systemName: "switch.2")
                             .font(.system(size: normalize(48)))
-                            .foregroundStyle(Color.brandAmber)
+                            .foregroundStyle(Color.brandCyan)
 
-                        Text("Barbell Strategy Required")
+                        Text(AppLocale.t("trade.barbell.offTitle"))
                             .font(.inter(normalize(18), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 
-                        Text("Activate Barbell in Wallet to start trading.")
+                        Text(AppLocale.t("trade.barbell.offBody"))
                             .font(.inter(normalize(14), weight: .regular))
                             .foregroundStyle(.colorTextMutedDark)
                             .multilineTextAlignment(.center)
                             .padding(.horizontal, normalizeWidth(24))
 
                         CustomButton(
-                            title: "Go to Wallet",
+                            title: AppLocale.t("trade.barbell.goWallet"),
                             bgColor: Color.colorPrimary1,
                             textColor: .white,
                             cornerRadius: 12

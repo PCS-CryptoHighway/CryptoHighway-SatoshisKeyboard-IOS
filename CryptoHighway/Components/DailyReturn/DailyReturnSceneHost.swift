@@ -328,6 +328,19 @@ struct DailyReturnSceneView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .accessibilityLabel(ZeroLaw.recordVoice(best, label: "best return streak"))
+
+                // Z-11 — kayıp MUTLAK değil: seri sıfırlansa da PARKUR
+                // kaldığı günden sürer. Yalnız gerçekten sıfırlanan oyuncuya
+                // (cur==0, best>0) ve sayılar sunucu gerçeğinden.
+                if cur == 0, best > 0,
+                   let day = vm.home?.today?.cycleDay,
+                   let total = vm.home?.track?.count, total > 0 {
+                    Text(AppLocale.t("daily.return.trackKept", day, total))
+                        .font(.inter(normalize(10), weight: .medium))
+                        .foregroundStyle(.white.opacity(0.65))
+                        .lineLimit(2)
+                        .minimumScaleFactor(0.8)
+                }
             }
             Spacer()
         }

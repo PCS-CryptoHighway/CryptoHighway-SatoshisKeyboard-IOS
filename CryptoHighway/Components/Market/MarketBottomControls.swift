@@ -29,6 +29,8 @@ struct MarketBottomControls: View {
     let isLoading: Bool
 
     var onLeverageInteraction: () -> Void = {}
+    // Z-05 — equip rotası için (kökte enjekte, yeni kaynak değil).
+    @EnvironmentObject var router: MainFlowRouter
 
     var body: some View {
         VStack(spacing: 0) {
@@ -44,6 +46,27 @@ struct MarketBottomControls: View {
             .disabled(isLoading || !lfaVM.isKeyboardEquipped)
             .opacity(!lfaVM.isKeyboardEquipped ? 0.4 : 1.0)
             .padding(.top, normalizeHeight(12))
+
+            // Z-05 — sessiz `disabled + opacity 0.4` çıkmazdı: oyuncu NEDEN
+            // basamadığını ve NEREDE düzelteceğini görmüyordu. Sebep + rota
+            // (emsal: LongShortSheet.goToEquipScreen — aynı varış).
+            if !lfaVM.isKeyboardEquipped {
+                Button {
+                    hapticFeedback()
+                    router.pushCryptoEquipment()
+                } label: {
+                    HStack(spacing: normalizeWidth(6)) {
+                        Image(systemName: "keyboard")
+                            .font(.system(size: normalize(11), weight: .bold))
+                        Text(AppLocale.t("trade.keyboard.equip"))
+                            .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                            .tracking(1)
+                    }
+                    .foregroundStyle(Color.brandCyan)
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(8))
+            }
 
             LeverageLimitMarket(
                 value: $value,

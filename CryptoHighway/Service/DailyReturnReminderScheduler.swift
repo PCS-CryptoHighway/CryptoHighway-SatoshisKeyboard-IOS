@@ -27,6 +27,20 @@ enum DailyReturnReminderScheduler {
 
     /// Fractional-seconds'lu ana + fallback parser (server formati kayarsa da
     /// reminder sessizce olmesin — parse basarisiz = hic bildirim).
+    /// Z-13 — insani teslim penceresi (yerel 10:00-21:00, tavan reset+20h).
+    private static func humaneDelivery(after reset: Date) -> Date {
+        let cal = Calendar.current
+        let hour = cal.component(.hour, from: reset)
+        if (10..<21).contains(hour) { return reset }
+        let next10 = cal.nextDate(
+            after: reset,
+            matching: DateComponents(hour: 10, minute: 0),
+            matchingPolicy: .nextTime
+        ) ?? reset
+        let cap = reset.addingTimeInterval(20 * 3600)
+        return min(next10, cap)
+    }
+
     private static func parseServerDate(_ iso: String) -> Date? {
         let withFraction = ISO8601DateFormatter()
         withFraction.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -45,7 +59,15 @@ enum DailyReturnReminderScheduler {
         rewardHint: String?
     ) {
         guard let target = parseServerDate(nextClaimAt) else { return }
-        let seconds = target.timeIntervalSinceNow
+        // Z-13 — TESLİM SAATİ İNSANİLEŞTİ. UTC reset TR'de 03:00'e düşer;
+        // hatırlatma oyuncuyu UYKUDA buluyordu. Pencere:
+        //   teslim = min( max(reset, resetten sonraki İLK yerel 10:00-21:00),
+        //                 reset + 20h )
+        // Reset zaten gündüz penceresindeyse aynen kalır (söz gerçek anda
+        // tutulur); geceye düşerse ilk insani saate kayar, 20 saatlik tavan
+        // sözün BAYATLAMASINI engeller.
+        let delivery = humaneDelivery(after: target)
+        let seconds = delivery.timeIntervalSinceNow
         // Reset zaten gecmis (nadir saat kaymasi) — durust bir soz kalmadi, atla.
         guard seconds > 60 else { return }
 

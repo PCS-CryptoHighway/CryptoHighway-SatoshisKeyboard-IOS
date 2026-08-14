@@ -1698,3 +1698,15 @@
 "inventory.origin.line" = "LFA'DA KAZANILIR · TERMINAL'DE ALINIR";
 "inventory.unforged.winLfa" = "LFA'da kazan";
 "inventory.unforged.findMarket" = "Terminal pazarında bul";
+
+// ── 66-kalem W2 (2026-08-14): Z zinciri — bağ halkaları ──
+"celebrate.drop.earned" = "kazanıldı";
+"pro.sim.positioning" = "Gerçek fiyatlar. Sahte para. Kararlar senin.";
+"trade.barbell.offTitle" = "Barbell Strategy KAPALI";
+"trade.barbell.offBody" = "Pozisyon açmak için Wallet'tan AÇ. %10 hamle havuzu, %90 korumada.";
+"trade.barbell.goWallet" = "Wallet'a Git";
+"caravan.zone.originLine" = "DŌJŌ'NUN DÜŞÜRDÜĞÜNÜ PAZAR FİYATLAR.";
+"daily.return.trackKept" = "Seri sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.";
+"activity.dailyReturn.ready" = "Gün %d seni bekliyor.";
+"activity.dailyReturn.sealed" = "Bugünlük mühürlü — kapı %@ saatinde yeniden açılır";
+"activity.dailyReturn.dayYours" = "Gün %d hâlâ senin.";

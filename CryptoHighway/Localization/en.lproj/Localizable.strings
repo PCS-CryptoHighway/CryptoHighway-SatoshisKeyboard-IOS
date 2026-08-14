@@ -1718,3 +1718,15 @@
 "inventory.origin.line" = "WON IN LFA · OR TRADED AT TERMINAL";
 "inventory.unforged.winLfa" = "Win it in LFA";
 "inventory.unforged.findMarket" = "Find it at the Terminal market";
+
+// ── 66-kalem W2 (2026-08-14): Z zinciri — bağ halkaları ──
+"celebrate.drop.earned" = "earned";
+"pro.sim.positioning" = "Real prices. Simulated money. The decisions are yours.";
+"trade.barbell.offTitle" = "Barbell Strategy is OFF";
+"trade.barbell.offBody" = "Turn it ON in your Wallet to open positions. 10% action pool, 90% protected.";
+"trade.barbell.goWallet" = "Go to Wallet";
+"caravan.zone.originLine" = "WHAT THE DŌJŌ DROPPED, THE MARKET PRICES.";
+"daily.return.trackKept" = "The streak reset. The track did not — you resume at Day %d of %d.";
+"activity.dailyReturn.ready" = "Day %d is ready for you.";
+"activity.dailyReturn.sealed" = "Sealed for today — the gate reopens at %@";
+"activity.dailyReturn.dayYours" = "Day %d is still yours.";

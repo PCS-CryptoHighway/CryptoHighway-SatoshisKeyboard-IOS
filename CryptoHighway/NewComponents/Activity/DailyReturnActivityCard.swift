@@ -30,6 +30,21 @@ struct DailyReturnActivityCard: View {
             ?? Color(hex: "F59E0B")).glowShadow()
     }
 
+    /// Z-15 — sunucu reset ISO'sunu OYUNCUNUN yerel saatine çevirir.
+    /// Çözülemezse dürüst geri düşüş: "00:00 UTC" (uydurma saat basılmaz).
+    private static func localReopenTime(_ iso: String?) -> String {
+        guard let iso else { return "00:00 UTC" }
+        let f1 = ISO8601DateFormatter()
+        f1.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        let f2 = ISO8601DateFormatter()
+        f2.formatOptions = [.withInternetDateTime]
+        guard let d = f1.date(from: iso) ?? f2.date(from: iso) else { return "00:00 UTC" }
+        let out = DateFormatter()
+        out.timeStyle = .short
+        out.dateStyle = .none
+        return out.string(from: d)
+    }
+
     var body: some View {
         if let home = vm.home, home.available, let today = home.today {
             Button {
@@ -48,13 +63,24 @@ struct DailyReturnActivityCard: View {
                             .foregroundStyle(Color.brandGold)
                             .tracking(1.2)
 
+                        // Z-15 — kart "00:00 UTC" derken sahne göreli saat
+                        // söylüyordu (iç tutarsızlık) ve UTC oyuncunun saati
+                        // değil. Kapı YEREL saatle söylenir; gün aidiyeti
+                        // ikinci satırda kalır.
                         Text(
                             today.claimable
-                                ? "Day \(today.cycleDay) is ready for you."
-                                : "Sealed for today — the gate reopens 00:00 UTC"
+                                ? AppLocale.t("activity.dailyReturn.ready", today.cycleDay)
+                                : AppLocale.t("activity.dailyReturn.sealed",
+                                              Self.localReopenTime(today.nextClaimAt))
                         )
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
+                        if !today.claimable {
+                            Text(AppLocale.t("activity.dailyReturn.dayYours", today.cycleDay))
+                                .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
+                                .foregroundStyle(Color.brandGold.opacity(0.7))
+                                .tracking(0.8)
+                        }
                     }
 
                     Spacer()

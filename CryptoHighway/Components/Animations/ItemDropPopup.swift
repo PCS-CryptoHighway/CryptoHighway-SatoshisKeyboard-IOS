@@ -149,7 +149,7 @@ struct ItemDropPopup: View {
                     Text(itemName)
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
-                    Text("earned")
+                    Text(AppLocale.t("celebrate.drop.earned"))
                         .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                 }

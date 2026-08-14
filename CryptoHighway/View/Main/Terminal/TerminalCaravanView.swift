@@ -438,6 +438,13 @@ private struct CaravanThresholdHeader: View {
                     .foregroundStyle(worn?.accent ?? Color.brand)
                 Text(AppLocale.t("caravan.zone.title"))
                     .font(.inter(normalize(20), weight: .bold))
+                // Z-07 — köken cümlesi (koşulu ÖLÇÜLDÜ: N-19 prod sorgusu,
+                // vendor 63 canlı ilan): dōjō drop'u ile pazar fiyatı
+                // arasındaki zincir tek satırda.
+                Text(AppLocale.t("caravan.zone.originLine"))
+                    .font(.system(size: normalize(8), weight: .black, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1.2)
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
             }
