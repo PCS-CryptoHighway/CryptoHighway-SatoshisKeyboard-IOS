@@ -1752,3 +1752,11 @@
 "subs.p1xRule" = "P1X is never sold — earned in play. Only Gold, scrolls, and items trade.";
 "subs.p1xRuleShort" = "P1X is never sold.";
 "SEALED" = "SEALED";
+"trade.locked.title" = "Locked by mode";
+"trade.locked.limitOnBuy" = "Buys fill at market price. Limit stands on the sell side.";
+"trade.locked.marketOnSell" = "Sells stand at your limit price. Market fills on the buy side.";
+"trade.numpad.wholeTitle" = "Whole numbers only";
+"trade.numpad.wholeBody" = "Amounts here are whole units — no decimals.";
+"trade.amount.zeroTitle" = "Amount is zero";
+"trade.amount.zeroBody" = "Set a size with the pad first.";
+"trade.success.toCaravan" = "TO THE CARAVAN";

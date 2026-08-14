@@ -66,10 +66,10 @@ struct TerminalCashCardInfo: View {
             //   SELL → Limit  (active ✓), Market (locked 🔒) — sadece limit sell
             if isBuyMode {
                 marketRow
-                lockedRow(label: "Limit Price")
+                lockedRow(label: "Limit Price", reasonKey: "trade.locked.limitOnBuy")
             } else {
                 limitRow
-                lockedRow(label: "Market Price")
+                lockedRow(label: "Market Price", reasonKey: "trade.locked.marketOnSell")
             }
         }
         .padding(.horizontal, normalizeWidth(16))
@@ -80,7 +80,23 @@ struct TerminalCashCardInfo: View {
 
     /// Kilitli order-type satırı — BUY'da Market, SELL'de Limit. Tap no-op,
     /// lock.fill icon + 0.3 opacity grayed out (görünür ama tıklanamaz).
-    private func lockedRow(label: String) -> some View {
+    private func lockedRow(label: String, reasonKey: String) -> some View {
+        // ADIM-6 [2] — kilit artık SESSİZ değil: görünüm aynen (0.3 opacity +
+        // lock.fill), tap sebebini söyler (uyarı haptiği + toast; keyboardMissing
+        // guard deseninin kardeşi). Çıkmaz yok: her kilit nedenini isimlendirir.
+        Button {
+            HapticManager.fire(.warning)
+            NotificationCenter.default.post(
+                name: .showInAppToast,
+                object: nil,
+                userInfo: [
+                    "title": AppLocale.t("trade.locked.title"),
+                    "message": AppLocale.t(reasonKey),
+                    "icon": "lock.fill",
+                    "color": "8AA0AA",
+                ]
+            )
+        } label: {
         HStack(spacing: normalizeWidth(8)) {
             Image(systemName: "lock.fill")
                 .font(.system(size: normalize(12), weight: .semibold))
@@ -96,6 +112,8 @@ struct TerminalCashCardInfo: View {
 
             Spacer()
         }
+        }
+        .buttonStyle(.plain)
     }
 
     /// BUY mode için Market Price satırı — tek seçenek olarak.

@@ -13,6 +13,10 @@ struct NewTerminalView: View {
     @StateObject private var vm = NewTerminalViewModel()
 
     @State private var priceInfoSheet = false
+    /// ADIM-6 [4] — alım başarısından kervana köprü: sheet kapanınca
+    /// storeSection'a programatik kaydırma (proxy sheet scope'unda yok;
+    /// coachmark scrollToken deseniyle aynı köprü).
+    @State private var pendingCaravanScroll = false
     /// Select Pair sunumu view-local @State'te — vm yayınına ek ikinci tetik;
     /// cihaz-donması teşhisi sırasında eklendi, sunumu ViewModel yaşam
     /// döngüsünden bağımsız garantiler.
@@ -185,6 +189,13 @@ struct NewTerminalView: View {
                     .modifier(ScrollOffsetTracker(scrollOffset: $scrollOffset))
                     // Coachmark turu — her adımda hedef bölüme programatik kaydır
                     // (tur dim'i kullanıcı scroll'unu bloke ediyor; fold-altı hedefler görünür olsun).
+                    .onChange(of: pendingCaravanScroll) { _, go in
+                        guard go else { return }
+                        pendingCaravanScroll = false
+                        withAnimation(.easeInOut(duration: 0.35)) {
+                            proxy.scrollTo("storeSection", anchor: .top)
+                        }
+                    }
                     .onChange(of: coachmark.scrollToken) { _, _ in
                         guard coachmark.activeScreen == .terminal,
                               let sid = coachmark.currentStep?.scrollID else { return }
@@ -624,7 +635,15 @@ struct NewTerminalView: View {
         TradeSuccessSheetView(
             itemCode: vm.selectedPair?.baseItemCode,
             title: vm.isBuyMode ? "Item bought!" : "Item sold!",
-            quantity: lastTradeQuantity
+            quantity: lastTradeQuantity,
+            // ADIM-6 [4] — yalnız ALIM sonrası: alınan şeyin yaşayacağı yere
+            // (kervan/pazar bölümü) tek satır köprü. Satışta köprü yok.
+            onToCaravan: vm.isBuyMode ? {
+                activeTerminalSheet.wrappedValue = nil
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
+                    pendingCaravanScroll = true
+                }
+            } : nil
         )
         .presentationDetents([.height(220)])
         .presentationDragIndicator(.visible)
@@ -648,6 +667,7 @@ private struct TradeSuccessSheetView: View {
     let itemCode: String?
     let title: String
     let quantity: Int
+    var onToCaravan: (() -> Void)? = nil
 
     @State private var qtyDisplay: Double = 0
     @State private var appearOpacity: Double = 0
@@ -690,6 +710,20 @@ private struct TradeSuccessSheetView: View {
                     color: wornAccent
                 )
                 .shadow(color: wornAccent.opacity(0.6), radius: 8)
+            }
+
+            if let onToCaravan {
+                Button {
+                    SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                    onToCaravan()
+                } label: {
+                    Text(AppLocale.t("trade.success.toCaravan"))
+                        .font(.system(size: normalize(11), weight: .black, design: .monospaced))
+                        .tracking(1.5)
+                        .foregroundStyle(wornAccent)
+                }
+                .buttonStyle(LFAPressStyle())
+                .padding(.top, normalizeHeight(2))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

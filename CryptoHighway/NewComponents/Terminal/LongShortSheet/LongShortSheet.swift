@@ -212,6 +212,18 @@ struct LongShortSheet: View {
                     ])
                     return
                 }
+                // ADIM-6 [7] (teslimat ÖNCELİK #1) — miktar-0 sessiz ölü tap
+                // değil: buton konuşur. Görünüm aynen soluk; mantık temassız.
+                guard usdAmountInput != "0" else {
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                        "title": AppLocale.t("trade.amount.zeroTitle"),
+                        "message": AppLocale.t("trade.amount.zeroBody"),
+                        "icon": "number",
+                        "color": "8AA0AA",
+                    ])
+                    return
+                }
                 guard !orderVM.isLoadingCreate else {
                     return
                 }
@@ -260,9 +272,8 @@ struct LongShortSheet: View {
                 }
             }
             .padding(.top, normalizeHeight(14))
-            // T16 — keyboardMissing artık .disabled'da DEĞİL (sessiz ölü tap
-            // yerine guard-toast); opacity aynen kalır, buton soluk görünür.
-            .disabled(usdAmountInput == "0")
+            // T16 + ADIM-6 [7] — ne keyboardMissing ne miktar-0 .disabled'da:
+            // ikisi de guard-toast ile KONUŞUR; opacity soluk görünümü korur.
             .opacity((usdAmountInput == "0" || keyboardMissing) ? 0.5 : 1)
 
             // MARK: Numpad

@@ -1732,3 +1732,11 @@
 "subs.p1xRule" = "P1X asla satılmaz — oyunda kazanılır. Yalnız Gold, scroll ve item'lar takas görür.";
 "subs.p1xRuleShort" = "P1X asla satılmaz.";
 "SEALED" = "MÜHÜRLÜ";
+"trade.locked.title" = "Moda kilitli";
+"trade.locked.limitOnBuy" = "Alımlar piyasa fiyatından gerçekleşir. Limit, satış tarafında çalışır.";
+"trade.locked.marketOnSell" = "Satışlar limit fiyatında bekler. Piyasa emri alış tarafında çalışır.";
+"trade.numpad.wholeTitle" = "Yalnız tam sayı";
+"trade.numpad.wholeBody" = "Buradaki miktarlar tam birimdir — ondalık yok.";
+"trade.amount.zeroTitle" = "Miktar sıfır";
+"trade.amount.zeroBody" = "Önce pedden bir miktar gir.";
+"trade.success.toCaravan" = "KERVANA";

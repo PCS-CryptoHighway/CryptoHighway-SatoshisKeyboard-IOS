@@ -145,8 +145,8 @@ struct TerminalNumpad: View {
     }
 
     private func isDisabled(_ item: KeypadItem) -> Bool {
-        // Decimal input is disabled for now.
-        if case .text(let str) = item, str == "," { return true }
+        // ADIM-6 [3] — ',' artık .disabled DEĞİL: sessiz ölü tap yerine
+        // sebep söyleyen tap (görünüm textColor'da zaten soluk). Grid aynen.
         return false
     }
 
@@ -222,8 +222,22 @@ struct TerminalNumpad: View {
         case "CLEAR":
             input = "0"
         case ",":
-            // disabled
-            break
+            // ADIM-6 [3] — ondalık kapalı; tuş nedenini TEK ATIŞ söyler
+            // (her tap'te toast spam'i değil — oturum başına bir kez).
+            if !NumpadCommaNotice.shown {
+                NumpadCommaNotice.shown = true
+                HapticManager.fire(.warning)
+                NotificationCenter.default.post(
+                    name: .showInAppToast,
+                    object: nil,
+                    userInfo: [
+                        "title": AppLocale.t("trade.numpad.wholeTitle"),
+                        "message": AppLocale.t("trade.numpad.wholeBody"),
+                        "icon": "number",
+                        "color": "8AA0AA",
+                    ]
+                )
+            }
         default:
             // digits only
             if let digit = Int(str), (0...9).contains(digit) {
@@ -277,3 +291,7 @@ struct TerminalNumpad: View {
     }
 
 }
+
+
+/// ADIM-6 [3] — ',' bildirimi oturum başına tek atış (spam yasağı).
+enum NumpadCommaNotice { @MainActor static var shown = false }
