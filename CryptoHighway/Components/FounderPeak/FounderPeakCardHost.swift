@@ -198,7 +198,7 @@ private struct FounderPeakCardView: View {
                         .font(.system(size: normalize(9), weight: .black))
                     // Hüküm süpürmesi: satın alma 'isminin kaydı' vaadi taşıyamaz —
                     // şerit zaten YÜRÜNMÜŞ yolu (ledger) gösteriyor; başlık ona döndü.
-                    Text("THE ROAD YOU'VE ALREADY WALKED")
+                    Text(AppLocale.t("founder.peak.roadWalked"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(1)
                 }
@@ -282,7 +282,7 @@ private struct FounderPeakCardView: View {
         Button {
             peakVM.dismiss(reason: "later")
         } label: {
-            Text("Maybe later")
+            Text(AppLocale.t("founder.peak.maybeLater"))
                 .font(.inter(normalize(13), weight: .semibold))
                 .foregroundStyle(.white.opacity(0.55))
                 .padding(.vertical, normalizeHeight(6))

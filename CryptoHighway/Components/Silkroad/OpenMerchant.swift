@@ -89,7 +89,7 @@ struct OpenMerchant: View {
         VStack(spacing: normalizeHeight(4)) {
             // Kâtip masası eyebrow'u — kanonik isim ("Open Merchant") korunur,
             // defter sesi eklenir (CaravanLedgerLine anlatısıyla aynı dünya).
-            Text("CARAVAN LEDGER · LISTING")
+            Text(AppLocale.t("merchant.ledger.listing"))
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .tracking(1.5)
                 .foregroundStyle(.colorTextMutedDark2)

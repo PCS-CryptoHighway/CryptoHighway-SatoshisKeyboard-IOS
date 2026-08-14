@@ -67,7 +67,7 @@ struct DailyChallengeActivityCard: View {
             heroGlyph
 
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text("DAILY OPERATION")
+                Text(AppLocale.t("daily.op.title"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(amber)
                     .tracking(2.5)

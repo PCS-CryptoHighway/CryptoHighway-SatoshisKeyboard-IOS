@@ -386,7 +386,7 @@ private struct AchievementCelebrationOverlay: View {
                     VStack(spacing: normalizeHeight(6)) {
                         // Kilometre taşı damgası — 1000-chain 3-gün 'Spark' değil.
                         if payload.isMilestone {
-                            Text("◇  MILESTONE  ◇")
+                            Text(AppLocale.t("achievement.milestone.title"))
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color(hex: payload.categoryColor).opacity(0.85))
                                 .tracking(4)

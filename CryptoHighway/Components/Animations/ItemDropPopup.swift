@@ -308,7 +308,7 @@ struct ItemDropPopup: View {
                     // Dalga 4 (eleştirmen mercek-1): ilk drop anından
                     // ekonomiye TEK sessiz köprü — sahiplik + yol. Baskı
                     // yok, buton yok; yalnız bilgi (MONEY IN hunisi).
-                    Text("OWNED · TRADE AT TERMINAL")
+                    Text(AppLocale.t("drop.owned.bridge"))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
                         .tracking(2)

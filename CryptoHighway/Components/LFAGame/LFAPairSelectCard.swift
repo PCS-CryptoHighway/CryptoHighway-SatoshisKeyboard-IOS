@@ -215,7 +215,7 @@ struct LFAModeSelectSheet: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Select Mode")
+                Text(AppLocale.t("lfa.pair.selectMode"))
                     .font(.inter(normalize(16), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
                 Spacer()

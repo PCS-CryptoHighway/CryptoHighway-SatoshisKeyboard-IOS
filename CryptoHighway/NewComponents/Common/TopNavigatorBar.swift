@@ -83,7 +83,7 @@ struct TopNavigatorBar: View {
                             .tracking(1)
                             .contentTransition(.numericText())
                     } else {
-                        Text("OFFLINE • RECONNECTING…")
+                        Text(AppLocale.t("nav.offline.reconnecting"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(Color.brandAmber.opacity(0.85))
                             .tracking(1)

@@ -166,7 +166,7 @@ struct GraphicsSettingsView: View {
                         .foregroundStyle(fxFPSCounter ? .brand : .colorTextDark.opacity(0.4))
                         .frame(width: normalize(20))
                     Toggle(isOn: $fxFPSCounter) {
-                        Text("FPS Counter")
+                        Text(AppLocale.t("settings.graphics.fpsCounter"))
                             .font(.inter(normalize(15), weight: .semibold))
                             .foregroundStyle(.colorTextDark)
                     }

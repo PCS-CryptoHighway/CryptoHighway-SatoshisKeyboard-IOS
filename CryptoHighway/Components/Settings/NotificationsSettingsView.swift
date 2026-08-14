@@ -179,7 +179,7 @@ extension NotificationsSettingsView {
 
             HStack(alignment: .center) {
                 VStack(alignment: .leading) {
-                    Text("Daily Return")
+                    Text(AppLocale.t("settings.notif.dailyReturn"))
                         .font(.dmSans(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 

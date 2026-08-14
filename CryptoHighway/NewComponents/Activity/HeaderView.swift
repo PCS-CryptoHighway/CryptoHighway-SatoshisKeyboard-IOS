@@ -251,7 +251,7 @@ struct HeaderGoldCoin: View {
         // Statik mikro-kapsül — animasyonsuz (120Hz), layout kaydırmaz (overlay).
         .overlay(alignment: .bottom) {
             if isLowGold {
-                Text("GET GOLD")
+                Text(AppLocale.t("activity.header.getGold"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(0.5)
                     .foregroundStyle(Color(hex: "020E14"))

@@ -189,7 +189,7 @@ struct BuyItemModal: View {
                 } else {
                     // FIX (audit HIGH): prod'da Türkçe kırmızı debug placeholder gösteriliyordu.
                     // Temiz, kullanıcı-dostu boş-durum mesajı.
-                    Text("Item unavailable. Please try again.")
+                    Text(AppLocale.t("merchant.buy.unavailable"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                         .multilineTextAlignment(.center)

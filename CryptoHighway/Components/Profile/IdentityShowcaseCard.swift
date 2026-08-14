@@ -117,7 +117,7 @@ struct IdentityShowcaseCard: View {
 
                     VStack(alignment: .leading, spacing: normalizeHeight(3)) {
                         HStack(spacing: normalizeWidth(6)) {
-                            Text("IDENTITY — THE DŌJŌ")
+                            Text(AppLocale.t("profile.identity.dojoTitle"))
                                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                                 .foregroundStyle(.white.opacity(0.85))
                                 .tracking(1.5)

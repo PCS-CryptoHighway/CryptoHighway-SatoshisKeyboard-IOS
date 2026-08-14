@@ -629,7 +629,7 @@ struct LFAOmegatsuResultHost: View {
                     if titleStampVisible, isNewPeak {
                         // Denetim fix (build 206) — 9pt fısıltıydı (heat band ile aynı,
                         // MVP anı ayrışmıyordu); nadir gerçek-rekor anı GÖRÜNÜR taçlanır.
-                        Text("◆ NEW PEAK · MVP ◆")
+                        Text(AppLocale.t("lfa.omegatsu.newPeak"))
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(chainTitleAccent)
                             .tracking(3)

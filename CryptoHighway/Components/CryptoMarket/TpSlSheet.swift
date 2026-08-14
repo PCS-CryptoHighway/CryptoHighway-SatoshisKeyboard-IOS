@@ -168,7 +168,7 @@ struct TpSlSheet: View {
                 .padding(.top, normalizeHeight(30))
 
                 // Apple 3.1.5(a) — simüle ticaret işareti.
-                Text("Simulated — no real trading or money.")
+                Text(AppLocale.t("trade.tpsl.simNote"))
                     .font(.dmSans(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)

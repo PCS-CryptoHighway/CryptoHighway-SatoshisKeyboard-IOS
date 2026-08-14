@@ -172,7 +172,7 @@ struct LeverageLimitMarket: View {
                             .contentTransition(.numericText())
                     }
                 } else {
-                    Text("EQUIP TO TRADE")
+                    Text(AppLocale.t("trade.leverage.equipToTrade"))
                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                         .foregroundStyle(keyboardAccent.opacity(0.6))
                         .tracking(2)

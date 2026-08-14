@@ -150,7 +150,7 @@ struct OrdersCard: View {
                         .tracking(1)
                         .foregroundStyle(Color.brandAmber)
 
-                    Text("waits for price")
+                    Text(AppLocale.t("trade.order.waitsForPrice"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(2))
@@ -180,7 +180,7 @@ struct OrdersCard: View {
                         hapticFeedback()
                         tpSl()
                     } label: {
-                        Text("Add TP/SL")
+                        Text(AppLocale.t("pro.position.addTpsl"))
                             .font(.inter(normalize(10), weight: .medium))
                             .foregroundStyle(.colorTextDark)
                             .padding(.vertical, normalizeHeight(6))

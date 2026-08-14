@@ -292,7 +292,7 @@ struct TpSlPosition: View {
                 // DOLUM DÜRÜSTLÜĞÜ — seviye bir EŞİKTİR, garanti değildir.
                 // Slippage'ı gizleyen bir simülasyon gerçek piyasaya yanlış
                 // hazırlar; bu ürünün varlık sebebine aykırıdır.
-                Text("These are triggers, not prices.")
+                Text(AppLocale.t("trade.tpsl.triggersNote"))
                     .font(.dmSans(normalize(10), weight: .semibold))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)
@@ -309,7 +309,7 @@ struct TpSlPosition: View {
 
                 // Apple 3.1.5(a) — simüle ticaret işareti (TpSlSheet paritesi;
                 // pozisyon TP/SL formunda sim işareti eksikti).
-                Text("Simulated — no real trading or money.")
+                Text(AppLocale.t("trade.tpsl.simNote"))
                     .font(.dmSans(normalize(10), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .frame(maxWidth: .infinity, alignment: .center)

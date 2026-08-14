@@ -411,7 +411,7 @@ struct CharacterHeroCard: View {
         } label: {
             VStack(spacing: normalizeHeight(6)) {
                 HStack {
-                    Text("YOUR LOADOUT")
+                    Text(AppLocale.t("activity.hero.loadout"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(0.8))
                         .tracking(2)
@@ -559,7 +559,7 @@ private struct DeedsMonument: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(6)) {
-            Text("THE CHRONICLE")
+            Text(AppLocale.t("activity.hero.chronicle"))
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(monumentColor.opacity(0.7))
                 .tracking(3)

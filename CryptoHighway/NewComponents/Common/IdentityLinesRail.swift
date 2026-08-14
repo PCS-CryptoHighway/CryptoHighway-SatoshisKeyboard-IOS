@@ -50,7 +50,7 @@ struct IdentityLinesRail: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
             HStack(spacing: normalizeWidth(6)) {
-                Text("THE DŌJŌ — IDENTITY LINES")
+                Text(AppLocale.t("identity.rail.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(wornAccent.opacity(0.6))
                     .tracking(2)
@@ -134,7 +134,7 @@ struct IdentityLinesRail: View {
                             }
                         }
                     } else {
-                        Text("EXPLORE →")
+                        Text(AppLocale.t("identity.rail.explore"))
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .foregroundStyle(set.accent.opacity(0.85))
                             .tracking(1)

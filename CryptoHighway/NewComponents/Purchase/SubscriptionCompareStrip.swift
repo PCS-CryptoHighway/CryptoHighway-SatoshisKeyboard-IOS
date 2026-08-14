@@ -48,7 +48,7 @@ struct SubscriptionCompareStrip: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("COMPARE TIERS")
+            Text(AppLocale.t("purchase.subs.compare"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(.white.opacity(0.55))
                 .tracking(2)

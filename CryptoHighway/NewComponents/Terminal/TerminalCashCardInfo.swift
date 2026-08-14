@@ -147,7 +147,7 @@ struct TerminalCashCardInfo: View {
                         // İŞLEV #2 (görünür yüz) — bayat fiyat BAYAT diye
                         // künyelenir ("LAST KNOWN"): dürüst mikro-rozet.
                         if isStalePrice {
-                            Text("LAST KNOWN")
+                            Text(AppLocale.t("terminal.price.lastKnown"))
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                 .tracking(1.2)
                                 .foregroundStyle(Color.brandAmber.opacity(0.7))

@@ -14,7 +14,7 @@ struct ChartErrorView: View {
     var body: some View {
         VStack(spacing: normalizeHeight(12)) {
             // Sahne karardığında panik değil sakin terminal sesi: SIGNAL LOST.
-            Text("SIGNAL LOST")
+            Text(AppLocale.t("chart.error.signalLost"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .tracking(2)
                 .foregroundStyle(Color.colorError.opacity(0.85))
@@ -32,7 +32,7 @@ struct ChartErrorView: View {
                 .padding(.horizontal)
             
             Button(action: onRetry) {
-                Text("RE-READ THE TAPE")
+                Text(AppLocale.t("chart.error.retry"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.2)
                     .foregroundStyle(Color.brand)

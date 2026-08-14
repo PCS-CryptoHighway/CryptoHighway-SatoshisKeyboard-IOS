@@ -1593,3 +1593,38 @@
 "fight.gate.rewardSlots" = "BUGÜNÜN ÖDÜL SLOTLARI";
 "fight.gate.kataLadder" = "KATA MERDİVENİ";
 "fight.gate.rewardTable" = "ÖDÜL TABLOSU — SABİT, ŞANS YOK";
+
+// ── C9 erimesi D5 (2026-08-14): bileşen süpürmesi (27 dosya) ──
+// [K]: THE CHRONICLE (sistem adı) · DŌJŌ · CARAVAN · TERMINAL tek dilde.
+"pair.search.tryDifferent" = "Farklı bir arama dene.";
+"pair.showcase.today" = "BUGÜNÜN VİTRİNİ";
+"activity.dailyReturn.title" = "GÜNLÜK DÖNÜŞ";
+"activity.header.getGold" = "GOLD AL";
+"activity.hero.loadout" = "TEÇHİZATIN";
+"activity.hero.chronicle" = "THE CHRONICLE";
+"terminal.price.lastKnown" = "SON BİLİNEN";
+"identity.rail.title" = "DŌJŌ — KİMLİK HATLARI";
+"identity.rail.explore" = "KEŞFET →";
+"nav.offline.reconnecting" = "ÇEVRİMDIŞI • YENİDEN BAĞLANIYOR…";
+"purchase.subs.compare" = "KADEMELERİ KARŞILAŞTIR";
+"settings.graphics.fpsCounter" = "FPS Sayacı";
+"settings.notif.dailyReturn" = "Günlük Dönüş";
+"identity.investiture.title" = "◇  YOL KUŞANILDI  ◇";
+"identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
+"merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";
+"merchant.buy.unavailable" = "Eşya şu an alınamıyor. Tekrar dene.";
+"lfa.omegatsu.newPeak" = "◆ YENİ ZİRVE · MVP ◆";
+"lfa.pair.selectMode" = "Mod Seç";
+"profile.identity.dojoTitle" = "KİMLİK — DŌJŌ";
+"daily.return.claimed" = "Toplandı — yarın yine gel";
+"chart.error.signalLost" = "SİNYAL KOPTU";
+"chart.error.retry" = "KAYDI YENİDEN OKU";
+"trade.tpsl.triggersNote" = "Bunlar tetikleyici, fiyat değil.";
+"trade.tpsl.simNote" = "Simülasyon — gerçek işlem ya da para yok.";
+"trade.ledger.remembers" = "DEFTER HATIRLAR";
+"trade.order.waitsForPrice" = "fiyatı bekliyor";
+"trade.leverage.equipToTrade" = "İŞLEM İÇİN KUŞAN";
+"achievement.milestone.title" = "◇  KİLOMETRE TAŞI  ◇";
+"drop.owned.bridge" = "SAHİPSİN · TERMINAL'DE İŞLEM YAP";
+"founder.peak.roadWalked" = "ÇOKTAN YÜRÜDÜĞÜN YOL";
+"founder.peak.maybeLater" = "Belki sonra";

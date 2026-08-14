@@ -1618,3 +1618,37 @@
 "fight.gate.rewardSlots" = "TODAY'S REWARD SLOTS";
 "fight.gate.kataLadder" = "KATA LADDER";
 "fight.gate.rewardTable" = "REWARD TABLE — FIXED, NO CHANCE";
+
+// ── C9 erimesi D5 (2026-08-14): bileşen süpürmesi (27 dosya) ──
+"pair.search.tryDifferent" = "Try a different search.";
+"pair.showcase.today" = "TODAY'S SHOWCASE";
+"activity.dailyReturn.title" = "DAILY RETURN";
+"activity.header.getGold" = "GET GOLD";
+"activity.hero.loadout" = "YOUR LOADOUT";
+"activity.hero.chronicle" = "THE CHRONICLE";
+"terminal.price.lastKnown" = "LAST KNOWN";
+"identity.rail.title" = "THE DŌJŌ — IDENTITY LINES";
+"identity.rail.explore" = "EXPLORE →";
+"nav.offline.reconnecting" = "OFFLINE • RECONNECTING…";
+"purchase.subs.compare" = "COMPARE TIERS";
+"settings.graphics.fpsCounter" = "FPS Counter";
+"settings.notif.dailyReturn" = "Daily Return";
+"identity.investiture.title" = "◇  THE PATH IS WORN  ◇";
+"identity.investiture.subtitle" = "THE ROAD THAT NAMED YOU";
+"merchant.ledger.listing" = "CARAVAN LEDGER · LISTING";
+"merchant.buy.unavailable" = "Item unavailable. Please try again.";
+"lfa.omegatsu.newPeak" = "◆ NEW PEAK · MVP ◆";
+"lfa.pair.selectMode" = "Select Mode";
+"profile.identity.dojoTitle" = "IDENTITY — THE DŌJŌ";
+"daily.return.claimed" = "Claimed — return tomorrow";
+"chart.error.signalLost" = "SIGNAL LOST";
+"chart.error.retry" = "RE-READ THE TAPE";
+"trade.tpsl.triggersNote" = "These are triggers, not prices.";
+"trade.tpsl.simNote" = "Simulated — no real trading or money.";
+"trade.ledger.remembers" = "THE LEDGER REMEMBERS";
+"trade.order.waitsForPrice" = "waits for price";
+"trade.leverage.equipToTrade" = "EQUIP TO TRADE";
+"achievement.milestone.title" = "◇  MILESTONE  ◇";
+"drop.owned.bridge" = "OWNED · TRADE AT TERMINAL";
+"founder.peak.roadWalked" = "THE ROAD YOU'VE ALREADY WALKED";
+"founder.peak.maybeLater" = "Maybe later";

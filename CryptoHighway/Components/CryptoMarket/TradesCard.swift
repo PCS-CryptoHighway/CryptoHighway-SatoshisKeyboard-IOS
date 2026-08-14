@@ -292,7 +292,7 @@ struct TradesCard: View {
                 // (seremoni kapanış ANINDA RealizePop'ta yaşandı; kayıt anıt dili taşır,
                 // ceza estetiği değil). Statik — animasyon yok, ses yok.
                 if closeReason == "LIQUIDATION" {
-                    Text("THE LEDGER REMEMBERS")
+                    Text(AppLocale.t("trade.ledger.remembers"))
                         .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(.colorTextDark.opacity(0.35))

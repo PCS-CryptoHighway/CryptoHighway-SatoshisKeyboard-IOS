@@ -138,7 +138,7 @@ struct SelectPairSheet: View {
 
                                     // Arama sonucu boşsa çıkmaz sokak bırakma.
                                     if !marketPlaceVM.pairs.isEmpty, !searchText.isEmpty {
-                                        Text("Try a different search.")
+                                        Text(AppLocale.t("pair.search.tryDifferent"))
                                             .font(.inter(12, weight: .regular))
                                             .foregroundStyle(.colorTextMutedDark)
                                     }
@@ -216,7 +216,7 @@ struct ShowcaseHeroCard: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(8)) {
-            Text("TODAY'S SHOWCASE")
+            Text(AppLocale.t("pair.showcase.today"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
                 .tracking(2)

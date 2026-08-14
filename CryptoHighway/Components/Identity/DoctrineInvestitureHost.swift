@@ -157,7 +157,7 @@ struct DoctrineInvestitureHost: View {
 
     private func investitureCard(_ line: IdentitySet) -> some View {
         VStack(spacing: normalizeHeight(16)) {
-            Text("◇  THE PATH IS WORN  ◇")
+            Text(AppLocale.t("identity.investiture.title"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(line.accent)
                 .tracking(3)
@@ -210,7 +210,7 @@ struct DoctrineInvestitureHost: View {
             // sıfır regresyon). Mevcut textIn stagger'ına katılır → koreografi bozulmaz.
             if let journey = journeyLine() {
                 VStack(spacing: normalizeHeight(3)) {
-                    Text("THE ROAD THAT NAMED YOU")
+                    Text(AppLocale.t("identity.investiture.subtitle"))
                         .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
                         .foregroundStyle(line.accent.opacity(0.5))
                         .tracking(2)

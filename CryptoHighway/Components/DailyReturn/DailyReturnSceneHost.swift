@@ -415,7 +415,7 @@ struct DailyReturnSceneView: View {
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "checkmark.seal.fill")
                     .foregroundStyle(Color.brandCyan)
-                Text("Claimed — return tomorrow")
+                Text(AppLocale.t("daily.return.claimed"))
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.white.opacity(0.85))
             }
