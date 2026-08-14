@@ -83,7 +83,7 @@
 //Start View
 "accept_terms_and_privacy" = "Başla tuşuna basarak; CryptoHighway’in **Kullanım Koşulları** ve **Gizlilik Sözleşmesi**’ni kabul etmiş sayılırsınız.";
 "welcome_user" = "CryptoHighway'e\n**Hoşgeldin %@**";
-"start_description" = "Burada gerçek para yok.\nP1X oyunda kazanılır — asla satın alınmaz.";
+"start_description" = "Burada gerçek para yok.\nP1X asla satılmaz — oyunda kazanılır.";
 "Start" = "Başla";
 
 //Forgot Password View
@@ -403,11 +403,11 @@
 //LFATutorialView (PASS 8 — sections + items)
 "Tap right button anytime — instant +10 combo." = "Sağ butona istediğin zaman tıkla — anında +10 combo.";
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
-"Earned in play. Cannot be purchased, traded, or exchanged." = "Oyunda kazanılır. Satın alınamaz, takas edilemez, bozdurulamaz.";
+"Earned in play. Cannot be purchased, traded, or exchanged." = "Satılmaz, takas edilmez, bozdurulmaz — oyunda kazanılır.";
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Aylık otomatik yenilenir. Ayarlar'dan iptal et. Sanal içerik, gerçek dünya değeri yok.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X oyunda kazanılır — asla satılmaz.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "İkincil para birimi. Forge maliyeti + marketplace için. P1X asla satılmaz — oyunda kazanılır.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack teslim edildi. Eşyalar envantere eklendi.";
 "Each 3.7s Omegatsu can drop:" = "Her 3.7sn Omegatsu düşürebilir:";
 
@@ -986,7 +986,7 @@
 "pro.zone.realize.a11y" = "Action — tüm açık pozisyonları kapat";
 "pro.zone.long.a11y" = "Reinforce — long pozisyon aç";
 "currency.rule.strip" = "GOLD · SATIN ALINIR   ·   P1X · OYUNDA KAZANILIR";
-"currency.rule.wallet" = "Oyunda kazanılır — asla satılmaz.";
+"currency.rule.wallet" = "Asla satılmaz — oyunda kazanılır.";
 "equip.empty.title" = "Takılacak item yok";
 "equip.empty.reason" = "İlk drop için LFA'da bir Omegatsu tamamla. Combo yükseldikçe şans artar.";
 "equip.empty.reason.keyboard" = "Klavyeyi LFA drop'larından ya da pazardan kazan, sonra burada takıp trade et.";
@@ -996,7 +996,7 @@
 "sales.empty.cta" = "Pazarı aç";
 "currency.rule.title" = "İki para. Tek kural.";
 "currency.p1x.value" = "ASLA SATILMAZ";
-"currency.p1x.desc" = "Oyunda kazanılır — odaklanarak, gelerek. Asla satılmaz. İstisnasız.";
+"currency.p1x.desc" = "Asla satılmaz. İstisnasız. Odaklanarak, gelerek — oyunda kazanılır.";
 "currency.gold.value" = "ALINIR YA DA KAZANILIR";
 "currency.gold.desc" = "Satın alınır ya da kazanılır. Dövmede, paketlerde ve pazarda harcanır.";
 
@@ -1017,7 +1017,7 @@
 "coachmark.replay.a11y" = "Turu yeniden göster";
 "empty.orders.body" = "Verdiğin emirler burada bekler. A (short) ya da R (long) ile bir tane aç.";
 "carousel.trust.title" = "P1X asla satılmaz.";
-"carousel.trust.body" = "Gold satın alınabilir. P1X oyunda kazanılır — odaklanarak, gelerek. İstisnasız.";
+"carousel.trust.body" = "Gold satın alınabilir. P1X asla satılmaz. İstisnasız — odaklanarak, gelerek, oyunda kazanılır.";
 "carousel.heart.title" = "Odak, becerinin kendisi.";
 "carousel.heart.body" = "Bu şans değil antrenman. Kolaylaşmayacak — sen keskinleşeceksin. Döngüde kal. Saldır.";
 "carousel.tempo.title" = "Temponu kur.";
@@ -1076,7 +1076,7 @@
 "Always a 100% guaranteed path with max resources" = "Maksimum kaynakla her zaman %100 garantili yol";
 "Probability shown before you commit — no surprises" = "Olasılık taahhütten önce gösterilir — sürpriz yok";
 "Choose who you\'ll become." = "Kim olacağını seç.";
-"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Üzerindeki yaldız oyunda kazanılır — asla satın alınmaz.";
+"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Bir doktrin kuşan, bütün dünya cevap versin. Üzerindeki yaldız asla satın alınmaz — oyunda kazanılır.";
 "genesis.window.open" = "İLK ZAFER — GENESIS PENCERESİ AÇIK";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
@@ -1136,7 +1136,7 @@
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Mühürlü.";
 "The VIP hall is not open. When it is, your lifetime points will already be counted." = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
-"VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought." = "VIP kozmetik ve konfordur — asla pay-to-win değil. Liderlik skoru çiğ dokunuş sayısıdır: oyunda kazanılır, asla satın alınmaz.";
+"VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought." = "VIP kozmetik ve konfordur — asla pay-to-win değil. Liderlik skoru çiğ dokunuş sayısıdır: asla satın alınmaz — oyunda kazanılır.";
 "The market is not open. Items come from drops — free, for everyone, right now." = "Pazar açık değil. Item'lar drop'lardan gelir — ücretsiz, herkese, şu anda.";
 "Monthly plans. What they deliver is listed before you pay." = "Aylık planlar. Ne verdikleri, ödemeden önce yazılı.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Sezon 1 yakında kapanıyor. Zaten kazandığın şey, sezon bitince yanmaz.";
@@ -1513,7 +1513,7 @@
 // [K] adlar TR içinde EN kalır: P1X · Premium · Keyboard · Forge · VIP ·
 // Vanguard · House (tüccar evi) — F3.1: kazanılmış/kanonik ad tek dilde yaşar.
 "caravan.p1x.earnedTitle" = "Oynayarak Kazanılır";
-"caravan.p1x.earnedBody" = "P1X oyunda kazanılır — asla satılmaz. Her gün oyna, büyüt.";
+"caravan.p1x.earnedBody" = "P1X asla satılmaz — oyunda kazanılır. Her gün oyna, büyüt.";
 "caravan.premium.active" = "PREMIUM AKTİF";
 "caravan.premium.manage" = "ABONELİĞİ YÖNET";
 "trade.leverage.roadStarts" = "Yol 1x'te başlar";
@@ -1710,3 +1710,7 @@
 "activity.dailyReturn.ready" = "Gün %d seni bekliyor.";
 "activity.dailyReturn.sealed" = "Bugünlük mühürlü — kapı %@ saatinde yeniden açılır";
 "activity.dailyReturn.dayYours" = "Gün %d hâlâ senin.";
+
+// ── SKILL ADIM-6 gruplar-arası hükümler (2026-08-14) ──
+"purchase.subs.wiifm" = "Item'lar senin, günler değil.";
+"lfa.card.wiifm" = "Zincir vur. Drop kazan.";

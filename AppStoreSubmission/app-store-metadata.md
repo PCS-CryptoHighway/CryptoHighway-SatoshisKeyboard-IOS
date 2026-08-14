@@ -51,12 +51,12 @@ Live BTC/ETH/SOL prices, 100% simulated trades. Master the LFA focus game, build
 ```
 Real prices. Fake money. Real discipline.
 Live BTC/ETH/SOL charts, 100% simulated trades - virtual currency only, never real money.
-The heart is LFA, a focus-and-patience skill game. P1X: never sold, only earned. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
+The heart is LFA, a focus-and-patience skill game. P1X is never sold — earned in play. First 10,000 founders: 3,000 Gold + gear. It is going to hurt more.
 
 CryptoHighway is a crypto-trading-THEMED arcade GAME - not a real exchange, and not real money. Every chart, every trade and every coin you "own" is 100% simulated and played with in-game virtual currency. Live BTC, ETH and SOL prices (via public market data) flow through the app for an authentic feel - but nothing here is real: no real trades, no deposits, no withdrawals, no cash-out.
 
 THE HEART: LASER FOCUS AGAIN (LFA)
-At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn P1X - the in-game reward currency you can ONLY win by playing (never bought, never sold). It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
+At its core, CryptoHighway is a focus-and-patience skill game. Drop into the LFA loop, build precise combos, chase the Omegatsu reward windows, and earn P1X - the in-game reward currency that is never sold — earned in play. It is a game about attention, timing and discipline, wrapped in a neon crypto-trading world.
 
 A SIMULATED TRADING WORLD
 Open the Terminal and trade simulated long/short positions on real ticker symbols with live, real-time prices. The mechanics mirror a real exchange, so the decision-making and skills you practice are genuine - but the money is always virtual.

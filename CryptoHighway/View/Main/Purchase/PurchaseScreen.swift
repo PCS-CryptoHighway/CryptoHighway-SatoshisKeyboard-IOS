@@ -702,6 +702,15 @@ private struct SubscriptionsContent: View {
 
     var body: some View {
         VStack(spacing: normalizeHeight(16)) {
+            // SKILL ADIM-6 / denetçi WIIFM hükmü (2026-08-14): sekme-düzeyi
+            // fayda cümlesi yoktu; grubun en iyi cümlesi kart içinde gömülüydü.
+            // Eyebrow olarak terfi — 4 kartın ortak sözleşmesi tek satırda.
+            Text(AppLocale.t("purchase.subs.wiifm"))
+                .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+                .foregroundStyle(.colorTextMutedDark2)
+                .tracking(1.4)
+                .frame(maxWidth: .infinity, alignment: .center)
+
             // Ryu — kuşanılan doktrinde paywall "yolunu sahiplen" andıyla açılır.
             pathVow
 

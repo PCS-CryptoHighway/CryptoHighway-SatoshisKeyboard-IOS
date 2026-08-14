@@ -10,7 +10,7 @@ Caption'lar ve zorunlu checklist: `../screenshot-captions.md`.
 | 2 | Terminal | ✅ **HAZIR** | **SIMULATED çipi kadrajda** + gerçek fiyat yüklü: *"1 Fudō Ember = 40,000.00 Gold · sim"*. İlk denemede fiyat "= 0 Gold" gelmişti (veri yüklenmemişti) — piyasa verisi oturana kadar beklenerek çözüldü. |
 | 3 | P1X kuralı | ✅ **HAZIR** — yüzey DEĞİŞTİ | Omegatsu töreni yerine **`CurrencyPrimerSheet`**. Gerekçe aşağıda; kare caption'ı birebir taşıyor: *"Two currencies. One rule. / **P1X — NEVER SOLD** / GOLD — BOUGHT OR WON"* + bugün eklenen iki dürüst kapı. |
 | 4 | Quantum Forge | ✅ **HAZIR** | "How it works" + "Full path cost" kadrajda — caption'ın *"olasılık baştan açık"* iddiasını taşıyor. |
-| 5 | Lider tablosu | 🔴 **KARAR GEREKİYOR** | Aşağı bak. İsimsiz alternatif üretildi ama **asıl cümleyi kaybediyor**. |
+| 5 | Lider tablosu | ✅ **HAZIR** (2026-08-14) | `05-leaderboard.png`. Karar SKILL çerçevesinde kapandı — The Reader: *"skill karar verecek, bana sorma."* Günün Daily tablosu sorunu kendiliğinden çözdü: 2 satır — 1. sıra The Reader'ın KENDİ hesabı (YOU çipi), 2. sıra yalnız nick (`elnurkarimov`). **Kadrajda üçüncü kişinin gerçek ad-soyadı YOK** ve asıl cümle (*"This board cannot be bought."*) merkezde. Eski kaygının kaynağı all-time tablosuydu (4. sırada gerçek ad-soyad); Daily kompozisyonu skill önerisi (2)'nin fiilî karşılığı. |
 | 6 | Kurucu töreni | ⏳ **YAKALANDI ama vitrin-kalitesi değil** | `06-founder-KANIT.png` — pop Terminal'in üstüne biniyor. Aşağı bak. |
 
 ---

@@ -80,6 +80,18 @@ struct InstantComboView: View {
                     .font(.inter(normalize(16), weight: .semibold))
                     .animation(.none, value: lfaStore.comboPhase)
 
+                // SKILL ADIM-6 / denetçi WIIFM hükmü: bölgenin tek fayda
+                // cümlesi iki ekran derindeydi (LFAPairSelectCard nav kartı);
+                // İLK TEMAS yüzeyine taşındı. Yalnız idle'da — oyun akarken
+                // pazarlama susar. Statik, hit-test dışı, gesture yok.
+                if lfaStore.comboPhase == .idle {
+                    Text(AppLocale.t("lfa.card.wiifm"))
+                        .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                        .foregroundStyle(LFACorePalette.textBright.opacity(0.4))
+                        .tracking(1.2)
+                        .allowsHitTesting(false)
+                }
+
                 comboContent
                     .scaleEffect(pumpScale, anchor: .leading)
                     .animation(.spring(response: 0.18, dampingFraction: 0.45), value: pumpScale)

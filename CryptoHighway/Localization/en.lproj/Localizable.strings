@@ -83,7 +83,7 @@
 //Start View
 "accept_terms_and_privacy" = "By pressing Start, you are deemed to have accepted CryptoHighway's **Terms of Use** and **Privacy Agreement**.";
 "welcome_user" = "**Welcome to CryptoHighway**\n%@";
-"start_description" = "Nothing here is real money.\nP1X is earned in play — never bought.";
+"start_description" = "Nothing here is real money.\nP1X is never sold — earned in play.";
 "Start" = "Start";
 
 //Forgot Password View
@@ -456,7 +456,7 @@
 "Every upgrade reachable through gameplay. No purchase required." = "Every upgrade reachable through gameplay. No purchase required.";
 "Nothing converts to real money" = "Nothing converts to real money";
 "P1X is Gameplay-Only" = "P1X is Gameplay-Only";
-"Earned in play. Cannot be purchased, traded, or exchanged." = "Earned in play. Cannot be purchased, traded, or exchanged.";
+"Earned in play. Cannot be purchased, traded, or exchanged." = "Never sold, traded, or exchanged — earned in play.";
 "Gold is Virtual" = "Gold is Virtual";
 "Earnable or purchasable. Used for Forge and marketplace." = "Earnable or purchasable. Used for Forge and marketplace.";
 "No Real-World Value" = "No Real-World Value";
@@ -464,7 +464,7 @@
 
 //PurchaseScreen polish
 "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value." = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
-"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.";
+"Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold." = "Secondary currency. Used for Forge cost + marketplace. P1X is never sold — earned in play.";
 "Starter Pack delivered. Items added to inventory." = "Starter Pack delivered. Items added to inventory.";
 "Each 3.7s Omegatsu can drop:" = "Each 3.7s Omegatsu can drop:";
 
@@ -966,7 +966,7 @@
 "pro.zone.realize.a11y" = "Action — close all open positions";
 "pro.zone.long.a11y" = "Reinforce — open a long position";
 "currency.rule.strip" = "GOLD · BOUGHT   ·   P1X · EARNED IN PLAY";
-"currency.rule.wallet" = "Earned in play — never sold.";
+"currency.rule.wallet" = "Never sold — earned in play.";
 "equip.empty.title" = "No items available";
 "equip.empty.reason" = "Complete an Omegatsu in LFA for your first drop. Higher combo = better odds.";
 "equip.empty.reason.keyboard" = "Earn a Keyboard from LFA drops or the marketplace, then equip it here to trade.";
@@ -976,7 +976,7 @@
 "sales.empty.cta" = "Open the market";
 "currency.rule.title" = "Two currencies. One rule.";
 "currency.p1x.value" = "NEVER SOLD";
-"currency.p1x.desc" = "Earned in play — by focusing, by showing up. Never sold. No exceptions.";
+"currency.p1x.desc" = "Never sold. No exceptions. By focusing, by showing up — earned in play.";
 "currency.gold.value" = "BOUGHT OR WON";
 "currency.gold.desc" = "Bought or won. Spent on forging, packs and the market.";
 
@@ -997,7 +997,7 @@
 "coachmark.replay.a11y" = "Replay tutorial";
 "empty.orders.body" = "Orders you place wait here. Open one with A (short) or R (long).";
 "carousel.trust.title" = "P1X is never sold.";
-"carousel.trust.body" = "Gold can be bought. P1X is earned in play — by focusing, by showing up. No exceptions, ever.";
+"carousel.trust.body" = "Gold can be bought. P1X is never sold. No exceptions, ever — by focusing, by showing up, earned in play.";
 "carousel.heart.title" = "Focus is the skill.";
 "carousel.heart.body" = "This is training, not luck. It won't get easier — you'll get sharper. Stay in the cycle. Attack.";
 "carousel.tempo.title" = "Set your tempo.";
@@ -1056,7 +1056,7 @@
 "Always a 100% guaranteed path with max resources" = "Always a 100% guaranteed path with max resources";
 "Probability shown before you commit — no surprises" = "Probability shown before you commit — no surprises";
 "Choose who you\'ll become." = "Choose who you\'ll become.";
-"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.";
+"Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought." = "Wear a doctrine and the whole world answers. The gild on it is never bought — earned in play.";
 "genesis.window.open" = "FIRST WIN — GENESIS WINDOW OPEN";
 
 /* MİSAFİR S6 — misafir girişi (GuestEntryView + AuthOptions üçüncü eylem) */
@@ -1116,7 +1116,7 @@
 /* Skill koşusu 2026-08-10 — karanlık vaat / kanıtsız iddia temizliği */
 "Sealed." = "Sealed.";
 "The VIP hall is not open. When it is, your lifetime points will already be counted." = "The VIP hall is not open. When it is, your lifetime points will already be counted.";
-"VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought." = "VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought.";
+"VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought." = "VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: never bought — earned in play.";
 "The market is not open. Items come from drops — free, for everyone, right now." = "The market is not open. Items come from drops — free, for everyone, right now.";
 "Monthly plans. What they deliver is listed before you pay." = "Monthly plans. What they deliver is listed before you pay.";
 "Season 1 closes soon. What you have already earned does not burn when it ends." = "Season 1 closes soon. What you have already earned does not burn when it ends.";
@@ -1544,7 +1544,7 @@
 
 // ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
 "caravan.p1x.earnedTitle" = "Earned in Play";
-"caravan.p1x.earnedBody" = "P1X is earned in play — never sold. Play daily to grow.";
+"caravan.p1x.earnedBody" = "P1X is never sold — earned in play. Play daily to grow.";
 "caravan.premium.active" = "PREMIUM ACTIVE";
 "caravan.premium.manage" = "MANAGE SUBSCRIPTION";
 "trade.leverage.roadStarts" = "The road starts at 1x";
@@ -1730,3 +1730,7 @@
 "activity.dailyReturn.ready" = "Day %d is ready for you.";
 "activity.dailyReturn.sealed" = "Sealed for today — the gate reopens at %@";
 "activity.dailyReturn.dayYours" = "Day %d is still yours.";
+
+// ── SKILL ADIM-6 gruplar-arası hükümler (2026-08-14) ──
+"purchase.subs.wiifm" = "You get the items, not the days.";
+"lfa.card.wiifm" = "Tap chains. Earn drops.";
