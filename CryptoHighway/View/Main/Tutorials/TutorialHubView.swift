@@ -23,35 +23,35 @@ struct TutorialHubView: View {
             icon: "scope",
             color: "2DD4A8",
             title: "Laser Focus Again",
-            subtitle: "Tap, swipe, the Combo Ladder — and the full handbook",
+            subtitle: AppLocale.t("tutorialhub.sub.lfa"),
             destination: .lfa
         ),
         TutorialEntry(
             icon: "flame.fill",
             color: "F97316",
             title: "Streak System",
-            subtitle: "Daily habit — keep the flame alive",
+            subtitle: AppLocale.t("tutorialhub.sub.streak"),
             destination: .streak
         ),
         TutorialEntry(
             icon: "sparkles",
             color: "FFD700",
             title: "Quantum Forge",
-            subtitle: "Probability shown first, 100% path always",
+            subtitle: AppLocale.t("tutorialhub.sub.forge"),
             destination: .forge
         ),
         TutorialEntry(
             icon: "shield.lefthalf.filled",
             color: "60A5FA",
             title: "Tier System",
-            subtitle: "Standard → Paragon → Ancient → Primal",
+            subtitle: AppLocale.t("tutorialhub.sub.tier"),
             destination: .tier
         ),
         TutorialEntry(
             icon: "crown.fill",
             color: "EF4444",
             title: "Subscription Tiers",
-            subtitle: "What Premium / Pro / Ultimate unlock",
+            subtitle: AppLocale.t("tutorialhub.sub.subscription"),
             destination: .subscription
         ),
     ]

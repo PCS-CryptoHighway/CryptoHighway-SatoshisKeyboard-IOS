@@ -2701,7 +2701,7 @@ private struct StoreGuideModal: View {
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.brand)
                     Spacer()
-                    Text("Subscriptions Guide")
+                    Text(AppLocale.t("guide.title"))
                         .font(.inter(normalize(16), weight: .bold))
                         .foregroundStyle(.white)
                     Spacer()
@@ -2714,61 +2714,61 @@ private struct StoreGuideModal: View {
                 ScrollView(showsIndicators: false) {
                     VStack(alignment: .leading, spacing: normalizeHeight(20)) {
                         guideSection(
-                            title: "P1X (PRIMARY CURRENCY)",
+                            title: AppLocale.t("guide.p1x.title"),
                             items: [
-                                "P1X is earned in play (Laser Focus Again combos, missions)",
-                                "P1X CANNOT be purchased with real money",
-                                "Used for Forge enhancement costs, market deployments"
+                                AppLocale.t("guide.p1x.i1"),
+                                AppLocale.t("guide.p1x.i2"),
+                                AppLocale.t("guide.p1x.i3")
                             ]
                         )
 
                         guideSection(
-                            title: "GOLD (SECONDARY CURRENCY)",
+                            title: AppLocale.t("guide.gold.title"),
                             items: [
-                                "Gold can be purchased via Gold Packages",
-                                "Used for Forge refinement cost + player marketplace currency",
-                                "Also drops from Laser Focus Again sessions (common-daily)"
+                                AppLocale.t("guide.gold.i1"),
+                                AppLocale.t("guide.gold.i2"),
+                                AppLocale.t("guide.gold.i3")
                             ]
                         )
 
                         guideSection(
-                            title: "SUBSCRIPTIONS",
+                            title: AppLocale.t("guide.subs.title"),
                             items: [
                                 // 2026-08-11 — DÖRT UYDURMA SAYI SÖKÜLDÜ. "378 / 840 / 1260
                                 // günlük streak ödülü" diye bir şey kodda YOK (grep: 0 sonuç);
                                 // bu yüzey erişilemez olduğu için `ff522a8`in kart temizliğinden
                                 // de kaçmıştı. Satırlar tier-grant.config.ts'ten türetildi ve
                                 // 2. ay gerçeği (katalog §2.1) açıkça yazıldı.
-                                "Basic: 1,000 Gold + one item + six scrolls on join — then 200 Gold a month",
-                                "Premium: every base item at Standard + APS Master on join — then 2,000 Gold and the base set again",
-                                "Pro: every base and function item at Paragon +0 + two Masters on join — month two returns to Standard",
-                                "Ultimate: everything at Paragon +0 + four Masters on join"
+                                AppLocale.t("guide.subs.i1"),
+                                AppLocale.t("guide.subs.i2"),
+                                AppLocale.t("guide.subs.i3"),
+                                AppLocale.t("guide.subs.i4")
                             ]
                         )
 
                         guideSection(
-                            title: "DROP SYSTEM",
+                            title: AppLocale.t("guide.drop.title"),
                             items: [
                                 // Oranlar lfa.config.ts BASE_DROP_RATES'ten BİREBİR; eskiden
                                 // %10 kaymış yazılıyordu. "Paragon 1000" diye bir kademe YOK:
                                 // tier-grant.config.ts:15-16 → level 10 = Paragon +0,
                                 // 1010 = ANCIENT. Yani "legendary" satırı yanlış kademeyi
                                 // adlandırıyordu.
-                                "After every 3.7s Omegatsu session, items can drop",
-                                "0.0999%: any item at Standard +0",
-                                "0.0099%: a Paragon item · 0.0009%: Ancient · 0.00009%: Primal",
-                                "Combo raises the odds — the base rate is the floor, not the ceiling",
-                                "A subscription delivers the gear on day one — the discipline is still yours to earn."
+                                AppLocale.t("guide.drop.i1"),
+                                AppLocale.t("guide.drop.i2"),
+                                AppLocale.t("guide.drop.i3"),
+                                AppLocale.t("guide.drop.i4"),
+                                AppLocale.t("guide.drop.i5")
                             ]
                         )
 
                         guideSection(
-                            title: "QUANTUM FORGE",
+                            title: AppLocale.t("guide.forge.title"),
                             items: [
-                                "Upgrade items through 4 tiers: Standard > Paragon > Ancient > Primal Ancient",
-                                "Requires Gold + P1X + sacrifice item + Laser Focus Again Villain equipped",
-                                "Boost Scrolls add +5% success chance (x +25%)",
-                                "Copy Scrolls replace sacrifice items (sacrifice replacement)"
+                                AppLocale.t("guide.forge.i1"),
+                                AppLocale.t("guide.forge.i2"),
+                                AppLocale.t("guide.forge.i3"),
+                                AppLocale.t("guide.forge.i4")
                             ]
                         )
                     }

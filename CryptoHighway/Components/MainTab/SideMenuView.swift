@@ -809,14 +809,35 @@ struct MenuRowButton: View {
     @State private var revealSweep: CGFloat = -1
 
     var body: some View {
-        Button(action: action) {
+        // ADIM-6 [13] — kilitli satır sessiz no-op değil: tap sebebini
+        // söyler (tarihsiz, öğretmez; "Sealed" toast dili). Görsel aynen.
+        Button(action: {
+            if isLocked {
+                HapticManager.fire(.warning)
+                NotificationCenter.default.post(
+                    name: .showInAppToast,
+                    object: nil,
+                    userInfo: [
+                        "title": AppLocale.t("menu.sealed.title"),
+                        "message": AppLocale.t("menu.sealed.body"),
+                        "icon": "lock.fill",
+                        "color": "8AA0AA",
+                    ]
+                )
+            } else {
+                action()
+            }
+        }) {
             HStack(spacing: normalizeWidth(12)) {
                 Image(systemName: icon)
                     .font(.system(size: normalize(14), weight: .medium))
                     .foregroundStyle(isLocked ? accent.opacity(0.5) : Color.colorTextDark.opacity(0.55))
                     .frame(width: normalizeWidth(22), alignment: .center)
 
-                Text(title)
+                // ADIM-6 [12] — satır adı sözlükten geçer: kanonik adlar
+                // ([K]: Pro, Orders, LFA…, EN tabloda kendine eşit) aynen,
+                // betimleyici adlar TR sözlük çiftinden okunur (K3 hükmü).
+                Text(LocalizedStringKey(title))
                     .font(.inter(normalize(15), weight: .semibold))
                     .foregroundStyle(.colorTextDark.opacity(isLocked ? 0.42 : 0.9))
 

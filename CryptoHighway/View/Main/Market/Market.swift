@@ -1,4 +1,11 @@
 //
+//  🗄 ÖLÜ YÜZEY MÜHÜRÜ (ADIM-6 [54], 2026-08-14) — üretimde SIFIR çağrı
+//  (tek referans kendi preview'u). Silinmedi (feedback_transform_dont_delete):
+//  canlandırılırsa iki şart — (1) onOpenTerminal zaten ZORUNLU parametre,
+//  (2) insufficientUSD dalındaki CTA "Top Up" OLAMAZ: P1X satın alınabilir
+//  İMASI verir (P1X asla satılmaz). Bu commit'te o buton dürüstleştirildi.
+//
+//
 //  Market.swift
 //  CryptoHighway
 //
@@ -529,7 +536,7 @@ extension Market {
                     // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X.
                     // Uyarı gövdesi düz metindir (alert) → sade birim adı.
                     "Insufficient balance to open this position. You have \(P1XSymbol.plain(currentUSD)).",
-                buttonTitle: "Top Up",
+                buttonTitle: AppLocale.t("market.cta.earnP1x"),
                 action: {
                     onOpenTerminal()
                 }
