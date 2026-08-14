@@ -297,7 +297,7 @@ extension Settings {
                 // (arka plansız sabit şerit: scroll içeriği altından geçip
                 // metin-üstü-metin çakışması yapıyordu) içeriğin SONUNA taşındı.
                 HStack {
-                    Text("Version") + Text(verbatim: " \(appInfoVM.localAppVersion)")
+                    Text("Version") + Text(verbatim: " \(appInfoVM.localVersionDisplay)")
                     Text("All Right Reserved")
                 }
                 .font(.inter(normalize(12), weight: .regular))

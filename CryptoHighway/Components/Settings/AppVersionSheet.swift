@@ -36,7 +36,7 @@ struct AppVersionSheet: View {
                     
                     Spacer()
                     
-                    Text(appInfoVM.localAppVersion)
+                    Text(appInfoVM.localVersionDisplay)
                         .font(.dmSans(normalize(16), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark)
                 }

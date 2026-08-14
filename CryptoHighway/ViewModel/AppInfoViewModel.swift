@@ -24,6 +24,20 @@ final class AppInfoViewModel: ObservableObject {
         Bundle.main.infoDictionary?["CFBundleVersion"] as? String ?? "Unknown"
     }
 
+    /// Sürüm satırının TEK gösterim kaynağı: "1.2 (241)".
+    /// The Reader'ın bulgusu (2026-08-14): Settings yalnız "1.2" basıyordu —
+    /// telefona hangi build'in geldiği AYIRT EDİLEMİYORDU; build ritminin
+    /// ("telefona attım, bak") doğrulama zinciri kördü. Build numarası artık
+    /// her zaman görünür; Debug kurulumlar "· dev" eki taşır ki kablodan
+    /// atılan yerel build ile TestFlight build'i karışmasın.
+    var localVersionDisplay: String {
+        #if DEBUG
+        return "\(localAppVersion) (\(localBuildNumber)) · dev"
+        #else
+        return "\(localAppVersion) (\(localBuildNumber))"
+        #endif
+    }
+
     var localPlatformName: String {
         UIDevice.current.systemName
     }
