@@ -33,10 +33,15 @@ CONFIG=Debug
 DD=${CHW_DERIVED:-$HOME/Library/Developer/Xcode/DerivedData/chw-device}
 
 echo "== 1/4 cihaz erişilebilir mi =="
-STATE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -o "available[^ ]*" | head -1)
-if [ -z "$STATE" ]; then
-  echo "🔴 Cihaz görünmüyor."
-  echo "   Telefonu uyandır, kilidini aç, Mac ile aynı ağda olduğunu doğrula."
+# YALANCI-KAPI DERSİ (2026-08-14, İKİNCİ KEZ): `grep -o "available[^ ]*"`
+# "unavailable" kelimesinin İÇİNDEKİ "available"ı yakalıyordu — cihaz
+# erişilemezken kapı "available" yazıp geçiyor, hata sonra CoreDevice 1011
+# olarak patlıyordu. İlk düzeltme bir revert'le silindi (arşiv notu İŞ-1B/2).
+# Ölçü: State alanı TAM KELİME okunur; "available" dışında her şey kırmızı.
+STATE=$(xcrun devicectl list devices 2>/dev/null | grep "$DEVICE" | grep -oE '\b(un)?available\b' | head -1)
+if [ "$STATE" != "available" ]; then
+  echo "🔴 Cihaz erişilebilir DEĞİL (state: ${STATE:-görünmüyor})."
+  echo "   Telefonu uyandır, kilidini aç, kabloyu tak ya da Mac ile aynı ağda olduğunu doğrula."
   exit 1
 fi
 echo "   $STATE"
