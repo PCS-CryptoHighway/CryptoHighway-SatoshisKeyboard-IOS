@@ -184,7 +184,7 @@ struct IdentityRevealHost: View {
                 .frame(maxWidth: normalizeWidth(180))
 
             VStack(spacing: normalizeHeight(16)) {
-                Text("◇  A NEW PATH REVEALED  ◇")
+                Text(AppLocale.t("identity.reveal.title"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(line.accent)
                     .tracking(3)
@@ -219,7 +219,7 @@ struct IdentityRevealHost: View {
                 Button {
                     explore(line)
                 } label: {
-                    Text("EXPLORE THE LINE")
+                    Text(AppLocale.t("identity.reveal.explore"))
                         .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color(hex: "020E14"))
@@ -232,7 +232,7 @@ struct IdentityRevealHost: View {
                 Button {
                     dismiss(method: "later")
                 } label: {
-                    Text("NOT NOW")
+                    Text(AppLocale.t("identity.reveal.notNow"))
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandMuted)
                         .tracking(2)
@@ -241,7 +241,7 @@ struct IdentityRevealHost: View {
                 .buttonStyle(ScaleButtonStyle())
 
                 // Baskısızlık imzası — dojo acele etmez.
-                Text("No timer. The dōjō does not rush.")
+                Text(AppLocale.t("identity.reveal.noTimer"))
                     .font(.system(size: normalize(8), weight: .medium, design: .monospaced))
                     .foregroundStyle(Color.brandMuted.opacity(0.6))
                     .padding(.bottom, normalizeHeight(18))

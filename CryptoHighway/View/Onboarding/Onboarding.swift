@@ -130,7 +130,7 @@ struct Onboarding: View {
                 .frame(width: normalizeHeight(220), height: normalizeHeight(220))
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("SIMULATED FOCUS TRAINING")
+                Text(AppLocale.t("onboarding.s1.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .tracking(2.5)
@@ -176,7 +176,7 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("THE HEART OF THE GAME")
+                Text(AppLocale.t("onboarding.s2.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan.opacity(0.85))
                     .tracking(2.5)
@@ -220,7 +220,7 @@ struct Onboarding: View {
                 )
 
             VStack(spacing: normalizeHeight(8)) {
-                Text("DISCIPLINE PROTOCOL")
+                Text(AppLocale.t("onboarding.s3.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.tierAncient.opacity(0.85))
                     .tracking(2.5)
@@ -303,11 +303,11 @@ struct Onboarding: View {
             Spacer(minLength: normalizeHeight(8))
 
             VStack(spacing: normalizeHeight(6)) {
-                Text("THREE PATHS · EARN ONE")
+                Text(AppLocale.t("onboarding.s4.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .tracking(3)
-                Text("Choose who you'll become.")
+                Text(AppLocale.t("onboarding.s4.title"))
                     .font(.dmSans(26, weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)

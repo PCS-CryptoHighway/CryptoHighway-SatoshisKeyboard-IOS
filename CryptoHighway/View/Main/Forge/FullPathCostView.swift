@@ -117,12 +117,12 @@ struct FullPathCostView: View {
 
     private var header: some View {
         VStack(spacing: normalizeHeight(8)) {
-            Text("◇  FULL PATH COST  ◇")
+            Text(AppLocale.t("forge.fullPath.title"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
                 .tracking(3)
 
-            Text("THE WHOLE ROAD TO PRIMAL")
+            Text(AppLocale.t("forge.fullPath.subtitle"))
                 .font(.inter(normalize(18), weight: .black))
                 .foregroundStyle(Color(hex: "E5E7EB"))
                 .tracking(1)
@@ -193,7 +193,7 @@ struct FullPathCostView: View {
 
     private var totalCard: some View {
         VStack(spacing: normalizeHeight(10)) {
-            Text("◇  FULL PATH TOTAL  ◇")
+            Text(AppLocale.t("forge.fullPath.total"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
                 .tracking(3)
@@ -226,7 +226,7 @@ struct FullPathCostView: View {
                 .foregroundStyle(Color.brandMuted)
                 .multilineTextAlignment(.center)
                 .lineSpacing(2)
-            Text("PRIMAL CANNOT BE PURCHASED. IT CAN ONLY BE FORGED.")
+            Text(AppLocale.t("forge.fullPath.primalLaw"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                 .foregroundStyle(Color(hex: "E5E7EB").opacity(0.7))
                 .tracking(1)

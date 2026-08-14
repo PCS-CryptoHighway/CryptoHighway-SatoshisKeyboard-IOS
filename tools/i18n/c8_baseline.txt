@@ -1,4 +1,4 @@
-358
+333
 # strings_doctor C8 tabanı — ham Text("nesir") sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir: yeni sayıyı buraya yaz.
 # 2026-08-12: 448 → 447 (E-16 LFA Laser) → 446 (B6 makro hükmü).
@@ -9,3 +9,4 @@
 #             426 → 408 (C9: Activity kartları)
 #             408 → 383 (C9-D1: PurchaseScreen 10 + CryptoView 8 + LiveEventDetail 7)
 #             383 → 358 (C9-D2: Caravan+LongShort+VIP+MerchantZone+Daily)
+#             358 → 333 (C9-D3: törenler+onboarding+pozisyon+forge)

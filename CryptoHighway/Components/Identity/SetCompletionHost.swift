@@ -210,7 +210,7 @@ private struct SetCompletionCeremonyView: View {
                 .onTapGesture { onDismiss() }
 
             VStack(spacing: normalizeHeight(14)) {
-                Text("◇  SET COMPLETE  ◇")
+                Text(AppLocale.t("identity.setComplete.title"))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(set.accent)
                     .tracking(3)
@@ -250,7 +250,7 @@ private struct SetCompletionCeremonyView: View {
                     .scaleEffect(revealed ? 1 : 1.25)
                     .animation(.spring(response: 0.5, dampingFraction: 0.72).delay(0.45), value: revealed)
 
-                Text("Title earned — it will stand on your profile.")
+                Text(AppLocale.t("identity.setComplete.body"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.white.opacity(0.7))
 
@@ -260,7 +260,7 @@ private struct SetCompletionCeremonyView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, normalizeWidth(30))
 
-                Text("Tap to continue")
+                Text(AppLocale.t("identity.setComplete.tapToContinue"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.white.opacity(0.35))
                     .padding(.top, normalizeHeight(6))

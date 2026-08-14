@@ -78,7 +78,7 @@ struct Wallet: View {
             ZStack {
                 walletAccent.opacity(mFlash).ignoresSafeArea().blendMode(.softLight)
                 VStack(spacing: normalizeHeight(4)) {
-                    Text("NEW MILESTONE")
+                    Text(AppLocale.t("wallet.milestone.new"))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .foregroundStyle(walletAccent.opacity(0.75))
                         .tracking(3)
@@ -887,11 +887,11 @@ struct Wallet: View {
             // "Nothing was closed" = server-authoritative gerçek. Tek atış haptic.
             if positionsVM.closeAllPositionsError != nil {
                 VStack(spacing: normalizeHeight(4)) {
-                    Text("THE LEDGER HELD")
+                    Text(AppLocale.t("pro.closeAll.heldTitle"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
                         .foregroundStyle(Color.colorError.opacity(0.85))
-                    Text("Nothing was closed. Your positions stand — try again.")
+                    Text(AppLocale.t("pro.closeAll.heldBody"))
                         .font(.inter(normalize(11), weight: .regular))
                         .foregroundStyle(Color.colorError.opacity(0.85))
                         .multilineTextAlignment(.center)

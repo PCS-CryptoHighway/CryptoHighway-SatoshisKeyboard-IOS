@@ -1540,3 +1540,30 @@
 "daily.op.nextRotation" = "SONRAKİ ROTASYON";
 "daily.op.takePosition" = "Bugünün Pozisyonunu Al";
 "daily.op.playLfa" = "Ya da bugünün LFA meydan okumasını oyna";
+
+// ── C9 erimesi D3 (2026-08-14): törenler · onboarding · pozisyon · forge yolu ──
+// [K]: DŌJŌ · Primal · TP/SL — kanonik ad tek dilde. Wallet'ın LEDGER çifti
+// yeni anahtar DEĞİL: D1'in pro.closeAll.heldTitle/heldBody'si yeniden kullanıldı.
+"dojo.return.waits" = "DŌJŌ BEKLİYOR";
+"dojo.return.enter" = "Dōjō'ya Gir";
+"dojo.return.notNow" = "Şimdi değil";
+"identity.reveal.title" = "◇  YENİ BİR YOL AÇILDI  ◇";
+"identity.reveal.explore" = "HATTI KEŞFET";
+"identity.reveal.notNow" = "ŞİMDİ DEĞİL";
+"identity.reveal.noTimer" = "Sayaç yok. Dōjō acele etmez.";
+"identity.setComplete.title" = "◇  SET TAMAMLANDI  ◇";
+"identity.setComplete.body" = "Unvan kazanıldı — profilinde duracak.";
+"identity.setComplete.tapToContinue" = "Devam için dokun";
+"pro.position.entryPrice" = "Giriş Fiyatı";
+"pro.position.marginBurn" = "Marj Kaybı";
+"pro.position.addTpsl" = "TP/SL Ekle";
+"wallet.milestone.new" = "YENİ KİLOMETRE TAŞI";
+"forge.fullPath.title" = "◇  TAM YOL MALİYETİ  ◇";
+"forge.fullPath.subtitle" = "PRIMAL'A GİDEN TÜM YOL";
+"forge.fullPath.total" = "◇  TAM YOL TOPLAMI  ◇";
+"forge.fullPath.primalLaw" = "PRIMAL SATIN ALINAMAZ. YALNIZCA DÖVÜLÜR.";
+"onboarding.s1.eyebrow" = "SİMÜLE EDİLMİŞ ODAK ANTRENMANI";
+"onboarding.s2.eyebrow" = "OYUNUN KALBİ";
+"onboarding.s3.eyebrow" = "DİSİPLİN PROTOKOLÜ";
+"onboarding.s4.eyebrow" = "ÜÇ YOL · BİRİNİ KAZAN";
+"onboarding.s4.title" = "Kim olacağını seç.";

@@ -187,7 +187,7 @@ struct PositionsCard: View {
 
                     // Authenticity D1 (yasa 1,4) — etiket iki değer vaat edip
                     // yalnız entry basıyordu; gerçeğe hizalandı: 'Entry Price'.
-                    Text("Entry Price")
+                    Text(AppLocale.t("pro.position.entryPrice"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .padding(.top, normalizeHeight(12))
@@ -258,7 +258,7 @@ struct PositionsCard: View {
                     // teminat yüzdesi (likidasyon ~%100'de). Kârda iskelet aynen
                     // boş kalır — layout/hiza sıfır risk. Dürüst veri, ceza estetiği yok.
                     if isLoss {
-                        Text("Margin Burn")
+                        Text(AppLocale.t("pro.position.marginBurn"))
                             .font(.inter(normalize(10), weight: .regular))
                             .foregroundStyle(.colorTextDark.opacity(0.4))
                             .padding(.top, normalizeHeight(12))
@@ -288,7 +288,7 @@ struct PositionsCard: View {
                     hapticFeedback()
                     tpSl()
                 } label: {
-                    Text("Add TP/SL")
+                    Text(AppLocale.t("pro.position.addTpsl"))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark)
                         .padding(.vertical, normalizeHeight(6))

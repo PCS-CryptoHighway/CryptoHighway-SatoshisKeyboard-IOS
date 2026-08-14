@@ -95,7 +95,7 @@ struct DojoReturnCardHost: View {
             HStack(spacing: normalizeWidth(6)) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .black))
-                Text("THE DŌJŌ WAITS")
+                Text(AppLocale.t("dojo.return.waits"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.4)
             }
@@ -121,7 +121,7 @@ struct DojoReturnCardHost: View {
             Button {
                 enterDojo()
             } label: {
-                Text("Enter the Dōjō")
+                Text(AppLocale.t("dojo.return.enter"))
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .tracking(1)
                     .foregroundStyle(Color(hex: "020E14"))
@@ -138,7 +138,7 @@ struct DojoReturnCardHost: View {
             Button {
                 dismiss(reason: "later")
             } label: {
-                Text("Not now")
+                Text(AppLocale.t("dojo.return.notNow"))
                     .font(.inter(normalize(13), weight: .semibold))
                     .foregroundStyle(.white.opacity(0.55))
                     .padding(.vertical, normalizeHeight(6))
