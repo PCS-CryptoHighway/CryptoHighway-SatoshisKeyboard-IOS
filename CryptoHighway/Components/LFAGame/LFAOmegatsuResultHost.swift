@@ -26,6 +26,8 @@ struct LFAOmegatsuResultHost: View {
 
     @State private var showOmegatsuResult: Bool = false
     @State private var showItemDrop: Bool = false
+    /// Z-01 — kapının çıkış fade'ini kesmemesi için kısa askı (0.35s).
+    @State private var dismissLinger: Bool = false
     @State private var dropItem: LFADropInfo? = nil
     @State private var dropTier: ItemTier = .standard
 
@@ -106,6 +108,9 @@ struct LFAOmegatsuResultHost: View {
     /// 10 motivational messages — sequential rotation. User brand metnindeki
     /// ana cümlelerin distilled hali (Plan §42.6). Counter sürekli artar,
     /// mesaj listesi modulo ile döner.
+    /// Z-03 HÜKMÜ (2026-08-14): bu havuz [K] SINIFI — K4 kararının birebir
+    /// kardeşi (koç havuzu EN-kanonik; kazanılmış ustanın sesi tek dilde,
+    /// Localizable'a GİRMEZ). "Anahtarlansın" kalemi bu hükümle kapanır.
     private static let tryAgainMessages: [String] = [
         "Every attempt adds to the chain.",
         "700 attempts. 701 wins. The chain remembers all of them.",
@@ -140,7 +145,26 @@ struct LFAOmegatsuResultHost: View {
         "Don't measure the storm. Be the storm. — The Reader",
     ]
 
+    /// Z-01 (2026-08-14) — TÖREN KAPISI. Bu host MainTabView kökünde HER
+    /// ZAMAN mount ve `lfaStore`u observe ediyor: oyuncu vururken (30 APS'e
+    /// kadar) her tap bu body'yi yeniden değerlendiriyordu ve tören BOŞTAYKEN
+    /// bile tüm ağır ZStack (backdrop + flash + sweep + modal iskeleti)
+    /// kuruluyordu — build-214 dersinin kalan yarısı. Kapı kapalıyken body
+    /// boş Group'a düşer (değerlendirme ~bedava); onChange/onAppear zinciri
+    /// Group'ta yaşadığı için combo izleme + probe + sunum tetikleri AYNEN.
+    /// `dismissLinger` çıkış fade'ini (0.22s) korur: kapı, animasyon bitmeden
+    /// kapanıp kareyi kesemez. Denetim kalemi "iki struct" tarif ediyordu;
+    /// state+onChange bağı tek struct'ta kapı ile aynı kazanımı verir —
+    /// tören davranışı bit-birebir (önce/sonra video: karne/w3/).
+    private var ceremonyEngaged: Bool {
+        lfaStore.omegatsuResult != nil || showOmegatsuResult || showItemDrop
+            || dropItem != nil || tierFlashOpacity > 0 || mugetsuSweep > -0.95
+            || dismissLinger
+    }
+
     var body: some View {
+        Group {
+        if ceremonyEngaged {
         ZStack {
             // RDL §backdrop dim (2026-05-10) — modal "her şeyin üzerinde"
             // hissi: chain complete açıkken tab bar + activity bg dahil
@@ -229,6 +253,8 @@ struct LFAOmegatsuResultHost: View {
                 .zIndex(100)
             }
         }
+        }
+        }
         // Denetim fix (HIGH, build 206) — lfaPeakCombo'nun tek yazarı
         // LFAPlayView.onDisappear'dı: Activity'de (InstantComboView) oynayan
         // oyuncuda süresiz 0 kalır → PathLedger PEAK COMBO / Investiture journey /
@@ -263,10 +289,24 @@ struct LFAOmegatsuResultHost: View {
             let args = ProcessInfo.processInfo.arguments
             guard let ix = args.firstIndex(of: "-uiProbe"),
                   args.indices.contains(ix + 1),
-                  args[ix + 1] == "omegatsu",
                   lfaStore.omegatsuResult == nil
             else { return }
-            probeOmegatsuWhenQuiet(attempt: 0)
+            switch args[ix + 1] {
+            case "omegatsu":
+                probeOmegatsuWhenQuiet(attempt: 0)
+            case "omegatsunow":
+                // W3 KANIT VARYANTI (2026-08-14, DEBUG-only) — sessizlik
+                // kapısını BEKLEMEZ: tören önce/sonra VİDEO kanıtı
+                // deterministik olsun diye 3 sn'de sahneler. quiet-bekleyen
+                // probe LFA'da dōjō/mantra yüzünden 30 sn tavanına dayanıp
+                // vazgeçebiliyordu (DURUM.md dersi). Tören koduna dokunmaz.
+                DispatchQueue.main.asyncAfter(deadline: .now() + 3.0) {
+                    guard lfaStore.omegatsuResult == nil else { return }
+                    stageProbeResult()
+                }
+            default:
+                break
+            }
         }
         #endif
         .onChange(of: lfaStore.omegatsuResult) { _, result in
@@ -370,12 +410,14 @@ struct LFAOmegatsuResultHost: View {
             // Backend cache refresh — chain count + streak için
             signalVM.fetchSignalProgress()
 
+            // Z-02 (2026-08-14, onaylı plan AN-1) — 3,2 sn auto-dismiss ÖLDÜ.
+            // Tören artık kendi kendini kapatmaz: çıkış tetikleyicisi
+            // OYUNCUNUN dokunuşudur (tap-to-dismiss zaten vardı ve tek yol
+            // oldu). Kartın altındaki "The chamber is still open." satırı bu
+            // sözleşmenin görünür yüzü. Ayrıca eski timer, fazın kendisiyle
+            // (3,7 sn) yarışan ikinci bir saatti — o yarış da bitti.
             autoDismissWorkItem?.cancel()
-            let dismissWork = DispatchWorkItem {
-                completeDismiss(with: result)
-            }
-            autoDismissWorkItem = dismissWork
-            DispatchQueue.main.asyncAfter(deadline: .now() + 3.2, execute: dismissWork)
+            autoDismissWorkItem = nil
         }
     }
 
@@ -401,6 +443,11 @@ struct LFAOmegatsuResultHost: View {
             }
             return
         }
+        stageProbeResult()
+    }
+
+    /// Sahneleme gövdesi — quiet-probe da `omegatsunow` da bunu çağırır.
+    private func stageProbeResult() {
         lfaStore.omegatsuResult = LFAOmegatsuResult(
             score: "1000000",
             displayScore: "1,000,000",
@@ -421,6 +468,9 @@ struct LFAOmegatsuResultHost: View {
         guard showOmegatsuResult, lfaStore.omegatsuResult == result else { return }
         autoDismissWorkItem?.cancel()
         autoDismissWorkItem = nil
+        // Z-01 — kapı, çıkış animasyonu (0.22s) bitmeden kapanmasın.
+        dismissLinger = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) { dismissLinger = false }
         SFXManager.shared.play(.dismiss, haptic: .light)
         withAnimation(.easeOut(duration: 0.22)) {
             showOmegatsuResult = false
@@ -560,14 +610,14 @@ struct LFAOmegatsuResultHost: View {
                         Group {
                             if parsedStatNumber(result.displayScore) != nil {
                                 animatedStatColumn(
-                                    label: "SCORE",
+                                    label: AppLocale.t("lfa.omegatsu.stat.score"),
                                     value: scoreDisplay,
                                     formatter: formatScoreNumber,
                                     accent: .colorTextDark
                                 )
                             } else {
                                 statColumn(
-                                    label: "SCORE",
+                                    label: AppLocale.t("lfa.omegatsu.stat.score"),
                                     value: result.displayScore,
                                     accent: .colorTextDark
                                 )
@@ -579,14 +629,14 @@ struct LFAOmegatsuResultHost: View {
                         Group {
                             if parsedStatNumber(result.peakAPS) != nil {
                                 animatedStatColumn(
-                                    label: "PEAK APS",
+                                    label: AppLocale.t("lfa.omegatsu.stat.peakAps"),
                                     value: apsDisplay,
                                     formatter: formatAPSNumber,
                                     accent: Color.tierAncient
                                 )
                             } else {
                                 statColumn(
-                                    label: "PEAK APS",
+                                    label: AppLocale.t("lfa.omegatsu.stat.peakAps"),
                                     value: result.peakAPS,
                                     accent: Color.tierAncient
                                 )
@@ -748,6 +798,14 @@ struct LFAOmegatsuResultHost: View {
                     .foregroundStyle(.colorTextDark.opacity(0.35))
                     .tracking(3)
                     .padding(.top, normalizeHeight(8))
+
+                // Z-02 — çıkış sözleşmesinin görünür yüzü: tören oyuncuyu
+                // kovalamaz, oda bekler; kapanış oyuncunun dokunuşudur.
+                Text(AppLocale.t("lfa.omegatsu.chamberOpen"))
+                    .font(.system(size: normalize(8.5), weight: .medium, design: .monospaced))
+                    .foregroundStyle(.colorTextDark.opacity(0.5))
+                    .tracking(1.2)
+                    .padding(.top, normalizeHeight(4))
 
                 Color.clear.frame(height: normalizeHeight(4))
             }

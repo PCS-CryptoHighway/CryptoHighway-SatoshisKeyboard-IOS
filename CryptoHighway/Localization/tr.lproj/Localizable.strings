@@ -1859,3 +1859,8 @@
 "subs.ultimate.ok1" = "10.000.000 Gold + tüm Master'lar";
 "subs.activated.sub" = "İlk-alım grant'ı teslim edildi.";
 "subs.activated.inv" = "şu an envanterinde";
+
+// ── W3 tören dalgası (2026-08-14) ──
+"lfa.omegatsu.chamberOpen" = "Oda hâlâ açık — devam için dokun.";
+"lfa.omegatsu.stat.score" = "SKOR";
+"lfa.omegatsu.stat.peakAps" = "ZİRVE APS";

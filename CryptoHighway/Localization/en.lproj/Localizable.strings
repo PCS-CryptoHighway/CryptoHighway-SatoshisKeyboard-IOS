@@ -1876,3 +1876,8 @@
 "subs.ultimate.ok1" = "10,000,000 Gold + all Masters";
 "subs.activated.sub" = "First-purchase grant delivered.";
 "subs.activated.inv" = "in your inventory now";
+
+// ── W3 tören dalgası (2026-08-14) ──
+"lfa.omegatsu.chamberOpen" = "The chamber is still open — tap to continue.";
+"lfa.omegatsu.stat.score" = "SCORE";
+"lfa.omegatsu.stat.peakAps" = "PEAK APS";
