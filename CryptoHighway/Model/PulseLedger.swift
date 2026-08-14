@@ -33,6 +33,8 @@ enum PulseCategory: String, CaseIterable {
     case daily
     /// Reforge Trial (Try-Train akordiyonu) — compile-flag arkasinda.
     case tryTrain
+    /// C-10 — okunmamis bildirimler (Account-Management akordiyonu).
+    case accountManagement
 }
 
 /// Tek "toplanacak sey" kaynagi — her key bir yuzeye ve tek-tik rotaya bagli.
@@ -58,6 +60,10 @@ enum PulseKey: String, CaseIterable {
     /// kart yazili (`LongShortSheet:116`) — eksik olan TEK sey oyuncuyu oraya
     /// goturen noktaydi.
     case reforgeTrial
+    /// C-10 — okunmamis bildirim(ler): .notice (okununca soner; sunucu
+    /// sayaci zaten okundu-bilgisini dusuyor). Kaynak: UserViewModel
+    /// `unreadNotificationCount` → `setUnreadNotices` koprusu.
+    case unreadNotices
 
     /// Sondurme semantigi — kanonun iki turu ASLA karistirilmaz:
     /// .claim YALNIZ claim'de soner (kazanilmis ganimet "gorulmekle" olmez);
@@ -65,7 +71,7 @@ enum PulseKey: String, CaseIterable {
     var kind: PulseMark.Kind {
         switch self {
         case .dailyReturn, .questBoard, .dailyChallenge, .seasonTiers: return .claim
-        case .liveEventJoin, .reforgeTrial: return .notice
+        case .liveEventJoin, .reforgeTrial, .unreadNotices: return .notice
         }
     }
 
@@ -79,6 +85,7 @@ enum PulseKey: String, CaseIterable {
         case .dailyReturn, .questBoard: return .activityHub
         case .dailyChallenge, .seasonTiers, .liveEventJoin: return .daily
         case .reforgeTrial: return .tryTrain
+        case .unreadNotices: return .accountManagement
         }
     }
 
@@ -91,6 +98,7 @@ enum PulseKey: String, CaseIterable {
         case .seasonTiers: return 3
         case .liveEventJoin: return 4
         case .reforgeTrial: return 5
+        case .unreadNotices: return 6
         }
     }
 
@@ -130,6 +138,8 @@ enum PulseKey: String, CaseIterable {
             // Navigasyon ICAT EDILMEDI: o satirin kendi iki satiri kopyalandi.
             router.selectedBottomTab = .pro
             router.activeTab = .pro
+        case .unreadNotices:
+            router.pushNotificationsScreen()
         }
     }
 }
@@ -234,6 +244,14 @@ final class PulseLedger: ObservableObject {
 
     // MARK: - Okuma (agac API'si — kategori sayilari HER ZAMAN turetilir)
 
+    /// C-10 koprusu — UserViewModel.unreadNotificationCount buraya akar.
+    private var unreadNoticesBridge: Int = 0
+    func setUnreadNotices(_ n: Int) {
+        guard unreadNoticesBridge != n else { return }
+        unreadNoticesBridge = n
+        recompute()
+    }
+
     func count(_ key: PulseKey) -> Int { signals[key] ?? 0 }
 
     /// Kategori = Σ(cocuklar). ASLA elle atanmaz — yaprak-tek-giris kurali.
@@ -330,6 +348,13 @@ final class PulseLedger: ObservableObject {
         // Reforge Trial — compile-flag arkasinda (karar The Reader'in).
         if Self.showTrialPulse, ReforgeTrialViewModel.shared.pulseReady {
             next[.reforgeTrial] = 1
+        }
+
+        // C-10 — okunmamis bildirim yapragi. Kaynak UserViewModel (singleton
+        // degil) → setUnreadNotices koprusuyle buraya yazar; recompute yalniz
+        // okur (yaprak-tek-giris korunur: kategori yine Σ(cocuklar)).
+        if unreadNoticesBridge > 0 {
+            next[.unreadNotices] = unreadNoticesBridge
         }
 
         guard next != signals else { return }

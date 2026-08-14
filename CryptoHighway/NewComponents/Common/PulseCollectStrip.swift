@@ -92,6 +92,7 @@ struct PulseCollectStrip: View {
         case .seasonTiers: return "pulse.source.seasonTiers"
         case .liveEventJoin: return "pulse.source.liveEventJoin"
         case .reforgeTrial: return "pulse.source.reforgeTrial"
+        case .unreadNotices: return "pulse.source.unreadNotices"
         }
     }
 }

@@ -127,6 +127,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
                     "icon": "bell.fill",
                     // C-17 — hardcode değil token hex'i (Color.tierPremiumHex).
                     "color": Color.tierPremiumHex,
+                    // C-16 — bildirimin adlandırdığı varış toast'a TAŞINIR:
+                    // dokunuş bildirime dokunmakla AYNI yere gider (32 sunucu
+                    // şablonunun deepLink'i; yoksa boş = tap sadece kapatır).
+                    "deepLink": (content.userInfo["deepLink"] as? String) ?? "",
                 ]
             )
         }

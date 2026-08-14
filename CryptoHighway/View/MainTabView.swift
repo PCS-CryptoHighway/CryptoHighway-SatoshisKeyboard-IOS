@@ -42,6 +42,7 @@ struct MainTabView: View {
     @State private var showSidebar = false
     @State private var showToast: Bool = false
     @State private var toastTitle: String = ""
+    @State private var toastDeepLink: String = ""
     @State private var toastMessage: String = ""
     @State private var toastIcon: String = "info.circle.fill"
     @State private var toastColor: Color = .brand
@@ -625,6 +626,14 @@ struct MainTabView: View {
         .overlay(alignment: .top) {
             if showToast {
                 ToastMessageView(title: toastTitle, message: toastMessage, icon: toastIcon, accentColor: toastColor)
+                    // C-16 — toast'a dokunmak bildirime dokunmakla aynı varışa
+                    // gider (rota varsa); ardından toast kapanır.
+                    .onTapGesture {
+                        if !toastDeepLink.isEmpty {
+                            PushDeepLinkRouter.shared.handle(toastDeepLink)
+                        }
+                        withAnimation(.easeOut(duration: 0.2)) { showToast = false }
+                    }
                     // Top'tan ince offset slide + opacity — Apple notification banner hissi
                     .transition(
                         .move(edge: .top)
@@ -688,6 +697,8 @@ struct MainTabView: View {
                 self.toastMessage = message
                 self.toastIcon = icon
                 self.toastColor = color
+                // C-16 — toast'un varış rotası (boş = rotasız bilgi toast'ı).
+                self.toastDeepLink = (userInfo["deepLink"] as? String) ?? ""
                 // Subtle SFX + selection haptic — bayağı değil
                 SFXManager.shared.play(.combo, haptic: .selectionChange)
                 withAnimation(.spring(response: 0.45, dampingFraction: 0.78)) { self.showToast = true }

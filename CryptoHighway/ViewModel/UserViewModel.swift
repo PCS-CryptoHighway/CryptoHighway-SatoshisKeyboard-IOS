@@ -222,6 +222,8 @@ final class UserViewModel: ObservableObject {
                 }
             } receiveValue: { [weak self] count in
                 self?.unreadNotificationCount = count
+                // C-10 — defter yapragina kopru (Notifications satiri rozeti).
+                PulseLedger.shared.setUnreadNotices(count)
             }
             .store(in: &cancellables)
     }

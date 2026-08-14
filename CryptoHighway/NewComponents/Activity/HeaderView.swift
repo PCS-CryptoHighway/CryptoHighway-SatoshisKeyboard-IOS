@@ -81,7 +81,17 @@ struct HeaderView: View {
             openSidebar()
         } label: {
             VStack(spacing: normalizeHeight(3)) {
-                Text("\(headline) · \(liveSegment) · \(streakSegment)")
+                // C-01 — canlılık dilimi SABİT-GENİŞLİK yuvada: "LINKING" ↔
+                // "12 ONLINE" ↔ "RECONNECTING" geçişleri tek birleşik Text'te
+                // komşu dilimleri sağa-sola KAYDIRIYORDU (üst barda genişlik
+                // değişmez yasası; emsal TopNavigatorBar metricCol minWidth).
+                // Üç dilim ayrı Text, orta dilim minWidth'li — font/renk aynı.
+                HStack(spacing: 0) {
+                    Text("\(headline) · ")
+                    Text(liveSegment)
+                        .frame(minWidth: normalizeWidth(92))
+                    Text(" · \(streakSegment)")
+                }
                     .font(.system(size: 10, weight: .medium, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.65))
                     .tracking(0.5)

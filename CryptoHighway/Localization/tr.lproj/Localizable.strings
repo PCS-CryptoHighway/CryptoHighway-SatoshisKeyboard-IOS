@@ -1876,3 +1876,8 @@
 "daily.return.memory.titled" = "%@ çağrıya %d kez cevap verdi.";
 "daily.return.memory.plain" = "Çağrıya %d kez cevap verdin.";
 "daily.return.memory.breakKept" = "Bir ara bunları silmez.";
+
+// ── W5 chrome S/M (2026-08-14) ──
+"menu.row.a11y.sealed" = "Mühürlü. Kazanılan dünyalar sonra açılır.";
+"menu.identity.tworoads" = "Hatta giden iki yol var. İkisi de uzun.";
+"pulse.source.unreadNotices" = "BİLDİRİMLER";

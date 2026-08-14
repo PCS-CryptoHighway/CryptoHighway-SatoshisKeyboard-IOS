@@ -1893,3 +1893,8 @@
 "daily.return.memory.titled" = "The %@ has answered the call %d times.";
 "daily.return.memory.plain" = "You have answered the call %d times.";
 "daily.return.memory.breakKept" = "A break does not erase them.";
+
+// ── W5 chrome S/M (2026-08-14) ──
+"menu.row.a11y.sealed" = "Sealed. Earned worlds open later.";
+"menu.identity.tworoads" = "Two roads to a line. Both are long.";
+"pulse.source.unreadNotices" = "NOTICES";

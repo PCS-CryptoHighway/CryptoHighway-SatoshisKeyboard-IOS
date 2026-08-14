@@ -196,6 +196,13 @@ final class MainFlowRouter: ObservableObject {
     /// Örn. PurchaseScreen IAP ürünlerini yüklerken çağırır. GRACE YOK —
     /// çağıran GERÇEKTEN beklediğini beyan ediyor; perde anında açılır
     /// (dürüst bekleme göstergesi).
+    /// 🗄 C-20 MÜHÜRÜ (2026-08-14) — SAYIM YAPILDI: 0 çağrı. Chrome Dalga
+    /// 1'in perde sözleşmesi (120ms grace + PageTitleModifier.onAppear
+    /// dismiss) gerçekten bekleyen rotaları da kapsıyor: ekran iskeleti
+    /// göründüğü an perde iner, içerik kendi yüzeyinde yüklenir. Bu API
+    /// gelecekte "iskeletsiz uzun bekleme" çıkarsa diye SİLİNMEDİ
+    /// (feedback_transform_dont_delete); yeni çağrı eklenmeden önce bu
+    /// mühür okunmalı.
     func extendLoading(durationMs: Int = 600) {
         loadingDismissTask?.cancel()
         loadingSession += 1

@@ -114,26 +114,23 @@ struct SideMenuView: View {
                             // Default: hepsi collapsed → tek bakışta tüm
                             // kategoriler görünür, kalabalık yok.
                             VStack(alignment: .leading, spacing: 0) {
-                                CollapsibleMenuSection(
-                                    title: "Activity-Hub", accent: accent,
-                                    pulseCount: pulse.count(PulseCategory.activityHub),
-                                    pulseKind: .claim,
-                                    initiallyExpanded: initialSection == "Activity-Hub",
-                                    onToggle: { open in lastSection = open ? "Activity-Hub" : "" },
-                                    revealIndex: 0, revealOn: sectionsIn
+                                // C-07 (2026-08-14) — TEK satırlık "Activity-Hub" akordiyonu
+                                // SÖKÜLDÜ: bir satırı bir akordiyonun içine saklamak oyuncuya
+                                // fazladan bir dokunuş + boş bir hiyerarşi satıyordu. Satır
+                                // üst seviyeye indi; rozet AYNEN satırda (rollup zaten satırın
+                                // kendisiydi). PulseCategory.activityHub LEDGER'da yaşamaya
+                                // devam eder (tab rozeti katlaması ondan türetiliyor).
+                                MenuRowButton(
+                                    icon: "bolt.horizontal.circle", title: "Activity",
+                                    pulseCount: pulse.count(PulseCategory.activityHub), pulseKind: .claim
                                 ) {
-                                    // PULSE — Activity'de yerinde toplanan claim'ler (DailyReturn
-                                    // + Quest) tek sayiya katlanir; rota = satirin kendisi.
-                                    MenuRowButton(
-                                        icon: "bolt.horizontal.circle", title: "Activity",
-                                        pulseCount: pulse.count(PulseCategory.activityHub), pulseKind: .claim
-                                    ) {
-                                        handleAction { router.pushActivity() }
-                                    }
+                                    handleAction { router.pushActivity() }
                                 }
 
                                 CollapsibleMenuSection(
                                     title: "Account-Management", accent: accent,
+                                    pulseCount: pulse.count(PulseCategory.accountManagement),
+                                    pulseKind: .notice,
                                     initiallyExpanded: initialSection == "Account-Management",
                                     onToggle: { open in lastSection = open ? "Account-Management" : "" },
                                     revealIndex: 1, revealOn: sectionsIn
@@ -147,7 +144,10 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "trophy", title: "Leaderboards") {
                                         handleAction { router.pushLeaderBoard(context: .lfa) }
                                     }
-                                    MenuRowButton(icon: "bell", title: "Notifications") {
+                                    // C-10 — okunmamis bildirim yapragi (notice: okununca soner).
+                                    MenuRowButton(icon: "bell", title: "Notifications",
+                                                  pulseCount: pulse.count(.unreadNotices),
+                                                  pulseKind: .notice) {
                                         handleAction { router.pushNotificationsScreen() }
                                     }
                                     MenuRowButton(icon: "creditcard", title: "Wallet") {
@@ -193,17 +193,6 @@ struct SideMenuView: View {
                                             handleAction { router.pushOrderHub() }
                                         }
                                     }
-                                    // C-08 (kalan yarı) — rozet YAPRAĞA indi: sinyal yalnız
-                                    // Try-Train rollup'ındaydı; varış satırı (Pro) işaretsizdi.
-                                    // Kategori açılınca oyuncu hangi satıra basacağını görür.
-                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro",
-                                                  pulseCount: pulse.count(.reforgeTrial),
-                                                  pulseKind: .notice) {
-                                        handleAction {
-                                            router.selectedBottomTab = .pro
-                                            router.activeTab = .pro
-                                        }
-                                    }
                                 }
 
                                 CollapsibleMenuSection(
@@ -218,6 +207,20 @@ struct SideMenuView: View {
                                     MenuRowButton(icon: "bag", title: "Item-Terminal") {
                                         handleAction { router.navigateToTerminal(.item) }
                                     }
+                                    // C-13 — Pro, Try-Train'den BURAYA taşındı: Pro bir
+                                    // antrenman yüzeyi değil işlem/piyasa yüzeyi (Trade
+                                    // ailesi). C-08 yaprak rozeti satırla birlikte taşındı;
+                                    // .reforgeTrial kategorisi .tryTrain KALIR (tadım
+                                    // sinyalinin rollup'ı orada — çelişki değil: satırın
+                                    // rotası neredeyse rozet oraya işaret eder).
+                                    MenuRowButton(icon: "chart.line.uptrend.xyaxis", title: "Pro",
+                                                  pulseCount: pulse.count(.reforgeTrial),
+                                                  pulseKind: .notice) {
+                                        handleAction {
+                                            router.selectedBottomTab = .pro
+                                            router.activeTab = .pro
+                                        }
+                                    }
                                 }
 
                                 CollapsibleMenuSection(
@@ -226,9 +229,12 @@ struct SideMenuView: View {
                                     onToggle: { open in lastSection = open ? "Fun-Games" : "" },
                                     revealIndex: 4, revealOn: sectionsIn
                                 ) {
-                                    MenuRowButton(icon: "square.stack.3d.down.forward", title: "Merge-Fall", isLocked: true, accent: accent) {}
-                                    MenuRowButton(icon: "diamond", title: "Mine-Rift", isLocked: true, accent: accent) {}
-                                    MenuRowButton(icon: "figure.martial.arts", title: "Fight-Arena", isLocked: true, accent: accent) {}
+                                    // C-13 — üç ayrı kilitli satır TEK mühürlü satıra indi:
+                                    // açılmamış üç dünyayı üç ayrı satırda saymak menüye
+                                    // vaat kalabalığı satıyordu; tek satır "kazanılan
+                                    // dünyalar" sözleşmesini taşır. Satır adları [K] olarak
+                                    // toast gövdesinde yaşar; rotalar zaten yoktu.
+                                    MenuRowButton(icon: "lock.square.stack", title: "SEALED", isLocked: true, accent: accent) {}
                                 }
 
                                 CollapsibleMenuSection(
@@ -423,6 +429,10 @@ struct SideMenuView: View {
                 // hattin rengini/unvanini cekmecede goremiyordu — kimlik
                 // merdiveninin B0→B1 gecisi tam da burada okunur.
                 userVM.getUserItems()
+                // C-09k (2026-08-14) — OKUYUCU ARTIK VAR (C-10 defter yapragi:
+                // Notifications satiri rozeti + Account-Management rollup) →
+                // fetch mesrulasti. Asagidaki eski gerekce tarihce olarak kalir.
+                userVM.getUnreadNotificationCount()
                 // NOT — `getUnreadNotificationCount()` BILEREK EKLENMEDI.
                 // Plan (C-09) onu da istiyor ama bu ekranda okunmamis-bildirim
                 // sayisini GOSTEREN hicbir sey yok (grep: 0). Okuyucusu olmayan
@@ -460,9 +470,12 @@ struct SideMenuView: View {
 
     private static func sectionTitle(for cat: PulseCategory) -> String {
         switch cat {
-        case .activityHub: return "Activity-Hub"
+        // C-07 — Activity-Hub akordiyonu söküldü; satır üst seviyede her an
+        // görünür → auto-expand hedefi yok (boş dönmek "hiçbirini açma" demek).
+        case .activityHub: return ""
         case .daily: return "Daily"
         case .tryTrain: return "Try-Train"
+        case .accountManagement: return "Account-Management"
         }
     }
 
@@ -566,6 +579,14 @@ struct SideMenuView: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(accent.opacity(activeLine == nil ? 0.5 : 0.85))
                         .tracking(1.4)
+
+                    // C-14 — hat yokken davet: iki kazanım yolu OLDUĞUNU
+                    // isimlendirir (öğretmez, vaat etmez); hat kazanılınca düşer.
+                    if activeLine == nil {
+                        Text(AppLocale.t("menu.identity.tworoads"))
+                            .font(.inter(normalize(9), weight: .medium))
+                            .foregroundStyle(.colorTextDark.opacity(0.45))
+                    }
                 }
             }
 
@@ -896,7 +917,14 @@ struct MenuRowButton: View {
         // entry tek tactile language; user "Side-Navigator açtım, tap'liyorum"
         // her seferinde aynı feel. iPhone Air 120fps GPU-only.
         .buttonStyle(LFAPressStyle())
-        .disabled(isLocked)
+        // ⚠ KENDİ HATAM YAKALANDI (2026-08-14): [13] "kilitli satır tap'te
+        // sebep söyler" toast'ı eklendiğinde `.disabled(isLocked)` burada
+        // kaldı — buton disabled'ken action HİÇ ateşlenmez, toast ÖLÜ doğdu.
+        // disabled kalktı; kilit mantığı action içindeki dala taşınmış
+        // durumda (görsel soluk hâl opacity'lerle aynen duruyor).
+        // C-11 — a11y: ad sözlükten; kilitli satır durumunu SÖYLER.
+        .accessibilityLabel(Text(LocalizedStringKey(title)))
+        .accessibilityHint(isLocked ? Text(LocalizedStringKey("menu.row.a11y.sealed")) : Text(""))
         .onAppear {
             guard isLocked else { return }
             revealSweep = -1
