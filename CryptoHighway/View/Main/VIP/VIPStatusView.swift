@@ -154,7 +154,7 @@ struct VIPStatusView: View {
                 }
                 .padding(.top, normalize(2))
 
-                Text("VIP MEMBERSHIP")
+                Text(AppLocale.t("vip.card.membership"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
@@ -243,7 +243,7 @@ struct VIPStatusView: View {
     private func lifetimeCard(_ s: VipStatusData, accent: Color) -> some View {
         HStack {
             VStack(alignment: .leading, spacing: 2) {
-                Text("CARVED · LIFETIME")
+                Text(AppLocale.t("vip.card.carvedLifetime"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(1)
@@ -305,7 +305,7 @@ struct VIPStatusView: View {
     }
 
     private func maxTierBanner(accent: Color) -> some View {
-        Text("MAX TIER REACHED")
+        Text(AppLocale.t("vip.card.maxTier"))
             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
             .foregroundStyle(accent)
             .tracking(2)
@@ -504,7 +504,7 @@ private struct ThroneCourtStanding: View {
                 HStack(spacing: normalizeWidth(4)) {
                     Image(systemName: "shield.lefthalf.filled")
                         .font(.system(size: normalize(7), weight: .black))
-                    Text("IN THE VANGUARD")
+                    Text(AppLocale.t("vip.vanguard.inBadge"))
                         .font(.system(size: normalize(7.5), weight: .black, design: .monospaced))
                         .tracking(1.2)
                 }
@@ -514,7 +514,7 @@ private struct ThroneCourtStanding: View {
                 .brandChipBackground(accent: accent)
             } else if hasVanguard {
                 // Dürüst aspirasyon — Vanguard'daki isimler o statüyü kazandı.
-                Text("the Vanguard rises above you")
+                Text(AppLocale.t("vip.vanguard.risesAbove"))
                     .font(.inter(normalize(8.5), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .italic()

@@ -433,7 +433,7 @@ private struct CaravanThresholdHeader: View {
                 Image(systemName: "shippingbox.fill")
                     .font(.system(size: normalize(16), weight: .bold))
                     .foregroundStyle(worn?.accent ?? Color.brand)
-                Text("MERCHANT ZONE")
+                Text(AppLocale.t("caravan.zone.title"))
                     .font(.inter(normalize(20), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                 Spacer(minLength: 0)
@@ -495,11 +495,11 @@ private struct CaravanLedgerLine: View {
             } else {
                 // Veri yok/eşik altı → mevcut nötr provision cümlesi (uydurma yok).
                 (
-                    Text("The House provisions the ")
+                    Text(AppLocale.t("caravan.house.provision.prefix"))
                         .foregroundColor(.colorTextMutedDark2)
                     + Text(worn.title)
                         .foregroundColor(worn.accent)
-                    + Text(" — take what your path has earned.")
+                    + Text(AppLocale.t("caravan.house.provision.suffix"))
                         .foregroundColor(.colorTextMutedDark2)
                 )
                 .font(.inter(normalize(10), weight: .medium))
@@ -516,14 +516,16 @@ private struct CaravanLedgerLine: View {
         return VStack(alignment: .leading, spacing: normalizeHeight(2)) {
             // Birincil tanıma — unvan + gerçek zirve (+ varsa gün sayısı).
             (
-                Text("The House keeps a ledger for the ")
+                Text(AppLocale.t("caravan.house.ledger.prefix"))
                     .foregroundColor(.colorTextMutedDark2)
                 + Text(worn.title)
                     .foregroundColor(worn.accent)
-                + Text(" — a \(peakStr)-combo hand")
+                + Text(AppLocale.t("caravan.house.ledger.hand", peakStr))
                     .foregroundColor(.colorTextDark)
                 + Text(chainStreak > 0
-                       ? ", \(chainStreak) day\(chainStreak == 1 ? "" : "s") on the road."
+                       ? (chainStreak == 1
+                          ? AppLocale.t("caravan.house.ledger.daysOne")
+                          : AppLocale.t("caravan.house.ledger.daysMany", chainStreak))
                        : ".")
                     .foregroundColor(.colorTextMutedDark2)
             )
@@ -535,11 +537,11 @@ private struct CaravanLedgerLine: View {
                 let climbStr = NumberFormatter.localizedString(
                     from: NSNumber(value: climb), number: .decimal)
                 (
-                    Text("The ledger notes ")
+                    Text(AppLocale.t("caravan.ledger.notes.prefix"))
                         .foregroundColor(.colorTextMutedDark2)
                     + Text("+\(climbStr)")
                         .foregroundColor(worn.accent)
-                    + Text(" since you last stocked here.")
+                    + Text(AppLocale.t("caravan.ledger.notes.suffix"))
                         .foregroundColor(.colorTextMutedDark2)
                 )
                 .font(.inter(normalize(9), weight: .semibold))

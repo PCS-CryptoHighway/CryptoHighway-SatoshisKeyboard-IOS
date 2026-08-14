@@ -1508,3 +1508,35 @@
 "event.detail.packLimited" = "Bu etkinliğe özel";
 "event.detail.boardFirstStands" = "Tablo açık — skorun ilk sırada duruyor";
 "event.detail.beFirst" = "İlk skoru sen yaz.";
+
+// ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
+// [K] adlar TR içinde EN kalır: P1X · Premium · Keyboard · Forge · VIP ·
+// Vanguard · House (tüccar evi) — F3.1: kazanılmış/kanonik ad tek dilde yaşar.
+"caravan.p1x.earnedTitle" = "Oynayarak Kazanılır";
+"caravan.p1x.earnedBody" = "P1X oyunda kazanılır — asla satılmaz. Her gün oyna, büyüt.";
+"caravan.premium.active" = "PREMIUM AKTİF";
+"caravan.premium.manage" = "ABONELİĞİ YÖNET";
+"trade.leverage.roadStarts" = "Yol 1x'te başlar";
+"trade.keyboard.roadTitle" = "KEYBOARD'UN YOLU";
+"trade.keyboard.equip" = "Keyboard'u Kuşan";
+"trade.trial.taste" = "FORGE'U TAT";
+"trade.trial.failed" = "FORGE CEVAP VERMEDİ — TEKRAR DENE";
+"vip.card.membership" = "VIP ÜYELİK";
+"vip.card.carvedLifetime" = "KAZINDI · ÖMÜR BOYU";
+"vip.card.maxTier" = "EN ÜST KADEMEYE ULAŞILDI";
+"vip.vanguard.inBadge" = "VANGUARD'DA";
+"vip.vanguard.risesAbove" = "Vanguard senin üstünde yükseliyor";
+"caravan.zone.title" = "TÜCCAR BÖLGESİ";
+"caravan.house.provision.prefix" = "House, ";
+"caravan.house.provision.suffix" = " için erzak hazırlar — yolunun kazandığını al.";
+"caravan.house.ledger.prefix" = "House, ";
+"caravan.house.ledger.hand" = " için defter tutar — %@ komboluk el";
+"caravan.house.ledger.daysOne" = ", yolda 1 gün.";
+"caravan.house.ledger.daysMany" = ", yolda %d gün.";
+"caravan.ledger.notes.prefix" = "Defter, son uğrayışından beri ";
+"caravan.ledger.notes.suffix" = " yazdı.";
+"daily.op.title" = "GÜNLÜK OPERASYON";
+"daily.op.progress" = "İLERLEMEN";
+"daily.op.nextRotation" = "SONRAKİ ROTASYON";
+"daily.op.takePosition" = "Bugünün Pozisyonunu Al";
+"daily.op.playLfa" = "Ya da bugünün LFA meydan okumasını oyna";

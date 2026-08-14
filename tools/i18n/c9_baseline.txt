@@ -1,4 +1,4 @@
-139
+114
 # strings_doctor C9 tabanı — TR karşılığı OLMAYAN ham nesir sayısı.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
@@ -9,3 +9,4 @@
 # 2026-08-13: 195 → 182 (OrderHubView).
 # 2026-08-13: 182 → 164 (Activity kartları).
 # 2026-08-14: 164 → 139 (D1 dalgası — paraya en yakın üç dosya)
+# 2026-08-14: 139 → 114 (D2 — tekrar-gelir + işlem yüzeyleri; defter cümlesinin enterpolasyonlu parçaları da anahtarlandı)

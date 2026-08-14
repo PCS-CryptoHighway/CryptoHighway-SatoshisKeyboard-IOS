@@ -368,7 +368,7 @@ struct LongShortSheet: View {
                 // zaten YOLU çiziyordu; bürokratik başlık o yolu inkâr
                 // ediyordu. Oyuncu "engellendim" değil "başlangıçtayım"
                 // hissiyle çıkar. Alt satır (leverage + compliance) aynen kalır.
-                Text("The road starts at 1x")
+                Text(AppLocale.t("trade.leverage.roadStarts"))
                     .font(.inter(normalize(14), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
@@ -384,7 +384,7 @@ struct LongShortSheet: View {
             // anayasasından (brandGold YOK — kazanılmamış). Statik, sıfır state,
             // flag'ten tamamen bağımsız.
             VStack(alignment: .leading, spacing: normalizeHeight(4)) {
-                Text("THE ROAD OF THE KEYBOARD")
+                Text(AppLocale.t("trade.keyboard.roadTitle"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -408,7 +408,7 @@ struct LongShortSheet: View {
             Button {
                 goToEquipScreen()
             } label: {
-                Text("Equip Keyboard")
+                Text(AppLocale.t("trade.keyboard.equip"))
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.colorTabBar)
                     .frame(maxWidth: .infinity)
@@ -441,7 +441,7 @@ struct LongShortSheet: View {
                         Image(systemName: "flame")
                             .font(.system(size: normalize(14), weight: .semibold))
                             .foregroundStyle(Color.brandAmber)
-                        Text("TASTE THE FORGE")
+                        Text(AppLocale.t("trade.trial.taste"))
                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                             .tracking(1.5)
                             .foregroundStyle(.colorTextDark)
@@ -472,7 +472,7 @@ struct LongShortSheet: View {
                     // İŞLEV — TASTE fail'i sessizdi ("..." dönüp hiçlik). Tek
                     // dürüst satır + tek atış warning haptic; buton retry kalır.
                     if trialVM.startFailed {
-                        Text("THE FORGE DID NOT ANSWER — TRY AGAIN")
+                        Text(AppLocale.t("trade.trial.failed"))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .tracking(1)
                             .foregroundStyle(Color.colorError.opacity(0.8))

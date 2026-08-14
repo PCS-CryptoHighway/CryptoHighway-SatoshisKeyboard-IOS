@@ -1170,6 +1170,11 @@ struct MainTabView: View {
                     // YOK — ilk deneme bu yüzden boş döndü. Probe primer'i
                     // açan ekrana gider, sheet'i ScoreHeading kendi açar.
                     case "primer": router.pushProfile(context: .terminal)
+                    // C9 kanıt kareleri için 3 rota (2026-08-14, DEBUG-only) —
+                    // emsal: plan "Dalga 5 karne rotaları: -uiProbe'a 6 satır".
+                    case "caravan":   router.pushTerminalCaravan()
+                    case "daily":     router.pushDailyChallenge()
+                    case "vip":       router.pushVipStatus()
                     case "pnl":       router.pushPnlAnalysisView()
                     // İsim töreni sheet'i yalnız sunucu "hak doğdu" dediğinde
                     // ya da AccountInfo'daki kalıcı girişten açılır; ikisi de

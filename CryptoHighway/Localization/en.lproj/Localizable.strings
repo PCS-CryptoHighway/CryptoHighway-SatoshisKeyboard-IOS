@@ -1541,3 +1541,33 @@
 "event.detail.packLimited" = "Limited to this event";
 "event.detail.boardFirstStands" = "The board is open — your score stands first";
 "event.detail.beFirst" = "Be the first to score.";
+
+// ── C9 erimesi D2 (2026-08-14): Caravan · LongShort · VIP · MerchantZone · Daily ──
+"caravan.p1x.earnedTitle" = "Earned in Play";
+"caravan.p1x.earnedBody" = "P1X is earned in play — never sold. Play daily to grow.";
+"caravan.premium.active" = "PREMIUM ACTIVE";
+"caravan.premium.manage" = "MANAGE SUBSCRIPTION";
+"trade.leverage.roadStarts" = "The road starts at 1x";
+"trade.keyboard.roadTitle" = "THE ROAD OF THE KEYBOARD";
+"trade.keyboard.equip" = "Equip Keyboard";
+"trade.trial.taste" = "TASTE THE FORGE";
+"trade.trial.failed" = "THE FORGE DID NOT ANSWER — TRY AGAIN";
+"vip.card.membership" = "VIP MEMBERSHIP";
+"vip.card.carvedLifetime" = "CARVED · LIFETIME";
+"vip.card.maxTier" = "MAX TIER REACHED";
+"vip.vanguard.inBadge" = "IN THE VANGUARD";
+"vip.vanguard.risesAbove" = "the Vanguard rises above you";
+"caravan.zone.title" = "MERCHANT ZONE";
+"caravan.house.provision.prefix" = "The House provisions the ";
+"caravan.house.provision.suffix" = " — take what your path has earned.";
+"caravan.house.ledger.prefix" = "The House keeps a ledger for the ";
+"caravan.house.ledger.hand" = " — a %@-combo hand";
+"caravan.house.ledger.daysOne" = ", 1 day on the road.";
+"caravan.house.ledger.daysMany" = ", %d days on the road.";
+"caravan.ledger.notes.prefix" = "The ledger notes ";
+"caravan.ledger.notes.suffix" = " since you last stocked here.";
+"daily.op.title" = "DAILY OPERATION";
+"daily.op.progress" = "YOUR PROGRESS";
+"daily.op.nextRotation" = "NEXT ROTATION";
+"daily.op.takePosition" = "Take Today's Position";
+"daily.op.playLfa" = "Or play today's LFA challenge";

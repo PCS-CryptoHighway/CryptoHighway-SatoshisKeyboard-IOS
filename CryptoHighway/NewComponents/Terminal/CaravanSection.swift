@@ -461,12 +461,12 @@ struct CaravanSection: View {
                 .font(.system(size: normalize(40), weight: .semibold))
                 .foregroundStyle(Color.brandCyan.opacity(0.7))
 
-            Text("Earned in Play")
+            Text(AppLocale.t("caravan.p1x.earnedTitle"))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
-            Text("P1X is earned in play — never sold. Play daily to grow.")
+            Text(AppLocale.t("caravan.p1x.earnedBody"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -605,7 +605,7 @@ struct CaravanSection: View {
                 .frame(height: normalize(100))
 
                 // HUD wordmark
-                Text("PREMIUM ACTIVE")
+                Text(AppLocale.t("caravan.premium.active"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(primary)
                     .tracking(3)
@@ -651,7 +651,7 @@ struct CaravanSection: View {
                 HStack(spacing: normalizeWidth(6)) {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: normalize(11), weight: .bold))
-                    Text("MANAGE SUBSCRIPTION")
+                    Text(AppLocale.t("caravan.premium.manage"))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .tracking(1.5)
                     Image(systemName: "arrow.right")

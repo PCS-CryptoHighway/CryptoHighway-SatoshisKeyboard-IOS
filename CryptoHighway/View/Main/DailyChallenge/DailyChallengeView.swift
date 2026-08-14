@@ -129,7 +129,7 @@ struct DailyChallengeView: View {
             .frame(height: normalize(120))
 
             // HUD-style header
-            Text("DAILY OPERATION")
+            Text(AppLocale.t("daily.op.title"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandAmber)
                 .tracking(3)
@@ -227,7 +227,7 @@ struct DailyChallengeView: View {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(14), weight: .bold))
                     .foregroundStyle(Color.brandCyan)
-                Text("YOUR PROGRESS")
+                Text(AppLocale.t("daily.op.progress"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
                     .tracking(2)
@@ -382,7 +382,7 @@ struct DailyChallengeView: View {
                     .foregroundStyle(Color.brandBlue)
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text("NEXT ROTATION")
+                Text(AppLocale.t("daily.op.nextRotation"))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandBlue.opacity(0.8))
                     .tracking(2)
@@ -545,7 +545,7 @@ struct DailyChallengeView: View {
         } label: {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "chart.line.uptrend.xyaxis")
-                Text("Take Today's Position")
+                Text(AppLocale.t("daily.op.takePosition"))
                     .tracking(1)
             }
             .font(.inter(normalize(15), weight: .black))
@@ -574,7 +574,7 @@ struct DailyChallengeView: View {
             HStack(spacing: 6) {
                 Image(systemName: "scope")
                     .font(.system(size: normalize(11), weight: .bold))
-                Text("Or play today's LFA challenge")
+                Text(AppLocale.t("daily.op.playLfa"))
                     .font(.inter(normalize(12), weight: .bold))
                 Image(systemName: "chevron.right")
                     .font(.system(size: normalize(10), weight: .bold))
