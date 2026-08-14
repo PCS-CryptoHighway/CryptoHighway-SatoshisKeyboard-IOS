@@ -1665,3 +1665,36 @@
 "history.marketplace" = "PAZAR GEÇMİŞİ";
 "fight.stance.take" = "BU DURUŞU AL";
 "ads.rail.freeGold" = "ÜCRETSİZ GOLD";
+
+// ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
+// [K]: lfa.card.activeTitle (LFA açılımı) + üç doktrin daveti (bushido/
+// tempest/tetsu — kazanılmış ses tek dilde) + Barbell/Streak/P1X adları.
+"caravan.sealed.body" = "Pazar açık değil. Eşyalar drop'tan gelir — oyunda kazanılır.";
+"lfa.card.idleTitle" = "İşe koyul.";
+"lfa.card.activeTitle" = "Laser Focus &";
+"lfa.card.invite.bushido" = "still hand. tap to begin";
+"lfa.card.invite.tempest" = "be the storm. tap to begin";
+"lfa.card.invite.tetsu" = "it will hurt more. attack";
+"lfa.card.invite.neutral" = "başlamak için dokun";
+"lfa.laser.harvestBody" = "Sen yokken biriken Laser verimi. En fazla 12 saat birikir.";
+"lfa.laser.harvestEmpty" = "Henüz verim yok — son toplamadan beri 1+ saat gerekmeli. Sonra yine gel.";
+"wallet.barbell.what.title" = "Barbell Strategy nedir?";
+"wallet.barbell.what.body" = "Barbell Strategy kaynaklarını iki havuza böler: güvenli havuz (%90) ve hamle havuzu (%10). Tüm P1X'ini tek hamlede riske atmanı engeller.";
+"wallet.barbell.how.title" = "Nasıl çalışır?";
+"wallet.barbell.how.body" = "Barbell AÇIKKEN Crypto Market'te toplam P1X'inin en fazla %10'u ile pozisyon açarsın; %90 korunur. KAPALIYKEN Crypto Market devre dışıdır ve P1X yalnız Streak sinyallerini izler.";
+"wallet.barbell.benefits.title" = "Kazandırdıkları";
+"wallet.barbell.benefits.body" = "• P1X bakiyeni büyük kayıplardan korur\n• Kaynak yönetimini öğretir\n• Hangi hamlenin değdiğini düşündürür\n• Güvenlik ile fırsatı dengeler";
+"wallet.barbell.why.title" = "Neden önemli";
+"wallet.barbell.why.body" = "Barbell Strategy her kararı anlamlı kılar. Akıllıca seç — P1X'in buna bağlı.";
+"wallet.barbell.positioning" = "Gerçek fiyatlar. Sahte para. Gerçek disiplin.";
+"lfa.mode.group.play" = "OYNA";
+"lfa.mode.group.manage" = "YÖNET";
+"empty.market.title.filtered" = "Eşleşen Yok";
+"empty.market.cta.list" = "ENVANTERİNDEN İLAN VER";
+"createstore.empty.listable.title" = "Şu an listelenecek eşya yok";
+"createstore.empty.listable.body" = "Eşyaların kuşanılı ya da rezerve. LFA'da kazan — pazarı Omegatsu drop'ları besler.";
+"inventory.filter.empty.title" = "Henüz %@ eşyası yok";
+"inventory.filter.empty.body" = "Filtreyi değiştir ya da Omegatsu drop'ları + Forge ile kazan.";
+"inventory.origin.line" = "LFA'DA KAZANILIR · TERMINAL'DE ALINIR";
+"inventory.unforged.winLfa" = "LFA'da kazan";
+"inventory.unforged.findMarket" = "Terminal pazarında bul";

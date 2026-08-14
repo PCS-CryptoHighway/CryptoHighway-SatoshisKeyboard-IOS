@@ -21,7 +21,7 @@ struct PassiveHarvestSheet: View {
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
 
-            Text("Your Masters' work while you were away. Up to 12 hours of yield accumulates.")
+            Text(AppLocale.t("lfa.laser.harvestBody"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -75,7 +75,7 @@ struct PassiveHarvestSheet: View {
                     }
                     .padding(.horizontal, normalizeWidth(32))
                 } else {
-                    Text("No yield yet — it takes 1+ hour since your last claim. Equip Masters, then return.")
+                    Text(AppLocale.t("lfa.laser.harvestEmpty"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .multilineTextAlignment(.center)

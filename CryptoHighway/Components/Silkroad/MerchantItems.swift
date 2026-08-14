@@ -15,6 +15,10 @@ struct MerchantItems: View {
     @Binding var sort: String
     @Binding var selectedItem: StoreItem?
     var ownerItem: Bool = false
+    /// E-07 — boş pazarın İLERLETEN yolu: oyuncu envanterinden İLAN VERİR
+    /// (pazarı canlandıran eylem "yenile" değil "arz"). Sahibi
+    /// TerminalCaravanView geçirir; nil ise eski yenile davranışı kalır.
+    var onListTap: (() -> Void)? = nil
 
     var body: some View {
         // Outer ScrollView yok — parent (NewTerminalView veya legacy
@@ -44,20 +48,30 @@ struct MerchantItems: View {
                 // emptyState kalıbı): ikon + başlık + neden + RDL aksiyon.
                 marketStateView(
                     icon: "shippingbox.fill",
-                    title: AppLocale.t("empty.market.title"),
+                    // E-07 — filtreli boşluk KENDİ başlığını alır: "restokta"
+                    // demek filtre eşleşmezliğini gizliyordu (yanlış sebep).
+                    title: hasActiveFilters
+                        ? AppLocale.t("empty.market.title.filtered")
+                        : AppLocale.t("empty.market.title"),
                     message: hasActiveFilters
                         ? AppLocale.t("empty.market.body.filtered")
                         : AppLocale.t("empty.market.body"),
                     actionLabel: hasActiveFilters
                         ? AppLocale.t("empty.market.cta.clearFilters")
-                        : AppLocale.t("empty.market.cta.refresh"),
+                        : (onListTap != nil
+                            ? AppLocale.t("empty.market.cta.list")
+                            : AppLocale.t("empty.market.cta.refresh")),
                     action: {
                         if hasActiveFilters {
                             searchText = ""
                             sort = ""
                             selectedSearchIndex = 0
+                            updateFilterAndLoad(force: true)
+                        } else if let onListTap {
+                            onListTap()
+                        } else {
+                            updateFilterAndLoad(force: true)
                         }
-                        updateFilterAndLoad(force: true)
                     }
                 )
             } else {

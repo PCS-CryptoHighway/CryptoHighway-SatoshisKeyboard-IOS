@@ -307,7 +307,11 @@ struct ItemStageView: View {
                 statCell("OWNED", item.quantity > 0 ? "×\(item.quantity)" : ZeroLaw.notYet)
                 statCell("LEVEL", levelLabel)
                 if let m = item.masteryCount, m > 0 {
-                    statCell("MASTERY", "\(m)")
+                    // E-12 — merdiven GÖRÜNÜR: eşik sunucu gerçeği
+                    // (identity-mastery.service.ts GILD_THRESHOLD = 25).
+                    // Gilded sonrası ham sayı kalır — "27/25" gibi taşmış
+                    // kesir basmak merdiveni yalanlar; hedef aşılmıştır.
+                    statCell("MASTERY", item.isGilded ? "\(m)" : "\(m)/25")
                 }
             }
             HStack(spacing: normalizeWidth(8)) {

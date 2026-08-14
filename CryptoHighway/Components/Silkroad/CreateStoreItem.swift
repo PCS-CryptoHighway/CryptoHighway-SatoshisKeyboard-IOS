@@ -88,6 +88,42 @@ struct CreateStoreItem: View {
                     }
                     .padding(.top, normalizeHeight(17))
                
+                }else if userVM.userItems.filter({ $0.availableQuantity > 0 && $0.itemCode != "GOLD" }).isEmpty {
+                    // E-02 — ÜÇÜNCÜ boş durum: eşya VAR ama LİSTELENEBİLİR yok
+                    // (hepsi kuşanılı/rezerve ya da yalnız GOLD). `isEmpty`
+                    // kapısı bunu yakalayamıyordu → oyuncu sebepsiz bomboş
+                    // liste görüyordu. Şablon: glif → başlık → sebep → CTA.
+                    ZStack{
+                        Image("openPackage")
+                            .resizable()
+                            .renderingMode(.template)
+                            .frame(width: normalizeWidth(172), height: normalizeWidth(172))
+                            .foregroundStyle(.colorSurfaceDark3)
+                        VStack(spacing: normalizeHeight(16)) {
+                            Text(LocalizedStringKey("createstore.empty.listable.title"))
+                                .multilineTextAlignment(.center)
+                                .font(.dmSans(normalize(24), weight: .bold))
+                                .foregroundStyle(.colorTextDark)
+                                .padding(.top, normalizeHeight(10))
+                            Text(LocalizedStringKey("createstore.empty.listable.body"))
+                                .multilineTextAlignment(.center)
+                                .font(.dmSans(normalize(12), weight: .regular))
+                                .foregroundStyle(.colorTextDark)
+                            Button {
+                                hapticFeedback()
+                                router.pushLFA()
+                            } label: {
+                                Text(LocalizedStringKey("empty.cta.openLFA"))
+                                    .font(.inter(normalize(13), weight: .black))
+                                    .foregroundStyle(Color.colorBackgroundDark)
+                                    .padding(.horizontal, normalizeWidth(18))
+                                    .padding(.vertical, normalizeHeight(12))
+                                    .background(Capsule().fill(Color.brandCyan))
+                            }
+                            .buttonStyle(LFAPressStyle())
+                        }
+                    }
+                    .padding(.top, normalizeHeight(17))
                 }else{
                     ScrollView{
                         LazyVStack(spacing: normalizeHeight(8)){

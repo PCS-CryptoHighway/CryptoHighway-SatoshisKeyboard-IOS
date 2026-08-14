@@ -1687,3 +1687,34 @@
 "history.marketplace" = "MARKETPLACE HISTORY";
 "fight.stance.take" = "TAKE THIS STANCE";
 "ads.rail.freeGold" = "FREE GOLD";
+
+// ── 66-kalem W1 (2026-08-14): E kovası — para/vitrin yüzeyleri ──
+"caravan.sealed.body" = "The market is not open. Items come from drops — earn them in play.";
+"lfa.card.idleTitle" = "Begin the work.";
+"lfa.card.activeTitle" = "Laser Focus &";
+"lfa.card.invite.bushido" = "still hand. tap to begin";
+"lfa.card.invite.tempest" = "be the storm. tap to begin";
+"lfa.card.invite.tetsu" = "it will hurt more. attack";
+"lfa.card.invite.neutral" = "tap to activate";
+"lfa.laser.harvestBody" = "Laser yield accrued while you were away. Up to 12 hours accumulates.";
+"lfa.laser.harvestEmpty" = "No yield yet — it takes 1+ hour since your last claim. Come back later.";
+"wallet.barbell.what.title" = "What is Barbell Strategy?";
+"wallet.barbell.what.body" = "The Barbell Strategy splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your P1X on a single move.";
+"wallet.barbell.how.title" = "How Does It Work?";
+"wallet.barbell.how.body" = "When Barbell Strategy is ON, you can open positions in the Crypto Market using up to 10% of your total P1X. The remaining 90% stays protected. When it's OFF, the Crypto Market is disabled and your P1X follows Streak signals only.";
+"wallet.barbell.benefits.title" = "Benefits";
+"wallet.barbell.benefits.body" = "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity";
+"wallet.barbell.why.title" = "Why It Matters";
+"wallet.barbell.why.body" = "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!";
+"wallet.barbell.positioning" = "Real prices. Simulated money. Real discipline.";
+"lfa.mode.group.play" = "PLAY";
+"lfa.mode.group.manage" = "MANAGE";
+"empty.market.title.filtered" = "Nothing Matches";
+"empty.market.cta.list" = "LIST FROM YOUR INVENTORY";
+"createstore.empty.listable.title" = "Nothing to list right now";
+"createstore.empty.listable.body" = "Your items are equipped or spoken for. Win more in LFA — Omegatsu drops feed the market.";
+"inventory.filter.empty.title" = "No %@ items yet";
+"inventory.filter.empty.body" = "Switch filter or earn items via Omegatsu drops + Forge.";
+"inventory.origin.line" = "WON IN LFA · OR TRADED AT TERMINAL";
+"inventory.unforged.winLfa" = "Win it in LFA";
+"inventory.unforged.findMarket" = "Find it at the Terminal market";

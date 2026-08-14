@@ -73,7 +73,9 @@ struct InstantComboView: View {
     var body: some View {
         HStack {
             VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                Text(lfaStore.comboPhase == .idle ? "Instant Click." : "Laser Focus &")
+                Text(lfaStore.comboPhase == .idle
+                     ? AppLocale.t("lfa.card.idleTitle")
+                     : AppLocale.t("lfa.card.activeTitle"))
                     .foregroundStyle(LFACorePalette.textBright.opacity(0.75))
                     .font(.inter(normalize(16), weight: .semibold))
                     .animation(.none, value: lfaStore.comboPhase)
@@ -174,11 +176,13 @@ struct InstantComboView: View {
 
     /// Idle davet copy'si — hat takılıysa doktrin sesi, değilse nötr.
     private var idleInviteCopy: String {
+        // E-15 — üç doktrin satırı [K] (TR tablosunda da EN yaşar: kazanılmış
+        // ses tek dildedir); yalnız nötr davet çevrilir.
         switch identityLine {
-        case .bushido: return "still hand. tap to begin"
-        case .tempest: return "be the storm. tap to begin"
-        case .tetsu:   return "it will hurt more. attack"
-        case nil:      return "tap to activate"
+        case .bushido: return AppLocale.t("lfa.card.invite.bushido")
+        case .tempest: return AppLocale.t("lfa.card.invite.tempest")
+        case .tetsu:   return AppLocale.t("lfa.card.invite.tetsu")
+        case nil:      return AppLocale.t("lfa.card.invite.neutral")
         }
     }
 

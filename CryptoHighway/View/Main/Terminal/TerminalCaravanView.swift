@@ -73,7 +73,10 @@ struct TerminalCaravanView: View {
                     selectedSearchIndex: $selectedSearchIndex,
                     searchText: $searchText,
                     sort: $sort,
-                    selectedItem: $selectedItem
+                    selectedItem: $selectedItem,
+                    // E-07 — boş pazarın CTA'sı ilan akışını açar (CreateStoreItem
+                    // → OpenMerchant zinciri; pazarı "yenile" değil ARZ canlandırır).
+                    onListTap: { activeSheet = .inventory }
                 )
                 // İŞLEV #6 — hata dürüstlüğü: yalnız GERÇEK bakiye hatası
                 // InsufficientBalance sheet'i açar; diğer her hata (network

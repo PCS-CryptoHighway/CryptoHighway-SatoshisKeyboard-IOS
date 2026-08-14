@@ -305,14 +305,29 @@ struct Inventory: View {
                     Image(systemName: "tray")
                         .font(.system(size: normalize(32), weight: .light))
                         .foregroundStyle(.colorTextDark.opacity(0.35))
-                    Text("No \(selectedFilter.rawValue) items yet")
+                    Text(AppLocale.t("inventory.filter.empty.title", selectedFilter.rawValue))
                         .font(.inter(normalize(14), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
-                    Text("Switch filter or earn items via Omegatsu drops + Forge.")
+                    Text(AppLocale.t("inventory.filter.empty.body"))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .multilineTextAlignment(.center)
                         .padding(.horizontal, normalizeWidth(28))
+                    // E-10 — şablonun dördüncü ayağı: İLERLETEN buton
+                    // (glif → başlık → sebep → CTA; altın standart kapsül).
+                    Button {
+                        hapticFeedback()
+                        router.pushLFA()
+                    } label: {
+                        Text(AppLocale.t("empty.cta.openLFA"))
+                            .font(.inter(normalize(13), weight: .black))
+                            .foregroundStyle(Color.colorBackgroundDark)
+                            .padding(.horizontal, normalizeWidth(18))
+                            .padding(.vertical, normalizeHeight(12))
+                            .background(Capsule().fill(Color.brandCyan))
+                    }
+                    .buttonStyle(LFAPressStyle())
+                    .padding(.top, normalizeHeight(6))
                     Spacer()
                 }
             } else {
@@ -443,16 +458,29 @@ struct Inventory: View {
                             gilded: owned.isGilded
                         )
                     } else {
-                        // UNFORGED silüet → TAP: parçanın GERÇEK kaynağına
-                        // götürür. Kimlik relic'leri DROP-ONLY (LFA Omegatsu —
-                        // doğrulanmış tek kaynak: Caravan Items "Coming Soon",
-                        // hiçbir pack bunları grant etmez) → pushLFA. Sahte
-                        // satın-alma yolu YOK. Album'ın "tutkalı": görünür
-                        // boşluk artık onu doldurma yolunun kendisi.
-                        Button {
-                            hapticFeedback()
-                            SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
-                            router.pushLFA()
+                        // E-10 (2026-08-14) — ESKİ YORUM BAYATTI: "DROP-ONLY,
+                        // Caravan Coming Soon" diyordu; oyuncu pazarı CANLI ve
+                        // relic'ler oyuncular arası LİSTELENEBİLİR (CreateStoreItem
+                        // filtresi kimlik itemlarını dışlamaz). İki yol da GERÇEK:
+                        // dōjō'da kazan YA DA Terminal pazarından al. Tek butona
+                        // tek yol sıkıştırmak ikinci gerçeği gizlerdi → Menu
+                        // (state'siz iki-seçenek; sahte satın-alma yolu değil,
+                        // oyuncu pazarı).
+                        Menu {
+                            Button {
+                                hapticFeedback()
+                                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                                router.pushLFA()
+                            } label: {
+                                Label(AppLocale.t("inventory.unforged.winLfa"), systemImage: "scope")
+                            }
+                            Button {
+                                hapticFeedback()
+                                SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
+                                router.pushTerminalCaravan()
+                            } label: {
+                                Label(AppLocale.t("inventory.unforged.findMarket"), systemImage: "cart")
+                            }
                         } label: {
                             VStack(spacing: 3) {
                                 ItemIcon(itemCode: code, imageUrl: nil, size: normalize(40))
@@ -501,7 +529,7 @@ struct Inventory: View {
                     HStack(spacing: normalizeWidth(5)) {
                         Text(nearing
                              ? "◇  \(remaining) RELIC\(remaining == 1 ? "" : "S") FROM \(set.title)  ◇"
-                             : "WON IN LFA · OMEGATSU DROPS")
+                             : AppLocale.t("inventory.origin.line"))
                             .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                             .foregroundStyle(set.accent.opacity(nearing ? 0.9 : 0.55))
                             .tracking(1)

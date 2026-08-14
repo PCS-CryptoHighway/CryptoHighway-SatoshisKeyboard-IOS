@@ -225,7 +225,18 @@ struct LFAModeSelectSheet: View {
             .padding(.bottom, normalizeHeight(12))
 
             VStack(spacing: normalizeHeight(8)) {
-                ForEach(LFAMode.allCases) { mode in
+                ForEach(lfaModeGroups, id: \.0) { groupKey, groupModes in
+                    // E-14 — karar yükü: 6 düz satır iki görsel kümeye ayrıldı.
+                    // Denetim kalemi 3 küme önermişti (PLAY/PREPARE/MEASURE);
+                    // skill hükmü 2 küme (OYNA/YÖNET) — daha geç ve onaylı
+                    // karar kazanır.
+                    Text(AppLocale.t(groupKey))
+                        .font(.system(size: normalize(9), weight: .black, design: .monospaced))
+                        .foregroundStyle(.colorTextMutedDark)
+                        .tracking(2)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.top, normalizeHeight(4))
+                ForEach(groupModes) { mode in
                     Button {
                         SFXManager.shared.playEnhanced(.select, haptic: .selectionChange)
                         currentMode = mode
@@ -277,6 +288,7 @@ struct LFAModeSelectSheet: View {
                     }
                     .buttonStyle(LFAPressStyle())
                 }
+                }
             }
             .padding(.horizontal, normalizeWidth(16))
 
@@ -284,3 +296,10 @@ struct LFAModeSelectSheet: View {
         }
     }
 }
+
+
+/// E-14 kume tanimi — rotalar AYNEN, yalniz gruplama.
+private let lfaModeGroups: [(String, [LFAMode])] = [
+    ("lfa.mode.group.play", [.core, .laser]),
+    ("lfa.mode.group.manage", [.hub, .equipment, .rank, .information]),
+]

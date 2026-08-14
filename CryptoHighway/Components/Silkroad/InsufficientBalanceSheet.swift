@@ -89,9 +89,9 @@ struct InsufficientBalanceSheet: View {
                 let isAddFunds: Bool = bidAskText
                     .trimmingCharacters(in: .whitespacesAndNewlines)
                     .isEmpty
-                let wornAccent: Color? = IdentitySet(
-                    rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? ""
-                )?.accent
+                // E-05 (2026-08-14) — kimlik aksanı satın-alma CTA'sını
+                // SÜSLEYEMEZ (C-12 ile aynı yasa). wornAccent okuması söküldü:
+                // ödeme kapısındaki buton nötr yüzey renginde kalır.
                 Button {
                     //MARK: BUY / Add Funds Button
                     if isAddFunds {
@@ -103,7 +103,7 @@ struct InsufficientBalanceSheet: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: normalize(8))
                             .frame(width: normalizeWidth(148), height: normalizeHeight(42))
-                            .foregroundStyle(isAddFunds ? (wornAccent ?? Color.colorSurfaceDark3) : Color.colorSurfaceDark3)
+                            .foregroundStyle(Color.colorSurfaceDark3)
 
                         Text(isAddFunds ? ctaTitle : "BID/ASK")
                             .font(.dmSans(normalize(14), weight: .bold))

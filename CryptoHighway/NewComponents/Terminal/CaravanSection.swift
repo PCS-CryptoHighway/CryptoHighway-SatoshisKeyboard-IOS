@@ -47,7 +47,8 @@ struct CaravanSection: View {
         offersMiniRail
 
         // FAZ-2 rewarded-ads — opt-in "ücretsiz Gold" rayı (DAILY SPIN /
-        // DOUBLE UP). SDK bağlı değilken / REWARDED_ADS_ENABLED kapalıyken
+        // DOUBLE UP). SDK bağlı değilken / ADS_ENABLED kapalıyken (E-09: gerçek
+        // anahtar adı — RewardedAdManager.swift flagKey ile aynı)
         // hazır placement yok → hiçbir şey render etmez (çifte karanlık).
         RewardedAdsRail()
 
@@ -442,7 +443,7 @@ struct CaravanSection: View {
                 .foregroundStyle(.colorTextDark)
                 .tracking(1.5)
 
-            Text("The market is not open. Items come from drops — free, for everyone, right now.")
+            Text(AppLocale.t("caravan.sealed.body"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)

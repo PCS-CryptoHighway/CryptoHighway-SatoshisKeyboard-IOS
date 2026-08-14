@@ -340,30 +340,39 @@ struct Wallet: View {
                 // What is it?
                 infoSection(
                     icon: "questionmark.circle.fill",
-                    title: "What is Barbell Strategy?",
-                    body: "The Barbell Strategy is a game mechanic that splits your resources into two pools: a safe pool (90%) and an action pool (10%). This prevents you from risking all your P1X on a single move."
+                    title: AppLocale.t("wallet.barbell.what.title"),
+                    body: AppLocale.t("wallet.barbell.what.body")
                 )
 
                 // How it works
                 infoSection(
                     icon: "gearshape.2.fill",
-                    title: "How Does It Work?",
-                    body: "When Barbell Strategy is ON, you can open positions in the Crypto Market using up to 10% of your total P1X. The remaining 90% stays protected. When it's OFF, the Crypto Market is disabled and your P1X follows Streak signals only."
+                    title: AppLocale.t("wallet.barbell.how.title"),
+                    body: AppLocale.t("wallet.barbell.how.body")
                 )
 
                 // Benefits
                 infoSection(
                     icon: "graduationcap.fill",
-                    title: "Benefits",
-                    body: "• Protects your P1X balance from big losses\n• Teaches resource management\n• Forces strategic thinking about which moves to make\n• Balances safety with opportunity"
+                    title: AppLocale.t("wallet.barbell.benefits.title"),
+                    body: AppLocale.t("wallet.barbell.benefits.body")
                 )
 
                 // Depth
                 infoSection(
                     icon: "lightbulb.fill",
-                    title: "Why It Matters",
-                    body: "The Barbell Strategy adds depth to gameplay by making every decision meaningful. Choose wisely — your P1X depends on it!"
+                    title: AppLocale.t("wallet.barbell.why.title"),
+                    body: AppLocale.t("wallet.barbell.why.body")
                 )
+
+                // E-13 — Aşama-5 konum cümlesi: oyunun tezini bu ekrana
+                // mühürler (kaynak: ana plan karşı-konumlama kararı).
+                Text(AppLocale.t("wallet.barbell.positioning"))
+                    .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
+                    .foregroundStyle(.colorTextMutedDark2)
+                    .tracking(1.2)
+                    .frame(maxWidth: .infinity, alignment: .center)
+                    .padding(.top, normalizeHeight(6))
 
                 Spacer()
                     .frame(height: normalizeHeight(32))
