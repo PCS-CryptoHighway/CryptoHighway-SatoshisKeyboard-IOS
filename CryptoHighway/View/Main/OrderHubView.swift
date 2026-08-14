@@ -145,7 +145,7 @@ struct OrderHubView: View {
 
             convergenceObligation(orders: orders, myOrder: myOrder)
 
-            Text("Ranked by per-capita discipline — every Order can win, no matter its size.")
+            Text(LocalizedStringKey("orderhub.percapita.explain"))
                 .font(.inter(normalize(9), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
                 .padding(.horizontal, normalizeWidth(16))
@@ -377,7 +377,7 @@ struct OrderHubView: View {
         )
         .padding(.horizontal, normalizeWidth(16))
         .overlay(alignment: .bottom) {
-            Text("Every chain, every trade feeds \(people(me.order)). You are not alone.")
+            Text(AppLocale.t("orderhub.feeds.line", people(me.order)))
                 .font(.inter(normalize(9), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
                 .padding(.top, normalizeHeight(4))
@@ -648,7 +648,9 @@ private struct OrderHomecomingBanner: View {
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
                         .tracking(1.2)
-                    Text("Away \(daysAway) day\(daysAway == 1 ? "" : "s") \u{00B7} your Order stood without you")
+                    Text(daysAway == 1
+                        ? AppLocale.t("orderhub.away.one")
+                        : AppLocale.t("orderhub.away.many", daysAway))
                         .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                         .foregroundStyle(.colorTextMutedDark2)
                         .lineLimit(1)

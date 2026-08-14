@@ -419,7 +419,6 @@
 "Windows last 1.9 s. Miss it, restart the chain." = "Windows last 1.9 s. Miss it, restart the chain.";
 "Boost your score" = "Boost your score";
 "Onegetsu" = "Onegetsu";
-"Tap right button anytime — instant +10 combo." = "Tap right button anytime — instant +10 combo.";
 "Drops" = "Drops";
 "Omegatsu can drop rare items. Higher combo = better odds." = "Omegatsu can drop rare items. Higher combo = better odds.";
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
@@ -1898,3 +1897,12 @@
 "menu.row.a11y.sealed" = "Sealed. Earned worlds open later.";
 "menu.identity.tworoads" = "Two roads to a line. Both are long.";
 "pulse.source.unreadNotices" = "NOTICES";
+
+/* W7 Y-01k — OrderHub nesri [Ç] + Reader sahne adı [K] (2026-08-14) */
+"orderhub.percapita.explain" = "Ranked by per-capita discipline — every Order can win, no matter its size.";
+"orderhub.feeds.line" = "Every chain, every trade feeds %@. You are not alone.";
+"orderhub.away.one" = "Away 1 day · your Order stood without you";
+"orderhub.away.many" = "Away %d days · your Order stood without you";
+"reader.loading.title" = "The Reader on The Keyboard";
+/* W7 Y-05k — Onegetsu satırı K-LFA-1 sonrası hâliyle anahtarlandı */
+"lfa.tutorial.onegetsu.desc" = "Right tap outside boss phase — +10 combo, costs 1M P1X.";

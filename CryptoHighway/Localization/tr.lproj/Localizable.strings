@@ -401,7 +401,6 @@
 "One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "Günde bir Chain streak'i canlı tutar. Her gün +%5 drop oranı ekler. Bir gün kaçırırsan — chain sıfırlanır.";
 
 //LFATutorialView (PASS 8 — sections + items)
-"Tap right button anytime — instant +10 combo." = "Sağ butona istediğin zaman tıkla — anında +10 combo.";
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
 "Earned in play. Cannot be purchased, traded, or exchanged." = "Satılmaz, takas edilmez, bozdurulmaz — oyunda kazanılır.";
 
@@ -1881,3 +1880,13 @@
 "menu.row.a11y.sealed" = "Mühürlü. Kazanılan dünyalar sonra açılır.";
 "menu.identity.tworoads" = "Hatta giden iki yol var. İkisi de uzun.";
 "pulse.source.unreadNotices" = "BİLDİRİMLER";
+
+/* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
+   adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
+"orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
+"orderhub.feeds.line" = "Her chain, her trade %@ saflarını besler. Yalnız değilsin.";
+"orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
+"orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
+"reader.loading.title" = "The Reader on The Keyboard";
+/* W7 Y-05k */
+"lfa.tutorial.onegetsu.desc" = "Boss fazı dışında sağ tap — +10 combo, bedeli 1M P1X.";

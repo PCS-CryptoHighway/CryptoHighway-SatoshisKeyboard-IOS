@@ -85,7 +85,7 @@ struct LFATutorialView: View {
             title: "Special Moves",
             subtitle: "Boost your score",
             items: [
-                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: "Right tap outside boss phase — +10 combo, costs 1M P1X."),
+                TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
                 TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Omegatsu can drop rare items. Higher combo = better odds."),
                 TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing."),
                 // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.

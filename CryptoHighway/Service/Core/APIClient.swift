@@ -162,6 +162,10 @@ final class APIClient {
         req.httpMethod = endpoint.method.rawValue
         req.setValue("application/json", forHTTPHeaderField: "Content-Type")
         req.setValue("application/json", forHTTPHeaderField: "Accept")
+        // Y-09 — sunucu içerik dili: uygulama dili her istekte beyan edilir.
+        // pushLocale app_language okur (cihaz dili DEĞİL) — region=TR + dil=EN
+        // telefonda içerik yanlış dilde gelmesin diye (Y-08 ile aynı kaynak).
+        req.setValue(AppLocale.pushLocale(), forHTTPHeaderField: "Accept-Language")
         additionalHeaders.forEach { req.setValue($1, forHTTPHeaderField: $0) }
 
         if let body = body {

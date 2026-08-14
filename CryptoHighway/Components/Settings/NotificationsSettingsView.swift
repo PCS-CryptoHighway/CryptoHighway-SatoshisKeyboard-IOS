@@ -414,10 +414,10 @@ extension NotificationsSettingsView {
         if topicMarketing { selectedTopics.append("MARKETING") }
         if topicSocial { selectedTopics.append("SOCIAL") }
 
-        let locale = Locale.current.identifier.replacingOccurrences(
-            of: "_",
-            with: "-"
-        )
+        // Y-08 — cihaz kimliği DEĞİL uygulama dili: region=TR + dil=EN
+        // telefonda push yanlış dilde gidiyordu (DevicesViewModel ile aynı
+        // kaynak — iki kayıt yolu tek dil konuşur).
+        let locale = AppLocale.pushLocale()
         let timezone = TimeZone.current.identifier
 
         // ÖNEMLİ: pushEnabled parametresine artık UI'daki toggle değerini (backend tercihi) gönderiyoruz.

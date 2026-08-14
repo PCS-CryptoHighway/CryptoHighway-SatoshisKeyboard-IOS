@@ -54,7 +54,7 @@ struct ReaderLoadingView: View {
                         )
                 }
 
-                Text("The Reader on The Keyboard")
+                Text(LocalizedStringKey("reader.loading.title"))
                     .font(.inter(normalize(12), weight: .bold))
                     .tracking(2)
                     .foregroundStyle(Color.white.opacity(0.92))
