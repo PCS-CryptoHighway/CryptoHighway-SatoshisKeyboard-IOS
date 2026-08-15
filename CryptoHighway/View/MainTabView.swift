@@ -276,6 +276,13 @@ struct MainTabView: View {
 
     /// Same-tab tap actions
     private func navigateToDepthScreen(for tab: BottomTab) {
+        // ADIM-6 kapsül — oyuncu İLK ikinci-tap'ini az önce yaptı: üç görünmez
+        // davranış (LFA→Hub · Terminal toggle · Pro cycle) bir kez adlanır.
+        // .activity (drawer) ve ölü .lfa dalı tetiklemez; done-flag motorda.
+        if tab == .main || tab == .pro || tab == .streak,
+           !CelebrationExclusion.firstLaunchDisclaimerBlocking {
+            coachmark.startIfNeeded(.secondTap)
+        }
         switch tab {
         case .activity:
             showSidebar = true
@@ -1338,6 +1345,12 @@ struct MainTabView: View {
                 requestPushPermissionContextual()
             }
             checkEarlySupporterWelcome()
+            // ADIM-6 kapsül — "!" rozeti şu an EKRANDAYSA bir kez adlanır
+            // (streakAtRisk = rozetin kendi koşulu; gün içinde sonradan
+            // doğarsa sonraki açılış yakalar — kök zincire reaktif bağ YOK).
+            if streakAtRisk, !CelebrationExclusion.firstLaunchDisclaimerBlocking {
+                coachmark.startIfNeeded(.chainBadge)
+            }
             // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
             // degil; tum watcher'lar PulseLedger sinifinin icinde yasar).
             PulseLedger.shared.activate()

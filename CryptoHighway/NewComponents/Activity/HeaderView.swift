@@ -16,6 +16,8 @@ struct HeaderView: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var signalVM: SignalViewModel
     @EnvironmentObject var realTimeVM: RealTimeViewModel
+    // ADIM-6 kapsül tetiği — chainSurface adlandırması (compactBody).
+    @EnvironmentObject var coachmark: TutorialCoordinator
     @Environment(\.pageContext) private var activeContext
     @Environment(\.openSidebar) var openSidebar
 
@@ -112,6 +114,15 @@ struct HeaderView: View {
             .padding(.horizontal, normalizeWidth(12))
         }
         .buttonStyle(LFAPressStyle())
+        // ADIM-6 kapsül — İLK zincir-yüzeyi görünümünde notasyon bir kez
+        // adlanır (YOU STAND INSIDE THE CHAIN). Anchor yalnız layout okur,
+        // gesture EKLEMEZ; zincir-dışı ekran (chain nil) tetiklemez.
+        .coachmarkAnchor("chain.surface")
+        .onAppear {
+            if chain != nil, !CelebrationExclusion.firstLaunchDisclaimerBlocking {
+                coachmark.startIfNeeded(.chainSurface)
+            }
+        }
         // SİNYAL AĞI adım 5 — KÖK NOKTA: kompakt header ~35 ekranda çekmecenin
         // kapısıdır ve bugüne dek "içeride bir şey var" demiyordu. Nokta SAYI
         // değil BOOLEAN; rengi semantik taşır (altın=ganimet, kırmızı=haber —

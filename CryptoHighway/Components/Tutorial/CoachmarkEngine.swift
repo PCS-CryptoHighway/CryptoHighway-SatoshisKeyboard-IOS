@@ -130,6 +130,12 @@ enum CoachmarkText {
         // Crypto Equipment (giyme ekranı)
         "equip.slots": ("Klavyeni Kuşan", "Boş bir slota dokun ve listeden Klavyeni seç. Pozisyon açmak için Crypto slotunda bir Klavye takılı olmalı."),
         "equip.hero": ("Kaldıraç", "Kaldıracın = Klavye seviyesi + 1 — seviye 0 seni 1x ile başlatır. Simüle ticaret, yalnızca sanal para."),
+        // ADIM-6 tek-atış adlandırma kapsülleri
+        "chain.badge": ("Bugünün Zinciri Bekliyor", "LFA'daki ! bugünün tamamlanmamış zinciridir."),
+        "secondtap.lfa": ("LFA, Bir Daha", "LFA'ya ikinci dokunuş Merkez'i açar."),
+        "secondtap.terminal": ("Terminal, Bir Daha", "İkinci dokunuş alış ↔ satışı çevirir."),
+        "secondtap.pro": ("Pro, Bir Daha", "İkinci dokunuş coin'i değiştirir."),
+        "chain.surface": ("Zincirin İçinde Duruyorsun", "Başlık doktrinin notasyonunu okur: LFA( ItemTerminal( CryptoMarket ) )."),
     ]
 }
 
@@ -155,6 +161,19 @@ enum CoachmarkScreen: String, CaseIterable {
     // retention bulgusu: zorunlu coachmark AŞIRI kullanımı bağı DÜŞÜRÜR —
     // dört yeni zorunlu tur açmak bağ onarımını tersine çevirirdi. Yeni
     // otomatik tur eklemek isteyen önce bu kararı devirmek zorundadır.
+    //
+    // ADIM-6 TEK-ATIŞ ADLANDIRMA KAPSÜLLERİ (2026-08-15) — bunlar EKRAN
+    // TURU DEĞİLDİR ve yukarıdaki mührü DELMEZ: her biri, oyuncunun ZATEN
+    // karşılaştığı görünmez bir davranışı İLK karşılaşma anında bir kez
+    // İSİMLENDİRİR (İLK İZ sınıfı). Copy öğretmez, adlandırır (didaktik
+    // duvar yasası); tetik ekran-onAppear değil OLAY sitesidir.
+    /// "!" rozetinin ilk görünümü — bugünün tamamlanmamış zinciri adlanır.
+    case chainBadge
+    /// Main-navigator ikinci-tap davranışları (LFA→Hub · Terminal toggle ·
+    /// Pro cycle) — ilk ikinci-tap'te üçü birden adlanır.
+    case secondTap
+    /// İlk zincir-yüzeyi görünümü — başlıktaki doktrin notasyonu adlanır.
+    case chainSurface
 
     var steps: [CoachmarkStep] {
         switch self {
@@ -370,6 +389,43 @@ enum CoachmarkScreen: String, CaseIterable {
                     anchorID: "equip.hero",
                     title: "Leverage",
                     body: "Your leverage equals the Keyboard's level + 1 — level 0 starts you at 1x. Simulated trading, virtual currency only."
+                ),
+            ]
+        case .chainBadge:
+            // Anchor'sız (native tab bar işaretlenemez) → overlay tam-dim +
+            // kart alt kenara pinlenir (rect nil yolu) — kart rozetin dibinde.
+            return [
+                CoachmarkStep(
+                    anchorID: "chain.badge",
+                    title: "Today's Chain Waits",
+                    body: "The ! on LFA is today's unfinished chain."
+                ),
+            ]
+        case .secondTap:
+            return [
+                CoachmarkStep(
+                    anchorID: "secondtap.lfa",
+                    title: "LFA, Again",
+                    body: "A second tap on LFA opens your Hub."
+                ),
+                CoachmarkStep(
+                    anchorID: "secondtap.terminal",
+                    title: "Terminal, Again",
+                    body: "A second tap flips buy ↔ sell."
+                ),
+                CoachmarkStep(
+                    anchorID: "secondtap.pro",
+                    title: "Pro, Again",
+                    body: "A second tap cycles the coin."
+                ),
+            ]
+        case .chainSurface:
+            return [
+                CoachmarkStep(
+                    anchorID: "chain.surface",
+                    // Notasyonun kendisi doktrin metnidir ([K]) — iki dilde EN.
+                    title: "You Stand Inside the Chain",
+                    body: "The title reads the doctrine: LFA( ItemTerminal( CryptoMarket ) )."
                 ),
             ]
         }
