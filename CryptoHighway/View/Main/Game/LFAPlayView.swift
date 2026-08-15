@@ -102,7 +102,9 @@ struct LFAPlayView: View {
     @State private var coachIntensity: CoachIntensity = .soft
     @State private var coachVisible: Bool = false
     @State private var coachLastShown: Date = .distantPast
-    @State private var coachTapCounter: Int = 0
+    // coachTapCounter → tapScratch.coachTapCounter (W8/BLOK A ref-box):
+    // yalnız handler içinde okunup yazılıyordu; @State yazımı her tap'te
+    // body'yi boşa geçersiz kılıyordu.
     @State private var coachLastComboPositive: Bool = false
 
     // W8 (BLOK A / Timer hoist) — iki Timer publisher'ı body'den struct
@@ -234,7 +236,14 @@ struct LFAPlayView: View {
     /// performans yansımıyor." 1s sliding window; her tap (Normal/Dash/Ultimate/
     /// Onegetsu/Omegatsu) timestamp push eder. 5Hz refresh → liveAPS canlı sayar.
     /// Memory stable: trim-on-insert + trim-on-tick.
-    @State private var apsTaps: [Date] = []
+    ///
+    /// W8/BLOK A (2026-08-15) — REF-BOX: apsTaps + coachTapCounter hiçbir
+    /// view tarafından OKUNMAZ (ekrana giden tek değer liveAPS). @State'te
+    /// tutulmaları her tap'te (30 APS'e kadar) TAM body invalidation
+    /// üretiyordu — sıcak yolun en pahalı boşa yazımı. Sınıf kutusu SwiftUI
+    /// gözleminin DIŞINDADIR: yazım bedava; liveAPS 0.2s tick'te değiştiyse
+    /// yazılır (mevcut no-op guard aynen). Mekanik/semantik birebir aynı.
+    @State private var tapScratch = LFATapScratch()
     @State private var liveAPS: Int = 0
     /// The Reader öğretisi — Omegatsu boss fazında bir kez parlar:
     /// "sayarsan limitini aşamazsın; saymayı bırak, saldır." Ayrık olay
@@ -1423,8 +1432,8 @@ struct LFAPlayView: View {
         }
 
         // Coach: her ~28 tap'te aktif combo sırasında "keep asking" hatırlatması.
-        coachTapCounter += 1
-        if coachTapCounter % 28 == 0 && lfaStore.rawCombo != "0" {
+        tapScratch.coachTapCounter += 1
+        if tapScratch.coachTapCounter % 28 == 0 && lfaStore.rawCombo != "0" {
             let p = coachActivePrompts.randomElement() ?? "keep asking."
             showCoachPrompt(p, intensity: .medium)
         }
@@ -1610,8 +1619,8 @@ struct LFAPlayView: View {
     private func recordTap() {
         let now = Date()
         let cutoff = now.addingTimeInterval(-1.0)
-        apsTaps.removeAll { $0 < cutoff }
-        apsTaps.append(now)
+        tapScratch.apsTaps.removeAll { $0 < cutoff }
+        tapScratch.apsTaps.append(now)
     }
 
     /// 5Hz refresh — Timer.publish her 0.2s liveAPS'i günceller. No-op write
@@ -1624,7 +1633,7 @@ struct LFAPlayView: View {
     /// değiştiyse yazar. apsTaps trim sadece insert anında (recordTap) yapılır.
     private func refreshAPS() {
         let cutoff = Date().addingTimeInterval(-1.0)
-        let count = apsTaps.lazy.filter { $0 > cutoff }.count
+        let count = tapScratch.apsTaps.lazy.filter { $0 > cutoff }.count
         if count != liveAPS { liveAPS = count }
     }
 
@@ -1970,3 +1979,11 @@ enum ComboTier: Int, Equatable, CaseIterable {
         .environmentObject(TutorialCoordinator())
 }
 
+/// W8/BLOK A — LFA tap sıcak yolunun gözlemsiz karalama defteri.
+/// SwiftUI bu kutunun mutasyonlarını GÖRMEZ (bilinçli): içeriği hiçbir
+/// view okumaz; ekrana giden tek türev liveAPS'tir ve o ayrı @State'tir.
+/// Buraya view'ın okuduğu bir alan TAŞINMAZ — taşınırsa ekran donuk kalır.
+final class LFATapScratch {
+    var coachTapCounter: Int = 0
+    var apsTaps: [Date] = []
+}
