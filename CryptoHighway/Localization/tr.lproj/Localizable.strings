@@ -1770,6 +1770,7 @@
 "merchant.field.priceGold" = "Fiyat (GOLD)";
 "merchant.field.quantity" = "Adet";
 "merchant.field.totalGold" = "Toplam (GOLD)";
+"merchant.purse.line" = "KESENDE  %@";
 "merchant.list.needPriceQty" = "Fiyat ve adet gir.";
 "forge.scroll.source" = "Omegatsu drop'ları · Abonelikler";
 "forge.scroll.openPlans" = "PLANLARI AÇ";

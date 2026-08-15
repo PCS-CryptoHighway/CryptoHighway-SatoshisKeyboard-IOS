@@ -3,6 +3,10 @@ import SwiftUI
 
 struct BuyItemModal: View {
     @EnvironmentObject var itemsVM: ItemsViewModel
+    /// C-15 (2026-08-15) — bedel İLERLEME olarak: kese satırı karar anında
+    /// proaktif görünür (bugüne dek yalnız yetersiz-bakiye HATASINDA
+    /// reaktifti). İki çağıran da (ProSearch/TerminalCaravan) userVM taşır.
+    @EnvironmentObject var userVM: UserViewModel
 
     var itemId: String
     @Binding var bidAskText: String
@@ -24,6 +28,43 @@ struct BuyItemModal: View {
     /// TradeSuccessSheetView wornAccent grameriyle aynı).
     private var stageAccent: Color {
         IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent ?? .brandCyan
+    }
+
+    // MARK: - C-15 kese satırı (proaktif have/need)
+
+    /// Oyuncunun bu ilanın para birimindeki gerçek varlığı.
+    /// SAYI POLİTİKASI §7b.2 — satın alma yüzeyinde bakiye DAİMA TAM
+    /// (kısaltılmış bakiye üstteki tam fiyatla karşılaştırılamaz).
+    private var purseAmount: Double {
+        if itemCurrency == "USD" {
+            return Double(userVM.wallet?.usdBalance ?? "0") ?? 0
+        }
+        return Double(
+            userVM.userItems.first(where: { $0.itemCode == itemCurrency })?
+                .availableQuantity ?? 0
+        )
+    }
+
+    private var purseSufficient: Bool {
+        purseAmount >= (Double(itemPrice) ?? 0)
+    }
+
+    /// Künye metni — USD ilanında cüzdan P1X'i (TAM, exactAmount), item-currency
+    /// ilanında o item'ın adedi (Int, kısaltmasız). İŞLEV #6 emsali birebir.
+    private var purseText: String {
+        if itemCurrency == "USD" {
+            return "\(TrueScale.exactAmount(userVM.wallet?.usdBalance ?? "0")) \(P1XSymbol.displayCode(itemCurrency))"
+        }
+        let qty = userVM.userItems.first(where: { $0.itemCode == itemCurrency })?
+            .availableQuantity ?? 0
+        return "\(qty) \(P1XSymbol.displayCode(itemCurrency))"
+    }
+
+    private var purseLine: some View {
+        Text(String(format: AppLocale.t("merchant.purse.line"), purseText))
+            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+            .tracking(0.5)
+            .foregroundStyle(purseSufficient ? Color.colorTextMutedDark2 : Color.colorError.opacity(0.85))
     }
 
     var body: some View {
@@ -125,6 +166,16 @@ struct BuyItemModal: View {
 
                         }
                         .padding(.top, normalizeHeight(8))
+
+                        // C-15 — KESE SATIRI (InsufficientBalanceSheet'in
+                        // "YOUR PURSE" ledger grameri, artık PROAKTİF):
+                        // oyuncu ödemeyi denemeden neye sahip olduğunu görür.
+                        // Currency-aware (İŞLEV #6 emsali): USD ilanı → cüzdan
+                        // P1X'i; item-currency ilanı → o item'ın gerçek adedi.
+                        // Yetersizse dürüst uyarı rengi — baskı dili YOK
+                        // (E-05 kuralı: ödeme butonunun üstünde baskı aracı olmaz).
+                        purseLine
+                            .padding(.top, normalizeHeight(4))
 
                         // RelicLore — bilinen item'a tek satır kazınmış kimlik;
                         // bilinmeyen kodda nil = dürüst sessizlik (satır çizilmez).

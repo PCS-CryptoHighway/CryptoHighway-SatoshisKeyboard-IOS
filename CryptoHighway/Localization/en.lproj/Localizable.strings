@@ -1789,6 +1789,7 @@
 "merchant.field.priceGold" = "Price (GOLD)";
 "merchant.field.quantity" = "Quantity";
 "merchant.field.totalGold" = "Total (GOLD)";
+"merchant.purse.line" = "YOUR PURSE  %@";
 "merchant.list.needPriceQty" = "Enter price and quantity.";
 "forge.scroll.source" = "Omegatsu drops · Subscriptions";
 "forge.scroll.openPlans" = "OPEN PLANS";
