@@ -23,30 +23,32 @@ struct LFATutorialView: View {
 
     private var lfaPages: [LFAPageEntry] {
         [
+            // lfa.tut.* lokalizasyonu (2026-08-16, derin-okuma OPEN kalemi):
+            // başlıklar KANONİK AD [K] — EN literal kalır; alt yazılar [Ç].
             LFAPageEntry(
                 title: "LFA Hub",
-                subtitle: "Streak Protocol & drop analysis",
+                subtitle: AppLocale.t("lfa.tut.nav.hub.sub"),
                 icon: "flame.fill",
                 accentHex: "F59E0B",
                 push: { $0.pushStreakHub() }
             ),
             LFAPageEntry(
                 title: "LFA Equipment",
-                subtitle: "Badge slots & loadout",
+                subtitle: AppLocale.t("lfa.tut.nav.equip.sub"),
                 icon: "scope",
                 accentHex: "2DD4A8",
                 push: { $0.pushLFACoreSettings() }
             ),
             LFAPageEntry(
                 title: "LFA Laser",
-                subtitle: "Masters' yield — harvest hub",
+                subtitle: AppLocale.t("lfa.tut.nav.laser.sub"),
                 icon: "bolt.fill",
                 accentHex: "60A5FA",
                 push: { $0.pushLFALaser() }
             ),
             LFAPageEntry(
                 title: "Quantum Forge",
-                subtitle: "Item upgrade & forge",
+                subtitle: AppLocale.t("lfa.tut.nav.forge.sub"),
                 icon: "sparkles",
                 accentHex: "8B5CF6",
                 push: { $0.pushQuantumForge() }
@@ -64,54 +66,55 @@ struct LFATutorialView: View {
     // korunur; kelime sayısı yarıya iner. Brand: kısa, mono-friendly.
     private let sections: [TutorialSection] = [
         TutorialSection(
-            title: "Basics",
-            subtitle: "The fundamentals",
+            title: AppLocale.t("lfa.tut.basics.title"),
+            subtitle: AppLocale.t("lfa.tut.basics.sub"),
             items: [
-                TutorialItem(icon: "hand.tap.fill", color: "2DD4A8", title: "Tap", description: "Tap to attack. +1 combo."),
-                TutorialItem(icon: "hand.draw.fill", color: "3B82F6", title: "Swipe", description: "Swipe to dash. +3 combo."),
-                TutorialItem(icon: "bolt.fill", color: "F59E0B", title: "Build Combo", description: "Stack combo as high as you can.")
+                TutorialItem(icon: "hand.tap.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.basics.tap.t"), description: AppLocale.t("lfa.tut.basics.tap.d")),
+                TutorialItem(icon: "hand.draw.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.basics.swipe.t"), description: AppLocale.t("lfa.tut.basics.swipe.d")),
+                TutorialItem(icon: "bolt.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.basics.combo.t"), description: AppLocale.t("lfa.tut.basics.combo.d"))
             ]
         ),
         TutorialSection(
-            title: "Chain Attacks",
-            subtitle: "Master the chain",
+            title: AppLocale.t("lfa.tut.chain.title"),
+            subtitle: AppLocale.t("lfa.tut.chain.sub"),
             items: [
-                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: "F59E0B", title: "Ultimate", description: "Left button glows 1.9 s. Tap to fire Ultimate — consumes combo."),
-                TutorialItem(icon: "scope", color: "8B5CF6", title: "Omegatsu", description: "Right button glows after Ultimate. Tap to enter the 3.7 s boss phase."),
-                TutorialItem(icon: "timer", color: "EF4444", title: "Timing", description: "Windows last 1.9 s. Miss it, restart the chain.")
+                // Ultimate/Omegatsu başlıkları [K] — kazanılmış hamle adları.
+                TutorialItem(icon: "bolt.trianglebadge.exclamationmark.fill", color: "F59E0B", title: "Ultimate", description: AppLocale.t("lfa.tut.chain.ulti.d")),
+                TutorialItem(icon: "scope", color: "8B5CF6", title: "Omegatsu", description: AppLocale.t("lfa.tut.chain.omeg.d")),
+                TutorialItem(icon: "timer", color: "EF4444", title: AppLocale.t("lfa.tut.chain.timing.t"), description: AppLocale.t("lfa.tut.chain.timing.d"))
             ]
         ),
         TutorialSection(
-            title: "Special Moves",
-            subtitle: "Boost your score",
+            title: AppLocale.t("lfa.tut.moves.title"),
+            subtitle: AppLocale.t("lfa.tut.moves.sub"),
             items: [
                 TutorialItem(icon: "bolt.circle.fill", color: "8B5CF6", title: "Onegetsu", description: AppLocale.t("lfa.tutorial.onegetsu.desc")),
-                TutorialItem(icon: "star.fill", color: "FFD700", title: "Drops", description: "Omegatsu can drop rare items. Higher combo = better odds."),
-                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: "Score", description: "Combo + actions + timing."),
+                TutorialItem(icon: "star.fill", color: "FFD700", title: AppLocale.t("lfa.tut.moves.drops.t"), description: AppLocale.t("lfa.tut.moves.drops.d")),
+                TutorialItem(icon: "chart.line.uptrend.xyaxis", color: "2DD4A8", title: AppLocale.t("lfa.tut.moves.score.t"), description: AppLocale.t("lfa.tut.moves.score.d")),
                 // K2 L3 — ekranın en dikkat çekici sayacının el kitabındaki adı.
                 // >35 APS eşiği zaten Chain Mechanics'te beyan ediliyordu; burada
                 // sayacın KENDİSİ isimlendirilir.
-                TutorialItem(icon: "speedometer", color: "2DD4A8", title: "APS — Attacks Per Second", description: "The live counter top-right of the chamber. Human hands only — chains above 35 APS don't rank.")
+                TutorialItem(icon: "speedometer", color: "2DD4A8", title: AppLocale.t("lfa.tut.moves.aps.t"), description: AppLocale.t("lfa.tut.moves.aps.d"))
             ]
         ),
         TutorialSection(
-            title: "The Flow",
-            subtitle: "Put it together",
+            title: AppLocale.t("lfa.tut.flow.title"),
+            subtitle: AppLocale.t("lfa.tut.flow.sub"),
             items: [
-                TutorialItem(icon: "1.circle.fill", color: "2DD4A8", title: "Step 1 — Combo", description: "Tap and swipe to stack."),
-                TutorialItem(icon: "2.circle.fill", color: "F59E0B", title: "Step 2 — Ultimate", description: "Hit the glowing left button."),
-                TutorialItem(icon: "3.circle.fill", color: "8B5CF6", title: "Step 3 — Omegatsu", description: "Right button glows. Tap fast."),
-                TutorialItem(icon: "4.circle.fill", color: "FFD700", title: "Step 4 — Collect", description: "Earn score, collect drops, repeat.")
+                TutorialItem(icon: "1.circle.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.flow.s1.t"), description: AppLocale.t("lfa.tut.flow.s1.d")),
+                TutorialItem(icon: "2.circle.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.flow.s2.t"), description: AppLocale.t("lfa.tut.flow.s2.d")),
+                TutorialItem(icon: "3.circle.fill", color: "8B5CF6", title: AppLocale.t("lfa.tut.flow.s3.t"), description: AppLocale.t("lfa.tut.flow.s3.d")),
+                TutorialItem(icon: "4.circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.flow.s4.t"), description: AppLocale.t("lfa.tut.flow.s4.d"))
             ]
         ),
         TutorialSection(
-            title: "Chain Mechanics",
-            subtitle: "Why each chain matters",
+            title: AppLocale.t("lfa.tut.mech.title"),
+            subtitle: AppLocale.t("lfa.tut.mech.sub"),
             items: [
-                TutorialItem(icon: "link", color: "2DD4A8", title: "Each Chain = Attempt", description: "Every Omegatsu = +1 chain. Skip a day, chain resets. Effort accumulates."),
-                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: "Feeds Drop Odds", description: "Streak multiplies your Omegatsu taps. Bigger combos, better drop odds — at day 60 every tap hits ×60."),
-                TutorialItem(icon: "bolt.fill", color: "EF4444", title: "Multiplies Combos", description: "Omegatsu tap gain × streak day count. ×60 at 60-day streak."),
-                TutorialItem(icon: "trophy.fill", color: "FBBF24", title: "Climbs Leaderboard", description: "Biological score ranks. Anti-cheat flags >35 APS — those chains don't rank.")
+                TutorialItem(icon: "link", color: "2DD4A8", title: AppLocale.t("lfa.tut.mech.attempt.t"), description: AppLocale.t("lfa.tut.mech.attempt.d")),
+                TutorialItem(icon: "chart.bar.xaxis", color: "F59E0B", title: AppLocale.t("lfa.tut.mech.odds.t"), description: AppLocale.t("lfa.tut.mech.odds.d")),
+                TutorialItem(icon: "bolt.fill", color: "EF4444", title: AppLocale.t("lfa.tut.mech.multi.t"), description: AppLocale.t("lfa.tut.mech.multi.d")),
+                TutorialItem(icon: "trophy.fill", color: "FBBF24", title: AppLocale.t("lfa.tut.mech.rank.t"), description: AppLocale.t("lfa.tut.mech.rank.d"))
             ]
         ),
         TutorialSection(
@@ -127,34 +130,36 @@ struct LFATutorialView: View {
             ]
         ),
         TutorialSection(
-            title: "Drop Rates",
-            subtitle: "Omegatsu reward odds",
+            title: AppLocale.t("lfa.tut.rates.title"),
+            subtitle: AppLocale.t("lfa.tut.rates.sub"),
             items: [
                 // Hüküm süpürmesi: merdiven backend gerçeğiyle (lfa.config.ts)
                 // birebir hizalandı — iki tier tek satırdaydı, oranlar sapmıştı.
-                TutorialItem(icon: "circle.fill", color: "FFD700", title: "Common drop — Gold, Scrolls", description: "100%."),
-                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: "Normal drop — Standard item", description: "0.0999%."),
-                TutorialItem(icon: "sparkles", color: "8B5CF6", title: "Paragon drop — Paragon item", description: "0.0099%."),
-                TutorialItem(icon: "crown.fill", color: "EF4444", title: "Ancient drop — Ancient item", description: "0.0009%."),
-                TutorialItem(icon: "crown.fill", color: "FF0000", title: "Primal drop — Primal Ancient item", description: "0.00009%.")
+                // Tier adları (Common/Normal/Paragon/Ancient/Primal) + Gold/
+                // Scroll [K]; oranlar SAYI — iki dilde aynı, DÜRÜST birebir.
+                TutorialItem(icon: "circle.fill", color: "FFD700", title: AppLocale.t("lfa.tut.rates.common.t"), description: "100%."),
+                TutorialItem(icon: "diamond.fill", color: "3B82F6", title: AppLocale.t("lfa.tut.rates.normal.t"), description: "0.0999%."),
+                TutorialItem(icon: "sparkles", color: "8B5CF6", title: AppLocale.t("lfa.tut.rates.paragon.t"), description: "0.0099%."),
+                TutorialItem(icon: "crown.fill", color: "EF4444", title: AppLocale.t("lfa.tut.rates.ancient.t"), description: "0.0009%."),
+                TutorialItem(icon: "crown.fill", color: "FF0000", title: AppLocale.t("lfa.tut.rates.primal.t"), description: "0.00009%.")
             ]
         ),
         TutorialSection(
             title: "Quantum Forge",
-            subtitle: "There is always a 100% path",
+            subtitle: AppLocale.t("lfa.tut.forge.sub"),
             items: [
-                TutorialItem(icon: "percent", color: "2DD4A8", title: "Probability First", description: "Forge shows the exact rate before you commit. Cost fixed per level."),
-                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: "Guaranteed Path", description: "Equal-level sacrifice + 5 Boost Scrolls = 100%."),
-                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: "Grinding Works", description: "Every upgrade reachable through gameplay. No purchase required.")
+                TutorialItem(icon: "percent", color: "2DD4A8", title: AppLocale.t("lfa.tut.forge.prob.t"), description: AppLocale.t("lfa.tut.forge.prob.d")),
+                TutorialItem(icon: "checkmark.seal.fill", color: "2DD4A8", title: AppLocale.t("lfa.tut.forge.path.t"), description: AppLocale.t("lfa.tut.forge.path.d")),
+                TutorialItem(icon: "arrow.up.forward.circle", color: "F59E0B", title: AppLocale.t("lfa.tut.forge.grind.t"), description: AppLocale.t("lfa.tut.forge.grind.d"))
             ]
         ),
         TutorialSection(
-            title: "Virtual Only",
-            subtitle: "Nothing converts to real money",
+            title: AppLocale.t("lfa.tut.virtual.title"),
+            subtitle: AppLocale.t("lfa.tut.virtual.sub"),
             items: [
-                TutorialItem(icon: "lock.fill", color: "94A3B8", title: "P1X is Gameplay-Only", description: "Earned in play. Cannot be purchased, traded, or exchanged."),
-                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: "Gold is Virtual", description: "Earnable or purchasable. Used for Forge and marketplace."),
-                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: "No Real-World Value", description: "All currencies and items stay inside the game.")
+                TutorialItem(icon: "lock.fill", color: "94A3B8", title: AppLocale.t("lfa.tut.virtual.p1x.t"), description: AppLocale.t("lfa.tut.virtual.p1x.d")),
+                TutorialItem(icon: "circle.grid.cross.fill", color: "F59E0B", title: AppLocale.t("lfa.tut.virtual.gold.t"), description: AppLocale.t("lfa.tut.virtual.gold.d")),
+                TutorialItem(icon: "shield.lefthalf.filled", color: "2DD4A8", title: AppLocale.t("lfa.tut.virtual.value.t"), description: AppLocale.t("lfa.tut.virtual.value.d"))
             ]
         )
     ]
