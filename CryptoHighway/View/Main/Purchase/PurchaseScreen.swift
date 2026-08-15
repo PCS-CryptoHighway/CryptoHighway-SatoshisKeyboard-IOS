@@ -2256,7 +2256,8 @@ private struct PacksContent: View {
                                     text: item.quantity > 1
                                         ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
                                         : prettyFounderItemName(item.itemCode),
-                                    color: .brand
+                                    color: .brand,
+                                    itemCode: item.itemCode  // C-20 codex kapısı
                                 )
                             }
                         }
@@ -2372,7 +2373,8 @@ private struct PacksContent: View {
                         text: item.quantity > 1
                             ? "\(item.quantity)x \(prettyFounderItemName(item.itemCode))"
                             : prettyFounderItemName(item.itemCode),
-                        color: .brand
+                        color: .brand,
+                        itemCode: item.itemCode  // C-20 codex kapısı
                     )
                 }
             }
@@ -2591,18 +2593,49 @@ private struct PacksContent: View {
 private struct PackItem: View {
     let text: String
     let color: Color
+    /// C-20 (2026-08-15) — CODEX L3 YERİNDE-KATMANI: kod verilirse ve
+    /// RelicLore satırı varsa satır tıklanabilir olur, lore satırın ALTINDA
+    /// açılır (tam-ekran modal DEĞİL — "her kelime yerinde incelenebilir").
+    /// Lore yoksa dürüst sessizlik: ⓘ çizilmez, tap ölüdür (ölü işaret
+    /// basılmaz). Kod verilmeyen çağrılar (Gold satırı) birebir eski hâl.
+    var itemCode: String? = nil
     // DI-tarzı içerik reveal: paket satırı görünürken tek-atış fade+slide
     // ile "açılır" — ne aldığın sahnelenir. One-shot, GPU-only, nötr renk.
     @State private var shown = false
+    @State private var loreOpen = false
+
+    private var lore: String? { itemCode.flatMap { RelicLore.line(for: $0) } }
 
     var body: some View {
-        HStack(spacing: 8) {
-            Circle()
-                .fill(color)
-                .frame(width: 8, height: 8)
-            Text(text)
-                .font(.inter(normalize(12), weight: .medium))
-                .foregroundStyle(.white.opacity(0.8))
+        VStack(alignment: .leading, spacing: 4) {
+            HStack(spacing: 8) {
+                Circle()
+                    .fill(color)
+                    .frame(width: 8, height: 8)
+                Text(text)
+                    .font(.inter(normalize(12), weight: .medium))
+                    .foregroundStyle(.white.opacity(0.8))
+                if lore != nil {
+                    // RDLInfoButton reçetesi: dairesiz, alçak voltaj (0.45).
+                    Image(systemName: "info.circle")
+                        .font(.system(size: normalize(11)))
+                        .foregroundStyle(.white.opacity(0.45))
+                }
+            }
+            if loreOpen, let lore {
+                Text(lore)
+                    .font(.inter(normalize(10), weight: .medium))
+                    .italic()
+                    .foregroundStyle(.white.opacity(0.55))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.leading, 16)
+                    .transition(.opacity)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture {
+            guard lore != nil else { return }
+            withAnimation(.easeOut(duration: 0.18)) { loreOpen.toggle() }
         }
         .opacity(shown ? 1 : 0)
         .offset(x: shown ? 0 : -normalizeWidth(6))
