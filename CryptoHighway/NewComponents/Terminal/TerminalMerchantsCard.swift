@@ -14,6 +14,11 @@ struct TerminalMerchantsCard: View {
     var userItem: UserItem?
     var isBuyMode: Bool = true
     var action: () -> Void = {}
+    /// Yüzey-14 (2026-08-15) — ÖLÜ ROTA CANLANDI: pushCoinDetail tanımlıydı,
+    /// sıfır çağıranı vardı. Doğal tetik fiyatın kendisi: "fiyata dokun →
+    /// grafiği gör". nil ise fiyat bloğu eskisi gibi pasif (sıfır regresyon);
+    /// iç Button dış kart-Button'ından tap'i kendine alır.
+    var onDetail: (() -> Void)? = nil
 
     private var displayAsset: String? {
         guard let pair = pair else { return nil }
@@ -152,38 +157,20 @@ struct TerminalMerchantsCard: View {
                 // 2026-07-08 — kart artık bilgi taşıyor: seçili pair'in canlı
                 // fiyatı + 24h değişim çipi (SelectPairSheet satır diliyle aynı).
                 // "Kısa, öz, faydalı bilgi": kullanıcı sheet açmadan piyasayı görür.
+                // Yüzey-14 — onDetail verildiyse fiyat bloğu CoinDetail kapısı
+                // olur (iç Button dış kart-tap'ini gölgeler; verilmediyse
+                // eski pasif hâl birebir).
                 if let pair = pair, let lastPrice = pair.lastPrice {
-                    VStack(alignment: .trailing, spacing: 2) {
-                        // Görsel tur 2 — ham "60000" kur satırının "60,000.00"
-                        // biçimiyle çelişiyordu (girilen tutar sanılıyordu);
-                        // aynı yüzey = aynı formatter (formattedPrice).
-                        Text(formattedPrice(lastPrice))
-                            .font(.inter(normalize(13), weight: .bold))
-                            .foregroundStyle(.colorTextDark)
-                            .monospacedDigit()
-                            .contentTransition(.numericText())
-                            // Roll animasyonu — contentTransition animasyonsuz
-                            // değişimde ÇALIŞMAZ; canlı fiyat artık yuvarlanır.
-                            .animation(.easeOut(duration: 0.3), value: lastPrice)
-                            // Tek-atış tick glow — yön renginde ışır, söner.
-                            .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
-
-                        Text("\(pair.priceChange24h)%")
-                            .font(.inter(normalize(10), weight: .bold))
-                            .monospacedDigit()
-                            .foregroundStyle(
-                                pair.priceChange24h.contains("-")
-                                    ? Color.colorError : Color.colorPrimary1
-                            )
-                            .padding(.horizontal, normalizeWidth(6))
-                            .padding(.vertical, 2)
-                            .background(
-                                Capsule().fill(
-                                    (pair.priceChange24h.contains("-")
-                                        ? Color.colorError : Color.colorPrimary1)
-                                        .opacity(0.12)
-                                )
-                            )
+                    if let onDetail {
+                        Button {
+                            SFXManager.shared.playEnhanced(.tab)
+                            onDetail()
+                        } label: {
+                            priceBlock(pair: pair, lastPrice: lastPrice, showsChart: true)
+                        }
+                        .buttonStyle(.plain)
+                    } else {
+                        priceBlock(pair: pair, lastPrice: lastPrice, showsChart: false)
                     }
                 }
             }
@@ -217,5 +204,51 @@ struct TerminalMerchantsCard: View {
             )
         }
         .buttonStyle(LFAPressStyle())
+    }
+
+    /// Fiyat + 24h çipi — Yüzey-14 ile fonksiyona çıktı (tetikli/pasif iki
+    /// kullanım aynı görüntüyü paylaşır). showsChart: keşif işareti — küçük
+    /// grafik glifi yalnız kapı canlıyken çizilir (ölü işaret basılmaz).
+    @ViewBuilder
+    private func priceBlock(pair: PairData, lastPrice: String, showsChart: Bool) -> some View {
+        VStack(alignment: .trailing, spacing: 2) {
+            HStack(spacing: normalizeWidth(4)) {
+                if showsChart {
+                    Image(systemName: "chart.xyaxis.line")
+                        .font(.system(size: normalize(9), weight: .semibold))
+                        .foregroundStyle(.colorTextMutedDark)
+                }
+                // Görsel tur 2 — ham "60000" kur satırının "60,000.00"
+                // biçimiyle çelişiyordu (girilen tutar sanılıyordu);
+                // aynı yüzey = aynı formatter (formattedPrice).
+                Text(formattedPrice(lastPrice))
+                    .font(.inter(normalize(13), weight: .bold))
+                    .foregroundStyle(.colorTextDark)
+                    .monospacedDigit()
+                    .contentTransition(.numericText())
+                    // Roll animasyonu — contentTransition animasyonsuz
+                    // değişimde ÇALIŞMAZ; canlı fiyat artık yuvarlanır.
+                    .animation(.easeOut(duration: 0.3), value: lastPrice)
+                    // Tek-atış tick glow — yön renginde ışır, söner.
+                    .shadow(color: tickColor.opacity(0.5 * tickFlash), radius: normalize(5))
+            }
+
+            Text("\(pair.priceChange24h)%")
+                .font(.inter(normalize(10), weight: .bold))
+                .monospacedDigit()
+                .foregroundStyle(
+                    pair.priceChange24h.contains("-")
+                        ? Color.colorError : Color.colorPrimary1
+                )
+                .padding(.horizontal, normalizeWidth(6))
+                .padding(.vertical, 2)
+                .background(
+                    Capsule().fill(
+                        (pair.priceChange24h.contains("-")
+                            ? Color.colorError : Color.colorPrimary1)
+                            .opacity(0.12)
+                    )
+                )
+        }
     }
 }

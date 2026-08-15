@@ -116,6 +116,18 @@ struct NewTerminalView: View {
                             marketplaceVM.getPairs()
                         }
                         vm.showSelectPairSheet = true
+                    },
+                    // Yüzey-14 (2026-08-15) — ölü pushCoinDetail rotası CANLANDI:
+                    // fiyat bloğuna dokunmak pair'in detay/grafik ekranını açar
+                    // (CoinDetailView pairId bağlamını onAppear'da kendisi besler).
+                    onDetail: {
+                        guard let pair = vm.selectedPair else { return }
+                        HapticManager.fire(.tap)
+                        router.pushCoinDetail(
+                            symbol: pair.baseItemName,
+                            pairId: pair.id,
+                            itemId: pair.baseItemId
+                        )
                     }
                 )
                 .padding(.horizontal, normalizeWidth(16))
