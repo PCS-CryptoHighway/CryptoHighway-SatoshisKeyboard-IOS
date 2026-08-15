@@ -25,6 +25,31 @@ struct ConvergenceReminderOverride {
     let body: String
 }
 
+/// .denied köprüsü (2026-08-15) — HATIRLATMA KURULAMAYINCA SESSİZ KALMA.
+/// İki scheduler da (streak + daily return) izin yokken sessiz return
+/// ediyordu: oyuncu zinciri kurdu, hatırlatma hiç kurulmadı, kimse
+/// söylemedi. Şimdi .denied durumunda ÖMÜRDE BİR kez, tam streak-riski
+/// anında dürüst köprü toast'ı atılır (yol tarifi net; ayarı açan bir
+/// daha görmez, açmayan spam yemez — tek-atış bayrağı). .notDetermined
+/// köprü ATMAZ: o durumda izin akışı zaten sorulacak.
+enum NotificationDeniedBridge {
+    private static let shownKey = "notif.denied.bridge.shown"
+
+    static func fireOnceIfDenied(_ status: UNAuthorizationStatus) {
+        guard status == .denied,
+              !UserDefaults.standard.bool(forKey: shownKey) else { return }
+        UserDefaults.standard.set(true, forKey: shownKey)
+        DispatchQueue.main.async {
+            NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                "title": AppLocale.t("notif.denied.title"),
+                "message": AppLocale.t("notif.denied.body"),
+                "icon": "bell.slash",
+                "color": "FFB86C",
+            ])
+        }
+    }
+}
+
 enum LFAStreakReminderScheduler {
 
     private static let identifier = "lfa.streak.reminder"
@@ -45,7 +70,11 @@ enum LFAStreakReminderScheduler {
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized
                 || settings.authorizationStatus == .provisional
-            else { return }
+            else {
+                // .denied köprüsü — sessiz no-op yasağı (tek-atış, ömürde bir).
+                NotificationDeniedBridge.fireOnceIfDenied(settings.authorizationStatus)
+                return
+            }
 
             // Replace any prior pending reminder with the fresh schedule.
             center.removePendingNotificationRequests(withIdentifiers: [identifier, identifierD3])

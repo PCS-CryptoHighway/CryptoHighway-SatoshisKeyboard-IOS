@@ -75,7 +75,12 @@ enum DailyReturnReminderScheduler {
         center.getNotificationSettings { settings in
             guard settings.authorizationStatus == .authorized
                 || settings.authorizationStatus == .provisional
-            else { return }
+            else {
+                // .denied köprüsü — sessiz no-op yasağı (tek-atış, ortak bayrak
+                // LFAStreakReminderScheduler.swift'teki NotificationDeniedBridge).
+                NotificationDeniedBridge.fireOnceIfDenied(settings.authorizationStatus)
+                return
+            }
 
             // Onceki bekleyen reminder'i taze zamanlamayla degistir (tek slot).
             center.removePendingNotificationRequests(withIdentifiers: [identifier])

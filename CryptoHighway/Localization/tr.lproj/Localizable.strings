@@ -1617,6 +1617,9 @@
    dürüstlük: ayar ekranı gerçeği söyler, süslemez) + kayıt teyidi */
 "settings.notif.dailyReturn.sub" = "Sıfırlamada — \"Your Daily Return is ready\"";
 "settings.notif.saved" = "KAYDEDİLDİ";
+/* .denied köprüsü — hatırlatma kurulamayınca ömürde-bir dürüst yol tarifi */
+"notif.denied.title" = "Hatırlatmalar sana ulaşamıyor";
+"notif.denied.body" = "CryptoHighway bildirimleri sistemde kapalı — streak hatırlatması teslim edilemez. Ayarlar → Bildirimler'den açılır.";
 "identity.investiture.title" = "◇  YOL KUŞANILDI  ◇";
 "identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
 "merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";

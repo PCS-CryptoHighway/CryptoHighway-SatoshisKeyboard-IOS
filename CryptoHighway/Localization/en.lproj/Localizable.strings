@@ -1640,6 +1640,9 @@
 /* W8 — ayar satırı gönderilen gerçek cümleyi alıntılar + kayıt teyidi */
 "settings.notif.dailyReturn.sub" = "At reset — \"Your Daily Return is ready\"";
 "settings.notif.saved" = "SAVED";
+/* .denied köprüsü — hatırlatma kurulamayınca ömürde-bir dürüst yol tarifi */
+"notif.denied.title" = "Reminders can't reach you";
+"notif.denied.body" = "Notifications are off for CryptoHighway — your streak reminder can't be delivered. Settings → Notifications turns them on.";
 "identity.investiture.title" = "◇  THE PATH IS WORN  ◇";
 "identity.investiture.subtitle" = "THE ROAD THAT NAMED YOU";
 "merchant.ledger.listing" = "CARAVAN LEDGER · LISTING";
