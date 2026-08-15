@@ -1608,6 +1608,10 @@
 "purchase.subs.compare" = "KADEMELERİ KARŞILAŞTIR";
 "settings.graphics.fpsCounter" = "FPS Sayacı";
 "settings.notif.dailyReturn" = "Günlük Dönüş";
+/* W8 — alıntı, gönderilen GERÇEK push başlığıdır (scheduler bugün EN gönderiyor;
+   dürüstlük: ayar ekranı gerçeği söyler, süslemez) + kayıt teyidi */
+"settings.notif.dailyReturn.sub" = "Sıfırlamada — \"Your Daily Return is ready\"";
+"settings.notif.saved" = "KAYDEDİLDİ";
 "identity.investiture.title" = "◇  YOL KUŞANILDI  ◇";
 "identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
 "merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";
@@ -1740,12 +1744,23 @@
 "trade.amount.zeroBody" = "Önce pedden bir miktar gir.";
 "trade.success.toCaravan" = "KERVANA";
 
+/* W8 — kulliyat denetimi kalanları (2026-08-15): kaldıraç sözleşmesi + emir pop'u */
+"trade.order.created" = "EMİR OLUŞTU";
+"trade.leverage.contract" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıraç = Keyboard seviyesi + 1 (seviye 0 = 1x).";
+"trade.leverage.contract.alert" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan. Kaldıracın, Keyboard'un seviyesi + 1'dir (seviye 0 = 1x). Simüle işlem — yalnızca sanal para.";
+"trade.leverage.equipToOpen" = "Pozisyon açmak için Crypto yuvasına bir Keyboard kuşan.";
+"carousel.trust.eyebrow" = "◇  İKİ PARA. TEK KURAL.  ◇";
+
 // ── ADIM-6 Parti 1B-2 (2026-08-14) ──
 "pair.owned.emptyTitle" = "Henüz item yok.";
 "pair.owned.buyFirst" = "İLK ITEM'I AL";
 "loading.firstMaster" = "İLK USTA";
 "lfa.tutorial.train" = "ÇALIŞ";
 "purchase.cta.connecting" = "Bağlanıyor…";
+/* W8 (C-19) — sahipli non-consumable kartın kalıcı hâli + already-owned sebebi */
+"purchase.cta.owned" = "SENİN";
+"purchase.owned.title" = "Zaten senin";
+"purchase.owned.body" = "Bu paket hesabında kayıtlı — ücret alınmadı.";
 "purchase.starter.blurb" = "İlk forge erzağı. Tek seferlik.";
 "merchant.field.priceGold" = "Fiyat (GOLD)";
 "merchant.field.quantity" = "Adet";
@@ -1753,6 +1768,14 @@
 "merchant.list.needPriceQty" = "Fiyat ve adet gir.";
 "forge.scroll.source" = "Omegatsu drop'ları · Abonelikler";
 "forge.scroll.openPlans" = "PLANLARI AÇ";
+
+/* W8 — Forge durum satırları (Copy Scroll / RefineMaster kapıları), 2026-08-15 */
+"forge.status.maxLevel" = "PRIMAL ANCIENT — zaten en üst seviyede";
+"forge.status.rmRequired.owned" = "RefineMaster +%d gerekli (seninki +%d)";
+"forge.status.rmRequired.none" = "RefineMaster +%d gerekli — drop'lardan kazan";
+"forge.status.scroll.out" = "Copy Scroll kalmadı";
+"forge.status.scroll.ready" = "Copy Scroll hazır — Forge'a bas";
+"forge.status.pickSacrifice" = "Bir kurban item seç ya da Copy Scroll'u aç";
 "pass.unlockPremium" = "Premium Pass'i Aç";
 "pass.unlockPremium.priced" = "Premium Pass'i Aç — %@";
 "identity.hail.held" = "DŌJŌ YERİNİ TUTTU";
@@ -1761,6 +1784,14 @@
 
 // ── ADIM-6 Parti 2B (2026-08-14): SideMenu sözlüğü + StoreGuide + TutorialHub ──
 // [K] modül/feature adları TR'de de EN (F3.1); betimleyiciler çevrildi.
+/* W8 (2026-08-15) — kategori başlıkları: betimleyiciler TR, [K] (Trade/Forge) EN kalır */
+"ACCOUNT MANAGEMENT" = "HESAP YÖNETİMİ";
+"TRY TRAIN" = "ANTRENMAN";
+"TRADE FORGE" = "TRADE FORGE";
+"FUN GAMES" = "OYUNLAR";
+"DAILY" = "GÜNLÜK";
+"MARKETPLACE" = "PAZAR";
+"HELP" = "YARDIM";
 "Tutorials" = "Rehberler";
 "Wallet" = "Cüzdan";
 "LFA Equipment" = "LFA Teçhizatı";

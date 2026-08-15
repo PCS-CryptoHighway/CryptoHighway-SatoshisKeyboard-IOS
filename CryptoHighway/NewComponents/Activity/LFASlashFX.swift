@@ -78,9 +78,8 @@ struct LFASlashOverlay: View {
     @State private var strikes: [StrikeParticle] = []
     @State private var flashOpacity: Double = 0
 
-    private var theme: LFASlashTheme {
-        lfaStore.items.contains { $0.name.lowercased().contains("mugetsu") } ? .mugetsu : .defaultTheme
-    }
+    // W8 (BLOK A) — ölü `theme` computed'ı silindi: dosyada tek geçişi
+    // tanımıydı, hiçbir çizim okumuyordu (renk kaynağı energyColor/slashStyle).
     /// Kuşandığın doktrinin enerji rengi; yoksa marka rengi.
     private var energyColor: Color {
         IdentitySet(rawValue: wornRaw)?.accent ?? LFASlashTheme.defaultLine

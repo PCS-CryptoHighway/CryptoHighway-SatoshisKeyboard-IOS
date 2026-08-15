@@ -52,10 +52,16 @@ struct DailyReturnActivityCard: View {
                 vm.requestPresentation(source: "activity_card")
             } label: {
                 HStack(spacing: normalizeWidth(12)) {
-                    StreakBadgeView(
-                        streak: home.streak?.current ?? 0,
-                        size: normalize(34)
-                    )
+                    // W8 (F4.2) — streak 0'da kazanılmamış rozet basılmaz;
+                    // yer tutucu hizayı korur (StreakHub/TopNavigatorBar emsali).
+                    if (home.streak?.current ?? 0) > 0 {
+                        StreakBadgeView(
+                            streak: home.streak?.current ?? 0,
+                            size: normalize(34)
+                        )
+                    } else {
+                        Color.clear.frame(width: normalize(34), height: normalize(34))
+                    }
 
                     VStack(alignment: .leading, spacing: 2) {
                         Text(AppLocale.t("activity.dailyReturn.title"))

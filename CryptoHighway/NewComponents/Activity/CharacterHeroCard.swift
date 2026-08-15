@@ -278,9 +278,11 @@ struct CharacterHeroCard: View {
             }
 
             // Loadout — kuşandığın item'lar (Ryu-skin) + set ilerlemesi.
-            if worn != nil {
-                loadoutRow
-            }
+            // W8 (F4.2/7) — kuşanma şartı KALKTI: 5 kilitli slot silüeti nötr
+            // oyuncunun merdivenidir (satırın kendisi zaten ZeroLaw + nötr
+            // accent ile iki hâli de konuşuyor; slotView kilit silüeti çizili
+            // duruyordu, yalnız ulaşılamazdı). Kimlik merdiveni B0 basamağı.
+            loadoutRow
 
             // Doktrin felsefesi.
             if let line = worn?.doctrineLine {

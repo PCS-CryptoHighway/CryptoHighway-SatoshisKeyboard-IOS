@@ -308,11 +308,18 @@ struct DailyReturnSceneView: View {
 
     private var streakSection: some View {
         HStack(spacing: normalizeWidth(10)) {
-            StreakBadgeView(
-                streak: vm.home?.streak?.current ?? 0,
-                size: normalize(40),
-                showHalo: true
-            )
+            // W8 (F4.2) — kazanılmamış işaret basılmaz: streak 0'da rozet YOK
+            // (kazanılmamış T7 + halo "başlamadın" yazısının yanında yalan
+            // söylüyordu). Yer tutucu layout'u korur (StreakHub emsali).
+            if (vm.home?.streak?.current ?? 0) > 0 {
+                StreakBadgeView(
+                    streak: vm.home?.streak?.current ?? 0,
+                    size: normalize(40),
+                    showHalo: true
+                )
+            } else {
+                Color.clear.frame(width: normalize(40), height: normalize(40))
+            }
 
             // ZERO LAW (Doktrin 2. Kural) — "DAY 0" / "BEST 0" yerine kelime.
             // Sahte sayı YOK: sayaç kımıldamadıysa gün-bir eşiği bildirilir.

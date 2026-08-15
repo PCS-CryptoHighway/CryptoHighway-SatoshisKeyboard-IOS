@@ -748,7 +748,9 @@ struct CollapsibleMenuSection<Content: View>: View {
                     }
                     // RDL mono eyebrow — kategori başlığı artık tipografik olarak
                     // net (Inter gri karışıklığı yerine uppercase tracking mono).
-                    Text(title.replacingOccurrences(of: "-", with: " ").uppercased())
+                    // W8 — başlık da satırlar gibi sözlükten geçer (K3): dönüşmüş
+                    // uppercase hâli anahtardır; [K] adlar EN tabloda kendine eşit.
+                    Text(LocalizedStringKey(title.replacingOccurrences(of: "-", with: " ").uppercased()))
                         .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                         .tracking(1.6)
                         .foregroundStyle(isExpanded ? accent : mutedTitle)

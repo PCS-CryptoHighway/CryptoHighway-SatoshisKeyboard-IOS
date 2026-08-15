@@ -105,6 +105,14 @@ struct LFAPlayView: View {
     @State private var coachTapCounter: Int = 0
     @State private var coachLastComboPositive: Bool = false
 
+    // W8 (BLOK A / Timer hoist) — iki Timer publisher'ı body'den struct
+    // property'ye alındı: inline Timer.publish(...).autoconnect() her body
+    // re-eval'inde YENİ publisher kuruyordu (sıcak yolda gereksiz abone
+    // değişimi). Property olarak view kimliği başına bir kez kurulur;
+    // davranış (tick aralığı, main/common) birebir aynı.
+    private let coachTimer = Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()
+    private let apsTimer = Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()
+
     fileprivate enum CoachIntensity { case soft, medium, hard }
 
     /// Idle prompts (combo == 0): davet, sakin sorgu.
@@ -690,7 +698,7 @@ struct LFAPlayView: View {
                 comboTierPulse = 1.0
             }
         }
-        .onReceive(Timer.publish(every: 1.0, on: .main, in: .common).autoconnect()) { _ in
+        .onReceive(coachTimer) { _ in
             // Coach tick — idle/active rotasyon + %18 hard. Chain window
             // event'leri onChange handler'larında explicit fire.
             coachTick()
@@ -708,7 +716,7 @@ struct LFAPlayView: View {
         // 2026-05-05 — APS HUD 5Hz refresh. Sliding 1s window decay'i için
         // periyodik tick gerek; recordTap insert anında trim yapar ama tap
         // dururken liveAPS'i 0'a indirecek event olmaz → bu Timer onu yapar.
-        .onReceive(Timer.publish(every: 0.2, on: .main, in: .common).autoconnect()) { _ in
+        .onReceive(apsTimer) { _ in
             refreshAPS()
         }
         // 2026-05-05 — Omegatsu phase progress strip start time. Server

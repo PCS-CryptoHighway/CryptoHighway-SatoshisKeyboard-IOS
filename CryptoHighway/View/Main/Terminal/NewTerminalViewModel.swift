@@ -318,7 +318,7 @@ class NewTerminalViewModel: ObservableObject {
             NotificationCenter.default.post(
                 name: .realizePop,
                 object: RealizePayload(
-                    heroText: "ORDER CREATED",
+                    heroText: AppLocale.t("trade.order.created"),
                     subtitle: AppLocale.t("trade.limit.standing"),
                     magnitude: .medium,
                     tone: .gain,

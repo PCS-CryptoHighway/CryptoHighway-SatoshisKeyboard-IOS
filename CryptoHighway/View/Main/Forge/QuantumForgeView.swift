@@ -893,22 +893,24 @@ struct QuantumForgeView: View {
         // Primal Ancient guard — explain the cap before the user spends
         // resources trying to refine an already-max item.
         if vm.isAtMaxLevel {
-            return "PRIMAL ANCIENT — already at the maximum level"
+            return AppLocale.t("forge.status.maxLevel")
         }
         if !vm.refineMasterSufficient && !vm.isRefineMasterExempt {
             if vm.hasRefineMaster {
-                return "RefineMaster +\(vm.refineMasterRequired) required (yours +\(vm.refineMasterLevel))"
+                return String(format: AppLocale.t("forge.status.rmRequired.owned"),
+                              vm.refineMasterRequired, vm.refineMasterLevel)
             } else {
-                return "RefineMaster +\(vm.refineMasterRequired) required — earn one from drops"
+                return String(format: AppLocale.t("forge.status.rmRequired.none"),
+                              vm.refineMasterRequired)
             }
         }
         if vm.useCopyScroll {
             return vm.copyScrollCount == 0
-                ? "Out of Copy Scrolls"
-                : "Copy Scroll ready — tap Forge"
+                ? AppLocale.t("forge.status.scroll.out")
+                : AppLocale.t("forge.status.scroll.ready")
         }
         if vm.selectedSacrifice == nil {
-            return "Pick a sacrifice item or toggle Copy Scroll"
+            return AppLocale.t("forge.status.pickSacrifice")
         }
         return nil
     }

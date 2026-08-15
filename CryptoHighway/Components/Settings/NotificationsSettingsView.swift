@@ -32,6 +32,10 @@ struct NotificationsSettingsView: View {
     @AppStorage("dailyReturnRemindersEnabled") private var dailyReturnRemindersEnabled: Bool = true
 
     @State private var showSettingsAlert = false
+    // W8 — kayıt teyidi ("Saved") + debounce + programatik-doldurma kilidi.
+    @State private var saveConfirmVisible = false
+    @State private var saveDebounce: DispatchWorkItem?
+    @State private var togglesHydrated = false
 
     var action: () -> Void = {}
 
@@ -49,8 +53,35 @@ struct NotificationsSettingsView: View {
 
             // Loading
             loadingIndicator
+
+            // W8 — kayıt teyidi: değişiklik backend'e yazılınca 2 sn görünür.
+            if saveConfirmVisible {
+                VStack {
+                    Spacer()
+                    HStack(spacing: normalizeWidth(6)) {
+                        Image(systemName: "checkmark.circle.fill")
+                            .font(.system(size: normalize(12)))
+                        Text(AppLocale.t("settings.notif.saved"))
+                            .font(.system(size: normalize(11), weight: .semibold, design: .monospaced))
+                            .tracking(0.6)
+                    }
+                    .foregroundStyle(Color.brandCyan)
+                    .padding(.horizontal, normalizeWidth(14))
+                    .padding(.vertical, normalizeHeight(8))
+                    .background(Capsule().fill(.colorBlack.opacity(0.55)))
+                    .padding(.bottom, normalizeHeight(24))
+                }
+                .allowsHitTesting(false)
+                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            }
         }
         .presentationDragIndicator(.visible)
+        // W8 — kullanıcı dokunuşunda teyitli autosave (tek onChange; Bool
+        // dizisi Equatable). Programatik doldurma togglesHydrated ile ayrık.
+        .onChange(of: [isBackendPushEnabled, topicSystem, topicMarket,
+                       topicTrade, topicMarketing, topicSocial]) { _, _ in
+            scheduleAutosave()
+        }
         .onDisappear {
             saveSettingsToBackend()
         }
@@ -183,7 +214,9 @@ extension NotificationsSettingsView {
                         .font(.dmSans(normalize(16), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text("At reset — \"your next reward is ready\"")
+                    // W8 (Z-14 hizası) — ayar satırı GERÇEKTEN gönderilen
+                    // cümleyi alıntılar (DailyReturnReminderScheduler başlığı).
+                    Text(AppLocale.t("settings.notif.dailyReturn.sub"))
                         .font(.dmSans(normalize(12), weight: .regular))
                         .foregroundStyle(.colorTextMutedDark)
                 }
@@ -380,7 +413,27 @@ extension NotificationsSettingsView {
                 self.topicMarketing = activeTopics.contains("MARKETING")
                 self.topicSocial = activeTopics.contains("SOCIAL")
             }
+            // W8 — programatik doldurma autosave tetiklemesin; kullanıcı
+            // dokunuşları bundan SONRA teyitli kaydedilir.
+            self.togglesHydrated = true
         }
+    }
+
+    // W8 — SESSİZ KAYIT SİNYALLENİR: değişiklik 1.2s debounce ile backend'e
+    // yazılır ve "Saved" satırı görünür (onDisappear kaydı yedek olarak kalır;
+    // createOrUpdate idempotent). Programatik doldurma togglesHydrated ile ayrık.
+    private func scheduleAutosave() {
+        guard togglesHydrated else { return }
+        saveDebounce?.cancel()
+        let work = DispatchWorkItem {
+            saveSettingsToBackend()
+            withAnimation(.easeOut(duration: 0.2)) { saveConfirmVisible = true }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 2.0) {
+                withAnimation(.easeIn(duration: 0.3)) { saveConfirmVisible = false }
+            }
+        }
+        saveDebounce = work
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2, execute: work)
     }
 
     // 3. Kullanıcı Master Toggle'a bastığında

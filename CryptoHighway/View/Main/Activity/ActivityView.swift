@@ -349,6 +349,11 @@ private struct ActivityExtrasPnlCard: View {
 private struct ActivityExtrasNavSection: View {
     @EnvironmentObject var router: MainFlowRouter
     @EnvironmentObject var positionsVM: PositionsViewModel
+    // W8 (F4.2/6) — hairline'ın komşu-koşulu: DailyChallenge kartı self-gating
+    // (challenge nil → kart yok); ayıraç da aynı kaynağa bakar ki kart yokken
+    // yan yana anlamsız çizgi kalmasın. Kartın KENDİSİ sarılmaz — fetch
+    // tetikleyicisi kartın görünmez leaf'inde yaşıyor, kart mount olmalı.
+    @ObservedObject private var dailyChallengeVM = DailyChallengeViewModel.shared
 
     var body: some View {
         Group {
@@ -386,11 +391,15 @@ private struct ActivityExtrasNavSection: View {
                     router.pushDailyChallenge()
                 }
 
-            Rectangle()
-                .frame(height: 1)
-                .foregroundStyle(.colorTextDark.opacity(0.05))
-                .padding(.top, normalizeHeight(12))
-                .padding(.horizontal, normalizeWidth(16))
+            // W8 — ayıraç yalnız üst komşusu (DailyChallenge kartı) gerçekten
+            // çizildiyse var; kart self-gating olduğu için koşul aynı kaynaktan.
+            if dailyChallengeVM.challenge != nil {
+                Rectangle()
+                    .frame(height: 1)
+                    .foregroundStyle(.colorTextDark.opacity(0.05))
+                    .padding(.top, normalizeHeight(12))
+                    .padding(.horizontal, normalizeWidth(16))
+            }
 
             CryptoMarketActivityCard()
                 .padding(.horizontal, normalizeWidth(16))

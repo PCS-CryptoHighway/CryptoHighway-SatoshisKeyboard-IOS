@@ -195,8 +195,22 @@ struct HighwayPassView: View {
                 gradientColors: [Color.tierPremium, Color.brandBlue]
             ) {
                 hapticFeedback()
-                SFXManager.shared.playEnhanced(ActionSound.select)
-                router.pushPurchase(tab: .packs)
+                // W8 (Y12) — node fix'iyle aynı kapı: SKU yüklü değilse mağazaya
+                // itmek yerine sebep söylenir.
+                let premiumPurchasable = iapManager.products
+                    .contains { $0.id.hasPrefix("com.cryptohighway.pack.hpremium") }
+                if premiumPurchasable {
+                    SFXManager.shared.playEnhanced(ActionSound.select)
+                    router.pushPurchase(tab: .packs)
+                } else {
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                        "title": AppLocale.t("pass.unlockPremium"),
+                        "message": AppLocale.t("offer.fault.storeNotReady"),
+                        "icon": "cart.badge.questionmark",
+                        "color": "8AA0AA",
+                    ])
+                }
             }
             // Kapanış penceresinde copy dürüst aciliyete döner: premium satın alım
             // retro-unlock kaskadını açar → kazanılmış premium tier'ları reset
@@ -378,8 +392,23 @@ struct HighwayPassView: View {
                     vm.claim(tier: tier.tier, track: tier.track) { _ in userVM.refreshAfterAction() }
                 case .premiumLocked:
                     hapticFeedback()
-                    SFXManager.shared.playEnhanced(ActionSound.select)
-                    router.pushPurchase(tab: .packs)
+                    // W8 (Y12) — satılamazken mağazaya İTİLMEZ: hpremium SKU'su
+                    // StoreKit'te yüklü değilse rota boş vaattir; sebep söylenir
+                    // (sessiz ölü buton yasağı, ADIM-6 [44] ailesi).
+                    let premiumPurchasable = iapManager.products
+                        .contains { $0.id.hasPrefix("com.cryptohighway.pack.hpremium") }
+                    if premiumPurchasable {
+                        SFXManager.shared.playEnhanced(ActionSound.select)
+                        router.pushPurchase(tab: .packs)
+                    } else {
+                        HapticManager.fire(.warning)
+                        NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                            "title": AppLocale.t("pass.unlockPremium"),
+                            "message": AppLocale.t("offer.fault.storeNotReady"),
+                            "icon": "cart.badge.questionmark",
+                            "color": "8AA0AA",
+                        ])
+                    }
                 case .claimed, .locked:
                     break
                 }

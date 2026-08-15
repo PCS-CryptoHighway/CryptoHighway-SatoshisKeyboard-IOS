@@ -247,7 +247,7 @@ private struct WelcomeCarouselView: View {
         panel(
             icon: "lock.shield.fill",
             tint: .brandCyan,
-            eyebrow: "◇  TWO CURRENCIES. ONE RULE.  ◇",
+            eyebrow: AppLocale.t("carousel.trust.eyebrow"),
             title: AppLocale.t("carousel.trust.title"),
             body: AppLocale.t("carousel.trust.body")
         )

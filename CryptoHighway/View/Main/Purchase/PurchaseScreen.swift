@@ -2379,6 +2379,10 @@ private struct PacksContent: View {
 
             // Price button — fiyat DAİMA StoreKit displayPrice (kart yalnız
             // ürün yüklüyken render edildiği için placeholder gerekmez).
+            // W8 (C-19) — non-consumable zaten sahipliyse fiyat CTA'sı yalan
+            // söyler: kalıcı "✓ OWNED" hâli (entitlement kaynağı
+            // IAPManager.purchasedProductsID, @Published → kart canlı döner).
+            let packOwned = iapManager.purchasedProductsID.contains(product.id)
             Button {
                 buyDynamicPack(pack)
             } label: {
@@ -2386,21 +2390,32 @@ private struct PacksContent: View {
                     if purchasingPackKey == pack.key {
                         ProgressView()
                             .tint(.colorTabBar)
+                    } else if packOwned {
+                        HStack(spacing: normalizeWidth(6)) {
+                            Image(systemName: "checkmark.seal.fill")
+                                .font(.system(size: normalize(13)))
+                            Text(AppLocale.t("purchase.cta.owned"))
+                                .font(.inter(normalize(15), weight: .bold))
+                        }
                     } else {
                         Text(product.displayPrice)
                             .font(.inter(normalize(16), weight: .bold))
                     }
                 }
-                .foregroundStyle(.colorTabBar)
+                .foregroundStyle(packOwned ? Color.brandCyan : .colorTabBar)
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, normalizeHeight(14))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color.brandAmber)
+                        .fill(packOwned ? Color.brandCyan.opacity(0.12) : Color.brandAmber)
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: normalize(12))
+                        .stroke(packOwned ? Color.brandCyan.opacity(0.35) : .clear, lineWidth: 1)
                 )
             }
             .buttonStyle(PrimaryCTAStyle())
-            .disabled(purchasingPackKey != nil)
+            .disabled(purchasingPackKey != nil || packOwned)
         }
         .padding(normalizeWidth(16))
         .background(
@@ -2514,6 +2529,15 @@ private struct PacksContent: View {
                 // restore niteliğindeki bu çağrı ekranı yine güncellemeli.
                 if outcome == .alreadyOwned {
                     purchasingPackKey = nil
+                    // W8 (C-19) — sessiz no-op yasağı: oyuncu bastı, tören
+                    // OYNAMAZ (sahte tören yasağı aynen) ama sebep söylenir.
+                    HapticManager.fire(.warning)
+                    NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
+                        "title": AppLocale.t("purchase.owned.title"),
+                        "message": AppLocale.t("purchase.owned.body"),
+                        "icon": "checkmark.seal.fill",
+                        "color": "2DD4A8",
+                    ])
                     return
                 }
 

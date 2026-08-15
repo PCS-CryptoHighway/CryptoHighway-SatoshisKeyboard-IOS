@@ -205,8 +205,8 @@ struct LongShortSheet: View {
                 guard !keyboardMissing else {
                     HapticManager.fire(.warning)
                     NotificationCenter.default.post(name: .showInAppToast, object: nil, userInfo: [
-                        "title": "The road starts at 1x",
-                        "message": "Equip a Keyboard to the Crypto slot to open a position.",
+                        "title": AppLocale.t("trade.leverage.roadStarts"),
+                        "message": AppLocale.t("trade.leverage.equipToOpen"),
                         "icon": "keyboard",
                         "color": "FFB86C",
                     ])
@@ -357,7 +357,7 @@ struct LongShortSheet: View {
         } message: {
             Text(
                 orderVM.createError?.code == .keyboardRequired
-                    ? "Equip a Keyboard to the Crypto slot to open a position. Your leverage equals the Keyboard's level + 1 (level 0 = 1x). Simulated trading — virtual currency only."
+                    ? AppLocale.t("trade.leverage.contract.alert")
                     : (orderVM.createError?.localizedMessage ?? "Unknown error")
             )
         }
@@ -386,7 +386,7 @@ struct LongShortSheet: View {
                 Spacer()
             }
 
-            Text("Equip a Keyboard to the Crypto slot to open positions. Leverage = Keyboard level + 1 (level 0 = 1x).")
+            Text(AppLocale.t("trade.leverage.contract"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)
