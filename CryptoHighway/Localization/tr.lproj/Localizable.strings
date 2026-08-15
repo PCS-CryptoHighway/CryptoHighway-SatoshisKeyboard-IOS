@@ -2010,6 +2010,9 @@
 "lfa.tut.virtual.gold.d" = "Kazanılabilir ya da satın alınabilir. Forge'da ve pazarda kullanılır.";
 "lfa.tut.virtual.value.t" = "Gerçek Dünya Değeri Yok";
 "lfa.tut.virtual.value.d" = "Tüm para birimleri ve item'lar oyunun içinde kalır.";
+/* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
+"equip.slot.tap" = "KUŞANMAK İÇİN DOKUN";
+"equip.slot.keyboard" = "KLAVYE GEREKLİ";
 
 /* E-17/G28 — WHY THIS HURTS (kapanış 1. Kural [K] — EN kalır) */
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";

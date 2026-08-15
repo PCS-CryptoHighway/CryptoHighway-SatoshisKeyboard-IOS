@@ -204,6 +204,12 @@ struct CryptoEquipmentView: View {
                     Text("Slot \(slot)")
                         .font(.system(size: normalize(10), weight: .medium, design: .monospaced))
                         .foregroundStyle(Self.textMuted.opacity(0.6))
+                    // Standing etiket — Klavye sözleşmesi coachmark'a gömülü
+                    // kalmasın: pozisyon açmanın ön şartı SLOTUN ÜSTÜNDE yazar.
+                    Text(AppLocale.t("equip.slot.keyboard"))
+                        .font(.system(size: normalize(7), weight: .semibold, design: .monospaced))
+                        .tracking(0.5)
+                        .foregroundStyle(Self.textMuted.opacity(0.5))
                 }
             }
             .frame(maxWidth: .infinity)

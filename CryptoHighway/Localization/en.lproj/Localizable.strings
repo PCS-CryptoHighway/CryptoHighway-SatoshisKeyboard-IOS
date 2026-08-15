@@ -2025,6 +2025,9 @@
 "lfa.tut.virtual.gold.d" = "Earnable or purchasable. Used for Forge and marketplace.";
 "lfa.tut.virtual.value.t" = "No Real-World Value";
 "lfa.tut.virtual.value.d" = "All currencies and items stay inside the game.";
+/* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
+"equip.slot.tap" = "TAP TO EQUIP";
+"equip.slot.keyboard" = "KEYBOARD REQUIRED";
 
 /* E-17/G28 — WHY THIS HURTS (2026-08-15, skill yetkisi; kapanış 1. Kural [K]) */
 "lfa.tutorial.hurts.title" = "Why This Hurts";

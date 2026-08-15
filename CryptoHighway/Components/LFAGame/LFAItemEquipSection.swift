@@ -97,6 +97,12 @@ struct LFAItemEquipSection: View {
                     Text("Slot \(slot)")
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
+                    // Standing etiket (derin-okuma OPEN kalemi) — boş slot
+                    // yalnız numara değil, İLERLETEN davet taşır (E-01 dili).
+                    Text(AppLocale.t("equip.slot.tap"))
+                        .font(.system(size: normalize(7), weight: .semibold, design: .monospaced))
+                        .tracking(0.5)
+                        .foregroundStyle(.colorTextDark.opacity(0.3))
                 }
             }
             .frame(maxWidth: .infinity)
