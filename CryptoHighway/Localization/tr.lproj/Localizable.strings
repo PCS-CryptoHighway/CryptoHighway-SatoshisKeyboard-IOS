@@ -1846,7 +1846,7 @@
 "subs.pro.ok1" = "100.000 Gold + Paragon Item'lar";
 "subs.ultimate.badge" = "MAKS BUFF — İLK GÜN";
 "subs.ultimate.desc" = "Her item ve her master, Paragon +0'da teslim. Endgame seti.";
-"subs.ultimate.fp1" = "10.000.000 Gold";
+"subs.ultimate.fp1" = "1.000.000 Gold";
 "subs.ultimate.fp2" = "Her Item Paragon +0 — 1'er adet";
 "subs.ultimate.fp3" = "APS + Fire + Omegatsu + Ultimate Master, Paragon +0";
 "subs.ultimate.fp4" = "20x Boost Scroll + 10x Copy Scroll";
@@ -1855,7 +1855,7 @@
 "subs.ultimate.em3" = "APS + Fire Master, Paragon +0";
 "subs.ultimate.em4" = "15x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.activated" = "ULTIMATE AKTİF";
-"subs.ultimate.ok1" = "10.000.000 Gold + tüm Master'lar";
+"subs.ultimate.ok1" = "1.000.000 Gold + tüm Master'lar";
 "subs.activated.sub" = "İlk-alım grant'ı teslim edildi.";
 "subs.activated.inv" = "şu an envanterinde";
 

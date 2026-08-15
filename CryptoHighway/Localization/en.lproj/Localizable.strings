@@ -1863,7 +1863,7 @@
 "subs.pro.ok1" = "100,000 Gold + Paragon Items";
 "subs.ultimate.badge" = "MAX BUFF — DAY ONE";
 "subs.ultimate.desc" = "Every item and every master, handed over at Paragon +0. The endgame set.";
-"subs.ultimate.fp1" = "10,000,000 Gold";
+"subs.ultimate.fp1" = "1,000,000 Gold";
 "subs.ultimate.fp2" = "Every Item at Paragon +0 — 1x each";
 "subs.ultimate.fp3" = "APS + Fire + Omegatsu + Ultimate Master at Paragon +0";
 "subs.ultimate.fp4" = "20x Boost Scroll + 10x Copy Scroll";
@@ -1872,7 +1872,7 @@
 "subs.ultimate.em3" = "APS + Fire Master at Paragon +0";
 "subs.ultimate.em4" = "15x Boost Scroll + 10x Copy Scroll";
 "subs.ultimate.activated" = "ULTIMATE ACTIVATED";
-"subs.ultimate.ok1" = "10,000,000 Gold + all Masters";
+"subs.ultimate.ok1" = "1,000,000 Gold + all Masters";
 "subs.activated.sub" = "First-purchase grant delivered.";
 "subs.activated.inv" = "in your inventory now";
 

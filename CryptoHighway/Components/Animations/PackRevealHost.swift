@@ -161,7 +161,7 @@ extension PackRevealPayload {
                          items: rep(["ITM_001", "ITM_003", "ITM_005", "ITM_007", "REFINEMENT_BOOST_SCROLL", "REFINEMENT_COPY_SCROLL"]),
                          grantsLFABuff: true)
         case .ultimate:
-            return .init(gold: 10_000_000, accentHex: accent,
+            return .init(gold: 1_000_000, accentHex: accent,
                          items: rep(["ITM_001", "ITM_002", "ITM_005", "ITM_007", "ITM_008", "REFINEMENT_BOOST_SCROLL"]),
                          grantsLFABuff: true)
         }

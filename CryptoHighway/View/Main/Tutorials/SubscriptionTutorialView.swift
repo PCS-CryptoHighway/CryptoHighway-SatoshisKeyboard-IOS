@@ -45,7 +45,7 @@ struct SubscriptionTutorialView: View {
             name: "Ultimate",
             color: "EF4444",
             tagline: "Top-tier package — Paragon equipment, all four Masters",
-            firstGrant: ["10M Gold", "20 Boost Scrolls", "10 Copy Scrolls", "All 13 base + 6 function (Paragon)", "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)"],
+            firstGrant: ["1M Gold", "20 Boost Scrolls", "10 Copy Scrolls", "All 13 base + 6 function (Paragon)", "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)"],
             monthlyGrant: ["1M Gold", "15 Boost Scrolls", "10 Copy Scrolls", "All 13 base + 6 function (Paragon)", "1× APS + Fire Master"],
             note: "Power tier. Unlimited Forge cycles + permanent Master upgrade pipeline."
         ),

@@ -39,7 +39,7 @@ struct SubscriptionCompareStrip: View {
     private static let tierColors: [Color] = [.brand, .tierPremium, .tierPro, .tierUltimate]
 
     private static let rows: [Row] = [
-        Row(label: "First drop", values: ["1K", "10K", "100K", "10M"], highlightLast: true),
+        Row(label: "First drop", values: ["1K", "10K", "100K", "1M"], highlightLast: true),
         Row(label: "Month 2+ Gold", values: ["200", "2K", "10K", "1M"], highlightLast: false),
         Row(label: "First gear", values: ["1", "All Std", "Paragon", "Paragon"], highlightLast: false),
         Row(label: "Month 2+ gear", values: ["—", "All Std", "All Std", "Paragon"], highlightLast: true),
