@@ -99,6 +99,13 @@ struct HeaderView: View {
                     .minimumScaleFactor(0.7)
 
                 CompactTitleSigil(depth: chain?.ring.rawValue)
+
+                // ADIM-6 [27] — tıklanabilirlik affordance'ı: tam barın soluk
+                // chevron'unun compact eşleniği (TopNavigatorBar:102-104
+                // birebir; icat yok). Pulse yokken de "buraya basılır" okunur.
+                Image(systemName: "chevron.right")
+                    .font(.system(size: normalize(10), weight: .bold))
+                    .foregroundStyle(.colorTextDark.opacity(0.3))
             }
             .frame(maxWidth: .infinity, alignment: .center)
             .padding(.vertical, normalizeHeight(6))
