@@ -1920,6 +1920,12 @@
 "daily.return.memory.titled" = "%@ çağrıya %d kez cevap verdi.";
 "daily.return.memory.plain" = "Çağrıya %d kez cevap verdin.";
 "daily.return.memory.breakKept" = "Bir ara bunları silmez.";
+/* Z-12 — Daily Return başlık + CTA (worn.title [K] EN kalır) */
+"daily.return.header.plain" = "Bugünün Dönüşü";
+"daily.return.header.vigil" = "Nöbetinin %d. günü, %@";
+"daily.return.header.titled" = "%@ Döndü";
+"daily.return.cta.continue" = "DEVAM";
+"daily.return.cta.backToMat" = "MİNDERE DÖN";
 
 // ── W5 chrome S/M (2026-08-14) ──
 "menu.row.a11y.sealed" = "Mühürlü. Kazanılan dünyalar sonra açılır.";

@@ -209,12 +209,25 @@ struct DailyReturnSceneView: View {
     /// tek/sıfır günde henüz "nöbet" yolculuğu yok → jenerik selam korunur
     /// (uydurma/anlamsız gün YOK).
     private var headerTitle: String {
-        guard let worn = wornSet else { return "Today's Return" }
+        // Z-12 — anahtarlandı (EN+TR lock-step); worn.title [K] EN kalır.
+        guard let worn = wornSet else { return AppLocale.t("daily.return.header.plain") }
         let vigil = vm.home?.streak?.current ?? 0
         if vigil >= 2 {
-            return "Day \(vigil) of your vigil, \(worn.title)"
+            return AppLocale.t("daily.return.header.vigil", vigil, worn.title)
         }
-        return "The \(worn.title) Returns"
+        return AppLocale.t("daily.return.header.titled", worn.title)
+    }
+
+    /// Z-12 CTA kuralı — pass dürtmesi çizilecekse kapanış butonu sessiz
+    /// "CONTINUE" kalır (iki aksiyon CTA'sı = zincir kuralı 4 ihlali);
+    /// dürtme yoksa buton İLERLETEN tetikleyicidir: "BACK TO THE MAT" →
+    /// LFA'ya iner. Nudge'ın kendi guard'ının aynası (imperatif; observe yok);
+    /// aşırı-yaklaşım güvenli yöne düşer (şüphede sessiz CONTINUE).
+    private var passNudgeVisible: Bool {
+        guard let home = HighwayPassViewModel.shared.home, home.available,
+              let season = home.season, season.maxTier > 0,
+              home.progress != nil else { return false }
+        return true
     }
 
     /// BİRİKİM — kalıcı dönüş hafızası (Return Tenure Ledger). streak KOPSA da
@@ -472,8 +485,13 @@ struct DailyReturnSceneView: View {
             Button {
                 SFXManager.shared.playEnhanced(.step, haptic: .light)
                 vm.dismissScene()
+                // Z-12 — dürtmesiz halde CTA vaadini TESLİM eder: söz "mata
+                // dön"se varış mat'tır (söz-varış kopukluğu yasağı, C-18 dersi).
+                if !passNudgeVisible { router.pushLFAPlay() }
             } label: {
-                Text("CONTINUE")
+                Text(passNudgeVisible
+                    ? AppLocale.t("daily.return.cta.continue")
+                    : AppLocale.t("daily.return.cta.backToMat"))
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .tracking(1.5)
                     .foregroundStyle(Color(hex: "020E14"))

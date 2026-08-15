@@ -1936,6 +1936,12 @@
 "daily.return.memory.titled" = "The %@ has answered the call %d times.";
 "daily.return.memory.plain" = "You have answered the call %d times.";
 "daily.return.memory.breakKept" = "A break does not erase them.";
+/* Z-12 — Daily Return başlık + CTA (worn.title [K] EN kalır) */
+"daily.return.header.plain" = "Today's Return";
+"daily.return.header.vigil" = "Day %d of your vigil, %@";
+"daily.return.header.titled" = "The %@ Returns";
+"daily.return.cta.continue" = "CONTINUE";
+"daily.return.cta.backToMat" = "BACK TO THE MAT";
 
 // ── W5 chrome S/M (2026-08-14) ──
 "menu.row.a11y.sealed" = "Sealed. Earned worlds open later.";
