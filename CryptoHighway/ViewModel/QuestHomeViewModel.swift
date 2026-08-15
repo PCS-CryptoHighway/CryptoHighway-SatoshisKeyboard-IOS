@@ -59,17 +59,34 @@ final class QuestHomeViewModel: ObservableObject {
             }
             .receive(on: DispatchQueue.main)
             .sink { [weak self] result in
-                if case .failure = result {
+                if case .failure(let error) = result {
                     self?.claimingCode = nil
                     // İŞLEV #3 — sessiz yutma yerine dürüst degraded sinyal
                     // (guard-toast grameri; azar yok, kayıp iması yok).
                     SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                    let appError = ErrorMapper.toAppError(error)
+                    if appError.code == .accountLinkRequired {
+                        // Misafir köprüsü — kapı İLERLETİR: dürüst sebep +
+                        // LinkAccountSheet (alert sözleşmesi; T0-8 dersi).
+                        NotificationCenter.default.post(
+                            name: .showInAppToast,
+                            object: nil,
+                            userInfo: [
+                                "title": AppLocale.t("guest.claim.gateTitle"),
+                                "message": AppLocale.t("errors.backend.accountLinkRequired"),
+                                "icon": "person.crop.circle.badge.exclamationmark",
+                                "color": "FFB86C",
+                            ]
+                        )
+                        NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                        return
+                    }
                     NotificationCenter.default.post(
                         name: .showInAppToast,
                         object: nil,
                         userInfo: [
-                            "title": "The ledger didn't answer",
-                            "message": "Your reward stands untouched — the claim holds. Try again in a moment.",
+                            "title": AppLocale.t("quest.claim.failTitle"),
+                            "message": AppLocale.t("quest.claim.failBody"),
                             "icon": "seal",
                             "color": "FFB86C",
                         ]

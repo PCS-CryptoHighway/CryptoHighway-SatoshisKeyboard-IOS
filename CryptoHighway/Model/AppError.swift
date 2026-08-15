@@ -36,6 +36,9 @@ enum AppErrorCode: String {
     case insufficientUSD = "INSUFFICIENT_USD"
     case insufficientFunds = "INSUFFICIENT_FUNDS"
     case keyboardRequired = "KEYBOARD_REQUIRED"
+    // Misafir kapısı (account-link.guard.ts): claim/emir yolları adlı hesap
+    // ister; istemci bu kodu "önce hesabını bağla" köprüsüne çevirir.
+    case accountLinkRequired = "ACCOUNT_LINK_REQUIRED"
     case slotLFAOnly = "SLOT_1_LFA_ONLY"
     case alreadyMaxLevel = "ALREADY_MAX_LEVEL"
     case positionNotFound = "POSITION_NOT_FOUND"

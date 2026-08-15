@@ -479,6 +479,12 @@ struct MainTabView: View {
             // Fires on first-crossing of any milestone.
             AchievementCelebrationHost()
         }
+        // Misafir köprüsü (2026-08-15) — ACCOUNT_LINK_REQUIRED yakalayan yüzey
+        // .presentAccountLink post eder; kapı burada İLERLETEN aksiyona döner
+        // (alert sözleşmesi). Tek modifier: MainTabView'ın bilinen
+        // type-check sınırına takılmamak için state+onReceive+sheet üçlüsü
+        // AccountLinkBridge içinde kapsüllü (kökte yeni reaktif kaynak yok).
+        .modifier(AccountLinkBridge())
         .onReceive(NotificationCenter.default.publisher(for: .achievementCTA)) { note in
             // Convergence zaferi gibi ctaRoute'lu kutlamalarda CONTINUE bir VARIŞ:
             // aidiyet salonuna (Order Hub) yürü — zirve-duyguda geri-dönüş hook'u.
@@ -1442,3 +1448,20 @@ private struct OmegatsuTransparencyModifier: ViewModifier {
     }
 }
 
+
+/// Misafir köprüsü (2026-08-15) — ACCOUNT_LINK_REQUIRED'ın İLERLETEN kapısı.
+/// state + onReceive + sheet üçlüsü kapsüllü: MainTabView zincirine tek
+/// modifier ekler (bilinen type-check sınırı) ve köke reaktif kaynak sokmaz.
+private struct AccountLinkBridge: ViewModifier {
+    @State private var show = false
+
+    func body(content: Content) -> some View {
+        content
+            .onReceive(NotificationCenter.default.publisher(for: .presentAccountLink)) { _ in
+                show = true
+            }
+            .sheet(isPresented: $show) {
+                LinkAccountSheet()
+            }
+    }
+}

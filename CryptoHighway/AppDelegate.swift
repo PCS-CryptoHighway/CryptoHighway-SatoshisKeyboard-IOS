@@ -173,6 +173,10 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
 
 extension Notification.Name {
     static let showInAppToast = Notification.Name("showInAppToast")
+    /// Misafir köprüsü (2026-08-15): ACCOUNT_LINK_REQUIRED yakalayan yüzey
+    /// bunu post eder; MainTabView LinkAccountSheet'i açar (T0-8 dersi:
+    /// yalnız-mesajlı hata bir çıkmazdır — her kapı İLERLETEN aksiyon taşır).
+    static let presentAccountLink = Notification.Name("presentAccountLink")
     static let gameActionPerformed = Notification.Name("gameActionPerformed")
     static let barbellToggled = Notification.Name("barbellToggled")
     static let uPnlUpdated = Notification.Name("uPnlUpdated")

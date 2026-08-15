@@ -324,6 +324,11 @@
 "errors.backend.insufficientUSD" = "Bu işlem için yeterli P1X yok";
 "errors.backend.insufficientGold" = "Bu işlem için yeterli Gold yok";
 "errors.backend.keyboardRequired" = "Bu özellik için Klavye giymelisin";
+/* Misafir kapısı — claim/emir adlı hesap ister (account-link.guard) */
+"errors.backend.accountLinkRequired" = "Misafir kayıt oynar, toplayamaz. Ödülü almak için hesabını bağla.";
+"guest.claim.gateTitle" = "Kayıt bir isim taşımalı";
+"quest.claim.failTitle" = "Defter cevap vermedi";
+"quest.claim.failBody" = "Ödülün olduğu yerde duruyor — hak kaybolmadı. Az sonra yeniden dene.";
 
 //Error Messages - Refinement / Quantum Forge (Plan §35)
 "errors.refinement.alreadyMaxLevel" = "Bu eşya zaten PRIMAL ANCIENT (maksimum seviye).";

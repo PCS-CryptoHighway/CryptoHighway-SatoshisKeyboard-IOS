@@ -243,8 +243,14 @@ final class DailyReturnViewModel: ObservableObject {
                 guard let self else { return }
                 self.isClaiming = false
                 if case .failure(let error) = completion {
-                    self.errorMessage = ErrorMapper.toAppError(error).localizedDescription
+                    let appError = ErrorMapper.toAppError(error)
+                    self.errorMessage = appError.localizedDescription
                     SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
+                    // Misafir köprüsü — mesaj bir çıkmaz değil: kapı
+                    // LinkAccountSheet'e İLERLETİR (alert sözleşmesi).
+                    if appError.code == .accountLinkRequired {
+                        NotificationCenter.default.post(name: .presentAccountLink, object: nil)
+                    }
                 }
             } receiveValue: { [weak self] response in
                 guard let self else { return }

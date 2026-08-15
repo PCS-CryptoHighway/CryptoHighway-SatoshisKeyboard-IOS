@@ -107,6 +107,16 @@ struct ErrorMapper {
             "KEYBOARD_REQUIRED": (
                 code: .keyboardRequired, key: "errors.backend.keyboardRequired"
             ),
+            // Misafir kapısı (S1-S10'un son iOS halkası, 2026-08-15):
+            // sunucu claim/emir yollarında 403 + bu kodu atar
+            // (account-link.guard.ts). Karşılığı yokken misafir ham EN
+            // sunucu cümlesi görüyordu; şimdi dilinde dürüst köprü cümlesi
+            // alır. Sheet köprüsü hatayı işleyen yüzeyin işidir
+            // (.presentAccountLink bildirimi — MainTabView host'u).
+            "ACCOUNT_LINK_REQUIRED": (
+                code: .accountLinkRequired,
+                key: "errors.backend.accountLinkRequired"
+            ),
 
             // Refinement / Quantum Forge (Plan §35)
             "ALREADY_MAX_LEVEL": (

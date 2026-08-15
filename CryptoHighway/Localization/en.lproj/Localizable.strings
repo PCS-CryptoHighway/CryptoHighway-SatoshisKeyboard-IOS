@@ -326,6 +326,11 @@
 "errors.backend.insufficientUSD" = "Not enough P1X for this operation";
 "errors.backend.insufficientGold" = "Not enough Gold for this operation";
 "errors.backend.keyboardRequired" = "Equip a Keyboard to use this feature";
+/* Misafir kapısı — claim/emir adlı hesap ister (account-link.guard) */
+"errors.backend.accountLinkRequired" = "Guest records can play, not collect. Link your account to claim.";
+"guest.claim.gateTitle" = "The record must carry a name";
+"quest.claim.failTitle" = "The ledger didn't answer";
+"quest.claim.failBody" = "Your reward stands untouched — the claim holds. Try again in a moment.";
 
 //Error Messages - Refinement / Quantum Forge (Plan §35)
 "errors.refinement.alreadyMaxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
