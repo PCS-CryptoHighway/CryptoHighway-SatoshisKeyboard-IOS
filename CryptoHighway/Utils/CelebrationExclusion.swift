@@ -78,6 +78,11 @@ enum CelebrationExclusion {
     /// menü arkasına route etmesin; MainTabView showSidebar onChange yazar.
     static var sideMenuActive = false
 
+    /// ADIM-6 [22] (2026-08-15) — GUARD THE STREAK bildirim ön-kartı görünür.
+    /// Mekanizma 1'in tam üyesi: sunum öncesi quietForAutoPresent okur,
+    /// göründüğünde bu bayrağı ilan eder (tek yönlü exclusion yasağı).
+    static var streakGuardActive = false
+
     /// N-10 (2026-08-11) — İLK AÇILIŞ DISCLAIMER'I EKRANDA.
     ///
     /// `DisclaimerModal` **kapatılamaz** (compliance): oyuncu "I Understand"e
@@ -132,6 +137,7 @@ enum CelebrationExclusion {
             && !dropPopupActive && !modalSheetActive && !doctrineInvestitureActive
             && !walletMilestoneActive && !packRevealActive && !dojoReturnActive
             && !dojoHandoffActive && !sideMenuActive && !achievementActive
+            && !streakGuardActive
             // N-10 — kapatılamaz ilk-açılış disclaimer'ı en sert kapıdır:
             // oyuncunun ekrandan çıkma imkânı bile yokken üstüne kart açılamaz.
             && !firstLaunchDisclaimerBlocking

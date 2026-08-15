@@ -17,21 +17,29 @@ final class NotificationsDevicesViewModel: ObservableObject {
 
     private var cancellables = Set<AnyCancellable>()
 
-    func requestPermissionAndRegister() {
+    /// ADIM-6 [22] — `onNotDetermined` verilirse .notDetermined'da sistem
+    /// diyaloğu YAKILMAZ; karar bağlamlı ön-karta (GUARD THE STREAK)
+    /// bırakılır. nil = bugünkü davranış (kartın CTA'sı nil'le çağırır,
+    /// Ayarlar'daki kullanıcı-tetikli akış da değişmez).
+    func requestPermissionAndRegister(onNotDetermined: (() -> Void)? = nil) {
         UNUserNotificationCenter.current().getNotificationSettings { settings in
-            
+
             // DİKKAT: Burası background thread'dir.
             // UI veya @Published değişikliği yapacak bir fonksiyona gitmeden önce
             // Main Thread'e geçmelisin.
 
             DispatchQueue.main.async { [weak self] in
                 guard let self = self else { return }
-                
+
                 // 1. Durumu kontrol et
                 switch settings.authorizationStatus {
                 case .notDetermined:
-                    // Hiç sorulmamış -> İzin İste
-                    self.askForPermission() // askForPermission içinde de async var, sorun yok.
+                    if let onNotDetermined {
+                        onNotDetermined()
+                    } else {
+                        // Hiç sorulmamış -> İzin İste
+                        self.askForPermission() // askForPermission içinde de async var, sorun yok.
+                    }
 
                 case .authorized, .provisional, .ephemeral:
                     // Zaten izin verilmiş -> Direkt Backend'e kaydet

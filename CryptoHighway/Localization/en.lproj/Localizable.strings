@@ -1643,6 +1643,11 @@
 /* .denied köprüsü — hatırlatma kurulamayınca ömürde-bir dürüst yol tarifi */
 "notif.denied.title" = "Reminders can't reach you";
 "notif.denied.body" = "Notifications are off for CryptoHighway — your streak reminder can't be delivered. Settings → Notifications turns them on.";
+/* ADIM-6 [22] — GUARD THE STREAK ön-kartı: sistem diyaloğu bağlamla istenir */
+"notif.preprompt.title" = "GUARD THE STREAK";
+"notif.preprompt.body" = "The day closes — and the chain breaks with it. Let a reminder reach you before that happens.";
+"notif.preprompt.cta" = "GUARD IT";
+"notif.preprompt.later" = "Not now";
 "identity.investiture.title" = "◇  THE PATH IS WORN  ◇";
 "identity.investiture.subtitle" = "THE ROAD THAT NAMED YOU";
 "merchant.ledger.listing" = "CARAVAN LEDGER · LISTING";

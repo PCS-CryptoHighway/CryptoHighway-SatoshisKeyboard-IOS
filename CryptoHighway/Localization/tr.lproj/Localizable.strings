@@ -1620,6 +1620,11 @@
 /* .denied köprüsü — hatırlatma kurulamayınca ömürde-bir dürüst yol tarifi */
 "notif.denied.title" = "Hatırlatmalar sana ulaşamıyor";
 "notif.denied.body" = "CryptoHighway bildirimleri sistemde kapalı — streak hatırlatması teslim edilemez. Ayarlar → Bildirimler'den açılır.";
+/* ADIM-6 [22] — GUARD THE STREAK ön-kartı: sistem diyaloğu bağlamla istenir */
+"notif.preprompt.title" = "STREAK'İ KORU";
+"notif.preprompt.body" = "Gün kapanır — zincir de onunla kırılır. O andan önce bir hatırlatma sana ulaşabilsin.";
+"notif.preprompt.cta" = "KORU";
+"notif.preprompt.later" = "Şimdi değil";
 "identity.investiture.title" = "◇  YOL KUŞANILDI  ◇";
 "identity.investiture.subtitle" = "SANA ADINI VEREN YOL";
 "merchant.ledger.listing" = "CARAVAN DEFTERİ · İLAN";

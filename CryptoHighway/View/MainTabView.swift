@@ -755,9 +755,12 @@ struct MainTabView: View {
         // SORU'dur: `requestPermissionAndRegister` zaten durum-duyarlıdır
         // (`.authorized` ise sormadan cihazı kaydeder), yani push kaydı
         // gecikmez, yalnız kapatılamaz metnin üstüne alert binmez.
+        // ADIM-6 [22] — .notDetermined'da sistem diyaloğu artık soğuk
+        // ateşlenmez: GUARD THE STREAK ön-kartı bağlamı kurar, diyalog
+        // oyuncunun "KORU" niyetinin üstüne gelir (StreakGuardBridge).
         .onChange(of: disclaimerVM.showFirstLaunchModal) { wasShowing, isShowing in
             guard wasShowing, !isShowing, !Self.pushPromptSuppressed else { return }
-            notificationsVM.requestPermissionAndRegister()
+            requestPushPermissionContextual()
         }
         .overlay {
             if showBarbellFeedback {
@@ -1332,7 +1335,7 @@ struct MainTabView: View {
             // tek bir tuşa basmadan "bildirim gönderelim mi" sorusu geliyor.
             // İzin, metin kabul edildikten SONRA istenir (aşağıdaki onChange).
             if hasSeenDisclaimer && !disclaimerVM.showFirstLaunchModal && !Self.pushPromptSuppressed {
-                notificationsVM.requestPermissionAndRegister()
+                requestPushPermissionContextual()
             }
             checkEarlySupporterWelcome()
             // PULSE — defter aktivasyonu: TEK imperatif cagri (reaktif bag
@@ -1341,6 +1344,16 @@ struct MainTabView: View {
             // 2026-05-02 — PriceTickService driver: launch'ta açık tab Pro mu
             // hemen bildir; sonraki tab değişimleri .onChange handler'da.
             PriceTickService.shared.setProTabVisible(router.activeTab == .pro)
+    }
+
+    /// ADIM-6 [22] — .notDetermined'da soğuk sistem diyaloğu yerine
+    /// GUARD THE STREAK ön-kartına sinyal (StreakGuardBridge sunar).
+    /// ViewBuilder zincirinde iç-closure type-check bütçesini aşıyordu;
+    /// gövde bu yüzden üye fonksiyonda yaşar.
+    private func requestPushPermissionContextual() {
+        notificationsVM.requestPermissionAndRegister(onNotDetermined: {
+            NotificationCenter.default.post(name: .streakGuardAsk, object: nil)
+        })
     }
 }
 
@@ -1457,6 +1470,11 @@ private struct AccountLinkBridge: ViewModifier {
 
     func body(content: Content) -> some View {
         content
+            // ADIM-6 [22] — StreakGuardBridge kök zincirine EKLENEMEDİ: tek
+            // modifier bile MainTabView body'sinin type-check bütçesini aşıyor
+            // (:312 hatasıyla ölçüldü). ViewModifier gövdesi AYRI ifade =
+            // taze bütçe; köprüler bu yüzden burada zincirlenir.
+            .modifier(StreakGuardBridge())
             .onReceive(NotificationCenter.default.publisher(for: .presentAccountLink)) { _ in
                 show = true
             }
