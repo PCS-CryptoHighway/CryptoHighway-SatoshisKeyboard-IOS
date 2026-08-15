@@ -2013,6 +2013,10 @@
 /* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
 "equip.slot.tap" = "KUŞANMAK İÇİN DOKUN";
 "equip.slot.keyboard" = "KLAVYE GEREKLİ";
+/* LongShortSheet alert literalleri — dil sızıntısı kapanışı */
+"trade.keyboard.required.title" = "Klavye Gerekli";
+"trade.keyboard.equip.cta" = "Klavyeyi Kuşan";
+"trade.error.unknown" = "Bilinmeyen hata";
 
 /* E-17/G28 — WHY THIS HURTS (kapanış 1. Kural [K] — EN kalır) */
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";

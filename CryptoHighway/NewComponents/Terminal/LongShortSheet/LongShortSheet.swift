@@ -336,7 +336,7 @@ struct LongShortSheet: View {
         }
         .alert(
             orderVM.createError?.code == .keyboardRequired
-                ? "Keyboard Required" : "Error",
+                ? AppLocale.t("trade.keyboard.required.title") : AppLocale.t("Error"),
             isPresented: Binding(
                 get: { orderVM.createError != nil },
                 set: { if !$0 { orderVM.createError = nil } }
@@ -346,19 +346,19 @@ struct LongShortSheet: View {
             // doğrudan giyme ekranına götüren CTA (Market.swift'teki
             // "Go to Activity"den daha direkt).
             if orderVM.createError?.code == .keyboardRequired {
-                Button("Equip Keyboard") {
+                Button(AppLocale.t("trade.keyboard.equip.cta")) {
                     orderVM.createError = nil
                     goToEquipScreen()
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(AppLocale.t("Cancel"), role: .cancel) {}
             } else {
-                Button("OK", role: .cancel) {}
+                Button(AppLocale.t("OK"), role: .cancel) {}
             }
         } message: {
             Text(
                 orderVM.createError?.code == .keyboardRequired
                     ? AppLocale.t("trade.leverage.contract.alert")
-                    : (orderVM.createError?.localizedMessage ?? "Unknown error")
+                    : (orderVM.createError?.localizedMessage ?? AppLocale.t("trade.error.unknown"))
             )
         }
     }

@@ -2028,6 +2028,10 @@
 /* Equip slot standing etiketleri (derin-okuma OPEN kalemi) */
 "equip.slot.tap" = "TAP TO EQUIP";
 "equip.slot.keyboard" = "KEYBOARD REQUIRED";
+/* LongShortSheet alert literalleri — dil sızıntısı kapanışı */
+"trade.keyboard.required.title" = "Keyboard Required";
+"trade.keyboard.equip.cta" = "Equip Keyboard";
+"trade.error.unknown" = "Unknown error";
 
 /* E-17/G28 — WHY THIS HURTS (2026-08-15, skill yetkisi; kapanış 1. Kural [K]) */
 "lfa.tutorial.hurts.title" = "Why This Hurts";
