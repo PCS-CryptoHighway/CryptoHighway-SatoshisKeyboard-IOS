@@ -115,6 +115,18 @@ struct LFATutorialView: View {
             ]
         ),
         TutorialSection(
+            // G28 — WHY THIS HURTS: el kitabı mekaniği anlatıyordu, TEZİ
+            // anlatmıyordu. Copy didaktik değil — yaşananı İSİMLENDİRİR
+            // (pedagoji kararı); kapanış cümlesi 1. Kural'ın kendisi [K].
+            title: AppLocale.t("lfa.tutorial.hurts.title"),
+            subtitle: AppLocale.t("lfa.tutorial.hurts.sub"),
+            items: [
+                TutorialItem(icon: "waveform.path.ecg", color: "EF4444", title: AppLocale.t("lfa.tutorial.hurts.i1.t"), description: AppLocale.t("lfa.tutorial.hurts.i1.d")),
+                TutorialItem(icon: "eye.fill", color: "2DD4A8", title: AppLocale.t("lfa.tutorial.hurts.i2.t"), description: AppLocale.t("lfa.tutorial.hurts.i2.d")),
+                TutorialItem(icon: "seal.fill", color: "F59E0B", title: AppLocale.t("lfa.tutorial.hurts.i3.t"), description: "It is going to hurt more. That is the point.")
+            ]
+        ),
+        TutorialSection(
             title: "Drop Rates",
             subtitle: "Omegatsu reward odds",
             items: [

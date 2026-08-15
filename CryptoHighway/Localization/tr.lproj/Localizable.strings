@@ -1890,3 +1890,12 @@
 "reader.loading.title" = "The Reader on The Keyboard";
 /* W7 Y-05k */
 "lfa.tutorial.onegetsu.desc" = "Boss fazı dışında sağ tap — +10 combo, bedeli 1M P1X.";
+
+/* E-17/G28 — WHY THIS HURTS (kapanış 1. Kural [K] — EN kalır) */
+"lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";
+"lfa.tutorial.hurts.sub" = "Oyunun tezi";
+"lfa.tutorial.hurts.i1.t" = "Gerçek fiyatlar sormaz";
+"lfa.tutorial.hurts.i1.d" = "Canlı grafikler senden izin almadan hareket eder. Trade kızardığındaki o batma — antrenman tam olarak o.";
+"lfa.tutorial.hurts.i2.t" = "Sahte para, gerçek his";
+"lfa.tutorial.hurts.i2.d" = "Simüle para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
+"lfa.tutorial.hurts.i3.t" = "1. Kural";

@@ -1906,3 +1906,12 @@
 "reader.loading.title" = "The Reader on The Keyboard";
 /* W7 Y-05k — Onegetsu satırı K-LFA-1 sonrası hâliyle anahtarlandı */
 "lfa.tutorial.onegetsu.desc" = "Right tap outside boss phase — +10 combo, costs 1M P1X.";
+
+/* E-17/G28 — WHY THIS HURTS (2026-08-15, skill yetkisi; kapanış 1. Kural [K]) */
+"lfa.tutorial.hurts.title" = "Why This Hurts";
+"lfa.tutorial.hurts.sub" = "The thesis of the game";
+"lfa.tutorial.hurts.i1.t" = "Real prices don't ask";
+"lfa.tutorial.hurts.i1.d" = "Live charts move without your permission. That sting when a trade goes red — that is the training.";
+"lfa.tutorial.hurts.i2.t" = "Fake money, real feeling";
+"lfa.tutorial.hurts.i2.d" = "Simulated money removes the risk, not the feeling. Focus is built exactly there.";
+"lfa.tutorial.hurts.i3.t" = "The First Rule";
