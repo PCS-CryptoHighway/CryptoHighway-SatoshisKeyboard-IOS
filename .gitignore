@@ -76,6 +76,6 @@ Unity-iOS-Export/
 CryptoHighway_Unity.xcworkspace/
 
 # Sim-doğrulama geçici Firebase custom token (mint-sim-token.sh çıktısı)
-.sim-token
+.sim-token*
 karne/
 scripts/.asc-auth.env
