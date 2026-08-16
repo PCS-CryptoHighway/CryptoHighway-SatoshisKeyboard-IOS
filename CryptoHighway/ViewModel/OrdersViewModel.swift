@@ -81,8 +81,8 @@ final class OrdersViewModel: ObservableObject {
             name: .achievementUnlocked,
             object: AchievementUnlockPayload(
                 id: "order-win-\(win.weekKey)",
-                title: "The Convergence Won",
-                description: "Your Order took the week — a Crest is yours. You carried the collective; you were never alone.",
+                title: AppLocale.t("orders.win.title"),
+                description: AppLocale.t("orders.win.body"),
                 categoryColor: color,
                 icon: "flame.fill",
                 headerLabel: "◇  THE \(people) RISE  ◇",
@@ -153,7 +153,7 @@ final class OrdersViewModel: ObservableObject {
         }()
 
         return ConvergenceReminderOverride(
-            title: "The Convergence closes soon",
+            title: AppLocale.t("orders.closingSoon.title"),
             body: "\(people)'s week is nearly settled — every chain still counts."
         )
     }

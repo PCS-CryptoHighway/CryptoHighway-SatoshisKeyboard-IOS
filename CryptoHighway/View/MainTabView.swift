@@ -993,8 +993,8 @@ struct MainTabView: View {
                 // yalnız bir parçasını duyuyordu. Sayılar koddan; abartı yok.
                 // "TWO MASTERS" = FIRE + REFINE (APS/OMEGATSU listeden çıktı,
                 // aynı dosyanın yorumu bunu yazıyor — eski üçlü sayılmaz).
-                subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
-                header: "◇  THE FIRST TEN THOUSAND  ◇",
+                subtitle: AppLocale.t("founder.hero.subtitle"),
+                header: AppLocale.t("founder.hero.header"),
                 magnitude: .massive,
                 tone: .gain,
                 sound: .reward
@@ -1041,8 +1041,8 @@ struct MainTabView: View {
             name: .realizePop,
             object: RealizePayload(
                 heroText: "FOUNDER",
-                subtitle: "3,000 GOLD · KEYBOARD · TWO MASTERS",
-                header: "◇  THE FIRST TEN THOUSAND  ◇",
+                subtitle: AppLocale.t("founder.hero.subtitle"),
+                header: AppLocale.t("founder.hero.header"),
                 magnitude: .massive,
                 tone: .gain,
                 sound: .reward

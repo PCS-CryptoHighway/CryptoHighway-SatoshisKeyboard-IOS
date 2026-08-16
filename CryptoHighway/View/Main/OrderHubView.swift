@@ -502,7 +502,7 @@ struct OrderHubView: View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
             HStack(spacing: 5) {
                 Circle().fill(Color.brandGreen).frame(width: normalize(6), height: normalize(6))
-                Text("\(people(order).uppercased()) · LIVE")
+                Text(String(format: AppLocale.t("orders.hub.live"), people(order).uppercased()))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.85))
                     .tracking(1.5)
@@ -644,7 +644,7 @@ private struct OrderHomecomingBanner: View {
                     .foregroundStyle(accent)
                     .shadow(color: accent.glowShadow(), radius: normalize(5))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("\(peopleName.uppercased()) RETURN")
+                    Text(String(format: AppLocale.t("orders.hub.return"), peopleName.uppercased()))
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .foregroundStyle(accent)
                         .tracking(1.2)
@@ -971,7 +971,7 @@ private struct OrderConvergenceUrgencyCard: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
                 Spacer(minLength: normalizeWidth(6))
-                Text("CLOSES IN \(closesIn)")
+                Text(String(format: AppLocale.t("orders.hub.closesIn"), closesIn))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
                     .tracking(0.8)
@@ -1161,7 +1161,7 @@ private struct OrderJoinPromise: View {
                 Text(AppLocale.t("orders.joinRequirement"))
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.colorTextDark)
-                Text("Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.")
+                Text(AppLocale.t("orders.hub.belongBody"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

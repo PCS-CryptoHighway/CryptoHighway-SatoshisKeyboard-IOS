@@ -256,6 +256,14 @@ struct DojoReturnCardHost: View {
     /// tonlarıyla uyumlu); sahte aciliyet/güç/değer iddiası YOK — yalnız çağrı.
     /// Z-12 HÜKMÜ (2026-08-14): bu havuz [K] · i18n:[K] — dōjō koç sesi (K4 kararının
     /// kardeşi), Localizable'a girmez; kuşanmış/kuşanmamış iki dal ZATEN var.
+    // i18n:[K-BLOK] — DOKTRİN SESİ, fonksiyonun TAMAMI. Bu sekiz satır
+    // betimleyici chrome DEĞİL, ustanın sesidir: "Stillness is speed." zaten
+    // `MantraVault.earnable`ın mushin mantrasıdır ve orada [K] mühürlüdür.
+    // F3.1: kazanılmış/doktrin dili tek dilde konuşur. Denetim "çevrilmemiş"
+    // derse REDDEDİLİR.
+    // ⚠ MÜHÜR FONKSİYONUN DIŞINDA DURUR: içeriden konulduğunda blok, ilk
+    // `if` gövdesinde kapanıyor ve ikinci `switch` kapsam dışında kalıyordu
+    // (ölçüldü — 8 satırın 4'ü hâlâ sayılıyordu).
     private static func returnLine(worn: IdentitySet?, firstHurt: Bool) -> String {
         if firstHurt {
             switch worn {

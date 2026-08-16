@@ -162,6 +162,9 @@ struct ForgeAnimationOverlay: View {
     private var tierUpgradeText: some View {
         VStack(spacing: normalizeHeight(12)) {
             // Tier-specific big text
+            // i18n:[K-BLOK] — TIER ADLARI (Paragon · Ancient · Primal Ancient)
+            // F3.1 [K] listesinde; kalan tek şey item adı. Çevrilecek kelime
+            // yok. "TIER UPGRADE!" betimleyicidir ve AYRI anahtarlandı.
             switch newTier {
             case .paragon:
                 Text("PARAGON \(itemName)!")
@@ -187,7 +190,7 @@ struct ForgeAnimationOverlay: View {
                     .foregroundStyle(.white)
             }
 
-            Text("TIER UPGRADE!")
+            Text(AppLocale.t("forge.tierUpgrade"))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white.opacity(0.7))
         }

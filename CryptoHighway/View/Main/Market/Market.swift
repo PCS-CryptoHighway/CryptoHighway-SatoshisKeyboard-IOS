@@ -190,7 +190,7 @@ struct Market: View {
             ) {
                 Image_TextSheet(
                     imageName: "error",
-                    text: "Nothing was closed. Your positions stand — try again."
+                    text: AppLocale.t("market.err.nothingClosed")
                 )
                 .presentationDetents([.height(normalizeHeight(212))])
                 .presentationDragIndicator(.visible)
@@ -363,7 +363,7 @@ struct Market: View {
             }
         } else {
             DeleteItemSheet(
-                title: "Harvest Gains",
+                title: AppLocale.t("market.harvest.title"),
                 description:
                     // SAYI POLİTİKASI §7b.2 FACT-5/FACT-6 — bu bir ONAY
                     // diyaloğu: oyuncunun onayladığı miktar tam olmalı.
@@ -518,10 +518,9 @@ extension Market {
             let currentGold = userVM.goldItem?.availableQuantity ?? 0
 
             return (
-                title: "Insufficient Funds",
-                description:
-                    "You need \(requiredGold) GOLD to execute this action, you have \(currentGold) GOLD.",
-                buttonTitle: "Buy GOLD",
+                title: AppLocale.t("market.err.insufficientFunds"),
+                description: String(format: AppLocale.t("market.err.needGold"), requiredGold, currentGold),
+                buttonTitle: AppLocale.t("market.cta.buyGold"),
                 action: {
                     onOpenTerminal()
                 }
@@ -531,11 +530,11 @@ extension Market {
             let currentUSD = userVM.wallet?.usdBalance ?? "0"
 
             return (
-                title: "Insufficient Funds",
+                title: AppLocale.t("market.err.insufficientFunds"),
                 description:
                     // PARA İŞARETİ (P1XSymbol.swift) — cüzdan bakiyesi P1X.
                     // Uyarı gövdesi düz metindir (alert) → sade birim adı.
-                    "Insufficient balance to open this position. You have \(P1XSymbol.plain(currentUSD)).",
+                    String(format: AppLocale.t("market.err.insufficientP1x"), P1XSymbol.plain(currentUSD)),
                 buttonTitle: AppLocale.t("market.cta.earnP1x"),
                 action: {
                     onOpenTerminal()
@@ -544,10 +543,9 @@ extension Market {
 
         case .keyboardRequired:
             return (
-                title: "Keyboard Required",
-                description:
-                    "You need to equip a Keyboard to the Crypto slot to open a trade.",
-                buttonTitle: "Go to Activity",
+                title: AppLocale.t("market.err.keyboardRequired"),
+                description: AppLocale.t("market.err.keyboardBody"),
+                buttonTitle: AppLocale.t("market.cta.goActivity"),
                 action: {
                     router.selectedBottomTab = .activity
                     router.activeTab = .activity

@@ -1,4 +1,4 @@
-28
+12
 # strings_doctor C12 tabanı — döndürülen ham cümle (≥4 kelime).
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #

@@ -115,6 +115,13 @@ final class DisclaimerViewModel: ObservableObject {
     // DEFAULT_DISCLAIMERS body. Update both in lock-step when polishing
     // the compliance language so the fallback never drifts.
 
+    // i18n:[K-BLOK] — ÇEVRİLMEZ, ÇÜNKÜ BURASI BİR ÇEVİRİ YERİ DEĞİL: bu blok
+    // backend `disclaimer.config.ts`in AYNASIDIR ve yalnız fetch DÜŞERSE
+    // okunur. Yalnız burayı Türkçeleştirmek, çevrimdışı oyuncuya Türkçe /
+    // çevrimiçi oyuncuya İngilizce compliance metni göstermek olurdu —
+    // uyumluluk metninde iki farklı gerçek. GERÇEK İŞ BACKEND'DE:
+    // §4.12.D (içerik i18n sıfır altyapı) + Y-09 `Accept-Language` +
+    // `ContentTranslation` tablosu. O indiğinde burası da onunla iner.
     private static let fallback = DisclaimerData(
         firstLaunch: DisclaimerData.FirstLaunch(
             title: "Welcome to CryptoHighway",

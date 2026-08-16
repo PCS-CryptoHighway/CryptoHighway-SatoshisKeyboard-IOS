@@ -846,7 +846,9 @@ struct QuantumForgeView: View {
 
     private func refineFireSection(preview: RefinementPreviewResponse) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("REFINE FIRE (RefineMaster)")
+            // i18n:[K] — MEKANİK ADI. `RefineMaster` kanonik item, "REFINE FIRE"
+                // onun eylemi; ikisi de F3.1 [K] listesinde.
+                Text("REFINE FIRE (RefineMaster)")
                 .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1)
@@ -889,7 +891,7 @@ struct QuantumForgeView: View {
     private var disabledReason: String? {
         guard !vm.canForge else { return nil }
         if vm.isForging { return nil }
-        guard vm.selectedItem != nil else { return "Select an item to forge" }
+        guard vm.selectedItem != nil else { return AppLocale.t("forge.selectItem") }
         // Primal Ancient guard — explain the cap before the user spends
         // resources trying to refine an already-max item.
         if vm.isAtMaxLevel {
@@ -926,6 +928,7 @@ struct QuantumForgeView: View {
                             .tint(.white)
                     } else {
                         Image(systemName: "flame.fill")
+                        // i18n:[K] — ÖZELLİK ADI (glossary_naming: Quantum · Forge).
                         Text("QUANTUM FORGE")
                     }
                 }
@@ -1202,17 +1205,17 @@ struct QuantumForgeView: View {
         // Standard: only same level (display name has no prefix at +0)
         if info.tier == .standard {
             let levelTag = displayLvl == 0 ? "Standard +0" : "Standard +\(displayLvl)"
-            return "Need another \(baseName) at \(levelTag) to burn as material."
+            return String(format: AppLocale.t("forge.need.standard"), levelTag, baseName)
         }
 
         // Tier-floor target (Paragon +0, Ancient +0, Primal): single option
         if displayLvl == 0 {
-            return "Need another \(baseName) at \(tierName) +0 to burn as material."
+            return String(format: AppLocale.t("forge.need.tierFloor"), tierName, baseName)
         }
 
         // Above tier-floor: two options (floor without bonus / same level +50%)
-        return "Need another \(baseName) at \(tierName) +0 (Tier Floor) " +
-               "or \(tierName) +\(displayLvl) (+50% bonus) to burn as material."
+        return String(format: AppLocale.t("forge.need.twoOptions"),
+                      tierName, tierName, displayLvl, baseName)
     }
 
     // MARK: - Shared Item Row

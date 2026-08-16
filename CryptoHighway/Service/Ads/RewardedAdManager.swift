@@ -84,8 +84,8 @@ final class RewardedAdManager: ObservableObject {
             NotificationCenter.default.post(
                 name: .purchaseAscension,
                 object: PurchaseAscensionPayload(
-                    title: "TRIBUTE SECURED",
-                    subtitle: "The vault answers your vigil.",
+                    title: AppLocale.t("ads.tribute.title"),
+                    subtitle: AppLocale.t("ads.tribute.sub"),
                     accentHex: wornHex,
                     rank: 0
                 )

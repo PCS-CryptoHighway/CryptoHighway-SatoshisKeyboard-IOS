@@ -2810,3 +2810,81 @@
 "daily.ch.subtitle" = "Her UTC gününde farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'un peşine düş.";
 "daily.ch.bonusChip" = "+%%%d BONUS";
 "daily.op.short" = "GÜNLÜK OP";
+
+/* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş
+   durumları · UserStats. Market kalemleri PARA yüzeyidir: "Insufficient
+   Funds" bakiyenin yetmediği an — güvenin en kırılgan olduğu ekran; oradaki
+   İngilizce, satın alma kapısının önünde duruyordu.
+   [K]: GOLD · P1X · Keyboard · Crypto · Activity · Inventory · Marketplace
+   · Operator · COMBO · APS · MASTER. */
+"market.err.nothingClosed" = "Hiçbir şey kapanmadı. Pozisyonların duruyor — tekrar dene.";
+"market.harvest.title" = "Kazançları Topla";
+"market.err.insufficientFunds" = "Yetersiz Bakiye";
+"market.err.needGold" = "Bu işlem için %d GOLD gerekiyor, sende %d GOLD var.";
+"market.cta.buyGold" = "GOLD Al";
+"market.err.insufficientP1x" = "Bu pozisyonu açmak için bakiye yetersiz. Sende %@ var.";
+"market.err.keyboardRequired" = "Keyboard Gerekli";
+"market.err.keyboardBody" = "İşlem açmak için Crypto slotuna bir Keyboard kuşanmalısın.";
+"market.cta.goActivity" = "Activity'ye Git";
+"founder.hero.subtitle" = "3.000 GOLD · KEYBOARD · İKİ MASTER";
+"founder.hero.header" = "◇  İLK ON BİN  ◇";
+"chronicle.dayWatch" = "GÜN NÖBETİ";
+"chronicle.chains" = "ZİNCİR";
+"chronicle.peakCombo" = "ZİRVE COMBO";
+"chronicle.peakAps" = "ZİRVE APS";
+"chronicle.plays" = "OYUN";
+"chronicle.rose" = "%@ OLARAK YÜKSELDİ · ŞİMDİ %@";
+"trade.loadingMore" = "Daha fazla yükleniyor…";
+"trade.empty.listings.title" = "Aktif ilan yok";
+"trade.empty.listings.body" = "Satışa başlamak için Inventory'deki item'ları Marketplace'te listele.";
+"trade.empty.bids.title" = "Alıcı talebi yok";
+"trade.empty.bids.body" = "Diğer Operator'lar ilanlarına teklif verdiğinde talepler burada görünür.";
+"trade.empty.outgoing.title" = "Giden teklif yok";
+"trade.empty.outgoing.body" = "Satıcılarla fiyat pazarlığı için Marketplace'te teklif ver.";
+"trade.cta.openMarketplace" = "Marketplace'i Aç";
+"stats.careerPerformance" = "Kariyer Performansı";
+"stats.careerBest" = "Kariyer Rekoru";
+"stats.dailyBest" = "Günlük Rekor";
+"stats.weeklyBest" = "Haftalık Rekor";
+"stats.monthlyBest" = "Aylık Rekor";
+"stats.noRecords" = "Henüz rekor yok";
+
+/* ── Orders (aidiyet) · Forge · Live Events · Rewarded Ads · FightArena/Dōjō.
+   [K]: The Convergence · Order · Crest · BUSHIDŌ/TEMPEST/TETSU · Forge · Gold
+   · Tier Floor · SLOT · item.
+   ⚠ ADS ve FIGHTARENA bugün KARANLIK (ADS_ENABLED false + iOS loader stub;
+   FIGHTARENA_ENABLED sunucu kapısı). Çeviri, bayrak açıldığı gün İngilizce
+   sızmasın diye şimdi yapıldı — bugün hiçbir sayıyı oynatmıyor, bu açıkça
+   yazılıyor ki "yapıldı" ile "gelir üretti" karışmasın.
+   ⚠ TR yüzde işareti sayıdan ÖNCE: "%50 ÖDÜL", "+%50 bonus". */
+"orders.win.title" = "The Convergence Kazandı";
+"orders.win.body" = "Order'ın haftayı aldı — bir Crest senin. Topluluğu sen taşıdın; hiç yalnız değildin.";
+"orders.closingSoon.title" = "The Convergence yakında kapanıyor";
+"orders.hub.live" = "%@ · CANLI";
+"orders.hub.return" = "%@ DÖNÜŞÜ";
+"orders.hub.closesIn" = "KAPANMASINA %@";
+"orders.hub.belongBody" = "BUSHIDŌ, TEMPEST ya da TETSU parçalarına sahipsen aitsin — oyunun topluluğu besler.";
+"forge.selectItem" = "Forge için bir item seç";
+"forge.need.standard" = "Malzeme olarak yakmak için %@ seviyesinde bir %@ daha gerekiyor.";
+"forge.need.tierFloor" = "Malzeme olarak yakmak için %@ +0 seviyesinde bir %@ daha gerekiyor.";
+"forge.need.twoOptions" = "Malzeme olarak yakmak için %@ +0 (Tier Floor) ya da %@ +%d (+%%50 bonus) seviyesinde bir %@ daha gerekiyor.";
+"forge.tierUpgrade" = "KADEME YÜKSELDİ!";
+"events.cal.liveNow" = "ŞİMDİ CANLI";
+"events.cal.startingSoon" = "YAKINDA BAŞLIYOR";
+"events.cal.recent" = "GEÇMİŞ";
+"ads.wheel.line" = "Bir bedava çevirme — Gold ikramımız";
+"ads.double.line" = "Ödülünü artırmak için izle";
+"ads.forge.line" = "Forge'u hızlandır";
+"ads.revive.line" = "Akışa geri dön";
+"ads.energy.line" = "Enerjini doldur";
+"ads.tribute.title" = "SUNU ALINDI";
+"ads.tribute.sub" = "Kasa, nöbetine karşılık verdi.";
+"fight.dojo.slotsSettled" = "Bugünün slotları kapandı. Antrenman sürer — ilerleme ve rekorlar yine sayılır.";
+"fight.dojo.nextFull" = "SONRAKİ MAÇ · TAM ÖDÜL";
+"fight.dojo.nextHalf" = "SONRAKİ MAÇ · %50 ÖDÜL";
+"fight.dojo.trainingMode" = "ANTRENMAN MODU";
+"fight.dojo.kataLine" = "%d VURUŞ · %ds";
+"fight.dojo.slotRule" = "1-3. slotlar tam öder, 4-6 yarım, sonrası saf antrenman. Yenilgi asla slot yakmaz.";
+"fight.bout.slotYield" = "SLOT %d · %%%d VERİM";
+"fight.bout.answered" = "%d vuruşun %d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.";
+"fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — ×%d";

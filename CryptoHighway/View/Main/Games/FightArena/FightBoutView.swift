@@ -478,12 +478,13 @@ struct FightBoutView: View {
             // Gold makbuzu — kazanılanın dili
             if result.rewardGold > 0 {
                 VStack(spacing: 4) {
+                    // i18n:[K] — "+N GOLD" kanonik birim etiketi, nesir değil.
                     Text("+\(result.rewardGold) GOLD")
                         .font(.system(size: normalize(20), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
                         .tracking(1.5)
                     if result.rewardPercent < 100, let slot = result.rewardSlot {
-                        Text("SLOT \(slot) · \(result.rewardPercent)% YIELD")
+                        Text(String(format: AppLocale.t("fight.bout.slotYield"), slot, result.rewardPercent))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.45))
                             .tracking(1)
@@ -508,13 +509,13 @@ struct FightBoutView: View {
                 .tracking(3)
 
             // Gelişim satırı — antrenman çerçevesi, asla aşağılama.
-            Text("You answered \(result.perfects + result.hits) of \(bout.kata.events.count) strikes. The gate stays open — no slot was burned.")
+            Text(String(format: AppLocale.t("fight.bout.answered"), result.perfects + result.hits, bout.kata.events.count))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
 
             if bestCombo >= 5 {
-                Text("BEST CHAIN THIS BOUT — ×\(bestCombo)")
+                Text(String(format: AppLocale.t("fight.bout.bestChain"), bestCombo))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(stance.accent.opacity(0.8))
                     .tracking(1.4)

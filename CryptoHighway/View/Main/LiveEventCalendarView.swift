@@ -60,9 +60,9 @@ struct LiveEventCalendarView: View {
             VStack(spacing: normalizeHeight(18)) {
                 header
 
-                section(title: "LIVE NOW", accent: .brandGreen, events: cal.now ?? [])
-                section(title: "STARTING SOON", accent: .brandAmber, events: cal.soon ?? [])
-                section(title: "RECENT", accent: .colorTextMutedDark2, events: cal.past ?? [])
+                section(title: AppLocale.t("events.cal.liveNow"), accent: .brandGreen, events: cal.now ?? [])
+                section(title: AppLocale.t("events.cal.startingSoon"), accent: .brandAmber, events: cal.soon ?? [])
+                section(title: AppLocale.t("events.cal.recent"), accent: .colorTextMutedDark2, events: cal.past ?? [])
 
                 // KOŞUL DÜZELTİLDİ (2026-08-12): eskiden bu satır ancak
                 // now+soon+past ÜÇÜ birden boşken çıkıyordu. Prod'daki gerçek

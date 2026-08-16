@@ -2833,3 +2833,81 @@
 "daily.ch.subtitle" = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
 "daily.ch.bonusChip" = "+%d%% BONUS";
 "daily.op.short" = "DAILY OP";
+
+/* ── Market uyarıları · FOUNDER töreni · CHRONICLE rozetleri · Trade boş
+   durumları · UserStats. Market kalemleri PARA yüzeyidir: "Insufficient
+   Funds" bakiyenin yetmediği an — güvenin en kırılgan olduğu ekran; oradaki
+   İngilizce, satın alma kapısının önünde duruyordu.
+   [K]: GOLD · P1X · Keyboard · Crypto · Activity · Inventory · Marketplace
+   · Operator · COMBO · APS · MASTER. */
+"market.err.nothingClosed" = "Nothing was closed. Your positions stand — try again.";
+"market.harvest.title" = "Harvest Gains";
+"market.err.insufficientFunds" = "Insufficient Funds";
+"market.err.needGold" = "You need %d GOLD to execute this action, you have %d GOLD.";
+"market.cta.buyGold" = "Buy GOLD";
+"market.err.insufficientP1x" = "Insufficient balance to open this position. You have %@.";
+"market.err.keyboardRequired" = "Keyboard Required";
+"market.err.keyboardBody" = "You need to equip a Keyboard to the Crypto slot to open a trade.";
+"market.cta.goActivity" = "Go to Activity";
+"founder.hero.subtitle" = "3,000 GOLD · KEYBOARD · TWO MASTERS";
+"founder.hero.header" = "◇  THE FIRST TEN THOUSAND  ◇";
+"chronicle.dayWatch" = "DAY WATCH";
+"chronicle.chains" = "CHAINS";
+"chronicle.peakCombo" = "PEAK COMBO";
+"chronicle.peakAps" = "PEAK APS";
+"chronicle.plays" = "PLAYS";
+"chronicle.rose" = "ROSE AS %@ · NOW %@";
+"trade.loadingMore" = "Loading more...";
+"trade.empty.listings.title" = "No active listings";
+"trade.empty.listings.body" = "List items from your Inventory in the Marketplace to start selling.";
+"trade.empty.bids.title" = "No buyer requests";
+"trade.empty.bids.body" = "When other Operators bid on your listings, requests appear here.";
+"trade.empty.outgoing.title" = "No outgoing bids";
+"trade.empty.outgoing.body" = "Place a bid in the Marketplace to negotiate prices with sellers.";
+"trade.cta.openMarketplace" = "Open Marketplace";
+"stats.careerPerformance" = "Career Performance";
+"stats.careerBest" = "Career Best";
+"stats.dailyBest" = "Daily Best";
+"stats.weeklyBest" = "Weekly Best";
+"stats.monthlyBest" = "Monthly Best";
+"stats.noRecords" = "No records yet";
+
+/* ── Orders (aidiyet) · Forge · Live Events · Rewarded Ads · FightArena/Dōjō.
+   [K]: The Convergence · Order · Crest · BUSHIDŌ/TEMPEST/TETSU · Forge · Gold
+   · Tier Floor · SLOT · item.
+   ⚠ ADS ve FIGHTARENA bugün KARANLIK (ADS_ENABLED false + iOS loader stub;
+   FIGHTARENA_ENABLED sunucu kapısı). Çeviri, bayrak açıldığı gün İngilizce
+   sızmasın diye şimdi yapıldı — bugün hiçbir sayıyı oynatmıyor, bu açıkça
+   yazılıyor ki "yapıldı" ile "gelir üretti" karışmasın.
+   ⚠ TR yüzde işareti sayıdan ÖNCE: "%50 ÖDÜL", "+%50 bonus". */
+"orders.win.title" = "The Convergence Won";
+"orders.win.body" = "Your Order took the week — a Crest is yours. You carried the collective; you were never alone.";
+"orders.closingSoon.title" = "The Convergence closes soon";
+"orders.hub.live" = "%@ · LIVE";
+"orders.hub.return" = "%@ RETURN";
+"orders.hub.closesIn" = "CLOSES IN %@";
+"orders.hub.belongBody" = "Own BUSHIDŌ, TEMPEST or TETSU pieces and you belong — your play feeds the collective.";
+"forge.selectItem" = "Select an item to forge";
+"forge.need.standard" = "Need another %@ at %@ to burn as material.";
+"forge.need.tierFloor" = "Need another %@ at %@ +0 to burn as material.";
+"forge.need.twoOptions" = "Need another %@ at %@ +0 (Tier Floor) or %@ +%d (+50%% bonus) to burn as material.";
+"forge.tierUpgrade" = "TIER UPGRADE!";
+"events.cal.liveNow" = "LIVE NOW";
+"events.cal.startingSoon" = "STARTING SOON";
+"events.cal.recent" = "RECENT";
+"ads.wheel.line" = "One free spin — Gold on the house";
+"ads.double.line" = "Watch to boost your reward";
+"ads.forge.line" = "Speed up the Forge";
+"ads.revive.line" = "Back into the flow";
+"ads.energy.line" = "Top up your energy";
+"ads.tribute.title" = "TRIBUTE SECURED";
+"ads.tribute.sub" = "The vault answers your vigil.";
+"fight.dojo.slotsSettled" = "Slots settled for today. Training continues — progress and best scores still count.";
+"fight.dojo.nextFull" = "NEXT BOUT · FULL REWARD";
+"fight.dojo.nextHalf" = "NEXT BOUT · 50% REWARD";
+"fight.dojo.trainingMode" = "TRAINING MODE";
+"fight.dojo.kataLine" = "%d STRIKES · %ds";
+"fight.dojo.slotRule" = "Slots 1-3 pay full, 4-6 pay half, after that it's pure training. Defeats never burn a slot.";
+"fight.bout.slotYield" = "SLOT %d · %d%% YIELD";
+"fight.bout.answered" = "You answered %d of %d strikes. The gate stays open — no slot was burned.";
+"fight.bout.bestChain" = "BEST CHAIN THIS BOUT — ×%d";

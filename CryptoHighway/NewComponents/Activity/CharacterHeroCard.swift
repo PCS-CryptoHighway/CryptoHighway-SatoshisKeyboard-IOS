@@ -143,7 +143,7 @@ struct CharacterHeroCard: View {
         if let origin = AchievementCategory(rawValue: originStrandRaw),
            origin != dom.cat,
            let from = strandShort[origin], let now = strandShort[dom.cat] {
-            return "ROSE AS \(from) · NOW \(now)"
+            return String(format: AppLocale.t("chronicle.rose"), from, now)
         }
         return epithet
     }
@@ -161,11 +161,11 @@ struct CharacterHeroCard: View {
         var deeds: [Deed] = []
         if sp.longestStreak > 0 {
             deeds.append(Deed(key: "watch", icon: "flame.fill",
-                              value: "\(sp.longestStreak)", label: "DAY WATCH", raw: sp.longestStreak))
+                              value: "\(sp.longestStreak)", label: AppLocale.t("chronicle.dayWatch"), raw: sp.longestStreak))
         }
         if let c = sp.longestChainCount, c > 0 {
             deeds.append(Deed(key: "chains", icon: "link",
-                              value: "\(c)", label: "CHAINS", raw: c))
+                              value: "\(c)", label: AppLocale.t("chronicle.chains"), raw: c))
         }
         // SENSEI MEMORY → CHRONICLE — tüm-zamanların combo zirvesi (lfaPeakCombo;
         // LFAPlayView/LFAOmegatsuResultHost yazar, burada SALT-OKUNUR — LFA-freeze
@@ -173,16 +173,16 @@ struct CharacterHeroCard: View {
         let combo = UserDefaults.standard.integer(forKey: "lfaPeakCombo")
         if combo > 0 {
             deeds.append(Deed(key: "combo", icon: "scope",
-                              value: formatToShortNumber(combo), label: "PEAK COMBO", raw: combo))
+                              value: formatToShortNumber(combo), label: AppLocale.t("chronicle.peakCombo"), raw: combo))
         }
         if let a = sp.bestPeakAps, a > 0 {
             let ap = Int(a.rounded())
             deeds.append(Deed(key: "aps", icon: "bolt.fill",
-                              value: "\(ap)", label: "PEAK APS", raw: ap))
+                              value: "\(ap)", label: AppLocale.t("chronicle.peakAps"), raw: ap))
         }
         if sp.totalExecutions > 0 {
             deeds.append(Deed(key: "plays", icon: "circle.hexagongrid.fill",
-                              value: formatToShortNumber(sp.totalExecutions), label: "PLAYS", raw: sp.totalExecutions))
+                              value: formatToShortNumber(sp.totalExecutions), label: AppLocale.t("chronicle.plays"), raw: sp.totalExecutions))
         }
         return deeds
     }

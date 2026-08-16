@@ -36,7 +36,7 @@ struct UserStats: View {
                     }
                     .padding(.top, normalizeHeight(12))
 
-                    Text("Career Performance")
+                    Text(AppLocale.t("stats.careerPerformance"))
                         .font(.dmSans(normalize(20), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
@@ -104,13 +104,13 @@ struct UserStats: View {
                 .padding(.horizontal, normalizeWidth(16))
 
             // Period cards
-            periodCard(title: "Daily Best", period: stats.daily)
+            periodCard(title: AppLocale.t("stats.dailyBest"), period: stats.daily)
                 .padding(.horizontal, normalizeWidth(16))
 
-            periodCard(title: "Weekly Best", period: stats.weekly)
+            periodCard(title: AppLocale.t("stats.weeklyBest"), period: stats.weekly)
                 .padding(.horizontal, normalizeWidth(16))
 
-            periodCard(title: "Monthly Best", period: stats.monthly)
+            periodCard(title: AppLocale.t("stats.monthlyBest"), period: stats.monthly)
                 .padding(.horizontal, normalizeWidth(16))
         }
     }
@@ -135,7 +135,7 @@ struct UserStats: View {
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
                         .tracking(2)
-                    Text("Career Best")
+                    Text(AppLocale.t("stats.careerBest"))
                         .font(.dmSans(normalize(15), weight: .bold))
                         .foregroundStyle(.colorTextDark)
                 }
@@ -206,7 +206,7 @@ struct UserStats: View {
             }
 
             if period.bestRanks.isEmpty {
-                Text("No records yet")
+                Text(AppLocale.t("stats.noRecords"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .padding(.vertical, normalizeHeight(8))

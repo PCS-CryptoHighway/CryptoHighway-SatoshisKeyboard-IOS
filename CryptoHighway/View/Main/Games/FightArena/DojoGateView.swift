@@ -146,7 +146,7 @@ struct DojoGateView: View {
                 }
 
                 if daily.nextRewardPercent == 0 {
-                    Text("Slots settled for today. Training continues — progress and best scores still count.")
+                    Text(AppLocale.t("fight.dojo.slotsSettled"))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextMutedDark2)
                 }
@@ -160,9 +160,9 @@ struct DojoGateView: View {
     }
 
     private func slotStateLine(_ daily: FightArenaDailyDTO) -> String {
-        if daily.nextRewardPercent == 100 { return "NEXT BOUT · FULL REWARD" }
-        if daily.nextRewardPercent == 50 { return "NEXT BOUT · 50% REWARD" }
-        return "TRAINING MODE"
+        if daily.nextRewardPercent == 100 { return AppLocale.t("fight.dojo.nextFull") }
+        if daily.nextRewardPercent == 50 { return AppLocale.t("fight.dojo.nextHalf") }
+        return AppLocale.t("fight.dojo.trainingMode")
     }
 
     // MARK: - Kata merdiveni
@@ -253,7 +253,7 @@ struct DojoGateView: View {
                                 .minimumScaleFactor(0.7)
                                 .foregroundStyle(.colorTextDark.opacity(0.25))
                         }
-                        Text("\(kata.eventCount) STRIKES · \(kata.durationMs / 1000)s")
+                        Text(String(format: AppLocale.t("fight.dojo.kataLine"), kata.eventCount, kata.durationMs / 1000))
                             .font(.system(size: normalize(7), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.35))
                             .tracking(0.6)
@@ -307,7 +307,7 @@ struct DojoGateView: View {
                     }
                 }
 
-                Text("Slots 1-3 pay full, 4-6 pay half, after that it's pure training. Defeats never burn a slot.")
+                Text(AppLocale.t("fight.dojo.slotRule"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
             }

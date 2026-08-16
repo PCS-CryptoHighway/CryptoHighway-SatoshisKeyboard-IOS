@@ -197,9 +197,9 @@ struct Trade: View {
 
         } else if storeItemsVM.userStoreItems.isEmpty {
             tradeEmptyState(
-                title: "No active listings",
-                message: "List items from your Inventory in the Marketplace to start selling.",
-                cta: "Open Marketplace"
+                title: AppLocale.t("trade.empty.listings.title"),
+                message: AppLocale.t("trade.empty.listings.body"),
+                cta: AppLocale.t("trade.cta.openMarketplace")
             )
 
         } else {
@@ -231,7 +231,7 @@ struct Trade: View {
                     if storeItemsVM.isLoadingUserItemsMore {
                         HStack {
                             ProgressView().scaleEffect(0.8)
-                            Text("Loading more...")
+                            Text(AppLocale.t("trade.loadingMore"))
                                 .font(.dmSans(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
@@ -279,9 +279,9 @@ struct Trade: View {
 
         } else if storeItemsVM.userStoreItemsBids.isEmpty {
             tradeEmptyState(
-                title: "No buyer requests",
-                message: "When other Operators bid on your listings, requests appear here.",
-                cta: "Open Marketplace"
+                title: AppLocale.t("trade.empty.bids.title"),
+                message: AppLocale.t("trade.empty.bids.body"),
+                cta: AppLocale.t("trade.cta.openMarketplace")
             )
 
         } else {
@@ -321,7 +321,7 @@ struct Trade: View {
                     if storeItemsVM.isLoadingUserItemsBidsMore {
                         HStack {
                             ProgressView().scaleEffect(0.8)
-                            Text("Loading more...")
+                            Text(AppLocale.t("trade.loadingMore"))
                                 .font(.dmSans(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }
@@ -367,9 +367,9 @@ struct Trade: View {
 
         } else if storeItemsVM.userStoreBids.isEmpty {
             tradeEmptyState(
-                title: "No outgoing bids",
-                message: "Place a bid in the Marketplace to negotiate prices with sellers.",
-                cta: "Open Marketplace"
+                title: AppLocale.t("trade.empty.outgoing.title"),
+                message: AppLocale.t("trade.empty.outgoing.body"),
+                cta: AppLocale.t("trade.cta.openMarketplace")
             )
 
         } else {
@@ -401,7 +401,7 @@ struct Trade: View {
                     if storeItemsVM.isLoadingUserStoreBidsMore {
                         HStack {
                             ProgressView().scaleEffect(0.8)
-                            Text("Loading more...")
+                            Text(AppLocale.t("trade.loadingMore"))
                                 .font(.dmSans(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextMutedDark)
                         }

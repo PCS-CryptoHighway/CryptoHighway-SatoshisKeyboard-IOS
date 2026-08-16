@@ -43,11 +43,11 @@ enum RewardedPlacement: String, CaseIterable, Identifiable {
     /// vaat etmez (gerçek miktar SSV ile sunucudan gelir, bakiyeye yansır).
     var line: String {
         switch self {
-        case .dailyWheel: return "One free spin — Gold on the house"
-        case .rewardDouble: return "Watch to boost your reward"
-        case .forgeBoost: return "Speed up the Forge"
-        case .lfaRevive: return "Back into the flow"
-        case .energyRefill: return "Top up your energy"
+        case .dailyWheel: return AppLocale.t("ads.wheel.line")
+        case .rewardDouble: return AppLocale.t("ads.double.line")
+        case .forgeBoost: return AppLocale.t("ads.forge.line")
+        case .lfaRevive: return AppLocale.t("ads.revive.line")
+        case .energyRefill: return AppLocale.t("ads.energy.line")
         }
     }
 
