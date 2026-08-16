@@ -15,6 +15,16 @@ enum PurchaseTab: String, CaseIterable {
     case subscriptions = "Subscriptions"
     case gold = "Gold"
     case packs = "Packs"
+
+    /// Ekranda görünen ad. `rawValue` KİMLİKTİR (deep-link + durum) ve
+    /// çevrilemez; gösterim ondan AYRI tutulur. `Gold` kanonik → EN kalır.
+    var displayName: String {
+        switch self {
+        case .subscriptions: return AppLocale.t("purchase.tab.subscriptions")
+        case .gold:          return AppLocale.t("purchase.tab.gold")
+        case .packs:         return AppLocale.t("purchase.tab.packs")
+        }
+    }
 }
 
 // MARK: - IAP Product IDs
@@ -40,10 +50,10 @@ enum SubscriptionProductID: String, CaseIterable {
     /// rank/renk/başlığı paylaşır → browse tarafı satın alınca DÜŞECEK TACI önizler.
     var ascension: (accentHex: String, rank: Int, title: String, subtitle: String) {
         switch self {
-        case .basic:    return ("2DD4A8", 0, "BASIC ASCENDED",    "The path opens.")
-        case .premium:  return ("00BFFF", 1, "PREMIUM ASCENDED",  "Commander's Legacy.")
-        case .pro:      return ("A78BFA", 2, "PRO ASCENDED",      "The edge is yours.")
-        case .ultimate: return ("FF0033", 3, "ULTIMATE ASCENDED", "The apex is yours.")
+        case .basic:    return ("2DD4A8", 0, AppLocale.t("purchase.asc.basic.title"), AppLocale.t("purchase.asc.basic.sub"))
+        case .premium:  return ("00BFFF", 1, AppLocale.t("purchase.asc.premium.title"), AppLocale.t("purchase.asc.premium.sub"))
+        case .pro:      return ("A78BFA", 2, AppLocale.t("purchase.asc.pro.title"), AppLocale.t("purchase.asc.pro.sub"))
+        case .ultimate: return ("FF0033", 3, AppLocale.t("purchase.asc.ultimate.title"), AppLocale.t("purchase.asc.ultimate.sub"))
         }
     }
 }
@@ -209,10 +219,16 @@ struct PurchaseScreen: View {
                 // Görsel tur 2026-08 — (1) şerit Localizable üzerinden TR'ye
                 // düşüyordu; store yüzeyi EN-kanonik (kart copy'leri, butonlar,
                 // rozetler) → şerit de aynı dili takip eder (verbatim EN).
+                // ⚠ 2026-08-16 — KURAL AYNI, PREMİS DEĞİŞTİ: yüzeyin kendisi
+                // TR'ye çevrildi (Abonelikler · Paketler · İLK ALIMDA ·
+                // Abone Ol · RONIN YOLU · KOLEKSİYONUNDA…). Aynı kural artık
+                // şeridin de TR olmasını gerektiriyor. Üstelik bu COMPLIANCE
+                // metnidir (F3.1: "TÜM compliance metni [Ç]") ve Apple 3.1.2
+                // dipnotun görünmesini değil ANLAŞILMASINI ister.
                 // (2) Şeridin arkasında scrim yoktu; kart başlıkları şeridin
                 // gri metnine karışıyordu → tam-genişlik gradient scrim.
                 VStack(spacing: normalizeHeight(4)) {
-                    Text(verbatim: "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.")
+                    Text(AppLocale.t("purchase.legal.autorenew"))
                         .font(.inter(normalize(10), weight: .regular))
                         .foregroundStyle(.white.opacity(0.3))
                         .multilineTextAlignment(.center)
@@ -222,7 +238,7 @@ struct PurchaseScreen: View {
                             hapticFeedback()
                             showTermsSheet = true
                         } label: {
-                            Text(verbatim: "Terms of Use")
+                            Text(AppLocale.t("purchase.legal.terms"))
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.brand)
                         }
@@ -233,7 +249,7 @@ struct PurchaseScreen: View {
                             hapticFeedback()
                             showPrivacySheet = true
                         } label: {
-                            Text(verbatim: "Privacy Policy")
+                            Text(AppLocale.t("purchase.legal.privacy"))
                                 .font(.inter(normalize(10), weight: .semibold))
                                 .foregroundStyle(.brand)
                         }
@@ -301,7 +317,7 @@ struct PurchaseScreen: View {
                             .foregroundStyle(accent)
                             .tracking(0.5)
                         if active {
-                            Text("ACTIVE")
+                            Text(AppLocale.t("purchase.vip.active"))
                                 .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                                 .foregroundStyle(Color.brandGreen)
                                 .tracking(0.8)
@@ -321,15 +337,16 @@ struct PurchaseScreen: View {
                         // ZERO LAW (Doktrin 2. Kural) — "0 pts to X" / "0 lifetime
                         // pts" basılmaz; VIP puanı efor sayacıdır, para değil.
                         Text(next.pointsNeeded > 0
-                             ? "\(formatToShortNumber("\(next.pointsNeeded)")) pts to \(next.name)"
-                             : "\(next.name.uppercased()) READY")
+                             ? String(format: AppLocale.t("purchase.vip.ptsTo"),
+                                      formatToShortNumber("\(next.pointsNeeded)"), next.name)
+                             : String(format: AppLocale.t("purchase.vip.ready"), next.name.uppercased()))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                     } else {
                         let lifetime = s.lifetimePoints ?? 0
                         Text(lifetime > 0
-                             ? "\(formatToShortNumber("\(lifetime)")) lifetime pts · MAX"
-                             : "\(ZeroLaw.notYet) · lifetime pts")
+                             ? String(format: AppLocale.t("purchase.vip.lifetimeMax"), formatToShortNumber("\(lifetime)"))
+                             : String(format: AppLocale.t("purchase.vip.lifetimeNone"), ZeroLaw.notYet))
                             .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextMutedDark2)
                     }
@@ -364,7 +381,7 @@ struct PurchaseScreen: View {
                         selectedTab = tab
                     }
                 } label: {
-                    Text(tab.rawValue)
+                    Text(tab.displayName)
                         .font(.inter(normalize(12), weight: .semibold))
                         // Seçili sekme 'senin' renginde (nötr: .white).
                         .foregroundStyle(selectedTab == tab ? Color.brandCyan : .white.opacity(0.4))
@@ -663,7 +680,7 @@ private struct SubscriptionsContent: View {
         let title = worn?.title ?? neutralPathTitle
         Group {
             VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-                Text("THE \(title)'S PATH")
+                Text(String(format: AppLocale.t("purchase.path.title"), title))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2)
@@ -679,7 +696,7 @@ private struct SubscriptionsContent: View {
                 OrderStandingStrand(accent: accent)
                 // Kuşanmışta ustanın sesi; kuşanmamışta oyunun kanonu.
                 Text(worn?.doctrineLine
-                     ?? "Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.")
+                     ?? AppLocale.t("purchase.path.doctrineFallback"))
                     .font(.inter(normalize(11), weight: .medium))
                     .italic()
                     .foregroundStyle(accent.opacity(0.75))
@@ -733,7 +750,7 @@ private struct SubscriptionsContent: View {
                 tier: "BASIC",
                 tierColor: .brand,
                 streakBadge: AppLocale.t("subs.basic.badge"),
-                title: "Battle Entry Pack",
+                title: AppLocale.t("purchase.tier.basic.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.basic.rawValue })?.displayPrice ?? "",
                 description: AppLocale.t("subs.basic.desc"),
                 firstPurchase: [
@@ -765,7 +782,7 @@ private struct SubscriptionsContent: View {
                 tier: "PREMIUM",
                 tierColor: .tierPremium,
                 streakBadge: AppLocale.t("subs.premium.badge"),
-                title: "Commander's Legacy",
+                title: AppLocale.t("purchase.tier.premium.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.premium.rawValue })?.displayPrice ?? "",
                 description: AppLocale.t("subs.premium.desc"),
                 firstPurchase: [
@@ -797,7 +814,7 @@ private struct SubscriptionsContent: View {
                 tier: "PRO",
                 tierColor: .tierPro,
                 streakBadge: AppLocale.t("subs.pro.badge"),
-                title: "Market Sovereign",
+                title: AppLocale.t("purchase.tier.pro.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.pro.rawValue })?.displayPrice ?? "",
                 description: AppLocale.t("subs.pro.desc"),
                 firstPurchase: [
@@ -830,7 +847,7 @@ private struct SubscriptionsContent: View {
                 tier: "ULTIMATE",
                 tierColor: .tierUltimate,
                 streakBadge: AppLocale.t("subs.ultimate.badge"),
-                title: "Satoshi's Sword",
+                title: AppLocale.t("purchase.tier.ultimate.name"),
                 price: iapManager.products.first(where: { $0.id == SubscriptionProductID.ultimate.rawValue })?.displayPrice ?? "",
                 description: AppLocale.t("subs.ultimate.desc"),
                 firstPurchase: [
@@ -883,7 +900,7 @@ private struct SubscriptionsContent: View {
                     if isRestoring {
                         ProgressView().tint(.brand)
                     } else {
-                        Text("Restore Purchases")
+                        Text(AppLocale.t("purchase.restore"))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(.brand)
                     }
@@ -956,9 +973,9 @@ private struct CompareTiersTutorialLink: View {
                 Image(systemName: "book.closed.fill")
                     .font(.system(size: normalize(14), weight: .semibold))
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Compare tiers in detail")
+                    Text(AppLocale.t("purchase.compare.title"))
                         .font(.inter(normalize(13), weight: .bold))
-                    Text("First-grant + monthly renewal breakdown · compliance notes")
+                    Text(AppLocale.t("purchase.compare.sub"))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                 }
@@ -1015,15 +1032,16 @@ private struct SubscriptionTierCard: View {
     private var accent: Color? { IdentitySet(rawValue: wornRaw)?.accent }
 
     private var actionLabel: String {
-        if isActive && isEarlyAdopter { return "ACTIVE — Early Supporter" }
-        if isActive { return "ACTIVE" }
+        if isActive && isEarlyAdopter { return AppLocale.t("purchase.action.activeEarly") }
+        if isActive { return AppLocale.t("purchase.action.active") }
         // FİYATSIZ ABONELİK BUTONU (2026-08-12): dört çağrı yeri de
         // `?? "—"` geçiyordu; "—" boş DEĞİLDİR, yani etiket
         // "Subscribe — —/mo" oluyor ve buton BASILABİLİYORDU (`.disabled`
         // yalnız `isActive`a bakıyordu) → basınca `productUnavailable`.
         // Apple 3.1.2 fiyatı ve süreyi satın alma yüzeyinde şart koşar;
         // fiyat bilinmiyorsa uydurulmaz, buton KAPANIR (aşağıda).
-        return price.isEmpty ? "Subscribe" : "Subscribe — \(price)/mo"
+        return price.isEmpty ? AppLocale.t("purchase.action.subscribe")
+                             : String(format: AppLocale.t("purchase.action.subscribePrice"), price)
     }
 
     /// Ürün StoreKit'ten gelmemişse satın alma yolu yok — ölü buton çizilmez.
@@ -1095,7 +1113,7 @@ private struct SubscriptionTierCard: View {
             }
 
             // First Purchase
-            SectionLabel(icon: "gift.fill", text: "FIRST PURCHASE")
+            SectionLabel(icon: "gift.fill", text: AppLocale.t("purchase.sec.firstPurchase"))
             // Dalga 4 P3c → Core 4 sahiplik: grant içeriği ilk bakışta GÖRÜNÜR
             // AMA oyuncunun KENDİ envanterine bağlı — sahip olduğu soluk+checkmark
             // (receded), eksik olan parlak+tier-accent ring; altında "FILLS N NEW
@@ -1108,7 +1126,7 @@ private struct SubscriptionTierCard: View {
             }
 
             // Every Month
-            SectionLabel(icon: "calendar", text: "EVERY MONTH")
+            SectionLabel(icon: "calendar", text: AppLocale.t("purchase.sec.everyMonth"))
             ForEach(everyMonth, id: \.self) { item in
                 BulletRow(text: item, color: .brandAmber)
             }
@@ -1256,8 +1274,8 @@ private struct GrantCollectionStrip: View {
 
             if newCount > 0 {
                 Text(newCount == 1
-                     ? "FILLS 1 NEW SLOT IN YOUR COLLECTION"
-                     : "FILLS \(newCount) NEW SLOTS IN YOUR COLLECTION")
+                     ? AppLocale.t("purchase.grant.fillsOne")
+                     : String(format: AppLocale.t("purchase.grant.fillsMany"), newCount))
                     .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
                     .foregroundStyle(accent.opacity(0.9))
                     .tracking(0.8)
@@ -1310,7 +1328,7 @@ private struct PathLedger: View {
         Group {
             if hasSignal {
                 VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-                    Text("Not a purchase — the path the \(title) has already walked. The world remembers it.")
+                    Text(String(format: AppLocale.t("purchase.path.walked"), title))
                         .font(.inter(normalize(12), weight: .semibold))
                         .foregroundStyle(.white.opacity(0.82))
                         .fixedSize(horizontal: false, vertical: true)
@@ -1319,7 +1337,7 @@ private struct PathLedger: View {
                         if streak > 0 {
                             ledgerStat(
                                 formatToShortNumber(streak),
-                                gained > 0 ? "DAY STREAK · +\(gained)" : "DAY STREAK"
+                                gained > 0 ? String(format: AppLocale.t("purchase.path.dayStreakGain"), "\(gained)") : AppLocale.t("purchase.path.dayStreak")
                             )
                         }
                         if peakCombo > 0 {
@@ -1329,16 +1347,16 @@ private struct PathLedger: View {
                             // kimlik kartında (CharacterHeroCard:164) "747.3B"
                             // görünüyor. Oyunun en büyük rakamı, para yüzeyinde
                             // okunamaz hâlde ve satırı kırarak duruyordu.
-                            ledgerStat(formatToShortNumber(peakCombo), "PEAK COMBO")
+                            ledgerStat(formatToShortNumber(peakCombo), AppLocale.t("purchase.path.peakCombo"))
                         }
                         if ordersVM.available, let me = ordersVM.standings?.me, let rank = me.rank {
-                            ledgerStat("#\(rank)", "\(me.order) RANK")
+                            ledgerStat("#\(rank)", String(format: AppLocale.t("purchase.path.rank"), me.order))
                         }
                     }
                 }
             } else {
                 // Yeni oyuncu — hiç sinyal yok: mevcut jenerik ANT birebir korunur.
-                Text("Not a purchase — your commitment to the path. Ascend, and the world learns your name.")
+                Text(AppLocale.t("purchase.pathVow.neutral"))
                     .font(.inter(normalize(12), weight: .semibold))
                     .foregroundStyle(.white.opacity(0.82))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1397,18 +1415,18 @@ private struct OrderStandingStrand: View {
     }
     private func peopleLower(_ order: String) -> String {
         switch set(order) {
-        case .bushido: return "the Still Hand"
-        case .tempest: return "the Stormborn"
-        case .tetsu: return "the Unbroken"
-        case .none: return "your Order"
+        case .bushido: return AppLocale.t("purchase.orders.people.bushido")
+        case .tempest: return AppLocale.t("purchase.orders.people.tempest")
+        case .tetsu: return AppLocale.t("purchase.orders.people.tetsu")
+        case .none: return AppLocale.t("purchase.orders.people.none")
         }
     }
 
     // Aspirasyon — Vanguard lideri KAZANILMIŞ statü (gerçek isim). Rank "#N" YOK
     // (PathLedger sahibi → dilüsyon önlendi); "rise to meet them" imrenme/hedef.
     private func vanguardLine(leader: OrderVanguardItemDTO, order: String) -> String {
-        if leader.isMe { return "You lead \(peopleLower(order)) this week." }
-        return "\(leader.name.uppercased()) leads the Vanguard — rise to meet them."
+        if leader.isMe { return String(format: AppLocale.t("purchase.orders.lead"), peopleLower(order)) }
+        return String(format: AppLocale.t("purchase.orders.vanguard"), leader.name.uppercased())
     }
 
     var body: some View {
@@ -1423,7 +1441,7 @@ private struct OrderStandingStrand: View {
                         .tracking(1.4)
 
                     if let members, members > 0 {
-                        Text("\(formatToShortNumber(members)) \(peopleUpper(me.order)) stand this week — you among them.")
+                        Text(String(format: AppLocale.t("purchase.orders.stand"), formatToShortNumber(members), peopleUpper(me.order)))
                             .font(.inter(normalize(11), weight: .semibold))
                             .foregroundStyle(.white.opacity(0.82))
                             .fixedSize(horizontal: false, vertical: true)
@@ -1694,7 +1712,7 @@ private struct GoldContent: View {
                     price: caravanTopupsVM.getLocalizedPrice(for: pack),
                     coinTier: index,
                     isBestRate: pack.id == bestRateID && goldPacks.count > 1,
-                    coversLine: "≈ \(forgeLevels(pack.amount)) forge levels from +0",
+                    coversLine: String(format: AppLocale.t("purchase.gold.forgeLevels"), "\(forgeLevels(pack.amount))"),
                     justBought: purchasedGoldID == pack.id
                 ) {
                     caravanTopupsVM.buyItem(pack) {
@@ -1741,7 +1759,7 @@ private struct GoldContent: View {
                         hapticFeedback()
                         caravanTopupsVM.load(forceRefresh: true)
                     } label: {
-                        Text("RE-READ")
+                        Text(AppLocale.t("purchase.reread"))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .tracking(1.2)
                             .foregroundStyle(Color.brand)
@@ -1759,12 +1777,12 @@ private struct GoldContent: View {
                     Image(systemName: "info.circle")
                         .font(.system(size: normalize(14)))
                         .foregroundStyle(.brand)
-                    Text("WHAT IS GOLD?")
+                    Text(AppLocale.t("purchase.gold.what"))
                         .font(.inter(normalize(12), weight: .bold))
                         .foregroundStyle(.white.opacity(0.6))
                 }
 
-                Text("Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.")
+                Text(AppLocale.t("purchase.gold.body"))
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.white.opacity(0.4))
                     .fixedSize(horizontal: false, vertical: true)
@@ -1966,13 +1984,13 @@ private struct PacksContent: View {
             VStack(alignment: .leading, spacing: normalizeHeight(12)) {
                 // Header
                 HStack {
-                    Text("STARTER PACK")
+                    Text(AppLocale.t("purchase.starter.name"))
                         .font(.inter(normalize(18), weight: .black))
                         .foregroundStyle(.brand)
 
                     Spacer()
 
-                    Text("ONE-TIME")
+                    Text(AppLocale.t("purchase.starter.oneTime"))
                         .font(.inter(normalize(10), weight: .semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
@@ -1996,10 +2014,10 @@ private struct PacksContent: View {
 
                 // Items list
                 VStack(alignment: .leading, spacing: 8) {
-                    PackItem(text: "Chaos Blade (ITM_001) at +0", color: .brand)
-                    PackItem(text: "3x Boost Scroll (+5% forge success)", color: .brandAmber)
-                    PackItem(text: "3x Copy Scroll (sacrifice replacement)", color: .brandAmber)
-                    PackItem(text: "A head start for Quantum Forge — from day one", color: .brand)
+                    PackItem(text: AppLocale.t("purchase.starter.item1"), color: .brand)
+                    PackItem(text: AppLocale.t("purchase.starter.item2"), color: .brandAmber)
+                    PackItem(text: AppLocale.t("purchase.starter.item3"), color: .brandAmber)
+                    PackItem(text: AppLocale.t("purchase.starter.item4"), color: .brand)
                 }
 
                 // Price button
@@ -2118,8 +2136,8 @@ private struct PacksContent: View {
             .purchaseSuccessOverlay(
                 active: starterPurchased,
                 accent: .brandAmber,
-                title: "STARTER PACK DELIVERED",
-                subtitle: "Items added to inventory.",
+                title: AppLocale.t("purchase.starter.delivered.title"),
+                subtitle: AppLocale.t("purchase.starter.delivered.sub"),
                 lines: ["Chaos Blade + 3x Boost + 3x Copy"]
             )
 
@@ -2153,7 +2171,7 @@ private struct PacksContent: View {
                     if isRestoring {
                         ProgressView().tint(.brand)
                     } else {
-                        Text("Restore Purchases")
+                        Text(AppLocale.t("purchase.restore"))
                             .font(.inter(normalize(13), weight: .semibold))
                             .foregroundStyle(.brand)
                     }
@@ -2243,7 +2261,7 @@ private struct PacksContent: View {
                                 )
                         }
 
-                        Text(pack.description ?? "One-time Genesis bundle — only in your first hours.")
+                        Text(pack.description ?? AppLocale.t("purchase.founder.blurb"))
                             .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.white.opacity(0.6))
 
@@ -2280,7 +2298,7 @@ private struct PacksContent: View {
                                     ProgressView()
                                         .tint(.colorTabBar)
                                 } else {
-                                    Text(founderVM.displayPrice.isEmpty ? "GET" : founderVM.displayPrice)
+                                    Text(founderVM.displayPrice.isEmpty ? AppLocale.t("purchase.founder.get") : founderVM.displayPrice)
                                         .font(.inter(normalize(16), weight: .bold))
                                 }
                             }
@@ -2347,7 +2365,7 @@ private struct PacksContent: View {
 
                 Spacer()
 
-                Text("ONE-TIME")
+                Text(AppLocale.t("purchase.starter.oneTime"))
                     .font(.inter(normalize(10), weight: .semibold))
                     .foregroundStyle(.white)
                     .padding(.horizontal, 10)
@@ -2431,7 +2449,7 @@ private struct PacksContent: View {
         .purchaseSuccessOverlay(
             active: packPurchasedKey == pack.key,
             accent: .brandAmber,
-            title: "\(pack.name.uppercased()) DELIVERED",
+            title: String(format: AppLocale.t("purchase.founder.delivered"), pack.name.uppercased()),
             // ERİŞİM ÜRÜNÜ ≠ İÇERİK ÜRÜNÜ (2026-08-10 skill denetimi): Highway
             // Pass Premium gibi paketler `gold: 0, itemsJson: []` taşır — sattığı
             // şey bir ERİŞİM kilidi. Eski hâl her pakete "Items added to
@@ -2650,11 +2668,11 @@ private struct PackItem: View {
 private struct LFADropRatesSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("LASER FOCUS AGAIN DROP RATES")
+            Text(AppLocale.t("purchase.drop.title"))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.white.opacity(0.6))
 
-            Text("Each 3.7s Omegatsu can drop:")
+            Text(AppLocale.t("purchase.drop.sub"))
                 .font(.inter(normalize(11), weight: .regular))
                 .foregroundStyle(.white.opacity(0.4))
 
@@ -2662,11 +2680,11 @@ private struct LFADropRatesSection: View {
             // iki tier tek satıra sıkışmış, Primal 10× yanlış basılmıştı. Kanonik
             // merdiven StreakHub ile birebir; sayı elle değişmez, kaynak tek.
             VStack(spacing: 4) {
-                DropRateRow(tier: "Common", subtitle: "Gold, Scrolls", chance: "100%", color: .gray)
-                DropRateRow(tier: "Normal", subtitle: "Standard item", chance: "0.0999%", color: Color(hex: "C0C0C0"))
-                DropRateRow(tier: "Paragon", subtitle: "Paragon item", chance: "0.0099%", color: Color.brandGold)
-                DropRateRow(tier: "Ancient", subtitle: "Ancient item", chance: "0.0009%", color: Color(hex: "FF4500"))
-                DropRateRow(tier: "Primal", subtitle: "Primal Ancient item", chance: "0.00009%", color: Color(hex: "FF0000"))
+                DropRateRow(tier: "Common", subtitle: AppLocale.t("purchase.drop.common.sub"), chance: "100%", color: .gray)
+                DropRateRow(tier: "Normal", subtitle: AppLocale.t("purchase.drop.normal.sub"), chance: "0.0999%", color: Color(hex: "C0C0C0"))
+                DropRateRow(tier: "Paragon", subtitle: AppLocale.t("purchase.drop.paragon.sub"), chance: "0.0099%", color: Color.brandGold)
+                DropRateRow(tier: "Ancient", subtitle: AppLocale.t("purchase.drop.ancient.sub"), chance: "0.0009%", color: Color(hex: "FF4500"))
+                DropRateRow(tier: "Primal", subtitle: AppLocale.t("purchase.drop.primal.sub"), chance: "0.00009%", color: Color(hex: "FF0000"))
             }
             .padding(normalizeWidth(12))
             .background(
@@ -2763,7 +2781,7 @@ private struct StoreGuideModal: View {
                         .foregroundStyle(.white)
                     Spacer()
                     // Balance spacer
-                    Text("Done").opacity(0)
+                    Text(AppLocale.t("purchase.done")).opacity(0)
                 }
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(16))

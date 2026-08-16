@@ -152,6 +152,7 @@ def main():
         "C8": "HAM Text(\"nesir\") — CIRCIR",
         "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
         "C10": "GÖRÜNÜR PARAMETREDE ÇEVİRİSİZ NESİR — CIRCIR",
+        "C11": "ENTERPOLASYONLU HAM NESİR — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -304,6 +305,55 @@ def main():
             f.write(f"{c10_now}\n# strings_doctor C10 tabanı — görünür parametrede\n"
                     f"# TR karşılığı OLMAYAN nesir sayısı. ARTAMAZ; düşürmek teşvik edilir.\n")
 
+    # ── C11 ENTERPOLASYONLU HAM NESİR — ÜÇÜNCÜ KÖR NOKTA ──────────────
+    #
+    # 🔴 BU SINIF DA BİR ÖLÇÜM HATASIYLA DOĞDU (2026-08-16, aynı gün).
+    #
+    # PurchaseScreen'den ~40 ham İngilizce dize sökülüp anahtarlandı ve
+    # C8/C10 sayaçları **hiç kımıldamadı**. Sebep: o dizelerin çoğu
+    # `Text("… \(x) …")` biçimindeydi. C8'in kalıbı `[^"\\]` backslash'i
+    # dışlar, enterpolasyon `\(` backslash İÇERİR → hiç eşleşmez. C10 de
+    # göremez, çünkü ortada `title:`/`label:` gibi bir parametre adı yok.
+    #
+    # Yani oyunun en canlı cümleleri — sayı, isim, fiyat taşıyan satırlar,
+    # ki bunlar tam olarak oyuncuya BİR ŞEY SÖYLEYEN cümlelerdir — üç
+    # sınıfın da altından geçiyordu.
+    #
+    # Kapsam: enterpolasyon DIŞINDAKİ metinde en az iki kelime ve en az bir
+    # üç-harfli Latin kelime. `"\(a) / \(b)"` gibi saf birleştirmeler
+    # nesir değildir, sayılmaz.
+    INTERP = re.compile(r'(?<![\w.])Text\(\s*"((?:[^"\\]|\\\()*\\\((?:[^"\\]|\\\()*[^"]*)"\s*\)')
+    INTERP_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
+                             r'|verbatim:|logger\.|print\(')
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            for i, line in enumerate(f, 1):
+                if line.lstrip().startswith("//") or INTERP_SKIP.search(line):
+                    continue
+                for m in INTERP.finditer(line):
+                    lit = m.group(1)
+                    kalan = re.sub(r"\\\([^)]*\)", "", lit).strip()
+                    if len(kalan.split()) < 2:
+                        continue
+                    if not re.search(r"\b[A-Za-z]{3,}\b", kalan):
+                        continue
+                    findings["C11"].append(f'{rel}:{i} "{lit[:56]}"')
+
+    C11_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c11_baseline.txt")
+    c11_now = len(findings["C11"])
+    c11_base = None
+    if os.path.exists(C11_BASELINE):
+        try:
+            c11_base = int(open(C11_BASELINE).read().strip().split()[0])
+        except (ValueError, IndexError):
+            c11_base = None
+    if c11_base is None:
+        c11_base = c11_now
+        with open(C11_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c11_now}\n# strings_doctor C11 tabanı — enterpolasyonlu ham nesir.\n"
+                    f"# ARTAMAZ; düşürmek teşvik edilir.\n")
+
     c8_now = len(findings["C8"])
     c8_base = None
     if os.path.exists(BASELINE):
@@ -375,6 +425,21 @@ def main():
         print(f"      {it}")
     if len(c10_items) > 10:
         print(f"      … +{len(c10_items) - 10} daha")
+
+    # C11 cırcır raporu
+    c11_items = findings["C11"]
+    if c11_now > c11_base:
+        mark11, note11 = "🔴", f" [CIRCIR KIRILDI — taban {c11_base}, +{c11_now - c11_base}]"
+        failed = True
+    elif c11_now < c11_base:
+        mark11, note11 = "✅", f" [taban {c11_base} → {c11_now}; tabanı güncelle: tools/i18n/c11_baseline.txt]"
+    else:
+        mark11, note11 = "·", f" [taban {c11_base} ile eşit]"
+    print(f"{mark11} C11 {LABEL['C11']}: {c11_now}{note11}")
+    for it in c11_items[:10]:
+        print(f"      {it}")
+    if len(c11_items) > 10:
+        print(f"      … +{len(c11_items) - 10} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")

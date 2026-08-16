@@ -2240,3 +2240,97 @@
 "page.quantumForge" = "Quantum Forge";
 "page.trade" = "Trade";
 "page.dojo" = "Dōjō";
+
+/* ── PARA EKRANI (PurchaseScreen). Dosya çoğunlukla anahtarlıydı ama
+   27 dize ham kalmıştı — üstelik alıcının ANLAMASI gereken yerlerde:
+   "FIRST PURCHASE / EVERY MONTH" (abonelikte ilk ay ile sonraki ayın
+   FARKI), "Restore Purchases" (Apple zorunlu kontrolü), Gold/P1X
+   açıklaması, drop tablosu. [K]: ürün ve kademe adları + tier adları +
+   Gold/P1X/Forge/Omegatsu/Laser Focus Again → iki dilde de EN. */
+"purchase.tier.basic.name" = "Battle Entry Pack";
+"purchase.tier.premium.name" = "Commander's Legacy";
+"purchase.tier.pro.name" = "Market Sovereign";
+"purchase.tier.ultimate.name" = "Satoshi's Sword";
+"purchase.starter.name" = "STARTER PACK";
+"purchase.sec.firstPurchase" = "FIRST PURCHASE";
+"purchase.sec.everyMonth" = "EVERY MONTH";
+"purchase.starter.oneTime" = "ONE-TIME";
+"purchase.starter.item1" = "Chaos Blade (ITM_001) at +0";
+"purchase.starter.item2" = "3x Boost Scroll (+5% forge success)";
+"purchase.starter.item3" = "3x Copy Scroll (sacrifice replacement)";
+"purchase.starter.item4" = "A head start for Quantum Forge — from day one";
+"purchase.starter.delivered.title" = "STARTER PACK DELIVERED";
+"purchase.starter.delivered.sub" = "Items added to inventory.";
+"purchase.restore" = "Restore Purchases";
+"purchase.compare.title" = "Compare tiers in detail";
+"purchase.compare.sub" = "First-grant + monthly renewal breakdown · compliance notes";
+"purchase.pathVow.neutral" = "Not a purchase — your commitment to the path. Ascend, and the world learns your name.";
+"purchase.gold.what" = "WHAT IS GOLD?";
+"purchase.gold.body" = "Secondary currency. Used for Forge cost + marketplace. P1X is earned in play — never sold.";
+"purchase.drop.title" = "LASER FOCUS AGAIN DROP RATES";
+"purchase.drop.sub" = "Each 3.7s Omegatsu can drop:";
+"purchase.drop.common.sub" = "Gold, Scrolls";
+"purchase.drop.normal.sub" = "Standard item";
+"purchase.drop.paragon.sub" = "Paragon item";
+"purchase.drop.ancient.sub" = "Ancient item";
+"purchase.drop.primal.sub" = "Primal Ancient item";
+
+/* ── PARA EKRANI dalga-2: enterpolasyonlu ve tekil-etiket dizeler.
+   Bunlar kapının ÜÇ sınıfının da göremediği yerdeydi — `Text("… \(x) …")`
+   ne C8'in (backslash dışlanır) ne C10'un (parametre adı yok) kalıbına
+   uyuyor. [K] KORUNUR: Gold · P1X · Forge · Streak · combo · Vanguard ·
+   STILL HAND/STORMBORN/UNBROKEN · Commander's Legacy (ürün adı) ·
+   BASIC/PREMIUM/PRO/ULTIMATE/Standard (kademe adları). */
+"purchase.tab.subscriptions" = "Subscriptions";
+"purchase.tab.gold" = "Gold";
+"purchase.tab.packs" = "Packs";
+"purchase.asc.basic.title" = "BASIC ASCENDED";
+"purchase.asc.basic.sub" = "The path opens.";
+"purchase.asc.premium.title" = "PREMIUM ASCENDED";
+"purchase.asc.premium.sub" = "Commander's Legacy.";
+"purchase.asc.pro.title" = "PRO ASCENDED";
+"purchase.asc.pro.sub" = "The edge is yours.";
+"purchase.asc.ultimate.title" = "ULTIMATE ASCENDED";
+"purchase.asc.ultimate.sub" = "The apex is yours.";
+"purchase.vip.active" = "ACTIVE";
+"purchase.vip.ptsTo" = "%@ pts to %@";
+"purchase.vip.ready" = "%@ READY";
+"purchase.vip.lifetimeMax" = "%@ lifetime pts · MAX";
+"purchase.vip.lifetimeNone" = "%@ · lifetime pts";
+"purchase.path.title" = "THE %@'S PATH";
+"purchase.path.doctrineFallback" = "Wear a doctrine and the whole world answers. The gild on it is earned in play — never bought.";
+"purchase.path.walked" = "Not a purchase — the path the %@ has already walked. The world remembers it.";
+"purchase.path.dayStreak" = "DAY STREAK";
+"purchase.path.dayStreakGain" = "DAY STREAK · +%@";
+"purchase.path.peakCombo" = "PEAK COMBO";
+"purchase.path.rank" = "%@ RANK";
+"purchase.action.active" = "ACTIVE";
+"purchase.action.activeEarly" = "ACTIVE — Early Supporter";
+"purchase.action.subscribe" = "Subscribe";
+"purchase.action.subscribePrice" = "Subscribe — %@/mo";
+"purchase.grant.fillsOne" = "FILLS 1 NEW SLOT IN YOUR COLLECTION";
+"purchase.grant.fillsMany" = "FILLS %d NEW SLOTS IN YOUR COLLECTION";
+"purchase.orders.lead" = "You lead %@ this week.";
+"purchase.orders.vanguard" = "%@ leads the Vanguard — rise to meet them.";
+"purchase.orders.stand" = "%@ %@ stand this week — you among them.";
+"purchase.gold.forgeLevels" = "≈ %@ forge levels from +0";
+"purchase.reread" = "RE-READ";
+"purchase.founder.blurb" = "One-time Genesis bundle — only in your first hours.";
+"purchase.founder.get" = "GET";
+"purchase.founder.delivered" = "%@ DELIVERED";
+"purchase.done" = "Done";
+
+/* ── Uyumluluk dipnotu + Order'ın küçük-harf biçimi.
+   Dipnot 2026-08'de BİLEREK `verbatim:` EN bırakılmıştı ve gerekçesi
+   yazılıydı: "store yüzeyi EN-kanonik → şerit de aynı dili takip eder".
+   KURAL AYNI, PREMİS DEĞİŞTİ: yüzey artık Türkçe (Abonelikler ·
+   Paketler · İLK ALIMDA · Abone Ol · RONIN YOLU), dolayısıyla aynı
+   kural şeridin de TR olmasını gerektirir. Ayrıca F3.1 "TÜM compliance
+   metni [Ç]" der: Apple 3.1.2 dipnotun ANLAŞILMASINI ister. */
+"purchase.legal.autorenew" = "Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value.";
+"purchase.legal.terms" = "Terms of Use";
+"purchase.legal.privacy" = "Privacy Policy";
+"purchase.orders.people.bushido" = "the Still Hand";
+"purchase.orders.people.tempest" = "the Stormborn";
+"purchase.orders.people.tetsu" = "the Unbroken";
+"purchase.orders.people.none" = "your Order";
