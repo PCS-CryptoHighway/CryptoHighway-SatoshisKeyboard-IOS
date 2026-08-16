@@ -108,11 +108,11 @@ private struct PurchaseAscensionOverlay: View {
               let s = OrdersViewModel.shared.standings, s.available,
               let me = s.me, me.order.lowercased() == worn.rawValue else { return nil }
         if s.vanguard?.contains(where: { $0.isMe }) == true {
-            return ("THE VANGUARD WITNESSES THIS ASCENSION", worn.accent)
+            return (AppLocale.t("asc.vanguardWitness"), worn.accent)
         }
         guard let members = s.orders?.first(where: { $0.order == me.order })?.members,
               members > 0 else { return nil }
-        return ("MARKED AMONG THE \(formatToShortNumber(members)) \(worn.title)", worn.accent)
+        return (String(format: AppLocale.t("asc.markedAmong"), formatToShortNumber(members), worn.title), worn.accent)
     }
     private var rays: Int { payload.rank >= 2 ? 24 : 16 }
     private var isSupernova: Bool { payload.rank >= 2 }

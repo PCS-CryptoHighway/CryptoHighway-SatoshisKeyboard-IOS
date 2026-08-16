@@ -96,12 +96,12 @@ struct TerminalCaravanView: View {
                 // buyItem başındaki errorMessage=nil deseninin ikizi).
                 .onReceive(storeItemsVM.$createStoreItemError.dropFirst()) { error in
                     guard error != nil else { return }
-                    notifyLedgerRefusal(error, title: "Listing didn't settle")
+                    notifyLedgerRefusal(error, title: AppLocale.t("market.err.list"))
                     storeItemsVM.createStoreItemError = nil
                 }
                 .onReceive(storeItemsVM.$deleteStoreItemError.dropFirst()) { error in
                     guard error != nil else { return }
-                    notifyLedgerRefusal(error, title: "Delisting didn't settle")
+                    notifyLedgerRefusal(error, title: AppLocale.t("market.err.delist"))
                     storeItemsVM.deleteStoreItemError = nil
                 }
             }
@@ -223,7 +223,7 @@ struct TerminalCaravanView: View {
             || error.localizedCaseInsensitiveContains("insufficient") {
             activeSheet = .insufficientBalance(item: item)
         } else {
-            notifyLedgerRefusal(error, title: "The trade didn't settle")
+            notifyLedgerRefusal(error, title: AppLocale.t("market.err.trade"))
         }
     }
 
@@ -316,9 +316,9 @@ struct TerminalCaravanView: View {
         case .itemDetail(let item):
             if FirebaseAuthService.shared.currentUser?.uid == item.sellerId {
                 DeleteItemSheet(
-                    title: "Delete Listing?",
+                    title: AppLocale.t("market.delete.title"),
                     description:
-                        "This will remove your listing from the market.\n You can't undo this action.",
+                        AppLocale.t("market.delete.body"),
                     action: {
                         HapticManager.fire(.heavy)
                         storeItemsVM.deleteStoreItem(id: item.id) {
@@ -360,7 +360,7 @@ struct TerminalCaravanView: View {
                                     name: .realizePop,
                                     object: RealizePayload(
                                         heroText: item.name.uppercased(),
-                                        subtitle: "JOINED YOUR CARAVAN",
+                                        subtitle: AppLocale.t("market.joinedCaravan"),
                                         magnitude: .medium,
                                         tone: .gain,
                                         sound: .reward
@@ -376,7 +376,7 @@ struct TerminalCaravanView: View {
         case .success:
             Image_TextSheet(
                 imageName: "success-2",
-                text: "Item listed successfully!"
+                text: AppLocale.t("market.listed")
             )
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)

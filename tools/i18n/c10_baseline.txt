@@ -1,2 +1,2 @@
-149
-# C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir. ARTAMAZ.
+141
+# C10 tabanı. ARTAMAZ.

@@ -36,7 +36,7 @@ struct RewardsView: View {
                         }
                         .padding(.top, normalizeHeight(12))
 
-                        Text("Active Campaigns")
+                        Text(AppLocale.t("rewards.active"))
                             .font(.dmSans(normalize(20), weight: .bold))
                             .foregroundStyle(.colorTextDark)
 
@@ -77,11 +77,11 @@ struct RewardsView: View {
                 .font(.system(size: normalize(40)))
                 .foregroundStyle(.colorTextDark.opacity(0.3))
 
-            Text("No Active Rewards")
+            Text(AppLocale.t("rewards.empty.title"))
                 .font(.inter(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Check back later for new campaigns.")
+            Text(AppLocale.t("rewards.empty.body"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)

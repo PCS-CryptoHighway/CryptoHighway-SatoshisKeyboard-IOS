@@ -1,2 +1,2 @@
-42
-# C11 tabanı — enterpolasyonlu ham nesir. ARTAMAZ.
+39
+# C11 tabanı. ARTAMAZ.

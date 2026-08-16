@@ -144,8 +144,8 @@ final class LiveEventDetailViewModel: ObservableObject {
                         name: .showInAppToast,
                         object: nil,
                         userInfo: [
-                            "title": "The arena gate didn't open",
-                            "message": "Enrollment didn't reach the arena. The gate stands — try again.",
+                            "title": AppLocale.t("event.err.title"),
+                            "message": AppLocale.t("event.err.body"),
                             "icon": "seal",
                             "color": "FFB86C",
                         ]

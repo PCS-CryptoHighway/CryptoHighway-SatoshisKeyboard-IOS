@@ -2494,3 +2494,63 @@
 "terminal.buy" = "Buy";
 "terminal.sell" = "Sell";
 "terminal.numpad.clear" = "CLEAR";
+
+/* ── KALAN PARA YÜZEYLERİ (2026-08-16). Ölçüm: 122 ham dize / 16 dosya;
+   ilk üçü önceki turda indi, bu blok kalanı kapatır.
+   `balance.*` DÖNÜŞÜM ANIdır — oyuncunun parası yetmediği an.
+   `wallet.realizeAll.*` SİMÜLE çerçevesini taşır (compliance) — TR'de de
+   "gerçek para değil" aynen durur. REALIZE→KAPAT (repo kelimesi).
+   Konumlu argüman (%1$…) kullanılan yerlerde TR sıra değiştiriyor.
+   [K]: Gold · P1X · PNL · CryptoMarket · Vanguard · Genesis · APS ·
+   Barbell Strategy · ReaderSignals. */
+"topup.secured.gold" = "GOLD SECURED";
+"topup.secured.other" = "%@ SECURED";
+"founder.firstWave" = "The first wave stands.";
+"founder.left" = "%@ LEFT";
+"founder.claimCta" = "CLAIM GENESIS — %@";
+"founder.stat.watch" = "%@-DAY WATCH";
+"founder.stat.peakAps" = "PEAK %d APS";
+"founder.stat.plays" = "%@ PLAYS";
+"event.err.title" = "The arena gate didn't open";
+"event.err.body" = "Enrollment didn't reach the arena. The gate stands — try again.";
+"event.enter" = "Enter Event";
+"event.score" = "event score";
+"event.final.settled" = "FINAL — RANK #%1$d · +%2$@ GOLD SETTLED";
+"event.final" = "FINAL — RANK #%d";
+"event.rank.one" = "Rank %d";
+"event.rank.range" = "Rank %1$d–%2$d";
+"event.pack.secured" = "ARENA PACK SECURED";
+"event.pack.sub" = "The tournament is yours to seize.";
+"balance.title" = "Insufficient Balance";
+"balance.body" = "Not enough balance for this purchase.";
+"balance.purse" = "YOUR PURSE  %@";
+"asc.vanguardWitness" = "THE VANGUARD WITNESSES THIS ASCENSION";
+"asc.markedAmong" = "MARKED AMONG THE %1$@ %2$@";
+"market.err.list" = "Listing didn't settle";
+"market.err.delist" = "Delisting didn't settle";
+"market.err.trade" = "The trade didn't settle";
+"market.delete.title" = "Delete Listing?";
+"market.delete.body" = "This will remove your listing from the market.\n You can't undo this action.";
+"market.joinedCaravan" = "JOINED YOUR CARAVAN";
+"market.listed" = "Item listed successfully!";
+"market.loadingMore" = "Loading more...";
+"rewards.active" = "Active Campaigns";
+"rewards.empty.title" = "No Active Rewards";
+"rewards.empty.body" = "Check back later for new campaigns.";
+"wallet.p1x" = "P1X WALLET";
+"wallet.yourItems" = "Your Items";
+"wallet.realizeAll" = "Realize All Positions";
+"wallet.openPositions" = "Open Positions";
+"wallet.cmBalance" = "CryptoMarket Balance";
+"wallet.unrealizedPnl" = "Unrealized PNL";
+"wallet.realizeAll.body.one" = "Closes all %d position at current prices. P1X balance updates. Simulated — virtual currency, no real money.";
+"wallet.realizeAll.body.many" = "Closes all %d positions at current prices. P1X balance updates. Simulated — virtual currency, no real money.";
+"wallet.realizeAll.confirm" = "Yes, Realize All";
+
+/* ── Cüzdan başlığı + eşya sayacı.
+   ⚠ TÜRKÇEDE SAYIDAN SONRA ÇOĞUL EKİ YOKTUR: jenerik "Items"="Eşyalar"
+   anahtarı yan menüde DOĞRU, ama sayaçta "17.305 Eşyalar" yanlıştı.
+   Sayaç kendi anahtarını alır. (Aynı kural bu turda üçüncü kez çıktı:
+   subs.tenure · wallet.realizeAll · buradaki sayaç.) */
+"wallet.eyebrow" = "WALLET";
+"wallet.itemCount" = "%@ Items";

@@ -230,7 +230,7 @@ private struct FounderPeakCardView: View {
             HStack(spacing: normalizeWidth(4)) {
                 Image(systemName: "hourglass")
                     .font(.system(size: normalize(10), weight: .bold))
-                Text("\(FounderOfferViewModel.countdownText(remaining)) LEFT")
+                Text(AppLocale.t("founder.left", FounderOfferViewModel.countdownText(remaining)))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .tracking(1)
             }
@@ -256,7 +256,7 @@ private struct FounderPeakCardView: View {
                 if founderVM.isPurchasing {
                     ProgressView().tint(Color.inkOnAccent)
                 } else {
-                    Text("CLAIM GENESIS — \(founderVM.displayPrice)")
+                    Text(AppLocale.t("founder.claimCta", founderVM.displayPrice))
                         .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                         .tracking(1)
                 }
@@ -311,10 +311,10 @@ private struct FounderPeakCardView: View {
     private static func foundingLedger(_ sp: SignalProgress?) -> [String] {
         guard let sp else { return [] }
         var deeds: [String] = []
-        if sp.longestStreak > 0 { deeds.append("\(sp.longestStreak)-DAY WATCH") }
+        if sp.longestStreak > 0 { deeds.append(AppLocale.t("founder.stat.watch", "\(sp.longestStreak)")) }
         if let c = sp.longestChainCount, c > 0 { deeds.append("\(c) CHAINS") }
-        if let a = sp.bestPeakAps, a > 0 { deeds.append("PEAK \(Int(a.rounded())) APS") }
-        if sp.totalExecutions > 0 { deeds.append("\(formatToShortNumber(sp.totalExecutions)) PLAYS") }
+        if let a = sp.bestPeakAps, a > 0 { deeds.append(AppLocale.t("founder.stat.peakAps", Int(a.rounded()))) }
+        if sp.totalExecutions > 0 { deeds.append(AppLocale.t("founder.stat.plays", formatToShortNumber(sp.totalExecutions))) }
         return deeds
     }
 }

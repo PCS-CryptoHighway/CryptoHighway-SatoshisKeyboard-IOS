@@ -226,7 +226,7 @@ final class FounderOfferViewModel: ObservableObject {
                         name: .purchaseAscension,
                         object: PurchaseAscensionPayload(
                             title: "GENESIS",
-                            subtitle: "The first wave stands.",
+                            subtitle: AppLocale.t("founder.firstWave"),
                             accentHex: ascHex,
                             rank: 3,
                             isSpend: true  // gerçek harcama — Order-witness

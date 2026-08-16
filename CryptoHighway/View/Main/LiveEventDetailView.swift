@@ -163,7 +163,7 @@ struct LiveEventDetailView: View {
 
     private func enrollButton(_ detail: EventDetailData, accent: Color) -> some View {
         GradientButton(
-            title: vm.isEnrolling ? "Entering…" : "Enter Event",
+            title: vm.isEnrolling ? "Entering…" : AppLocale.t("event.enter"),
             gradientColors: [accent, accent.opacity(0.6)]
         ) {
             guard !vm.isEnrolling else { return }
@@ -204,7 +204,7 @@ struct LiveEventDetailView: View {
                     .font(.system(size: normalize(detail.score > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: "event score"))
+                    .accessibilityLabel(ZeroLaw.countVoice(detail.score, label: AppLocale.t("event.score")))
                     .foregroundStyle(.colorTextDark)
             }
         }
@@ -226,8 +226,8 @@ struct LiveEventDetailView: View {
             .first(where: { rank >= $0.rankStart && rank <= $0.rankEnd })?
             .gold ?? 0
         let text = gold > 0
-            ? "FINAL — RANK #\(rank) · +\(formatToShortNumber("\(gold)")) GOLD SETTLED"
-            : "FINAL — RANK #\(rank)"
+            ? String(format: AppLocale.t("event.final.settled"), rank, formatToShortNumber("\(gold)"))
+            : AppLocale.t("event.final", rank)
         return Text(text)
             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
             .foregroundStyle(accent)
@@ -257,7 +257,9 @@ struct LiveEventDetailView: View {
             VStack(spacing: normalizeHeight(6)) {
                 ForEach(detail.rewardConfig) { tier in
                     HStack {
-                        Text(tier.rankStart == tier.rankEnd ? "Rank \(tier.rankStart)" : "Rank \(tier.rankStart)–\(tier.rankEnd)")
+                        Text(tier.rankStart == tier.rankEnd
+                             ? AppLocale.t("event.rank.one", tier.rankStart)
+                             : String(format: AppLocale.t("event.rank.range"), tier.rankStart, tier.rankEnd))
                             .font(.system(size: normalize(11), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark)
                         Spacer()
@@ -408,8 +410,8 @@ struct LiveEventDetailView: View {
                 NotificationCenter.default.post(
                     name: .purchaseAscension,
                     object: PurchaseAscensionPayload(
-                        title: "ARENA PACK SECURED",
-                        subtitle: "The tournament is yours to seize.",
+                        title: AppLocale.t("event.pack.secured"),
+                        subtitle: AppLocale.t("event.pack.sub"),
                         accentHex: ascHex,
                         rank: 1,
                         isSpend: true  // gerçek harcama — Order-witness

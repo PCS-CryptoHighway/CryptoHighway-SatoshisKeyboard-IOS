@@ -161,7 +161,7 @@ struct Wallet: View {
         let n = Self.countFormatter.string(from: NSNumber(value: totalItemCount)) ?? "\(totalItemCount)"
         // "Items" Localizable'da mevcut ("Eşyalar") — interpolasyon localization'ı
         // atlıyordu, TR ekranda EN kelime sızdırıyordu.
-        return "\(n) \(AppLocale.t("Items"))"
+        return AppLocale.t("wallet.itemCount", n)
     }
 
     /// User items sorted by quantity descending
@@ -199,7 +199,7 @@ struct Wallet: View {
                         Image(systemName: "creditcard.fill")
                             .font(.system(size: normalize(13), weight: .bold))
                             .foregroundStyle(walletAccent)
-                        Text("WALLET")
+                        Text(AppLocale.t("wallet.eyebrow"))
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .foregroundStyle(walletAccent)
                             .tracking(2.5)
@@ -489,7 +489,7 @@ struct Wallet: View {
                 Spacer()
 
                 // Wallet label
-                Text("P1X WALLET")
+                Text(AppLocale.t("wallet.p1x"))
                     .font(.inter(normalize(10), weight: .black))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
                     .tracking(2)
@@ -638,7 +638,7 @@ struct Wallet: View {
                 }
             } label: {
                 HStack {
-                    Text("Your Items")
+                    Text(AppLocale.t("wallet.yourItems"))
                         .font(.inter(normalize(13), weight: .semibold))
                         .foregroundStyle(.colorTextDark)
 
@@ -832,13 +832,13 @@ struct Wallet: View {
                 .foregroundStyle(pnlColor)
                 .padding(.top, normalizeHeight(8))
 
-            Text("Realize All Positions")
+            Text(AppLocale.t("wallet.realizeAll"))
                 .font(.inter(normalize(20), weight: .bold))
                 .foregroundStyle(.white)
 
             VStack(spacing: normalizeHeight(12)) {
                 HStack {
-                    Text("Open Positions")
+                    Text(AppLocale.t("wallet.openPositions"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
@@ -850,7 +850,7 @@ struct Wallet: View {
                 Divider().background(.colorTextDark.opacity(0.1))
 
                 HStack {
-                    Text("CryptoMarket Balance")
+                    Text(AppLocale.t("wallet.cmBalance"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
@@ -866,7 +866,7 @@ struct Wallet: View {
                 Divider().background(.colorTextDark.opacity(0.1))
 
                 HStack {
-                    Text("Unrealized PNL")
+                    Text(AppLocale.t("wallet.unrealizedPnl"))
                         .font(.inter(normalize(14), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.6))
                     Spacer()
@@ -885,7 +885,7 @@ struct Wallet: View {
             )
             .padding(.horizontal, normalizeWidth(24))
 
-            Text("Closes all \(count) position\(count == 1 ? "" : "s") at current prices. P1X balance updates. Simulated — virtual currency, no real money.")
+            Text(AppLocale.t(count == 1 ? "wallet.realizeAll.body.one" : "wallet.realizeAll.body.many", count))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .multilineTextAlignment(.center)
@@ -918,7 +918,7 @@ struct Wallet: View {
             }
 
             CustomButton(
-                title: positionsVM.isClosingAllPositions ? "Realizing..." : "Yes, Realize All",
+                title: positionsVM.isClosingAllPositions ? "Realizing..." : AppLocale.t("wallet.realizeAll.confirm"),
                 bgColor: pnlColor,
                 textColor: .white,
                 cornerRadius: 12

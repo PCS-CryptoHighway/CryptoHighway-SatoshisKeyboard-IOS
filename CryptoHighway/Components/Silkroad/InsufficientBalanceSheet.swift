@@ -32,12 +32,12 @@ struct InsufficientBalanceSheet: View {
                     .foregroundStyle(.colorError)
                     .padding(.top, normalizeHeight(35))
                 
-                Text("Insufficient Balance")
+                Text(AppLocale.t("balance.title"))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .padding(.top, normalizeHeight(45))
                 
-                Text("Not enough balance for this purchase.")
+                Text(AppLocale.t("balance.body"))
                     .font(.dmSans(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
@@ -50,13 +50,13 @@ struct InsufficientBalanceSheet: View {
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(24))
                 
-                Text("YOUR PURSE  \(yourBalance)")
+                Text(AppLocale.t("balance.purse", yourBalance))
                     .font(.system(size: normalize(12), weight: .semibold, design: .monospaced))
                     .tracking(0.5)
                     .foregroundStyle(.colorTextMutedDark2)
                     .padding(.top, normalizeHeight(4))
 
-                Text("Virtual content only — no real-world value.")
+                Text(AppLocale.t("caravan.iapDisclaimer"))
                     .font(.dmSans(normalize(9), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2.opacity(0.6))
                     .multilineTextAlignment(.center)
