@@ -37,6 +37,14 @@ class AppDelegate: UIResponder, UIApplicationDelegate,
         // olabilecek bir çöküş bile bir sonraki açılışta görünsün.
         FunnelTelemetry.shared.beginSession()
         FunnelTelemetry.shared.installCrashHandlers()
+        // 2026-08-16 — `unclean_shutdown` gerçek kurulumlarda %70'ti ve NEDENİ
+        // görünmüyordu (`uncaught_exception` sıfır → ObjC istisnası değil).
+        // MetricKit Apple'ın KENDİ tanısıdır: sinyal / OOM / watchdog ayrımını
+        // getirir. Üçüncü-parti SDK eklenmedi (gizlilik taahhüdü korunur).
+        // Yalnız abonelik kurulur — ağ yok, disk yok, açılış bütçesi bozulmaz.
+        if #available(iOS 14.0, *) {
+            CrashDiagnostics.shared.start()
+        }
 
         UIRefreshControl.appearance().tintColor = .white
         // Override point for customization after application launch.

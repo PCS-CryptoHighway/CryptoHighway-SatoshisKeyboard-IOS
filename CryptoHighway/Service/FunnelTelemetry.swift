@@ -111,6 +111,15 @@ enum FunnelEvent: String {
     case firstCoreAction = "first_core_action"
     // İ-12 — iki ilk-oturum töreninin görülme oranı (k: dojo|founder).
     case ceremonyShown = "ceremony_shown"
+    /// 🔴 2026-08-16 — `unclean_shutdown` NEDENİ. Ölçüm şunu gösterdi:
+    /// gerçek kurulumlarda 97 ölüm / 139 açılış = **%70**, bazı cihazlarda
+    /// %95. Ama `unclean_shutdown` yalnız "ön planda öldü" der, NEDEN
+    /// öldüğünü söylemez — ve `uncaught_exception` sıfır olduğu için ObjC
+    /// istisnası da değil. Yani en büyük kayıp kalemi görünür AMA teşhis
+    /// edilemez durumdaydı. Bu olay Apple'ın kendi MetricKit tanısını
+    /// taşır: sinyal / istisna tipi / OOM. Üçüncü-parti SDK YOK — gizlilik
+    /// sayfası taahhüdü korunur.
+    case crashDiagnostic = "crash_diagnostic"
 }
 
 /// Auth adımının SONUCU. `fail` burada YOKTUR — başarısızlık zaten
