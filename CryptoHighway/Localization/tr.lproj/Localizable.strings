@@ -1691,7 +1691,9 @@
 "lfa.card.invite.bushido" = "still hand. tap to begin";
 "lfa.card.invite.tempest" = "be the storm. tap to begin";
 "lfa.card.invite.tetsu" = "it will hurt more. attack";
-"lfa.card.invite.neutral" = "başlamak için dokun";
+/* KARAR (skill, 2026-08-16) — bkz. en.lproj gerekçesi. Üç doktrin satırı [K]
+   EN kalır (kazanılmış ses tek dildedir), yalnız nötr davet çevrilir. */
+"lfa.card.invite.neutral" = "oda açık. başlamak için dokun";
 "lfa.laser.harvestBody" = "Sen yokken biriken Laser verimi. En fazla 12 saat birikir.";
 "lfa.laser.harvestEmpty" = "Henüz verim yok — son toplamadan beri 1+ saat gerekmeli. Sonra yine gel.";
 "wallet.barbell.what.title" = "Barbell Strategy nedir?";

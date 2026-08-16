@@ -1710,7 +1710,12 @@
 "lfa.card.invite.bushido" = "still hand. tap to begin";
 "lfa.card.invite.tempest" = "be the storm. tap to begin";
 "lfa.card.invite.tetsu" = "it will hurt more. attack";
-"lfa.card.invite.neutral" = "tap to activate";
+/* KARAR (skill, 2026-08-16): nötr davet "tap to activate" MAKİNE DİLİYDİ ve
+   hesapların %92'si kuşanmamış — yani en zayıf satırı neredeyse herkes
+   görüyordu (KA kararı: nötr taban KİMLİKLİ olur). Yeni satır dünyanın
+   kendi sesini taşır ve zaten kanonik: "oda" dili (lfa.omegatsu.chamberOpen).
+   Doktrin İDDİA ETMEZ (B0 dürüstlüğü), diğer üçüyle aynı ritimde, temiz çevrilir. */
+"lfa.card.invite.neutral" = "the chamber is open. tap to begin";
 "lfa.laser.harvestBody" = "Laser yield accrued while you were away. Up to 12 hours accumulates.";
 "lfa.laser.harvestEmpty" = "No yield yet — it takes 1+ hour since your last claim. Come back later.";
 "wallet.barbell.what.title" = "What is Barbell Strategy?";
