@@ -2019,6 +2019,10 @@
 "trade.keyboard.required.title" = "Klavye Gerekli";
 "trade.keyboard.equip.cta" = "Klavyeyi Kuşan";
 "trade.error.unknown" = "Bilinmeyen hata";
+/* Kimlik merdiveni B0 — unvanlar [K] EN kalır (kazanılmış ad tek dildedir) */
+"identity.loadout.footer.unsworn" = "BEŞ SLOT · HİÇBİRİ ALINMADI";
+"identity.loadout.footer.equip" = "YOLUNU DEĞİŞTİRMEK İÇİN KUŞAN";
+"identity.loadout.cta.earn" = "Bir doktrin kazan — Still Hand, Stormborn ya da Unbroken ol.";
 
 /* E-17/G28 — WHY THIS HURTS (kapanış 1. Kural [K] — EN kalır) */
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";

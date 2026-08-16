@@ -75,7 +75,19 @@ struct CharacterHeroCard: View {
             let remain = 5 - ownedCount
             return ("◇  \(remain) RELIC\(remain == 1 ? "" : "S") FROM \(worn.title)  ◇", true)
         }
-        return ("EQUIP TO CHANGE YOUR PATH", false)
+        // B0 ÖLÜ KOMUT FIX (2026-08-16): kuşanmamış oyuncuya — yani ölçüme göre
+        // hesapların %92'sine — "EQUIP TO CHANGE YOUR PATH" yazıyordu. Kuşanacak
+        // hiçbir şeyi olmayan birine kuşanmasını söylemek ÖLÜ KONTROL sınıfıdır
+        // (basılamayan butonu işaret etme yasağı).
+        //
+        // Yerine MEKANİZMA UYDURULMADI (relic'lerin edinme yolu bu turda kanıtla
+        // doğrulanamadı; prod'da 162 doktrin item kaydı var ama kanal kesin
+        // ölçülemedi) — yalnız DURUM söylenir. Yolu, hemen altındaki davet
+        // cümlesi zaten söylüyor: "Earn a doctrine — become the Still Hand…"
+        if worn == nil {
+            return (AppLocale.t("identity.loadout.footer.unsworn"), false)
+        }
+        return (AppLocale.t("identity.loadout.footer.equip"), false)
     }
     /// Rank standing: kuşanmamış → UNSWORN; kuşanmış ama eksik → ASPIRANT
     /// (mantoyu henüz kazanmadın); 5/5 → ◆ THE ◆ (dünya adını bilir).
@@ -294,7 +306,9 @@ struct CharacterHeroCard: View {
                     .padding(.horizontal, normalizeWidth(20))
                     .opacity(loadoutIn ? 1 : 0)
             } else {
-                Text("Earn a doctrine — become the Still Hand, the Stormborn, or the Unbroken.")
+                // [K] unvanlar (Still Hand/Stormborn/Unbroken) EN kalır;
+                // taşıyıcı cümle anahtarlandı (F3.1 [K]/[Ç] yasası).
+                Text(AppLocale.t("identity.loadout.cta.earn"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

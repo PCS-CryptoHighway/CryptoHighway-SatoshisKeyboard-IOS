@@ -2037,6 +2037,11 @@
 "trade.keyboard.required.title" = "Keyboard Required";
 "trade.keyboard.equip.cta" = "Equip Keyboard";
 "trade.error.unknown" = "Unknown error";
+/* Kimlik merdiveni B0 — kuşanmamış oyuncuya ölü komut yerine DURUM
+   (unvanlar [K] EN kalır; taşıyıcı cümleler [Ç]) */
+"identity.loadout.footer.unsworn" = "FIVE SLOTS · NONE CLAIMED";
+"identity.loadout.footer.equip" = "EQUIP TO CHANGE YOUR PATH";
+"identity.loadout.cta.earn" = "Earn a doctrine — become the Still Hand, the Stormborn, or the Unbroken.";
 
 /* E-17/G28 — WHY THIS HURTS (2026-08-15, skill yetkisi; kapanış 1. Kural [K]) */
 "lfa.tutorial.hurts.title" = "Why This Hurts";
