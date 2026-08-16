@@ -215,7 +215,14 @@ struct CreateAccount: View {
 
                 }
                 // R5 — geri gelindiğinde Register ölmesin.
-                .onAppear { didPush = false }
+                // + 2026-08-16: Login'den gelen e-posta TÜKETİLİR (tek seferlik).
+                .onAppear {
+                    didPush = false
+                    if !router.prefillCreateAccountEmail.isEmpty {
+                        email = router.prefillCreateAccountEmail
+                        router.prefillCreateAccountEmail = ""
+                    }
+                }
                 .safeAreaInset(edge: .bottom, content: {
                     FooterButton(
                         firstText: "Already have an account?",

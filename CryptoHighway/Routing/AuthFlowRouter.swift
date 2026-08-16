@@ -13,6 +13,11 @@ final class AuthFlowRouter: ObservableObject {
     // ForgotPassword taşıması — Login/CreateAccount'ta zaten yazılmış e-posta
     // ikinci kez YAZDIRILMAZ (prefillSignInEmail ile aynı tek-seferlik desen).
     @Published var prefillForgotPasswordEmail: String = ""
+    /// T0-8'İN AYNADAKİ İKİZİ (2026-08-16, prod telemetrisiyle bulundu).
+    /// T0-8 "hesabın ZATEN var → Login'e geç" yönünü kapatmıştı. Ters yön
+    /// açıktı: hesabı OLMAYAN biri Login'de takılıyor ve kayda dönemiyordu.
+    /// Aynı tek-seferlik el değişimi; CreateAccount onAppear'da TÜKETİR.
+    @Published var prefillCreateAccountEmail: String = ""
     @Published var createName: String = ""
     @Published var createUsername: String = ""
     @Published var createEmail: String = ""

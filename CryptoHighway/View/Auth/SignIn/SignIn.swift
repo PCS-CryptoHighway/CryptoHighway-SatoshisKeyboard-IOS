@@ -77,6 +77,28 @@ struct SignIn: View {
                 router.prefillForgotPasswordEmail = AuthViewModel.normalizedEmail(vm.email)
                 router.pushForgotPassword()
             }
+            // 🔴 T0-8'İN AYNADAKİ İKİZİ — PROD TELEMETRİSİYLE BULUNDU (2026-08-16).
+            //
+            // Oyuna ulaşamayan 17 kurulumun 15'i burada durdu; 12'si İKİ kapıyı
+            // da denedi ve ikisinde de düştü (firebase.17004 + apple.1000).
+            // Şifresini yanlış yazan biri Apple'da da `unknown` almaz — bu,
+            // HESABI OLMAYAN birinin giriş denemesi desenidir.
+            //
+            // Firebase'in e-posta gizleme koruması yüzünden 17004 hem "yanlış
+            // şifre" hem "böyle bir hesap yok" için döner; ikisi AYIRT EDİLEMEZ.
+            // O yüzden alert bugüne dek yalnız "Şifreyi sıfırla" sunuyordu ve
+            // hesabı olmayan için o SESSİZ BİR ÇIKMAZ: Firebase bilinmeyen
+            // adrese de "gönderildi" der (varlık sızdırmamak için), oyuncu
+            // posta kutusunda hiçbir şey bulamaz ve vazgeçer.
+            //
+            // Çözüm varlık SORGULAMAK DEĞİL (o, enumeration sızıntısı olurdu):
+            // iki gerçek sebebin İKİSİNE de bir yol açmak. Seçimi oyuncu yapar.
+            Button(LocalizedStringKey("auth.signin.fault.action.register")) {
+                vm.errorMessage = nil
+                signInVM.showAlert = false
+                router.prefillCreateAccountEmail = AuthViewModel.normalizedEmail(vm.email)
+                router.pushCreateAccount()
+            }
             Button("OK", role: .cancel) {
                 vm.errorMessage = nil
                 signInVM.showAlert = false

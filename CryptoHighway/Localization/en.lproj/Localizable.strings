@@ -2965,3 +2965,10 @@
 "market.filledAt" = "Filled at %@ — your level was %@.";
 "errors.serverStatus" = "Server (%d): %@";
 "errors.noMessage" = "no message";
+
+/* ── Giriş hatası alert'inin ÜÇÜNCÜ aksiyonu (2026-08-16, prod telemetrisi).
+   `firebase.17004` hem "yanlış şifre" hem "hesap yok" için döner (Firebase
+   e-posta gizleme koruması) ve ikisi AYIRT EDİLEMEZ. Alert bugüne dek yalnız
+   "Şifreyi sıfırla" sunuyordu; hesabı olmayan için o SESSİZ bir çıkmazdı.
+   Ölçüldü: oyuna ulaşamayan 17 kurulumun 12'si iki kapıyı da deneyip düştü. */
+"auth.signin.fault.action.register" = "Create account";
