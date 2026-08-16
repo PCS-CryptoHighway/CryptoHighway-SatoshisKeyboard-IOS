@@ -90,16 +90,17 @@ final class HighwayPassViewModel: ObservableObject {
         defaults.set(tier, forKey: key)
 
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
-        let header: String = worn.map { "◇  \($0.title) · TIER \(tier)  ◇" } ?? "◇  HIGHWAY PASS · TIER \(tier)  ◇"
+        let header: String = worn.map { String(format: AppLocale.t("pass.cer.header.worn"), $0.title, tier) }
+            ?? String(format: AppLocale.t("pass.cer.header.plain"), tier)
         let voice: String = {
             switch worn {
-            case .bushido: return "Tier \(tier). Stillness is speed — you arrived without hurry. New rewards wait on the Highway."
-            case .tempest: return "Tier \(tier). The storm climbs with you. New rewards wait on the Highway."
-            case .tetsu:   return "Tier \(tier). Forged, not handed. New rewards wait on the Highway."
+            case .bushido: return String(format: AppLocale.t("pass.cer.bushido"), tier)
+            case .tempest: return String(format: AppLocale.t("pass.cer.tempest"), tier)
+            case .tetsu:   return String(format: AppLocale.t("pass.cer.tetsu"), tier)
             // Görsel tur 3 (2026-08-10) — "Tier N reached." gövdeden atıldı:
             // başlık zaten "Tier N Reached", eyebrow zaten "TIER N"; aynı cümle
             // art arda üç kez okunuyordu (şablon-kopya pürüzü).
-            case .none:    return "The Highway opens further — new rewards await."
+            case .none:    return AppLocale.t("pass.cer.plain")
             }
         }()
         let color = worn.map { colorHex($0) } ?? "FFD700"
@@ -108,7 +109,7 @@ final class HighwayPassViewModel: ObservableObject {
             name: .achievementUnlocked,
             object: AchievementUnlockPayload(
                 id: "season-tierup-\(season.code)-\(tier)",
-                title: "Tier \(tier) Reached",
+                title: String(format: AppLocale.t("pass.notif.tierUp"), tier),
                 description: voice,
                 categoryColor: color,
                 icon: "chevron.up.circle.fill",
@@ -152,8 +153,8 @@ final class HighwayPassViewModel: ObservableObject {
         NotificationCenter.default.post(
             name: .purchaseAscension,
             object: PurchaseAscensionPayload(
-                title: "HIGHWAY PASS UNLOCKED",
-                subtitle: "The premium lane is yours.",
+                title: AppLocale.t("pass.unlocked.title"),
+                subtitle: AppLocale.t("pass.unlocked.sub"),
                 accentHex: ascHex,
                 rank: 2,
                 isSpend: true  // satın alınmış premium'un taçlanması — Order-witness
@@ -203,8 +204,8 @@ final class HighwayPassViewModel: ObservableObject {
                 self?.claimingKey = nil
                 if case .failure = completion {
                     Self.postClaimGuardToast(
-                        title: "The vault didn't answer",
-                        message: "Your tier is safe — nothing was spent. Try again in a moment."
+                        title: AppLocale.t("pass.err.title"),
+                        message: AppLocale.t("pass.err.one")
                     )
                 }
             } receiveValue: { [weak self] response in
@@ -214,10 +215,10 @@ final class HighwayPassViewModel: ObservableObject {
                 if response.data.claimed {
                     let isMax = tier == (self.home?.season?.maxTier ?? 0)
                     self.celebrate(
-                        title: "Tier \(tier) Claimed",
+                        title: String(format: AppLocale.t("pass.claim.one"), tier),
                         detail: gold > 0
-                            ? "+\(gold) Gold secured. The highway continues."
-                            : "Reward secured. The highway continues.",
+                            ? String(format: AppLocale.t("pass.claim.gold"), "\(gold)")
+                            : AppLocale.t("pass.claim.plain"),
                         track: track,
                         milestone: isMax,
                         idSuffix: key
@@ -249,8 +250,8 @@ final class HighwayPassViewModel: ObservableObject {
                 self?.claimingKey = nil
                 if case .failure = completion {
                     Self.postClaimGuardToast(
-                        title: "The vault didn't answer",
-                        message: "Your tiers are safe — nothing was spent. Try again in a moment."
+                        title: AppLocale.t("pass.err.title"),
+                        message: AppLocale.t("pass.err.many")
                     )
                 }
             } receiveValue: { [weak self] response in
@@ -260,8 +261,8 @@ final class HighwayPassViewModel: ObservableObject {
                 let total = granted.reduce(0) { $0 + ($1.reward?.deltaGold ?? 0) }
                 if !granted.isEmpty {
                     self.celebrate(
-                        title: "\(granted.count) Rewards Claimed",
-                        detail: total > 0 ? "+\(total) Gold from the Highway Pass." : "Rewards secured.",
+                        title: String(format: AppLocale.t("pass.claim.many"), granted.count),
+                        detail: total > 0 ? String(format: AppLocale.t("pass.claim.manyGold"), "\(total)") : AppLocale.t("pass.claim.manyPlain"),
                         track: "PREMIUM",
                         milestone: true,
                         idSuffix: "all"
@@ -287,7 +288,7 @@ final class HighwayPassViewModel: ObservableObject {
             description: detail,
             categoryColor: track == "PREMIUM" ? "00BFFF" : "FFD700",
             icon: "flag.checkered",
-            headerLabel: "◇  HIGHWAY PASS  ◇",
+            headerLabel: AppLocale.t("pass.cer.footer"),
             isMilestone: milestone
         )
         NotificationCenter.default.post(name: .achievementUnlocked, object: payload)

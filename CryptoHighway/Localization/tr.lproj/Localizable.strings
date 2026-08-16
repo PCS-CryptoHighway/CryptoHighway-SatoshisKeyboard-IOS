@@ -2311,3 +2311,51 @@
 "purchase.orders.people.tempest" = "Stormborn";
 "purchase.orders.people.tetsu" = "Unbroken";
 "purchase.orders.people.none" = "Order'ın";
+
+/* ── HIGHWAY PASS — oyunun TEK tekrarlayan gelir hattı; Sezon 2 ile
+   19 Ağu'da açılıyor. Yüzey baştan sona İngilizceydi (~50 dize).
+   Bir kısmı 2026-08 turunda BİLEREK `verbatim:` EN bırakılmıştı,
+   gerekçe "mono eyebrow'lar EN-kanonik". PREMİS DEĞİŞTİ: eyebrow dili
+   artık TR (ZİNCİR · EMEK · İLK ALIMDA · BAŞARILAR · DROP ÇARPANI),
+   dolayısıyla aynı konvansiyon burayı da TR yapar.
+   HXP sayacı `verbatim:` KALIR — orada gerekçe dil değil SAYI GRUPLAMASI.
+   [K]: Highway Pass · HXP · Tier · Gold · P1X · PREMIUM · MAX. */
+"pass.tier.approaching" = "TIER 1'E YAKLAŞIYOR";
+"pass.lane.free" = "ÜCRETSİZ";
+"pass.lane.premium" = "PREMIUM";
+"pass.buy.closing" = "Sezon kapanmak üzere. Şeridi şimdi al; üzerinde ZATEN kazandıkların senin kalır.";
+"pass.buy.neutral" = "Üst şerit bir kez alınır ve asla kapanmaz. Yalnızca Gold ve eşya — asla P1X.";
+"pass.earnHxp" = "HXP KAZAN";
+"pass.nextMilestone" = "SONRAKİ EŞİK";
+"pass.seasonEndsIn" = "SEZON BİTİMİNE %@";
+"pass.seasonEnded" = "Sezon bitti";
+"pass.endsIn" = "Bitişe %@";
+"pass.closing.prefix" = "SEZON KAPANIYOR ·";
+"pass.closing.expired" = "SEZON BİTTİ";
+"pass.closing.note" = "Sezon kapanmak üzere. Zaten kazandıkların bitişte yanmaz.";
+"pass.next.paving" = "Sonraki Highway Pass döşeniyor — şeridin seni bekliyor olacak.";
+"pass.ledger.newPeak" = "%@ · Tier %d — yeni en uzak";
+"pass.ledger.climbed" = "%@ · son sürüşünden bu yana +%d tier";
+"pass.ledger.belowPeak" = "%@ · zirve Tier %d · bu koşu %d";
+"pass.ledger.bushido" = "%@ · yol acele bilmez";
+"pass.ledger.tempest" = "%@ · yol tırmanışını hatırlar";
+"pass.ledger.tetsu" = "%@ · her mil dövüldü, verilmedi";
+"pass.cer.header.worn" = "◇  %@ · TIER %d  ◇";
+"pass.cer.header.plain" = "◇  HIGHWAY PASS · TIER %d  ◇";
+"pass.cer.bushido" = "Tier %d. Durgunluk hızdır — acele etmeden vardın. Yolda yeni ödüller bekliyor.";
+"pass.cer.tempest" = "Tier %d. Fırtına seninle tırmanıyor. Yolda yeni ödüller bekliyor.";
+"pass.cer.tetsu" = "Tier %d. Dövüldü, verilmedi. Yolda yeni ödüller bekliyor.";
+"pass.cer.plain" = "Yol daha da açılıyor — yeni ödüller bekliyor.";
+"pass.notif.tierUp" = "Tier %d'ye Ulaşıldı";
+"pass.unlocked.title" = "HIGHWAY PASS AÇILDI";
+"pass.unlocked.sub" = "Premium şerit senin.";
+"pass.err.title" = "Kasa cevap vermedi";
+"pass.err.one" = "Tier'ın güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
+"pass.err.many" = "Tier'ların güvende — hiçbir şey harcanmadı. Birazdan tekrar dene.";
+"pass.claim.one" = "Tier %d Alındı";
+"pass.claim.gold" = "+%@ Gold güvende. Yol devam ediyor.";
+"pass.claim.plain" = "Ödül güvende. Yol devam ediyor.";
+"pass.claim.many" = "%d Ödül Alındı";
+"pass.claim.manyGold" = "Highway Pass'ten +%@ Gold.";
+"pass.claim.manyPlain" = "Ödüller güvende.";
+"pass.cer.footer" = "◇  HIGHWAY PASS  ◇";

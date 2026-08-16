@@ -156,7 +156,7 @@ struct HighwayPassView: View {
                 // ZERO LAW (Doktrin 2. Kural) — sezona yeni giren oyuncu
                 // "TIER 0" + "0 / 500 HXP" görüyordu. Sayaç kımıldamadıysa
                 // rakam değil ileri bakan dil; hedef HXP korunur.
-                Text(progress.tier > 0 ? "TIER \(progress.tier)" : "APPROACHING TIER 1")
+                Text(progress.tier > 0 ? "TIER \(progress.tier)" : AppLocale.t("pass.tier.approaching"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .lineLimit(1)
@@ -215,9 +215,13 @@ struct HighwayPassView: View {
             // Kapanış penceresinde copy dürüst aciliyete döner: premium satın alım
             // retro-unlock kaskadını açar → kazanılmış premium tier'ları reset
             // KİLİTLEMEDEN önce claim edebilirsin. Dışında mevcut nötr copy korunur.
+            // ⚠ 2026-08-16 — "Season 1" SABİT YAZILMIŞTI. Bu satır yalnız
+            // KAPANIŞ penceresinde görünür; Sezon 2 kapanırken de "Season 1"
+            // diyecekti = para yüzeyinde canlı yalan (yasa-1 GERÇEK). Sayı
+            // kaldırıldı — cümlenin ona ihtiyacı yok ve bir daha bayatlayamaz.
             Text(finalWindow
-                 ? "Season 1 closes soon. Buy the lane now and what you have already earned on it stays yours."
-                 : "The top lane is bought once and never closes. Gold and items only — never P1X.")
+                 ? AppLocale.t("pass.buy.closing")
+                 : AppLocale.t("pass.buy.neutral"))
                 .font(.inter(normalize(10), weight: .medium))
                 .foregroundStyle(finalWindow ? accent : Color.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -314,9 +318,9 @@ struct HighwayPassView: View {
         // mono mini etiketler: PREMIUM üst şerit / FREE alt şerit.
         HStack(spacing: normalizeWidth(2)) {
             VStack(spacing: normalizeHeight(7)) {
-                laneTag("PREMIUM", accent: Color.tierPremium)
+                laneTag(AppLocale.t("pass.lane.premium"), accent: Color.tierPremium)
                 Color.clear.frame(width: 1, height: normalize(24))
-                laneTag("FREE", accent: Color.brandGold)
+                laneTag(AppLocale.t("pass.lane.free"), accent: Color.brandGold)
             }
             .padding(.leading, normalizeWidth(4))
 
@@ -556,7 +560,7 @@ struct HighwayPassView: View {
                 // ("HIGHWAY PASS" ile aynı konvansiyon); TR cihazda "HXP KAZAN"
                 // basıp eyebrow dilini bölüyordu → verbatim EN. Satır İÇERİKLERİ
                 // (Günlük giriş vb.) lokalize kalır.
-                Text(verbatim: "EARN HXP")
+                Text(AppLocale.t("pass.earnHxp"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandGold)
                     .tracking(2.5)
@@ -605,7 +609,7 @@ struct HighwayPassView: View {
             VStack(spacing: normalizeHeight(8)) {
                 // Görsel tur 2026-08 (tur 3) — eyebrow EN-kanonik (verbatim);
                 // altındaki durum satırları lokalize kalır.
-                Text(verbatim: "NEXT MILESTONE")
+                Text(AppLocale.t("pass.nextMilestone"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
@@ -667,7 +671,7 @@ struct HighwayPassView: View {
     private func seasonEndsRow(_ endsAt: String) -> some View {
         if let secs = remainingSeconds(endsAt), secs > 0 {
             // Görsel tur 2026-08 (tur 3) — mono eyebrow satırı EN-kanonik (verbatim).
-            Text(verbatim: "SEASON ENDS IN \(TimeWindow.ledger(secs).uppercased())")
+            Text(String(format: AppLocale.t("pass.seasonEndsIn"), TimeWindow.ledger(secs).uppercased()))
                 .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                 .foregroundStyle(.colorTextMutedDark2)
                 .tracking(1.5)
@@ -727,8 +731,8 @@ struct HighwayPassView: View {
 
     private func remainingText(_ iso: String) -> String {
         guard let secs = remainingSeconds(iso) else { return "" }
-        if secs <= 0 { return "Season ended" }
-        return "Ends in \(TimeWindow.ledger(secs))"
+        if secs <= 0 { return AppLocale.t("pass.seasonEnded") }
+        return String(format: AppLocale.t("pass.endsIn"), TimeWindow.ledger(secs))
     }
 }
 
@@ -798,15 +802,15 @@ private struct RoadLedgerLine: View {
         let who = worn.title
         // 1) Bu ziyaret yeni bir all-time rekor kurdu (önceki peak'i AŞTI).
         if isNewPeak {
-            return "\(who) · Tier \(tier) — a new farthest"
+            return String(format: AppLocale.t("pass.ledger.newPeak"), who, tier)
         }
         // 2) Sen yokken tırmandın (bu sezon önceki ziyaretten ileri).
         if climbed > 0 {
-            return "\(who) · +\(climbed) tiers since you last drove"
+            return String(format: AppLocale.t("pass.ledger.climbed"), who, climbed)
         }
         // 3) Rekorun altında koşuyorsun — yol geçmişini tutar (kimlik + peak + current).
         if peak > tier {
-            return "\(who) · peak Tier \(peak) · this run \(tier)"
+            return String(format: AppLocale.t("pass.ledger.belowPeak"), who, peak, tier)
         }
         // 4) Cold start / henüz hikâye yok → doktrin baseline (eski satır).
         return baseline
@@ -815,9 +819,9 @@ private struct RoadLedgerLine: View {
     /// Eski doctrineRoadLine felsefesi — YALNIZ hafıza boşken (ilk sezon/ilk tırmanış).
     private var baseline: String {
         switch worn {
-        case .bushido: return "\(worn.title) · the road keeps no hurry"
-        case .tempest: return "\(worn.title) · the road remembers your climb"
-        case .tetsu:   return "\(worn.title) · every mile forged, not given"
+        case .bushido: return String(format: AppLocale.t("pass.ledger.bushido"), worn.title)
+        case .tempest: return String(format: AppLocale.t("pass.ledger.tempest"), worn.title)
+        case .tetsu:   return String(format: AppLocale.t("pass.ledger.tetsu"), worn.title)
         }
     }
 }
@@ -841,12 +845,12 @@ private struct SeasonClosingLabel: View {
             TimeWindowLabel(
                 remaining: { now in TimeWindow.secondsRemaining(iso: endsAt, now: now) },
                 format: .hms,
-                prefix: "SEASON CLOSING ·",
-                expiredText: "SEASON ENDED",
+                prefix: AppLocale.t("pass.closing.prefix"),
+                expiredText: AppLocale.t("pass.closing.expired"),
                 accent: accent,
                 fontSize: 10
             )
-            Text("Season 1 closes soon. What you have already earned does not burn when it ends.")
+            Text(AppLocale.t("pass.closing.note"))   // "Season 1" sabiti kaldırıldı — bkz. yukarıdaki not
                 .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
                 .foregroundStyle(Color.colorTextMutedDark2)
                 .tracking(0.5)
@@ -964,7 +968,7 @@ private struct SeasonPromiseState: View {
                 Text(AppLocale.t("pass.noSeason"))
                     .font(.dmSans(normalize(16), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text("The next Highway Pass is being paved — your lane will be waiting.")
+                Text(AppLocale.t("pass.next.paving"))
                     .font(.inter(normalize(12), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

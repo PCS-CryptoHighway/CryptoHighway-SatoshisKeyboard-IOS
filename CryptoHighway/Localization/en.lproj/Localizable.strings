@@ -2334,3 +2334,51 @@
 "purchase.orders.people.tempest" = "the Stormborn";
 "purchase.orders.people.tetsu" = "the Unbroken";
 "purchase.orders.people.none" = "your Order";
+
+/* ── HIGHWAY PASS — oyunun TEK tekrarlayan gelir hattı; Sezon 2 ile
+   19 Ağu'da açılıyor. Yüzey baştan sona İngilizceydi (~50 dize).
+   Bir kısmı 2026-08 turunda BİLEREK `verbatim:` EN bırakılmıştı,
+   gerekçe "mono eyebrow'lar EN-kanonik". PREMİS DEĞİŞTİ: eyebrow dili
+   artık TR (ZİNCİR · EMEK · İLK ALIMDA · BAŞARILAR · DROP ÇARPANI),
+   dolayısıyla aynı konvansiyon burayı da TR yapar.
+   HXP sayacı `verbatim:` KALIR — orada gerekçe dil değil SAYI GRUPLAMASI.
+   [K]: Highway Pass · HXP · Tier · Gold · P1X · PREMIUM · MAX. */
+"pass.tier.approaching" = "APPROACHING TIER 1";
+"pass.lane.free" = "FREE";
+"pass.lane.premium" = "PREMIUM";
+"pass.buy.closing" = "The season closes soon. Buy the lane now and what you have already earned on it stays yours.";
+"pass.buy.neutral" = "The top lane is bought once and never closes. Gold and items only — never P1X.";
+"pass.earnHxp" = "EARN HXP";
+"pass.nextMilestone" = "NEXT MILESTONE";
+"pass.seasonEndsIn" = "SEASON ENDS IN %@";
+"pass.seasonEnded" = "Season ended";
+"pass.endsIn" = "Ends in %@";
+"pass.closing.prefix" = "SEASON CLOSING ·";
+"pass.closing.expired" = "SEASON ENDED";
+"pass.closing.note" = "The season closes soon. What you have already earned does not burn when it ends.";
+"pass.next.paving" = "The next Highway Pass is being paved — your lane will be waiting.";
+"pass.ledger.newPeak" = "%@ · Tier %d — a new farthest";
+"pass.ledger.climbed" = "%@ · +%d tiers since you last drove";
+"pass.ledger.belowPeak" = "%@ · peak Tier %d · this run %d";
+"pass.ledger.bushido" = "%@ · the road keeps no hurry";
+"pass.ledger.tempest" = "%@ · the road remembers your climb";
+"pass.ledger.tetsu" = "%@ · every mile forged, not given";
+"pass.cer.header.worn" = "◇  %@ · TIER %d  ◇";
+"pass.cer.header.plain" = "◇  HIGHWAY PASS · TIER %d  ◇";
+"pass.cer.bushido" = "Tier %d. Stillness is speed — you arrived without hurry. New rewards wait on the Highway.";
+"pass.cer.tempest" = "Tier %d. The storm climbs with you. New rewards wait on the Highway.";
+"pass.cer.tetsu" = "Tier %d. Forged, not handed. New rewards wait on the Highway.";
+"pass.cer.plain" = "The Highway opens further — new rewards await.";
+"pass.notif.tierUp" = "Tier %d Reached";
+"pass.unlocked.title" = "HIGHWAY PASS UNLOCKED";
+"pass.unlocked.sub" = "The premium lane is yours.";
+"pass.err.title" = "The vault didn't answer";
+"pass.err.one" = "Your tier is safe — nothing was spent. Try again in a moment.";
+"pass.err.many" = "Your tiers are safe — nothing was spent. Try again in a moment.";
+"pass.claim.one" = "Tier %d Claimed";
+"pass.claim.gold" = "+%@ Gold secured. The highway continues.";
+"pass.claim.plain" = "Reward secured. The highway continues.";
+"pass.claim.many" = "%d Rewards Claimed";
+"pass.claim.manyGold" = "+%@ Gold from the Highway Pass.";
+"pass.claim.manyPlain" = "Rewards secured.";
+"pass.cer.footer" = "◇  HIGHWAY PASS  ◇";
