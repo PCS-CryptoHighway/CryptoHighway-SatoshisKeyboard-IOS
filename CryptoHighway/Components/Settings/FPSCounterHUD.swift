@@ -140,7 +140,7 @@ private struct FPSCounterBody: View {
         // YEŞİL; sabit panel tavanına karşı değil). Fallback: UIScreen tavanı.
         let nominal = monitor.expectedFPS > 0 ? monitor.expectedFPS : maxHz
         if monitor.fps >= nominal * 0.92 { return Color(hex: "34D399") }  // tam akıcı
-        if monitor.fps >= nominal * 0.75 { return Color(hex: "FBBF24") }  // orta
+        if monitor.fps >= nominal * 0.75 { return Color.brandAmberBright }  // orta
         return Color(hex: "F87171")                                       // bütçe aşımı
     }
 

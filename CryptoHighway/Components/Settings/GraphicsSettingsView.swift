@@ -221,7 +221,7 @@ struct GraphicsSettingsView: View {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "slider.horizontal.3")
                         .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(Color(hex: "FBBF24"))
+                        .foregroundStyle(Color.brandAmberBright)
                     Text("CUSTOM — manual overrides active. Pick a preset to reset every control to a tuned profile.")
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.75))
@@ -231,10 +231,10 @@ struct GraphicsSettingsView: View {
                 .padding(normalize(12))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .fill(Color(hex: "FBBF24").opacity(0.08))
+                        .fill(Color.brandAmberBright.opacity(0.08))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(14))
-                                .stroke(Color(hex: "FBBF24").opacity(0.25), lineWidth: 1)
+                                .stroke(Color.brandAmberBright.opacity(0.25), lineWidth: 1)
                         )
                 )
                 .padding(.bottom, normalizeHeight(8))

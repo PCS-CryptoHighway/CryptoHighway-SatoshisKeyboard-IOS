@@ -139,7 +139,7 @@ struct DojoReturnCardHost: View {
                 Text(AppLocale.t("dojo.return.enter"))
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(

@@ -29,12 +29,12 @@ struct NewActionButton: View {
             ZStack {
                 if isLoading {
                     ProgressView()
-                        .tint(Color(hex: "020E14"))
+                        .tint(Color.inkOnAccent)
                 }
 
                 Text(name)
                     .font(.inter(16, weight: .semibold))
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .opacity(isLoading ? 0 : 1)
             }
             .padding(.vertical, normalizeHeight(14))

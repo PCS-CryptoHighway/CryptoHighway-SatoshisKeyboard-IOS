@@ -925,7 +925,7 @@ struct LFAPlayView: View {
         switch liveAPS {
         case 0:        return Color.brandMuted
         case 1..<16:   return Color.brandCyan
-        case 16..<26:  return Color(hex: "FBBF24")
+        case 16..<26:  return Color.brandAmberBright
         default:       return Color.brandRed
         }
     }
@@ -1866,7 +1866,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .idle:         return Color.brandMuted      // slate
         case .spark:        return Color.brandMuted      // slate (light pulse)
         case .combo:        return Color.brandCyan      // cyan (warming)
-        case .high:         return Color(hex: "FBBF24")      // amber (heat)
+        case .high:         return Color.brandAmberBright      // amber (heat)
         case .massive:      return Color.tierAncient      // orange (fury)
         case .legendary:    return Color.brandRed      // red (intense)
         case .primal:       return Color(hex: "EC4899")      // magenta (legendary)
@@ -1914,7 +1914,7 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .transcendent:
             // Gold shimmer — D3 set item kalitesi
             return AnyShapeStyle(LinearGradient(
-                colors: [Color(hex: "FEF3C7"), Color(hex: "FBBF24"), Color(hex: "B45309")],
+                colors: [Color(hex: "FEF3C7"), Color.brandAmberBright, Color(hex: "B45309")],
                 startPoint: .top, endPoint: .bottom))
         case .absolute:
             // Beyazdan altın'a — uppermost tier

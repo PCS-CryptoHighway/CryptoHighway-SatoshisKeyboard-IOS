@@ -177,7 +177,7 @@ struct QuestStripView: View {
                     Group {
                         if vm.claimingCode == quest.code {
                             ProgressView()
-                                .tint(Color(hex: "020E14"))
+                                .tint(Color.inkOnAccent)
                                 .scaleEffect(0.7)
                         } else {
                             Text("CLAIM +\(quest.rewardGold)g")
@@ -185,7 +185,7 @@ struct QuestStripView: View {
                                 .tracking(0.8)
                         }
                     }
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.vertical, normalizeHeight(5))
                     .background(Capsule().fill(Color.brandGold))

@@ -130,7 +130,7 @@ struct CaravanSection: View {
                                     .font(.system(size: normalize(20), weight: .black))
                                     .foregroundStyle(
                                         LinearGradient(
-                                            colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                            colors: [Color.brandAmberBright, Color.brandAmber],
                                             startPoint: .top,
                                             endPoint: .bottom
                                         )
@@ -166,21 +166,21 @@ struct CaravanSection: View {
                                 Group {
                                     if founderVM.isPurchasing {
                                         ProgressView()
-                                            .tint(Color(hex: "020E14"))
+                                            .tint(Color.inkOnAccent)
                                     } else {
                                         Text(founderVM.displayPrice.isEmpty ? "GET" : founderVM.displayPrice)
                                             .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                                             .tracking(0.5)
                                     }
                                 }
-                                .foregroundStyle(Color(hex: "020E14"))
+                                .foregroundStyle(Color.inkOnAccent)
                                 .padding(.horizontal, normalizeWidth(14))
                                 .padding(.vertical, normalizeHeight(9))
                                 .background(
                                     Capsule()
                                         .fill(
                                             LinearGradient(
-                                                colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                                colors: [Color.brandAmberBright, Color.brandAmber],
                                                 startPoint: .leading,
                                                 endPoint: .trailing
                                             )
@@ -563,7 +563,7 @@ struct CaravanSection: View {
         // Tier renkleri — backend tierLevel'a göre cosmic accent.
         let (primary, secondary): (Color, Color) = {
             switch tierLevel {
-            case 4:  return (Color.brandAmber, Color(hex: "FBBF24"))   // Ultimate — gold/amber
+            case 4:  return (Color.brandAmber, Color.brandAmberBright)   // Ultimate — gold/amber
             case 3:  return (Color.brandPurple, Color(hex: "C084FC"))   // Pro — purple
             case 2:  return (Color.brandCyan, Color.brandBlue)   // Premium — teal/blue
             default: return (Color.brandMuted, Color(hex: "CBD5E1"))   // Basic / fallback — silver
@@ -658,7 +658,7 @@ struct CaravanSection: View {
                     Image(systemName: "arrow.right")
                         .font(.system(size: normalize(10), weight: .bold))
                 }
-                .foregroundStyle(Color(hex: "020E14"))
+                .foregroundStyle(Color.inkOnAccent)
                 .padding(.horizontal, normalizeWidth(16))
                 .padding(.vertical, normalizeHeight(10))
                 .background(
@@ -683,7 +683,7 @@ struct CaravanSection: View {
                     LinearGradient(
                         colors: [
                             primary.opacity(0.18),
-                            Color(hex: "020E14").opacity(0.85),
+                            Color.inkOnAccent.opacity(0.85),
                             primary.opacity(0.10),
                         ],
                         startPoint: .topLeading,

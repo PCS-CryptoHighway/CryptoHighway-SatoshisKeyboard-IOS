@@ -70,11 +70,11 @@ struct ProActionPanel: View {
             VStack(spacing: normalizeHeight(1)) {
                 Text(label)
                     .font(.inter(14, weight: .semibold))
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                 Text(LocalizedStringKey(sub))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .tracking(1.2)
-                    .foregroundStyle(Color(hex: "020E14").opacity(0.62))
+                    .foregroundStyle(Color.inkOnAccent.opacity(0.62))
             }
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(10))

@@ -74,6 +74,20 @@ extension Color {
     static let brandGreen  = Color(hex: "10B981")  // buy / long / profit
     static let brandRed    = Color(hex: "EF4444")  // sell / short / loss
 
+    // RDL PROGRAMI DALGA-1 (2026-08-16) — token'ı OLMAYAN ama tekrar eden
+    // iki renk isimlendirildi. İsimler ölçümden çıktı, uydurulmadı:
+    //
+    // `inkOnAccent` — 30 dosyada 50 çağrı; DAİMA accent/parlak zeminin
+    // ÜSTÜNDEKİ yazı/glif rengi (UpgradeBadge rozeti, ProActionPanel buton
+    // etiketi, QuestStrip tint). Yani rolü "koyu renk" değil MÜREKKEP.
+    // `deepNavy` DEĞİLDİR (0A1128) — ayrı değer, ayrı iş.
+    static let inkOnAccent = Color(hex: "020E14")
+    //
+    // `brandAmberBright` — 15 çağrı; brandAmber'ın gradyanlardaki PARLAK EŞİ
+    // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
+    // "bright amber" diyordu). Tek başına değil, hep amber'la çift kullanılır.
+    static let brandAmberBright = Color(hex: "FBBF24")
+
     // Tier (item rarity ladder)
     static let tierParagon = Color(hex: "3B82F6")
     static let tierAncient = Color(hex: "F97316")

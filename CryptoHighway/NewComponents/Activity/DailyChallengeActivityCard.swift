@@ -31,7 +31,7 @@ struct DailyChallengeActivityCard: View {
 
     private let amber = Color.brandAmber
     private let gold  = Color.brandGold
-    private let dark  = Color(hex: "020E14")
+    private let dark  = Color.inkOnAccent
 
     var body: some View {
         // Authenticity D1 (yasa 1,5) — kardeş kartların (DailyReturn/Quest/

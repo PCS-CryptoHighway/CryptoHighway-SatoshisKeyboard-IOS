@@ -180,7 +180,7 @@ struct TierFrameView<Content: View>: View {
                     .offset(x: size.dim * 0.3, y: -size.dim * 0.3)
                     .allowsHitTesting(false)
                 Circle()
-                    .fill(Color(hex: "8B5CF6"))
+                    .fill(Color.brandPurple)
                     .frame(width: max(3, size.dim * 0.08), height: max(3, size.dim * 0.08))
                     .offset(x: -size.dim * 0.36, y: size.dim * 0.36)
                     .allowsHitTesting(false)

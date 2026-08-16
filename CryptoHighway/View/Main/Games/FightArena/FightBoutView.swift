@@ -44,7 +44,7 @@ struct FightBoutView: View {
 
     var body: some View {
         ZStack {
-            Color(hex: "020E14").ignoresSafeArea()
+            Color.inkOnAccent.ignoresSafeArea()
 
             if let result = vm.finishResult {
                 ceremony(result)
@@ -369,7 +369,7 @@ struct FightBoutView: View {
     private func countdownVeil(nowMs: Int) -> some View {
         let step = Int(ceil(Double(-nowMs) / 800.0)) // 3 → 2 → 1
         return ZStack {
-            Color(hex: "020E14").opacity(0.72).ignoresSafeArea()
+            Color.inkOnAccent.opacity(0.72).ignoresSafeArea()
             VStack(spacing: normalizeHeight(12)) {
                 Text(bout.kata.title)
                     .font(.system(size: normalize(15), weight: .black, design: .monospaced))
@@ -391,7 +391,7 @@ struct FightBoutView: View {
 
     private var submitVeil: some View {
         ZStack {
-            Color(hex: "020E14").opacity(0.82).ignoresSafeArea()
+            Color.inkOnAccent.opacity(0.82).ignoresSafeArea()
             VStack(spacing: normalizeHeight(14)) {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
@@ -404,7 +404,7 @@ struct FightBoutView: View {
                         Text(AppLocale.t("fight.bout.resendTape"))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .tracking(1.4)
-                            .foregroundStyle(Color(hex: "020E14"))
+                            .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(20))
                             .padding(.vertical, normalizeHeight(10))
                             .background(Capsule().fill(Color.brandCyan))
@@ -543,7 +543,7 @@ struct FightBoutView: View {
                 Text(result.defeated ? "ATTACK AGAIN" : "ONE MORE BOUT")
                     .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                     .tracking(2)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(
@@ -579,7 +579,7 @@ private struct FightPad: View {
         VStack(spacing: normalizeHeight(4)) {
             Text(label)
                 .font(.system(size: normalize(compact ? 9 : 11), weight: .black, design: .monospaced))
-                .foregroundStyle(isDown ? Color(hex: "020E14") : accent)
+                .foregroundStyle(isDown ? Color.inkOnAccent : accent)
                 .tracking(1.6)
         }
         .frame(maxWidth: compact ? normalizeWidth(86) : .infinity)

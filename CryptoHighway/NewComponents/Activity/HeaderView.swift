@@ -297,7 +297,7 @@ struct HeaderGoldCoin: View {
                 Text(AppLocale.t("activity.header.getGold"))
                     .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                     .tracking(0.5)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(2))
                     .background(

@@ -254,21 +254,21 @@ private struct FounderPeakCardView: View {
         } label: {
             Group {
                 if founderVM.isPurchasing {
-                    ProgressView().tint(Color(hex: "020E14"))
+                    ProgressView().tint(Color.inkOnAccent)
                 } else {
                     Text("CLAIM GENESIS — \(founderVM.displayPrice)")
                         .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                         .tracking(1)
                 }
             }
-            .foregroundStyle(Color(hex: "020E14"))
+            .foregroundStyle(Color.inkOnAccent)
             .frame(maxWidth: .infinity)
             .padding(.vertical, normalizeHeight(14))
             .background(
                 RoundedRectangle(cornerRadius: normalize(14))
                     .fill(
                         LinearGradient(
-                            colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                            colors: [Color.brandAmberBright, Color.brandAmber],
                             startPoint: .leading,
                             endPoint: .trailing
                         )

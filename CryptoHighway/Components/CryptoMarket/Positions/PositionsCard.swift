@@ -322,7 +322,7 @@ struct PositionsCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(Color(hex: "020E14"))
+                .foregroundStyle(Color.inkOnAccent)
                 // Living edge — PnL%'e göre kenar rimi (kâr doktrin rengi / zarar
                 // kırmızı); +240% pozisyon KUPA gibi ışır, likidasyona yakın zarar
                 // güçlü kırmızı. Continuous, repeatForever YOK.

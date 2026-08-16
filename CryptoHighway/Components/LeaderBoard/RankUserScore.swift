@@ -232,7 +232,7 @@ struct RankUserScore: View {
                         Text(identityTitle)
                             .font(.system(size: normalize(7), weight: .black, design: .monospaced))
                             .tracking(0.6)
-                            .foregroundStyle(Color(hex: "020E14"))
+                            .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(4))
                             .padding(.vertical, 1.5)
                             .background(Capsule().fill(Color.brandGold))

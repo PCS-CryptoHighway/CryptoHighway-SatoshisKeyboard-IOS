@@ -35,7 +35,7 @@ struct PulseMark: View {
             if count > 1 {
                 Text("\(min(count, 9))")
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(4.5))
                     .padding(.vertical, normalizeHeight(1.5))
                     .background(Capsule().fill(accent))

@@ -27,7 +27,7 @@ struct DailyReturnActivityCard: View {
     /// yoksa nötr amber (brandGold DEĞİL — guardrail 2). Kimlik bağı: claim anı.
     private var claimGlow: Color {
         (IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")?.accent
-            ?? Color(hex: "F59E0B")).glowShadow()
+            ?? Color.brandAmber).glowShadow()
     }
 
     /// Z-15 — sunucu reset ISO'sunu OYUNCUNUN yerel saatine çevirir.
@@ -95,7 +95,7 @@ struct DailyReturnActivityCard: View {
                         Text("READY")
                             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                             .tracking(1)
-                            .foregroundStyle(Color(hex: "020E14"))
+                            .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(10))
                             .padding(.vertical, normalizeHeight(5))
                             .background(Capsule().fill(Color.brandGold))

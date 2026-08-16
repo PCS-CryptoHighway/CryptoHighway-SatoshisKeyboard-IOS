@@ -418,14 +418,14 @@ struct DailyReturnSceneView: View {
                     } label: {
                         Group {
                             if vm.isClaiming {
-                                ProgressView().tint(Color(hex: "020E14"))
+                                ProgressView().tint(Color.inkOnAccent)
                             } else {
                                 Text("CLAIM DAY \(today.cycleDay)")
                                     .font(.system(size: normalize(15), weight: .black, design: .monospaced))
                                     .tracking(1.5)
                             }
                         }
-                        .foregroundStyle(Color(hex: "020E14"))
+                        .foregroundStyle(Color.inkOnAccent)
                         .frame(maxWidth: .infinity)
                         .padding(.vertical, normalizeHeight(15))
                         .background(
@@ -494,7 +494,7 @@ struct DailyReturnSceneView: View {
                     : AppLocale.t("daily.return.cta.backToMat"))
                     .font(.system(size: normalize(14), weight: .black, design: .monospaced))
                     .tracking(1.5)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(

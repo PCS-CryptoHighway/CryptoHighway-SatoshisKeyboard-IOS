@@ -215,7 +215,7 @@ struct OrdersCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16))
-                .foregroundStyle(Color(hex: "020E14"))
+                .foregroundStyle(Color.inkOnAccent)
                 // Bekleme rimi — living-edge ailesine katılım: statik amber
                 // hairline (shadow yok, heat yok, repeatForever YOK).
                 .overlay(

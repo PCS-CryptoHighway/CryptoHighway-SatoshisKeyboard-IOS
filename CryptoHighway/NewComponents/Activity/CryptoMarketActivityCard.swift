@@ -28,7 +28,7 @@ struct CryptoMarketActivityCard: View {
     private let blue  = Color.brandBlue
     private let amber = Color.brandAmber
     private let gold  = Color.brandGold
-    private let dark  = Color(hex: "020E14")
+    private let dark  = Color.inkOnAccent
 
     var body: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(12)) {

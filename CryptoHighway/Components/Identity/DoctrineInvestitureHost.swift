@@ -228,7 +228,7 @@ struct DoctrineInvestitureHost: View {
                 Text(line.title)
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(3))
                     .background(Capsule().fill(Color.brandGold))

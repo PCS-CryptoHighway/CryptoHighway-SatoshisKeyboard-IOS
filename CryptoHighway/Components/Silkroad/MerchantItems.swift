@@ -194,7 +194,7 @@ struct MerchantItems: View {
                 Text(actionLabel)
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .tracking(1.5)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(22))
                     .padding(.vertical, normalizeHeight(11))
                     .background(

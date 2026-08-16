@@ -116,7 +116,7 @@ struct IdentityLinesRail: View {
                         Text(set.title)
                             .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                             .tracking(0.8)
-                            .foregroundStyle(Color(hex: "020E14"))
+                            .foregroundStyle(Color.inkOnAccent)
                             .padding(.horizontal, normalizeWidth(5))
                             .padding(.vertical, 2)
                             .background(Capsule().fill(Color.brandGold))

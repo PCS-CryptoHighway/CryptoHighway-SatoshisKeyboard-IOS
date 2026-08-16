@@ -53,7 +53,7 @@ struct UpgradeBadge: View {
                     Text(worn.title)
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .tracking(2)
-                        .foregroundStyle(Color(hex: "020E14"))
+                        .foregroundStyle(Color.inkOnAccent)
                 }
                 // SE TURU (2026-08-12): bu iki satırın TR karşılığı YOKTU —
                 // Türk oyuncu Ayarlar'ın tamamını Türkçe okurken YALNIZ bu
@@ -66,10 +66,10 @@ struct UpgradeBadge: View {
                 // Kanonik desen: `QuestStripView:38`.
                 Text(LocalizedStringKey("settings.upgrade.title"))
                     .font(.inter(normalize(15), weight: .bold))
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                 Text(LocalizedStringKey("settings.upgrade.body"))
                     .font(.inter(normalize(12), weight: .medium))
-                    .foregroundStyle(Color(hex: "020E14").opacity(0.7))
+                    .foregroundStyle(Color.inkOnAccent.opacity(0.7))
             }
 
             Spacer()
@@ -105,10 +105,10 @@ struct UpgradeBadge: View {
                     // HENÜZ ÖDEMEMİŞ oyuncuda kayboluyordu — F2.1'in
                     // (pathVow kuşanma-şartlıydı) aynı sınıfı, ikinci yüzeyde.
                     // Prod ölçümü: hesapların %92'si kuşanmamış.
-                    .foregroundStyle(worn == nil ? Color.colorTextDark : Color(hex: "020E14"))
+                    .foregroundStyle(worn == nil ? Color.colorTextDark : Color.inkOnAccent)
                     .padding(.vertical, normalizeHeight(8))
                     .padding(.horizontal, normalizeWidth(14))
-                    .background(worn?.accent ?? Color(hex: "020E14"))
+                    .background(worn?.accent ?? Color.inkOnAccent)
                     .clipShape(RoundedRectangle(cornerRadius: normalize(24)))
             }
             .buttonStyle(PrimaryCTAStyle())

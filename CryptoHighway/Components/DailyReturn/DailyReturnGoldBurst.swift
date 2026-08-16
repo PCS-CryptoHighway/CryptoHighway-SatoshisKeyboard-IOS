@@ -21,9 +21,9 @@ struct DailyReturnGoldBurst: View {
     private static let duration: TimeInterval = 1.4
 
     private static let goldShades: [Color] = [
-        Color(hex: "FFD700"),
-        Color(hex: "FBBF24"),
-        Color(hex: "F59E0B"),
+        Color.brandGold,
+        Color.brandAmberBright,
+        Color.brandAmber,
         Color(hex: "FFF3B0"),
     ]
 

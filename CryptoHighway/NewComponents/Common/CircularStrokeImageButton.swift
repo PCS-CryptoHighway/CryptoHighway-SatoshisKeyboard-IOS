@@ -26,7 +26,7 @@ struct CircularStrokeImageButton: View {
                             .colorTextDark.opacity(0.5),
                             style: StrokeStyle.init(lineWidth: 0.5)
                         )
-                        .fill(Color(hex: "020E14"))
+                        .fill(Color.inkOnAccent)
                         .frame(
                             width: normalizeWidth(34),
                             height: normalizeWidth(34)

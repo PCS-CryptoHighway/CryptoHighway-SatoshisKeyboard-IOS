@@ -118,7 +118,7 @@ struct StanceChamberView: View {
                 Text(AppLocale.t("fight.stance.take"))
                     .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                     .tracking(1.6)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(22))
                     .padding(.vertical, normalizeHeight(10))
                     .background(Capsule().fill(focused.accent))

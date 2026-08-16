@@ -1165,7 +1165,7 @@ private struct SubscriptionTierCard: View {
                 Text(ribbon)
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .tracking(1.2)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(10))
                     .padding(.vertical, normalizeHeight(3))
                     .background(Capsule().fill(tierColor))
@@ -1805,7 +1805,7 @@ private struct GoldTierRow: View {
                         Circle()
                             .fill(Color.brandGold)
                             .overlay(
-                                Circle().stroke(Color(hex: "020E14").opacity(0.35), lineWidth: 1)
+                                Circle().stroke(Color.inkOnAccent.opacity(0.35), lineWidth: 1)
                             )
                             .frame(width: 40, height: 40)
                             .offset(x: CGFloat(i - coinTier) * 5)
@@ -1879,7 +1879,7 @@ private struct GoldTierRow: View {
                 Text(AppLocale.t("purchase.gold.bestRate"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .tracking(1)
-                    .foregroundStyle(Color(hex: "020E14"))
+                    .foregroundStyle(Color.inkOnAccent)
                     .padding(.horizontal, normalizeWidth(8))
                     .padding(.vertical, normalizeHeight(3))
                     .background(Capsule().fill(Color.brandGold))
@@ -2291,7 +2291,7 @@ private struct PacksContent: View {
                                 RoundedRectangle(cornerRadius: normalize(12))
                                     .fill(
                                         LinearGradient(
-                                            colors: [Color(hex: "FBBF24"), Color.brandAmber],
+                                            colors: [Color.brandAmberBright, Color.brandAmber],
                                             startPoint: .leading,
                                             endPoint: .trailing
                                         )

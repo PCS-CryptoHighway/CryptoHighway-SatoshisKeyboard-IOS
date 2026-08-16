@@ -333,7 +333,7 @@ struct TradesCard: View {
         .padding(.horizontal, normalizeWidth(12))
         .background(
             RoundedRectangle(cornerRadius: normalize(16)).foregroundStyle(
-                Color(hex: "020E14")
+                Color.inkOnAccent
             )
             // Living record — kapanan trade kuşanılan doktrinin mührünü taşır:
             // kâr = doktrin rengi / zarar = kırmızı, yoğunluk final PnL%'ten.
