@@ -67,6 +67,10 @@ struct CoinDetailView: View {
                                     interval: selectedInterval
                                 )
                                 .frame(height: normalizeHeight(260))
+                                // Apple 3.1.5(a) — bu yüzey Yüzey-14 ile
+                                // erişilebilir oldu (fiyata dokun → grafik);
+                                // filigransız canlı veri maruziyeti buradaydı.
+                                .simulatedChartWatermark()
                                 .padding(.top, normalizeHeight(12))
                             }
 

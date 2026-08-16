@@ -45,6 +45,9 @@ struct ProView: View {
                         interval: selectedInterval
                     )
                     .frame(height: normalizeHeight(280))
+                    // Apple 3.1.5(a) — yüzey bugün yalnız preview'dan çağrılıyor
+                    // ama canlanırsa filigransız doğmasın (reçete tek satır).
+                    .simulatedChartWatermark()
                     .padding(.top, normalizeHeight(8))
 
                     Spacer(minLength: normalizeHeight(40))

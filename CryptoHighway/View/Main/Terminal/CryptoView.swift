@@ -137,27 +137,11 @@ struct CryptoView: View {
                             // Apple 3.1.5(a) — simüle ticaret kanıtı: chart
                             // üzerinde kalıcı "SIMULATED" işareti. Reviewer'ın
                             // gördüğü en net "gerçek borsa değil" sinyali.
-                            .overlay(alignment: .center) {
-                                // İşlem SİMÜLE; veri CANLI/gerçek (Binance real-time).
-                                // "SIMULATED FROM LIVE MARKET DATA" — gerçek borsa değil
-                                // (ban-proof) ama fiyatlar anlık/gerçek (otantik deneyim).
-                                VStack(spacing: normalizeHeight(2)) {
-                                    Text("SIMULATED")
-                                        .font(.system(size: normalize(40), weight: .black, design: .rounded))
-                                        .tracking(4)
-                                    Text(AppLocale.t("pro.sim.fromLiveData"))
-                                        .font(.system(size: normalize(12), weight: .bold, design: .rounded))
-                                        .tracking(2)
-                                    // Z-08 — Aşama-5 konum cümlesi filigranın
-                                    // üçüncü satırı: aynı %8 opaklık, aynı eğim.
-                                    Text(AppLocale.t("pro.sim.positioning"))
-                                        .font(.system(size: normalize(10), weight: .bold, design: .rounded))
-                                        .tracking(1.5)
-                                }
-                                .foregroundStyle(.colorTextDark.opacity(0.08))
-                                .rotationEffect(.degrees(-16))
-                                .allowsHitTesting(false)
-                            }
+                            // 2026-08-16: gövde `SimulatedChartWatermark.swift`e
+                            // TEK REÇETE olarak taşındı — CoinDetail ve ProView
+                            // aynı canlı veriyi filigransız çiziyordu. Değerler
+                            // buradan birebir alındı; piksel farkı SIFIR.
+                            .simulatedChartWatermark()
                             // 2026-07-07 minimalizm: top-left kapsül kaldırıldı —
                             // aynı grafikte watermark ("SIMULATED / FROM LIVE MARKET
                             // DATA") + alttaki TradingDisclaimerFooter zaten aynı
