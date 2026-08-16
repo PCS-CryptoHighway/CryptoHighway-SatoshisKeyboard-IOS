@@ -169,7 +169,7 @@ struct VIPStatusView: View {
                 // DEĞİL, brandGold DEĞİL). Statik, leaf-izole, tap-zone'a temassız.
                 if let d = wornDoctrine {
                     VStack(spacing: normalizeHeight(3)) {
-                        Text("THRONE OF THE \(d.title)")
+                        Text(AppLocale.t("vip.throne", d.title))
                             .font(.system(size: normalize(8.5), weight: .black, design: .monospaced))
                             .foregroundStyle(d.accent)
                             .tracking(2.5)
@@ -283,14 +283,14 @@ struct VIPStatusView: View {
         let band = Double(max(1, s.pointsForNextTier ?? 1))
         return VStack(spacing: normalizeHeight(5)) {
             HStack {
-                Text("NEXT: \(next.name.uppercased())")
+                Text(AppLocale.t("vip.next", next.name.uppercased()))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                 Spacer()
                 // ZERO LAW — eşikteyken "0 pts to go" değil, varış bildirimi.
                 Text(next.pointsNeeded > 0
-                     ? "\(formatToShortNumber("\(next.pointsNeeded)")) pts to go"
-                     : "TIER READY")
+                     ? AppLocale.t("vip.ptsToGo", formatToShortNumber("\(next.pointsNeeded)"))
+                     : AppLocale.t("vip.tierReady"))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(.colorTextMutedDark2)
             }
@@ -327,20 +327,20 @@ struct VIPStatusView: View {
                 Image(systemName: active ? "checkmark.seal.fill" : "lock.fill")
                     .font(.system(size: normalize(11), weight: .bold))
                     .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
-                Text(active ? "PERKS ACTIVE" : "PERKS INACTIVE")
+                Text(active ? AppLocale.t("vip.perksActive") : AppLocale.t("vip.perksInactive"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(active ? Color.brandGreen : .colorTextMutedDark2)
                     .tracking(1.5)
             }
 
             if let stipend = s.monthlyStipendGold, stipend > 0 {
-                perkRow(icon: "gift.fill", text: "Monthly stipend: +\(formatToShortNumber("\(stipend)")) Gold", accent: accent, on: active)
+                perkRow(icon: "gift.fill", text: AppLocale.t("vip.perk.stipend", formatToShortNumber("\(stipend)")), accent: accent, on: active)
             }
-            perkRow(icon: "seal.fill", text: "Leaderboard frame & color", accent: accent, on: active)
+            perkRow(icon: "seal.fill", text: AppLocale.t("vip.perk.frame"), accent: accent, on: active)
 
             if !active {
                 GradientButton(
-                    title: "Activate with Membership",
+                    title: AppLocale.t("vip.activateCta"),
                     gradientColors: [accent, accent.opacity(0.6)]
                 ) {
                     hapticFeedback()
@@ -348,7 +348,7 @@ struct VIPStatusView: View {
                     router.pushPurchase(tab: .subscriptions)
                 }
                 .padding(.top, normalizeHeight(4))
-                Text("Your VIP rank is permanent — perks activate while your membership is active.")
+                Text(AppLocale.t("vip.permanentNote"))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)
@@ -383,7 +383,7 @@ struct VIPStatusView: View {
     }
 
     private var guardrailNote: some View {
-        Text("VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought.")
+        Text(AppLocale.t("vip.guardrail"))
             .font(.inter(normalize(10), weight: .medium))
             .foregroundStyle(.colorTextMutedDark2.opacity(0.7))
             .multilineTextAlignment(.center)
@@ -399,7 +399,7 @@ struct VIPStatusView: View {
             Text("Sealed.")
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-            Text("The VIP hall is not open. When it is, your lifetime points will already be counted.")
+            Text(AppLocale.t("vip.sealed.body"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextMutedDark2)
                 .multilineTextAlignment(.center)
@@ -471,8 +471,8 @@ private struct ThroneReignLedger: View {
         let delta = lifetimePoints - d.integer(forKey: kPoints)
         guard delta > 0 else { return }                  // büyüme yoksa uydurma yok → doktrin satırı
 
-        let throne = (tierName?.isEmpty == false) ? "\(tierName!) throne" : "throne"
-        reignLine = "Your \(throne) stood while you were away \u{2014} +\(formatToShortNumber("\(delta)")) carved into the stone."
+        let throne = (tierName?.isEmpty == false) ? AppLocale.t("vip.reign.throneNamed", tierName!) : AppLocale.t("vip.reign.throne")
+        reignLine = AppLocale.t("vip.reign.line", throne, formatToShortNumber("\(delta)"))
         withAnimation(.easeOut(duration: 0.5).delay(0.1)) { reveal = true }
     }
 }
@@ -495,7 +495,7 @@ private struct ThroneCourtStanding: View {
     var body: some View {
         VStack(spacing: normalizeHeight(3)) {
             // Kolektif içindeki yerin — GERÇEK server rank'ı (me.rank / members).
-            Text("#\(rank) OF \(formatToShortNumber("\(members)")) \(peopleTitle)")
+            Text(String(format: AppLocale.t("vip.court.rank"), rank, formatToShortNumber("\(members)"), peopleTitle))
                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                 .foregroundStyle(accent.opacity(0.85))
                 .tracking(1.5)

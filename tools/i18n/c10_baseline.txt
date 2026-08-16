@@ -1,2 +1,2 @@
-153
-# strings_doctor C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir. ARTAMAZ.
+149
+# C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir. ARTAMAZ.

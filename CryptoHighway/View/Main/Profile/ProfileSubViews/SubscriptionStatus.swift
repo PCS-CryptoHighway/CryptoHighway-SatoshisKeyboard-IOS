@@ -71,7 +71,7 @@ struct SubscriptionStatus: View {
                         .font(.inter(normalize(18), weight: .bold))
                         .foregroundStyle(.colorTextDark)
 
-                    Text(isEarlyAdopter ? "Active — Early Supporter" : "Active")
+                    Text(isEarlyAdopter ? AppLocale.t("subs.activeEarly") : AppLocale.t("subs.active"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.brand)
                 }
@@ -106,10 +106,10 @@ struct SubscriptionStatus: View {
                             .foregroundStyle(Color.brandGold)
                             .shadow(color: Color.brandGold.opacity(0.4), radius: 4)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Lifetime gift from launch")
+                            Text(AppLocale.t("subs.lifetime.title"))
                                 .font(.inter(normalize(14), weight: .bold))
                                 .foregroundStyle(.colorTextDark)
-                            Text("Granted to early supporters. Does not renew or expire — no Apple subscription is active.")
+                            Text(AppLocale.t("subs.lifetime.body"))
                                 .font(.inter(normalize(12), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.55))
                                 .fixedSize(horizontal: false, vertical: true)
@@ -156,7 +156,7 @@ struct SubscriptionStatus: View {
                     HStack {
                         Image(systemName: "gearshape")
                             .font(.system(size: normalize(14), weight: .medium))
-                        Text("Manage Subscription")
+                        Text(AppLocale.t("subs.manage"))
                             .font(.inter(normalize(14), weight: .semibold))
                     }
                     .foregroundStyle(.colorTextDark)
@@ -234,8 +234,9 @@ struct SubscriptionStatus: View {
                     // ZERO LAW (Doktrin 2. Kural) — abone olunan GÜN "0 days"
                     // diyordu. Gün sayacı henüz dolmadıysa eşik dili konuşur.
                     Text(snap.tenureDays > 0
-                         ? "The \(order.title.capitalized) has kept your place \(snap.tenureDays) \(snap.tenureDays == 1 ? "day" : "days") — since \(snap.sinceLabel)."
-                         : "The \(order.title.capitalized) has kept your place since \(snap.sinceLabel) — day one.")
+                         ? AppLocale.t(snap.tenureDays == 1 ? "subs.tenure.day" : "subs.tenure.days",
+                                       order.title.capitalized, snap.tenureDays, snap.sinceLabel)
+                         : AppLocale.t("subs.tenure.dayOne", order.title.capitalized, snap.sinceLabel))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
@@ -249,14 +250,14 @@ struct SubscriptionStatus: View {
                     // ZERO LAW — "longest stand reached 0 days" basılmaz.
                     } else if let peak = snap.longestStand, peak > 0 {
                         // Üyelik kesilip döndüyse: all-time en uzun duruşu hafıza hatırlar.
-                        Text("Your longest stand reached \(peak) days.")
+                        Text(AppLocale.t("subs.longestStand", peak))
                             .font(.system(size: normalize(10), weight: .semibold, design: .monospaced))
                             .foregroundStyle(order.accent.opacity(0.7))
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 } else {
                     // startsAt yok/parse edilemedi → gerçek-veri yok → kimlik cümlesi (fallback).
-                    Text("Your place among the \(order.title.capitalized) holds while your membership stands.")
+                    Text(AppLocale.t("subs.placeHolds", order.title.capitalized))
                         .font(.inter(normalize(12), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.7))
                         .fixedSize(horizontal: false, vertical: true)
@@ -333,7 +334,11 @@ struct SubscriptionStatus: View {
 
         private static func monthYear(_ date: Date) -> String {
             let f = DateFormatter()
-            f.locale = Locale(identifier: "en_US_POSIX")
+            // `en_US_POSIX` PARSE için doğrudur, GÖSTERİM için değil: ay adını
+            // dile bağımsız sabitler ve TR oyuncuya "May 2026" yazar.
+            // Bu dize ekranda okunuyor ("… — May 2026'den beri"), o yüzden
+            // oyuncunun diline döner.
+            f.locale = Locale(identifier: AppLocale.code)
             f.dateFormat = "MMM yyyy"
             return f.string(from: date)
         }
@@ -342,12 +347,12 @@ struct SubscriptionStatus: View {
         private static func milestoneLine(_ days: Int, order: IdentitySet) -> String {
             let name = order.title.capitalized
             switch days {
-            case 7:   return "One week standing with the \(name)."
-            case 30:  return "A full month at the \(name)'s side."
-            case 90:  return "A full season carried with the \(name)."
-            case 180: return "Half a year standing with the \(name)."
-            case 365: return "One year with the \(name) — a founding line."
-            default:  return "Two years standing. The \(name) remembers."
+            case 7:   return AppLocale.t("subs.ms.week", name)
+            case 30:  return AppLocale.t("subs.ms.month", name)
+            case 90:  return AppLocale.t("subs.ms.season", name)
+            case 180: return AppLocale.t("subs.ms.halfYear", name)
+            case 365: return AppLocale.t("subs.ms.year", name)
+            default:  return AppLocale.t("subs.ms.twoYears", name)
             }
         }
     }
@@ -394,16 +399,16 @@ struct SubscriptionStatus: View {
 
                 // Eyebrow — worn ise doktrin çerçevesi ([STORMBORN] gibi), değilse
                 // jenerik etiket. Renk accent (worn=nil → tierAncient, birebir nötr).
-                Text(worn.map { "[\($0.title)]" } ?? "TIER UPGRADE")
+                Text(worn.map { "[\($0.title)]" } ?? AppLocale.t("subs.upgrade.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(accent)
                     .tracking(2.5)
 
-                Text("Speed up your progression")
+                Text(AppLocale.t("subs.upgrade.title"))
                     .font(.inter(normalize(17), weight: .bold))
                     .foregroundStyle(.colorTextDark)
 
-                Text("Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.")
+                Text(AppLocale.t("subs.upgrade.body"))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.55))
                     .multilineTextAlignment(.center)
@@ -446,7 +451,7 @@ struct SubscriptionStatus: View {
                     SFXManager.shared.playEnhanced(.action, haptic: .medium)
                     router.pushPurchase(tab: .subscriptions)
                 } label: {
-                    Text("View Subscriptions")
+                    Text(AppLocale.t("subs.viewPlans"))
                         .font(.inter(normalize(14), weight: .bold))
                         .foregroundStyle(.colorBackgroundDark)
                         .frame(maxWidth: .infinity)
@@ -469,7 +474,7 @@ struct SubscriptionStatus: View {
                     HStack(spacing: 6) {
                         Image(systemName: "book.closed.fill")
                             .font(.system(size: normalize(11), weight: .semibold))
-                        Text("Compare tiers in Tutorials")
+                        Text(AppLocale.t("subs.compare"))
                             .font(.inter(normalize(12), weight: .semibold))
                     }
                     .foregroundStyle(.colorTextDark.opacity(0.7))

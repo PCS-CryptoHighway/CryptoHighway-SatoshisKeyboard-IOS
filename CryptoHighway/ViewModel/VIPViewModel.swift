@@ -65,11 +65,11 @@ final class VIPViewModel: ObservableObject {
         // mühürlenir (tier-up / order-win / set-completion ile aynı karakter).
         let payload = AchievementUnlockPayload(
             id: "vip-rankup-\(tier)",
-            title: "\(data.tierName ?? "VIP") Unlocked",
-            description: "You've climbed the VIP ladder. Your rank is permanent.",
+            title: AppLocale.t("vip.rankUp.title", data.tierName ?? "VIP"),
+            description: AppLocale.t("vip.rankUp.desc"),
             categoryColor: data.color ?? "8B5CF6",
             icon: "crown.fill",
-            headerLabel: "◇  VIP RANK UP  ◇",
+            headerLabel: AppLocale.t("vip.rankUp.header"),
             isMilestone: true
         )
         NotificationCenter.default.post(name: .achievementUnlocked, object: payload)

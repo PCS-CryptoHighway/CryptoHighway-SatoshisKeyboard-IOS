@@ -1,2 +1,2 @@
-63
-# strings_doctor C12 tabanı — döndürülen ham cümle (≥4 kelime). ARTAMAZ.
+56
+# C12 tabanı — döndürülen ham cümle (≥4 kelime). ARTAMAZ.

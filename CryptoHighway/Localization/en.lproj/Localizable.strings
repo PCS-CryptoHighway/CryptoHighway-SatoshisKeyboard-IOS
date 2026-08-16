@@ -2404,3 +2404,82 @@
 "forge.err.quantity" = "Insufficient item quantity to forge.";
 "forge.err.notRefinable" = "This item cannot be refined.";
 "forge.err.itemNotFound" = "Item not found — refresh and try again.";
+
+/* ── ABONELİK DURUMU. Ödeyen oyuncunun aboneliğini YÖNETTİĞİ (ve iptal
+   ettiği) ekran — AN-9. Prod'da 15 canlı abone var ve ekran baştan sona
+   İngilizceydi. `subs.upgrade.body` oyunun DÜRÜSTLÜK cümlesidir
+   ("her yükseltmeye yalnızca oynayarak da ulaşılır") — çevirisi o
+   iddiayı aynen korur. Türkçede sayıdan sonra çoğul EKİ YOKTUR:
+   `subs.tenure.day` ve `.days` EN'de ayrışır, TR'de aynı cümledir. */
+"subs.active" = "Active";
+"subs.activeEarly" = "Active — Early Supporter";
+"subs.lifetime.title" = "Lifetime gift from launch";
+"subs.lifetime.body" = "Granted to early supporters. Does not renew or expire — no Apple subscription is active.";
+"subs.manage" = "Manage Subscription";
+"subs.tenure.day" = "The %@ has kept your place %d day — since %@.";
+"subs.tenure.days" = "The %@ has kept your place %d days — since %@.";
+"subs.tenure.dayOne" = "The %@ has kept your place since %@ — day one.";
+"subs.longestStand" = "Your longest stand reached %d days.";
+"subs.placeHolds" = "Your place among the %@ holds while your membership stands.";
+"subs.ms.week" = "One week standing with the %@.";
+"subs.ms.month" = "A full month at the %@'s side.";
+"subs.ms.season" = "A full season carried with the %@.";
+"subs.ms.halfYear" = "Half a year standing with the %@.";
+"subs.ms.year" = "One year with the %@ — a founding line.";
+"subs.ms.twoYears" = "Two years standing. The %@ remembers.";
+"subs.upgrade.eyebrow" = "TIER UPGRADE";
+"subs.upgrade.title" = "Speed up your progression";
+"subs.upgrade.body" = "Subs grant monthly Gold + Boost Scrolls + equipment. Every upgrade is reachable via gameplay alone — subs only accelerate the climb.";
+"subs.viewPlans" = "View Subscriptions";
+"subs.compare" = "Compare tiers in Tutorials";
+
+/* ── KERVAN / TEKLİF RAYI — varsayılan iniş ekranındaki satış dürtmesi.
+   Rail kapalıyken bile statik yedek kartlar çiziliyor (STARTER PACK ·
+   GOLD · EN İYİ KUR), yani bu yüzey HER OTURUMDA görülüyor.
+   [K]: Gold · STARTER PACK · Chaos Blade/Boost/Copy (ürün+eşya adları).
+   DOKTRİN SESLERİ ("the storm remembers those who stayed" vb.) BİLEREK
+   EN kaldı: ustanın sesi sınıfı — K4 kararının ve `IdentitySet.
+   doctrineLine`ın [K] hükmüyle aynı. */
+"caravan.iapDisclaimer" = "Virtual content only — no real-world value.";
+"caravan.anchor.fallbackLabel" = "Content value";
+"caravan.anchor.line" = "%@: %@ Gold";
+"caravan.claimedByName" = "Claimed by name.";
+"caravan.static.starter.line" = "Chaos Blade · 3x Boost · 3x Copy";
+"caravan.static.goldBest.title" = "GOLD · BEST RATE";
+"caravan.static.goldBest.line" = "%@ GOLD — top value";
+"caravan.openGold" = "Open Gold packs";
+"caravan.chip.earlyAdopter" = "Early Adopter";
+"caravan.chip.autoRenewOn" = "Auto-renew On";
+"caravan.chip.autoRenewOff" = "Auto-renew Off";
+"caravan.expiry.today" = "Expires today";
+"caravan.expiry.day" = "%d day left";
+"caravan.expiry.days" = "%d days left";
+"caravan.expiry.until" = "Until %@";
+"caravan.premium.body" = "Monthly plans. What they deliver is listed before you pay.";
+"caravan.openPlans" = "Open plans";
+
+/* ── VIP. Prod'da VIP_ENABLED AÇIK ve puanlar birikiyor.
+   `vip.guardrail` oyunun ADALET cümlesidir — "sıralama satın alınmaz,
+   çiğ dokunuştur" (lfa.redis.ts kanıtlı). Çeviri o iddiayı AYNEN korur;
+   kanonik kuyruk "earned in play" → "oynayarak KAZANILIR".
+   `vip.court.rank` konumlu argüman (%1$d) kullanır: TR'de sıra değişir.
+   [K]: VIP · Gold · Leaderboard · pay-to-win. */
+"vip.throne" = "THRONE OF THE %@";
+"vip.next" = "NEXT: %@";
+"vip.ptsToGo" = "%@ pts to go";
+"vip.tierReady" = "TIER READY";
+"vip.perksActive" = "PERKS ACTIVE";
+"vip.perksInactive" = "PERKS INACTIVE";
+"vip.perk.stipend" = "Monthly stipend: +%@ Gold";
+"vip.perk.frame" = "Leaderboard frame & color";
+"vip.activateCta" = "Activate with Membership";
+"vip.permanentNote" = "Your VIP rank is permanent — perks activate while your membership is active.";
+"vip.guardrail" = "VIP is cosmetic & comfort — never pay-to-win. Leaderboard scores are raw taps: earned in play, never bought.";
+"vip.sealed.body" = "The VIP hall is not open. When it is, your lifetime points will already be counted.";
+"vip.reign.line" = "Your %@ stood while you were away — +%@ carved into the stone.";
+"vip.reign.throneNamed" = "%@ throne";
+"vip.reign.throne" = "throne";
+"vip.court.rank" = "#%1$d OF %2$@ %3$@";
+"vip.rankUp.title" = "%@ Unlocked";
+"vip.rankUp.desc" = "You've climbed the VIP ladder. Your rank is permanent.";
+"vip.rankUp.header" = "◇  VIP RANK UP  ◇";

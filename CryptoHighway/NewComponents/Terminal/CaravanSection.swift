@@ -90,7 +90,7 @@ struct CaravanSection: View {
 
         // IAP Disclaimer
         // Plan §60 PASS 8 — text polish
-        Text("Virtual content only — no real-world value.")
+        Text(AppLocale.t("caravan.iapDisclaimer"))
             .font(.dmSans(normalize(9), weight: .medium))
             .foregroundStyle(.colorTextDark.opacity(0.3))
             .multilineTextAlignment(.center)
@@ -288,11 +288,11 @@ struct CaravanSection: View {
         // Anchor değer satırı — yalnız server anchorGold gönderdiyse (dürüst).
         let anchorLine: String? = {
             guard let g = offer.payload?.anchorGold, g > 0 else { return nil }
-            let label = offer.payload?.anchorLabel ?? "Content value"
+            let label = offer.payload?.anchorLabel ?? AppLocale.t("caravan.anchor.fallbackLabel")
             // SAYI POLİTİKASI §7b.2 FACT-4 — anchor DEĞER satırı bir IAP
             // teklifinin yanında duruyor; satın alma kararını besleyen her
             // rakam tam olmak zorundadır ("1.2K Gold" → "1,240 Gold").
-            return "\(label): \(TrueScale.exact(g)) Gold"
+            return AppLocale.t("caravan.anchor.line", label, TrueScale.exact(g))
         }()
 
         offerCard(
@@ -315,7 +315,7 @@ struct CaravanSection: View {
                 CaravanOfferCrowns.register(
                     productId: pid,
                     title: offer.title,
-                    subtitle: offer.line ?? "Claimed by name."
+                    subtitle: offer.line ?? AppLocale.t("caravan.claimedByName")
                 )
             }
             router.pushPurchase(tab: offer.payload?.purchaseTab == "gold" ? .gold : .packs)
@@ -329,8 +329,8 @@ struct CaravanSection: View {
         offerCard(
             icon: "shippingbox.fill",
             accent: Color.brandAmber,
-            title: "STARTER PACK",
-            line: "Chaos Blade · 3x Boost · 3x Copy",
+            title: AppLocale.t("purchase.starter.name"),
+            line: AppLocale.t("caravan.static.starter.line"),
             price: starterDisplayPrice,
             analyticsKey: "starter"
         ) {
@@ -341,8 +341,8 @@ struct CaravanSection: View {
             offerCard(
                 icon: "dollarsign.circle.fill",
                 accent: Color.brandGold,
-                title: "GOLD · BEST RATE",
-                line: "\(best.amount) GOLD — top value",
+                title: AppLocale.t("caravan.static.goldBest.title"),
+                line: AppLocale.t("caravan.static.goldBest.line", "\(best.amount)"),
                 price: caravanTopupsVM.getLocalizedPrice(for: best),
                 analyticsKey: "gold_best_rate"
             ) {
@@ -510,7 +510,7 @@ struct CaravanSection: View {
                     .padding(.horizontal, normalizeWidth(24))
 
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("Open Gold packs")
+                    Text(AppLocale.t("caravan.openGold"))
                         .font(.inter(normalize(13), weight: .bold))
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12), weight: .bold))
@@ -635,13 +635,13 @@ struct CaravanSection: View {
                     if isGrant {
                         statusChip(
                             icon: "gift.fill",
-                            text: "Early Adopter",
+                            text: AppLocale.t("caravan.chip.earlyAdopter"),
                             tint: secondary
                         )
                     } else {
                         statusChip(
                             icon: isAutoRenew ? "arrow.triangle.2.circlepath" : "exclamationmark.circle",
-                            text: isAutoRenew ? "Auto-renew On" : "Auto-renew Off",
+                            text: isAutoRenew ? AppLocale.t("caravan.chip.autoRenewOn") : AppLocale.t("caravan.chip.autoRenewOff"),
                             tint: isAutoRenew ? primary : Color.brandAmber
                         )
                     }
@@ -737,13 +737,13 @@ struct CaravanSection: View {
         let interval = date.timeIntervalSinceNow
         let days = Int(interval / 86400)
         if days <= 0 {
-            return "Expires today"
+            return AppLocale.t("caravan.expiry.today")
         } else if days <= 30 {
-            return "\(days) day\(days == 1 ? "" : "s") left"
+            return AppLocale.t(days == 1 ? "caravan.expiry.day" : "caravan.expiry.days", days)
         } else {
             let formatter = DateFormatter()
             formatter.dateFormat = "MMM d"
-            return "Until \(formatter.string(from: date))"
+            return AppLocale.t("caravan.expiry.until", formatter.string(from: date))
         }
     }
 
@@ -773,7 +773,7 @@ struct CaravanSection: View {
                 // Tekilleştirme (inceleme #1) + zahmetsizlik-dili temizliği:
                 // "Speed up your progress" konumlamayla çelişiyordu. Tek
                 // varyant: yol azığı metaforu; CTA zaten "plans"e götürüyor.
-                Text("Monthly plans. What they deliver is listed before you pay.")
+                Text(AppLocale.t("caravan.premium.body"))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)
@@ -781,7 +781,7 @@ struct CaravanSection: View {
                     .padding(.horizontal, normalizeWidth(24))
 
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("Open plans")
+                    Text(AppLocale.t("caravan.openPlans"))
                         .font(.inter(normalize(13), weight: .bold))
                     Image(systemName: "chevron.right")
                         .font(.system(size: normalize(12), weight: .bold))
@@ -890,6 +890,10 @@ private struct DoctrineOffersEyebrow: View {
 
     /// Doktrine özgü statik aidiyet sesi — GERÇEK rekor henüz yokken (fallback).
     /// Kanon unvanla (STILL HAND / STORMBORN / UNBROKEN) uyumlu.
+    /// DİL [K] — BİLEREK ÇEVRİLMEZ (2026-08-16): bu üç satır USTANIN SESİ
+    /// sınıfıdır, betimleyici chrome değil. `IdentitySet.doctrineLine` F3.1'de
+    /// açıkça [K] ve K4 kararı dōjō koçu için aynı hükmü verdi. Bir denetim
+    /// bunları "çevrilmemiş" diye raporlarsa: REDDEDİLİR.
     private static func voice(_ set: IdentitySet) -> String {
         switch set {
         case .bushido: return "the path offers what the still hand has earned"

@@ -2381,3 +2381,82 @@
 "forge.err.quantity" = "Dövmek için eşya adedi yetersiz.";
 "forge.err.notRefinable" = "Bu eşya rafine edilemez.";
 "forge.err.itemNotFound" = "Eşya bulunamadı — yenileyip tekrar dene.";
+
+/* ── ABONELİK DURUMU. Ödeyen oyuncunun aboneliğini YÖNETTİĞİ (ve iptal
+   ettiği) ekran — AN-9. Prod'da 15 canlı abone var ve ekran baştan sona
+   İngilizceydi. `subs.upgrade.body` oyunun DÜRÜSTLÜK cümlesidir
+   ("her yükseltmeye yalnızca oynayarak da ulaşılır") — çevirisi o
+   iddiayı aynen korur. Türkçede sayıdan sonra çoğul EKİ YOKTUR:
+   `subs.tenure.day` ve `.days` EN'de ayrışır, TR'de aynı cümledir. */
+"subs.active" = "Aktif";
+"subs.activeEarly" = "Aktif — Erken Destekçi";
+"subs.lifetime.title" = "Açılıştan ömür boyu hediye";
+"subs.lifetime.body" = "Erken destekçilere verildi. Yenilenmez, süresi dolmaz — aktif bir Apple aboneliği yoktur.";
+"subs.manage" = "Aboneliği Yönet";
+"subs.tenure.day" = "%@ yerini %d gündür tutuyor — %@'den beri.";
+"subs.tenure.days" = "%@ yerini %d gündür tutuyor — %@'den beri.";
+"subs.tenure.dayOne" = "%@ yerini %@'den beri tutuyor — ilk gün.";
+"subs.longestStand" = "En uzun duruşun %d güne ulaştı.";
+"subs.placeHolds" = "%@ arasındaki yerin, üyeliğin durdukça korunur.";
+"subs.ms.week" = "%@ ile bir hafta ayakta.";
+"subs.ms.month" = "%@ yanında tam bir ay.";
+"subs.ms.season" = "%@ ile taşınan tam bir sezon.";
+"subs.ms.halfYear" = "%@ ile yarım yıl ayakta.";
+"subs.ms.year" = "%@ ile bir yıl — kurucu bir hat.";
+"subs.ms.twoYears" = "İki yıl ayakta. %@ hatırlıyor.";
+"subs.upgrade.eyebrow" = "KADEME YÜKSELTME";
+"subs.upgrade.title" = "İlerlemeni hızlandır";
+"subs.upgrade.body" = "Abonelikler aylık Gold + Boost Scroll + teçhizat verir. Her yükseltmeye YALNIZCA oynayarak da ulaşılır — abonelik tırmanışı sadece hızlandırır.";
+"subs.viewPlans" = "Abonelikleri Gör";
+"subs.compare" = "Kademeleri Rehberler'de karşılaştır";
+
+/* ── KERVAN / TEKLİF RAYI — varsayılan iniş ekranındaki satış dürtmesi.
+   Rail kapalıyken bile statik yedek kartlar çiziliyor (STARTER PACK ·
+   GOLD · EN İYİ KUR), yani bu yüzey HER OTURUMDA görülüyor.
+   [K]: Gold · STARTER PACK · Chaos Blade/Boost/Copy (ürün+eşya adları).
+   DOKTRİN SESLERİ ("the storm remembers those who stayed" vb.) BİLEREK
+   EN kaldı: ustanın sesi sınıfı — K4 kararının ve `IdentitySet.
+   doctrineLine`ın [K] hükmüyle aynı. */
+"caravan.iapDisclaimer" = "Yalnızca sanal içerik — gerçek dünyada değeri yoktur.";
+"caravan.anchor.fallbackLabel" = "İçerik değeri";
+"caravan.anchor.line" = "%@: %@ Gold";
+"caravan.claimedByName" = "Adına yazıldı.";
+"caravan.static.starter.line" = "Chaos Blade · 3× Boost · 3× Copy";
+"caravan.static.goldBest.title" = "GOLD · EN İYİ KUR";
+"caravan.static.goldBest.line" = "%@ GOLD — en yüksek değer";
+"caravan.openGold" = "Gold paketlerini aç";
+"caravan.chip.earlyAdopter" = "Erken Destekçi";
+"caravan.chip.autoRenewOn" = "Otomatik yenileme Açık";
+"caravan.chip.autoRenewOff" = "Otomatik yenileme Kapalı";
+"caravan.expiry.today" = "Bugün doluyor";
+"caravan.expiry.day" = "%d gün kaldı";
+"caravan.expiry.days" = "%d gün kaldı";
+"caravan.expiry.until" = "%@ tarihine kadar";
+"caravan.premium.body" = "Aylık planlar. Ne teslim ettikleri, ödemeden ÖNCE yazılıdır.";
+"caravan.openPlans" = "Planları aç";
+
+/* ── VIP. Prod'da VIP_ENABLED AÇIK ve puanlar birikiyor.
+   `vip.guardrail` oyunun ADALET cümlesidir — "sıralama satın alınmaz,
+   çiğ dokunuştur" (lfa.redis.ts kanıtlı). Çeviri o iddiayı AYNEN korur;
+   kanonik kuyruk "earned in play" → "oynayarak KAZANILIR".
+   `vip.court.rank` konumlu argüman (%1$d) kullanır: TR'de sıra değişir.
+   [K]: VIP · Gold · Leaderboard · pay-to-win. */
+"vip.throne" = "%@ TAHTI";
+"vip.next" = "SONRAKİ: %@";
+"vip.ptsToGo" = "%@ puan kaldı";
+"vip.tierReady" = "KADEME HAZIR";
+"vip.perksActive" = "AYRICALIKLAR AKTİF";
+"vip.perksInactive" = "AYRICALIKLAR PASİF";
+"vip.perk.stipend" = "Aylık ödenek: +%@ Gold";
+"vip.perk.frame" = "Leaderboard çerçevesi ve rengi";
+"vip.activateCta" = "Üyelikle Etkinleştir";
+"vip.permanentNote" = "VIP rütben kalıcıdır — ayrıcalıklar üyeliğin aktifken çalışır.";
+"vip.guardrail" = "VIP kozmetik ve konfordur — asla pay-to-win değil. Leaderboard skorları çiğ dokunuştur: oynayarak KAZANILIR, asla satın alınmaz.";
+"vip.sealed.body" = "VIP salonu açık değil. Açıldığında ömür boyu puanların çoktan sayılmış olacak.";
+"vip.reign.line" = "%@ sen yokken ayakta durdu — taşa +%@ kazındı.";
+"vip.reign.throneNamed" = "%@ tahtı";
+"vip.reign.throne" = "taht";
+"vip.court.rank" = "%3$@ İÇİNDE #%1$d / %2$@";
+"vip.rankUp.title" = "%@ Açıldı";
+"vip.rankUp.desc" = "VIP merdivenini tırmandın. Rütben kalıcı.";
+"vip.rankUp.header" = "◇  VIP RANK UP  ◇";
