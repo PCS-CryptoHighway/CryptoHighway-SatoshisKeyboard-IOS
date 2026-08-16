@@ -2460,3 +2460,14 @@
 "vip.rankUp.title" = "%@ Açıldı";
 "vip.rankUp.desc" = "VIP merdivenini tırmandın. Rütben kalıcı.";
 "vip.rankUp.header" = "◇  VIP RANK UP  ◇";
+
+/* ── TERMİNAL AKSİYON — ekonominin en çok basılan butonu.
+   Buton "Buy"/"Sell" derken coachmark TR'de "Al ya da Sat" diye
+   ÖĞRETİYORDU (CoachmarkEngine:102): tur, adı kendi koyduğu bir butonu
+   gösteriyordu ama buton o adı taşımıyordu. Teach-mismatch kapandı.
+   MAX ve 75%/50% [K]/sayı → dokunulmadı. Numpad'de "CLEAR" hem
+   GÖSTERİM hem SWITCH ANAHTARIydı: kimlik sabit kaldı, yalnız etiket
+   çevrildi (AchievementCategory/PurchaseTab deseninin üçüncü uygulaması). */
+"terminal.buy" = "Al";
+"terminal.sell" = "Sat";
+"terminal.numpad.clear" = "TEMİZLE";

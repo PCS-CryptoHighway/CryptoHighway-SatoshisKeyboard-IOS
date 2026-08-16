@@ -32,7 +32,7 @@ struct TerminalActionPanel: View {
         let commitColor: Color = vm.isBuyMode ? .brandGreen : .brandRed
         return VStack(spacing: 0) {
             NewActionButton(
-                name: vm.isBuyMode ? "Buy" : "Sell",
+                name: vm.isBuyMode ? AppLocale.t("terminal.buy") : AppLocale.t("terminal.sell"),
                 // Maximinimalist semantic trading renkleri (Color.swift token):
                 //   BUY (bullish/long action)  → .brandGreen (#10B981)
                 //   SELL (bearish/short action) → .brandRed   (#EF4444)

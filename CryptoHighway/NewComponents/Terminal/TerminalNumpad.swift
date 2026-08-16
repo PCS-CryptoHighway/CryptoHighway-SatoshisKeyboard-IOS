@@ -48,6 +48,12 @@ struct TerminalNumpad: View {
     ]
 
     // Data
+    /// Tuşun EKRANDA görünen adı. Kimlik (`.text("CLEAR")`) sabittir;
+    /// `handleTap` switch'i ona bakar. MAX ve yüzdeler [K]/sayı → aynen.
+    private func keyLabel(_ str: String) -> String {
+        str == "CLEAR" ? AppLocale.t("terminal.numpad.clear") : str
+    }
+
     private var keypadData: [[KeypadItem]] {
         let maxTitle = maxButton?.title ?? "MAX"
         let p75Title = percent75Button?.title ?? "75%"
@@ -88,7 +94,9 @@ struct TerminalNumpad: View {
                         case .text(let str):
                             // Machined-key tipografisi — rakamlar tabular
                             // (optik merkez sabit), aksiyonlar mikro-caps.
-                            Text(str)
+                            // DİL: `str` KİMLİKTİR (`handleTap` switch'i onunla
+                            // eşleşir) — çevrilemez. Yalnız ETİKET çevrilir.
+                            Text(keyLabel(str))
                                 .font(
                                     .inter(
                                         isActionBtn(str) ? 13 : 32,
