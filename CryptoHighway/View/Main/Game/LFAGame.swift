@@ -24,7 +24,7 @@ struct LFAGame: View {
     // minimalist hero (concentric rings + scope icon) + bgEnd card'lar +
     // monospaced HUD typography + accent solid PLAY button.
     private static let accent = Color.brandCyan
-    private static let textBright = Color(hex: "E5E7EB")
+    private static let textBright = Color.textBright
     private static let textMuted = Color.brandMuted
     private static let bgEnd = Color.bgDeepEnd
 

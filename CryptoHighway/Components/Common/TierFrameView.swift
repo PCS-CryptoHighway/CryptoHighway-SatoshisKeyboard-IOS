@@ -154,6 +154,9 @@ struct TierFrameView<Content: View>: View {
             }
 
             // TETSU: üst-sağda demir çubuk (örs yüzü) + alt-solda kor noktası —
+            // ⚠ Aşağıdaki 6B7280 ile `ItemTier.standard.frameBorderColor` AYNI
+            //   hex'tir ama aynı şey değildir: burası DEMİR (motif), orası
+            //   Standard tier'in çerçevesi. Tek token'a bağlanmaz.
             // KURAL #1'in imzası (statik; demir eğilmez, acı söner, iz kalır).
             if motif == .tetsu {
                 RoundedRectangle(cornerRadius: 1)
@@ -228,7 +231,7 @@ struct TierFrameView<Content: View>: View {
     private var cornerGems: some View {
         let gemS = size.gemSize
         let off = size.dim / 2
-        let color = tier == .paragon ? Color.brandBlue : Color(hex: "FB923C")
+        let color = tier == .paragon ? Color.brandBlue : ItemTier.ancient.nameColor
         return ZStack {
             ForEach(0..<4, id: \.self) { i in
                 GemDiamond(color: color, gemSize: gemS)

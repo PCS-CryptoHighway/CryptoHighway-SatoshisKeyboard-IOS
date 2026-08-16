@@ -187,7 +187,7 @@ struct DoctrineInvestitureHost: View {
 
             Text("YOU NOW WALK THE \(displayName(line))")
                 .font(.system(size: normalize(17), weight: .heavy, design: .monospaced))
-                .foregroundStyle(Color(hex: "E5E7EB"))
+                .foregroundStyle(Color.textBright)
                 .tracking(2)
                 .multilineTextAlignment(.center)
                 .shadow(color: line.accent.opacity(0.45), radius: 6)
@@ -216,7 +216,7 @@ struct DoctrineInvestitureHost: View {
                         .tracking(2)
                     Text(journey)
                         .font(.system(size: normalize(10), weight: .heavy, design: .monospaced))
-                        .foregroundStyle(Color(hex: "E5E7EB").opacity(0.8))
+                        .foregroundStyle(Color.textBright.opacity(0.8))
                         .tracking(0.5)
                         .multilineTextAlignment(.center)
                 }

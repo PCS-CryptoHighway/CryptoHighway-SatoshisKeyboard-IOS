@@ -17,7 +17,7 @@ private enum LFACorePalette {
     static let laserBlue   = Color.brandBlue      // derin maviye geçiş
     static let focusHeat   = Color.brandAmber      // amber — combo heat (iç alev)
     static let flowPurple  = Color.brandPurple      // Omegatsu window pulse
-    static let textBright  = Color(hex: "E5E7EB")      // phase text — soft white
+    static let textBright  = Color.textBright      // phase text — soft white
     static let textMuted   = Color.brandMuted      // idle muted
     static let textAccent  = Color.brandCyan      // "LFA" imzası
 }

@@ -19,7 +19,7 @@ private enum StreakPalette {
     static let focusHeat   = Color.brandAmber     // amber — canlı streak
     static let flameRed    = Color.brandRed     // kırık / risk
     static let flowPurple  = Color.brandPurple
-    static let textBright  = Color(hex: "E5E7EB")
+    static let textBright  = Color.textBright
     static let textMuted   = Color.brandMuted
 }
 

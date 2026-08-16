@@ -124,7 +124,7 @@ struct FullPathCostView: View {
 
             Text(AppLocale.t("forge.fullPath.subtitle"))
                 .font(.inter(normalize(18), weight: .black))
-                .foregroundStyle(Color(hex: "E5E7EB"))
+                .foregroundStyle(Color.textBright)
                 .tracking(1)
 
             Text("One success per level, 0 → Primal. Every price below is the fixed per-attempt price — summed across the entire path. Nothing is hidden.")
@@ -163,7 +163,7 @@ struct FullPathCostView: View {
             VStack(alignment: .leading, spacing: 3) {
                 Text(segment.chanceNote)
                     .font(.system(size: normalize(9), weight: .semibold, design: .monospaced))
-                    .foregroundStyle(Color(hex: "E5E7EB").opacity(0.6))
+                    .foregroundStyle(Color.textBright.opacity(0.6))
                 if let extras = segment.extrasNote {
                     Text(extras)
                         .font(.system(size: normalize(9), weight: .medium, design: .monospaced))
@@ -228,7 +228,7 @@ struct FullPathCostView: View {
                 .lineSpacing(2)
             Text(AppLocale.t("forge.fullPath.primalLaw"))
                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "E5E7EB").opacity(0.7))
+                .foregroundStyle(Color.textBright.opacity(0.7))
                 .tracking(1)
                 .multilineTextAlignment(.center)
         }
@@ -249,7 +249,7 @@ struct FullPathCostView: View {
                     weight: .heavy,
                     design: .monospaced
                 ))
-                .foregroundStyle(emphasized ? Color.brandCyan : Color(hex: "E5E7EB"))
+                .foregroundStyle(emphasized ? Color.brandCyan : Color.textBright)
                 .lineLimit(1)
                 .minimumScaleFactor(0.6)
         }
@@ -258,7 +258,7 @@ struct FullPathCostView: View {
 
     private var costDivider: some View {
         Rectangle()
-            .fill(Color(hex: "E5E7EB").opacity(0.06))
+            .fill(Color.textBright.opacity(0.06))
             .frame(width: 0.5, height: normalize(28))
     }
 

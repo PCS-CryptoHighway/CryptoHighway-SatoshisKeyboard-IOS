@@ -87,10 +87,38 @@ extension Color {
     // (CaravanSection gold gradyanı, StreakBadge t2 — kodun kendi yorumu
     // "bright amber" diyordu). Tek başına değil, hep amber'la çift kullanılır.
     static let brandAmberBright = Color(hex: "FBBF24")
+    //
+    // RDL DALGA-3 — `textBright`: koyu zeminde okunan yumuşak-beyaz metin.
+    // SAHİPSİZDİ: aynı sabit ALTI ayrı dosyada `private static let
+    // textBright` olarak yeniden tanımlanmış, üstüne 9 yerde ham hex
+    // kopyalanmıştı (toplam 15 kaçak). Kodun kendi yorumu adını zaten
+    // koymuştu: "phase text — soft white". Tek kaynak burasıdır.
+    static let textBright = Color(hex: "E5E7EB")
+    //
+    // RDL DALGA-3 — DURUM ailesi: bir SİSTEMİN iyi/kötü olduğunu söyleyen
+    // iki renk. Marka renkleri DEĞİL, ticaret renkleri de değil.
+    // `statusAlarm` ile `brandRed` (EF4444) ayrı işlerdir: brandRed
+    // "short/zarar" demek — bir OYUN olayı; statusAlarm "bir şey çalışmıyor"
+    // demek. Aynı yüzeyde ikisi birden görünebilir, karışmamaları gerekir.
+    static let statusOk    = Color(hex: "34D399")  // akıcı · açık · sağlıklı
+    static let statusAlarm = Color(hex: "F87171")  // bütçe aşımı · hata yüzeyi
 
     // Tier (item rarity ladder)
+    //
+    // ⚠ TUZAK — bu üç token `ItemTier.nameColor` DEĞİLDİR ve onunla
+    // birleştirilmeye ÇALIŞILMAMALIDIR. İki ayrı eksen var (ölçüldü 2026-08-16):
+    //   · `ItemTier.nameColor`        → eşya ADININ yazı rengi
+    //     (paragon 60A5FA · ancient FB923C · primalAncient F87171)
+    //   · aşağıdaki `tier*` tokenları  → ÇERÇEVE/aksan rengi
+    //     (`tierAncient` tek başına 36 çağrı — canlı görsel kimlik)
+    // Değerler kasıtlı olarak farklı; "aynı tier, farklı hex" bir kaçak değil,
+    // iki farklı işin iki farklı rengidir.
     static let tierParagon = Color(hex: "3B82F6")
     static let tierAncient = Color(hex: "F97316")
+    // MÜHÜR 2026-08-16 — `tierPrimal` çağrısı SIFIR ve değeri gerçek primal
+    // tier'le (F87171) uyuşmuyor. Silinmiyor ([[feedback-transform-dont-delete]]):
+    // primal çerçevesi gerekirse doğru kaynak `ItemTier.primalAncient` ailesidir,
+    // bu satır değil. Yeni çağrı eklenmeden önce bu not okunur.
     static let tierPrimal  = Color(hex: "EF4444")  // brandRed ile aynı
 
     // Crypto coin (per-coin tint)

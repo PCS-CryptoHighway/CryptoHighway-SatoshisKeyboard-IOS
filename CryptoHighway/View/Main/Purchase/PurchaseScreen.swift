@@ -1669,7 +1669,7 @@ private struct GoldContent: View {
                 HStack(spacing: normalizeWidth(8)) {
                     Image(systemName: "exclamationmark.triangle.fill")
                         .font(.system(size: normalize(12), weight: .bold))
-                        .foregroundStyle(Color(hex: "F87171"))
+                        .foregroundStyle(Color.statusAlarm)
                     Text(goldErr)
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.85))
@@ -1679,10 +1679,10 @@ private struct GoldContent: View {
                 .padding(normalize(10))
                 .background(
                     RoundedRectangle(cornerRadius: normalize(12))
-                        .fill(Color(hex: "F87171").opacity(0.08))
+                        .fill(Color.statusAlarm.opacity(0.08))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(12))
-                                .stroke(Color(hex: "F87171").opacity(0.3), lineWidth: 1)
+                                .stroke(Color.statusAlarm.opacity(0.3), lineWidth: 1)
                         )
                 )
             }

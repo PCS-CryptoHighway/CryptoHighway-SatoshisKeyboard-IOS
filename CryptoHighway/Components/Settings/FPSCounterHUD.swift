@@ -139,9 +139,13 @@ private struct FPSCounterBody: View {
         // Anlık nominal kadansa göre ölç (Low Power Mode 60Hz kilidi = 60'ta
         // YEŞİL; sabit panel tavanına karşı değil). Fallback: UIScreen tavanı.
         let nominal = monitor.expectedFPS > 0 ? monitor.expectedFPS : maxHz
-        if monitor.fps >= nominal * 0.92 { return Color(hex: "34D399") }  // tam akıcı
+        if monitor.fps >= nominal * 0.92 { return Color.statusOk }         // tam akıcı
         if monitor.fps >= nominal * 0.75 { return Color.brandAmberBright }  // orta
-        return Color(hex: "F87171")                                       // bütçe aşımı
+        // `statusAlarm`, `ItemTier.primalAncient.nameColor` ile AYNI hex'i
+        // taşır (F87171) ama aynı şey DEĞİLDİR: burada anlamı "kare bütçesi
+        // aşıldı", orada "eşyanın en üst basamağı". Bir denetim bu ikisini
+        // aynı token'da birleştirmeye kalkarsa: REDDEDİLİR.
+        return Color.statusAlarm                                          // bütçe aşımı
     }
 
     var body: some View {

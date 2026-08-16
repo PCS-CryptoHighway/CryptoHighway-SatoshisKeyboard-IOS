@@ -199,13 +199,13 @@ struct IdentityRevealHost: View {
 
                 Text(displayName(line))
                     .font(.system(size: normalize(24), weight: .heavy, design: .monospaced))
-                    .foregroundStyle(Color(hex: "E5E7EB"))
+                    .foregroundStyle(Color.textBright)
                     .tracking(3)
                     .shadow(color: line.accent.opacity(0.45), radius: 6)
 
                 Text(line.doctrineLine)
                     .font(.system(size: normalize(11), weight: .medium, design: .monospaced))
-                    .foregroundStyle(Color(hex: "E5E7EB").opacity(0.6))
+                    .foregroundStyle(Color.textBright.opacity(0.6))
                     .multilineTextAlignment(.center)
                     .lineSpacing(2)
                     .fixedSize(horizontal: false, vertical: true)

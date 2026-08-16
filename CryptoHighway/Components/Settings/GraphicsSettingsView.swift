@@ -535,11 +535,11 @@ private struct FlowChips: View {
             ForEach(row, id: \.label) { chip in
                 Text(chip.label)
                     .font(.system(size: normalize(8), weight: .bold, design: .monospaced))
-                    .foregroundStyle(chip.on ? Color(hex: "34D399") : .colorTextDark.opacity(0.35))
+                    .foregroundStyle(chip.on ? Color.statusOk : .colorTextDark.opacity(0.35))
                     .padding(.horizontal, normalizeWidth(6))
                     .padding(.vertical, normalizeHeight(3))
                     .background(
-                        Capsule().fill(chip.on ? Color(hex: "34D399").opacity(0.1) : Color.white.opacity(0.04))
+                        Capsule().fill(chip.on ? Color.statusOk.opacity(0.1) : Color.white.opacity(0.04))
                     )
             }
         }

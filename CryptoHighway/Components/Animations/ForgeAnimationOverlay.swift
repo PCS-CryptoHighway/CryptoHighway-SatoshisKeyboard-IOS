@@ -170,13 +170,13 @@ struct ForgeAnimationOverlay: View {
             case .ancient:
                 Text("ANCIENT \(itemName)!")
                     .font(.inter(normalize(26), weight: .black))
-                    .foregroundStyle(Color(hex: "FB923C"))
+                    .foregroundStyle(ItemTier.ancient.nameColor)
             case .primalAncient:
                 Text("PRIMAL ANCIENT \(itemName)!")
                     .font(.inter(normalize(28), weight: .black))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [Color(hex: "F87171"), Color(hex: "FB923C")],
+                            colors: [ItemTier.primalAncient.nameColor, ItemTier.ancient.nameColor],
                             startPoint: .leading,
                             endPoint: .trailing
                         )

@@ -25,7 +25,7 @@ struct QuantumForgeView: View {
 
     // 2026-05-02 — Görsel deneyim LFALaserView ile birebir hizalandı.
     private static let accent = Color.brandCyan
-    private static let textBright = Color(hex: "E5E7EB")
+    private static let textBright = Color.textBright
     private static let textMuted = Color.brandMuted
     private static let bgEnd = Color.bgDeepEnd
     /// Kuşanılan doktrin accent'i — YALNIZ giriş chrome'u için (StarfieldBackdrop

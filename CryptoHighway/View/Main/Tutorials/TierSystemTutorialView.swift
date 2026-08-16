@@ -37,7 +37,11 @@ struct TierSystemTutorialView: View {
         TierExample(
             name: "Standard",
             rangeKey: "tier.tut.standard.range",
-            color: "94A3B8",
+            // AYRIK ve bilinçli: `ItemTier.standard.nameColor` BEYAZdır — o renk
+            // koyu kart üstünde eşya ADI için doğrudur, merdivenin EN ALT
+            // basamağı için değil (beyaz en yüksek basamak gibi okunur).
+            // Burada rol "en alt rung" olduğu için token `brandMuted`.
+            color: .brandMuted,
             backgroundColor: "1F2937",
             descriptionKey: "tier.tut.standard.desc",
             exampleKey: "tier.tut.standard.example"
@@ -45,7 +49,7 @@ struct TierSystemTutorialView: View {
         TierExample(
             name: "Paragon",
             rangeKey: "tier.tut.paragon.range",
-            color: "60A5FA",
+            color: ItemTier.paragon.nameColor,
             backgroundColor: "1E3A5F",
             descriptionKey: "tier.tut.paragon.desc",
             exampleKey: "tier.tut.paragon.example"
@@ -53,7 +57,7 @@ struct TierSystemTutorialView: View {
         TierExample(
             name: "Ancient",
             rangeKey: "tier.tut.ancient.range",
-            color: "FB923C",
+            color: ItemTier.ancient.nameColor,
             backgroundColor: "3D1F00",
             descriptionKey: "tier.tut.ancient.desc",
             exampleKey: "tier.tut.ancient.example"
@@ -61,7 +65,7 @@ struct TierSystemTutorialView: View {
         TierExample(
             name: "Primal Ancient",
             rangeKey: "tier.tut.primal.range",
-            color: "F87171",
+            color: ItemTier.primalAncient.nameColor,
             backgroundColor: "3B0000",
             descriptionKey: "tier.tut.primal.desc",
             exampleKey: "tier.tut.primal.example"
@@ -109,7 +113,7 @@ struct TierSystemTutorialView: View {
                 .font(.system(size: normalize(60), weight: .light))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [Color.brandBlue, Color(hex: "F87171")],
+                        colors: [ItemTier.paragon.nameColor, ItemTier.primalAncient.nameColor],
                         startPoint: .top, endPoint: .bottom
                     )
                 )
@@ -148,21 +152,21 @@ struct TierSystemTutorialView: View {
             HStack(spacing: normalizeWidth(10)) {
                 ZStack {
                     RoundedRectangle(cornerRadius: normalize(8))
-                        .fill(Color(hex: tier.color).opacity(0.18))
+                        .fill(tier.color.opacity(0.18))
                         .frame(width: normalize(48), height: normalize(48))
                         .overlay(
                             RoundedRectangle(cornerRadius: normalize(8))
-                                .stroke(Color(hex: tier.color), lineWidth: 2)
+                                .stroke(tier.color, lineWidth: 2)
                         )
                     Text(tier.name.prefix(1))
                         .font(.dmSans(normalize(22), weight: .black))
-                        .foregroundStyle(Color(hex: tier.color))
+                        .foregroundStyle(tier.color)
                 }
 
                 VStack(alignment: .leading, spacing: 2) {
                     Text(tier.name)
                         .font(.inter(normalize(16), weight: .bold))
-                        .foregroundStyle(Color(hex: tier.color))
+                        .foregroundStyle(tier.color)
                     Text(LocalizedStringKey(tier.rangeKey))
                         .font(.inter(normalize(11), weight: .semibold))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
@@ -179,7 +183,7 @@ struct TierSystemTutorialView: View {
             HStack(spacing: 6) {
                 Image(systemName: "arrow.right.circle.fill")
                     .font(.system(size: normalize(11)))
-                    .foregroundStyle(Color(hex: tier.color).opacity(0.7))
+                    .foregroundStyle(tier.color.opacity(0.7))
                 Text(LocalizedStringKey(tier.exampleKey))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.5))
@@ -192,7 +196,7 @@ struct TierSystemTutorialView: View {
                 .fill(Color(hex: tier.backgroundColor).opacity(0.4))
                 .overlay(
                     RoundedRectangle(cornerRadius: normalize(14))
-                        .stroke(Color(hex: tier.color).opacity(0.25), lineWidth: 1)
+                        .stroke(tier.color.opacity(0.25), lineWidth: 1)
                 )
         )
     }
@@ -206,25 +210,31 @@ struct TierSystemTutorialView: View {
 
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
-                color: "F97316",
+                // SAPMA DÜZELDİ (RDL DALGA-3): satır "Standard +9 → Paragon +0"
+                // diyor, yani hedef PARAGON. Renk `F97316`ydı — hiçbir tier'in
+                // `nameColor`ı değil (o değer `Color.tierAncient` token'ı, ve
+                // `ItemTier.ancient` bile FB923C kullanıyor). Aşağıdaki üç kural
+                // hedef tier'in rengini taşırken bu biri taşımıyordu: merdiveni
+                // öğrenen oyuncu Paragon'u kartta MAVİ, kuralda TURUNCU görüyordu.
+                color: ItemTier.paragon.nameColor,
                 titleKey: "tier.tut.rule.paragon.title",
                 descKey: "tier.tut.rule.paragon.desc"
             )
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
-                color: "FB923C",
+                color: ItemTier.ancient.nameColor,
                 titleKey: "tier.tut.rule.ancient.title",
                 descKey: "tier.tut.rule.ancient.desc"
             )
             ruleRow(
                 icon: "arrow.up.right.circle.fill",
-                color: "F87171",
+                color: ItemTier.primalAncient.nameColor,
                 titleKey: "tier.tut.rule.primal.title",
                 descKey: "tier.tut.rule.primal.desc"
             )
             ruleRow(
                 icon: "lock.fill",
-                color: "94A3B8",
+                color: .brandMuted,   // kilitli/tavan — tier değil DURUM rengi
                 titleKey: "tier.tut.rule.max.title",
                 descKey: "tier.tut.rule.max.desc"
             )
@@ -234,7 +244,7 @@ struct TierSystemTutorialView: View {
             // oyuncu bunu ancak ölü Forge butonuna bakarken öğreniyordu.
             ruleRow(
                 icon: "key.fill",
-                color: "2DD4A8",
+                color: .brandCyan,    // kapı/anahtar — tier değil SİSTEM rengi
                 titleKey: "tier.tut.rule.refinemaster.title",
                 descKey: "tier.tut.rule.refinemaster.desc"
             )
@@ -271,11 +281,11 @@ struct TierSystemTutorialView: View {
         .padding(.horizontal, normalizeWidth(16))
     }
 
-    private func ruleRow(icon: String, color: String, titleKey: String, descKey: String) -> some View {
+    private func ruleRow(icon: String, color: Color, titleKey: String, descKey: String) -> some View {
         HStack(alignment: .top, spacing: normalizeWidth(12)) {
             Image(systemName: icon)
                 .font(.system(size: normalize(16), weight: .semibold))
-                .foregroundStyle(Color(hex: color))
+                .foregroundStyle(color)
                 .frame(width: normalize(28))
                 .padding(.top, 2)
             VStack(alignment: .leading, spacing: 2) {
@@ -304,7 +314,10 @@ struct TierSystemTutorialView: View {
 private struct TierExample {
     let name: String
     let rangeKey: String
-    let color: String
+    /// RDL DALGA-3: hex STRING değil `Color`. Merdiveni ÖĞRETEN ekran,
+    /// merdivenin renklerini kendi kopyasından çiziyordu — kaynak
+    /// (`ItemTier.nameColor`) değişirse burası sessizce yanlış öğretirdi.
+    let color: Color
     let backgroundColor: String
     let descriptionKey: String
     let exampleKey: String
