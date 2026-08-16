@@ -233,7 +233,7 @@ struct FightBoutView: View {
                     .foregroundStyle(Color.brandCyan)
             case .whiff:
                 Text("WHIFF")
-                    .foregroundStyle(Color(hex: "E0562B").opacity(0.8))
+                    .foregroundStyle(IdentitySet.tetsu.accent.opacity(0.8))
             }
         }
         .font(.system(size: normalize(16), weight: .black, design: .monospaced))
@@ -396,7 +396,7 @@ struct FightBoutView: View {
                 if vm.submitError {
                     Text(AppLocale.t("fight.bout.signalLost"))
                         .font(.system(size: normalize(13), weight: .black, design: .monospaced))
-                        .foregroundStyle(Color(hex: "E0562B"))
+                        .foregroundStyle(IdentitySet.tetsu.accent)
                         .tracking(2)
                     Button {
                         vm.submitTape(runId: bout.runId, tape: tape)
@@ -504,7 +504,7 @@ struct FightBoutView: View {
         VStack(spacing: normalizeHeight(14)) {
             Text(AppLocale.t("fight.bout.firstRule"))
                 .font(.system(size: normalize(26), weight: .black, design: .monospaced))
-                .foregroundStyle(Color(hex: "E0562B"))
+                .foregroundStyle(IdentitySet.tetsu.accent)
                 .tracking(3)
 
             // Gelişim satırı — antrenman çerçevesi, asla aşağılama.
@@ -547,7 +547,7 @@ struct FightBoutView: View {
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, normalizeHeight(14))
                     .background(
-                        Capsule().fill(result.defeated ? Color(hex: "E0562B") : stance.accent)
+                        Capsule().fill(result.defeated ? IdentitySet.tetsu.accent : stance.accent)
                     )
             }
             .buttonStyle(PrimaryCTAStyle())

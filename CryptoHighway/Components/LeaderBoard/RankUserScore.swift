@@ -110,13 +110,13 @@ struct RankUserScore: View {
     /// türer (sıfır backend); satır kozmetiği — skora/sıralamaya SIFIR etki.
     private var doctrineAccent: Color? {
         switch identityTitle {
-        case "STILL HAND": return Color(hex: "D9A441")
-        case "STORMBORN":  return Color(hex: "35E0FF")
-        case "UNBROKEN":   return Color(hex: "E0562B")
+        case "STILL HAND": return IdentitySet.bushido.accent
+        case "STORMBORN":  return IdentitySet.tempest.accent
+        case "UNBROKEN":   return IdentitySet.tetsu.accent
         default:
-            if identityBadges?.contains("tempest") == true { return Color(hex: "35E0FF") }
-            if identityBadges?.contains("bushido") == true { return Color(hex: "D9A441") }
-            if identityBadges?.contains("tetsu") == true { return Color(hex: "E0562B") }
+            if identityBadges?.contains("tempest") == true { return IdentitySet.tempest.accent }
+            if identityBadges?.contains("bushido") == true { return IdentitySet.bushido.accent }
+            if identityBadges?.contains("tetsu") == true { return IdentitySet.tetsu.accent }
             return nil
         }
     }
@@ -218,12 +218,12 @@ struct RankUserScore: View {
                     }
                     if identityBadges?.contains("tempest") == true {
                         TempestBoltShape()
-                            .stroke(Color(hex: "35E0FF").opacity(0.85), lineWidth: 1.4)
+                            .stroke(IdentitySet.tempest.accent.opacity(0.85), lineWidth: 1.4)
                             .frame(width: normalize(8), height: normalize(10))
                     }
                     if identityBadges?.contains("tetsu") == true {
                         Circle()
-                            .fill(Color(hex: "E0562B").opacity(0.9))
+                            .fill(IdentitySet.tetsu.accent.opacity(0.9))
                             .frame(width: normalize(8), height: normalize(8))
                     }
 

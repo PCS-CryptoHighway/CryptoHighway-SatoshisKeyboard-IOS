@@ -327,7 +327,7 @@ func bandColor(_ band: String) -> Color {
     case "A": return Color.brandCyan
     case "B": return Color(hex: "6FBF8F")
     case "C": return Color(hex: "8FA3AD")
-    default: return Color(hex: "E0562B")
+    default: return IdentitySet.tetsu.accent
     }
 }
 

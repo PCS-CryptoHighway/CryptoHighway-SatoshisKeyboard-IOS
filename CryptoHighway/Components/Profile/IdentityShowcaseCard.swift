@@ -152,21 +152,21 @@ struct IdentityShowcaseCard: View {
                             if tempestCount > 0 {
                                 HStack(spacing: 3) {
                                     TempestBoltShape()
-                                        .stroke(Color(hex: "35E0FF").opacity(0.85), lineWidth: 1.4)
+                                        .stroke(IdentitySet.tempest.accent.opacity(0.85), lineWidth: 1.4)
                                         .frame(width: normalize(7), height: normalize(9))
                                     Text("TEMPEST \(tempestCount)/5")
                                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                        .foregroundStyle(Color(hex: "35E0FF").opacity(0.85))
+                                        .foregroundStyle(IdentitySet.tempest.accent.opacity(0.85))
                                 }
                             }
                             if tetsuCount > 0 {
                                 HStack(spacing: 3) {
                                     Circle()
-                                        .fill(Color(hex: "E0562B"))
+                                        .fill(IdentitySet.tetsu.accent)
                                         .frame(width: normalize(7), height: normalize(7))
                                     Text("TETSU \(tetsuCount)/5")
                                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
-                                        .foregroundStyle(Color(hex: "E0562B").opacity(0.9))
+                                        .foregroundStyle(IdentitySet.tetsu.accent.opacity(0.9))
                                 }
                             }
                         }

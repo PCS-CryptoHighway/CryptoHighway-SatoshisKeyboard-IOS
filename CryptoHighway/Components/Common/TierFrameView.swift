@@ -162,7 +162,7 @@ struct TierFrameView<Content: View>: View {
                     .offset(x: size.dim * 0.3, y: -size.dim * 0.36)
                     .allowsHitTesting(false)
                 Circle()
-                    .fill(Color(hex: "E0562B"))
+                    .fill(IdentitySet.tetsu.accent)
                     .frame(width: max(3, size.dim * 0.08), height: max(3, size.dim * 0.08))
                     .offset(x: -size.dim * 0.36, y: size.dim * 0.36)
                     .allowsHitTesting(false)
@@ -173,7 +173,7 @@ struct TierFrameView<Content: View>: View {
             if motif == .tempest {
                 TempestBoltShape()
                     .stroke(
-                        Color(hex: "35E0FF").opacity(0.7),
+                        IdentitySet.tempest.accent.opacity(0.7),
                         style: StrokeStyle(lineWidth: max(1.5, size.dim * 0.035), lineCap: .square)
                     )
                     .frame(width: size.dim * 0.3, height: size.dim * 0.34)
