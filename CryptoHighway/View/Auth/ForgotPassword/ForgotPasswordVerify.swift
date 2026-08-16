@@ -40,7 +40,7 @@ struct ForgotPasswordVerify: View {
                 // aynısı burada duruyordu.
                 Group {
                     if vm.isLoading {
-                        AuthGuardLine(.guidance, "Checking the code…")
+                        AuthGuardLine(.guidance, AppLocale.t("auth.verify.checking"))
                     } else if let faultText {
                         AuthGuardLine(.fault, faultText)
                     }
@@ -121,7 +121,7 @@ extension ForgotPasswordVerify {
     @ViewBuilder
     private var checkEmailContent: some View {
         HStack {
-            Text("Please check your email")
+            Text(AppLocale.t("auth.verify.checkEmail"))
                 .font(.dmSans(normalize(24), weight: .bold))
                 .foregroundColor(.colorTextDark)
             Spacer()
@@ -129,7 +129,7 @@ extension ForgotPasswordVerify {
         .padding(.top, normalizeHeight(36))
 
         HStack {
-            Text("We’ve sent a code to \($router.forgotEmail.wrappedValue)")
+            Text(String(format: AppLocale.t("auth.verify.sentTo"), $router.forgotEmail.wrappedValue))
                 .font(.system(size: normalize(14), weight: .regular))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -158,12 +158,12 @@ extension ForgotPasswordVerify {
             if canResend {
                 // Sayaç bitti → "Didn't get a code? Resend"
                 HStack(spacing: normalizeWidth(6)) {
-                    Text("Didn't get a code?")
+                    Text(AppLocale.t("auth.verify.noCode"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
 
                     Button(action: resendCode) {
-                        Text("Resend")
+                        Text(AppLocale.t("auth.verify.resend"))
                             .font(.inter(normalize(13), weight: .bold))
                             .foregroundStyle(.colorTextDark)
                     }
@@ -173,7 +173,7 @@ extension ForgotPasswordVerify {
             } else {
                 // Sayaç çalışıyor → "Send code again" + timer
                 HStack(spacing: normalizeWidth(8)) {
-                    Text("Send code again")
+                    Text(AppLocale.t("auth.verify.sendAgain"))
                         .font(.inter(normalize(13), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.4))
                         .opacity(0.6)
@@ -193,7 +193,7 @@ extension ForgotPasswordVerify {
     private var continueButtonContent: some View {
         let isSuccess = otpStatus == .success
         CustomButton(
-            title: "Verify Code",
+            title: AppLocale.t("auth.verify.cta"),
             bgColor: isSuccess ? .brandTunes500 : .brand.opacity(0.1),
             textColor: isSuccess ? .brandTunes950 : .colorTextDark.opacity(0.4)
         ) {

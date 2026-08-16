@@ -2042,6 +2042,34 @@
 "identity.loadout.footer.unsworn" = "FIVE SLOTS · NONE CLAIMED";
 "identity.loadout.footer.equip" = "EQUIP TO CHANGE YOUR PATH";
 "identity.loadout.cta.earn" = "Earn a doctrine — become the Still Hand, the Stormborn, or the Unbroken.";
+/* ŞİFRE KURTARMA ZİNCİRİ (2026-08-16) — kayıt hunisi TR'ye çevrildi ama
+   KURTARMA hunisi baştan sona İngilizce kalmıştı: kilitlenmiş oyuncu, en
+   çaresiz anında yabancı dil okuyordu. Dört ekran, 23 dize. */
+"auth.forgot.title" = "Forgot Password";
+"auth.forgot.body" = "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address.";
+"auth.forgot.sending" = "Sending the code…";
+"auth.forgot.cta.send" = "Send Code";
+"auth.forgot.cta.sending" = "Sending code…";
+"auth.verify.checking" = "Checking the code…";
+"auth.verify.checkEmail" = "Please check your email";
+"auth.verify.sentTo" = "We've sent a code to %@";
+"auth.verify.noCode" = "Didn't get a code?";
+"auth.verify.resend" = "Resend";
+"auth.verify.sendAgain" = "Send code again";
+"auth.verify.cta" = "Verify Code";
+"auth.reset.body" = "Your new password must be different from previous used password.";
+"auth.reset.new" = "New Password";
+"auth.reset.confirm" = "Confirm New Password";
+"auth.reset.mismatch" = "Passwords do not match";
+"auth.reset.tips.title" = "Suggestions";
+"auth.reset.tips.1" = "1. Mix numbers, texts and symbols in your password.";
+"auth.reset.tips.2" = "2. We recommend that you do not use data such as date of birth, name-surname.";
+"auth.reset.setting" = "Setting your new password…";
+"auth.reset.cta" = "Reset Password";
+"auth.reset.cta.setting" = "Setting password…";
+"auth.resetDone.title" = "Your Password Has Been\nSuccessfully Changed";
+"auth.resetDone.body" = "Your password has been changed successfully";
+"auth.resetDone.cta" = "Sign In Again";
 
 /* E-17/G28 — WHY THIS HURTS (2026-08-15, skill yetkisi; kapanış 1. Kural [K]) */
 "lfa.tutorial.hurts.title" = "Why This Hurts";

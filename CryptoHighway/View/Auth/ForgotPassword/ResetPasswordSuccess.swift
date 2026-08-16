@@ -18,12 +18,12 @@ struct ResetPasswordSuccess: View {
                     router.pop()
                 }
 
-                Text("Your Password Has Been\nSuccessfully Changed")
+                Text(AppLocale.t("auth.resetDone.title"))
                     .font(.inter(normalize(28), weight: .bold))
                     .foregroundStyle(.colorTextDark)
                     .multilineTextAlignment(.center)
 
-                Text("Your password has been changed successfully")
+                Text(AppLocale.t("auth.resetDone.body"))
                     .font(.inter(normalize(14), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .multilineTextAlignment(.center)
@@ -43,7 +43,7 @@ struct ResetPasswordSuccess: View {
                 withAnimation(.spring(response: 0.5, dampingFraction: 0.75)) { appeared = true }
             }
             .safeAreaInset(edge: .bottom, content: {
-                CustomButton(title: "Sign In Again", bgColor: .brandTunes500, textColor: .brandTunes950) {
+                CustomButton(title: AppLocale.t("auth.resetDone.cta"), bgColor: .brandTunes500, textColor: .brandTunes950) {
                     router.returnToSignIn()
                 }
                 .padding(.bottom, normalizeHeight(16))

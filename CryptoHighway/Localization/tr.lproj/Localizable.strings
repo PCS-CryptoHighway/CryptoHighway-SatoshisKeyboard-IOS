@@ -2023,6 +2023,33 @@
 "identity.loadout.footer.unsworn" = "BEŞ SLOT · HİÇBİRİ ALINMADI";
 "identity.loadout.footer.equip" = "YOLUNU DEĞİŞTİRMEK İÇİN KUŞAN";
 "identity.loadout.cta.earn" = "Bir doktrin kazan — Still Hand, Stormborn ya da Unbroken ol.";
+/* ŞİFRE KURTARMA ZİNCİRİ (2026-08-16) — kilitlenmiş oyuncu artık kendi
+   dilinde okuyor. CryptoHighway [K] marka adı, çevrilmez. */
+"auth.forgot.title" = "Şifremi Unuttum";
+"auth.forgot.body" = "CryptoHighway şifreni bu menüden sıfırlayabilirsin. E-posta adresine bir doğrulama kodu gönderilecek.";
+"auth.forgot.sending" = "Kod gönderiliyor…";
+"auth.forgot.cta.send" = "Kod Gönder";
+"auth.forgot.cta.sending" = "Gönderiliyor…";
+"auth.verify.checking" = "Kod kontrol ediliyor…";
+"auth.verify.checkEmail" = "E-postanı kontrol et";
+"auth.verify.sentTo" = "%@ adresine kod gönderdik";
+"auth.verify.noCode" = "Kod gelmedi mi?";
+"auth.verify.resend" = "Tekrar gönder";
+"auth.verify.sendAgain" = "Kodu tekrar gönder";
+"auth.verify.cta" = "Kodu Doğrula";
+"auth.reset.body" = "Yeni şifren daha önce kullandığın şifreden farklı olmalı.";
+"auth.reset.new" = "Yeni Şifre";
+"auth.reset.confirm" = "Yeni Şifreyi Onayla";
+"auth.reset.mismatch" = "Şifreler eşleşmiyor";
+"auth.reset.tips.title" = "Öneriler";
+"auth.reset.tips.1" = "1. Şifrende rakam, harf ve sembol karıştır.";
+"auth.reset.tips.2" = "2. Doğum tarihi, ad-soyad gibi bilgileri kullanmamanı öneririz.";
+"auth.reset.setting" = "Yeni şifren ayarlanıyor…";
+"auth.reset.cta" = "Şifreyi Sıfırla";
+"auth.reset.cta.setting" = "Ayarlanıyor…";
+"auth.resetDone.title" = "Şifren Başarıyla\nDeğiştirildi";
+"auth.resetDone.body" = "Şifren başarıyla değiştirildi";
+"auth.resetDone.cta" = "Tekrar Giriş Yap";
 
 /* E-17/G28 — WHY THIS HURTS (kapanış 1. Kural [K] — EN kalır) */
 "lfa.tutorial.hurts.title" = "Bu Neden Acıtıyor";

@@ -89,7 +89,7 @@ struct ResetPassword: View {
 
                 HStack {
                     Text(
-                        "Your new password must be different from previous used password."
+                        AppLocale.t("auth.reset.body")
                     )
                     .font(.inter(normalize(13), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
@@ -100,7 +100,7 @@ struct ResetPassword: View {
 
                 CustomPasswordInput(
                     password: $password,
-                    placeholder: "New Password",
+                    placeholder: AppLocale.t("auth.reset.new"),
                     leftIconName: "LockKey",
                     error: error
                 )
@@ -108,7 +108,7 @@ struct ResetPassword: View {
 
                 CustomPasswordInput(
                     password: $confirmPassword,
-                    placeholder: "Confirm New Password",
+                    placeholder: AppLocale.t("auth.reset.confirm"),
                     leftIconName: "LockKey",
                     error: error
                 )
@@ -116,7 +116,7 @@ struct ResetPassword: View {
                 
                 if error {
                     HStack {
-                        Text("Passwords do not match")
+                        Text(AppLocale.t("auth.reset.mismatch"))
                             .font(.inter(normalize(12), weight: .regular))
                             .foregroundStyle(.colorError)
 
@@ -126,14 +126,14 @@ struct ResetPassword: View {
 
                 ///öneriler
                 VStack(alignment: .leading, spacing: normalizeHeight(12)) {
-                    Text("Suggestions")
+                    Text(AppLocale.t("auth.reset.tips.title"))
 
                     Text(
-                        "1. Mix numbers, texts and symbols in your password."
+                        AppLocale.t("auth.reset.tips.1")
                     )
 
                     Text(
-                        "2. We recommend that you do not use data such as date of birth, name-surname."
+                        AppLocale.t("auth.reset.tips.2")
                     )
 
                     // CANLI KONTROL LİSTESİ — CreatePassword'daki desenin
@@ -178,7 +178,7 @@ struct ResetPassword: View {
                 // sonsuza kadar burada kalıyordu.
                 Group {
                     if vm.isResetPasswordLoading {
-                        AuthGuardLine(.guidance, "Setting your new password…")
+                        AuthGuardLine(.guidance, AppLocale.t("auth.reset.setting"))
                     } else if let fault = vm.isResetPasswordError {
                         AuthGuardLine(.fault, fault)
                     }
@@ -194,7 +194,7 @@ struct ResetPassword: View {
                 content: {
                     CustomButton(
                         title: vm.isResetPasswordLoading
-                            ? "Setting password…" : "Reset Password",
+                            ? AppLocale.t("auth.reset.cta.setting") : AppLocale.t("auth.reset.cta"),
                         bgColor: isButtonDisabled
                         ? .brand.opacity(0.1)
                         : .brandTunes500,

@@ -40,13 +40,13 @@ struct ForgotPassword: View {
                 }
 
             VStack {
-                Arrow_Header(title: "Forgot Password") {
+                Arrow_Header(title: AppLocale.t("auth.forgot.title")) {
                     router.pop()
                 }
 
                 HStack {
                     Text(
-                        "You can reset your CryptoHighway password from this menu. A verification code will be sent to your e-mail address."
+                        AppLocale.t("auth.forgot.body")
                     )
                     .font(.inter(normalize(13), weight: .medium))
                     .multilineTextAlignment(.leading)
@@ -65,7 +65,7 @@ struct ForgotPassword: View {
                 // Ya "bakılıyor" ya "sebep" — sessiz no-op yasak.
                 Group {
                     if vm.isLoading {
-                        AuthGuardLine(.guidance, "Sending the code…")
+                        AuthGuardLine(.guidance, AppLocale.t("auth.forgot.sending"))
                             .padding(.top, normalizeHeight(12))
                     } else if let faultText {
                         AuthGuardLine(.fault, faultText)
@@ -78,7 +78,7 @@ struct ForgotPassword: View {
             }
             .safeAreaInset(edge: .bottom, content: {
                 CustomButton(
-                    title: vm.isLoading ? "Sending code…" : "Send Code",
+                    title: vm.isLoading ? AppLocale.t("auth.forgot.cta.sending") : AppLocale.t("auth.forgot.cta.send"),
                     bgColor: isEmailValid ? .brandTunes500 : .brand.opacity(0.1),
                     textColor: isEmailValid ? .brandTunes950 : .colorTextDark.opacity(0.4),
                     action: {
