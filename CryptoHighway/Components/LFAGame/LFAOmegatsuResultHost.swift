@@ -1242,6 +1242,12 @@ struct LFAOmegatsuResultHost: View {
     /// MUGETSU o doktrinin adıyla mühürlenir ("MUGETSU · BUSHIDŌ") —
     /// zirve artık nötr değil, kimliğinin sesi. Kazanım iddiası YOK (hat
     /// adı, unvan değil); renk an-damgası (gold değil — kanon korunur).
+    /// DİL [K] · i18n:[K] — TÖREN DAMGA SETİ, BİLEREK ÇEVRİLMEZ (2026-08-16).
+    /// CLEAN CHAIN · APEX CHAIN · MUGETSU · NEW PEAK · MVP tek bir KAZANILMIŞ
+    /// ad merdivenidir ve tepesi MUGETSU ([K], glossary). Alt basamakları
+    /// çevirip tepesini bırakmak merdiveni ortadan böler — `ComboTier.label`
+    /// (SPARK…ABSOLUTE, F3.1'de açıkça [K]) ile aynı sınıf.
+    /// Bir denetim bunları "çevrilmemiş" diye raporlarsa: REDDEDİLİR.
     private func chainTitleBand(for score: Double) -> (String, Color) {
         let worn = IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")
         switch score {

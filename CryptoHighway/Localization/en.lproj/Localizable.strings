@@ -2634,3 +2634,7 @@
 "terminal.triggerWhen" = "Trigger when";
 "terminal.itemBought" = "Item bought!";
 "terminal.itemSold" = "Item sold!";
+
+/* ── Karusel tempo paneli eyebrow'u. Kardeşi (◇ LFA — LASER FOCUS
+   AGAIN ◇) [K] olduğu için bu tek kalmıştı. */
+"carousel.tempo.eyebrow" = "◇  YOUR TEMPO  ◇";

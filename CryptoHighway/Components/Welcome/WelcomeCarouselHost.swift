@@ -274,7 +274,7 @@ private struct WelcomeCarouselView: View {
         panel(
             icon: "crown.fill",
             tint: .brandAmber,
-            eyebrow: "◇  YOUR TEMPO  ◇",
+            eyebrow: AppLocale.t("carousel.tempo.eyebrow"),
             title: AppLocale.t("carousel.tempo.title"),
             body: AppLocale.t("carousel.tempo.body")
         )

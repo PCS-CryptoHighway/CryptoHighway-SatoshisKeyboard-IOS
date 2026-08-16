@@ -51,6 +51,8 @@ enum IdentitySet: String, CaseIterable {
         }
     }
 
+    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: "— The Reader" imzalı doktrin satırları,
+    // MantraVault ile aynı sınıf (F3.1). Set töreni ustanın sesiyle mühürlenir.
     var doctrineLine: String {
         switch self {
         case .bushido: return "Stillness is speed. — The Reader"

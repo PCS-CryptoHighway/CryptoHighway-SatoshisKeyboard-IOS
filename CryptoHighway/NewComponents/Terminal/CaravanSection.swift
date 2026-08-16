@@ -890,7 +890,7 @@ private struct DoctrineOffersEyebrow: View {
 
     /// Doktrine özgü statik aidiyet sesi — GERÇEK rekor henüz yokken (fallback).
     /// Kanon unvanla (STILL HAND / STORMBORN / UNBROKEN) uyumlu.
-    /// DİL [K] — BİLEREK ÇEVRİLMEZ (2026-08-16): bu üç satır USTANIN SESİ
+    /// DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ (2026-08-16): bu üç satır USTANIN SESİ
     /// sınıfıdır, betimleyici chrome değil. `IdentitySet.doctrineLine` F3.1'de
     /// açıkça [K] ve K4 kararı dōjō koçu için aynı hükmü verdi. Bir denetim
     /// bunları "çevrilmemiş" diye raporlarsa: REDDEDİLİR.

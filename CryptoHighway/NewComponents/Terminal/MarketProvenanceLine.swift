@@ -141,6 +141,11 @@ struct MarketProvenanceLine: View {
 
     // MARK: - Satır 1 — bu ekranın kendi sayısı (MARKET imzası)
 
+    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: kanonik damga şeridi (YOUR EDGE · THE DEEP ·
+    // DŌJŌ → TERMINAL · PRIMAL). Bileşenlerin tamamı zaten [K] (DŌJŌ · PRIMAL ·
+    // GOLD · P1X · TERMINAL · MASTER); yarısını çevirmek şeridi ortadan böler.
+    // AYRICA :177 "THE DEEP" satırı planın READER karar kuyruğundadır — o satırın
+    // kaderi benim kalemim değil, kararı gelene dek olduğu gibi durur.
     private var edgeLine: String {
         // REFORGE TRIAL — server `max(gerçek klavye, trial)` çözüyor
         // (deployment.service.ts:115-119). Trial yükseltmişken klavye sayısını

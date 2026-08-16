@@ -46,6 +46,9 @@ enum MantraVault {
     /// (yeni oyuncunun ilk teması — yukarıdaki K2 notu), kazanılmış mantralar
     /// BİLEREK çevrilmez — ustanın sesi tek dilde konuşur; kazanılan ve verilen
     /// aynı dili paylaşmaz. Denetim korunanlar listesine eklenmeli.
+    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ. Bu satırların HEPSİ "— The Reader"
+    // imzalıdır: kazanılmış mantra, betimleyici chrome değil. F3.1 `MantraVault
+    // .earnable`ı adıyla [K] listesine koyar. Denetim "çevrilmemiş" derse REDDEDİLİR.
     static let earnable: [EarnableMantra] = [
         EarnableMantra(
             id: "zanshin",

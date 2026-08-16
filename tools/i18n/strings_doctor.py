@@ -87,6 +87,39 @@ def parse(path):
     return out
 
 
+
+# Muafiyetin TEK geçerli işareti. Serbest metinde geçen "[K]" YETMEZ —
+# ilk yazımda öyleydi ve hemen yanlış muafiyet üretti: `SideMenuView:237`
+# "SEALED" etiketi, sekiz satır yukarıdaki "satır adları [K] olarak toast
+# gövdesinde yaşar" cümlesi yüzünden muaf tutuldu. Oysa planın kendisi
+# "Sealed." → "Mühürlü." çevirisini veriyor. Bir muafiyet ancak TARTIŞMASIZ
+# ise muafiyettir; bu yüzden ayrı, greplenebilir bir işaret kullanılır.
+MUAFIYET_ISARETI = "i18n:[K]"
+
+
+def kasitli_K(satirlar, idx, pencere=8):
+    """Bulgunun ÜSTÜNDEKİ `pencere` satırda `[K]` mührü var mı.
+
+    NEDEN VAR (2026-08-16, aletin DÖRDÜNCÜ düzeltmesi): C10/C11/C12 sayaçları
+    BİLEREK çevrilmemiş kalemleri de sayıyordu — MantraVault ve
+    SetCompletionHost'un "— The Reader" imzalı satırları, dōjō koç havuzu
+    (K4), doktrin sesleri, `ComboTier.label`, tören damga seti, mühürlü
+    FightArena. Yani kapı DOĞRU KODU borç sayıyordu; böyle bir kapı önce
+    güvenilmez, sonra kapatılır (C8'in kendi dersi).
+
+    Muafiyetin bedeli var ve bilerek öyle: karar KODA YAZILMAK zorunda.
+    `[K]` mührü taşımayan hiçbir satır muaf değildir; mühür de bir yorumdur,
+    yani denetlenebilir ve tarihlidir.
+    """
+    bas = max(0, idx - pencere)
+    for l in satirlar[bas:idx]:
+        st = l.lstrip()
+        if st.startswith("//") or st.startswith("*") or st.startswith("///"):
+            if MUAFIYET_ISARETI in l:
+                return True
+    return False
+
+
 def swift_sources():
     for dirpath, dirnames, filenames in os.walk(SRC):
         dirnames[:] = [d for d in dirnames if d not in {".build", "Pods", "DerivedData"}]
@@ -273,7 +306,10 @@ def main():
         kendi_tr = ("isTR" in src or "isTurkish" in src) and len(TR_CHARS.findall(src)) > 40
         if kendi_tr:
             continue
-        for i, line in enumerate(src.split("\n"), 1):
+        satirlar = src.split("\n")
+        for i, line in enumerate(satirlar, 1):
+            if kasitli_K(satirlar, i - 1):
+                continue
             if line.lstrip().startswith("//") or C10_SKIP.search(line):
                 continue
             for rx in (C10_PARAM, C10_TUPLE):
@@ -329,8 +365,11 @@ def main():
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
-            for i, line in enumerate(f, 1):
+            satirlar = f.read().split("\n")
+        for i, line in enumerate(satirlar, 1):
                 if line.lstrip().startswith("//") or INTERP_SKIP.search(line):
+                    continue
+                if kasitli_K(satirlar, i - 1):
                     continue
                 for m in INTERP.finditer(line):
                     lit = m.group(1)
@@ -376,8 +415,11 @@ def main():
     for path in swift_sources():
         rel = os.path.relpath(path, ROOT)
         with open(path, encoding="utf-8") as f:
-            for i, line in enumerate(f, 1):
+            satirlar = f.read().split("\n")
+        for i, line in enumerate(satirlar, 1):
                 if line.lstrip().startswith("//") or C12_SKIP.search(line):
+                    continue
+                if kasitli_K(satirlar, i - 1):
                     continue
                 for m in C12_RE.finditer(line):
                     lit = m.group(1)

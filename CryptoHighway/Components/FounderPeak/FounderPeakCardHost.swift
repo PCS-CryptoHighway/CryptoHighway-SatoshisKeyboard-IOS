@@ -295,6 +295,8 @@ private struct FounderPeakCardView: View {
     /// Kuşanılan doktrine göre Founder claim'in AİDİYET anlamı. Kanon unvan
     /// sesleriyle uyumlu (STILL HAND / STORMBORN / UNBROKEN); güç/değer/indirim
     /// iddiası içermez — yalnız tanınma/kuruluşa kazınma. Statik metin.
+    // DİL [K] · i18n:[K] — BİLEREK ÇEVRİLMEZ: ustanın sesi; CaravanSection.voice ve
+    // IdentitySet.doctrineLine ile aynı sınıf. Kartın ÇEVRESİ Türkçedir.
     private static func foundingVow(_ set: IdentitySet) -> String {
         switch set {
         case .bushido: return "the still hand is carved into the founding"

@@ -254,7 +254,7 @@ struct DojoReturnCardHost: View {
     /// Dōjō dönüş daveti. firstHurt (ilk likidasyon = vizyonun öğretme anı) daha
     /// açık/güçlü; sonraki düşüşler sade. Kuşanılan doktrinin sesiyle (kanon unvan
     /// tonlarıyla uyumlu); sahte aciliyet/güç/değer iddiası YOK — yalnız çağrı.
-    /// Z-12 HÜKMÜ (2026-08-14): bu havuz [K] — dōjō koç sesi (K4 kararının
+    /// Z-12 HÜKMÜ (2026-08-14): bu havuz [K] · i18n:[K] — dōjō koç sesi (K4 kararının
     /// kardeşi), Localizable'a girmez; kuşanmış/kuşanmamış iki dal ZATEN var.
     private static func returnLine(worn: IdentitySet?, firstHurt: Bool) -> String {
         if firstHurt {
