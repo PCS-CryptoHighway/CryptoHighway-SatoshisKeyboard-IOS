@@ -1,0 +1,3 @@
+211
+# strings_doctor C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir.
+# ARTAMAZ; düşürmek teşvik edilir.

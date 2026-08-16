@@ -151,6 +151,7 @@ def main():
         "C7": "YASAK ÇAĞRI (NSLocalizedString)",
         "C8": "HAM Text(\"nesir\") — CIRCIR",
         "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
+        "C10": "GÖRÜNÜR PARAMETREDE ÇEVİRİSİZ NESİR — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -229,6 +230,80 @@ def main():
             f.write(f"{c9_now}\n# strings_doctor C9 tabanı — TR karşılığı OLMAYAN ham nesir sayısı.\n"
                     f"# Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.\n")
 
+    # ── C10 GÖRÜNÜR PARAMETREDE ÇEVİRİSİZ NESİR — C8'İN KÖR NOKTASI ────
+    #
+    # 🔴 BU SINIF BİR ÖLÇÜM HATASIYLA DOĞDU (2026-08-16).
+    #
+    # StreakTutorialSheet'in TAMAMI ham İngilizceydi: 34 dize, sıfır çeviri.
+    # Anahtarlandığında C8 yalnız **3** düştü. Sebep: C8 `Text("...")` arıyor,
+    # ama o 34 dizenin 31'i tuple/dizi içinde taşınıp `Text(String)`e
+    # gidiyordu. Yani ekranda İngilizce basan bir sayfa, kapıdan "sorun yok"
+    # damgasıyla geçti — üstelik C9 da 0 diyordu.
+    #
+    # Ders: kapı, metnin NEREDE YAZILDIĞINA değil NEREYE GİTTİĞİNE bakmalı.
+    # C10 bunu görünür-parametre adlarından türetir (title/label/body/hint/
+    # bullets/message/…): bu adlarla taşınan çok kelimeli bir literal, ekrana
+    # gitmek üzere yazılmıştır.
+    #
+    # ÜÇ YANLIŞ POZİTİF SINIFI BİLEREK DIŞARIDA (gürültülü kapı, kapı
+    # olmamaktan kötüdür — C8'in kendi dersi):
+    #   1. `tr.lproj`de anahtar olarak duran literal → ÇEVRİLİ; o C4'ün işi
+    #      (cümle-anahtar borcu), C10'un değil.
+    #   2. Literalin kendisi Türkçe → EN+TR fallback çiftinin TR yarısı
+    #      (Disclaimer deseni), eksik değil.
+    #   3. Dosya KENDİ TR tablosunu taşıyor (`isTR` dalı + yoğun Türkçe) →
+    #      CoachmarkEngine sınıfı; çeviri .strings'te değil Swift sözlüğünde
+    #      yaşıyor ve lock-step'i planın ALTIN EMSALİ. Ceza kesilmez.
+    #
+    # Cırcır, bloklayıcı değil (C8/C9 ile aynı gerekçe).
+    DISPLAY_ARG = (r'(?:title|label|subtitle|message|text|body|hint|caption'
+                   r'|placeholder|description|desc|cta|bullets|actionTitle'
+                   r'|prompt|header|footer)')
+    C10_PARAM = re.compile(rf'\b{DISPLAY_ARG}\s*:\s*"([^"\\]{{6,}})"')
+    C10_TUPLE = re.compile(r'\(\s*"[^"\\]{1,3}"\s*,\s*"([^"\\]{6,})"\s*\)')
+    C10_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
+                          r'|verbatim:|logger\.|print\(|Analytics|track\(')
+    TR_CHARS = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            src = f.read()
+        kendi_tr = ("isTR" in src or "isTurkish" in src) and len(TR_CHARS.findall(src)) > 40
+        if kendi_tr:
+            continue
+        for i, line in enumerate(src.split("\n"), 1):
+            if line.lstrip().startswith("//") or C10_SKIP.search(line):
+                continue
+            for rx in (C10_PARAM, C10_TUPLE):
+                hit = False
+                for m in rx.finditer(line):
+                    lit = m.group(1)
+                    if " " not in lit:
+                        continue
+                    if not re.search(r"[A-Za-zÇĞİÖŞÜçğıöşü]{3,}", lit):
+                        continue
+                    if TR_CHARS.search(lit) or lit in tr_keys:
+                        continue
+                    findings["C10"].append(f'{rel}:{i} "{lit[:56]}"')
+                    hit = True
+                    break
+                if hit:
+                    break
+
+    C10_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c10_baseline.txt")
+    c10_now = len(findings["C10"])
+    c10_base = None
+    if os.path.exists(C10_BASELINE):
+        try:
+            c10_base = int(open(C10_BASELINE).read().strip().split()[0])
+        except (ValueError, IndexError):
+            c10_base = None
+    if c10_base is None:
+        c10_base = c10_now
+        with open(C10_BASELINE, "w", encoding="utf-8") as f:
+            f.write(f"{c10_now}\n# strings_doctor C10 tabanı — görünür parametrede\n"
+                    f"# TR karşılığı OLMAYAN nesir sayısı. ARTAMAZ; düşürmek teşvik edilir.\n")
+
     c8_now = len(findings["C8"])
     c8_base = None
     if os.path.exists(BASELINE):
@@ -285,6 +360,21 @@ def main():
         print(f"      {it}")
     if len(c9_items) > 10:
         print(f"      … +{len(c9_items) - 10} daha")
+
+    # C10 cırcır raporu
+    c10_items = findings["C10"]
+    if c10_now > c10_base:
+        mark10, note10 = "🔴", f" [CIRCIR KIRILDI — taban {c10_base}, +{c10_now - c10_base}]"
+        failed = True
+    elif c10_now < c10_base:
+        mark10, note10 = "✅", f" [taban {c10_base} → {c10_now}; tabanı güncelle: tools/i18n/c10_baseline.txt]"
+    else:
+        mark10, note10 = "·", f" [taban {c10_base} ile eşit]"
+    print(f"{mark10} C10 {LABEL['C10']}: {c10_now}{note10}")
+    for it in c10_items[:10]:
+        print(f"      {it}")
+    if len(c10_items) > 10:
+        print(f"      … +{len(c10_items) - 10} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")
