@@ -350,7 +350,7 @@ struct OrderHubView: View {
                     .font(.system(size: normalize(me.points > 0 ? 20 : 13), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .accessibilityLabel(ZeroLaw.countVoice(me.points, label: "contribution points"))
+                    .accessibilityLabel(ZeroLaw.countVoice(me.points, label: AppLocale.t("a11y.noun.contributionPoints")))
                     .foregroundStyle(accent)
             }
             Spacer()

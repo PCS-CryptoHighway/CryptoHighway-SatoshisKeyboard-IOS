@@ -2531,3 +2531,36 @@
    subs.tenure · wallet.realizeAll · buradaki sayaç.) */
 "wallet.eyebrow" = "CÜZDAN";
 "wallet.itemCount" = "%@ Eşya";
+
+/* ── ERİŞİLEBİLİRLİK (VoiceOver). F3.1: "TÜM a11y etiketi [Ç]".
+   40 çağrının 16'sı ZeroLaw*Voice yardımcılarından geçiyordu ve o
+   yardımcılar EN CÜMLE kuruyordu ("No chains yet, not started") —
+   ekran Türkçeyken ses İngilizce konuşuyordu. Hem CÜMLE KALIPLARI hem
+   sayaç İSİMLERİ anahtarlandı; isim çevrilmezse cümle "3 chains"
+   olurdu. ZERO LAW'ın kendisi korunur: sıfırda RAKAM değil KELİME.
+   [K]: Streak · VIP · Gold · P1X. */
+"a11y.days.has" = "%1$d %2$@";
+"a11y.days.zero" = "Henüz %@ yok, ilk gün";
+"a11y.count.has" = "%1$d %2$@";
+"a11y.count.zero" = "Henüz %@ yok, başlamadı";
+"a11y.record.has" = "%1$@ rekoru %2$d";
+"a11y.record.zero" = "%@ rekoru henüz işaretlenmedi";
+"a11y.measure.has" = "%1$@ %2$d";
+"a11y.measure.zero" = "%@ henüz ölçülmedi";
+"a11y.rank.has" = "Sıra %d";
+"a11y.rank.zero" = "Henüz sıra yok, mühürsüz";
+"a11y.noun.dayStreak" = "günlük Streak";
+"a11y.noun.dayReturnStreak" = "günlük dönüş Streak'i";
+"a11y.noun.bestReturnStreak" = "en iyi dönüş Streak'i";
+"a11y.noun.contributionPoints" = "katkı puanı";
+"a11y.noun.lifetimeVipPoints" = "ömür boyu VIP puanı";
+"a11y.noun.achievementsUnlocked" = "açılan başarım";
+"a11y.noun.chains" = "zincir";
+"a11y.noun.peakEffort" = "zirve emek";
+"a11y.noun.longestStreak" = "en uzun Streak";
+"a11y.noun.plays" = "oyun";
+"a11y.noun.matchRating" = "maç puanı";
+"a11y.noun.items" = "eşya";
+"a11y.masteryTitle" = "Ustalık unvanı: %@";
+"a11y.header.online" = "%@ çevrimiçi";
+"a11y.header.reconnecting" = "yeniden bağlanıyor";

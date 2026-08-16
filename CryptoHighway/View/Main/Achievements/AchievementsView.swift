@@ -125,7 +125,7 @@ struct AchievementsView: View {
                     .tracking(3)
                     .shadow(color: worn.accent.opacity(0.35), radius: normalize(6))
                     .padding(.top, normalizeHeight(2))
-                    .accessibilityLabel("Mastery title: \(worn.title)")
+                    .accessibilityLabel(AppLocale.t("a11y.masteryTitle", worn.title))
             }
 
             // ZERO LAW (Doktrin 2. Kural) — sınav duvarının tepesi yeni
@@ -136,7 +136,7 @@ struct AchievementsView: View {
                         "\(vm.totalCount)"))
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
-                .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: "achievements unlocked"))
+                .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: AppLocale.t("a11y.noun.achievementsUnlocked")))
 
             ProgressView(value: vm.totalCount > 0 ? Double(vm.totalUnlocked) / Double(vm.totalCount) : 0)
                 .tint(Color.brandPurple)

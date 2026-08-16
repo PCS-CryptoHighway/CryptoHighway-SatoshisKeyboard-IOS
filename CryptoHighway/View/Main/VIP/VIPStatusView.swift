@@ -256,7 +256,7 @@ struct VIPStatusView: View {
                     .font(.system(size: normalize(lifetime > 0 ? 22 : 14), weight: .black, design: .monospaced))
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .accessibilityLabel(ZeroLaw.countVoice(lifetime, label: "lifetime VIP points"))
+                    .accessibilityLabel(ZeroLaw.countVoice(lifetime, label: AppLocale.t("a11y.noun.lifetimeVipPoints")))
                     .foregroundStyle(accent)
                     // Prestige — lifetime points digit-roll (kalıcı statü canlı sayar).
                     .contentTransition(.numericText())

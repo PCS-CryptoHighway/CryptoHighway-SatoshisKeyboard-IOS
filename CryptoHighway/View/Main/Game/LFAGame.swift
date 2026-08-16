@@ -371,7 +371,7 @@ struct LFAGame: View {
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
                 .frame(height: normalize(22))
-                .accessibilityLabel(ZeroLaw.measureVoice(signalVM.signalProgress?.bestPeakAps ?? 0, label: "match rating"))
+                .accessibilityLabel(ZeroLaw.measureVoice(signalVM.signalProgress?.bestPeakAps ?? 0, label: AppLocale.t("a11y.noun.matchRating")))
                 .foregroundStyle(
                     LinearGradient(
                         colors: [

@@ -150,7 +150,7 @@ struct HeaderView: View {
         // (`:66`) sese de uygulanır. VoiceOver okunabilirliği için sözcük
         // ayrılır: "RECONNECTING" → "reconnecting".
         .accessibilityLabel(
-            "\(title), \(realTimeVM.isSocketConnected ? "\(online) online" : "reconnecting"), \(ZeroLaw.daysVoice(streak))"
+            "\(title), \(realTimeVM.isSocketConnected ? AppLocale.t("a11y.header.online", "\(online)") : AppLocale.t("a11y.header.reconnecting")), \(ZeroLaw.daysVoice(streak))"
         )
     }
 

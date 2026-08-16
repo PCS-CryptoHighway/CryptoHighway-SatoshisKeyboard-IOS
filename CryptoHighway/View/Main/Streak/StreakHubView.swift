@@ -511,13 +511,13 @@ struct StreakHubView: View {
                 label: AppLocale.t("streak.metric.chains"),
                 value: ZeroLaw.count(chains),
                 hint: longestChains > 0 ? String(format: AppLocale.t("streak.metric.best"), longestChains) : ZeroLaw.unmarked,
-                voice: ZeroLaw.countVoice(chains, label: "chains")
+                voice: ZeroLaw.countVoice(chains, label: AppLocale.t("a11y.noun.chains"))
             )
             metricTile(
                 label: AppLocale.t("streak.metric.effort"),
                 value: formatPeakAps(bestPeakAps),
                 hint: bestPeakAps > 0 ? "APS MR" : ZeroLaw.unmarked,
-                voice: ZeroLaw.measureVoice(bestPeakAps, label: "peak effort")
+                voice: ZeroLaw.measureVoice(bestPeakAps, label: AppLocale.t("a11y.noun.peakEffort"))
             )
         }
     }
@@ -628,9 +628,9 @@ struct StreakHubView: View {
         }()
         return HStack(spacing: normalizeWidth(10)) {
             compactStatTile(label: AppLocale.t("streak.stat.longest"), value: ZeroLaw.record(longest),
-                            voice: ZeroLaw.recordVoice(longest, label: "longest streak"))
+                            voice: ZeroLaw.recordVoice(longest, label: AppLocale.t("a11y.noun.longestStreak")))
             compactStatTile(label: AppLocale.t("streak.stat.totalPlays"), value: ZeroLaw.count(plays),
-                            voice: ZeroLaw.countVoice(plays, label: "plays"))
+                            voice: ZeroLaw.countVoice(plays, label: AppLocale.t("a11y.noun.plays")))
             compactStatTile(label: AppLocale.t("streak.stat.toRecord"), value: toRecord)
         }
     }

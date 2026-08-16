@@ -347,7 +347,7 @@ struct DailyReturnSceneView: View {
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
                     .contentTransition(.numericText())
-                    .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: "day return streak"))
+                    .accessibilityLabel(ZeroLaw.daysVoice(cur, noun: AppLocale.t("a11y.noun.dayReturnStreak")))
 
                 Text(best > 0 ? "BEST \(best)" : "BEST \(ZeroLaw.unmarked)")
                     .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
@@ -355,7 +355,7 @@ struct DailyReturnSceneView: View {
                     .tracking(1)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                    .accessibilityLabel(ZeroLaw.recordVoice(best, label: "best return streak"))
+                    .accessibilityLabel(ZeroLaw.recordVoice(best, label: AppLocale.t("a11y.noun.bestReturnStreak")))
 
                 // Z-11 — kayıp MUTLAK değil: seri sıfırlansa da PARKUR
                 // kaldığı günden sürer. Yalnız gerçekten sıfırlanan oyuncuya

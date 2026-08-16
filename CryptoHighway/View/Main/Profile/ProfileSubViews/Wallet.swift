@@ -626,7 +626,7 @@ struct Wallet: View {
                     .minimumScaleFactor(0.6)
                     .foregroundStyle(.colorTextDark)
                     .contentTransition(.numericText())
-                    .accessibilityLabel(ZeroLaw.countVoice(totalItemCount, label: "items"))
+                    .accessibilityLabel(ZeroLaw.countVoice(totalItemCount, label: AppLocale.t("a11y.noun.items")))
             }
             .padding(.bottom, normalizeHeight(12))
 

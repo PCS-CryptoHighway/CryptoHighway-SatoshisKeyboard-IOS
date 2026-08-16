@@ -106,31 +106,44 @@ enum ZeroLaw {
     //
     // VoiceOver sessizce kelimeye düşmemeli: hem durumu hem yasayı söyler.
     // "0" telaffuzu hiçbir efor sayacında duyulmaz.
+    //
+    // DİL (2026-08-16): bu yardımcılar EN CÜMLE kuruyordu — ekran Türkçeyken
+    // ses İngilizce konuşuyordu. Hem kalıplar hem çağıranın verdiği SAYAÇ
+    // ADI anahtarlandı; ad çevrilmezse cümle "3 chains" olurdu.
 
     /// Streak gün sayacının VoiceOver metni.
-    static func daysVoice(_ value: Int, noun: String = "day streak") -> String {
-        value > 0 ? "\(value) \(noun)" : "No streak yet, day one"
+    static func daysVoice(_ value: Int, noun: String? = nil) -> String {
+        let n = noun ?? AppLocale.t("a11y.noun.dayStreak")
+        // ⚠ SIFIR DALI DA İSMİ KULLANIR (2026-08-16): eski hâlde `noun`
+        // yalnız değer VARKEN okunuyordu; sıfırda herkes "No streak yet"
+        // duyuyordu — DailyReturn'ün DÖNÜŞ serisi bile. Yani VoiceOver
+        // kullanıcısı YANLIŞ sayacın adını işitiyordu.
+        return value > 0 ? String(format: AppLocale.t("a11y.days.has"), value, n)
+                         : AppLocale.t("a11y.days.zero", n)
     }
 
     /// Genel sayaç VoiceOver metni. `label` sayacın adı ("chains", "plays").
     static func countVoice(_ value: Int, label: String) -> String {
-        value > 0 ? "\(value) \(label)" : "No \(label) yet, not started"
+        value > 0 ? String(format: AppLocale.t("a11y.count.has"), value, label)
+                  : AppLocale.t("a11y.count.zero", label)
     }
 
     /// Rekor VoiceOver metni.
     static func recordVoice(_ value: Int, label: String) -> String {
-        value > 0 ? "\(label) record \(value)" : "\(label) record not marked yet"
+        value > 0 ? String(format: AppLocale.t("a11y.record.has"), label, value)
+                  : AppLocale.t("a11y.record.zero", label)
     }
 
     /// Ölçüm VoiceOver metni.
     static func measureVoice(_ value: Double, label: String) -> String {
-        value > 0 ? "\(label) \(Int(value.rounded()))" : "\(label) not measured yet"
+        value > 0 ? String(format: AppLocale.t("a11y.measure.has"), label, Int(value.rounded()))
+                  : AppLocale.t("a11y.measure.zero", label)
     }
 
     /// Sıralama VoiceOver metni.
     static func rankVoice(_ value: Int?) -> String {
-        guard let value, value > 0 else { return "No rank yet, unsealed" }
-        return "Rank \(value)"
+        guard let value, value > 0 else { return AppLocale.t("a11y.rank.zero") }
+        return AppLocale.t("a11y.rank.has", value)
     }
 
     // MARK: - Tipografi yardımcısı
