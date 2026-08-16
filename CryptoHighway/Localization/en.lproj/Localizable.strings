@@ -2382,3 +2382,25 @@
 "pass.claim.manyGold" = "+%@ Gold from the Highway Pass.";
 "pass.claim.manyPlain" = "Rewards secured.";
 "pass.cer.footer" = "◇  HIGHWAY PASS  ◇";
+
+/* ── FORGE HATA METİNLERİ. Oyuncunun HARCAMASI başarısız olduğu an
+   gördüğü cümleler — F3.1: "TÜM hata metinleri [Ç]". Hepsi zaten alert
+   sözleşmesine uygundu (ne oldu + ne yapılacak); çeviri o ikinci yarıyı
+   korur. [K]: Gold · P1X · Laser Focus Again · PRIMAL ANCIENT ·
+   RefineMaster · Copy Scroll · Boost Scroll · Standard · tier. */
+"forge.err.gold" = "Not enough Gold — buy a Gold pack or earn more from drops.";
+"forge.err.p1x" = "Not enough P1X — earn more by playing Laser Focus Again.";
+"forge.err.maxLevel" = "This item is already at PRIMAL ANCIENT (maximum level).";
+"forge.err.masterLow" = "RefineMaster +%d required (yours +%d).";
+"forge.err.masterNone" = "RefineMaster +%d required — earn one from drops.";
+"forge.err.pickSacrifice" = "Pick a sacrifice item or toggle Copy Scroll.";
+"forge.err.sacNotFound" = "Sacrifice item not found — pick another.";
+"forge.err.sacType" = "Sacrifice must be the same item type as the target.";
+"forge.err.sacSameStack" = "You can't sacrifice the same stack you're forging.";
+"forge.err.sacLevel" = "Sacrifice level doesn't match — pick a tier-floor or same-level item.";
+"forge.err.copyScope" = "Copy Scroll only works for Standard refinement (+0 to +9).";
+"forge.err.copyOut" = "Out of Copy Scrolls — pick a sacrifice item instead.";
+"forge.err.boostOut" = "Not enough Boost Scrolls — lower the boost count.";
+"forge.err.quantity" = "Insufficient item quantity to forge.";
+"forge.err.notRefinable" = "This item cannot be refined.";
+"forge.err.itemNotFound" = "Item not found — refresh and try again.";

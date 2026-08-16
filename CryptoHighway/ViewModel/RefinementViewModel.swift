@@ -537,41 +537,41 @@ final class RefinementViewModel: ObservableObject {
     private func mapRefinementError(_ error: AppError) -> String {
         switch error.code {
         case .insufficientGold:
-            return "Not enough Gold — buy a Gold pack or earn more from drops."
+            return AppLocale.t("forge.err.gold")
         case .insufficientUSD:
             // Backend withDrawFunds uses INSUFFICIENT_USD; for refinement
             // this is the P1X cost on the player's side.
-            return "Not enough P1X — earn more by playing Laser Focus Again."
+            return AppLocale.t("forge.err.p1x")
         case .alreadyMaxLevel:
-            return "This item is already at PRIMAL ANCIENT (maximum level)."
+            return AppLocale.t("forge.err.maxLevel")
         case .refineMasterInsufficient:
             if hasRefineMaster {
-                return "RefineMaster +\(refineMasterRequired) required (yours +\(refineMasterLevel))."
+                return String(format: AppLocale.t("forge.err.masterLow"), refineMasterRequired, refineMasterLevel)
             } else {
-                return "RefineMaster +\(refineMasterRequired) required — earn one from drops."
+                return String(format: AppLocale.t("forge.err.masterNone"), refineMasterRequired)
             }
         case .sacrificeRequired:
-            return "Pick a sacrifice item or toggle Copy Scroll."
+            return AppLocale.t("forge.err.pickSacrifice")
         case .sacrificeNotFound:
-            return "Sacrifice item not found — pick another."
+            return AppLocale.t("forge.err.sacNotFound")
         case .sacrificeTypeMismatch:
-            return "Sacrifice must be the same item type as the target."
+            return AppLocale.t("forge.err.sacType")
         case .sacrificeSameStack:
-            return "You can't sacrifice the same stack you're forging."
+            return AppLocale.t("forge.err.sacSameStack")
         case .sacrificeLevelInvalid:
-            return "Sacrifice level doesn't match — pick a tier-floor or same-level item."
+            return AppLocale.t("forge.err.sacLevel")
         case .copyScrollNotAllowed:
-            return "Copy Scroll only works for Standard refinement (+0 to +9)."
+            return AppLocale.t("forge.err.copyScope")
         case .copyScrollInsufficient:
-            return "Out of Copy Scrolls — pick a sacrifice item instead."
+            return AppLocale.t("forge.err.copyOut")
         case .boostScrollInsufficient:
-            return "Not enough Boost Scrolls — lower the boost count."
+            return AppLocale.t("forge.err.boostOut")
         case .insufficientItem:
-            return "Insufficient item quantity to forge."
+            return AppLocale.t("forge.err.quantity")
         case .notRefineable:
-            return "This item cannot be refined."
+            return AppLocale.t("forge.err.notRefinable")
         case .targetItemNotFound:
-            return "Item not found — refresh and try again."
+            return AppLocale.t("forge.err.itemNotFound")
         default:
             break
         }

@@ -2359,3 +2359,25 @@
 "pass.claim.manyGold" = "Highway Pass'ten +%@ Gold.";
 "pass.claim.manyPlain" = "Ödüller güvende.";
 "pass.cer.footer" = "◇  HIGHWAY PASS  ◇";
+
+/* ── FORGE HATA METİNLERİ. Oyuncunun HARCAMASI başarısız olduğu an
+   gördüğü cümleler — F3.1: "TÜM hata metinleri [Ç]". Hepsi zaten alert
+   sözleşmesine uygundu (ne oldu + ne yapılacak); çeviri o ikinci yarıyı
+   korur. [K]: Gold · P1X · Laser Focus Again · PRIMAL ANCIENT ·
+   RefineMaster · Copy Scroll · Boost Scroll · Standard · tier. */
+"forge.err.gold" = "Gold yetmiyor — bir Gold paketi al ya da drop'lardan kazan.";
+"forge.err.p1x" = "P1X yetmiyor — Laser Focus Again oynayarak kazan.";
+"forge.err.maxLevel" = "Bu eşya zaten PRIMAL ANCIENT (en üst seviye).";
+"forge.err.masterLow" = "RefineMaster +%d gerekiyor (seninki +%d).";
+"forge.err.masterNone" = "RefineMaster +%d gerekiyor — drop'lardan kazan.";
+"forge.err.pickSacrifice" = "Bir feda eşyası seç ya da Copy Scroll'u aç.";
+"forge.err.sacNotFound" = "Feda eşyası bulunamadı — başka bir tane seç.";
+"forge.err.sacType" = "Feda, hedefle aynı eşya tipinde olmalı.";
+"forge.err.sacSameStack" = "Dövdüğün yığının kendisini feda edemezsin.";
+"forge.err.sacLevel" = "Feda seviyesi uymuyor — tier tabanı ya da aynı seviye bir eşya seç.";
+"forge.err.copyScope" = "Copy Scroll yalnızca Standard rafinede çalışır (+0 ile +9 arası).";
+"forge.err.copyOut" = "Copy Scroll kalmadı — yerine bir feda eşyası seç.";
+"forge.err.boostOut" = "Boost Scroll yetmiyor — boost sayısını düşür.";
+"forge.err.quantity" = "Dövmek için eşya adedi yetersiz.";
+"forge.err.notRefinable" = "Bu eşya rafine edilemez.";
+"forge.err.itemNotFound" = "Eşya bulunamadı — yenileyip tekrar dene.";

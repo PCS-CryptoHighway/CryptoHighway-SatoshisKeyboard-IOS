@@ -153,6 +153,7 @@ def main():
         "C9": "ÇEVİRİSİZ NESİR — TR'de karşılığı YOK — CIRCIR",
         "C10": "GÖRÜNÜR PARAMETREDE ÇEVİRİSİZ NESİR — CIRCIR",
         "C11": "ENTERPOLASYONLU HAM NESİR — CIRCIR",
+        "C12": "DÖNDÜRÜLEN HAM CÜMLE (≥4 kelime) — CIRCIR",
     }
 
     # ── C8 ham Text("nesir") — CIRCIR KAPISI ───────────────────────────
@@ -354,6 +355,55 @@ def main():
             f.write(f"{c11_now}\n# strings_doctor C11 tabanı — enterpolasyonlu ham nesir.\n"
                     f"# ARTAMAZ; düşürmek teşvik edilir.\n")
 
+    # ── C12 `return "cümle"` — DÖRDÜNCÜ KÖR NOKTA ──────────────────────
+    #
+    # Highway Pass turunda (2026-08-16) ~50 dize söküldü, C11 KIMILDAMADI:
+    # o dosyanın nesri `Text("…")` içinde değil, `-> String` dönen yardımcı
+    # fonksiyonların `return`ünde yaşıyordu. Metin ekrana bir DEĞİŞKEN
+    # üzerinden gidiyor; kapı değişkeni izleyemez ama DOĞDUĞU yeri görebilir.
+    #
+    # EŞİK NEDEN 4 KELİME: ham `return "…"` 172 aday verir ve çoğu KANONİK
+    # ADdır ("Laser Focus Again", "STILL HAND", "the Stormborn") — yani
+    # DOĞRU olan şeyler; onlara ceza kesmek bozmaya çağrı olurdu. Kanonik ad
+    # 1-3 kelimedir, CÜMLE 4+. Eşik ölçümle seçildi: 2→172, 3→108, 4→79,
+    # 5→66; 4'te örneklerin tamamı gerçek nesir çıktı (Forge hata metinleri:
+    # "Not enough Gold — buy a Gold pack…").
+    # "Gürültülü bir kapı, kapı olmamaktan kötüdür" — C8'in kendi dersi.
+    C12_RE = re.compile(r'return\s+"((?:[^"\\]|\\\()*)"')
+    C12_SKIP = re.compile(r'AppLocale\.t\(|LocalizedStringKey\(|NSLocalizedString\('
+                          r'|logger\.|print\(')
+    TR_CHARS12 = re.compile(r'[çğıöşüÇĞİÖŞÜ]')
+    for path in swift_sources():
+        rel = os.path.relpath(path, ROOT)
+        with open(path, encoding="utf-8") as f:
+            for i, line in enumerate(f, 1):
+                if line.lstrip().startswith("//") or C12_SKIP.search(line):
+                    continue
+                for m in C12_RE.finditer(line):
+                    lit = m.group(1)
+                    if TR_CHARS12.search(lit):
+                        continue
+                    kalan = re.sub(r"\\\([^)]*\)", "", lit).strip()
+                    if len(kalan.split()) < 4:
+                        continue
+                    if not re.search(r"\b[A-Za-z]{3,}\b", kalan):
+                        continue
+                    findings["C12"].append(f'{rel}:{i} "{lit[:56]}"')
+
+    C12_BASELINE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "c12_baseline.txt")
+    c12_now = len(findings["C12"])
+    c12_base = None
+    if os.path.exists(C12_BASELINE):
+        try:
+            c12_base = int(open(C12_BASELINE).read().strip().split()[0])
+        except (ValueError, IndexError):
+            c12_base = None
+    if c12_base is None:
+        c12_base = c12_now
+        with open(C12_BASELINE, "w", encoding="utf-8") as f:
+            f.write("%d\n# strings_doctor C12 tabanı — döndürülen ham cümle (≥4 kelime).\n"
+                    "# ARTAMAZ; düşürmek teşvik edilir.\n" % c12_now)
+
     c8_now = len(findings["C8"])
     c8_base = None
     if os.path.exists(BASELINE):
@@ -440,6 +490,21 @@ def main():
         print(f"      {it}")
     if len(c11_items) > 10:
         print(f"      … +{len(c11_items) - 10} daha")
+
+    # C12 cırcır raporu
+    c12_items = findings["C12"]
+    if c12_now > c12_base:
+        mark12, note12 = "🔴", f" [CIRCIR KIRILDI — taban {c12_base}, +{c12_now - c12_base}]"
+        failed = True
+    elif c12_now < c12_base:
+        mark12, note12 = "✅", f" [taban {c12_base} → {c12_now}; tabanı güncelle: tools/i18n/c12_baseline.txt]"
+    else:
+        mark12, note12 = "·", f" [taban {c12_base} ile eşit]"
+    print(f"{mark12} C12 {LABEL['C12']}: {c12_now}{note12}")
+    for it in c12_items[:10]:
+        print(f"      {it}")
+    if len(c12_items) > 10:
+        print(f"      … +{len(c12_items) - 10} daha")
 
     if strict and failed:
         print("\n🔴 Bloklayıcı sınıf ya da kırılmış cırcır var — build durur.")
