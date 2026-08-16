@@ -108,7 +108,7 @@ struct AchievementsView: View {
                     )
             }
 
-            Text("ACHIEVEMENTS")
+            Text(AppLocale.t("ach.ui.eyebrow"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandPurple)
                 .tracking(2.5)
@@ -131,9 +131,9 @@ struct AchievementsView: View {
             // ZERO LAW (Doktrin 2. Kural) — sınav duvarının tepesi yeni
             // oyuncuda "0 / 42 unlocked" diyordu. Sayaç kımıldamadıysa rakam
             // değil kelime; hedef korunur, sahte ilerleme uydurulmaz.
-            Text(vm.totalUnlocked > 0
-                 ? "\(vm.totalUnlocked) / \(vm.totalCount) unlocked"
-                 : "\(ZeroLaw.notYet) / \(vm.totalCount) unlocked")
+            Text(String(format: AppLocale.t("ach.ui.unlocked"),
+                        vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)" : ZeroLaw.notYet,
+                        "\(vm.totalCount)"))
                 .font(.dmSans(normalize(16), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .accessibilityLabel(ZeroLaw.countVoice(vm.totalUnlocked, label: "achievements unlocked"))
@@ -169,7 +169,7 @@ struct AchievementsView: View {
         } label: {
             let isActive = selectedCategory == nil
             // ZERO LAW — çip sayacı sıfırken ileri bakan sıkı biçim ("TO 42").
-            Text("All  ·  \(vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)/\(vm.totalCount)" : ZeroLaw.toTarget(vm.totalCount))")
+            Text("\(AppLocale.t("ach.ui.all"))  ·  \(vm.totalUnlocked > 0 ? "\(vm.totalUnlocked)/\(vm.totalCount)" : ZeroLaw.toTarget(vm.totalCount))")
                 .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
                 .foregroundStyle(isActive ? .colorBackgroundDark : Color.brandPurple)
                 .padding(.horizontal, normalizeWidth(12))
@@ -194,7 +194,7 @@ struct AchievementsView: View {
                 // ZERO LAW — kategori çipi "Combat · 0/6" yerine "Combat · TO 6".
                 let catUnlocked = vm.unlockedCount(for: cat)
                 let catTotal = vm.totalCount(for: cat)
-                Text("\(cat.rawValue)  ·  \(catUnlocked > 0 ? "\(catUnlocked)/\(catTotal)" : ZeroLaw.toTarget(catTotal))")
+                Text("\(cat.displayName)  ·  \(catUnlocked > 0 ? "\(catUnlocked)/\(catTotal)" : ZeroLaw.toTarget(catTotal))")
                     .font(.inter(normalize(11), weight: isActive ? .black : .semibold))
             }
             .foregroundStyle(isActive ? .colorBackgroundDark : Color(hex: cat.color))
@@ -288,7 +288,7 @@ struct AchievementsView: View {
 
             // Progress sub-line
             if ach.unlocked {
-                Text("✓ Unlocked")
+                Text(AppLocale.t("ach.ui.unlockedMark"))
                     .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                     .foregroundStyle(color)
                     .tracking(1)

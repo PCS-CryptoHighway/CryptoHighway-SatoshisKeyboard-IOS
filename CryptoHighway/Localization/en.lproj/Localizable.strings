@@ -2142,3 +2142,61 @@
 "streak.tut.tips.2" = "Higher streak → bigger drop pool every chain";
 "streak.tut.tips.3" = "Daily P1X compounds — early start pays off";
 "streak.frame.dayPlus" = "Day %d+";
+
+/* ── Başarımlar. AD kazanılan unvandır ([K], iki dilde de EN — F3.1
+   unvan kuralı); AÇIKLAMA anlatımdır ([Ç]). Kategori adlarında da aynı
+   ayrım: Streak/Forge kanonik → EN, Combat/Wealth/Collector → çevrilir.
+   `AchievementCategory.rawValue` KİMLİKTİR ve dokunulmaz. */
+"ach.combat_first_omegatsu.title" = "First Omegatsu";
+"ach.combat_first_omegatsu.desc" = "Complete your first Omegatsu boss phase.";
+"ach.combat_chains_10.title" = "Operator";
+"ach.combat_chains_10.desc" = "Complete 10 Omegatsu chains.";
+"ach.combat_chains_100.title" = "Veteran Operator";
+"ach.combat_chains_100.desc" = "Complete 100 Omegatsu chains.";
+"ach.combat_chains_500.title" = "Repetition Master";
+"ach.combat_chains_500.desc" = "Complete 500 Omegatsu chains. The chain remembers.";
+"ach.combat_chains_1000.title" = "Mind Set";
+"ach.combat_chains_1000.desc" = "Complete 1,000 Omegatsu chains. Reality transformed.";
+"ach.combat_aps_30.title" = "Quick Hands";
+"ach.combat_aps_30.desc" = "Hit 30 APS peak.";
+"ach.combat_aps_50.title" = "Lightning";
+"ach.combat_aps_50.desc" = "Hit 50 APS peak.";
+"ach.streak_3.title" = "Spark";
+"ach.streak_3.desc" = "Maintain a 3-day streak.";
+"ach.streak_7.title" = "Combustion";
+"ach.streak_7.desc" = "Maintain a 7-day streak.";
+"ach.streak_30.title" = "Inferno";
+"ach.streak_30.desc" = "Maintain a 30-day streak.";
+"ach.streak_100.title" = "Eternal Flame";
+"ach.streak_100.desc" = "Maintain a 100-day streak.";
+"ach.streak_365.title" = "One Year of Showing Up";
+"ach.streak_365.desc" = "365 consecutive days. The chain knows.";
+"ach.forge_first.title" = "First Spark";
+"ach.forge_first.desc" = "Forge any item for the first time.";
+"ach.forge_paragon.title" = "Paragon Reached";
+"ach.forge_paragon.desc" = "Forge an item to Paragon tier.";
+"ach.forge_ancient.title" = "Ancient Wielder";
+"ach.forge_ancient.desc" = "Forge an item to Ancient tier.";
+"ach.forge_primal.title" = "Primal Crown";
+"ach.forge_primal.desc" = "Forge an item to Primal Ancient (MAX).";
+"ach.wealth_p1x_1m.title" = "Millionaire";
+"ach.wealth_p1x_1m.desc" = "Accumulate 1,000,000 P1X.";
+"ach.wealth_p1x_1b.title" = "Billionaire";
+"ach.wealth_p1x_1b.desc" = "Accumulate 1,000,000,000 P1X.";
+"ach.wealth_gold_1k.title" = "Caravan Master";
+"ach.wealth_gold_1k.desc" = "Hold 1,000 Gold.";
+"ach.collector_master_1.title" = "Apprentice";
+"ach.collector_master_1.desc" = "Equip 1 Master item.";
+"ach.collector_master_3.title" = "Master Collector";
+"ach.collector_master_3.desc" = "Hold all 3 core Masters (APS / Omegatsu / Fire).";
+"ach.collector_100.title" = "Hoarder";
+"ach.collector_100.desc" = "Accumulate 100 total items in inventory.";
+"ach.ui.eyebrow" = "ACHIEVEMENTS";
+"ach.ui.unlocked" = "%@ / %@ unlocked";
+"ach.ui.all" = "All";
+"ach.ui.unlockedMark" = "✓ Unlocked";
+"ach.cat.combat" = "Combat";
+"ach.cat.streak" = "Streak";
+"ach.cat.forge" = "Forge";
+"ach.cat.wealth" = "Wealth";
+"ach.cat.collector" = "Collector";

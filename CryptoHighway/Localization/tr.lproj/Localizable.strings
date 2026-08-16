@@ -2119,3 +2119,61 @@
 "streak.tut.tips.2" = "Yüksek Streak → her zincirde daha büyük drop havuzu";
 "streak.tut.tips.3" = "Günlük P1X birikir — erken başlamak kazandırır";
 "streak.frame.dayPlus" = "Gün %d+";
+
+/* ── Başarımlar. AD kazanılan unvandır ([K], iki dilde de EN — F3.1
+   unvan kuralı); AÇIKLAMA anlatımdır ([Ç]). Kategori adlarında da aynı
+   ayrım: Streak/Forge kanonik → EN, Combat/Wealth/Collector → çevrilir.
+   `AchievementCategory.rawValue` KİMLİKTİR ve dokunulmaz. */
+"ach.combat_first_omegatsu.title" = "First Omegatsu";
+"ach.combat_first_omegatsu.desc" = "İlk Omegatsu boss fazını tamamla.";
+"ach.combat_chains_10.title" = "Operator";
+"ach.combat_chains_10.desc" = "10 Omegatsu zinciri tamamla.";
+"ach.combat_chains_100.title" = "Veteran Operator";
+"ach.combat_chains_100.desc" = "100 Omegatsu zinciri tamamla.";
+"ach.combat_chains_500.title" = "Repetition Master";
+"ach.combat_chains_500.desc" = "500 Omegatsu zinciri tamamla. Zincir hatırlar.";
+"ach.combat_chains_1000.title" = "Mind Set";
+"ach.combat_chains_1000.desc" = "1.000 Omegatsu zinciri tamamla. Gerçeklik değişti.";
+"ach.combat_aps_30.title" = "Quick Hands";
+"ach.combat_aps_30.desc" = "30 APS zirvesine ulaş.";
+"ach.combat_aps_50.title" = "Lightning";
+"ach.combat_aps_50.desc" = "50 APS zirvesine ulaş.";
+"ach.streak_3.title" = "Spark";
+"ach.streak_3.desc" = "3 günlük Streak sürdür.";
+"ach.streak_7.title" = "Combustion";
+"ach.streak_7.desc" = "7 günlük Streak sürdür.";
+"ach.streak_30.title" = "Inferno";
+"ach.streak_30.desc" = "30 günlük Streak sürdür.";
+"ach.streak_100.title" = "Eternal Flame";
+"ach.streak_100.desc" = "100 günlük Streak sürdür.";
+"ach.streak_365.title" = "One Year of Showing Up";
+"ach.streak_365.desc" = "365 gün aralıksız. Zincir biliyor.";
+"ach.forge_first.title" = "First Spark";
+"ach.forge_first.desc" = "Herhangi bir eşyayı ilk kez Forge'da döv.";
+"ach.forge_paragon.title" = "Paragon Reached";
+"ach.forge_paragon.desc" = "Bir eşyayı Paragon tier'a çıkar.";
+"ach.forge_ancient.title" = "Ancient Wielder";
+"ach.forge_ancient.desc" = "Bir eşyayı Ancient tier'a çıkar.";
+"ach.forge_primal.title" = "Primal Crown";
+"ach.forge_primal.desc" = "Bir eşyayı Primal Ancient'a çıkar (MAX).";
+"ach.wealth_p1x_1m.title" = "Millionaire";
+"ach.wealth_p1x_1m.desc" = "1.000.000 P1X biriktir.";
+"ach.wealth_p1x_1b.title" = "Billionaire";
+"ach.wealth_p1x_1b.desc" = "1.000.000.000 P1X biriktir.";
+"ach.wealth_gold_1k.title" = "Caravan Master";
+"ach.wealth_gold_1k.desc" = "1.000 Gold tut.";
+"ach.collector_master_1.title" = "Apprentice";
+"ach.collector_master_1.desc" = "1 Master eşya kuşan.";
+"ach.collector_master_3.title" = "Master Collector";
+"ach.collector_master_3.desc" = "Üç çekirdek Master'ın hepsini tut (APS / Omegatsu / Fire).";
+"ach.collector_100.title" = "Hoarder";
+"ach.collector_100.desc" = "Envanterde toplam 100 eşya biriktir.";
+"ach.ui.eyebrow" = "BAŞARILAR";
+"ach.ui.unlocked" = "%@ / %@ açıldı";
+"ach.ui.all" = "Tümü";
+"ach.ui.unlockedMark" = "✓ Açıldı";
+"ach.cat.combat" = "Savaş";
+"ach.cat.streak" = "Streak";
+"ach.cat.forge" = "Forge";
+"ach.cat.wealth" = "Servet";
+"ach.cat.collector" = "Koleksiyon";

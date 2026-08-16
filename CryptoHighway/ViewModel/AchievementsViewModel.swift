@@ -2,6 +2,15 @@
 //  AchievementsViewModel.swift
 //  CryptoHighway
 //
+//  2026-08-16 — DİL: başarım kataloğunun TAMAMI ham İngilizceydi (22 başarım
+//  × ad+açıklama = 44 dize) ve C8/C9 kapısı bunu HİÇ görmemişti — dizeler
+//  `Text("...")` değil `title:`/`description:` parametrelerinde taşınıyordu.
+//  C10 sınıfı tam olarak bunun üzerine doğdu.
+//  [K]/[Ç] AYRIMI: başarım ADI KAZANILAN UNVANDIR → iki dilde de EN kalır
+//  (F3.1 unvan kuralı; STILL HAND/STORMBORN/UNBROKEN ile aynı sınıf).
+//  AÇIKLAMA anlatımdır → çevrilir. Anahtar `ach.<id>.title|desc` — id zaten
+//  kararlı olduğu için anahtar da kararlı.
+//
 //  Computes achievements from existing UserViewModel + SignalViewModel
 //  state. No backend round-trip — instant unlock detection. Pairs with
 //  AchievementsView grid + first-unlock toast.
@@ -63,8 +72,8 @@ final class AchievementsViewModel: ObservableObject {
             // Combat — chain count milestones
             Achievement(
                 id: "combat-first-omegatsu",
-                title: "First Omegatsu",
-                description: "Complete your first Omegatsu boss phase.",
+                title: AppLocale.t("ach.combat_first_omegatsu.title"),
+                description: AppLocale.t("ach.combat_first_omegatsu.desc"),
                 category: .combat,
                 icon: "scope",
                 threshold: 1,
@@ -73,8 +82,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "combat-chains-10",
-                title: "Operator",
-                description: "Complete 10 Omegatsu chains.",
+                title: AppLocale.t("ach.combat_chains_10.title"),
+                description: AppLocale.t("ach.combat_chains_10.desc"),
                 category: .combat,
                 icon: "scope",
                 threshold: 10,
@@ -83,8 +92,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "combat-chains-100",
-                title: "Veteran Operator",
-                description: "Complete 100 Omegatsu chains.",
+                title: AppLocale.t("ach.combat_chains_100.title"),
+                description: AppLocale.t("ach.combat_chains_100.desc"),
                 category: .combat,
                 icon: "bolt.shield.fill",
                 threshold: 100,
@@ -97,8 +106,8 @@ final class AchievementsViewModel: ObservableObject {
             // accumulating effort'un visceral karşılığı.
             Achievement(
                 id: "combat-chains-500",
-                title: "Repetition Master",
-                description: "Complete 500 Omegatsu chains. The chain remembers.",
+                title: AppLocale.t("ach.combat_chains_500.title"),
+                description: AppLocale.t("ach.combat_chains_500.desc"),
                 category: .combat,
                 icon: "infinity",
                 threshold: 500,
@@ -107,8 +116,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "combat-chains-1000",
-                title: "Mind Set",
-                description: "Complete 1,000 Omegatsu chains. Reality transformed.",
+                title: AppLocale.t("ach.combat_chains_1000.title"),
+                description: AppLocale.t("ach.combat_chains_1000.desc"),
                 category: .combat,
                 icon: "crown.fill",
                 threshold: 1000,
@@ -117,8 +126,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "combat-aps-30",
-                title: "Quick Hands",
-                description: "Hit 30 APS peak.",
+                title: AppLocale.t("ach.combat_aps_30.title"),
+                description: AppLocale.t("ach.combat_aps_30.desc"),
                 category: .combat,
                 icon: "bolt.fill",
                 threshold: 30,
@@ -127,8 +136,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "combat-aps-50",
-                title: "Lightning",
-                description: "Hit 50 APS peak.",
+                title: AppLocale.t("ach.combat_aps_50.title"),
+                description: AppLocale.t("ach.combat_aps_50.desc"),
                 category: .combat,
                 icon: "bolt.heart.fill",
                 threshold: 50,
@@ -139,8 +148,8 @@ final class AchievementsViewModel: ObservableObject {
             // Streak
             Achievement(
                 id: "streak-3",
-                title: "Spark",
-                description: "Maintain a 3-day streak.",
+                title: AppLocale.t("ach.streak_3.title"),
+                description: AppLocale.t("ach.streak_3.desc"),
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 3,
@@ -149,8 +158,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "streak-7",
-                title: "Combustion",
-                description: "Maintain a 7-day streak.",
+                title: AppLocale.t("ach.streak_7.title"),
+                description: AppLocale.t("ach.streak_7.desc"),
                 category: .streak,
                 icon: "flame.fill",
                 threshold: 7,
@@ -159,8 +168,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "streak-30",
-                title: "Inferno",
-                description: "Maintain a 30-day streak.",
+                title: AppLocale.t("ach.streak_30.title"),
+                description: AppLocale.t("ach.streak_30.desc"),
                 category: .streak,
                 icon: "flame.circle.fill",
                 threshold: 30,
@@ -169,8 +178,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "streak-100",
-                title: "Eternal Flame",
-                description: "Maintain a 100-day streak.",
+                title: AppLocale.t("ach.streak_100.title"),
+                description: AppLocale.t("ach.streak_100.desc"),
                 category: .streak,
                 icon: "crown.fill",
                 threshold: 100,
@@ -182,8 +191,8 @@ final class AchievementsViewModel: ObservableObject {
             // = visible reality transformation.
             Achievement(
                 id: "streak-365",
-                title: "One Year of Showing Up",
-                description: "365 consecutive days. The chain knows.",
+                title: AppLocale.t("ach.streak_365.title"),
+                description: AppLocale.t("ach.streak_365.desc"),
                 category: .streak,
                 icon: "infinity",
                 threshold: 365,
@@ -194,8 +203,8 @@ final class AchievementsViewModel: ObservableObject {
             // Forge
             Achievement(
                 id: "forge-first",
-                title: "First Spark",
-                description: "Forge any item for the first time.",
+                title: AppLocale.t("ach.forge_first.title"),
+                description: AppLocale.t("ach.forge_first.desc"),
                 category: .forge,
                 icon: "sparkles",
                 threshold: 1,
@@ -204,8 +213,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "forge-paragon",
-                title: "Paragon Reached",
-                description: "Forge an item to Paragon tier.",
+                title: AppLocale.t("ach.forge_paragon.title"),
+                description: AppLocale.t("ach.forge_paragon.desc"),
                 category: .forge,
                 icon: "shield.lefthalf.filled",
                 threshold: 1,
@@ -214,8 +223,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "forge-ancient",
-                title: "Ancient Wielder",
-                description: "Forge an item to Ancient tier.",
+                title: AppLocale.t("ach.forge_ancient.title"),
+                description: AppLocale.t("ach.forge_ancient.desc"),
                 category: .forge,
                 icon: "shield.fill",
                 threshold: 1,
@@ -224,8 +233,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "forge-primal",
-                title: "Primal Crown",
-                description: "Forge an item to Primal Ancient (MAX).",
+                title: AppLocale.t("ach.forge_primal.title"),
+                description: AppLocale.t("ach.forge_primal.desc"),
                 category: .forge,
                 icon: "crown.fill",
                 threshold: 1,
@@ -236,8 +245,8 @@ final class AchievementsViewModel: ObservableObject {
             // Wealth
             Achievement(
                 id: "wealth-p1x-1m",
-                title: "Millionaire",
-                description: "Accumulate 1,000,000 P1X.",
+                title: AppLocale.t("ach.wealth_p1x_1m.title"),
+                description: AppLocale.t("ach.wealth_p1x_1m.desc"),
                 category: .wealth,
                 icon: "diamond.fill",
                 threshold: 1_000_000,
@@ -246,8 +255,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "wealth-p1x-1b",
-                title: "Billionaire",
-                description: "Accumulate 1,000,000,000 P1X.",
+                title: AppLocale.t("ach.wealth_p1x_1b.title"),
+                description: AppLocale.t("ach.wealth_p1x_1b.desc"),
                 category: .wealth,
                 icon: "diamond.fill",
                 threshold: 1_000_000_000,
@@ -256,8 +265,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "wealth-gold-1k",
-                title: "Caravan Master",
-                description: "Hold 1,000 Gold.",
+                title: AppLocale.t("ach.wealth_gold_1k.title"),
+                description: AppLocale.t("ach.wealth_gold_1k.desc"),
                 category: .wealth,
                 icon: "circle.grid.cross.fill",
                 threshold: 1_000,
@@ -268,8 +277,8 @@ final class AchievementsViewModel: ObservableObject {
             // Collector
             Achievement(
                 id: "collector-master-1",
-                title: "Apprentice",
-                description: "Equip 1 Master item.",
+                title: AppLocale.t("ach.collector_master_1.title"),
+                description: AppLocale.t("ach.collector_master_1.desc"),
                 category: .collector,
                 icon: "star.fill",
                 threshold: 1,
@@ -278,8 +287,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "collector-master-3",
-                title: "Master Collector",
-                description: "Hold all 3 core Masters (APS / Omegatsu / Fire).",
+                title: AppLocale.t("ach.collector_master_3.title"),
+                description: AppLocale.t("ach.collector_master_3.desc"),
                 category: .collector,
                 icon: "star.circle.fill",
                 threshold: 3,
@@ -288,8 +297,8 @@ final class AchievementsViewModel: ObservableObject {
             ),
             Achievement(
                 id: "collector-100",
-                title: "Hoarder",
-                description: "Accumulate 100 total items in inventory.",
+                title: AppLocale.t("ach.collector_100.title"),
+                description: AppLocale.t("ach.collector_100.desc"),
                 category: .collector,
                 icon: "shippingbox.fill",
                 threshold: 100,

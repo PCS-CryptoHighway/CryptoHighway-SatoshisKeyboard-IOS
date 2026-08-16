@@ -21,6 +21,19 @@ enum AchievementCategory: String, CaseIterable, Identifiable {
     case collector = "Collector"
 
     var id: String { rawValue }
+
+    /// Ekranda görünen ad. `rawValue` KİMLİKTİR (filtre + kayıt) ve
+    /// çevrilemez; gösterim ondan AYRI tutulur. [K]/[Ç]: Streak ve Forge
+    /// kanonik feature adlarıdır → iki dilde de EN kalır.
+    var displayName: String {
+        switch self {
+        case .combat:    return AppLocale.t("ach.cat.combat")
+        case .streak:    return AppLocale.t("ach.cat.streak")
+        case .forge:     return AppLocale.t("ach.cat.forge")
+        case .wealth:    return AppLocale.t("ach.cat.wealth")
+        case .collector: return AppLocale.t("ach.cat.collector")
+        }
+    }
     var color: String {
         switch self {
         case .combat:    return "EF4444"
