@@ -217,4 +217,14 @@ extension AppDelegate {
             }
         }
     }
+    /// 🔴 OOM KANITININ SON HALKASI (2026-08-16). iOS, bir uygulamayı
+    /// öldürmeden ÖNCE uyarır. Uyarı geliyor ve hemen ardından
+    /// `unclean_shutdown` geliyorsa sebep TARTIŞMASIZ jetsam'dır; uyarı hiç
+    /// gelmiyorsa OOM hipotezi ÇÜRÜR ve sebep başka yerdedir (Swift trap /
+    /// watchdog). Bu olay MetricKit'ten farklı olarak KULLANICI İZNİNE BAĞLI
+    /// DEĞİLDİR — bu yüzden ilk cevabı o değil bu verecek.
+    func applicationDidReceiveMemoryWarning(_ application: UIApplication) {
+        FunnelTelemetry.shared.emit(.memoryWarning)
+    }
+
 }

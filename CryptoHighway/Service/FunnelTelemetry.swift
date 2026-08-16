@@ -83,6 +83,7 @@
 
 import Foundation
 import UIKit
+import Darwin
 
 /// Huni olaylarının KAPALI sözlüğü. Adlar backend regex'iyle uyumludur
 /// (`/^[a-z][a-z0-9_]*$/`). İsimlendirme kuralı: `coachmark_step_3` gibi
@@ -120,6 +121,36 @@ enum FunnelEvent: String {
     /// taşır: sinyal / istisna tipi / OOM. Üçüncü-parti SDK YOK — gizlilik
     /// sayfası taahhüdü korunur.
     case crashDiagnostic = "crash_diagnostic"
+    /// 🔴 2026-08-16 — OOM HİPOTEZİNİN ÖLÇÜSÜ. iOS bir uygulamayı belleği
+    /// bitmeden ÖNCE uyarır; uyarı gelip ardından ölüm geliyorsa sebep
+    /// tartışmasız jetsam'dır. MetricKit ve TestFlight çökme raporlarının
+    /// İKİSİ DE kullanıcının "geliştiricilerle paylaş" iznine bağlıdır ve
+    /// çoğu kullanıcı onu açmaz — bu olay İZNE BAĞLI DEĞİLDİR.
+    case memoryWarning = "memory_warning"
+}
+
+/// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);
+/// `emit` seyrek çağrılır (tap yolunda DEĞİL), 120 Hz bütçesine etkisi yok.
+enum MemoryProbe {
+    /// Jetsam'a kalan pay — iOS'un uygulamaya söylediği GERÇEK bütçe (MB).
+    /// OOM'un tek dürüst ölçüsü budur: "ne kadar kullandım" değil,
+    /// "ne kadar KALDI".
+    static var availableMB: Int {
+        Int(os_proc_available_memory() / (1024 * 1024))
+    }
+
+    /// Fiziksel ayak izi (MB) — Xcode'un "Memory" göstergesiyle aynı sayı.
+    static var footprintMB: Int {
+        var info = task_vm_info_data_t()
+        var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size) / 4
+        let kr = withUnsafeMutablePointer(to: &info) {
+            $0.withMemoryRebound(to: integer_t.self, capacity: Int(count)) {
+                task_info(mach_task_self_, task_flavor_t(TASK_VM_INFO), $0, &count)
+            }
+        }
+        guard kr == KERN_SUCCESS else { return -1 }
+        return Int(info.phys_footprint / (1024 * 1024))
+    }
 }
 
 /// Auth adımının SONUCU. `fail` burada YOKTUR — başarısızlık zaten
@@ -325,6 +356,15 @@ final class FunnelTelemetry {
                 // ve "aha anına süre" metrikleri bu alandan hesaplanır.
                 "t": String(max(0, min(elapsed, 86_400))),
                 "install_id": AuthTelemetry.installId,
+                // 🔴 OOM İZİ (2026-08-16). `unclean_shutdown` gerçek
+                // kurulumlarda %70 ve iOS sürümüyle TERS orantılı
+                // (26.3.1 %94 · 26.6.1 %0) — yani düşük bellekli cihaz
+                // imzası. Ama "OOM" bir HİPOTEZDİ; bu iki alan onu
+                // KANITLAYACAK ya da ÇÜRÜTECEK. `mem_free` jetsam'a kalan
+                // paydır: ölümden hemen önceki olayda küçükse sebep bellektir,
+                // büyükse bellek DEĞİLDİR ve hipotez düşer.
+                "mem_free": String(MemoryProbe.availableMB),
+                "mem_used": String(MemoryProbe.footprintMB),
             ]
             // props DIŞARIDAN gelir → kapıdan geçer. Kapı temizlemez; uymayan
             // çift SESSİZCE DÜŞÜRÜLÜR (kırpılıp gönderilmez).
