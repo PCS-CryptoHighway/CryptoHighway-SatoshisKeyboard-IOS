@@ -131,6 +131,17 @@ enum FunnelEvent: String {
 
 /// Sürecin ANLIK bellek durumu. İki sayı da tek bir syscall'dır (µs);
 /// `emit` seyrek çağrılır (tap yolunda DEĞİL), 120 Hz bütçesine etkisi yok.
+extension FunnelTelemetry {
+    /// Derleme zamanı gerçeği — çalışma zamanı tahmini DEĞİL.
+    static let isSimulator: Bool = {
+        #if targetEnvironment(simulator)
+        return true
+        #else
+        return false
+        #endif
+    }()
+}
+
 enum MemoryProbe {
     /// Jetsam'a kalan pay — iOS'un uygulamaya söylediği GERÇEK bütçe (MB).
     /// OOM'un tek dürüst ölçüsü budur: "ne kadar kullandım" değil,
@@ -365,6 +376,21 @@ final class FunnelTelemetry {
                 // büyükse bellek DEĞİLDİR ve hipotez düşer.
                 "mem_free": String(MemoryProbe.availableMB),
                 "mem_used": String(MemoryProbe.footprintMB),
+                // 🔴 2026-08-16 — TELEMETRİNİN YAPISAL KUSURU KAPATILDI.
+                //
+                // `unclean_shutdown` "ön planda öldü" der ve SİMÜLATÖRÜ
+                // gerçek cihazdan AYIRT EDEMİYORDU. Simülatör her build'de,
+                // her `simctl terminate`te, her ekran görüntüsü turunda
+                // öldürülür → doğal olarak ~%91 "kirli kapanış" üretir.
+                // Bu yüzden "oturumların %70'i ölüyor" diye YANLIŞ bir
+                // teşhis kondu; ölçüldüğünde 216/237'si simülatör, kalan
+                // 51'in tamamı da `device-deploy.sh`in ZORLA sonlandırdığı
+                // geliştirme telefonuydu. Gerçek kullanıcıda açıklanamayan
+                // çökme: SIFIR.
+                //
+                // Bir daha karışmasın diye kaynak artık kendini söylüyor.
+                // Ayrım OLMADAN bu metrik bir daha okunmamalıdır.
+                "sim": Self.isSimulator ? "1" : "0",
             ]
             // props DIŞARIDAN gelir → kapıdan geçer. Kapı temizlemez; uymayan
             // çift SESSİZCE DÜŞÜRÜLÜR (kırpılıp gönderilmez).
