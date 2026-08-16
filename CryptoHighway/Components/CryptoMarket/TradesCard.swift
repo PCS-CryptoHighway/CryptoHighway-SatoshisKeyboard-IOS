@@ -97,7 +97,7 @@ struct TradesCard: View {
         else { return nil }
         let deviation = abs(fillValue - levelValue) / abs(levelValue) * 100
         guard deviation >= 0.1 else { return nil }
-        return "Filled at \(formattedPrice(closePrice)) — your level was \(formattedPrice(level))."
+        return String(format: AppLocale.t("market.filledAt"), formattedPrice(closePrice), formattedPrice(level))
     }
 
     // Living record — kapanan trade kimliğinin mührünü taşır. Kâr = kuşandığın

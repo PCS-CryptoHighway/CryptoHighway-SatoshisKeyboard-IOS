@@ -84,7 +84,7 @@ struct RailOfferCountdownLabel: View {
                         HStack(spacing: normalizeWidth(4)) {
                             Image(systemName: "hourglass")
                                 .font(.system(size: normalize(8), weight: .bold))
-                            Text("\(FounderOfferViewModel.countdownText(remaining)) LEFT")
+                            Text(String(format: AppLocale.t("founder.timeLeft"), FounderOfferViewModel.countdownText(remaining)))
                                 .font(.system(size: normalize(8), weight: .black, design: .monospaced))
                                 .tracking(0.5)
                         }

@@ -43,12 +43,12 @@ struct GamesHubView: View {
 
                         forgingCard(
                             title: "MERGEFALL",
-                            subtitle: "Discipline Run",
+                            subtitle: AppLocale.t("games.mergefall.subtitle"),
                             icon: "square.stack.3d.down.forward"
                         )
                         forgingCard(
                             title: "MINERIFT",
-                            subtitle: "Deep Vein Time-Trial",
+                            subtitle: AppLocale.t("games.minerift.subtitle"),
                             icon: "diamond"
                         )
 

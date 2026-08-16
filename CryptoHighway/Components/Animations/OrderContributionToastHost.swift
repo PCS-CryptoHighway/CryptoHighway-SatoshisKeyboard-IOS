@@ -36,7 +36,8 @@ struct OrderContributionToastHost: View {
                 HStack(spacing: normalizeWidth(5)) {
                     Image(systemName: "flame.fill")
                         .font(.system(size: normalize(10), weight: .bold))
-                    Text("ORDER +\(pending)")
+                    // i18n:[K] — `Order` kanonik ad + sayı; nesir yok.
+                        Text("ORDER +\(pending)")
                         .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                         .tracking(0.8)
                 }

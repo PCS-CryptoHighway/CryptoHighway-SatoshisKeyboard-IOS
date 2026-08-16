@@ -154,7 +154,8 @@ struct IdentityShowcaseCard: View {
                                     TempestBoltShape()
                                         .stroke(IdentitySet.tempest.accent.opacity(0.85), lineWidth: 1.4)
                                         .frame(width: normalize(7), height: normalize(9))
-                                    Text("TEMPEST \(tempestCount)/5")
+                                    // i18n:[K] — doktrin adı + sayaç; nesir yok.
+                                        Text("TEMPEST \(tempestCount)/5")
                                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                         .foregroundStyle(IdentitySet.tempest.accent.opacity(0.85))
                                 }
@@ -164,7 +165,8 @@ struct IdentityShowcaseCard: View {
                                     Circle()
                                         .fill(IdentitySet.tetsu.accent)
                                         .frame(width: normalize(7), height: normalize(7))
-                                    Text("TETSU \(tetsuCount)/5")
+                                    // i18n:[K] — doktrin adı + sayaç; nesir yok.
+                                        Text("TETSU \(tetsuCount)/5")
                                         .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                                         .foregroundStyle(IdentitySet.tetsu.accent.opacity(0.9))
                                 }

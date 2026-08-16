@@ -27,6 +27,11 @@ struct TradingChart: UIViewRepresentable {
     var tintHex: String = "#33FFEB"
 
     /// Hex (#RRGGBB) → "rgba(r, g, b, a)" — Lightweight Charts color format.
+    // i18n:[K-BLOK] — OYUNCU METNİ DEĞİL: döndürülen dizeler WKWebView'e
+    // giden CSS renk değeridir (`rgba(...)`). Kapı "≥4 kelimelik ham cümle"
+    // gördüğü için sayıyordu; çevrilecek tek kelime yok ve çevrilirse GRAFİK
+    // BOZULUR. ⚠ Mühür fonksiyonun ÜSTÜNDE durur — içeriden konulduğunda blok
+    // ilk `return`de kapanıyor ve ikinci dize kapsam dışı kalıyordu (ölçüldü).
     static func rgba(hex: String, alpha: Double) -> String {
         let h = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
         guard h.count == 6,

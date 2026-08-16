@@ -720,7 +720,7 @@ struct LongShortSheet: View {
                 // REFORGE TRIAL — geçici güç amber'la işaretli (altın yalnız
                 // kazanılana; trial kazanılmış değil, tadım). Statik, animasyonsuz.
                 if trialElevated, let eff = effectiveLeverage {
-                    Text("\(eff)x · TRIAL")
+                    Text(String(format: AppLocale.t("trial.effectiveMultiplier"), "\(eff)"))
                         .font(.system(size: normalize(12), weight: .bold, design: .monospaced))
                         .foregroundStyle(Color.brandAmber)
                 } else if let lev = leverageMultiplier {

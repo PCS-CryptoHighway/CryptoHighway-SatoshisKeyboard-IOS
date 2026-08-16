@@ -57,7 +57,7 @@ struct OrderPresenceCard: View {
 
                 VStack(alignment: .leading, spacing: 2) {
                     HStack(spacing: normalizeWidth(5)) {
-                        Text("YOU · \(people(me.order).uppercased())")
+                        Text(String(format: AppLocale.t("orders.youAre"), people(me.order).uppercased()))
                             .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                             .foregroundStyle(acc)
                             .tracking(0.5)

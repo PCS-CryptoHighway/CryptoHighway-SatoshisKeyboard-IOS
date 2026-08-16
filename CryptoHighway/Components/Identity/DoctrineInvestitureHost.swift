@@ -185,7 +185,7 @@ struct DoctrineInvestitureHost: View {
             }
             .frame(height: normalize(96))
 
-            Text("YOU NOW WALK THE \(displayName(line))")
+            Text(String(format: AppLocale.t("identity.investiture"), displayName(line)))
                 .font(.system(size: normalize(17), weight: .heavy, design: .monospaced))
                 .foregroundStyle(Color.textBright)
                 .tracking(2)

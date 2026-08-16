@@ -126,7 +126,7 @@ struct PositionsList: View {
         ) {
             Image_TextSheet(
                 imageName: "error",
-                text: "The close didn't reach the ledger — your position stands, untouched. Try again."
+                text: AppLocale.t("market.err.closeNotLedgered")
             )
             .presentationDetents([.height(normalizeHeight(212))])
             .presentationDragIndicator(.visible)

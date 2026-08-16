@@ -136,7 +136,7 @@ enum RecordsLedger {
         let payload = AchievementUnlockPayload(
             id: "record-\(metric.key)-\(rung)",
             title: metric.title(rung),
-            description: "A new personal record. The Chronicle remembers.",
+            description: AppLocale.t("records.newPersonalRecord"),
             categoryColor: accentHex,
             icon: metric.icon,
             headerLabel: "◇  NEW RECORD  ◇",

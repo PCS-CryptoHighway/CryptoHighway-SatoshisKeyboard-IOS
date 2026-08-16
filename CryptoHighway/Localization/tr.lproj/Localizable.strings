@@ -2888,3 +2888,57 @@
 "fight.bout.slotYield" = "SLOT %d · %%%d VERİM";
 "fight.bout.answered" = "%d vuruşun %d'ine karşılık verdin. Kapı açık kalır — hiçbir slot yanmadı.";
 "fight.bout.bestChain" = "BU MAÇIN EN İYİ ZİNCİRİ — ×%d";
+
+/* ── Uzun kuyruk: piyasa uyarıları · favoriler · sinyal · item fallback
+   açıklamaları · yükleme perdeleri · PnL · profil · tutorial hub · quest.
+   Hepsi `String` parametresiyle ya da enterpolasyonla taşınıyordu, yani
+   SwiftUI arama yapmıyordu → TR cihazda İngilizce basıyorlardı.
+   [K]: PnL · Streak · Terminal · The Chronicle · Slot · TRIAL/DENEME ayrımı
+   (`TRIAL` ürün adı değil süre tanımı → çevrildi).
+   ⚠ TR yüzde işareti sayıdan ÖNCE: "Streak varsayılanı: %50". */
+"market.err.closeNotLedgered" = "Kapatma deftere ulaşmadı — pozisyonun olduğu gibi duruyor. Tekrar dene.";
+"market.empty.noFavorites" = "Henüz favori yok!";
+"market.leverage.simulatedStats" = "İstatistikler eğlence amaçlı simüledir";
+"signal.streakPnl" = "Streak PnL";
+"signal.yourPnl" = "Senin PnL'in";
+"item.desc.fallbackWeapon" = "Kadim Terminal'de dövülmüş efsanevi bir silah.";
+"item.desc.fallbackArtifact" = "Eski imparatorluktan kalma nadir bir eser.";
+"records.newPersonalRecord" = "Yeni bir kişisel rekor. The Chronicle hatırlar.";
+"activity.card.marketOps" = "MARKET OPERASYONU";
+"activity.card.focusLoop" = "ODAK DÖNGÜSÜ";
+"market.editLimitOrder" = "Limit emrini düzenle";
+"auth.chooseAvatar" = "Avatar Seç";
+"auth.loading.forgingRecord" = "KAYDIN DÖVÜLÜYOR";
+"auth.loading.openingGate" = "KAPI AÇILIYOR";
+"pnl.unrealized" = "Gerçekleşmemiş PnL";
+"pnl.realized" = "Gerçekleşmiş PnL";
+"games.mergefall.subtitle" = "Disiplin Koşusu";
+"games.minerift.subtitle" = "Derin Damar Zaman Denemesi";
+"history.dateCreated" = "Oluşturma Tarihi";
+"showcase.theFaceYouShow" = "GÖSTERDİĞİN YÜZ";
+"streak.sustainedFocus" = "Sürdürülen odak. Yol tutuyor.";
+"tutorials.streakSystem" = "Streak Sistemi";
+"tutorials.subscriptionTiers" = "Abonelik Kademeleri";
+"quest.dailyOpsCleared" = "Günlük Operasyon Tamamlandı";
+"equip.toSlot" = "Slot %d'e Kuşan";
+"lfa.chainNumber" = "zincir #%d";
+"identity.collected" = "%d/%d TOPLANDI";
+"nav.onlineSynced" = "%d ÇEVRİMİÇİ • EŞİTLENDİ %@";
+"signal.streakDefault" = "Streak varsayılanı: %%%d";
+"market.vol" = "Hacim: %@";
+"founder.timeLeft" = "%@ KALDI";
+"trial.effectiveMultiplier" = "%@x · DENEME";
+"quest.claimGold" = "+%dg TOPLA";
+"orders.youAre" = "SEN · %@";
+"identity.opensWith" = "%@ SAHİPLİĞİYLE AÇILIR";
+"identity.investiture" = "ARTIK %@ YOLUNDASIN";
+"identity.relicsTitle" = "%d KALINTI · KAZANILACAK UNVAN: %@";
+"market.tpsl.hint" = "Düz bir sayı gir, örn. 101000.5 — virgül yok, sembol yok.";
+
+/* ── Kuyruğun son dört kalemi: kimlik parça sayacı · dolum makbuzu ·
+   sunucu hatası. `Server (500): …` bir GELİŞTİRİCİ dizesi gibi görünür ama
+   ErrorMapper düşerse OYUNCUYA gider — o yüzden çevrildi. */
+"identity.piecesHeld" = "%d/%d parça sende — sahada kazan, Terminal'de takas et.";
+"market.filledAt" = "%@ fiyatından gerçekleşti — senin seviyen %@ idi.";
+"errors.serverStatus" = "Sunucu (%d): %@";
+"errors.noMessage" = "mesaj yok";

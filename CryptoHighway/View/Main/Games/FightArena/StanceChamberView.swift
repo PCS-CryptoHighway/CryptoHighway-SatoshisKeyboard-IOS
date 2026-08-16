@@ -128,11 +128,11 @@ struct StanceChamberView: View {
         } else if let line = focused.identityLine {
             // Kilit sahiplikten — satış dili YOK, yol tarifi VAR.
             VStack(spacing: 3) {
-                Text("OPENS WITH \(line.rawValue.uppercased()) OWNERSHIP")
+                Text(String(format: AppLocale.t("identity.opensWith"), line.rawValue.uppercased()))
                     .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                     .foregroundStyle(.colorTextDark.opacity(0.4))
                     .tracking(1.2)
-                Text("\(focused.ownedCount(items: userVM.userItems))/\(line.codes.count) pieces held — earn them in the field, trade them at the Terminal.")
+                Text(String(format: AppLocale.t("identity.piecesHeld"), focused.ownedCount(items: userVM.userItems), line.codes.count))
                     .font(.inter(normalize(10), weight: .medium))
                     .foregroundStyle(.colorTextMutedDark2)
                     .multilineTextAlignment(.center)

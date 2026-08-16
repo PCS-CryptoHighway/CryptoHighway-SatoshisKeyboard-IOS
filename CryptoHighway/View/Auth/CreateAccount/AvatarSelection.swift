@@ -170,7 +170,7 @@ struct AvatarSelection: View {
                     VStack {
                         // D-13 — iki uç netleşir: seç → onayla, seçme → Later.
                         CustomButton(
-                            title: "Choose Avatar",
+                            title: AppLocale.t("auth.chooseAvatar"),
                             bgColor: selectedAvatarUrl.isEmpty ? .brand.opacity(0.1) : .brand,
                             textColor: .brandTunes950
                         ) {

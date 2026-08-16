@@ -301,7 +301,7 @@ struct PairRowItem: View {
                 Text("\(pair.baseItemName)/\(pair.quoteItemName ?? pair.quoteAsset)")
                     .font(.inter(normalize(14), weight: .semibold))
                     .foregroundStyle(.white)
-                Text("Vol: \(formatToShortNumber(pair.volume24h))")
+                Text(String(format: AppLocale.t("market.vol"), formatToShortNumber(pair.volume24h)))
                     .font(.inter(normalize(12), weight: .regular))
                     .foregroundStyle(.colorTextMutedDark)
             }

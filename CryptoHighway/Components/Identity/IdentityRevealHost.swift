@@ -211,7 +211,7 @@ struct IdentityRevealHost: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.horizontal, normalizeWidth(28))
 
-                Text("\(line.codes.count) RELICS · TITLE TO EARN: \(line.title)")
+                Text(String(format: AppLocale.t("identity.relicsTitle"), line.codes.count, line.title))
                     .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                     .foregroundStyle(Color.brandMuted)
                     .tracking(1)

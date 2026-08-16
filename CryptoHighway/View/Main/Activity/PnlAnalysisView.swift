@@ -61,14 +61,14 @@ struct PnlAnalysisView: View {
                             signal: analysis.data.totalPnl.value
                         )
                         PnlInfoCard(
-                            title: "Unrealized PnL",
+                            title: AppLocale.t("pnl.unrealized"),
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.unrealizedPnl.value)),
                             description:
                                 "\(analysisFormatPnl(analysis.data.unrealizedPnl.percentage))",
                             signal: analysis.data.unrealizedPnl.value
                         )
                         PnlInfoCard(
-                            title: "Realized PnL",
+                            title: AppLocale.t("pnl.realized"),
                             value: P1XSymbol.markSigned(TrueScale.exactMoney(analysis.data.realizedPnl.value)),
                             description:
                                 "\(analysisFormatPnl(analysis.data.realizedPnl.percentage))",

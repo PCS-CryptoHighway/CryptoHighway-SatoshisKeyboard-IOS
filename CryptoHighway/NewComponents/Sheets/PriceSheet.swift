@@ -68,7 +68,7 @@ struct PriceSheet: View {
 
         VStack(spacing: 0) {
 
-            Arrow_Header(title: "Edit limit order") {
+            Arrow_Header(title: AppLocale.t("market.editLimitOrder")) {
                 dismiss()
             }
             .padding(.horizontal, normalizeWidth(16))

@@ -225,6 +225,8 @@ struct Wallet: View {
                         categoryCard(
                             title: "ActivityTerminal",
                             balance: totalBalance,
+                            // i18n:[K] — ÜÇ KANONİK AD ve bir artı işareti;
+                            // çevrilecek kelime yok (glossary_naming).
                             subtitle: "ReaderSignals + CryptoMarket + Item"
                         )
                         .padding(.horizontal, normalizeWidth(16))

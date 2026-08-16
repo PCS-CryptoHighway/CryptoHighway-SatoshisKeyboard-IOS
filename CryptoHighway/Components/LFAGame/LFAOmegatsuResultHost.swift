@@ -899,7 +899,7 @@ struct LFAOmegatsuResultHost: View {
                     Image(systemName: "link")
                         .font(.system(size: normalize(9), weight: .bold))
                         .foregroundStyle(cyan.opacity(0.75))
-                    Text("chain #\(resolvedChainCount())")
+                    Text(String(format: AppLocale.t("lfa.chainNumber"), resolvedChainCount()))
                         .font(.system(size: normalize(10), weight: .bold, design: .monospaced))
                         .foregroundStyle(cyan)
                         .tracking(1)

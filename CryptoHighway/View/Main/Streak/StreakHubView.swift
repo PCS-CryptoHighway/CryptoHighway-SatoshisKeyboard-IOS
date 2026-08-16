@@ -197,7 +197,7 @@ struct StreakHubView: View {
                     let payload = AchievementUnlockPayload(
                         id: "streak-milestone-\(reached)",
                         title: "\(reached)-DAY STREAK",
-                        description: "Sustained focus. The path holds.",
+                        description: AppLocale.t("streak.sustainedFocus"),
                         categoryColor: worn?.accentHex ?? "35E0FF",
                         icon: "flame.fill",
                         headerLabel: "◇  STREAK MILESTONE  ◇",

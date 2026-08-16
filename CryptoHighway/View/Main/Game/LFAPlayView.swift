@@ -1823,7 +1823,8 @@ enum ComboTier: Int, Equatable, CaseIterable {
         case .idle:         return AppLocale.t("lfa.tier.idle")
         case .spark:        return "◇  SPARK  ◇"
         case .combo:        return "◇  COMBO  ◇"
-        case .high:         return "◇  HIGH COMBO  ◇"
+        // i18n:[K] — TÖREN DAMGASI (LFA DONUK; `Combo` kanonik).
+            case .high:         return "◇  HIGH COMBO  ◇"
         case .massive:      return "◇  MASSIVE  ◇"
         case .legendary:    return "◇  LEGENDARY  ◇"
         case .primal:       return "◇  PRIMAL  ◇"

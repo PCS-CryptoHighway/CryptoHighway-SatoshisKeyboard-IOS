@@ -103,10 +103,10 @@ private struct SignalHistoryCard: View {
             // PnL row
             HStack(spacing: normalizeWidth(20)) {
                 if let pnl = card.officialPnlDouble {
-                    pnlLabel(title: "Streak PnL", value: pnl)
+                    pnlLabel(title: AppLocale.t("signal.streakPnl"), value: pnl)
                 }
                 if let pnl = card.playerPnlDouble {
-                    pnlLabel(title: "Your PnL", value: pnl)
+                    pnlLabel(title: AppLocale.t("signal.yourPnl"), value: pnl)
                 }
                 Spacer()
             }

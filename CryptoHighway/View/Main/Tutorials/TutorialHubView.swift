@@ -29,7 +29,7 @@ struct TutorialHubView: View {
         TutorialEntry(
             icon: "flame.fill",
             color: "F97316",
-            title: "Streak System",
+            title: AppLocale.t("tutorials.streakSystem"),
             subtitle: AppLocale.t("tutorialhub.sub.streak"),
             destination: .streak
         ),
@@ -50,7 +50,7 @@ struct TutorialHubView: View {
         TutorialEntry(
             icon: "crown.fill",
             color: "EF4444",
-            title: "Subscription Tiers",
+            title: AppLocale.t("tutorials.subscriptionTiers"),
             subtitle: AppLocale.t("tutorialhub.sub.subscription"),
             destination: .subscription
         ),

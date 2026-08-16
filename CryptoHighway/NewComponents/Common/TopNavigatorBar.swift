@@ -79,7 +79,7 @@ struct TopNavigatorBar: View {
                     if realTimeVM.isSocketConnected {
                         // C-04 — "LIVE" düştü: solundaki SyncPulseDot aynı iddiayı zaten
                         // taşıyor; 9pt monoda üç iddia okunmuyordu (tekrar = gürültü).
-                        Text("\(online) ONLINE • SYNCED \(syncedAgo())")
+                        Text(String(format: AppLocale.t("nav.onlineSynced"), online, syncedAgo()))
                             .font(.system(size: normalize(9), weight: .bold, design: .monospaced))
                             .foregroundStyle(.colorTextDark.opacity(0.65))
                             .tracking(1)

@@ -33,7 +33,7 @@ struct LeverageWarningSheet: View {
                             "This is a gaming experience with simulated markets"
                     )
                     warningRow(
-                        text: "Statistics are simulated for entertainment purposes"
+                        text: AppLocale.t("market.leverage.simulatedStats")
                     )
                 }
                 .padding(.horizontal, normalizeWidth(8))

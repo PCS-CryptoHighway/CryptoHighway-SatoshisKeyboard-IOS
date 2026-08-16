@@ -180,7 +180,7 @@ struct QuestStripView: View {
                                 .tint(Color.inkOnAccent)
                                 .scaleEffect(0.7)
                         } else {
-                            Text("CLAIM +\(quest.rewardGold)g")
+                            Text(String(format: AppLocale.t("quest.claimGold"), quest.rewardGold))
                                 .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                                 .tracking(0.8)
                         }

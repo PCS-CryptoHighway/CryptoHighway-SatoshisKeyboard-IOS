@@ -118,7 +118,8 @@ extension TierDisplayInfo {
     /// Standard'da boş string — Standard sahnede sessizdir (künye takmaz).
     /// Tek kaynak: satır mikro-etiketi + vitrin banner'ı buradan okur.
     var stageTag: String {
-        if isPrimalAncient { return "PRIMAL ANCIENT · MAX" }
+        // i18n:[K] — TIER ADI (F3.1). "MAX" merdivenin tepesi, çevrilmez.
+            if isPrimalAncient { return "PRIMAL ANCIENT · MAX" }
         guard !prefix.isEmpty else { return "" }
         var tag = prefix.uppercased()
         if let dl = displayLevel { tag += " +\(dl)" }

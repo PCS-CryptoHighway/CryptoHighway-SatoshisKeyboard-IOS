@@ -211,7 +211,7 @@ struct StartView: View {
             // perdesi. Başarı dalında KAPATILMAZ; AppCoordinator phase
             // .signedIn'de pencereyi swap edince StartView zaten yıkılır.
             if isSubmitting {
-                ReaderLoadingView(note: "FORGING YOUR RECORD")
+                ReaderLoadingView(note: AppLocale.t("auth.loading.forgingRecord"))
                     .transition(.opacity)
                     .zIndex(999)
             }

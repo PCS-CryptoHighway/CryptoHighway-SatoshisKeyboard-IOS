@@ -136,7 +136,7 @@ struct LFAItemEquipSection: View {
         let pickerItems = lfaVM.availableItems.filter { $0.id != currentSlotItemId }
 
         return VStack(spacing: 0) {
-            Text("Equip to Slot \(selectedSlot ?? 1)")
+            Text(String(format: AppLocale.t("equip.toSlot"), selectedSlot ?? 1))
                 .font(.inter(normalize(18), weight: .bold))
                 .foregroundStyle(.colorTextDark)
                 .padding(.top, normalizeHeight(20))

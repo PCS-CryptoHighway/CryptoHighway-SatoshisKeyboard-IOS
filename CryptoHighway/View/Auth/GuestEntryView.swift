@@ -98,7 +98,7 @@ struct GuestEntryView: View {
 
             // StartView'un imza perdesi deseni: doğuş anı kör pencere bırakmaz.
             if isSubmitting {
-                ReaderLoadingView(note: "OPENING THE GATE")
+                ReaderLoadingView(note: AppLocale.t("auth.loading.openingGate"))
                     .transition(.opacity)
                     .zIndex(999)
             }

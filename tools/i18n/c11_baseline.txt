@@ -1,4 +1,4 @@
-20
+0
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #
@@ -11,3 +11,12 @@
 #      GraphicsSettingsView + EffectsSettings tamamen anahtarlandı (76 çift).
 #   3. Kapı GENİŞLEDİ: `detail:` parametresi eklendi → 9 YENİ gerçek bulgu.
 #      Yani bu taban daha küçük AMA daha dürüst.
+#
+# 2026-08-16 · SIFIRA İNDİ. Kalan tek şey MarketProvenanceLine'ın 5 kalemi
+# (C12) ve o dosya READER KARARI bekliyor (plan KATMAN 2 — "THE DEEP
+# sızıntısı", :177). Karar gelmeden çevirmek işi ikinci kez yaptırır.
+#
+# ⚠ SIFIR "iş bitti" DEMEK DEĞİL, "kapının gördüğü kırık kalmadı" demektir.
+# C8'in 149'u hâlâ duruyor ama onlar CÜMLE-ANAHTARLA ÇALIŞIYOR (C9 = 0 bunu
+# kanıtlar): kırık değil, KIRILGAN — cümle değişirse çeviri sessizce düşer.
+# O borç F3.2'nin işidir (nokta-anahtara geçiş), bu sayaçların değil.

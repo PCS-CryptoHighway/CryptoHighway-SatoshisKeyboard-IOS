@@ -87,7 +87,7 @@ struct ShowcaseManagement: View {
                                 name: .realizePop,
                                 object: RealizePayload(
                                     heroText: "SHOWCASE SET",
-                                    subtitle: "THE FACE YOU SHOW",
+                                    subtitle: AppLocale.t("showcase.theFaceYouShow"),
                                     magnitude: .subtle,
                                     tone: .gain,
                                     sound: .silent

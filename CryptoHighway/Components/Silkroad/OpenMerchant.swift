@@ -259,7 +259,7 @@ struct OpenMerchant: View {
                 level: 1,
                 consumable: false,
                 name: "Ancient Relic",
-                description: "A rare artifact from the old empire.",
+                description: AppLocale.t("item.desc.fallbackArtifact"),
                 imageUrl:
                     "https://images.unsplash.com/photo-1549880338-65ddcdfd017b",
                 createdAt: "aaaa",

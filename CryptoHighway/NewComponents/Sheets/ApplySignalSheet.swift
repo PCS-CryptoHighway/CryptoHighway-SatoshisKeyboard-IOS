@@ -208,7 +208,7 @@ private struct AssetAllocationRow: View {
             // Default indicator
             if Int(allocation) != Int(defaultPercentage) {
                 HStack {
-                    Text("Streak default: \(Int(defaultPercentage))%")
+                    Text(String(format: AppLocale.t("signal.streakDefault"), Int(defaultPercentage)))
                         .font(.inter(normalize(10), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.3))
                     Spacer()

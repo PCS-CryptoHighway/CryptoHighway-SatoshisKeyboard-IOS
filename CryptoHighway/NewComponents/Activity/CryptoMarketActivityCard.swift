@@ -37,7 +37,7 @@ struct CryptoMarketActivityCard: View {
             disclaimerLine
         }
         .padding(normalize(14))
-        .holoFrame(accent: .cyan, label: "MARKET OPS")
+        .holoFrame(accent: .cyan, label: AppLocale.t("activity.card.marketOps"))
         .contentShape(Rectangle())
     }
 

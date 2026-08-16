@@ -52,10 +52,10 @@ struct SearchAndFavoritesSheet: View {
                         let backendCoins = filteredFavCoins.map { toBackend($0) }
 
                         if allFavCoins.isEmpty {
-                            EmptySearch(text: "No favorites yet!")
+                            EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
                                 .padding(.top, normalizeHeight(24))
                         } else if backendCoins.isEmpty {
-                            EmptySearch(text: "No favorites yet!")
+                            EmptySearch(text: AppLocale.t("market.empty.noFavorites"))
                                 .padding(.top, normalizeHeight(24))
                         } else {
                             LazyVStack(spacing: normalizeHeight(10)) {

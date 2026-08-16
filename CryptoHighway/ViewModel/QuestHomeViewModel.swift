@@ -153,7 +153,7 @@ final class QuestHomeViewModel: ObservableObject {
                 name: .achievementUnlocked,
                 object: AchievementUnlockPayload(
                     id: "daily-ops-cleared-\(dateKey)",
-                    title: "Daily Ops Cleared",
+                    title: AppLocale.t("quest.dailyOpsCleared"),
                     description: desc,
                     categoryColor: color,
                     icon: "checkmark.seal.fill",

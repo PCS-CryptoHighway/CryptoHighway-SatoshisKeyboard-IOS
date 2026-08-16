@@ -281,6 +281,7 @@ struct Onboarding: View {
             }
 
             VStack(alignment: .leading, spacing: normalizeHeight(14)) {
+                // i18n:[K] — TIER MERDİVENİ: dördü de F3.1 [K] listesinde.
                 onboardingPoint(icon: "arrow.up.circle.fill", color: "F97316", text: "Standard → Paragon → Ancient → Primal Ancient")
                 onboardingPoint(icon: "checkmark.seal.fill", color: "2DD4A8", text: "Always a 100% guaranteed path with max resources")
                 onboardingPoint(icon: "percent", color: "60A5FA", text: "Probability shown before you commit — no surprises")

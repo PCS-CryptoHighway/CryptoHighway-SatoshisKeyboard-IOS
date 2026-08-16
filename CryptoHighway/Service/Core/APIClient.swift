@@ -42,7 +42,7 @@ enum APIError: Error, LocalizedError {
             }
 
             // fallback
-            return "Server (\(status)): \(message ?? "no message")"
+            return String(format: AppLocale.t("errors.serverStatus"), status, message ?? AppLocale.t("errors.noMessage"))
         case .decoding(let e):
             return "Decoding Error: \(e.localizedDescription)"
         case .unknown(let e): return e.localizedDescription

@@ -77,7 +77,7 @@ struct TpSlPosition: View {
         case .empty, .valid:
             return nil
         case .unparsable:
-            return "Enter a plain number, e.g. 101000.5 — no commas, no symbols."
+            return AppLocale.t("market.tpsl.hint")
         case .outOfBand(let message):
             return message
         }

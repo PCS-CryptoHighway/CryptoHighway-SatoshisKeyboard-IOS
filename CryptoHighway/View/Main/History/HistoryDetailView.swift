@@ -101,7 +101,7 @@ struct HistoryDetailView: View {
                         valueColor: .colorPrimary1
                     )
                     DetailRow(
-                        title: "Date Created",
+                        title: AppLocale.t("history.dateCreated"),
                         value: params.date,
                         valueColor: .colorTextDark
                     )

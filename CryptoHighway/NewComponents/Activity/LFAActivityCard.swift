@@ -53,7 +53,7 @@ struct LFAActivityCard: View {
             footerRow
         }
         .padding(normalize(14))
-        .holoFrame(accent: .purple, label: "FOCUS LOOP")
+        .holoFrame(accent: .purple, label: AppLocale.t("activity.card.focusLoop"))
         .contentShape(Rectangle())
         .onTapGesture {
             hapticFeedback()
