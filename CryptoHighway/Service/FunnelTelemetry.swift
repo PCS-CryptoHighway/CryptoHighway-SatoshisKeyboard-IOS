@@ -133,6 +133,15 @@ enum FunnelEvent: String {
 /// `emit` seyrek çağrılır (tap yolunda DEĞİL), 120 Hz bütçesine etkisi yok.
 extension FunnelTelemetry {
     /// Derleme zamanı gerçeği — çalışma zamanı tahmini DEĞİL.
+    /// Derleme yapılandırması — geliştirme telefonu Debug, TestFlight Release.
+    static let isDebugBuild: Bool = {
+        #if DEBUG
+        return true
+        #else
+        return false
+        #endif
+    }()
+
     static let isSimulator: Bool = {
         #if targetEnvironment(simulator)
         return true
@@ -147,7 +156,21 @@ enum MemoryProbe {
     /// OOM'un tek dürüst ölçüsü budur: "ne kadar kullandım" değil,
     /// "ne kadar KALDI".
     static var availableMB: Int {
-        Int(os_proc_available_memory() / (1024 * 1024))
+        // ⚠ SİMÜLATÖRDE BU API 0 DÖNER (belgelenmiş davranış) — ve ham 0,
+        // bir grafikte "BELLEK BİTTİ" diye okunur. İki tamamen farklı durum
+        // aynı sayıya düşerse ölçü yalan söyler.
+        //
+        // Ölçüldü (2026-08-17): gerçek cihazda 176 örnek, en düşük free
+        // **3162 MB**; simülatörde 5 örnek, hepsi **0**. Yani sıfırların
+        // tamamı simülatördü ve OOM hipotezi bu veriyle ÇÜRÜDÜ
+        // (`memory_warning` de 24 saatte SIFIR).
+        //
+        // Belirsizlik `0` ile değil `-1` (= ÖLÇÜLEMEDİ) ile işaretlenir.
+        #if targetEnvironment(simulator)
+        return -1
+        #else
+        return Int(os_proc_available_memory() / (1024 * 1024))
+        #endif
     }
 
     /// Fiziksel ayak izi (MB) — Xcode'un "Memory" göstergesiyle aynı sayı.
@@ -391,6 +414,17 @@ final class FunnelTelemetry {
                 // Bir daha karışmasın diye kaynak artık kendini söylüyor.
                 // Ayrım OLMADAN bu metrik bir daha okunmamalıdır.
                 "sim": Self.isSimulator ? "1" : "0",
+                // 🔴 SON KİRLİLİK KAYNAĞI (2026-08-17). `sim` simülatörü
+                // ayırdı ama GELİŞTİRME TELEFONU hâlâ karışıyordu:
+                // `device-deploy.sh` her koşusunda uygulamayı ÖN PLANDAYKEN
+                // zorla sonlandırır ve bu, gerçek bir çökmeden ayırt
+                // edilemeyen bir `unclean_shutdown` üretir. Dün tam bu yüzden
+                // "oturumların %70'i ölüyor" diye YANLIŞ bir teşhis kondu.
+                //
+                // `dbg` ayrımı derleme zamanındadır: geliştirme telefonu
+                // Debug koşar, TestFlight/App Store DAİMA Release. Yani
+                // gerçek kullanıcı verisi artık kendi başına süzülebilir.
+                "dbg": Self.isDebugBuild ? "1" : "0",
             ]
             // props DIŞARIDAN gelir → kapıdan geçer. Kapı temizlemez; uymayan
             // çift SESSİZCE DÜŞÜRÜLÜR (kırpılıp gönderilmez).
