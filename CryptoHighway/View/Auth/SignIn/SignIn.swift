@@ -70,6 +70,24 @@ struct SignIn: View {
         // görünmüyor — oysa hatanın en yaygın sebebi tam olarak odur.
         // T0-8'in dersi: yalnız "OK" taşıyan alert bir çıkmazdır.
         .alert(LocalizedStringKey("auth.signin.fault.title"), isPresented: $signInVM.showAlert) {
+            // 🔴 İKİ YOL, İKİ FARKLI DOĞRU AKSİYON (2026-08-16, prod ölçümü).
+            //
+            // Bu alert ikisini de aynı seçeneklerle karşılıyordu. Ölçülen
+            // zincir: Apple ile giremeyen kullanıcı (apple.1000) parolaya
+            // düşüyor, ama hesabı OAuth ile açıldığı için parolası YOK
+            // (firebase.17004) → çıkmaz. 23 gerçek kurulumun 16'sı kapıda
+            // kaldı; 15'inin HEPSİNDE 17004, 12'sinde AYRICA apple.1000.
+            //
+            // O anda "Şifreyi sıfırla" demek, parolası OLMAYAN birine
+            // olmayan bir şeyi sıfırlatmaktır — teknik olarak doğru,
+            // pratikte hiçbir yere götürmeyen aksiyon. Şimdi OAuth dalı
+            // kendi doğru yolunu sunuyor.
+            if vm.lastFailureWasOAuth {
+                Button(LocalizedStringKey("auth.signin.fault.action.retry")) {
+                    vm.errorMessage = nil
+                    signInVM.showAlert = false
+                }
+            } else {
             Button(LocalizedStringKey("auth.signin.fault.action.forgot")) {
                 vm.errorMessage = nil
                 signInVM.showAlert = false
@@ -99,12 +117,15 @@ struct SignIn: View {
                 router.prefillCreateAccountEmail = AuthViewModel.normalizedEmail(vm.email)
                 router.pushCreateAccount()
             }
+            }
             Button("OK", role: .cancel) {
                 vm.errorMessage = nil
                 signInVM.showAlert = false
             }
         } message: {
-            Text(vm.errorMessage ?? AppLocale.t("errors.unknown"))
+            Text(vm.lastFailureWasOAuth
+                 ? AppLocale.t("auth.signin.fault.oauth")
+                 : (vm.errorMessage ?? AppLocale.t("errors.unknown")))
         }
     }
 

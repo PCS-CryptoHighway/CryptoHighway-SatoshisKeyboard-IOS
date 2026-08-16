@@ -16,6 +16,20 @@ final class AuthViewModel: ObservableObject {
     // state
     @Published var isLoading: Bool = false
     @Published var errorMessage: String? = nil
+    /// 🔴 2026-08-16 — SON BAŞARISIZLIK OAUTH MUYDU?
+    ///
+    /// Giriş hatası alert'i iki AYRI yolu aynı seçeneklerle karşılıyordu.
+    /// Prod'da ölçülen zincir şuydu: kullanıcı **Apple ile giremiyor**
+    /// (`apple.1000`, çapa hatası) → parolaya düşüyor → ama hesabı Google/
+    /// Apple ile açıldığı için PAROLASI YOK → `firebase.17004` → çıkmaz.
+    /// 23 gerçek kurulumun 16'sı kapıda kaldı; 15'inin hepsinde 17004, 12'sinde
+    /// AYRICA apple.1000 vardı.
+    ///
+    /// O anda alert "Şifreyi sıfırla" diyordu — parolası OLMAYAN birine.
+    /// Bu, T0-8'in kapattığı çıkmazın aynı sınıfı: teknik olarak doğru,
+    /// pratikte hiçbir yere GÖTÜRMEYEN bir aksiyon. Bayrak, alert'in doğru
+    /// yolu sunmasını sağlar.
+    @Published var lastFailureWasOAuth: Bool = false
     @Published var verificationSucceeded: Bool = false
     @Published var resetToken: String? = nil
     @Published var isResetPasswordLoading: Bool = false
@@ -100,6 +114,7 @@ final class AuthViewModel: ObservableObject {
         }
         isLoading = true
         errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
 
         FunnelTelemetry.shared.authStep(.firebaseSignIn, .enter)
 
@@ -153,6 +168,7 @@ final class AuthViewModel: ObservableObject {
         }
         isLoading = true
         errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
 
         // SessionManager'a signup flow başladığını bildir
         SessionManager.shared.startSignupFlow()
@@ -222,6 +238,7 @@ final class AuthViewModel: ObservableObject {
         }
         isLoading = true
         errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
 
         // HUNİ PAYDASI (2026-08-06): bugüne dek yalnız DÜŞENLER ölçülüyordu.
         // Payda olmadan "send_verification_code'da 12 hata" sayısı anlamsız.
@@ -342,6 +359,7 @@ final class AuthViewModel: ObservableObject {
         let target = Self.normalizedEmail(email ?? self.email)
         isLoading = true
         errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
 
         FunnelTelemetry.shared.authStep(.confirmVerificationCode, .enter)
 
@@ -427,6 +445,7 @@ final class AuthViewModel: ObservableObject {
     ) {
         isLoading = true
         errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
 
         FirebaseAuthService.shared.getTokenAsync()
             .receive(on: DispatchQueue.main)
@@ -658,6 +677,7 @@ final class AuthViewModel: ObservableObject {
             // kendi kararı ona bir arıza gibi gösteriliyordu.
             if AuthTelemetry.isUserCancellation(error) {
                 errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
                 return false
             }
             AuthTelemetry.shared.report(.oauth, error: error, provider: "google")
@@ -702,6 +722,7 @@ final class AuthViewModel: ObservableObject {
                         // giriş yapılmıyor" hissi (silent failure).
                         let dispatch: (String) -> Void = { msg in
                             self.errorMessage = msg
+                            self.lastFailureWasOAuth = true  // OAuth yolu (Google/Apple)
                             onError(msg)
                         }
 
@@ -758,6 +779,7 @@ final class AuthViewModel: ObservableObject {
                     // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
                     // burada "Unknown error" basılıyordu.
                     guard let msg = self.errorMessage else { return }
+                    self.lastFailureWasOAuth = true  // OAuth yolu (Google/Apple)
                     onError(msg)
                 }
             }
@@ -959,6 +981,7 @@ final class AuthViewModel: ObservableObject {
             // Apple sheet'ini kapatmak da arıza değildir (bkz. Google dalı).
             if AuthTelemetry.isUserCancellation(error) {
                 errorMessage = nil
+        lastFailureWasOAuth = false  // parola yolu — OAuth değil
                 return false
             }
             AuthTelemetry.shared.report(.oauth, error: error, provider: "apple")
@@ -995,6 +1018,7 @@ final class AuthViewModel: ObservableObject {
 
                         let dispatch: (String) -> Void = { msg in
                             self.errorMessage = msg
+                            self.lastFailureWasOAuth = true  // OAuth yolu (Google/Apple)
                             onError(msg)
                         }
 
@@ -1047,6 +1071,7 @@ final class AuthViewModel: ObservableObject {
                     // kapattı. Bu bir arıza değil; uyarı gösterme. Eskiden
                     // burada "Unknown error" basılıyordu.
                     guard let msg = self.errorMessage else { return }
+                    self.lastFailureWasOAuth = true  // OAuth yolu (Google/Apple)
                     onError(msg)
                 }
             }

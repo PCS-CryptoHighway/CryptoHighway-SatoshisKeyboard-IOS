@@ -2972,3 +2972,11 @@
    "Şifreyi sıfırla" sunuyordu; hesabı olmayan için o SESSİZ bir çıkmazdı.
    Ölçüldü: oyuna ulaşamayan 17 kurulumun 12'si iki kapıyı da deneyip düştü. */
 "auth.signin.fault.action.register" = "Create account";
+
+/* ── OAuth başarısızlığının KENDİ dili (2026-08-16, prod ölçümü).
+   Alert iki AYRI yolu aynı seçeneklerle karşılıyordu: Apple girişi düşen
+   birine "Şifreyi sıfırla" deniyordu — hesabı Google/Apple ile açıldığı için
+   PAROLASI OLMAYAN birine. Teknik olarak doğru, pratikte hiçbir yere
+   götürmeyen bir aksiyon: T0-8'in kapattığı çıkmazın aynı sınıfı. */
+"auth.signin.fault.action.retry" = "Try again";
+"auth.signin.fault.oauth" = "Sign-in with that provider didn't complete. Try again, or use your email and password.";
