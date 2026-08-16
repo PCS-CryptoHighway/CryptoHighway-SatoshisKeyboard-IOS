@@ -50,6 +50,7 @@
 
 import Combine
 import Foundation
+import StoreKit
 import UIKit
 
 @MainActor
@@ -212,6 +213,51 @@ final class AnalyticsManager: ObservableObject {
     /// `price`/`cur` StoreKit'in oyuncudan GERÇEKTEN tahsil ettiği yerel
     /// tutardır — USD değildir ve öyleymiş gibi kullanılmaz. Gelirin otoritesi
     /// backend'deki `Purchase.priceUsd`'dir; buradaki alan onun çapraz kontrolü.
+    /// Satın alma hatasını SABİT bir koda indirger.
+    ///
+    /// 🔴 NEDEN VAR (2026-08-16, prod ölçümü): `purchase_fail` prod'da 26 kez
+    /// atılmış ve HİÇBİRİ sebep taşımıyor — hangi ürün biliniyor, NEDEN
+    /// düştüğü bilinmiyor. Planın §ÖLÇÜM'ü bunu açık kalem olarak taşıyordu
+    /// ("purchase_fail sebep alanı") ve ilk kohorttan ÖNCE inmesi gerekiyor:
+    /// ilk gerçek trafik bir kez gelir, sebepsiz kaydedilen ilk başarısızlık
+    /// dalgası geri getirilemez.
+    ///
+    /// ⚠ `localizedDescription` HİÇBİR DALDA OKUNMAZ — AuthTelemetry'nin
+    /// mühürlü kuralı: serbest metin / sunucu gövdesi / kullanıcı verisi
+    /// telemetriye GEÇMEZ. Kod daima kapalı bir sözlükten gelir; bilinmeyen
+    /// hata bile `sk.<sayı>` / `ns.<alan>.<kod>` gibi SABİT biçim taşır.
+    static func purchaseFailCode(_ error: Error) -> String {
+        // StoreKit 2 — Product.PurchaseError (ürün/teklif düzeyi ret)
+        if let pe = error as? Product.PurchaseError {
+            switch pe {
+            case .productUnavailable:            return "sk2.product_unavailable"
+            case .purchaseNotAllowed:            return "sk2.not_allowed"
+            case .ineligibleForOffer:            return "sk2.ineligible_offer"
+            case .invalidOfferIdentifier:        return "sk2.invalid_offer_id"
+            case .invalidOfferPrice:             return "sk2.invalid_offer_price"
+            case .invalidOfferSignature:         return "sk2.invalid_offer_sig"
+            case .missingOfferParameters:        return "sk2.missing_offer_params"
+            @unknown default:                    return "sk2.unknown"
+            }
+        }
+        // StoreKit 2 — StoreKitError (ağ/sistem düzeyi)
+        if let se = error as? StoreKitError {
+            switch se {
+            case .userCancelled:                 return "sk.cancelled"
+            case .networkError:                  return "sk.network"
+            case .systemError:                   return "sk.system"
+            case .notAvailableInStorefront:      return "sk.not_in_storefront"
+            case .notEntitled:                   return "sk.not_entitled"
+            case .unsupported:                   return "sk.unsupported"
+            case .unknown:                       return "sk.unknown"
+            @unknown default:                    return "sk.unknown"
+            }
+        }
+        // Bizim yolumuz (doğrulama/teslim) — APIError zaten sabit sözlüklü.
+        let ns = error as NSError
+        return "ns.\(ns.domain).\(ns.code)"
+    }
+
     func trackPurchase(
         _ name: String,
         productID: String,

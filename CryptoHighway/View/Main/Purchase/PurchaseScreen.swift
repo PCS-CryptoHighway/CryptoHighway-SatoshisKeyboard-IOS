@@ -512,7 +512,10 @@ private struct SubscriptionsContent: View {
                 showError = true
                 SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                 AnalyticsManager.shared.trackPurchase(
-                    "purchase_fail", productID: productID.rawValue, kind: "sub"
+                    "purchase_fail", productID: productID.rawValue, kind: "sub",
+                    // Bu dalda Error nesnesi YOK: ürün StoreKit kataloğunda
+                    // bulunamadı. Sebep uydurulmaz, olduğu gibi adlandırılır.
+                    extra: ["reason": "client.product_not_found"]
                 )
                 isPurchasing = false
                 return
@@ -634,7 +637,9 @@ private struct SubscriptionsContent: View {
                 AnalyticsManager.shared.trackPurchase(
                     paymentTaken ? "purchase_fail_post" : "purchase_fail",
                     productID: productID.rawValue,
-                    kind: "sub"
+                    kind: "sub",
+                    // SEBEP (2026-08-16) — sabit sözlükten; localizedDescription DEĞİL.
+                    extra: ["reason": AnalyticsManager.purchaseFailCode(error)]
                 )
                 isPurchasing = false
             }
@@ -2036,7 +2041,10 @@ private struct PacksContent: View {
                             showError = true
                             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
                             AnalyticsManager.shared.trackPurchase(
-                                "purchase_fail", productID: starterPackProductID, kind: "pack"
+                                "purchase_fail", productID: starterPackProductID, kind: "pack",
+                                // Bu dalda Error nesnesi YOK: ürün StoreKit
+                                // kataloğunda bulunamadı. Sebep uydurulmaz.
+                                extra: ["reason": "client.product_not_found"]
                             )
                             isPurchasing = false
                             return
@@ -2094,7 +2102,8 @@ private struct PacksContent: View {
                             AnalyticsManager.shared.trackPurchase(
                                 paymentTaken ? "purchase_fail_post" : "purchase_fail",
                                 productID: starterPackProductID,
-                                kind: "pack"
+                                kind: "pack",
+                                extra: ["reason": AnalyticsManager.purchaseFailCode(error)]
                             )
                             isPurchasing = false
                         }
@@ -2487,7 +2496,10 @@ private struct PacksContent: View {
             showError = true
             SFXManager.shared.playEnhanced(ActionSound.error, haptic: .warning)
             AnalyticsManager.shared.trackPurchase(
-                "purchase_fail", productID: pack.appleProductId, kind: "pack"
+                "purchase_fail", productID: pack.appleProductId, kind: "pack",
+                // Bu dalda Error nesnesi YOK: ürün StoreKit kataloğunda
+                // bulunamadı. Sebep uydurulmaz.
+                extra: ["reason": "client.product_not_found"]
             )
             return
         }
@@ -2599,7 +2611,8 @@ private struct PacksContent: View {
                 AnalyticsManager.shared.trackPurchase(
                     paymentTaken ? "purchase_fail_post" : "purchase_fail",
                     productID: pack.appleProductId,
-                    kind: "pack"
+                    kind: "pack",
+                    extra: ["reason": AnalyticsManager.purchaseFailCode(error)]
                 )
                 purchasingPackKey = nil
             }
