@@ -219,13 +219,13 @@ class NewTerminalViewModel: ObservableObject {
             // toast + self-heal (gerçek server hataları handleError'da kalır).
             if (Int(numpadValue) ?? 0) <= 0 {
                 postTradeGuardToast(
-                    title: "Set an amount first",
-                    message: "The ledger records nothing at zero — name a quantity."
+                    title: AppLocale.t("terminal.err.amount.title"),
+                    message: AppLocale.t("terminal.err.amount.body")
                 )
             } else {
                 postTradeGuardToast(
-                    title: "Price signal is syncing",
-                    message: "Market data is being re-read. One breath, then try again."
+                    title: AppLocale.t("terminal.err.price.title"),
+                    message: AppLocale.t("terminal.err.price.body")
                 )
                 if let pair = selectedPair {
                     marketplaceVM.getPairSnapshot(pairId: pair.id)
@@ -271,8 +271,8 @@ class NewTerminalViewModel: ObservableObject {
         guard let pair = selectedPair else {
             // İŞLEV #1 — pair yokken sessiz dönüş yerine yol gösterme.
             postTradeGuardToast(
-                title: "Select a pair first",
-                message: "The caravan needs a route before an order can stand."
+                title: AppLocale.t("terminal.err.pair.title"),
+                message: AppLocale.t("terminal.err.pair.body")
             )
             isTrading = false
             return
@@ -290,13 +290,13 @@ class NewTerminalViewModel: ObservableObject {
             // İŞLEV #1 — limit guard'ları da konuşur (qty=0 / fiyat boş ayrımı).
             if (Int(numpadValue) ?? 0) <= 0 {
                 postTradeGuardToast(
-                    title: "Set an amount first",
-                    message: "The ledger records nothing at zero — name a quantity."
+                    title: AppLocale.t("terminal.err.amount.title"),
+                    message: AppLocale.t("terminal.err.amount.body")
                 )
             } else {
                 postTradeGuardToast(
-                    title: "Set the price first",
-                    message: "The caravan does not guess — set a limit price."
+                    title: AppLocale.t("terminal.err.limit.title"),
+                    message: AppLocale.t("terminal.err.limit.body")
                 )
             }
             isTrading = false

@@ -310,12 +310,12 @@ final class DailyReturnViewModel: ObservableObject {
             if [30, 60, 100, 200, 365].contains(s), s > crowned {
                 let rank = s >= 365 ? 3 : (s >= 100 ? 2 : 1)
                 pendingCrown = PendingCrown(
-                    title: "THE VIGIL CROWNED", subtitle: "\(s) days unbroken.",
+                    title: AppLocale.t("daily.ms.vigil.title"), subtitle: AppLocale.t("daily.ms.vigil.sub", s),
                     rank: rank, streakGuard: s
                 )
             } else if r.day == 28, r.milestone {
                 pendingCrown = PendingCrown(
-                    title: "THE CIRCLE CLOSED", subtitle: "A full cycle, honored.",
+                    title: AppLocale.t("daily.ms.circle.title"), subtitle: AppLocale.t("daily.ms.circle.sub"),
                     rank: 0, streakGuard: nil
                 )
             }
@@ -394,7 +394,7 @@ final class DailyReturnViewModel: ObservableObject {
     private func rewardHint(forCycleDay day: Int) -> String? {
         guard let entry = home?.track?.first(where: { $0.day == day }), entry.gold > 0
         else { return nil }
-        return "+\(entry.gold)g waiting"
+        return AppLocale.t("daily.waiting", entry.gold)
     }
 
     /// Ayarlardaki reminder toggle'ı AÇILINCA çağrılır — mevcut home'dan (bugün

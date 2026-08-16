@@ -181,7 +181,7 @@ struct NewTerminalView: View {
                             .coachmarkAnchor("terminal.store")
 
                             // Apple 3.1.5(a) — sanal pazar işareti (Terminal yüzeyi).
-                            Text("Virtual in-game marketplace — all balances are simulated, no real money.")
+                            Text(AppLocale.t("terminal.simNotice"))
                                 .font(.inter(normalize(10), weight: .regular))
                                 .foregroundStyle(.colorTextDark.opacity(0.35))
                                 .multilineTextAlignment(.center)
@@ -357,7 +357,7 @@ struct NewTerminalView: View {
                     name: .showInAppToast,
                     object: nil,
                     userInfo: [
-                        "title": "Pairs couldn't be loaded",
+                        "title": AppLocale.t("terminal.err.pairsLoad"),
                         "message": msg,
                         "icon": "exclamationmark.triangle.fill",
                         "color": "FF6467",
@@ -509,8 +509,8 @@ struct NewTerminalView: View {
             name: .showInAppToast,
             object: nil,
             userInfo: [
-                "title": "Live pricing stalled",
-                "message": "Signal re-syncing — showing the last known price.",
+                "title": AppLocale.t("terminal.err.stalled.title"),
+                "message": AppLocale.t("terminal.err.stalled.body"),
                 "icon": "antenna.radiowaves.left.and.right",
                 "color": "FFB86C",
             ]
@@ -606,7 +606,7 @@ struct NewTerminalView: View {
         )
         let initial = rawBase.filter { $0.isNumber || $0 == "." || $0 == "," }
 
-        let triggerTitle = "Trigger when"
+        let triggerTitle = AppLocale.t("terminal.triggerWhen")
 
         let baseImg =
             vm.baseUserItem?.imageUrl ?? vm.selectedPair?.baseItemImageUrl
@@ -652,7 +652,7 @@ struct NewTerminalView: View {
     private var tradeSuccessSheet: some View {
         TradeSuccessSheetView(
             itemCode: vm.selectedPair?.baseItemCode,
-            title: vm.isBuyMode ? "Item bought!" : "Item sold!",
+            title: vm.isBuyMode ? AppLocale.t("terminal.itemBought") : AppLocale.t("terminal.itemSold"),
             quantity: lastTradeQuantity,
             // ADIM-6 [4] — yalnız ALIM sonrası: alınan şeyin yaşayacağı yere
             // (kervan/pazar bölümü) tek satır köprü. Satışta köprü yok.

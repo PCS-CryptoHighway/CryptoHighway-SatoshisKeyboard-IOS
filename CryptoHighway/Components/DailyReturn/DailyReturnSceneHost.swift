@@ -280,8 +280,8 @@ struct DailyReturnSceneView: View {
         let accent = set?.accent ?? .brandCyan
         let rank = idx + 1
         let text = rank == 1
-            ? "The \(name) hold the lead — defend it today."
-            : "The \(name) sit #\(rank) — they need you today."
+            ? AppLocale.t("daily.order.lead", name)
+            : String(format: AppLocale.t("daily.order.rank"), name, rank)
         return (text, accent)
     }
 
@@ -305,7 +305,7 @@ struct DailyReturnSceneView: View {
             .padding(.horizontal, normalizeWidth(16))
             .padding(.top, normalizeHeight(8))
 
-            Text(wornSet != nil ? "◇  THE ORDER AWAITS  ◇" : "◇  DAILY RETURN  ◇")
+            Text(wornSet != nil ? AppLocale.t("daily.header.order") : AppLocale.t("daily.header.plain"))
                 .font(.system(size: normalize(11), weight: .black, design: .monospaced))
                 .foregroundStyle(wornSet?.accent ?? Color.brandGold)
                 .tracking(3)
@@ -340,7 +340,8 @@ struct DailyReturnSceneView: View {
             let best = vm.home?.streak?.longest ?? 0
 
             VStack(alignment: .leading, spacing: 2) {
-                Text(cur > 0 ? "RETURN STREAK — DAY \(cur)" : "RETURN STREAK — \(ZeroLaw.dayOne)")
+                Text(cur > 0 ? AppLocale.t("daily.returnStreak.day", cur)
+                             : AppLocale.t("daily.returnStreak.zero", ZeroLaw.dayOne))
                     .font(.system(size: normalize(12), weight: .black, design: .monospaced))
                     .foregroundStyle(.white)
                     .tracking(1)
@@ -420,7 +421,7 @@ struct DailyReturnSceneView: View {
                             if vm.isClaiming {
                                 ProgressView().tint(Color.inkOnAccent)
                             } else {
-                                Text("CLAIM DAY \(today.cycleDay)")
+                                Text(AppLocale.t("daily.claimDay", today.cycleDay))
                                     .font(.system(size: normalize(15), weight: .black, design: .monospaced))
                                     .tracking(1.5)
                             }
@@ -519,7 +520,7 @@ struct DailyReturnSceneView: View {
                 hapticFeedback()
                 vm.claim()
             } label: {
-                Text("Try Again")
+                Text(AppLocale.t("daily.tryAgain"))
                     .font(.inter(normalize(12), weight: .bold))
                     .foregroundStyle(Color.brandCyan)
             }
@@ -559,7 +560,7 @@ struct DailyReturnSceneView: View {
             }
 
             // Şeffaflık satırı — deterministik tablo, sürpriz yok (guardrail).
-            Text("All 28 rewards are shown up front. No chance, no surprises.")
+            Text(AppLocale.t("daily.transparency"))
                 .font(.inter(normalize(10), weight: .regular))
                 .foregroundStyle(.white.opacity(0.35))
         }
@@ -651,8 +652,8 @@ private struct HighwayPassProximityNudge: View {
         if let closeText = closingText(season.endsAt) {
             return Nudge(
                 icon: "hourglass",
-                line: "Highway Pass closes \(closeText) — your Tier \(progress.tier) rewards lock at reset.",
-                sub: "SEASON CLOSING",
+                line: String(format: AppLocale.t("daily.nudge.closing"), closeText, progress.tier),
+                sub: AppLocale.t("daily.nudge.closing.sub"),
                 accent: ac
             )
         }
@@ -667,7 +668,7 @@ private struct HighwayPassProximityNudge: View {
            let reward = premiumRewardName(home.tiers, at: progress.tier + 1) {
             return Nudge(
                 icon: "lock.open.fill",
-                line: "You're 1 tier from \(reward) on the premium lane.",
+                line: AppLocale.t("daily.nudge.proximity", reward),
                 sub: "HIGHWAY PASS",
                 accent: ac
             )
@@ -677,7 +678,7 @@ private struct HighwayPassProximityNudge: View {
         if progress.tier >= season.maxTier || progress.xpForNextTier <= 0 {
             return Nudge(
                 icon: "flag.checkered",
-                line: "You're at Tier \(progress.tier) — the top of the Highway Pass.",
+                line: AppLocale.t("daily.nudge.top", progress.tier),
                 sub: "HIGHWAY PASS",
                 accent: ac
             )
@@ -685,7 +686,7 @@ private struct HighwayPassProximityNudge: View {
         let remaining = max(0, progress.xpForNextTier - progress.xpIntoTier)
         return Nudge(
             icon: "chevron.up.circle.fill",
-            line: "You're Tier \(progress.tier) on the Highway Pass · \(remaining) HXP to Tier \(progress.tier + 1).",
+            line: String(format: AppLocale.t("daily.nudge.momentum"), progress.tier, remaining, progress.tier + 1),
             sub: "HIGHWAY PASS",
             accent: ac
         )
@@ -701,9 +702,9 @@ private struct HighwayPassProximityNudge: View {
         guard let end = withFractional.date(from: iso) ?? plain.date(from: iso) else { return nil }
         let secs = end.timeIntervalSinceNow
         guard secs > 0, secs <= 48 * 3600 else { return nil }
-        if secs < 3600 { return "within the hour" }
-        if secs < 86400 { return "in \(Int(secs / 3600))h" }
-        return "in \(Int((secs / 86400).rounded(.up)))d"
+        if secs < 3600 { return AppLocale.t("daily.closing.hour") }
+        if secs < 86400 { return AppLocale.t("daily.closing.hours", Int(secs / 3600)) }
+        return AppLocale.t("daily.closing.days", Int((secs / 86400).rounded(.up)))
     }
 
     /// progress.tier+1'deki sahip-olunmayan PREMIUM ödülün kısa adı (server tiers;

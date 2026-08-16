@@ -2564,3 +2564,50 @@
 "a11y.masteryTitle" = "Ustalık unvanı: %@";
 "a11y.header.online" = "%@ çevrimiçi";
 "a11y.header.reconnecting" = "yeniden bağlanıyor";
+
+/* ── DÖNÜŞ (Tekrar terimi) + 2. OTURUM İNİŞİ.
+   Denklem: Gelir = Kurulum × Aktivasyon × Ödeyen% × ARPPU × TEKRAR.
+   Para terimleri ve a11y kapandı; bu blok TEKRAR terimini kapatır.
+   `daily.nudge.closing` TAM ŞİMDİ ateşleniyor (sezon 48s penceresinde).
+   `daily.transparency` ŞEFFAFLIK korkuluğudur ("şans yok, sürpriz yok")
+   ve `terminal.simNotice` SİMÜLE çerçevesidir — ikisi de aynen korundu.
+   Terminal hataları alert sözleşmesine uygun (başlık=ne oldu,
+   gövde=ne yapılacak); çeviri o yapıyı bozmaz.
+   [K]: Highway Pass · HXP · Tier · Gold · Streak · Order. */
+"daily.order.lead" = "%@ önde — bugün onu savun.";
+"daily.order.rank" = "%1$@ #%2$d sırada — bugün sana ihtiyaçları var.";
+"daily.header.order" = "◇  ORDER SENİ BEKLİYOR  ◇";
+"daily.header.plain" = "◇  GÜNLÜK DÖNÜŞ  ◇";
+"daily.returnStreak.day" = "DÖNÜŞ STREAK'İ — GÜN %d";
+"daily.returnStreak.zero" = "DÖNÜŞ STREAK'İ — %@";
+"daily.claimDay" = "GÜN %d'İ AL";
+"daily.tryAgain" = "Tekrar Dene";
+"daily.transparency" = "28 ödülün tamamı önceden gösterilir. Şans yok, sürpriz yok.";
+"daily.nudge.closing" = "Highway Pass %1$@ kapanıyor — Tier %2$d ödüllerin sıfırlamada kilitlenir.";
+"daily.nudge.closing.sub" = "SEZON KAPANIYOR";
+"daily.nudge.proximity" = "Premium şeritte %@ ödülüne 1 tier kaldı.";
+"daily.nudge.top" = "Tier %d'desin — Highway Pass'in zirvesi.";
+"daily.nudge.momentum" = "Highway Pass'te Tier %1$d'desin · Tier %3$d'ye %2$d HXP.";
+"daily.closing.hour" = "bu saat içinde";
+"daily.closing.hours" = "%d saat içinde";
+"daily.closing.days" = "%d gün içinde";
+"daily.ms.vigil.title" = "NÖBET TAÇLANDI";
+"daily.ms.vigil.sub" = "%d gün kesintisiz.";
+"daily.ms.circle.title" = "ÇEMBER KAPANDI";
+"daily.ms.circle.sub" = "Tam bir döngü, onurlandırıldı.";
+"daily.waiting" = "+%dg bekliyor";
+"terminal.err.amount.title" = "Önce bir miktar gir";
+"terminal.err.amount.body" = "Defter sıfırda hiçbir şey yazmaz — bir miktar söyle.";
+"terminal.err.price.title" = "Fiyat sinyali eşitleniyor";
+"terminal.err.price.body" = "Piyasa verisi yeniden okunuyor. Bir nefes, sonra tekrar dene.";
+"terminal.err.pair.title" = "Önce bir çift seç";
+"terminal.err.pair.body" = "Emir durabilmesi için kervanın bir rotaya ihtiyacı var.";
+"terminal.err.limit.title" = "Önce fiyatı belirle";
+"terminal.err.limit.body" = "Kervan tahmin etmez — bir limit fiyat belirle.";
+"terminal.simNotice" = "Sanal oyun-içi pazar — tüm bakiyeler simüledir, gerçek para yoktur.";
+"terminal.err.pairsLoad" = "Çiftler yüklenemedi";
+"terminal.err.stalled.title" = "Canlı fiyatlama durdu";
+"terminal.err.stalled.body" = "Sinyal yeniden eşitleniyor — son bilinen fiyat gösteriliyor.";
+"terminal.triggerWhen" = "Tetikleme koşulu";
+"terminal.itemBought" = "Eşya alındı!";
+"terminal.itemSold" = "Eşya satıldı!";
