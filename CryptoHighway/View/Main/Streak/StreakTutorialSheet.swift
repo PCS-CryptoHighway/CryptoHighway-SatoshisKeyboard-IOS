@@ -3,6 +3,14 @@
 //  CryptoHighway
 //
 //  Streak sistemi detaylı tutorial — "kısa, öz, faydalı".
+//
+//  2026-08-16 — DİL: bu sayfanın TAMAMI ham İngilizceydi (34 dize, sıfır
+//  çeviri) ve StreakHub'ın ⓘ'siyle bir dokunuş ötedeydi; yani az önce tek
+//  dile getirdiğimiz ekranın hemen yanında karışık dil duruyordu.
+//  Tüm dizeler `streak.tut.*` anahtarlarına taşındı (EN+TR lock-step).
+//  Bölüm başlıklarındaki `.uppercased()` SÖKÜLDÜ: Swift'in varsayılan
+//  büyütmesi "i" → "I" yapar, "İ" yapmaz ("İpuçları" → "IPUÇLARI").
+//  Başlıklar artık dosyada zaten büyük harfle durur — deterministik.
 //  Apple/Stripe/Linear language: hairline borders, generous whitespace,
 //  monospaced numerics, tier-accent dots, scannable section headers.
 //
@@ -19,88 +27,88 @@ struct StreakTutorialSheet: View {
 
                 // Core mechanic — what is streak?
                 section(
-                    title: "Streak",
+                    title: AppLocale.t("streak.tut.sec.streak"),
                     bullets: [
-                        ("•", "Complete 1 Chain (Omegatsu) per day → streak +1"),
-                        ("•", "Miss a day → streak resets to 1"),
-                        ("•", "Day boundary: 00:00 UTC"),
-                        ("•", "Longest streak ever is preserved"),
+                        ("•", AppLocale.t("streak.tut.streak.1")),
+                        ("•", AppLocale.t("streak.tut.streak.2")),
+                        ("•", AppLocale.t("streak.tut.streak.3")),
+                        ("•", AppLocale.t("streak.tut.streak.4")),
                     ]
                 )
 
                 // Chain accumulation
                 section(
-                    title: "Chains",
+                    title: AppLocale.t("streak.tut.sec.chains"),
                     bullets: [
-                        ("•", "Each Omegatsu completion = 1 Chain"),
-                        ("•", "Chains accumulate while streak is alive"),
-                        ("•", "Streak breaks → chain counter resets to 1"),
-                        ("•", "Best chain count ever is preserved"),
+                        ("•", AppLocale.t("streak.tut.chains.1")),
+                        ("•", AppLocale.t("streak.tut.chains.2")),
+                        ("•", AppLocale.t("streak.tut.chains.3")),
+                        ("•", AppLocale.t("streak.tut.chains.4")),
                     ]
                 )
 
                 // Drop multiplier mechanic
                 section(
-                    title: "Drop Multiplier",
+                    title: AppLocale.t("streak.tut.sec.drop"),
                     bullets: [
-                        ("→", "Streak amplifies combo gain DURING Omegatsu phase"),
-                        ("=", "per-tap combo: base × 10 × streakDays"),
-                        ("=", "higher streak → faster combo accumulation in 3.7s"),
-                        ("=", "more combo locked → better tier roll chance"),
-                        ("⚙", "streak speeds combo accumulation → drop lock is read from combo"),
+                        ("→", AppLocale.t("streak.tut.drop.1")),
+                        ("=", AppLocale.t("streak.tut.drop.2")),
+                        ("=", AppLocale.t("streak.tut.drop.3")),
+                        ("=", AppLocale.t("streak.tut.drop.4")),
+                        ("⚙", AppLocale.t("streak.tut.drop.5")),
                     ]
                 )
 
                 // Daily reward
                 section(
-                    title: "Daily Reward",
+                    title: AppLocale.t("streak.tut.sec.daily"),
                     bullets: [
-                        ("→", "First chain of the day grants P1X bonus"),
-                        ("=", "reward = streakDays × 1,000 P1X"),
-                        ("=", "streak 10 → +10K P1X / day"),
-                        ("=", "streak 100 → +100K P1X / day"),
-                        ("⚙", "Same-day repeat chains do NOT re-grant"),
+                        ("→", AppLocale.t("streak.tut.daily.1")),
+                        ("=", AppLocale.t("streak.tut.daily.2")),
+                        ("=", AppLocale.t("streak.tut.daily.3")),
+                        ("=", AppLocale.t("streak.tut.daily.4")),
+                        ("⚙", AppLocale.t("streak.tut.daily.5")),
                     ]
                 )
 
                 // Effort tracking
                 section(
-                    title: "Effort (APS MR)",
+                    title: AppLocale.t("streak.tut.sec.effort"),
                     bullets: [
-                        ("•", "Tracks your all-time peak APS"),
-                        ("•", "Updated each Omegatsu completion"),
-                        ("•", "Biological speed cap: 35 APS"),
+                        ("•", AppLocale.t("streak.tut.effort.1")),
+                        ("•", AppLocale.t("streak.tut.effort.2")),
+                        ("•", AppLocale.t("streak.tut.effort.3")),
                     ]
                 )
 
                 // Streak frames
                 section(
-                    title: "Streak Frames",
+                    title: AppLocale.t("streak.tut.sec.frames"),
                     bullets: [
-                        ("◦", "Bronze   — Day 1+"),
-                        ("◦", "Silver   — Day 30+"),
-                        ("◦", "Gold     — Day 365+"),
-                        ("◦", "Diamond  — Day 1280+"),
+                        ("◦", AppLocale.t("streak.tut.frames.bronze")),
+                        ("◦", AppLocale.t("streak.tut.frames.silver")),
+                        ("◦", AppLocale.t("streak.tut.frames.gold")),
+                        ("◦", AppLocale.t("streak.tut.frames.diamond")),
                     ]
                 )
 
                 // Anti-cheat
                 section(
-                    title: "Anti-Cheat",
+                    title: AppLocale.t("streak.tut.sec.anticheat"),
                     bullets: [
-                        ("⚠", "APS > 35 flags account → no streak/leaderboard"),
-                        ("⚠", "Sustained flatline pattern flags account"),
-                        ("⚙", "Drop still rewards; only ranking is paused"),
+                        ("⚠", AppLocale.t("streak.tut.anticheat.1")),
+                        ("⚠", AppLocale.t("streak.tut.anticheat.2")),
+                        ("⚙", AppLocale.t("streak.tut.anticheat.3")),
                     ]
                 )
 
                 // Tips
                 section(
-                    title: "Tips",
+                    title: AppLocale.t("streak.tut.sec.tips"),
                     bullets: [
-                        ("✦", "1 chain/day is enough to keep streak alive"),
-                        ("✦", "Higher streak → bigger drop pool every chain"),
-                        ("✦", "Daily P1X compounds — early start pays off"),
+                        ("✦", AppLocale.t("streak.tut.tips.1")),
+                        ("✦", AppLocale.t("streak.tut.tips.2")),
+                        ("✦", AppLocale.t("streak.tut.tips.3")),
                     ]
                 )
 
@@ -122,17 +130,17 @@ struct StreakTutorialSheet: View {
                 Circle()
                     .fill(Color.brandCyan)
                     .frame(width: normalize(6), height: normalize(6))
-                Text("STREAK SYSTEM")
+                Text(AppLocale.t("streak.tut.eyebrow"))
                     .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                     .foregroundStyle(Color.brandCyan)
                     .tracking(2.5)
             }
 
-            Text("How daily focus stacks")
+            Text(AppLocale.t("streak.tut.title"))
                 .font(.inter(normalize(22), weight: .black))
                 .foregroundStyle(.colorTextDark)
 
-            Text("One chain a day. Each day stacks your drop pool.")
+            Text(AppLocale.t("streak.tut.sub"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.55))
                 .lineSpacing(3)
@@ -145,7 +153,7 @@ struct StreakTutorialSheet: View {
 
     private func section(title: String, bullets: [(String, String)]) -> some View {
         VStack(alignment: .leading, spacing: normalizeHeight(10)) {
-            Text(title.uppercased())
+            Text(title)   // .uppercased() YOK: Swift "i"yi "I" yapar, "İ" yapmaz
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(.colorTextDark.opacity(0.5))
                 .tracking(2)

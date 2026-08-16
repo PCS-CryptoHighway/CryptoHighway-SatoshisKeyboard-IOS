@@ -1356,6 +1356,17 @@
 "streak.phase.playToday" = "Play today to keep your streak";
 "streak.phase.broken" = "Streak broken — restart today";
 
+/* RDL/F3.1 — StreakHub mono-HUD etiketleri. Bunlar BETIMLEYICI chrome ([Ç]),
+   kazanilmis ad degil: sayilan seyin ne oldugunu soyluyorlar. Degerler ise
+   ZeroLaw glifleridir (NOT YET / UNMARKED / UNMEASURED) ve iki dilde de EN
+   kalir — doktrin metni. Ayrim bilincli. */
+"streak.metric.chains" = "CHAINS";
+"streak.metric.effort" = "EFFORT";
+"streak.metric.best" = "best %d";
+"streak.stat.longest" = "LONGEST";
+"streak.stat.totalPlays" = "TOTAL PLAYS";
+"streak.stat.toRecord" = "TO RECORD";
+
 /* Friends — the client cannot send requests; the list can never fill (F0-F audit) */
 "friends.empty.title" = "No friends here";
 "friends.empty.reason" = "Sending friend requests is not in the app. This list stays empty until it is.";
@@ -2079,3 +2090,55 @@
 "lfa.tutorial.hurts.i2.t" = "Fake money, real feeling";
 "lfa.tutorial.hurts.i2.d" = "Simulated money removes the risk, not the feeling. Focus is built exactly there.";
 "lfa.tutorial.hurts.i3.t" = "The First Rule";
+
+/* ── StreakTutorialSheet — 2026-08-16: sayfanın TAMAMI ham İngilizceydi
+   (185 satır / 34 dize / sıfır çeviri) ve StreakHub'ın ⓘ'siyle BİR
+   DOKUNUŞ ötedeydi. [K]/[Ç] yasası: Streak · Omegatsu · P1X · Drop ·
+   APS · combo · tier · Leaderboard KORUNUR; chain → ZİNCİR (ölçüm:
+   TR'de 34 "zincir" vs 8 "chain" — azınlık sürükleniyordu).
+   Bölüm başlıkları dosyada BÜYÜK HARFLE durur: Swift'in
+   `.uppercased()`i "i"yi "I" yapar, "İ" yapmaz — Türkçe imlâyı
+   bozardı. Bu yüzden render'dan `.uppercased()` SÖKÜLDÜ. */
+"streak.tut.eyebrow" = "STREAK SYSTEM";
+"streak.tut.title" = "How daily focus stacks";
+"streak.tut.sub" = "One chain a day. Each day stacks your drop pool.";
+"streak.tut.sec.streak" = "STREAK";
+"streak.tut.sec.chains" = "CHAINS";
+"streak.tut.sec.drop" = "DROP MULTIPLIER";
+"streak.tut.sec.daily" = "DAILY REWARD";
+"streak.tut.sec.effort" = "EFFORT (APS MR)";
+"streak.tut.sec.frames" = "STREAK FRAMES";
+"streak.tut.sec.anticheat" = "ANTI-CHEAT";
+"streak.tut.sec.tips" = "TIPS";
+"streak.tut.streak.1" = "Complete 1 Chain (Omegatsu) per day → streak +1";
+"streak.tut.streak.2" = "Miss a day → streak resets to 1";
+"streak.tut.streak.3" = "Day boundary: 00:00 UTC";
+"streak.tut.streak.4" = "Longest streak ever is preserved";
+"streak.tut.chains.1" = "Each Omegatsu completion = 1 Chain";
+"streak.tut.chains.2" = "Chains accumulate while streak is alive";
+"streak.tut.chains.3" = "Streak breaks → chain counter resets to 1";
+"streak.tut.chains.4" = "Best chain count ever is preserved";
+"streak.tut.drop.1" = "Streak amplifies combo gain DURING Omegatsu phase";
+"streak.tut.drop.2" = "per-tap combo: base × 10 × streakDays";
+"streak.tut.drop.3" = "higher streak → faster combo accumulation in 3.7s";
+"streak.tut.drop.4" = "more combo locked → better tier roll chance";
+"streak.tut.drop.5" = "streak speeds combo accumulation → drop lock is read from combo";
+"streak.tut.daily.1" = "First chain of the day grants P1X bonus";
+"streak.tut.daily.2" = "reward = streakDays × 1,000 P1X";
+"streak.tut.daily.3" = "streak 10 → +10K P1X / day";
+"streak.tut.daily.4" = "streak 100 → +100K P1X / day";
+"streak.tut.daily.5" = "Same-day repeat chains do NOT re-grant";
+"streak.tut.effort.1" = "Tracks your all-time peak APS";
+"streak.tut.effort.2" = "Updated each Omegatsu completion";
+"streak.tut.effort.3" = "Biological speed cap: 35 APS";
+"streak.tut.frames.bronze" = "Bronze   — Day 1+";
+"streak.tut.frames.silver" = "Silver   — Day 30+";
+"streak.tut.frames.gold" = "Gold     — Day 365+";
+"streak.tut.frames.diamond" = "Diamond  — Day 1280+";
+"streak.tut.anticheat.1" = "APS > 35 flags account → no streak/leaderboard";
+"streak.tut.anticheat.2" = "Sustained flatline pattern flags account";
+"streak.tut.anticheat.3" = "Drop still rewards; only ranking is paused";
+"streak.tut.tips.1" = "1 chain/day is enough to keep streak alive";
+"streak.tut.tips.2" = "Higher streak → bigger drop pool every chain";
+"streak.tut.tips.3" = "Daily P1X compounds — early start pays off";
+"streak.frame.dayPlus" = "Day %d+";

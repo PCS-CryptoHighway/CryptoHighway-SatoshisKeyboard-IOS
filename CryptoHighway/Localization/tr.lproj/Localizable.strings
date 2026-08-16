@@ -403,7 +403,7 @@
 "Open Market" = "Piyasayı Aç";
 
 //StreakHubView howToCard
-"One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "Günde bir Chain streak'i canlı tutar. Her gün +%5 drop oranı ekler. Bir gün kaçırırsan — chain sıfırlanır.";
+"One Chain a day keeps the streak alive. Each day adds +5% drop rate. Miss a day — chain resets." = "Günde bir zincir Streak'i canlı tutar. Her gün +%5 drop oranı ekler. Bir gün kaçırırsan — zincir sıfırlanır.";
 
 //LFATutorialView (PASS 8 — sections + items)
 // "Score" key zaten line 143'te tanımlı — PASS 10'da yarattığım duplicate kaldırıldı.
@@ -423,7 +423,7 @@
 
 //Sheet polish
 "Earn P1X offline. Up to 12 hours accumulate." = "Çevrimdışı P1X kazan. 12 saate kadar birikir.";
-"One chain a day. Each day stacks your drop pool." = "Günde bir chain. Her gün drop havuzunu yığar.";
+"One chain a day. Each day stacks your drop pool." = "Günde bir zincir. Her gün drop havuzunu yığar.";
 "Turning off Barbell will close all open positions. Continue?" = "Barbell'i kapatmak tüm açık pozisyonları kapatır. Devam?";
 "10% market risk active" = "%10 piyasa riski aktif";
 "Market risk disabled" = "Piyasa riski kapalı";
@@ -552,7 +552,7 @@
 "DESCRIPTION" = "AÇIKLAMA";
 "DROP LOCKED" = "DROP KİLİTLİ";
 "AVAILABLE" = "MEVCUT";
-"CHAIN COMPLETE" = "CHAIN TAMAMLANDI";
+"CHAIN COMPLETE" = "ZİNCİR TAMAMLANDI";
 "CONTINUE" = "DEVAM ET";
 "CRYPTO EQUIPMENT" = "KRİPTO EKİPMAN";
 "CRYPTOHIGHWAY" = "CRYPTOHIGHWAY";
@@ -730,7 +730,7 @@
 "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only." = "Abonelikler Gold, scroll, eşya verir — asla P1X vermez. P1X sadece oynayarak kazanılır.";
 "Switch filter or earn items via Omegatsu drops + Forge." = "Filtreyi değiştir veya Omegatsu drop + Forge ile eşya kazan.";
 "System P1X:" = "Sistem P1X:";
-"TARGET CHAIN" = "HEDEF CHAIN";
+"TARGET CHAIN" = "HEDEF ZİNCİR";
 "THE LADDER" = "MERDİVEN";
 "THIS ORDER" = "BU EMİR";
 "TIER UPGRADE!" = "TIER YÜKSELDİ!";
@@ -749,7 +749,7 @@
 "Today's PNL" = "Bugünün PNL'i";
 "Token Info" = "Token Bilgisi";
 "Tokens" = "Token'lar";
-"Tomorrow's chain: " = "Yarınki chain: ";
+"Tomorrow's chain: " = "Yarınki zincir: ";
 "Total PnL" = "Toplam PnL";
 "Total Shared: 40.000 USDT" = "Toplam Paylaşılan: 40.000 USDT";
 "Total:" = "Toplam:";
@@ -1153,9 +1153,9 @@
 "purchase.fault.bodyUnpaid" = "Satın alma tamamlanmadı — hiçbir ücret alınmadı.";
 "purchase.pack.unlockedOnAccount" = "Bu hesapta açıldı.";
 "purchase.pack.itemsAdded" = "Eşyalar envanterine eklendi.";
-"Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours." = "Ultimate teçhizatı ilk gün verir. Seriyi veremez — o yalnızca senindir.";
+"Ultimate hands you the gear on day one. It cannot hand you the streak — that one is only ever yours." = "Ultimate teçhizatı ilk gün verir. Streak'i veremez — o yalnızca senindir.";
 "streak.dayBoundary" = "Gün %@'te kapanır";
-"streak.dayBoundary.voice" = "Seri günü senin saatinle %@'te kapanır";
+"streak.dayBoundary.voice" = "Streak günü senin saatinle %@'te kapanır";
 
 /* N-06 (2026-08-11) — bkz. en.lproj açıklaması. */
 "notif.fallback.title" = "Bildirim";
@@ -1346,9 +1346,9 @@
 "streak.reward.pending" = "Zincir sayılıyor. P1X, doğrulanmış hesabı bekliyor.";
 "streak.drop.title" = "DROP ORANI — TABAN";
 "streak.drop.badge.perTap" = "VURUŞ BAŞINA";
-"streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; serin de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
-"streak.how.title" = "SERİLER NASIL ÇALIŞIR";
-"streak.how.body" = "Günde bir Chain seriyi yaşatır. Yüksek seri, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
+"streak.drop.chain" = "Bunlar taban oranlar. Oynarken combo onları yükseltir; Streak'in de Omegatsu sırasında combo'nun daha hızlı büyümesini sağlar. Üst sınırlı.";
+"streak.how.title" = "STREAK NASIL ÇALIŞIR";
+"streak.how.body" = "Günde bir zincir Streak'i yaşatır. Yüksek Streak, büyük combo, daha iyi drop. Bir gün kaçır — zincir sıfırlanır.";
 
 /* LFA Rank — bir şeyin satın alınamadığını kanıtlayan tek yüzey (ADIM 6) */
 "lfa.rank.axis.headline" = "Bu tahta satın alınamaz.";
@@ -1356,7 +1356,7 @@
 "lfa.rank.empty.title" = "Henüz sıralama yok";
 "lfa.rank.empty.reason.lfa" = "Tahta tamamlanan zincirlerle dolar. 3,7 sn'lik fazdaki her dokunuş bir puandır — başka hiçbir şey sayılmaz.";
 "rank.empty.reason.market" = "Ticaret sıralaması, oyuncular pozisyon kapattıkça güncellenir.";
-"rank.empty.reason.streak" = "Seri sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
+"rank.empty.reason.streak" = "Streak sıralaması, oyuncular günlük aktiviteyi sürdürdükçe açılır.";
 "rank.empty.reason.dailyChallenge" = "Günlük Meydan Okuma sıralaması, oyuncular görevleri tamamladıkça görünür.";
 "rank.empty.reason.achievements" = "Başarım sıralaması, oyuncular kilometre taşlarını açtıkça birikir.";
 "rank.empty.reason.wallet" = "Servet sıralaması, oyuncular bakiye biriktirdikçe güncellenir.";
@@ -1366,8 +1366,16 @@
 "pnl.analysis.cta.terminal" = "TERMİNALE DÖN";
 "streak.phase.dayOne" = "Birinci gün — bugün başla";
 "streak.phase.activeToday" = "Bugün aktif";
-"streak.phase.playToday" = "Seriyi korumak için bugün oyna";
-"streak.phase.broken" = "Seri kırıldı — bugün yeniden başlat";
+"streak.phase.playToday" = "Streak'ini korumak için bugün oyna";
+"streak.phase.broken" = "Streak kırıldı — bugün yeniden başlat";
+
+/* RDL/F3.1 — StreakHub mono-HUD etiketleri (betimleyici chrome → [Ç]). */
+"streak.metric.chains" = "ZİNCİR";
+"streak.metric.effort" = "EMEK";
+"streak.metric.best" = "en iyi %d";
+"streak.stat.longest" = "EN UZUN";
+"streak.stat.totalPlays" = "TOPLAM OYUN";
+"streak.stat.toRecord" = "REKORA";
 
 /* Arkadaşlar — istemci istek gönderemiyor; liste asla dolamaz (F0-F denetimi) */
 "friends.empty.title" = "Burada arkadaş yok";
@@ -1399,7 +1407,7 @@
 "events.sealed.title" = "Etkinlikler mühürlü";
 "events.sealed.body" = "Bu hat şu an kapalı. Burada seni bekleyen bir şey yok.";
 "events.none.title" = "Şu an koşan etkinlik yok";
-"events.none.body" = "Etkinlikler takvimle açılır. Hiçbiri canlı değilken serin ve sezon işlemeye devam eder.";
+"events.none.body" = "Etkinlikler takvimle açılır. Hiçbiri canlı değilken Streak'in ve sezon işlemeye devam eder.";
 "events.none.cta" = "Highway Pass'i aç";
 
 // C5 — TR'de eksik olan TEK gerçek çeviri (2026-08-12). Friends yüzeyi bugün
@@ -1724,7 +1732,7 @@
 "trade.barbell.offBody" = "Pozisyon açmak için Wallet'tan AÇ. %10 hamle havuzu, %90 korumada.";
 "trade.barbell.goWallet" = "Wallet'a Git";
 "caravan.zone.originLine" = "DŌJŌ'NUN DÜŞÜRDÜĞÜNÜ PAZAR FİYATLAR.";
-"daily.return.trackKept" = "Seri sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.";
+"daily.return.trackKept" = "Streak sıfırlandı. Parkur sıfırlanmadı — Gün %d/%d'den devam ediyorsun.";
 "activity.dailyReturn.ready" = "Gün %d seni bekliyor.";
 "activity.dailyReturn.sealed" = "Bugünlük mühürlü — kapı %@ saatinde yeniden açılır";
 "activity.dailyReturn.dayYours" = "Gün %d hâlâ senin.";
@@ -1937,7 +1945,7 @@
 /* W7 Y-01k — OrderHub nesri [Ç]; reader.loading.title [K] — kanonik sahne
    adı, BİLEREK EN (The Reader kimliği çevrilmez, F3.1) */
 "orderhub.percapita.explain" = "Sıralama kişi başı disiplinle — büyüklüğü ne olursa olsun her Order kazanabilir.";
-"orderhub.feeds.line" = "Her chain, her trade %@ saflarını besler. Yalnız değilsin.";
+"orderhub.feeds.line" = "Her zincir, her trade %@ saflarını besler. Yalnız değilsin.";
 "orderhub.away.one" = "1 gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "orderhub.away.many" = "%d gün uzaktaydın · Order'ın sensiz ayakta kaldı";
 "reader.loading.title" = "The Reader on The Keyboard";
@@ -2059,3 +2067,55 @@
 "lfa.tutorial.hurts.i2.t" = "Sahte para, gerçek his";
 "lfa.tutorial.hurts.i2.d" = "Simüle para riski kaldırır, hissi değil. Odak tam orada inşa edilir.";
 "lfa.tutorial.hurts.i3.t" = "1. Kural";
+
+/* ── StreakTutorialSheet — 2026-08-16: sayfanın TAMAMI ham İngilizceydi
+   (185 satır / 34 dize / sıfır çeviri) ve StreakHub'ın ⓘ'siyle BİR
+   DOKUNUŞ ötedeydi. [K]/[Ç] yasası: Streak · Omegatsu · P1X · Drop ·
+   APS · combo · tier · Leaderboard KORUNUR; chain → ZİNCİR (ölçüm:
+   TR'de 34 "zincir" vs 8 "chain" — azınlık sürükleniyordu).
+   Bölüm başlıkları dosyada BÜYÜK HARFLE durur: Swift'in
+   `.uppercased()`i "i"yi "I" yapar, "İ" yapmaz — Türkçe imlâyı
+   bozardı. Bu yüzden render'dan `.uppercased()` SÖKÜLDÜ. */
+"streak.tut.eyebrow" = "STREAK SİSTEMİ";
+"streak.tut.title" = "Günlük odak nasıl birikir";
+"streak.tut.sub" = "Günde bir zincir. Her gün drop havuzunu yığar.";
+"streak.tut.sec.streak" = "STREAK";
+"streak.tut.sec.chains" = "ZİNCİRLER";
+"streak.tut.sec.drop" = "DROP ÇARPANI";
+"streak.tut.sec.daily" = "GÜNLÜK ÖDÜL";
+"streak.tut.sec.effort" = "EMEK (APS MR)";
+"streak.tut.sec.frames" = "STREAK ÇERÇEVELERİ";
+"streak.tut.sec.anticheat" = "HİLE ÖNLEME";
+"streak.tut.sec.tips" = "İPUÇLARI";
+"streak.tut.streak.1" = "Günde 1 zincir (Omegatsu) tamamla → Streak +1";
+"streak.tut.streak.2" = "Bir gün kaçır → Streak 1'e döner";
+"streak.tut.streak.3" = "Gün sınırı: 00:00 UTC";
+"streak.tut.streak.4" = "En uzun Streak kalıcı olarak saklanır";
+"streak.tut.chains.1" = "Her Omegatsu tamamlaması = 1 zincir";
+"streak.tut.chains.2" = "Streak yaşadıkça zincirler birikir";
+"streak.tut.chains.3" = "Streak kırılır → zincir sayacı 1'e döner";
+"streak.tut.chains.4" = "En yüksek zincir sayısı kalıcı olarak saklanır";
+"streak.tut.drop.1" = "Streak, Omegatsu fazı SIRASINDA combo kazancını büyütür";
+"streak.tut.drop.2" = "vuruş başına combo: taban × 10 × streakGünü";
+"streak.tut.drop.3" = "yüksek Streak → 3,7 sn içinde daha hızlı combo birikimi";
+"streak.tut.drop.4" = "daha çok kilitlenen combo → daha iyi tier zarı";
+"streak.tut.drop.5" = "Streak combo birikimini hızlandırır → drop kilidi combo'dan okunur";
+"streak.tut.daily.1" = "Günün ilk zinciri P1X bonusu verir";
+"streak.tut.daily.2" = "ödül = streakGünü × 1.000 P1X";
+"streak.tut.daily.3" = "Streak 10 → günde +10K P1X";
+"streak.tut.daily.4" = "Streak 100 → günde +100K P1X";
+"streak.tut.daily.5" = "Aynı gün tekrarlanan zincirler YENİDEN vermez";
+"streak.tut.effort.1" = "Tüm zamanların en yüksek APS'ini izler";
+"streak.tut.effort.2" = "Her Omegatsu tamamlamasında güncellenir";
+"streak.tut.effort.3" = "Biyolojik hız tavanı: 35 APS";
+"streak.tut.frames.bronze" = "Bronze   — Gün 1+";
+"streak.tut.frames.silver" = "Silver   — Gün 30+";
+"streak.tut.frames.gold" = "Gold     — Gün 365+";
+"streak.tut.frames.diamond" = "Diamond  — Gün 1280+";
+"streak.tut.anticheat.1" = "APS > 35 hesabı işaretler → Streak/Leaderboard yok";
+"streak.tut.anticheat.2" = "Sürekli düz-çizgi deseni hesabı işaretler";
+"streak.tut.anticheat.3" = "Drop yine ödül verir; yalnız sıralama durur";
+"streak.tut.tips.1" = "Streak'i yaşatmak için günde 1 zincir yeter";
+"streak.tut.tips.2" = "Yüksek Streak → her zincirde daha büyük drop havuzu";
+"streak.tut.tips.3" = "Günlük P1X birikir — erken başlamak kazandırır";
+"streak.frame.dayPlus" = "Gün %d+";

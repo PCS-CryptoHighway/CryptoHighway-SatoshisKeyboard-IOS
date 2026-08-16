@@ -508,13 +508,13 @@ struct StreakHubView: View {
         // yokluk işaretiydi; kelime hem dürüst hem de vazgeçme glifi taşımıyor.
         return HStack(spacing: normalizeWidth(10)) {
             metricTile(
-                label: "CHAINS",
+                label: AppLocale.t("streak.metric.chains"),
                 value: ZeroLaw.count(chains),
-                hint: longestChains > 0 ? "best \(longestChains)" : ZeroLaw.unmarked,
+                hint: longestChains > 0 ? String(format: AppLocale.t("streak.metric.best"), longestChains) : ZeroLaw.unmarked,
                 voice: ZeroLaw.countVoice(chains, label: "chains")
             )
             metricTile(
-                label: "EFFORT",
+                label: AppLocale.t("streak.metric.effort"),
                 value: formatPeakAps(bestPeakAps),
                 hint: bestPeakAps > 0 ? "APS MR" : ZeroLaw.unmarked,
                 voice: ZeroLaw.measureVoice(bestPeakAps, label: "peak effort")
@@ -627,11 +627,11 @@ struct StreakHubView: View {
             return "\(longest - current + 1)"
         }()
         return HStack(spacing: normalizeWidth(10)) {
-            compactStatTile(label: "LONGEST",     value: ZeroLaw.record(longest),
+            compactStatTile(label: AppLocale.t("streak.stat.longest"), value: ZeroLaw.record(longest),
                             voice: ZeroLaw.recordVoice(longest, label: "longest streak"))
-            compactStatTile(label: "TOTAL PLAYS", value: ZeroLaw.count(plays),
+            compactStatTile(label: AppLocale.t("streak.stat.totalPlays"), value: ZeroLaw.count(plays),
                             voice: ZeroLaw.countVoice(plays, label: "plays"))
-            compactStatTile(label: "TO RECORD",   value: toRecord)
+            compactStatTile(label: AppLocale.t("streak.stat.toRecord"), value: toRecord)
         }
     }
 
@@ -911,7 +911,7 @@ struct StreakHubView: View {
                 )
                 .tracking(0.5)
 
-            Text(frame.threshold == 0 ? "Day 1+" : "Day \(frame.threshold)+")
+            Text(String(format: AppLocale.t("streak.frame.dayPlus"), max(1, frame.threshold)))
                 .font(.dmSans(normalize(8), weight: .bold))
                 .foregroundStyle(StreakPalette.textMuted.opacity(0.7))
         }
