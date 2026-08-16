@@ -39,7 +39,7 @@ struct OrderHubView: View {
                 unavailableState
             }
         }
-        .pageTitle("Orders")
+        .pageTitle(AppLocale.t("page.orders"))
         .onAppear { vm.fetchIfStale() }
     }
 

@@ -48,7 +48,7 @@ struct LiveEventDetailView: View {
                     .foregroundStyle(.colorTextMutedDark2)
             }
         }
-        .pageTitle("Event")
+        .pageTitle(AppLocale.t("page.event"))
         // 2026-08-11 — BAŞLIK PARANIN AKIBETİNİ SÖYLEMİYORDU.
         // Gövde zaten doğruydu (`purchase.fault.paidQueued`), ama başlık
         // çıplak "Purchase" idi: oyuncu, ödemesinin alınıp alınmadığını

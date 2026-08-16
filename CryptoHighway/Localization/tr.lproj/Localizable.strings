@@ -2177,3 +2177,43 @@
 "ach.cat.forge" = "Forge";
 "ach.cat.wealth" = "Servet";
 "ach.cat.collector" = "Koleksiyon";
+
+/* ── Sayfa başlıkları (üst navigatör kırıntısı). K3 kararı (§4.10.E):
+   kanonik feature adı EN KALIR (Store · Pro · Terminal · Orders ·
+   Leaderboard · Trade · Quantum Forge · Highway Pass · VIP · Dōjō),
+   betimleyici chrome ÇEVRİLİR. 36 çağrının HİÇBİRİ çevrili değildi;
+   yani her push edilen ekranın üst satırı İngilizceydi. */
+"page.achievements" = "Başarılar";
+"page.settings" = "Ayarlar";
+"page.profile" = "Profil";
+"page.history" = "Geçmiş";
+"page.liveEvents" = "Canlı Etkinlikler";
+"page.event" = "Etkinlik";
+"page.games" = "Oyunlar";
+"page.graphics" = "Görüntü";
+"page.inventory" = "Envanter";
+"page.language" = "Dil";
+"page.notifications" = "Bildirimler";
+"page.rewards" = "Ödüller";
+"page.showcase" = "Vitrin";
+"page.statistics" = "İstatistikler";
+"page.subscription" = "Abonelik";
+"page.updatePassword" = "Şifre Güncelle";
+"page.wallet" = "Cüzdan";
+"page.account" = "Hesap";
+"page.friends" = "Arkadaşlar";
+"page.tradeDetail" = "Trade Detayı";
+"page.pnlAnalysis" = "PnL Analizi";
+"page.cryptoEquipment" = "Crypto Teçhizat";
+"page.lfaEquipment" = "LFA Teçhizat";
+"page.stanceChamber" = "Duruş Odası";
+"page.leaderboard" = "Leaderboard";
+"page.orders" = "Orders";
+"page.highwayPass" = "Highway Pass";
+"page.vip" = "VIP";
+"page.pro" = "Pro";
+"page.store" = "Store";
+"page.terminal" = "Terminal";
+"page.quantumForge" = "Quantum Forge";
+"page.trade" = "Trade";
+"page.dojo" = "Dōjō";

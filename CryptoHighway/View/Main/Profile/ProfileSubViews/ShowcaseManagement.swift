@@ -136,7 +136,7 @@ struct ShowcaseManagement: View {
             showcaseVM.fetchShowcase()
             userVM.getUserItems(forceRefresh: true)
         }
-        .pageTitle("Showcase")
+        .pageTitle(AppLocale.t("page.showcase"))
     }
 
     /// Vitrin-1 — sergi item'ını envanterdeki gerçek kayda bağlar: ShowcaseItem

@@ -82,7 +82,7 @@ struct Profile: View {
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
             if !showing { coachmark.startIfNeeded(.profile) }
         }
-        .pageTitle("Profile")
+        .pageTitle(AppLocale.t("page.profile"))
     }
 }
 

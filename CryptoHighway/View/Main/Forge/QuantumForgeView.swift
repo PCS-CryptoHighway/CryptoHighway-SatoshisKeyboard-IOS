@@ -189,7 +189,7 @@ struct QuantumForgeView: View {
         .onChange(of: disclaimerVM.showFirstLaunchModal) { _, showing in
             if !showing { coachmark.startIfNeeded(.forge) }
         }
-        .pageTitle("Quantum Forge")
+        .pageTitle(AppLocale.t("page.quantumForge"))
         .sheet(isPresented: $showItemPicker) {
             itemPickerSheet
                 .presentationDetents([.medium, .large])

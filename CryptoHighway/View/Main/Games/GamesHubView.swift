@@ -60,7 +60,7 @@ struct GamesHubView: View {
         }
         .navigationTitle("Game Modules")
         .navigationBarTitleDisplayMode(.inline)
-        .pageTitle("Games")
+        .pageTitle(AppLocale.t("page.games"))
         .onAppear { arenaVM.fetchIfStale() }
     }
 

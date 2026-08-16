@@ -50,7 +50,7 @@ struct LiveEventCalendarView: View {
                 unavailableState
             }
         }
-        .pageTitle("Live Events")
+        .pageTitle(AppLocale.t("page.liveEvents"))
         .onAppear { vm.fetchIfStale() }
     }
 

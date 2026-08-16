@@ -127,7 +127,7 @@ struct NotificationsSettingsView: View {
                 "Please enable notifications in iOS Settings to use this feature."
             )
         }
-        .pageTitle("Notifications")
+        .pageTitle(AppLocale.t("page.notifications"))
     }
 }
 

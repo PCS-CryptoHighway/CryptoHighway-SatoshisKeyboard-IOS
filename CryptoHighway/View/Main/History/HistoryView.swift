@@ -198,7 +198,7 @@ struct HistoryView: View {
             // açılmışsa yeniden animasyon yok).
             didReveal = true
         }
-        .pageTitle("History")
+        .pageTitle(AppLocale.t("page.history"))
     }
 
     /// Plan §15.4 — LFA-only launch trade gated; History boş olur.

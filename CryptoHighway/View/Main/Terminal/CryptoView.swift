@@ -526,7 +526,7 @@ struct CryptoView: View {
             )
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
-        .pageTitle("Pro") // tek ekrana üç ad vardı (Crypto/Pro/Crypto Market) — tab adı kanonik
+        .pageTitle(AppLocale.t("page.pro")) // tek ekrana üç ad vardı (Crypto/Pro/Crypto Market) — tab adı kanonik
         .sheet(isPresented: $showSimNotice) {
             SimulationNoticeSheet()
                 .presentationDetents([.medium])

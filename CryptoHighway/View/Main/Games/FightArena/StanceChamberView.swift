@@ -85,7 +85,7 @@ struct StanceChamberView: View {
         }
         .navigationTitle("Stance Chamber")
         .navigationBarTitleDisplayMode(.inline)
-        .pageTitle("Stance Chamber")
+        .pageTitle(AppLocale.t("page.stanceChamber"))
         .onAppear {
             focused = FightStance(rawValue: stanceRaw) ?? .ronin
         }

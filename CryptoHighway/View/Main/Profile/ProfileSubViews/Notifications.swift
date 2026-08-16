@@ -273,7 +273,7 @@ struct Notifications: View {
                 userVM.getUnreadNotificationCount()
             }
         }
-        .pageTitle("Notifications")
+        .pageTitle(AppLocale.t("page.notifications"))
     }
 
     private func handleNotificationTap(_ item: NotificationsData) {

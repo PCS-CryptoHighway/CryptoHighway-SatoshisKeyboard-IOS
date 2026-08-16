@@ -218,7 +218,7 @@ struct Inventory: View {
         .fullScreenCover(item: $detailItem) { item in
             ItemStageView(item: item)
         }
-        .pageTitle("Inventory")
+        .pageTitle(AppLocale.t("page.inventory"))
     }
 
     // MARK: - Summary Header

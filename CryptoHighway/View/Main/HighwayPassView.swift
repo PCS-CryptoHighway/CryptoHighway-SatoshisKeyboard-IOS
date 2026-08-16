@@ -40,7 +40,7 @@ struct HighwayPassView: View {
                 unavailableState
             }
         }
-        .pageTitle("Highway Pass")
+        .pageTitle(AppLocale.t("page.highwayPass"))
         .onAppear {
             vm.fetchIfStale()
             arenaVM.fetchIfStale() // yalnız okuma — Arena satırı görünürlüğü

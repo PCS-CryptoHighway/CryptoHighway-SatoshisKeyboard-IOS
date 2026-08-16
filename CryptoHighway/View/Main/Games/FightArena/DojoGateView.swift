@@ -54,7 +54,7 @@ struct DojoGateView: View {
         }
         .navigationTitle("Dōjō")
         .navigationBarTitleDisplayMode(.inline)
-        .pageTitle("Dōjō")
+        .pageTitle(AppLocale.t("page.dojo"))
         .onAppear {
             vm.fetchIfStale()
         }

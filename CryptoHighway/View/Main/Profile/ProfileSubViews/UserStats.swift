@@ -66,7 +66,7 @@ struct UserStats: View {
         .onAppear {
             statsVM.fetchStatistics()
         }
-        .pageTitle("Statistics")
+        .pageTitle(AppLocale.t("page.statistics"))
     }
 
     // MARK: - Game Picker

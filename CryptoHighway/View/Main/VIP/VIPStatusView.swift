@@ -38,7 +38,7 @@ struct VIPStatusView: View {
                 unavailableState
             }
         }
-        .pageTitle("VIP")
+        .pageTitle(AppLocale.t("page.vip"))
         .onAppear {
             vm.fetchIfStale()
             ordersVM.fetchIfStale()

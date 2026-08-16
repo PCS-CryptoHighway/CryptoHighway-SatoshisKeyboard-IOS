@@ -9,7 +9,7 @@
 //  Kullanım:
 //    var body: some View {
 //        VStack { ... }
-//            .pageTitle("Achievements")
+//            .pageTitle(AppLocale.t("page.achievements"))
 //    }
 //
 //  Mekanik: View `.onAppear`'da `router.pageTitle` published string'ini

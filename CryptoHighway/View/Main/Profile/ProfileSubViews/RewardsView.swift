@@ -66,7 +66,7 @@ struct RewardsView: View {
         .onAppear {
             rewardVM.fetchCampaigns()
         }
-        .pageTitle("Rewards")
+        .pageTitle(AppLocale.t("page.rewards"))
     }
 
     // MARK: - Empty State

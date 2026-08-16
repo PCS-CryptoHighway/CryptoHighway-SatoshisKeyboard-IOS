@@ -79,7 +79,7 @@ struct Settings: View {
             AppVersionSheet()
         }
         .preference(key: TabBarHiddenKey.self, value: true)
-        .pageTitle("Settings")
+        .pageTitle(AppLocale.t("page.settings"))
     }
 }
 

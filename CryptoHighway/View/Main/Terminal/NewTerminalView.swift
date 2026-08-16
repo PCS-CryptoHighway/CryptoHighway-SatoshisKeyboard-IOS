@@ -274,7 +274,7 @@ struct NewTerminalView: View {
                 .allowsHitTesting(false)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .pageTitle("Terminal")
+        .pageTitle(AppLocale.t("page.terminal"))
     }
 
     /// scrollOffset 20pt'den fazla olunca numpad fade-out → IAP cards

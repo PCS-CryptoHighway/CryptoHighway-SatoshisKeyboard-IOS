@@ -136,7 +136,7 @@ struct PnlAnalysisView: View {
         }
         .preference(key: TabBarHiddenKey.self, value: true)
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
-        .pageTitle("PnL Analysis")
+        .pageTitle(AppLocale.t("page.pnlAnalysis"))
     }
 }
 

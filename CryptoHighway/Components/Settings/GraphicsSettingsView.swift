@@ -58,7 +58,7 @@ struct GraphicsSettingsView: View {
 
             VStack(spacing: 0) {
             // Denetim fix (MEDIUM) — kardeş push ekranları gibi HeaderView:
-            // .pageTitle("Graphics") artık görünür + geri affordance'ı var
+            // .pageTitle(AppLocale.t("page.graphics")) artık görünür + geri affordance'ı var
             // (önceden başlıksız/gerisiz ekranda kullanıcı sıkışabiliyordu).
             HeaderView(avatarUrl: authVM.user?.avatarUrl ?? "")
 
@@ -76,7 +76,7 @@ struct GraphicsSettingsView: View {
             }
         }
         .preference(key: TabBarHiddenKey.self, value: true)
-        .pageTitle("Graphics")
+        .pageTitle(AppLocale.t("page.graphics"))
         .onAppear {
             // Layout sabitliği — mevcut preset'in dökümü, custom'a geçişte de
             // açık kalsın diye ANCHOR olarak kaydedilir (uzlaştırmadan ÖNCE).

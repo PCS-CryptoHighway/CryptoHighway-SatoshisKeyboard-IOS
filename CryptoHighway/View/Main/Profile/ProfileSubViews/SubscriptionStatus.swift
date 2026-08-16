@@ -52,7 +52,7 @@ struct SubscriptionStatus: View {
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
-        .pageTitle("Subscription")
+        .pageTitle(AppLocale.t("page.subscription"))
     }
 
     // MARK: - Active Subscription Card

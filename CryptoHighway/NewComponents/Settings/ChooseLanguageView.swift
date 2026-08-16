@@ -39,7 +39,7 @@ struct ChooseLanguageView: View {
             }
             .padding(.horizontal, normalizeWidth(16))
         }
-        .pageTitle("Language")
+        .pageTitle(AppLocale.t("page.language"))
     }
 }
 

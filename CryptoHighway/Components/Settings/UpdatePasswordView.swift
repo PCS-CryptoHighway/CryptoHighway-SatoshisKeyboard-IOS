@@ -223,7 +223,7 @@ struct UpdatePasswordView: View {
             .onChange(of: confirmPassword) { _, _ in validate() }
         }
         .preference(key: TabBarHiddenKey.self, value: true)
-        .pageTitle("Update Password")
+        .pageTitle(AppLocale.t("page.updatePassword"))
     }
 
     private var isButtonDisabled: Bool {

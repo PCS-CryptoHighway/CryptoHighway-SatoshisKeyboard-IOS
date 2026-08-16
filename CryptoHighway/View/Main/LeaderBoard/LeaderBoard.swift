@@ -131,7 +131,7 @@ struct LeaderBoard: View {
                 withAnimation(.easeOut(duration: 0.55).delay(0.05)) { hallIn = true }
             }
             .listenToLiveEquity(using: userVM)
-            .pageTitle("Leaderboard")
+            .pageTitle(AppLocale.t("page.leaderboard"))
     }
 }
 

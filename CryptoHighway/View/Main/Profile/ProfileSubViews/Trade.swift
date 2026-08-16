@@ -167,7 +167,7 @@ struct Trade: View {
             storeItemsVM.refreshUserStoreItemsBids()
         }
         // Plan §60 — Pro tab post-launch açıldığında otomatik çalışır
-        .pageTitle("Trade")
+        .pageTitle(AppLocale.t("page.trade"))
     }
 
     // MARK: - User Bids Content

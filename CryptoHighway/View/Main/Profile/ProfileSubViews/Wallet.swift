@@ -312,7 +312,7 @@ struct Wallet: View {
                 .presentationDragIndicator(.visible)
                 .presentationBackground { DoctrineAtmosphere(worn: IdentitySet(rawValue: UserDefaults.standard.string(forKey: "identityAmbienceLine") ?? "")) }
         }
-        .pageTitle("Wallet")
+        .pageTitle(AppLocale.t("page.wallet"))
     }
 
     // MARK: - Barbell Info Sheet

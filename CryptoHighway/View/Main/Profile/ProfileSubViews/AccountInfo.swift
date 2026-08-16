@@ -350,7 +350,7 @@ struct AccountInfo: View {
         } message: {
             Text(userVM.deleteAuthUserError ?? "")
         }
-        .pageTitle("Account")
+        .pageTitle(AppLocale.t("page.account"))
     }
 }
 

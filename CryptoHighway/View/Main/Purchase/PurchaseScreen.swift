@@ -903,7 +903,7 @@ private struct SubscriptionsContent: View {
         .onAppear {
             subscriptionVM.fetchActiveSubscription()
         }
-        .pageTitle("Store")
+        .pageTitle(AppLocale.t("page.store"))
         .alert(AppLocale.t("purchase.restore.doneTitle"), isPresented: $showRestoreDone) {
             Button("OK", role: .cancel) {}
         } message: {

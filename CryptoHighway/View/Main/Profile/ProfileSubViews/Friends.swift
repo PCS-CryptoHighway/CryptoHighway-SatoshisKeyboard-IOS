@@ -234,7 +234,7 @@ struct Friends: View {
             .presentationDragIndicator(.visible)
             .presentationDetents([.height(normalizeHeight(212))])
         }
-        .pageTitle("Friends")
+        .pageTitle(AppLocale.t("page.friends"))
     }
 }
 

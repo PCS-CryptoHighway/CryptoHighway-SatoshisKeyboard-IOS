@@ -71,7 +71,7 @@ struct AchievementsView: View {
             guard !entered else { return }
             withAnimation(.easeOut(duration: 0.5)) { entered = true }
         }
-        .pageTitle("Achievements")
+        .pageTitle(AppLocale.t("page.achievements"))
     }
 
     // MARK: - Hero

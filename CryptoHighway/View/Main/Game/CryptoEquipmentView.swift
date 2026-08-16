@@ -77,7 +77,7 @@ struct CryptoEquipmentView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .pageTitle("Crypto Equipment")
+        .pageTitle(AppLocale.t("page.cryptoEquipment"))
         .onAppear {
             lfaVM.fetchCryptoEquippedItems()
             // İlk girişte klavye-kuşanma turu (bir kez; coach_cryptoEquip_done).

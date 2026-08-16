@@ -147,7 +147,7 @@ struct LFAGame: View {
             withTransaction(t) { mrPulse = false }
         }
         .listenToLiveEquity(using: userVM)
-        .pageTitle("LFA Equipment")
+        .pageTitle(AppLocale.t("page.lfaEquipment"))
         .sheet(isPresented: $showInfoSheet) {
             // İnceleme #7 — iki el kitabı kapısı TEK sunum dili (LFAPlayView ile birebir).
             LFATutorialView()
