@@ -2719,3 +2719,94 @@
 "settings.graphics.preset.d.ultra.2" = "Daha güçlü parlamalar, daha derin sarsıntılar, daha geniş parıltılar";
 "settings.graphics.preset.d.ultra.3" = "Doğal kare hızı, tam iç çözünürlük";
 "settings.graphics.preset.d.ultra.4" = "En yüksek enerji tüketimi — tam şarjlı ProMotion cihazda en iyisi";
+
+/* ── SubscriptionTutorialView — abonelik anlatımı (PARA YÜZEYİ).
+   ÖLÇÜLDÜ (2026-08-16): ekranın chrome'u cümle-anahtarla ZATEN çevriliydi ve
+   çalışıyordu; ama kademe içeriği (tagline · note · 34 teslim satırı · iki
+   blok başlığı) `String` PARAMETRESİYLE taşınıp `Text(String)`e gidiyordu →
+   SwiftUI orada ARAMA YAPMAZ, verbatim basar. Yani abonelik kademelerinin
+   NE VERDİĞİ, TR cihazda İngilizceydi. C10'un var olma sebebi tam bu sınıf.
+   Chrome da cümle-anahtardan nokta-anahtara alındı (F3.2): cümle değişirse
+   çeviri sessizce düşüyordu.
+   [K]: Basic/Premium/Pro/Ultimate · Gold · P1X · Boost/Copy Scroll · Master
+   · APS/Omegatsu/Fire · Standard/Paragon · Forge · ITM_001.
+   ⚠ TR'de sayıdan sonra ÇOĞUL EKİ YOKTUR: "3 Boost Scroll", "3 Scroll'lar" değil. */
+"subsTut.title" = "Abonelikler";
+"subsTut.hero.title" = "Temponu seç";
+"subsTut.hero.body" = "Abonelikler aylık teçhizat + scroll verir — seni hızlandırır, içeriği asla kilitlemez. Her yükseltmeye yalnız oynayarak da ulaşılır.";
+"subsTut.compliance.body" = "Abonelikler Gold, scroll ve item verir — P1X asla. P1X yalnız oynanışla kazanılır.";
+"subsTut.block.first" = "İLK SATIN ALIM / HEDİYE";
+"subsTut.block.monthly" = "AYLIK YENİLEME";
+"subsTut.billing.title" = "FATURALAMA NASIL İŞLER";
+"subsTut.billing.body" = "Ücretli abonelikler Apple üzerinden aylık otomatik yenilenir. İptal için: Ayarlar → (adın) → Abonelikler. İptal bir sonraki yenilemeyi durdurur — bu ayın teslimi sende kalır.";
+"subsTut.basic.tagline" = "İlk 10.000 erken destekçi: ömür boyu hediye";
+"subsTut.basic.note" = "Erken katılımcı Basic kalıcıdır — süresi hiç dolmaz. Yeni ücretli kayıtlar: aylık otomatik yenileme.";
+"subsTut.premium.tagline" = "Tüm temel teçhizat + APS Master";
+"subsTut.premium.note" = "İstikrarlı aylık teçhizat tazelemesi — kurban etmek için biriktirmeye yarar.";
+"subsTut.pro.tagline" = "Paragon kademe teçhizat + APS ve Omegatsu Master'ları";
+"subsTut.pro.note" = "Gerçek yükseltme temposu. Tek başına ilk teslim, anlamlı Forge koşularını açar.";
+"subsTut.ultimate.tagline" = "En üst paket — Paragon teçhizat, dört Master'ın hepsi";
+"subsTut.ultimate.note" = "Güç kademesi. Sınırsız Forge döngüsü + kalıcı Master yükseltme hattı.";
+"subsTut.basic.f1" = "1.000 Gold";
+"subsTut.basic.f2" = "3 Boost Scroll";
+"subsTut.basic.f3" = "3 Copy Scroll";
+"subsTut.basic.f4" = "1× ITM_001 (Standard)";
+"subsTut.basic.m1" = "200 Gold";
+"subsTut.basic.m2" = "2 Boost Scroll";
+"subsTut.basic.m3" = "1 Copy Scroll";
+"subsTut.premium.f1" = "10.000 Gold";
+"subsTut.premium.f2" = "10 Boost Scroll";
+"subsTut.premium.f3" = "5 Copy Scroll";
+"subsTut.premium.f4" = "13 temel teçhizatın tamamı (Standard)";
+"subsTut.premium.f5" = "1× APS Master (Standard)";
+"subsTut.premium.m1" = "2.000 Gold";
+"subsTut.premium.m2" = "5 Boost Scroll";
+"subsTut.premium.m3" = "3 Copy Scroll";
+"subsTut.premium.m4" = "13 temel teçhizatın tamamı (Standard)";
+"subsTut.pro.f1" = "100.000 Gold";
+"subsTut.pro.f2" = "15 Boost Scroll";
+"subsTut.pro.f3" = "8 Copy Scroll";
+"subsTut.pro.f4" = "13 temel + 6 işlev teçhizatının tamamı (Paragon)";
+"subsTut.pro.f5" = "1× APS + Omegatsu Master (Paragon)";
+"subsTut.pro.m1" = "10.000 Gold";
+"subsTut.pro.m2" = "8 Boost Scroll";
+"subsTut.pro.m3" = "5 Copy Scroll";
+"subsTut.pro.m4" = "Tüm temel teçhizat (Standard)";
+"subsTut.pro.m5" = "1× APS Master";
+"subsTut.ultimate.f1" = "10M Gold";
+"subsTut.ultimate.f2" = "20 Boost Scroll";
+"subsTut.ultimate.f3" = "10 Copy Scroll";
+"subsTut.ultimate.f4" = "13 temel + 6 işlevin tamamı (Paragon)";
+"subsTut.ultimate.f5" = "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)";
+"subsTut.ultimate.m1" = "1M Gold";
+"subsTut.ultimate.m2" = "15 Boost Scroll";
+"subsTut.ultimate.m3" = "10 Copy Scroll";
+"subsTut.ultimate.m4" = "13 temel + 6 işlevin tamamı (Paragon)";
+"subsTut.ultimate.m5" = "1× APS + Fire Master";
+
+/* ── DailyChallengeView + DailyChallengeActivityCard — TEKRAR hattı
+   (gelir denkleminin son terimi). Ekranın başlığı ve alt yazısı anahtarlıydı
+   ama gövdenin tamamı ham İngilizceydi.
+   [K]: LFA · P1X · drop · UTC · BONUS.
+   ⚠ İKİ TÜRKÇE TUZAĞI BURADA:
+     · yüzde işareti sayıdan ÖNCE gelir — TR "+%15 BONUS", EN "+15% BONUS".
+       Format dizesinde TR `%%%d`, EN `%d%%`.
+     · sayıdan sonra çoğul eki yoktur. */
+"daily.ch.todayModifier" = "Bugünün Değiştiricisi";
+"daily.ch.targetChain" = "HEDEF ZİNCİR";
+"daily.ch.loadingProgress" = "İlerleme yükleniyor…";
+"daily.ch.playCta" = "Bugünün Görevini Oyna";
+"daily.ch.loadError" = "Bugünün görevi yüklenemedi";
+"daily.ch.retry" = "Tekrar Dene";
+"daily.ch.reachTarget" = "Bonus drop'u açmak için bugün %d zincire ulaş.";
+"daily.ch.claimCta" = "%d P1X TOPLA";
+"daily.ch.claimed" = "Ödül alındı — +%d P1X eklendi";
+"daily.ch.protocol" = "PROTOKOL";
+"daily.ch.rules" = "KURALLAR";
+"daily.ch.rule1" = "Her UTC gününde dünya genelinde aynı değiştirici.";
+"daily.ch.rule2" = "LFA oyna — normal seansın sayılır.";
+"daily.ch.rule3" = "Bonus drop çarpanını açmak için hedef zincire ulaş.";
+"daily.ch.rule4" = "UTC gece yarısı sıfırlanır — yeni değiştirici gelir.";
+"daily.ch.subtitle" = "Her UTC gününde farklı bir kural LFA'yı dönüştürür.\nUyum sağla. Bonus drop'un peşine düş.";
+"daily.ch.bonusChip" = "+%%%d BONUS";
+"daily.op.short" = "GÜNLÜK OP";

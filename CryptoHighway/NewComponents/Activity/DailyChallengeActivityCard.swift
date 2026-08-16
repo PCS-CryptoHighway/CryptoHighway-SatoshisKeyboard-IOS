@@ -45,7 +45,7 @@ struct DailyChallengeActivityCard: View {
                 footerRow
             }
             .padding(normalize(14))
-            .holoFrame(accent: .orange, label: "DAILY OP")
+            .holoFrame(accent: .orange, label: AppLocale.t("daily.op.short"))
             .contentShape(Rectangle())
             // Mevcut davranış korunur: her görünüşte tazele (gün dönümü).
             .onAppear {
@@ -142,7 +142,7 @@ struct DailyChallengeActivityCard: View {
     // MARK: - Bonus chip
 
     private func bonusChip(percent: Int) -> some View {
-        Text("+\(percent)% BONUS")
+        Text(String(format: AppLocale.t("daily.ch.bonusChip"), percent))
             .font(.system(size: normalize(10), weight: .black, design: .monospaced))
             .foregroundStyle(gold)
             .tracking(1)

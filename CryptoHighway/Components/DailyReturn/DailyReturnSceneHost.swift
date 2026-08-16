@@ -387,12 +387,16 @@ struct DailyReturnSceneView: View {
                 if let item = slot.items.first {
                     ItemIcon(itemCode: item.itemCode, imageUrl: nil, size: normalize(44))
                     if slot.gold > 0 {
+                        // i18n:[K] — "+N GOLD" nesir değil, KANONİK BİRİM
+                        // etiketi. `Gold` F3.1'de [K]; sayı+birim ikilisinin
+                        // TR karşılığı yoktur ve olsaydı para dilini bölerdi.
                         Text("+\(slot.gold) GOLD")
                             .font(.system(size: normalize(13), weight: .black, design: .monospaced))
                             .foregroundStyle(Color.brandGold)
                             .contentTransition(.numericText())
                     }
                 } else {
+                    // i18n:[K] — yukarıdaki mührün ikizi (büyük punto varyantı).
                     Text("+\(slot.gold) GOLD")
                         .font(.system(size: normalize(24), weight: .black, design: .monospaced))
                         .foregroundStyle(Color.brandGold)
@@ -669,6 +673,7 @@ private struct HighwayPassProximityNudge: View {
             return Nudge(
                 icon: "lock.open.fill",
                 line: AppLocale.t("daily.nudge.proximity", reward),
+                // i18n:[K] — ÜRÜN ADI (sezon pass SKU'su). Çevrilmez.
                 sub: "HIGHWAY PASS",
                 accent: ac
             )
@@ -679,6 +684,7 @@ private struct HighwayPassProximityNudge: View {
             return Nudge(
                 icon: "flag.checkered",
                 line: AppLocale.t("daily.nudge.top", progress.tier),
+                // i18n:[K] — ÜRÜN ADI (sezon pass SKU'su). Çevrilmez.
                 sub: "HIGHWAY PASS",
                 accent: ac
             )
@@ -687,6 +693,7 @@ private struct HighwayPassProximityNudge: View {
         return Nudge(
             icon: "chevron.up.circle.fill",
             line: String(format: AppLocale.t("daily.nudge.momentum"), progress.tier, remaining, progress.tier + 1),
+            // i18n:[K] — ÜRÜN ADI (sezon pass SKU'su). Çevrilmez.
             sub: "HIGHWAY PASS",
             accent: ac
         )

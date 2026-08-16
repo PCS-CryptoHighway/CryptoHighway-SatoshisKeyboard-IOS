@@ -282,10 +282,15 @@ def main():
                 # ölçüldü. Sonuç yalnız gürültü değil TEHLİKELİ: bir sonraki
                 # temizlik turu o anahtarları siler ve ekran boş basar.
                 # Çözüm: enterpolasyondan ÖNCEKİ statik önek kaydedilir.
-                for m in re.finditer(r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)+\.)\\\(', line):
-                    onek = m.group(1)
-                    if len(onek) >= 8:      # "a.b." gibi her şeyi yutan önek olamaz
-                        dinamik_onekler.add(onek)
+                # İki kuruluş biçimi de sayılır:
+                #   enterpolasyon  "…preset.d.\(ad).\($0)"
+                #   birleştirme    "subsTut." + k
+                for rx in (r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*\.)\\\(',
+                           r'"([a-zA-Z0-9_]+(?:\.[a-zA-Z0-9_]+)*\.)"\s*\+'):
+                    for m in re.finditer(rx, line):
+                        onek = m.group(1)
+                        if len(onek) >= 8:  # "a.b." gibi her şeyi yutan önek olamaz
+                            dinamik_onekler.add(onek)
     for key in sorted(en_keys | tr_keys):
         if not DOT_KEY.match(key) or key in used:
             continue

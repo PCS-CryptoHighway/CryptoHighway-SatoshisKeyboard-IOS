@@ -1,4 +1,4 @@
-71
+57
 # strings_doctor C10 tabanı — görünür parametrede TR karşılığı OLMAYAN nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #

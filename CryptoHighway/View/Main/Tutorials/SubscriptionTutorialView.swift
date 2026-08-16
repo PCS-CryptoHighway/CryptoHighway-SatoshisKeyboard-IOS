@@ -16,40 +16,50 @@ import SwiftUI
 struct SubscriptionTutorialView: View {
     @Environment(\.dismiss) private var dismiss
 
-    private let tiers: [SubTier] = [
+    // DİL (2026-08-16): `let tiers` → hesaplanmış. Sabit dizi ÖRNEK KURULURKEN
+    // bir kez hesaplanır; `AppLocale.t` uygulamanın dil ayarını okuduğu için
+    // ayar değişince dizi BAYAT kalırdı (F3.3'ün tuzağı, GraphicsSettings'te de
+    // aynı düzeltme yapıldı).
+    private var tiers: [SubTier] {
+        func t(_ k: String) -> String { AppLocale.t("subsTut." + k) }
+        return [
         SubTier(
             name: "Basic",
             color: "94A3B8",
-            tagline: "First-10K early supporters: lifetime gift",
-            firstGrant: ["1,000 Gold", "3 Boost Scrolls", "3 Copy Scrolls", "1× ITM_001 (Standard)"],
-            monthlyGrant: ["200 Gold", "2 Boost Scrolls", "1 Copy Scroll"],
-            note: "Early adopter Basic is permanent — never expires. New paid signups: monthly auto-renew."
+            tagline: t("basic.tagline"),
+            firstGrant: [t("basic.f1"), t("basic.f2"), t("basic.f3"), t("basic.f4")],
+            monthlyGrant: [t("basic.m1"), t("basic.m2"), t("basic.m3")],
+            note: t("basic.note")
         ),
         SubTier(
             name: "Premium",
             color: "60A5FA",
-            tagline: "All base equipment + APS Master",
-            firstGrant: ["10,000 Gold", "10 Boost Scrolls", "5 Copy Scrolls", "All 13 base equipment (Standard)", "1× APS Master (Standard)"],
-            monthlyGrant: ["2,000 Gold", "5 Boost Scrolls", "3 Copy Scrolls", "All 13 base equipment (Standard)"],
-            note: "Steady monthly equipment refresh — useful for sacrifice farming."
+            tagline: t("premium.tagline"),
+            firstGrant: [t("premium.f1"), t("premium.f2"), t("premium.f3"),
+                         t("premium.f4"), t("premium.f5")],
+            monthlyGrant: [t("premium.m1"), t("premium.m2"), t("premium.m3"), t("premium.m4")],
+            note: t("premium.note")
         ),
         SubTier(
             name: "Pro",
             color: "F97316",
-            tagline: "Paragon-tier equipment + APS & Omegatsu Masters",
-            firstGrant: ["100,000 Gold", "15 Boost Scrolls", "8 Copy Scrolls", "All 13 base + 6 function equipment (Paragon)", "1× APS + Omegatsu Master (Paragon)"],
-            monthlyGrant: ["10,000 Gold", "8 Boost Scrolls", "5 Copy Scrolls", "All base equipment (Standard)", "1× APS Master"],
-            note: "Real upgrade tempo. First grant alone unlocks meaningful Forge runs."
+            tagline: t("pro.tagline"),
+            firstGrant: [t("pro.f1"), t("pro.f2"), t("pro.f3"), t("pro.f4"), t("pro.f5")],
+            monthlyGrant: [t("pro.m1"), t("pro.m2"), t("pro.m3"), t("pro.m4"), t("pro.m5")],
+            note: t("pro.note")
         ),
         SubTier(
             name: "Ultimate",
             color: "EF4444",
-            tagline: "Top-tier package — Paragon equipment, all four Masters",
-            firstGrant: ["10M Gold", "20 Boost Scrolls", "10 Copy Scrolls", "All 13 base + 6 function (Paragon)", "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)"],
-            monthlyGrant: ["1M Gold", "15 Boost Scrolls", "10 Copy Scrolls", "All 13 base + 6 function (Paragon)", "1× APS + Fire Master"],
-            note: "Power tier. Unlimited Forge cycles + permanent Master upgrade pipeline."
+            tagline: t("ultimate.tagline"),
+            firstGrant: [t("ultimate.f1"), t("ultimate.f2"), t("ultimate.f3"),
+                         t("ultimate.f4"), t("ultimate.f5")],
+            monthlyGrant: [t("ultimate.m1"), t("ultimate.m2"), t("ultimate.m3"),
+                           t("ultimate.m4"), t("ultimate.m5")],
+            note: t("ultimate.note")
         ),
-    ]
+        ]
+    }
 
     var body: some View {
         ZStack {
@@ -77,7 +87,7 @@ struct SubscriptionTutorialView: View {
 
     private var header: some View {
         HStack {
-            Text("Subscriptions")
+            Text(AppLocale.t("subsTut.title"))
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Spacer()
@@ -104,11 +114,11 @@ struct SubscriptionTutorialView: View {
                 )
                 .padding(.top, normalizeHeight(12))
 
-            Text("Choose your tempo")
+            Text(AppLocale.t("subsTut.hero.title"))
                 .font(.inter(normalize(17), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.")
+            Text(AppLocale.t("subsTut.hero.body"))
                 .font(.inter(normalize(13), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -126,7 +136,7 @@ struct SubscriptionTutorialView: View {
                 Text(AppLocale.t("subs.p1xRuleShort"))
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.colorTextDark)
-                Text("Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.")
+                Text(AppLocale.t("subsTut.compliance.body"))
                     .font(.inter(normalize(11), weight: .regular))
                     .foregroundStyle(.colorTextDark.opacity(0.6))
                     .fixedSize(horizontal: false, vertical: true)
@@ -169,8 +179,8 @@ struct SubscriptionTutorialView: View {
                 Spacer(minLength: 0)
             }
 
-            grantBlock(label: "FIRST PURCHASE / GIFT", lines: tier.firstGrant)
-            grantBlock(label: "MONTHLY RENEWAL", lines: tier.monthlyGrant)
+            grantBlock(label: AppLocale.t("subsTut.block.first"), lines: tier.firstGrant)
+            grantBlock(label: AppLocale.t("subsTut.block.monthly"), lines: tier.monthlyGrant)
 
             Text(tier.note)
                 .font(.inter(normalize(11), weight: .regular))
@@ -214,12 +224,12 @@ struct SubscriptionTutorialView: View {
 
     private var autoRenewFooter: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(6)) {
-            Text("HOW BILLING WORKS")
+            Text(AppLocale.t("subsTut.billing.title"))
                 .font(.inter(normalize(10), weight: .bold))
                 .foregroundStyle(.colorTextDark.opacity(0.4))
                 .tracking(1.5)
 
-            Text("Paid subs auto-renew monthly through Apple. Cancel in Settings → Apple ID → Subscriptions. Cancellation stops the next renewal — current month's grant stays.")
+            Text(AppLocale.t("subsTut.billing.body"))
                 .font(.inter(normalize(12), weight: .regular))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .fixedSize(horizontal: false, vertical: true)

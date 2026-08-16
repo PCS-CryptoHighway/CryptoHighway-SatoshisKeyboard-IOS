@@ -134,11 +134,11 @@ struct DailyChallengeView: View {
                 .foregroundStyle(Color.brandAmber)
                 .tracking(3)
 
-            Text("Today's Modifier")
+            Text(AppLocale.t("daily.ch.todayModifier"))
                 .font(.dmSans(normalize(22), weight: .bold))
                 .foregroundStyle(.colorTextDark)
 
-            Text("Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.")
+            Text(AppLocale.t("daily.ch.subtitle"))
                 .font(.inter(normalize(12), weight: .medium))
                 .foregroundStyle(.colorTextDark.opacity(0.6))
                 .multilineTextAlignment(.center)
@@ -196,7 +196,7 @@ struct DailyChallengeView: View {
                     Image(systemName: "scope")
                         .font(.system(size: normalize(11), weight: .bold))
                         .foregroundStyle(Color.brandCyan)
-                    Text("TARGET CHAIN")
+                    Text(AppLocale.t("daily.ch.targetChain"))
                         .font(.system(size: normalize(9), weight: .black, design: .monospaced))
                         .foregroundStyle(.colorTextDark.opacity(0.5))
                         .tracking(1.5)
@@ -288,13 +288,13 @@ struct DailyChallengeView: View {
                         claimErrorLine(err)
                     }
                 } else {
-                    Text("Reach \(s.targetChain) chains today to unlock the bonus drop.")
+                    Text(String(format: AppLocale.t("daily.ch.reachTarget"), s.targetChain))
                         .font(.inter(normalize(11), weight: .medium))
                         .foregroundStyle(.colorTextDark.opacity(0.55))
                         .fixedSize(horizontal: false, vertical: true)
                 }
             } else {
-                Text("Loading progress…")
+                Text(AppLocale.t("daily.ch.loadingProgress"))
                     .font(.inter(normalize(11), weight: .medium))
                     .foregroundStyle(.colorTextDark.opacity(0.45))
             }
@@ -318,7 +318,7 @@ struct DailyChallengeView: View {
                     ProgressView().tint(.colorBackgroundDark)
                 } else {
                     Image(systemName: "gift.fill")
-                    Text("CLAIM \(rewardP1x) P1X")
+                    Text(String(format: AppLocale.t("daily.ch.claimCta"), rewardP1x))
                         .tracking(1.5)
                 }
             }
@@ -361,7 +361,7 @@ struct DailyChallengeView: View {
             Image(systemName: "checkmark.seal.fill")
                 .font(.system(size: normalize(13), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
-            Text("Reward claimed — +\(rewardP1x) P1X added")
+            Text(String(format: AppLocale.t("daily.ch.claimed"), rewardP1x))
                 .font(.inter(normalize(12), weight: .bold))
                 .foregroundStyle(Color.brandCyan)
             Spacer()
@@ -416,18 +416,18 @@ struct DailyChallengeView: View {
 
     private var rulesCard: some View {
         VStack(alignment: .leading, spacing: normalizeHeight(8)) {
-            Text("PROTOCOL")
+            Text(AppLocale.t("daily.ch.protocol"))
                 .font(.system(size: normalize(10), weight: .black, design: .monospaced))
                 .foregroundStyle(Color.brandCyan)
                 .tracking(2)
-            ruleRow(icon: "globe", text: "Same modifier worldwide each UTC day.")
-            ruleRow(icon: "scope", text: "Play LFA — your normal session counts.")
-            ruleRow(icon: "trophy.fill", text: "Hit the target chain to unlock the bonus drop multiplier.")
-            ruleRow(icon: "arrow.clockwise", text: "Resets at UTC midnight — fresh modifier rolls in.")
+            ruleRow(icon: "globe", text: AppLocale.t("daily.ch.rule1"))
+            ruleRow(icon: "scope", text: AppLocale.t("daily.ch.rule2"))
+            ruleRow(icon: "trophy.fill", text: AppLocale.t("daily.ch.rule3"))
+            ruleRow(icon: "arrow.clockwise", text: AppLocale.t("daily.ch.rule4"))
         }
         .padding(normalize(14))
         .frame(maxWidth: .infinity, alignment: .leading)
-        .holoFrame(accent: .cyan, label: "RULES")
+        .holoFrame(accent: .cyan, label: AppLocale.t("daily.ch.rules"))
     }
 
     private func ruleRow(icon: String, text: String) -> some View {
@@ -459,7 +459,7 @@ struct DailyChallengeView: View {
         } label: {
             HStack(spacing: normalizeWidth(8)) {
                 Image(systemName: "play.fill")
-                Text("Play Today's Challenge")
+                Text(AppLocale.t("daily.ch.playCta"))
                     .tracking(1)
             }
             .font(.inter(normalize(15), weight: .black))
@@ -486,7 +486,7 @@ struct DailyChallengeView: View {
             Image(systemName: "exclamationmark.triangle.fill")
                 .font(.system(size: normalize(28)))
                 .foregroundStyle(.colorError)
-            Text("Couldn't load today's challenge")
+            Text(AppLocale.t("daily.ch.loadError"))
                 .font(.inter(normalize(14), weight: .bold))
                 .foregroundStyle(.colorTextDark)
             Text(msg)
@@ -496,7 +496,7 @@ struct DailyChallengeView: View {
             Button {
                 vm.fetchToday()
             } label: {
-                Text("Try Again")
+                Text(AppLocale.t("daily.ch.retry"))
                     .font(.inter(normalize(13), weight: .bold))
                     .foregroundStyle(.brand)
                     .padding(.horizontal, normalizeWidth(16))

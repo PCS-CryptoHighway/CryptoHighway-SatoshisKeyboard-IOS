@@ -1,4 +1,4 @@
-37
+31
 # strings_doctor C11 tabanı — enterpolasyonlu ham nesir.
 # Bu sayı ARTAMAZ. Düşürmek serbest ve teşvik edilir.
 #

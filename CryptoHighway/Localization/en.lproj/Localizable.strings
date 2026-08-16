@@ -2742,3 +2742,94 @@
 "settings.graphics.preset.d.ultra.2" = "Stronger flashes, deeper shakes, wider glows";
 "settings.graphics.preset.d.ultra.3" = "Native frame rate, full internal resolution";
 "settings.graphics.preset.d.ultra.4" = "Highest energy draw — best on ProMotion with a full charge";
+
+/* ── SubscriptionTutorialView — abonelik anlatımı (PARA YÜZEYİ).
+   ÖLÇÜLDÜ (2026-08-16): ekranın chrome'u cümle-anahtarla ZATEN çevriliydi ve
+   çalışıyordu; ama kademe içeriği (tagline · note · 34 teslim satırı · iki
+   blok başlığı) `String` PARAMETRESİYLE taşınıp `Text(String)`e gidiyordu →
+   SwiftUI orada ARAMA YAPMAZ, verbatim basar. Yani abonelik kademelerinin
+   NE VERDİĞİ, TR cihazda İngilizceydi. C10'un var olma sebebi tam bu sınıf.
+   Chrome da cümle-anahtardan nokta-anahtara alındı (F3.2): cümle değişirse
+   çeviri sessizce düşüyordu.
+   [K]: Basic/Premium/Pro/Ultimate · Gold · P1X · Boost/Copy Scroll · Master
+   · APS/Omegatsu/Fire · Standard/Paragon · Forge · ITM_001.
+   ⚠ TR'de sayıdan sonra ÇOĞUL EKİ YOKTUR: "3 Boost Scroll", "3 Scroll'lar" değil. */
+"subsTut.title" = "Subscriptions";
+"subsTut.hero.title" = "Choose your tempo";
+"subsTut.hero.body" = "Subs grant monthly equipment + scrolls — speeds you up, never gates content. Every upgrade is reachable via gameplay alone.";
+"subsTut.compliance.body" = "Subscriptions grant Gold, scrolls, and items — never P1X. P1X is gameplay-only.";
+"subsTut.block.first" = "FIRST PURCHASE / GIFT";
+"subsTut.block.monthly" = "MONTHLY RENEWAL";
+"subsTut.billing.title" = "HOW BILLING WORKS";
+"subsTut.billing.body" = "Paid subs auto-renew monthly through Apple. Cancel in Settings → your name → Subscriptions. Cancellation stops the next renewal — the current month's grant stays.";
+"subsTut.basic.tagline" = "First-10K early supporters: lifetime gift";
+"subsTut.basic.note" = "Early adopter Basic is permanent — never expires. New paid signups: monthly auto-renew.";
+"subsTut.premium.tagline" = "All base equipment + APS Master";
+"subsTut.premium.note" = "Steady monthly equipment refresh — useful for sacrifice farming.";
+"subsTut.pro.tagline" = "Paragon-tier equipment + APS & Omegatsu Masters";
+"subsTut.pro.note" = "Real upgrade tempo. First grant alone unlocks meaningful Forge runs.";
+"subsTut.ultimate.tagline" = "Top-tier package — Paragon equipment, all four Masters";
+"subsTut.ultimate.note" = "Power tier. Unlimited Forge cycles + permanent Master upgrade pipeline.";
+"subsTut.basic.f1" = "1,000 Gold";
+"subsTut.basic.f2" = "3 Boost Scrolls";
+"subsTut.basic.f3" = "3 Copy Scrolls";
+"subsTut.basic.f4" = "1× ITM_001 (Standard)";
+"subsTut.basic.m1" = "200 Gold";
+"subsTut.basic.m2" = "2 Boost Scrolls";
+"subsTut.basic.m3" = "1 Copy Scroll";
+"subsTut.premium.f1" = "10,000 Gold";
+"subsTut.premium.f2" = "10 Boost Scrolls";
+"subsTut.premium.f3" = "5 Copy Scrolls";
+"subsTut.premium.f4" = "All 13 base equipment (Standard)";
+"subsTut.premium.f5" = "1× APS Master (Standard)";
+"subsTut.premium.m1" = "2,000 Gold";
+"subsTut.premium.m2" = "5 Boost Scrolls";
+"subsTut.premium.m3" = "3 Copy Scrolls";
+"subsTut.premium.m4" = "All 13 base equipment (Standard)";
+"subsTut.pro.f1" = "100,000 Gold";
+"subsTut.pro.f2" = "15 Boost Scrolls";
+"subsTut.pro.f3" = "8 Copy Scrolls";
+"subsTut.pro.f4" = "All 13 base + 6 function equipment (Paragon)";
+"subsTut.pro.f5" = "1× APS + Omegatsu Master (Paragon)";
+"subsTut.pro.m1" = "10,000 Gold";
+"subsTut.pro.m2" = "8 Boost Scrolls";
+"subsTut.pro.m3" = "5 Copy Scrolls";
+"subsTut.pro.m4" = "All base equipment (Standard)";
+"subsTut.pro.m5" = "1× APS Master";
+"subsTut.ultimate.f1" = "10M Gold";
+"subsTut.ultimate.f2" = "20 Boost Scrolls";
+"subsTut.ultimate.f3" = "10 Copy Scrolls";
+"subsTut.ultimate.f4" = "All 13 base + 6 function (Paragon)";
+"subsTut.ultimate.f5" = "1× APS + Fire + Omegatsu + Ultimate Master (Paragon)";
+"subsTut.ultimate.m1" = "1M Gold";
+"subsTut.ultimate.m2" = "15 Boost Scrolls";
+"subsTut.ultimate.m3" = "10 Copy Scrolls";
+"subsTut.ultimate.m4" = "All 13 base + 6 function (Paragon)";
+"subsTut.ultimate.m5" = "1× APS + Fire Master";
+
+/* ── DailyChallengeView + DailyChallengeActivityCard — TEKRAR hattı
+   (gelir denkleminin son terimi). Ekranın başlığı ve alt yazısı anahtarlıydı
+   ama gövdenin tamamı ham İngilizceydi.
+   [K]: LFA · P1X · drop · UTC · BONUS.
+   ⚠ İKİ TÜRKÇE TUZAĞI BURADA:
+     · yüzde işareti sayıdan ÖNCE gelir — TR "+%15 BONUS", EN "+15% BONUS".
+       Format dizesinde TR `%%%d`, EN `%d%%`.
+     · sayıdan sonra çoğul eki yoktur. */
+"daily.ch.todayModifier" = "Today's Modifier";
+"daily.ch.targetChain" = "TARGET CHAIN";
+"daily.ch.loadingProgress" = "Loading progress…";
+"daily.ch.playCta" = "Play Today's Challenge";
+"daily.ch.loadError" = "Couldn't load today's challenge";
+"daily.ch.retry" = "Try Again";
+"daily.ch.reachTarget" = "Reach %d chains today to unlock the bonus drop.";
+"daily.ch.claimCta" = "CLAIM %d P1X";
+"daily.ch.claimed" = "Reward claimed — +%d P1X added";
+"daily.ch.protocol" = "PROTOCOL";
+"daily.ch.rules" = "RULES";
+"daily.ch.rule1" = "Same modifier worldwide each UTC day.";
+"daily.ch.rule2" = "Play LFA — your normal session counts.";
+"daily.ch.rule3" = "Hit the target chain to unlock the bonus drop multiplier.";
+"daily.ch.rule4" = "Resets at UTC midnight — fresh modifier rolls in.";
+"daily.ch.subtitle" = "Each UTC day a different rule transforms LFA.\nAdapt. Chase the bonus drop.";
+"daily.ch.bonusChip" = "+%d%% BONUS";
+"daily.op.short" = "DAILY OP";
